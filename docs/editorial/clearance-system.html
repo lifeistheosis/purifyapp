@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a text comes into Purify</title>
+<meta name="description" content="The stages a text passes before it reaches the Purify library, the level each stage gives it, and who on the editorial team decides at each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=DM+Serif+Display&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<style>
+/* Purify's night surface, the app's own: one ink, one light, the levels set down the page like a service book's
+   rubrics. A single reading column near 66ch; the ladder and the lists use the same left edge. Single theme on
+   purpose, as the app itself is. */
+:root {
+  color-scheme: dark;
+  --night: #101013;          /* the page, Purify's base */
+  --raised: #1d1d20;         /* the one raised surface: tags */
+  --ink: #eaeaec;            /* headings and the lit accent, Purify's near-white */
+  --text: #d3d3d7;           /* reading text */
+  --mute: #a3a3ab;           /* secondary text */
+  --line: rgba(234, 234, 236, 0.13);
+  --line-strong: rgba(234, 234, 236, 0.3);
+  --stop: #f8cac7;           /* Purify's crimson, softened for dark: where a text stops */
+  --display: "DM Serif Display", "Noto Serif", Georgia, "Times New Roman", serif;
+  --serif: "Lora", "Noto Serif", Georgia, "Times New Roman", serif;
+  --sans: "DM Sans", "Noto Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --measure: 66ch;
+}
+
+* { box-sizing: border-box; }
+html {
+  background: var(--night);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgba(234, 234, 236, 0.28) var(--night);
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 400 17px/1.65 var(--serif);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(234, 234, 236, 0.88); color: var(--night); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--night); }
+::-webkit-scrollbar-thumb { background: rgba(234, 234, 236, 0.22); border-radius: 10px; border: 2px solid var(--night); }
+a {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgba(234, 234, 236, 0.38);
+  transition: text-decoration-color 200ms var(--ease), color 200ms var(--ease);
+}
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+strong, b { color: var(--ink); font-weight: 600; }
+code { font: 500 0.86em/1.4 var(--mono); color: var(--ink); }
+
+.wrap { width: 100%; max-width: 48rem; margin: 0 auto; padding: 0 clamp(18px, 5vw, 36px); }
+p { margin: 0 0 1rem; max-width: var(--measure); }
+
+/* ---------------------------------------------------------------- opening */
+.opening { padding: clamp(56px, 11vw, 128px) 0 0; }
+h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.75rem;
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
+  line-height: 1.02;
+  color: var(--ink);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  margin: 0 0 1.75rem;
+  max-width: 17ch;
+}
+.lede { font-size: 1.19rem; line-height: 1.6; color: var(--text); max-width: 58ch; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 0 1.5rem;
+  margin: 2.25rem 0 0; padding: 0.5rem 0 0;
+  border-top: 1px solid var(--line);
+  font: 500 0.9375rem/1.3 var(--sans);
+}
+.toc a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--mute); text-decoration: none;
+}
+.toc a:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------------- sections */
+section { padding: clamp(64px, 10vw, 112px) 0 0; scroll-margin-top: 12px; }
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2rem;
+  font-size: clamp(2rem, 4.6vw, 2.6rem);
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.006em;
+  text-wrap: balance;
+  margin: 0 0 1rem;
+}
+h3 { font: 600 1.2rem/1.32 var(--serif); color: var(--ink); margin: 0; text-wrap: balance; }
+.terms { font: 400 1rem/1.6 var(--sans); color: var(--mute); }
+.terms b { font-weight: 600; }
+
+/* ---------------------------------------------------------------- the ladder of levels */
+.ladder { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.ladder li {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1.25rem;
+  align-items: start;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ladder .num {
+  font: 400 2.9rem/0.9 var(--display);
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 0 0 rgba(234, 234, 236, 0);
+  transition: text-shadow 1100ms var(--ease) calc(var(--i, 0) * 110ms);
+}
+.ladder.lit .num { text-shadow: 0 0 26px rgba(234, 234, 236, 0.42); }
+.ladder h3 { font-size: 1.32rem; }
+.ladder p { margin: 0.3rem 0 0; }
+.ladder .shows { padding-top: 0.2rem; text-align: right; }
+.ladder .none { font: 500 0.875rem/1.3 var(--sans); color: var(--mute); white-space: nowrap; }
+.closing-rule { margin-top: 1.5rem; color: var(--text); }
+
+/* ---------------------------------------------------------------- tags, as a reader sees them */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 0.5em 0.85em;
+  font: 500 0.8125rem/1 var(--sans);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid rgba(234, 234, 236, 0.34);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tag-clergy { border-color: rgba(234, 234, 236, 0.78); box-shadow: 0 0 18px rgba(234, 234, 236, 0.16); }
+.tag-machine { border-style: dashed; color: var(--text); }
+.tag-source { border-radius: 4px; color: var(--text); }
+
+/* ---------------------------------------------------------------- the team */
+.roles { margin: 2rem 0 0; border-top: 1px solid var(--line); }
+.roles > div {
+  display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0.4rem 1.75rem;
+  padding: 1.35rem 0; border-bottom: 1px solid var(--line);
+}
+.roles dt { font: 600 1.15rem/1.35 var(--serif); color: var(--ink); }
+.roles dd { margin: 0; }
+.roles dd p:last-child { margin-bottom: 0; }
+.roles .office dt { font-family: var(--display); font-weight: 400; font-size: 1.4rem; line-height: 1.15; }
+
+/* ---------------------------------------------------------------- the stages */
+.stage { padding: 2.25rem 0 2rem; border-top: 1px solid var(--line); }
+.stage:first-of-type { margin-top: 2rem; }
+.stage-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1.5rem; }
+.stage-head h3 { font-size: 1.45rem; }
+.gives { font: 500 0.9375rem/1.35 var(--sans); color: var(--mute); margin: 0; }
+.gives b { font-weight: 600; }
+.who { font: 500 0.9375rem/1.4 var(--sans); color: var(--mute); margin: 0.4rem 0 1.1rem; }
+.marks { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.7rem; max-width: var(--measure); }
+.marks li { position: relative; padding-left: 1.45rem; }
+.marks li::before {
+  content: ""; position: absolute; left: 0.18rem; top: 0.66em;
+  width: 0.36rem; height: 0.36rem;
+  background: var(--ink); opacity: 0.72; transform: rotate(45deg);
+}
+.stop { font: 500 0.9375rem/1.55 var(--sans); color: var(--stop); margin: 1.25rem 0 0; }
+.stop b { color: var(--stop); }
+.outcomes { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.outcomes li { border-top: 1px solid var(--line-strong); padding-top: 0.85rem; }
+.outcomes h4 { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; line-height: 1.35; color: var(--ink); margin: 0 0 0.35rem; }
+.outcomes p { font-size: 0.97rem; margin: 0; }
+.always { margin-top: 1.25rem; }
+
+/* ---------------------------------------------------------------- the path a translation takes */
+.path { list-style: none; margin: 2rem 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.path li { position: relative; border-top: 1px solid var(--line-strong); padding: 1rem 1.25rem 0 0; }
+.path li:not(:last-child)::after {
+  content: ""; position: absolute; top: -5px; right: 0.75rem;
+  width: 9px; height: 9px;
+  border-top: 1px solid var(--ink); border-right: 1px solid var(--ink);
+  transform: rotate(45deg);
+}
+.path .n { display: block; font: 400 2.1rem/1 var(--display); color: var(--ink); margin-bottom: 0.6rem; font-variant-numeric: lining-nums; }
+.path p { font-size: 0.98rem; margin: 0; }
+
+/* ---------------------------------------------------------------- the legend of tags */
+.legend { margin: 2rem 0 0; border-top: 1px solid var(--line); }
+.legend > div { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0.6rem 1.75rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); align-items: start; }
+.legend dt { padding-top: 0.15rem; }
+.legend dd { margin: 0; }
+.legend dd p:last-child { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------- questions */
+.qa { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.qa:first-of-type { margin-top: 1.5rem; }
+.qa h3 { font-size: 1.3rem; }
+.qa p { margin: 0.5rem 0 0; }
+
+/* ---------------------------------------------------------------- platforms and methods */
+.group { margin-top: 2.5rem; }
+.group h3 { font-size: 1.32rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line-strong); }
+.plain { margin: 0; }
+.plain > div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0.25rem 1.75rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
+.plain dt { font: 600 1rem/1.5 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.plain dd { margin: 0; }
+
+/* ---------------------------------------------------------------- the end */
+footer { margin: clamp(72px, 11vw, 128px) 0 0; padding: 2.25rem 0 clamp(48px, 8vw, 88px); border-top: 1px solid var(--line); }
+.sig { font: 400 1.6rem/1.2 var(--display); color: var(--ink); margin: 1.5rem 0 0.35rem; }
+.date { font: 500 0.875rem/1.4 var(--sans); color: var(--mute); margin: 0; }
+
+/* ---------------------------------------------------------------- a phone */
+@media (max-width: 640px) {
+  body { font-size: 16.5px; }
+  .ladder li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .ladder .num { font-size: 2.3rem; }
+  .ladder .shows { grid-column: 2; text-align: left; padding-top: 0.55rem; }
+  .roles > div, .legend > div, .plain > div { grid-template-columns: minmax(0, 1fr); }
+  .outcomes { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .path { grid-template-columns: minmax(0, 1fr); }
+  .path li { border-top: 0; border-left: 1px solid var(--line-strong); padding: 0.75rem 0 1.5rem 1.25rem; }
+  .path li:last-child { padding-bottom: 0.75rem; }
+  .path li:not(:last-child)::after { display: none; }
+  .path .n { font-size: 1.8rem; margin-bottom: 0.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ladder .num { transition: none; text-shadow: 0 0 26px rgba(234, 234, 236, 0.42); }
+  a { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="opening">
+  <h1>How a text comes into Purify</h1>
+  <p class="lede">The library is made of other people's words: the Fathers of the Church, the service books, old Bibles, and what readers send us. Our own words are few, and they take the same path. Before anything reaches a reader it passes through stages of parsing and review, and each stage it passes gives it a level. This page sets out the stages, the levels, and who decides at each one.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#levels">The levels</a>
+    <a href="#team">The team</a>
+    <a href="#stages">The stages</a>
+    <a href="#tags">What a reader sees</a>
+    <a href="#languages">Other languages</a>
+    <a href="#questions">Questions</a>
+    <a href="#platforms">Platforms and methods</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="levels" aria-labelledby="levels-h">
+  <h2 id="levels-h">Five levels</h2>
+  <p class="terms">A <b>stage</b> is the work done to a text. A <b>level</b> is what the text holds once that work is done. Stage 1 parsing gives Level 1.</p>
+  <ol class="ladder">
+    <li>
+      <span class="num" style="--i:0" aria-hidden="true">0</span>
+      <div><h3>Received</h3><p>It has come to us. Its rights are checked before anything else is done to it.</p></div>
+      <div class="shows"><span class="none">Not shown</span></div>
+    </li>
+    <li>
+      <span class="num" style="--i:1" aria-hidden="true">1</span>
+      <div><h3>Parsed</h3><p>Taken from its edition by script, cleaned of the editors' notes, and keyed to the verse or the feast it belongs to.</p></div>
+      <div class="shows"><span class="none">Not shown</span></div>
+    </li>
+    <li>
+      <span class="num" style="--i:2" aria-hidden="true">2</span>
+      <div><h3>Verified</h3><p>Checked word for word against its source, and screened for who speaks in it and what it teaches.</p></div>
+      <div class="shows"><span class="none">Not shown</span></div>
+    </li>
+    <li>
+      <span class="num" style="--i:3" aria-hidden="true">3</span>
+      <div><h3>Editorial clearance</h3><p>An editor has read it and cleared it. It may be published.</p></div>
+      <div class="shows"><span class="tag">Editorial review</span></div>
+    </li>
+    <li>
+      <span class="num" style="--i:4" aria-hidden="true">4</span>
+      <div><h3>Clergy clearance</h3><p>A priest has read it as overseer and found it canonical.</p></div>
+      <div class="shows"><span class="tag tag-clergy">Reviewed by clergy</span></div>
+    </li>
+  </ol>
+  <p class="closing-rule">Nothing below Level 3 is ever shown to a reader. A text that fails a stage goes back to the stage it failed, or it leaves the library.</p>
+</section>
+
+<section id="team" aria-labelledby="team-h">
+  <h2 id="team-h">The editorial team</h2>
+  <p>The editorial team works in four roles, under one General Overseer. One person may hold more than one role, and a priest may hold any of them.</p>
+  <dl class="roles">
+    <div>
+      <dt>Technicians</dt>
+      <dd><p>The part of the editorial team that runs Stage 1 and Stage 2. They keep the parsers and the checks, and they read every report a run leaves behind. When a run goes wrong they fix the run, never the text by hand. They do not decide questions of doctrine.</p></dd>
+    </div>
+    <div>
+      <dt>Editors</dt>
+      <dd><p>They read what the checks leave for a person, in Stage 3, and decide whether a text is published, held, or sent to clergy. They write our own words, the framing around a text and its notes, and those words are never presented as the teaching of the Church.</p></dd>
+    </div>
+    <div>
+      <dt>Language editors</dt>
+      <dd><p>One for each language we publish in. They read a text in its own language and against its own source, check every translation of it, and pass it to the priest for that language.</p></dd>
+    </div>
+    <div>
+      <dt>Clergy overseers</dt>
+      <dd><p>Orthodox priests. A priest may serve as an editor, and a priest who does holds the overseer role: their read comes last, and it outranks the editors'. They decide whether a text is canonical. They may correct it, send it back to any stage, or stop it, and nothing they turn down is published.</p></dd>
+    </div>
+    <div class="office">
+      <dt>The General Overseer</dt>
+      <dd><p>Always clergy. Holds the last word on the library as a whole, and settles anything the clergy overseers have not agreed on.</p></dd>
+    </div>
+  </dl>
+</section>
+
+<section id="stages" aria-labelledby="stages-h">
+  <h2 id="stages-h">The stages</h2>
+  <p>Each stage is done by its own role, and each one can stop a text.</p>
+
+  <article class="stage" id="stage-0" aria-labelledby="s0">
+    <div class="stage-head">
+      <h3 id="s0">Stage 0 intake</h3>
+      <p class="gives">Gives <b>Level 0, Received</b></p>
+    </div>
+    <p class="who">Done by the editors</p>
+    <p>Texts reach us three ways.</p>
+    <ul class="marks">
+      <li>From public-domain editions: the Fathers in the Ante-Nicene and Nicene and Post-Nicene Fathers and the Oxford Library of the Fathers, old service books such as Hapgood's of 1906, and public-domain Bibles.</li>
+      <li>From readers, through our Discord and the contact form on the site: texts, citations and corrections.</li>
+      <li>From contributors who wrote something of their own, such as a study, with their permission on record.</li>
+    </ul>
+    <p>Before anything is parsed, its rights are tested.</p>
+    <ul class="marks">
+      <li>Public domain only. For English, a translation published before 1929.</li>
+      <li>A modern translation of an ancient text is refused, however old the original is. The translation's words belong to its translator.</li>
+      <li>A contributor's permission covers their own work. It never covers a translation they quote.</li>
+      <li>Every image has its rights recorded, and a person opens it and looks at it before it ships.</li>
+    </ul>
+    <p class="stop"><b>Stops here:</b> anything whose rights are not clear.</p>
+  </article>
+
+  <article class="stage" id="stage-1" aria-labelledby="s1">
+    <div class="stage-head">
+      <h3 id="s1">Stage 1 parsing</h3>
+      <p class="gives">Gives <b>Level 1, Parsed</b></p>
+    </div>
+    <p class="who">Done by the technicians</p>
+    <p>The text is taken from its named edition by script. Nothing is typed by hand, recalled from memory, or paraphrased into quotation marks.</p>
+    <ul class="marks">
+      <li>One script for each work, reading the edition directly.</li>
+      <li>The source is decoded in the encoding it declares, so that no letter is lost on the way in.</li>
+      <li>The editors' apparatus is taken out: footnotes, manuscript notes, page headings. The cleaner first runs without changing anything, so a person sees what it would remove, and only then for real.</li>
+      <li>Every note keeps its author, its work, its place in that work, and its source.</li>
+      <li>A note on Scripture is keyed to its verse, and the key is checked against the Scripture we publish. An anchor that is not really that verse is refused.</li>
+      <li>A run that meets something it does not expect stops. It does not guess.</li>
+      <li>Every run writes a review file of what did not match, for a person to read.</li>
+    </ul>
+    <p class="stop"><b>Stops here:</b> a run that meets something it does not expect, and any note keyed to a verse that does not exist.</p>
+  </article>
+
+  <article class="stage" id="stage-2" aria-labelledby="s2">
+    <div class="stage-head">
+      <h3 id="s2">Stage 2 parsing</h3>
+      <p class="gives">Gives <b>Level 2, Verified</b></p>
+    </div>
+    <p class="who">Done by the technicians</p>
+    <p>The parsed text is checked against its source again, word for word, and screened.</p>
+    <ul class="marks">
+      <li>Every quotation is compared with the raw text of its source. At least 90 percent of its words must appear in order, and at least eight in a row exactly. A quotation that fails is removed.</li>
+      <li>We always read the source itself. A tool that summarises a page can miss half of it and still answer, so none is used to verify.</li>
+      <li>In the commentary beside Scripture, only saints of the Orthodox Church speak. Every speaker is checked.</li>
+      <li>A doctrinal screen marks any note that touches a teaching the Church does not hold, or holds differently, such as a literal thousand-year reign, or the Spirit proceeding from the Son. The screen deletes nothing. Every mark goes to clergy.</li>
+      <li>Tests in our repository hold each of these rules, so a later change cannot quietly undo them.</li>
+    </ul>
+    <p class="stop"><b>Stops here:</b> a quotation that does not verify, and a speaker who is not a saint of the Church.</p>
+  </article>
+
+  <article class="stage" id="stage-3" aria-labelledby="s3">
+    <div class="stage-head">
+      <h3 id="s3">Stage 3 editorial review</h3>
+      <p class="gives">Gives <b>Level 3, Editorial clearance</b></p>
+    </div>
+    <p class="who">Done by the editors</p>
+    <p>An editor reads what the checks have left for a person: the review files, the doctrinal marks, and the text itself.</p>
+    <ul class="marks">
+      <li>Where an old text survives in two forms that disagree, the editor frames the difference or drops the passage. Checking the words does not settle which reading is right.</li>
+      <li>No editor settles a disputed question of doctrine. It goes to clergy.</li>
+      <li>Our own words are written plainly, cite what they rest on, and are never presented as Scripture, as the Fathers, or as the teaching of the Church.</li>
+      <li>AI never writes a quotation and is never a source. Where it helps draft our own framing, the draft waits in the review queue like anything else.</li>
+    </ul>
+    <p>Then one of three things happens.</p>
+    <ol class="outcomes">
+      <li><h4>Published</h4><p>Tagged <span class="tag">Editorial review</span> until a priest clears it.</p></li>
+      <li><h4>Sent to clergy</h4><p>It goes on to Stage 4.</p></li>
+      <li><h4>Held</h4><p>It waits, with the reason written down.</p></li>
+    </ol>
+  </article>
+
+  <article class="stage" id="stage-4" aria-labelledby="s4">
+    <div class="stage-head">
+      <h3 id="s4">Stage 4 clergy review</h3>
+      <p class="gives">Gives <b>Level 4, Clergy clearance</b></p>
+    </div>
+    <p class="who">Done by the clergy overseers</p>
+    <p>A priest reads the text as overseer.</p>
+    <ul class="marks">
+      <li>Is it canonical: does it agree with the faith and the canons of the Church, is its saint venerated in the Church, is its service text the Church's own.</li>
+      <li>Is our framing right, word for word.</li>
+      <li>The priest approves it, corrects it, sends it back to any stage, or stops it.</li>
+    </ul>
+    <p class="always"><b>Always sent to clergy:</b> our own words on doctrine, every mark from the doctrinal screen, any disputed question, and every translation of a prayer or a service.</p>
+    <p>Cleared, it is tagged <span class="tag tag-clergy">Reviewed by clergy</span></p>
+  </article>
+</section>
+
+<section id="tags" aria-labelledby="tags-h">
+  <h2 id="tags-h">What a reader sees</h2>
+  <p>Every text a reader sees carries one of these, so the reader always knows how far it has been checked.</p>
+  <dl class="legend">
+    <div>
+      <dt><span class="tag tag-clergy">Reviewed by clergy</span></dt>
+      <dd><p>Cleared at Level 4 by a priest.</p></dd>
+    </div>
+    <div>
+      <dt><span class="tag">Editorial review</span></dt>
+      <dd><p>Cleared at Level 3, and not yet through clergy. A text that does not go to clergy is tagged this way, and the tag stays until a priest clears it.</p></dd>
+    </div>
+    <div>
+      <dt><span class="tag tag-machine">Machine translation</span></dt>
+      <dd><p>A draft in another language, made by machine from the English, which it names so the reader can always reach the source. The tag stays until a language editor and the priest for that language have cleared it.</p></dd>
+    </div>
+    <div>
+      <dt><span class="tag tag-source">Source</span></dt>
+      <dd><p>On every quotation, always: who said it, in which work, where in that work, and in which edition.</p></dd>
+    </div>
+  </dl>
+</section>
+
+<section id="languages" aria-labelledby="languages-h">
+  <h2 id="languages-h">In another language</h2>
+  <p>A text in another language takes the same stages, with two more readers on its way.</p>
+  <ol class="path">
+    <li><span class="n" aria-hidden="true">1</span><p>Parsed and verified in its own language, from its own edition.</p></li>
+    <li><span class="n" aria-hidden="true">2</span><p>The language editor for that language reads it against its source and checks every translation of it.</p></li>
+    <li><span class="n" aria-hidden="true">3</span><p>It goes to the priest for that language: a Romanian text to a Romanian Orthodox priest, a Greek text to a Greek Orthodox priest.</p></li>
+    <li><span class="n" aria-hidden="true">4</span><p>Cleared, it carries the same tags as English.</p></li>
+  </ol>
+  <p>Where a public-domain translation already exists in a language, such as an old Bible, it is used before any machine. A machine translation is only ever a draft, it is always tagged as one, and it never carries Reviewed by clergy.</p>
+  <p>The interface is translated into 21 languages. Where the reviewed translation of a text is not ready yet, the text is shown in its English edition, and the page says so.</p>
+</section>
+
+<section id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions people ask</h2>
+  <div class="qa">
+    <h3>What happens if a text is in another language?</h3>
+    <p>It goes to the language editor for that language, and then to the priest for that language. Until both have cleared it, a translation of it is tagged Machine translation, or the text is shown in English with a note saying so.</p>
+  </div>
+  <div class="qa">
+    <h3>Do you use machine translation?</h3>
+    <p>Only as a draft, and always tagged. A public-domain translation that already exists in the language comes first.</p>
+  </div>
+  <div class="qa">
+    <h3>What if a reader sends us a text in another language?</h3>
+    <p>It takes the same path: its rights first, then the language editor, then the priest for that language.</p>
+  </div>
+  <div class="qa">
+    <h3>Can a priest be an editor?</h3>
+    <p>Yes. A priest who edits holds the overseer role, and their read comes after the editors' and outranks it.</p>
+  </div>
+  <div class="qa">
+    <h3>Who decides whether something is canonical?</h3>
+    <p>Clergy. An editor, a technician, a script or AI never does.</p>
+  </div>
+  <div class="qa">
+    <h3>What if a text does not go to clergy?</h3>
+    <p>It is tagged Editorial review, and it stays tagged until a priest clears it.</p>
+  </div>
+  <div class="qa">
+    <h3>What if two old copies of a text disagree?</h3>
+    <p>The editor frames the difference or drops the passage, and the question goes to clergy.</p>
+  </div>
+  <div class="qa">
+    <h3>What if you get something wrong?</h3>
+    <p>Tell us in our Discord or through the contact form. The text goes back to the stage it failed, the correction ships, and readers whose corrections ship are credited.</p>
+  </div>
+  <div class="qa">
+    <h3>Do you use AI?</h3>
+    <p>AI never writes a quotation, is never a source, and is never presented as the teaching of the Church. It may help draft our own framing, and that draft goes through review like anything else.</p>
+  </div>
+  <div class="qa">
+    <h3>Where is the record kept?</h3>
+    <p>On GitHub. Every text enters the library as a change to our repository, so its history shows what changed, when and why. Our review files carry no dates on purpose: when one changes, the evidence has changed.</p>
+  </div>
+</section>
+
+<section id="platforms" aria-labelledby="platforms-h">
+  <h2 id="platforms-h">Platforms and methods</h2>
+  <p>Everything we use to bring a text in, and every check it meets on the way.</p>
+
+  <div class="group">
+    <h3>Where texts come from</h3>
+    <dl class="plain">
+      <div><dt>CCEL</dt><dd>The Christian Classics Ethereal Library: the Ante-Nicene and Nicene and Post-Nicene Fathers, our main source for the Fathers.</dd></div>
+      <div><dt>New Advent</dt><dd>The same translations, used to check quotations.</dd></div>
+      <div><dt>Internet Archive</dt><dd>The full text of old editions, such as Hapgood's Service Book.</dd></div>
+      <div><dt>eBible.org</dt><dd>Public-domain Bibles.</dd></div>
+      <div><dt>Project Gutenberg, Wikisource, Tertullian.org, Lectionary Central</dt><dd>Further public-domain texts.</dd></div>
+      <div><dt>Wikimedia Commons</dt><dd>Icons and images, each with its rights recorded.</dd></div>
+      <div><dt>OrthodoxWiki and Wikidata</dt><dd>To confirm that a person is venerated as a saint. Never used as text.</dd></div>
+    </dl>
+  </div>
+
+  <div class="group">
+    <h3>Where the work happens</h3>
+    <dl class="plain">
+      <div><dt>GitHub</dt><dd>The library and the code live in one repository. Every change is recorded there with what changed and why, and checks run on every pull request.</dd></div>
+      <div><dt>Our admin desk</dt><dd>Where editors work on the library, the catechism, the patch notes, and what readers send.</dd></div>
+      <div><dt>Supabase</dt><dd>The database behind the site, where what readers send waits for review.</dd></div>
+      <div><dt>Render</dt><dd>Hosts purifyapp.net. A change reaches the site only from our main branch.</dd></div>
+      <div><dt>Discord</dt><dd>Where readers send texts, citations and corrections, and where the editorial team works day to day.</dd></div>
+      <div><dt>The contact form</dt><dd>On the site, for anyone who would rather write to us directly.</dd></div>
+    </dl>
+  </div>
+
+  <div class="group">
+    <h3>The checks, by name</h3>
+    <dl class="plain">
+      <div><dt><code>ingest-*.mjs</code></dt><dd>One parser for each work.</dd></div>
+      <div><dt><code>lemma-verify.mjs</code></dt><dd>Checks each verse key against the Scripture we publish, and writes the review file.</dd></div>
+      <div><dt><code>clean-commentary-footnotes.mjs</code></dt><dd>Takes out the editors' apparatus, dry first.</dd></div>
+      <div><dt><code>audit-florilegium.mjs</code></dt><dd>The word-for-word check: 90 percent in order, and an eight-word anchor.</dd></div>
+      <div><dt><code>audit-author-veneration.mjs</code></dt><dd>Names every speaker, so that anyone who is not a saint of the Church stands out.</dd></div>
+      <div><dt><code>apply-eo-saints-only.mjs</code></dt><dd>Takes out speakers the Church does not venerate.</dd></div>
+      <div><dt><code>audit-doctrinal-flags.mjs</code></dt><dd>The doctrinal screen. It marks, and never deletes.</dd></div>
+      <div><dt><code>audit-icon-rights.mjs</code></dt><dd>The rights record for every icon.</dd></div>
+      <div><dt><code>audit-corpus-coverage.mjs</code></dt><dd>Which books carry commentary, and why the rest cannot yet.</dd></div>
+      <div><dt>The test suite</dt><dd>Holds the rules above, and runs before every release.</dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>These rules bind everyone who works on the library. They are kept in our editorial standards, and a change to them is recorded like any other change to the library.</p>
+  <p class="sig">The Purify Team</p>
+  <p class="date">Revised November 4, 2026</p>
+</footer>
+
+</div>
+<script>
+(function () {
+  var ladder = document.querySelector(".ladder");
+  if (!ladder) return;
+  if (!("IntersectionObserver" in window)) { ladder.classList.add("lit"); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { ladder.classList.add("lit"); io.disconnect(); }
+    });
+  }, { threshold: 0.3 });
+  io.observe(ladder);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purify Sourcing Manual</title>
+<meta name="description" content="The sheet every new member of Purify's editorial team receives: where our texts come from, how each one is cleared, and who decides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:ital,wght@0,400..700;1,400..700&amp;display=swap">
+<style>
+/* Purify's night surface, the app's own: one ink, one light. A team manual: a contents rail on the left, one
+   chapter at a time in a reading column near 66ch, numerals that light up the way a selected thing lights up in
+   the app. The walk-through draws Purify's layers as plain screens. Single theme on purpose, as the app is. */
+:root {
+  color-scheme: dark;
+  --night: #101013;          /* the page, Purify's base */
+  --raised: #1d1d20;         /* labels and the screens' own surface */
+  --screen: #16161a;         /* a drawn screen, one step above the page */
+  --ink: #eaeaec;            /* headings and the lit accent, Purify's near-white */
+  --text: #d3d3d7;           /* reading text */
+  --mute: #a3a3ab;           /* secondary text */
+  --line: rgba(234, 234, 236, 0.13);
+  --line-strong: rgba(234, 234, 236, 0.3);
+  --glow: 0 0 26px rgba(234, 234, 236, 0.44);
+  --display: "Lora", "Noto Serif", Georgia, "Times New Roman", serif;   /* the site's heading face, set bold */
+  --serif: "Lora", "Noto Serif", Georgia, "Times New Roman", serif;
+  --sans: "DM Sans", "Noto Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --measure: 66ch;
+  --bar: 60px;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--night); color: var(--text); -webkit-text-size-adjust: 100%; scrollbar-color: rgba(234, 234, 236, 0.28) var(--night); }
+body {
+  margin: 0; background: var(--night); color: var(--text);
+  font-family: var(--sans); font-size: 17px; line-height: 1.65;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(234, 234, 236, 0.88); color: var(--night); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--night); }
+::-webkit-scrollbar-thumb { background: rgba(234, 234, 236, 0.22); border-radius: 10px; border: 2px solid var(--night); }
+a {
+  color: var(--ink); text-decoration-line: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em; text-decoration-color: rgba(234, 234, 236, 0.38);
+  transition: text-decoration-color 200ms var(--ease), color 200ms var(--ease);
+}
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+strong, b { color: var(--ink); font-weight: 600; }
+p { margin: 0 0 1rem; max-width: var(--measure); }
+img { max-width: 100%; height: auto; display: block; }
+
+.skip { position: absolute; left: 12px; top: -60px; z-index: 40; padding: 0.7rem 1rem; background: var(--ink); color: var(--night); font: 600 0.9375rem/1 var(--sans); text-decoration: none; border-radius: 6px; }
+.skip:focus { top: 10px; }
+
+/* ---------------------------------------------------------------- the bar */
+.bar {
+  position: sticky; top: 0; z-index: 30; height: var(--bar);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 clamp(16px, 4vw, 32px); background: var(--night); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 0.85rem; min-width: 0; min-height: 44px; text-decoration: none; color: var(--ink); }
+.brand .word { font-family: var(--sans); font-weight: 700; font-size: 1.375rem; line-height: 1; letter-spacing: -0.01em; }
+.brand .what { font: 500 0.9375rem/1 var(--sans); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-btn {
+  display: none; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0 0.95rem;
+  font: 500 0.9375rem/1 var(--sans); color: var(--ink);
+  background: var(--raised); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+}
+.menu-btn .bars { position: relative; width: 14px; height: 9px; }
+.menu-btn .bars::before, .menu-btn .bars::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1.5px; background: var(--ink); border-radius: 2px;
+  transition: transform 260ms var(--ease), top 260ms var(--ease);
+}
+.menu-btn .bars::before { top: 0; }
+.menu-btn .bars::after { top: 7.5px; }
+.menu-open .menu-btn .bars::before { top: 3.75px; transform: rotate(45deg); }
+.menu-open .menu-btn .bars::after { top: 3.75px; transform: rotate(-45deg); }
+
+/* ---------------------------------------------------------------- the frame */
+.frame { display: grid; grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }
+.contents {
+  position: sticky; top: var(--bar); min-height: calc(100vh - var(--bar)); max-height: calc(100vh - var(--bar)); overflow-y: auto;
+  padding: 2.25rem 1.25rem 2.5rem clamp(16px, 3vw, 32px); border-right: 1px solid var(--line);
+}
+.contents h2 { font: 500 0.875rem/1.4 var(--sans); color: var(--mute); margin: 0 0 0.75rem; padding-left: 0.25rem; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents a {
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: 0 0.6rem;
+  min-height: 44px; padding: 0.55rem 0.5rem 0.55rem 0.25rem;
+  color: var(--mute); text-decoration: none; font: 500 0.98rem/1.35 var(--sans); border-radius: 6px;
+}
+.contents a .n {
+  font-family: var(--display); font-weight: 700; font-size: 1.125rem; line-height: 1; color: var(--mute);
+  font-variant-numeric: lining-nums tabular-nums; text-align: right;
+  transition: color 320ms var(--ease), text-shadow 600ms var(--ease);
+}
+.contents a:hover, .contents a:hover .n { color: var(--ink); }
+.contents a[aria-current="page"], .contents a[aria-current="page"] .n { color: var(--ink); }
+.contents a[aria-current="page"] .n { text-shadow: var(--glow); }
+
+main { min-width: 0; }
+.column { max-width: 46rem; margin: 0 auto; padding: clamp(40px, 7vw, 88px) clamp(18px, 5vw, 40px) 0; }
+
+/* ---------------------------------------------------------------- a chapter */
+.chapter { scroll-margin-top: calc(var(--bar) + 12px); }
+.js .chapter:not(.is-current) { display: none; }
+.chapter + .chapter { margin-top: 5rem; }
+.js .chapter + .chapter { margin-top: 0; }
+.ch-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.35rem; align-items: start; margin: 0 0 1.75rem; }
+.ch-num { font-family: var(--display); font-weight: 700; font-size: 4.5rem; line-height: 0.86; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; text-shadow: var(--glow); }
+.chapter h1 {
+  font-family: var(--display); font-weight: 700; font-size: 2.25rem; font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 1.12; letter-spacing: -0.015em; color: var(--ink); margin: 0.15rem 0 0; text-wrap: balance;
+}
+.chapter h1:focus { outline: none; }
+.lede { font-size: 1.19rem; line-height: 1.6; color: var(--text); max-width: 60ch; }
+.sec { margin-top: 3.25rem; scroll-margin-top: calc(var(--bar) + 16px); }
+.sec h2 {
+  font-family: var(--serif); font-weight: 700; font-size: 1.5rem; line-height: 1.3; color: var(--ink);
+  margin: 0 0 0.9rem; text-wrap: balance; padding-top: 1.1rem; border-top: 1px solid var(--line);
+}
+.sec h2 .no { font: 600 1.05rem/1 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums; margin-right: 0.7rem; }
+.marks { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; max-width: var(--measure); }
+.marks li { position: relative; padding-left: 1.45rem; }
+.marks li::before { content: ""; position: absolute; left: 0.18rem; top: 0.66em; width: 0.36rem; height: 0.36rem; background: var(--ink); opacity: 0.72; transform: rotate(45deg); }
+
+/* the levels, as a ladder */
+.ladder { list-style: none; margin: 0.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.ladder li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; gap: 0.25rem 1.25rem; align-items: start; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
+.ladder .num { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-height: 0.9; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.ladder h3 { font-family: var(--serif); font-weight: 700; font-size: 1.32rem; line-height: 1.3; color: var(--ink); margin: 0; }
+.ladder p { margin: 0.3rem 0 0; }
+.ladder .shows { padding-top: 0.2rem; text-align: right; }
+.ladder .none { font: 500 0.875rem/1.3 var(--sans); color: var(--mute); white-space: nowrap; }
+
+/* a path of steps */
+.path { list-style: none; margin: 1.25rem 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); }
+.path li { position: relative; border-top: 1px solid var(--line-strong); padding: 1rem 1.1rem 0 0; }
+.path li:not(:last-child)::after { content: ""; position: absolute; top: -5px; right: 0.7rem; width: 9px; height: 9px; border-top: 1px solid var(--ink); border-right: 1px solid var(--ink); transform: rotate(45deg); }
+.path .n { display: block; font-family: var(--display); font-weight: 700; font-size: 1.85rem; line-height: 1; color: var(--ink); margin-bottom: 0.55rem; font-variant-numeric: lining-nums; }
+.path p { font-size: 0.98rem; margin: 0; }
+.path b { display: block; font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.3; margin-bottom: 0.2rem; }
+
+/* labels, as a reader sees them */
+.label {
+  display: inline-flex; align-items: center; padding: 0.5em 0.85em;
+  font: 500 0.8125rem/1 var(--sans); letter-spacing: 0.01em; color: var(--ink);
+  background: var(--raised); border: 1px solid rgba(234, 234, 236, 0.34); border-radius: 999px; white-space: nowrap;
+}
+.label-clergy { border-color: rgba(234, 234, 236, 0.78); box-shadow: 0 0 18px rgba(234, 234, 236, 0.16); }
+.label-machine { border-style: dashed; color: var(--text); }
+.label-source { border-radius: 4px; color: var(--text); }
+.legend { margin: 0.5rem 0 0; border-top: 1px solid var(--line); }
+.legend > div { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0.6rem 1.75rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); align-items: start; }
+.legend dt { padding-top: 0.15rem; }
+.legend dd { margin: 0; }
+.legend dd p:last-child { margin-bottom: 0; }
+
+/* the team */
+.roles { margin: 0.5rem 0 0; border-top: 1px solid var(--line); }
+.roles > div { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0.4rem 1.75rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
+.roles dt { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; line-height: 1.35; color: var(--ink); }
+.roles dd { margin: 0; }
+.roles dd p:last-child { margin-bottom: 0; }
+.roles .office dt { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+
+/* platforms */
+.plain { margin: 0.5rem 0 0; border-top: 1px solid var(--line); }
+.plain > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.25rem 1.75rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
+.plain dt { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.5; color: var(--ink); }
+.plain dd { margin: 0; }
+
+/* questions */
+.qa { padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.qa:first-of-type { margin-top: 1.25rem; }
+.qa h2 { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; line-height: 1.35; color: var(--ink); margin: 0; text-wrap: balance; }
+.qa p { margin: 0.5rem 0 0; }
+
+/* ---------------------------------------------------------------- the walk-through */
+.walk-note { font: 400 1rem/1.6 var(--sans); color: var(--mute); }
+.step { margin-top: 3.5rem; padding-top: 1.35rem; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--bar) + 16px); }
+.step-head { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1.1rem; align-items: start; margin-bottom: 1rem; }
+.step-num { font-family: var(--display); font-weight: 700; font-size: 2.75rem; line-height: 0.85; color: var(--ink); text-shadow: var(--glow); font-variant-numeric: lining-nums tabular-nums; }
+.step-head h2 { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; line-height: 1.25; color: var(--ink); margin: 0; text-wrap: balance; }
+.step-head .stage { display: block; font: 500 0.9375rem/1.4 var(--sans); color: var(--mute); margin-top: 0.3rem; }
+figure { margin: 1.4rem 0 0; }
+figcaption { font: 500 0.875rem/1.5 var(--sans); color: var(--mute); margin-top: 0.65rem; max-width: 60ch; }
+.shot { border-radius: 10px; border: 1px solid var(--line-strong); background: #fff; }
+.shot-phone { max-width: 300px; border-radius: 26px; border: 1px solid var(--line-strong); }
+.pair { display: grid; gap: 1rem; }
+.down { display: flex; justify-content: center; padding: 0.6rem 0; color: var(--mute); }
+.down svg { width: 22px; height: 22px; }
+.down span { font: 500 0.8125rem/1.4 var(--sans); margin-left: 0.5rem; align-self: center; }
+
+.screen { background: var(--screen); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; }
+.screen-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--line); }
+.screen-top .where { font: 500 0.875rem/1.3 var(--sans); color: var(--mute); }
+.screen-body { padding: 1rem 1.1rem 1.2rem; }
+.raw { margin: 0; font: 400 0.8125rem/1.6 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.raw mark, .rec-text mark { background: rgba(234, 234, 236, 0.16); color: var(--ink); border-radius: 3px; padding: 0 0.12em; box-shadow: inset 0 -1px 0 rgba(234, 234, 236, 0.6); }
+.rec { margin: 0; }
+.rec > div { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: 0.1rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.rec dt { font: 500 0.8125rem/1.5 var(--sans); color: var(--mute); padding-top: 0.1rem; }
+.rec dd { margin: 0; font-size: 0.97rem; line-height: 1.5; color: var(--ink); }
+.rec-text { margin: 1rem 0 0; font-family: var(--serif); font-size: 1rem; line-height: 1.65; color: var(--text); }
+.words { margin: 0; font-family: var(--serif); font-size: 1rem; line-height: 1.95; color: var(--text); }
+.words .w { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em; text-decoration-color: rgba(234, 234, 236, 0.42); }
+.result { display: flex; align-items: flex-start; gap: 0.6rem; margin: 1.1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--line); font: 500 0.95rem/1.45 var(--sans); color: var(--ink); }
+.ok { flex: none; width: 20px; height: 20px; margin-top: 0.05rem; color: var(--ink); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.checks li { display: flex; align-items: flex-start; gap: 0.6rem; font: 400 0.97rem/1.5 var(--sans); color: var(--text); }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.15rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.choice { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.95rem; border-radius: 999px; border: 1px solid var(--line-strong); font: 500 0.875rem/1 var(--sans); color: var(--mute); }
+.choice.on { color: var(--night); background: var(--ink); border-color: var(--ink); box-shadow: 0 0 20px rgba(234, 234, 236, 0.28); }
+.decide { font: 400 0.95rem/1.5 var(--sans); color: var(--text); margin: 1rem 0 0; }
+
+/* previous and next */
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 4.5rem 0 0; }
+.pager a { display: grid; gap: 0.35rem; align-content: start; min-height: 72px; padding: 1rem 0 0; border-top: 1px solid var(--line-strong); text-decoration: none; color: var(--ink); }
+.pager .dir { font: 500 0.875rem/1.2 var(--sans); color: var(--mute); }
+.pager .t { font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.35; }
+.pager .t .n { font-family: var(--display); font-weight: 700; margin-right: 0.45rem; }
+.pager .next { text-align: right; grid-column: 2; }
+.pager a:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+
+.end { margin: clamp(72px, 10vw, 120px) 0 0; padding: 2rem 0 clamp(48px, 8vw, 88px); border-top: 1px solid var(--line); }
+.sig { font-family: var(--display); font-weight: 700; font-size: 1.4rem; line-height: 1.2; color: var(--ink); margin: 0 0 0.35rem; }
+.date { font: 500 0.875rem/1.4 var(--sans); color: var(--mute); margin: 0; }
+
+/* the one moment: a chapter settles in and its numeral lights */
+.chapter.enter { animation: settle 460ms var(--ease) both; }
+.chapter.enter .ch-num { animation: light 1200ms var(--ease) both; }
+@keyframes settle { from { opacity: 0.35; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes light { from { text-shadow: 0 0 0 rgba(234, 234, 236, 0); } to { text-shadow: var(--glow); } }
+
+/* ---------------------------------------------------------------- narrower screens */
+@media (max-width: 1023px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .contents { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 1.25rem clamp(16px, 5vw, 40px) 1.5rem; }
+  .js .menu-btn { display: inline-flex; }
+  .js .contents { display: none; position: fixed; top: var(--bar); left: 0; right: 0; bottom: 0; z-index: 25; overflow-y: auto; background: var(--night); border-bottom: 0; padding: 1.25rem clamp(16px, 5vw, 40px) 2.5rem; }
+  .js.menu-open .contents { display: block; animation: drop 280ms var(--ease) both; }
+  .menu-open body { overflow: hidden; }
+  @keyframes drop { from { opacity: 0.4; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 640px) {
+  body { font-size: 16.5px; }
+  .brand .what { font-size: 0.875rem; }
+  .ch-head { gap: 0 1rem; }
+  .ch-num { font-size: 3.6rem; }
+  .ladder li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .ladder .num { font-size: 2.25rem; }
+  .ladder .shows { grid-column: 2; text-align: left; padding-top: 0.55rem; }
+  .roles > div, .legend > div, .plain > div { grid-template-columns: minmax(0, 1fr); }
+  .path { grid-template-columns: minmax(0, 1fr); }
+  .path li { border-top: 0; border-left: 1px solid var(--line-strong); padding: 0.75rem 0 1.4rem 1.25rem; }
+  .path li:last-child { padding-bottom: 0.75rem; }
+  .path li:not(:last-child)::after { display: none; }
+  .path .n { font-size: 1.75rem; margin-bottom: 0.35rem; }
+  .step-head { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0 0.9rem; }
+  .step-num { font-size: 2.3rem; }
+  .rec > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .shot-phone { max-width: 260px; }
+  .pager { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pager .next { grid-column: 1; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter.enter, .chapter.enter .ch-num, .js.menu-open .contents { animation: none; }
+  .menu-btn .bars::before, .menu-btn .bars::after, .contents a .n, a { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 10.3l2.4 2.4 4.9-5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 22 22"><path d="M11 3.5v14M5.5 12l5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#welcome"><span class="word">Purify</span><span class="what">Sourcing Manual</span></a>
+  <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="contents"><span class="bars" aria-hidden="true"></span>Contents</button>
+</header>
+
+<div class="frame">
+  <nav class="contents" id="contents" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#welcome"><span class="n">1</span><span>Welcome to the team</span></a></li>
+      <li><a href="#walk"><span class="n">2</span><span>One text, step by step</span></a></li>
+      <li><a href="#sources"><span class="n">3</span><span>Where our texts come from</span></a></li>
+      <li><a href="#levels"><span class="n">4</span><span>The five levels</span></a></li>
+      <li><a href="#roles"><span class="n">5</span><span>Your role</span></a></li>
+      <li><a href="#clergy"><span class="n">6</span><span>Clergy oversight</span></a></li>
+      <li><a href="#languages"><span class="n">7</span><span>Other languages</span></a></li>
+      <li><a href="#labels"><span class="n">8</span><span>What a reader sees</span></a></li>
+      <li><a href="#record"><span class="n">9</span><span>The record and corrections</span></a></li>
+      <li><a href="#platforms"><span class="n">10</span><span>Platforms we use</span></a></li>
+      <li><a href="#questions"><span class="n">11</span><span>Questions</span></a></li>
+    </ol>
+  </nav>
+
+  <main id="main" tabindex="-1">
+  <div class="column">
+
+  <!-- 1 -->
+  <article class="chapter" id="welcome" aria-labelledby="h-welcome">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">1</span><h1 id="h-welcome" tabindex="-1">Welcome to the editorial team</h1></header>
+    <p class="lede">You are joining the team that builds Purify's library: the Orthodox Church's own words, the Scriptures, the Fathers, the services and the lives of the saints. We gather that library from published sources, check every text against its source, and leave the question of what the Church teaches to her clergy. This sheet is how we work.</p>
+
+    <section class="sec" id="welcome-1" aria-labelledby="h-welcome-1">
+      <h2 id="h-welcome-1"><span class="no">1.1</span>What we hold to</h2>
+      <ul class="marks">
+        <li><b>Rights first.</b> Every text is in the public domain, or used with its author's permission.</li>
+        <li><b>The source's own words.</b> Every quotation is checked word for word against its source, and cited.</li>
+        <li><b>Clergy decide doctrine.</b> Whether a text is canonical is decided by priests, never by an editor or by software.</li>
+        <li><b>One path for every language.</b> A text in any language takes the same stages, with a language editor and a priest for that language.</li>
+        <li><b>A permanent record.</b> Every change to the library is recorded, with what changed and why.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="welcome-2" aria-labelledby="h-welcome-2">
+      <h2 id="h-welcome-2"><span class="no">1.2</span>The system in one line</h2>
+      <p>Every text climbs five levels, one stage at a time, and only a text at Level 3 or above reaches a reader.</p>
+      <ol class="path" style="--steps:5">
+        <li><span class="n" aria-hidden="true">0</span><p><b>Received</b>Its rights are confirmed.</p></li>
+        <li><span class="n" aria-hidden="true">1</span><p><b>Parsed</b>Taken from its source.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><p><b>Verified</b>Checked against it, word for word.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><p><b>Editorial clearance</b>Read and cleared by an editor.</p></li>
+        <li><span class="n" aria-hidden="true">4</span><p><b>Clergy clearance</b>Found canonical by a priest.</p></li>
+      </ol>
+    </section>
+
+    <section class="sec" id="welcome-3" aria-labelledby="h-welcome-3">
+      <h2 id="h-welcome-3"><span class="no">1.3</span>Start here</h2>
+      <p>Chapter 2 takes one real prayer from archive.org to a reader's screen, step by step. Read it first; the rest of this sheet is the detail behind each step.</p>
+    </section>
+
+    <nav class="pager" aria-label="Next chapter">
+      <a class="next" href="#walk"><span class="dir">Next</span><span class="t"><span class="n">2</span>One text, step by step</span></a>
+    </nav>
+  </article>
+
+  <!-- 2 -->
+  <article class="chapter" id="walk" aria-labelledby="h-walk">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">2</span><h1 id="h-walk" tabindex="-1">One text, step by step</h1></header>
+    <p class="lede">This is one prayer, the one said before receiving Communion, taken from a book scanned in 1906 all the way to a reader's phone.</p>
+    <p class="walk-note">The archive.org page, the parse, the check and the published page are real. The editor's and the priest's screens are drawn to show what each of them sees.</p>
+
+    <section class="step" id="walk-1" aria-labelledby="h-walk-1">
+      <div class="step-head"><span class="step-num" aria-hidden="true">1</span><h2 id="h-walk-1">Find it at its source<span class="stage">Stage 0, intake</span></h2></div>
+      <p>Every text starts in a published edition. This prayer is in Isabel Hapgood's Service Book of the Orthodox Church, printed in Boston in 1906, scanned by Cornell University Library and kept on archive.org. The book is in the public domain, so its rights are clear.</p>
+      <figure>
+        <div class="pair">
+          <img class="shot" src="archive-575.jpg" width="1920" height="1290" alt="The Internet Archive page for Hapgood's Service Book, open at page 575, with the words in very truth the Christ highlighted in the prayer.">
+          <img class="shot" src="archive-575-page.jpg" width="1200" height="864" alt="Page 575 of the Service Book: the end of prayer V and all of prayer VI, which begins I believe, O Lord, and I confess.">
+        </div>
+        <figcaption>archive.org, page 575 of the Service Book. The prayer is number VI on the page.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="walk-2" aria-labelledby="h-walk-2">
+      <div class="step-head"><span class="step-num" aria-hidden="true">2</span><h2 id="h-walk-2">Level 1, parsed<span class="stage">Stage 1 parsing</span></h2></div>
+      <p>The words are taken off the scan and set into Purify's first layer, with everything a reader needs to find them again: the book, the translator, the year and the page. Breaks from the printed page are joined. Nothing is retyped.</p>
+      <figure>
+        <div class="screen">
+          <div class="screen-top"><span class="where">The scan's text, as archive.org gives it</span></div>
+          <div class="screen-body"><pre class="raw">VI.
+
+I  believe,  O  Lord,  and  I  confess,  that  thou  art  in  very  truth  the  Christ,
+the  Son  of  the  living  God,  who  didst  come  into  the  world  to  save  <mark>sin-</mark>
+<mark>ners</mark>, of  whom  I  am  chief.  And  I  believe  that  this  is,  of  a  truth,  thine
+all-pure  Body,  and  that  this  is  thine  own  precious  Blood.  Wherefore,
+I  beseech  thee,  have  mercy  upon  me,  and  forgive  my  transgressions,
+whether  voluntary  or  involuntary ;  whether  of  word  or  of  deed ;  whether
+committed  with  knowledge  or  in  ignorance.  And  vouchsafe  that  I
+may  partake  without  condemnation  of  thine  all-pure  Mysteries,  unto
+the  remission  of  my  sins,  and  unto  life  eternal.   Amen.</pre></div>
+        </div>
+        <div class="down" aria-hidden="true"><svg><use href="#i-down"/></svg><span>Taken into Purify</span></div>
+        <div class="screen">
+          <div class="screen-top"><span class="where">Purify, first layer</span><span class="label">Level 1, Parsed</span></div>
+          <div class="screen-body">
+            <dl class="rec">
+              <div><dt>Prayer</dt><dd>Before receiving the Holy Mysteries</dd></div>
+              <div><dt>Part of</dt><dd>Prayers before Communion, number VI</dd></div>
+              <div><dt>Book</dt><dd>Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church</dd></div>
+              <div><dt>Translator</dt><dd>Isabel Florence Hapgood</dd></div>
+              <div><dt>Published</dt><dd>Houghton Mifflin, Boston, 1906</dd></div>
+              <div><dt>Page</dt><dd>575</dd></div>
+              <div><dt>Source</dt><dd>archive.org, the Cornell University Library scan</dd></div>
+            </dl>
+            <p class="rec-text">I believe, O Lord, and I confess, that thou art in very truth the Christ, the Son of the living God, who didst come into the world to save <mark>sinners</mark>, of whom I am chief. And I believe that this is, of a truth, thine all-pure Body, and that this is thine own precious Blood. Wherefore, I beseech thee, have mercy upon me, and forgive my transgressions, whether voluntary or involuntary; whether of word or of deed; whether committed with knowledge or in ignorance. And vouchsafe that I may partake without condemnation of thine all-pure Mysteries, unto the remission of my sins, and unto life eternal. Amen.</p>
+          </div>
+        </div>
+        <figcaption>The word broken across two lines on the printed page, sin- and ners, is joined, because the book prints sinners whole elsewhere.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="walk-3" aria-labelledby="h-walk-3">
+      <div class="step-head"><span class="step-num" aria-hidden="true">3</span><h2 id="h-walk-3">Level 2, verified<span class="stage">Stage 2 parsing</span></h2></div>
+      <p>The parsed prayer is checked against the scan, word by word. Every word has to be there, in the same order, or the text does not move on.</p>
+      <figure>
+        <div class="screen">
+          <div class="screen-top"><span class="where">Checked against the scan</span><span class="label">Level 2, Verified</span></div>
+          <div class="screen-body">
+            <p class="words"><span class="w">I</span> <span class="w">believe,</span> <span class="w">O</span> <span class="w">Lord,</span> <span class="w">and</span> <span class="w">I</span> <span class="w">confess,</span> <span class="w">that</span> <span class="w">thou</span> <span class="w">art</span> <span class="w">in</span> <span class="w">very</span> <span class="w">truth</span> <span class="w">the</span> <span class="w">Christ,</span> <span class="w">the</span> <span class="w">Son</span> <span class="w">of</span> <span class="w">the</span> <span class="w">living</span> <span class="w">God,</span> <span class="w">who</span> <span class="w">didst</span> <span class="w">come</span> <span class="w">into</span> <span class="w">the</span> <span class="w">world</span> <span class="w">to</span> <span class="w">save</span> <span class="w">sinners,</span> <span class="w">of</span> <span class="w">whom</span> <span class="w">I</span> <span class="w">am</span> <span class="w">chief.</span> <span class="w">And</span> <span class="w">I</span> <span class="w">believe</span> <span class="w">that</span> <span class="w">this</span> <span class="w">is,</span> <span class="w">of</span> <span class="w">a</span> <span class="w">truth,</span> <span class="w">thine</span> <span class="w">all-pure</span> <span class="w">Body,</span> <span class="w">and</span> <span class="w">that</span> <span class="w">this</span> <span class="w">is</span> <span class="w">thine</span> <span class="w">own</span> <span class="w">precious</span> <span class="w">Blood.</span> <span class="w">Wherefore,</span> <span class="w">I</span> <span class="w">beseech</span> <span class="w">thee,</span> <span class="w">have</span> <span class="w">mercy</span> <span class="w">upon</span> <span class="w">me,</span> <span class="w">and</span> <span class="w">forgive</span> <span class="w">my</span> <span class="w">transgressions,</span> <span class="w">whether</span> <span class="w">voluntary</span> <span class="w">or</span> <span class="w">involuntary;</span> <span class="w">whether</span> <span class="w">of</span> <span class="w">word</span> <span class="w">or</span> <span class="w">of</span> <span class="w">deed;</span> <span class="w">whether</span> <span class="w">committed</span> <span class="w">with</span> <span class="w">knowledge</span> <span class="w">or</span> <span class="w">in</span> <span class="w">ignorance.</span> <span class="w">And</span> <span class="w">vouchsafe</span> <span class="w">that</span> <span class="w">I</span> <span class="w">may</span> <span class="w">partake</span> <span class="w">without</span> <span class="w">condemnation</span> <span class="w">of</span> <span class="w">thine</span> <span class="w">all-pure</span> <span class="w">Mysteries,</span> <span class="w">unto</span> <span class="w">the</span> <span class="w">remission</span> <span class="w">of</span> <span class="w">my</span> <span class="w">sins,</span> <span class="w">and</span> <span class="w">unto</span> <span class="w">life</span> <span class="w">eternal.</span> <span class="w">Amen.</span></p>
+            <p class="result"><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>107 of 107 words match the scan, in the same order. Hapgood's spelling and punctuation are kept as she printed them.</span></p>
+          </div>
+        </div>
+        <figcaption>Each underlined word was found in the scan, in its place.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="walk-4" aria-labelledby="h-walk-4">
+      <div class="step-head"><span class="step-num" aria-hidden="true">4</span><h2 id="h-walk-4">Level 3, editorial clearance<span class="stage">Stage 3, editorial review</span></h2></div>
+      <p>An editor reads the prayer whole, with what Stages 1 and 2 found. A prayer always goes on to clergy, so the editor clears it and sends it on.</p>
+      <figure>
+        <div class="screen">
+          <div class="screen-top"><span class="where">The editor's read</span><span class="label">Level 3, Editorial clearance</span></div>
+          <div class="screen-body">
+            <ul class="checks">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>Matches its source: 107 of 107 words.</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>One break joined, sin-ners to sinners, as the book prints it elsewhere.</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>Book, translator, year and page all on record.</span></li>
+            </ul>
+            <p class="decide">A prayer, so it goes to clergy.</p>
+            <div class="choices" role="img" aria-label="The editor's choice: Send to clergy"><span class="choice">Publish</span><span class="choice on">Send to clergy</span><span class="choice">Hold</span></div>
+          </div>
+        </div>
+        <figcaption>Illustration of the editor's screen.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="walk-5" aria-labelledby="h-walk-5">
+      <div class="step-head"><span class="step-num" aria-hidden="true">5</span><h2 id="h-walk-5">Level 4, clergy clearance<span class="stage">Stage 4, clergy review</span></h2></div>
+      <p>A priest reads it as overseer. Is this the Church's own prayer, and is it rightly given? When the priest clears it, it carries the label Reviewed by clergy.</p>
+      <figure>
+        <div class="screen">
+          <div class="screen-top"><span class="where">The overseer's read</span><span class="label label-clergy">Reviewed by clergy</span></div>
+          <div class="screen-body">
+            <ul class="checks">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>The Church's own prayer before Communion.</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-ok"/></svg><span>Rightly given, word for word.</span></li>
+            </ul>
+            <div class="choices" role="img" aria-label="The priest's choice: Clear"><span class="choice on">Clear</span><span class="choice">Correct</span><span class="choice">Send back</span></div>
+          </div>
+        </div>
+        <figcaption>Illustration of the priest's screen.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="walk-6" aria-labelledby="h-walk-6">
+      <div class="step-head"><span class="step-num" aria-hidden="true">6</span><h2 id="h-walk-6">Published<span class="stage">The reader's screen</span></h2></div>
+      <p>The prayer reaches readers on Purify, word for word as Hapgood printed it in 1906.</p>
+      <figure>
+        <img class="shot-phone" src="purify-prayer.jpg" width="780" height="1688" alt="The prayer on purifyapp.net on a phone, under the title Before receiving the Holy Mysteries.">
+        <figcaption>purifyapp.net, the prayer as readers see it.</figcaption>
+      </figure>
+      <p style="margin-top:1.5rem">That is the whole path. Every text in the library takes it.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#welcome"><span class="dir">Previous</span><span class="t"><span class="n">1</span>Welcome to the team</span></a>
+      <a class="next" href="#sources"><span class="dir">Next</span><span class="t"><span class="n">3</span>Where our texts come from</span></a>
+    </nav>
+  </article>
+
+  <!-- 3 -->
+  <article class="chapter" id="sources" aria-labelledby="h-sources">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">3</span><h1 id="h-sources" tabindex="-1">Where our texts come from</h1></header>
+    <p class="lede">Before a text comes in, we know where it comes from and that we may publish it.</p>
+
+    <section class="sec" id="sources-1" aria-labelledby="h-sources-1">
+      <h2 id="h-sources-1"><span class="no">3.1</span>Published editions</h2>
+      <p>The Fathers in the great nineteenth-century English translations, the service books of the Church, public-domain Bibles, and the lives of the saints.</p>
+    </section>
+    <section class="sec" id="sources-2" aria-labelledby="h-sources-2">
+      <h2 id="h-sources-2"><span class="no">3.2</span>Readers and contributors</h2>
+      <p>Readers send us texts, citations and corrections through our Discord and the contact form on the site. A contributor's own work, such as a study, comes in only with their permission on record.</p>
+    </section>
+    <section class="sec" id="sources-3" aria-labelledby="h-sources-3">
+      <h2 id="h-sources-3"><span class="no">3.3</span>What we accept</h2>
+      <p>A text in the public domain, or a work its author has given us permission to publish. For English translations, we use only those published before 1929.</p>
+    </section>
+    <section class="sec" id="sources-4" aria-labelledby="h-sources-4">
+      <h2 id="h-sources-4"><span class="no">3.4</span>What we turn away</h2>
+      <ul class="marks">
+        <li>A modern translation of an ancient text, however old the original. The translation's words belong to its translator.</li>
+        <li>Anything typed from memory, and any paraphrase presented as a quotation.</li>
+        <li>Anything written by AI and presented as a source. AI is never a source.</li>
+        <li>An image whose rights are not on record.</li>
+      </ul>
+    </section>
+    <section class="sec" id="sources-5" aria-labelledby="h-sources-5">
+      <h2 id="h-sources-5"><span class="no">3.5</span>Our own words</h2>
+      <p>Where we write, in the lives of the saints and in the notes that frame a text, our words rest on these same sources, pass the same review, and are never presented as the teaching of the Church.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#walk"><span class="dir">Previous</span><span class="t"><span class="n">2</span>One text, step by step</span></a>
+      <a class="next" href="#levels"><span class="dir">Next</span><span class="t"><span class="n">4</span>The five levels</span></a>
+    </nav>
+  </article>
+
+  <!-- 4 -->
+  <article class="chapter" id="levels" aria-labelledby="h-levels">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">4</span><h1 id="h-levels" tabindex="-1">The five levels</h1></header>
+    <p class="lede">A stage is the work done to a text. A level is what the text holds once that work is done. Each text climbs the levels in order, and only a text at Level 3 or above is published.</p>
+
+    <section class="sec" id="levels-1" aria-labelledby="h-levels-1">
+      <h2 id="h-levels-1"><span class="no">4.1</span>The levels</h2>
+      <ol class="ladder">
+        <li><span class="num" aria-hidden="true">0</span><div><h3>Received</h3><p>It has come to us, and its rights are confirmed before anything else is done to it.</p></div><div class="shows"><span class="none">Not published</span></div></li>
+        <li><span class="num" aria-hidden="true">1</span><div><h3>Parsed</h3><p>Taken from its published edition and set where it belongs.</p></div><div class="shows"><span class="none">Not published</span></div></li>
+        <li><span class="num" aria-hidden="true">2</span><div><h3>Verified</h3><p>Checked word for word against its source, and screened.</p></div><div class="shows"><span class="none">Not published</span></div></li>
+        <li><span class="num" aria-hidden="true">3</span><div><h3>Editorial clearance</h3><p>An editor has read it and cleared it for publication.</p></div><div class="shows"><span class="label">Editorial review</span></div></li>
+        <li><span class="num" aria-hidden="true">4</span><div><h3>Clergy clearance</h3><p>A priest has read it as overseer and found it canonical.</p></div><div class="shows"><span class="label label-clergy">Reviewed by clergy</span></div></li>
+      </ol>
+    </section>
+    <section class="sec" id="levels-2" aria-labelledby="h-levels-2">
+      <h2 id="h-levels-2"><span class="no">4.2</span>Stage 1 parsing</h2>
+      <p>The text is taken directly from its published edition, structured, and set where it belongs: its verse, its feast, its saint. Nothing is retyped by hand.</p>
+    </section>
+    <section class="sec" id="levels-3" aria-labelledby="h-levels-3">
+      <h2 id="h-levels-3"><span class="no">4.3</span>Stage 2 parsing</h2>
+      <p>The text is checked word for word against its source, and screened for who speaks in it and what it teaches. Anything that does not match its source is removed.</p>
+    </section>
+    <section class="sec" id="levels-4" aria-labelledby="h-levels-4">
+      <h2 id="h-levels-4"><span class="no">4.4</span>Stage 3, editorial review</h2>
+      <p>An editor reads the text and decides one of three things: publish it, hold it, or send it to clergy. A published text that has not been through clergy is labeled Editorial review.</p>
+    </section>
+    <section class="sec" id="levels-5" aria-labelledby="h-levels-5">
+      <h2 id="h-levels-5"><span class="no">4.5</span>Stage 4, clergy review</h2>
+      <p>A priest reads the text as overseer and decides whether it is canonical. Chapter 6 sets out what clergy decide.</p>
+    </section>
+    <section class="sec" id="levels-6" aria-labelledby="h-levels-6">
+      <h2 id="h-levels-6"><span class="no">4.6</span>When a text fails a stage</h2>
+      <p>It goes back to the stage it failed, or it leaves the library. Nothing skips a stage.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#sources"><span class="dir">Previous</span><span class="t"><span class="n">3</span>Where our texts come from</span></a>
+      <a class="next" href="#roles"><span class="dir">Next</span><span class="t"><span class="n">5</span>Your role</span></a>
+    </nav>
+  </article>
+
+  <!-- 5 -->
+  <article class="chapter" id="roles" aria-labelledby="h-roles">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">5</span><h1 id="h-roles" tabindex="-1">Your role</h1></header>
+    <p class="lede">You will work in one of four roles, under one General Overseer. One person may hold more than one role, and a priest may hold any of them.</p>
+
+    <section class="sec" id="roles-1" aria-labelledby="h-roles-1">
+      <h2 id="h-roles-1"><span class="no">5.1</span>The roles</h2>
+      <dl class="roles">
+        <div><dt>Technicians</dt><dd><p>Run Stages 1 and 2. They bring each text in from its source and check it against that source. They never decide a question of doctrine.</p></dd></div>
+        <div><dt>Editors</dt><dd><p>Run Stage 3. They read each text and decide whether it is published, held, or sent to clergy. They write our own words, which are never presented as the teaching of the Church.</p></dd></div>
+        <div><dt>Language editors</dt><dd><p>One for each language. They check every text and every translation in their language against its source, and pass it to the priest for that language.</p></dd></div>
+        <div><dt>Clergy overseers</dt><dd><p>Orthodox priests. They run Stage 4 and decide whether a text is canonical. A priest may also serve as an editor, and a priest who does holds the overseer role: their read comes last, and it outranks the editors'.</p></dd></div>
+        <div class="office"><dt>The General Overseer</dt><dd><p>Always clergy. Holds the last word on the library as a whole, and settles anything the clergy overseers have not agreed on.</p></dd></div>
+      </dl>
+    </section>
+    <section class="sec" id="roles-2" aria-labelledby="h-roles-2">
+      <h2 id="h-roles-2"><span class="no">5.2</span>When roles disagree</h2>
+      <p>Clergy decide, and the General Overseer has the last word.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#levels"><span class="dir">Previous</span><span class="t"><span class="n">4</span>The five levels</span></a>
+      <a class="next" href="#clergy"><span class="dir">Next</span><span class="t"><span class="n">6</span>Clergy oversight</span></a>
+    </nav>
+  </article>
+
+  <!-- 6 -->
+  <article class="chapter" id="clergy" aria-labelledby="h-clergy">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">6</span><h1 id="h-clergy" tabindex="-1">Clergy oversight</h1></header>
+    <p class="lede">What the Church teaches is for her clergy to say. On Purify that question is answered by priests, never by an editor, a technician, or software.</p>
+
+    <section class="sec" id="clergy-1" aria-labelledby="h-clergy-1">
+      <h2 id="h-clergy-1"><span class="no">6.1</span>What clergy decide</h2>
+      <ul class="marks">
+        <li>Whether a text agrees with the faith and the canons of the Church.</li>
+        <li>Whether a saint is venerated in the Church.</li>
+        <li>Whether a service text is the Church's own.</li>
+        <li>Whether our own framing of a text says it rightly.</li>
+      </ul>
+    </section>
+    <section class="sec" id="clergy-2" aria-labelledby="h-clergy-2">
+      <h2 id="h-clergy-2"><span class="no">6.2</span>What always goes to clergy</h2>
+      <ul class="marks">
+        <li>Our own words on doctrine.</li>
+        <li>Any text the screening marks as touching a contested teaching.</li>
+        <li>Any disputed question.</li>
+        <li>Every translation of a prayer or a service.</li>
+      </ul>
+    </section>
+    <section class="sec" id="clergy-3" aria-labelledby="h-clergy-3">
+      <h2 id="h-clergy-3"><span class="no">6.3</span>What a priest may do</h2>
+      <p>Approve a text, correct it, send it back to any stage, or stop it. Nothing a priest turns down is published.</p>
+    </section>
+    <section class="sec" id="clergy-4" aria-labelledby="h-clergy-4">
+      <h2 id="h-clergy-4"><span class="no">6.4</span>When a text does not go to clergy</h2>
+      <p>It is labeled <span class="label">Editorial review</span>, and the label stays until a priest clears it.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#roles"><span class="dir">Previous</span><span class="t"><span class="n">5</span>Your role</span></a>
+      <a class="next" href="#languages"><span class="dir">Next</span><span class="t"><span class="n">7</span>Other languages</span></a>
+    </nav>
+  </article>
+
+  <!-- 7 -->
+  <article class="chapter" id="languages" aria-labelledby="h-languages">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">7</span><h1 id="h-languages" tabindex="-1">Other languages</h1></header>
+    <p class="lede">A text in another language takes the same path, with two more readers on its way.</p>
+
+    <section class="sec" id="languages-1" aria-labelledby="h-languages-1">
+      <h2 id="h-languages-1"><span class="no">7.1</span>The path</h2>
+      <ol class="path">
+        <li><span class="n" aria-hidden="true">1</span><p>Parsed and verified in its own language, from its own edition.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><p>The language editor for that language checks it, and every translation of it, against its source.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><p>It goes to the priest for that language: a Romanian text to a Romanian Orthodox priest, a Greek text to a Greek Orthodox priest.</p></li>
+        <li><span class="n" aria-hidden="true">4</span><p>Cleared, it carries the same labels as English.</p></li>
+      </ol>
+    </section>
+    <section class="sec" id="languages-2" aria-labelledby="h-languages-2">
+      <h2 id="h-languages-2"><span class="no">7.2</span>Translations</h2>
+      <p>Where a published public-domain translation already exists in a language, such as an old Bible, it comes first. A machine translation is only ever a draft: it is always labeled as one, and it never carries Reviewed by clergy.</p>
+    </section>
+    <section class="sec" id="languages-3" aria-labelledby="h-languages-3">
+      <h2 id="h-languages-3"><span class="no">7.3</span>Until a translation is ready</h2>
+      <p>The reader sees the text in its English edition, and the page says so.</p>
+    </section>
+    <section class="sec" id="languages-4" aria-labelledby="h-languages-4">
+      <h2 id="h-languages-4"><span class="no">7.4</span>A complete language</h2>
+      <p>We count a language as complete when the Bible, the prayers, and the saints and their works are all there in it. The interface is already translated into 21 languages.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#clergy"><span class="dir">Previous</span><span class="t"><span class="n">6</span>Clergy oversight</span></a>
+      <a class="next" href="#labels"><span class="dir">Next</span><span class="t"><span class="n">8</span>What a reader sees</span></a>
+    </nav>
+  </article>
+
+  <!-- 8 -->
+  <article class="chapter" id="labels" aria-labelledby="h-labels">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">8</span><h1 id="h-labels" tabindex="-1">What a reader sees</h1></header>
+    <p class="lede">Every text carries a label that says how far it has been checked.</p>
+
+    <section class="sec" id="labels-1" aria-labelledby="h-labels-1">
+      <h2 id="h-labels-1"><span class="no">8.1</span>The labels</h2>
+      <dl class="legend">
+        <div><dt><span class="label label-clergy">Reviewed by clergy</span></dt><dd><p>Cleared by a priest, at Level 4.</p></dd></div>
+        <div><dt><span class="label">Editorial review</span></dt><dd><p>Cleared by an editor at Level 3, and not yet through clergy.</p></dd></div>
+        <div><dt><span class="label label-machine">Machine translation</span></dt><dd><p>A draft translation made by machine. It names the text it came from, so the reader can always reach the source.</p></dd></div>
+        <div><dt><span class="label label-source">Source</span></dt><dd><p>On every quotation: who said it, in which work, where in that work, and in which edition.</p></dd></div>
+      </dl>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#languages"><span class="dir">Previous</span><span class="t"><span class="n">7</span>Other languages</span></a>
+      <a class="next" href="#record"><span class="dir">Next</span><span class="t"><span class="n">9</span>The record and corrections</span></a>
+    </nav>
+  </article>
+
+  <!-- 9 -->
+  <article class="chapter" id="record" aria-labelledby="h-record">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">9</span><h1 id="h-record" tabindex="-1">The record and corrections</h1></header>
+    <p class="lede">A library that asks to be trusted has to show its work.</p>
+
+    <section class="sec" id="record-1" aria-labelledby="h-record-1">
+      <h2 id="h-record-1"><span class="no">9.1</span>Every change is recorded</h2>
+      <p>The library lives on GitHub. Every text enters it as a recorded change, so its history shows what changed, when, and why, and that history is kept.</p>
+    </section>
+    <section class="sec" id="record-2" aria-labelledby="h-record-2">
+      <h2 id="h-record-2"><span class="no">9.2</span>Corrections</h2>
+      <p>Readers tell us through our Discord or the contact form. The text goes back to the stage it failed, the correction is published, and readers whose corrections are published are credited.</p>
+    </section>
+    <section class="sec" id="record-3" aria-labelledby="h-record-3">
+      <h2 id="h-record-3"><span class="no">9.3</span>The standards</h2>
+      <p>These rules are kept in writing, bind everyone who works on the library, and change only on the record.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#labels"><span class="dir">Previous</span><span class="t"><span class="n">8</span>What a reader sees</span></a>
+      <a class="next" href="#platforms"><span class="dir">Next</span><span class="t"><span class="n">10</span>Platforms we use</span></a>
+    </nav>
+  </article>
+
+  <!-- 10 -->
+  <article class="chapter" id="platforms" aria-labelledby="h-platforms">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">10</span><h1 id="h-platforms" tabindex="-1">Platforms we use</h1></header>
+    <p class="lede">The places our texts come from, and the tools the team works in.</p>
+
+    <section class="sec" id="platforms-1" aria-labelledby="h-platforms-1">
+      <h2 id="h-platforms-1"><span class="no">10.1</span>Where texts come from</h2>
+      <dl class="plain">
+        <div><dt>Internet Archive</dt><dd>archive.org: the full text and scans of old editions, such as Hapgood's Service Book.</dd></div>
+        <div><dt>CCEL</dt><dd>The Christian Classics Ethereal Library, our main source for the Fathers.</dd></div>
+        <div><dt>New Advent</dt><dd>The same translations of the Fathers, used to check quotations.</dd></div>
+        <div><dt>eBible.org</dt><dd>Public-domain Bibles.</dd></div>
+        <div><dt>Project Gutenberg and Wikisource</dt><dd>Further public-domain texts.</dd></div>
+        <div><dt>Wikimedia Commons</dt><dd>Icons and images, each with its rights on record.</dd></div>
+        <div><dt>OrthodoxWiki and Wikidata</dt><dd>To confirm that a person is venerated as a saint. Never used as text.</dd></div>
+      </dl>
+    </section>
+    <section class="sec" id="platforms-2" aria-labelledby="h-platforms-2">
+      <h2 id="h-platforms-2"><span class="no">10.2</span>Where the work happens</h2>
+      <dl class="plain">
+        <div><dt>GitHub</dt><dd>Where the library and its record live.</dd></div>
+        <div><dt>Purify's admin desk</dt><dd>Where editors work on the library and on what readers send.</dd></div>
+        <div><dt>Supabase</dt><dd>The database behind the site.</dd></div>
+        <div><dt>Render</dt><dd>Hosts purifyapp.net.</dd></div>
+        <div><dt>Discord</dt><dd>Where readers send texts, citations and corrections, and where the editorial team works day to day.</dd></div>
+        <div><dt>The contact form</dt><dd>On the site, for anyone who would rather write to us directly.</dd></div>
+      </dl>
+    </section>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#record"><span class="dir">Previous</span><span class="t"><span class="n">9</span>The record and corrections</span></a>
+      <a class="next" href="#questions"><span class="dir">Next</span><span class="t"><span class="n">11</span>Questions</span></a>
+    </nav>
+  </article>
+
+  <!-- 11 -->
+  <article class="chapter" id="questions" aria-labelledby="h-questions">
+    <header class="ch-head"><span class="ch-num" aria-hidden="true">11</span><h1 id="h-questions" tabindex="-1">Questions</h1></header>
+    <p class="lede">What new members, and people who ask about Purify, most often want to know.</p>
+
+    <div class="qa"><h2>Where does your content come from?</h2><p>From published editions in the public domain, and from contributors who have given us permission. Chapter 3 sets them out.</p></div>
+    <div class="qa"><h2>Does any of it depend on a publisher's license?</h2><p>No. Every text is in the public domain, or used with its author's permission.</p></div>
+    <div class="qa"><h2>Who decides whether something is canonical?</h2><p>Clergy. An editor, a technician or software never does.</p></div>
+    <div class="qa"><h2>Can a priest be an editor?</h2><p>Yes. A priest who edits holds the overseer role, and their read outranks the editors'.</p></div>
+    <div class="qa"><h2>What if a text never goes to clergy?</h2><p>It is labeled Editorial review until a priest clears it.</p></div>
+    <div class="qa"><h2>What happens if a text is in another language?</h2><p>It goes to the language editor for that language, then to the priest for that language. Until both have cleared it, any translation of it is labeled.</p></div>
+    <div class="qa"><h2>Do you use machine translation?</h2><p>Only as a draft, and always labeled.</p></div>
+    <div class="qa"><h2>Do you use AI?</h2><p>AI never writes a quotation, is never a source, and is never presented as the teaching of the Church. It may help draft our own framing, and that draft goes through review like anything else.</p></div>
+    <div class="qa"><h2>What happens when we get something wrong?</h2><p>A reader tells us, the text goes back to the stage it failed, and the correction is published and credited.</p></div>
+    <div class="qa"><h2>Can the system grow?</h2><p>Yes. Every text and every language takes the same stages. A new language needs a language editor and a priest for that language, and a new source needs its rights confirmed. Nothing else changes.</p></div>
+
+    <nav class="pager" aria-label="Chapters">
+      <a class="prev" href="#platforms"><span class="dir">Previous</span><span class="t"><span class="n">10</span>Platforms we use</span></a>
+      <a class="next" href="#welcome"><span class="dir">Back to the start</span><span class="t"><span class="n">1</span>Welcome to the team</span></a>
+    </nav>
+  </article>
+
+  <footer class="end">
+    <p class="sig">The Purify Team</p>
+    <p class="date">Revised November 4, 2026</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add("js");
+  var chapters = Array.prototype.slice.call(document.querySelectorAll(".chapter"));
+  var links = Array.prototype.slice.call(document.querySelectorAll(".contents a"));
+  var btn = document.getElementById("menu-btn");
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function setMenu(open) {
+    root.classList.toggle("menu-open", open);
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+  }
+  function show(id, moved) {
+    var target = id ? document.getElementById(id) : null;
+    var chapter = target && target.closest(".chapter");
+    if (!chapter) { chapter = chapters[0]; target = null; }
+    chapters.forEach(function (c) { var on = c === chapter; c.classList.toggle("is-current", on); if (!on) c.classList.remove("enter"); });
+    links.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + chapter.id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    setMenu(false);
+    if (target && target !== chapter) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+    if (moved) {
+      if (!still) { chapter.classList.remove("enter"); void chapter.offsetWidth; chapter.classList.add("enter"); }
+      var h = chapter.querySelector("h1");
+      if (h && (!target || target === chapter)) h.focus({ preventScroll: true });
+    }
+  }
+  if (btn) btn.addEventListener("click", function () { setMenu(!root.classList.contains("menu-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && root.classList.contains("menu-open")) { setMenu(false); if (btn) btn.focus(); }
+  });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1), true); });
+  show(location.hash.slice(1), false);
+})();
+</script>
+</body>
+</html>
