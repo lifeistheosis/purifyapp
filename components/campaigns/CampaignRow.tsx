@@ -6,7 +6,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { WayPicture } from "@/components/prayers/mine/WayRow";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { isRunning, type ForWhom, type PublicCampaign } from "@/lib/campaigns/model";
-import { campaignIcon, forWhomLabel, kindLabel, lengthTo, standingLabel } from "@/lib/campaigns/words";
+import { campaignPicture, forWhomLabel, kindLabel, lengthTo, standingLabel } from "@/lib/campaigns/words";
 import { getPrayerIcon } from "@/lib/prayers/icons";
 
 /** A campaign's own page, at the address that works in the apps (a query, not a segment). */
@@ -26,8 +26,23 @@ export function campaignHref(id: string): string {
  * `onOpen`: for a row that stands on something laid over the page (a
  * profile's card), which steps aside as the campaign's page opens.
  */
-export function CampaignRow({ id, forWhom, title, line, onOpen }: { id: string; forWhom: ForWhom; title: string; line: string; onOpen?: () => void }) {
-  const icon = getPrayerIcon(campaignIcon(forWhom));
+export function CampaignRow({
+  id,
+  forWhom,
+  banner,
+  title,
+  line,
+  onOpen,
+}: {
+  id: string;
+  forWhom: ForWhom;
+  /** The icon its creator chose (lib/campaigns/banner.ts), or none for its kind's. */
+  banner?: string | null;
+  title: string;
+  line: string;
+  onOpen?: () => void;
+}) {
+  const icon = getPrayerIcon(campaignPicture(forWhom, banner));
   return (
     <Link href={campaignHref(id)} onClick={onOpen} data-campaign-row="" className="set-link rule-way flex w-full items-center gap-3 text-start">
       {icon ? <WayPicture src={icon.src} focus="50% 22%" /> : null}
@@ -53,5 +68,5 @@ export function BoardRow({ campaign, onOpen }: { campaign: PublicCampaign; onOpe
   const when = standing ? t(standing) : lengthTo(campaign, locale, t, tn);
   const line = when ? `${what} · ${when}` : what;
   // One kept to a circle says which circle first: a reader may be in several.
-  return <CampaignRow id={campaign.id} forWhom={campaign.for_whom} title={campaign.title} line={campaign.circle ? `${campaign.circle.name} · ${line}` : line} onOpen={onOpen} />;
+  return <CampaignRow id={campaign.id} forWhom={campaign.for_whom} banner={campaign.banner} title={campaign.title} line={campaign.circle ? `${campaign.circle.name} · ${line}` : line} onOpen={onOpen} />;
 }

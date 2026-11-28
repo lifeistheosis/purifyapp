@@ -5,25 +5,31 @@ import { useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Sheet } from "@/components/ui/Sheet";
+import { BANNER_ICONS } from "@/lib/campaigns/banner";
 import { changeCampaignWords } from "@/lib/campaigns/client";
-import { NAME_MAX, TITLE_MAX, TITLE_MIN, WORDS_MAX, type PublicCampaign } from "@/lib/campaigns/model";
+import { WORDS_MAX, type PublicCampaign } from "@/lib/campaigns/model";
+import { campaignIcon, campaignPicture } from "@/lib/campaigns/words";
+import { cn } from "@/lib/cn";
+import { getPrayerIcon } from "@/lib/prayers/icons";
 
 const LABEL = "block font-sans text-detail font-semibold text-paper/80";
 const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-[16px] leading-[24px] text-paper focus:outline-none";
 
 /**
- * Changing a campaign's words while it still waits for its first read (1.9;
- * the notes, section 33): its title, the name and the words, as its creator
- * wrote them, to mend. A moderator reads it once, as changed.
+ * Editing a campaign, as its creator, whenever they open it (2.0; his word,
+ * 2026-11-28: "allow me to edit my prayer campaign whenever i open it on pc
+ * and mobile. allow me to change the photos and banner (photo and banner
+ * only) (and description) (but not title)"). Its picture, one of the prayer
+ * book's own icons (lib/campaigns/banner.ts), and what it asks prayers for.
+ * Its title is shown and never a field: it stays as it was started. Its own
+ * photographs are the page's (CampaignPictures), once the pictures' locks
+ * are open (lib/campaigns/parts.ts).
  *
- * Offered only on a campaign the server says can still be changed
- * (`changeable`, lib/campaigns/server.ts, mayChange), and the server holds
- * the rule again when it is sent: one a moderator has read in the meantime
- * is not changed, and the sheet says so: from then on there is nothing left
- * to save, so Save goes dim and the fields are only to read (and to copy
- * from, for an update), and the page reads the campaign again once the
- * sheet is put away. The same refusals as starting one: no link, and the
- * writer is asked first about a word the filter will mask.
+ * One still waiting for its first read is read by the moderator as it now
+ * is; one already read stays up as changed, and the moderators are told
+ * (lib/campaigns/server.ts, changeCampaign). The same refusals as starting
+ * one: no link, and the writer is asked first about a word the filter will
+ * mask. In 1.9 this sheet changed a waiting campaign's title, name and words.
  */
 export function CampaignChangeSheet({
   open,
@@ -37,14 +43,14 @@ export function CampaignChangeSheet({
   onClose: () => void;
   /** Saved: the page reads the campaign again and says so. */
   onDone: (message: string) => void;
-  /** A moderator read it in the meantime and nothing was kept: the page reads it again once the sheet is put away. */
+  /** Nothing could be kept (one of July's): the page reads it again once the sheet is put away. */
   onLate: () => void;
 }) {
   const { t } = useTranslate();
   // The form is the sheet's child, so it is made anew each time the sheet
   // opens and begins from the campaign as it stands then.
   return (
-    <Sheet open={open} onClose={onClose} title={t("campaigns.change")} desktop openFull keyboard>
+    <Sheet open={open} onClose={onClose} title={t("campaigns.edit")} desktop openFull keyboard>
       <ChangeForm campaign={campaign} onDone={onDone} onLate={onLate} />
     </Sheet>
   );
@@ -52,27 +58,29 @@ export function CampaignChangeSheet({
 
 function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; onDone: (message: string) => void; onLate: () => void }) {
   const { t } = useTranslate();
-  const [title, setTitle] = useState(campaign.title);
-  const [name, setName] = useState(campaign.subject_name ?? "");
+  const wearing = campaignPicture(campaign.for_whom, campaign.banner);
+  const [picture, setPicture] = useState(wearing);
   const [words, setWords] = useState(campaign.details ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [askFiltered, setAskFiltered] = useState(false);
-  // A moderator has read it since the sheet opened: its words stay, so nothing more can be saved from here.
+  // Nothing could be kept: from then on there is nothing to save from here.
   const [late, setLate] = useState(false);
 
-  const same = title.trim() === campaign.title && name.trim() === (campaign.subject_name ?? "") && words.trim() === (campaign.details ?? "");
-  const ready = title.trim().length >= TITLE_MIN && name.trim().length > 0 && !same && !busy && !late;
+  const same = words.trim() === (campaign.details ?? "") && picture === wearing;
+  const ready = !same && !busy && !late;
 
   async function save(confirmFiltered = false) {
     if (!ready) return;
     setBusy(true);
     setError(null);
-    const res = await changeCampaignWords(campaign.id, { title: title.trim(), name: name.trim(), words: words.trim() || null, confirmFiltered });
+    // Its kind's own icon chosen again is no choice: the row keeps none, and it wears its kind's.
+    const banner = picture === campaignIcon(campaign.for_whom) ? null : picture;
+    const res = await changeCampaignWords(campaign.id, { words: words.trim() || null, banner, confirmFiltered });
     setBusy(false);
     setAskFiltered(false);
     if (res.ok) {
-      onDone(t("campaigns.change.saved"));
+      onDone(res.waiting ? t("campaigns.change.saved") : t("campaigns.edit.saved"));
     } else if (res.code === "filtered") {
       setAskFiltered(true);
     } else if (res.code === "campaign_link") {
@@ -89,20 +97,41 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
   return (
     <>
       <div className="pb-1 pt-1" data-campaign-change="">
-        <p className="font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.change.note")}</p>
+        <p className="font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.edit.note")}</p>
 
-        <label htmlFor="campaign-change-title" className={`${LABEL} mt-4`}>
-          {t("journal.page.title")}
-        </label>
-        <input dir="auto" id="campaign-change-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} readOnly={late} className={FIELD} />
-
-        <label htmlFor="campaign-change-name" className={`${LABEL} mt-5`}>
-          {t("prayers.diptychs.name")}
-        </label>
-        <input dir="auto" id="campaign-change-name" type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} autoComplete="off" aria-describedby="campaign-change-name-hint" readOnly={late} className={FIELD} />
-        <p id="campaign-change-name-hint" className="mt-2 font-sans text-caption leading-relaxed text-paper/70">
-          {t("campaigns.new.nameHint")}
+        {/* Its title, as it was started: shown, never a field. */}
+        <p className={`${LABEL} mt-4`}>{t("journal.page.title")}</p>
+        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-serif text-[19px] font-semibold leading-[26px] text-paper">
+          {campaign.title}
         </p>
+        <p className="mt-1 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.edit.titleStays")}</p>
+
+        {/* Its icon: the prayer book's own, in the journal's own picker of covers
+            (components/journal/WriteSheet.tsx), the chosen one edged. */}
+        <p id="campaign-change-icon" className={`${LABEL} mt-5`}>
+          {t("campaigns.edit.icon")}
+        </p>
+        <div role="radiogroup" aria-labelledby="campaign-change-icon" data-campaign-pictures-choice="" className="mt-2 grid grid-cols-4 gap-2">
+          {BANNER_ICONS.map((slug) => {
+            const icon = getPrayerIcon(slug);
+            if (!icon) return null;
+            return (
+              <button
+                key={slug}
+                type="button"
+                role="radio"
+                aria-checked={picture === slug}
+                aria-label={icon.title}
+                disabled={late}
+                onClick={() => setPicture(slug)}
+                className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", picture === slug ? "border-paper" : "border-transparent")}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
+                <img src={icon.src} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_22%]" />
+              </button>
+            );
+          })}
+        </div>
 
         <label htmlFor="campaign-change-words" className={`${LABEL} mt-5`}>
           {t("campaigns.new.words")} <span className="font-normal text-paper/70">({t("common.optional")})</span>

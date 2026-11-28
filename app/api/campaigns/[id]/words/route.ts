@@ -38,16 +38,19 @@ async function handlePOST(req: Request, id: string) {
   if (!who.user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const p = parsed.data;
+  // What was not sent is not changed: the 2.0 sheet sends its words and its
+  // picture, the 1.9 apps' sheet its title, its name and its words.
   const changed = await changeCampaign(createAdminClient(), who.user, id, {
     title: p.title,
     name: p.name,
-    words: p.words ?? null,
+    words: p.words === undefined ? undefined : p.words,
+    banner: p.banner === undefined ? undefined : p.banner,
     confirmFiltered: p.confirmFiltered,
   });
   if (!changed.ok) {
     return NextResponse.json({ error: changed.error, code: changed.code, preview: changed.preview }, { status: changed.status });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, waiting: changed.waiting });
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {

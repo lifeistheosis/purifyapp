@@ -495,9 +495,13 @@ export const campaignStatusSchema = z
  * campaign is started with; nothing else of a campaign is changed here.
  */
 export const campaignChangeSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  name: z.string().trim().min(1).max(80),
+  /** Sent by the 1.9 apps with every change; taken only when it is the title the campaign has (it stays as it was started). */
+  title: z.string().trim().min(1).max(120).optional(),
+  /** Likewise who it prays for. */
+  name: z.string().trim().min(1).max(80).optional(),
   words: z.string().trim().max(600).optional().nullable(),
+  /** One of the prayer book's icons for its picture (lib/campaigns/banner.ts), or null for its kind's. */
+  banner: z.string().trim().max(64).optional().nullable(),
   /** The writer has seen which of their words the filter will mask, and sends them all the same. */
   confirmFiltered: z.boolean().optional(),
 });

@@ -241,15 +241,22 @@ export async function reportCampaign(id: string, reason: ReportReason, words: st
   }
 }
 
-export type ChangeResult = { ok: true } | { ok: false; status: number; code: string | null };
+export type ChangeResult = { ok: true; waiting?: boolean } | { ok: false; status: number; code: string | null };
 
-/** Its creator changes its title, name and words, while it still waits for its first read. */
-export async function changeCampaignWords(id: string, input: { title: string; name: string; words: string | null; confirmFiltered?: boolean }): Promise<ChangeResult> {
+/**
+ * Its creator changes its picture and what it asks prayers for, at any time
+ * (2.0); its title and who it prays for stay as they were started.
+ */
+export async function changeCampaignWords(
+  id: string,
+  input: { title?: string; name?: string; words?: string | null; banner?: string | null; confirmFiltered?: boolean },
+): Promise<ChangeResult> {
   if (!campaignsInBuild()) return { ok: false, status: 404, code: null };
   try {
     const res = await apiFetch(`/api/campaigns/${encodeURIComponent(id)}/words`, { ...JSON_POST, body: JSON.stringify(input) });
-    if (res.ok) return { ok: true };
     const json = await body(res);
+    // Still waiting for its first read: the moderator reads it as it now is. Read already: it shows now.
+    if (res.ok) return { ok: true, waiting: json.waiting === true };
     return { ok: false, status: res.status, code: typeof json.code === "string" ? json.code : null };
   } catch {
     return { ok: false, status: 0, code: null };

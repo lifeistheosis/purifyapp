@@ -32,6 +32,8 @@ import { cleanPlaces, placeOf, type PrayPlace } from "@/lib/prayers/commemoratio
 
 import { addDays, campaignPrayer, isDay, NAME_MAX, TITLE_MAX, type ForWhom, type PrayerRef } from "./model";
 
+import { BANNER_ICONS } from "./banner";
+
 /** Why a campaign left the reader's prayers. */
 export type LeftWhy =
   /** The reader took it out. */
@@ -66,6 +68,8 @@ export type CarriedCampaign = {
   asked: boolean;
   /** The last change, so the latest wins when two devices disagree. */
   changedAt: string;
+  /** The icon its creator chose for it (./banner.ts), as its page last showed it; none for its kind's. */
+  banner?: string | null;
 };
 
 export const CARRIED_KEY = "purify.prayers.campaigns";
@@ -124,6 +128,7 @@ function parseOne(x: unknown): CarriedCampaign | null {
     left,
     asked: o.asked === true,
     changedAt: iso(o.changedAt) ?? addedAt,
+    ...(typeof o.banner === "string" && BANNER_ICONS.includes(o.banner) ? { banner: o.banner } : {}),
   };
 }
 
@@ -182,6 +187,8 @@ export type CarryPick = {
   forWhom: ForWhom;
   prayer: PrayerRef | null;
   lastDay: string;
+  /** Its creator's icon for it, if they chose one (./banner.ts). */
+  banner?: string | null;
 };
 
 /**
@@ -218,8 +225,25 @@ export function carry(
     left: null,
     asked: false,
     changedAt: at,
+    ...(pick.banner && BANNER_ICONS.includes(pick.banner) ? { banner: pick.banner } : {}),
   };
   return cleanCarried([next, ...list.filter((c) => c.id !== next.id)], now.getTime());
+}
+
+/**
+ * The icon its creator chose, as its page now shows it, on the name carried:
+ * a picture changed after it was carried reaches the reader's own card the
+ * next time they open its page. Only a picture, so its changedAt stays: two
+ * devices never weigh against each other for it.
+ */
+export function withBanner(list: readonly CarriedCampaign[], id: string, banner: string | null): CarriedCampaign[] {
+  const want = banner && BANNER_ICONS.includes(banner) ? banner : null;
+  return list.map((c) => {
+    if (c.id !== id.toLowerCase() || (c.banner ?? null) === want) return c;
+    const { banner: _drop, ...rest } = c;
+    void _drop;
+    return want ? { ...rest, banner: want } : rest;
+  });
 }
 
 /** Wait in other prayers, or until another day; it stays carried. */

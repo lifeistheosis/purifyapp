@@ -9,6 +9,7 @@
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { COUNTRIES, countryNamer } from "@/lib/onboarding/clergy";
 
+import { BANNER_ICONS } from "./banner";
 import { KIND_LABEL, LENGTHS, LENGTH_LABEL, campaignPrayer, dayNoon, isDay, type CampaignPrayer, type ForWhom, type PublicCampaign } from "./model";
 
 type T = (key: string, replacements?: Record<string, string | number>) => string;
@@ -97,6 +98,11 @@ export function prayerLabel(c: { prayer_rule?: string | null; prayer_id?: string
  */
 export function campaignIcon(forWhom: ForWhom): string {
   return forWhom === "departed" ? "anastasis" : "christ-pantocrator";
+}
+
+/** The icon a campaign wears: the one its creator chose (2.0, ./banner.ts), or its kind's. */
+export function campaignPicture(forWhom: ForWhom, banner?: string | null): string {
+  return banner && BANNER_ICONS.includes(banner) ? banner : campaignIcon(forWhom);
 }
 
 // ── A place ─────────────────────────────────────────────────────────────────

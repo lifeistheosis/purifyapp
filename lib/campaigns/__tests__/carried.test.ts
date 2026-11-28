@@ -18,6 +18,7 @@ import {
   takeOut,
   toAsk,
   untilFor,
+  withBanner,
   type CarriedCampaign,
   type CarryPick,
 } from "@/lib/campaigns/carried";
@@ -249,3 +250,38 @@ describe("another device, signed in", () => {
     expect(mergeCarried([], [{ pick: MARIA, places: ["morning"], until: "2026-11-09" }], TODAY, AT)).toEqual([]);
   });
 });
+
+describe("the icon its creator chose (2.0)", () => {
+  // His word, 2026-11-28: "allow me to change the photos and banner". The reader's own card of a
+  // campaign they carry wears the icon its page shows.
+  const places = ["morning"] as never;
+
+  it("is carried with the name when its page shows one, and only one of the prayer book's own", () => {
+    const list = carry([], { ...NICHOLAS, banner: "pentecost" }, places, "2026-11-20", TODAY, AT);
+    expect(list.length ? one(list, NICHOLAS.id).banner : "nothing carried").toBe("pentecost");
+    const odd = carry([], { ...NICHOLAS, banner: "https://example.com/x.jpg" }, places, "2026-11-20", TODAY, AT);
+    expect(odd.length ? one(odd, NICHOLAS.id).banner : "nothing carried").toBeUndefined();
+  });
+
+  it("reaches a name already carried, without moving its last change", () => {
+    const list = carry([], NICHOLAS, places, "2026-11-20", TODAY, AT);
+    if (!list.length) throw new Error("the pick should be carried");
+    const before = one(list, NICHOLAS.id);
+    const after = one(withBanner(list, NICHOLAS.id, "theotokos-of-vladimir"), NICHOLAS.id);
+    expect(after.banner).toBe("theotokos-of-vladimir");
+    expect(after.changedAt).toBe(before.changedAt);
+    // Its kind's again: none kept. Anything else: none kept.
+    expect(one(withBanner([after], NICHOLAS.id, null), NICHOLAS.id).banner).toBeUndefined();
+    expect(one(withBanner([after], NICHOLAS.id, "not-an-icon"), NICHOLAS.id).banner).toBeUndefined();
+  });
+
+  it("is read back from the device only when it is one of the prayer book's own", () => {
+    const list = carry([], NICHOLAS, places, "2026-11-20", TODAY, AT);
+    if (!list.length) throw new Error("the pick should be carried");
+    const kept = JSON.stringify([{ ...list[0], banner: "anastasis" }, { ...list[0], id: MARIA.id, banner: "javascript:alert(1)" }]);
+    const back = parseCarried(kept, AT.getTime());
+    expect(one(back, NICHOLAS.id).banner).toBe("anastasis");
+    expect(back.find((c) => c.id === MARIA.id)?.banner).toBeUndefined();
+  });
+});
+

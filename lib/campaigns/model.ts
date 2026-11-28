@@ -21,6 +21,8 @@
 // Pure data: no "use client" and no server-only, so the routes, the device's
 // list (./carried.ts) and the screens all read the same rules.
 
+import { bannerOf } from "./banner";
+
 export type ForWhom = "living" | "departed";
 
 /**
@@ -471,9 +473,18 @@ export type PublicCampaign = {
   /**
    * For its creator alone: its words can still be changed, because it waits
    * for its first read and no moderator has read them yet
-   * (lib/campaigns/server.ts, mayChange).
+   * (lib/campaigns/server.ts, mayChange). The 1.9 apps' sheet is offered on it;
+   * from 2.0 the page offers `editable`.
    */
   changeable?: boolean;
+  /**
+   * For its creator alone (2.0): its picture and what it asks prayers for can
+   * be changed at any time; its title and who it prays for cannot
+   * (lib/campaigns/server.ts, mayEdit).
+   */
+  editable?: boolean;
+  /** The icon its creator chose for it (./banner.ts), or null for its kind's. */
+  banner?: string | null;
   /**
    * For its creator alone, while it waits: its words may mean someone is in
    * danger, a moderator reads it first, and the page shows the safety line
@@ -484,7 +495,7 @@ export type PublicCampaign = {
 
 /** Every column a read may name. No creator_id, no praying_count, no prayer_count. */
 export const CAMPAIGN_COLS =
-  "id, title, intention, for_whom, subject_name, details, note, days, starts_on, ends_on, ends_at, prayer_rule, prayer_id, place_country, place_name, status, creator_name, creator_handle, created_at";
+  "id, title, intention, for_whom, subject_name, details, note, days, starts_on, ends_on, ends_at, prayer_rule, prayer_id, place_country, place_name, status, creator_name, creator_handle, created_at, image_url";
 
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 
@@ -518,6 +529,7 @@ export function publicCampaign(row: Record<string, unknown>): PublicCampaign {
     status,
     creator_name: text(row.creator_name),
     creator_handle: text(row.creator_handle),
+    banner: bannerOf(row.image_url),
     created_at: String(row.created_at ?? ""),
   };
 }

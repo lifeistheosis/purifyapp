@@ -414,9 +414,16 @@ export function StartCampaign() {
                     onChange={(e) => setTitle(e.target.value)}
                     maxLength={TITLE_MAX}
                     placeholder={t("campaigns.new.titlePlaceholder")}
+                    aria-describedby="campaign-title-hint"
                     style={{ fontSize: 22 }}
                     className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-serif font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
                   />
+
+                  {/* Said where it is written (his word, 2026-11-28: "the title stays locked when you create the
+                      campaign and ensure that is mentioned whenever you put in the name of your campaign"). */}
+                  <p id="campaign-title-hint" data-campaign-title-locked-hint="" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
+                    {t("campaigns.new.titleLocked")}
+                  </p>
 
                   <label htmlFor="campaign-name-field" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
                     {t("prayers.diptychs.name")}

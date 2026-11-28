@@ -357,7 +357,7 @@ describe("what a reader is handed", () => {
     const shown = publicCampaign(row);
     expect(Object.keys(shown).sort()).toEqual(
       [
-        "created_at", "creator_handle", "creator_name", "days", "details", "ends_at", "ends_on", "for_whom", "id",
+        "banner", "created_at", "creator_handle", "creator_name", "days", "details", "ends_at", "ends_on", "for_whom", "id",
         "intention", "place_country", "place_name", "prayer_id", "prayer_rule", "starts_on", "status", "subject_name", "title",
       ].sort(),
     );
@@ -369,8 +369,21 @@ describe("what a reader is handed", () => {
 
   it("names no column of the account or of a count in what a read may select", () => {
     const cols = CAMPAIGN_COLS.split(",").map((c) => c.trim());
-    for (const banned of ["creator_id", "praying_count", "prayer_count", "removed_by_email", "consent_kind", "image_url"]) {
+    for (const banned of ["creator_id", "praying_count", "prayer_count", "removed_by_email", "consent_kind"]) {
       expect(cols).not.toContain(banned);
+    }
+  });
+
+  it("reads image_url for one thing only, the icon its creator chose, and never hands on what is stored there (2.0)", () => {
+    // From 2.0 the column keeps a creator's chosen icon (lib/campaigns/banner.ts). A July row's address
+    // in it names a file nobody checked: it is read, and never shown as a picture or handed to a reader.
+    expect(CAMPAIGN_COLS.split(",").map((c) => c.trim())).toContain("image_url");
+    expect(publicCampaign({ ...row, image_url: "icon:anastasis" }).banner).toBe("anastasis");
+    const july = "https://example.supabase.co/storage/v1/object/public/campaign-media/c/1.jpg";
+    for (const stored of [july, "icon:not-an-icon", "anastasis", null]) {
+      const shown = publicCampaign({ ...row, image_url: stored });
+      expect(shown.banner, String(stored)).toBeNull();
+      expect(JSON.stringify(shown)).not.toContain("campaign-media");
     }
   });
 

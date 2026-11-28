@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import { CAMPAIGN_DOORS, CampaignDoors, type CampaignDoor } from "@/components/campaigns/CampaignDoors";
 import { CampaignChangeSheet } from "@/components/campaigns/CampaignChangeSheet";
+import { CampaignMenuButton } from "@/components/campaigns/CampaignMenuButton";
 import { CampaignJoinSheet } from "@/components/campaigns/CampaignJoinSheet";
 import { CampaignComments, CampaignUpdates, useCampaignThread } from "@/components/campaigns/CampaignNotes";
 import { CampaignPictures, useCampaignPictures } from "@/components/campaigns/CampaignPictures";
@@ -31,15 +32,15 @@ import { Shield } from "@/components/ui/icons/Shield";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Sheet } from "@/components/ui/Sheet";
-import { carriedOne, type CarryPick } from "@/lib/campaigns/carried";
+import { carriedOne, withBanner, type CarryPick } from "@/lib/campaigns/carried";
 import { closeCampaign, fetchCampaign, keepCampaign, setCommentsOpen, setListed, takeDownCampaign, type OneResult } from "@/lib/campaigns/client";
 import { CLOSINGS, isDay, isRunning, mayRunAgain, type Closing, type PublicCampaign } from "@/lib/campaigns/model";
 import { CAMPAIGN_MENU_EVENT } from "@/lib/campaigns/pageMenu";
 import { campaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
 import { useCampaignPrayer } from "@/lib/campaigns/useCampaignPrayer";
 import { useCampaignPart } from "@/lib/campaigns/useCampaignsOpen";
-import { useCarried } from "@/lib/campaigns/useCarried";
-import { campaignIcon, dayText, forWhomLabel, lengthTo, placeText, prayerName, setIn, standingLabel } from "@/lib/campaigns/words";
+import { updateCarried, useCarried } from "@/lib/campaigns/useCarried";
+import { campaignPicture, dayText, forWhomLabel, lengthTo, placeText, prayerName, setIn, standingLabel } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
 import { blockCommunityAuthor } from "@/lib/community/client";
 import { DEPARTED_PRAYER, departedPrayer } from "@/lib/prayers/commemoration";
@@ -175,16 +176,24 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
           forWhom: campaign.for_whom,
           prayer: campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null,
           lastDay: campaign.ends_on,
+          banner: campaign.banner ?? null,
         }
       : null;
   const psalm = useCampaignPrayer(pick?.prayer ?? (campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null));
-  const icon = getPrayerIcon(campaignIcon(campaign.for_whom));
+  // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its kind's.
+  const icon = getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner));
   const length = lengthTo(campaign, locale, t, tn);
   const started = dayText(campaign.starts_on ?? campaign.created_at.slice(0, 10), locale);
   const creator = campaign.creator_name;
   const place = placeText(campaign, locale);
   // Run it again: for its creator, once it is over. The start page opens with its parts.
   const againHref = mayRunAgain(campaign) ? `/campaigns/new?from=${encodeURIComponent(campaign.id)}` : null;
+
+  // A picture its creator changed reaches the reader's own card of it, once they open its page.
+  const carriedBanner = carried.find((c) => c.id === campaign.id.toLowerCase())?.banner ?? null;
+  useEffect(() => {
+    if (added && carriedBanner !== (campaign.banner ?? null)) updateCarried((list) => withBanner(list, campaign.id, campaign.banner ?? null));
+  }, [added, carriedBanner, campaign.id, campaign.banner]);
 
   // The ••• at the top is the bar's, and asks (lib/campaigns/pageMenu.ts).
   useEffect(() => {
@@ -416,6 +425,11 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                 <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
               ) : null}
               <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
+              {/* The ••• on a computer, where the phone's top bar is not drawn (2.0): the same menu, with Edit for
+                  its creator and Report and Block for everyone else (his word, 2026-11-28: "on pc and mobile"). */}
+              <div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">
+                <CampaignMenuButton />
+              </div>
             </div>
             <div className="relative -mt-28 text-start">
               <div className="saint-head-in" style={{ "--i": 1 } as CSSProperties}>
@@ -529,9 +543,9 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 
       <CampaignJoinSheet open={sheet === "join"} pick={pick} onClose={() => setSheet(null)} onDone={said} />
       <CampaignReportSheet open={sheet === "report"} campaignId={campaign.id} onClose={() => setSheet(null)} onDone={said} />
-      {/* Its words, while no moderator has read them yet (the notes, section 33). The sheet is its creator's
-          whether or not the words can still be changed, so reading the campaign again never takes it away
-          part way through closing; the menu's row below is what offers it, and only while they can. */}
+      {/* Its picture and its words, its creator's to change at any time (2.0); its title stays as it was
+          started. The sheet is its creator's whatever the campaign's state, so reading the campaign again
+          never takes it away part way through closing; the menu's row below is what offers it. */}
       {mine ? <CampaignChangeSheet open={sheet === "change"} campaign={campaign} onClose={closeChange} onDone={changed} onLate={heardLate} /> : null}
 
       {/* The menu at the top: what its creator can do, or Report and Block. */}
@@ -541,8 +555,9 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
         <div className="set-panel mb-1 mt-1">
           {mine ? (
             <>
-              {/* While it waits for its first read, its words are still its creator's to mend. */}
-              {campaign.changeable ? <ButtonRow icon={<Pen size={17} />} label={t("campaigns.change")} onClick={() => setSheet("change")} /> : null}
+              {/* Its picture and what it asks for are its creator's to change at any time (2.0; his word,
+                  2026-11-28: "allow me to edit my prayer campaign whenever i open it"). */}
+              {campaign.editable || campaign.changeable ? <ButtonRow icon={<Pen size={17} />} label={t("campaigns.edit")} onClick={() => setSheet("change")} /> : null}
               {/* Not for one of July's (no length): the housekeeping that
                   deletes after thirty days leaves July's rows alone, so
                   there is nothing to keep it from. */}

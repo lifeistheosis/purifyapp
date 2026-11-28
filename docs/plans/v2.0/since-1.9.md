@@ -23,6 +23,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 ## Community and plain lines
 
+- **"Edit your campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."** Also on a computer, where the campaign's ••• menu was missing. Edits after a moderator's read stay up, and the moderators are told (his word, 2026-11-28). Website: with the next push to main, at his yes on the screens. The apps: with their next batch.
+
 ## Silent: admin and plumbing
 
 ## The website on 2.0

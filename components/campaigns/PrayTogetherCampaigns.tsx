@@ -14,7 +14,7 @@ import type { PublicCampaign } from "@/lib/campaigns/model";
 import { useCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { useCampaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
 import { useCarried } from "@/lib/campaigns/useCarried";
-import { campaignIcon, dayText, forWhomLabel } from "@/lib/campaigns/words";
+import { campaignPicture, dayText, forWhomLabel } from "@/lib/campaigns/words";
 import type { RunningCampaign } from "@/lib/community/runningCampaign";
 import { getPrayerIcon } from "@/lib/prayers/icons";
 import { todayKey } from "@/lib/rhythm/dayKey";
@@ -78,7 +78,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
   const until = (c: CarriedCampaign) => t("prayers.diptychs.wallUntil", { date: dayText(c.until, locale) });
 
   function cardOf(c: CarriedCampaign): RunningCampaign {
-    const icon = getPrayerIcon(campaignIcon(c.forWhom));
+    const icon = getPrayerIcon(campaignPicture(c.forWhom, c.banner));
     return {
       id: c.id,
       title: c.title,
@@ -112,7 +112,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
       {rest.length > 0 ? (
         <div className="set-panel mt-3" data-campaigns-carried="">
           {rest.map((c) => (
-            <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} title={c.title} line={`${t("community.wallInMyPrayers")} · ${until(c)}`} />
+            <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} banner={c.banner} title={c.title} line={`${t("community.wallInMyPrayers")} · ${until(c)}`} />
           ))}
         </div>
       ) : null}

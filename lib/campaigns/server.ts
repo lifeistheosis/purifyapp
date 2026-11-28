@@ -13,6 +13,8 @@ import { ensureCleanHandle } from "@/lib/profile/server";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 
+import { BANNER_ICONS, bannerOf, storedBanner } from "./banner";
+
 import {
   CAMPAIGN_COLS,
   MANY_FLOOR,
@@ -176,6 +178,8 @@ export function forReader(row: CampaignRow, userId: string | null, circle: strin
     ...(mine && row.status === "held" && typeof row.held_reason === "string" && saysDanger(row.held_reason) ? { safety: true } : {}),
     // Its words can still be changed: no moderator has read them yet (mayChange, below).
     ...(mine && mayChange(row) ? { changeable: true } : {}),
+    // Its picture and what it asks for are its creator's to change at any time (2.0, mayEdit).
+    ...(mine && mayEdit(row) ? { editable: true } : {}),
     // Kept to a circle: its name, for the line that says who can see it.
     // Only a caller that has already decided this reader may open it hands
     // a name in.
@@ -691,77 +695,120 @@ export function mayChange(row: Record<string, unknown>): boolean {
   return row.status === "held" && typeof row.held_reason === "string" && /^new\b/.test(row.held_reason) && !isJulyRow(row);
 }
 
-export type ChangeInput = { title: string; name: string; words?: string | null; confirmFiltered?: boolean };
+/**
+ * Whether its creator may change its picture and what it asks prayers for:
+ * at any time from 2.0 (his word, 2026-11-28: "allow me to edit my prayer
+ * campaign whenever i open it"), on any campaign of theirs but one taken down
+ * or one of July's, whose rows the rework keeps as they were.
+ */
+export function mayEdit(row: Record<string, unknown>): boolean {
+  return row.status !== "removed" && !isJulyRow(row);
+}
+
+/**
+ * What its creator sends. Its title and who it prays for stay as they were
+ * started (his word, 2026-11-28: "the title stays locked when you create the
+ * campaign"): the 1.9 apps send both with every change, and they are taken
+ * only when they are what the campaign already has.
+ */
+export type ChangeInput = { title?: string; name?: string; words?: string | null; banner?: string | null; confirmFiltered?: boolean };
 
 export type Changed =
-  | { ok: true }
+  | { ok: true; waiting: boolean }
   | { ok: false; status: number; error: string; code?: string; preview?: { title: string | null; name: string | null; words: string | null } };
 
 const NOT_THERE: Changed = { ok: false, status: 404, error: "Not found." };
 const READ_ALREADY: Changed = { ok: false, status: 409, error: "A moderator has read this campaign, so its words stay as they are.", code: "not_waiting" };
+const TITLE_LOCKED: Changed = { ok: false, status: 409, error: "A campaign's name stays as it was when it started.", code: "title_locked" };
+const NAME_LOCKED: Changed = { ok: false, status: 409, error: "Who a campaign prays for stays as it was when it started.", code: "name_locked" };
 
 /**
- * Change a waiting campaign's title, name and words, as its creator. Held
- * to everything a new campaign is: no link, the word filter with its writer
- * asked first, and the moderator told what the filters saw, danger first.
+ * Change a campaign's picture and what it asks prayers for, as its creator,
+ * at any time (2.0). Its words are held to everything a new campaign's are:
+ * no link, and the word filter with its writer asked first. One that still
+ * waits for its first read is read by the moderator as it now is, as before.
+ * One already read stays up as changed (his word, 2026-11-28: "stays up
+ * updated but notification gets sent to mods anyways"): the moderators find
+ * it among their open reports, a report with no reader behind it, which
+ * never counts toward hiding a campaign (./reportsSay.ts). A new picture is
+ * one of the prayer book's own icons (./banner.ts), so it needs no reading.
  * One answer for a campaign that is not there and one that is someone
  * else's, so this tells nobody what exists.
  */
-export async function changeCampaign(admin: SupabaseClient, user: Pick<User, "id">, id: string, input: ChangeInput): Promise<Changed> {
+export async function changeCampaign(admin: SupabaseClient, user: Pick<User, "id">, id: string, input: ChangeInput, again = false): Promise<Changed> {
   const found = await readCampaignRow(admin, id);
   if (!found.ok) return found.why === "absent" ? NOT_THERE : { ok: false, status: 500, error: "Couldn't change your campaign. Please try again." };
   const row = found.value;
   if (!row || row.status === "removed" || row.creator_id !== user.id) return NOT_THERE;
-  if (!mayChange(row)) return READ_ALREADY;
-  if (await rateLimited(`campaign-change-user:${user.id}`, 3600, CHANGES_AN_HOUR)) {
+  if (!mayEdit(row)) return READ_ALREADY;
+  if (input.title !== undefined && input.title.trim() !== String(row.title ?? "")) return TITLE_LOCKED;
+  if (input.name !== undefined && input.name.trim() !== String(row.subject_name ?? "")) return NAME_LOCKED;
+  if (!again && (await rateLimited(`campaign-change-user:${user.id}`, 3600, CHANGES_AN_HOUR))) {
     return { ok: false, status: 429, error: "That is a lot of changes. Please try again in a while.", code: "campaigns_changes" };
   }
 
-  // Words taken away altogether are no words, never an empty line.
-  const words = (input.words ?? "").trim() || null;
-  // Its place is not changed here, and is still read with the rest.
-  const town = typeof row.place_name === "string" ? row.place_name : null;
-  const texts = [input.title, input.name, words, town];
-  if (findLinks(texts).length > 0) {
-    return { ok: false, status: 400, error: "A prayer campaign can't carry a link.", code: "campaign_link" };
+  const waiting = mayChange(row);
+  const update: Record<string, unknown> = {};
+  let wordsChanged = false;
+  let hits = 0;
+  if (input.words !== undefined) {
+    // Words taken away altogether are no words, never an empty line.
+    const words = (input.words ?? "").trim() || null;
+    const before = typeof row.details === "string" && row.details.trim() ? row.details : null;
+    if (words !== before) {
+      // Its place is not changed here, and is still read with the rest.
+      const town = typeof row.place_name === "string" ? row.place_name : null;
+      if (findLinks([words, town]).length > 0) {
+        return { ok: false, status: 400, error: "A prayer campaign can't carry a link.", code: "campaign_link" };
+      }
+      const censored = await censorPost(admin, { body: words });
+      hits = censored.hits;
+      if (hits > 0 && !input.confirmFiltered) {
+        return {
+          ok: false,
+          status: 409,
+          error: "Some words in this campaign will be hidden until a moderator reviews them.",
+          code: "filtered",
+          preview: { title: null, name: null, words: censored.body },
+        };
+      }
+      update.details = censored.body || null;
+      if (waiting) update.held_reason = heldReasons([String(row.title ?? ""), String(row.subject_name ?? ""), words, town], hits);
+      wordsChanged = true;
+    }
   }
-  const [censored, censoredName] = await Promise.all([
-    censorPost(admin, { title: input.title, body: words }),
-    censorPost(admin, { title: input.name }),
-  ]);
-  const hits = censored.hits + censoredName.hits;
-  if (hits > 0 && !input.confirmFiltered) {
-    return {
-      ok: false,
-      status: 409,
-      error: "Some words in this campaign will be hidden until a moderator reviews them.",
-      code: "filtered",
-      preview: { title: censored.title, name: censoredName.title, words: censored.body },
-    };
+  if (input.banner !== undefined) {
+    if (input.banner !== null && !BANNER_ICONS.includes(input.banner)) {
+      return { ok: false, status: 400, error: "That picture can't be used.", code: "campaign_banner" };
+    }
+    if (storedBanner(input.banner) !== storedBanner(bannerOf(row.image_url))) update.image_url = storedBanner(input.banner);
   }
+  if (Object.keys(update).length === 0) return { ok: true, waiting };
+  update.updated_at = new Date().toISOString();
 
-  // Only while it still waits for that first read: a moderator who read it
-  // a moment ago has read the words it had, and they stay.
-  const { data: written, error } = await admin
-    .from("prayer_campaigns")
-    .update({
-      title: censored.title ?? input.title,
-      subject_name: censoredName.title ?? input.name,
-      details: censored.body || null,
-      held_reason: heldReasons(texts, hits),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id)
-    .eq("creator_id", user.id)
-    .eq("status", "held")
-    .like("held_reason", "new%")
-    .select("id");
+  // A waiting one only while it still waits: a moderator who read it a moment
+  // ago read the words it had, and the change is then made as one to a
+  // campaign already read, told to the moderators.
+  let write = admin.from("prayer_campaigns").update(update).eq("id", id).eq("creator_id", user.id);
+  write = waiting ? write.eq("status", "held").like("held_reason", "new%") : write.neq("status", "removed");
+  const { data: written, error } = await write.select("id");
   if (error) {
     console.warn("[campaigns] change failed", error.message);
     return { ok: false, status: 500, error: "Couldn't change your campaign. Please try again." };
   }
-  if (!written || written.length === 0) return READ_ALREADY;
-  return { ok: true };
+  if (!written || written.length === 0) return waiting && !again ? changeCampaign(admin, user, id, input, true) : NOT_THERE;
+  if (wordsChanged && !waiting) {
+    const { error: told } = await admin.from("prayer_campaign_reports").insert({
+      campaign_id: id,
+      reporter_id: null,
+      target_kind: "campaign",
+      reason_code: "other",
+      reason: hits > 0 ? "Its creator changed what it asks prayers for; the filter hid some of the new words." : "Its creator changed what it asks prayers for. Read it again.",
+      status: "open",
+    });
+    if (told) console.warn("[campaigns] the moderators' note of a change failed", told.message);
+  }
+  return { ok: true, waiting };
 }
 
 // ── What a device asks ──────────────────────────────────────────────────────

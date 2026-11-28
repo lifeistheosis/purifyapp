@@ -59,7 +59,7 @@ export function MyCampaigns() {
           ) : (
             <div className="set-panel" role="group" aria-labelledby="mine-carried">
               {carried.map((c) => (
-                <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} title={c.title} line={t("prayers.diptychs.wallUntil", { date: dayText(c.until, locale) })} />
+                <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} banner={c.banner} title={c.title} line={t("prayers.diptychs.wallUntil", { date: dayText(c.until, locale) })} />
               ))}
             </div>
           )}
