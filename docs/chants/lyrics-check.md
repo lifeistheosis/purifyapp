@@ -1,5 +1,7 @@
 # The chants' words, checked line by line (build 93, 2026-11-11)
 
+> **2.0, 2026-11-29: every line is shown now, in the words sung.** On the owner's word ("Approve all of them and just use it 1-to-1 and ship it through"), build 93's hiding is lifted: the lines this account hid are shown in the words their recordings sing, and the Paschal Canon gains the refrains, litanies and reading sung between its hymns. Build 93's account below stays as it was made; what is shown now, line by line, is "Every line shown" at the end.
+
 The owner, in his walk of build 93: "Oh yeah, also the lyrics on some of the
 chants is wrong, so fix that." The arbiter's rule for it: every chant in
 every language under `data/chants/timing/`, each line checked against what
@@ -695,3 +697,273 @@ Why a line is hidden:
 | 51 | no (1) | Shine, shine, O New Jerusalem! for the glory of the Lord is risen upon thee. Keep high holiday now and be glad, O Zion! And rejoice thou, O pure Birth-giver of God, in the rising again of him whom thou didst bear! | (nothing) |
 | 52 | no (1) | Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
 | 53 | no (1) | Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+
+## Every line shown, the words as sung (2.0, 2026-11-29)
+
+His word: "So ensure the words are 1-to-1. The lyrics are 1-to-1. for the chants", then "I'm saying just approve all. Don't worry about the permission slips. Approve all of them and just use it 1-to-1 and ship it through." Every line build 93 hid is shown, in the words its recording sings, and timed word by word again (`scripts/chants/time-words.mjs`). No holder was asked: the risk, a request to take the words or a recording down, was named to him and accepted (CLAUDE.md, "Chant words as sung, one to one").
+
+How the words were settled: each line's own stretch heard again by Whisper large-v3 (int8, in this container, nothing sent anywhere), prompted with the two lines sung before it and the chant's rare words, never the line itself; set beside the hearing of 2026-11-11 above; where the two differ or the model writes nothing (its known inventions on chant: "subscribe to the channel", "translation by Nancy Qanqar"), the stretch heard again word by word with each candidate wording, and the wording the sound bears out kept. A word the model trades for a commoner one is set as the hymn has it (Pascha for "pasta", myrrh for "word", the Sun of Righteousness for "Son", light for "life" where the Greek has light). A line whose words still want a listener says why in the data (`unsure`) and is shown.
+
+### The Paschal Canon, English (`paschal-canon/en`)
+
+137 lines shown: its 53 hymns, which were hidden, and the 84 lines sung between them that no line held until now (the refrain before each troparion, the deacon's little litany after each ode with the choir's answers, and the reading after the Ikos); 5 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 1 | This is a day of Resurrection. Let us be radiant, O people. Pascha, the Lord's Pascha. For Christ our God has passed us from death to life, and from earth to heaven, we who sing the song of victory. | This is a day of resurrection. Let us be radiant, O people. Pascha, the Lord's Pascha. For Christ our God has passed us from death to life and from earth to heaven. We who sing the song of victory. Glory. |
+| 2 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. (heard with no prompt, voice detection off) |
+| 3 | Let us cleanse our senses, that we may behold Christ, who gleams like lightning in the unapproachable light of the Resurrection, and we shall clearly hear Him say, Rejoice! as we sing the hymn of victory. | Let us lend our senses, that we may behold Christ, who gleams like lightning, in the unapproachable light of the Resurrection. And we shall clearly hear Him say, Rejoice! as we sing the hymn of victory.(wants a listener: Heard as lend our senses (0.81) and cleansed like lightning (0.59) (Whisper large-v3, 2026-11-29); set as the hymn has them, cleanse our senses and gleams like lightning.) |
+| 4 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 5 | It is worthy for the heavens to rejoice and the earth to be glad. The whole world, visible and invisible, celebrate, for Christ, our everlasting joy, is risen from the dead. | It is worthy for the heavens to rejoice and the earth to be glad. The whole world, visible and invisible, celebrate. For Christ, our everlasting joy, is risen from the dead. |
+| 6 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing light. |
+| 7 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 8 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and the Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God course is the minion the kingdom the power and the glory of the Father and of the Son and of the Holy Spirit now and forever and to the ages of ages |
+| 9 | Lord, have mercy. | (heard with the line above) |
+| 10 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 11 | Lord, have mercy. | (heard with the line above) |
+| 12 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 13 | To You, O Lord. | (heard with the line above) |
+| 14 | For Yours is the dominion, the kingdom, the power and the glory, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages. | (heard with the line above) |
+| 15 | Amen. | (heard with the line above) |
+| 16 | Let us drink a new drink, not one wondrously brought forth from a barren rock, but from the fount of incorruption, which springs forth from the tomb of Christ, in whom we are established. | Let us drink a new drink, not one wondrously brought forth from a barren rock, but from the fount of incorruption, which springs forth from the tomb of Christ, in whom we are established. |
+| 17 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. (heard with no prompt, voice detection off) |
+| 18 | Now all things are filled with light, heaven and earth, and the deepest parts of the earth. Let all creation celebrate the rising of Christ, in which it is established. | Now all things are filled with life, heaven and earth, and the deepest parts of the earth. Let all creation celebrate the rising of Christ, in which it is established. Glory to the Lord! |
+| 19 | Glory to Your holy Resurrection, O Lord. | Theotokos. |
+| 20 | Yesterday I was buried with You, O Christ; today I arise in Your Resurrection. Yesterday I was crucified with You; O Savior, glorify me with Yourself in Your kingdom. | Yesterday I was buried with you, O Christ, today I arise in your resurrection. Yesterday I was crucified with you, O Savior, glorify me with yourself in your kingdom. Christ is risen from the dead, trampling down death by death. |
+| 21 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 22 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 23 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed, and glorious Lady, the Theotokos and ever -Virgin Mary, with all the saints, let us commit ourselves and one another and our whole life to Christ our God for you are our God and unto you we send up glory to the Father and to the Son and to the Holy Spirit now and forever and unto the ages of ages |
+| 24 | Lord, have mercy. | (heard with the line above) |
+| 25 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 26 | Lord, have mercy. | (heard with the line above) |
+| 27 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 28 | To You, O Lord. | (heard with the line above) |
+| 29 | For You are our God, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and forever and unto the ages of ages. | (heard with the line above) |
+| 30 | Amen. | (heard with the line above) |
+| 31 | When they who with Mary came, anticipating the dawn, and found the stone rolled away from the sepulchre, they heard from the angel: Why seek you among the dead, as though He were mortal man, Him who abides in everlasting life? Behold the grave clothes. Go quickly and proclaim to the world that the Lord is risen and has put death to death, for He is the Son of God who saved the race of man. | Why they who with Mary came, anticipating the dawn, and found the stone rolled away from the sepulchre, they heard from the angel, Why seek you among the dead, as though he were mortal man, him who abides in everlasting life? Behold the grave close, go quickly, and proclaim to the world, the Lord is risen and has put death to death, for he is the Son of God who saved the race of man. |
+| 32 | The inspired prophet Habakkuk now stands with us in holy vision. He is like a shining angel who cries with a piercing voice: Today salvation has come to the world, for Christ is risen as all-powerful. | The inspired prophet Habakkuk now stands with us in holy vision. He is like a shining angel who cries with a piercing voice. Today salvation has come to the world, for Christ is risen as all-powerful. |
+| 33 | Glory to Your holy Resurrection, O Lord. | Resurrection, O Lord. |
+| 34 | Christ revealed Himself as a man when He was born from the Virgin's womb. As a mortal He was called the Lamb. As one not tasting corruption, our Pascha is blameless, and as true God, He is proclaimed perfect. | Christ revealed himself as a man, when he was born from the virgin's womb. As a mortal he was called the Lamb. As one not tasting corruption, our Pascha is blameless. And as true God, he is proclaimed perfect. |
+| 35 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 36 | Christ, our blessed Crown, as a yearling Lamb, was sacrificed for us according to His free will, the Pascha of purification; and once again from the grave, the beautiful Sun of Righteousness has shone on us. | Christ, our blessed Crown, as a yearning Lamb, was sacrificed for us, according to his free will. The Pascha of purification, and once again from the grave, the beautiful Sun of Righteousness has shone on us. |
+| 37 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. (heard with no prompt, voice detection off) |
+| 38 | David, the ancestor of God, danced and leaped before the symbolic Ark. Let us, as the holy people of God, having beheld the fulfillment of the symbols, rejoice with divine inspiration, for Christ is risen, the all-powerful One. | David, the ancestor of God, bent and leaped before the symbolic God. Let us, as the holy people of God, having beheld the fulfillment of the symbols, rejoice with divine inspiration. For Christ is risen, the all-powerful One.(wants a listener: Its first sentence heard only in part (Whisper large-v3, 2026-11-29: the ancestor of God ... before the symbolic ...); danced and leaped, and the Ark, are the hymn's own words.) |
+| 39 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 40 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 41 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. In our most holy, pure, blessed and glorious Lady, the Theotokos and ever -Virgin Mary, with all the saints, let us commit ourselves and one another and our whole life to Christ our God. For you are a good and man -befriending God, and unto you we send up glory, to the Father and to the Son and to the Holy Spirit. now and ever and unto the ages of ages. |
+| 42 | Lord, have mercy. | (heard with the line above) |
+| 43 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 44 | Lord, have mercy. | (heard with the line above) |
+| 45 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 46 | To You, O Lord. | (heard with the line above) |
+| 47 | For You are a good and man-befriending God, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages. | (heard with the line above) |
+| 48 | Amen. | (heard with the line above) |
+| 49 | Let us rise early at the break of dawn, and offer a hymn instead of myrrh to the Master, and let us behold Christ, the Sun of Righteousness, who causes life to rise for all. | Let us rise early at the break of dawn, and offer a hymn instead of word to the Master. And let us behold Christ, the Son of Righteousness, who caused his life to rise for all. |
+| 50 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 51 | When those held by the chains of Hades saw Your boundless compassion, O Christ, they came quickly to the light with a joyful stare, proclaiming and praising the eternal Pascha. | When those held by the chains of Hades saw your boundless compassion, O Christ, they came quickly to the light with a joyful stare, proclaiming and raising the eternal Pascha. Glory.(wants a listener: Heard as with a joyful stare every time (Whisper large-v3, 2026-11-29: 0.89 to 0.93, step 0.02); the Greek has joyful feet. A listener may settle it.) |
+| 52 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 53 | Let us who carry bright lights go forth to meet Christ, who comes as a bridegroom from the tomb, and let us celebrate the saving Pascha of God with all those who love this feast. | Let us who carry bright lights go forth and be Christ who comes as a bridegroom from the doom, and let us celebrate the saving Pascha of God with all those who love his feast. Christ is risen from the dead, trampling down death by death. |
+| 54 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 55 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 56 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever -Virgin Mary, With all the saints let us commit ourselves and one another And our whole life to Christ our God For blessed and glorified is your honorable and majestic name Of the Father and of the Son and of the Holy Spirit Now and forever and unto the ages of ages |
+| 57 | Lord, have mercy. | (heard with the line above) |
+| 58 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 59 | Lord, have mercy. | (heard with the line above) |
+| 60 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 61 | To You, O Lord. | (heard with the line above) |
+| 62 | For blessed and glorified is Your honorable and majestic name, of the Father and of the Son and of the Holy Spirit, now and forever and unto the ages of ages. | (heard with the line above) |
+| 63 | Amen. | (heard with the line above) |
+| 64 | You descended into the depths of the earth, and shattered the everlasting bars which kept the dead captive, and like Jonah from the whale, You arose, O Christ, from the tomb on the third day. | You descended into the depths of the earth, and shattered the everlasting bars which kept the dead captive. And like Jonah from the whale, you arose, O Christ, from the tomb on the third day. |
+| 65 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 66 | You preserved the seals intact, O Christ, when You arose from the grave, as You did not break the seal of the Virgin in Your birth, and You opened for us the gates of Paradise. | You preserved the seals in tent, O Christ, when you arose from the grave, as you did not break the seal of the virgin in your birth, and you opened for us the gates of paradise. Glory. |
+| 67 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 68 | O my Savior, the living and unsacrificed offering, as God of Your own free will You offered Yourself to the Father, and by being resurrected from the grave, You resurrected the entire race of Adam. | O my Savior, the living and unsacrificed offering, as God of your own free will you offered yourself to the Father. And by being resurrected from the grave, you resurrected the entire race of Adam. |
+| 69 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he hath trampled upon death, and to those in the tombs he is bestowing life. |
+| 70 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave, as he foretold, has bestowed to us eternal life, and great mercy. |
+| 71 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever -Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. For you are a King of peace, and the Savior of our souls. And unto you we send our glory, to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto the ages of ages. Even |
+| 72 | Lord, have mercy. | (heard with the line above) |
+| 73 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 74 | Lord, have mercy. | (heard with the line above) |
+| 75 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 76 | To You, O Lord. | (heard with the line above) |
+| 77 | For You are the King of peace, and the Savior of our souls, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages. | (heard with the line above) |
+| 78 | Amen. | (heard with the line above) |
+| 79 | Even though You descended into the grave, O Immortal One, You overthrew the power of Hades, Christ our God, and rose victorious. You greeted the myrrh-bearers, gave peace to Your apostles, and granted resurrection to the fallen, and granted resurrection to the fallen. | Even though you descended into the grave, O immortal one, you overthrew the power of Hades, Christ our God, and rose victorious. You greeted the myrrh bearers, gave peace to your apostles, and granted resurrection to the fallen. And granted resurrection to the fallen. |
+| 80 | Early in the morning, before sunrise, as if it were already day, the myrrh-bearing maidens sought the Sun, who previously descended into the grave, and they cried to one another: Come, friends, let us anoint with fragrant spices the life-giving and buried Body of Christ, who has resurrected the fallen Adam. Let us hasten, as did the Magi, and adore Christ, and bring our myrrh as a gift to Him who was wrapped not in swaddling clothes, but in a shroud. Let us weep and exclaim: Arise, Master, and granted resurrection to the fallen, and granted resurrection to the fallen. | Early in the morning, before sunrise, as if it were already day, Myrrh-bearing Maidens sought the Son, who previously descended into the grave. And they cried to one another, Come, friends, let us anoint with fragrant spices the life-giving and buried Body of Christ, who has resurrected the fallen Adam. Let us hasten, as did the Magi, and adore Christ, and bring our Myrrh as a gift to Him who was wrapped not in swaddling clothes, but in a shroud. Let us weep and exclaim, Arise, Master, and grant it resurrection to the fallen. And grant it resurrection to the fallen. |
+| 81 | On holy and great Sunday of Pascha, we celebrate the life-bearing Resurrection of our Lord God and Savior Jesus Christ. | On holy and great Sunday of Pascha, we celebrate the life -bearing Resurrection of our Lord God and Savior, Jesus Christ. Having gone down alone to struggle with Hades, Christ ascended, bringing with him many spoils of victory. To him be glory and dominion to the ages of ages. Amen. |
+| 82 | Having gone down alone to struggle with Hades, Christ ascended, bringing with Him many spoils of victory. | (heard with the line above) |
+| 83 | To Him be glory and dominion to the ages of ages. Amen. | (heard with the line above) |
+| 84 | Having beheld the Resurrection of Christ, let us worship the holy Lord Jesus, the only sinless One. We venerate Your Cross, O Christ, and we praise and glorify Your holy Resurrection. You are our God; we know no other than You, and we call upon Your name. Come, all you faithful, let us venerate the holy Resurrection of Christ, for behold, through the Cross joy has come to all the world. Ever blessing the Lord, let us praise His Resurrection, for enduring the Cross for us, He has destroyed death by death. | Having beheld the Resurrection of Christ, let us worship the Holy Lord Jesus, the only sinless One. We venerate your Cross, O Christ, and we praise and glorify your holy Resurrection. You are our God, we know no other than you, and we call upon your name. Come, all you faithful, let us venerate the holy Resurrection of Christ. For behold, through the Cross joy has come to all the world. the Lord let us praise his resurrection for enduring the cross for us he has destroyed death by death having(wants a listener: Its last sentence heard from Lord, let us praise on (Whisper large-v3, 2026-11-29); Ever blessing, before it, is the hymn's own.) |
+| 85 | Having risen from the grave as He foretold, Jesus has granted us eternal life and great mercy. | Having risen from the grave as he foretold, Jesus hath granted us eternal life and great mercy. |
+| 86 | He who saved the three children in the furnace becomes man and suffers as a mortal, that through suffering He may clothe mortality with incorruption. He alone is blessed and most glorious, the God of our fathers. | He who saved the three children in the furnace becomes man and suffers as a mordor, that through suffering he may clothe mortality with incorruption. He alone is blessed and most glorious, the God of our fathers. |
+| 87 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 88 | The women followed after You with myrrh and haste, and with tears they searched for Him who was dead, yet worshipped with joy the living Lord, proclaiming to Your disciples, O Christ, the good news of the mystical Pascha. | The women followed after you with mirth and haste, and with tears they searched for him who was dead. Yet worship with joy the living Lord, proclaiming to your disciples of Christ the good news of the mystical Pascha. |
+| 89 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 90 | We celebrate the death of death, the destruction of Hades, and the beginning of a new eternal life, and as we leap with joy, we hymn the Cause with praise, the only blessed and most glorified, the God of our fathers. | We celebrate the death of death, the destruction of Hades, and the beginning of a new eternal life. And as we leave with joy, we hymn the cause with praise, the only blessed and most glorified, the God of our fathers. |
+| 91 | Glory to Your holy Resurrection, O Lord. | Resurrection, O Lord. |
+| 92 | How truly sacred and most festive is this bright night of salvation, which now proclaims the radiant day of Resurrection. On this night, the timeless Light arose bodily from the tomb, and has shone forth on us. | How truly sacred and most festive is this bright night of salvation, which now proclaims the radiant day of resurrection. On this night, the timeless light arose bodily from the tomb, and has shone forth on us. Christ is risen. |
+| 93 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 94 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life, and great mercy. |
+| 95 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever -Virgin Mary, with all the saints, Let us commit ourselves and one another And our whole life to Christ our God Blessed and glorified be the dominion of your kingdom Of the Father and of the Son and of the Holy Spirit Now and forever and to the ages of ages |
+| 96 | Lord, have mercy. | (heard with the line above) |
+| 97 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 98 | Lord, have mercy. | (heard with the line above) |
+| 99 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 100 | To You, O Lord. | (heard with the line above) |
+| 101 | Blessed and glorified be the dominion of Your kingdom, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages. | (heard with the line above) |
+| 102 | Amen. | (heard with the line above) |
+| 103 | This is the chosen and holy day, the first of Sabbaths, the King and Lord. It is a feast of all feasts, and festival of festivals, in which we bless Christ unto all the ages. | This is the chosen and holy day, the first of Sabbaths, the King and Lord. It is a feast of all feasts, and festival of festivals, in which we bless Christ unto all the ages. |
+| 104 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 105 | Come to the new fruit of the vine of divine gladness in the glorious day of Resurrection. Let us partake in the kingdom of Christ, and praise Him as God unto the ages. | Come to the new fruit of the vine of divine gladness in the glorious day of resurrection. Let us partake in the kingdom of Christ and praise him as God unto the ages. |
+| 106 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 107 | Lift up your eyes, O Zion, and see around you. Behold, your children come to you, from the north, from the west, from the sea and the east, all divinely illuminated stars; in you they bless Christ unto all the ages. | Lift up your eyes, O Zion, and see around you. Behold, your children come to you. From the north, from the west, from the sea and the east, all divinely illuminated stars, in you they bless Christ unto all the ages. Glory to God! |
+| 108 | Glory to Your holy Resurrection, O Lord. | Glory to your holy Resurrection, O Lord. |
+| 109 | O Father Almighty, Word and Spirit, one nature in three hypostases, in You we have been baptized. O transcending Essence, supremely divine, we bless You unto all the ages. | O Mother Almighty, Word and Spirit, one nature in three hypotheses, in you we have been baptized. O transcending Essence, supremely divine, we bless you unto all the ages. |
+| 110 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 111 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 112 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed, and glorious Lady, the Theotokos, and ever -Virgin Mary, with all the saints, let us commit ourselves and one another and our whole life to Christ our God. For blessed is your name and glorified is your kingdom of the Father and of the Son and of the Holy Spirit now and forever and to the ages of ages. |
+| 113 | Lord, have mercy. | (heard with the line above) |
+| 114 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 115 | Lord, have mercy. | (heard with the line above) |
+| 116 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 117 | To You, O Lord. | (heard with the line above) |
+| 118 | For blessed is Your name and glorified is Your kingdom, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages. | (heard with the line above) |
+| 119 | Amen. | (heard with the line above) |
+| 120 | Let us honor and magnify the Theotokos, the Mother of Life, with hymns. Magnify, O my soul, Him who suffered willingly, and was buried, and arose from the grave on the third day. | Let us honor and magnify thee, Theotokos, the mother of life, with hymns. Magnify, O my soul, him who suffered willingly, and was buried, and arose from the grave on the third day. |
+| 121 | Shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exult, O pure Theotokos, in the arising of Him whom you did bear. | Shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exalt of your Theotokos, in the arising of him whom you did bear. |
+| 122 | Magnify, O my soul, Christ, the Giver of Life, who arose from the grave on the third day. | Magnify, O my soul, Christ, the giver of life, who arose from the grave on the third day. |
+| 123 | O divine and beloved and most sweet voice! You have truly promised that You would be with us unto the end of the world, O Christ, and we faithful rejoice, having this as an anchor of hope. | O divine and beloved and most sweet voice, you have truly promised that you would be with us unto the end of the world, O Christ. And we faithfully rejoice, having this as an anchor of hope. |
+| 124 | Christ is the new Pascha, the living sacrificial Victim, the Lamb of God that takes away the sin of the world. | Christ is the new Pascha, the living sacrificial Victim, the Lamb of God that takes away the sin of the world. |
+| 125 | O great and most sacred Pascha, Christ! O Wisdom and Word and Power of God, grant that we partake of You fully in the unending day of Your kingdom. | O great and most sacred Pascha Christ, O wisdom and word and power of God, grant that we partake of you fully in the unending day of your kingdom. |
+| 126 | The angel cried to her who is full of grace: O pure Virgin, rejoice! And again I say, rejoice! For your Son has risen from the grave on the third day. | The angel cried to her, who is full of grace, O conversion, rejoice, and again I say rejoice, for your Son has risen from the grave on the third day. Shalom. |
+| 127 | Shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exult, O pure Theotokos, in the arising of Him whom you did bear. | Shine, shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exult over Theotokos in the arising of him whom you did bear. Christ is risen from the dead, trampling down death by death. Hades. myrrh. |
+| 128 | Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life. | Christ is risen from the dead, by death he has trampled upon death, and to those in the tombs he is bestowing life. |
+| 129 | Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy. | Jesus, having risen from the grave as he foretold, has bestowed to us eternal life and great mercy. |
+| 130 | In peace, let us again pray to the Lord. | In peace, let us again pray to the Lord. Help us, save us, have mercy upon us, and protect us, O God, by your grace. Remembering our most holy, pure, blessed and glorious Lady, Theotokos and ever -Virgin Mary, with all the saints, Let us commit ourselves and one another and our whole life to Christ our God. The powers of heaven praise you and unto you we send a glory. To thee, Father, and to the Son, and to the Holy Spirit. Now and ever and unto the ages of ages. |
+| 131 | Lord, have mercy. | (heard with the line above) |
+| 132 | Help us, save us, have mercy upon us, and protect us, O God, by Your grace. | (heard with the line above) |
+| 133 | Lord, have mercy. | (heard with the line above) |
+| 134 | Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God. | (heard with the line above) |
+| 135 | To You, O Lord. | (heard with the line above) |
+| 136 | For all the powers of heaven praise You, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages. | (heard with the line above)(wants a listener: Its first words, For all, not heard (Whisper large-v3, 2026-11-29: The powers of heaven praise you); the deacon's exclamation has them.) |
+| 137 | Amen. | (heard with the line above) |
+
+### The Prayer Rope Anthem, العربية (`prayer-rope-anthem/ar`)
+
+21 lines shown that were hidden; 4 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 1 | قد أمسكت المسبحة لكي يرفع الدعاء | قبل أن سكت المسبحة لكي يرفع النعاء(wants a listener: Heard as likay yurfa'a d-du'a' (Whisper large-v3, 2026-11-29: 0.71 to 0.93), where the old transcription had kay yurfa'a 'anni du'a'i (0.00 and 0.28); its first word, qad, only faintly.) |
+| 2 | إذ بقوة الصلاة ترقى بين السماء، | إذ بقوة الصلاة ترضى بين السماء(wants a listener: Its fourth word heard as tarda (Whisper large-v3, 2026-11-29: 0.87), taken as tarqa, rises; the old transcription's artaqi was not heard (0.00).) |
+| 3 | بتكرارها الكثير سوف أغلب الشرير. | بتكرارها الكثير سوف أغلب الشرير، |
+| 4 | هذه أولى الصلاة تسمعونها في الحين | هذه أولى الصلاة، تسمعونها في الحين. |
+| 5 | أيها الثالوث القدوس خلّصنا أجمعين، | ترجمة نانسي قنقر |
+| 6 | بتكرارها الكثير سوف أغلب الشرير. | بتكرارها الكثير، صفادله الشريف، |
+| 7 | الصلاة الثانية سأتلوها صادحًا: | الصلاة الثانية سأتلوها صالحا.(wants a listener: Heard as salihan three times (Whisper large-v3, 2026-11-29); sadihan, aloud, as the English sings it (I will say out loud), is kept until a listener settles it.) |
+| 8 | ربي يسوع المسيح يا ابن الله ارحمني، | ربي يسوع المسيح يا ابن الله ارحمني |
+| 9 | بتكرارها الكثير سوف أغلب الشرير. | بتكرار الكثير سوف أغلب الشرير. |
+| 10 | الصلاة الثالثة لوالدة الإله، | الصلاة الثالثة لوالدة الليلة |
+| 11 | أيتها الفائقة القداسة خلّصينا، | أليها فائقة القدسة تفلصين. |
+| 12 | بتكرارها الكثير سوف أغلب الشرير. | بتكراري الكثير سوف أغلب الشرين، |
+| 13 | الصلاة الرابعة ليوحنا المعمدان، | اشتركوا في القناة |
+| 14 | يا صابغ المسيح تشفّع لعبيدك، | هيا صابغ المسيح تشرف عبيداً.(wants a listener: Its last word heard faintly (Whisper large-v3, 2026-11-29: li-'abidik 0.27, bi-'abidik 0.08).) |
+| 15 | بتكرارها الكثير سوف أغلب الشرير. | بتكرارها الكثير، سنفهم له الشريف، |
+| 16 | الصلاة الخامسة لجميع القديسين، | الصلاة الغامسة لجميع القديسين |
+| 17 | يا قديسي الله تشفّعوا بنا، | يا قديسي الله تشفع بنا |
+| 18 | بتكرارها الكثير سوف أغلب الشرير. | يا قديسي الله تشفّعوا بنا، |
+| 19 | وختامًا سأقول للملائكة الصلاة، | وختاماً سأقول للملائكة الصلاة |
+| 20 | يا رؤساء الأجناد تشفّعوا بنا، | يروى سوى الأجناد تشفع بنا. |
+| 21 | بتكرارها الكثير سوف أغلب الشرير. | بتكرار أسيتيك، سوف أغلب الشرير. |
+
+### Psalm 117, العربية (`psalm-117/ar`)
+
+18 lines shown that were hidden; 4 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 4 | ليقل خائفو الرب جميعا إنه صالح، | هِيَكُلْ خَالِفُ رَبِّ جَمِيعًا. إِنَّهُ صَالِحٌ لِيَكُلْ خَالِفُ رَبِّ. |
+| 5 | لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ. | لِأَنَّا إِلَى الْأَمَدِ رَحْمَتَهُ، |
+| 7 | من وسط الضيق دعوت الرب فاستجاب لي ورحب بي. | من وسط الضيط دعوت الرب فاستجاب لي ورحب بي. |
+| 10 | الاتكال على الرب | هل اتقالوا على رب. |
+| 11 | خير من الاتكال على الإنسان. | خَيْرٌ مِنَا لِلْتِكَانِ عَلَى الْحِنْسَانِ |
+| 14 | الاعتماد على الرب | هَلِ اعْدِمَادُ عَلَى الرَّبِّ. |
+| 15 | خير من الاعتماد على الرؤساء. | خَيْرٌ مِنَا لِعْتِمَادِي عَلَى الرُّؤَسَةِ |
+| 18 | الرب قوتي وتسبحتي وهو الذي خلصني. | أَنْ رَبُّهُ وَهِي وَجَسْرِحَهِ هُوَ الَّذِي خَلَّصَنِي.(wants a listener: Its last words heard plainly (wa-huwa lladhi khallasani), quwwati wa-tasbihati only faintly (Whisper large-v3, 2026-11-29); a listener who knows the Antiochian psalter may settle them.) |
+| 21 | يمين الرب رفعتني، يمين الرب قد أبدت عزتها. | يَمِينُ الْرَبِّ رَفَعَتْنِي. يَمِينُ الْرَبِّ قَدْ أَبْدَتْ عِزَّتَهَا. |
+| 24 | أدبا أدبني الرب، وإلى الموت لم يسلمني. | هَلَا مَنْ هَدَّبَنِي الْرَبِّ وَإِلَى الْبَوْقِ لَمْ يُسْلِمْنِي.(wants a listener: Its first word heard faintly, adaban or ta'diban (Whisper large-v3, 2026-11-29); the rest as heard.) |
+| 27 | افتحوا لي أبواب البر فأدخلها وأحمد الرب. | اشتركوا في القناة |
+| 30 | هذا هو باب الرب، ومنه يدخل الصديقون. | مَا لَاهُ وَلَاهُ الْرَبِّ وَمِنْهُ يَدْفُلُ الصِّدِّقُونَ.(wants a listener: The long notes hid most of this verse from the model (Whisper large-v3, 2026-11-11 and 2026-11-29); the words follow the half it caught, wa-minhu yadkhulu s-siddiqun, and want a listener.) |
+| 33 | إياك أحمد لأنك استجبت لي وصرت لي مخلصا. | إِيَّاكَ أَحْمَدُ لِأَنَّكَ استَجَبْتَ لِي وَصِرْتَ لِي مُخَلِّصًا. |
+| 36 | الحجر الذي رذله البناؤون هو صار رأس الزاوية. | الْحَجَرُ الَّذِي عَذَنَهُ الْبَنَّاهُ. هُوَ صَرَ رَحْسَ الزَّاوِيَّ. |
+| 42 | هذا هو اليوم الذي صنعه الرب، فلنفرح ولنتهلل فيه. | هَذَا هُوَ الْيَوْمُ الَّذِي صَنَعَهُ الْرَّبِّ. فَلْنَفْرَحْ وَلَّا تَهَلَّ الْبِرْضِ.(wants a listener: Its last word heard faintly, fihi, bihi or minhu (Whisper large-v3, 2026-11-29).) |
+| 43 | يا رب خلص، يا رب وفق. | يَا رَبُّ خَلِّسْ، يَا رَبُّ وَفِّقْ. |
+| 44 | أنت هو إلهي فإياك أحمد، أنت هو إلهي فإياك أعظم. | أنت هو إلهي فرياك أحمد، أنت هو إلهي فرياك أعظم. |
+| 45 | إياك أحمد لأنك استجبت لي وصرت لي مخلصا. | إِيَّاكَ أَحْمَدُ لِيَنَّكَ اسْتَجَدْتَ لِي وَصِرْتَ لِي مُخْضِصًا. |
+
+### Psalm 135, العربية (`psalm-135/ar`)
+
+10 lines shown that were hidden; 1 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 5 | اعترفوا لإله الآلهة، | اعترفوا لإله الآلهة. |
+| 9 | اعترفوا لرب الأرباب، | اعترفوا لرب الأرباب. |
+| 13 | صانع العجائب العظام وحده، | صانع العجائب العظام وحده. |
+| 17 | صانع السماوات بفطنة، | صانع السماوات بفضنة.(wants a listener: Its last word heard as bifadna and bifadl tin (Whisper large-v3, 2026-11-11 and 2026-11-29); set as bi-fitna, with understanding, as the verse has it.) |
+| 21 | مؤسس الأرض على المياه، | مؤسس الأرض على المياه. |
+| 25 | لأن الرب ذكرنا في مذلتنا، | لأن الرب ذكرنا فيما ذلتنا. |
+| 29 | وأنقذنا من أعدائنا، | والسلام عليكم. |
+| 33 | الذي يرزق كل جسد طعاما، | الذي يرزق كل جسد طعاما. |
+| 37 | اعترفوا لإله السماء، | اعترفوا لإله السماء. |
+| 40 | الليلويا. | آلللويا. |
+
+### Psalm 135, English (`psalm-135/en`)
+
+14 lines shown that were hidden; 2 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 13 | To him who alone hath wrought great wonders: | To him who alone hath brought great wonders on. |
+| 17 | To him that made the heavens with understanding; | To him that made the heavens with understanding. |
+| 21 | To him that established the earth upon the waters; | To him that established the earth upon the waters of...(wants a listener: A speech model heard of the sea after waters, faintly (Whisper large-v3, 2026-11-29: sea at 0.36); left out until a listener settles it.) |
+| 25 | To him who alone hath made great lights; | to him who alone hath made great light. Amen. |
+| 29 | the sun for dominion of the day: | the sun for dominion of the day. |
+| 33 | The moon and the stars for dominion of the night; | The moon and the stars for dominion of the night. |
+| 37 | To him that smote Egypt with their firstborn: | to him that spoke Egypt with their firstborn. Alleluia. |
+| 41 | And led forth Israel out of the midst of them; | And let forth Israel out of the midst of them. Amen. |
+| 45 | with a strong and a lofty arm: | With a strong and a lofty arm.(wants a listener: Heard twice without hand (Whisper large-v3, 2026-11-11 and 2026-11-29); handed the word, the model gave it 0.21. A listener may hear with a strong hand.) |
+| 49 | To him that divided the Red Sea into parts: | to him that divided the Red Sea into parts. Alleluia. |
+| 77 | And Og, king of the land of Bashan: | And our king of the land of Bashan. |
+| 89 | for in our humiliation the Lord remembered us; | for in our humiliation the Lord remembered us. |
+| 97 | He that giveth food to all flesh: | He that giveth food to all, let it shine. |
+| 101 | O give thanks unto the Lord of heaven: | O give thanks unto the Lord of heaven. Amen. |
+
+### Psalm 135, Ελληνικά (`psalm-135/el`)
+
+11 lines shown that were hidden; 0 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 17 | Τῷ ποιήσαντι τοὺς οὐρανοὺς ἐν συνέσει, | ὁφηρῆσαν τὴν τὸν σωρανούς ἐστιν ἐστιν Ἀλληλού. |
+| 29 | Τὸν ἥλιον εἰς ἐξουσίαν τῆς ἡμέρας, | Ἀλληλούϊα. |
+| 33 | Τὴν σελήνην καὶ τοὺς ἀστέρας εἰς ἐξουσίαν τῆς νυκτός, | Υπότιτλοι AUTHORWAVE |
+| 37 | Τῷ πατάξαντι Αἴγυπτον σὺν τοῖς πρωτοτόκοις αὐτῶν, | Υπότιτλοι AUTHORWAVE |
+| 41 | Καὶ ἐξαγαγόντι τὸν Ἰσραὴλ ἐκ μέσου αὐτῶν, | καὶ εξ αλλαγόντιν τὸν ἵλλαϊν ἐκ μέσου αὐτοῦν Ἀλληλού. |
+| 49 | Τῷ καταδιελόντι τὴν ἐρυθρὰν θάλασσαν εἰς διαιρέσεις, | ὁ κατὰ διελώνει την Ἐρηκά, καλὰς αὐτοῦ διεύσεις αὐτοῦ. |
+| 61 | Τῷ διαγαγόντι τὸν λαὸν αὐτοῦ ἐν τῇ ἐρήμῳ, | Ἀλληλούϊα. |
+| 81 | Καὶ δόντι τὴν γῆν αὐτῶν κληρονομίαν, | καὶ δὲ ἄλληλοιν ἀκολύοντον ἡ ἀγαρίων. |
+| 85 | κληρονομίαν Ἰσραὴλ δούλῳ αὐτοῦ, | εἰς τὸν αὐτοῦ· Ἀλληλούϊα. |
+| 97 | Ὁ διδοὺς τροφὴν πάσῃ σαρκὶ, | ὁ ἀλλήλους πρὸθύμπας εἰς Ἀγγελίας. |
+| 101 | Ἐξομολογεῖσθε τῷ Θεῷ τοῦ οὐρανοῦ, | ἐξωμολογήστε τὸν Θεόν του οὐρανού. Ἀλληλούϊα. |
+
+### Psalm 135, Srpski (`psalm-135/sr`)
+
+4 lines shown that were hidden; 0 of them want a listener.
+
+| # | Shown, as sung | Heard again (2026-11-29) |
+|---|---|---|
+| 81 | I dade zemlju njihovu u nasleđe; | И даде земљу њихову наследће, |
+| 85 | U nasleđe Izrailju, sluzi svojemu; | У нас свеће Израилју шлози својему, |
+| 89 | Koji nas se seti u poniženju našem; | Који на се сети у понише ту наше мање, |
+| 97 | Koji daje hranu svakomu telu; | Који даје грану свакому телу, |

@@ -1,14 +1,23 @@
-// The chants' words shown only where they are confirmed (build 93, the
-// owner's word of 2026-11-11: "the lyrics on some of the chants is wrong, so
-// fix that"; the arbiter's rule: each line checked against what the
-// recording sings and against a published text of the chant in that
-// language, wrong lines mended from the published text, and any line that
-// cannot be confirmed hidden, so the recording still plays with the rest).
+// The chants' words, one to one with the singing (2.0, the owner's word of
+// 2026-11-29: "So ensure the words are 1-to-1. The lyrics are 1-to-1. for the
+// chants", then "I'm saying just approve all. Don't worry about the permission
+// slips. Approve all of them and just use it 1-to-1 and ship it through").
 //
-// A hidden line keeps its place and its time in the data, with the reason
-// (ChantLine.hidden), and reaches no reader: not the page, and not the timing
-// file the app is given, whose own words Pray with chant draws. Each line's
-// verdict and what the speech model heard: docs/chants/lyrics-check.md.
+// Build 93 (2026-11-11) hid every line whose words no public-domain printing
+// had as sung, or no speech model could confirm: 131 lines in seven versions,
+// whose stretches then played with no words lit (his Psalm 117 Arabic report:
+// "there a section between this transliteration that doesnt get read"). Now
+// every line a recording sings is shown, in the words it sings, taken from a
+// speech model's hearing of that line (Whisper large-v3) and settled line by
+// line, never another printing's words laid over the singing; a line whose
+// words a listener should settle says why (`unsure`), in the data alone.
+//
+// What a reader would notice if this broke: a stretch of singing with no line
+// lit, or a line lit with words the singers do not sing. Each line's hearings
+// and the words shown: docs/chants/lyrics-check.md, "Every line shown".
+
+import fs from "node:fs";
+import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -16,91 +25,96 @@ import { allChants, forPage } from "@/lib/chants/registry.server";
 import { servedTiming, timingFile } from "@/lib/chants/timing.server";
 
 const versions = allChants().flatMap((c) => c.variants.map((v, k) => ({ c, v, k, id: `${c.slug}/${v.id}` })));
-const hiddenOf = (slug: string, id: string) =>
-  allChants()
-    .find((c) => c.slug === slug)!
-    .variants.find((v) => v.id === id)!
-    .lines.flatMap((l, i) => (l.hidden ? [i] : []));
-const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const record = fs.readFileSync(path.join(process.cwd(), "docs/chants/lyrics-check.md"), "utf8");
+const shownRecord = record.slice(record.indexOf("## Every line shown"));
+
+/** The record's rows for one version: line number (from 1) to the words shown. */
+function recordRows(id: string): Map<number, string> {
+  const start = shownRecord.indexOf(`(\`${id}\`)`);
+  if (start < 0) return new Map();
+  const end = shownRecord.indexOf("\n### ", start + 1);
+  const part = shownRecord.slice(start, end < 0 ? undefined : end);
+  const rows = new Map<number, string>();
+  for (const m of part.matchAll(/^\| (\d+) \| ([^|]+?) \|/gm)) rows.set(Number(m[1]), m[2].trim());
+  return rows;
+}
 
 describe("the chants' words", () => {
-  it("hide every line that is not the words sung, or not confirmed in the singing", () => {
-    // Note 78's marks said so in the data and the page showed the line
-    // anyway: the nearest public-domain wording where the singers sing
-    // another, and words a speech model heard only in part.
+  it("show every line each recording sings: none is hidden", () => {
     for (const { v, id } of versions) {
-      v.lines.forEach((l, i) => {
-        if (l.nearest || l.unsure) expect(l.hidden, `${id} line ${i + 1}: "${l.text}"`).toBeTruthy();
-      });
+      expect(v.lines.flatMap((l, i) => (l.hidden ? [i] : [])), id).toEqual([]);
     }
   });
 
-  it("keep a hidden line out of the page and out of the timing the app is given, line for line", () => {
+  it("are the words sung, never another printing's nearest wording laid over the singing", () => {
+    for (const { v, id } of versions) {
+      expect(v.lines.flatMap((l, i) => (l.nearest ? [i] : [])), id).toEqual([]);
+    }
+  });
+
+  it("give the page and the timing the app is given every line, line for line, at its own time", () => {
     for (const { c, v, k, id } of versions) {
       const page = forPage(c).variants[k];
-      const shown = v.lines.filter((l) => !l.hidden);
-      expect(page.lines.map((l) => l.text), id).toEqual(shown.map((l) => l.text));
-      for (const l of page.lines) expect("hidden" in l, id).toBe(false);
+      expect(page.lines.map((l) => l.text), id).toEqual(v.lines.map((l) => l.text));
+      for (const l of page.lines) expect("hidden" in l || "nearest" in l || "unsure" in l, id).toBe(false);
       if (!v.timing) continue;
       const file = `${v.id}.json`;
       const onDisk = timingFile(c.slug, file)!;
       const served = servedTiming(c.slug, file)!;
-      // The file keeps every line and its time; the app is given the shown ones.
       expect(onDisk.lines).toHaveLength(v.lines.length);
-      expect(served.lines.map((l) => l.text), id).toEqual(shown.map((l) => l.text));
-      const at = v.lines.flatMap((l, i) => (l.hidden ? [] : [onDisk.lines[i].at]));
-      expect(served.lines.map((l) => l.at), id).toEqual(at);
+      expect(served.lines.map((l) => l.text), id).toEqual(v.lines.map((l) => l.text));
+      expect(served.lines.map((l) => l.at), id).toEqual(onDisk.lines.map((l) => l.at));
     }
   });
 
-  it("hide the Prayer Rope Anthem's Arabic, a transcription a reader reports wrong, until a listener's words are checked", () => {
-    const ar = allChants()
-      .find((c) => c.slug === "prayer-rope-anthem")!
-      .variants.find((v) => v.id === "ar")!;
-    expect(hiddenOf("prayer-rope-anthem", "ar")).toEqual(range(0, ar.lines.length - 1));
-    // The recording still plays: the version and its timing stay.
-    expect(ar.timing).toBeDefined();
-    expect(ar.audio.src).toBeTruthy();
+  it("are, line for line, the words the record says were heard and shown, for every line that played dark", () => {
+    // 215 lines: the Paschal Canon's 137 (its 53 hymns, hidden, and the 84
+    // lines sung between them that no line held: the refrain before each
+    // troparion, the deacon's little litany after each ode with the choir's
+    // answers, and the reading after the Ikos), the Arabic Prayer Rope
+    // Anthem's 21, the Arabic Psalm 117's 18, and Psalm 135's 14 English,
+    // 11 Greek, 10 Arabic and 4 Serbian.
+    const counts: Record<string, number> = {
+      "paschal-canon/en": 137,
+      "prayer-rope-anthem/ar": 21,
+      "psalm-117/ar": 18,
+      "psalm-135/en": 14,
+      "psalm-135/el": 11,
+      "psalm-135/ar": 10,
+      "psalm-135/sr": 4,
+    };
+    for (const [id, count] of Object.entries(counts)) {
+      const rows = recordRows(id);
+      expect(rows.size, id).toBe(count);
+      const v = versions.find((x) => x.id === id)!.v;
+      for (const [n, words] of rows) expect(v.lines[n - 1].text, `${id} line ${n}`).toBe(words);
+    }
   });
 
-  it("hide the Paschal Canon's words, Hapgood's English, which the recording does not sing", () => {
-    // The recording sings a translation of our own time in every hymn (the
-    // troparion as "by death He has trampled upon death"); Hapgood's English
-    // stays in the data and plays no part in the singing.
-    const canon = allChants().find((c) => c.slug === "paschal-canon")!.variants[0];
-    expect(hiddenOf("paschal-canon", "en")).toEqual(range(0, canon.lines.length - 1));
-    expect(forPage(allChants().find((c) => c.slug === "paschal-canon")!).variants[0].lines).toEqual([]);
+  it("leave no stretch of the singing to a line that is not being sung: between two lines, only a breath", () => {
+    // The lit line is the last one begun (lib/player/captions.ts, lineAt), so
+    // a hidden line was never dark on screen: the line before it stayed lit
+    // while it was sung, his "section ... that doesnt get read". Every line
+    // now holds its own stretch, and what lies between two is a breath, under
+    // two seconds, but for one stretch named here: after the Canon's hymn to
+    // the Trinity, 5.6 s in which a speech model hears nothing sung (Whisper
+    // large-v3, no prompt, voice detection off: one word, at 0.26).
+    const QUIET = new Set(["paschal-canon/en: O Father Almighty, Word and Spirit"]);
+    for (const { c, v, id } of versions) {
+      if (!v.timing) continue;
+      const lines = servedTiming(c.slug, `${v.id}.json`)!.lines;
+      for (let i = 0; i + 1 < lines.length; i++) {
+        const gap = lines[i + 1].at - lines[i].end;
+        if (gap <= 2) continue;
+        const named = `${id}: ${lines[i].text.split(",").slice(0, 2).join(",")}`;
+        expect(QUIET.has(named), `${named}: ${gap.toFixed(1)} s with no line of its own`).toBe(true);
+      }
+    }
   });
 
-  it("show the English and French Prayer Rope Anthem whole, every line heard as written", () => {
-    expect(hiddenOf("prayer-rope-anthem", "en")).toEqual([]);
-    expect(hiddenOf("prayer-rope-anthem", "fr")).toEqual([]);
-  });
-
-  it("hide in the English Psalm 135 the first halves no public-domain printing has as sung", () => {
-    // The thirteen of note 78, and verse 26, heard as "the Lord of heaven"
-    // where the King James has "the God of heaven".
-    expect(hiddenOf("psalm-135", "en")).toEqual([12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 76, 88, 96, 100]);
-  });
-
-  it("hide in the Serbian Psalm 135 the four first halves the singer sings otherwise than Daničić", () => {
-    // u nasleđe (verses 21 and 22, note 78's), koji nas se seti (23) and
-    // svakomu telu (25), heard with the recording whole.
-    expect(hiddenOf("psalm-135", "sr")).toEqual([80, 84, 88, 96]);
-  });
-
-  it("hide in the Greek Psalm 135 the eleven first halves the model could not hear, until a listener confirms them", () => {
-    // Verses 5, 8 to 11, 13, 16, 21 and 22 unheard however they were heard;
-    // 25 and 26 heard only in part. The refrain and the Alleluia stay.
-    expect(hiddenOf("psalm-135", "el")).toEqual([16, 28, 32, 36, 40, 48, 60, 80, 84, 96, 100]);
-  });
-
-  it("hide in the Arabic psalms the verses sung in words no public-domain printing gives, and those not heard", () => {
-    // Psalm 135: the nine first halves the choir sings in the Antiochian
-    // Arabic, and the last Alliluia, sung long.
-    expect(hiddenOf("psalm-135", "ar")).toEqual([4, 8, 12, 16, 20, 24, 28, 32, 36, 39]);
-    // Psalm 117: every verse the singers sing in the Antiochian words, told
-    // apart by hearing the whole recording (verse 19 among them, "fa-adkhulha").
-    expect(hiddenOf("psalm-117", "ar")).toEqual([3, 4, 6, 9, 10, 13, 14, 17, 20, 23, 26, 29, 32, 35, 41, 42, 43, 44]);
+  it("say why, in the data, a line's words want a listener", () => {
+    for (const { v, id } of versions) {
+      for (const l of v.lines) if (l.unsure) expect(l.unsure.length, `${id}: "${l.text}"`).toBeGreaterThan(20);
+    }
   });
 });

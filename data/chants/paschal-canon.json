@@ -67,272 +67,423 @@
       },
       "lines": [
         {
-          "text": "The Day of Resurrection! Let us be illumined, O ye people! The Passover, the Passover of the Lord! From death unto life, and from earth unto heaven hath Christ our God brought us over, singing a song of victory!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "This is a day of Resurrection. Let us be radiant, O people. Pascha, the Lord's Pascha. For Christ our God has passed us from death to life, and from earth to heaven, we who sing the song of victory."
         },
         {
-          "text": "Let us purify our senses and we shall behold Christ, radiant with the light ineffable of the Resurrection, and shall hear him say, in accents clear: Rejoice! as we sing the song of victory.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "For meet is it that the heavens should rejoice, and that the earth should be glad, and that the whole world, both visible and invisible, should keep the Feast. For Christ is risen, the everlasting joy!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Let us cleanse our senses, that we may behold Christ, who gleams like lightning in the unapproachable light of the Resurrection, and we shall clearly hear Him say, Rejoice! as we sing the hymn of victory.",
+          "unsure": "Heard as lend our senses (0.81) and cleansed like lightning (0.59) (Whisper large-v3, 2026-11-29); set as the hymn has them, cleanse our senses and gleams like lightning."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "It is worthy for the heavens to rejoice and the earth to be glad. The whole world, visible and invisible, celebrate, for Christ, our everlasting joy, is risen from the dead."
         },
         {
-          "text": "O come, let us quaff a beverage new, not from a barren rock miraculously called forth; but the Fountain of Immortality springing from the tomb of Christ: on whom also we are founded.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
         },
         {
-          "text": "Now are all things filled with light; heaven, and earth, and the places under the earth. All Creation doth celebrate the Resurrection of Christ, on whom also it is founded.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
         },
         {
-          "text": "Yesterday, O Christ, was I buried with thee, and to-day I rise again with thy rising. Yesterday was I crucified with thee: Do thou thyself glorify me, O Saviour, in thy kingdom.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "In peace, let us again pray to the Lord."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
         },
         {
-          "text": "When they who with the Marys came, forestalling the dawn, and found the stone rolled away from the sepulchre, they heard from the Angel: Why seek ye among the dead, as he were mortal, him who abideth in everlasting light? Behold the grave-clothes. Go quickly, and proclaim to the world that the Lord is risen, and hath slain Death. For he is the Son of God who saveth mankind.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "May Habakkuk, divinely speaking, now stand with us in watch divine, and show the radiant Angel crying clearly: To-day is salvation come into the world: For Christ is risen, in that he is almighty.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
         },
         {
-          "text": "Christ revealed himself as of the male sex when he opened the Virgin's womb, and as mortal was called the Lamb. Without blemish, also, is our Passover, in that he tasted not corruption; and as very God perfect was proclaimed.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "To You, O Lord."
         },
         {
-          "text": "Christ, the blessed Crown, like unto a yearling Lamb, of his own good will did sacrifice himself for all, a Passover of purification: and from the grave did he, the glorious Sun of Righteousness, shine forth again upon us.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "For Yours is the dominion, the kingdom, the power and the glory, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages."
         },
         {
-          "text": "David, the ancestor of our God, danced with leaping before the symbolical Ark of the Covenant. Let us also, the holy people of God, beholding the fulfilment of the symbol, rejoice in godly wise: For Christ is risen, in that he is almighty.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Amen."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Let us drink a new drink, not one wondrously brought forth from a barren rock, but from the fount of incorruption, which springs forth from the tomb of Christ, in whom we are established."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Right early let us wake, and unto the Lord bring a song instead of myrrh, and we shall behold Christ, the Sun of Righteousness, who lighteth the life of all mankind.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Now all things are filled with light, heaven and earth, and the deepest parts of the earth. Let all creation celebrate the rising of Christ, in which it is established."
         },
         {
-          "text": "When they who were led captive in the bonds of Hell beheld thy loving-kindness infinite, O Christ, they hastened to the light with joyful feet, exalting the Passover Everlasting.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Bearing lights, let us go forth to meet Christ, who cometh forth from the grave like a bridegroom. And with the hierarchy of Angels who love and praise, let us celebrate the ransoming Passover of God.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Yesterday I was buried with You, O Christ; today I arise in Your Resurrection. Yesterday I was crucified with You; O Savior, glorify me with Yourself in Your kingdom."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
         },
         {
-          "text": "Thou didst descend into the nethermost parts of the earth, O Christ, and didst shatter the bonds eternal which held the prisoners in captivity: and after three days thou didst rise again from the grave, like Jonah from the whale.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "In peace, let us again pray to the Lord."
         },
         {
-          "text": "O Christ, who didst not break the Virgin's gate by thy birth, thou didst rise again from the dead, having kept intact the seals; and thou hast opened unto us the gates of Paradise.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "O my Saviour, the sacrifice living and unslain, which, inasmuch as thou art God could not be slain! When thou, of thine own will, hadst offered up thyself unto the Father, thou didst raise up with thee also, in that thou thyself didst rise from the grave, Adam, the father of our race.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
         },
         {
-          "text": "Though thou didst descend into the grave, O Deathless One, yet didst thou annihilate the power of Hell, and didst rise again as conqueror, O Christ our God, announcing unto the Myrrh-bearing Women: Rejoice! and giving peace unto thine Apostles, and bestowing Resurrection upon the fallen.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "To You, O Lord."
         },
         {
-          "text": "The Myrrh-bearing Women forestalled the dawn, ere the rising of the sun, seeking, as it were day, the Sun which had once set in the tomb, and crying one to another: O friends! Come, let us anoint with sweet-smelling spices the life-bringing and buried body of him who raiseth again in the flesh fallen Adam, which lieth in the grave. Let us go, let us seek, like the Wise Men, and let us fall down in worship before him, and bring unto him an offering of myrrh; not unto him in swaddling-clothes, but in his winding-sheet. And let us weep and cry aloud: Arise, O Master, who givest Resurrection unto the fallen!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "For You are our God, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and forever and unto the ages of ages."
         },
         {
-          "text": "In that we have beheld the Resurrection of Christ, let us bow down before the holy Lord Jesus, the only sinless One. Thy Cross do we adore, O Christ, and thy holy Resurrection we laud and glorify: for thou art our God, and we know none other beside thee, we call upon thy Name. O come, all ye faithful, let us adore Christ's holy Resurrection: for lo, through his Cross is joy come into all the world. Ever blessing the Lord, let us sing his Resurrection: for in that he endured the Cross, he hath destroyed Death by death.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Amen."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "When they who with Mary came, anticipating the dawn, and found the stone rolled away from the sepulchre, they heard from the angel: Why seek you among the dead, as though He were mortal man, Him who abides in everlasting life? Behold the grave clothes. Go quickly and proclaim to the world that the Lord is risen and has put death to death, for He is the Son of God who saved the race of man."
         },
         {
-          "text": "He who delivered the Holy Children from the fiery furnace, when he was made man did suffer like unto a mortal; and through his Passion he doth clothe the mortal in the dignity of immortality, he, the only God of our fathers, blessed and exceedingly glorified.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "The inspired prophet Habakkuk now stands with us in holy vision. He is like a shining angel who cries with a piercing voice: Today salvation has come to the world, for Christ is risen as all-powerful."
         },
         {
-          "text": "The godly-wise women followed after thee in haste with sweet-smelling spices. But him whom they sought with tears as dead, they joyfully adored as the living God, and announced unto thy disciples, O Christ, the glad tidings of the mystical Passover.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "We celebrate the death of Death, the annihilation of Hell, the beginning of a life new and everlasting. And in ecstasy we sing praises unto the author thereof, the only God of our fathers, blessed and exceeding glorious.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Christ revealed Himself as a man when He was born from the Virgin's womb. As a mortal He was called the Lamb. As one not tasting corruption, our Pascha is blameless, and as true God, He is proclaimed perfect."
         },
         {
-          "text": "For holy, in very truth, and worthy of all solemn triumph, is this redeeming and radiantly effulgent night, the harbinger of the bright-beaming Day of the Resurrection, on which the Light Eternal that hath no bounds shone forth in the flesh from the grave for all mankind.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Christ, our blessed Crown, as a yearling Lamb, was sacrificed for us according to His free will, the Pascha of purification; and once again from the grave, the beautiful Sun of Righteousness has shone on us."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "This is the chosen and holy Day, like unto no other, the King and Lord of Sabbaths, the Feast of Feasts, and the Triumph of Triumphs: Wherein let us bless Christ forevermore!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "David, the ancestor of God, danced and leaped before the symbolic Ark. Let us, as the holy people of God, having beheld the fulfillment of the symbols, rejoice with divine inspiration, for Christ is risen, the all-powerful One.",
+          "unsure": "Its first sentence heard only in part (Whisper large-v3, 2026-11-29: the ancestor of God ... before the symbolic ...); danced and leaped, and the Ark, are the hymn's own words."
         },
         {
-          "text": "O come, on this auspicious day of the Resurrection, let us partake of the fruit from the new vine of divine gladness, of the kingdom of Christ, in song magnifying him as God forevermore.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
         },
         {
-          "text": "Cast thine eyes about thee, O Zion, and behold! For lo! from the West and from the North, and from the Sea and from the East, as to a light by God illumined, have thy children assembled unto thee, blessing Christ forevermore.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
         },
         {
-          "text": "O Father Almighty, the Word and the Spirit, one Essence in Three Persons, exceeding high and most divine! Into thee have we been baptized, and thee will we bless unto all the ages.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "In peace, let us again pray to the Lord."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
         },
         {
-          "text": "My soul doth magnify him who, of his own good will, suffered and was buried, and rose again on the third day.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Lord, have mercy."
         },
         {
-          "text": "Shine, shine, O New Jerusalem! for the glory of the Lord is risen upon thee. Keep high holiday now and be glad, O Zion! And rejoice thou, O pure Birth-giver of God, in the rising again of him whom thou didst bear!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
         },
         {
-          "text": "My soul doth magnify the Life-giver, who rose again from the grave on the third day.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "To You, O Lord."
         },
         {
-          "text": "O how divine! O how loving-kind! O how most sweet is thy word, O Christ! For thou hast faithfully promised to be with us, even unto the end of the world. Having, therefore, this firm foundation of hope, we faithful do rejoice.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "For You are a good and man-befriending God, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages."
         },
         {
-          "text": "Christ the New Passover, the living Sacrifice, the Lamb of God, taketh away the sins of the world.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Amen."
         },
         {
-          "text": "O Christ, the Passover great and most holy! O Wisdom, Word and Power of God! Grant that we may more perfectly partake of thee in the day which knoweth no night of thy kingdom.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Let us rise early at the break of dawn, and offer a hymn instead of myrrh to the Master, and let us behold Christ, the Sun of Righteousness, who causes life to rise for all."
         },
         {
-          "text": "The Angel cried unto her who is full of grace: Hail, O Pure Virgin! And again, I say: Hail! Thy Son is risen from his three days' sojourn in the grave, and hath raised up the dead: Rejoice, O ye people!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Shine, shine, O New Jerusalem! for the glory of the Lord is risen upon thee. Keep high holiday now and be glad, O Zion! And rejoice thou, O pure Birth-giver of God, in the rising again of him whom thou didst bear!",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "When those held by the chains of Hades saw Your boundless compassion, O Christ, they came quickly to the light with a joyful stare, proclaiming and praising the eternal Pascha.",
+          "unsure": "Heard as with a joyful stare every time (Whisper large-v3, 2026-11-29: 0.89 to 0.93, step 0.02); the Greek has joyful feet. A listener may settle it."
         },
         {
-          "text": "Christ is risen from the dead, trampling down Death by death, and upon those in the tomb bestowing life.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Glory to Your holy Resurrection, O Lord."
         },
         {
-          "text": "Jesus having risen from the grave, as he foretold, hath given unto us life eternal, and great mercy.",
-          "nearest": true,
-          "hidden": "Hapgood's English (1906), not the words sung: the recording sings an English translation of our own time, which is not in the public domain, and its words differ from Hapgood's in every hymn (heard by a speech model, Whisper large-v3, 2026-11-11)."
+          "text": "Let us who carry bright lights go forth to meet Christ, who comes as a bridegroom from the tomb, and let us celebrate the saving Pascha of God with all those who love this feast."
+        },
+        {
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
+        },
+        {
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
+        },
+        {
+          "text": "In peace, let us again pray to the Lord."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
+        },
+        {
+          "text": "To You, O Lord."
+        },
+        {
+          "text": "For blessed and glorified is Your honorable and majestic name, of the Father and of the Son and of the Holy Spirit, now and forever and unto the ages of ages."
+        },
+        {
+          "text": "Amen."
+        },
+        {
+          "text": "You descended into the depths of the earth, and shattered the everlasting bars which kept the dead captive, and like Jonah from the whale, You arose, O Christ, from the tomb on the third day."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "You preserved the seals intact, O Christ, when You arose from the grave, as You did not break the seal of the Virgin in Your birth, and You opened for us the gates of Paradise."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "O my Savior, the living and unsacrificed offering, as God of Your own free will You offered Yourself to the Father, and by being resurrected from the grave, You resurrected the entire race of Adam."
+        },
+        {
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
+        },
+        {
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
+        },
+        {
+          "text": "In peace, let us again pray to the Lord."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
+        },
+        {
+          "text": "To You, O Lord."
+        },
+        {
+          "text": "For You are the King of peace, and the Savior of our souls, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages."
+        },
+        {
+          "text": "Amen."
+        },
+        {
+          "text": "Even though You descended into the grave, O Immortal One, You overthrew the power of Hades, Christ our God, and rose victorious. You greeted the myrrh-bearers, gave peace to Your apostles, and granted resurrection to the fallen, and granted resurrection to the fallen."
+        },
+        {
+          "text": "Early in the morning, before sunrise, as if it were already day, the myrrh-bearing maidens sought the Sun, who previously descended into the grave, and they cried to one another: Come, friends, let us anoint with fragrant spices the life-giving and buried Body of Christ, who has resurrected the fallen Adam. Let us hasten, as did the Magi, and adore Christ, and bring our myrrh as a gift to Him who was wrapped not in swaddling clothes, but in a shroud. Let us weep and exclaim: Arise, Master, and granted resurrection to the fallen, and granted resurrection to the fallen."
+        },
+        {
+          "text": "On holy and great Sunday of Pascha, we celebrate the life-bearing Resurrection of our Lord God and Savior Jesus Christ."
+        },
+        {
+          "text": "Having gone down alone to struggle with Hades, Christ ascended, bringing with Him many spoils of victory."
+        },
+        {
+          "text": "To Him be glory and dominion to the ages of ages. Amen."
+        },
+        {
+          "text": "Having beheld the Resurrection of Christ, let us worship the holy Lord Jesus, the only sinless One. We venerate Your Cross, O Christ, and we praise and glorify Your holy Resurrection. You are our God; we know no other than You, and we call upon Your name. Come, all you faithful, let us venerate the holy Resurrection of Christ, for behold, through the Cross joy has come to all the world. Ever blessing the Lord, let us praise His Resurrection, for enduring the Cross for us, He has destroyed death by death.",
+          "unsure": "Its last sentence heard from Lord, let us praise on (Whisper large-v3, 2026-11-29); Ever blessing, before it, is the hymn's own."
+        },
+        {
+          "text": "Having risen from the grave as He foretold, Jesus has granted us eternal life and great mercy."
+        },
+        {
+          "text": "He who saved the three children in the furnace becomes man and suffers as a mortal, that through suffering He may clothe mortality with incorruption. He alone is blessed and most glorious, the God of our fathers."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "The women followed after You with myrrh and haste, and with tears they searched for Him who was dead, yet worshipped with joy the living Lord, proclaiming to Your disciples, O Christ, the good news of the mystical Pascha."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "We celebrate the death of death, the destruction of Hades, and the beginning of a new eternal life, and as we leap with joy, we hymn the Cause with praise, the only blessed and most glorified, the God of our fathers."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "How truly sacred and most festive is this bright night of salvation, which now proclaims the radiant day of Resurrection. On this night, the timeless Light arose bodily from the tomb, and has shone forth on us."
+        },
+        {
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
+        },
+        {
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
+        },
+        {
+          "text": "In peace, let us again pray to the Lord."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
+        },
+        {
+          "text": "To You, O Lord."
+        },
+        {
+          "text": "Blessed and glorified be the dominion of Your kingdom, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages."
+        },
+        {
+          "text": "Amen."
+        },
+        {
+          "text": "This is the chosen and holy day, the first of Sabbaths, the King and Lord. It is a feast of all feasts, and festival of festivals, in which we bless Christ unto all the ages."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "Come to the new fruit of the vine of divine gladness in the glorious day of Resurrection. Let us partake in the kingdom of Christ, and praise Him as God unto the ages."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "Lift up your eyes, O Zion, and see around you. Behold, your children come to you, from the north, from the west, from the sea and the east, all divinely illuminated stars; in you they bless Christ unto all the ages."
+        },
+        {
+          "text": "Glory to Your holy Resurrection, O Lord."
+        },
+        {
+          "text": "O Father Almighty, Word and Spirit, one nature in three hypostases, in You we have been baptized. O transcending Essence, supremely divine, we bless You unto all the ages."
+        },
+        {
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
+        },
+        {
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
+        },
+        {
+          "text": "In peace, let us again pray to the Lord."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
+        },
+        {
+          "text": "To You, O Lord."
+        },
+        {
+          "text": "For blessed is Your name and glorified is Your kingdom, of the Father and of the Son and of the Holy Spirit, now and forever and to the ages of ages."
+        },
+        {
+          "text": "Amen."
+        },
+        {
+          "text": "Let us honor and magnify the Theotokos, the Mother of Life, with hymns. Magnify, O my soul, Him who suffered willingly, and was buried, and arose from the grave on the third day."
+        },
+        {
+          "text": "Shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exult, O pure Theotokos, in the arising of Him whom you did bear."
+        },
+        {
+          "text": "Magnify, O my soul, Christ, the Giver of Life, who arose from the grave on the third day."
+        },
+        {
+          "text": "O divine and beloved and most sweet voice! You have truly promised that You would be with us unto the end of the world, O Christ, and we faithful rejoice, having this as an anchor of hope."
+        },
+        {
+          "text": "Christ is the new Pascha, the living sacrificial Victim, the Lamb of God that takes away the sin of the world."
+        },
+        {
+          "text": "O great and most sacred Pascha, Christ! O Wisdom and Word and Power of God, grant that we partake of You fully in the unending day of Your kingdom."
+        },
+        {
+          "text": "The angel cried to her who is full of grace: O pure Virgin, rejoice! And again I say, rejoice! For your Son has risen from the grave on the third day."
+        },
+        {
+          "text": "Shine, shine, O new Jerusalem, for the glory of the Lord has risen upon you. Dance now and be glad, Zion, and do you exult, O pure Theotokos, in the arising of Him whom you did bear."
+        },
+        {
+          "text": "Christ is risen from the dead, by death He has trampled upon death, and to those in the tombs He is bestowing life."
+        },
+        {
+          "text": "Jesus, having risen from the grave as He foretold, has bestowed to us eternal life and great mercy."
+        },
+        {
+          "text": "In peace, let us again pray to the Lord."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Help us, save us, have mercy upon us, and protect us, O God, by Your grace."
+        },
+        {
+          "text": "Lord, have mercy."
+        },
+        {
+          "text": "Remembering our most holy, pure, blessed and glorious Lady, the Theotokos and ever-Virgin Mary, with all the saints, let us commit ourselves and one another, and our whole life to Christ our God."
+        },
+        {
+          "text": "To You, O Lord."
+        },
+        {
+          "text": "For all the powers of heaven praise You, and unto You we send up glory, to the Father and to the Son and to the Holy Spirit, now and ever and unto the ages of ages.",
+          "unsure": "Its first words, For all, not heard (Whisper large-v3, 2026-11-29: The powers of heaven praise you); the deacon's exclamation has them."
+        },
+        {
+          "text": "Amen."
         }
       ],
-      "wordsSource": "The words are not shown with this recording. It sings an English translation of our own time, which is not in the public domain, and the public-domain English of the same hymns, Hapgood's Service Book (1906, pp. 227 to 233), differs from it in every hymn, so Hapgood's words would not follow the singing. The recording plays in full."
+      "wordsSource": "The words as Eikona sings them, an English translation of our own time: the canon's hymns, the refrain sung before each troparion, the deacon's little litany after each ode with the choir's answers, and the reading after the Ikos, each taken down from the recording line by line with a speech model (Whisper large-v3, 2026-11-11 and 2026-11-29). The public-domain English of the same hymns, Hapgood's Service Book (1906, pp. 227 to 233), differs from it in every hymn."
     }
   ]
 }

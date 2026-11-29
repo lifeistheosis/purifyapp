@@ -85,30 +85,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "اِحْمَدُوا ٱلرَّبَّ لِأَنَّهُ صَالِحٌ،",
-          "translit": "Ihmadu r-Rabba li-annahu salihun,",
-          "en": "Give thanks to the Lord; for he is good:",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
-        },
-        {
-          "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
-          "translit": "li-anna ila l-abadi rahmatahu.",
-          "en": "for his mercy endures for ever.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
-        },
-        {
-          "text": "هَلِّلُويَا.",
-          "translit": "Halleluya.",
-          "en": "Alleluia."
-        },
-        {
-          "text": "مِنَ ٱلضِّيقِ دَعَوْتُ ٱلرَّبَّ فَأَجَابَنِي مِنَ ٱلرُّحْبِ.",
-          "translit": "Mina d-diqi da'awtu r-Rabba fa-ajabani mina r-ruhbi.",
-          "en": "I called on the Lord out of affliction: and he hearkened to me, so as to bring me into a wide place.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "ليقل خائفو الرب جميعا إنه صالح،",
+          "translit": "Li-yaqul kha'ifu r-Rabbi jami'an innahu salihun,",
+          "en": "Let now all that fear the Lord say, that he is good:"
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -121,18 +100,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلِٱحْتِمَاءُ بِٱلرَّبِّ",
-          "translit": "Al-ihtima'u bir-Rabbi",
-          "en": "It is better to trust in the Lord",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
-        },
-        {
-          "text": "خَيْرٌ مِنَ ٱلتَّوَكُّلِ عَلَى إِنْسَانٍ.",
-          "translit": "khayrun mina t-tawakkuli 'ala insanin.",
-          "en": "than to trust in man.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "من وسط الضيق دعوت الرب فاستجاب لي ورحب بي.",
+          "translit": "Min wasti d-diqi da'awtu r-Rabba fa-stajaba li wa-rahhaba bi.",
+          "en": "I called on the Lord out of affliction: and he hearkened to me, so as to bring me into a wide place."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -145,18 +115,14 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلِٱحْتِمَاءُ بِٱلرَّبِّ",
-          "translit": "Al-ihtima'u bir-Rabbi",
-          "en": "It is better to hope in the Lord,",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "الاتكال على الرب",
+          "translit": "Al-ittikalu 'ala r-Rabbi",
+          "en": "It is better to trust in the Lord"
         },
         {
-          "text": "خَيْرٌ مِنَ ٱلتَّوَكُّلِ عَلَى ٱلرُّؤَسَاءِ.",
-          "translit": "khayrun mina t-tawakkuli 'ala r-ru'asa'i.",
-          "en": "than to hope in princes.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "خير من الاتكال على الإنسان.",
+          "translit": "khayrun mina l-ittikali 'ala l-insan.",
+          "en": "than to trust in man."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -169,11 +135,30 @@
           "en": "Alleluia."
         },
         {
-          "text": "قُوَّتِي وَتَرَنُّمِي ٱلرَّبُّ، وَقَدْ صَارَ لِي خَلَاصًا.",
-          "translit": "Quwwati wa-tarannumi r-Rabbu, wa-qad sara li khalasan.",
+          "text": "الاعتماد على الرب",
+          "translit": "Al-i'timadu 'ala r-Rabbi",
+          "en": "It is better to hope in the Lord,"
+        },
+        {
+          "text": "خير من الاعتماد على الرؤساء.",
+          "translit": "khayrun mina l-i'timadi 'ala r-ru'asa'.",
+          "en": "than to hope in princes."
+        },
+        {
+          "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
+          "translit": "li-anna ila l-abadi rahmatahu.",
+          "en": "for his mercy endures for ever."
+        },
+        {
+          "text": "هَلِّلُويَا.",
+          "translit": "Halleluya.",
+          "en": "Alleluia."
+        },
+        {
+          "text": "الرب قوتي وتسبحتي وهو الذي خلصني.",
+          "translit": "Ar-Rabbu quwwati wa-tasbihati wa-huwa lladhi khallasani.",
           "en": "The Lord is my strength and my song, and is become my salvation.",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "unsure": "Its last words heard plainly (wa-huwa lladhi khallasani), quwwati wa-tasbihati only faintly (Whisper large-v3, 2026-11-29); a listener who knows the Antiochian psalter may settle them."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -186,11 +171,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "يَمِينُ ٱلرَّبِّ مُرْتَفِعَةٌ. يَمِينُ ٱلرَّبِّ صَانِعَةٌ بِبَأْسٍ.",
-          "translit": "Yaminu r-Rabbi murtafi'atun. Yaminu r-Rabbi sani'atun bi-ba'sin.",
-          "en": "The right hand of the Lord has exalted me: the right hand of the Lord has wrought powerfully.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "يمين الرب رفعتني، يمين الرب قد أبدت عزتها.",
+          "translit": "Yaminu r-Rabbi rafa'atni, yaminu r-Rabbi qad abdat 'izzataha.",
+          "en": "The right hand of the Lord has exalted me: the right hand of the Lord has wrought powerfully."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -203,10 +186,10 @@
           "en": "Alleluia."
         },
         {
-          "text": "تَأْدِيبًا أَدَّبَنِي ٱلرَّبُّ، وَإِلَى ٱلْمَوْتِ لَمْ يُسْلِمْنِي.",
-          "translit": "Ta'diban addabani r-Rabbu, wa-ila l-mawti lam yuslimni.",
+          "text": "أدبا أدبني الرب، وإلى الموت لم يسلمني.",
+          "translit": "Adaban addabani r-Rabbu, wa-ila l-mawti lam yuslimni.",
           "en": "The Lord has chastened me sore: but he has not given me up to death.",
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "unsure": "Its first word heard faintly, adaban or ta'diban (Whisper large-v3, 2026-11-29); the rest as heard."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -219,10 +202,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "اِفْتَحُوا لِي أَبْوَابَ ٱلْبِرِّ. أَدْخُلْ فِيهَا وَأَحْمَدِ ٱلرَّبَّ.",
-          "translit": "Iftahu li abwaba l-birri. Adkhul fiha wa-ahmadi r-Rabba.",
-          "en": "Open to me the gates of righteousness: I will go into them, and give praise to the Lord.",
-          "hidden": "The singers' words differ from Van Dyck's here (the speech model hears افتحوا لي أبواب البر فأدخلها), and no public-domain printing has the words sung."
+          "text": "افتحوا لي أبواب البر فأدخلها وأحمد الرب.",
+          "translit": "Iftahu li abwaba l-birri fa-adkhulaha wa-ahmadu r-Rabba.",
+          "en": "Open to me the gates of righteousness: I will go into them, and give praise to the Lord."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -235,11 +217,10 @@
           "en": "Alleluia."
         },
         {
-          "text": "هَذَا ٱلْبَابُ لِلرَّبِّ. ٱلصِّدِّيقُونَ يَدْخُلُونَ فِيهِ.",
-          "translit": "Hadha l-babu lir-Rabbi. As-siddiquna yadkhuluna fihi.",
+          "text": "هذا هو باب الرب، ومنه يدخل الصديقون.",
+          "translit": "Hadha huwa babu r-Rabbi, wa-minhu yadkhulu s-siddiqun.",
           "en": "This is the gate of the Lord: the righteous shall enter by it.",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "unsure": "The long notes hid most of this verse from the model (Whisper large-v3, 2026-11-11 and 2026-11-29); the words follow the half it caught, wa-minhu yadkhulu s-siddiqun, and want a listener."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -252,11 +233,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "أَحْمَدُكَ لِأَنَّكَ ٱسْتَجَبْتَ لِي وَصِرْتَ لِي خَلَاصًا.",
-          "translit": "Ahmaduka li-annaka stajabta li wa-sirta li khalasan.",
-          "en": "I will give thanks to thee; because thou hast heard me, and art become my salvation.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "إياك أحمد لأنك استجبت لي وصرت لي مخلصا.",
+          "translit": "Iyyaka ahmadu li-annaka stajabta li wa-sirta li mukhallisan.",
+          "en": "I will give thanks to thee; because thou hast heard me, and art become my salvation."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -269,11 +248,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلْحَجَرُ ٱلَّذِي رَفَضَهُ ٱلْبَنَّاؤُونَ قَدْ صَارَ رَأْسَ ٱلزَّاوِيَةِ.",
-          "translit": "Al-hajaru lladhi rafadahu l-banna'una qad sara ra'sa z-zawiyati.",
-          "en": "The stone which the builders rejected, the same is become the head of the corner.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "الحجر الذي رذله البناؤون هو صار رأس الزاوية.",
+          "translit": "Al-hajaru lladhi radhalahu l-banna'un huwa sara ra'sa z-zawiya.",
+          "en": "The stone which the builders rejected, the same is become the head of the corner."
         },
         {
           "text": "لِأَنَّ إِلَى ٱلْأَبَدِ رَحْمَتَهُ.",
@@ -301,32 +278,25 @@
           "en": "Alleluia."
         },
         {
-          "text": "هَذَا هُوَ ٱلْيَوْمُ ٱلَّذِي صَنَعُهُ ٱلرَّبُّ، نَبْتَهِجُ وَنَفْرَحُ فِيهِ.",
-          "translit": "Hadha huwa l-yawmu lladhi sana'ahu r-Rabbu, nabtahiju wa-nafrahu fihi.",
+          "text": "هذا هو اليوم الذي صنعه الرب، فلنفرح ولنتهلل فيه.",
+          "translit": "Hadha huwa l-yawmu lladhi sana'ahu r-Rabbu, fa-lnafrah wa-lnatahallal fihi.",
           "en": "This is the day which the Lord has made: let us exult and rejoice in it.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "unsure": "Its last word heard faintly, fihi, bihi or minhu (Whisper large-v3, 2026-11-29)."
         },
         {
-          "text": "آهِ يَارَبُّ خَلِّصْ! آهِ يَارَبُّ أَنْقِذْ!",
-          "translit": "Ahi ya-Rabbu khallis! Ahi ya-Rabbu anqidh!",
-          "en": "O Lord, save now: O Lord, send now prosperity.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "يا رب خلص، يا رب وفق.",
+          "translit": "Ya Rabbu khallis, ya Rabbu waffiq.",
+          "en": "O Lord, save now: O Lord, send now prosperity."
         },
         {
-          "text": "إِلَهِي أَنْتَ فَأَحْمَدُكَ، إِلَهِي فَأَرْفَعُكَ.",
-          "translit": "Ilahi anta fa-ahmaduka, ilahi fa-arfa'uka.",
-          "en": "Thou art my God, and I will give thee thanks: thou art my God, and I will exalt thee.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "أنت هو إلهي فإياك أحمد، أنت هو إلهي فإياك أعظم.",
+          "translit": "Anta huwa ilahi fa-iyyaka ahmadu, anta huwa ilahi fa-iyyaka u'azzimu.",
+          "en": "Thou art my God, and I will give thee thanks: thou art my God, and I will exalt thee."
         },
         {
-          "text": "أَحْمَدُكَ لِأَنَّكَ ٱسْتَجَبْتَ لِي وَصِرْتَ لِي خَلَاصًا.",
-          "translit": "Ahmaduka li-annaka stajabta li wa-sirta li khalasan.",
-          "en": "I will give thanks to thee; because thou hast heard me, and art become my salvation.",
-          "nearest": true,
-          "hidden": "Van Dyck's words, not the words sung: the singers sing this verse in other words (heard whole by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing of their wording has been found."
+          "text": "إياك أحمد لأنك استجبت لي وصرت لي مخلصا.",
+          "translit": "Iyyaka ahmadu li-annaka stajabta li wa-sirta li mukhallisan.",
+          "en": "I will give thanks to thee; because thou hast heard me, and art become my salvation."
         },
         {
           "text": "ٱحْمَدُوا ٱلرَّبَّ لِأَنَّهُ صَالِحٌ،",
@@ -344,7 +314,7 @@
           "en": "Alleluia."
         }
       ],
-      "wordsSource": "Printed from the Van Dyck Arabic Bible (1865, public domain; Psalm 118 in its count) where the soloist and the choir sing its words: the first verse and its refrain, the twenty-third verse, the last verse, and the refrain and hallelujah after every verse. The other verses they sing in other words, the Antiochian Church's own, which no public-domain printing has been found to give, so those lines are not shown. A speech model heard the whole recording to tell them apart (Whisper large-v3, 2026-11-11). The English over each line is Brenton's for the same verse. The transliteration is ours.",
+      "wordsSource": "The words as the Choir of Beirut sings them. Its first and last verse, its twenty-third verse, and the refrain and hallelujah after every verse are the Van Dyck Arabic Bible's (1865, public domain; Psalm 118 in its count); the other verses they sing in the Antiochian Church's own Arabic, shown as a speech model hears them sung, line by line (Whisper large-v3, 2026-11-11 and 2026-11-29). No printed text of that wording is known to us. The English over each line is Brenton's for the same verse. The transliteration is ours.",
       "translation": {
         "kind": "public-domain",
         "title": "Brenton's English of the Septuagint (1851), verse for verse"

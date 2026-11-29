@@ -258,118 +258,95 @@
       "rtl": true,
       "lines": [
         {
-          "text": "قد أمسكت المسبحة كي يرفع عني دعائي",
-          "translit": "Qad amsaktu l-misbaha kay yurfa'a 'anni du'a'i",
-          "unsure": "Its first word (qad) was heard only in part; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "text": "قد أمسكت المسبحة لكي يرفع الدعاء",
+          "translit": "Qad amsaktu l-misbaha likay yurfa'a d-du'a'",
+          "unsure": "Heard as likay yurfa'a d-du'a' (Whisper large-v3, 2026-11-29: 0.71 to 0.93), where the old transcription had kay yurfa'a 'anni du'a'i (0.00 and 0.28); its first word, qad, only faintly."
         },
         {
-          "text": "بقوة الصلاة أرتقي بين السماء،",
-          "translit": "Bi-quwwati s-salati artaqi bayna s-sama',",
-          "unsure": "Its first words (bi-quwwati s-salati) were heard only in part; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "text": "إذ بقوة الصلاة ترقى بين السماء،",
+          "translit": "Idh bi-quwwati s-salati tarqa bayna s-sama',",
+          "unsure": "Its fourth word heard as tarda (Whisper large-v3, 2026-11-29: 0.87), taken as tarqa, rises; the old transcription's artaqi was not heard (0.00)."
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
           "text": "هذه أولى الصلاة تسمعونها في الحين",
-          "translit": "Hadhihi ula s-salati tasma'unaha fi l-hin",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Hadhihi ula s-salati tasma'unaha fi l-hin"
         },
         {
           "text": "أيها الثالوث القدوس خلّصنا أجمعين،",
-          "translit": "Ayyuha th-thaluthu l-quddusu khallisna ajma'in,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Ayyuha th-thaluthu l-quddusu khallisna ajma'in,"
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
           "text": "الصلاة الثانية سأتلوها صادحًا:",
           "translit": "As-salatu th-thaniya sa-atluha sadihan:",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "unsure": "Heard as salihan three times (Whisper large-v3, 2026-11-29); sadihan, aloud, as the English sings it (I will say out loud), is kept until a listener settles it."
         },
         {
           "text": "ربي يسوع المسيح يا ابن الله ارحمني،",
-          "translit": "Rabbi Yasu' al-Masih ya bna llah irhamni,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Rabbi Yasu' al-Masih ya bna llah irhamni,"
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
           "text": "الصلاة الثالثة لوالدة الإله،",
-          "translit": "As-salatu th-thalitha li-walidati l-ilah,",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "As-salatu th-thalitha li-walidati l-ilah,"
         },
         {
           "text": "أيتها الفائقة القداسة خلّصينا،",
-          "translit": "Ayyatuha l-fa'iqa l-qadasa khallisina,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Ayyatuha l-fa'iqa l-qadasa khallisina,"
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
           "text": "الصلاة الرابعة ليوحنا المعمدان،",
-          "translit": "As-salatu r-rabi'a li-Yuhanna l-ma'madan,",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "As-salatu r-rabi'a li-Yuhanna l-ma'madan,"
         },
         {
           "text": "يا صابغ المسيح تشفّع لعبيدك،",
           "translit": "Ya sabigha l-Masih tashaffa' li-'abidik,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "unsure": "Its last word heard faintly (Whisper large-v3, 2026-11-29: li-'abidik 0.27, bi-'abidik 0.08)."
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
           "text": "الصلاة الخامسة لجميع القديسين،",
-          "translit": "As-salatu l-khamisa li-jami'i l-qiddisin,",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "As-salatu l-khamisa li-jami'i l-qiddisin,"
         },
         {
           "text": "يا قديسي الله تشفّعوا بنا،",
-          "translit": "Ya qiddisi llah tashaffa'u bina,",
-          "unsure": "Heard only in part by the speech model; it wants a listener who knows Arabic.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Ya qiddisi llah tashaffa'u bina,"
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         },
         {
-          "text": "وختامًا صلاة للملائكة،",
-          "translit": "Wa-khitaman salatun lil-mala'ika,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "text": "وختامًا سأقول للملائكة الصلاة،",
+          "translit": "Wa-khitaman sa-aqulu lil-mala'ikati s-salah,"
         },
         {
           "text": "يا رؤساء الأجناد تشفّعوا بنا،",
-          "translit": "Ya ru'asa'a l-ajnad tashaffa'u bina,",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Ya ru'asa'a l-ajnad tashaffa'u bina,"
         },
         {
           "text": "بتكرارها الكثير سوف أغلب الشرير.",
-          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir.",
-          "hidden": "An automatic transcription with no printed text behind it, which a reader who knows Arabic reports has wrong words and spellings (the Discord, 2026-10-24); not shown until a listener's words are checked against the singing."
+          "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         }
       ],
-      "wordsSource": "The Arabic words are not shown. They were an automatic transcription of the recording, no printed text of the anthem is known, and a reader who knows Arabic told us they have wrong words and spellings. The recording plays in full; the words will return once a listener's words are checked against the singing."
+      "wordsSource": "The words as sung, taken down from the recording. They began as an automatic transcription, which a reader who knows Arabic told us had wrong words; each line was then heard again against the singing by a speech model (Whisper large-v3, 2026-11-29), and three lines are mended. No printed text of the anthem is known. The transliteration is ours."
     }
   ]
 }
