@@ -12,12 +12,13 @@
 // card with the English word over it, as a word tapped in the English does.
 // Words with no link are plain words: nothing is offered that does nothing.
 
-import { Fragment, useEffect, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
 
 import { loadInterlinear, loadStrongs, loadWebGreek } from "@/lib/bible/chapterData";
 import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { appChaptersOf, webWordParts } from "@/lib/bible/webGreek";
+import { highlightVars } from "@/lib/bible/highlightPalette";
 import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
 
 import { GreekLine } from "./GreekLine";
@@ -99,12 +100,21 @@ export function WebVerse({
   greek,
   strongs,
   onWordStudy,
+  highlight = null,
+  wordsOpenGreek = true,
+  greekOpenerRef,
 }: {
   label: number | string;
   words: string;
   greek: WebGreekVerse | undefined;
   strongs: Record<string, StrongsEntry>;
   onWordStudy: (s: string, lemma?: string) => void;
+  /** The verse's highlight, kept on the app's verse it stands for (2.0, components/bible/DownloadedVerse.tsx). */
+  highlight?: string | null;
+  /** A tap on a linked word opens its Greek. Off where the verse's tools take the tap (2.0): the window's card opens it instead. */
+  wordsOpenGreek?: boolean;
+  /** Filled with the way to open the Greek of the verse's nth word, for the window's card (2.0). */
+  greekOpenerRef?: MutableRefObject<((word: number) => boolean) | null>;
 }) {
   const [hover, setHover] = useState<WordHover>(null);
   const [open, setOpen] = useState<{ index: number; rect: DOMRect; english?: string } | null>(null);
@@ -118,28 +128,61 @@ export function WebVerse({
   const occurrences = tags ? englishOccurrences(tags) : [];
   const matched = (k: number) => !!hover && !!tags?.[k]?.s && tags[k].s === hover.s && occurrences[k] === hover.occ;
 
+  // The window's card opens a word's Greek here, at the word on the page (2.0): the
+  // card's nth word is the verse's nth part that has a word (a quote before the
+  // first word is a part of its own). Kept current on every draw.
+  const wordsRef = useRef<HTMLParagraphElement | null>(null);
+  useEffect(() => {
+    if (!greekOpenerRef) return;
+    greekOpenerRef.current = (word: number) => {
+      const k = parts.map((p, i) => (p.word ? i : -1)).filter((i) => i >= 0)[word];
+      if (k === undefined || !tags || !tokens || !tags[k]?.s) return false;
+      const el = wordsRef.current?.querySelector<HTMLElement>(`[data-web-word="${k}"]`);
+      const g = el ? greekFor(tags, tokens, k) : null;
+      if (!el || g === null) return false;
+      setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+      return true;
+    };
+    return () => {
+      greekOpenerRef.current = null;
+    };
+  });
+
   const number = label !== "" ? (
     <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
   ) : null;
+
+  // The verse's highlight, worn as the default Bible's words wear it.
+  const lit = (inner: ReactNode) =>
+    highlight ? (
+      <span data-hl-color={highlight} style={highlightVars(highlight)} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
+        {inner}
+      </span>
+    ) : (
+      inner
+    );
 
   if (!hasGreek) {
     return (
       <p data-verse-words="" className="indent-0 min-w-0">
         {number}
-        {words}
+        {lit(words)}
       </p>
     );
   }
 
   // A tap on a linked word opens its Greek word's card, the word itself said over it.
+  function openPart(k: number, el: HTMLElement): boolean {
+    if (!tags || !tokens || !tags[k]?.s) return false;
+    const g = greekFor(tags, tokens, k);
+    if (g === null) return false;
+    setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+    return true;
+  }
   function onWordsClick(e: MouseEvent<HTMLParagraphElement>) {
-    if (!tags || !tokens) return;
     const el = (e.target as Element).closest("[data-web-word]") as HTMLElement | null;
     const k = el ? Number(el.dataset.webWord) : NaN;
-    if (!el || !Number.isFinite(k) || !tags[k]?.s) return;
-    const g = greekFor(tags, tokens, k);
-    if (g === null) return;
-    setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+    if (el && Number.isFinite(k)) openPart(k, el);
   }
 
   const token = open && tokens ? tokens[open.index] : null;
@@ -148,9 +191,9 @@ export function WebVerse({
       {/* The words are the WEB's, as they stand; a linked word answers a tap with its Greek
           (the Greek line beside it is the keyboard's way to every card). */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
-      <p data-verse-words="" lang="en" dir="ltr" className="indent-0 min-w-0" onClick={tags ? onWordsClick : undefined}>
+      <p ref={wordsRef} data-verse-words="" lang="en" dir="ltr" className="indent-0 min-w-0" onClick={tags && wordsOpenGreek ? onWordsClick : undefined}>
         {number}
-        {tags
+        {lit(tags
           ? parts.map((p, k) => {
               const lit = matched(k);
               const bridge = lit && matched(k + 1);
@@ -173,7 +216,7 @@ export function WebVerse({
                 </Fragment>
               );
             })
-          : words}
+          : words)}
       </p>
       <GreekLine
         label={greek.label}

@@ -29,11 +29,13 @@ import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useWordStudy } from "@/components/bible/useWordStudy";
+import { DownloadedVerse } from "@/components/bible/DownloadedVerse";
 import { useWebGreek, WebVerse } from "@/components/bible/WebVerse";
 import { BIBLE_START_SIZE, FONT_CLASSES, SIZE_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { SkeletonText } from "@/components/ui/Skeleton";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { verseAnchor } from "@/lib/bible/downloads/page";
+import { highlightVars } from "@/lib/bible/highlightPalette";
 import type { BibleText } from "@/lib/bible/downloads/useShownBible";
 import { CandleVeil } from "@/components/reader/CandleVeil";
 import { useCandlelightWorn } from "@/components/theme/useWornPalette";
@@ -48,12 +50,15 @@ export function DownloadedChapter({
   bible,
   text,
   book,
+  bookName,
   chapter,
 }: {
   bible: DownloadableBible;
   /** Loading, or the page: never failed (the screen shows the English then). */
   text: Exclude<BibleText, { state: "failed" }>;
   book: string;
+  /** The book's name, for the verse's window (2.0, components/bible/DownloadedVerse.tsx). */
+  bookName: string;
   chapter: number;
 }) {
   const { t, locale } = useTranslate();
@@ -116,22 +121,45 @@ export function DownloadedChapter({
               const greekHere = webGreek?.chapters.get(section.chapter);
               return (
                 <div key={i} id={verseAnchor(section.chapter, chapter, label)} data-verse={own ? "" : undefined} className="scroll-mt-24 -mx-2 px-2 py-0.5">
-                  {greekHere ? (
-                    <WebVerse
-                      label={label}
-                      words={words}
-                      greek={typeof label === "number" ? greekHere.get(label) : undefined}
-                      strongs={webGreek!.strongs}
-                      onWordStudy={openStudy}
-                    />
-                  ) : (
-                    <p data-verse-words="" className="indent-0 min-w-0">
-                      {label !== "" ? (
-                        <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
-                      ) : null}
-                      {words}
-                    </p>
-                  )}
+                  {/* The verse's own tools (2.0): its window, and the app's verse's highlight and note. */}
+                  <DownloadedVerse
+                    bible={bible}
+                    book={book}
+                    bookName={bookName}
+                    pageChapter={chapter}
+                    chapter={section.chapter}
+                    verse={typeof label === "number" ? label : ""}
+                    words={words}
+                    greek={!!greekHere}
+                  >
+                    {(highlight, greekOpenerRef) =>
+                      greekHere ? (
+                        <WebVerse
+                          label={label}
+                          words={words}
+                          greek={typeof label === "number" ? greekHere.get(label) : undefined}
+                          strongs={webGreek!.strongs}
+                          onWordStudy={openStudy}
+                          highlight={highlight}
+                          wordsOpenGreek={false}
+                          greekOpenerRef={greekOpenerRef}
+                        />
+                      ) : (
+                        <p data-verse-words="" className="indent-0 min-w-0">
+                          {label !== "" ? (
+                            <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
+                          ) : null}
+                          {highlight ? (
+                            <span data-hl-color={highlight} style={highlightVars(highlight)} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
+                              {words}
+                            </span>
+                          ) : (
+                            words
+                          )}
+                        </p>
+                      )
+                    }
+                  </DownloadedVerse>
                 </div>
               );
             })}
