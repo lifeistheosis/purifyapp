@@ -28,6 +28,8 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useWordStudy } from "@/components/bible/useWordStudy";
+import { useWebGreek, WebVerse } from "@/components/bible/WebVerse";
 import { BIBLE_START_SIZE, FONT_CLASSES, SIZE_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { SkeletonText } from "@/components/ui/Skeleton";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
@@ -35,6 +37,9 @@ import { verseAnchor } from "@/lib/bible/downloads/page";
 import type { BibleText } from "@/lib/bible/downloads/useShownBible";
 import { CandleVeil } from "@/components/reader/CandleVeil";
 import { useCandlelightWorn } from "@/components/theme/useWornPalette";
+import { getBook } from "@/lib/bible/books";
+import { useInterlinear } from "@/lib/bible/interlinear";
+import { webGreekChapter } from "@/lib/bible/webGreekIndex";
 import { cn } from "@/lib/cn";
 import { textDir } from "@/lib/i18n/textDir";
 import { useReadingLine } from "@/lib/reader/useReadingLine";
@@ -59,6 +64,12 @@ export function DownloadedChapter({
   useReadingLine(candle);
   const greek = bible.textLang === "grc";
   const page = text.state === "ready" ? text.page : null;
+  // The Greek beside the World English Bible (2.0, components/bible/WebVerse.tsx):
+  // the chapters on the page that have it, read once Interlinear is on.
+  const { on: interlinear } = useInterlinear();
+  const withGreek = bible.id === "en-web" && interlinear ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
+  const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
+  const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
 
   if (text.state === "loading") {
     return (
@@ -102,20 +113,32 @@ export function DownloadedChapter({
             ) : null}
             {section.verses.map(([label, words], i) => {
               const own = section.chapter === chapter && typeof label === "number";
+              const greekHere = webGreek?.chapters.get(section.chapter);
               return (
                 <div key={i} id={verseAnchor(section.chapter, chapter, label)} data-verse={own ? "" : undefined} className="scroll-mt-24 -mx-2 px-2 py-0.5">
-                  <p data-verse-words="" className="indent-0 min-w-0">
-                    {label !== "" ? (
-                      <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
-                    ) : null}
-                    {words}
-                  </p>
+                  {greekHere ? (
+                    <WebVerse
+                      label={label}
+                      words={words}
+                      greek={typeof label === "number" ? greekHere.get(label) : undefined}
+                      strongs={webGreek!.strongs}
+                      onWordStudy={openStudy}
+                    />
+                  ) : (
+                    <p data-verse-words="" className="indent-0 min-w-0">
+                      {label !== "" ? (
+                        <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
+                      ) : null}
+                      {words}
+                    </p>
+                  )}
                 </div>
               );
             })}
           </Fragment>
         ))}
       </div>
+      {withGreek.length ? studySheet : null}
     </article>
   );
 }

@@ -5264,6 +5264,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Η αναθεώρηση Reina-Valera του 1909. Κοινό κτήμα. Κείμενο: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Η μετάφραση του Αλμέιδα (1911). Κοινό κτήμα. Μεταγραφή: manuscript4u (2017)· κείμενο: CrossWire Bible Society, με την άδεια GNU GPL.",
   "bible.downloads.source.en-web": "Η World English Bible, βρετανική έκδοση (2020). Κοινό κτήμα. Κείμενο: eBible.org.",
+  "bible.downloads.greekBeside.nt": "Το ελληνικό κείμενο δίπλα του είναι η Καινή Διαθήκη του Nestle του 1904 (κοινό κτήμα).",
+  "bible.downloads.greekBeside.ot": "Το ελληνικό κείμενο δίπλα του είναι η μετάφραση των Εβδομήκοντα (κοινό κτήμα). Η Παλαιά Διαθήκη αυτής της Βίβλου είναι μεταφρασμένη από τα εβραϊκά, γι’ αυτό σε σημεία τα δύο κείμενα διαφέρουν.",
   "bible.languageOffer.title": "Αλλαγή γλώσσας της εφαρμογής;",
   "bible.languageOffer.body": "Η γλώσσα της Βίβλου σας: {language}. Τα μενού και οι σελίδες του Purify μπορούν να είναι κι αυτά σε αυτή τη γλώσσα.",
   "bible.languageOffer.switch": "Αλλαγή σε {native}",

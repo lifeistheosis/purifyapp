@@ -5264,6 +5264,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Ang rebisyong Reina-Valera ng 1909. Pampublikong domain. Teksto mula sa eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Ang salin ni Almeida (1911). Pampublikong domain. Transkripsiyon ng manuscript4u (2017); teksto mula sa CrossWire Bible Society, sa ilalim ng GNU GPL.",
   "bible.downloads.source.en-web": "Ang World English Bible, edisyong British (2020). Pampublikong domain. Teksto mula sa eBible.org.",
+  "bible.downloads.greekBeside.nt": "Ang Griyego sa tabi nito ay ang Bagong Tipan ni Nestle noong 1904 (pampublikong domain).",
+  "bible.downloads.greekBeside.ot": "Ang Griyego sa tabi nito ay ang Septuagint (pampublikong domain). Isinalin mula sa Hebreo ang Lumang Tipan ng Bibliyang ito, kaya magkaiba ang dalawa sa ilang bahagi.",
   "bible.languageOffer.title": "Palitan ang wika ng app?",
   "bible.languageOffer.body": "Ang wika ng iyong Bibliya: {language}. Maaari ring nasa wikang ito ang mga menu at pahina ng Purify.",
   "bible.languageOffer.switch": "Lumipat sa {native}",

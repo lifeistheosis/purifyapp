@@ -1,0 +1,206 @@
+"use client";
+
+// The World English Bible with the Greek beside it (2.0; lib/bible/webGreek.ts
+// says what the Greek is and how a verse finds it; the plan is
+// docs/plans/v2.0/web-interlinear.md).
+//
+// A WEB chapter with its Greek reads as the English does with Interlinear on:
+// each verse the WEB's words and, beside them, the Greek of the verse it stands
+// at in the app's own numbering (GreekLine, VerseRow's own line). A Greek word
+// opens its card; in the New Testament a WEB word linked to the Greek lights
+// its Greek word while either is pointed at, and a tap on it opens that word's
+// card with the English word over it, as a word tapped in the English does.
+// Words with no link are plain words: nothing is offered that does nothing.
+
+import { Fragment, useEffect, useState, type MouseEvent } from "react";
+
+import { loadInterlinear, loadStrongs, loadWebGreek } from "@/lib/bible/chapterData";
+import type { Token } from "@/lib/bible/load";
+import type { StrongsEntry } from "@/lib/bible/strongs";
+import { appChaptersOf, webWordParts } from "@/lib/bible/webGreek";
+import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
+
+import { GreekLine } from "./GreekLine";
+import { WordPopover } from "./WordPopover";
+
+/** A WEB verse's Greek: the app's verse it stands at, its words, and (New Testament) its words' links. */
+export type WebGreekVerse = {
+  /** The Greek's number before it: the verse's own, or the app's place where that is otherwise ("50:1"). */
+  label: number | string;
+  text?: string;
+  tokens?: Token[];
+  links?: number[];
+};
+
+export type WebGreekPage = {
+  strongs: Record<string, StrongsEntry>;
+  /** By the WEB's own chapter, then its verse. */
+  chapters: Map<number, Map<number, WebGreekVerse>>;
+};
+
+/**
+ * The Greek for the WEB chapters on a page, read when `enabled`: the book's
+ * places (/bible-data/web-greek), then the Greek of the app's chapters they
+ * point to and the lexicon. Null while it is read, or where none of the
+ * page's chapters has its Greek.
+ */
+export function useWebGreek(book: string, chapters: readonly number[], enabled: boolean): WebGreekPage | null {
+  const key = enabled && chapters.length ? `${book}|${chapters.join(",")}` : null;
+  const [read, setRead] = useState<{ key: string; page: WebGreekPage | null } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    const [slug, list] = key.split("|");
+    const wantedChapters = list.split(",").map(Number);
+    let live = true;
+    void (async () => {
+      const file = await loadWebGreek(slug);
+      const wanted = wantedChapters.filter((c) => file?.chapters[String(c)]);
+      if (!file || !wanted.length) {
+        if (live) setRead({ key, page: null });
+        return;
+      }
+      const appChapters = [...new Set(wanted.flatMap((c) => appChaptersOf(file.chapters[String(c)])))];
+      const [lines, strongs] = await Promise.all([Promise.all(appChapters.map((c) => loadInterlinear(slug, c))), loadStrongs()]);
+      const byApp = new Map(appChapters.map((c, i) => [c, lines[i]] as const));
+      const out = new Map<number, Map<number, WebGreekVerse>>();
+      for (const c of wanted) {
+        const chapter = file.chapters[String(c)];
+        const verses = new Map<number, WebGreekVerse>();
+        for (const [first, last, ac, af] of chapter.at) {
+          for (let v = first; v <= last; v += 1) {
+            const av = af + (v - first);
+            const greek = byApp.get(ac);
+            verses.set(v, {
+              label: ac === c && av === v ? v : `${ac}:${av}`,
+              text: greek?.text[av],
+              tokens: greek?.tokens[av],
+              links: chapter.links?.[String(v)],
+            });
+          }
+        }
+        out.set(c, verses);
+      }
+      if (live) setRead({ key, page: { strongs: strongs ?? {}, chapters: out } });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  if (!key) return null;
+  return read?.key === key ? read.page : null;
+}
+
+const MATCHED = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
+
+/** One WEB verse: its words, and the Greek beside them where it has any. */
+export function WebVerse({
+  label,
+  words,
+  greek,
+  strongs,
+  onWordStudy,
+}: {
+  label: number | string;
+  words: string;
+  greek: WebGreekVerse | undefined;
+  strongs: Record<string, StrongsEntry>;
+  onWordStudy: (s: string, lemma?: string) => void;
+}) {
+  const [hover, setHover] = useState<WordHover>(null);
+  const [open, setOpen] = useState<{ index: number; rect: DOMRect; english?: string } | null>(null);
+  const tokens = greek?.tokens;
+  const hasGreek = !!greek && (!!greek.text || (tokens?.length ?? 0) > 0);
+  const parts = webWordParts(words);
+  const tags =
+    hasGreek && tokens?.length && greek.links?.length === parts.length
+      ? parts.map((p, k) => ({ w: p.word, s: greek.links![k] ? String(greek.links![k]) : undefined }))
+      : null;
+  const occurrences = tags ? englishOccurrences(tags) : [];
+  const matched = (k: number) => !!hover && !!tags?.[k]?.s && tags[k].s === hover.s && occurrences[k] === hover.occ;
+
+  const number = label !== "" ? (
+    <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
+  ) : null;
+
+  if (!hasGreek) {
+    return (
+      <p data-verse-words="" className="indent-0 min-w-0">
+        {number}
+        {words}
+      </p>
+    );
+  }
+
+  // A tap on a linked word opens its Greek word's card, the word itself said over it.
+  function onWordsClick(e: MouseEvent<HTMLParagraphElement>) {
+    if (!tags || !tokens) return;
+    const el = (e.target as Element).closest("[data-web-word]") as HTMLElement | null;
+    const k = el ? Number(el.dataset.webWord) : NaN;
+    if (!el || !Number.isFinite(k) || !tags[k]?.s) return;
+    const g = greekFor(tags, tokens, k);
+    if (g === null) return;
+    setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+  }
+
+  const token = open && tokens ? tokens[open.index] : null;
+  return (
+    <div className="grid grid-cols-2 gap-x-3 md:gap-x-6 gap-y-2">
+      {/* The words are the WEB's, as they stand; a linked word answers a tap with its Greek
+          (the Greek line beside it is the keyboard's way to every card). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
+      <p data-verse-words="" lang="en" dir="ltr" className="indent-0 min-w-0" onClick={tags ? onWordsClick : undefined}>
+        {number}
+        {tags
+          ? parts.map((p, k) => {
+              const lit = matched(k);
+              const bridge = lit && matched(k + 1);
+              return (
+                <Fragment key={k}>
+                  {tags[k].s ? (
+                    <span
+                      data-web-word={k}
+                      className="cursor-pointer rounded-[3px] transition-colors duration-100"
+                      style={lit ? MATCHED : undefined}
+                      onMouseEnter={() => setHover({ s: tags[k].s!, occ: occurrences[k] })}
+                      onMouseLeave={() => setHover(null)}
+                    >
+                      {p.word}
+                    </span>
+                  ) : (
+                    p.word
+                  )}
+                  {p.after ? <span style={bridge ? { backgroundColor: MATCHED.backgroundColor } : undefined}>{p.after}</span> : null}
+                </Fragment>
+              );
+            })
+          : words}
+      </p>
+      <GreekLine
+        label={greek.label}
+        text={greek.text}
+        tokens={tokens}
+        hover={hover}
+        onHover={setHover}
+        onOpen={(index, el) => setOpen({ index, rect: el.getBoundingClientRect() })}
+      />
+      {open && token ? (
+        <WordPopover
+          token={token}
+          entry={token.s ? (strongs[token.s] ?? null) : null}
+          anchorRect={open.rect}
+          english={open.english}
+          onClose={() => setOpen(null)}
+          onWordStudy={
+            token.s
+              ? () => {
+                  const s = token.s!;
+                  setOpen(null);
+                  onWordStudy(s, strongs[s]?.l);
+                }
+              : undefined
+          }
+        />
+      ) : null}
+    </div>
+  );
+}

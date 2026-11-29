@@ -5292,6 +5292,8 @@
   "bible.downloads.source.es-reina-valera-1909": "La révision Reina-Valera de 1909. Domaine public. Texte d'eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "La traduction d'Almeida (1911). Domaine public. Transcrite par manuscript4u (2017) ; texte de la CrossWire Bible Society, sous licence GNU GPL.",
   "bible.downloads.source.en-web": "La World English Bible, édition britannique (2020). Domaine public. Texte d'eBible.org.",
+  "bible.downloads.greekBeside.nt": "Le grec en regard est le Nouveau Testament de Nestle de 1904 (domaine public).",
+  "bible.downloads.greekBeside.ot": "Le grec en regard est la Septante (domaine public). L’Ancien Testament de cette Bible est traduit de l’hébreu, si bien que les deux textes diffèrent par endroits.",
   "bible.languageOffer.title": "Changer la langue de l'application ?",
   "bible.languageOffer.body": "Votre Bible est en {language}. Les menus et les pages de Purify peuvent aussi être en {language}.",
   "bible.languageOffer.switch": "Utiliser {native}",

@@ -56,3 +56,39 @@ export function greekFor(tags: readonly Tagged[], greek: readonly Tagged[], k: n
   // More English runs than Greek words with that number: the nearest is the last.
   return last;
 }
+
+/** The word a reader is pointing at, by its number and which occurrence of it: the pair it lights. */
+export type WordHover = { s: string; occ: number } | null;
+
+/** Which occurrence of its number each Greek word is in its verse; -1 for a word with no number. */
+export function greekOccurrences(tokens: readonly Tagged[]): number[] {
+  const counts = new Map<string, number>();
+  return tokens.map(({ s }) => {
+    if (!s) return -1;
+    const n = counts.get(s) ?? 0;
+    counts.set(s, n + 1);
+    return n;
+  });
+}
+
+/**
+ * Which run of its number each English word stands in; -1 for a word with no
+ * number. Words side by side with one number are one run, the English of one
+ * Greek word ("the book"), so the Nth run is the Nth Greek word with that
+ * number (lib/bible/wordAlign.ts greekFor counts the same way).
+ */
+export function englishOccurrences(tags: readonly Tagged[]): number[] {
+  const counts = new Map<string, number>();
+  let prev: string | null | undefined;
+  return tags.map(({ s }) => {
+    if (!s) {
+      prev = undefined;
+      return -1;
+    }
+    if (s === prev) return (counts.get(s) ?? 1) - 1;
+    const n = counts.get(s) ?? 0;
+    counts.set(s, n + 1);
+    prev = s;
+    return n;
+  });
+}

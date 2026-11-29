@@ -5561,6 +5561,8 @@
   "bible.downloads.source.es-reina-valera-1909": "مراجعة رينا-فاليرا لعام 1909. ملك عام. النص من eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "ترجمة ألميدا (1911). ملك عام. نسخها manuscript4u (2017)؛ النص من CrossWire Bible Society بموجب رخصة GNU GPL.",
   "bible.downloads.source.en-web": "World English Bible، الطبعة البريطانية (2020). ملك عام. النص من eBible.org.",
+  "bible.downloads.greekBeside.nt": "اليونانية بجانبه هي العهد الجديد لنستله (1904، ملك عام).",
+  "bible.downloads.greekBeside.ot": "اليونانية بجانبه هي الترجمة السبعينية (ملك عام). العهد القديم في هذا الكتاب مترجم عن العبرية، فيختلف النصّان في بعض المواضع.",
   "bible.languageOffer.title": "هل تريد تغيير لغة التطبيق؟",
   "bible.languageOffer.body": "لغة كتابك المقدس: {language}. يمكن أن تكون قوائم Purify وصفحاته بهذه اللغة أيضًا.",
   "bible.languageOffer.switch": "التبديل إلى {native}",
