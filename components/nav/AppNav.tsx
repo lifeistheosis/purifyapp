@@ -18,6 +18,7 @@ import { Menu } from "@/components/ui/icons/Menu";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
+import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
 
 export function AppNav() {
@@ -143,7 +144,11 @@ export function AppNav() {
             return (
               <Link
                 key={it.key}
-                href={it.href}
+                href={it.open ?? it.href}
+                // In the chapter the Bible would open, it goes nowhere, as the app's tab.
+                onClick={(e) => {
+                  if (it.open && alreadyAtPlace(pathname, it.open)) e.preventDefault();
+                }}
                 style={delay}
                 className={cn(
                   "appnav-in whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
@@ -252,8 +257,11 @@ export function AppNav() {
               (it) => (
                 <Link
                   key={it.key}
-                  href={it.href}
-                  onClick={() => setOpen(false)}
+                  href={it.open ?? it.href}
+                  onClick={(e) => {
+                    if (it.open && alreadyAtPlace(pathname, it.open)) e.preventDefault();
+                    setOpen(false);
+                  }}
                   className="font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
                 >
                   {it.label}

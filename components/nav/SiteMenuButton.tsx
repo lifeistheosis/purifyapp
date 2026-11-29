@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PremiumNavCta } from "@/components/nav/PremiumNavCta";
 import { useSiteNav } from "@/components/nav/siteNav";
+import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { Menu } from "@/components/ui/icons/Menu";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
@@ -48,8 +49,12 @@ export function SiteMenuButton() {
             return (
               <Link
                 key={it.key}
-                href={it.href}
-                onClick={close}
+                href={it.open ?? it.href}
+                onClick={(e) => {
+                  // In the chapter the Bible would open, it goes nowhere, as the app's tab.
+                  if (it.open && alreadyAtPlace(pathname, it.open)) e.preventDefault();
+                  close();
+                }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-12 items-center border-b border-white/5 font-sans text-body font-medium transition-colors last:border-0",
