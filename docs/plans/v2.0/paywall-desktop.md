@@ -1,4 +1,4 @@
-# The paywall on a computer (2.0, for his yes)
+# The paywall on a computer (2.0, his yes of 2026-11-29)
 
 His word, 2026-11-29, with a screenshot of the Plus sheet on the account page: "lets add a custom bigger optimized paywall design for desktop."
 
