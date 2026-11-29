@@ -325,8 +325,7 @@ describe("closed: the doors", () => {
       "components/campaigns/PrayTogetherCampaigns.tsx": /const open = useCampaignsOpen\(\);\s*return open \? <Campaigns signedIn=\{signedIn\} \/> : null;/,
       "components/campaigns/CampaignNames.tsx": /const list = useCarried\(\);[\s\S]*if \(now\.length === 0 && asking\.length === 0 && !notice\) return null;/,
       "components/prayers/PrayerRuleReader.tsx": /const carriedList = useCarried\(\);/,
-      "components/mobile/YouMobile.tsx": /const campaignsOpen = useCampaignsOpen\(\);[\s\S]*\.\.\.\(campaignsOpen\s/,
-      "components/profile/AccountSettingsLinks.tsx": /const campaignsOpen = useCampaignsOpen\(\);[\s\S]*\.\.\.\(campaignsOpen\s/,
+      // You and the account's list carried a Prayer campaigns row until 2.0, which went at his word (2026-11-29).
       "components/campaigns/CampaignsGate.tsx": /const door = useCampaignsDoor\(\);[\s\S]*if \(door === "open"\) return <>\{children\}<\/>;/,
     };
     for (const [file, gate] of Object.entries(doors)) expect(code(file), file).toMatch(gate);
@@ -334,8 +333,6 @@ describe("closed: the doors", () => {
     // And nothing outside campaigns' own folders names a campaign page or
     // route but those doors, the old card of 1.8 and the tab bar's own map.
     const KNOWN = new Set([
-      "components/mobile/YouMobile.tsx",
-      "components/profile/AccountSettingsLinks.tsx",
       "components/nav/DiscoverDropdown.tsx",
       "components/nav/MobileTabBar.tsx",
     ]);

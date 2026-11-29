@@ -8,40 +8,29 @@
 // "Account & security" is omitted here because the dashboard this renders
 // on *is* that destination; Security / Data / Sessions live in the tab bar.
 
-import { useEffect, useState } from "react";
 import { SettingsList, type SettingsItem } from "@/components/mobile/SettingsList";
 import { SettingsGlyph as Glyph } from "@/components/mobile/SettingsGlyph";
-import { useCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
-import { readIntentions } from "@/lib/prayers/storage";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 
 export function AccountSettingsLinks() {
-  const { t, tn } = useTranslate();
-  // Prayer campaigns have a row here only for a reader they are open for:
-  // nobody in a closed build, the testers alone while they are tested, and
-  // everyone once they open (lib/campaigns/useCampaignsOpen.ts).
-  const campaignsOpen = useCampaignsOpen();
-  const [intentions, setIntentions] = useState(0);
+  const { t } = useTranslate();
   const tier = usePremiumTier();
 
-  useEffect(() => {
-    function recompute() {
-      setIntentions(
-        readIntentions("living").length + readIntentions("departed").length,
-      );
-    }
-    recompute();
-    window.addEventListener("purify:intentions", recompute);
-    window.addEventListener("storage", recompute);
-    return () => {
-      window.removeEventListener("purify:intentions", recompute);
-      window.removeEventListener("storage", recompute);
-    };
-  }, []);
-
+  // In his order (2026-11-29): "What's New, Premium, Settings, Privacy, About,
+  // Support, Sign Out". Your rule went, its names now said on Prayers' own door
+  // to it (components/prayers/NamesYouCarry.tsx), and Prayer campaigns, which
+  // Pray together and the reader's profile carry; Export your library stands in
+  // Settings. On the phone's You (components/mobile/YouMobile.tsx) the same two
+  // went, with 2.0's batch.
   const items: SettingsItem[] = [
+    {
+      label: t("nav.whatsNew"),
+      href: "/whats-new",
+      hint: t("whatsnew.releaseNotes"),
+      icon: <Glyph kind="bolt" />,
+    },
     {
       label: "Purify Plus",
       href: "/pricing",
@@ -61,33 +50,6 @@ export function AccountSettingsLinks() {
         ]
       : []),
     {
-      // Your rule (1.7): the reader's own morning and evening rule, with the
-      // names they carry under it.
-      label: t("prayers.mine.title"),
-      href: "/prayers/personal",
-      hint:
-        intentions === 0
-          ? t("prayers.mine.youHint")
-          : tn("prayers.intentionCount", intentions),
-      icon: <Glyph kind="halo" />,
-    },
-    ...(campaignsOpen
-      ? [
-          {
-            label: t("community.prayerCampaigns"),
-            href: "/campaigns/mine",
-            hint: t("ui.campaignsYouPrayWithThe"),
-            icon: <Glyph kind="halo" />,
-          } satisfies SettingsItem,
-        ]
-      : []),
-    {
-      label: t("settings.export"),
-      href: "/account/export",
-      hint: t("settings.exportHint"),
-      icon: <Glyph kind="bolt" />,
-    },
-    {
       label: t("settings.title"),
       href: "/settings",
       hint: t("ui.readingTheCalendarLanguage"),
@@ -100,22 +62,16 @@ export function AccountSettingsLinks() {
       icon: <Glyph kind="lock" />,
     },
     {
-      label: t("nav.support"),
-      href: "/support",
-      hint: t("ui.helpKeepTheWorkGoing"),
-      icon: <Glyph kind="heart" />,
-    },
-    {
-      label: t("nav.whatsNew"),
-      href: "/whats-new",
-      hint: t("whatsnew.releaseNotes"),
-      icon: <Glyph kind="bolt" />,
-    },
-    {
       label: t("nav.about"),
       href: "/about",
       hint: t("ui.whatPurifyIsAndWhy"),
       icon: <Glyph kind="cross" />,
+    },
+    {
+      label: t("nav.support"),
+      href: "/support",
+      hint: t("ui.helpKeepTheWorkGoing"),
+      icon: <Glyph kind="heart" />,
     },
     {
       label: t("common.signOut"),

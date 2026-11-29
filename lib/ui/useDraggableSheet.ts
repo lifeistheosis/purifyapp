@@ -256,11 +256,20 @@ export function useDraggableSheet({
         scrim.style.height = "";
         scrimH.current = Number.POSITIVE_INFINITY;
       }
-      // Full strength, once; the opacity above fades it in and out.
-      if (!scrim.style.backdropFilter) {
+      // Full strength, once; the opacity above fades it in and out. Only behind
+      // a sheet across the screen's width, where the scrim is the strip that
+      // shows: a centred card on a computer has the whole screen behind it,
+      // and a blur of all of it stuttered as the card opened (his word,
+      // 2026-11-29: "everytime something like this window pops up its laggy";
+      // measured on the campaign's menu at 1556 by 934: ten frames in 0.9s
+      // past 25ms and the worst 67, with the blur). The page dims there, unblurred.
+      if (fullBleed.current && !scrim.style.backdropFilter) {
         const blur = `blur(${SCRIM_BLUR_PX}px)`;
         scrim.style.backdropFilter = blur;
         scrim.style.setProperty("-webkit-backdrop-filter", blur);
+      } else if (!fullBleed.current && scrim.style.backdropFilter) {
+        scrim.style.backdropFilter = "";
+        scrim.style.removeProperty("-webkit-backdrop-filter");
       }
     }
   }, [restAt]);

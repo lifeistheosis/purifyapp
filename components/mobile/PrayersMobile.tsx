@@ -21,6 +21,7 @@ import { RuleToday } from "@/components/prayers/RuleToday";
 import { CARD, CARD_BG, PILL } from "@/components/ui/Graphite";
 import { cn } from "@/lib/cn";
 import { T } from "@/components/i18n/T";
+import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 
 /** The quick ways in, the same five the desktop hero carries. */
 /** A section's name, as the design sets "All prayers": Lora, no label over it. */
@@ -195,7 +196,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
             href="/prayers/personal"
             heading="h3"
             label={<T k="prayers.mine.title" />}
-            sub={<T k="prayers.mine.youHint" />}
+            sub={<NamesYouCarry none={<T k="prayers.mine.youHint" />} />}
             picture={ruleArt?.src ?? null}
             crop={ruleArt ? tileCrop(ruleArt.slug) : undefined}
             carry={rulePart ? ruleCarry(rulePart) : undefined}

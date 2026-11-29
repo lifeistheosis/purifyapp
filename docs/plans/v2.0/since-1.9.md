@@ -25,6 +25,9 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 ## Community and plain lines
 
+- **"Your account's list is simpler: What's new, Purify Plus, Settings, Privacy, About, Support, Sign out."** Your rule and Prayer campaigns left the list, on a computer and on You (his word, 2026-11-29: "Remove Your Rule button and incorporate the names into the prayer section (And Schedule this buttons removal in the settings for v2.0)", the same for Prayer campaigns). **"The names you carry are counted on Prayers' Your rule."** Website: live at his "yes silent push these changes live". The apps: with 2.0's batch, as he asked.
+- **"On a computer, the Reader's panel scrolls, and every window opens smoothly."** (his words the same day: "make the reader scrollable", and "everytime something like this window pops up its laggy": a centred window no longer blurs the whole page behind it; measured 60 frames a second and a worst frame of 17ms, from about 40 and 67ms). Website: live with the above.
+
 - **"Edit your campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."** Also on a computer, where the campaign's ••• menu was missing. Edits after a moderator's read stay up, and the moderators are told (his word, 2026-11-28). Website: on the main web from `5abe8e6a` (2026-11-29, his "yes", with "ensure it doesnt interfere with already existing mobile builds (crucial rule)"; the way back is `a43e26d4`). Read against the store builds' own code first: they read campaign answers without strict checks, so `banner` and `editable` are ignored there, and their change sheet still saves its words (a renamed title is refused). The apps: with their next batch. Photos: after his P1 to P3.
 
 ## Silent: admin and plumbing

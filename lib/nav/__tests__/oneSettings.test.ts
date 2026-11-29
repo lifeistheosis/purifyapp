@@ -46,7 +46,9 @@ describe("the You tab's rows", () => {
     // pill in the bar being the subscription's one door (refinement 3).
     // 1.9, build 93 note 9: the journal and the Florilegium, always there,
     // lead the reader's own rows (lib/journal/__tests__/waysIn.test.ts).
-    expect(hrefs).toEqual(["/account/eikon-box", "/journal", "/florilegium", "/prayers/personal", "/campaigns/mine", "/settings"]);
+    // 2.0 (his word, 2026-11-29): Your rule and Prayer campaigns went from this list; the names a reader
+    // carries are said on Prayers' own door to their rule (components/prayers/NamesYouCarry.tsx).
+    expect(hrefs).toEqual(["/account/eikon-box", "/journal", "/florilegium", "/settings"]);
   });
 
   it("name the subscription nowhere: the pill in the bar is its one door", () => {

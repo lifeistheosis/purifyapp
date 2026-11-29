@@ -19,6 +19,7 @@ import { Orans } from "@/components/ui/icons/Orans";
 import { ChantsDoor } from "@/components/chants/ChantsDoor";
 import { chantIndex } from "@/lib/chants/registry.server";
 import { chantShelf } from "@/lib/chants/shelf";
+import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 
 export const metadata = {
   title: "Prayer",
@@ -74,7 +75,8 @@ export default function PrayersPage() {
     },
     // Five cards in a grid two or three across: the last takes two columns,
     // so neither width leaves it beside an empty slot.
-    { href: "/prayers/personal", icon: <Hands size={26} />, title: <T k="prayers.tabs.personal" />, body: <T k="ui.yourOwnRule" />, wide: true },
+    // The names a reader carries, said here since the account's Your rule row went (2.0, his word of 2026-11-29).
+    { href: "/prayers/personal", icon: <Hands size={26} />, title: <T k="prayers.tabs.personal" />, body: <NamesYouCarry none={<T k="ui.yourOwnRule" />} />, wide: true },
   ];
 
   return (

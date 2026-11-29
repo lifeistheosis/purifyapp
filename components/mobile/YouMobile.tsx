@@ -49,7 +49,7 @@
 // The subscription is named once on this screen, by the pill in the bar,
 // which is its one door: the "Purify Premium" row is gone (refinement 3).
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
@@ -63,13 +63,11 @@ import { PickUpCard, usePickUp } from "@/components/you/PickUpCard";
 import { YouHero } from "@/components/you/YouHero";
 import { YouRows, type YouRow } from "@/components/you/YouRows";
 import type { YouWho } from "@/components/you/YouIdentity";
-import { readIntentions } from "@/lib/prayers/storage";
 import { useCompletedCollections } from "@/lib/catechism/useCollectionProgress";
 import { useCompletionCount } from "@/lib/catechism/useCompletionCount";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
-import { useCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
 import { localBookNames } from "@/lib/bible/books";
 import { useJournal } from "@/lib/bible/journal";
@@ -141,12 +139,7 @@ function useReader(): YouWho {
 
 export function YouMobile() {
   const { t, tn } = useTranslate();
-  // Prayer campaigns have a row here only for a reader they are open for:
-  // nobody in a closed build, the testers alone while they are tested, and
-  // everyone once they open (lib/campaigns/useCampaignsOpen.ts).
-  const campaignsOpen = useCampaignsOpen();
   const reader = useReader();
-  const [intentions, setIntentions] = useState(0);
 
   // What the reader has kept and written, read off the device once for the
   // whole screen: every part below draws from the same lists, so a count on
@@ -174,22 +167,6 @@ export function YouMobile() {
     const v = item ? verseOf(item) : null;
     return v ? { ...v, reference: verseLabel(v.book, v.chapter, v.verse) } : null;
   }, [feed, today, verseLabel]);
-
-  useEffect(() => {
-    // The diptych count, for Your rule's line in the list below.
-    function recompute() {
-      setIntentions(
-        readIntentions("living").length + readIntentions("departed").length,
-      );
-    }
-    recompute();
-    window.addEventListener("purify:intentions", recompute);
-    window.addEventListener("storage", recompute);
-    return () => {
-      window.removeEventListener("purify:intentions", recompute);
-      window.removeEventListener("storage", recompute);
-    };
-  }, []);
 
   // Where the reader left off, and whether there is a verse to learn: with
   // neither, neither card is drawn, nor the shelf's line on how to keep a
@@ -272,28 +249,11 @@ export function YouMobile() {
   );
 
   settings.push(
-    {
-      // Your rule (1.7): the reader's own morning and evening rule, with the
-      // names they carry under it.
-      label: t("prayers.mine.title"),
-      href: "/prayers/personal",
-      hint:
-        intentions === 0
-          ? t("prayers.mine.youHint")
-          : tn("prayers.intentionCount", intentions),
-    },
-    // These two used to exist only on the desktop dashboard's settings
-    // list. That list no longer renders on a phone, so they live here now
-    // rather than nowhere.
-    ...(campaignsOpen
-      ? [
-          {
-            label: t("community.prayerCampaigns"),
-            href: "/campaigns/mine",
-            hint: t("ui.campaignsYouPrayWithThe"),
-          } satisfies YouRow,
-        ]
-      : []),
+    // Your rule and Prayer campaigns stood here until 2.0 (his word, 2026-11-29:
+    // "Remove Your Rule button and incorporate the names into the prayer section",
+    // and "Remove Prayer Campaigns button"): the names a reader carries are said on
+    // Prayers' own door to their rule (components/prayers/NamesYouCarry.tsx), and the
+    // campaigns they pray stand on Pray together.
     // The one door, closing the list. Its mark stood in this screen's bar
     // too until 1.7, when every tab took the same bar (MobileHeader): the
     // owner wanted the same things on the right of it on all five.

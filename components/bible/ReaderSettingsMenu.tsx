@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Sliders } from "@/components/ui/icons/Sliders";
 import { Sheet } from "@/components/ui/Sheet";
 import { useInterlinear } from "@/lib/bible/interlinear";
@@ -365,6 +365,22 @@ export function ReaderSettingsMenu({ showInterlinear, startSize }: { showInterli
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // The room under the button, so the panel scrolls in itself and never runs past the window's foot.
+  const [maxHeight, setMaxHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const fit = () => {
+      const top = panelRef.current?.getBoundingClientRect().top;
+      if (top !== undefined) setMaxHeight(Math.max(240, Math.floor(window.innerHeight - top - 16)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", fit);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -409,7 +425,14 @@ export function ReaderSettingsMenu({ showInterlinear, startSize }: { showInterli
           aria-label={t("bible.readerSettings")}
           // 288px, not 260: at 260 a reading mode chip had 67px for its
           // name, and Candlelight needs about 70 (2026-09-27).
-          className="absolute right-0 mt-2 w-72 z-50 rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
+          // It scrolls in itself (2.0; his word, 2026-11-29: "make the reader
+          // scrollable"): it is taller than a computer's window, and the page
+          // under it scrolled while Candlelight at night and the rest stood
+          // past the window's foot. Held to the room under its button
+          // (maxHeight, set as it opens), never to the page.
+          className="absolute right-0 mt-2 w-72 z-50 overflow-y-auto overscroll-contain rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
+          style={maxHeight ? { maxHeight } : undefined}
+          data-reader-menu-panel=""
         >
           <ReaderSettingsControls
             showInterlinear={showInterlinear}
