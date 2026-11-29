@@ -31,13 +31,16 @@ const en = JSON.parse(read("lib/i18n/messages/en.json")) as Record<string, strin
 describe("on You: two rows, always there (build 93 note 9)", () => {
   const you = code("components/mobile/YouMobile.tsx");
   const list = you.slice(you.indexOf("const settings: YouRow[] = [];"), you.indexOf("const hero ="));
-  const rows = list.slice(list.indexOf('href: "/journal"') - 200, list.indexOf('href: "/prayers/personal"'));
+  const rows = list.slice(list.indexOf('href: "/journal"') - 200, list.indexOf('href: "/settings"'));
 
-  it("the journal and the Florilegium lead the reader's own rows, above Your rule", () => {
+  it("the journal and the Florilegium lead the reader's own rows, above the one door to Settings", () => {
     const hrefs = [...list.matchAll(/href: "([^"]+)"/g)].map((m) => m[1]);
     expect(hrefs.indexOf("/journal")).toBeGreaterThan(-1);
     expect(hrefs.indexOf("/florilegium")).toBe(hrefs.indexOf("/journal") + 1);
-    expect(hrefs.indexOf("/prayers/personal")).toBe(hrefs.indexOf("/florilegium") + 1);
+    expect(hrefs.indexOf("/settings")).toBe(hrefs.indexOf("/florilegium") + 1);
+    // Your rule left You in 2.0 (his word, 2026-11-29: "Remove Your Rule button and
+    // incorporate the names into the prayer section"); Prayers is its door.
+    expect(hrefs).not.toContain("/prayers/personal");
   });
 
   it("they hang on nothing: not on what is written, gathered or bought", () => {
