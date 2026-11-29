@@ -6,9 +6,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { CampaignCard } from "@/components/community/CampaignCard";
 import { campaignHref } from "@/components/campaigns/CampaignRow";
 import { WayPicture } from "@/components/prayers/mine/WayRow";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { Plus } from "@/components/ui/icons/Plus";
-import { Sheet } from "@/components/ui/Sheet";
 import { fetchMine } from "@/lib/campaigns/client";
 import type { PublicCampaign } from "@/lib/campaigns/model";
 import { campaignPicture, forWhomLabel } from "@/lib/campaigns/words";
@@ -22,9 +21,9 @@ function openToAll(c: PublicCampaign): boolean {
 /**
  * The writer's own prayer campaign, to go with their post as the overview's
  * card (2.0; his word, 2026-11-29: "allow a user to attach their prayer
- * campaign into their own community post"). A row under the words opens the
- * campaigns they started that every reader can open, in Settings' own rows;
- * the one chosen stands as its card, with Remove. The server proves it is
+ * campaign into their own community post"). A row under the words opens,
+ * under itself, the campaigns they started that every reader can open, in
+ * Settings' own rows; the one chosen stands as its card, with Remove. The server proves it is
  * theirs again when the post is sent.
  */
 export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | null; onPick: (c: PublicCampaign | null) => void }) {
@@ -62,8 +61,15 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
   }
 
   return (
-    <>
-      <button type="button" data-compose-add-campaign="" onClick={choose} className="set-link rule-way mt-6 flex w-full items-center gap-3 text-start">
+    <div className="mt-6">
+      <button
+        type="button"
+        data-compose-add-campaign=""
+        onClick={choose}
+        aria-expanded={open}
+        aria-controls="compose-campaigns"
+        className="set-link rule-way flex w-full items-center gap-3 text-start"
+      >
         <span aria-hidden className="set-plate rule-way-plate">
           <Plus size={18} />
         </span>
@@ -71,14 +77,15 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
           <span className="set-label">{t("community.compose.addCampaign")}</span>
           <span className="set-desc">{t("community.compose.campaignsHint")}</span>
         </span>
-        <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
+        <ChevronDown size={15} className={`set-chev motion-safe:transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={t("campaigns.mine.title")} desktop openFull>
-        <div data-compose-campaigns="" className="pb-2 pt-1">
+      {/* Under its row, in the page: the composer is laid over everything, and a sheet opened from it stood behind it. */}
+      {open ? (
+        <div id="compose-campaigns" data-compose-campaigns="" className="mt-2">
           {mine === null ? (
-            <p className="font-sans text-detail text-paper/70">{t("common.loading")}</p>
+            <p className="px-1 font-sans text-detail text-paper/70">{t("common.loading")}</p>
           ) : mine.length === 0 ? (
-            <p className="font-sans text-detail leading-relaxed text-paper/70">{t("community.compose.noCampaigns")}</p>
+            <p className="px-1 font-sans text-detail leading-relaxed text-paper/70">{t("community.compose.noCampaigns")}</p>
           ) : (
             <div className="set-panel" role="group" aria-label={t("campaigns.mine.title")}>
               {mine.map((c) => {
@@ -106,7 +113,7 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
             </div>
           )}
         </div>
-      </Sheet>
-    </>
+      ) : null}
+    </div>
   );
 }

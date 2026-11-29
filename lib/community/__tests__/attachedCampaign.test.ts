@@ -153,7 +153,11 @@ describe("the screens", () => {
     const compose = read("components/community/ComposePage.tsx");
     expect(compose).toContain("{campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}");
     expect(compose.match(/campaignId: attached\?\.id \?\? null/g)).toHaveLength(2);
-    expect(read("components/community/PostCampaignPick.tsx")).toContain('return c.status !== "held" && !c.circle && c.days !== null;');
+    const pick = read("components/community/PostCampaignPick.tsx");
+    expect(pick).toContain('return c.status !== "held" && !c.circle && c.days !== null;');
+    // Under its row, in the page: a sheet opened from the composer stood behind it (walked 2026-11-29).
+    expect(pick).not.toContain("<Sheet");
+    expect(pick).toContain('aria-expanded={open}');
   });
 
   it("draw the attached campaign as the overview's card, for a reader campaigns are open to", () => {
