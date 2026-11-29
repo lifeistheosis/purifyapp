@@ -614,10 +614,11 @@ describe("a tablet in the apps", () => {
     const verse = code("components/bible/VerseRow.tsx");
     expect(verse).not.toMatch(/md:(?:pointer-fine:)?flex/);
     expect(verse).not.toMatch(/h-11 w-11 pointer-fine:h-7/);
-    // A Father's work, whose paragraphs mirror the verses, keeps its computer's circles (to be asked).
+    // A Father's work, whose paragraphs mirror the verses, has none either from 2.0 (his word, 2026-11-29:
+    // "we have to update the reading design for the saints works too. and the editorial tools here also").
     const paragraph = code("components/saints/ParagraphRow.tsx");
-    expect(paragraph).toContain('"hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0');
-    expect(paragraph).not.toMatch(/"hidden md:(?:pointer-fine:)?flex(?! native-md-hidden)/);
+    expect(paragraph).not.toMatch(/md:(?:pointer-fine:)?flex/);
+    expect(paragraph).not.toMatch(/h-11 w-11 pointer-fine:h-7/);
     // A tablet in the apps has the long-press toolbar instead, as a phone
     // does: the popup is shown whenever a hold opens it.
     expect(code("components/bible/MobileVerseToolbar.tsx")).toMatch(/<div className="fixed inset-0 z-\[55\]" role="dialog"/);
@@ -636,7 +637,9 @@ describe("a tablet in the apps", () => {
     // a mouse.
     const verse = code("components/bible/VerseRow.tsx");
     const paragraph = code("components/saints/ParagraphRow.tsx");
-    expect(paragraph).toMatch(/"hidden md:pointer-fine:flex native-md-hidden /);
+    // A paragraph: a mouse's click opens its menu, a keyboard has its door (from 2.0, as a verse).
+    expect(paragraph).toContain("onClick={onWordsClick}");
+    expect(paragraph).toContain('data-paragraph-door=""');
     expect(code("components/bible/VerseFocus.tsx")).toContain('className="verse-focus fixed inset-0 z-[60]"');
     expect(code("components/bible/VerseFocus.tsx")).not.toMatch(/verse-focus[^"]*md:hidden/);
     expect(code("components/bible/MobileVerseToolbar.tsx")).not.toMatch(/"md:hidden native-md-block fixed inset-0/);

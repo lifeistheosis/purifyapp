@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readParagraphAnnotation, useParagraphAnnotation, writeParagraphAnnotation } from "@/lib/saints/annotations";
 import {
  HIGHLIGHT_COLORS,
@@ -22,13 +22,7 @@ import {
  VerseContextMenu,
  type ContextMenuGroup,
 } from "@/components/bible/VerseContextMenu";
-import { HighlightPicker } from "@/components/bible/HighlightPicker";
 import { HighlightNamesSheet } from "@/components/bible/HighlightNamesSheet";
-import { Check } from "@/components/ui/icons/Check";
-import { ChevronDown } from "@/components/ui/icons/ChevronDown";
-import { LinkChain } from "@/components/ui/icons/LinkChain";
-import { Pen } from "@/components/ui/icons/Pen";
-import { Highlighter } from "@/components/ui/icons/Highlighter";
 import { copyText } from "@/lib/ui/copyText";
 import { cn } from "@/lib/cn";
 import { shareLink } from "@/lib/site";
@@ -61,6 +55,11 @@ const WordsNoteSheet = dynamic(() => import("@/components/reading/WordsNoteSheet
  * and draws them (components/reading/MarkedText.tsx). The double tap, which
  * highlights the whole paragraph, is still its own.
  */
+/** How long a computer's click waits for a second click (a double click highlights) before it opens the menu (as VerseRow's). */
+const CLICK_OPEN_MS = 300;
+/** A click this soon after a touch is the touch's own echo, which the touch handlers have taken. */
+const CLICK_AFTER_TOUCH_MS = 700;
+
 export function ParagraphRow({
  saintSlug,
  saintName,
@@ -110,9 +109,7 @@ export function ParagraphRow({
  const hl = colorById(ann.color);
  // The marks that carry a note and still stand in the text, in reading order.
  const noted = placeMarks(text, ann.marks).filter((p) => p.mark.note);
- const [showSwatches, setShowSwatches] = useState(false);
- // The colours' picker, named for its caret (lib/ui/showOpened.ts).
- const swatchesId = useId();
+
  // The names of the colours, opened from the computer's popover or menu: the
  // colour it opens at, or undefined while shut.
  const [naming, setNaming] = useState<string | null | undefined>(undefined);
@@ -122,22 +119,7 @@ export function ParagraphRow({
  ann.setHighlight(id);
  rememberHighlightColor(id);
  }
- const swatchesRef = useRef<HTMLDivElement>(null);
- useEffect(() => {
- if (!showSwatches) return;
- function onDown(e: PointerEvent) {
- if (!swatchesRef.current?.contains(e.target as Node)) setShowSwatches(false);
- }
- function onKey(e: KeyboardEvent) {
- if (e.key === "Escape") setShowSwatches(false);
- }
- document.addEventListener("pointerdown", onDown);
- document.addEventListener("keydown", onKey);
- return () => {
- document.removeEventListener("pointerdown", onDown);
- document.removeEventListener("keydown", onKey);
- };
- }, [showSwatches]);
+
  const bookmarks = useBookmarks();
  const sectionLocator = {
  kind: "writing-section" as const,
@@ -148,7 +130,7 @@ export function ParagraphRow({
  const sectionBookmarked = bookmarks.isBookmarked(sectionLocator);
 
  const [editing, setEditing] = useState(false);
- const [copied, setCopied] = useState(false);
+
  const [ctxAnchor, setCtxAnchor] = useState<{ x: number; y: number } | null>(
  null,
  );
@@ -241,8 +223,7 @@ export function ParagraphRow({
  try {
  // copyText, not navigator.clipboard bare (lib/ui/copyText.ts).
  if (!(await copyText(value))) return;
- setCopied(true);
- setTimeout(() => setCopied(false), 1400);
+
  } catch {
  /* clipboard unavailable */
  }
@@ -278,6 +259,51 @@ export function ParagraphRow({
  }
  function copyReference() {
  return copyToClipboard(reference());
+ }
+
+ // A computer reads a work as it reads the Bible (2.0; his word, 2026-11-29: "we have to update the
+ // reading design for the saints works too. and the editorial tools here also"): no row of buttons
+ // beside every paragraph. A click opens the paragraph's menu where the mouse is, the menu a right
+ // click opens, with every tool the buttons held; a second click in time highlights the paragraph
+ // instead, as a phone's double tap does, so the menu waits that long; a drag still selects words,
+ // and the selection's card marks them (components/reading/SelectionTools.tsx).
+ const clickOpenRef = useRef<number | null>(null);
+ useEffect(
+  () => () => {
+   if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
+  },
+  [],
+ );
+ function byMouse(e: React.MouseEvent): boolean {
+  const kind = (e.nativeEvent as Partial<PointerEvent>).pointerType;
+  if (kind === "touch" || kind === "pen") return false;
+  const sinceTouch = touchedAtRef.current ? performance.now() - touchedAtRef.current : Infinity;
+  return sinceTouch > CLICK_AFTER_TOUCH_MS;
+ }
+ function onWordsClick(e: React.MouseEvent) {
+  if (!byMouse(e) || e.button !== 0) return;
+  // Its own buttons and links, and words already marked (they open their own tools), are theirs.
+  if ((e.target as Element).closest("button, a, textarea, [data-mk-id]")) return;
+  // A drag that selected words is the selection's.
+  const sel = window.getSelection();
+  if (sel && !sel.isCollapsed) return;
+  const at = { x: e.clientX, y: e.clientY };
+  if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
+  clickOpenRef.current = window.setTimeout(() => {
+   clickOpenRef.current = null;
+   setCtxAnchor(at);
+  }, CLICK_OPEN_MS);
+ }
+ function onWordsDoubleClick(e: React.MouseEvent) {
+  if (!byMouse(e)) return;
+  if ((e.target as Element).closest("button, a, textarea, [data-mk-id]")) return;
+  if (clickOpenRef.current !== null) {
+   window.clearTimeout(clickOpenRef.current);
+   clickOpenRef.current = null;
+  }
+  // The browser chose the word under the second click: the highlight is the paragraph's.
+  window.getSelection()?.removeAllRanges();
+  quickHighlight();
  }
 
  function openContextMenu(e: React.MouseEvent) {
@@ -329,9 +355,12 @@ export function ParagraphRow({
  <div className="flex items-start gap-2">
  {/* A work of the Fathers is English in every language the app speaks
      (no work has another yet), and says so (build 90 note 4). */}
- <p
- lang="en"
- dir="ltr"
+{/* A mouse's click and double click (onWordsClick, onWordsDoubleClick); a keyboard and a screen
+    reader have the paragraph's door under it, as a verse has (below). */}
+{/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
+<p
+lang="en"
+dir="ltr"
  className={cn(
  // Font family + size are inherited from the reader container
 				// (FONT_CLASSES/SIZE_CLASSES on the WritingReader <article>) so the
@@ -348,7 +377,9 @@ export function ParagraphRow({
  data-mk-name={saintName}
  data-mk-work={workLine()}
  style={{ touchAction: "pan-y" }}
- onContextMenu={openContextMenu}
+onContextMenu={openContextMenu}
+ onClick={onWordsClick}
+ onDoubleClick={onWordsDoubleClick}
  onTouchStart={onTouchStart}
  onTouchMove={onTouchMove}
  onTouchEnd={onTouchEnd}
@@ -372,113 +403,23 @@ export function ParagraphRow({
  <MarkedText text={text} marks={ann.marks} skip={saintSlug} />
  </span>
  </p>
+ {/* The paragraph's door for a keyboard and a screen reader (2.0): a mouse's click opens the menu
+   (onWordsClick); this opens the same menu, out of sight until a keyboard lands on it, then a pill
+   under the paragraph (app/globals.css, .verse-door), as a verse's door is. */}
+ <button
+ type="button"
+ data-paragraph-door=""
+ className="verse-door"
+ onClick={(e) => {
+  const words = e.currentTarget.previousElementSibling?.getBoundingClientRect();
+  setCtxAnchor({ x: words ? words.left + 24 : e.clientX, y: words ? words.top + 24 : e.clientY });
+ }}
+ data-mock-allow="target"
+ data-mock-why="out of sight until a keyboard lands on it, then a pill 44px tall"
+ >
+ {t("saints.paragraphActionsFor", { reference: reference() })}
+ </button>
 
- {/* A computer's inline toolbar, hover-revealed at md+, for a mouse
- only (pointer-fine, 1.9). A finger at any width holds a word, and the
- selection's card (components/reading/SelectionTools.tsx) carries the
- same tools, so the text gets the full column width. Mirrors the Bible
- VerseRow, and like it is never laid out on a tablet in the apps
- (native-md-hidden, 1.7.1): unseen there, it still took its width
- beside every paragraph and held the words to the left of the column.
- Each states a finger's 44 and a mouse's 28, as VerseRow's. */}
- <div
- className={cn(
- "hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0 transition-opacity duration-150",
- ann.highlighted || ann.note || editing || showSwatches
- ? "md:opacity-100"
- : "md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100",
- )}
- >
- <button
- type="button"
- onClick={() => ann.toggleHighlight()}
- aria-label={
- ann.highlighted
- ? t("bible.removeHighlight")
- : t("saints.highlightParagraph")
- }
- aria-pressed={!!ann.highlighted}
- title={
- ann.highlighted
- ? t("bible.removeHighlight")
- : t("saints.highlightParagraph")
- }
- className={cn(
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150",
- ann.highlighted
- ? "border-[var(--hl-swatch)] bg-[var(--hl-verse)] text-[var(--hl-swatch)]"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper",
- )}
- >
- <Highlighter size={16} filled={!!ann.highlighted} />
- </button>
- {/* The colours, as on a verse: the picker under a caret. */}
- <div ref={swatchesRef} className="relative flex items-center">
- <button
- type="button"
- onClick={() => setShowSwatches((v) => !v)}
- aria-label={t("bible.chooseHighlightColor")}
- aria-expanded={showSwatches}
- aria-controls={swatchesId}
- aria-haspopup="true"
- title={t("bible.chooseHighlightColor")}
- className="h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper flex items-center justify-center transition-colors duration-150"
- >
- <ChevronDown size={14} className={cn("motion-safe:transition-transform", showSwatches && "rotate-180")} />
- </button>
- {showSwatches && (
- <div id={swatchesId} className="absolute top-full right-0 mt-1.5 z-20 w-[18.5rem] rounded-2xl border border-paper/15 bg-night/95 backdrop-blur p-1.5 shadow-pop">
- <HighlightPicker
- active={ann.highlighted ? hl.id : null}
- onPick={(id) => {
- applyColor(id);
- setShowSwatches(false);
- }}
- onRemove={() => {
- ann.clearHighlight();
- setShowSwatches(false);
- }}
- onNames={(id) => {
- setShowSwatches(false);
- setNaming(id);
- }}
- hint={t("saints.highlightParagraph")}
- />
- </div>
- )}
- </div>
- <button
- type="button"
- onClick={copyParagraphLink}
- aria-label={
- copied ? t("common.linkCopied") : t("saints.copyParagraphLink")
- }
- title={copied ? t("common.copied") : t("saints.copyParagraphLink")}
- className={cn(
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150",
- copied
- ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper",
- )}
- >
- {copied ? <Check size={16} /> : <LinkChain size={16} />}
- </button>
- <button
- type="button"
- onClick={() => setEditing(true)}
- aria-label={ann.note ? t("bible.editNote") : t("bible.addNote")}
- aria-pressed={editing}
- title={ann.note ? t("bible.editNote") : t("bible.addNote")}
- className={cn(
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150",
- ann.note
- ? "bg-paper/15 border-paper/30 text-paper"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper",
- )}
- >
- <Pen size={16} />
- </button>
- </div>
  </div>
 
  {/* Saved user note */}
