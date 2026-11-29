@@ -781,7 +781,8 @@ describe("touch targets", () => {
     expect(statesTall(fingerClasses("pointer-fine:h-12"))).toBe(false);
     expect(fingerClasses('"min-h-11 w-full pointer-fine:min-h-0 pointer-fine:py-1"')).toBe('"min-h-11 w-full');
     // The reader's desktop circles: shown only to a fine pointer, each a finger's 44 and a mouse's 28.
-    for (const file of ["components/bible/VerseRow.tsx", "components/saints/ParagraphRow.tsx"]) {
+    // The Bible's went in 2.0 (a click opens the phone's window); a Father's work keeps its own.
+    for (const file of ["components/saints/ParagraphRow.tsx"]) {
       const src = readFileSync(join(ROOT, file), "utf8");
       expect(src, file).toContain('"hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0');
       expect(src, file).not.toMatch(/md:h-7|h-9 w-9 md:/);

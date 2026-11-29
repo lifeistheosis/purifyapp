@@ -110,7 +110,8 @@ describe("the verse row", () => {
     // Round 3's apply: the journal's own page, as every page of the journal (lib/journal/openVerseNote.ts).
     expect(ROW).not.toContain("VerseNoteSheet");
     expect(ROW).toContain("const openNote = () => openVerseNote(router, { book, chapter, verse: verse.n, label: reference(), note: ann.note });");
-    expect(ROW.match(/openNote\(\)/g)).toHaveLength(4);
+    // The note mark, the window's Note and the right-click menu (the computer's circle went in 2.0).
+    expect(ROW.match(/openNote\(\)/g)).toHaveLength(3);
     expect(ROW).not.toContain("setNoteOpen");
     expect(ROW).not.toContain("bible.noteSaveHint");
     expect(ROW).not.toContain("bible.escToClose");

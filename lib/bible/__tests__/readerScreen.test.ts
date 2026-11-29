@@ -602,16 +602,19 @@ describe("a tablet in the apps", () => {
     expect(code(PILL)).toMatch(/"md:hidden native-md-flex fixed inset-x-0 z-40 /);
   });
 
-  it("lets the verses fill the column: no computer's toolbar laid out beside each verse", () => {
+  it("lets the verses fill the column: no toolbar laid out beside each verse, on a tablet or a computer", () => {
     // The owner's iPad, 1.7 on TestFlight: the column stood in the middle, but
     // the toolbar beside every verse (hidden md:flex, at opacity 0 until a
     // mouse hovers) was laid out unseen, about 170px wide, and the words
     // filled only the left of the column, 90px left of the screen's middle.
     // Section 43 of scripts/export-walk.mjs measures the words on every iPad.
+    // From 2.0 a computer has no circles beside the verse either (his word, 2026-11-29: "make the
+    // text appear in the center and lets redo the desktop editorial tools system to match similar to
+    // mobile"): unseen, they pushed the words left on the website as they had on the iPad.
     const verse = code("components/bible/VerseRow.tsx");
-    expect(verse).toContain('"hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0');
-    expect(verse).not.toMatch(/"hidden md:(?:pointer-fine:)?flex(?! native-md-hidden)/);
-    // A Father's work, whose paragraphs mirror the verses, the same way.
+    expect(verse).not.toMatch(/md:(?:pointer-fine:)?flex/);
+    expect(verse).not.toMatch(/h-11 w-11 pointer-fine:h-7/);
+    // A Father's work, whose paragraphs mirror the verses, keeps its computer's circles (to be asked).
     const paragraph = code("components/saints/ParagraphRow.tsx");
     expect(paragraph).toContain('"hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0');
     expect(paragraph).not.toMatch(/"hidden md:(?:pointer-fine:)?flex(?! native-md-hidden)/);
@@ -620,7 +623,7 @@ describe("a tablet in the apps", () => {
     expect(code("components/bible/MobileVerseToolbar.tsx")).toMatch(/<div className="fixed inset-0 z-\[55\]" role="dialog"/);
   });
 
-  it("is a tablet's browser's too: the toolbar a mouse's, the hold a finger's at any width (1.9)", () => {
+  it("is a tablet's browser's too: the hold a finger's at any width, and from 2.0 a mouse's click opens the same window", () => {
     // Measured on the export at 820, served as the website with touch: a
     // tablet's browser has no hover, so the toolbar's circles stood unseen
     // (Tailwind's group-hover holds only where a hover is) beside every
@@ -633,14 +636,19 @@ describe("a tablet in the apps", () => {
     // a mouse.
     const verse = code("components/bible/VerseRow.tsx");
     const paragraph = code("components/saints/ParagraphRow.tsx");
-    for (const row of [verse, paragraph]) expect(row).toMatch(/"hidden md:pointer-fine:flex native-md-hidden /);
+    expect(paragraph).toMatch(/"hidden md:pointer-fine:flex native-md-hidden /);
     expect(code("components/bible/VerseFocus.tsx")).toContain('className="verse-focus fixed inset-0 z-[60]"');
     expect(code("components/bible/VerseFocus.tsx")).not.toMatch(/verse-focus[^"]*md:hidden/);
     expect(code("components/bible/MobileVerseToolbar.tsx")).not.toMatch(/"md:hidden native-md-block fixed inset-0/);
-    // The verse's door stands wherever the hold is the way in.
-    expect(verse).toContain('className="verse-door md:pointer-fine:hidden native-md-inline-flex"');
-    // Only a hold and the door open the window: no mouse path does.
-    expect(verse.match(/setShowTools\(true\)/g)?.length).toBe(2);
+    // The verse's door stands on every screen: a computer's keyboard has no hover circles to land on now.
+    expect(verse).toContain('className="verse-door"');
+    // A hold, the door and, from 2.0, a mouse's click (once a double click has had its moment) open the window.
+    expect(verse.match(/setShowTools\(true\)/g)?.length).toBe(3);
+    expect(verse).toMatch(/clickOpenRef\.current = window\.setTimeout\(\(\) => \{\s*clickOpenRef\.current = null;\s*setShowTools\(true\);\s*\}, CLICK_OPEN_MS\);/);
+    // A double click highlights, as a phone's double tap does, and the window its first click would have opened does not open.
+    expect(verse).toMatch(/if \(clickOpenRef\.current !== null\) \{\s*window\.clearTimeout\(clickOpenRef\.current\);\s*clickOpenRef\.current = null;\s*\}\s*quickHighlight\(\);/);
+    // A press that moves across the words still marks just those words; a click marks none.
+    expect(verse).toMatch(/if \(Math\.hypot\(m\.clientX - from\.x, m\.clientY - from\.y\) > MOUSE_DRAG_PX \|\| \(there !== null && there !== idx\)\) \{\s*dragged = true;\s*startDrag\(idx\);/);
     // A Father's paragraph has no window of its own since build 93 note 13:
     // its hold selects the word under the finger at any width, and the
     // selection's card carries the tools (components/reading/SelectionTools.tsx).

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { getBook } from "@/lib/bible/books";
 import { verseBlock } from "@/lib/journal/page";
 import { quoteInJournal } from "@/lib/journal/quoteInJournal";
@@ -31,16 +31,8 @@ import {
 } from "./VerseContextMenu";
 import { VerseFocus, type StudyRow } from "./VerseFocus";
 import { FlorilegiumPickerSheet } from "@/components/florilegium/FlorilegiumPickerSheet";
-import { HighlightPicker } from "./HighlightPicker";
 import { HighlightNamesSheet } from "./HighlightNamesSheet";
-import { Check } from "@/components/ui/icons/Check";
-import { ChevronDown } from "@/components/ui/icons/ChevronDown";
-import { CrossRefs } from "@/components/ui/icons/CrossRefs";
-import { Erase } from "@/components/ui/icons/Erase";
-import { LinkChain } from "@/components/ui/icons/LinkChain";
 import { Pen } from "@/components/ui/icons/Pen";
-import { Highlighter } from "@/components/ui/icons/Highlighter";
-import { Star } from "@/components/ui/icons/Star";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { textDir } from "@/lib/i18n/textDir";
 import { HebrewWords } from "@/components/bible/HebrewNote";
@@ -105,6 +97,11 @@ function wordIndexFromElement(el: Element | null): number | null {
  const idx = Number(node.dataset.wordIdx);
  return Number.isFinite(idx) ? idx : null;
 }
+
+/** How long a computer's click waits for a second click (a double click highlights) before it opens the verse's window. */
+const CLICK_OPEN_MS = 300;
+/** How far a press may move and still be a click; past it, it marks the words it crosses. */
+const MOUSE_DRAG_PX = 4;
 
 export function VerseRow({
  book,
@@ -176,9 +173,6 @@ export function VerseRow({
  // Anything on the verse highlighted: the whole of it, or some of its words.
  const marked = !!ann.highlighted || (ann.highlightedWords?.length ?? 0) > 0;
  const hl = colorById(ann.color);
- const [showSwatches, setShowSwatches] = useState(false);
- // The colours' picker, named for its caret (lib/ui/showOpened.ts).
- const swatchesId = useId();
  // The names of the colours, opened from the computer's popover or menu
  // (a phone opens them from its own tools): the colour it opens at, or
  // undefined while shut.
@@ -199,23 +193,6 @@ export function VerseRow({
  function removeHighlight() {
  ann.clearHighlight();
  }
- // The computer's colour popover goes on a click outside it or Escape.
- const swatchesRef = useRef<HTMLDivElement>(null);
- useEffect(() => {
- if (!showSwatches) return;
- function onDown(e: PointerEvent) {
- if (!swatchesRef.current?.contains(e.target as Node)) setShowSwatches(false);
- }
- function onKey(e: KeyboardEvent) {
- if (e.key === "Escape") setShowSwatches(false);
- }
- document.addEventListener("pointerdown", onDown);
- document.addEventListener("keydown", onKey);
- return () => {
- document.removeEventListener("pointerdown", onDown);
- document.removeEventListener("keydown", onKey);
- };
- }, [showSwatches]);
  // A highlighted verse keeps its words on the device, as a starred one does,
  // so Saved can show them offline and in the apps (lib/saved/verseWords.ts).
  function keepWords() {
@@ -504,13 +481,51 @@ export function VerseRow({
  const touchStartRef = useRef<{ at: number; scrollY: number; lastScrollAt: number } | null>(null);
  useEffect(() => watchPageScroll(), []);
 
+ // A computer's press on the verse (2.0; his word, 2026-11-29: "lets redo the
+ // desktop editorial tools system to match similar to mobile"). A click opens the
+ // phone's own window (VerseFocus), as a phone's hold does; a second click in
+ // time is the highlight instead, as a phone's double tap is (onWordsDoubleClick),
+ // so the window waits that long; and a press that moves across the words still
+ // marks just those words (the drag above). Until 2.0 a click marked the word
+ // under it, and a row of circles beside the verse held the tools.
+ const clickOpenRef = useRef<number | null>(null);
+ useEffect(
+ () => () => {
+ if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
+ },
+ [],
+ );
  function onWordsMouseDown(e: React.MouseEvent<HTMLParagraphElement>) {
  if (e.button !== 0) return;
  if (performance.now() - touchAtRef.current < TAP_MOUSE_MS) return;
+ // The verse's own buttons and links (its commentary mark, its note) are theirs.
+ if ((e.target as Element).closest("button, a")) return;
  const idx = wordIndexFromElement(e.target as Element);
- if (idx === null) return;
  e.preventDefault(); // suppress native text selection
+ const from = { x: e.clientX, y: e.clientY };
+ let dragged = false;
+ const onMove = (m: MouseEvent) => {
+ if (dragged || idx === null) return;
+ const there = wordIndexFromElement(document.elementFromPoint(m.clientX, m.clientY));
+ if (Math.hypot(m.clientX - from.x, m.clientY - from.y) > MOUSE_DRAG_PX || (there !== null && there !== idx)) {
+ dragged = true;
  startDrag(idx);
+ if (there !== null) setDragEnd(there);
+ }
+ };
+ const onUp = () => {
+ window.removeEventListener("mousemove", onMove);
+ window.removeEventListener("mouseup", onUp);
+ // A drag's own mouseup keeps the words it crossed (the effect above).
+ if (dragged) return;
+ if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
+ clickOpenRef.current = window.setTimeout(() => {
+ clickOpenRef.current = null;
+ setShowTools(true);
+ }, CLICK_OPEN_MS);
+ };
+ window.addEventListener("mousemove", onMove);
+ window.addEventListener("mouseup", onUp);
  }
 
  function onWordsTouchStart(e: React.TouchEvent<HTMLParagraphElement>) {
@@ -604,13 +619,17 @@ export function VerseRow({
  if (idx !== null && target) void openEnglishWord(idx, target);
  }
 
- // A computer's double click does the same. Its two clicks each mark and
- // unmark the word under them (the drag), so the words end as they were. A
- // double click that follows a touch is the phone's echo of a double tap,
- // which touchend has already taken.
+ // A computer's double click does the same, and the window its first click
+ // would have opened does not open (onWordsMouseDown). A double click that
+ // follows a touch is the phone's echo of a double tap, which touchend has
+ // already taken.
  function onWordsDoubleClick(e: React.MouseEvent<HTMLParagraphElement>) {
  if ((e.target as Element).closest("button, a")) return;
  if (gestureTime() - touchAtRef.current < TAP_MOUSE_MS) return;
+ if (clickOpenRef.current !== null) {
+ window.clearTimeout(clickOpenRef.current);
+ clickOpenRef.current = null;
+ }
  quickHighlight();
  }
 
@@ -1325,177 +1344,23 @@ export function VerseRow({
  <HighlightNamesSheet open={naming !== undefined} focusId={naming ?? null} onClose={() => setNaming(undefined)} />
  </div>
 
- {/* A computer's inline toolbar, hover-revealed at md+, for a mouse
- only (pointer-fine, 1.9). A finger at any width holds the verse for
- its window (VerseFocus, below), as on a phone. Never on a tablet in
- the apps (native-md-hidden, 1.7.1): there is no hover there, and the
- toolbar, unseen at opacity 0, still took about 170px beside every
- verse, so the words filled only the left of the centred column on the
- owner's iPad. A tablet uses the long-press, as a phone does, and from
- 1.9 a tablet's browser too: there a hold dimmed the verse and opened
- nothing (the window was md:hidden) while the circles stood unseen,
- since a hover never comes. Each circle states a finger's 44 (h-11)
- and a mouse's 28 (pointer-fine:h-7), as the admin panel's rows do;
- only the mouse's is drawn. */}
- <div
- className={
- "hidden md:pointer-fine:flex native-md-hidden items-center gap-1 shrink-0 -mt-1 transition-opacity duration-150 " +
- (ann.highlighted ||
- ann.note ||
- showSwatches ||
- isVerseBookmarked ||
- (ann.highlightedWords && ann.highlightedWords.length > 0)
- ? "md:opacity-100"
- : "md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100")
- }
- >
- <button
- type="button"
- onClick={toggleHighlight}
- aria-label={
- ann.highlighted ? t("bible.removeHighlight") : t("bible.highlightVerse")
- }
- aria-pressed={!!ann.highlighted}
- title={
- ann.highlighted ? t("bible.removeHighlight") : t("bible.highlightVerse")
- }
- className={
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150 " +
- (ann.highlighted
- ? "border-[var(--hl-swatch)] bg-[var(--hl-verse)] text-[var(--hl-swatch)]"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper")
- }
- >
- <Highlighter size={16} filled={!!ann.highlighted} />
- </button>
- {/* The colours (1.7.1): a caret beside the spark opens the same
- picker a phone's tools carry, the verse's colour checked, Remove and
- the names with it. It was a disc with a dot of the colour inside. */}
- <div ref={swatchesRef} className="relative flex items-center">
- <button
- type="button"
- onClick={() => setShowSwatches((v) => !v)}
- aria-label={t("bible.chooseHighlightColor")}
- aria-expanded={showSwatches}
- aria-controls={swatchesId}
- aria-haspopup="true"
- title={t("bible.chooseHighlightColor")}
- className="h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper flex items-center justify-center transition-colors duration-150"
- >
- <ChevronDown size={14} className={cn("motion-safe:transition-transform", showSwatches && "rotate-180")} />
- </button>
- {showSwatches && (
- <div id={swatchesId} className="absolute top-full right-0 mt-1.5 z-20 w-[18.5rem] rounded-2xl border border-paper/15 bg-night/95 backdrop-blur p-1.5 shadow-pop">
- <HighlightPicker
- active={marked ? hl.id : null}
- onPick={(id) => {
- applyColor(id);
- setShowSwatches(false);
- }}
- onRemove={() => {
- removeHighlight();
- setShowSwatches(false);
- }}
- onNames={(id) => {
- setShowSwatches(false);
- setNaming(id);
- }}
- hint={t("bible.highlightVerse")}
- />
- </div>
- )}
- </div>
- {(ann.highlightedWords?.length ?? 0) > 0 && (
- <button
- type="button"
- onClick={ann.clearWords}
- aria-label={t("bible.clearWordHighlights")}
- title={t("bible.clearWordHighlights")}
- className="h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper flex items-center justify-center text-ui md:text-caption transition-colors duration-150"
- >
- <Erase size={16} />
- </button>
- )}
- {onOpenCrossRefs ? (
- <button
- type="button"
- onClick={onOpenCrossRefs}
- aria-label={t("bible.crossRefs")}
- title={t("bible.crossRefs")}
- className="hit-44 h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper flex items-center justify-center text-ui md:text-caption transition-colors duration-150"
- >
- <CrossRefs size={16} />
- </button>
- ) : null}
- <button
- type="button"
- onClick={copyVerseLink}
- aria-label={
- copied ? t("bible.verseLinkCopied") : t("bible.copyVerseLink")
- }
- title={copied ? t("common.copied") : t("bible.copyVerseLink")}
- className={cn(
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150",
- copied
- ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper",
- )}
- >
- {copied ? <Check size={16} /> : <LinkChain size={16} />}
- </button>
- <button
- type="button"
- onClick={toggleVerseBookmark}
- aria-label={
- isVerseBookmarked
- ? t("study.saved.removeBookmark")
- : t("bible.bookmarkVerse")
- }
- aria-pressed={isVerseBookmarked}
- title={
- isVerseBookmarked
- ? t("study.saved.removeBookmark")
- : t("bible.bookmarkVerse")
- }
- className={cn(
- "h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150",
- isVerseBookmarked
- ? "bg-gold/25 border-gold/55 text-gold"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper",
- )}
- >
- <Star size={16} filled={isVerseBookmarked} />
- </button>
- <button
- type="button"
- onClick={() => openNote()}
- aria-label={ann.note ? t("bible.editNote") : t("bible.addNote")}
- title={ann.note ? t("bible.editNote") : t("bible.addNote")}
- // A 44px touch box round the 28px pen (a tablet's browser touches this
- // row too); the row's gap leaves the star beside it its own (1.9).
- className={
- "hit-44 ms-1 h-11 w-11 pointer-fine:h-7 pointer-fine:w-7 rounded-full border flex items-center justify-center text-ui md:text-caption transition-colors duration-150 " +
- (ann.note
- ? "bg-paper/15 border-paper/30 text-paper"
- : "border-paper/15 text-paper/55 hover:bg-paper/10 hover:text-paper")
- }
- >
- <Pen size={16} />
- </button>
- </div>
+ {/* No circles beside the verse on a computer (2.0; his word, 2026-11-29: "make the text
+   appear in the center and lets redo the desktop editorial tools system to match similar to
+   mobile"). From 1.9 a mouse's hover drew a row of seven circles here, and even unseen they
+   took about 170px beside every verse, so the words stood left of the centred column. A click
+   on the verse opens the phone's own window now (VerseFocus, below; onWordsMouseDown). */}
  </div>
 
  {/* The verse's door for a screen reader and a keyboard (build 90 note
    10): a lone tap opens nothing now, and the hold that opens the window
    is a finger's. One action for them, out of sight, a small pill under
    the verse when a keyboard lands on it (app/globals.css, .verse-door).
-   Wherever the hold is the way in: phones, tablets (the apps', and from
-   1.9 a browser's), any screen without a mouse. Where a mouse is, the
-   computer's hover tools take the keyboard. */}
+   On every screen from 2.0: a computer's hover tools, which took the
+   keyboard until then, are gone, and its click opens the same window. */}
  <button
  type="button"
  data-verse-door=""
- className="verse-door md:pointer-fine:hidden native-md-inline-flex"
+ className="verse-door"
  onClick={() => setShowTools(true)}
  data-mock-allow="target"
  data-mock-why="out of sight until a keyboard lands on it, then a pill 44px tall"

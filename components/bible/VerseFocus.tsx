@@ -60,8 +60,10 @@ export type StudyRow = { key: string; label: string; onSelect: () => void; locke
  *
  * Portaled to <body> at the sheets' layer, over the tab bar. A tap on the
  * page behind, Escape and Android's back close it, and the page under it
- * does not scroll. Phones and the apps' tablets; the computer keeps its hover
- * toolbar and its right-click menu.
+ * does not scroll. Phones and tablets open it with a hold; from 2.0 a
+ * computer opens it with a click (his word, 2026-11-29: "lets redo the
+ * desktop editorial tools system to match similar to mobile"), where a row
+ * of hover circles stood, and keeps its right-click menu.
  */
 export function VerseFocus({
   reference,
@@ -193,7 +195,8 @@ export function VerseFocus({
           className="verse-focus fixed inset-0 z-[60]"
         >
           <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={close} className="verse-focus-scrim absolute inset-0 bg-night/85" />
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] flex flex-col justify-center gap-3 overflow-y-auto">
+          {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width. */}
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] mx-auto flex max-w-[560px] flex-col justify-center gap-3 overflow-y-auto">
             <div className="verse-focus-part pointer-events-auto rounded-3xl border border-paper/[0.12] bg-night-soft px-1 py-1.5" style={part(0)}>
               <HighlightPicker
                 active={color}
