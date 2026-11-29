@@ -167,6 +167,8 @@ export type CreatePostInput = {
   chapterRef?: string | null;
   /** The day of a circle's reading path it is about (Read together, 1.8); with groupId. */
   pathDay?: number | null;
+  /** A campaign the writer started, to go with the post as its card (2.0). */
+  campaignId?: string | null;
 };
 
 /** Ids of the caller's own posts and replies. See app/api/community/mine. */

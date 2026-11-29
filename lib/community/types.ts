@@ -112,8 +112,22 @@ export type CommunityPost = {
   feast_slug?: string | null;
   /** Replies from verified clergy, so a question can show it was answered. */
   clergy_reply_count?: number;
+  /**
+   * A prayer campaign its writer attached (2.0, lib/community/attachedCampaign.ts),
+   * as its card, while the campaign is open to every reader; absent otherwise.
+   */
+  campaign?: PostCampaign;
 } & CommunityOwnWordsFields &
   CommunityThreeFields;
+
+/** A campaign's card on a post: what the feed is told of it, and nothing of who started it. */
+export type PostCampaign = {
+  id: string;
+  title: string;
+  for_whom: "living" | "departed";
+  banner: string | null;
+  status: "active" | "answered" | "memory_eternal" | "ended";
+};
 
 export type CommunityReply = {
   id: string;

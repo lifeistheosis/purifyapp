@@ -667,6 +667,8 @@ export const communityPostSchema = z
     chapterRef: z.string().max(50).optional().nullable(),
     /** The day of a circle's reading path this is about (Read together, 1.8). Only with groupId. */
     pathDay: z.number().int().min(1).max(60).optional().nullable(),
+    /** A campaign the writer started, to go with their post as its card (2.0). The route proves it is theirs. */
+    campaignId: z.string().uuid().optional().nullable(),
   })
   .refine((p) => !p.pathDay || Boolean(p.groupId), {
     message: "A day's conversation belongs to a circle.",

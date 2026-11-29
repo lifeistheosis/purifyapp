@@ -22,6 +22,9 @@ import { PurifyMark } from "@/components/ui/PurifyMark";
 import { cn } from "@/lib/cn";
 import type { AuthorMark } from "@/lib/community/authorMark";
 import { createCommunityPost, type CommunityResult } from "@/lib/community/client";
+import { PostCampaignPick } from "@/components/community/PostCampaignPick";
+import type { PublicCampaign } from "@/lib/campaigns/model";
+import { useCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import {
   COMPOSE_KIND_KEYS,
   composeAbout,
@@ -147,6 +150,9 @@ export function ComposePage({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [pickedId, setPickedId] = useState<string | null>(null);
+  // The writer's own campaign, to go with the post as its card (2.0; PostCampaignPick).
+  const [attached, setAttached] = useState<PublicCampaign | null>(null);
+  const campaignsOpen = useCampaignsOpen();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The word filter's question, after a post it would mask.
@@ -275,6 +281,10 @@ export function ComposePage({
   /** The spam filter's refusals, in the reader's language (lib/community/guard.ts). */
   function refusal(res: CommunityResult): string | null {
     switch (res.code) {
+      case "campaign_not_yours":
+      case "campaign_in_circle":
+      case "campaign_attach_not_ready":
+        return t("community.err.campaign");
       case "duplicate":
         return t("community.err.duplicate");
       case "too_many_links":
@@ -304,6 +314,7 @@ export function ComposePage({
         confirmFiltered,
         category: kind === "question" ? "question" : null,
         chapterRef: about,
+        campaignId: attached?.id ?? null,
       });
     } else if (!line) {
       res = { ok: false, error: t("community.pickALine") };
@@ -313,7 +324,7 @@ export function ComposePage({
       // cannot find there.
       const loc = shareLocator(line);
       res = loc
-        ? await createCommunityPost({ ...loc, body: body.trim() || null, groupId, confirmFiltered })
+        ? await createCommunityPost({ ...loc, body: body.trim() || null, groupId, confirmFiltered, campaignId: attached?.id ?? null })
         : { ok: false, error: t("community.untraceableLine") };
     }
     setBusy(false);
@@ -323,6 +334,7 @@ export function ComposePage({
       setBody("");
       setPickedId(null);
       setChapter(null);
+      setAttached(null);
       // Kept, and shown to nobody until a moderator looks: the feed says so
       // plainly, so the reader does not post it again thinking it was lost.
       onPosted(Boolean(res.held));
@@ -602,6 +614,11 @@ export function ComposePage({
                 </div>
               </div>
             )}
+
+            {/* The writer's own prayer campaign, as its card under the words (2.0; his word,
+                2026-11-29: "allow a user to attach their prayer campaign into their own community
+                post"). In the feed only, and only where campaigns are open to them. */}
+            {campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}
 
             <p className="mt-8 font-sans text-[11.5px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
           </div>

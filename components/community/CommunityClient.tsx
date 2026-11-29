@@ -34,6 +34,7 @@ import {
   type FeedFilter,
 } from "@/lib/community/halves";
 import { useCampaignsAnswerForSwitch } from "@/lib/campaigns/useCampaignsOpen";
+import { PostCampaignCard } from "@/components/community/PostCampaignCard";
 import { runningCampaign } from "@/lib/community/runningCampaign";
 import {
   addReply,
@@ -2225,6 +2226,8 @@ function PostCardInner({
               <ChevronDown size={15} className={cn("motion-safe:transition-transform", unfolded && "rotate-180")} />
             </button>
           ) : null}
+          {/* A campaign its writer attached (2.0), as the overview's card. */}
+          {post.campaign && !editing && !removed ? <PostCampaignCard campaign={post.campaign} /> : null}
           {feast && post.feast_slug && !removed ? (
             <Link
               href={`/saints/${post.feast_slug}`}

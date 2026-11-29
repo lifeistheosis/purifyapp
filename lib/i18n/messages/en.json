@@ -5631,5 +5631,9 @@
   "cardGift.opened": "This gift has been opened.",
   "cardGift.yours": "It is already yours: open Purify and it is there.",
   "cardGift.notFound": "This gift could not be found. Check the link in the email.",
-  "cardGift.errGeneric": "We could not open it just now. Please try again."
+  "cardGift.errGeneric": "We could not open it just now. Please try again.",
+  "community.compose.addCampaign": "Add your prayer campaign",
+  "community.compose.campaignsHint": "A campaign you started goes with your post as its card.",
+  "community.compose.noCampaigns": "You have not started a campaign that everyone can see yet.",
+  "community.err.campaign": "That campaign can't go with your post."
 }

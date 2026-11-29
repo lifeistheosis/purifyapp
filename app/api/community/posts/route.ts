@@ -14,6 +14,7 @@ import { requestStanding } from "@/lib/community/adminStanding";
 import { guardWrite } from "@/lib/community/guard";
 import { notifyClergyOfQuestion, notifyMentions } from "@/lib/community/notify";
 import { isWithdrawn, shownPosts, WITHDRAWN, withdrawnPost } from "@/lib/community/withdrawn";
+import { attachableCampaign, attachedCampaigns } from "@/lib/community/attachedCampaign";
 import { censorName, censorPost } from "@/lib/moderation/server";
 import { ensureCleanHandle } from "@/lib/profile/server";
 import { communityEnabled } from "@/lib/community/flags";
@@ -76,6 +77,9 @@ const POST_COLS_THREE = `${POST_COLS_WITH_PROFILE}, category, chapter_ref, feast
 // When its writer last changed the words (20261113075725_community_own_words.sql),
 // for the quiet "edited". POST_COLS_THREE is the fallback while it is unapplied.
 const POST_COLS_EDITED = `${POST_COLS_THREE}, edited_at`;
+// 20261129005240_post_attached_campaign.sql adds the campaign a writer attached
+// to their own post (2.0); POST_COLS_EDITED is the fallback while it is unapplied.
+const POST_COLS_ATTACHED = `${POST_COLS_EDITED}, attached_campaign`;
 
 /** A count off a row, or 0 when an older schema has none. */
 const count = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
@@ -385,7 +389,11 @@ export async function GET(req: Request) {
     );
   };
 
-  let { data, error } = await listPosts(POST_COLS_EDITED);
+  let { data, error } = await listPosts(POST_COLS_ATTACHED);
+  if (error && isColumnAbsent(error)) {
+    // 20261129005240_post_attached_campaign.sql not applied yet: no post carries a campaign.
+    ({ data, error } = await listPosts(POST_COLS_EDITED));
+  }
   if (error && isColumnAbsent(error)) {
     // 20261113075725_community_own_words.sql not applied yet: nothing has been
     // edited, so nothing says so.
@@ -417,7 +425,14 @@ export async function GET(req: Request) {
   // its writer; every other post through the projection above.
   const shown = shownPosts(rows);
   const authors = await authorsNow(admin, shown.filter((r) => !isWithdrawn(r)));
-  const posts = shown.map((r) => (isWithdrawn(r) ? withdrawnPost(r) : publicPost(r, now, authors)));
+  // A campaign its writer attached (2.0), as its card, while it is open to every reader.
+  const campaigns = await attachedCampaigns(admin, shown);
+  const posts = shown.map((r) => {
+    if (isWithdrawn(r)) return withdrawnPost(r);
+    const post = publicPost(r, now, authors);
+    const campaign = campaigns.get(String(r.attached_campaign ?? ""));
+    return campaign ? { ...post, campaign } : post;
+  });
   if (memoKey) holdFeed(memoKey, posts, now);
 
   return withCors(
@@ -576,6 +591,17 @@ async function handlePOST(req: Request) {
         : null;
   const category = p.kind === "discussion" && p.category === "question" ? "question" : null;
 
+  // A campaign the writer started, open to every reader, may go with their own
+  // post (2.0; his word, 2026-11-29). Not in a circle's thread: a public card there
+  // would name to the circle what the feed already carries.
+  let attachedCampaign: string | null = null;
+  if (p.campaignId) {
+    if (groupId) return NextResponse.json({ error: "A campaign goes with a post in the feed.", code: "campaign_in_circle" }, { status: 400 });
+    const can = await attachableCampaign(admin, user.id, p.campaignId);
+    if (!can.ok) return NextResponse.json({ error: can.error, code: can.code }, { status: can.status });
+    attachedCampaign = p.campaignId;
+  }
+
   const base = {
     user_id: user.id,
     kind: p.kind,
@@ -596,9 +622,14 @@ async function handlePOST(req: Request) {
   };
   let { data: created, error } = await admin
     .from("community_posts")
-    .insert({ ...base, status: held ? "held" : "visible", category, chapter_ref: chapterRef })
+    .insert({ ...base, status: held ? "held" : "visible", category, chapter_ref: chapterRef, ...(attachedCampaign ? { attached_campaign: attachedCampaign } : {}) })
     .select("id")
     .single();
+  if (error && attachedCampaign && isColumnAbsent(error)) {
+    // 20261129005240 not applied yet: a post that was to carry its campaign is not
+    // put up without it, and its writer is told, so nothing is lost in silence.
+    return NextResponse.json({ error: "A campaign can't go with a post yet. Please try again later.", code: "campaign_attach_not_ready" }, { status: 409 });
+  }
   if (error && (isColumnAbsent(error) || error.code === "23514")) {
     // Before 20261005: no categories or chapters, and nothing can be held,
     // so what was written goes up as it always did.
