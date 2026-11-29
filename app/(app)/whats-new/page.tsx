@@ -264,7 +264,7 @@ async function WhatsNewContent() {
 
                   <div className="pb-5 space-y-2">
                     {mo.entries.map(({ entry, when }) => (
-                      <ReleaseDetails key={entry.version} entry={entry} when={when} />
+                      <ReleaseDetails key={entry.version} entry={entry} when={when} editable />
                     ))}
                   </div>
                 </details>
