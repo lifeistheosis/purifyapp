@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin/access";
 import { logActivity } from "@/lib/admin/activityLog";
 import { consoleRefundRefusal } from "@/lib/admin/consoleActions";
 import { sendOrderRefundedEmail } from "@/lib/shop/orderEmails";
+import { REFUND_REASON_MAX, REFUND_REPLY_MAX } from "@/lib/shop/refundReasons";
 import { approveRefundRequest } from "@/lib/shop/refundExecution";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -37,7 +38,10 @@ const schema = z.object({
   orderId: z.string().uuid(),
   /** Absent for the whole order. */
   amountCents: z.number().int().positive().optional(),
-  note: z.string().trim().max(500).optional(),
+  /** Why, kept with the refund (the refund window's reason, lib/shop/refundReasons.ts). */
+  note: z.string().trim().max(REFUND_REASON_MAX).optional(),
+  /** The line the buyer reads in their refund email, from a preset or written. */
+  reply: z.string().trim().max(REFUND_REPLY_MAX).optional(),
   /** The request it was started from, for the record. */
   ticketId: z.string().uuid().optional(),
   confirm: z.literal(true),
@@ -57,7 +61,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid refund. Hold the button to confirm it." }, { status: 400 });
   }
-  const { orderId, amountCents, note, ticketId } = parsed.data;
+  const { orderId, amountCents, note, reply, ticketId } = parsed.data;
 
   const admin = createAdminClient();
   const { data: order, error: orderError } = await admin
@@ -125,7 +129,7 @@ export async function POST(req: Request) {
     action: "refund.console",
     entityType: "refund_request",
     entityId: filed.id as string,
-    detail: { orderId, amountCents: refunded, totalCents: order.total_cents, outcome: status, ticketId: ticketId ?? null },
+    detail: { orderId, amountCents: refunded, totalCents: order.total_cents, outcome: status, ticketId: ticketId ?? null, reason: note || null },
   });
 
   if (!status) return NextResponse.json({ error: "Couldn't save the refund." }, { status: 500 });
@@ -152,6 +156,7 @@ export async function POST(req: Request) {
     amountCents: refunded,
     currency: (order.currency as string | null) ?? "usd",
     viaCard: true,
+    message: reply || null,
   }).catch((e) => console.warn("[admin/refunds/console] refund email failed", (e as Error).message));
 
   return NextResponse.json({ ok: true, status, amountCents: refunded, requestId: filed.id });

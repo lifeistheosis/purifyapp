@@ -96,6 +96,7 @@ vi.mock("@/lib/admin/activityLog", () => ({
 }));
 import { POST as refundPOST } from "@/app/api/admin/shop/refunds/console/route";
 import { POST as reshipPOST } from "@/app/api/admin/shop/orders/reship/route";
+import { PATCH as listingPATCH } from "@/app/api/admin/shop/listings/route";
 
 const ORDER = "0c9f4e21-1111-4222-8333-444455556666";
 const TICKET = "3f0a61d2-1111-4222-8333-444455556666";
@@ -221,6 +222,83 @@ describe("a refund from the console", () => {
     expect(res.status).toBe(502);
     expect(state.refundedEmail).not.toHaveBeenCalled();
     expect(state.logged[0]).toMatchObject({ action: "refund.console", detail: expect.objectContaining({ outcome: "approved" }) });
+  });
+});
+
+describe("a refund for a reason (his word, 2026-11-29: \"allow us to input reasons and preset responses for the reason\")", () => {
+  const paidOrder = { id: ORDER, email: "g.sample@example.com", total_cents: 3600, currency: "usd", payment_status: "paid", stripe_payment_intent: "pi_sample" };
+  const LINE = "We are sorry: the Eastern Orthodox Ring sold out before we could send it to you, so we have refunded you for it.";
+
+  it("keeps the reason with the refund and in the record, and gives the buyer the line in their refund email", async () => {
+    state.handle = (op) => {
+      if (op.table === "shop_orders") return { data: paidOrder, error: null };
+      if (op.table === "shop_refund_requests" && op.kind === "insert") return { data: { id: "req-2" }, error: null };
+      return { data: [], error: null };
+    };
+    state.approve.mockResolvedValue("processed");
+    const res = await post(refundPOST, { orderId: ORDER, note: "Sold out", reply: LINE, confirm: true });
+    expect(res.status).toBe(200);
+    const filed = state.ops.find((o) => o.table === "shop_refund_requests" && o.kind === "insert");
+    // The reason column keeps its checked values; the reason is in the details.
+    expect(filed?.values).toMatchObject({ reason: "other" });
+    expect(String((filed?.values as { details?: string }).details)).toContain(": Sold out");
+    expect(state.logged).toEqual([expect.objectContaining({ action: "refund.console", detail: expect.objectContaining({ reason: "Sold out" }) })]);
+    expect(state.refundedEmail).toHaveBeenCalledWith(expect.objectContaining({ id: ORDER, message: LINE }));
+  });
+
+  it("sends the refund email as before when no line was written", async () => {
+    state.handle = (op) => {
+      if (op.table === "shop_orders") return { data: paidOrder, error: null };
+      if (op.table === "shop_refund_requests" && op.kind === "insert") return { data: { id: "req-3" }, error: null };
+      return { data: [], error: null };
+    };
+    state.approve.mockResolvedValue("processed");
+    expect((await post(refundPOST, { orderId: ORDER, confirm: true })).status).toBe(200);
+    expect(state.refundedEmail).toHaveBeenCalledWith(expect.objectContaining({ message: null }));
+  });
+
+  it("refuses a line longer than the window lets one be written", async () => {
+    const res = await post(refundPOST, { orderId: ORDER, reply: "x".repeat(601), confirm: true });
+    expect(res.status).toBe(400);
+    expect(state.approve).not.toHaveBeenCalled();
+  });
+});
+
+describe("the shop, right after a refund for Sold out", () => {
+  const PRODUCT = "7d1e2f30-1111-4222-8333-444455556666";
+  const patch = (body: unknown) =>
+    listingPATCH(new Request("https://purifyapp.net/api/admin/shop/listings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
+
+  it("marks the piece sold out, and only that, as the admin's", async () => {
+    const res = await patch({ productId: PRODUCT, inventoryStatus: "out_of_stock" });
+    expect(res.status).toBe(200);
+    const update = state.ops.find((o) => o.table === "shop_products" && o.kind === "update");
+    expect(update?.filters).toEqual([["id", PRODUCT]]);
+    expect(update?.values).toMatchObject({ inventory_status: "out_of_stock" });
+    expect(update?.values).not.toHaveProperty("status");
+    expect(state.logged).toEqual([
+      expect.objectContaining({ actorEmail: "owner@purify.example", action: "product.listing", entityId: PRODUCT, detail: { status: null, inventoryStatus: "out_of_stock" } }),
+    ]);
+  });
+
+  it("hides it, kept as paused", async () => {
+    expect((await patch({ productId: PRODUCT, status: "paused" })).status).toBe(200);
+    const update = state.ops.find((o) => o.table === "shop_products" && o.kind === "update");
+    expect(update?.values).toMatchObject({ status: "paused" });
+    expect(update?.values).not.toHaveProperty("inventory_status");
+  });
+
+  it("brings nothing back in stock this way, and refuses a change that says nothing", async () => {
+    for (const body of [{ productId: PRODUCT, inventoryStatus: "ready_to_ship" }, { productId: PRODUCT }]) {
+      expect((await patch(body)).status).toBe(400);
+    }
+    expect(state.ops.filter((o) => o.kind === "update")).toEqual([]);
+  });
+
+  it("is for an admin alone", async () => {
+    state.user = { id: "reader-1", email: "reader@example.com" };
+    expect((await patch({ productId: PRODUCT, inventoryStatus: "out_of_stock" })).status).toBe(403);
+    expect(state.ops).toEqual([]);
   });
 });
 

@@ -36,6 +36,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 ## Silent: admin and plumbing
 
+- Refunds take a reason (his word, 2026-11-29: "allow us to input reasons and preset responses for the reason (all i can think about right now is a sold out option)"). The refund window (Orders, the support console, Make it right) offers Sold out, which fills the reason kept with the refund and the line the buyer reads in their refund email and the drafted reply; both can be changed, or written from nothing. After a refund for Sold out the window offers each piece's Mark sold out and Hide from the shop, one click each (his word: "the option for update the item on the shop as sold out (and a hide item option also if necessary)"). No migration: the reason column keeps its checked values and the reason rides in the request's details. `lib/shop/refundReasons.ts`, tests in `lib/shop/__tests__/refundReasons.test.ts` and `lib/admin/__tests__/neededRoutes.test.ts`. Website: with the next push; the apps carry no admin.
+
 ## The website on 2.0
 
 - From `a43e26d4` (2026-11-28) the main web runs 2.0, in silence, at his word: "keep the website public on v2.0 and drop mobile in announcement update batches. (so silently drop v2.0 updates)". The way back is `c3ae34f2`. Every entry above that the website draws is live there from that push; what the apps draw waits for their batch. The store builds are still 1.9 (`data/release/live-apps.json`), held by `scripts/apps-compat.mjs` on every push to main. The gift of Plus went live with it: its table run by hand by the owner, Stripe Tax off, as the shop's checkout has it.

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
+import { logActivity } from "@/lib/admin/activityLog";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +34,20 @@ export async function GET() {
   );
 }
 
-const patchSchema = z.object({
-  productId: z.string().uuid(),
-  status: z.enum(["draft", "published", "paused", "archived"]),
-});
+const patchSchema = z
+  .object({
+    productId: z.string().uuid(),
+    status: z.enum(["draft", "published", "paused", "archived"]).optional(),
+    /**
+     * Sold out, from the refund window after a refund for Sold out (his word,
+     * 2026-11-29: "the option for update the item on the shop as sold out (and
+     * a hide item option also if necessary)"; Hide is status "paused"). Only
+     * this way: a piece comes back through the product editor, which tells the
+     * readers waiting for it (app/api/admin/shop/products).
+     */
+    inventoryStatus: z.literal("out_of_stock").optional(),
+  })
+  .refine((v) => v.status !== undefined || v.inventoryStatus !== undefined, { message: "Say what to change." });
 
 export async function PATCH(req: Request) {
   const adminUser = await getAdminUser();
@@ -71,10 +82,23 @@ export async function PATCH(req: Request) {
     }
   }
 
+  const { productId, status, inventoryStatus } = parsed.data;
   const { error } = await admin
     .from("shop_products")
-    .update({ status: parsed.data.status, updated_at: new Date().toISOString() })
-    .eq("id", parsed.data.productId);
+    .update({
+      ...(status ? { status } : {}),
+      ...(inventoryStatus ? { inventory_status: inventoryStatus } : {}),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", productId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  void logActivity({
+    actorEmail: adminUser.email ?? null,
+    action: "product.listing",
+    entityType: "shop_product",
+    entityId: productId,
+    detail: { status: status ?? null, inventoryStatus: inventoryStatus ?? null },
+  });
   return NextResponse.json({ ok: true });
 }

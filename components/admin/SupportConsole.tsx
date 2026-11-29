@@ -299,7 +299,7 @@ export function SupportConsole({
 
   function afterRefund(r: RefundDone) {
     setSheet(null);
-    putInReply(draftRefundReply(name, `$${(r.amountCents / 100).toFixed(2)}`, r.giftDays));
+    putInReply(draftRefundReply(name, `$${(r.amountCents / 100).toFixed(2)}`, r.giftDays, r.reply));
     setNote(r.giftError ? `Refunded. The gift did not send: ${r.giftError}` : "Refunded. The reply is drafted below: read it, then Send.");
     if (selectedKey) void loadFile(selectedKey);
   }

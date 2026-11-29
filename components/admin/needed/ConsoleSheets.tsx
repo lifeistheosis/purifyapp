@@ -31,6 +31,7 @@ import {
 import { readerSees, readerSteps, storySteps, type StoryEvent, type StoryOrder } from "@/lib/admin/orderStory";
 import { GIFT_LENGTHS, THANK_YOU_DAYS, giftLine, lengthWord, storeName, type StoreRule } from "@/lib/admin/support";
 import { orderConfirmationNumber } from "@/lib/shop/orderNumber";
+import { REFUND_PRESETS, REFUND_REASON_MAX, REFUND_REPLY_MAX, onePiece, type RefundPreset } from "@/lib/shop/refundReasons";
 import { trackingLink } from "@/lib/shop/trackingLink";
 
 export type SheetOrder = StoryOrder & {
@@ -104,7 +105,17 @@ function PlusSwitch({
 
 /* ── Refund, held to run ───────────────────────────────────────────── */
 
-export type RefundDone = { amountCents: number; giftDays: number | null; giftError: string | null };
+export type RefundDone = {
+  amountCents: number;
+  giftDays: number | null;
+  giftError: string | null;
+  /** The line the buyer read in their refund email, for the drafted reply. */
+  reply: string | null;
+  /** Given for Sold out: the window then offers to mark the piece sold out or hide it. */
+  soldOut: boolean;
+};
+
+const fieldLook = { borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" } as const;
 
 function RefundBody({
   order,
@@ -120,6 +131,23 @@ function RefundBody({
   const [gift, setGift] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Why, and what the buyer reads (his word, 2026-11-29: "allow us to input reasons and preset
+  // responses for the reason"): a preset fills both, and both can be changed (lib/shop/refundReasons.ts).
+  const [preset, setPreset] = useState<RefundPreset["id"] | null>(null);
+  const [reason, setReason] = useState("");
+  const [reply, setReply] = useState("");
+
+  function choose(p: RefundPreset) {
+    if (preset === p.id) {
+      setPreset(null);
+      setReason("");
+      setReply("");
+      return;
+    }
+    setPreset(p.id);
+    setReason(p.reason);
+    setReply(p.reply(onePiece(order.items)));
+  }
 
   const partCents = Math.round(Number(amount.replace(/[^0-9.]/g, "")) * 100);
   const cents = part === "all" ? order.total_cents : Number.isFinite(partCents) ? partCents : 0;
@@ -138,6 +166,8 @@ function RefundBody({
           orderId: order.id,
           ...(part === "part" ? { amountCents: cents } : {}),
           ...(ticketId ? { ticketId } : {}),
+          ...(reason.trim() ? { note: reason.trim() } : {}),
+          ...(reply.trim() ? { reply: reply.trim() } : {}),
           confirm: true,
         }),
       });
@@ -147,7 +177,13 @@ function RefundBody({
         return;
       }
       const giftError = gift && order.email ? await sendGift(order.email, THANK_YOU_DAYS, giftLine(null)) : null;
-      onDone({ amountCents: d.amountCents ?? cents, giftDays: gift && order.email ? THANK_YOU_DAYS : null, giftError });
+      onDone({
+        amountCents: d.amountCents ?? cents,
+        giftDays: gift && order.email ? THANK_YOU_DAYS : null,
+        giftError,
+        reply: reply.trim() || null,
+        soldOut: preset === "sold_out",
+      });
     } catch {
       setError("The refund did not go through: the network dropped. Nothing was sent twice; check the order before trying again.");
     } finally {
@@ -180,10 +216,43 @@ function RefundBody({
             onChange={(e) => setAmount(e.target.value)}
             placeholder="12.00"
             className="mt-1 w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-mono text-[13px] outline-none"
-            style={{ borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" }}
+            style={fieldLook}
           />
         </label>
       ) : null}
+      <div className="mt-4" data-refund-why="">
+        <Label>Why</Label>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {REFUND_PRESETS.map((p) => (
+            <Btn key={p.id} small pressed={preset === p.id} onClick={() => choose(p)}>
+              {p.label}
+            </Btn>
+          ))}
+        </div>
+        <input
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          maxLength={REFUND_REASON_MAX}
+          placeholder="Or write the reason, for the record"
+          aria-label="Reason, for the record"
+          className="mt-2 w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans text-[13px] outline-none"
+          style={fieldLook}
+        />
+        <label className="mt-3 block">
+          <span className="font-sans text-[11.5px] font-medium" style={ink3}>
+            {order.email ? "What they read, in their refund email" : "What they read (no email on this order)"}
+          </span>
+          <textarea
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            maxLength={REFUND_REPLY_MAX}
+            rows={3}
+            placeholder="Nothing more than the refund, unless you write it"
+            className="mt-1 w-full resize-y rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans text-[13px] leading-relaxed outline-none"
+            style={fieldLook}
+          />
+        </label>
+      </div>
       <div className="mt-3">
         <KV k="Goes back to">their card, through Stripe</KV>
         <KV k="They see it">in 5 to 10 business days</KV>
@@ -223,10 +292,114 @@ export function RefundSheet({
   onClose: () => void;
   onDone: (r: RefundDone) => void;
 }) {
+  // Once the money is back for Sold out, the window stays open on the shop's step; closing it then
+  // still reports the refund, so the order and the reply catch up.
+  const [refunded, setRefunded] = useState<RefundDone | null>(null);
   return (
-    <Modal title="Refund" subtitle={`${orderConfirmationNumber(order.id)} · ${name ?? order.email ?? "the buyer"} · paid ${dollars(order.total_cents)} by card`} onClose={onClose}>
-      <RefundBody order={order} ticketId={ticketId} onDone={onDone} />
+    <Modal
+      title={refunded ? "Refunded" : "Refund"}
+      subtitle={`${orderConfirmationNumber(order.id)} · ${name ?? order.email ?? "the buyer"} · paid ${dollars(order.total_cents)} by card`}
+      onClose={() => (refunded ? onDone(refunded) : onClose())}
+    >
+      {refunded ? (
+        <SoldOutStep order={order} refunded={refunded} onFinish={() => onDone(refunded)} />
+      ) : (
+        <RefundBody order={order} ticketId={ticketId} onDone={(r) => (r.soldOut ? setRefunded(r) : onDone(r))} />
+      )}
     </Modal>
+  );
+}
+
+/* ── After a refund for Sold out: the shop, at once ───────────────── */
+
+type ShopMove = "sold" | "hidden";
+
+/**
+ * His word, 2026-11-29: "with the sold out option you give me personally right after the option
+ * for update the item on the shop as sold out (and a hide item option also if necessary)". Each
+ * piece of the order with its two moves, one click each, through the listings route: Mark sold out
+ * (inventory_status out_of_stock: the shop says Sold out and it cannot be bought) and Hide (status
+ * paused: off the shop, kept). Either is undone in Catalogue.
+ */
+function SoldOutStep({ order, refunded, onFinish }: { order: SheetOrder; refunded: RefundDone; onFinish: () => void }) {
+  const [done, setDone] = useState<Record<string, ShopMove[]>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const pieces = order.items.filter((it, i, all) => it.product_id && all.findIndex((x) => x.product_id === it.product_id) === i);
+
+  async function move(productId: string, what: ShopMove) {
+    setBusy(`${productId}:${what}`);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/shop/listings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(what === "sold" ? { productId, inventoryStatus: "out_of_stock" } : { productId, status: "paused" }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(d.error ?? `The shop did not change (${res.status}).`);
+        return;
+      }
+      setDone((was) => ({ ...was, [productId]: [...(was[productId] ?? []), what] }));
+    } catch {
+      setError("The shop did not change: the network dropped.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div data-refund-sold-out="">
+      <p className="font-sans text-[13px]" style={{ color: "var(--adm-ink)" }}>
+        {`${dollars(refunded.amountCents)} is on its way back to their card.`}
+        {refunded.giftDays ? " The gift of Plus is on its way." : ""}
+        {refunded.giftError ? ` The gift did not send: ${refunded.giftError}` : ""}
+      </p>
+      <div className="mt-4">
+        <Label>It sold out. Change the shop too?</Label>
+      </div>
+      {pieces.length === 0 ? (
+        <p className="mt-2 font-sans text-[12.5px]" style={ink3}>
+          Nothing in this order is in the shop any more.
+        </p>
+      ) : (
+        pieces.map((it) => {
+          const id = it.product_id as string;
+          const moved = done[id] ?? [];
+          return (
+            <div key={id} className="mt-2 rounded-[var(--adm-radius)] border p-3" style={{ borderColor: "var(--adm-line)" }}>
+              <p className="truncate font-sans text-[13px] font-medium" style={{ color: "var(--adm-ink)" }}>
+                {it.title}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Btn small busy={busy === `${id}:sold`} disabled={moved.includes("sold") || busy !== null} onClick={() => void move(id, "sold")}>
+                  {moved.includes("sold") ? "Marked sold out" : "Mark sold out"}
+                </Btn>
+                <Btn small busy={busy === `${id}:hidden`} disabled={moved.includes("hidden") || busy !== null} onClick={() => void move(id, "hidden")}>
+                  {moved.includes("hidden") ? "Hidden" : "Hide from the shop"}
+                </Btn>
+              </div>
+              {moved.length > 0 ? (
+                <p className="mt-2 font-sans text-[11.5px]" style={ink3}>
+                  {moved.length > 1
+                    ? "Sold out, and off the shop, kept as paused. Undo either in Catalogue."
+                    : moved.includes("hidden")
+                      ? "Off the shop, kept as paused. Undo it in Catalogue."
+                      : "The shop says Sold out, and it cannot be bought. Undo it in Catalogue."}
+                </p>
+              ) : null}
+            </div>
+          );
+        })
+      )}
+      <ErrorLine text={error} />
+      <div className="mt-4">
+        <Btn primary wide onClick={onFinish}>
+          Done
+        </Btn>
+      </div>
+    </div>
   );
 }
 
@@ -256,6 +429,8 @@ export function MakeItRightSheet({
   onRefunded: (r: RefundDone) => void;
 }) {
   const [choice, setChoice] = useState<"reship" | "refund">(start);
+  // A refund for Sold out from here goes on to the same shop step as the Refund window.
+  const [refunded, setRefunded] = useState<RefundDone | null>(null);
   const [reason, setReason] = useState(initialReason);
   const [gift, setGift] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -287,7 +462,13 @@ export function MakeItRightSheet({
   }
 
   return (
-    <Modal title="Make it right" subtitle={`${name ?? order.email ?? "The buyer"} · ${orderConfirmationNumber(order.id)}`} onClose={onClose}>
+    <Modal
+      title={refunded ? "Refunded" : "Make it right"}
+      subtitle={`${name ?? order.email ?? "The buyer"} · ${orderConfirmationNumber(order.id)}`}
+      onClose={() => (refunded ? onRefunded(refunded) : onClose())}
+    >
+      {refunded ? <SoldOutStep order={order} refunded={refunded} onFinish={() => onRefunded(refunded)} /> : null}
+      <div hidden={refunded !== null}>
       <Segmented
         full
         label="Reship or refund"
@@ -300,7 +481,7 @@ export function MakeItRightSheet({
       />
       {choice === "refund" ? (
         <div className="mt-4">
-          <RefundBody order={order} ticketId={ticketId} onDone={onRefunded} />
+          <RefundBody order={order} ticketId={ticketId} onDone={(r) => (r.soldOut ? setRefunded(r) : onRefunded(r))} />
         </div>
       ) : (
         <div className="mt-4">
@@ -363,6 +544,7 @@ export function MakeItRightSheet({
           <ErrorLine text={error} />
         </div>
       )}
+      </div>
     </Modal>
   );
 }

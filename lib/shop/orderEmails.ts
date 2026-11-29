@@ -75,11 +75,15 @@ export async function sendOrderRefundedEmail(order: {
   currency: string;
   /** False when the money went back outside Stripe (marked by hand). */
   viaCard: boolean;
+  /** Why, in the words the admin chose or wrote in the refund window (lib/shop/refundReasons.ts). */
+  message?: string | null;
 }): Promise<SendResult> {
   if (!order.email) return { ok: false, skipped: true };
   const num = orderConfirmationNumber(order.id);
+  const why = order.message?.trim();
   const body =
     p(`Your refund for order ${escapeHtml(num)} has been sent.`) +
+    (why ? p(escapeHtml(why)) : "") +
     table(amountRow("Refunded", formatPrice(order.amountCents, order.currency), { strong: true, rule: false })) +
     note(
       order.viaCard

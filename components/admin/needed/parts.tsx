@@ -296,6 +296,7 @@ export function Btn({
   href,
   title,
   type = "button",
+  pressed,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -310,6 +311,8 @@ export function Btn({
   href?: string | null;
   title?: string;
   type?: "button" | "submit";
+  /** A button that is on or off (a preset chosen): said to a screen reader, and drawn lit. */
+  pressed?: boolean;
 }) {
   // Custom properties handed to .adm-control, as ToolbarButton does: an
   // inline background would beat the hover rule.
@@ -335,7 +338,7 @@ export function Btn({
         ? "min-h-[30px] px-2.5 text-[12px]"
         : "min-h-[38px] px-3.5 text-[13px]") +
     (wide ? " w-full" : "") +
-    (lit ? ` ${s.lit}` : "");
+    (lit || pressed ? ` ${s.lit}` : "");
   const inner = (
     <>
       {icon ? <Icon name={icon} size={tall ? 17 : 14} /> : null}
@@ -350,7 +353,16 @@ export function Btn({
     );
   }
   return (
-    <button type={type} onClick={onClick} disabled={disabled || busy} aria-busy={busy || undefined} className={cls} style={style} title={title}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      aria-pressed={pressed}
+      className={cls}
+      style={style}
+      title={title}
+    >
       {inner}
     </button>
   );

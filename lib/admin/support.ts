@@ -328,11 +328,15 @@ export function draftTrackingReply(f: TrackingFacts, timeZone?: string): string 
 }
 
 /** The reply after a refund through the console. */
-export function draftRefundReply(name: string | null, amount: string, giftDays: number | null): string {
+export function draftRefundReply(name: string | null, amount: string, giftDays: number | null, why?: string | null): string {
   const gift = giftDays
     ? ` We have also added ${lengthWord(giftDays)} of Purify Plus as a thank you for your patience: it opens the next time you open Purify.`
     : "";
-  return `${greeting(name)} your refund of ${amount} is on its way back to the card you paid with. Most banks show it within five to ten business days.${gift}\n\n${SIGN_OFF}`;
+  const back = `is on its way back to the card you paid with. Most banks show it within five to ten business days.${gift}\n\n${SIGN_OFF}`;
+  // The refund window's line for the buyer (lib/shop/refundReasons.ts) opens the reply under the
+  // greeting, as it is written: a line of the admin's own may begin with a name.
+  const line = why?.trim();
+  return line ? `${greeting(name)}\n\n${line} Your refund of ${amount} ${back}` : `${greeting(name)} your refund of ${amount} ${back}`;
 }
 
 /** The reply after a reship. */
