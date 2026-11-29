@@ -95,7 +95,12 @@ describe("the switch on the words", () => {
     // version sung with no sound written out, never taken away.
     const rows = chantIndex();
     for (const chant of allChants()) {
-      const row = rows.find((r) => r.slug === chant.slug)!;
+      // A hidden chant (one whose recording is not up yet) has no row in the index and draws nothing.
+      const row = rows.find((r) => r.slug === chant.slug);
+      if (!row) {
+        expect(chant.status, chant.slug).toBe("hidden");
+        continue;
+      }
       const switchable = chant.variants.some((v) => v.lines.some((l) => l.translit));
       for (const variant of chant.variants) {
         const at = `${chant.slug}/${variant.id}`;

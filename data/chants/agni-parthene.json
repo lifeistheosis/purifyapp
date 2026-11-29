@@ -1,0 +1,300 @@
+{
+  "slug": "agni-parthene",
+  "key": "agniParthene",
+  "title": "Agni Parthene",
+  "cover": {
+    "src": "/audio/art/vladimir.v1.jpg",
+    "alt": "The Theotokos of Vladimir: the Mother of God and the Child, cheek to cheek",
+    "credit": "The Theotokos of Vladimir, 12th century, Tretyakov Gallery. Public domain."
+  },
+  "kind": "hymn",
+  "when": {
+    "anytime": true
+  },
+  "about": {
+    "what": "A hymn to the Most Holy Theotokos written by St Nectarios of Aegina: twenty-four lines that hail her by her titles, from \"O pure Virgin, Sovereign Lady\" to the prayer to be shown an heir of life eternal, each answered by the same refrain, \"Rejoice, unwedded Bride\".",
+    "history": "St Nectarios of Aegina (1846 to 1920) wrote it and printed it in 1905 in his Theotokarion, a small book of prayers and hymns to the Mother of God. It is a hymn of private devotion, not one of the hymns of the Church's services.",
+    "when": "Outside the services, at any hour. It belongs to no service of the Church, so it is not sung at the Liturgy, Vespers, Matins or the Hours. It is a hymn for prayer to the Theotokos at home and on the way."
+  },
+  "sources": [
+    {
+      "title": "Θεοτοκάριον, ἤτοι προσευχητάριον μικρόν",
+      "author": "St Nectarios of Aegina",
+      "year": "1905",
+      "url": "https://el.wikisource.org/wiki/%CE%91%CE%B3%CE%BD%CE%AE_%CE%A0%CE%B1%CF%81%CE%B8%CE%AD%CE%BD%CE%B5",
+      "note": "The Greek of the hymn, all twenty-four lines, as Wikisource gives it from his Theotokarion, the twenty-second as \"Θερμῶς ἐπικαλοῦμαί σε, ναὲ ἡγιασμένε\", the line the singer sings."
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "since": "2026-11-29"
+  },
+  "related": [],
+  "status": "hidden",
+  "addedOn": "2026-11-29",
+  "variants": [
+    {
+      "id": "el",
+      "language": "el",
+      "label": "Ελληνικά",
+      "tradition": "greek",
+      "performer": "Magdalena Wyszyńska",
+      "audio": {
+        "src": "https://audio.purifyapp.net/chants/agni-parthene/el.mp3",
+        "durationSec": 417.1
+      },
+      "timing": "/chant-timing/agni-parthene/el.json",
+      "preview": {
+        "from": 0.2,
+        "to": 16.1
+      },
+      "lines": [
+        {
+          "text": "Ἁγνὴ Παρθένε Δέσποινα, ἄχραντε Θεοτόκε,",
+          "translit": "Agni Parthene Despina, achrante Theotoke,",
+          "en": "O pure Virgin, Sovereign Lady, immaculate Theotokos,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Παρθένε μήτηρ ἄνασσα, πανένδροσέ τε πόκε.",
+          "translit": "Parthene mitir anassa, panendrose te poke.",
+          "en": "Virgin, Mother and Queen, fleece wholly bedewed."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Ὑψηλοτέρα οὐρανῶν ἀκτίνων λαμπροτέρα,",
+          "translit": "Ypsilotera ouranon aktinon lamprotera,",
+          "en": "Higher than the heavens, brighter than the rays,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαρὰ παρθενικῶν χορῶν ἀγγέλων ὑπερτέρα.",
+          "translit": "Chara parthenikon choron angelon ypertera.",
+          "en": "Joy of the choirs of virgins, higher than the angels."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Ἐκλαμπροτέρα οὐρανῶν, φωτὸς καθαρωτέρα,",
+          "translit": "Eklamprotera ouranon, fotos katharotera,",
+          "en": "Far brighter than the heavens, purer than the light,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Τῶν οὐρανίων στρατιῶν, πασῶν ἁγιωτέρα.",
+          "translit": "Ton ouranion stration, pason agiotera.",
+          "en": "Holier than all the hosts of heaven."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Μαρία ἀειπάρθενε κόσμου παντὸς Κυρία,",
+          "translit": "Maria aeiparthene kosmou pantos Kyria,",
+          "en": "Mary, ever-virgin, Lady of all the world,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Ἄχραντε νύμφη πάναγνε, Δέσποινα Παναγία.",
+          "translit": "Achrante nymfi panagne, Despina Panagia.",
+          "en": "Immaculate Bride, all-pure, Lady most holy."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Μαρία νύμφη ἄνασσα, χαρᾶς ἡμῶν αἰτία,",
+          "translit": "Maria nymfi anassa, charas imon aitia,",
+          "en": "Mary, Bride and Queen, cause of our joy,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Κόρη σεμνή, Βασίλισσα, Μήτηρ ὑπεραγία.",
+          "translit": "Kori semni, Vasilissa, Mitir yperagia.",
+          "en": "Modest Maiden, Queen, Mother most holy."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Τιμιωτέρα Χερουβίμ, ὑπερενδοξοτέρα,",
+          "translit": "Timiotera Cherouvim, yperendoxotera,",
+          "en": "More honoured than the cherubim, more glorious beyond compare,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Τῶν ἀσωμάτων Σεραφίμ, τῶν θρόνων ὑπερτέρα.",
+          "translit": "Ton asomaton Serafim, ton thronon ypertera.",
+          "en": "Higher than the bodiless seraphim and the thrones."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαῖρε τὸ ᾆσμα Χερουβίμ, χαῖρε ὕμνος ἀγγέλων,",
+          "translit": "Chere to asma Cherouvim, chere ymnos angelon,",
+          "en": "Rejoice, song of the cherubim; rejoice, hymn of the angels,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαῖρε ᾠδὴ τῶν Σεραφίμ, χαρὰ τῶν ἀρχαγγέλων.",
+          "translit": "Chere odi ton Serafim, chara ton archangelon.",
+          "en": "Rejoice, ode of the seraphim, joy of the archangels."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαῖρε εἰρήνη καὶ χαρά, λιμὴν τῆς σωτηρίας,",
+          "translit": "Chere irini ke chara, limin tis sotirias,",
+          "en": "Rejoice, peace and joy, haven of salvation,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Παστὰς τοῦ Λόγου ἱερά, ἄνθος τῆς ἀφθαρσίας.",
+          "translit": "Pastas tou Logou iera, anthos tis aftharsias.",
+          "en": "Holy bridal chamber of the Word, flower of incorruption."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαῖρε παράδεισε τρυφῆς, ζωῆς τε αἰωνίας.",
+          "translit": "Chere paradise tryfis, zois te aionias.",
+          "en": "Rejoice, paradise of delight and of life eternal."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Χαῖρε τὸ ξύλον τῆς ζωῆς, πηγὴ ἀθανασίας.",
+          "translit": "Chere to xylon tis zois, pigi athanasias.",
+          "en": "Rejoice, tree of life, fountain of immortality."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Σὲ ἱκετεύω Δέσποινα, σὲ νῦν ἐπικαλοῦμαι.",
+          "translit": "Se iketevo Despina, se nyn epikaloume.",
+          "en": "I entreat you, Lady; on you I now call."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Σὲ δυσωπῶ Παντάνασσα, σὴν χάριν ἐξαιτοῦμαι.",
+          "translit": "Se dysopo Pantanassa, sin charin exaitoume.",
+          "en": "I implore you, Queen of all; I beg your grace."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Κόρη σεμνὴ καὶ ἄσπιλε, Δέσποινα Παναγία,",
+          "translit": "Kori semni ke aspile, Despina Panagia,",
+          "en": "Modest and spotless Maiden, Lady most holy,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Θερμῶς ἐπικαλοῦμαί σε, ναὲ ἡγιασμένε.",
+          "translit": "Thermos epikaloume se, nae igiasmene.",
+          "en": "Fervently I call on you, hallowed temple."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Ἀντιλαβοῦ μου, ῥῦσαί με ἀπὸ τοῦ πολεμίου",
+          "translit": "Antilavou mou, ryse me apo tou polemiou",
+          "en": "Help me, deliver me from the enemy,"
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        },
+        {
+          "text": "Καὶ κληρονόμον δεῖξόν με ζωῆς τῆς αἰωνίου.",
+          "translit": "Ke klironomon dixon me zois tis aioniou.",
+          "en": "And show me an heir of life eternal."
+        },
+        {
+          "text": "Χαῖρε, νύμφη ἀνύμφευτε.",
+          "translit": "Chere, nymfi anymfefte.",
+          "en": "Rejoice, unwedded Bride."
+        }
+      ],
+      "wordsSource": "St Nectarios's Greek, as his Theotokarion (1905) prints it and Wikisource gives it. Heard line by line on 2026-11-29 by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere): all twenty-four lines in their order, each followed by the refrain. Sung Greek is heard only in part, so each line shows the printed line the singing follows. The transliteration and the English are ours.",
+      "translation": {
+        "kind": "ours",
+        "title": "Purify's English, line for line"
+      }
+    }
+  ]
+}
