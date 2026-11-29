@@ -5830,7 +5830,7 @@ html[data-reading-mode="parchment"] {
  --color-comment: #b3261e;
  --color-comment-hover: #8f1d17;
  --color-social-ig: #a82456; /* 4.7:1 and more on every light palette under its own 7% tint, Stone the least kind (2026-11-29) */
- --color-social-reddit: #962a00; /* the same measure: 4.5:1 and more, Stone the least kind (2026-11-29) */
+ --color-social-reddit: #962a00; /* the same measure: 5.4:1 and more, Stone the least kind (2026-11-29) */
 
  /* Tailwind's pale status shades appear here only as text on dark (a
     subscriber's green, an error's rose): on paper they take their deep
