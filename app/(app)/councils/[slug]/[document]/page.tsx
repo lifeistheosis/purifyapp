@@ -145,8 +145,12 @@ export default async function CouncilDocumentPage({
  </p>
  {/* The way to the council's page, as the house's own button (his word, 2026-11-29:
      "optimize the formatting on the buttons here"): a whole target, and room under it
-     before the site's foot, where the link stood on the foot's line. */}
- <p className="mt-6 pb-12 md:pb-16">
+     before the site's foot, where the link stood on the foot's line. In the apps the
+     page ends here, and the end keeps the reader's room for the work's pill (safe-pb-
+     reader), as a Bible chapter's end does: the reader's own room stands before the
+     source, so at the very end the way to the council's page stood under the pill (31px
+     in the export at 390, 2026-11-29), out of a finger's reach. */}
+ <p className="mt-6 pb-12 md:pb-16 safe-pb-reader">
  <Link
   href={`/councils/${c.slug}`}
   className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-paper/15 bg-paper/[0.04] ps-5 pe-4 font-sans text-ui font-semibold text-paper hover:border-paper/30 hover:bg-paper/[0.07] motion-safe:transition-colors"
