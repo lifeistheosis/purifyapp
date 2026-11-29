@@ -13,17 +13,50 @@
 // pill, whose top showed above it. It comes 40ms after they begin to go, so
 // the two never read through each other.
 
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { cn } from "@/lib/cn";
+import { prefersReducedMotion } from "@/lib/ui/motion";
 import { toastRises } from "@/lib/ui/overlay";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 
+/**
+ * How long the bar takes to go (his word, 2026-11-29: "the highlight removed
+ * notification doesnt fade out smoothly"): it left in one frame. It sinks a
+ * little and fades on the house's way out, and what stepped aside for it
+ * comes back only once it has gone, so the two never stand over each other.
+ */
+export const UNDO_LEAVE_MS = 200;
+
 export function UndoBar({ entry, onUndo }: { entry: UndoEntry | null; onUndo: () => void }) {
   const { t } = useTranslate();
-  const showing = entry !== null;
+  // The bar drawn: the live entry, or the last one while it goes.
+  const [drawn, setDrawn] = useState<UndoEntry | null>(entry);
+  const [leaving, setLeaving] = useState(false);
+  const [was, setWas] = useState<UndoEntry | null>(entry);
+  if (entry !== was) {
+    setWas(entry);
+    if (entry) {
+      setDrawn(entry);
+      setLeaving(false);
+    } else if (drawn) {
+      // Under the motion switch it goes at once.
+      if (prefersReducedMotion()) setDrawn(null);
+      else setLeaving(true);
+    }
+  }
+  useEffect(() => {
+    if (!leaving) return;
+    const id = window.setTimeout(() => {
+      setDrawn(null);
+      setLeaving(false);
+    }, UNDO_LEAVE_MS);
+    return () => window.clearTimeout(id);
+  }, [leaving]);
+  const showing = drawn !== null;
   // Before the frame the bar is first drawn in, so what it would meet begins
-  // to go in that same frame.
+  // to go in that same frame; and held until the bar has gone.
   useLayoutEffect(() => {
     if (!showing) return;
     return toastRises();
@@ -34,11 +67,21 @@ export function UndoBar({ entry, onUndo }: { entry: UndoEntry | null; onUndo: ()
       style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
     >
       <div role="status" aria-live="polite" className="mx-auto max-w-md">
-        {entry ? (
-          <div data-undo-bar="" className="pointer-events-auto flex items-center gap-3 rounded-[18px] bg-night-soft py-1.5 pe-1.5 ps-4 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10 motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_40ms_backwards]">
-            <p className="min-w-0 flex-1 truncate font-sans text-ui text-paper">{entry.label}</p>
+        {drawn ? (
+          <div
+            data-undo-bar=""
+            data-leaving={leaving ? "" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-[18px] bg-night-soft py-1.5 pe-1.5 ps-4 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+              leaving
+                ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
+                : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_40ms_backwards]",
+            )}
+          >
+            <p className="min-w-0 flex-1 truncate font-sans text-ui text-paper">{drawn.label}</p>
             <button
               type="button"
+              tabIndex={leaving ? -1 : undefined}
               onClick={onUndo}
               className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-ui font-semibold text-paper hover:bg-paper/10"
             >
