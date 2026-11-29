@@ -70,12 +70,9 @@ export function AmbienceButton({
 
   if (variant === "toolbar") {
     return (
-      <ReaderPill
-        onClick={open}
-        aria-haspopup="dialog"
-        aria-label={label}
-        className={cn(lit && "border-paper bg-paper text-night hover:border-paper hover:bg-paper", className)}
-      >
+      // Lit while a sound plays, as a reader's control that is on (ReaderPill's pressed), so the
+      // pointer over it keeps its dark words (his note of 2026-11-29: white on white, unreadable).
+      <ReaderPill onClick={open} pressed={lit} aria-haspopup="dialog" aria-label={label} className={className}>
         <Sound size={16} className="shrink-0" />
         <span>{t("ambience.title")}</span>
       </ReaderPill>
