@@ -63,7 +63,7 @@ export function PlanCards() {
             <T k="premium.standardTagline" />
           </PlanLine>
           <PriceBlock amount={<T k="premium.standardPrice" />} sub={<T k="premium.standardPriceSub" />} />
-          <div>
+          <div className="flex flex-col">
             <Link
               href="/prayers/today"
               className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-pill border border-paper/20 px-6 font-sans text-ui font-semibold text-paper/85 transition-colors hover:border-paper/40 hover:text-paper"
@@ -71,10 +71,10 @@ export function PlanCards() {
               <T k="premium.standardCta" />
               <ArrowRight />
             </Link>
-          </div>
-          <div className="mt-6 flex flex-col">
-            <CheckList keys={freeKeys().slice(0, CARD_REASONS)} />
-            <p className="mt-auto border-t border-paper/8 pt-4 font-sans text-caption text-paper/62 lg:mt-6">
+            <div className="mt-6">
+              <CheckList keys={freeKeys().slice(0, CARD_REASONS)} />
+            </div>
+            <p className="mt-6 border-t border-paper/8 pt-4 font-sans text-caption text-paper/62 lg:mt-auto">
               <T k="premium.freeFoot" />
             </p>
           </div>
@@ -96,8 +96,8 @@ export function PlanCards() {
             <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/65">
               <PlusTrialLine />
             </p>
+            <TileList items={PLUS_ITEM_KEYS.slice(0, CARD_REASONS).map((k) => ({ id: k.id, title: k.title }))} />
           </div>
-          <TileList items={PLUS_ITEM_KEYS.slice(0, CARD_REASONS).map((k) => ({ id: k.id, title: k.title }))} />
         </PlanCard>
 
         {/* Pro: the ribbon marks the tier, as it did. */}
@@ -107,11 +107,13 @@ export function PlanCards() {
             <T k="premium.proLede" />
           </PlanLine>
           <PriceBlock amount={price(PLAN_PRICE_CENTS.proMonthly, PLAN_PRICE_CENTS.proYearly)} sub={billed} />
-          <div className="[&>*]:w-full">
-            {/* Pro routes to the pricing page, where the Pro web checkout (or the Play fallback) lives. */}
-            <PlanUpgradeCta tier="pro" href="/pricing" label={<T k="premium.proCta" />} />
+          <div>
+            <div className="[&>*]:w-full">
+              {/* Pro routes to the pricing page, where the Pro web checkout (or the Play fallback) lives. */}
+              <PlanUpgradeCta tier="pro" href="/pricing" label={<T k="premium.proCta" />} />
+            </div>
+            <TileList items={PRO_SOLD_ROWS.slice(0, CARD_REASONS).map((r) => ({ id: r.id, title: r.name }))} />
           </div>
-          <TileList items={PRO_SOLD_ROWS.slice(0, CARD_REASONS).map((r) => ({ id: r.id, title: r.name }))} />
         </PlanCard>
       </div>
     </>
@@ -123,12 +125,13 @@ export function PlanCards() {
 type Tone = "plain" | "plus" | "pro";
 
 /**
- * Five parts, in this order: the name, its line, the price, the button, the
- * reasons. On a computer each card is a subgrid of the row of three, so each
- * part stands level with its neighbours' (the prices, the buttons).
+ * Four parts, in this order: the name, its line, the price, and the button
+ * with the reasons under it. On a computer each card is a subgrid of the row
+ * of three, so the names, the lines, the prices and the buttons stand level;
+ * each card's reasons follow its own button, with no gap kept for another's.
  */
 function PlanCard({ tone, id, ribbon, children }: { tone: Tone; id?: string; ribbon?: ReactNode; children: ReactNode }) {
-  const level = "lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0";
+  const level = "lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0";
   if (tone === "plain") {
     return (
       <div id={id} data-plan-card="free" className={cn(CARD, level, "scroll-mt-24 hover:translate-y-0 md:p-7")} style={CARD_BG}>

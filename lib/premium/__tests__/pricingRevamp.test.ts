@@ -63,7 +63,7 @@ describe("the plans page", () => {
       expect(buttonAt, from).toBeLessThan(reasonsAt);
     }
     // The parts stand level across the three on a computer.
-    expect(cards).toContain("lg:row-span-5 lg:grid lg:grid-rows-subgrid");
+    expect(cards).toContain("lg:row-span-4 lg:grid lg:grid-rows-subgrid");
   });
 
   it("names every feature once: the first on the cards, the rest under them", () => {
