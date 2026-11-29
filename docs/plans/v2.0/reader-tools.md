@@ -1,4 +1,4 @@
-# The reader's tools without pills (2.0, for his yes)
+# The reader's tools without pills (2.0, his yes of 2026-11-29)
 
 His word, 2026-11-29, after the pills on Wisdom 2 were set on one line: "also im thinking of trying a new design rather than pills we should redo the buttons and the outline or design."
 
@@ -24,7 +24,11 @@ What the top of a chapter shows, and where:
 
 The book standing three times is older than this change, and is his to rule on. The picker holds the book wheel he asked for (2026-11-29), so it is not taken away here.
 
-## Open, for his word
+## His answers
 
-- The search field under the row is still a capsule with an outline. It can take the same corners, if he wants it to match.
+- "yes" (the look), and "yes to all recommended fixes": the search under the row takes the same corners (`[data-reader-chrome] .search-door`, app/globals.css). The other pages' searches keep their capsule.
+- `lib/bible/__tests__/readerTools.test.ts` holds the look: no outline, no capsule, white when on, never gold, and the search's corners.
+
+## Still open
+
 - The saints' works reader draws its own toolbar and keeps its look until he says.
