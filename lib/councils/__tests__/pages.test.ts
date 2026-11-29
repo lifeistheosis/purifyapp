@@ -202,6 +202,18 @@ describe("a council's books in the reading room", () => {
     // Start reading reads the place the reader keeps (components/reading/BookHeader.tsx).
     expect(code("components/reading/BookHeader.tsx")).toContain("export function StartReading(");
   });
+
+  it("ends on the way to the council's page, a whole button clear of the work's pill in the apps", () => {
+    // His word of 2026-11-29 ("optimize the formatting on the buttons here"): the house's pill
+    // button, 44 to the touch, where a grey link stood on the foot's line. In the apps the page
+    // ends on it, and the reader's own room stands before the source: at the very end it stood
+    // 31px under the work's pill (the export at 390), so the page's last block keeps the
+    // reader's room too (safe-pb-reader), as a Bible chapter's end does.
+    const page = code(DOCUMENT);
+    const foot = page.slice(page.indexOf('<footer id="source"'), page.indexOf("</footer>"));
+    expect(foot).toMatch(/<p className="mt-6 pb-12 md:pb-16 safe-pb-reader">\s*<Link\s+href=\{`\/councils\/\$\{c\.slug\}`\}/);
+    expect(foot).toMatch(/className="tap-press inline-flex min-h-11 items-center[^"]*rounded-pill[^"]*"/);
+  });
 });
 
 describe("the councils' screens", () => {
