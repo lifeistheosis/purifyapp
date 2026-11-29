@@ -27,7 +27,8 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { movePage, partsAfter } from "@/lib/ui/inPageMove";
+import { glide } from "@/lib/ui/glide";
+import { partsAfter } from "@/lib/ui/inPageMove";
 import { softTick } from "@/lib/ui/softTick";
 import type { Attribution, Beat, ChapterWalk, Speaker } from "@/lib/walkthroughs/types";
 
@@ -100,34 +101,45 @@ function Order({ beats, seed, verses, onDone }: { beats: Beat[]; seed: number; v
   const [placed, setPlaced] = useState<string[]>([]);
   const [hint, setHint] = useState<Beat | null>(null);
   const done = placed.length === beats.length;
+  const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const poolRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
 
-  // A moment placed joins the order above as a change inside the page
-  // (lib/ui/inPageMove.ts): the order grows by its row, and the moments left
-  // and what follows glide to their places, where the next choice jumped 79px
-  // (Gate 2.0). A wrong moment's hint is let down under them the same way.
+  // A moment placed joins the order above as a change inside the page: the
+  // order grows by its row, the moment tapped folds away where it stood, and
+  // the moments left and what follows glide to their places, where the next
+  // choice jumped 79px (Gate 2.0). A wrong moment's hint is let down under
+  // them the same way, and folds away when the right one is found. Glided by
+  // transform (lib/ui/glide.ts, 2.0): pictured whole as a page switch is, each
+  // tap dropped frames on a computer (his note of 2026-11-29: "a little bit
+  // laggy when the things move").
   const tap = (b: Beat, pressed: HTMLElement) => {
     const expected = beats[placed.length];
     if (b.id === expected.id) {
       const next = [...placed, b.id];
-      const left = [...(poolRef.current?.children ?? [])].filter((c): c is HTMLElement => c !== pressed && c instanceof HTMLElement);
-      movePage(
+      const finished = next.length === beats.length;
+      const left = [...(poolRef.current?.children ?? [])].filter((c) => c !== pressed);
+      glide(
         () => {
           setPlaced(next);
           setHint(null);
+          // The next step opens in the same change, so it is let down with it.
+          if (finished) onDone();
         },
-        { grows: [listRef.current], glides: [...left, ...partsAfter(poolRef.current)] },
+        {
+          moves: [...left, ...partsAfter(poolRef.current)],
+          opens: () => [listRef.current, hintRef.current, sectionRef.current?.nextElementSibling],
+          leaves: pressed,
+        },
       );
-      if (next.length === beats.length) onDone();
     } else {
-      movePage(() => setHint(expected), { grows: [hintRef.current] });
+      glide(() => setHint(expected), { moves: partsAfter(hintRef.current), opens: () => [hintRef.current] });
     }
   };
 
   return (
-    <section aria-labelledby="walk-order" data-walk-step="order">
+    <section ref={sectionRef} aria-labelledby="walk-order" data-walk-step="order">
       <StepTitle id="walk-order" done={done}>
         {t("walk.orderTitle")}
       </StepTitle>
