@@ -113,7 +113,7 @@ export function Footer() {
            href={l.href}
            target={l.external ? "_blank" : undefined}
            rel={l.external ? "noopener noreferrer" : undefined}
-           className="inline-flex min-h-11 items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150"
+           className="flex min-h-11 w-full items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150"
           >
            {l.label}
           </Link>
@@ -138,7 +138,7 @@ export function Footer() {
            href={l.href}
            target={l.external ? "_blank" : undefined}
            rel={l.external ? "noopener noreferrer" : undefined}
-           className="inline-flex min-h-11 items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150 pointer-fine:min-h-0"
+           className="hit-44 inline-flex min-h-11 items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150 pointer-fine:min-h-0"
           >
            {l.label}
            {l.external && (
@@ -151,8 +151,12 @@ export function Footer() {
       </div>
      ))}
     </div>
-    {/* Community strip. */}
-    <div className="mt-6 md:mt-12 md:pt-6 md:border-t md:border-white/8 flex flex-col items-center gap-3 md:gap-4">
+    {/* Community strip: on a computer's window (lg) one row, the places to find us at the
+        start and the language at the end (his word, 2026-11-29: "see what can be optimized
+        in this section"), where three lines stood one under another in the middle. The row
+        needs about 770px; narrower, a tablet and a phone keep them stacked and centred. */}
+    <div className="mt-6 md:mt-12 md:pt-6 md:border-t md:border-white/8 flex flex-col items-center gap-3 md:gap-4 lg:flex-row lg:justify-between lg:gap-6">
+     <div className="flex flex-col items-center gap-3 md:gap-4 lg:flex-row">
      <p className="font-sans text-caption text-paper/45">
       {t("footer.findUs")}
      </p>
@@ -160,13 +164,13 @@ export function Footer() {
          and force horizontal page scroll at 360px viewports. On a phone
          they are the four marks alone, in one row; each keeps its name
          for a screen reader in aria-label. */}
-     <div className="flex flex-wrap items-center justify-center gap-3 px-4 [&>a]:max-md:h-11 [&>a]:max-md:w-11 [&>a]:max-md:justify-center [&>a]:max-md:px-0 [&>a]:max-md:py-0 [&>a>span]:max-md:hidden">
+     <div className="flex flex-wrap items-center justify-center gap-3 px-4 lg:justify-start lg:px-0 [&>a]:max-md:h-11 [&>a]:max-md:w-11 [&>a]:max-md:justify-center [&>a]:max-md:px-0 [&>a]:max-md:py-0 [&>a>span]:max-md:hidden">
       <a
        href="https://discord.gg/VzBYYUsNJ6"
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Discord"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-[#5865F2]/35 bg-[#5865F2]/[0.06] px-4 py-2 font-sans text-detail text-link hover:bg-[#5865F2]/[0.12] hover:border-[#5865F2]/55 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-link/35 bg-link/[0.06] px-4 py-2 font-sans text-detail text-link hover:bg-link/[0.12] hover:border-link/55 hover:text-paper transition-colors"
       >
        <Discord size={14} />
        <span>{t("footer.discord")}</span>
@@ -176,7 +180,7 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Instagram"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-[#E1306C]/40 bg-[#E1306C]/[0.07] px-4 py-2 font-sans text-detail text-social-ig hover:bg-[#E1306C]/[0.13] hover:border-[#E1306C]/65 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-ig/40 bg-social-ig/[0.07] px-4 py-2 font-sans text-detail text-social-ig hover:bg-social-ig/[0.13] hover:border-social-ig/65 hover:text-paper transition-colors"
       >
        <Instagram size={14} />
        <span>@purifymylife</span>
@@ -196,30 +200,34 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Reddit"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-[#FF4500]/40 bg-[#FF4500]/[0.07] px-4 py-2 font-sans text-detail text-social-reddit hover:bg-[#FF4500]/[0.13] hover:border-[#FF4500]/65 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-reddit/40 bg-social-reddit/[0.07] px-4 py-2 font-sans text-detail text-social-reddit hover:bg-social-reddit/[0.13] hover:border-social-reddit/65 hover:text-paper transition-colors"
       >
        <Reddit size={14} />
        <span>@purifymylife</span>
       </a>
      </div>
-     {/* Locale switcher, sits below the community strip so it's
-         findable but doesn't compete for attention. */}
-     <div className="md:mt-2">
+     </div>
+     {/* Locale switcher: under the community strip on a phone and a tablet, at the row's
+         end on a computer, findable but not competing for attention. */}
+     <div className="md:mt-2 lg:mt-0">
       <LocaleSwitcher />
      </div>
     </div>
     <div className="mt-6 pt-5 md:mt-8 md:pt-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-2 md:gap-4">
-     {/* The header already carries the name on a phone. */}
-     <Link
-      href="/"
-      className="font-sans text-lede font-bold tracking-[-0.01em] text-paper sm:flex-1 max-md:hidden"
-     >
-      Purify
-     </Link>
+     {/* The header already carries the name on a phone. The name alone is the link, 44 tall
+         to a finger; the empty third of the row beside it is not. */}
+     <div className="sm:flex-1 max-md:hidden">
+      <Link
+       href="/"
+       className="hit-44 inline-flex items-center font-sans text-lede font-bold tracking-[-0.01em] text-paper"
+      >
+       Purify
+      </Link>
+     </div>
      <p className="font-serif italic text-ui text-paper/65 text-center">
       {t("footer.glory")}
      </p>
-     <p className="font-sans text-caption text-paper/45 text-center sm:flex-1 sm:text-right">
+     <p className="font-sans text-caption text-paper/45 text-center sm:flex-1 sm:text-end">
       {COPYRIGHT_LINE} · {CURRENT_VERSION}{isTestWeb() ? ` · ${TEST_WEB_LABEL}` : ""} · {t("footer.copyright")}
      </p>
     </div>

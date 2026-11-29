@@ -61,6 +61,9 @@ export function Navbar() {
 
   return (
     <header
+      // What stands at the top of the screen (lib/ui/readingPlace.ts): the footer's language
+      // list, opened upward, stops under it (2026-11-29).
+      data-screen-edge="top"
       className={cn(
         // It fills at once as the page leaves its top, and clears over 200ms when it comes back:
         // filling over 200ms, a quick glide or one turn of the wheel carried the page under a bar
