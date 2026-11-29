@@ -333,7 +333,8 @@ describe("the preview where the link is pasted", () => {
 describe("a rule with nothing after it", () => {
   it("goes from About this book when nothing follows the book's head", () => {
     for (const rel of ["components/reading/BookHeader.tsx", "components/councils/CouncilBookHeader.tsx"]) {
-      const head = /<header data-book-header=""[^>]*className="([^"]*)"/.exec(read(rel))?.[1] ?? "";
+      // A plain string, or the first string handed to cn() (BookHeader's, since it stacks in a window).
+      const head = /<header data-book-header=""[^>]*className=\{?(?:cn\()?"([^"]*)"/.exec(read(rel))?.[1] ?? "";
       expect(head, rel).toContain("border-b");
       expect(head, rel).toContain("last:border-b-0");
     }

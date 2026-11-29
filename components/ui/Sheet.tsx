@@ -239,7 +239,7 @@ export function Sheet({
           {lead ? <div className="shrink-0 px-4">{lead}</div> : null}
           <div
             ref={bodyRef}
-            className={"flex-1 overflow-y-auto overscroll-contain scrollbar-thin px-4 pb-5 " + (bodyClassName ?? "")}
+            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-4 pb-5 " + (bodyClassName ?? "")}
           >
             {children}
           </div>
