@@ -9,9 +9,8 @@
     "psalm-135/el",
     "psalm-135/sr",
     "psalm-117/ar",
-    "paschal-canon/en"
-  ],
-  "pulled": [
+    "paschal-canon/en",
     "agni-parthene/el"
-  ]
+  ],
+  "pulled": []
 }
