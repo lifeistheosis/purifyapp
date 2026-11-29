@@ -73,7 +73,7 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <div ref={rootRef} className="relative inline-block text-left">
+    <div ref={rootRef} className="relative inline-block text-start">
       <span className="sr-only">{t("footer.languageLabel")}</span>
       <button
         type="button"
@@ -85,7 +85,7 @@ export function LocaleSwitcher() {
         className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-paper/15 bg-night-soft px-3 py-1.5 font-sans text-caption text-paper/85 hover:border-paper/35 hover:text-paper focus:outline-none focus-visible:border-gold/55 focus-visible:outline-2 focus-visible:outline-gold/40 focus-visible:outline-offset-1 transition-colors disabled:opacity-50"
       >
         <Globe className="h-3.5 w-3.5 shrink-0 text-paper/50" />
-        <span className="min-w-[64px] text-left">{current?.nativeLabel}</span>
+        <span className="min-w-[64px] text-start">{current?.nativeLabel}</span>
         <Chevron
           className={`h-3.5 w-3.5 shrink-0 text-paper/40 transition-transform duration-200 ${
             menuOpen ? "rotate-180" : ""

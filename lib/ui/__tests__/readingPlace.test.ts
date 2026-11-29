@@ -433,6 +433,8 @@ describe("the bars a place keeps clear of", () => {
     ["components/nav/MobileTopBar.tsx", "top", 2],
     ["components/nav/NativeBackBar.tsx", "top", 1],
     ["components/nav/AppNav.tsx", "top", 1],
+    // The landing page's own header (2026-11-29).
+    ["components/nav/Navbar.tsx", "top", 1],
     ["components/nav/MobileTabBar.tsx", "bottom", 1],
     // The track's bar and the sound's own, one shell since the card draws
     // in to its pill (1.8, r3-05 B): the card, or the pill, is what covers.

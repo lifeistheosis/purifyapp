@@ -13,8 +13,13 @@ import { WeekStrip } from "./WeekStrip";
 /**
  * The streak on the You screen: the flame, the count, the best, and the
  * week. The count opens the streak sheet.
+ *
+ * `row`: on a computer's width (lg), the count and the week stand in one row,
+ * so the card can run the whole width of a page without an empty half (the
+ * account page, his word of 2026-11-29: "this section can use some
+ * optimizing"). Below lg, and by default, the week stands under the count.
  */
-export function StreakCard({ className }: { className?: string }) {
+export function StreakCard({ className, layout = "stack" }: { className?: string; layout?: "stack" | "row" }) {
   const { t, tn } = useTranslate();
   const view = useStreak();
   const [open, setOpen] = useState(false);
@@ -24,6 +29,7 @@ export function StreakCard({ className }: { className?: string }) {
     <div
       className={cn(
         "rounded-2xl border p-4",
+        layout === "row" && "lg:flex lg:items-center lg:gap-10 lg:px-6 lg:py-5",
         view.current > 0 ? "border-streak/30 bg-streak/[0.07]" : "border-paper/10 bg-paper/[0.03]",
         className,
       )}
@@ -31,7 +37,10 @@ export function StreakCard({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap-press -m-1 flex w-[calc(100%+0.5rem)] items-center gap-3.5 rounded-xl p-1 text-start transition-colors hover:bg-paper/[0.04]"
+        className={cn(
+          "tap-press -m-1 flex w-[calc(100%+0.5rem)] items-center gap-3.5 rounded-xl p-1 text-start transition-colors hover:bg-paper/[0.04]",
+          layout === "row" && "lg:w-auto lg:shrink-0",
+        )}
       >
         <span className={cn("inline-flex shrink-0", view.atRisk && "streak-pulse", state === "out" && "text-paper")}>
           <StreakFlame size={46} state={state} tier={tierLevel(view.current)} />
@@ -51,7 +60,7 @@ export function StreakCard({ className }: { className?: string }) {
           </span>
         </span>
       </button>
-      <WeekStrip strip={view.strip} className="mt-3" />
+      <WeekStrip strip={view.strip} className={cn("mt-3", layout === "row" && "lg:mt-0 lg:min-w-0 lg:flex-1")} />
       <StreakSheet open={open} onClose={() => setOpen(false)} />
     </div>
   );

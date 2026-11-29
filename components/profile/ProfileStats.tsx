@@ -49,25 +49,30 @@ export function ProfileStats() {
   ];
   return (
     <>
-      <StreakCard className="mt-12 lg:max-w-[560px]" />
+      {/* The whole width, the count and the week in one row (his word, 2026-11-29: "this
+          section can use some optimizing"): until then the card stopped at 560px and left
+          the right half of the row empty. */}
+      <StreakCard layout="row" className="mt-12" />
       <section className="mt-12">
         <Eyebrow level={2}>{t("ui.yourReading")}</Eyebrow>
         <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {readingItems.map((it) => (
             <li
               key={it.id}
-              className={cn(CARD, "rounded-[22px] p-6 hover:translate-y-0 md:p-6")}
+              className={cn(CARD, "flex-row items-start justify-between gap-3 rounded-[22px] p-5 hover:translate-y-0 md:p-5")}
               style={CARD_BG}
             >
-              <span aria-hidden className={ICON_TILE_SM}>
+              {/* The number leads, its mark beside it: the same four facts in about
+                  two thirds of the height (2026-11-29). */}
+              <span className="min-w-0">
+                <span className="block font-sans text-display-sm font-bold leading-none tabular-nums tracking-[-0.02em] text-paper">
+                  {it.value}
+                </span>
+                <span className="mt-2 block font-sans text-detail leading-[1.4] text-paper/65">{it.label}</span>
+              </span>
+              <span aria-hidden className={cn(ICON_TILE_SM, "shrink-0")}>
                 {it.icon}
               </span>
-              <p className="mt-6 font-sans text-display-sm font-bold leading-none tabular-nums tracking-[-0.02em] text-paper">
-                {it.value}
-              </p>
-              <p className="mt-2 font-sans text-detail leading-[1.4] text-paper/65">
-                {it.label}
-              </p>
             </li>
           ))}
         </ul>

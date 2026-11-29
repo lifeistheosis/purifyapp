@@ -6,6 +6,7 @@ import { coverageWords } from "@/lib/i18n/coverage";
 import { LOCALES, type LocaleCode } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
 import { useIsNative } from "@/lib/platform/native";
+import { visibleBand } from "@/lib/ui/readingPlace";
 import { useTranslate } from "./MessagesProvider";
 
 /** How near a side of the screen, or the tab bar, the open list may come, in CSS pixels. */
@@ -48,8 +49,15 @@ export function LocaleMenu({
   // sight. So once drawn it moves sideways, if it must, to keep EDGE_PX from
   // either side; a list that opens downward stops EDGE_PX above the tab bar,
   // and opens upward instead, under the top bar, when there is not room for
-  // MIN_LIST_PX below and there is more above. Again if the screen turns.
-  // Written to the element, not kept as state: nothing is drawn twice for it.
+  // MIN_LIST_PX below and there is more above. A list that opens upward (the
+  // website footer's) stops EDGE_PX under whatever stands at the top of the
+  // screen, the website's header among them (lib/ui/readingPlace.ts), and
+  // scrolls within that: until 2026-11-29 it had no ceiling, and on a laptop's
+  // short window its first languages stood above the screen, where the page,
+  // already at its foot, could not bring them. Where there is less room above
+  // than MIN_LIST_PX and more below, it opens downward. Again if the screen
+  // turns. Written to the element, not kept as state: nothing is drawn twice
+  // for it.
   useLayoutEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -65,13 +73,26 @@ export function LocaleMenu({
       const width = document.documentElement.clientWidth;
       const dx = r.left < EDGE_PX ? EDGE_PX - r.left : r.right > width - EDGE_PX ? width - EDGE_PX - r.right : 0;
       if (dx) el.style.translate = `${Math.round(dx)}px 0`;
-      if (placement !== "down") return;
       const anchor = (el.offsetParent ?? el.parentElement)?.getBoundingClientRect();
       if (!anchor) return;
       const floor = Math.min(window.innerHeight, edge("[data-tab-bar]", "top") ?? Infinity) - EDGE_PX;
       const ceiling = (edge("[data-mobile-topbar]", "bottom") ?? 0) + EDGE_PX;
       const below = floor - anchor.bottom - GAP_PX;
       const above = anchor.top - GAP_PX - ceiling;
+      if (placement === "up") {
+        const room = anchor.top - GAP_PX - Math.max(ceiling, visibleBand().top + EDGE_PX);
+        if (r.height <= room) return;
+        if (room >= MIN_LIST_PX || room >= below) {
+          el.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
+          return;
+        }
+        el.style.bottom = "auto";
+        el.style.top = "100%";
+        el.style.marginBottom = "0";
+        el.style.marginTop = `${GAP_PX}px`;
+        el.style.maxHeight = `${Math.floor(Math.min(r.height, below))}px`;
+        return;
+      }
       if (r.height <= below) return;
       if (below >= MIN_LIST_PX || below >= above) {
         el.style.maxHeight = `${Math.max(0, Math.floor(below))}px`;
@@ -94,19 +115,23 @@ export function LocaleMenu({
   const inProgressLabel = t("footer.localeGroupInProgress");
 
   const position =
-    placement === "up" ? "bottom-full start-0 mb-2" : "top-full start-0 mt-2";
+    placement === "up" ? "bottom-full end-0 mb-2" : "top-full start-0 mt-2";
 
   return (
     <ul
       ref={listRef}
       role="listbox"
       aria-label={t("footer.languageLabel")}
-      className={`absolute ${position} z-50 w-[20rem] text-start max-w-[calc(100vw-2rem)] max-h-[min(60vh,22rem)] overflow-y-auto overscroll-contain rounded-lg border border-paper/12 bg-night-soft py-1.5 shadow-xl shadow-black/40 [scrollbar-width:thin]`}
+      // In columns where there is room (his word, 2026-11-29: "optimize the choose a
+      // language window formatting"): three on a computer, two on a tablet, so every
+      // language is in view at once, where one column of 20rem scrolled; and its lines
+      // at the caption's size, where they were 11px. A phone keeps the one column.
+      className={`absolute ${position} z-50 grid w-[38rem] grid-cols-1 gap-x-1 text-start sm:grid-cols-2 lg:w-[50rem] lg:grid-cols-3 max-w-[calc(100vw-2rem)] max-h-[min(80vh,42rem)] overflow-y-auto overscroll-contain rounded-xl border border-paper/12 bg-night-soft p-2 shadow-xl shadow-black/40 [scrollbar-width:thin]`}
     >
       {/* Menu title */}
       <li
         role="presentation"
-        className="px-3 pb-2 pt-1.5 font-sans text-caption font-semibold text-paper/60"
+        className="px-3 pb-2 pt-1.5 font-sans text-caption font-semibold text-paper/60 col-span-full"
       >
         {t("footer.languageLabel")}
       </li>
@@ -114,7 +139,7 @@ export function LocaleMenu({
       {/* Available */}
       <li
         role="presentation"
-        className="px-3 pb-1 pt-1 font-sans text-caption text-paper/55"
+        className="px-3 pb-1 pt-1 font-sans text-caption text-paper/55 col-span-full"
       >
         {t("footer.localeGroupAvailable")}
       </li>
@@ -126,7 +151,7 @@ export function LocaleMenu({
               type="button"
               onClick={() => onSelect(l.code)}
               dir={l.dir}
-              className={`flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left font-sans text-caption transition-colors ${
+              className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-start font-sans text-detail transition-colors ${
                 active ? "bg-paper/[0.04]" : "hover:bg-paper/[0.06]"
               }`}
             >
@@ -136,13 +161,13 @@ export function LocaleMenu({
                     {l.nativeLabel}
                   </span>
                   {l.englishLabel !== l.nativeLabel && (
-                    <span lang="en" dir="ltr" className="text-[11px] text-paper/55">
+                    <span lang="en" dir="ltr" className="text-caption text-paper/55">
                       ({l.englishLabel})
                     </span>
                   )}
                 </span>
                 {/* What the language covers, in its own words (lib/i18n/coverage.ts). */}
-                <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="block truncate text-[11px] leading-snug text-paper/60">
+                <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-paper/60">
                   {coverageWords(l.code)}
                 </span>
               </span>
@@ -159,7 +184,7 @@ export function LocaleMenu({
         <>
           <li
             role="presentation"
-            className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55"
+            className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55 col-span-full"
           >
             {inProgressLabel}
           </li>
@@ -171,7 +196,7 @@ export function LocaleMenu({
                   type="button"
                   onClick={() => onSelect(l.code)}
                   dir={l.dir}
-                  className={`flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left font-sans text-caption transition-colors ${
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-start font-sans text-detail transition-colors ${
                     active ? "bg-paper/[0.04]" : "hover:bg-paper/[0.06]"
                   }`}
                 >
@@ -181,12 +206,12 @@ export function LocaleMenu({
                         {l.nativeLabel}
                       </span>
                       {l.englishLabel !== l.nativeLabel && (
-                        <span lang="en" dir="ltr" className="text-[11px] text-paper/55">
+                        <span lang="en" dir="ltr" className="text-caption text-paper/55">
                           ({l.englishLabel})
                         </span>
                       )}
                     </span>
-                    <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="block truncate text-[11px] leading-snug text-paper/60">
+                    <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-paper/60">
                       {coverageWords(l.code)}
                     </span>
                   </span>
@@ -208,7 +233,7 @@ export function LocaleMenu({
       {notReady.length > 0 && (
         <li
           role="presentation"
-          className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55"
+          className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55 col-span-full"
         >
           {t("signin.comingSoon")}
         </li>
@@ -218,7 +243,7 @@ export function LocaleMenu({
           <>
             <span className="min-w-0 flex-1 truncate">
               <span className="me-1.5 text-paper/85">{l.nativeLabel}</span>
-              <span className="text-[11px] text-paper/55">
+              <span className="text-caption text-paper/55">
                 ({l.englishLabel})
               </span>
             </span>

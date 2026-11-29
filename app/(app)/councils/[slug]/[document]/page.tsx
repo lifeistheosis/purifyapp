@@ -143,13 +143,16 @@ export default async function CouncilDocumentPage({
  <p className="font-sans text-caption text-paper/45">
  <T k="prayers.reader.sourceLabel" /> <CouncilSourceHere docKey={`${c.slug}/${docRef.slug}`} english={content.source} />
  </p>
- <p className="mt-6">
+ {/* The way to the council's page, as the house's own button (his word, 2026-11-29:
+     "optimize the formatting on the buttons here"): a whole target, and room under it
+     before the site's foot, where the link stood on the foot's line. */}
+ <p className="mt-6 pb-12 md:pb-16">
  <Link
   href={`/councils/${c.slug}`}
-  className="tap-press hit-44 inline-flex items-center gap-0.5 font-sans text-ui font-semibold text-paper/70 hover:text-paper"
+  className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-paper/15 bg-paper/[0.04] ps-5 pe-4 font-sans text-ui font-semibold text-paper hover:border-paper/30 hover:bg-paper/[0.07] motion-safe:transition-colors"
  >
  <T k="councils.shelf.page" />
- <ChevronRight size={15} className="rtl:-scale-x-100" />
+ <ChevronRight size={15} aria-hidden className="text-paper/60 rtl:-scale-x-100" />
  </Link>
  </p>
  </footer>
