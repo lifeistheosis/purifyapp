@@ -179,7 +179,8 @@ describe("the chapter opens like a book", () => {
   it("names the book, large, over its chapter, in one heading, with a short rule under it", () => {
     const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(header)?.[1] ?? "";
     expect(h1).toMatch(/<span className="page-open-title [^"]*text-\[40px\][^"]*min-\[380px\]:text-\[44px\]">\s*<T k=\{`bible\.books\.\$\{slug\}`\} \/>\s*<\/span>\{" "\}/);
-    expect(h1).toMatch(/<span className="page-open-sub [^"]*text-paper\/55">\s*<T k="bible\.chapterN" replacements=\{\{ n: chapter \}\} \/>/);
+    // On a computer the wheel wraps the words (2.0, ChapterWheel), its note above it.
+    expect(h1).toMatch(/<span className="page-open-sub [^"]*text-paper\/55">\s*(?:(?:\{\/\*[^]*?\*\/\}\s*)?<ChapterWheel slug=\{slug\} chapter=\{chapter\}>\s*)?<T k="bible\.chapterN" replacements=\{\{ n: chapter \}\} \/>/);
     expect(header).toContain('className="mb-5 text-center"');
     expect(header).toMatch(/<span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper\/25" \/>/);
     // No Listen on the title's line, and no rule across the column under it.
