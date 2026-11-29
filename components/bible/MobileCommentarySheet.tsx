@@ -7,6 +7,7 @@ import type { ChapterCommentary, CommentaryNote } from "@/lib/bible/load";
 import { paragraphsOf, previewParagraphs, readingMinutes } from "@/lib/bible/readability";
 import { SaintIcon } from "./SaintIcon";
 import { GlossedText } from "./GlossedText";
+import { NoteBrief } from "./NoteBrief";
 import { SourceLine } from "@/components/citations/SourceLine";
 import { textDir } from "@/lib/i18n/textDir";
 import { noteCite } from "@/lib/bible/commentaryWorks";
@@ -66,6 +67,9 @@ function NoteCard({
   const paragraphs = paragraphsOf(note.text);
   const { shown, hidden } = previewParagraphs(paragraphs);
   const minutes = readingMinutes(note.text);
+  // Told briefly (2.0, NoteBrief): our plain words and his own lines lead, and
+  // Continue reading opens the whole of his text in one step.
+  const brief = note.digest && note.passages?.length ? { digest: note.digest, passages: note.passages } : null;
 
   const [depth, setDepth] = useState<0 | 1 | 2>(0);
   // Whether the teaser actually hides anything. Measured, because it depends
@@ -118,14 +122,14 @@ function NoteCard({
     return () => clearTimeout(guard);
   }, [depth, reduced]);
 
-  const deeper = depth === 0 ? clipped : depth === 1 && hidden > 0;
+  const deeper = brief ? depth === 0 : depth === 0 ? clipped : depth === 1 && hidden > 0;
   const toggle = (button: HTMLElement) => {
     fromHeight.current = textRef.current?.offsetHeight ?? null;
     if (deeper) {
       // The sheet goes with the words as they open, both steps of them: the
       // second turns nothing to open, so nothing else would hear it.
       if (textRef.current) showOpened(textRef.current, { head: button, tapped: button.getBoundingClientRect().top });
-      setDepth(depth === 0 && overflows.current ? 1 : 2);
+      setDepth(!brief && depth === 0 && overflows.current ? 1 : 2);
       onGrow();
     } else {
       setDepth(0);
@@ -133,25 +137,32 @@ function NoteCard({
     }
   };
 
-  const visible = depth === 2 ? paragraphs : shown;
-  const teaser = depth === 0 && clipped;
+  const visible = brief ? (depth === 2 ? paragraphs : []) : depth === 2 ? paragraphs : shown;
+  const teaser = !brief && depth === 0 && clipped;
 
   return (
     <article
       ref={cardRef}
       className="rounded-2xl bg-paper/[0.035] px-4 pb-1.5 pt-3.5 ring-1 ring-inset ring-paper/10"
     >
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <p lang="en" dir="ltr" className="min-w-0 truncate font-sans text-eyebrow italic text-paper/55">
-          {label}
-        </p>
-        {/* Length before the tap, as on the desktop rail: a 40 minute homily
-            on a phone deserves to be announced. */}
-        <span className="shrink-0 font-sans text-eyebrow tabular-nums text-paper/45">
-          {t("bible.minRead", { minutes })}
-        </span>
-      </div>
-      {note.digest ? (
+      {brief && !label ? null : (
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <p lang="en" dir="ltr" className="min-w-0 truncate font-sans text-eyebrow italic text-paper/55">
+            {label}
+          </p>
+          {/* Length before the tap, as on the desktop rail: a 40 minute homily
+              on a phone deserves to be announced. Told briefly, it stands by
+              the button that opens the whole. */}
+          {brief ? null : (
+            <span className="shrink-0 font-sans text-eyebrow tabular-nums text-paper/45">
+              {t("bible.minRead", { minutes })}
+            </span>
+          )}
+        </div>
+      )}
+      {brief ? (
+        <NoteBrief digest={brief.digest} passages={brief.passages} size="sheet" />
+      ) : note.digest ? (
         <p lang="en" dir="ltr" className="mb-3 font-sans text-caption leading-[1.6] text-paper/60">
           {note.digest}
         </p>
@@ -165,7 +176,7 @@ function NoteCard({
         // The edition's dashes stay in his words (checkMock allows them here by name; never in the app's own).
         data-mock-allow="emdash"
         data-mock-why="a Father's own words, as his edition prints them"
-        className="space-y-2.5 overflow-hidden"
+        className={"space-y-2.5 overflow-hidden" + (brief && depth > 0 ? " pt-4" : "")}
         style={
           teaser
             ? { maxHeight: `${TEASER_REM}rem`, maskImage: TEASER_FADE, WebkitMaskImage: TEASER_FADE }
@@ -176,24 +187,29 @@ function NoteCard({
           <GlossedText key={i} text={para} className="font-serif text-ui leading-[1.62] text-paper/85" />
         ))}
       </div>
-      {clipped || depth > 0 ? (
-        <button
-          type="button"
-          onClick={(e) => toggle(e.currentTarget)}
-          aria-expanded={depth > 0}
-          aria-controls={textId}
-          // Pulled to the words' start (-ms-1), so in Arabic it sits under their right edge and its arrow mirrors.
-          className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-1 font-sans text-caption font-semibold text-premium-ink transition-opacity hover:opacity-80"
-        >
-          {deeper ? t("bible.continueReading") : t("bible.showLess")}
-          <svg
-            aria-hidden
-            viewBox="0 0 12 12"
-            className={"h-3 w-3 transition-transform duration-300 " + (deeper ? "" : "rotate-180")}
+      {brief || clipped || depth > 0 ? (
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={(e) => toggle(e.currentTarget)}
+            aria-expanded={depth > 0}
+            aria-controls={textId}
+            // Pulled to the words' start (-ms-1), so in Arabic it sits under their right edge and its arrow mirrors.
+            className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-1 font-sans text-caption font-semibold text-premium-ink transition-opacity hover:opacity-80"
           >
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+            {deeper ? t("bible.continueReading") : t("bible.showLess")}
+            <svg
+              aria-hidden
+              viewBox="0 0 12 12"
+              className={"h-3 w-3 transition-transform duration-300 " + (deeper ? "" : "rotate-180")}
+            >
+              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {brief && deeper ? (
+            <span className="shrink-0 font-sans text-eyebrow tabular-nums text-paper/55">{t("bible.minRead", { minutes })}</span>
+          ) : null}
+        </div>
       ) : (
         <div className="h-2" />
       )}

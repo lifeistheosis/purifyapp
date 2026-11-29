@@ -231,6 +231,14 @@ export type CommentaryNote = {
    * an empty label.
    */
   digest?: string;
+  /**
+   * His own lines that say what the digest says (2.0, components/bible/NoteBrief.tsx):
+   * each cut whole from `text`, word for word, as his edition prints them
+   * (lib/bible/__tests__/noteBrief.test.ts). With a digest, the note is told
+   * briefly: our plain words, then these, and Continue reading opens the whole.
+   * Kept whole in the apps' files, where `text` may be left to the library's.
+   */
+  passages?: string[];
 };
 export type ChapterCommentary = Record<string, CommentaryNote[]>;
 
