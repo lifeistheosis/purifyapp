@@ -261,7 +261,8 @@ describe("faint text on a graphite card and on the saint web's sheet", () => {
     expect(short, short.join("\n")).toEqual([]);
     // A graphite card's own share falls short there: Pro's head is lighter than its corner.
     expect(ratio(mix(paper, lit, scoped("candlelight", "\\.lm-card").at / 100), lit)).toBeLessThan(4.5);
-    const page = readFileSync(join(process.cwd(), "app", "(app)", "premium", "page.tsx"), "utf8");
+    // The plans page's cards stand in their own file since 2.0 (docs/plans/v2.0/pricing-revamp.md).
+    const page = readFileSync(join(process.cwd(), "components", "premium", "PlanCards.tsx"), "utf8");
     expect(page).toContain('"premium-plan-card dark-island relative flex');
   });
 

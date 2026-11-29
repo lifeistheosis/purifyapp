@@ -548,7 +548,12 @@ function FocusExit({ onExit }: { onExit: () => void }) {
         className="pointer-events-none fixed inset-x-0 top-0 z-[119] bg-night"
         style={{ height: "env(safe-area-inset-top, 0px)" }}
       />
+      {/* At the foot: it steps aside while a toast stands there and comes back once
+          the toast has gone (app/globals.css, "What steps aside for a toast"). The
+          Highlight removed toast stood over it in focus (his word, 2026-11-29:
+          "clashing notifications and ui"). Escape still leaves focus meanwhile. */}
       <div
+        data-screen-edge="bottom"
         className="pointer-events-none fixed inset-x-0 z-[120] flex justify-center px-4"
         style={{
           bottom:
