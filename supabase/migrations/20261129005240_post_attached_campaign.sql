@@ -2,9 +2,11 @@
 -- His word, 2026-11-29: "allow a user to attach their prayer campaign into
 -- their own community post".
 --
--- NOT SIGNED OFF. Merging this file to main runs it against production
--- (AGENTS.md): the owner reads this SQL and says yes, or runs it by hand in
--- the SQL editor, before the merge.
+-- Signed off and run by hand by the owner in the SQL editor on 2026-11-29
+-- ("yes push I ran the sql"), before the merge. Probed the same day: the
+-- column answers on production (the public key is refused it for want of
+-- rights, 42501, where a column that is not there answers 42703). The merge
+-- runs it again, which every statement here allows, and records its version.
 --
 -- community_posts.campaign_id is a campaign's own thread (one post a campaign,
 -- held unique by the campaign threads' index, 20261110135543), so a post that
