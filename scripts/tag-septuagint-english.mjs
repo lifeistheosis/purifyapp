@@ -34,6 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pairingOffset } from "@/lib/bible/septuagintPairing";
+import { joinPhrases } from "@/lib/bible/englishPhrases";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DATA = path.join(ROOT, "data", "bible");
@@ -481,7 +482,8 @@ if (WRITE) {
   let words = 0;
   let lit = 0;
   for (const v of ot) {
-    const tags = link(v.pair);
+    // A phrase that renders one Greek word ("most high", ὕψιστος) is linked whole (2.0, lib/bible/englishPhrases.ts).
+    const tags = joinPhrases(v.pair.english, link(v.pair), new Set([...v.pair.strongs].map(String)));
     const key = `${v.book}/${v.chapter}`;
     const ch = byChapter.get(key) ?? { book: v.book, chapter: v.chapter, verses: [] };
     ch.verses.push({ n: v.verse, tokens: v.pair.english.map((w, j) => (tags[j] ? { w, s: tags[j] } : { w })) });
