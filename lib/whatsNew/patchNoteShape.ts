@@ -20,12 +20,30 @@ export const EM_DASH = /—/;
  * filed under one of the Update Hierarchy's six categories. See
  * lib/whatsNew/updateHierarchy.ts.
  */
+/**
+ * A picture of what a line changed (2.0): one the note's own bucket holds
+ * (whats-new, made by his SQL of 2026-11-29), or one the site serves, and its
+ * words for a screen reader.
+ */
+export const LinePictureInput = z.object({
+  src: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^(\/[^/]|https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\/whats-new\/)/, "a picture is the site's own or in the whats-new bucket"),
+  alt: z.string().trim().min(1, "a picture says what it shows").max(300),
+});
+
 export const NoteItemInput = z.union([
   z.string().max(8000),
-  z.object({
-    category: z.enum(UPDATE_CATEGORY_IDS),
-    text: z.string().max(8000),
-  }),
+  z
+    .object({
+      category: z.enum(UPDATE_CATEGORY_IDS),
+      text: z.string().max(8000),
+      before: LinePictureInput.optional(),
+      after: LinePictureInput.optional(),
+    })
+    .refine((it) => Boolean(it.before) === Boolean(it.after), "a line takes a before and an after together, or neither"),
 ]);
 
 export const PatchNoteInput = z.object({

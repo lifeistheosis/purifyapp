@@ -152,7 +152,17 @@ export function itemCategory(it: NoteItem): UpdateCategoryId | null {
 /** A stable identity for comparing two items, which `!==` cannot do for objects. */
 export function itemKey(it: NoteItem | undefined | null): string {
   if (it === undefined || it === null) return "";
-  return typeof it === "string" ? it : `${it.category}\u0000${it.text}`;
+  if (typeof it === "string") return it;
+  // A picture changed is a line changed (2.0).
+  const pics = it.before && it.after ? `\u0000${it.before.src}\u0000${it.before.alt}\u0000${it.after.src}\u0000${it.after.alt}` : "";
+  return `${it.category}\u0000${it.text}${pics}`;
+}
+
+/** A stored picture, as it came out of jsonb, a file or a request: kept only whole. */
+function pictureOf(raw: unknown): LinePicture | null {
+  if (!raw || typeof raw !== "object") return null;
+  const p = raw as { src?: unknown; alt?: unknown };
+  return typeof p.src === "string" && p.src && typeof p.alt === "string" && p.alt ? { src: p.src, alt: p.alt } : null;
 }
 
 /**
@@ -165,10 +175,14 @@ export function itemKey(it: NoteItem | undefined | null): string {
 export function normaliseItem(raw: unknown): NoteItem | null {
   if (typeof raw === "string") return raw;
   if (raw && typeof raw === "object") {
-    const o = raw as { category?: unknown; text?: unknown };
+    const o = raw as { category?: unknown; text?: unknown; before?: unknown; after?: unknown };
     const text = typeof o.text === "string" ? o.text : null;
     if (text === null) return null;
-    return isCategoryId(o.category) ? { category: o.category, text } : text;
+    if (!isCategoryId(o.category)) return text;
+    // A line's before and after ride with it (2.0), the two together or neither.
+    const before = pictureOf(o.before);
+    const after = pictureOf(o.after);
+    return before && after ? { category: o.category, text, before, after } : { category: o.category, text };
   }
   if (typeof raw === "number" || typeof raw === "boolean") return String(raw);
   return null;

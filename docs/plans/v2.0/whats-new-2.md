@@ -37,3 +37,12 @@ Drawn 2026-11-29 for his yes, on the 2.0 branch only (`components/whats-new/Rele
 1. Draw it from the page's own components at phone width, then a computer's; `checkMock`; the stills and these reasons to him.
 2. At his yes on the stills and on the bucket's SQL: the release card and the compare frame, the upload route, the editor in place, their tests.
 3. The website silently, as 2.0 runs there; the apps with the 2.0 batch.
+
+## His yes, and what was built (2026-11-29)
+
+His word on the stills and the bucket: "yes and sql done". The bucket was probed the same day (a missing object answers "Object not found", a missing bucket "Bucket not found") and its SQL is recorded as `supabase/migrations/20261129092441_whats_new_bucket.sql`, which runs again as nothing.
+
+- **His editing in place:** `components/whats-new/OwnerEdit.tsx`. Each release on the page holds a door that asks once a page whether the reader is him (no session, no question; anyone else, a moderator too, is answered 403 by `/api/admin/whats-new` and sees nothing). For him a quiet Edit opens the release in place: name, kind, date, summary, and each line with its category and its before and after. Saved through the admin tab's own `note-upsert`.
+- **The pictures:** `/api/admin/whats-new/picture`, his alone: a JPEG, PNG or WebP of 4 MB or less into the bucket, answered with its address. A line takes the two together or neither, from the bucket or the site (`LinePictureInput`), and keeps them through the table, the file (`normaliseItem`) and the admin tab's editor. A frame whose pictures cannot be reached draws nothing.
+- **Walked** on the dev server with his session and the server's answers faked (nothing reached the table or the bucket): Edit for him, the release's words step aside for the form, two pictures chosen, Save sends note-upsert with its id. `checkMock` passes on the form. Tests: `lib/whatsNew/__tests__/ownerEdit.test.ts`.
+
