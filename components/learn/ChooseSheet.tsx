@@ -45,12 +45,14 @@ import { cn } from "@/lib/cn";
 import { useFlorilegia } from "@/lib/florilegium/florilegium";
 import { OWN_MAX, ownItem, quoteItem, verseItem, type LearnItem, type LearnQuote, type LearnVerse } from "@/lib/remember/items";
 import { choose, dropItem, keepItem, verseKey } from "@/lib/remember/schedule";
+import { heldLines, LEARN_SETS, nextLine, setLineItem, setOfKey, SETS_LIVE, type LearnSet } from "@/lib/remember/sets";
 import { carriedQuotes, foundQuote, gatheredQuotes, type FoundAnswer, type QuoteOffer } from "@/lib/remember/sources";
 import { useLearning } from "@/lib/remember/useLearning";
 import { useVerseWords } from "@/lib/saved/verseWords";
 import { referencesIn } from "@/lib/search/references";
 
-type Kind = LearnItem["kind"];
+/** What the sheet shows: a kind of thing to learn, or the sets (2.0, docs/plans/v2.0/learn-sets.md). */
+type Kind = LearnItem["kind"] | "set";
 
 const FIELD =
   "w-full rounded-[14px] border border-paper/10 bg-paper/[0.04] px-4 font-serif text-body leading-[1.6] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:bg-paper/[0.06] focus:outline-none";
@@ -66,6 +68,7 @@ export function ChooseSheet({
   onClose,
   onTake,
   desktop,
+  start,
 }: {
   open: boolean;
   onClose: () => void;
@@ -73,15 +76,19 @@ export function ChooseSheet({
   onTake: (item: LearnItem) => void;
   /** On a computer too (Today's card is on the website's desktop Today). */
   desktop?: boolean;
+  /** Opened from a page that offers its set: the sets, with that one first. */
+  start?: { set: string };
 }) {
   const { t } = useTranslate();
   const { chosen } = useLearning();
   const [picked, setPicked] = useState<Kind | null>(null);
-  // It opens on the kind of what is being learned now.
-  const kind = picked ?? chosen?.kind ?? "verse";
+  // It opens on the kind of what is being learned now; a line of a set opens the sets.
+  const learning: Kind | undefined = chosen ? (SETS_LIVE && setOfKey(chosen.key) ? "set" : chosen.kind) : undefined;
+  const kind = picked ?? (SETS_LIVE && start ? "set" : learning) ?? "verse";
   const KINDS: { id: Kind; label: string }[] = [
     { id: "verse", label: t("learn.verse") },
     { id: "quote", label: t("learn.quote") },
+    ...(SETS_LIVE ? [{ id: "set" as const, label: t("learn.set") }] : []),
     { id: "own", label: t("remember.own") },
   ];
   const close = () => {
@@ -111,7 +118,15 @@ export function ChooseSheet({
       }
     >
       <div data-learn-choose={kind} className="pb-2 pt-1">
-        {kind === "verse" ? <Verses onTake={take} onDaily={close} /> : kind === "quote" ? <Quotes onTake={take} /> : <Own onTake={take} />}
+        {kind === "verse" ? (
+          <Verses onTake={take} onDaily={close} />
+        ) : kind === "quote" ? (
+          <Quotes onTake={take} />
+        ) : kind === "set" ? (
+          <Sets onTake={take} first={start?.set} />
+        ) : (
+          <Own onTake={take} />
+        )}
       </div>
     </Sheet>
   );
@@ -335,7 +350,10 @@ function Quotes({ onTake }: { onTake: (item: LearnItem) => void }) {
 
   // What can be taken: the quotes already on the list, then lines gathered, then the app's own, each once.
   const offers = useMemo(() => {
-    const mine: QuoteOffer[] = list.filter((v): v is LearnQuote => v.kind === "quote").map((q) => ({ key: q.key, text: q.text, by: q.by, cite: q.cite }));
+    // A set's lines stand in their set, and not again here (each thing once).
+    const mine: QuoteOffer[] = list
+      .filter((v): v is LearnQuote => v.kind === "quote" && !(SETS_LIVE && setOfKey(v.key)))
+      .map((q) => ({ key: q.key, text: q.text, by: q.by, cite: q.cite }));
     const seen = new Set(mine.map((o) => o.key));
     const rest = [...gatheredQuotes(florilegia), ...carriedQuotes()].filter((o) => (seen.has(o.key) ? false : (seen.add(o.key), true)));
     return { mine: new Set(mine.map((o) => o.key)), all: [...mine, ...rest] };
@@ -461,6 +479,60 @@ function Quotes({ onTake }: { onTake: (item: LearnItem) => void }) {
             onRemove={offers.mine.has(o.key) ? () => dropItem(o.key) : undefined}
           />
         ))}
+      </ul>
+    </>
+  );
+}
+
+// ── A set ─────────────────────────────────────────────────────────────────
+
+/**
+ * The sets (2.0, docs/plans/v2.0/learn-sets.md): each its name, what it is, and how far the reader
+ * is in it. Taking one up keeps its next line, the first when it is new; a set already begun goes on
+ * from the line the reader took up last. Every line is a text's own words (lib/remember/sets.ts).
+ */
+function Sets({ onTake, first }: { onTake: (item: LearnItem) => void; first?: string }) {
+  const { t, tn, locale } = useTranslate();
+  const { store, chosen } = useLearning();
+  const items = store.items;
+  const learning = chosen ? setOfKey(chosen.key)?.set.id : undefined;
+  const sets = first ? [...LEARN_SETS].sort((a, b) => Number(b.id === first) - Number(a.id === first)) : LEARN_SETS;
+
+  const takeSet = (set: LearnSet) => {
+    const held = heldLines(set, items);
+    const line = held.length ? held[held.length - 1] : nextLine(set, items);
+    if (!line) return;
+    const item = held.length ? setLineItem(line, (items[line.key] as LearnQuote).addedAt) : setLineItem(line);
+    if (held.length) choose(item.key);
+    else keepItem(item);
+    onTake(item);
+  };
+
+  return (
+    <>
+      <p className={NOTE}>{t("learn.setsNote")}</p>
+      {locale !== "en" ? <p className={cn(NOTE, "mt-1")}>{t("learn.english")}</p> : null}
+      <ul data-learn-list="set" className="mt-3">
+        {sets.map((set, i) => {
+          const held = heldLines(set, items).length;
+          return (
+            <Row
+              key={set.id}
+              name={set.title}
+              nameLang="en"
+              text={set.line}
+              textLang="en"
+              under={
+                <span data-learn-set-count="" className="mt-1 block font-sans text-caption text-paper/55">
+                  {held ? t("learn.setHeld", { n: held, total: set.lines.length }) : tn("learn.setLines", set.lines.length)}
+                </span>
+              }
+              current={learning === set.id}
+              first={i === 0}
+              onTake={() => takeSet(set)}
+            />
+          );
+        })}
       </ul>
     </>
   );

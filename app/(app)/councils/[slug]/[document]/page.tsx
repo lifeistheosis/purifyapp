@@ -12,6 +12,8 @@ import { ReadingMarks } from "@/components/reading/SelectionToolsLazy";
 import { CouncilReaderHere, CouncilSourceHere } from "@/components/councils/CouncilTextHere";
 import { OpeningCover } from "@/components/reading/OpeningCover";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
+import { councilGivesLine } from "@/lib/remember/sets";
 import { documentMinutes } from "@/lib/councils/books";
 import { editionOf } from "@/lib/councils/edition";
 import { authorLine, councilPicture, cropOf, eraOfYear } from "@/lib/councils/page";
@@ -135,6 +137,13 @@ export default async function CouncilDocumentPage({
  <CouncilReaderHere docKey={`${c.slug}/${docRef.slug}`} positionKey={positionKey} docSlug={docRef.slug} page={`/councils/${c.slug}/${docRef.slug}`} title={content.title} sections={sections} about={about}>
  <CouncilSections content={content} council={{ slug: c.slug, name: c.byname }} />
  </CouncilReaderHere>
+
+ {/* A document that gives the Seven Councils' set its line (2.0, docs/plans/v2.0/learn-sets.md): the way to learn it, at the end of the text. */}
+ {councilGivesLine(c.slug, docRef.slug) ? (
+  <div className="mx-auto max-w-[680px] pb-8 pt-8">
+  <LearnSetDoor set="councils" />
+  </div>
+ ) : null}
 
  <footer id="source" className="mx-auto max-w-[680px] scroll-mt-24 pt-8 border-t border-paper/8">
  {/* 45, as the same line under a Father's work (components/saints/

@@ -9,6 +9,7 @@ import { loadCouncilDocument } from "@/lib/councils/load";
 import { StillInEnglish } from "@/components/i18n/StillInEnglish";
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
+import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
 import { CouncilMark } from "@/components/theology/CouncilMark";
 import { LeafGlyph, LeafPage } from "@/components/theology/LeafPage";
 import { LEAF_TITLE, WAY_TRAY } from "@/components/theology/wayStyle";
@@ -109,6 +110,9 @@ export default async function CreedPage() {
               </li>
             ))}
           </ol>
+
+          {/* The Creed to learn by heart, as it is prayed (2.0, docs/plans/v2.0/learn-sets.md). */}
+          <LearnSetDoor set="creed" className="mt-10" />
 
           {/* The two Symbols it is read from, each whole on its own page, with its source. */}
           <ul data-creed-sources="" className={`${WAY_TRAY} mt-10`}>

@@ -2,7 +2,7 @@
 
 His word, 2026-11-29: "realistically, we can use it to guess anything, right? They could choose a topic that they're actively inquiring in ... If they're learning about the councils, then it could pop up and say something like, we believe in blank almighty ... or a certain theological concept, like energies ... So like, it can realistically be universal, but I still think there should be presets so the system's more clear on what it shows. and schedule this for version 2.0."
 
-Status: planned for 2.0 (`SCOPE.md`, C.16). Nothing is built. The next step is the mock-up, with his yes before any build.
+Status: planned for 2.0 (`SCOPE.md`, C.16). Nothing is built. His picks, 2026-11-29 ("sure plus"): sets are in Plus, and the Creed is learned as prayed. The next step is the mock-up, for his yes before the build.
 
 ## The answer: yes, with one line
 
@@ -30,7 +30,7 @@ What a set adds is the curated path: a topic a reader picks, made of lines we ch
 ## The design, and why each choice
 
 - **Sets, not a free topic box.** His presets. A topic typed by a reader would need lines found or written for it on the spot, and that is where words of ours would creep in. A set is chosen ahead, cited, and checked.
-- **The first four:** The Creed (12 lines), The Seven Councils (one defining line each), The Essence and the Energies, The Theotokos. Each is drawn from texts listed above, and more sets follow the theology pages as their lines are traced.
+- **The first four:** The Symbol of Faith (the Creed, 12 lines), The Seven Councils (one defining line each), The Essence and the Energies, The Theotokos. Each is drawn from texts listed above, and more sets follow the theology pages as their lines are traced.
 - **The set names its blanks.** Today the blanks are the longer words, spread through the line (`lib/remember/blanks.ts`). For doctrine, the point is the word that carries the teaching ("one God", "two natures", "Theotokos"), so a set picks its blanks, and a line with no pick falls back to today's rule.
 - **One new line a day.** A set enters the boxes a line at a time (the Creed is all in after 12 days), and the boxes do the rest. Today's Remember card stays the one place it shows, naming its set and place ("The Creed, 3 of 12"): each thing once.
 - **From the page, not a pop-up.** His "it could pop up": a quiet "Learn these words" at the end of a council's page or a theology page opens that set. A pop-up over a page someone is reading breaks the reading; a door at its end is there when they finish. Nothing about what a reader reads is tracked.
@@ -43,6 +43,18 @@ What a set adds is the curated path: a topic a reader picks, made of lines we ch
 1. **Plus or free.** Remember is Plus. Recommended: sets are part of Remember, in Plus, and Plus's "Try it" shows a Creed card. A free Creed set is the other way.
 2. **The Creed's words:** as prayed ("I believe", Morning Prayers) or as the council wrote it ("We believe", as in his example). Recommended: as prayed, since it is what a reader says every day.
 3. **The Eighth Council example.** The words of the council of 879 to 880 on the Filioque page are marked untraced: no edition is named for them. So they cannot be a card under the council's name until a public-domain edition is found. Its name stays as the app prints it: "acclaimed in the East as the Eighth Ecumenical."
+
+## The mock-up (2026-11-29), for his yes
+
+Drawn from the app itself at phone size (390), dark, with the sets switched on in the dev server only (`NEXT_PUBLIC_LEARN_SETS=1`); on the website and in the apps they stay off until his yes and the priest check. `checkMock` passes on all three (contrast on five palettes, 44 pixel targets, stripes, sparkle, rays, em dashes, mirroring).
+
+- **`learn-sets/1-door.jpg`, the way in.** At the end of the Creed's page, under its twelfth article: "Learn by heart", and the set's name with its size. *What it does:* someone who just read the Creed can start learning it in one tap. *Why a row, not a pop-up:* it never covers what they are reading. *Look:* the house's soft row, no icon (the scroll read as a battery at this size, and the sheet's rows and Today's card carry none), the chevron saying it opens something. The same row stands at the end of the seven councils' documents that give the set a line, and of the Essence and Energies and Theotokos pages.
+- **`learn-sets/2-sheet.jpg`, choosing.** The Learn sheet he knows ("What will you learn?") with a fourth choice, A set, beside A verse, A quote and Your own words. Each set is its name, one plain line saying what it is, and its size ("12 lines"), or how far the reader is ("3 of 12 begun"). The set from the page you came from stands first. *Why:* one place to choose what to learn, as now, so nothing new to find. *Look:* the sheet's own rows, nothing drawn by hand.
+- **`learn-sets/3-card.jpg`, the daily card.** Today's card, unchanged in its look, with the set's place above ("2 of 12") and the words that carry the teaching blanked: Only-begotten, ages, made, essence. *Why these blanks:* for doctrine the point is the word that teaches, so each set names its blanks; the rest keep the card's own rule. *Each thing once:* the card names the Symbol of Faith in its title, so its top line gives only the place. On a council's line it reads "The Seven Councils, 3 of 7", with whose words they are as the title. Plus stays marked on the card as today.
+
+What is built behind the switch, and kept when he says yes: the four sets as data (34 lines: the Symbol of Faith 12, the Seven Councils 7, the Essence and the Energies 7, the Theotokos 8), cut from the texts by `scripts/remember-sets.mjs` and held to them word for word by `lib/remember/__tests__/sets.test.ts`; the named blanks (`lib/remember/blanks.ts`); A set in the Learn sheet; the card's place; the page doors; the sheet's words in all 21 languages. Still to build after his yes: one new line a day, the finish when a set is known, the widget's blanks, and the priest check.
+
+The Creed's set is named the Symbol of Faith, as Morning Prayers names it, with "The Nicene Creed, as it is prayed" under it. On the Creed's page the text is the councils' "We believe"; the set is the prayer book's "I believe", as his "sure" took the recommendation.
 
 ## The priest check (before anything ships)
 

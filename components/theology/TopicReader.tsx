@@ -19,6 +19,10 @@ import { TimelineList } from "@/components/ui/icons/TimelineList";
 import { ViewInHistory } from "@/components/history/ViewInHistory";
 
 import { RelatedRail } from "./RelatedRail";
+import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
+
+/** The theology pages whose cited lines make a set (lib/remember/sets.ts). */
+const TOPIC_SETS: Readonly<Record<string, string>> = { "essence-energies": "energies", "the-theotokos": "theotokos" };
 import { StudyContents, type ContentsFather } from "./StudyContents";
 import { StudyCover } from "./StudyCover";
 
@@ -154,6 +158,8 @@ export function TopicReader({
       <StudyContents slug={body.slug} parts={parts} end={{ fathers: facesOf(placed.end, passages), passages: placed.end.length }} />
 
       <ScripturePart body={body} />
+      {/* The page's own lines to learn by heart (2.0, docs/plans/v2.0/learn-sets.md): at the end of the study, before the ways elsewhere. */}
+      {TOPIC_SETS[body.slug] ? <LearnSetDoor set={TOPIC_SETS[body.slug]} className="mt-10" /> : null}
       <RelatedPart body={body} groups={groups} events={events} />
     </article>
   );

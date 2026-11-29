@@ -43,6 +43,7 @@ import { localBookNames } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { stepWords, type BlankedWord } from "@/lib/remember/blanks";
+import { setOfKey, SETS_LIVE } from "@/lib/remember/sets";
 import { textDir } from "@/lib/i18n/textDir";
 import { learnName, useLearning } from "@/lib/remember/useLearning";
 import {
@@ -122,13 +123,25 @@ export function RememberCard({ className }: { className?: string }) {
 
   if (!client || (!due && !back)) return null;
   const books = localBookNames(t);
+  const inSet = SETS_LIVE && due ? setOfKey(due.key) : null;
 
   return (
     <>
       <RememberCardView
         className={className}
-        // "Remember the verse" is a verse's name; a quote and the reader's own words are learned by heart.
-        title={due && due.kind !== "verse" ? t("you.verse.learn") : undefined}
+        // "Remember the verse" is a verse's name; a quote and the reader's own words are learned by heart;
+        // a line of a set (2.0) says its set and its place in it.
+        title={
+          inSet
+            ? // Each thing once (his rule of 2026-11-22): the Symbol of Faith's card names it in its title, so its eyebrow says only the place.
+              inSet.line.by === inSet.set.title
+              ? t("learn.setPlaceOnly", { n: inSet.index + 1, total: inSet.set.lines.length })
+              : t("learn.setPlace", { set: inSet.set.title, n: inSet.index + 1, total: inSet.set.lines.length })
+            : due && due.kind !== "verse"
+              ? t("you.verse.learn")
+              : undefined
+        }
+        blanks={inSet?.line.blanks}
         reference={due ? learnName(due, t, books) : ""}
         referenceLang={due?.kind === "quote" ? "en" : undefined}
         href={due ? (due.kind === "verse" ? `/bible/${due.book}/${due.chapter}#v${due.verse}` : due.kind === "quote" ? due.cite.href : undefined) : undefined}
@@ -185,6 +198,7 @@ export function RememberCardView({
   className,
   plainLine = false,
   onChange,
+  blanks,
 }: {
   /** The card's name; "Remember the verse" unless said (a quote and the reader's own words are "Learn by heart"). */
   title?: string;
@@ -223,9 +237,11 @@ export function RememberCardView({
   plainLine?: boolean;
   /** Opens the sheet that chooses what to learn; with none, there is no Change on the card (the Plus page's preview). */
   onChange?: () => void;
+  /** The words a set names to blank (2.0, lib/remember/sets.ts); with none, the card's own rule. */
+  blanks?: readonly string[];
 }) {
   const { t } = useTranslate();
-  const words = useMemo(() => (text ? stepWords(text, step) : []), [text, step]);
+  const words = useMemo(() => (text ? stepWords(text, step, blanks) : []), [text, step, blanks]);
   // Keyboard focus stays in the card when the buttons under it change.
   const rowRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
