@@ -78,9 +78,14 @@ export function AppNav() {
           Navbar.tsx carries the same values: change them in both. */}
       <div
         ref={rowRef}
-        className="mx-auto max-w-[1240px] h-[72px] flex items-center justify-between gap-4 xl:gap-6 px-5 md:px-8"
+        // Three columns, the outer two sharing what is left alike, so the links stand on the bar's
+        // middle and not wherever the two sides' widths left them: 63px left of it at every computer
+        // width while the right side was the wider (his word, 2026-11-29: "ensure each section is
+        // optimized in terms of spacing and placing"). Where the row is tight, a side keeps its own
+        // width (max-content) and the links give way, as the space between them did.
+        className="mx-auto max-w-[1240px] h-[72px] grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 xl:gap-6 px-5 md:px-8"
       >
-        <div className="flex items-center gap-3">
+        <div className="col-start-1 flex items-center gap-3 justify-self-start">
           <button
             type="button"
             aria-label={t("common.back")}
@@ -115,7 +120,7 @@ export function AppNav() {
 
         {/* Below lg (tablet portrait included), or wherever the row does not
             fit, the menu button takes over so the header never overflows. */}
-        <nav className={cn("hidden items-center gap-4 xl:gap-7", !compact && "lg:flex")}>
+        <nav className={cn("col-start-2 hidden items-center gap-4 justify-self-center xl:gap-7", !compact && "lg:flex")}>
           {NAV.map((it, i) => {
             const delay = { animationDelay: `${80 + i * 35}ms` };
             if (it.key === "discover") {
@@ -159,12 +164,10 @@ export function AppNav() {
               href="/shop"
               style={{ animationDelay: `${80 + NAV.length * 35}ms` }}
               className={cn(
-                // -ml-4 cancels the pill's own left padding so the Shop
-                // LABEL sits on the nav row's text rhythm; the ring then
-                // hugs the label instead of pushing it right. Only from xl:
-                // below it the row's gap is 16px, and -ml-4 would put the
-                // ring against the link before it.
-                "appnav-in hit-44 -ml-1 xl:-ml-4 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
+                // The pill stands at the row's own gap from the link before it, as every link does
+                // from the next. Pulled left by its own padding, its ring stood 12px from Community
+                // where the words stand 28px apart (2026-11-29).
+                "appnav-in hit-44 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/shop")
                   ? "border-gold text-gold-pale bg-gold/10"
                   : "border-gold/45 text-gold-pale hover:border-gold hover:bg-gold/10",
@@ -176,7 +179,7 @@ export function AppNav() {
         </nav>
 
         <div
-          className={cn("appnav-in hidden items-center gap-4 xl:gap-5", !compact && "lg:flex")}
+          className={cn("appnav-in col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}
           style={{ animationDelay: `${80 + NAV.length * 35}ms` }}
         >
           {SECONDARY.map((it) => (
@@ -233,7 +236,7 @@ export function AppNav() {
           aria-label={t("nav.menuToggle")}
           aria-expanded={open}
           className={cn(
-            "inline-flex items-center justify-center h-11 w-11 rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
+            "col-start-3 row-start-1 justify-self-end inline-flex items-center justify-center h-11 w-11 rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
             !compact && "lg:hidden",
           )}
           onClick={() => setOpen((v) => !v)}

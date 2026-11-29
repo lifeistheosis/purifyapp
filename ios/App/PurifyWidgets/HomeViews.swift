@@ -1154,19 +1154,21 @@ struct SaintSmall: View {
     let name: String
     @Environment(\.displayScale) var displayScale
 
+    /// The icon's band over the name: the card's width inside its 12 points a side, 84 high.
+    var box: CGSize { CGSize(width: max(0, entry.size.width - 24), height: 84) }
+
     var icon: UIImage? {
-        let box = CGSize(width: max(0, entry.size.width - 24), height: 84)
-        return SaintIcon.picture(patron.icon, box: box, scale: displayScale)
+        SaintIcon.picture(patron.icon, box: box, scale: displayScale)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let icon = icon {
+                // Cut to the band's own shape (SaintIcon.picture): drawn at exactly its size.
                 Image(uiImage: icon)
                     .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 84)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: box.width, height: box.height)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Text(name)
                     .font(Look.serif(13.5))
@@ -1203,9 +1205,11 @@ struct SaintMedium: View {
     let name: String
     @Environment(\.displayScale) var displayScale
 
+    /// The icon's frame beside the words: 96 points wide, the card's height inside its 12 points.
+    var box: CGSize { CGSize(width: 96, height: max(0, entry.size.height - 24)) }
+
     var icon: UIImage? {
-        let box = CGSize(width: 96, height: max(0, entry.size.height - 24))
-        return SaintIcon.picture(patron.icon, box: box, scale: displayScale)
+        SaintIcon.picture(patron.icon, box: box, scale: displayScale)
     }
 
     var chip: String {
@@ -1217,11 +1221,11 @@ struct SaintMedium: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             if let icon = icon {
+                // Cut to the frame's own shape (SaintIcon.picture): drawn at exactly its size.
                 Image(uiImage: icon)
                     .resizable()
-                    .scaledToFill()
-                    .frame(width: 96)
-                    .frame(maxHeight: .infinity)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: box.width, height: box.height)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 0) {

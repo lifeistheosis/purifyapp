@@ -396,7 +396,23 @@ enum MosaicArt {
 /// keeps it ("public/..."). The app sends a path only for an icon whose
 /// rights are cleared; without one, or when it cannot be read, the widget
 /// shows its text version, as docs/WIDGETS.md asks.
+///
+/// Cut to the frame's own shape here, as the mosaic is above and as the
+/// Android widget cuts it (WidgetPieces.icon): a reader wrote on 2026-11-29
+/// that the photo of his patron saint was "super stretched". The icons are
+/// portraits (3:4), and the small widget's frame is a band 134 by 84 points:
+/// handed over at its own shape, the icon was filled into the band by
+/// SwiftUI from a picture decoded smaller than the band and blown up, a
+/// blurred strip across the saint's chest. Now it is decoded at the size the
+/// band needs, cut to the band with the face in it (FACE_AT, Android's 18%),
+/// and drawn at exactly the band's size, a little under the widget's pixels
+/// (WidgetKit refuses more), so nothing is stretched or enlarged on screen.
 enum SaintIcon {
+    /// How far down what is cut away the frame stands: the face, as on Android.
+    static let faceAt: CGFloat = 0.18
+
+    private static let cache = NSCache<NSString, UIImage>()
+
     static func picture(_ path: String?, box: CGSize, scale: CGFloat) -> UIImage? {
         guard let path = path,
               path.hasPrefix("public/"),
@@ -404,18 +420,69 @@ enum SaintIcon {
               box.width > 0,
               box.height > 0
         else { return nil }
+        let fit: CGFloat = 0.9
+        let width = Int((box.width * scale * fit).rounded())
+        let height = Int((box.height * scale * fit).rounded())
+        guard width > 0, height > 0 else { return nil }
+
+        let key = "\(path)-\(width)x\(height)" as NSString
+        if let cached = cache.object(forKey: key) {
+            return cached
+        }
         // PurifyWidgets.appex sits in App.app/PlugIns.
         let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
         let url = app.appendingPathComponent(path)
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        // Decoded straight to the size it is shown at, for the same reason
-        // as the Mosaic pictures above.
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let pixelWidth = properties[kCGImagePropertyPixelWidth] as? NSNumber,
+              let pixelHeight = properties[kCGImagePropertyPixelHeight] as? NSNumber
+        else { return nil }
+        let sourceWidth = CGFloat(pixelWidth.doubleValue)
+        let sourceHeight = CGFloat(pixelHeight.doubleValue)
+        guard sourceWidth > 0, sourceHeight > 0 else { return nil }
+
+        // Decoded at about the size it is drawn at: the longer side the cut
+        // needs, and never past the file's own.
+        let need = max(CGFloat(width) / sourceWidth, CGFloat(height) / sourceHeight)
+        let longest = max(sourceWidth, sourceHeight) * min(1, need)
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: max(box.width, box.height) * scale,
+            kCGImageSourceThumbnailMaxPixelSize: max(1, Int(longest.rounded(.up))),
         ]
-        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        return UIImage(cgImage: thumbnail, scale: scale, orientation: .up)
+        guard let full = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+              let context = CGContext(
+                  data: nil,
+                  width: width,
+                  height: height,
+                  bitsPerComponent: 8,
+                  bytesPerRow: 0,
+                  space: CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else { return nil }
+
+        let fullWidth = CGFloat(full.width)
+        let fullHeight = CGFloat(full.height)
+        guard fullWidth > 0, fullHeight > 0 else { return nil }
+        let cover = max(CGFloat(width) / fullWidth, CGFloat(height) / fullHeight)
+        let drawWidth = fullWidth * cover
+        let drawHeight = fullHeight * cover
+        // Across, the middle; down, the face. CoreGraphics counts up from the
+        // bottom, so the picture is set down by what is cut away under the face.
+        let below = (drawHeight - CGFloat(height)) * (1 - faceAt)
+        let frame = CGRect(
+            x: (CGFloat(width) - drawWidth) / 2,
+            y: -below,
+            width: drawWidth,
+            height: drawHeight
+        )
+        context.interpolationQuality = .high
+        context.draw(full, in: frame)
+        guard let cut = context.makeImage() else { return nil }
+
+        let picture = UIImage(cgImage: cut, scale: scale * fit, orientation: .up)
+        cache.setObject(picture, forKey: key)
+        return picture
     }
 }

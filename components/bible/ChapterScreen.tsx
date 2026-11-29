@@ -366,8 +366,14 @@ export function ChapterScreen({
                     between the rule and the first verse): a tap opens it in
                     place. Its earlier look, a shouted label and a second box
                     with a ▾ character, was cut as vibe coded on 2026-10-16. */}
+                {/* Each folds open on the house curve where it stands (app/globals.css, .intro-fold), and
+                    the page follows the fold as it opens (lib/ui/showOpened.ts). Kept out of the in-page
+                    move (data-in-page-still, lib/ui/inPageMove.ts): pictured and cross-faded, the two
+                    folds, one in the other, took 0.6s before the page could follow, and the top bar was
+                    drawn out of its place meanwhile (his word, 2026-11-29: "opening the before you read
+                    and the about this book is buggy"). */}
                 {intro && introFacts ? (
-                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]">
+                  <details className="page-open-after group/intro intro-fold mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-in-page-still="">
                     <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/intro:text-paper/90 [&::-webkit-details-marker]:hidden">
                       <T k="bible.beforeYouRead" />
                       <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/intro:rotate-180 motion-reduce:transition-none">
@@ -388,7 +394,7 @@ export function ChapterScreen({
                         </div>
                       </dl>
                     </div>
-                    <details className="group/about border-t border-paper/[0.08]">
+                    <details className="group/about intro-fold border-t border-paper/[0.08]" data-in-page-still="">
                       <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/about:text-paper/90 [&::-webkit-details-marker]:hidden">
                         <T k="bible.aboutThisBook" />
                         <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/about:rotate-180 motion-reduce:transition-none">

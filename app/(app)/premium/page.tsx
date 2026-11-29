@@ -3,7 +3,6 @@ import { T } from "@/components/i18n/T";
 import { PRO_TERMS } from "@/lib/premium/plusRows";
 import { CurrentPlanBanner } from "@/components/premium/PlanStatus";
 import { PlanCards } from "@/components/premium/PlanCards";
-import { PlanMore } from "@/components/premium/PlanMore";
 import { PREMIUM_CTA, PREMIUM_GHOST, premiumCardBg } from "@/components/premium/PremiumUI";
 import { GlideLink } from "@/components/ui/GlideLink";
 import { cn } from "@/lib/cn";
@@ -81,10 +80,6 @@ function PremiumView() {
           <p className="mt-6 text-center font-sans text-caption leading-[1.6] text-paper/45"><T k={PRO_TERMS} /></p>
         </div>
       </section>
-
-      {/* Everything else in each plan: each feature once (his calls of 2026-11-29). It
-          took the place of "Free, and always", the free list's second copy. */}
-      <PlanMore />
 
       {/* Plus promise + support */}
       <section className="px-5 pb-20 md:px-8 md:pb-28">

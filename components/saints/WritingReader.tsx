@@ -5,6 +5,7 @@ import { listenTitle } from "@/lib/listen/texts";
 import { SelectionToolsLazy } from "@/components/reading/SelectionToolsLazy";
 import { listenId } from "@/lib/listen/texts";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { houseWords, printedWords } from "@/lib/saints/printed";
 import type { WritingContent, Section, SectionLine } from "@/lib/saints/load";
 import type { Saint } from "@/lib/saints/saints";
 import {
@@ -255,8 +256,8 @@ export function WritingReader({
  {about ? (
  <Sheet open={sheet === "about"} onClose={() => setSheet(null)} title={t("bible.aboutThisBook")} openFull desktop>
  <div data-about-sheet="">
- <BookHeader {...about.header} heading="h2" />
- <MoreLikeThis workKey={about.key} cards={about.like} />
+ <BookHeader {...about.header} heading="h2" stacked />
+ <MoreLikeThis workKey={about.key} cards={about.like} inSheet />
  </div>
  </Sheet>
  ) : null}
@@ -387,14 +388,14 @@ function SectionParagraphs({
  {t("saints.editorsNote")}
  </p>
  <p lang="en" dir="ltr" className="font-sans text-ui md:text-body text-paper/70 leading-[1.65] italic">
- {sec.framing}
+{houseWords(sec.framing)}
  </p>
  </div>
  )}
 
  {sec.citation && (
  <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/70 mb-4">
- {sec.citation}
+{houseWords(sec.citation)}
  </p>
  )}
 
@@ -454,7 +455,7 @@ function SectionParagraphs({
  </p>
  ) : null}
  {/* A chapter's heading without its number, which stands over it; a summary that opens no chapter, whole. */}
- <p lang="en" dir="ltr" className="font-sans text-ui text-paper/55 leading-[1.55]">{chapter !== null ? synopsisWords(p) : p}</p>
+<p lang="en" dir="ltr" className="font-sans text-ui text-paper/55 leading-[1.55]">{houseWords(chapter !== null ? synopsisWords(p) : p)}</p>
  </div>
  );
  }
@@ -471,7 +472,8 @@ function SectionParagraphs({
  sectionN={sec.n}
  sectionTitle={sec.title}
  paragraphIdx={i}
- text={p}
+// A Father's words with his edition's dash; an editorial section's, the house's (lib/saints/printed.ts).
+ text={sec.voice === "editorial" ? houseWords(p) : printedWords(p)}
  cite={citeOf(place)}
  at={place && place.begins > 0 ? atOf(place.path) : undefined}
  mark={inner ? String(inner.n) : undefined}
