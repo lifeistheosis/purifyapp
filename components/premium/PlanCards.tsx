@@ -86,17 +86,16 @@ export function PlanCards() {
           <PlanLine>
             <T k="premium.plusLede" />
           </PlanLine>
-          <PriceBlock
-            amount={price(PLAN_PRICE_CENTS.plusMonthly, PLAN_PRICE_CENTS.plusYearly)}
-            sub={billed}
-            after={
-              <p className="mt-2 font-sans text-caption leading-relaxed text-paper/65">
-                <PlusTrialLine />
-              </p>
-            }
-          />
-          <div className="[&>*]:w-full">
-            <PlanUpgradeCta tier="plus" href="/pricing" label={<T k="premium.plusCta" />} />
+          <PriceBlock amount={price(PLAN_PRICE_CENTS.plusMonthly, PLAN_PRICE_CENTS.plusYearly)} sub={billed} />
+          <div>
+            <div className="[&>*]:w-full">
+              <PlanUpgradeCta tier="plus" href="/pricing" label={<T k="premium.plusCta" />} />
+            </div>
+            {/* The yearly saving and the free days, said once, beside the way to take them: under the
+                price they left the other cards' prices standing over an empty row on a computer. */}
+            <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/65">
+              <PlusTrialLine />
+            </p>
           </div>
           <TileList items={PLUS_ITEM_KEYS.slice(0, CARD_REASONS).map((k) => ({ id: k.id, title: k.title }))} />
         </PlanCard>
@@ -167,15 +166,12 @@ function PlanLine({ children }: { children: ReactNode }) {
   return <p className="mt-2 font-sans text-ui leading-relaxed text-paper/70">{children}</p>;
 }
 
-function PriceBlock({ amount, sub, after }: { amount: ReactNode; sub: ReactNode; after?: ReactNode }) {
+function PriceBlock({ amount, sub }: { amount: ReactNode; sub: ReactNode }) {
   return (
-    <div className="mt-5" data-plan-price="">
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-sans text-heading font-bold tracking-[-0.02em] tabular-nums text-paper">{amount}</span>
-        <span className="font-sans text-ui text-paper/65">{sub}</span>
-      </p>
-      {after}
-    </div>
+    <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-plan-price="">
+      <span className="font-sans text-heading font-bold tracking-[-0.02em] tabular-nums text-paper">{amount}</span>
+      <span className="font-sans text-ui text-paper/65">{sub}</span>
+    </p>
   );
 }
 

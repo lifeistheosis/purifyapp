@@ -42,8 +42,10 @@ describe("the plans page", () => {
     expect(cards).toContain('t(yearly ? "plus.plan.billedYearly" : "plus.plan.billedMonthly")');
     expect(cards).toContain("price(PLAN_PRICE_CENTS.plusMonthly, PLAN_PRICE_CENTS.plusYearly)");
     expect(cards).toContain("price(PLAN_PRICE_CENTS.proMonthly, PLAN_PRICE_CENTS.proYearly)");
-    // The saving and the trial, said once, under Plus's price.
+    // The saving and the trial, said once, under Plus's button.
     expect(cards.match(/<PlusTrialLine \/>/g)).toHaveLength(1);
+    const plus = cards.slice(cards.indexOf("{/* Plus */}"), cards.indexOf("{/* Pro:"));
+    expect(plus.indexOf("<PlanUpgradeCta")).toBeLessThan(plus.indexOf("<PlusTrialLine />"));
   });
 
   it("puts each card's button under its price and over its reasons", () => {
