@@ -14,7 +14,78 @@ import { CURRENT_VERSION } from "./version";
 let state: TourState = IDLE;
 const listeners = new Set<() => void>();
 
+/**
+ * Where the tour is, kept for a minute across a load of the page (2.0, his
+ * word of 2026-11-29: "mid showcase it hits a wall and then refreshes and
+ * fixes itself"). A silent drop of the website can load the page whole
+ * between two stops (next.config.ts deploymentId, lib/errors/staleBuild.ts);
+ * the tour then takes up the stop it was going to rather than ending without
+ * a word. Kept for the tab only, and for a minute after its last move: a
+ * reader who comes back later starts afresh.
+ */
+export const KEPT_PLACE_KEY = "purify:tour.place";
+export const KEPT_PLACE_MS = 60_000;
+
+/** The tour's place as the tab keeps it, or null when there is no stop to keep. */
+export function keptPlace(s: TourState, now: number): string | null {
+  if (s.phase !== "step") return null;
+  return JSON.stringify({ at: now, version: s.version, index: s.index, dir: s.dir, missing: s.missing, origin: s.origin });
+}
+
+/** A kept place taken up again: the stop it was going to, looked for afresh. Null when there is none, or it is too old. */
+export function placeFrom(raw: string | null, now: number): TourState | null {
+  if (!raw) return null;
+  try {
+    const p = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof p.at !== "number" || now < p.at || now - p.at > KEPT_PLACE_MS) return null;
+    const version = typeof p.version === "string" ? p.version : "";
+    const tour = tourFor(version);
+    const index = typeof p.index === "number" ? p.index : -1;
+    if (!tour || !Number.isInteger(index) || index < 0 || index >= tour.steps.length) return null;
+    const origin = p.origin as { route?: unknown; via?: unknown } | null;
+    if (!origin || typeof origin.route !== "string") return null;
+    const missing = Array.isArray(p.missing) ? p.missing.filter((n): n is number => Number.isInteger(n)) : [];
+    return {
+      phase: "step",
+      version: tour.version,
+      index,
+      dir: p.dir === -1 ? -1 : 1,
+      found: false,
+      shown: null,
+      missing,
+      origin: { route: origin.route, via: origin.via === "offer" ? "offer" : "replay" },
+    };
+  } catch {
+    return null;
+  }
+}
+
+let takenUp = false;
+/** Once a page load, in the browser: the place the tab kept, if the tour was under way. */
+function takeUpKeptPlace(): void {
+  if (takenUp || typeof window === "undefined") return;
+  takenUp = true;
+  try {
+    const kept = placeFrom(window.sessionStorage.getItem(KEPT_PLACE_KEY), Date.now());
+    if (kept && state.phase === "idle") state = kept;
+  } catch {
+    /* storage refused: the tour starts from the pop-up, as before */
+  }
+}
+
+function keepPlace(s: TourState): void {
+  if (typeof window === "undefined") return;
+  try {
+    const kept = keptPlace(s, Date.now());
+    if (kept) window.sessionStorage.setItem(KEPT_PLACE_KEY, kept);
+    else window.sessionStorage.removeItem(KEPT_PLACE_KEY);
+  } catch {
+    /* storage refused */
+  }
+}
+
 export function getTourState(): TourState {
+  takeUpKeptPlace();
   return state;
 }
 
@@ -45,6 +116,7 @@ export function dispatchTour(action: TourAction): void {
   const after = reduceTour(before, action);
   if (after === before) return;
   state = after;
+  keepPlace(after);
   const mark = markFor(before, after, action);
   if (mark) writeTourMark(mark.version, mark.mark);
   // The pop-up is the update's one screen: the bell does not light for the
