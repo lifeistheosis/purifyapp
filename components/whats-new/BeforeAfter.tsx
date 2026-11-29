@@ -69,7 +69,13 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
         After
       </span>
       {/* The line the two meet on, and its handle: 44 pixels, the arrow keys move it a twentieth at a time. */}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-paper/90" style={{ left: `${at}%` }} />
+      <span
+        aria-hidden
+        data-mock-allow="stripe"
+        data-mock-why="the seam where the before meets the after, under the handle that draws it across; a true divider (noStripeBars.test.ts)"
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-paper/90"
+        style={{ left: `${at}%` }}
+      />
       <button
         type="button"
         role="slider"
