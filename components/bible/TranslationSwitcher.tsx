@@ -6,6 +6,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 import { ReaderPill } from "./ReaderPill";
 import { TranslationList, useTranslationChoice } from "./TranslationList";
+import { TranslationWheel } from "./ReaderWheels";
 
 /**
  * The computer's translation picker: the reader's pill, opening a popover
@@ -47,17 +48,20 @@ export function TranslationSwitcher({
 
   return (
     <div ref={rootRef} className="relative inline-block">
-      <ReaderPill
-        chevron
-        onClick={() => setOpen((v) => !v)}
-        // The 1.9 tour's way to the five new Bibles, on a computer.
-        data-tour="bibles"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t("bible.switchTranslationCurrentAria", { name: label })}
-      >
-        {label}
-      </ReaderPill>
+      {/* On a computer the wheel turned over the pill steps through what its list opens (2.0, TranslationWheel). */}
+      <TranslationWheel currentSlug={currentSlug} configuredLicensed={configuredLicensed}>
+        <ReaderPill
+          chevron
+          onClick={() => setOpen((v) => !v)}
+          // The 1.9 tour's way to the five new Bibles, on a computer.
+          data-tour="bibles"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={t("bible.switchTranslationCurrentAria", { name: label })}
+        >
+          {label}
+        </ReaderPill>
+      </TranslationWheel>
 
       {open && (
         <div
