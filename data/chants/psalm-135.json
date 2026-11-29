@@ -91,11 +91,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱحْمَدُوا إِلَهَ ٱلْآلِهَةِ،",
-          "translit": "Ihmadu ilaha l-alihati,",
-          "en": "Give thanks to the God of gods;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "اعترفوا لإله الآلهة،",
+          "translit": "I'tarifu li-ilahi l-aliha,",
+          "en": "Give thanks to the God of gods;"
         },
         {
           "text": "الليلويا.",
@@ -113,11 +111,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱحْمَدُوا رَبَّ ٱلْأَرْبَابِ،",
-          "translit": "Ihmadu rabba l-arbabi,",
-          "en": "Give thanks to the Lord of lords:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "اعترفوا لرب الأرباب،",
+          "translit": "I'tarifu li-rabbi l-arbab,",
+          "en": "Give thanks to the Lord of lords:"
         },
         {
           "text": "الليلويا.",
@@ -135,11 +131,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلصَّانِعَ ٱلْعَجَائِبَ ٱلْعِظَامَ وَحْدَهُ،",
-          "translit": "As-sani'a l-'aja'iba l-'izama wahdahu,",
-          "en": "To him who alone has wrought great wonders:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "صانع العجائب العظام وحده،",
+          "translit": "Sani'i l-'aja'ibi l-'izami wahdah,",
+          "en": "To him who alone has wrought great wonders:"
         },
         {
           "text": "الليلويا.",
@@ -157,11 +151,10 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلصَّانِعَ ٱلسَّمَاوَاتِ بِفَهْمٍ،",
-          "translit": "As-sani'a s-samawati bi-fahmin,",
+          "text": "صانع السماوات بفطنة،",
+          "translit": "Sani'i s-samawati bi-fitna,",
           "en": "To him who made the heavens by understanding;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "unsure": "Its last word heard as bifadna and bifadl tin (Whisper large-v3, 2026-11-11 and 2026-11-29); set as bi-fitna, with understanding, as the verse has it."
         },
         {
           "text": "الليلويا.",
@@ -179,11 +172,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلْبَاسِطَ ٱلْأَرْضَ عَلَى ٱلْمِيَاهِ،",
-          "translit": "Al-basita l-arda 'ala l-miyahi,",
-          "en": "To him who established the earth on the waters;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "مؤسس الأرض على المياه،",
+          "translit": "Mu'assisi l-ardi 'ala l-miyah,",
+          "en": "To him who established the earth on the waters;"
         },
         {
           "text": "الليلويا.",
@@ -201,11 +192,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلَّذِي فِي مَذَلَّتِنَا ذَكَرَنَا،",
-          "translit": "Alladhi fi madhallatina dhakarana,",
-          "en": "For the Lord remembered us in our low estate;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "لأن الرب ذكرنا في مذلتنا،",
+          "translit": "Li-anna r-Rabba dhakarana fi madhallatina,",
+          "en": "For the Lord remembered us in our low estate;"
         },
         {
           "text": "الليلويا.",
@@ -223,11 +212,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "وَنَجَّانَا مِنْ أَعْدَائِنَا،",
-          "translit": "Wa-najjana min a'da'ina,",
-          "en": "and redeemed us from our enemies;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "وأنقذنا من أعدائنا،",
+          "translit": "Wa-anqadhana min a'da'ina,",
+          "en": "and redeemed us from our enemies;"
         },
         {
           "text": "الليلويا.",
@@ -245,11 +232,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱلَّذِي يُعْطِي خُبْزًا لِكُلِّ بَشَرٍ،",
-          "translit": "Alladhi yu'ti khubzan li-kulli basharin,",
-          "en": "Who gives food to all flesh;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "الذي يرزق كل جسد طعاما،",
+          "translit": "Alladhi yarzuqu kulla jasadin ta'aman,",
+          "en": "Who gives food to all flesh;"
         },
         {
           "text": "الليلويا.",
@@ -267,11 +252,9 @@
           "en": "Alleluia."
         },
         {
-          "text": "ٱحْمَدُوا إِلَهَ ٱلسَّمَاوَاتِ،",
-          "translit": "Ihmadu ilaha s-samawati,",
-          "en": "Give thanks to the God of heaven;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording (Van Dyck's), not the words sung: the choir sings this half verse in the Antiochian Church's own Arabic, and no public-domain printing of that wording has been found."
+          "text": "اعترفوا لإله السماء،",
+          "translit": "I'tarifu li-ilahi s-sama',",
+          "en": "Give thanks to the God of heaven;"
         },
         {
           "text": "الليلويا.",
@@ -286,12 +269,10 @@
         {
           "text": "الليلويا.",
           "translit": "Alliluia.",
-          "en": "Alleluia.",
-          "unsure": "Sung long, with a breath halfway (at 4:06.5): perhaps a second Alliluia. One line holds both until a listener who knows the chant confirms it.",
-          "hidden": "Sung long, with a breath halfway, perhaps as a second Alliluia; not shown until a listener who knows the chant confirms it."
+          "en": "Alleluia."
         }
       ],
-      "wordsSource": "The choir sings ten verses (1 to 6 and 23 to 26), each half followed by Alliluia. Shown: the first verse and its refrain, as the owner took them down beside the recording, in Latin letters, set here in Arabic letters, and as a speech model hears them word for word (Whisper large-v3, 2026-11-11), and the Alliluia after each half. Not shown: the first halves of the other nine verses, which the choir sings in the Antiochian Church's own Arabic, a wording no public-domain printing has been found to give, and the last Alliluia, sung long. The transliteration is ours.",
+      "wordsSource": "The choir sings ten verses (1 to 6 and 23 to 26), each half followed by Alliluia, in the Antiochian Church's own Arabic. The first verse and its refrain are as the owner took them down beside the recording; the other halves are as a speech model hears them sung, line by line (Whisper large-v3, 2026-11-11 and 2026-11-29). No printed text of this wording is known to us. The transliteration is ours.",
       "translation": {
         "kind": "public-domain",
         "title": "Brenton's English of the Septuagint (1851), verse for verse"
@@ -351,9 +332,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him who alone has wrought great wonders:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him who alone hath wrought great wonders:"
         },
         {
           "text": "Alleluia."
@@ -365,9 +344,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him who made the heavens by understanding;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him that made the heavens with understanding;"
         },
         {
           "text": "Alleluia."
@@ -379,9 +356,8 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him who established the earth on the waters;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him that established the earth upon the waters;",
+          "unsure": "A speech model heard of the sea after waters, faintly (Whisper large-v3, 2026-11-29: sea at 0.36); left out until a listener settles it."
         },
         {
           "text": "Alleluia."
@@ -393,9 +369,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him who alone made great lights;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him who alone hath made great lights;"
         },
         {
           "text": "Alleluia."
@@ -407,9 +381,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "the sun to rule the day:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "the sun for dominion of the day:"
         },
         {
           "text": "Alleluia."
@@ -421,9 +393,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "The moon and the stars to rule the night;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "The moon and the stars for dominion of the night;"
         },
         {
           "text": "Alleluia."
@@ -435,9 +405,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him that smote Egypt in their firstborn:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him that smote Egypt with their firstborn:"
         },
         {
           "text": "Alleluia."
@@ -449,9 +417,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "And brought Israel out of the midst of them;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "And led forth Israel out of the midst of them;"
         },
         {
           "text": "Alleluia."
@@ -463,9 +429,8 @@
           "text": "Alleluia."
         },
         {
-          "text": "with a strong hand, and a high arm:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "with a strong and a lofty arm:",
+          "unsure": "Heard twice without hand (Whisper large-v3, 2026-11-11 and 2026-11-29); handed the word, the model gave it 0.21. A listener may hear with a strong hand."
         },
         {
           "text": "Alleluia."
@@ -477,9 +442,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "To him which divided the Red sea into parts:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "To him that divided the Red Sea into parts:"
         },
         {
           "text": "Alleluia."
@@ -563,9 +526,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "And Og the king of Bashan:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "And Og, king of the land of Bashan:"
         },
         {
           "text": "Alleluia."
@@ -601,9 +562,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "because in our affliction the Lord remembered us;",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "for in our humiliation the Lord remembered us;"
         },
         {
           "text": "Alleluia."
@@ -627,9 +586,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "Who giveth food to all flesh:",
-          "nearest": true,
-          "hidden": "The nearest public-domain wording, not the words sung: the choir sings this half verse from a modern psalter, and no public-domain printing has its words (docs/chants/psalm-135-english.md)."
+          "text": "He that giveth food to all flesh:"
         },
         {
           "text": "Alleluia."
@@ -641,8 +598,7 @@
           "text": "Alleluia."
         },
         {
-          "text": "O give thanks unto the God of heaven:",
-          "hidden": "The choir sings \"O give thanks unto the Lord of heaven\" (heard by a speech model, Whisper large-v3, 2026-11-11), and no public-domain printing has that wording; the King James line has \"God of heaven\"."
+          "text": "O give thanks unto the Lord of heaven:"
         },
         {
           "text": "Alleluia."
@@ -654,7 +610,7 @@
           "text": "Alleluia."
         }
       ],
-      "wordsSource": "The words the choir sings, each line printed verbatim from a public-domain English psalter: the King James Version (1611), which has the choir's “O give thanks unto the Lord” and its refrain “for his mercy endureth for ever”, and where the King James words differ from the singing, the same line in Brenton's Septuagint (1851), Thomson's Septuagint (1808) or the American Standard Version (1901). The choir sings a modern psalter whose wording is not copied, so where no public-domain printing has a first half as it is sung, that line is not shown: fourteen of the twenty-six. After each half, the Alleluia the choir sings, the psalm's own first word in Brenton. Every line was checked against the singing by a speech model (Whisper large-v3, 2026-11-11)."
+      "wordsSource": "The words the choir sings. Where a public-domain English psalter has a line as it is sung, it is printed from it: the King James Version (1611), which has the choir's “O give thanks unto the Lord” and its refrain “for his mercy endureth for ever”, or else Brenton's Septuagint (1851), Thomson's Septuagint (1808) or the American Standard Version (1901). The choir sings a modern psalter, and fourteen first halves are in its own words, as a speech model hears them sung (Whisper large-v3, 2026-11-11 and 2026-11-29). After each half, the Alleluia the choir sings, the psalm's own first word in Brenton."
     },
     {
       "id": "el",
@@ -756,8 +712,7 @@
         {
           "text": "Τῷ ποιήσαντι τοὺς οὐρανοὺς ἐν συνέσει,",
           "translit": "To piisanti tous ouranous en synesi,",
-          "en": "To him who made the heavens by understanding;",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "To him who made the heavens by understanding;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -817,8 +772,7 @@
         {
           "text": "Τὸν ἥλιον εἰς ἐξουσίαν τῆς ἡμέρας,",
           "translit": "Ton ilion is exousian tis imeras,",
-          "en": "The sun to rule by day;",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "The sun to rule by day;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -838,8 +792,7 @@
         {
           "text": "Τὴν σελήνην καὶ τοὺς ἀστέρας εἰς ἐξουσίαν τῆς νυκτός,",
           "translit": "Tin selinin ke tous asteras is exousian tis nyktos,",
-          "en": "The moon and the stars to rule the night;",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "The moon and the stars to rule the night;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -859,8 +812,7 @@
         {
           "text": "Τῷ πατάξαντι Αἴγυπτον σὺν τοῖς πρωτοτόκοις αὐτῶν,",
           "translit": "To pataxanti Egypton syn tis prototokis afton,",
-          "en": "To him who smote Egypt with their first-born;",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "To him who smote Egypt with their first-born;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -880,8 +832,7 @@
         {
           "text": "Καὶ ἐξαγαγόντι τὸν Ἰσραὴλ ἐκ μέσου αὐτῶν,",
           "translit": "Ke exagagonti ton Israil ek mesou afton,",
-          "en": "And brought Israel out of the midst of them;",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "And brought Israel out of the midst of them;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -921,8 +872,7 @@
         {
           "text": "Τῷ καταδιελόντι τὴν ἐρυθρὰν θάλασσαν εἰς διαιρέσεις,",
           "translit": "To katadielonti tin erythran thalassan is dieresis,",
-          "en": "To him who divided the Red Sea into parts:",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "To him who divided the Red Sea into parts:"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -982,8 +932,7 @@
         {
           "text": "Τῷ διαγαγόντι τὸν λαὸν αὐτοῦ ἐν τῇ ἐρήμῳ,",
           "translit": "To diagagonti ton laon aftou en ti erimo,",
-          "en": "To him who led his people through the wilderness:",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "To him who led his people through the wilderness:"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -1083,8 +1032,7 @@
         {
           "text": "Καὶ δόντι τὴν γῆν αὐτῶν κληρονομίαν,",
           "translit": "Ke donti tin gin afton klironomian,",
-          "en": "and gave their land for an inheritance:",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "and gave their land for an inheritance:"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -1104,8 +1052,7 @@
         {
           "text": "κληρονομίαν Ἰσραὴλ δούλῳ αὐτοῦ,",
           "translit": "klironomian Israil doulo aftou,",
-          "en": "even an inheritance to Israel his servant:",
-          "hidden": "Not confirmed in the singing: a speech model (Whisper large-v3, 2026-11-11) could not hear this half verse, on its own, with its verse or in the whole recording, and no listener has confirmed it."
+          "en": "even an inheritance to Israel his servant:"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -1165,8 +1112,7 @@
         {
           "text": "Ὁ διδοὺς τροφὴν πάσῃ σαρκὶ,",
           "translit": "O didous trofin pasi sarki,",
-          "en": "Who gives food to all flesh;",
-          "hidden": "Heard only in part by a speech model (Whisper large-v3, 2026-11-11), not enough to confirm its words, and no listener has confirmed them."
+          "en": "Who gives food to all flesh;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -1186,8 +1132,7 @@
         {
           "text": "Ἐξομολογεῖσθε τῷ Θεῷ τοῦ οὐρανοῦ,",
           "translit": "Exomologiste to Theo tou ouranou,",
-          "en": "Give thanks to the God of heaven;",
-          "hidden": "Heard only in part by a speech model (Whisper large-v3, 2026-11-11), not enough to confirm its words, and no listener has confirmed them."
+          "en": "Give thanks to the God of heaven;"
         },
         {
           "text": "Ἀλληλούϊα.",
@@ -1205,7 +1150,7 @@
           "en": "Alleluia."
         }
       ],
-      "wordsSource": "Brenton's Greek of the Septuagint (1851), as eBible.org transcribes it: the whole psalm, each verse in two halves, and after each half the Alleluia the choir sings, Ἀλληλούϊα as the same edition writes it at the head of this psalm. The owner's note beside the recording takes down its first four verses as sung. A speech model heard the recording verse by verse (Whisper large-v3, 2026-11-11): fifteen first halves in Brenton's words, and the refrain and the Alleluia throughout. The other eleven first halves it could not hear clearly enough, so they are not shown until a listener who knows the chant confirms them. Each line is timed to the recording. The transliteration is ours.",
+      "wordsSource": "Brenton's Greek of the Septuagint (1851), as eBible.org transcribes it: the whole psalm, each verse in two halves, and after each half the Alleluia the choir sings, Ἀλληλούϊα as the same edition writes it at the head of this psalm. The owner's note beside the recording takes down its first four verses as sung. A speech model heard the recording verse by verse (Whisper large-v3, 2026-11-11 and 2026-11-29): the choir sings Brenton's words, though in eleven first halves the long notes let it catch only some of them. Each line is timed to the recording. The transliteration is ours.",
       "translation": {
         "kind": "public-domain",
         "title": "Brenton's English of the Septuagint (1851), line for line"
@@ -1548,10 +1493,8 @@
           "en": "Alleluia."
         },
         {
-          "text": "I dade zemlju njihovu u dostojanje;",
-          "en": "and gave their land for an inheritance:",
-          "nearest": true,
-          "hidden": "Daničić's u dostojanje, not the words sung: the singer sings u nasleđe here (and sluzi svojemu in verse 22), and no public-domain printing of that wording has been found."
+          "text": "I dade zemlju njihovu u nasleđe;",
+          "en": "and gave their land for an inheritance:"
         },
         {
           "text": "Aliluja.",
@@ -1566,10 +1509,8 @@
           "en": "Alleluia."
         },
         {
-          "text": "U dostojanje Izrailju, sluzi svom;",
-          "en": "even an inheritance to Israel his servant:",
-          "nearest": true,
-          "hidden": "Daničić's u dostojanje, not the words sung: the singer sings u nasleđe here (and sluzi svojemu in verse 22), and no public-domain printing of that wording has been found."
+          "text": "U nasleđe Izrailju, sluzi svojemu;",
+          "en": "even an inheritance to Israel his servant:"
         },
         {
           "text": "Aliluja.",
@@ -1584,9 +1525,8 @@
           "en": "Alleluia."
         },
         {
-          "text": "Koji nas se opomenu u poniženju našem;",
-          "en": "For the Lord remembered us in our low estate;",
-          "hidden": "The singer sings koji nas se seti (heard by a speech model, Whisper large-v3, 2026-11-11), where Daničić has koji nas se opomenu, and no public-domain printing has the words sung."
+          "text": "Koji nas se seti u poniženju našem;",
+          "en": "For the Lord remembered us in our low estate;"
         },
         {
           "text": "Aliluja.",
@@ -1617,9 +1557,8 @@
           "en": "Alleluia."
         },
         {
-          "text": "Koji daje hranu svakom telu;",
-          "en": "Who gives food to all flesh;",
-          "hidden": "The singer sings svakomu telu (heard twice by a speech model, Whisper large-v3, 2026-11-11), where Daničić has svakom telu, and no public-domain printing has the words sung."
+          "text": "Koji daje hranu svakomu telu;",
+          "en": "Who gives food to all flesh;"
         },
         {
           "text": "Aliluja.",
@@ -1650,7 +1589,7 @@
           "en": "Alleluia."
         }
       ],
-      "wordsSource": "Daničić's Serbian (the Karadžić and Daničić Bible, 1868), the whole psalm as eBible.org has it, in Latin letters, and after each half the Aliluja the singer sings, spelt as Daničić spells it at the head and foot of the psalm before (Psalm 135 in his count). A speech model heard the recording whole (Whisper large-v3, 2026-11-11): the singer follows Daničić's words in every verse but four first halves, sung u nasleđe in verses 21 and 22, koji nas se seti in verse 23 and svakomu telu in verse 25; those four lines are not shown, since no public-domain printing has the words sung. Each line is timed to the recording.",
+      "wordsSource": "Daničić's Serbian (the Karadžić and Daničić Bible, 1868), the whole psalm as eBible.org has it, in Latin letters, and after each half the Aliluja the singer sings, spelt as Daničić spells it at the head and foot of the psalm before (Psalm 135 in his count). A speech model heard the recording whole (Whisper large-v3, 2026-11-11 and 2026-11-29): the singer follows Daničić's words in every verse but four first halves, shown as sung: u nasleđe in verses 21 and 22 (with sluzi svojemu), koji nas se seti in verse 23 and svakomu telu in verse 25. Each line is timed to the recording.",
       "translation": {
         "kind": "public-domain",
         "title": "Brenton's English of the Septuagint (1851), line for line"

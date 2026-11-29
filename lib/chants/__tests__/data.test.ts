@@ -273,12 +273,19 @@ describe("each version of a chant", () => {
     }
   });
 
-  it("sings Psalm 135's English as the choir does, every line verbatim from a public-domain printing", () => {
+  it("sings Psalm 135's English as the choir does: a public-domain printing's words where it sings them, its own where not", () => {
     // The owner, 2026-10-31: "give thanks unto the Lord. You can't copyright
-    // those words." The choir sings a modern psalter; each line here is the
-    // King James's, or where its wording differs from the singing, the
-    // nearest line of another public-domain printing, word for word
-    // (docs/chants/psalm-135-english.md). Never the choir's own psalter.
+    // those words." The choir sings a modern psalter; each line was the King
+    // James's, or where its wording differs from the singing, the nearest
+    // line of another public-domain printing, word for word
+    // (docs/chants/psalm-135-english.md). From his word of 2026-11-29 ("just
+    // use it 1-to-1"), the fourteen first halves no printing has as sung are
+    // the choir's own words as heard, line for line as the record has them
+    // (docs/chants/lyrics-check.md, "Every line shown").
+    const record = fs.readFileSync(path.join(ROOT, "docs/chants/lyrics-check.md"), "utf8");
+    const part = record.slice(record.indexOf("(`psalm-135/en`)", record.indexOf("## Every line shown")));
+    const sung = new Map([...part.slice(0, part.indexOf("\n### ") > 0 ? part.indexOf("\n### ") : undefined).matchAll(/^\| (\d+) \| ([^|]+?) \|/gm)].map((m) => [Number(m[1]) - 1, m[2].trim()]));
+    expect(sung.size).toBe(14);
     const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "lib/chants/__tests__/fixtures/psalm-135-en-printings.json"), "utf8")) as {
       printings: Record<string, { halves: string[]; refrain?: string }>;
     };
@@ -290,11 +297,13 @@ describe("each version of a chant", () => {
       const verse = Math.floor(i / 4);
       if (i % 2 === 1) expect(line.text, `line ${i + 1}`).toBe("Alleluia.");
       else if (i % 4 === 2) expect(line.text, `line ${i + 1}`).toBe(fixture.printings.kjv.refrain);
+      else if (sung.has(i)) expect(line.text, `line ${i + 1}`).toBe(sung.get(i));
       else expect(printings.some((p) => p.halves[verse] === line.text), `line ${i + 1}: "${line.text}" is in no printing of verse ${verse + 1}`).toBe(true);
     });
-    // The King James is the base: the choir's first verse, its refrain and its last verse are its words.
+    // The King James is the base: the choir's first verse and its refrain are its words; its last
+    // verse the choir sings as "the Lord of heaven", where the King James has "the God of heaven".
     expect(en.lines[0].text).toBe(fixture.printings.kjv.halves[0]);
-    expect(en.lines[100].text).toBe(fixture.printings.kjv.halves[25]);
+    expect(en.lines[100].text).toBe("O give thanks unto the Lord of heaven:");
     // The fixture holds Brenton as Purify's Bible has it.
     const brenton135 = (JSON.parse(fs.readFileSync(path.join(ROOT, "data", "bible", "psalms", "135.json"), "utf8")) as { verses: { text: string }[] }).verses
       .map((x) => x.text)
@@ -340,49 +349,30 @@ describe("each version of a chant", () => {
     }
   });
 
-  it("marks every line that is the nearest public-domain wording rather than the words sung (note 78)", () => {
-    // The owner wants the words one to one with the singing. Where they are
-    // free to copy they are the words sung; where a choir sings a wording
-    // still under copyright, or one no public-domain printing has, the line
-    // is the nearest public-domain wording, and the data says so.
-    const nearest = (slug: string, id: string) =>
-      allChants()
-        .find((c) => c.slug === slug)!
-        .variants.find((v) => v.id === id)!
-        .lines.flatMap((l, i) => (l.nearest ? [i] : []));
-    // Psalm 135 in English: the thirteen first halves no public-domain
-    // printing has as the choir sings them (docs/chants/psalm-135-english.md).
-    expect(nearest("psalm-135", "en")).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 20, 23, 25].map((v) => (v - 1) * 4));
-    // The Arabic: Van Dyck's first halves where the choir sings the Antiochian Arabic.
-    expect(nearest("psalm-135", "ar")).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => k * 4));
-    // The Serbian: Daničić's u dostojanje, where the singer sings otherwise.
-    expect(nearest("psalm-135", "sr")).toEqual([80, 84]);
-    expect(nearest("psalm-135", "el")).toEqual([]);
-    // The Paschal Canon: every hymn Hapgood's (1906); the recording sings a translation of our own time.
-    const canon = allChants().find((c) => c.slug === "paschal-canon")!.variants[0];
-    expect(nearest("paschal-canon", "en")).toHaveLength(canon.lines.length);
-    // A song of our own time has no printing to be nearer to.
-    for (const v of allChants().find((c) => c.slug === "prayer-rope-anthem")!.variants) expect(nearest("prayer-rope-anthem", v.id)).toEqual([]);
+  it("marks no line as the nearest public-domain wording: every line is the words sung (2.0)", () => {
+    // Note 78 (2026-10-31, "I want the lyrics to be 1:1 with what's being said in the audio")
+    // marked each line that was the nearest public-domain wording where a choir sings another,
+    // and build 93 hid them. His word of 2026-11-29 ("Approve all of them and just use it 1-to-1")
+    // puts the words sung in their place, so no line is marked any more.
+    for (const { v, id } of versions) expect(v.lines.flatMap((l, i) => (l.nearest ? [i] : [])), id).toEqual([]);
   });
 
-  it("sings the Arabic Psalm 135 whole: ten verses, each half with its Alliluia, the halves it lacks as sung from Van Dyck (note 78)", () => {
+  it("sings the Arabic Psalm 135 whole: ten verses, each half with its Alliluia, every half in the choir's own words (2.0)", () => {
     // Through build 86 it showed the first verse only and lit nothing after
-    // it. The choir sings verses 1 to 6 and 23 to 26.
-    const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "lib/chants/__tests__/fixtures/psalm-136-van-dyck.json"), "utf8")) as {
-      verses: Record<string, string>;
-    };
+    // it. The choir sings verses 1 to 6 and 23 to 26, in the Antiochian
+    // Church's Arabic: from note 78 the halves after the first were Van
+    // Dyck's, the nearest public-domain wording, and from build 93 hidden;
+    // from his word of 2026-11-29 they are the words the choir sings, as
+    // heard (Whisper large-v3, twice), each "I'tarifu" where Van Dyck has
+    // "Ihmadu".
     const ar = allChants().find((c) => c.slug === "psalm-135")!.variants.find((v) => v.id === "ar")!;
     expect(ar.lines).toHaveLength(40);
     const sungRefrain = ar.lines[2].text;
     ar.lines.forEach((line, i) => {
       if (i % 4 === 2) expect(line.text, `line ${i + 1}`).toBe(sungRefrain);
-      if (i % 4 === 0 && i > 0) {
-        // Verbatim the first half of a verse of Van Dyck's, up to its comma.
-        const verse = [2, 3, 4, 5, 6, 23, 24, 25, 26][i / 4 - 1];
-        expect(fixture.verses[verse].startsWith(line.text), `line ${i + 1}: verse ${verse}`).toBe(true);
-        expect(line.nearest, `line ${i + 1}`).toBe(true);
-      }
+      if (i % 4 === 0) expect(line.nearest, `line ${i + 1}`).toBeUndefined();
     });
+    expect(ar.lines.filter((l, i) => i % 4 === 0 && l.text.startsWith("اعترفوا")).length).toBe(4);
     // Every line is timed, the singing followed to its end.
     const t = JSON.parse(fs.readFileSync(inData(ar.timing!), "utf8")) as { lines: { at: number; end: number }[]; durationSec: number };
     expect(t.lines).toHaveLength(40);
@@ -409,8 +399,11 @@ describe("each version of a chant", () => {
         .find((c) => c.slug === slug)!
         .variants.find((v) => v.id === id)!
         .lines.flatMap((l, i) => (l.unsure ? [i] : []));
-    expect(unsure("prayer-rope-anthem", "ar")).toEqual(expect.arrayContaining([0, 1, 9, 12, 15, 16]));
-    expect(unsure("psalm-117", "ar")).toEqual(expect.arrayContaining([17, 29]));
+    // His word of 2026-11-29 shows them all; these still want a listener (docs/chants/lyrics-check.md).
+    expect(unsure("prayer-rope-anthem", "ar")).toEqual([0, 1, 6, 13]);
+    expect(unsure("psalm-117", "ar")).toEqual([17, 23, 29, 41]);
+    expect(unsure("psalm-135", "en")).toEqual([20, 44]);
+    expect(unsure("psalm-135", "ar")).toEqual([16]);
     for (const { v, id } of versions) {
       for (const l of v.lines) {
         if (l.unsure) expect(l.unsure.length, `${id}: "${l.text}"`).toBeGreaterThan(20);

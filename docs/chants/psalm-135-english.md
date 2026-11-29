@@ -1,5 +1,7 @@
 # Psalm 135 in English: where each line comes from
 
+> **2.0, 2026-11-29:** on his word ("Approve all of them and just use it 1-to-1"), the fourteen first halves below that no public-domain printing has as sung are shown in the choir's own words, as a speech model hears them (`docs/chants/lyrics-check.md`, "Every line shown"). This record of the printings stays as it was made.
+
 The English version of Psalm 135 (`data/chants/psalm-135.json`, version `en`, Eikona's
 recording) shows the words the choir sings, as nearly as public-domain printings allow.
 The owner's word of 2026-10-31: "give thanks unto the Lord. You can't copyright those
