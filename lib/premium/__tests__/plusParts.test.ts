@@ -98,7 +98,8 @@ describe("the parts of Plus, each shown as it looks", () => {
     const sheet = code("components/billing/UpgradeModal.tsx");
     expect(sheet).toContain("const ledBy = rowLeads(feature, { desktopApp });");
     expect(sheet).toMatch(
-      /\{ledBy \? \(\s*<PlusFeatureRows lead=\{feature\} onTry=\{tryer\.start\} className="mt-4" \/>\s*\) : \(\s*<PlusParts onTry=\{tryer\.start\} className="mt-4" \/>\s*\)\}/,
+      // (2.0: the computer's wide paywall sets them a little higher in their column, lg:mt-1.)
+      /\{ledBy \? \(\s*<PlusFeatureRows lead=\{feature\} onTry=\{tryer\.start\} className="mt-4 lg:mt-1" \/>\s*\) : \(\s*<PlusParts onTry=\{tryer\.start\} className="mt-4 lg:mt-1" \/>\s*\)\}/,
     );
     // The old rows ask the same question, so the two can never disagree on what leads.
     expect(code("components/billing/KeptPaywall.tsx")).toContain("const ledBy = rowLeads(lead, { desktopApp });");
