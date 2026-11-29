@@ -34,7 +34,14 @@ type Card = { id: string; href: string; title: string; description?: string; min
 
 const SLOTS = 4;
 
-export function PrayNow({ variant }: { variant: "desktop" | "mobile" }) {
+export function PrayNow({
+  variant,
+  leaveOut = [],
+}: {
+  variant: "desktop" | "mobile";
+  /** Rules that stand in their own place on the page, so this list never names them again (2.0, each thing once). */
+  leaveOut?: readonly string[];
+}) {
   const { t, tn } = useTranslate();
   const mounted = useMounted();
   const today = useToday();
@@ -68,7 +75,7 @@ export function PrayNow({ variant }: { variant: "desktop" | "mobile" }) {
   };
 
   const cards: Card[] = [];
-  const last = recents[0];
+  const last = recents.find((r) => !leaveOut.includes(r.id));
   if (last) {
     const meta = getRuleMeta(last.id);
     cards.push({
@@ -85,7 +92,7 @@ export function PrayNow({ variant }: { variant: "desktop" | "mobile" }) {
     season: seasonFor(today),
     isFast: fastApplies && isFastDay(today, style),
     max: SLOTS - cards.length,
-    exclude: new Set(cards.map((c) => c.id)),
+    exclude: new Set([...cards.map((c) => c.id), ...leaveOut]),
   })) {
     cards.push({
       id: r.id,

@@ -83,10 +83,24 @@ const AKATHIST_KEY = "prayers.akathist.theotokos.title";
 
 type Open = { at: number | null; snap: number | null };
 
-export function PrayerBookContents({ hourNow }: { hourNow: HourSlug | null }) {
+export function PrayerBookContents({
+  hourNow,
+  leaveOut = [],
+}: {
+  hourNow: HourSlug | null;
+  /**
+   * What stands in its own place on the page, so the book does not name it
+   * again (2.0, each thing once; the computer's Prayers): a prayer by its
+   * rule's id, or the Hours and the Akathists by "hours" and "akathists".
+   */
+  leaveOut?: readonly string[];
+}) {
   const { t, tn } = useTranslate();
   const id = useId();
-  const chapters = prayerBook();
+  // A line's key for leaveOut: a prayer by its rule's id, the Hours and the Akathists by their kind.
+  const keep = (line: ReturnType<typeof prayerBook>[number]["lines"][number]) =>
+    !leaveOut.includes(line.kind === "prayer" ? line.rule.id : line.kind);
+  const chapters = prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }));
   const [open, setOpen] = useState<Open>({ at: FIRST_OPEN, snap: null });
   const book = useRef<HTMLDivElement | null>(null);
   /** The chapter just tapped and where it stood, so it stays under the finger. */

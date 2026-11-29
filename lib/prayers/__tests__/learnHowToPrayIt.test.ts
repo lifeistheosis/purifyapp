@@ -36,7 +36,7 @@ describe("Learn how to pray it", () => {
   }
 
   it("stands alone in its pill, no glyph typed beside it, on a phone and on a computer", () => {
-    for (const rel of ["components/mobile/PrayersMobile.tsx", "app/(app)/prayers/page.tsx"]) {
+    for (const rel of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) {
       const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
       const at = code.indexOf('<T k="ui.learnHowToPrayIt" />');
       expect(at, rel).toBeGreaterThan(-1);
