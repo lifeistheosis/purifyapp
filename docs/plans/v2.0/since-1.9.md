@@ -7,6 +7,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 ## Fixes
 
 - **"Listen on the Verse of the Day plays only the words the card shows."** A long verse shown in part played whole (his word, 2026-11-28). `9ccf5a90`, `55031420`. Waits for the store builds.
+- **"On a computer, the tour moves smoothly."** The quiet over the page darkens it, where it greyed it: the grey was drawn again over the whole screen on every frame of a move (his word, 2026-11-29: "the take the tour system is laggy on pc"). Through the seven stops of 1.9 at 1402 by 886: 135 frames over 25ms before, 45 after; phones keep the grey. `lib/whatsNew/__tests__/tourCalm.test.ts`. Website: at his yes on the look (before and after sent).
+- **"Today at the foot of every page opens the Today screen."** It opened the calendar (his word, 2026-11-29: "the today button sends you to the calendar rather then the today screen"). `lib/nav/__tests__/footerToday.test.ts`. Website: with the next push. purifyapp.net/today as an address was left alone at his word ("lets not do this maybe"); it can be added to the website alone, without touching the apps, if he wants it.
 
 ## Saints
 
@@ -29,6 +31,7 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 - **"On a computer, the Reader's panel scrolls, and every window opens smoothly."** (his words the same day: "make the reader scrollable", and "everytime something like this window pops up its laggy": a centred window no longer blurs the whole page behind it; measured 60 frames a second and a worst frame of 17ms, from about 40 and 67ms). Website: live with the above.
 
 - **"Edit your campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."** Also on a computer, where the campaign's ••• menu was missing. Edits after a moderator's read stay up, and the moderators are told (his word, 2026-11-28). Website: on the main web from `5abe8e6a` (2026-11-29, his "yes", with "ensure it doesnt interfere with already existing mobile builds (crucial rule)"; the way back is `a43e26d4`). Read against the store builds' own code first: they read campaign answers without strict checks, so `banner` and `editable` are ignored there, and their change sheet still saves its words (a renamed title is refused). The apps: with their next batch. Photos: after his P1 to P3.
+- **"Add one of your prayer campaigns to your post, and readers open it from the feed."** Only a campaign you started that every reader can open, and never into a circle's thread; the card goes when the campaign is held or taken down, and the post stays (his word, 2026-11-29: "allow a user to attach their prayer campaign into their own community post"). `900cda26`, `801b84ba`. Gated on `supabase/migrations/20261129005240_post_attached_campaign.sql`, which waits for his yes on the SQL; until it runs the route refuses an attachment plainly (`campaign_attach_not_ready`) and every post reads as before. Website: after the SQL. The apps: with 2.0's batch.
 
 ## Silent: admin and plumbing
 

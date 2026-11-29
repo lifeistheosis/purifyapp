@@ -5084,6 +5084,42 @@ html[data-tour-room] {
  opacity: 0;
  transition: opacity 240ms var(--ease-house);
 }
+/* On a computer the quiet only darkens, as it does where a web view cannot
+   grey (above), and the night lifts away without a blur. A layer that greys
+   what is behind it is drawn again on every frame the page or the light
+   moves, over the whole of a large screen; on a computer that was the tour's
+   lag (his word, 2026-11-29: "the take the tour system is laggy on pc").
+   Timed through the seven stops of 1.9 at 1402 by 886: 135 frames over 25ms
+   with the grey, 47 with the dark (scratchpad tour-lag2.mjs, 2026-11-29).
+   Phones keep the grey. lib/whatsNew/__tests__/tourCalm.test.ts holds it. */
+@media (hover: hover) and (pointer: fine) {
+ .tour-hush[data-shown] .tour-hush-veil {
+  background: rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation-name: tour-hush-dark;
+ }
+ .tour-root[data-exiting] .tour-hush-veil {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color 240ms var(--ease-house);
+ }
+ .tour-night[data-leaving] > * {
+  animation-name: tour-lift-clear;
+ }
+}
+@keyframes tour-hush-dark {
+ from {
+  background-color: rgb(0 0 0 / 0);
+ }
+}
+@keyframes tour-lift-clear {
+ to {
+  opacity: 0;
+  transform: translateY(-14px);
+ }
+}
 
 /* The buttons. The way on is the lit one: white with a soft white glow. */
 .tour-primary,

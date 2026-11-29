@@ -51,7 +51,9 @@ export function Footer() {
   {
    heading: t("footer.calendar"),
    links: [
-    { label: t("nav.today"), href: "/calendar" },
+    // Today is the Today screen, as the bar's Today is (his word, 2026-11-29: "the today button sends
+    // you to the calendar rather then the today screen").
+    { label: t("nav.today"), href: "/prayers/today" },
     { label: t("footer.thisMonth"), href: "/calendar" },
     { label: t("calendar.pascha"), href: "/calendar" },
     { label: t("footer.theFasts"), href: "/calendar" },
