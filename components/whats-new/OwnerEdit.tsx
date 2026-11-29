@@ -186,11 +186,11 @@ function NoteForm({ note, onDone }: { note: OwnerNote; onDone: (saved: OwnerNote
       <div className="grid gap-5 sm:grid-cols-3">
         <label className={LABEL}>
           Name
-          <input value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
+          <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
         </label>
         <label className={LABEL}>
           Kind
-          <input value={kind} onChange={(e) => setKind(e.target.value)} className={FIELD} />
+          <input dir="auto" value={kind} onChange={(e) => setKind(e.target.value)} className={FIELD} />
         </label>
         <label className={LABEL}>
           Date
@@ -199,7 +199,7 @@ function NoteForm({ note, onDone }: { note: OwnerNote; onDone: (saved: OwnerNote
       </div>
       <label className={LABEL}>
         Summary
-        <textarea value={blurb} onChange={(e) => setBlurb(e.target.value)} rows={3} className={FIELD} />
+        <textarea dir="auto" value={blurb} onChange={(e) => setBlurb(e.target.value)} rows={3} className={FIELD} />
       </label>
 
       <ol className="space-y-6">
@@ -208,7 +208,7 @@ function NoteForm({ note, onDone }: { note: OwnerNote; onDone: (saved: OwnerNote
             <div className="flex flex-wrap items-end gap-3">
               <label className={`${LABEL} min-w-0 flex-1`}>
                 Line {i + 1}
-                <textarea value={l.text} onChange={(e) => setLine(i, { text: e.target.value })} rows={2} className={FIELD} />
+                <textarea dir="auto" value={l.text} onChange={(e) => setLine(i, { text: e.target.value })} rows={2} className={FIELD} />
               </label>
               <label className={LABEL}>
                 Category
@@ -319,7 +319,7 @@ function LinePictures({ line, onChange }: { line: FormLine; onChange: (patch: Pa
             {pic ? (
               <label className={`${LABEL} mt-2`}>
                 What it shows
-                <input value={pic.alt} onChange={(e) => onChange({ [which]: { ...pic, alt: e.target.value } } as Partial<FormLine>)} className={FIELD} />
+                <input dir="auto" value={pic.alt} onChange={(e) => onChange({ [which]: { ...pic, alt: e.target.value } } as Partial<FormLine>)} className={FIELD} />
               </label>
             ) : null}
             {sending === which ? <p className="mt-1 font-sans text-caption text-paper/70">Sending</p> : null}
