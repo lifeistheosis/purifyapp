@@ -37,13 +37,13 @@
 //     apps: their export does not carry the per-part files a prefetch asks
 //     for (scripts/native-build.mjs leaves them out), and a prefetch that
 //     found none held the next page back by about 30 s on the export.
-//   - The page under a stop cannot be scrolled (lockBodyScroll), but a tap
-//     meant for it is its own (build 93 note 8, tourDom.ts tapEndsTour):
-//     nothing of the tour stands over it, so the tap reaches what it was
-//     meant for, a field taking it and the keyboard with it, and the tour
-//     ends there, as Skip does. On a stop that asks for a try, a tap on the
-//     lit element is the try, and the tour stays. Only the close keeps the
-//     blockers, under its night.
+//   - The page under a stop cannot be scrolled (lockBodyScroll), nor tapped
+//     (2.0, his word of 2026-11-29: "when on the guided update showcase make
+//     it lock click anywhere else other than the buttons"): blockers stand
+//     over everything but the tour's own words, and over the lit element too
+//     unless the stop asks for a try (tourDom.ts tapBlockers), so a tap
+//     anywhere else does nothing and the tour stays. This takes back build 93
+//     note 8, where a tap was let through to the page and ended the tour.
 //   - Escape and Android's back end it, as Skip does. The keyboard stays in
 //     the words (Tab), and the arrow keys move between stops.
 //   - The close's Done goes back to where the tour began.
@@ -84,7 +84,6 @@ import {
   samePage,
   tapBlockers,
   takeIntro,
-  tapEndsTour,
   targetComing,
   type Box,
   type FootPlace,
@@ -274,7 +273,7 @@ export function TourLayer() {
       giveRoom(null);
       releaseIntro();
       // Given back only from the tour's own words or from nothing: a field
-      // the reader tapped on the page, which ended the tour (tapEndsTour),
+      // the reader is in (a try's, the one stop that lets a tap through)
       // keeps the keyboard.
       const back = returnFocusRef.current;
       const now = document.activeElement;
@@ -673,26 +672,6 @@ export function TourLayer() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [leave, next, back]);
 
-  // A tap meant for the page is the page's (build 93 note 8): it goes on to
-  // what it was meant for, untouched, and the tour ends, as Skip does. Heard
-  // as the finger comes down, before the page acts on it.
-  const onAStop = state.phase === "step";
-  useEffect(() => {
-    if (!onAStop) return;
-    function onDown(e: PointerEvent) {
-      const s = getTourState();
-      if (s.phase !== "step") return;
-      const target = e.target instanceof Node ? e.target : null;
-      if (!target) return;
-      const step = tourFor(s.version)?.steps[s.index];
-      const lit = s.found && step ? findTarget(step.target) : null;
-      const inTour = Boolean(rootRef.current?.contains(target));
-      if (tapEndsTour({ inTour, tryIt: Boolean(s.found && step?.tryIt), inLit: Boolean(lit?.contains(target)) })) leave();
-    }
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, [onAStop, leave]);
-
   const steps = tour?.steps ?? [];
   const missing = state.phase === "step" || state.phase === "end" ? state.missing : [];
   const shown = state.phase === "step" ? state.shown : null;
@@ -722,8 +701,12 @@ export function TourLayer() {
   };
   const count = shown !== null ? stepCount(shown, steps.length, missing) : null;
   const stepping = state.phase === "step";
-  // Under the close only: on a stop a tap meant for the page is the page's.
-  const blockers = state.phase === "end" ? tapBlockers(false) : [];
+  // Over every stop, and under the close: a tap anywhere but the tour's own
+  // words meets one and does nothing (his word, 2026-11-29). The lit element is
+  // left open only on a stop that asks for a try, once it is found; while the
+  // tour moves between stops the whole screen is held.
+  const blockers =
+    state.phase === "step" ? tapBlockers(Boolean(found && shownStep?.tryIt)) : state.phase === "end" ? tapBlockers(false) : [];
 
   return createPortal(
     <div

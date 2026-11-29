@@ -16,6 +16,7 @@ import { shopEnabled } from "@/lib/shop/flags";
 import { Close } from "@/components/ui/icons/Close";
 import { Menu } from "@/components/ui/icons/Menu";
 import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
+import { useBibleTabHref } from "@/lib/bible/lastRead";
 
 export function Navbar() {
   const scrolled = useScrolled();
@@ -28,9 +29,12 @@ export function Navbar() {
   const compact = useNavCompact(rowRef);
   useCloseMenuWhenRowReturns(compact, setOpen);
 
-  const navItems = [
+  // The Bible opens straight into the book, as in the header of every other
+  // page (components/nav/siteNav.ts) and the app's tab.
+  const bibleHref = useBibleTabHref();
+  const navItems: { key: string; label: string; href: string; open?: string }[] = [
     { key: "today", label: t("nav.today"), href: "/prayers/today" },
-    { key: "bible", label: t("nav.bible"), href: "/bible" },
+    { key: "bible", label: t("nav.bible"), href: "/bible", open: bibleHref },
     { key: "prayers", label: t("nav.prayers"), href: "/prayers" },
     { key: "saints", label: t("nav.saints"), href: "/saints" },
     { key: "discover", label: t("nav.discover"), href: "/discover" },
@@ -124,7 +128,7 @@ export function Navbar() {
             return (
               <Link
                 key={item.key}
-                href={item.href}
+                href={item.open ?? item.href}
                 className="whitespace-nowrap font-sans text-ui font-medium text-paper/85 hover:text-paper transition-colors duration-150"
               >
                 {item.label}
@@ -191,10 +195,10 @@ export function Navbar() {
                 ? [{ key: "shop", label: t("nav.shop"), href: "/shop" }]
                 : []),
               ...secondary,
-            ].map((it) => (
+            ].map((it: { key: string; label: string; href: string; open?: string }) => (
               <Link
                 key={it.key}
-                href={it.href}
+                href={it.open ?? it.href}
                 onClick={() => setOpen(false)}
                 className="font-sans text-body font-medium text-paper/85 hover:text-paper py-3.5 border-b border-white/5 last:border-0"
               >

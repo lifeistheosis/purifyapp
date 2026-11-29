@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { reportError } from "@/lib/errors/report";
+import { isStaleBuildError, mayReload, reloadKey } from "@/lib/errors/staleBuild";
 
 export default function GlobalError({
   error,
@@ -16,6 +17,30 @@ export default function GlobalError({
   // normally present; if the crash took the provider down too, t()
   // degrades to raw keys, which is acceptable on a crash page.
   const { t } = useTranslate();
+  // A part of the website's code that is no longer there, after a silent drop
+  // (lib/errors/staleBuild.ts): the page is loaded again at once, once, and
+  // the wall is not shown. Decided on the first draw, so the wall never flashes.
+  const [reloading] = useState(() => {
+    if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
+    const key = reloadKey(window.location.pathname);
+    let last: number | null = null;
+    try {
+      const kept = window.sessionStorage.getItem(key);
+      last = kept === null ? null : Number(kept);
+    } catch {
+      /* storage refused: reload, and hold back by nothing */
+    }
+    if (!mayReload(Date.now(), last)) return false;
+    try {
+      window.sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      /* storage refused */
+    }
+    return true;
+  });
+  useEffect(() => {
+    if (reloading) window.location.reload();
+  }, [reloading]);
 
   useEffect(() => {
     // The errors list (admin A10): the screen that failed, once.
@@ -28,6 +53,7 @@ export default function GlobalError({
     }
   }, [error]);
 
+  if (reloading) return <main className="min-h-screen bg-night" aria-busy="true" />;
   return (
     <main className="min-h-screen bg-night flex items-center justify-center px-5 py-16">
       <div className="mx-auto max-w-[640px] w-full text-center">

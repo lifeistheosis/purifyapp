@@ -1,11 +1,14 @@
-// A tap meant for the page is the page's (1.9, build 93 note 8; the owner, in
-// the journal, which the 1.9 tour's first stop lights: "when I click title or
-// anything, so just a quick explanation of how it works ... Honestly, just
-// buggy"). The tour drew blockers round and over the lit thing on every stop,
-// so a tap on the journal's Title met the tour's words and nothing else. What
-// a reader would notice if this broke: a tap on a field under the tour that
-// does nothing, or a field that takes the tap and then loses it, with the
-// keyboard, as the tour goes.
+// A tap while the guided tour shows a stop (2.0, his word of 2026-11-29: "when
+// on the guided update showcase make it lock click anywhere else other than
+// the buttons"). Blockers stand over everything but the tour's own words
+// (Next, Back, Skip), over the lit thing too unless the stop asks for a try,
+// so a tap anywhere else does nothing and the tour stays.
+//
+// This takes back 1.9's rule (build 93 note 8; the owner, in the journal under
+// its stop: "when I click title or anything ... Honestly, just buggy"), where a
+// tap was let through to the page and ended the tour. What a reader would
+// notice if this broke: a tap beside the tour's words that leaves the tour, or
+// opens what is under it.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -13,49 +16,39 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { tourFor } from "@/lib/whatsNew/tour";
-import { tapBlockers, tapEndsTour } from "@/lib/whatsNew/tourDom";
+import { tapBlockers } from "@/lib/whatsNew/tourDom";
 
 const layer = fs.readFileSync(path.join(process.cwd(), "components/whats-new/tour/TourLayer.tsx"), "utf8");
+const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
 
 describe("a tap while the tour shows a stop", () => {
-  it("ends the tour when it was meant for the page, the lit thing too, and not when it is the tour's or a try", () => {
-    // The page round the lit thing, and the lit thing on a stop that only shows it.
-    expect(tapEndsTour({ inTour: false, tryIt: false, inLit: false })).toBe(true);
-    expect(tapEndsTour({ inTour: false, tryIt: false, inLit: true })).toBe(true);
-    // Round the lit thing on a stop that asks for a try: the reader has gone back to the page.
-    expect(tapEndsTour({ inTour: false, tryIt: true, inLit: false })).toBe(true);
-    // The try itself.
-    expect(tapEndsTour({ inTour: false, tryIt: true, inLit: true })).toBe(false);
-    // Next, Back, Skip.
-    expect(tapEndsTour({ inTour: true, tryIt: false, inLit: false })).toBe(false);
+  it("meets a blocker over every stop and under the close, everywhere but the tour's own words", () => {
+    expect(layer).toMatch(
+      /state\.phase === "step" \? tapBlockers\(Boolean\(found && shownStep\?\.tryIt\)\) : state\.phase === "end" \? tapBlockers\(false\) : \[\]/,
+    );
+    expect(layer).toContain('blockers.map((b) => <div key={b.name} aria-hidden className="tour-block"');
+    // The blockers take the tap; the tour's root, which holds them and its words, takes none of its own.
+    expect(css).toMatch(/\.tour-block \{\s*position: absolute;\s*pointer-events: auto;/);
+    expect(css).toMatch(/\.tour-root \{\s*position: fixed;\s*inset: 0;[\s\S]*?pointer-events: none;/);
   });
 
-  it("finds nothing of the tour in its way: no blockers on a stop, only under the close's night", () => {
-    expect(layer).toContain('const blockers = state.phase === "end" ? tapBlockers(false) : [];');
-    expect(layer).not.toMatch(/tapBlockers\(tryIt\)/);
-    // What the close keeps is the whole screen, as before.
+  it("lets nothing through to the page and nothing end the tour but its own words", () => {
+    expect(layer).not.toContain('document.addEventListener("pointerdown"');
+    expect(layer).not.toMatch(/tapEndsTour/);
+  });
+
+  it("holds the whole screen, the lit thing too, unless the stop asks for a try", () => {
     expect(tapBlockers(false).map((b) => b.name)).toEqual(["above", "below", "before", "after", "over"]);
+    expect(tapBlockers(true).map((b) => b.name)).toEqual(["above", "below", "before", "after"]);
   });
 
-  it("is heard as the finger comes down, before the page acts on it, and left to go on to the page", () => {
-    const effect = /useEffect\(\(\) => \{\s*if \(!onAStop\) return;([\s\S]*?)\}, \[onAStop, leave\]\);/.exec(layer)?.[1] ?? "";
-    expect(effect, "the tap's listener").not.toBe("");
-    expect(effect).toContain('document.addEventListener("pointerdown", onDown, true);');
-    expect(effect).toMatch(/if \(tapEndsTour\(\{ inTour, tryIt: Boolean\(s\.found && step\?\.tryIt\), inLit: Boolean\(lit\?\.contains\(target\)\) \}\)\) leave\(\);/);
-    // Never stopped or held back: the page has it as any tap.
-    expect(effect).not.toMatch(/preventDefault|stopPropagation|stopImmediatePropagation/);
-  });
-
-  it("leaves a field the reader tapped with its focus as the tour goes", () => {
+  it("leaves a field the reader is in with its focus as the tour goes", () => {
     expect(layer).toMatch(/const onThePage = now instanceof HTMLElement && now !== document\.body && !root\?\.contains\(now\);\s*if \(back\?\.isConnected && !onThePage\) back\.focus\(\{ preventScroll: true \}\);/);
   });
 
   it("holds on every stop of the 1.9 tour, none of which asks for a try", () => {
     const steps = tourFor("1.9")?.steps ?? [];
     expect(steps.map((s) => s.id)).toEqual(["journal", "verse", "bibles", "plans", "creed", "history"]);
-    for (const s of steps) {
-      expect(s.tryIt, s.id).toBeFalsy();
-      expect(tapEndsTour({ inTour: false, tryIt: Boolean(s.tryIt), inLit: true }), s.id).toBe(true);
-    }
+    for (const s of steps) expect(tapBlockers(Boolean(s.tryIt)).some((b) => b.name === "over"), s.id).toBe(true);
   });
 });
