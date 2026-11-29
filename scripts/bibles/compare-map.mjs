@@ -419,6 +419,18 @@ function placeBible(bible, target, sameEdition) {
         const last = p.ts.length > 1 ? Number(p.ts[p.ts.length - 1].split(":")[1]) : null;
         entries.push(last === null ? [p.v, p.v, tc, first] : [p.v, p.v, tc, first, last]);
       }
+      // Where the words decide (READ_BY_WORDS, below): a place read by hand
+      // replaces the script's, and null leaves the verse unplaced.
+      for (const fix of READ_BY_WORDS) {
+        if (fix.book !== slug || fix.at[0] !== c || !(fix.bibles === "all" || fix.bibles.includes(bible))) continue;
+        const [, first, last = first] = fix.at;
+        for (let v = first; v <= last; v++) {
+          const i = entries.findIndex((e) => e[0] === v);
+          if (i >= 0) entries.splice(i, 1);
+          if (fix.place) entries.push([v, v, fix.place[0], fix.place[1] + (v - first)]);
+        }
+        entries.sort((x, y) => x[0] - y[0]);
+      }
       if (entries.length) chapters[c] = runs(entries);
     });
     // A book most of whose chapters fit poorly is numbered otherwise throughout,
@@ -457,6 +469,38 @@ function runs(entries) {
   }
   return out;
 }
+
+// ---- Places read by their words -----------------------------------------------
+//
+// Where a Bible divides its verses otherwise than Brenton does, the numbering
+// and the lengths can hand a verse of the app a neighbour's place: Compare
+// showed the WEB's Genesis 5:31 and Psalm 13:5 twice, found by the side chat
+// that set the Greek beside the WEB (2026-11-29). Each place below was read in
+// both texts that day, in every Bible it names. A place given here replaces the
+// script's; null leaves the verse unplaced, because the Bible's verses for it
+// lie across a chapter's end, which a run cannot say. at: [the app's chapter,
+// its first verse, its last]; place: [the Bible's chapter, its first verse].
+// lib/bible/__tests__/compareMap.test.ts holds the files to these, and refuses
+// a Bible's verse that two of the app's hold, unless the Bible's one verse
+// holds both of them.
+const KJV_NUMBERED = ["ar-van-dyck", "en-web", "es-reina-valera-1909", "pt-almeida-1911", "sr-danicic-karadzic"];
+const READ_BY_WORDS = [
+  // Brenton's 3:1 opens with "And the two were naked", the others' 2:25.
+  { bibles: ["ar-van-dyck", "grc-lxx-patriarchal", "he-wlc"], book: "genesis", at: [3, 1], place: null },
+  // Brenton's 6:1 opens with "And Noe was five hundred years old", the others' 5:32.
+  { bibles: "all", book: "genesis", at: [6, 1], place: null },
+  // Brenton's Psalm 12 is these Bibles' 13 verse for verse: its 6, "I will sing to the Lord", their 13:6.
+  { bibles: KJV_NUMBERED, book: "psalms", at: [12, 6], place: [13, 6] },
+  // The Patriarchal's Psalm 12 joins the title to its first verse, as Brenton does: verse for verse.
+  { bibles: ["grc-lxx-patriarchal"], book: "psalms", at: [12, 1, 6], place: [12, 1] },
+  // Brenton's 20:42 ends "And David arose and departed", the Hebrew's and the Patriarchal's 21:1.
+  { bibles: ["grc-lxx-patriarchal", "he-wlc"], book: "1-samuel", at: [20, 42], place: null },
+  // Brenton's Isaiah 64:1, "If thou wouldest open the heaven", is the English numbering's 64:1,
+  // the end of the Hebrew's 63:19, and in the Patriarchal the end of its 63:19, whose 64:2 is Brenton's 64:3.
+  { bibles: [...KJV_NUMBERED, "ru-synodal"], book: "isaiah", at: [64, 1], place: [64, 1] },
+  { bibles: ["he-wlc"], book: "isaiah", at: [64, 1], place: null },
+  { bibles: ["grc-lxx-patriarchal"], book: "isaiah", at: [64, 3], place: [64, 2] },
+];
 
 // ---- The files ------------------------------------------------------------------
 

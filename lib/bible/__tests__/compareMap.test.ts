@@ -153,4 +153,53 @@ describe("the verse maps for Compare", () => {
       }
     }
   });
+
+  // Found by the side chat that set the Greek beside the WEB (2026-11-29): the WEB's
+  // Genesis 5:31 and Psalm 13:5 stood twice in Compare, and the same turns of the
+  // numbering in the other Bibles. The script's READ_BY_WORDS sets each, read in both texts.
+  it("give no verse of a Bible to two of the app's, but where that one verse holds both", () => {
+    // The Hebrew's Psalm 13:6 is "But I trust in your loving kindness ... I will sing to the LORD": Brenton's 12:5 and 12:6.
+    const oneHoldsBoth = new Set(["he-wlc psalms 13:6"]);
+    for (const { id } of [...(BIBLES as { id: string }[]), { id: "he-wlc" }]) {
+      for (const [book, chapters] of Object.entries(read(id).books)) {
+        const holder = new Map<string, string>();
+        for (const [c, runs] of Object.entries(chapters))
+          for (const r of runs)
+            for (let v = r[0]; v <= r[1]; v++) {
+              const at = r.length === 5 ? [r[3], r[4]] : [r[3] + (v - r[0]), r[3] + (v - r[0])];
+              for (let w = at[0]; w <= at[1]; w++) {
+                const key = `${id} ${book} ${r[2]}:${w}`;
+                if (holder.has(key) && !oneHoldsBoth.has(key)) expect.fail(`${key}: the app's ${holder.get(key)} and ${c}:${v}`);
+                holder.set(key, `${c}:${v}`);
+              }
+            }
+      }
+    }
+  });
+
+  it("place the turns read by their words where the words are", () => {
+    const web = read("en-web");
+    expect(place(web, "genesis", 5, 31)).toBe("5:31");
+    // "And Noe was five hundred years old ... And it came to pass when men began": 5:32 and 6:1, across the chapter.
+    expect(place(web, "genesis", 6, 1)).toBeNull();
+    expect(place(web, "genesis", 6, 2)).toBe("6:2");
+    expect(place(web, "psalms", 12, 5)).toBe("13:5");
+    expect(place(web, "psalms", 12, 6)).toBe("13:6");
+    expect(place(web, "isaiah", 64, 1)).toBe("64:1");
+    expect(place(web, "isaiah", 64, 2)).toBe("64:2");
+    for (const id of ["ar-van-dyck", "es-reina-valera-1909", "pt-almeida-1911", "sr-danicic-karadzic"]) {
+      expect(place(read(id), "genesis", 6, 1), id).toBeNull();
+      expect(place(read(id), "psalms", 12, 6), id).toBe("13:6");
+      expect(place(read(id), "isaiah", 64, 1), id).toBe("64:1");
+    }
+    expect(place(read("ru-synodal"), "isaiah", 64, 1)).toBe("64:1");
+    const greek = read("grc-lxx-patriarchal");
+    expect(place(greek, "genesis", 3, 1)).toBeNull();
+    expect(place(greek, "psalms", 12, 1)).toBe("12:1");
+    expect(place(greek, "psalms", 12, 6)).toBe("12:6");
+    expect(place(greek, "1-samuel", 20, 42)).toBeNull();
+    expect(place(greek, "1-samuel", 21, 1)).toBe("21:2");
+    expect(place(greek, "isaiah", 64, 2)).toBe("64:1");
+    expect(place(greek, "isaiah", 64, 3)).toBe("64:2");
+  });
 });
