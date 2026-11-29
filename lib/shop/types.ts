@@ -139,6 +139,13 @@ export type ShopProductFull = ShopProduct & {
   // `select *`. rating_total is the sum of stars; the average is
   // rating_total / review_count (computed in the UI, exact for store rollups).
   units_sold?: number;
+  /**
+   * Real sales made off the site, kept by the admin (2.0,
+   * app/api/admin/shop/products/sold-elsewhere/route.ts). The public catalog
+   * adds it to units_sold and leaves it out (lib/shop/catalog.ts); the admin
+   * reads the two apart.
+   */
+  sold_elsewhere?: number;
   review_count?: number;
   rating_total?: number;
 };
