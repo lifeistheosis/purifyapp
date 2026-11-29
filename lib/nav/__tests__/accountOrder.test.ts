@@ -36,7 +36,7 @@ describe("the names a reader carries, on Prayers", () => {
 describe("the Reader's panel on a computer", () => {
   it("scrolls in itself, held to the room under its button", () => {
     const menu = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(menu).toMatch(/className="absolute right-0 mt-2 w-72 z-50 overflow-y-auto overscroll-contain /);
+    expect(menu).toMatch(/className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel /);
     expect(menu).toContain("style={maxHeight ? { maxHeight } : undefined}");
     expect(menu).toContain("setMaxHeight(Math.max(240, Math.floor(window.innerHeight - top - 16)));");
   });
@@ -47,5 +47,53 @@ describe("a sheet's backdrop", () => {
     const sheet = code("lib/ui/useDraggableSheet.ts");
     expect(sheet).toContain("if (fullBleed.current && !scrim.style.backdropFilter) {");
     expect(sheet).toMatch(/\} else if \(!fullBleed\.current && scrim\.style\.backdropFilter\) \{\s*scrim\.style\.backdropFilter = "";/);
+  });
+});
+
+// His word, 2026-11-29, on the desktop reader: "the reader is clearly has ui bugs and misalignments",
+// and on its panel, "also add a dedicated scroller design here".
+describe("the reader on a computer", () => {
+  it("parts its toolbar's two groups to the ends, and wraps the second under the first at the left", () => {
+    const screen = code("components/bible/ChapterScreen.tsx");
+    expect(screen).toContain('<div className="mb-4 flex items-center justify-between gap-2.5 flex-wrap" data-reader-toolbar="">');
+    const toolbar = screen.slice(screen.indexOf("data-reader-toolbar"), screen.indexOf("<BibleSearch />"));
+    expect(toolbar).not.toContain("ml-auto");
+    expect(toolbar).not.toContain("justify-end");
+  });
+
+  it("gives its panel a scrollbar of its own, in the palette's ink, clear of the corners", () => {
+    const css = code("app/globals.css");
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
+    expect(rule(".scrollbar-panel")).toContain("scrollbar-gutter: stable;");
+    expect(rule(".scrollbar-panel::-webkit-scrollbar-track")).toContain("margin-block: 10px;");
+    expect(rule(".scrollbar-panel::-webkit-scrollbar-thumb")).toContain("var(--color-paper)");
+    expect(rule(".scrollbar-panel::-webkit-scrollbar-button")).toContain("display: none;");
+    // Chrome takes the standard properties over the drawing above, arrows and all: Firefox alone has them.
+    expect(rule(".scrollbar-panel")).not.toContain("scrollbar-width");
+    expect(css).toContain("@supports not selector(::-webkit-scrollbar) {\n .scrollbar-panel {\n  scrollbar-width: thin;");
+  });
+
+  it("is wide enough for the palettes' names in four columns (\"Cappadocia\" over \"n\" at w-72)", () => {
+    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain("absolute right-0 mt-2 w-80 z-50");
+  });
+});
+
+// His word, 2026-11-29, on the reader in focus: "clashing notifications and ui and also the highlight
+// removed notification doesnt fade out smoothly".
+describe("a toast in the reader", () => {
+  it("goes as it came: a little down and out, held until it has gone, at once under the motion switch", () => {
+    const bar = code("components/ui/UndoBar.tsx");
+    expect(bar).toContain("export const UNDO_LEAVE_MS = 200;");
+    expect(bar).toContain('"pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"');
+    expect(bar).toContain("if (prefersReducedMotion()) setDrawn(null);");
+    // What stepped aside stays aside while the bar is still drawn.
+    expect(bar).toContain("const showing = drawn !== null;");
+    const css = code("app/globals.css");
+    expect(css).toContain("@keyframes undo-out {");
+  });
+
+  it("moves Exit focus aside while it stands at the foot", () => {
+    const prefs = code("components/reader/ReaderPrefs.tsx");
+    expect(prefs).toMatch(/data-screen-edge="bottom"\s+className="pointer-events-none fixed inset-x-0 z-\[120\] flex justify-center px-4"/);
   });
 });

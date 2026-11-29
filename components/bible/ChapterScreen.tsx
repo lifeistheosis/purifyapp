@@ -224,11 +224,19 @@ export function ChapterScreen({
                 so the toolbar takes the text's width there. Phones and
                 tablets have the round buttons over the page instead. */}
             <div className={cn("hidden md:block native-md-hidden", !rail && "mx-auto max-w-[680px]")} data-reader-chrome>
-              <div className="mb-4 flex items-center gap-2.5 flex-wrap">
-                <TranslationSwitcher currentSlug={slug} configuredLicensed={configuredLicensed} />
-                <BookSwitcher currentSlug={slug} />
-                <ChapterBookmarkButton book={slug} bookName={book.name} chapter={chapter} />
-                <div className="ml-auto flex items-center gap-2.5 flex-wrap justify-end">
+              {/* The two groups part to the ends of one line, and where the line is too
+                  short for both (a book with no rail, the text's 680 pixels) the second
+                  stands under the first at the left, as the search and the verses do.
+                  Pushed to the end with ml-auto, it hung at the right of a line of its
+                  own (his word, 2026-11-29: "the reader is clearly has ui bugs and
+                  misalignments", 2 Kings 16). */}
+              <div className="mb-4 flex items-center justify-between gap-2.5 flex-wrap" data-reader-toolbar="">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <TranslationSwitcher currentSlug={slug} configuredLicensed={configuredLicensed} />
+                  <BookSwitcher currentSlug={slug} />
+                  <ChapterBookmarkButton book={slug} bookName={book.name} chapter={chapter} />
+                </div>
+                <div className="flex items-center gap-2.5 flex-wrap">
                   {/* Read aloud, where the chapter has a reading (1.7). It
                       stood at the end of the title's line until the title
                       became the page's opening (1.8). */}

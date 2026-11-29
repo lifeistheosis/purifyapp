@@ -430,7 +430,7 @@ export function ReaderSettingsMenu({ showInterlinear, startSize }: { showInterli
           // under it scrolled while Candlelight at night and the rest stood
           // past the window's foot. Held to the room under its button
           // (maxHeight, set as it opens), never to the page.
-          className="absolute right-0 mt-2 w-72 z-50 overflow-y-auto overscroll-contain rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
+          className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
           style={maxHeight ? { maxHeight } : undefined}
           data-reader-menu-panel=""
         >
