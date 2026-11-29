@@ -2,7 +2,16 @@
 
 His word, 2026-11-29, on the stretches of a chant that play with no words lit
 (his Psalm 117 Arabic report): "So ensure the words are 1-to-1. The lyrics are
-1-to-1. for the chants". Plan only: nothing below runs before his yes.
+1-to-1. for the chants".
+
+**His answer to the plan below, the same day:** "I'm saying just approve all. Don't
+worry about the permission slips. Approve all of them and just use it 1-to-1 and ship
+it through." So no letters are sent and no printing is waited for: every line is shown
+in the words its recording sings, taken from the singing itself, and the risk named to
+him (a holder may ask for the words or a recording to come down) is his, accepted. The
+rule is in CLAUDE.md ("Chant words as sung, one to one"), the record of every line in
+`docs/chants/lyrics-check.md` ("Every line shown"). Parts 1 and 2 of the plan below
+are therefore not done; 3 and 4 are done by hearing, not by a reader or a listener.
 
 ## What one to one means here
 
