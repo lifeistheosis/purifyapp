@@ -57,9 +57,9 @@ export function WheelPicker({
   const [leaving, setLeaving] = useState(false);
 
   // Read inside the wheel handler, which is added once; kept up to date after each render.
-  const live = useRef({ choices, current, onPick, at: null as number | null });
+  const live = useRef({ choices, current, onPick, at: null as number | null, reduced });
   useLayoutEffect(() => {
-    live.current = { choices, current, onPick, at };
+    live.current = { choices, current, onPick, at, reduced };
   });
 
   useEffect(() => {
@@ -69,12 +69,16 @@ export function WheelPicker({
     let enteredAt = Number.POSITIVE_INFINITY;
     let pageScrolledAt = 0;
     let carried = 0;
+    // Where the column is going while it is open: the draw that shows where it stands writes `at` back into `live`, so the destination is kept here.
+    let target: number | null = null;
     let rest: ReturnType<typeof setTimeout> | undefined;
     let fade: ReturnType<typeof setTimeout> | undefined;
 
     const close = (pick: boolean) => {
       clearTimeout(rest);
-      const { choices: list, current: now, onPick: open, at: index } = live.current;
+      const { choices: list, current: now, onPick: open } = live.current;
+      const index = target ?? live.current.at;
+      target = null;
       carried = 0;
       if (index === null) return;
       if (pick && list[index] && list[index].id !== now) open(list[index].id);
@@ -108,14 +112,26 @@ export function WheelPicker({
       const { choices: list, current: id } = live.current;
       if (list.length < 2) return;
       e.preventDefault();
-      const from = live.current.at ?? Math.max(0, list.findIndex((c) => c.id === id));
+      const from = target ?? live.current.at ?? Math.max(0, list.findIndex((c) => c.id === id));
       const { step, carried: left } = stepOf(carried, wheelPixels(e.deltaY, e.deltaMode, window.innerHeight));
       carried = left;
       const to = stepTo(from, step, list.length);
+      target = to;
       live.current.at = to;
       clearTimeout(fade);
       setLeaving(false);
-      setAt(to);
+      if (!engaged && to !== from && !live.current.reduced) {
+        // The column opens on the choice the reader is on and rolls to the next, so the first
+        // notch is seen to move (his note of 2026-11-29: "doing the first scroll should show it
+        // visually going from acts to the next book, not just starting on the next book").
+        // Two frames: the first paints it where it stands, the second sets it rolling.
+        setAt(from);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (target !== null) setAt(target);
+          }),
+        );
+      } else setAt(to);
       clearTimeout(rest);
       rest = setTimeout(() => close(true), REST_MS);
     };
