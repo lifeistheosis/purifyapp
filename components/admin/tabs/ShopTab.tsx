@@ -103,6 +103,8 @@ type AdminProduct = {
   // rows still type before the view_count migration is applied.
   view_count?: number | null;
   units_sold?: number | null;
+  /** Real sales made off the site, kept here (2.0); undefined until its SQL has run. */
+  sold_elsewhere?: number | null;
   media: MediaRow[];
   subjects: SubjectRow[];
 };
@@ -1058,6 +1060,71 @@ function ProductSheet({
  * latter flung the label and its value to opposite edges of a ~490px column
  * with a canyon of dead space between them, which is what made the panel look
  * unfinished. A fixed label column keeps the pair readable at any width. */
+/**
+ * Real sales of a piece made off the site (2.0; the owner's word of
+ * 2026-11-29: "allow us to put custom bought # on product items (admin
+ * panel)"): in person, at a parish table, at an event, through another shop.
+ * The shop shows them added to the site's own count, in "N sold"
+ * (lib/shop/catalog.ts). Saved on its own, apart from the product form
+ * (app/api/admin/shop/products/sold-elsewhere/route.ts), and logged.
+ */
+function SoldElsewhere({ product: p }: { product: AdminProduct }) {
+  const [value, setValue] = useState(String(p.sold_elsewhere ?? 0));
+  // The number last saved, so Save wakes only for a change.
+  const [kept, setKept] = useState(p.sold_elsewhere ?? 0);
+  const [state, setState] = useState<"idle" | "saving" | "saved" | string>("idle");
+  const n = Number(value);
+  const valid = value.trim() !== "" && Number.isInteger(n) && n >= 0 && n <= 1_000_000;
+  const changed = valid && n !== kept;
+  async function save() {
+    if (!valid) return;
+    setState("saving");
+    const res = await fetch("/api/admin/shop/products/sold-elsewhere", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: p.id, soldElsewhere: n }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      setState(data.error ?? `Save failed (${res.status}).`);
+      return;
+    }
+    setKept(n);
+    invalidateShopCatalog();
+    setState("saved");
+  }
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={1000000}
+          step={1}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setState("idle");
+          }}
+          aria-label="Sold elsewhere"
+          className={field + " max-w-[8rem]"}
+        />
+        <Btn small onClick={() => void save()} disabled={!changed || state === "saving"} busy={state === "saving"}>
+          {state === "saving" ? "Saving" : "Save"}
+        </Btn>
+        {state === "saved" ? <span className="font-sans text-caption text-paper/60">Saved</span> : null}
+      </span>
+      {state !== "idle" && state !== "saving" && state !== "saved" ? (
+        <span className="font-sans text-caption text-[color:var(--adm-critical)]">{state}</span>
+      ) : null}
+      <span className="font-sans text-caption text-paper/50">
+        Real sales off the site: in person, at events, another shop. The shop shows them added to the site&apos;s own count.
+      </span>
+    </span>
+  );
+}
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline gap-4 border-b border-white/5 py-1.5 last:border-0">
@@ -1302,6 +1369,8 @@ function ProductOverview({
             value={p.inventory_status.replace(/_/g, " ")}
           />
           <Row label="Quantity on hand" value={p.quantity_available} />
+          <Row label="Sold on the site" value={p.units_sold ?? 0} />
+          <Row label="Sold elsewhere" value={<SoldElsewhere product={p} />} />
           <Row
             label="Dispatch"
             value={`${p.dispatch_min_days}–${p.dispatch_max_days} days`}

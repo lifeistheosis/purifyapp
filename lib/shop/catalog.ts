@@ -86,7 +86,21 @@ function orderMedia(p: ShopProductFull): ShopProductFull {
       ? Number(b.is_primary) - Number(a.is_primary)
       : a.sort_order - b.sort_order,
   );
-  return p;
+  return withSalesElsewhere(p);
+}
+
+/**
+ * "N sold" is every real sale (2.0; the owner's word of 2026-11-29): the paid
+ * orders the webhook counts, and the sales made off the site that the admin
+ * keeps (sold_elsewhere, app/api/admin/shop/products/sold-elsewhere/route.ts),
+ * added once here, where every product the public reads is shaped. The split
+ * is the admin's, so it leaves the public product; a product shaped twice is
+ * counted once, since the second time finds no sold_elsewhere to add.
+ */
+export function withSalesElsewhere<T extends { units_sold?: number; sold_elsewhere?: number }>(p: T): T {
+  if (p.sold_elsewhere === undefined) return p;
+  const { sold_elsewhere, ...rest } = p;
+  return { ...rest, units_sold: (p.units_sold ?? 0) + Math.max(0, sold_elsewhere ?? 0) } as T;
 }
 
 // Rights gate: hasSupplierImage lives in ./imageRights so the admin panel
