@@ -122,7 +122,16 @@ export function categoryById(id: UpdateCategoryId): UpdateCategory {
 /* ── items ───────────────────────────────────────────────────────────────── */
 
 /** An item filed under one of the six categories. */
-export type CategorizedItem = { category: UpdateCategoryId; text: string };
+/** A picture of a change, under its line on What's new (2.0): where it is, and its words for a screen reader. */
+export type LinePicture = { src: string; alt: string };
+
+export type CategorizedItem = {
+  category: UpdateCategoryId;
+  text: string;
+  /** What the line changed, seen before it and after it (2.0, his call: on any line). Drawn only with both. */
+  before?: LinePicture;
+  after?: LinePicture;
+};
 
 /**
  * One line of a patch note. A plain string is every note written before the
@@ -195,6 +204,30 @@ export function groupByCategory(items: readonly NoteItem[]): GroupedItems {
     category: c,
     items: buckets.get(c.id)!,
   }));
+  return { uncategorised, groups };
+}
+
+/** A line as What's new draws it (2.0): its words, and its before and after when it has both. */
+export type ShownLine = { text: string; pictures: { before: LinePicture; after: LinePicture } | null };
+
+function shownLine(it: NoteItem): ShownLine {
+  const pictures = typeof it !== "string" && it.before && it.after ? { before: it.before, after: it.after } : null;
+  return { text: itemText(it), pictures };
+}
+
+/** groupByCategory, keeping each line's pictures (What's new's release card, 2.0). */
+export function groupLines(items: readonly NoteItem[]): {
+  uncategorised: ShownLine[];
+  groups: { category: UpdateCategory; lines: ShownLine[] }[];
+} {
+  const uncategorised: ShownLine[] = [];
+  const buckets = new Map<UpdateCategoryId, ShownLine[]>();
+  for (const it of items) {
+    const cat = itemCategory(it);
+    if (!cat) uncategorised.push(shownLine(it));
+    else (buckets.get(cat) ?? buckets.set(cat, []).get(cat)!).push(shownLine(it));
+  }
+  const groups = UPDATE_CATEGORIES.filter((c) => buckets.has(c.id)).map((c) => ({ category: c, lines: buckets.get(c.id)! }));
   return { uncategorised, groups };
 }
 
