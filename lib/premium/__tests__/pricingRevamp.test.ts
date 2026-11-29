@@ -1,11 +1,11 @@
-// The plans page redrawn for 2.0 (his calls of 2026-11-29, docs/plans/v2.0/pricing-revamp.md):
-// "Short cards + compare", and Studio Audio, still coming, "Move it out until it ships".
+// The plans page redrawn for 2.0 (his calls of 2026-11-29, docs/plans/v2.0/pricing-revamp.md): a
+// Monthly or Yearly switch over three cards of one build, "ensure the plus shows all of its features"
+// with "Plus wider, 2 columns", and Studio Audio, still coming, "Move it out until it ships".
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { CARD_REASONS, PLUS_ITEM_KEYS, freeKeys } from "@/lib/premium/planWords";
 import { PRO_ROWS, PRO_SOLD_ROWS } from "@/lib/premium/plusRows";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -19,7 +19,7 @@ describe("Pro as it is sold", () => {
 
   it("is what both paywalls sell, while the member's own plan screen still shows what is coming", () => {
     expect(read("components/billing/PlusPaywall.tsx")).toContain("{PRO_SOLD_ROWS.map((row) => (");
-    expect(read("components/premium/PlanCards.tsx")).toContain("PRO_SOLD_ROWS.slice(0, CARD_REASONS)");
+    expect(read("components/premium/PlanCards.tsx")).toContain("PRO_SOLD_ROWS.map((r) => ({ id: r.id, title: r.name, sub: r.body }))");
     expect(read("components/premium/PlanScreen.tsx")).toContain("? PRO_ROWS.map((r) =>");
   });
 });
@@ -27,13 +27,11 @@ describe("Pro as it is sold", () => {
 describe("the plans page", () => {
   const page = read("app/(app)/premium/page.tsx");
   const cards = read("components/premium/PlanCards.tsx");
-  const more = read("components/premium/PlanMore.tsx");
 
-  it("is the switch and the cards, then the rest of each plan, and no second free list", () => {
+  it("is the switch and the cards, with no second free list and no section of leftovers", () => {
     expect(page).toContain("<PlanCards />");
-    expect(page).toContain("<PlanMore />");
+    expect(page).not.toContain("PlanMore");
     expect(page).not.toContain("premium.freeHeading");
-    expect(page.indexOf("<PlanCards />")).toBeLessThan(page.indexOf("<PlanMore />"));
   });
 
   it("says one price a card, for the period chosen, from the checkout's own figures", () => {
@@ -48,47 +46,29 @@ describe("the plans page", () => {
     expect(plus.indexOf("<PlanUpgradeCta")).toBeLessThan(plus.indexOf("<PlusTrialLine />"));
   });
 
-  it("puts each card's button under its price and over its reasons", () => {
+  it("puts each card's button under its price and over its features, level across the row", () => {
     for (const [from, to] of [
-      ['data-plan-card="free"', "{/* Plus */}"],
+      ["{/* Standard */}", "{/* Plus */}"],
       ["{/* Plus */}", "{/* Pro:"],
       ["{/* Pro:", "/* ── A card's parts"],
     ]) {
-      const card = cards.slice(cards.indexOf(from === 'data-plan-card="free"' ? "{/* Standard */}" : from), cards.indexOf(to));
+      const card = cards.slice(cards.indexOf(from), cards.indexOf(to));
       const priceAt = card.indexOf("<PriceBlock");
       const buttonAt = Math.max(card.indexOf("<PlanUpgradeCta"), card.indexOf('href="/prayers/today"'));
-      const reasonsAt = Math.max(card.indexOf("<TileList"), card.indexOf("<CheckList"));
+      const listAt = Math.max(card.indexOf("<TileList"), card.indexOf("<CheckList"));
       expect(priceAt, from).toBeGreaterThan(-1);
       expect(priceAt, from).toBeLessThan(buttonAt);
-      expect(buttonAt, from).toBeLessThan(reasonsAt);
+      expect(buttonAt, from).toBeLessThan(listAt);
     }
-    // The parts stand level across the three on a computer.
     expect(cards).toContain("lg:row-span-4 lg:grid lg:grid-rows-subgrid");
   });
 
-  it("names every feature once: the first on the cards, the rest under them", () => {
-    const onCards = [
-      ...freeKeys().slice(0, CARD_REASONS),
-      ...PLUS_ITEM_KEYS.slice(0, CARD_REASONS).map((k) => k.title),
-      ...PRO_SOLD_ROWS.slice(0, CARD_REASONS).map((r) => r.name),
-    ];
-    const proOnCard = new Set(PRO_SOLD_ROWS.slice(0, CARD_REASONS).map((r) => r.id));
-    const below = [
-      ...freeKeys().slice(CARD_REASONS),
-      ...PLUS_ITEM_KEYS.slice(CARD_REASONS).map((k) => k.title),
-      ...PRO_ROWS.filter((r) => !proOnCard.has(r.id)).map((r) => r.name),
-    ];
-    const every = [...freeKeys(), ...PLUS_ITEM_KEYS.map((k) => k.title), ...PRO_ROWS.map((r) => r.name)];
-    expect([...onCards, ...below].sort()).toEqual([...every].sort());
-    expect(onCards.filter((k) => below.includes(k))).toEqual([]);
-    // Studio Audio stands below, marked as coming, and on no card.
-    expect(below).toContain("plus.pro.studioAudio.name");
-    expect(onCards).not.toContain("plus.pro.studioAudio.name");
-    expect(more).toContain("soon: r.soon");
-    // The code reads the same slices the count above does.
-    expect(more).toContain("freeKeys().slice(CARD_REASONS)");
-    expect(more).toContain("PLUS_ITEM_KEYS.slice(CARD_REASONS)");
-    expect(cards).toContain("freeKeys().slice(0, CARD_REASONS)");
-    expect(cards).toContain("PLUS_ITEM_KEYS.slice(0, CARD_REASONS)");
+  it("shows every feature on its own card: Plus wider in the middle, its thirteen in two columns", () => {
+    expect(cards).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)]");
+    expect(cards).toContain("<CheckList keys={freeKeys()} />");
+    expect(cards).toContain("<TileList columns={2} items={PLUS_ITEM_KEYS.map((k) => ({ id: k.id, title: k.title }))} />");
+    expect(cards).not.toMatch(/\.slice\(0, /);
+    // Studio Audio, while coming, on no card.
+    expect(cards).not.toContain("PRO_ROWS");
   });
 });

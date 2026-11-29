@@ -27,3 +27,7 @@ One new line, `premium.compareHeading`, in all twenty-one languages (`lib/premiu
 1. `PRO_SOLD_ROWS` in `lib/premium/plusRows.ts`, read by the plans page, the website's paywall (`components/premium/PlanScreen.tsx`) and the apps' (`components/billing/PlusPaywall.tsx`); their tests follow his call.
 2. The cards and the switch (`components/premium/PlanCards.tsx`), the table (`components/premium/PlanCompare.tsx`), and the page without its second free list.
 3. Stills at phone and computer width, `checkMock` on the page, each choice justified to him; his yes before the website, and the apps with the 2.0 batch.
+
+## His word on the first stills, and the cards since (2026-11-29)
+
+"but ensure the plus shows all of its features", then his pick of the two ways put to him: "Plus wider, 2 columns". So every card shows all of its plan: Standard its seven, Plus its features in two columns (it stands in the middle, 1.6 times as wide as the others), Pro its live rows with their lines. "Everything else in each plan" went with it: every feature is on its card, and what was left there was Studio Audio, which stays out until it ships (his call). Its heading left the catalogs. Pro's "Most complete" stands beside its name as Plus's chip does: in the card's corner it broke "Purify Pro" in two in the narrower card. The names, lines, prices and buttons stand level across the three; the lists follow each button.
