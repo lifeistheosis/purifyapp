@@ -29,13 +29,14 @@ import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useWordStudy } from "@/components/bible/useWordStudy";
-import { DownloadedVerse } from "@/components/bible/DownloadedVerse";
+import { DownloadedVerse, MarkedWords } from "@/components/bible/DownloadedVerse";
+import { UndoBar } from "@/components/ui/UndoBar";
+import { useUndo } from "@/lib/ui/useUndo";
 import { useWebGreek, WebVerse } from "@/components/bible/WebVerse";
 import { BIBLE_START_SIZE, FONT_CLASSES, SIZE_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { SkeletonText } from "@/components/ui/Skeleton";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { verseAnchor } from "@/lib/bible/downloads/page";
-import { highlightVars } from "@/lib/bible/highlightPalette";
 import type { BibleText } from "@/lib/bible/downloads/useShownBible";
 import { CandleVeil } from "@/components/reader/CandleVeil";
 import { useCandlelightWorn } from "@/components/theme/useWornPalette";
@@ -75,6 +76,8 @@ export function DownloadedChapter({
   const withGreek = bible.id === "en-web" && interlinear ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
   const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
   const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
+  // A double click's highlight, offered back for a moment, as the app's Bible offers it (components/bible/ChapterReader.tsx).
+  const quick = useUndo();
 
   if (text.state === "loading") {
     return (
@@ -131,8 +134,9 @@ export function DownloadedChapter({
                     verse={typeof label === "number" ? label : ""}
                     words={words}
                     greek={!!greekHere}
+                    onQuickHighlight={quick.offer}
                   >
-                    {(highlight, greekOpenerRef) =>
+                    {(look, greekOpenerRef) =>
                       greekHere ? (
                         <WebVerse
                           label={label}
@@ -140,23 +144,12 @@ export function DownloadedChapter({
                           greek={typeof label === "number" ? greekHere.get(label) : undefined}
                           strongs={webGreek!.strongs}
                           onWordStudy={openStudy}
-                          highlight={highlight}
+                          look={look}
                           wordsOpenGreek={false}
                           greekOpenerRef={greekOpenerRef}
                         />
                       ) : (
-                        <p data-verse-words="" className="indent-0 min-w-0">
-                          {label !== "" ? (
-                            <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
-                          ) : null}
-                          {highlight ? (
-                            <span data-hl-color={highlight} style={highlightVars(highlight)} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
-                              {words}
-                            </span>
-                          ) : (
-                            words
-                          )}
-                        </p>
+                        <MarkedWords label={label} words={words} look={look} />
                       )
                     }
                   </DownloadedVerse>
@@ -167,6 +160,7 @@ export function DownloadedChapter({
         ))}
       </div>
       {withGreek.length ? studySheet : null}
+      <UndoBar entry={quick.entry} onUndo={quick.undo} />
     </article>
   );
 }

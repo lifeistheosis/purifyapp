@@ -21,6 +21,7 @@ import { appChaptersOf, webWordParts } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
 import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
 
+import { MarkedWords, type VerseLook } from "./DownloadedVerse";
 import { GreekLine } from "./GreekLine";
 import { WordPopover } from "./WordPopover";
 
@@ -100,7 +101,7 @@ export function WebVerse({
   greek,
   strongs,
   onWordStudy,
-  highlight = null,
+  look,
   wordsOpenGreek = true,
   greekOpenerRef,
 }: {
@@ -109,8 +110,8 @@ export function WebVerse({
   greek: WebGreekVerse | undefined;
   strongs: Record<string, StrongsEntry>;
   onWordStudy: (s: string, lemma?: string) => void;
-  /** The verse's highlight, kept on the app's verse it stands for (2.0, components/bible/DownloadedVerse.tsx). */
-  highlight?: string | null;
+  /** How the verse wears its marks: the whole verse's highlight and the words marked (2.0, components/bible/DownloadedVerse.tsx). */
+  look?: VerseLook;
   /** A tap on a linked word opens its Greek. Off where the verse's tools take the tap (2.0): the window's card opens it instead. */
   wordsOpenGreek?: boolean;
   /** Filled with the way to open the Greek of the verse's nth word, for the window's card (2.0). */
@@ -153,6 +154,7 @@ export function WebVerse({
   ) : null;
 
   // The verse's highlight, worn as the default Bible's words wear it.
+  const highlight = look?.verseColor ?? null;
   const lit = (inner: ReactNode) =>
     highlight ? (
       <span data-hl-color={highlight} style={highlightVars(highlight)} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
@@ -163,13 +165,22 @@ export function WebVerse({
     );
 
   if (!hasGreek) {
-    return (
+    return look ? (
+      <MarkedWords label={label} words={words} look={look} />
+    ) : (
       <p data-verse-words="" className="indent-0 min-w-0">
         {number}
-        {lit(words)}
+        {words}
       </p>
     );
   }
+  // The words marked (2.0): each word part that has a word is a word of the verse, counted as the window's card counts them.
+  const marked = look?.words;
+  const tint = look?.wordColor ? { ...(highlightVars(look.wordColor) as React.CSSProperties), backgroundColor: "var(--hl-word)" } : undefined;
+  const wordAt: number[] = [];
+  let counted = 0;
+  for (const p of parts) wordAt.push(p.word ? counted++ : -1);
+  const isMarked = (k: number) => !!marked && wordAt[k] >= 0 && marked.has(wordAt[k]);
 
   // A tap on a linked word opens its Greek word's card, the word itself said over it.
   function openPart(k: number, el: HTMLElement): boolean {
@@ -197,22 +208,36 @@ export function WebVerse({
           ? parts.map((p, k) => {
               const lit = matched(k);
               const bridge = lit && matched(k + 1);
+              const mark = isMarked(k);
+              const markBridge = mark && isMarked(k + 1);
+              const markAttrs = mark && look?.wordColor ? { "data-hl-color": look.wordColor } : {};
               return (
                 <Fragment key={k}>
                   {tags[k].s ? (
                     <span
                       data-web-word={k}
+                      data-word-idx={wordAt[k]}
+                      {...markAttrs}
                       className="cursor-pointer rounded-[3px] transition-colors duration-100"
-                      style={lit ? MATCHED : undefined}
+                      style={lit ? MATCHED : mark ? tint : undefined}
                       onMouseEnter={() => setHover({ s: tags[k].s!, occ: occurrences[k] })}
                       onMouseLeave={() => setHover(null)}
                     >
                       {p.word}
                     </span>
-                  ) : (
-                    p.word
-                  )}
-                  {p.after ? <span style={bridge ? { backgroundColor: MATCHED.backgroundColor } : undefined}>{p.after}</span> : null}
+                  ) : p.word ? (
+                    <span data-word-idx={wordAt[k]} {...markAttrs} className="rounded-[3px] transition-colors" style={mark ? tint : undefined}>
+                      {p.word}
+                    </span>
+                  ) : null}
+                  {p.after ? (
+                    <span
+                      {...(markBridge && look?.wordColor ? { "data-hl-color": look.wordColor } : {})}
+                      style={bridge ? { backgroundColor: MATCHED.backgroundColor } : markBridge ? tint : undefined}
+                    >
+                      {p.after}
+                    </span>
+                  ) : null}
                 </Fragment>
               );
             })
