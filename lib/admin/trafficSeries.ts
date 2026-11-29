@@ -113,6 +113,37 @@ export function createTrafficSeries(read: ReadDays, clock: () => number = () => 
   }
 
   /**
+   * Whole UTC days `first` through `through`: each day that is over from
+   * memory (counted now if it is not held yet), the days still running read
+   * fresh at most every half minute, and a day not begun yet as zero, without
+   * asking. `counted` is how many days this call had the database count.
+   */
+  async function span(first: string, through: string, now: number): Promise<{ points: DayPoint[]; counted: number }> {
+    const final = lastFinalDay(now);
+    const today = dayKey(new Date(now));
+    const keptThrough = through < final ? through : final;
+    let counted = 0;
+
+    const runs = missingRuns((d) => kept.has(d), first, keptThrough);
+    for (const r of runs) counted += r.days;
+    await Promise.all(runs.map((r) => fill(r.from, r.days)));
+
+    const openPoints = new Map<string, DayPoint>();
+    const openThrough = through < today ? through : today;
+    const openFrom = addDays(final, 1) > first ? addDays(final, 1) : first;
+    if (openFrom <= openThrough) {
+      const n = daysFrom(openFrom, openThrough);
+      const o = readOpen(openFrom, n, now);
+      if (o.fresh) counted += n;
+      for (const pt of await o.points) openPoints.set(pt.date, pt);
+    }
+
+    const points: DayPoint[] = [];
+    for (let d = first; d <= through; d = addDays(d, 1)) points.push(kept.get(d) ?? openPoints.get(d) ?? zero(d));
+    return { points, counted };
+  }
+
+  /**
    * The window the route used to ask the database for: `days` days ending on
    * today ("now") or on yesterday ("complete"), as windowStart and windowEnd
    * in lib/admin/dayWindow.ts draw it. `counted` is how many days this call
@@ -123,27 +154,20 @@ export function createTrafficSeries(read: ReadDays, clock: () => number = () => 
     const end = windowEnd(latest, new Date(now));
     const through = dayKey(end);
     const first = dayKey(new Date(windowStart(days, end)));
-    const final = lastFinalDay(now);
-    const keptThrough = through < final ? through : final;
-    let counted = 0;
-
-    const runs = missingRuns((d) => kept.has(d), first, keptThrough);
-    for (const r of runs) counted += r.days;
-    await Promise.all(runs.map((r) => fill(r.from, r.days)));
-
-    const openPoints = new Map<string, DayPoint>();
-    if (through > final) {
-      const from = addDays(final, 1) > first ? addDays(final, 1) : first;
-      const n = daysFrom(from, through);
-      const o = readOpen(from, n, now);
-      if (o.fresh) counted += n;
-      for (const pt of await o.points) openPoints.set(pt.date, pt);
-    }
-
-    const points: DayPoint[] = [];
-    for (let d = first; d <= through; d = addDays(d, 1)) points.push(kept.get(d) ?? openPoints.get(d) ?? zero(d));
+    const { points, counted } = await span(first, through, now);
     return { points, through, counted };
   }
 
-  return { series, keptDays: () => kept.size };
+  /**
+   * `days` whole UTC days from `first` (YYYY-MM-DD), oldest first: the window
+   * Goals and the owner's digest ask for (lib/admin/dayCounts.server.ts).
+   */
+  async function range(first: string, days: number): Promise<{ points: DayPoint[]; through: string; counted: number }> {
+    if (days < 1) return { points: [], through: addDays(first, -1), counted: 0 };
+    const through = addDays(first, days - 1);
+    const { points, counted } = await span(first, through, clock());
+    return { points, through, counted };
+  }
+
+  return { series, range, keptDays: () => kept.size };
 }

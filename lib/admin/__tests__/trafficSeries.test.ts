@@ -134,3 +134,74 @@ describe("createTrafficSeries", () => {
     expect(f.calls).toHaveLength(2);
   });
 });
+
+// Supabase's Disk IO warning, 2026-11-29, and the owner's "let's fix it": Goals, the goal email
+// and the digest read their windows from the same memory (lib/admin/dayCounts.server.ts).
+describe("a window of whole days (range)", () => {
+  it("counts the days that are over once, and a window ending yesterday asks nothing after", async () => {
+    const f = fakeRead();
+    let now = at("2026-11-29T15:00:00Z");
+    const s = createTrafficSeries(f.read, () => now);
+
+    // Goals: 100 days through yesterday. One count, nothing for today.
+    const goals = await s.range("2026-08-21", 100);
+    expect(goals.through).toBe("2026-11-28");
+    expect(goals.points).toHaveLength(100);
+    expect(goals.points[0].date).toBe("2026-08-21");
+    expect(goals.points.at(-1)).toEqual({ date: "2026-11-28", visitors: 280, views: 1400, signups: 28 });
+    expect(f.calls).toEqual([{ since: "2026-08-21", days: 100 }]);
+
+    // Ten minutes later, and an hour later: the same window, nothing counted.
+    now += 10 * 60_000;
+    expect((await s.range("2026-08-21", 100)).counted).toBe(0);
+    now += 60 * 60_000;
+    expect((await s.range("2026-08-21", 100)).counted).toBe(0);
+    // The digest's 28 days lie inside it: nothing counted either.
+    const digest = await s.range("2026-11-01", 28);
+    expect(digest.counted).toBe(0);
+    expect(digest.points.map((p) => p.date)).toEqual(Array.from({ length: 28 }, (_, i) => addDays("2026-11-01", i)));
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it("shares its days with Traffic's windows, both ways", async () => {
+    const f = fakeRead();
+    const now = at("2026-11-29T15:00:00Z");
+    const s = createTrafficSeries(f.read, () => now);
+    await s.series(30, "now");
+    expect(f.calls).toEqual([
+      { since: "2026-10-31", days: 29 },
+      { since: "2026-11-29", days: 1 },
+    ]);
+    // Goals after Traffic: only the days Traffic did not hold.
+    await s.range("2026-10-01", 59);
+    expect(f.calls.slice(2)).toEqual([{ since: "2026-10-01", days: 30 }]);
+    // Traffic after Goals, within half a minute: nothing.
+    expect((await s.series(30, "now")).counted).toBe(0);
+  });
+
+  it("reads today fresh, and a day not begun as zero without asking", async () => {
+    const f = fakeRead();
+    const now = at("2026-11-29T15:00:00Z");
+    const s = createTrafficSeries(f.read, () => now);
+    const w = await s.range("2026-11-27", 5);
+    expect(w.through).toBe("2026-12-01");
+    expect(f.calls).toEqual([
+      { since: "2026-11-27", days: 2 },
+      { since: "2026-11-29", days: 1 },
+    ]);
+    expect(w.points.slice(3)).toEqual([
+      { date: "2026-11-30", visitors: 0, views: 0, signups: 0 },
+      { date: "2026-12-01", visitors: 0, views: 0, signups: 0 },
+    ]);
+    expect(await s.range("2026-12-05", 2)).toEqual({
+      points: [
+        { date: "2026-12-05", visitors: 0, views: 0, signups: 0 },
+        { date: "2026-12-06", visitors: 0, views: 0, signups: 0 },
+      ],
+      through: "2026-12-06",
+      counted: 0,
+    });
+    expect(await s.range("2026-11-01", 0)).toEqual({ points: [], through: "2026-10-31", counted: 0 });
+    expect(f.calls).toHaveLength(2);
+  });
+});
