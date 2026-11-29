@@ -1,0 +1,590 @@
+{
+  "sets": [
+    {
+      "id": "creed",
+      "title": "The Symbol of Faith",
+      "line": "The Nicene Creed, as it is prayed, in its twelve articles.",
+      "lines": [
+        {
+          "key": "q:screed01",
+          "text": "I believe in one God, the Father Almighty, Maker of heaven and earth, and of all things visible and invisible.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 1",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "God",
+            "Almighty",
+            "Maker"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed02",
+          "text": "And in one Lord Jesus Christ, the Son of God, the Only-begotten, begotten of the Father before all ages; Light of Light, true God of true God, begotten, not made; of one essence with the Father, by whom all things were made;",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 2",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "Only-begotten",
+            "ages",
+            "made",
+            "essence"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed03",
+          "text": "Who for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man;",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 3",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "salvation",
+            "incarnate",
+            "Virgin"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed04",
+          "text": "And was crucified for us under Pontius Pilate, and suffered, and was buried;",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 4",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "crucified",
+            "Pilate",
+            "buried"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed05",
+          "text": "And the third day He rose again, according to the Scriptures;",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 5",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "third",
+            "Scriptures"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed06",
+          "text": "And ascended into heaven, and sitteth at the right hand of the Father;",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 6",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "ascended",
+            "right"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed07",
+          "text": "And He shall come again with glory to judge the living and the dead, whose kingdom shall have no end.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 7",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "glory",
+            "judge",
+            "kingdom"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed08",
+          "text": "And in the Holy Spirit, the Lord, the Giver of Life, who proceedeth from the Father; who with the Father and the Son together is worshipped and glorified; who spake by the prophets.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 8",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "Giver",
+            "proceedeth",
+            "worshipped",
+            "prophets"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed09",
+          "text": "In one, holy, catholic, and apostolic Church.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 9",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "holy",
+            "catholic",
+            "apostolic"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed10",
+          "text": "I acknowledge one baptism for the remission of sins.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 10",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "baptism",
+            "remission"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed11",
+          "text": "I look for the resurrection of the dead,",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 11",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "resurrection",
+            "dead"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        },
+        {
+          "key": "q:screed12",
+          "text": "and the life of the age to come. Amen.",
+          "by": "The Symbol of Faith",
+          "cite": {
+            "href": "/prayers/morning#creed",
+            "author": "",
+            "work": "The Symbol of Faith",
+            "place": "Article 12",
+            "edition": "Morning Prayers"
+          },
+          "blanks": [
+            "life",
+            "age"
+          ],
+          "from": "data/prayers/rules/morning.json"
+        }
+      ],
+      "page": "/theology/creed"
+    },
+    {
+      "id": "councils",
+      "title": "The Seven Councils",
+      "line": "A line from each of the seven Councils, in their own words.",
+      "lines": [
+        {
+          "key": "q:scouncil01",
+          "text": "We believe in one God, the Father Almighty, maker of all things visible and invisible; and in one Lord Jesus Christ, the Son of God, the only-begotten of his Father, of the substance of the Father, God of God, Light of Light, very God of very God, begotten (γεννηθέντα), not made, being of one substance (ὁμοούσιον, consubstantialem) with the Father.",
+          "by": "The First Council of Nicaea",
+          "cite": {
+            "href": "/councils/first-nicaea/the-symbol-of-the-faith#s2",
+            "author": "First Council of Nicaea",
+            "work": "The Symbol of the Faith",
+            "place": "The Ecthesis of the Synod at Nice",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "only-begotten",
+            "made",
+            "substance"
+          ],
+          "from": "data/councils/first-nicaea/the-symbol-of-the-faith.json"
+        },
+        {
+          "key": "q:scouncil02",
+          "text": "And in the Holy Ghost, the Lord and Giver of life, who proceedeth from the Father; who, with the Father and the Son together is worshipped and glorified, who spake by the prophets",
+          "by": "The First Council of Constantinople",
+          "cite": {
+            "href": "/councils/first-constantinople/the-niceno-constantinopolitan-creed#s3",
+            "author": "First Council of Constantinople",
+            "work": "The Niceno-Constantinopolitan Creed",
+            "place": "A related baptismal creed: St. Epiphanius of Salamis, Ancoratus 120",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "Giver",
+            "proceedeth",
+            "worshipped"
+          ],
+          "from": "data/councils/first-constantinople/the-niceno-constantinopolitan-creed.json"
+        },
+        {
+          "key": "q:scouncil03",
+          "text": "If anyone will not confess that the Emmanuel is very God, and that therefore the Holy Virgin is the Mother of God (Θεοτόκος), inasmuch as in the flesh she bore the Word of God made flesh [as it is written, “The Word was made flesh”] let him be anathema.",
+          "by": "St Cyril of Alexandria, received at Ephesus",
+          "cite": {
+            "href": "/councils/ephesus/the-third-letter-of-cyril#s2",
+            "author": "The Council of Ephesus",
+            "work": "The Third Letter of St. Cyril to Nestorius, with the Twelve Anathematisms",
+            "place": "Anathematism I",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "Emmanuel",
+            "Mother",
+            "flesh"
+          ],
+          "from": "data/councils/ephesus/the-third-letter-of-cyril.json"
+        },
+        {
+          "key": "q:scouncil04",
+          "text": "This one and the same Jesus Christ, the only-begotten Son [of God] must be confessed to be in two natures, unconfusedly, immutably, indivisibly, inseparably [united]",
+          "by": "The Council of Chalcedon",
+          "cite": {
+            "href": "/councils/chalcedon/the-definition-of-faith#s1",
+            "author": "The Council of Chalcedon",
+            "work": "The Definition of Faith",
+            "place": "The Definition of Faith",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "two",
+            "unconfusedly",
+            "immutably",
+            "indivisibly",
+            "inseparably"
+          ],
+          "from": "data/councils/chalcedon/the-definition-of-faith.json"
+        },
+        {
+          "key": "q:scouncil05",
+          "text": "If anyone shall not confess that the nature or essence of the Father, of the Son, and of the Holy Ghost is one, as also the force and the power; [if anyone does not confess] a consubstantial Trinity, one Godhead to be worshipped in three subsistences or Persons: let him be anathema.",
+          "by": "The Second Council of Constantinople",
+          "cite": {
+            "href": "/councils/second-constantinople/the-capitula#s2",
+            "author": "Second Council of Constantinople",
+            "work": "The Capitula (The Fourteen Anathemas)",
+            "place": "I.",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "essence",
+            "consubstantial",
+            "Godhead",
+            "Persons"
+          ],
+          "from": "data/councils/second-constantinople/the-capitula.json"
+        },
+        {
+          "key": "q:scouncil06",
+          "text": "we likewise declare that in him are two natural wills and two natural operations indivisibly, inconvertibly, inseparably, inconfusedly, according to the teaching of the holy Fathers.",
+          "by": "The Third Council of Constantinople",
+          "cite": {
+            "href": "/councils/third-constantinople/the-definition-of-faith#s2",
+            "author": "Third Council of Constantinople",
+            "work": "The Definition of Faith",
+            "place": "The Definition of Faith",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "wills",
+            "operations"
+          ],
+          "from": "data/councils/third-constantinople/the-definition-of-faith.json"
+        },
+        {
+          "key": "q:scouncil07",
+          "text": "For the honour which is paid to the image passes on to that which the image represents, and he who reveres the image reveres in it the subject represented",
+          "by": "The Second Council of Nicaea",
+          "cite": {
+            "href": "/councils/second-nicaea/the-decree-on-the-holy-icons#s2",
+            "author": "Second Council of Nicaea",
+            "work": "The Decree on the Holy Icons",
+            "place": "The Decree of the Holy, Great, Ecumenical Synod, the Second of Nice",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [
+            "honour",
+            "image",
+            "represents"
+          ],
+          "from": "data/councils/second-nicaea/the-decree-on-the-holy-icons.json"
+        }
+      ],
+      "page": "/councils"
+    },
+    {
+      "id": "energies",
+      "title": "The Essence and the Energies",
+      "line": "The Fathers on the essence and the energies, in their own words.",
+      "page": "/theology/essence-energies",
+      "lines": [
+        {
+          "key": "q:senergy01",
+          "text": "our argument is God, whom it is impossible to describe, or to imagine worthily; hence this man nowhere assigns the name of His essence, (for it is not possible to say what God is, as to essence,) but everywhere he declares Him to us by His workings. For this \"Word\" one may see shortly after called \"Light,\" and the \"Light\" in turn named \"Life.\"",
+          "by": "St John Chrysostom",
+          "cite": {
+            "href": "/saints/john-chrysostom/homilies-on-john#p-2-20",
+            "author": "St. John Chrysostom",
+            "work": "Homilies on the Gospel of John",
+            "place": "Homily 2, John 1:1",
+            "edition": "NPNF I 14"
+          },
+          "blanks": [],
+          "from": "data/saints/john-chrysostom/homilies-on-john.json"
+        },
+        {
+          "key": "q:senergy02",
+          "text": "Hence comes foreknowledge of the future, understanding of mysteries, apprehension of what is hidden, distribution of good gifts, the heavenly citizenship, a place in the chorus of angels, joy without end, abiding in God, the being made like to God, and, highest of all, the being made God.",
+          "by": "St Basil the Great",
+          "cite": {
+            "href": "/saints/basil-the-great/on-the-holy-spirit#p-9-1",
+            "author": "St. Basil the Great",
+            "work": "On the Holy Spirit",
+            "place": "Chapter IX",
+            "mark": "§23",
+            "edition": "NPNF II 8"
+          },
+          "blanks": [],
+          "from": "data/saints/basil-the-great/on-the-holy-spirit.json"
+        },
+        {
+          "key": "q:senergy03",
+          "text": "It is plain, then, that there is a God. But what He is in His essence and nature is absolutely incomprehensible and unknowable.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-4-0",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book I, Chapter IV",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        },
+        {
+          "key": "q:senergy04",
+          "text": "Each then of the affirmations about God should be thought of as signifying not what He is in essence, but either something that it is impossible to make plain, or some relation to some of those things which are contrasts or some of those things that follow the nature, or an energy.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-9-0",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book I, Chapter IX",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        },
+        {
+          "key": "q:senergy05",
+          "text": "A man by counsel builds a house, but by nature he begets a son; and what is in building began to come into being at will, and is external to the maker; but the son is proper offspring of the father's essence, and is not external to him",
+          "by": "St Athanasius the Great",
+          "cite": {
+            "href": "/saints/athanasius-the-great/four-discourses-against-the-arians#p-3-172",
+            "author": "St. Athanasius the Great",
+            "work": "Four Discourses Against the Arians",
+            "place": "Discourse III",
+            "mark": "§62",
+            "edition": "NPNF II 4"
+          },
+          "blanks": [],
+          "from": "data/saints/athanasius-the-great/four-discourses-against-the-arians.json"
+        },
+        {
+          "key": "q:senergy06",
+          "text": "There being then much blasphemy in such a thought, it will be religious to say that things originate have come to be ‘by favour and will,’ but the Son is not a work of will, nor has come after, as the creation, but is by nature the own Offspring of God’s Essence.",
+          "by": "St Athanasius the Great",
+          "cite": {
+            "href": "/saints/athanasius-the-great/four-discourses-against-the-arians#p-3-173",
+            "author": "St. Athanasius the Great",
+            "work": "Four Discourses Against the Arians",
+            "place": "Discourse III",
+            "mark": "§63",
+            "edition": "NPNF II 4"
+          },
+          "blanks": [],
+          "from": "data/saints/athanasius-the-great/four-discourses-against-the-arians.json"
+        },
+        {
+          "key": "q:senergy07",
+          "text": "But generation in Him is without beginning and everlasting, being the work of nature and producing out of His own essence, that the Begetter may not undergo change, and that He may not be God first and God last, nor receive any accession: while creation in the case of God, being the work of will, is not co-eternal with God. For it is not natural that that which is brought into existence out of nothing should be co-eternal with what is without beginning and everlasting.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-8-3",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book I, Chapter VIII",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        }
+      ]
+    },
+    {
+      "id": "theotokos",
+      "title": "The Theotokos",
+      "line": "The Fathers and the Councils on the Mother of God, in their own words.",
+      "page": "/theology/the-theotokos",
+      "lines": [
+        {
+          "key": "q:stheotokos01",
+          "text": "And it is with reference to this notion of a union without confusion that we proclaim the holy Virgin to be the mother of God, because God the Word was made flesh and became man, and by the act of conception united to Himself the temple that He received from her.",
+          "by": "St Cyril of Alexandria",
+          "cite": {
+            "href": "/saints/cyril-of-alexandria/commentary-on-luke#p-1-4",
+            "author": "St. Cyril of Alexandria",
+            "work": "Commentary on the Gospel of Luke",
+            "place": "Sermon 1, Luke 2:1-7",
+            "edition": "tr. Payne Smith, 1859"
+          },
+          "blanks": [],
+          "from": "data/saints/cyril-of-alexandria/commentary-on-luke.json"
+        },
+        {
+          "key": "q:stheotokos02",
+          "text": "But if He be, as He certainly is, God: then she who bore God is Theotocos, i.e., the mother of God.",
+          "by": "St John Cassian",
+          "cite": {
+            "href": "/saints/john-cassian/on-the-incarnation#p-12-1",
+            "author": "St. John Cassian",
+            "work": "On the Incarnation of the Lord",
+            "place": "Book 2, Chapter 5",
+            "edition": "NPNF II 11"
+          },
+          "blanks": [],
+          "from": "data/saints/john-cassian/on-the-incarnation.json"
+        },
+        {
+          "key": "q:stheotokos03",
+          "text": "Moreover we proclaim the holy Virgin to be in strict truth the Mother of God.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-55-0",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book III, Chapter XII",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        },
+        {
+          "key": "q:stheotokos04",
+          "text": "The ever-virgin One thus remains even after the birth still virgin, having never at any time up till death consorted with a man.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-86-8",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book IV, Chapter XIV",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        },
+        {
+          "key": "q:stheotokos05",
+          "text": "Let us give honour to her who bore God as being strictly and truly the Mother of God.",
+          "by": "St John of Damascus",
+          "cite": {
+            "href": "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith#p-87-4",
+            "author": "St. John of Damascus",
+            "work": "An Exact Exposition of the Orthodox Faith",
+            "place": "Book IV, Chapter XV",
+            "edition": "NPNF II 9"
+          },
+          "blanks": [],
+          "from": "data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json"
+        },
+        {
+          "key": "q:stheotokos06",
+          "text": "If anyone will not confess that the Emmanuel is very God, and that therefore the Holy Virgin is the Mother of God (Θεοτόκος), inasmuch as in the flesh she bore the Word of God made flesh [as it is written, “The Word was made flesh”] let him be anathema.",
+          "by": "Third Ecumenical Council, Ephesus",
+          "cite": {
+            "href": "/councils/ephesus/the-third-letter-of-cyril#s2",
+            "author": "The Council of Ephesus",
+            "work": "The Third Letter of St. Cyril to Nestorius, with the Twelve Anathematisms",
+            "place": "Anathematism I",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [],
+          "from": "data/councils/ephesus/the-third-letter-of-cyril.json"
+        },
+        {
+          "key": "q:stheotokos07",
+          "text": "According to this understanding of this unmixed union, we confess the holy Virgin to be Mother of God; because God the Word was incarnate and became Man, and from this conception he united the temple taken from her with himself.",
+          "by": "The Formula of Reunion",
+          "cite": {
+            "href": "/councils/ephesus/the-formula-of-reunion#s2",
+            "author": "The Council of Ephesus",
+            "work": "The Formula of Reunion",
+            "place": "The Formula of Reunion",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [],
+          "from": "data/councils/ephesus/the-formula-of-reunion.json"
+        },
+        {
+          "key": "q:stheotokos08",
+          "text": "begotten of his Father before the worlds according to his Godhead; but in these last days for us men and for our salvation born [into the world] of the Virgin Mary, the Mother of God according to his manhood.",
+          "by": "Fourth Ecumenical Council, Chalcedon",
+          "cite": {
+            "href": "/councils/chalcedon/the-definition-of-faith#s1",
+            "author": "The Council of Chalcedon",
+            "work": "The Definition of Faith",
+            "place": "The Definition of Faith",
+            "edition": "NPNF II 14"
+          },
+          "blanks": [],
+          "from": "data/councils/chalcedon/the-definition-of-faith.json"
+        }
+      ]
+    }
+  ]
+}

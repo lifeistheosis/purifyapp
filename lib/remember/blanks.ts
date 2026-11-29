@@ -59,10 +59,33 @@ export function blanksIn(words: readonly HintWord[]): number[] {
 /** A verse's word as the card sets it, and whether it is one of the blanks. */
 export type BlankedWord = HintWord & { blank: boolean };
 
-/** The verse as its words, each marked blank or not. */
-export function blankedWords(text: string): BlankedWord[] {
+/**
+ * The places of the words a set names to blank (2.0, docs/plans/v2.0/learn-sets.md): each named
+ * word in turn, the first after the one before it, so a word the line says twice is blanked where
+ * the set means it. A named word the line does not hold is passed over. Matched without regard to
+ * case, on the word without its punctuation.
+ */
+export function namedBlanks(words: readonly HintWord[], named: readonly string[]): number[] {
+  const out: number[] = [];
+  let from = 0;
+  for (const n of named) {
+    const want = n.toLocaleLowerCase("en");
+    for (let i = from; i < words.length; i++) {
+      if (words[i].word.toLocaleLowerCase("en") === want) {
+        out.push(i);
+        from = i + 1;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** The verse as its words, each marked blank or not: the words a set names, or the card's own rule. */
+export function blankedWords(text: string, named?: readonly string[]): BlankedWord[] {
   const words = hintWords(text);
-  const blanks = new Set(blanksIn(words));
+  const picked = named?.length ? namedBlanks(words, named) : [];
+  const blanks = new Set(picked.length ? picked : blanksIn(words));
   return words.map((w, i) => ({ ...w, blank: blanks.has(i) }));
 }
 
@@ -71,8 +94,8 @@ export function blankedWords(text: string): BlankedWord[] {
  * blank (blankedWords); in the second and the third, every word blank, the
  * card giving each one's first letter in the second.
  */
-export function stepWords(text: string, step: RememberStep): BlankedWord[] {
-  if (step === 1) return blankedWords(text);
+export function stepWords(text: string, step: RememberStep, named?: readonly string[]): BlankedWord[] {
+  if (step === 1) return blankedWords(text, named);
   return hintWords(text).map((w) => ({ ...w, blank: Boolean(w.word) }));
 }
 

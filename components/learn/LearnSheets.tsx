@@ -18,7 +18,7 @@ import { useVerseWords } from "@/lib/saved/verseWords";
 
 import { ChooseSheet } from "./ChooseSheet";
 
-type View = { kind: "practise"; item: LearnItem } | { kind: "choose" } | null;
+type View = { kind: "practise"; item: LearnItem } | { kind: "choose"; start?: { set: string } } | null;
 
 /**
  * An item's words as the practise sheet takes them. A verse's are the ones
@@ -48,6 +48,8 @@ export function useLearnSheets({ desktop = false }: { desktop?: boolean } = {}):
   practise: (item: LearnItem) => void;
   /** Open the sheet that chooses. */
   change: () => void;
+  /** Open it from a page that offers its set (2.0): on the sets, that one first. */
+  offer: (set: string) => void;
   /** The sheets themselves: draw this once, anywhere in the card. */
   sheets: ReactNode;
 } {
@@ -59,10 +61,12 @@ export function useLearnSheets({ desktop = false }: { desktop?: boolean } = {}):
     setView({ kind: "practise", item });
   }, []);
   const change = useCallback(() => setView({ kind: "choose" }), []);
+  const offer = useCallback((set: string) => setView({ kind: "choose", start: { set } }), []);
   const close = useCallback(() => setView(null), []);
   return {
     practise,
     change,
+    offer,
     sheets: <Sheets view={view} last={last} desktop={desktop} onClose={close} onChange={change} onTake={practise} />,
   };
 }
@@ -95,7 +99,13 @@ function Sheets({
         onChange={onChange}
         desktop={desktop}
       />
-      <ChooseSheet open={view?.kind === "choose"} onClose={onClose} onTake={onTake} desktop={desktop} />
+      <ChooseSheet
+        open={view?.kind === "choose"}
+        onClose={onClose}
+        onTake={onTake}
+        desktop={desktop}
+        start={view?.kind === "choose" ? view.start : undefined}
+      />
     </>
   );
 }
