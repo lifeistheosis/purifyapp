@@ -196,6 +196,17 @@ const nextConfig: NextConfig = isNative
       // Two trades build minutes for a deploy that finishes. Raise it only
       // against a real Render build, never against a local one.
       experimental: { cpus: 2 },
+      // VERSION SKEW (2.0; his word, 2026-11-29: "mid showcase it hits a wall
+      // and then refreshes and fixes itself"). The website takes silent drops
+      // several times an hour, and a page keeps the build it was loaded from.
+      // With a deployment id Next tells the server which build a move between
+      // pages comes from, and on a mismatch loads the page whole instead of
+      // piecing the new build's parts into the old (node_modules/next/dist/
+      // docs/01-app/02-guides/self-hosting.md, "Version Skew"). Render sets
+      // RENDER_GIT_COMMIT when it builds and when it runs; a local build has
+      // none and is as before. A part that still does not come is
+      // lib/errors/staleBuild.ts's. Not in the apps' export: one build each.
+      ...(process.env.RENDER_GIT_COMMIT ? { deploymentId: process.env.RENDER_GIT_COMMIT } : {}),
       async redirects() {
         return [
           { source: "/prayer", destination: "/prayers", permanent: true },
