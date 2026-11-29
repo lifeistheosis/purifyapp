@@ -97,3 +97,29 @@ describe("a toast in the reader", () => {
     expect(prefs).toMatch(/data-screen-edge="bottom"\s+className="pointer-events-none fixed inset-x-0 z-\[120\] flex justify-center px-4"/);
   });
 });
+
+// His word, 2026-11-29: "opening the before you read and the about this book is buggy. and also
+// instead of red can you do white highlight".
+describe("a chapter on a computer", () => {
+  it("folds Before you read and About this book open where they stand, out of the in-page move", () => {
+    const screen = code("components/bible/ChapterScreen.tsx");
+    expect(screen).toContain('<details className="page-open-after group/intro intro-fold mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-in-page-still="">');
+    expect(screen).toContain('<details className="group/about intro-fold border-t border-paper/[0.08]" data-in-page-still="">');
+    const css = code("app/globals.css");
+    expect(css).toContain(".intro-fold {\n interpolate-size: allow-keywords;\n}");
+    expect(css).toContain(".intro-fold[open]::details-content {\n block-size: auto;");
+    expect(css).toContain(':where([data-motion="reduce"]) .intro-fold::details-content {\n transition: none;');
+  });
+
+  it("fills the top bar at once as the page leaves its top", () => {
+    const bar = code("components/nav/Navbar.tsx");
+    expect(bar).toContain('showBg ? "duration-0" : "duration-200",');
+  });
+
+  it("marks the chapter the reader is on in white, and says so", () => {
+    const side = code("components/bible/BookChapterSidebar.tsx");
+    expect(side).toContain('? "bg-paper font-semibold text-night"');
+    expect(side).toContain('aria-current={ch === current ? "page" : undefined}');
+    expect(side).not.toContain("bg-accent/20");
+  });
+});

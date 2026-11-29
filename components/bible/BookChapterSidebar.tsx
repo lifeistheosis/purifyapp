@@ -69,10 +69,14 @@ export function BookChapterSidebar({
             <Link
               key={ch}
               href={`/bible/${book.slug}/${ch}`}
+              aria-current={ch === current ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center justify-center font-sans text-detail py-1.5 rounded-sm transition-colors",
+                // The chapter the reader is on stands in the house's white, as a chosen part of a
+                // switch does; it was the accent's red (his word, 2026-11-29: "instead of red can
+                // you do white highlight").
                 ch === current
-                  ? "bg-accent/20 text-paper"
+                  ? "bg-paper font-semibold text-night"
                   : "text-paper/65 hover:bg-paper/5 hover:text-paper",
               )}
             >
