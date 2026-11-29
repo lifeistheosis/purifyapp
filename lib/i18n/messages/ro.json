@@ -5046,6 +5046,7 @@
   "player.position": "Poziție",
   "player.back15": "Înapoi 15 secunde",
   "player.forward15": "Înainte 15 secunde",
+  "player.mute": "Fără sunet",
   "player.previous": "Anterior: {name}",
   "player.next": "Următor: {name}",
   "player.sleep": "Temporizator de oprire",

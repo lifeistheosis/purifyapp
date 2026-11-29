@@ -4957,6 +4957,7 @@
   "player.position": "Position",
   "player.back15": "15 Sekunden zurück",
   "player.forward15": "15 Sekunden vor",
+  "player.mute": "Stummschalten",
   "player.previous": "Zurück: {name}",
   "player.next": "Weiter: {name}",
   "player.sleep": "Schlaftimer",

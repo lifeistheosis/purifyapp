@@ -4957,6 +4957,7 @@
   "player.position": "Pozíció",
   "player.back15": "Vissza 15 másodpercet",
   "player.forward15": "Előre 15 másodpercet",
+  "player.mute": "Némítás",
   "player.previous": "Előző: {name}",
   "player.next": "Következő: {name}",
   "player.sleep": "Elalvási időzítő",

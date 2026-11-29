@@ -4962,6 +4962,7 @@
   "player.position": "Posizione",
   "player.back15": "Indietro di 15 secondi",
   "player.forward15": "Avanti di 15 secondi",
+  "player.mute": "Disattiva l'audio",
   "player.previous": "Precedente: {name}",
   "player.next": "Successivo: {name}",
   "player.sleep": "Timer di spegnimento",

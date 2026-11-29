@@ -4985,6 +4985,7 @@
   "player.position": "Position",
   "player.back15": "Reculer de 15 secondes",
   "player.forward15": "Avancer de 15 secondes",
+  "player.mute": "Couper le son",
   "player.previous": "Précédent : {name}",
   "player.next": "Suivant : {name}",
   "player.sleep": "Minuterie de veille",

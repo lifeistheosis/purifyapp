@@ -4957,6 +4957,7 @@
   "player.position": "Позиция",
   "player.back15": "Назад 15 секунди",
   "player.forward15": "Напред 15 секунди",
+  "player.mute": "Без звук",
   "player.previous": "Назад: {name}",
   "player.next": "Напред: {name}",
   "player.sleep": "Таймер за изключване",

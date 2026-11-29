@@ -4957,6 +4957,7 @@
   "player.position": "Posisyon",
   "player.back15": "Bumalik nang 15 segundo",
   "player.forward15": "Sumulong nang 15 segundo",
+  "player.mute": "I-mute",
   "player.previous": "Nauna: {name}",
   "player.next": "Susunod: {name}",
   "player.sleep": "Sleep timer",

@@ -5246,6 +5246,7 @@
   "player.position": "الموضع",
   "player.back15": "رجوع 15 ثانية",
   "player.forward15": "تقديم 15 ثانية",
+  "player.mute": "كتم الصوت",
   "player.previous": "السابق: {name}",
   "player.next": "التالي: {name}",
   "player.sleep": "مؤقّت الإيقاف",

@@ -5038,6 +5038,7 @@
   "player.position": "Положај",
   "player.back15": "Назад 15 секунди",
   "player.forward15": "Напред 15 секунди",
+  "player.mute": "Искључи звук",
   "player.previous": "Претходно: {name}",
   "player.next": "Следеће: {name}",
   "player.sleep": "Тајмер за спавање",

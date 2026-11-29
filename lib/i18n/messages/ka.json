@@ -4957,6 +4957,7 @@
   "player.position": "პოზიცია",
   "player.back15": "15 წამით უკან",
   "player.forward15": "15 წამით წინ",
+  "player.mute": "ხმის გათიშვა",
   "player.previous": "წინა: {name}",
   "player.next": "შემდეგი: {name}",
   "player.sleep": "ძილის ტაიმერი",
