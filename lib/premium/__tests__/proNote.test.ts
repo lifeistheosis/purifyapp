@@ -29,7 +29,8 @@ describe("the Pro card's note", () => {
  */
 describe("the Pro card's ribbon", () => {
   it("is placed from the card's end, not its right", () => {
-    const page = fs.readFileSync(path.join(process.cwd(), "app/(app)/premium/page.tsx"), "utf8");
+    // The cards moved to their own file with the 2.0 redesign (docs/plans/v2.0/pricing-revamp.md).
+    const page = fs.readFileSync(path.join(process.cwd(), "components/premium/PlanCards.tsx"), "utf8");
     const ribbon = /\{ribbon && <span className=\{cn\(PREMIUM_CHIP, "([^"]*)"\)\}>/.exec(page)?.[1] ?? "";
     expect(ribbon.split(/\s+/)).toContain("end-5");
     expect(ribbon).not.toMatch(/(?:^|\s)(?:left|right)-\d/);

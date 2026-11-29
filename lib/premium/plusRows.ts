@@ -153,6 +153,16 @@ export const PRO_ROWS: readonly ProRow[] = [
   { id: "eikon-benefits", name: "plus.pro.eikonBenefits.name", body: "plus.pro.eikonBenefits.body" },
 ];
 
+/**
+ * Pro's rows as Pro is sold: every live one, and none still coming. His call,
+ * 2026-11-29, on Studio Audio marked Coming soon among Pro's reasons to pay:
+ * "Move it out until it ships". A paid card, the paywalls and the plans page
+ * sell what a payer has today; a coming row stands only where the plan is set
+ * out in full (the plans page's "Everything else in each plan"), and returns
+ * to every card the day its `soon` mark comes off.
+ */
+export const PRO_SOLD_ROWS: readonly ProRow[] = PRO_ROWS.filter((r) => !r.soon);
+
 /** Catalog key of the EIKON Box's terms, said under the Pro rows wherever they stand. */
 export const PRO_TERMS = "plus.pro.boxTerms";
 

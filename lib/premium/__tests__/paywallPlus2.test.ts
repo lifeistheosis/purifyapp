@@ -374,12 +374,16 @@ describe("the website's /pricing, as R2", () => {
   it("keeps Pro, and the EIKON Box's terms under it", () => {
     for (const lang of ["en", "fr", "ur"]) {
       const out = webScreen("pro", lang);
+      // Sold as a payer has it today: no row still coming (his call of 2026-11-29 on Studio
+      // Audio, "Move it out until it ships"; lib/premium/plusRows.ts, PRO_SOLD_ROWS).
       for (const row of PRO_ROWS) {
-        expect(out, `${lang} ${row.id}`).toContain(html(say(lang, row.name)));
-        expect(out, `${lang} ${row.id}`).toContain(html(say(lang, row.body)));
+        const shown = !row.soon;
+        expect(out.includes(html(say(lang, row.name))), `${lang} ${row.id}`).toBe(shown);
+        expect(out.includes(html(say(lang, row.body))), `${lang} ${row.id}`).toBe(shown);
       }
+      expect(PRO_ROWS.some((r) => r.soon), "a coming row to leave out").toBe(true);
       expect(out, lang).toContain(html(say(lang, PRO_TERMS)));
-      expect(out, lang).toContain(html(say(lang, SOON_LABEL)));
+      expect(out, lang).not.toContain(html(say(lang, SOON_LABEL)));
       expect(out, lang).toContain(html(say(lang, "plus.cta.trial", { trial: days(lang, 7) })));
     }
   });
@@ -430,7 +434,7 @@ describe("the apps' screen and the Pro rows, in every language", () => {
     }
     // The Pro rows from the catalogs, never from the English-and-German plan.
     expect(screen).not.toMatch(/getPremiumPlan|PREMIUM_PLAN_EN|PREMIUM_PLAN_DE|plan\.proItems|plan\.proNote/);
-    expect(screen).toContain("PRO_ROWS.map");
+    expect(screen).toContain("PRO_SOLD_ROWS.map");
     expect(screen).toContain("t(PRO_TERMS)");
   });
 

@@ -34,6 +34,14 @@ export const FREE_KEYS = [
 export const CAMPAIGNS_FREE_KEY = "premium.free.campaigns";
 
 /** What Standard holds today. */
+/**
+ * How many reasons each plan's card on the plans page gives (2.0; his call of
+ * 2026-11-29, "Short cards + compare"). The rest of each plan stands once,
+ * under the cards (components/premium/PlanMore.tsx), so no feature is named
+ * twice on the page.
+ */
+export const CARD_REASONS = 4;
+
 export function freeKeys(): string[] {
   return FREE_KEYS.filter((k) => k !== CAMPAIGNS_FREE_KEY || campaignsEnabled());
 }

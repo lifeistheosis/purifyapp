@@ -61,7 +61,7 @@ import { presentCustomerCenter } from "@/lib/billing/revenuecatUi";
 import { createClient } from "@/lib/supabase/client";
 import { nativePlatform, useIsNative } from "@/lib/platform/native";
 import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
-import { PRO_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
+import { PRO_SOLD_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import {
@@ -690,7 +690,7 @@ function ProRows() {
   return (
     <>
       <ul className="flex flex-col gap-2.5" aria-label={t("profile.badge.pro")}>
-        {PRO_ROWS.map((row) => (
+        {PRO_SOLD_ROWS.map((row) => (
           <FeatureRow
             key={row.id}
             id={row.id}

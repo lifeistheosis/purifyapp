@@ -1,19 +1,10 @@
 import Link from "next/link";
 import { T } from "@/components/i18n/T";
-import { PLAN_PRICE_CENTS } from "@/lib/premium/plans";
-import { PLUS_ITEM_KEYS, freeKeys } from "@/lib/premium/planWords";
-import { PRO_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
-import { PlanPrice, PlusTrialLine } from "@/components/premium/PlanWords";
-import { CurrentPlanBanner, PlanUpgradeCta } from "@/components/premium/PlanStatus";
-import {
-  FeatureList as PlanFeatureList,
-  PlusCheck,
-  PREMIUM_CHIP,
-  PREMIUM_CTA,
-  PREMIUM_GHOST,
-  premiumCardBg,
-} from "@/components/premium/PremiumUI";
-import { CARD, CARD_BG } from "@/components/ui/Graphite";
+import { PRO_TERMS } from "@/lib/premium/plusRows";
+import { CurrentPlanBanner } from "@/components/premium/PlanStatus";
+import { PlanCards } from "@/components/premium/PlanCards";
+import { PlanMore } from "@/components/premium/PlanMore";
+import { PREMIUM_CTA, PREMIUM_GHOST, premiumCardBg } from "@/components/premium/PremiumUI";
 import { GlideLink } from "@/components/ui/GlideLink";
 import { cn } from "@/lib/cn";
 
@@ -85,70 +76,15 @@ function PremiumView() {
             <p className="mx-auto mt-3 max-w-[520px] font-sans text-ui text-paper/60"><T k="premium.plansSub" /></p>
           </div>
 
-          <div className="grid items-stretch gap-5 lg:grid-cols-3">
-            {/* Standard */}
-            <PlanCard tone="plain">
-              <PlanHead name={<T k="premium.standardName" />} />
-              <PriceBlock main={<T k="premium.standardPrice" />} sub={<T k="premium.standardPriceSub" />} />
-              <p className="mt-3 font-sans text-ui leading-relaxed text-paper/65"><T k="premium.standardTagline" /></p>
-              <StarList keys={freeKeys()} className="mt-6 flex-1 content-start" />
-              <p className="mt-5 border-t border-paper/8 pt-4 font-sans text-caption text-paper/45"><T k="premium.freeFoot" /></p>
-              <Link
-                href="/prayers/today"
-                className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-paper/20 px-6 font-sans text-ui font-semibold text-paper/85 transition-colors hover:border-paper/40 hover:text-paper"
-              >
-                <T k="premium.standardCta" />
-                <ArrowRight />
-              </Link>
-            </PlanCard>
-
-            {/* Plus */}
-            <PlanCard tone="plus" id="plus">
-              <PlanHead name={<T k="plus.badge" />} badge={<T k="premium.plusBadge" />} />
-              <PriceBlock main={<PlanPrice cents={PLAN_PRICE_CENTS.plusMonthly} per="month" />} sub={<PlanPrice cents={PLAN_PRICE_CENTS.plusYearly} per="orYear" />} />
-              <p className="mt-2 font-sans text-caption leading-relaxed text-paper/62"><PlusTrialLine /></p>
-              <p className="mt-3 font-sans text-ui leading-relaxed text-paper/70"><T k="premium.plusLede" /></p>
-              <PlanFeatureList
-                items={PLUS_ITEM_KEYS.map((k) => ({ id: k.id, title: <T k={k.title} />, sub: <T k={k.sub} /> }))}
-                soonLabel={<T k={SOON_LABEL} />}
-                className="mt-6 flex-1 content-start"
-              />
-              <PlanUpgradeCta tier="plus" href="/pricing" label={<T k="premium.plusCta" />} />
-            </PlanCard>
-
-            {/* Pro (the ribbon marks the tier; no inline badge, so it never
-                collides with "Most complete" in the corner). */}
-            <PlanCard tone="pro" id="pro" ribbon={<T k="premium.proRibbon" />}>
-              <PlanHead name={<T k="profile.badge.pro" />} />
-              <PriceBlock main={<PlanPrice cents={PLAN_PRICE_CENTS.proMonthly} per="month" />} sub={<PlanPrice cents={PLAN_PRICE_CENTS.proYearly} per="orYear" />} />
-              <p className="mt-3 font-sans text-ui leading-relaxed text-paper/70"><T k="premium.proLede" /></p>
-              <PlanFeatureList
-                items={PRO_ROWS.map((r) => ({ id: r.id, title: <T k={r.name} />, sub: <T k={r.body} />, soon: r.soon }))}
-                soonLabel={<T k={SOON_LABEL} />}
-                className="mt-6 flex-1 content-start"
-              />
-              {/* Pro routes to the pricing page, where the Pro web checkout
-                  (or the Play fallback) lives, not straight to Play. */}
-              <PlanUpgradeCta tier="pro" href="/pricing" label={<T k="premium.proCta" />} />
-            </PlanCard>
-          </div>
+          <PlanCards />
 
           <p className="mt-6 text-center font-sans text-caption leading-[1.6] text-paper/45"><T k={PRO_TERMS} /></p>
         </div>
       </section>
 
-      {/* Free-core reassurance */}
-      <section className="px-5 py-10 md:px-8 md:py-14">
-        <div className="mx-auto max-w-[820px]">
-          <div className={cn(CARD, "hover:translate-y-0 md:p-9")} style={CARD_BG}>
-            <p className="font-sans text-caption font-semibold text-paper/55">
-              <T k="premium.freeHeading" />
-            </p>
-            <StarList keys={freeKeys()} className="mt-5 sm:grid-cols-2 sm:gap-x-6" />
-            <p className="mt-6 border-t border-paper/8 pt-5 font-sans text-ui text-paper/55"><T k="premium.freeFoot" /></p>
-          </div>
-        </div>
-      </section>
+      {/* Everything else in each plan: each feature once (his calls of 2026-11-29). It
+          took the place of "Free, and always", the free list's second copy. */}
+      <PlanMore />
 
       {/* Plus promise + support */}
       <section className="px-5 pb-20 md:px-8 md:pb-28">
@@ -177,77 +113,6 @@ function PremiumView() {
         </div>
       </section>
     </div>
-  );
-}
-
-/* ── Card scaffolding ──────────────────────────────────────────────── */
-
-type Tone = "plain" | "plus" | "pro";
-
-function PlanCard({
-  tone,
-  id,
-  ribbon,
-  children,
-}: {
-  tone: Tone;
-  id?: string;
-  ribbon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  if (tone === "plain") {
-    return (
-      <div id={id} className={cn(CARD, "scroll-mt-24 hover:translate-y-0 md:p-7")} style={CARD_BG}>
-        {children}
-      </div>
-    );
-  }
-  return (
-    <div
-      id={id}
-      className={cn(
-        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] md:p-7",
-        tone === "pro" ? "ring-paper/25" : "ring-paper/[0.12]",
-      )}
-      style={premiumCardBg(tone === "pro" ? "full" : "soft")}
-    >
-      {ribbon && <span className={cn(PREMIUM_CHIP, "absolute end-5 top-6")}>{ribbon}</span>}
-      {children}
-    </div>
-  );
-}
-
-function PlanHead({ name, badge }: { name: React.ReactNode; badge?: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <h3 className="text-title font-bold leading-tight text-paper">{name}</h3>
-      {badge && <span className={PREMIUM_CHIP}>{badge}</span>}
-    </div>
-  );
-}
-
-function PriceBlock({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="font-sans text-heading font-bold tracking-[-0.02em] tabular-nums text-paper">{main}</span>
-      {sub && <span className="font-sans text-ui text-paper/50">{sub}</span>}
-    </div>
-  );
-}
-
-/** The free foundation, a plain line each with a check (a gold star until 1.7.2). */
-function StarList({ keys, className }: { keys: string[]; className?: string }) {
-  return (
-    <ul className={cn("grid gap-3.5", className)}>
-      {keys.map((key) => (
-        <li key={key} className="flex gap-3">
-          <PlusCheck size={15} className="mt-[3px]" />
-          <span className="font-sans text-ui leading-snug text-paper/90">
-            <T k={key} />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
