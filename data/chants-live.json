@@ -11,5 +11,7 @@
     "psalm-117/ar",
     "paschal-canon/en"
   ],
-  "pulled": []
+  "pulled": [
+    "agni-parthene/el"
+  ]
 }
