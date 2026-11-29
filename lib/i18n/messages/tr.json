@@ -5265,6 +5265,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Reina-Valera'nın 1909 revizyonu. Kamu malı. Metin: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Almeida çevirisi (1911). Kamu malı. Transkripsiyon: manuscript4u (2017); metin: CrossWire Bible Society, GNU GPL lisansıyla.",
   "bible.downloads.source.en-web": "World English Bible, İngiliz baskısı (2020). Kamu malı. Metin: eBible.org.",
+  "bible.downloads.greekBeside.nt": "Yanındaki Grekçe metin, Nestle’nin 1904 tarihli Yeni Ahit’idir (kamu malı).",
+  "bible.downloads.greekBeside.ot": "Yanındaki Grekçe metin Septuagint’tir (kamu malı). Bu Kutsal Kitap’ın Eski Ahit’i İbraniceden çevrilmiştir, bu yüzden iki metin yer yer farklıdır.",
   "bible.languageOffer.title": "Uygulamanın dili değiştirilsin mi?",
   "bible.languageOffer.body": "Kutsal Kitabınızın dili: {language}. Purify'ın menüleri ve sayfaları da bu dilde olabilir.",
   "bible.languageOffer.switch": "{native} diline geç",

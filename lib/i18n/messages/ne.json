@@ -5265,6 +5265,8 @@
   "bible.downloads.source.es-reina-valera-1909": "रेइना-भलेराको 1909 को संशोधन। सार्वजनिक अधिकार क्षेत्र। पाठ: eBible.org।",
   "bible.downloads.source.pt-almeida-1911": "आल्मेइडाको अनुवाद (1911)। सार्वजनिक अधिकार क्षेत्र। प्रतिलेखन: manuscript4u (2017); पाठ: CrossWire Bible Society, GNU GPL अन्तर्गत।",
   "bible.downloads.source.en-web": "World English Bible, बेलायती संस्करण (2020)। सार्वजनिक अधिकार क्षेत्र। पाठ: eBible.org।",
+  "bible.downloads.greekBeside.nt": "यसको छेउको ग्रीक नेसलेको 1904 को नयाँ करार हो (सार्वजनिक अधिकार क्षेत्र)।",
+  "bible.downloads.greekBeside.ot": "यसको छेउको ग्रीक सेप्टुआजिन्ट हो (सार्वजनिक अधिकार क्षेत्र)। यस बाइबलको पुरानो करार हिब्रूबाट अनुवाद गरिएको हो, त्यसैले कतिपय ठाउँमा यी दुई फरक छन्।",
   "bible.languageOffer.title": "एपको भाषा बदल्ने?",
   "bible.languageOffer.body": "तपाईंको बाइबलको भाषा: {language}। Purify का मेनु र पृष्ठहरू पनि यही भाषामा हुन सक्छन्।",
   "bible.languageOffer.switch": "{native} मा बदल्नुहोस्",

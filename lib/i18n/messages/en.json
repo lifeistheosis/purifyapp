@@ -5301,6 +5301,8 @@
   "bible.downloads.source.es-reina-valera-1909": "The Reina-Valera revision of 1909. Public domain. Text from eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Almeida's translation (1911). Public domain. Transcribed by manuscript4u (2017); text from the CrossWire Bible Society, under the GNU GPL.",
   "bible.downloads.source.en-web": "The World English Bible, British Edition (2020). Public domain. Text from eBible.org.",
+  "bible.downloads.greekBeside.nt": "The Greek beside it is Nestle's New Testament of 1904 (public domain).",
+  "bible.downloads.greekBeside.ot": "The Greek beside it is the Septuagint (public domain). This Bible's Old Testament is translated from the Hebrew, so in places the two differ.",
   "bible.languageOffer.title": "Change the app's language?",
   "bible.languageOffer.body": "Your Bible is in {language}. Purify's menus and pages can be in {language} too.",
   "bible.languageOffer.switch": "Switch to {native}",

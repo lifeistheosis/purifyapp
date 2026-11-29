@@ -5262,6 +5262,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Revisi Reina-Valera tahun 1909. Domain publik. Teks dari eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Terjemahan Almeida (1911). Domain publik. Ditranskripsikan oleh manuscript4u (2017); teks dari CrossWire Bible Society, dengan lisensi GNU GPL.",
   "bible.downloads.source.en-web": "World English Bible, edisi Britania (2020). Domain publik. Teks dari eBible.org.",
+  "bible.downloads.greekBeside.nt": "Teks Yunani di sampingnya adalah Perjanjian Baru Nestle tahun 1904 (domain publik).",
+  "bible.downloads.greekBeside.ot": "Teks Yunani di sampingnya adalah Septuaginta (domain publik). Perjanjian Lama Alkitab ini diterjemahkan dari bahasa Ibrani, jadi di beberapa tempat keduanya berbeda.",
   "bible.languageOffer.title": "Ganti bahasa aplikasi?",
   "bible.languageOffer.body": "Bahasa Alkitab Anda: {language}. Menu dan halaman Purify juga bisa dalam bahasa ini.",
   "bible.languageOffer.switch": "Ganti ke {native}",

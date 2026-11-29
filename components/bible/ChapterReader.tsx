@@ -18,7 +18,7 @@ import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CrossRefSheet } from "./CrossRefSheet";
-import { WordStudySheet } from "./WordStudySheet";
+import { useWordStudy } from "./useWordStudy";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { VerseRow } from "./VerseRow";
 import { MobileCommentarySheet } from "./MobileCommentarySheet";
@@ -161,20 +161,8 @@ export function ChapterReader({
   const [readRefs, setReadRefs] = useState<Read<Record<number, CrossRefItem[]>>>(null);
   const refs = readRefs?.key === key ? readRefs.data : null;
   const upgrade = useUpgradeModal();
-  // The Greek word study, Plus the same way. Keyed per word so each opens
-  // fresh, and kept after closing so the sheet can animate away.
-  const [study, setStudy] = useState<{ s: string; lemma?: string; n: number } | null>(null);
-  const [studyOpen, setStudyOpen] = useState(false);
-  const openStudy = (s: string, lemma?: string) => {
-    void plusFeaturesNow().then((ok) => {
-      if (ok === false) {
-        upgrade.open("wordstudy");
-        return;
-      }
-      setStudy((prev) => ({ s, lemma, n: (prev?.n ?? 0) + 1 }));
-      setStudyOpen(true);
-    });
-  };
+  // The Greek word study, Plus the same way (components/bible/useWordStudy.tsx).
+  const { openStudy, sheet: studySheet } = useWordStudy(testament === "OT" ? "ot" : "nt");
   const openRefs = (n: number) => {
     void plusFeaturesNow().then(async (ok) => {
       if (ok === false) {
@@ -237,13 +225,7 @@ export function ChapterReader({
         </div>
         <HighlightLegend book={book} chapter={chapter} />
       </article>
-      <WordStudySheet
-        key={study?.n ?? 0}
-        strongs={studyOpen && study ? study.s : null}
-        lemma={study?.lemma}
-        startIn={testament === "OT" ? "ot" : "nt"}
-        onClose={() => setStudyOpen(false)}
-      />
+      {studySheet}
       <CrossRefSheet
         book={book}
         chapter={chapter}

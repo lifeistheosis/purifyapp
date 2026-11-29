@@ -5265,6 +5265,8 @@
   "bible.downloads.source.es-reina-valera-1909": "A Reina-Valera 1909-es revíziója. Közkincs. Szöveg: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Almeida fordítása (1911). Közkincs. Átírta: manuscript4u (2017); szöveg: CrossWire Bible Society, GNU GPL licenc alatt.",
   "bible.downloads.source.en-web": "A World English Bible brit kiadása (2020). Közkincs. Szöveg: eBible.org.",
+  "bible.downloads.greekBeside.nt": "A mellette álló görög szöveg Nestle 1904-es Újszövetsége (közkincs).",
+  "bible.downloads.greekBeside.ot": "A mellette álló görög szöveg a Septuaginta (közkincs). Ennek a Bibliának az Ószövetségét héberből fordították, ezért a két szöveg helyenként eltér.",
   "bible.languageOffer.title": "Megváltoztatod az alkalmazás nyelvét?",
   "bible.languageOffer.body": "A Bibliád nyelve: {language}. A Purify menüi és oldalai is lehetnek ezen a nyelven.",
   "bible.languageOffer.switch": "Váltás erre: {native}",

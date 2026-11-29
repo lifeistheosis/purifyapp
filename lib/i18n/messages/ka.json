@@ -5265,6 +5265,8 @@
   "bible.downloads.source.es-reina-valera-1909": "რეინა-ვალერას 1909 წლის რედაქცია. საჯარო დომენი. ტექსტი: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "ალმეიდას თარგმანი (1911). საჯარო დომენი. გადაწერა: manuscript4u (2017); ტექსტი: CrossWire Bible Society, GNU GPL ლიცენზიით.",
   "bible.downloads.source.en-web": "World English Bible, ბრიტანული გამოცემა (2020). საჯარო დომენი. ტექსტი: eBible.org.",
+  "bible.downloads.greekBeside.nt": "მის გვერდით ბერძნული ტექსტი ნესლეს 1904 წლის ახალი აღთქმაა (საჯარო დომენი).",
+  "bible.downloads.greekBeside.ot": "მის გვერდით ბერძნული ტექსტი სეპტუაგინტაა (საჯარო დომენი). ამ ბიბლიის ძველი აღთქმა ებრაულიდანაა თარგმნილი, ამიტომ ზოგან ორი ტექსტი ერთმანეთისგან განსხვავდება.",
   "bible.languageOffer.title": "შევცვალოთ აპის ენა?",
   "bible.languageOffer.body": "თქვენი ბიბლიის ენა: {language}. Purify-ის მენიუები და გვერდებიც შეიძლება ამ ენაზე იყოს.",
   "bible.languageOffer.switch": "გადართვა: {native}",

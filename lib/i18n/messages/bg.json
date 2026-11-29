@@ -5265,6 +5265,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Редакцията Рейна-Валера от 1909 г. Обществено достояние. Текст: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Преводът на Алмейда (1911). Обществено достояние. Препис: manuscript4u (2017); текст: CrossWire Bible Society, под лиценза GNU GPL.",
   "bible.downloads.source.en-web": "World English Bible, британско издание (2020). Обществено достояние. Текст: eBible.org.",
+  "bible.downloads.greekBeside.nt": "Гръцкият текст до него е Новият завет на Нестле от 1904 г. (обществено достояние).",
+  "bible.downloads.greekBeside.ot": "Гръцкият текст до него е Септуагинтата (обществено достояние). Старият завет на тази Библия е преведен от еврейски, затова на места двата текста се различават.",
   "bible.languageOffer.title": "Да се смени ли езикът на приложението?",
   "bible.languageOffer.body": "Езикът на вашата Библия: {language}. Менютата и страниците на Purify също могат да са на този език.",
   "bible.languageOffer.switch": "Превключване на {native}",
