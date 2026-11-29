@@ -5347,6 +5347,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Ревизија Реина-Валера из 1909. године. Јавно власништво. Текст: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Превод Алмеиде (1911). Јавно власништво. Транскрипција: manuscript4u (2017); текст: CrossWire Bible Society, под лиценцом GNU GPL.",
   "bible.downloads.source.en-web": "World English Bible, британско издање (2020). Јавно власништво. Текст: eBible.org.",
+  "bible.downloads.greekBeside.nt": "Грчки текст поред њега је Нестлеов Нови завет из 1904. (јавно власништво).",
+  "bible.downloads.greekBeside.ot": "Грчки текст поред њега је Септуагинта (јавно власништво). Стари завет ове Библије преведен је са хебрејског, па се на неким местима два текста разликују.",
   "bible.languageOffer.title": "Променити језик апликације?",
   "bible.languageOffer.body": "Језик ваше Библије: {language}. Менији и странице Purify-ја такође могу бити на том језику.",
   "bible.languageOffer.switch": "Пређи на {native}",

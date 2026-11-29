@@ -8,7 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { loadInterlinear, loadStrongs } from "@/lib/bible/chapterData";
-import { greekFor, taggedIndex } from "@/lib/bible/wordAlign";
+import { englishOccurrences, greekFor, taggedIndex } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 import {
@@ -24,6 +24,7 @@ import { softTick } from "@/lib/ui/softTick";
 import { useInterlinear } from "@/lib/bible/interlinear";
 import { useBookmarks } from "@/lib/bookmarks";
 import { shareLink } from "@/lib/site";
+import { GreekLine } from "./GreekLine";
 import { WordPopover } from "./WordPopover";
 import {
  VerseContextMenu,
@@ -267,7 +268,6 @@ export function VerseRow({
  // The Hebrew under the verse (1.9): under the Greek, across both columns,
  // or under the English where the chapter has no Greek beside it.
  const hebrewShown = showInterlinear && (!!hebrew || !!hebrewApart);
- const hasTokens = (originalTokens?.length ?? 0) > 0;
  // Drop cap only on the plain reading view, never inside the 2-column
  // interlinear layout (where a floated initial would break the grid).
  const showDropCap = dropCap && !hasInterlinear && !hebrewShown;
@@ -659,53 +659,10 @@ export function VerseRow({
  const words = tokenize(verse.text);
  const dragging = dragStart !== null;
 
- // Precompute occurrence indices per Strong's number for both sides of
- // the interlinear. Used to align "Nth Greek with this Strong's" to
- // "Nth English with this Strong's", so repeated words (begat / ἐγέννησεν)
- // don't all light up at once when one is hovered.
- const greekOccByIdx: number[] = [];
- if (originalTokens) {
- const counts = new Map<string, number>();
- for (let i = 0; i < originalTokens.length; i++) {
- const s = originalTokens[i].s;
- if (!s) {
- greekOccByIdx.push(-1);
- continue;
- }
- const n = counts.get(s) ?? 0;
- greekOccByIdx.push(n);
- counts.set(s, n + 1);
- }
- }
- // English occurrence indexing is span-aware: consecutive English tokens that
- // share a Strong's number form one "translation span" of a single Greek
- // word and therefore share the same occurrence index. The data tags an
- // English phrase like "the book" with the head Greek word's number on
- // every token; without this, the Nth Greek υἱοῦ would map to the Nth
- // *token* tagged 5207 instead of the Nth *phrase*, which mis-aligns when
- // articles or prepositions are tagged with their following content word.
- const englishOccByIdx: number[] = [];
- if (englishTokens) {
- const counts = new Map<string, number>();
- let prevS: string | undefined;
- for (let i = 0; i < englishTokens.length; i++) {
- const s = englishTokens[i].s;
- if (!s) {
- englishOccByIdx.push(-1);
- prevS = undefined;
- continue;
- }
- if (s === prevS) {
- // Continuation of the current span, reuse the most recent occ.
- englishOccByIdx.push((counts.get(s) ?? 1) - 1);
- } else {
- const n = counts.get(s) ?? 0;
- englishOccByIdx.push(n);
- counts.set(s, n + 1);
- }
- prevS = s;
- }
- }
+ // Which run of its number each English word stands in, so a Greek word
+ // lights only its own English (lib/bible/wordAlign.ts englishOccurrences;
+ // the Greek counts its own in GreekLine).
+ const englishOccByIdx = englishTokens ? englishOccurrences(englishTokens) : [];
 
  // The strip's Study (1.9): what studies the verse, then what the old hold
  // menu held besides. A Plus row wears its mark and opens the upgrade sheet.
@@ -1096,87 +1053,14 @@ export function VerseRow({
  </p>
 
  {hasInterlinear && (
- <p
- lang="grc"
- dir="ltr"
- style={{ fontFamily: "var(--font-greek), serif" }}
- className="indent-0 min-w-0 text-paper/85"
- >
- <sup className="font-sans text-eyebrow font-medium text-paper/55 tracking-[0.05em] me-1.5 align-super">
- {verse.n}
- </sup>
- {hasTokens
- ? originalTokens!.map((tk, i) => {
- // Tokens with a Strong's number become clickable buttons.
- // Plain punctuation / unmatched LXX words render as text.
- const clickable = !!tk.s;
- const isWord = /\p{L}/u.test(tk.w);
- const needsSpaceBefore = i > 0 && isWord;
- // This Greek token is "matched" when it shares the hovered
- // Strong's number AND occurrence index, set either by its
- // own hover or by hovering the corresponding English word
- // (bidirectional link). Repeated words (e.g. ἐγέννησεν)
- // light only the matching occurrence, never all at once.
- const gMatched =
- !!hoverStrong &&
- !!tk.s &&
- tk.s === hoverStrong.s &&
- (greekOccByIdx[i] ?? 0) === hoverStrong.occ;
- return (
- <Fragment key={i}>
- {needsSpaceBefore ? " " : ""}
- {clickable ? (
- <button
- type="button"
- // A word in the verse's own line, as a link in a sentence is: the
- // 44px rule's own exception, named (the store pictures' run, 2026-11-12).
- data-mock-allow="target"
- data-mock-why="a word in the verse's own line"
- onClick={(e) => openPopover(i, e.currentTarget)}
- onMouseEnter={() =>
- setHoverStrong(
- tk.s
- ? { s: tk.s, occ: greekOccByIdx[i] ?? 0 }
- : null,
- )
- }
- onMouseLeave={() => setHoverStrong(null)}
- onFocus={() =>
- setHoverStrong(
- tk.s
- ? { s: tk.s, occ: greekOccByIdx[i] ?? 0 }
- : null,
- )
- }
- onBlur={() => setHoverStrong(null)}
- className={cn(
- "font-[inherit] inline border-b border-dotted transition-colors duration-150 cursor-pointer text-left rounded-[3px]",
- gMatched
- // text-paper, not text-white: the token follows the palette, so the
- // matched word stays legible on the light ground too.
- ? "border-transparent text-paper px-[1px]"
- : "border-paper/25 hover:border-paper/70 hover:text-paper",
- )}
- style={
- gMatched
- ? {
- backgroundColor: "rgba(183,176,163,0.45)",
- boxShadow: "0 0 10px rgba(183,176,163,0.55)",
- }
- : undefined
- }
- aria-label={t("bible.lookUpWord", { word: tk.w })}
- >
- {tk.w}
- </button>
- ) : (
- <span className="text-paper/70">{tk.w}</span>
- )}
- </Fragment>
- );
- })
- : originalText}
- </p>
+ <GreekLine
+ label={verse.n}
+ text={originalText}
+ tokens={originalTokens}
+ hover={hoverStrong}
+ onHover={setHoverStrong}
+ onOpen={openPopover}
+ />
  )}
 
  {hebrewShown && hebrew ? (

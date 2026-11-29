@@ -57,3 +57,33 @@ export function useBibleText(bible: DownloadableBible | null, book: string, chap
   if (!bible) return null;
   return read?.key === key ? read.text : { state: "loading" };
 }
+
+export type DownloadedChapter = {
+  /** The chosen Bible when it has no such book: the chapter is in English, and says why. */
+  lacking: DownloadableBible | null;
+  /** The Bible and its page, while its book is read or once it is: what the chapter shows. */
+  downloaded: { bible: DownloadableBible; text: Exclude<BibleText, { state: "failed" }> } | null;
+  /** The Bible has the book but not this chapter (Psalm 151 in a Bible of the Hebrew canon): the English, saying so. */
+  missing: DownloadableBible | null;
+  /** Its book could not be read: the English, saying so. */
+  unopened: DownloadableBible | null;
+};
+
+/**
+ * What a chapter of `book` shows of a downloaded Bible (2.0: taken out of
+ * components/bible/ChapterScreen.tsx so the phone's buttons over the page ask
+ * the same question as the page). A book is read once and kept (./store.ts),
+ * so asking twice reads nothing twice.
+ */
+export function useDownloadedChapter(book: string, chapter: number, appChapters: number): DownloadedChapter {
+  const { shown, lacking } = useShownBible(book);
+  const text = useBibleText(shown, book, chapter, appChapters);
+  const read = shown && text && text.state !== "failed" ? { bible: shown, text } : null;
+  const missing = read?.text.state === "ready" && read.text.page.sections.length === 0 && !read.text.page.elsewhere ? read.bible : null;
+  return {
+    lacking,
+    downloaded: missing ? null : read,
+    missing,
+    unopened: shown && text?.state === "failed" ? shown : null,
+  };
+}

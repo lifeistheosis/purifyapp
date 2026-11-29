@@ -1,0 +1,3016 @@
+{
+ "note": "The check by hand of the World English Bible's word links to the Greek (lib/bible/webGreek.ts, scripts/bibles/web-greek.mjs). 300 links drawn at random with the script's --sample 300 --seed 20261130 from the links as built, each read against the verse's Greek and judged: right where the Greek word lit is what the English word renders, or the one Greek word a phrase it stands in renders (\"many things\" for πολλά). The bar is 97%; lib/bible/__tests__/webGreek.test.ts fails below it, and fails when a link checked here is no longer in the data, so a rebuild is checked again.",
+ "checkedBy": "the side chat for the WEB's Greek (session_01VuYTwam9LBwuhS6VoovfBJ), 2026-11-29",
+ "seed": 20261130,
+ "checked": 300,
+ "right": 299,
+ "earlier": {
+  "seed": 20261129,
+  "checked": 300,
+  "right": 290,
+  "note": "The first check, on the first rule: 96.7%, under the bar, so the links did not ship as they were. Its ten wrong links led to the rule as built. No link to καί, the article, εἰς or ἐν: four of the ten (John 17:23's \"even\" as καί, 1 Corinthians 12:1's \"things\" as the article, and two of the KJV's own tags, \"snare\" as εἰς at Romans 11:9 and \"men\" as καί at 1 Thessalonians 3:12). None where a number stands more or fewer times in the English than in the Greek: three (a second \"speak\" at Acts 2:4 and \"said\" at Acts 26:22 lit the Greek word of the first, and \"time\" at Revelation 12:14 the wrong one of three). \"Even\", \"though\" and \"although\" among the small words: one more (1 Corinthians 7:30's \"though\"). Two stayed as the kind of miss the rule cannot see: \"things\" at Acts 5:5, where Nestle has no ταῦτα, and \"child\" at Revelation 12:5, where the KJV's \"man child\" tags υἱόν."
+ },
+ "entries": [
+  {
+   "at": "matthew 1:15",
+   "word": 17,
+   "english": "Jacob.",
+   "greek": "Ἰακώβ",
+   "lemma": "Ἰακώβ",
+   "s": 2384,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 2:2",
+   "word": 17,
+   "english": "east,",
+   "greek": "ἀνατολῇ",
+   "lemma": "ἀνατολή",
+   "s": 395,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 2:18",
+   "word": 1,
+   "english": "voice",
+   "greek": "Φωνή",
+   "lemma": "φωνή",
+   "s": 5456,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "matthew 4:10",
+   "word": 5,
+   "english": "“Get",
+   "greek": "Ὕπαγε",
+   "lemma": "ὑπάγω",
+   "s": 5217,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 4:18",
+   "word": 21,
+   "english": "net",
+   "greek": "ἀμφίβληστρον",
+   "lemma": "ἀμφίβληστρον",
+   "s": 293,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 5:31",
+   "word": 7,
+   "english": "away",
+   "greek": "ἀπολύσῃ",
+   "lemma": "ἀπολύω",
+   "s": 630,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 6:2",
+   "word": 39,
+   "english": "reward.",
+   "greek": "μισθόν",
+   "lemma": "μισθός",
+   "s": 3408,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "matthew 7:11",
+   "word": 4,
+   "english": "evil,",
+   "greek": "πονηροί",
+   "lemma": "πονηρός",
+   "s": 4190,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 8:15",
+   "word": 3,
+   "english": "hand,",
+   "greek": "χειρός",
+   "lemma": "χείρ",
+   "s": 5495,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 10:10",
+   "word": 8,
+   "english": "coats,",
+   "greek": "χιτῶνας",
+   "lemma": "χιτών",
+   "s": 5509,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 10:29",
+   "word": 15,
+   "english": "ground",
+   "greek": "γῆν",
+   "lemma": "γῆ",
+   "s": 1093,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "matthew 11:12",
+   "word": 10,
+   "english": "Kingdom",
+   "greek": "βασιλεία",
+   "lemma": "βασιλεία",
+   "s": 932,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 11:29",
+   "word": 6,
+   "english": "learn",
+   "greek": "μάθετε",
+   "lemma": "μανθάνω",
+   "s": 3129,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 12:42",
+   "word": 28,
+   "english": "hear",
+   "greek": "ἀκοῦσαι",
+   "lemma": "ἀκούω",
+   "s": 191,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 13:25",
+   "word": 3,
+   "english": "slept,",
+   "greek": "καθεύδειν",
+   "lemma": "καθεύδω",
+   "s": 2518,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 13:31",
+   "word": 6,
+   "english": "saying,",
+   "greek": "λέγων",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 13:33",
+   "word": 23,
+   "english": "meal,",
+   "greek": "ἀλεύρου",
+   "lemma": "ἄλευρον",
+   "s": 224,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 14:30",
+   "word": 20,
+   "english": "“Lord,",
+   "greek": "Κύριε",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 15:8",
+   "word": 1,
+   "english": "people",
+   "greek": "λαός",
+   "lemma": "λαός",
+   "s": 2992,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 15:27",
+   "word": 16,
+   "english": "masters’",
+   "greek": "κυρίων",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 18:20",
+   "word": 4,
+   "english": "three",
+   "greek": "τρεῖς",
+   "lemma": "τρεῖς",
+   "s": 5140,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 18:23",
+   "word": 2,
+   "english": "Kingdom",
+   "greek": "βασιλεία",
+   "lemma": "βασιλεία",
+   "s": 932,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 18:23",
+   "word": 6,
+   "english": "like",
+   "greek": "ὡμοιώθη",
+   "lemma": "ὁμοιόω",
+   "s": 3666,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "matthew 20:17",
+   "word": 3,
+   "english": "going",
+   "greek": "ἀναβαίνειν",
+   "lemma": "ἀναβαίνω",
+   "s": 305,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 21:5",
+   "word": 7,
+   "english": "King",
+   "greek": "Βασιλεύς",
+   "lemma": "βασιλεύς",
+   "s": 935,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 22:15",
+   "word": 7,
+   "english": "how",
+   "greek": "ὅπως",
+   "lemma": "ὅπως",
+   "s": 3704,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 22:37",
+   "word": 10,
+   "english": "God",
+   "greek": "Θεόν",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 23:2",
+   "word": 2,
+   "english": "scribes",
+   "greek": "γραμματεῖς",
+   "lemma": "γραμματεύς",
+   "s": 1122,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 23:10",
+   "word": 10,
+   "english": "Christ.",
+   "greek": "Χριστός",
+   "lemma": "Χριστός",
+   "s": 5547,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 24:29",
+   "word": 32,
+   "english": "heavens",
+   "greek": "οὐρανῶν",
+   "lemma": "οὐρανός",
+   "s": 3772,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 25:11",
+   "word": 2,
+   "english": "other",
+   "greek": "λοιπαί",
+   "lemma": "λοιποί",
+   "s": 3062,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 25:21",
+   "word": 24,
+   "english": "many",
+   "greek": "πολλῶν",
+   "lemma": "πολύς",
+   "s": 4183,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 25:21",
+   "word": 25,
+   "english": "things.",
+   "greek": "πολλῶν",
+   "lemma": "πολύς",
+   "s": 4183,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 25:44",
+   "word": 17,
+   "english": "stranger,",
+   "greek": "ξένον",
+   "lemma": "ξένος",
+   "s": 3581,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 26:36",
+   "word": 2,
+   "english": "came",
+   "greek": "ἔρχεται",
+   "lemma": "ἔρχομαι",
+   "s": 2064,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "matthew 27:51",
+   "word": 12,
+   "english": "top",
+   "greek": "ἄνωθεν",
+   "lemma": "ἄνωθεν",
+   "s": 509,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 27:60",
+   "word": 18,
+   "english": "rolled",
+   "greek": "προσκυλίσας",
+   "lemma": "προσκυλίω",
+   "s": 4351,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 28:6",
+   "word": 12,
+   "english": "Come,",
+   "greek": "δεῦτε",
+   "lemma": "δεῦτε",
+   "s": 1205,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "matthew 28:11",
+   "word": 6,
+   "english": "some",
+   "greek": "τινες",
+   "lemma": "τὶς",
+   "s": 5100,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 1:3",
+   "word": 3,
+   "english": "one",
+   "greek": "βοῶντος",
+   "lemma": "βοάω",
+   "s": 994,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 2:7",
+   "word": 10,
+   "english": "forgive",
+   "greek": "ἀφιέναι",
+   "lemma": "ἀφίημι",
+   "s": 863,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 3:1",
+   "word": 13,
+   "english": "hand",
+   "greek": "χεῖρα",
+   "lemma": "χείρ",
+   "s": 5495,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "mark 6:54",
+   "word": 3,
+   "english": "come",
+   "greek": "ἐξελθόντων",
+   "lemma": "ἐξέρχομαι",
+   "s": 1831,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 7:31",
+   "word": 11,
+   "english": "came",
+   "greek": "ἦλθεν",
+   "lemma": "ἔρχομαι",
+   "s": 2064,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 8:6",
+   "word": 18,
+   "english": "thanks,",
+   "greek": "εὐχαριστήσας",
+   "lemma": "εὐχαριστέω",
+   "s": 2168,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 8:35",
+   "word": 15,
+   "english": "life",
+   "greek": "ψυχήν",
+   "lemma": "ψυχή",
+   "s": 5590,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 9:40",
+   "word": 4,
+   "english": "against",
+   "greek": "καθ’",
+   "lemma": "κατά",
+   "s": 2596,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 9:41",
+   "word": 13,
+   "english": "name",
+   "greek": "ὀνόματι",
+   "lemma": "ὄνομα",
+   "s": 3686,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 10:1",
+   "word": 1,
+   "english": "arose",
+   "greek": "ἀναστάς",
+   "lemma": "ἀνίστημι",
+   "s": 450,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 10:14",
+   "word": 23,
+   "english": "forbid",
+   "greek": "κωλύετε",
+   "lemma": "κωλύω",
+   "s": 2967,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 11:3",
+   "word": 11,
+   "english": "Lord",
+   "greek": "Κύριος",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "mark 11:18",
+   "word": 24,
+   "english": "astonished",
+   "greek": "ἐξεπλήσσετο",
+   "lemma": "ἐκπλήσσω",
+   "s": 1605,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 12:32",
+   "word": 2,
+   "english": "said",
+   "greek": "εἶπεν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "mark 12:36",
+   "word": 9,
+   "english": "Lord",
+   "greek": "Κύριος",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 13:17",
+   "word": 7,
+   "english": "child",
+   "greek": "γαστρί",
+   "lemma": "γαστήρ",
+   "s": 1064,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 14:11",
+   "word": 14,
+   "english": "sought",
+   "greek": "ἐζήτει",
+   "lemma": "ζητέω",
+   "s": 2212,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 14:23",
+   "word": 11,
+   "english": "gave",
+   "greek": "ἔδωκεν",
+   "lemma": "δίδωμι",
+   "s": 1325,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 14:42",
+   "word": 11,
+   "english": "hand.”",
+   "greek": "ἤγγικεν",
+   "lemma": "ἐγγίζω",
+   "s": 1448,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "mark 14:60",
+   "word": 10,
+   "english": "Jesus,",
+   "greek": "Ἰησοῦν",
+   "lemma": "Ἰησοῦς",
+   "s": 2424,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 14:70",
+   "word": 16,
+   "english": "Peter,",
+   "greek": "Πέτρῳ",
+   "lemma": "Πέτρος",
+   "s": 4074,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 15:12",
+   "word": 1,
+   "english": "again",
+   "greek": "πάλιν",
+   "lemma": "πάλιν",
+   "s": 3825,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 15:22",
+   "word": 11,
+   "english": "interpreted,",
+   "greek": "μεθερμηνευόμενος",
+   "lemma": "μεθερμηνεύω",
+   "s": 3177,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 15:44",
+   "word": 0,
+   "english": "Pilate",
+   "greek": "Πειλᾶτος",
+   "lemma": "Πιλᾶτος",
+   "s": 4091,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "mark 16:12",
+   "word": 7,
+   "english": "another",
+   "greek": "ἑτέρᾳ",
+   "lemma": "ἕτερος",
+   "s": 2087,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 1:17",
+   "word": 2,
+   "english": "go",
+   "greek": "προελεύσεται",
+   "lemma": "προέρχομαι",
+   "s": 4281,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 1:31",
+   "word": 17,
+   "english": "‘Jesus.’",
+   "greek": "Ἰησοῦν",
+   "lemma": "Ἰησοῦς",
+   "s": 2424,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 1:60",
+   "word": 1,
+   "english": "mother",
+   "greek": "μήτηρ",
+   "lemma": "μήτηρ",
+   "s": 3384,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 3:3",
+   "word": 8,
+   "english": "Jordan,",
+   "greek": "Ἰορδάνου",
+   "lemma": "Ἰορδάνης",
+   "s": 2446,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 4:9",
+   "word": 24,
+   "english": "God,",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 4:22",
+   "word": 18,
+   "english": "said,",
+   "greek": "ἔλεγον",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 4:40",
+   "word": 10,
+   "english": "sick",
+   "greek": "ἀσθενοῦντας",
+   "lemma": "ἀσθενέω",
+   "s": 770,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 5:14",
+   "word": 4,
+   "english": "tell",
+   "greek": "εἰπεῖν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 5:24",
+   "word": 18,
+   "english": "said",
+   "greek": "εἶπεν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 6:5",
+   "word": 7,
+   "english": "Man",
+   "greek": "ἀνθρώπου",
+   "lemma": "ἄνθρωπος",
+   "s": 444,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 7:5",
+   "word": 9,
+   "english": "synagogue",
+   "greek": "συναγωγήν",
+   "lemma": "συναγωγή",
+   "s": 4864,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 7:7",
+   "word": 0,
+   "english": "Therefore",
+   "greek": "διό",
+   "lemma": "διό",
+   "s": 1352,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 7:7",
+   "word": 17,
+   "english": "servant",
+   "greek": "παῖς",
+   "lemma": "παῖς",
+   "s": 3816,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 7:32",
+   "word": 16,
+   "english": "piped",
+   "greek": "Ηὐλήσαμεν",
+   "lemma": "αὐλέω",
+   "s": 832,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 7:48",
+   "word": 5,
+   "english": "sins",
+   "greek": "ἁμαρτίαι",
+   "lemma": "ἁμαρτία",
+   "s": 266,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 7:50",
+   "word": 12,
+   "english": "peace.”",
+   "greek": "εἰρήνην",
+   "lemma": "εἰρήνη",
+   "s": 1515,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 8:33",
+   "word": 2,
+   "english": "came",
+   "greek": "ἐξελθόντα",
+   "lemma": "ἐξέρχομαι",
+   "s": 1831,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 9:3",
+   "word": 5,
+   "english": "nothing",
+   "greek": "Μηδέν",
+   "lemma": "μηδείς",
+   "s": 3367,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 9:16",
+   "word": 27,
+   "english": "set",
+   "greek": "παραθεῖναι",
+   "lemma": "παρατίθημι",
+   "s": 3908,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 9:23",
+   "word": 1,
+   "english": "said",
+   "greek": "Ἔλεγεν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 10:18",
+   "word": 10,
+   "english": "lightning",
+   "greek": "ἀστραπήν",
+   "lemma": "ἀστραπή",
+   "s": 796,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 10:19",
+   "word": 24,
+   "english": "hurt",
+   "greek": "ἀδικήσει",
+   "lemma": "ἀδικέω",
+   "s": 91,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 11:52",
+   "word": 14,
+   "english": "enter",
+   "greek": "εἰσήλθατε",
+   "lemma": "εἰσέρχομαι",
+   "s": 1525,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 12:47",
+   "word": 17,
+   "english": "beaten",
+   "greek": "δαρήσεται",
+   "lemma": "δέρω",
+   "s": 1194,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 13:29",
+   "word": 5,
+   "english": "east,",
+   "greek": "ἀνατολῶν",
+   "lemma": "ἀνατολή",
+   "s": 395,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 14:24",
+   "word": 16,
+   "english": "supper.",
+   "greek": "δείπνου",
+   "lemma": "δεῖπνον",
+   "s": 1173,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 15:13",
+   "word": 16,
+   "english": "far",
+   "greek": "μακράν",
+   "lemma": "μακρός",
+   "s": 3117,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 16:3",
+   "word": 4,
+   "english": "himself,",
+   "greek": "ἑαυτῷ",
+   "lemma": "ἑαυτοῦ",
+   "s": 1438,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 16:4",
+   "word": 20,
+   "english": "houses.’",
+   "greek": "οἴκους",
+   "lemma": "οἶκος",
+   "s": 3624,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 16:23",
+   "word": 6,
+   "english": "eyes,",
+   "greek": "ὀφθαλμούς",
+   "lemma": "ὀφθαλμός",
+   "s": 3788,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 18:11",
+   "word": 2,
+   "english": "stood",
+   "greek": "σταθείς",
+   "lemma": "ἵστημι",
+   "s": 2476,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 18:39",
+   "word": 5,
+   "english": "rebuked",
+   "greek": "ἐπετίμων",
+   "lemma": "ἐπιτιμάω",
+   "s": 2008,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "luke 19:46",
+   "word": 19,
+   "english": "‘den",
+   "greek": "σπήλαιον",
+   "lemma": "σπήλαιον",
+   "s": 4693,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 19:47",
+   "word": 3,
+   "english": "daily",
+   "greek": "καθ’",
+   "lemma": "κατά",
+   "s": 2596,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "luke 22:44",
+   "word": 19,
+   "english": "ground.",
+   "greek": "γῆν",
+   "lemma": "γῆ",
+   "s": 1093,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 1:30",
+   "word": 6,
+   "english": "said,",
+   "greek": "εἶπον",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 2:10",
+   "word": 1,
+   "english": "said",
+   "greek": "λέγει",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 2:12",
+   "word": 10,
+   "english": "mother,",
+   "greek": "μήτηρ",
+   "lemma": "μήτηρ",
+   "s": 3384,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 2:13",
+   "word": 7,
+   "english": "hand,",
+   "greek": "ἐγγύς",
+   "lemma": "ἐγγύς",
+   "s": 1451,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 3:10",
+   "word": 6,
+   "english": "teacher",
+   "greek": "διδάσκαλος",
+   "lemma": "διδάσκαλος",
+   "s": 1320,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 3:19",
+   "word": 11,
+   "english": "world,",
+   "greek": "κόσμον",
+   "lemma": "κόσμος",
+   "s": 2889,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 3:22",
+   "word": 7,
+   "english": "disciples",
+   "greek": "μαθηταί",
+   "lemma": "μαθητής",
+   "s": 3101,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 3:34",
+   "word": 15,
+   "english": "Spirit",
+   "greek": "Πνεῦμα",
+   "lemma": "πνεῦμα",
+   "s": 4151,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 3:36",
+   "word": 22,
+   "english": "God",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 4:17",
+   "word": 13,
+   "english": "well,",
+   "greek": "Καλῶς",
+   "lemma": "καλῶς",
+   "s": 2573,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 4:20",
+   "word": 2,
+   "english": "worshipped",
+   "greek": "προσεκύνησαν",
+   "lemma": "προσκυνέω",
+   "s": 4352,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 4:21",
+   "word": 8,
+   "english": "hour",
+   "greek": "ὥρα",
+   "lemma": "ὥρα",
+   "s": 5610,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 4:45",
+   "word": 29,
+   "english": "feast.",
+   "greek": "ἑορτήν",
+   "lemma": "ἑορτή",
+   "s": 1859,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 4:51",
+   "word": 13,
+   "english": "child",
+   "greek": "παῖς",
+   "lemma": "παῖς",
+   "s": 3816,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 5:18",
+   "word": 27,
+   "english": "making",
+   "greek": "ποιῶν",
+   "lemma": "ποιέω",
+   "s": 4160,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 6:10",
+   "word": 21,
+   "english": "number",
+   "greek": "ἀριθμόν",
+   "lemma": "ἀριθμός",
+   "s": 706,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 6:71",
+   "word": 9,
+   "english": "Iscariot,",
+   "greek": "Ἰσκαριώτου",
+   "lemma": "Ἰσκαριώτης",
+   "s": 2469,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 7:1",
+   "word": 11,
+   "english": "walk",
+   "greek": "περιπατεῖν",
+   "lemma": "περιπατέω",
+   "s": 4043,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 8:14",
+   "word": 15,
+   "english": "know",
+   "greek": "οἶδα",
+   "lemma": "εἴδω",
+   "s": 1492,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 8:33",
+   "word": 23,
+   "english": "free’?”",
+   "greek": "Ἐλεύθεροι",
+   "lemma": "ἐλεύθερος",
+   "s": 1658,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 8:37",
+   "word": 11,
+   "english": "kill",
+   "greek": "ἀποκτεῖναι",
+   "lemma": "ἀποκτείνω",
+   "s": 615,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 10:7",
+   "word": 2,
+   "english": "said",
+   "greek": "Εἶπεν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 11:50",
+   "word": 22,
+   "english": "nation",
+   "greek": "ἔθνος",
+   "lemma": "ἔθνος",
+   "s": 1484,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 12:21",
+   "word": 20,
+   "english": "Jesus.”",
+   "greek": "Ἰησοῦν",
+   "lemma": "Ἰησοῦς",
+   "s": 2424,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 12:28",
+   "word": 6,
+   "english": "voice",
+   "greek": "φωνή",
+   "lemma": "φωνή",
+   "s": 5456,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 12:29",
+   "word": 14,
+   "english": "Others",
+   "greek": "ἄλλοι",
+   "lemma": "ἄλλος",
+   "s": 243,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 13:14",
+   "word": 19,
+   "english": "feet.",
+   "greek": "πόδας",
+   "lemma": "πούς",
+   "s": 4228,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 13:16",
+   "word": 6,
+   "english": "servant",
+   "greek": "δοῦλος",
+   "lemma": "δοῦλος",
+   "s": 1401,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 13:37",
+   "word": 16,
+   "english": "life",
+   "greek": "ψυχήν",
+   "lemma": "ψυχή",
+   "s": 5590,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 14:11",
+   "word": 15,
+   "english": "believe",
+   "greek": "πιστεύετε",
+   "lemma": "πιστεύω",
+   "s": 4100,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 14:17",
+   "word": 8,
+   "english": "receive,",
+   "greek": "λαβεῖν",
+   "lemma": "λαμβάνω",
+   "s": 2983,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 14:30",
+   "word": 5,
+   "english": "much",
+   "greek": "πολλά",
+   "lemma": "πολύς",
+   "s": 4183,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 16:9",
+   "word": 5,
+   "english": "believe",
+   "greek": "πιστεύουσιν",
+   "lemma": "πιστεύω",
+   "s": 4100,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 17:2",
+   "word": 3,
+   "english": "gave",
+   "greek": "ἔδωκας",
+   "lemma": "δίδωμι",
+   "s": 1325,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 19:6",
+   "word": 27,
+   "english": "find",
+   "greek": "εὑρίσκω",
+   "lemma": "εὑρίσκω",
+   "s": 2147,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 19:8",
+   "word": 2,
+   "english": "Pilate",
+   "greek": "Πειλᾶτος",
+   "lemma": "Πιλᾶτος",
+   "s": 4091,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 19:26",
+   "word": 15,
+   "english": "said",
+   "greek": "λέγει",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 19:42",
+   "word": 15,
+   "english": "laid",
+   "greek": "ἔθηκαν",
+   "lemma": "τίθημι",
+   "s": 5087,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "john 20:2",
+   "word": 13,
+   "english": "whom",
+   "greek": "ὅν",
+   "lemma": "ὅς",
+   "s": 3739,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "john 20:19",
+   "word": 31,
+   "english": "came",
+   "greek": "ἦλθεν",
+   "lemma": "ἔρχομαι",
+   "s": 2064,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 1:3",
+   "word": 11,
+   "english": "many",
+   "greek": "πολλοῖς",
+   "lemma": "πολύς",
+   "s": 4183,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 1:20",
+   "word": 24,
+   "english": "take",
+   "greek": "λαβέτω",
+   "lemma": "λαμβάνω",
+   "s": 2983,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 2:24",
+   "word": 11,
+   "english": "death,",
+   "greek": "θανάτου",
+   "lemma": "θάνατος",
+   "s": 2288,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 4:3",
+   "word": 13,
+   "english": "day,",
+   "greek": "αὔριον",
+   "lemma": "αὔριον",
+   "s": 839,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 4:23",
+   "word": 8,
+   "english": "company",
+   "greek": "ἰδίους",
+   "lemma": "ἴδιος",
+   "s": 2398,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 5:27",
+   "word": 3,
+   "english": "brought",
+   "greek": "ἀγαγόντες",
+   "lemma": "ἄγω",
+   "s": 71,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 7:20",
+   "word": 5,
+   "english": "born,",
+   "greek": "ἐγεννήθη",
+   "lemma": "γεννάω",
+   "s": 1080,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 7:29",
+   "word": 14,
+   "english": "where",
+   "greek": "οὗ",
+   "lemma": "οὗ",
+   "s": 3757,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 7:46",
+   "word": 11,
+   "english": "find",
+   "greek": "εὑρεῖν",
+   "lemma": "εὑρίσκω",
+   "s": 2147,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 9:19",
+   "word": 12,
+   "english": "disciples",
+   "greek": "μαθητῶν",
+   "lemma": "μαθητής",
+   "s": 3101,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 9:23",
+   "word": 10,
+   "english": "kill",
+   "greek": "ἀνελεῖν",
+   "lemma": "ἀναιρέω",
+   "s": 337,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 10:4",
+   "word": 15,
+   "english": "said",
+   "greek": "εἶπεν",
+   "lemma": "λέγω",
+   "s": 3004,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 10:15",
+   "word": 10,
+   "english": "God",
+   "greek": "Θεός",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 11:9",
+   "word": 2,
+   "english": "voice",
+   "greek": "φωνή",
+   "lemma": "φωνή",
+   "s": 5456,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 11:11",
+   "word": 4,
+   "english": "stood",
+   "greek": "ἐπέστησαν",
+   "lemma": "ἐφίστημι",
+   "s": 2186,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 13:4",
+   "word": 7,
+   "english": "Spirit,",
+   "greek": "Πνεύματος",
+   "lemma": "πνεῦμα",
+   "s": 4151,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 13:5",
+   "word": 7,
+   "english": "God’s",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 13:35",
+   "word": 12,
+   "english": "Holy",
+   "greek": "Ὅσιον",
+   "lemma": "ὅσιος",
+   "s": 3741,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 13:40",
+   "word": 12,
+   "english": "prophets:",
+   "greek": "προφήταις",
+   "lemma": "προφήτης",
+   "s": 4396,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 13:51",
+   "word": 9,
+   "english": "against",
+   "greek": "ἐπ’",
+   "lemma": "ἐπί",
+   "s": 1909,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 14:4",
+   "word": 2,
+   "english": "multitude",
+   "greek": "πλῆθος",
+   "lemma": "πλῆθος",
+   "s": 4128,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 15:12",
+   "word": 14,
+   "english": "signs",
+   "greek": "σημεῖα",
+   "lemma": "σημεῖον",
+   "s": 4592,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 16:6",
+   "word": 19,
+   "english": "speak",
+   "greek": "λαλῆσαι",
+   "lemma": "λαλέω",
+   "s": 2980,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 19:6",
+   "word": 10,
+   "english": "Spirit",
+   "greek": "Πνεῦμα",
+   "lemma": "πνεῦμα",
+   "s": 4151,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 19:6",
+   "word": 11,
+   "english": "came",
+   "greek": "ἦλθε",
+   "lemma": "ἔρχομαι",
+   "s": 2064,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 20:13",
+   "word": 6,
+   "english": "ship,",
+   "greek": "πλοῖον",
+   "lemma": "πλοῖον",
+   "s": 4143,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 20:28",
+   "word": 13,
+   "english": "Holy",
+   "greek": "Ἅγιον",
+   "lemma": "ἅγιος",
+   "s": 40,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 21:27",
+   "word": 8,
+   "english": "Jews",
+   "greek": "Ἰουδαῖοι",
+   "lemma": "Ἰουδαῖος",
+   "s": 2453,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 21:27",
+   "word": 25,
+   "english": "hands",
+   "greek": "χεῖρας",
+   "lemma": "χείρ",
+   "s": 5495,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 21:30",
+   "word": 12,
+   "english": "Paul",
+   "greek": "Παύλου",
+   "lemma": "Παῦλος",
+   "s": 3972,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 26:22",
+   "word": 21,
+   "english": "nothing",
+   "greek": "οὐδέν",
+   "lemma": "οὐδείς",
+   "s": 3762,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 27:19",
+   "word": 8,
+   "english": "ship’s",
+   "greek": "πλοίου",
+   "lemma": "πλοῖον",
+   "s": 4143,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "acts 28:14",
+   "word": 0,
+   "english": "where",
+   "greek": "οὗ",
+   "lemma": "οὗ",
+   "s": 3757,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "acts 28:15",
+   "word": 25,
+   "english": "Paul",
+   "greek": "Παῦλος",
+   "lemma": "Παῦλος",
+   "s": 3972,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 2:28",
+   "word": 13,
+   "english": "circumcision",
+   "greek": "περιτομή",
+   "lemma": "περιτομή",
+   "s": 4061,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 4:13",
+   "word": 24,
+   "english": "righteousness",
+   "greek": "δικαιοσύνης",
+   "lemma": "δικαιοσύνη",
+   "s": 1343,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 5:9",
+   "word": 4,
+   "english": "now",
+   "greek": "νῦν",
+   "lemma": "νῦν",
+   "s": 3568,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 7:17",
+   "word": 1,
+   "english": "now",
+   "greek": "νυνί",
+   "lemma": "νυνί",
+   "s": 3570,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 8:13",
+   "word": 26,
+   "english": "live.",
+   "greek": "ζήσεσθε",
+   "lemma": "ζάω",
+   "s": 2198,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 8:33",
+   "word": 7,
+   "english": "chosen",
+   "greek": "ἐκλεκτῶν",
+   "lemma": "ἐκλεκτός",
+   "s": 1588,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 8:34",
+   "word": 29,
+   "english": "intercession",
+   "greek": "ἐντυγχάνει",
+   "lemma": "ἐντυγχάνω",
+   "s": 1793,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 8:35",
+   "word": 2,
+   "english": "separate",
+   "greek": "χωρίσει",
+   "lemma": "χωρίζω",
+   "s": 5563,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 8:35",
+   "word": 6,
+   "english": "love",
+   "greek": "ἀγάπης",
+   "lemma": "ἀγάπη",
+   "s": 26,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 8:39",
+   "word": 3,
+   "english": "depth,",
+   "greek": "βάθος",
+   "lemma": "βάθος",
+   "s": 899,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 10:17",
+   "word": 4,
+   "english": "hearing,",
+   "greek": "ἀκοῆς",
+   "lemma": "ἀκοή",
+   "s": 189,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 10:20",
+   "word": 22,
+   "english": "ask",
+   "greek": "ἐπερωτῶσιν",
+   "lemma": "ἐπερωτάω",
+   "s": 1905,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 11:9",
+   "word": 12,
+   "english": "stumbling",
+   "greek": "σκάνδαλον",
+   "lemma": "σκάνδαλον",
+   "s": 4625,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 11:12",
+   "word": 9,
+   "english": "world,",
+   "greek": "κόσμου",
+   "lemma": "κόσμος",
+   "s": 2889,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 11:35",
+   "word": 4,
+   "english": "given",
+   "greek": "προέδωκεν",
+   "lemma": "προδίδωμι",
+   "s": 4272,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 13:2",
+   "word": 18,
+   "english": "themselves",
+   "greek": "ἑαυτοῖς",
+   "lemma": "ἑαυτοῦ",
+   "s": 1438,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "romans 13:11",
+   "word": 9,
+   "english": "time",
+   "greek": "ὥρα",
+   "lemma": "ὥρα",
+   "s": 5610,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 13:14",
+   "word": 4,
+   "english": "Lord",
+   "greek": "Κύριον",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 15:7",
+   "word": 14,
+   "english": "God.",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 15:15",
+   "word": 13,
+   "english": "because",
+   "greek": "διά",
+   "lemma": "διά",
+   "s": 1223,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 15:16",
+   "word": 11,
+   "english": "Gentiles,",
+   "greek": "ἔθνη",
+   "lemma": "ἔθνος",
+   "s": 1484,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 15:30",
+   "word": 13,
+   "english": "love",
+   "greek": "ἀγάπης",
+   "lemma": "ἀγάπη",
+   "s": 26,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "romans 16:15",
+   "word": 1,
+   "english": "Philologus",
+   "greek": "Φιλόλογον",
+   "lemma": "Φιλόλογος",
+   "s": 5378,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 1:1",
+   "word": 8,
+   "english": "Christ",
+   "greek": "Χριστοῦ",
+   "lemma": "Χριστός",
+   "s": 5547,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 4:10",
+   "word": 11,
+   "english": "Christ.",
+   "greek": "Χριστῷ",
+   "lemma": "Χριστός",
+   "s": 5547,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 4:12",
+   "word": 12,
+   "english": "bless.",
+   "greek": "εὐλογοῦμεν",
+   "lemma": "εὐλογέω",
+   "s": 2127,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 6:2",
+   "word": 5,
+   "english": "saints",
+   "greek": "ἅγιοι",
+   "lemma": "ἅγιος",
+   "s": 40,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 7:1",
+   "word": 3,
+   "english": "things",
+   "greek": "ὧν",
+   "lemma": "ὅς",
+   "s": 3739,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 7:14",
+   "word": 23,
+   "english": "unclean,",
+   "greek": "ἀκάθαρτα",
+   "lemma": "ἀκάθαρτος",
+   "s": 169,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 10:7",
+   "word": 19,
+   "english": "drink,",
+   "greek": "πεῖν",
+   "lemma": "πίνω",
+   "s": 4095,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 10:21",
+   "word": 23,
+   "english": "Lord",
+   "greek": "Κυρίου",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 11:23",
+   "word": 26,
+   "english": "bread.",
+   "greek": "ἄρτον",
+   "lemma": "ἄρτος",
+   "s": 740,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 12:15",
+   "word": 5,
+   "english": "“Because",
+   "greek": "Ὅτι",
+   "lemma": "ὅτι",
+   "s": 3754,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 12:21",
+   "word": 22,
+   "english": "need",
+   "greek": "Χρείαν",
+   "lemma": "χρεία",
+   "s": 5532,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 13:6",
+   "word": 8,
+   "english": "truth;",
+   "greek": "ἀληθείᾳ",
+   "lemma": "ἀλήθεια",
+   "s": 225,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-corinthians 16:7",
+   "word": 13,
+   "english": "hope",
+   "greek": "ἐλπίζω",
+   "lemma": "ἐλπίζω",
+   "s": 1679,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 1:1",
+   "word": 27,
+   "english": "saints",
+   "greek": "ἁγίοις",
+   "lemma": "ἅγιος",
+   "s": 40,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 1:18",
+   "word": 11,
+   "english": "“Yes",
+   "greek": "Ναί",
+   "lemma": "ναί",
+   "s": 3483,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 4:16",
+   "word": 3,
+   "english": "faint,",
+   "greek": "ἐγκακοῦμεν",
+   "lemma": "ἐκκακέω",
+   "s": 1573,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 11:7",
+   "word": 8,
+   "english": "myself",
+   "greek": "ἐμαυτόν",
+   "lemma": "ἐμαυτοῦ",
+   "s": 1683,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 11:17",
+   "word": 3,
+   "english": "speak,",
+   "greek": "λαλῶ",
+   "lemma": "λαλέω",
+   "s": 2980,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-corinthians 12:1",
+   "word": 19,
+   "english": "Lord.",
+   "greek": "Κυρίου",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "galatians 1:7",
+   "word": 16,
+   "english": "pervert",
+   "greek": "μεταστρέψαι",
+   "lemma": "μεταστρέφω",
+   "s": 3344,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "galatians 1:19",
+   "word": 12,
+   "english": "Lord’s",
+   "greek": "Κυρίου",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "galatians 2:12",
+   "word": 11,
+   "english": "Gentiles.",
+   "greek": "ἐθνῶν",
+   "lemma": "ἔθνος",
+   "s": 1484,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "galatians 3:19",
+   "word": 1,
+   "english": "why",
+   "greek": "Τί",
+   "lemma": "τίς",
+   "s": 5101,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "galatians 3:19",
+   "word": 28,
+   "english": "angels",
+   "greek": "ἀγγέλων",
+   "lemma": "ἄγγελος",
+   "s": 32,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "galatians 3:22",
+   "word": 18,
+   "english": "given",
+   "greek": "δοθῇ",
+   "lemma": "δίδωμι",
+   "s": 1325,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "galatians 5:20",
+   "word": 9,
+   "english": "divisions,",
+   "greek": "διχοστασίαι",
+   "lemma": "διχοστασία",
+   "s": 1370,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "galatians 5:22",
+   "word": 9,
+   "english": "peace,",
+   "greek": "εἰρήνη",
+   "lemma": "εἰρήνη",
+   "s": 1515,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "ephesians 1:6",
+   "word": 2,
+   "english": "praise",
+   "greek": "ἔπαινον",
+   "lemma": "ἔπαινος",
+   "s": 1868,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "ephesians 2:12",
+   "word": 28,
+   "english": "God",
+   "greek": "ἄθεοι",
+   "lemma": "ἄθεος",
+   "s": 112,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "ephesians 4:10",
+   "word": 13,
+   "english": "heavens,",
+   "greek": "οὐρανῶν",
+   "lemma": "οὐρανός",
+   "s": 3772,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "ephesians 4:26",
+   "word": 1,
+   "english": "angry,",
+   "greek": "ὀργίζεσθε",
+   "lemma": "ὀργίζω",
+   "s": 3710,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "ephesians 6:13",
+   "word": 12,
+   "english": "able",
+   "greek": "δυνηθῆτε",
+   "lemma": "δύναμαι",
+   "s": 1410,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "philippians 2:10",
+   "word": 6,
+   "english": "every",
+   "greek": "πᾶν",
+   "lemma": "πᾶς",
+   "s": 3956,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philippians 3:1",
+   "word": 3,
+   "english": "rejoice",
+   "greek": "χαίρετε",
+   "lemma": "χαίρω",
+   "s": 5463,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philippians 3:6",
+   "word": 12,
+   "english": "law,",
+   "greek": "νόμῳ",
+   "lemma": "νόμος",
+   "s": 3551,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philippians 3:19",
+   "word": 1,
+   "english": "end",
+   "greek": "τέλος",
+   "lemma": "τέλος",
+   "s": 5056,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philippians 4:5",
+   "word": 9,
+   "english": "Lord",
+   "greek": "Κύριος",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philippians 4:7",
+   "word": 4,
+   "english": "God,",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "colossians 2:12",
+   "word": 19,
+   "english": "working",
+   "greek": "ἐνεργείας",
+   "lemma": "ἐνέργεια",
+   "s": 1753,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "colossians 2:23",
+   "word": 25,
+   "english": "flesh.",
+   "greek": "σαρκός",
+   "lemma": "σάρξ",
+   "s": 4561,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "colossians 4:1",
+   "word": 19,
+   "english": "heaven.",
+   "greek": "οὐρανῷ",
+   "lemma": "οὐρανός",
+   "s": 3772,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "colossians 4:12",
+   "word": 23,
+   "english": "perfect",
+   "greek": "τέλειοι",
+   "lemma": "τέλειος",
+   "s": 5046,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-thessalonians 3:6",
+   "word": 1,
+   "english": "Timothy",
+   "greek": "Τιμοθέου",
+   "lemma": "Τιμόθεος",
+   "s": 5095,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "2-thessalonians 1:3",
+   "word": 4,
+   "english": "always",
+   "greek": "πάντοτε",
+   "lemma": "πάντοτε",
+   "s": 3842,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-thessalonians 1:4",
+   "word": 11,
+   "english": "God",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 1:4",
+   "word": 13,
+   "english": "rather",
+   "greek": "μᾶλλον",
+   "lemma": "μᾶλλον",
+   "s": 3123,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 1:13",
+   "word": 8,
+   "english": "persecutor,",
+   "greek": "διώκτην",
+   "lemma": "διώκτης",
+   "s": 1376,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 1:17",
+   "word": 5,
+   "english": "immortal,",
+   "greek": "ἀφθάρτῳ",
+   "lemma": "ἄφθαρτος",
+   "s": 862,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 4:3",
+   "word": 19,
+   "english": "believe",
+   "greek": "πιστοῖς",
+   "lemma": "πιστός",
+   "s": 4103,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 4:7",
+   "word": 7,
+   "english": "Exercise",
+   "greek": "γύμναζε",
+   "lemma": "γυμνάζω",
+   "s": 1128,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 5:11",
+   "word": 15,
+   "english": "marry,",
+   "greek": "γαμεῖν",
+   "lemma": "γαμέω",
+   "s": 1060,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-timothy 5:17",
+   "word": 7,
+   "english": "counted",
+   "greek": "ἀξιούσθωσαν",
+   "lemma": "ἀξιόω",
+   "s": 515,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-timothy 1:1",
+   "word": 4,
+   "english": "Jesus",
+   "greek": "Ἰησοῦ",
+   "lemma": "Ἰησοῦς",
+   "s": 2424,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-timothy 1:8",
+   "word": 3,
+   "english": "ashamed",
+   "greek": "ἐπαισχυνθῇς",
+   "lemma": "ἐπαισχύνομαι",
+   "s": 1870,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "2-timothy 2:5",
+   "word": 8,
+   "english": "crowned",
+   "greek": "στεφανοῦται",
+   "lemma": "στεφανόω",
+   "s": 4737,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "2-timothy 2:10",
+   "word": 9,
+   "english": "sake,",
+   "greek": "διά",
+   "lemma": "διά",
+   "s": 1223,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "titus 1:6",
+   "word": 9,
+   "english": "having",
+   "greek": "ἔχων",
+   "lemma": "ἔχω",
+   "s": 2192,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "philemon 1:16",
+   "word": 25,
+   "english": "flesh",
+   "greek": "σαρκί",
+   "lemma": "σάρξ",
+   "s": 4561,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 3:13",
+   "word": 1,
+   "english": "exhort",
+   "greek": "παρακαλεῖτε",
+   "lemma": "παρακαλέω",
+   "s": 3870,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 4:3",
+   "word": 30,
+   "english": "works",
+   "greek": "ἔργων",
+   "lemma": "ἔργον",
+   "s": 2041,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 4:6",
+   "word": 24,
+   "english": "because",
+   "greek": "δι’",
+   "lemma": "διά",
+   "s": 1223,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 8:2",
+   "word": 12,
+   "english": "Lord",
+   "greek": "Κύριος",
+   "lemma": "κύριος",
+   "s": 2962,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 9:10",
+   "word": 8,
+   "english": "washings)",
+   "greek": "βαπτισμοῖς",
+   "lemma": "βαπτισμός",
+   "s": 909,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 11:21",
+   "word": 16,
+   "english": "leaning",
+   "greek": "ἐπί",
+   "lemma": "ἐπί",
+   "s": 1909,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 12:12",
+   "word": 1,
+   "english": "lift",
+   "greek": "ἀνορθώσατε",
+   "lemma": "ἀνορθόω",
+   "s": 461,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 12:14",
+   "word": 12,
+   "english": "man",
+   "greek": "οὐδείς",
+   "lemma": "οὐδείς",
+   "s": 3762,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 13:12",
+   "word": 12,
+   "english": "blood,",
+   "greek": "αἵματος",
+   "lemma": "αἷμα",
+   "s": 129,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 13:18",
+   "word": 19,
+   "english": "things.",
+   "greek": "πᾶσιν",
+   "lemma": "πᾶς",
+   "s": 3956,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "hebrews 13:21",
+   "word": 5,
+   "english": "good",
+   "greek": "ἀγαθῷ",
+   "lemma": "ἀγαθός",
+   "s": 18,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "james 1:19",
+   "word": 9,
+   "english": "swift",
+   "greek": "ταχύς",
+   "lemma": "ταχύς",
+   "s": 5036,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "james 2:20",
+   "word": 6,
+   "english": "vain",
+   "greek": "κενέ",
+   "lemma": "κενός",
+   "s": 2756,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "james 4:2",
+   "word": 23,
+   "english": "ask.",
+   "greek": "αἰτεῖσθαι",
+   "lemma": "αἰτέω",
+   "s": 154,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-peter 1:6",
+   "word": 9,
+   "english": "little",
+   "greek": "ὀλίγον",
+   "lemma": "ὀλίγος",
+   "s": 3641,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-peter 2:6",
+   "word": 16,
+   "english": "precious.",
+   "greek": "ἔντιμον",
+   "lemma": "ἔντιμος",
+   "s": 1784,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-peter 2:7",
+   "word": 15,
+   "english": "stone",
+   "greek": "λίθος",
+   "lemma": "λίθος",
+   "s": 3037,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-peter 3:19",
+   "word": 9,
+   "english": "spirits",
+   "greek": "πνεύμασιν",
+   "lemma": "πνεῦμα",
+   "s": 4151,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-peter 3:22",
+   "word": 7,
+   "english": "God,",
+   "greek": "Θεοῦ",
+   "lemma": "θεός",
+   "s": 2316,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-peter 5:5",
+   "word": 0,
+   "english": "Likewise,",
+   "greek": "Ὁμοίως",
+   "lemma": "ὁμοίως",
+   "s": 3668,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-peter 5:5",
+   "word": 21,
+   "english": "one",
+   "greek": "πάντες",
+   "lemma": "πᾶς",
+   "s": 3956,
+   "from": "web",
+   "right": false,
+   "why": "\"one\" of \"one another\" renders ἀλλήλοις; the link lights πάντες (the WEB's own number)"
+  },
+  {
+   "at": "1-peter 5:9",
+   "word": 19,
+   "english": "sufferings.",
+   "greek": "παθημάτων",
+   "lemma": "πάθημα",
+   "s": 3804,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-john 1:6",
+   "word": 20,
+   "english": "truth.",
+   "greek": "ἀλήθειαν",
+   "lemma": "ἀλήθεια",
+   "s": 225,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-john 1:7",
+   "word": 15,
+   "english": "fellowship",
+   "greek": "κοινωνίαν",
+   "lemma": "κοινωνία",
+   "s": 2842,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-john 2:11",
+   "word": 9,
+   "english": "darkness,",
+   "greek": "σκοτίᾳ",
+   "lemma": "σκοτία",
+   "s": 4653,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "1-john 2:11",
+   "word": 17,
+   "english": "know",
+   "greek": "οἶδεν",
+   "lemma": "εἴδω",
+   "s": 1492,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "1-john 5:8",
+   "word": 12,
+   "english": "one.",
+   "greek": "ἕν",
+   "lemma": "εἷς",
+   "s": 1520,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 1:3",
+   "word": 25,
+   "english": "time",
+   "greek": "καιρός",
+   "lemma": "καιρός",
+   "s": 2540,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 2:22",
+   "word": 20,
+   "english": "repent",
+   "greek": "μετανοήσουσιν",
+   "lemma": "μετανοέω",
+   "s": 3340,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 3:9",
+   "word": 28,
+   "english": "come",
+   "greek": "ἥξουσιν",
+   "lemma": "ἥκω",
+   "s": 2240,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 4:8",
+   "word": 17,
+   "english": "within.",
+   "greek": "ἔσωθεν",
+   "lemma": "ἔσωθεν",
+   "s": 2081,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 5:13",
+   "word": 43,
+   "english": "dominion,",
+   "greek": "κράτος",
+   "lemma": "κράτος",
+   "s": 2904,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 6:13",
+   "word": 23,
+   "english": "great",
+   "greek": "μεγάλου",
+   "lemma": "μέγας",
+   "s": 3173,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 9:3",
+   "word": 5,
+   "english": "came",
+   "greek": "ἐξῆλθον",
+   "lemma": "ἐξέρχομαι",
+   "s": 1831,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 9:3",
+   "word": 13,
+   "english": "given",
+   "greek": "ἐδόθη",
+   "lemma": "δίδωμι",
+   "s": 1325,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 9:18",
+   "word": 2,
+   "english": "three",
+   "greek": "τριῶν",
+   "lemma": "τρεῖς",
+   "s": 5140,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 10:3",
+   "word": 15,
+   "english": "thunders",
+   "greek": "βρονταί",
+   "lemma": "βροντή",
+   "s": 1027,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 10:8",
+   "word": 24,
+   "english": "angel",
+   "greek": "ἀγγέλου",
+   "lemma": "ἄγγελος",
+   "s": 32,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 11:3",
+   "word": 19,
+   "english": "days,",
+   "greek": "ἡμέρας",
+   "lemma": "ἡμέρα",
+   "s": 2250,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 15:1",
+   "word": 23,
+   "english": "finished.",
+   "greek": "ἐτελέσθη",
+   "lemma": "τελέω",
+   "s": 5055,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 17:3",
+   "word": 14,
+   "english": "sitting",
+   "greek": "καθημένην",
+   "lemma": "κάθημαι",
+   "s": 2521,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 18:13",
+   "word": 13,
+   "english": "horses,",
+   "greek": "ἵππων",
+   "lemma": "ἵππος",
+   "s": 2462,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 19:2",
+   "word": 6,
+   "english": "righteous.",
+   "greek": "δίκαιαι",
+   "lemma": "δίκαιος",
+   "s": 1342,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 20:4",
+   "word": 2,
+   "english": "thrones,",
+   "greek": "θρόνους",
+   "lemma": "θρόνος",
+   "s": 2362,
+   "from": "kjv",
+   "right": true
+  },
+  {
+   "at": "revelation 20:4",
+   "word": 42,
+   "english": "nor",
+   "greek": "οὐδέ",
+   "lemma": "οὐδέ",
+   "s": 3761,
+   "from": "web",
+   "right": true
+  },
+  {
+   "at": "revelation 22:10",
+   "word": 8,
+   "english": "words",
+   "greek": "λόγους",
+   "lemma": "λόγος",
+   "s": 3056,
+   "from": "web",
+   "right": true
+  }
+ ]
+}

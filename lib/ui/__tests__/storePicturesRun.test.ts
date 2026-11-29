@@ -48,8 +48,9 @@ const CSS = read("app/globals.css");
 
 describe("a. words in their own line", () => {
   it("the interlinear's Greek words name the 44px rule's exception, with its reason", () => {
-    const row = read("components/bible/VerseRow.tsx");
-    const at = row.indexOf("onClick={(e) => openPopover(i, e.currentTarget)}");
+    // The Greek line is its own component since 2.0, drawn by VerseRow and by the World English Bible's verses.
+    const row = read("components/bible/GreekLine.tsx");
+    const at = row.indexOf("onClick={(e) => onOpen(i, e.currentTarget)}");
     expect(at).toBeGreaterThan(0);
     const button = row.slice(row.lastIndexOf("<button", at), at);
     expect(button).toContain('data-mock-allow="target"');

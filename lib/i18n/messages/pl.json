@@ -5426,6 +5426,8 @@
   "bible.downloads.source.es-reina-valera-1909": "Rewizja Reina-Valera z 1909 roku. Domena publiczna. Tekst: eBible.org.",
   "bible.downloads.source.pt-almeida-1911": "Przekład Almeidy (1911). Domena publiczna. Transkrypcja: manuscript4u (2017); tekst: CrossWire Bible Society, na licencji GNU GPL.",
   "bible.downloads.source.en-web": "World English Bible, wydanie brytyjskie (2020). Domena publiczna. Tekst: eBible.org.",
+  "bible.downloads.greekBeside.nt": "Tekst grecki obok to Nowy Testament Nestlego z 1904 roku (domena publiczna).",
+  "bible.downloads.greekBeside.ot": "Tekst grecki obok to Septuaginta (domena publiczna). Stary Testament tej Biblii jest przełożony z hebrajskiego, dlatego miejscami oba teksty się różnią.",
   "bible.languageOffer.title": "Zmienić język aplikacji?",
   "bible.languageOffer.body": "Język Twojej Biblii: {language}. Menu i strony Purify też mogą być w tym języku.",
   "bible.languageOffer.switch": "Przełącz na: {native}",

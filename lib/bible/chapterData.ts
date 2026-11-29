@@ -7,6 +7,7 @@ import { fetchWorkSection } from "@/lib/saints/writingClient";
 import { cutSpan, type NoteSpan } from "@/lib/saints/writingParts";
 
 import { unpackInterlinear, type PackedInterlinear } from "./interlinearPack";
+import type { WebGreekBook } from "./webGreek";
 
 /**
  * The reader's side of a chapter's files (app/bible-data/): the Greek, the
@@ -60,6 +61,15 @@ export function loadInterlinear(book: string, chapter: number): Promise<ChapterI
   return read<ChapterInterlinear>(`/bible-data/interlinear/${book}/${chapter}.json`, false, (raw) =>
     unpackInterlinear(raw as PackedInterlinear),
   );
+}
+
+/**
+ * Where a book of the World English Bible stands in the app's Greek (2.0,
+ * lib/bible/webGreek.ts): read when the WEB is read with the Greek on, then
+ * the Greek itself from the app's own chapters (loadInterlinear).
+ */
+export function loadWebGreek(book: string): Promise<WebGreekBook | null> {
+  return read<WebGreekBook>(`/bible-data/web-greek/${book}.json`);
 }
 
 /** Strong's lexicon, keyed by the bare number a token carries. One file for every chapter. */

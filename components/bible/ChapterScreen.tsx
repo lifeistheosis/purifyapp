@@ -35,7 +35,9 @@ import { DayKeptAt } from "@/components/onboarding/DayFrame";
 import { KeepDay } from "@/components/streak/KeepDay";
 import type { BibleBook, NamedPassageId } from "@/lib/bible/books";
 import { openBooks } from "@/lib/bible/booksSheet";
-import { useBibleText, useShownBible } from "@/lib/bible/downloads/useShownBible";
+import { useDownloadedChapter } from "@/lib/bible/downloads/useShownBible";
+import { useInterlinear } from "@/lib/bible/interlinear";
+import { interlinearOffered, webGreekBook, webGreekChapter } from "@/lib/bible/webGreekIndex";
 import { hebrewLine } from "@/lib/bible/psalmNumbers";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { cn } from "@/lib/cn";
@@ -156,17 +158,23 @@ export function ChapterScreen({
   // chapter it does not have: the Bibles of the Hebrew canon end the Psalms at
   // 150 and Daniel at 12, so Psalm 151 and Susanna and Bel are in English.
   const { t } = useTranslate();
-  const { shown, lacking } = useShownBible(slug);
-  const text = useBibleText(shown, slug, chapter, book.chapters);
-  const read = shown && text && text.state !== "failed" ? { bible: shown, text } : null;
-  const missing = read?.text.state === "ready" && read.text.page.sections.length === 0 && !read.text.page.elsewhere ? read.bible : null;
-  const downloaded = missing ? null : read;
+  const { lacking, downloaded, missing, unopened } = useDownloadedChapter(slug, chapter, book.chapters);
+  // The Interlinear switch, where it changes the page: over the English where
+  // its Greek or Hebrew stands, over the World English Bible where a chapter of
+  // its book has the Greek, and over no other downloaded Bible (2.0;
+  // lib/bible/webGreekIndex.ts). The WEB says where the Greek beside it comes
+  // from, and why a chapter of it has none.
+  const greekOffered = interlinearOffered(showInterlinear, downloaded?.bible.id ?? null, slug);
+  const { on: interlinearOn } = useInterlinear();
+  const webPage = downloaded?.bible.id === "en-web" && downloaded.text.state === "ready" ? downloaded.text.page : null;
+  const webHasOwn = !!webPage?.sections.some((s) => s.chapter === chapter);
+  const webGreekHere = webHasOwn && webGreekChapter(slug, chapter);
+  const webGreekApart = webHasOwn && webGreekBook(slug) && !webGreekHere;
   // Under a psalm's number, where most Bibles have it: for the app's
   // Septuagint numbering, and a Bible that keeps it (the Synodal, the Greek).
   // A Bible numbered as the Hebrew (the Van Dyck, the Reina-Valera, the
   // Serbian) is where most Bibles are already, so its page says nothing.
   const psalmLine = slug === "psalms" && downloaded?.bible.psalms !== "hebrew" ? hebrewLine(chapter) : null;
-  const unopened = shown && text?.state === "failed" ? shown : null;
   const verses = downloaded?.text.state === "ready" && downloaded.text.page.last ? downloaded.text.page.last : totalVerses;
   // Listen, wherever the page shows words a voice may read (1.9): not a
   // licensed translation, nor a downloaded page that only says where its verses stand.
@@ -245,8 +253,8 @@ export function ChapterScreen({
                       note 25): the computer's place for the phone's sound
                       button on the chapter's pill. */}
                   <AmbienceButton variant="toolbar" />
-                  <ReaderSettingsMenu showInterlinear={showInterlinear} startSize={BIBLE_START_SIZE} />
-                  {showInterlinear && <InterlinearToggle />}
+                  <ReaderSettingsMenu showInterlinear={greekOffered} startSize={BIBLE_START_SIZE} />
+                  {greekOffered && <InterlinearToggle />}
                   <ReaderFocusButton />
                 </div>
               </div>
@@ -345,7 +353,7 @@ export function ChapterScreen({
                   ) : null}
                   <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
                 </header>
-                {greekNumberedApart && !downloaded ? <GreekNumberingNote /> : null}
+                {(greekNumberedApart && !downloaded) || webGreekApart ? <GreekNumberingNote /> : null}
                 {hebrewNote && !downloaded ? <HebrewChapterNote state={hebrewNote} /> : null}
 
                 {/* Before you read (1.7, the owner's "Do all of these" of
@@ -471,6 +479,12 @@ export function ChapterScreen({
                 {!usingLicensed && (
                   <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
                     <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
+                    {webGreekHere && interlinearOn ? (
+                      <>
+                        {" "}
+                        <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
+                      </>
+                    ) : null}
                   </p>
                 )}
                 {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the

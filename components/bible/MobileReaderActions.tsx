@@ -7,6 +7,9 @@ import { More } from "@/components/ui/icons/More";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BIBLE_START_SIZE } from "@/components/reader/ReaderPrefs";
 import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
+import { getBook } from "@/lib/bible/books";
+import { useDownloadedChapter } from "@/lib/bible/downloads/useShownBible";
+import { interlinearOffered } from "@/lib/bible/webGreekIndex";
 
 /**
  * The Bible reader's round button over the page, opposite the way back (1.8,
@@ -48,6 +51,11 @@ export function MobileReaderActions({
   const { t } = useTranslate();
   const [open, setOpen] = useState<"settings" | "more" | null>(null);
   const close = () => setOpen(null);
+  // Over a downloaded Bible the switch is offered only where it changes the
+  // page: the World English Bible's Greek (2.0; lib/bible/webGreekIndex.ts),
+  // asked as the page itself asks (lib/bible/downloads/useShownBible.ts).
+  const { downloaded } = useDownloadedChapter(book, chapter, getBook(book)?.chapters ?? chapter);
+  const greekOffered = interlinearOffered(showInterlinear, downloaded?.bible.id ?? null, book);
 
   return (
     <>
@@ -68,10 +76,10 @@ export function MobileReaderActions({
         book={book}
         bookName={bookName}
         chapter={chapter}
-        showInterlinear={showInterlinear}
+        showInterlinear={greekOffered}
         configuredLicensed={configuredLicensed}
       />
-      <ReaderSettingsSheet open={open === "settings"} onClose={close} showInterlinear={showInterlinear} startSize={BIBLE_START_SIZE} />
+      <ReaderSettingsSheet open={open === "settings"} onClose={close} showInterlinear={greekOffered} startSize={BIBLE_START_SIZE} />
     </>
   );
 }
