@@ -39,6 +39,35 @@ export function placeIn(map: CompareMap, book: string, chapter: number, verse: n
   return null;
 }
 
+/**
+ * The app's verse that a Bible's own verse stands for (2.0, the verse's tools
+ * in a downloaded Bible: its highlight and note are the app's verse's), looked
+ * for in the app's chapter shown and the two beside it, since a page of a
+ * Bible may hold a verse the app numbers in the next chapter. Two of the
+ * Bible's verses that make one of the app's both give that one. Null where the
+ * map did not place it surely.
+ */
+export function appVerseOf(
+  map: CompareMap,
+  book: string,
+  appChapter: number,
+  bibleChapter: number,
+  bibleVerse: number,
+): { chapter: number; verse: number } | null {
+  for (const c of [appChapter, appChapter - 1, appChapter + 1]) {
+    for (const run of map.books[book]?.[String(c)] ?? []) {
+      if (run[2] !== bibleChapter) continue;
+      if (run.length === 5) {
+        if (bibleVerse >= run[3] && bibleVerse <= run[4]) return { chapter: c, verse: run[0] };
+        continue;
+      }
+      const at = run[0] + (bibleVerse - run[3]);
+      if (at >= run[0] && at <= run[1]) return { chapter: c, verse: at };
+    }
+  }
+  return null;
+}
+
 /** "50:3", or "1:14-15" for one verse in two. */
 export function placeLabel(place: ComparePlace): string {
   return place.last > place.first ? `${place.chapter}:${place.first}-${place.last}` : `${place.chapter}:${place.first}`;

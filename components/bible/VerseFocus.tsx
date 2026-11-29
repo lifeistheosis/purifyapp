@@ -87,10 +87,12 @@ export function VerseFocus({
   link: string;
   /** The verse's words on the page: the card rises from where they are. */
   anchor: RefObject<HTMLElement | null>;
-  highlight: { color: string | null; onPick: (id: string) => void; onRemove: () => void };
+  /** The verse's colour, and the way to set and clear it; left out where it cannot be kept (2.0: a downloaded Bible's verse the map did not place). */
+  highlight?: { color: string | null; onPick: (id: string) => void; onRemove: () => void };
   copied: boolean;
   onCopy: () => void;
-  onNote: () => void;
+  /** Left out where the note cannot be kept (as highlight). */
+  onNote?: () => void;
   /** A word of the card tapped, by its place in the verse: its Greek (where the chapter has it). */
   onWord?: (idx: number, el: HTMLElement) => void;
   study: StudyRow[];
@@ -174,7 +176,7 @@ export function VerseFocus({
     close();
   }
 
-  const color = highlight.color;
+  const color = highlight?.color ?? null;
   const part = (i: number): CSSProperties => ({ ["--i" as string]: i });
   const row =
     "tap-press flex min-h-[52px] w-full items-center justify-between gap-3 px-[18px] text-start font-sans text-ui text-paper/95 active:bg-paper/[0.06]";
@@ -197,16 +199,18 @@ export function VerseFocus({
           <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={close} className="verse-focus-scrim absolute inset-0 bg-night/85" />
           {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width. */}
           <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] mx-auto flex max-w-[560px] flex-col justify-center gap-3 overflow-y-auto">
-            <div className="verse-focus-part pointer-events-auto rounded-3xl border border-paper/[0.12] bg-night-soft px-1 py-1.5" style={part(0)}>
-              <HighlightPicker
-                active={color}
-                onPick={highlight.onPick}
-                onRemove={highlight.onRemove}
-                onNames={(id) => setNaming(id)}
-                hint={t("bible.highlightVerse")}
-                guard={() => lift.isLift()}
-              />
-            </div>
+            {highlight ? (
+              <div className="verse-focus-part pointer-events-auto rounded-3xl border border-paper/[0.12] bg-night-soft px-1 py-1.5" style={part(0)}>
+                <HighlightPicker
+                  active={color}
+                  onPick={highlight.onPick}
+                  onRemove={highlight.onRemove}
+                  onNames={(id) => setNaming(id)}
+                  hint={t("bible.highlightVerse")}
+                  guard={() => lift.isLift()}
+                />
+              </div>
+            ) : null}
             <article
               ref={card}
               className="verse-focus-card pointer-events-auto rounded-[28px] border border-paper/[0.12] bg-night-soft px-[22px] pb-6 pt-5 shadow-[0_0_70px_color-mix(in_oklab,var(--color-paper)_9%,transparent),0_24px_60px_rgb(0_0_0/0.45)]"
@@ -260,16 +264,20 @@ export function VerseFocus({
                 <span>{t("bible.strip.image")}</span>
                 <Picture size={20} />
               </button>
-              <button type="button" role="menuitem" className={`${row} verse-focus-part border-t border-paper/10`} style={part(4)} onClick={() => unlessLift(onNote)}>
-                <span>{t("bible.strip.note")}</span>
-                <Pen size={20} />
-              </button>
-              <button type="button" role="menuitem" aria-haspopup="dialog" className={`${row} verse-focus-part border-t border-paper/10`} style={part(5)} onClick={() => unlessLift(() => setStudyOpen(true))}>
-                <span>{t("bible.strip.study")}</span>
-                <span aria-hidden className="font-serif text-[19px] leading-[22px]">
-                  {GREEK_MARK}
-                </span>
-              </button>
+              {onNote ? (
+                <button type="button" role="menuitem" className={`${row} verse-focus-part border-t border-paper/10`} style={part(4)} onClick={() => unlessLift(onNote)}>
+                  <span>{t("bible.strip.note")}</span>
+                  <Pen size={20} />
+                </button>
+              ) : null}
+              {study.length ? (
+                <button type="button" role="menuitem" aria-haspopup="dialog" className={`${row} verse-focus-part border-t border-paper/10`} style={part(5)} onClick={() => unlessLift(() => setStudyOpen(true))}>
+                  <span>{t("bible.strip.study")}</span>
+                  <span aria-hidden className="font-serif text-[19px] leading-[22px]">
+                    {GREEK_MARK}
+                  </span>
+                </button>
+              ) : null}
             </div>
           </div>
         </div>,

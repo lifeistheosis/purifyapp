@@ -465,7 +465,7 @@ export function ChapterScreen({
                   </p>
                 ) : null}
 
-                {downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} chapter={chapter} /> : reader}
+                {downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} /> : reader}
 
                 {/* When this chapter is today's step of a reader's first week (2.0, off for readers), the
                     day is kept once its last verse has stood on the screen a moment (the owner's yes of
