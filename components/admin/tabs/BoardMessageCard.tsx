@@ -1,10 +1,12 @@
 "use client";
 
-// The weekly board message at the top of /whats-new, edited here.
+// The weekly board message, edited here. Readers see it in the bell's inbox,
+// as Purify's announcement, which opens /whats-new (it left the top of
+// /whats-new on 2026-11-29, where it said again what the release says).
 //
 // One card: the message readers see right now, every row underneath with
 // Edit / Publish / Unpublish / Delete, and an inline editor with the public
-// markup as its preview. Newest PUBLISHED by date is what /whats-new shows,
+// markup as its preview. Newest PUBLISHED by date is what the bell shows,
 // so publishing an older week does not hide a newer one.
 
 import { useState } from "react";
@@ -81,8 +83,8 @@ export function BoardMessageCard({
           tableAbsent
             ? "The committed file, because the board_messages table is not applied. Read only until supabase/migrations/20260904000000_board_messages.sql lands."
             : fromFallback
-              ? `Falling back to data/changelog/board.json, because the board_messages table is empty. /whats-new is showing the newest of these ${rows.length}. Adopt them to take over.`
-              : "The note above the release notes on /whats-new. Newest published by date is the one readers see."
+              ? `Falling back to data/changelog/board.json, because the board_messages table is empty. The bell is showing the newest of these ${rows.length}. Adopt them to take over.`
+              : "Purify's announcement in the bell, which opens /whats-new. Newest published by date is the one readers see."
         }
         action={
           <Toolbar>
@@ -225,7 +227,7 @@ export function BoardMessageCard({
       {deleting && (
         <Modal
           title={`Delete ${deleting.week}?`}
-          subtitle="If it is the live one, /whats-new falls back to the next newest published message. The row is kept in the audit log."
+          subtitle="If it is the live one, the bell falls back to the next newest published message. The row is kept in the audit log."
           onClose={() => setDeleting(null)}
         >
           <div className="flex justify-end gap-2">

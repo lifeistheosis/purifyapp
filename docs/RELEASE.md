@@ -92,7 +92,8 @@ is the drop, and it has its own tool and its own guide: `docs/DROP.md`.
 
 ## The board message the apps carry
 
-The weekly "This week at Purify" message above the notes lives in the
+The weekly "This week at Purify" message, in the bell (above the notes on
+What's new until 2026-11-29, where it said again what the release says), lives in the
 `board_messages` table, and the apps carry a copy, `data/changelog/board.json`,
 which is what they show whenever the table cannot be reached. A store build
 keeps the copy it was built with for as long as it is installed, and until

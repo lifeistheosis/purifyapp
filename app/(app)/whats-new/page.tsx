@@ -1,4 +1,3 @@
-import { BoardMessage } from "@/components/whats-new/BoardMessage";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ChangelogControls } from "@/components/whats-new/ChangelogControls";
 import { WhatsNewCount, WhatsNewDisclaimer, WhatsNewWelcome, WhatsNewWord } from "@/components/whats-new/WhatsNewInReadersLanguage";
@@ -142,12 +141,11 @@ async function WhatsNewContent() {
  <TakeTheTour />
  </div>
 
- {/* The weekly note. Written into data/changelog/board.json, newest first.
- It replaced a hand-written block that only got rewritten on a big
- patch and so sat on Beta 1.7 for eight releases. */}
- <div className="mt-10">
- <BoardMessage />
- </div>
+ {/* No weekly note here: it said again what the release and the tour
+ above say (his word, 2026-11-29: "the this week at purify is just
+ another duplicate message for the updates which we already have 2
+ sections at the top for"). It stands in the bell, which opens this page
+ (components/nav/NotificationsSheet.tsx). */}
 
  <WhatsNewWelcome
  german={

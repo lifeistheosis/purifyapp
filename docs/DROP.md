@@ -325,7 +325,7 @@ release email to send.
 ## A drop with no store build
 
 Since 1.6 the apps take some content from the website between store builds:
-the Verse of the Day's chosen verses and the board message above the notes
+the Verse of the Day's chosen verses and the board message in the bell
 (`docs/PACKS.md`). A drop day that brings only that kind of content needs no
 release, no review and no update prompt: the verses go out with a website
 deploy, the board message the moment it is published in Admin, and apps that

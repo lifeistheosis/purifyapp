@@ -24,7 +24,7 @@ import { PACK_SCHEMAS, PACKS_FORMAT, readNextUpdate, type Packs } from "./types"
  *   chosen verse added to data/today/verse-picks.json reaches the apps with
  *   the next website deploy, and a build that has outlived its own 400-day
  *   window is carried forward by it.
- * - "board" is getBoardMessage(), the message /whats-new shows: the row
+ * - "board" is getBoardMessage(), the message the bell shows: the row
  *   published from the admin panel, or the committed file when the table is
  *   empty or out of reach. Publishing a message reaches the apps within the
  *   time the answer is kept (MADE_FOR_MS), with no deploy at all.

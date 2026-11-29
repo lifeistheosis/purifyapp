@@ -136,7 +136,7 @@ export function NotificationsSheet({
   orders?: readonly OrderNotice[];
   /** The orders whose word was new as the sheet opened. */
   freshOrders?: ReadonlySet<string>;
-  /** Purify's announcement, the board message What's New opens with. */
+  /** Purify's announcement: the board message, which opens What's New. */
   board?: BoardMessage | null;
   /** Whether it was new as the sheet opened. */
   boardFresh?: boolean;
@@ -226,7 +226,7 @@ export function NotificationsSheet({
       <section className="mt-6" data-bell="purify">
         <Heading>{t("notifications.fromPurify")}</Heading>
         <ul className={INDEX_LIST_LOOK}>
-          {/* Purify's announcement, the board message What's New opens with. */}
+          {/* Purify's announcement: the board message, which opens What's New. */}
           {board ? (
             <li>
               <Link href="/whats-new" onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
