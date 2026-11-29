@@ -80,11 +80,12 @@ export function Navbar() {
           rows fall back to the menu wherever they measure too wide. */}
       <div
         ref={rowRef}
-        className="mx-auto max-w-[1240px] h-full flex items-center justify-between gap-4 xl:gap-6 px-5 md:px-8"
+        // Three columns, the links on the bar's middle, as AppNav (2026-11-29).
+        className="mx-auto max-w-[1240px] h-full grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 xl:gap-6 px-5 md:px-8"
       >
         <Link
           href="/"
-          className="group inline-flex min-h-11 items-center gap-3 font-sans text-title-sm font-bold tracking-[-0.01em] text-paper hover:text-paper/80 transition-colors duration-150"
+          className="group col-start-1 inline-flex min-h-11 items-center gap-3 justify-self-start font-sans text-title-sm font-bold tracking-[-0.01em] text-paper hover:text-paper/80 transition-colors duration-150"
         >
           {/* h-9 w-9 so the mark occupies exactly the slot AppNav's back
               button does; the cross itself stays 24px, centred in it. */}
@@ -102,7 +103,7 @@ export function Navbar() {
             that AppNav needs ~900px for, so between 768px and 1024px the home
             header was fitting that row into a space AppNav had already
             decided was too small. */}
-        <nav className={cn("hidden items-center gap-4 xl:gap-7", !compact && "lg:flex")}>
+        <nav className={cn("col-start-2 hidden items-center gap-4 justify-self-center xl:gap-7", !compact && "lg:flex")}>
           {navItems.map((item) => {
             if (item.key === "discover") {
               return (
@@ -137,12 +138,8 @@ export function Navbar() {
             <Link
               href="/shop"
               className={cn(
-                // -ml-4 cancels the pill's own left padding so the Shop
-                // LABEL sits on the nav row's text rhythm; the ring then
-                // hugs the label instead of pushing it right. Only from xl:
-                // below it the row's gap is 16px, and -ml-4 would put the
-                // ring against the link before it.
-                "hit-44 -ml-1 xl:-ml-4 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
+                // The pill stands at the row's own gap from the link before it, as AppNav's does (2026-11-29).
+                "hit-44 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/shop")
                   ? "border-gold text-gold-pale bg-gold/10"
                   : "border-gold/45 text-gold-pale hover:border-gold hover:bg-gold/10",
@@ -157,7 +154,7 @@ export function Navbar() {
             the hamburger below. All three gate at the same breakpoint in
             AppNav; splitting them here would leave a band of widths with the
             link row hidden and no hamburger to replace it. */}
-        <div className={cn("hidden items-center gap-4 xl:gap-5", !compact && "lg:flex")}>
+        <div className={cn("col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}>
           {secondary.map((item) => (
             <Link
               key={item.key}
@@ -176,7 +173,7 @@ export function Navbar() {
           aria-label={t("nav.menuToggle")}
           aria-expanded={open}
           className={cn(
-            "inline-flex items-center justify-center h-11 w-11 rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
+            "col-start-3 row-start-1 justify-self-end inline-flex items-center justify-center h-11 w-11 rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
             !compact && "lg:hidden",
           )}
           onClick={() => setOpen((v) => !v)}
