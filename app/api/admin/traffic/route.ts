@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getAdminUser } from "@/lib/admin/access";
 import { daysSince, parseLatestDay, windowEnd } from "@/lib/admin/dayWindow";
 import { rangeDays } from "@/lib/admin/trafficChart";
-import { createTrafficSeries, type DayPoint } from "@/lib/admin/trafficSeries";
+import { dayCounts } from "@/lib/admin/dayCounts.server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -28,36 +28,17 @@ export const dynamic = "force-dynamic";
 // fraction of the rows: the owner found the chart slow on first open, and
 // every open used to count about a million page views.
 //
+// 2026-11-29: that memory is shared with Goals, the goal email and the
+// owner's digest (lib/admin/dayCounts.server.ts), so a day is counted once
+// for all of them. Supabase warned of the disk; the goal email had been
+// counting up to 800 days every ten minutes.
+//
 // ENDS ON TODAY. analytics_daily_buckets generates exactly p_days buckets
 // starting at p_since's date (20260608000000_analytics_daily_buckets.sql), and
 // counts from p_since onward. This route once passed midnight of
 // (today - days), so the series ran today-30 .. today-1 and the current day
 // never appeared; trafficSeries asks for each run of days from that run's own
 // first midnight, so every day it asks for is a bucket it gets back.
-
-type Row = { day: string; visitors: number | string; views: number | string; signups: number | string };
-
-// One per server process. Render runs one long-lived Node server, so the days
-// kept here outlive a request; a deploy starts it empty, and the first open
-// after it counts the window once.
-const series = createTrafficSeries(async (sinceIso, days) => {
-  const { data, error } = await createAdminClient().rpc("analytics_daily_buckets", {
-    p_since: sinceIso,
-    p_days: days,
-  });
-  if (error) throw new Error(error.message ?? "aggregation failed");
-  return ((data ?? []) as Row[]).map(
-    (r): DayPoint => ({
-      // The RPC returns Postgres `date`, which serializes to "YYYY-MM-DD".
-      date: String(r.day).slice(0, 10),
-      // Postgres `bigint` arrives as a string in the supabase-js JSON;
-      // coerce defensively so the chart doesn't get strings on its axis.
-      visitors: Number(r.visitors) || 0,
-      views: Number(r.views) || 0,
-      signups: Number(r.signups) || 0,
-    }),
-  );
-});
 
 export async function GET(req: NextRequest) {
   const admin = await getAdminUser();
@@ -85,7 +66,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const { points, through, counted } = await series.series(days, latest);
+    const { points, through, counted } = await dayCounts.series(days, latest);
     return NextResponse.json(
       { range, days, latest, through, points, counted, generatedAt: new Date().toISOString() },
       { headers: { "Cache-Control": "no-store" } },

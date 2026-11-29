@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { subscriptionStats } from "@/lib/entitlements/adminStats";
+import { readDayRows } from "@/lib/admin/dayCounts.server";
+import { dayKey } from "@/lib/admin/dayWindow";
 import { monthlyCosts } from "@/lib/admin/goals.server";
 import { estimatedMrrCents } from "@/lib/premium/mrr";
 import { notOwnTestOrdersFilter } from "@/lib/admin/testOrders";
@@ -79,11 +81,9 @@ export async function GET(req: NextRequest) {
       monthlyCosts(admin, new Date(now)),
       count(admin.from("plus_events").select("id", head).eq("type", "CANCELLATION").gte("event_at", d30)).catch(() => null),
       count(admin.from("plus_events").select("id", head).eq("type", "UNCANCELLATION").gte("event_at", d30)).catch(() => null),
-      // 28 days by UTC day (the same function Goals and Traffic read): 28 rows of numbers.
-      Promise.resolve(admin.rpc("analytics_daily_buckets", { p_since: iso(now - 28 * day), p_days: 28 })).then(
-        ({ data, error }) => (error || !Array.isArray(data) ? null : data),
-        () => null,
-      ),
+      // 28 whole UTC days through yesterday, from the memory of days Goals and
+      // Traffic share (lib/admin/dayCounts.server.ts): 28 rows of numbers.
+      readDayRows(dayKey(new Date(now - 28 * day)), 28).catch(() => null),
     ]);
 
     const inputs: DigestInputs = {
@@ -117,14 +117,7 @@ export async function GET(req: NextRequest) {
       },
       costs: costs ? { monthlyCents: costs.cents, from: costs.from.source } : null,
       keep: cancelled30 === null || uncancelled30 === null ? null : { cancelled30, uncancelled30 },
-      daily: buckets
-        ? (buckets as { day: string; visitors: number | string; views: number | string; signups: number | string }[]).map((b) => ({
-            day: String(b.day).slice(0, 10),
-            visitors: Number(b.visitors) || 0,
-            views: Number(b.views) || 0,
-            signups: Number(b.signups) || 0,
-          }))
-        : null,
+      daily: buckets,
       sources: {
         revenuecat: !!process.env.REVENUECAT_V2_API_KEY && !!process.env.REVENUECAT_PROJECT_ID,
         mercury: !!process.env.MERCURY_API_TOKEN,

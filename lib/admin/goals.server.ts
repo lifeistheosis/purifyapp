@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import patches from "@/data/changelog/patches.json";
 import { userIdByEmail } from "@/lib/admin/accountEmails";
+import { readDayRows } from "@/lib/admin/dayCounts.server";
+import { dayKey } from "@/lib/admin/dayWindow";
 import { milestones, type GoalMark, type GoalsData } from "@/lib/admin/milestones";
 import { readPlusFacts } from "@/lib/admin/plusEvents.server";
 import { withoutOwnTestOrders } from "@/lib/admin/testOrders";
@@ -109,13 +111,15 @@ export async function readGoals(admin: SupabaseClient, now: Date = new Date()): 
 
   let signupsByDay: Map<string, number> | null = null;
   if (plus.since) {
+    // The days through yesterday, as the function was always asked for them,
+    // from the server's one memory of days (lib/admin/dayCounts.server.ts):
+    // once they are held, Goals and its email ask the database nothing here.
     const days = Math.min(800, Math.ceil((now.getTime() - Date.parse(plus.since)) / DAY_MS) + 8);
-    const { data, error } = await admin.rpc("analytics_daily_buckets", {
-      p_since: new Date(now.getTime() - days * DAY_MS).toISOString(),
-      p_days: days,
-    });
-    if (!error && Array.isArray(data)) {
-      signupsByDay = new Map((data as { day: string; signups: number | string }[]).map((r) => [String(r.day).slice(0, 10), Number(r.signups) || 0]));
+    try {
+      const rows = await readDayRows(dayKey(new Date(now.getTime() - days * DAY_MS)), days);
+      signupsByDay = new Map(rows.map((r) => [r.day, r.signups]));
+    } catch {
+      // Left out, as a failed count always was: milestones reads null as not read.
     }
   }
 
