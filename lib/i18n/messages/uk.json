@@ -5112,6 +5112,7 @@
   "player.position": "Позиція",
   "player.back15": "Назад на 15 секунд",
   "player.forward15": "Вперед на 15 секунд",
+  "player.mute": "Без звуку",
   "player.previous": "Назад: {name}",
   "player.next": "Далі: {name}",
   "player.sleep": "Таймер сну",

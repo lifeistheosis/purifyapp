@@ -4957,6 +4957,7 @@
   "player.position": "Konum",
   "player.back15": "15 saniye geri",
   "player.forward15": "15 saniye ileri",
+  "player.mute": "Sesi kapat",
   "player.previous": "Önceki: {name}",
   "player.next": "Sonraki: {name}",
   "player.sleep": "Uyku zamanlayıcısı",

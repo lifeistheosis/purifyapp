@@ -4957,6 +4957,7 @@
   "player.position": "مقام",
   "player.back15": "15 سیکنڈ پیچھے",
   "player.forward15": "15 سیکنڈ آگے",
+  "player.mute": "آواز بند کریں",
   "player.previous": "پچھلا: {name}",
   "player.next": "اگلا: {name}",
   "player.sleep": "سلیپ ٹائمر",

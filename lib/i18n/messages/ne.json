@@ -4957,6 +4957,7 @@
   "player.position": "स्थान",
   "player.back15": "१५ सेकेन्ड पछाडि",
   "player.forward15": "१५ सेकेन्ड अगाडि",
+  "player.mute": "आवाज बन्द गर्नुहोस्",
   "player.previous": "अघिल्लो: {name}",
   "player.next": "अर्को: {name}",
   "player.sleep": "निद्रा टाइमर",

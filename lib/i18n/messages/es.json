@@ -4967,6 +4967,7 @@
   "player.position": "Posición",
   "player.back15": "Retroceder 15 segundos",
   "player.forward15": "Avanzar 15 segundos",
+  "player.mute": "Silenciar",
   "player.previous": "Anterior: {name}",
   "player.next": "Siguiente: {name}",
   "player.sleep": "Temporizador",

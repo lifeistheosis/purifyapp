@@ -4,6 +4,7 @@ import { useCallback } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { clock, Transport } from "@/components/player/Transport";
+import { VolumeControl } from "@/components/player/VolumeControl";
 import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
 import { Slider } from "@/components/ui/Slider";
@@ -221,6 +222,8 @@ export function ChantDock({
         size={54}
         className="absolute inset-x-0 top-[42px] gap-[30px]"
       />
+      {/* On a computer, the volume at the row's end, on the play button's middle (2.0). */}
+      <VolumeControl className="absolute end-3 top-[47px]" />
     </div>
   );
 }

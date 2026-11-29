@@ -4954,6 +4954,7 @@
   "player.position": "Posisi",
   "player.back15": "Mundur 15 detik",
   "player.forward15": "Maju 15 detik",
+  "player.mute": "Bisukan",
   "player.previous": "Sebelumnya: {name}",
   "player.next": "Berikutnya: {name}",
   "player.sleep": "Pengatur waktu tidur",

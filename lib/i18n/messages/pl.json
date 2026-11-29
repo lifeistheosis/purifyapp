@@ -5115,6 +5115,7 @@
   "player.position": "Pozycja",
   "player.back15": "15 sekund wstecz",
   "player.forward15": "15 sekund do przodu",
+  "player.mute": "Wycisz",
   "player.previous": "Wstecz: {name}",
   "player.next": "Dalej: {name}",
   "player.sleep": "Wyłącznik czasowy",

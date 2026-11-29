@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { keepLevel, keptLevel } from "@/lib/player/volume";
+
 /**
  * Persistent in-memory audio player. Keeps a single `HTMLAudioElement`
  * alive at module scope (outside React) so playback survives route
@@ -103,7 +105,9 @@ let snapshot: AudioSnapshot = {
   playing: false,
   currentTime: 0,
   duration: 0,
-  volume: 1,
+  // The level kept on this device, from the first frame after the page wakes
+  // (the server's snapshot stays full; useSyncExternalStore moves between them).
+  volume: typeof window === "undefined" ? 1 : keptLevel(),
   loopMode: "off",
   art: null,
   artFallback: null,
@@ -315,6 +319,13 @@ function ensureElement(): HTMLAudioElement {
     }
   }
 
+  // The level kept on this device (2.0, the volume on a computer, lib/player/volume.ts).
+  const kept = keptLevel();
+  if (kept < 1) {
+    a.volume = kept;
+    update({ volume: kept });
+  }
+
   audioEl = a;
   return a;
 }
@@ -487,6 +498,7 @@ export function setVolume(v: number): void {
   const clamped = Math.max(0, Math.min(1, v));
   a.volume = clamped;
   update({ volume: clamped });
+  keepLevel(clamped);
 }
 
 export function setLoopMode(mode: LoopMode): void {

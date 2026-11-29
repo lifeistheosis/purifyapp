@@ -158,8 +158,10 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     const html = dock(firstFrame("psalm-135", "en"));
     expect(html).toContain('data-screen-edge="bottom"');
     const buttons = [...html.matchAll(/<button [^>]*aria-label="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
-    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds"]);
-    for (const [, tag] of buttons) expect(tag).toContain('disabled=""');
+    // The fourth, the volume's speaker, is drawn on a computer alone (2.0, lib/player/__tests__/volume.test.ts).
+    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds", "Mute"]);
+    for (const [, tag] of buttons.slice(0, 3)) expect(tag).toContain('disabled=""');
+    expect(buttons[3][1]).toContain('aria-pressed="false"');
     expect(buttons[1][1]).toContain('aria-busy="true"');
     expect(buttons[1][1]).toContain("width:54px;height:54px");
     // The line, still, with the version's length, before it plays (534.96 s).

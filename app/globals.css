@@ -13617,6 +13617,25 @@ html.is-native .chant-dock {
 html[data-reading-mode="parchment"] .chant-dock {
  box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 -8px 22px -12px rgb(60 40 10 / 0.3);
 }
+/* The volume, on a computer (2.0; components/player/VolumeControl.tsx): drawn
+   where a mouse points, on a screen wide enough for it beside the play
+   buttons, and where a page may set the level. iOS and iPadOS let no page set
+   it (-webkit-touch-callout is theirs alone), so there it is never drawn:
+   never a control that changes nothing. In the first frame, as the dock's
+   other controls are (the owner's note 61), and the dock widens by its room. */
+.volume-here {
+ display: none;
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+ @supports not (-webkit-touch-callout: none) {
+  .volume-here {
+   display: flex;
+  }
+  .chant-dock {
+   max-width: 32rem;
+  }
+ }
+}
 /* The versions, each a row in one raised panel lit from above: its name in
    its own script, who sings it by name, what it is, and Play. */
 .chant-versions {

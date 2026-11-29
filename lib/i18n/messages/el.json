@@ -4957,6 +4957,7 @@
   "player.position": "Θέση",
   "player.back15": "Πίσω 15 δευτερόλεπτα",
   "player.forward15": "Μπροστά 15 δευτερόλεπτα",
+  "player.mute": "Σίγαση",
   "player.previous": "Προηγούμενο: {name}",
   "player.next": "Επόμενο: {name}",
   "player.sleep": "Χρονοδιακόπτης ύπνου",
