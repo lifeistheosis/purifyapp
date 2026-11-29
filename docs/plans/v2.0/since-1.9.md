@@ -23,7 +23,7 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 ## Community and plain lines
 
-- **"Edit your campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."** Also on a computer, where the campaign's ••• menu was missing. Edits after a moderator's read stay up, and the moderators are told (his word, 2026-11-28). Website: with the next push to main, at his yes on the screens. The apps: with their next batch.
+- **"Edit your campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."** Also on a computer, where the campaign's ••• menu was missing. Edits after a moderator's read stay up, and the moderators are told (his word, 2026-11-28). Website: on the main web from `5abe8e6a` (2026-11-29, his "yes", with "ensure it doesnt interfere with already existing mobile builds (crucial rule)"; the way back is `a43e26d4`). Read against the store builds' own code first: they read campaign answers without strict checks, so `banner` and `editable` are ignored there, and their change sheet still saves its words (a renamed title is refused). The apps: with their next batch. Photos: after his P1 to P3.
 
 ## Silent: admin and plumbing
 
