@@ -64,13 +64,18 @@ describe("his editing in place", () => {
     ]);
   });
 
-  it("is his alone: both routes answer anyone else 403, a moderator too", () => {
+  it("is every admin's, the owner and each moderator, past the admin's own gate; anyone else is answered 403", () => {
+    // First his alone; his word of 2026-11-29, "able to edit this screen on whats new when signed into a
+    // moderator account", opens it to every admin (lib/admin/access.ts, getAdminUser: the admin list and
+    // its second step), as the admin tab's patch notes, which the page's saves go through, already were.
     for (const route of ["app/api/admin/whats-new/route.ts", "app/api/admin/whats-new/picture/route.ts"]) {
       const code = read(route);
-      expect(code, route).toContain("const owner = await getOwnerUser();");
-      expect(code, route).toContain('if (!owner) return NextResponse.json({ error: "Forbidden" }, { status: 403 });');
-      expect(code, route).not.toContain("getAdminUser");
+      expect(code, route).toContain("const editor = await getAdminUser();");
+      expect(code, route).toContain('if (!editor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });');
+      expect(code, route).not.toContain("getOwnerUser");
     }
+    expect(read("app/api/admin/patch-notes/actions/route.ts")).toContain("const admin = await getAdminUser();");
+    expect(read("components/whats-new/OwnerEdit.tsx")).toContain("return j.editor && Array.isArray(j.notes) ? j.notes : null;");
     const send = read("app/api/admin/whats-new/picture/route.ts");
     expect(send).toContain("if (file.size > WHATS_NEW_MAX_BYTES)");
     expect(send).toContain(".upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false })");
