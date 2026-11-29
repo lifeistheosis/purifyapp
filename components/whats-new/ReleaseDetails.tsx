@@ -11,6 +11,7 @@ import { HaloedHead } from "@/components/ui/icons/HaloedHead";
 import { Seal } from "@/components/ui/icons/Seal";
 import { Settings } from "@/components/ui/icons/Settings";
 import { BeforeAfter } from "./BeforeAfter";
+import { OwnerEditDoor } from "./OwnerEdit";
 
 /**
  * One release inside the /whats-new changelog.
@@ -47,7 +48,16 @@ const ICON: Record<UpdateCategoryId, ComponentType<{ size?: number; className?: 
   stats: Graph,
 };
 
-export function ReleaseDetails({ entry: e, when }: { entry: Entry; when?: string }) {
+export function ReleaseDetails({
+  entry: e,
+  when,
+  editable = false,
+}: {
+  entry: Entry;
+  when?: string;
+  /** On the page, his Edit in place (components/whats-new/OwnerEdit.tsx), drawn for him alone; not in the admin tab's preview. */
+  editable?: boolean;
+}) {
   const { uncategorised, groups } = groupLines(e.items);
   const name = cleanName(e.name);
 
@@ -91,29 +101,33 @@ export function ReleaseDetails({ entry: e, when }: { entry: Entry; when?: string
       </summary>
 
       <div className="px-4 pb-5">
-        {e.blurb ? <p className="font-sans text-detail leading-[1.6] text-paper/80">{e.blurb}</p> : null}
+        {editable ? <OwnerEditDoor version={e.version} /> : null}
+        {/* The release's own words, which step aside while he edits them. */}
+        <div className="group-data-[editing]/rel:hidden">
+          {e.blurb ? <p className="font-sans text-detail leading-[1.6] text-paper/80">{e.blurb}</p> : null}
 
-        {uncategorised.length > 0 ? (
-          <div className="mt-4">
-            <Lines lines={uncategorised} />
-          </div>
-        ) : null}
+          {uncategorised.length > 0 ? (
+            <div className="mt-4">
+              <Lines lines={uncategorised} />
+            </div>
+          ) : null}
 
-        {groups.map(({ category, lines }) => {
-          const Icon = ICON[category.id];
-          return (
-            <section key={category.id} className="mt-5">
-              <h4 className="flex items-center gap-2 font-sans text-caption font-semibold text-paper/70">
-                <Icon size={15} className="shrink-0 text-paper/60" />
-                {category.label}
-                <span className="font-normal text-paper/55">{lines.length}</span>
-              </h4>
-              <div className="mt-2">
-                <Lines lines={lines} />
-              </div>
-            </section>
-          );
-        })}
+          {groups.map(({ category, lines }) => {
+            const Icon = ICON[category.id];
+            return (
+              <section key={category.id} className="mt-5">
+                <h4 className="flex items-center gap-2 font-sans text-caption font-semibold text-paper/70">
+                  <Icon size={15} className="shrink-0 text-paper/60" />
+                  {category.label}
+                  <span className="font-normal text-paper/55">{lines.length}</span>
+                </h4>
+                <div className="mt-2">
+                  <Lines lines={lines} />
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </details>
   );

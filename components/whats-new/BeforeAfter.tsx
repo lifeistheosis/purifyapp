@@ -18,6 +18,8 @@ import type { LinePicture } from "@/lib/whatsNew/updateHierarchy";
  */
 export function BeforeAfter({ before, after }: { before: LinePicture; after: LinePicture }) {
   const [at, setAt] = useState(50);
+  // A picture that cannot be reached (the apps, offline) takes the frame with it: never an empty frame.
+  const [broken, setBroken] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const held = useRef(false);
 
@@ -27,6 +29,7 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
     setAt(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
   };
 
+  if (broken) return null;
   return (
     <div
       ref={frame}
@@ -49,12 +52,13 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a note's own picture, from its bucket or the site, at its own size */}
-      <img src={before.src} alt={before.alt} draggable={false} className="block h-auto w-full" />
+      <img src={before.src} alt={before.alt} draggable={false} onError={() => setBroken(true)} className="block h-auto w-full" />
       {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
       <img
         src={after.src}
         alt={after.alt}
         draggable={false}
+        onError={() => setBroken(true)}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 0 0 ${at}%)` }}
       />

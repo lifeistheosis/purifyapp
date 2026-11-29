@@ -46,6 +46,7 @@ import {
   itemCategory,
   itemText,
   normaliseItems,
+  type LinePicture,
   type NoteItem,
   type UpdateCategoryId,
 } from "@/lib/whatsNew/updateHierarchy";
@@ -58,7 +59,7 @@ import { GLOW, LIT } from "../tools/look";
  * or cleared without the line changing type under the textarea. "" means the
  * line is not filed under a category, which is how every note before 1.4 reads.
  */
-type EditorItem = { text: string; category: UpdateCategoryId | "" };
+type EditorItem = { text: string; category: UpdateCategoryId | ""; before?: LinePicture; after?: LinePicture };
 
 type Draft = Omit<PatchNoteInput, "items"> & { id?: string; items: EditorItem[] };
 
@@ -69,7 +70,12 @@ const EMPTY: Draft = { version: "", name: "", kind: "", date: "", title: "", blu
 const ACTIONS = "/api/admin/patch-notes/actions";
 
 function toEditorItems(items: readonly NoteItem[]): EditorItem[] {
-  const out = items.map((it): EditorItem => ({ text: itemText(it), category: itemCategory(it) ?? "" }));
+  // A line's before and after ride through this editor untouched (2.0): his edits in place set them.
+  const out = items.map((it): EditorItem => ({
+    text: itemText(it),
+    category: itemCategory(it) ?? "",
+    ...(typeof it !== "string" && it.before && it.after ? { before: it.before, after: it.after } : {}),
+  }));
   return out.length > 0 ? out : [BLANK_ITEM];
 }
 
@@ -79,7 +85,13 @@ function toNoteItems(items: readonly EditorItem[]): NoteItem[] {
   for (const it of items) {
     const text = it.text.trim();
     if (!text) continue;
-    out.push(it.category ? { category: it.category, text } : text);
+    out.push(
+      it.category
+        ? it.before && it.after
+          ? { category: it.category, text, before: it.before, after: it.after }
+          : { category: it.category, text }
+        : text,
+    );
   }
   return out;
 }
