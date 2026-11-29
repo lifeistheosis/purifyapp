@@ -58,7 +58,11 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 h-[72px] transition-[background-color,border-color,backdrop-filter] duration-200",
+        // It fills at once as the page leaves its top, and clears over 200ms when it comes back:
+        // filling over 200ms, a quick glide or one turn of the wheel carried the page under a bar
+        // still clear, and the two were read through each other (2 Kings and Genesis, 2026-11-29).
+        "sticky top-0 z-40 h-[72px] transition-[background-color,border-color,backdrop-filter]",
+        showBg ? "duration-0" : "duration-200",
         showBg
           ? "bg-night/85 backdrop-blur border-b border-white/8"
           : "bg-transparent border-b border-transparent",
