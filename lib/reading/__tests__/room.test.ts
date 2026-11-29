@@ -228,8 +228,9 @@ describe("a book's page", () => {
     expect(page).toMatch(/<MobileTopBar plates back backFallback=\{`\/saints\/\$\{found\.saint\.slug\}#writings`\} trailing=\{<MobileWorkActions \/>\} \/>/);
     expect(page).toContain("under-plates");
     const reader = code("components/saints/WritingReader.tsx");
-    expect(reader).toContain('<BookHeader {...about.header} heading="h2" />');
-    expect(reader).toContain("<MoreLikeThis workKey={about.key} cards={about.like} />");
+    // In the window, one column and a row that bleeds to the window's edges (2026-11-29, "clear ui bugs for about this book").
+    expect(reader).toContain('<BookHeader {...about.header} heading="h2" stacked />');
+    expect(reader).toContain("<MoreLikeThis workKey={about.key} cards={about.like} inSheet />");
     expect(reader).toContain("useScrollAway();");
   });
 

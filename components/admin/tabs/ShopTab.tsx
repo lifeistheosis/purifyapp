@@ -25,7 +25,7 @@ import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
 import { ProductMediaManager } from "../ProductMediaManager";
 import { ImportListingPanel, type ImportDraftRequest } from "../ImportListingPanel";
-import { Btn, Segmented } from "../needed/parts";
+import { Btn, Icon, Segmented } from "../needed/parts";
 import { LowStockCard } from "../shop/LowStockCard";
 import { ShelfCard } from "../shop/ShelfCard";
 import {
@@ -529,46 +529,48 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
     stores,
   });
   const errorCount = issues.filter((i) => i.severity === "error").length;
+  const faults = issues.filter((i) => i.severity !== "note");
+  const notes = issues.filter((i) => i.severity === "note");
 
   return (
     <div className="space-y-6">
-      {issues.length > 0 ? (
-        <div className="rounded-[var(--adm-radius)] border border-dashed border-[color:var(--adm-warn)]/45 bg-[color:var(--adm-warn)]/[0.05] p-4">
+      {/* What the catalogue check found (lib/shop/integrity.ts). A fault (a contradiction, a thing
+          to check) stands in the alert, on a solid edge; a note, which its own words call no fault,
+          is one quiet line that opens, and never raises the alert (his word, 2026-11-29: "shop admin
+          panel notification bug": a ratio note stood every visit in a dashed amber box). */}
+      {faults.length > 0 ? (
+        <div className="rounded-[var(--adm-radius)] border border-[color:var(--adm-warn)]/45 bg-[color:var(--adm-warn)]/[0.05] p-4">
           <p className="font-sans text-caption font-semibold uppercase tracking-[1.1px] text-[color:var(--adm-warn)]">
             {errorCount > 0
               ? `${errorCount} contradiction${errorCount === 1 ? "" : "s"} in the catalogue`
-              : "Catalogue notes"}
+              : `${faults.length} thing${faults.length === 1 ? "" : "s"} to check in the catalogue`}
           </p>
           <ul className="mt-2 space-y-1.5">
-            {issues.map((issue) => (
-              <li
-                key={`${issue.kind}:${issue.slugs.join(",")}`}
-                className="font-sans text-caption text-paper/75"
-              >
-                <span
-                  className={
-                    issue.severity === "error"
-                      ? "text-[color:var(--adm-bad)]"
-                      : issue.severity === "warning"
-                        ? "text-[color:var(--adm-warn)]"
-                        : "text-paper/45"
-                  }
-                >
-                  ●
-                </span>{" "}
-                <span className="font-medium text-paper">
-                  {issue.slugs.join(" + ")}
-                </span>{" "}
-                {issue.detail}
-              </li>
+            {faults.map((issue) => (
+              <IssueLine key={`${issue.kind}:${issue.slugs.join(",")}`} issue={issue} />
             ))}
           </ul>
-          <p className="mt-2.5 font-sans text-caption text-paper/45">
+        </div>
+      ) : null}
+      {notes.length > 0 ? (
+        <details className="group font-sans text-caption text-paper/60">
+          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 hover:text-paper [&::-webkit-details-marker]:hidden">
+            {`${notes.length} note${notes.length === 1 ? "" : "s"} on the catalogue`}
+            <span aria-hidden className="text-paper/40 transition-transform group-open:rotate-180">
+              <Icon name="down" size={12} />
+            </span>
+          </summary>
+          <ul className="mt-1.5 space-y-1.5">
+            {notes.map((issue) => (
+              <IssueLine key={`${issue.kind}:${issue.slugs.join(",")}`} issue={issue} />
+            ))}
+          </ul>
+          <p className="mt-2 text-paper/45">
             Supplier links are not checked here. A real listing and a made-up id
             both answer 200 behind the same bot wall, so a link sweep would call
             every one of them dead.
           </p>
-        </div>
+        </details>
       ) : null}
 
       {/* The page's own row, as drawn: the quiet line of the Catalogue's
@@ -3142,5 +3144,18 @@ function SeedReviewSheet({
         </button>
       </div>
     </Modal>
+  );
+}
+
+/** One thing the catalogue check found: a dot in its weight's colour, the pieces, and what it is. */
+function IssueLine({ issue }: { issue: ReturnType<typeof findShopIssues>[number] }) {
+  const tone = issue.severity === "error" ? "var(--adm-bad)" : issue.severity === "warning" ? "var(--adm-warn)" : "var(--adm-ink-3)";
+  return (
+    <li className="flex items-baseline gap-2 font-sans text-caption text-paper/75">
+      <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: tone }} />
+      <span>
+        <span className="font-medium text-paper">{issue.slugs.join(" + ")}</span> {issue.detail}
+      </span>
+    </li>
   );
 }

@@ -79,9 +79,17 @@ export function CoverRow({
   eager = false,
   children,
   className,
+  bleed = "page",
 }: {
   id: string;
   title: ReactNode;
+  /**
+   * How far the row runs past its column: to the page's edges (its padding,
+   * 20 and then 32 pixels), or to a window's (a sheet's 16). A page's bleed in
+   * a window ran 16 pixels past both its edges on a computer, and the window
+   * scrolled sideways (About this book, 2026-11-29).
+   */
+  bleed?: "page" | "sheet";
   /** Where the whole list is: the room's search, filtered. */
   seeAll?: string;
   /** A row the room opens on: its pictures load at once. */
@@ -132,11 +140,15 @@ export function CoverRow({
           as="ul"
           label={typeof title === "string" ? title : undefined}
           snap
-          className="-mx-5 mt-3.5 md:-mx-8"
+          className={bleed === "sheet" ? "-mx-4 mt-3.5" : "-mx-5 mt-3.5 md:-mx-8"}
           // pb-7 -mb-6: room under the row for the shade the feelings' doors
           // cast (24px), which the row cut at a hard line; taken back below,
           // in the gap before the next row, so nothing moves (build 89 note 13).
-          trackClassName="-mb-6 gap-2.5 px-5 scroll-px-5 pb-7 md:gap-3.5 md:px-8 md:scroll-px-8"
+          trackClassName={
+            bleed === "sheet"
+              ? "-mb-6 gap-2.5 px-4 scroll-px-4 pb-7"
+              : "-mb-6 gap-2.5 px-5 scroll-px-5 pb-7 md:gap-3.5 md:px-8 md:scroll-px-8"
+          }
         >
           {children}
         </ScrollRail>

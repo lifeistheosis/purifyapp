@@ -255,8 +255,8 @@ export function WritingReader({
  {about ? (
  <Sheet open={sheet === "about"} onClose={() => setSheet(null)} title={t("bible.aboutThisBook")} openFull desktop>
  <div data-about-sheet="">
- <BookHeader {...about.header} heading="h2" />
- <MoreLikeThis workKey={about.key} cards={about.like} />
+ <BookHeader {...about.header} heading="h2" stacked />
+ <MoreLikeThis workKey={about.key} cards={about.like} inSheet />
  </div>
  </Sheet>
  ) : null}

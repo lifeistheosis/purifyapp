@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { cn } from "@/lib/cn";
+
 import { WorkCover } from "@/components/covers/WorkCover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -41,6 +43,7 @@ export function BookHeader({
   first,
   total,
   heading = "h1",
+  stacked = false,
 }: {
   card: HeaderCard;
   blurb: string;
@@ -60,6 +63,15 @@ export function BookHeader({
    * (1.8, r3-29 A) the chapter's head is the page's, and this one is under it.
    */
   heading?: "h1" | "h2";
+  /**
+   * In a window (About this book on a computer, a sheet on a phone): one
+   * column, the cover over the words, whatever the screen's width. Laid out
+   * by the screen, the two columns stood in a window 440px wide on a
+   * computer: the title a word a line, the byline cut, Start reading on two
+   * lines and a sideways scroll (his word, 2026-11-29: "clear ui bugs for
+   * about this book").
+   */
+  stacked?: boolean;
 }) {
   const { t } = useTranslate();
   // 1.9, build 89 note 3: in the apps, the website's picture once its covers are in place.
@@ -77,8 +89,8 @@ export function BookHeader({
 
   return (
     // The rule under it parts it from More like this, and goes when nothing follows (build 95 note 15).
-    <header data-book-header="" className="border-b border-paper/8 pb-8 pt-6 last:border-b-0 md:pb-12 md:pt-14">
-      <nav aria-label={t("nav.saints")} className="mb-10 hidden items-center gap-1.5 font-sans text-detail text-paper/55 md:flex">
+    <header data-book-header="" data-stacked={stacked ? "" : undefined} className={cn("border-b border-paper/8 pb-8 pt-6 last:border-b-0", !stacked && "md:pb-12 md:pt-14")}>
+      <nav aria-label={t("nav.saints")} className={cn("mb-10 hidden items-center gap-1.5 font-sans text-detail text-paper/55", !stacked && "md:flex")}>
         <Link href="/saints" className="hover:text-paper">
           {t("nav.saints")}
         </Link>
@@ -92,7 +104,7 @@ export function BookHeader({
         </span>
       </nav>
 
-      <div className="flex flex-col items-center text-center md:flex-row md:items-start md:gap-10 md:text-start">
+      <div className={cn("flex flex-col items-center text-center", !stacked && "md:flex-row md:items-start md:gap-10 md:text-start")}>
         <WorkCover
           title={card.title}
           author={name}
@@ -103,8 +115,13 @@ export function BookHeader({
           priority
           className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
         />
-        <div className="mt-6 flex min-w-0 max-w-[620px] flex-col items-center md:mt-1 md:items-start">
-          <Heading id={heading === "h1" ? "work-title" : undefined} lang="en" dir="ltr" className="text-title font-semibold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading">
+        <div className={cn("mt-6 flex min-w-0 max-w-[620px] flex-col items-center", !stacked && "md:mt-1 md:items-start")}>
+          <Heading
+            id={heading === "h1" ? "work-title" : undefined}
+            lang="en"
+            dir="ltr"
+            className={cn("text-title font-semibold leading-[1.12] tracking-[-0.01em] text-paper text-balance", !stacked && "md:text-heading")}
+          >
             {card.title}
           </Heading>
           {card.subtitle ? (
@@ -141,7 +158,7 @@ export function BookHeader({
             </a>
           ) : null}
           {themes.length ? (
-            <ul aria-label={t("reading.work.themes")} className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+            <ul aria-label={t("reading.work.themes")} className={cn("mt-4 flex flex-wrap justify-center gap-2", !stacked && "md:justify-start")}>
               {themes.map((id) => (
                 <li key={id}>
                   <Link
@@ -160,7 +177,7 @@ export function BookHeader({
               {blurb}
             </p>
           ) : null}
-          <StartReading saintSlug={saint.slug} workSlug={card.key.split("/")[1]} first={first} total={total} />
+          <StartReading saintSlug={saint.slug} workSlug={card.key.split("/")[1]} first={first} total={total} stacked={stacked} />
         </div>
       </div>
     </header>
@@ -175,7 +192,20 @@ export function BookHeader({
  * A council's document keeps its place the same way, under "councils/<its
  * council>" (components/councils/CouncilBookHeader.tsx).
  */
-export function StartReading({ saintSlug, workSlug, first, total }: { saintSlug: string; workSlug: string; first: number; total: number }) {
+export function StartReading({
+  saintSlug,
+  workSlug,
+  first,
+  total,
+  stacked = false,
+}: {
+  saintSlug: string;
+  workSlug: string;
+  first: number;
+  total: number;
+  /** Centred under a stacked header (BookHeader, stacked). */
+  stacked?: boolean;
+}) {
   const { t } = useTranslate();
   const { sayPill } = usePartWords();
   // The chapter by the work's own name, as the reader keeps it (r3-29 A).
@@ -188,7 +218,7 @@ export function StartReading({ saintSlug, workSlug, first, total }: { saintSlug:
     if (pos && (pos.sectionN > first || pos.paragraph > 0)) setSaved({ sectionN: pos.sectionN, paragraph: pos.paragraph });
   }, [saintSlug, workSlug, first]);
   return (
-    <div className="mt-6 flex flex-col items-center gap-1.5 md:items-start">
+    <div className={cn("mt-6 flex flex-col items-center gap-1.5", !stacked && "md:items-start")}>
       <a
         href={saved ? placeHash(saved) : `#s${first}`}
         className="tap-press inline-flex h-12 items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
