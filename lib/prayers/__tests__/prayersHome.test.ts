@@ -47,7 +47,7 @@ const HERO = "components/mobile/PrayersHero.tsx";
 const RULE = "components/prayers/RuleToday.tsx";
 const BOOK = "components/prayers/PrayerBookContents.tsx";
 const TILES = "components/mobile/SoftTiles.tsx";
-const DESKTOP = "app/(app)/prayers/page.tsx";
+const DESKTOP = "components/prayers/PrayersDesktop.tsx";
 const CSS = "app/globals.css";
 
 describe("the head of Prayers", () => {
@@ -542,8 +542,9 @@ describe("one search on the phone's Prayers (note 72)", () => {
     expect(code("components/mobile/MobileHeader.tsx")).toContain("<SearchTrigger");
     expect(turnFor(placeForPath("/prayers/")).door).toBe("prayers");
     const desktop = code(DESKTOP);
-    expect(desktop).toContain("<PrayerSearch>");
-    expect(desktop).toContain('<PrayerBookIndex variant="desktop" />');
+    // The computer's bar has no magnifier: its Prayers keeps the field, beside the book (2.0).
+    expect(desktop).toContain('<SearchDoor place="prayers" placeholderKey="search.open" />');
+    expect(desktop).toContain("<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />");
   });
 
   it("drops the names strip: Your rule's tile names them", () => {

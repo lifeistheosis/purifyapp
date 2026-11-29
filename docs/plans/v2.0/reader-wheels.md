@@ -2,7 +2,7 @@
 
 His word, 2026-11-29: "allow a scroller effect (similar to the century scroller corner hiding animation on mobile but lets make it vertical scroller effect on desktop when the user scrolls on the books or translation or chapter # (so yes when they scroll while hovers on "chapter #"".
 
-Built on the 2.0 branch for his yes; on the website only after it. Picture: `reader-wheels.jpg` (Genesis at 1280: the chapter, the book's pill, the translation's pill, each mid-turn).
+His yes, 2026-11-29, on this page and its picture: "yes thats good". To the website with the next push; the apps with the 2.0 batch. Picture: `reader-wheels.jpg` (Genesis at 1280: the chapter, the book's pill, the translation's pill, each mid-turn).
 
 ## What it does, and why
 

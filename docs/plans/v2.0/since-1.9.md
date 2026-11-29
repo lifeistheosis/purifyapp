@@ -17,6 +17,7 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 ## Library
 
+- **"On a computer, turn the wheel over the chapter, the book or the translation to step through them."** A short column rolls under the pointer, the choice in the middle and the rest fading towards its ends, as the saints' century scroller fades on a phone; one notch is one step, and the wheel at rest opens the choice. A wheel turned while the page moves scrolls the page (his word, 2026-11-29: "allow a scroller effect ... vertical scroller effect on desktop when the user scrolls on the books or translation or chapter #"; his yes: "yes thats good"). `components/bible/WheelPicker.tsx`, `lib/ui/__tests__/wheelSteps.test.ts`, `docs/plans/v2.0/reader-wheels.md`. Website: with its push; the apps on a computer-sized screen with a mouse, with their batch.
 - **"On a computer the Bible's words stand in the middle, and a click on a verse opens the same tools as on a phone."** The hover circles beside every verse are gone (his word, 2026-11-29). Website: at his yes on the screens.
 
 - **"Discover on a computer shows every place in the library with its picture, as the app does."** The pills and icon cards gave way to the phone's doors, side by side (his word, 2026-11-28: "push out the discover redesign update"). `66b50939`. Website only: on the main web from `c3ae34f2` (2026-11-28, his word: "make the ui desk top changes public"; the way back is `1aea88f7`), cut from main with Silver Night's tiles left out, since main has none.

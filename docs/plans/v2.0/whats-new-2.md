@@ -2,7 +2,12 @@
 
 His word, 2026-11-29, on What's new: "lets have a redesign for the patch notes and also allow us to upload before and after images. and also ensure the design of each update looks clean. and also if a moderator is signed in ensure im able to easy click and edit anything on the what-new page." His calls the same day, on the choices put to him: a before and after picture on **any line** of a note, and editing in place **by him alone**. The same message's other ask, that the weekly message follow every release ("crucial rule"), is done: `43f72474`, live on the main web.
 
-Not drawn yet. Nothing here ships without his yes on the stills (CLAUDE.md, every design is justified).
+Drawn 2026-11-29 for his yes, on the 2.0 branch only (`components/whats-new/ReleaseDetails.tsx`, `components/whats-new/BeforeAfter.tsx`). Nothing here ships without his yes on the stills (CLAUDE.md, every design is justified).
+
+- `whats-new-cards.jpg`: 1.9 on a phone, before (shut, then open) and after (shut, then open).
+- `whats-new-frame.jpg`: a line with its before and after, on a phone (at rest, then drawn a third of the way) and on a computer. The line and its two pictures are samples, kept out of the notes: the words plain, the pictures two real screens of today's work (the Fathers' notes, docs/plans/v2.0/commentary-brief.md).
+- `checkMock` passes on both, on the five palettes. The card's words are the notes' English, left to right under Arabic, as before (build 90 note 4), and say so to the checker. Tests: `lib/whatsNew/__tests__/releaseCard.test.ts`, which fails on the old card.
+- Not drawn: his editing in place, built after his yes, as the steps below say.
 
 ## What is wrong, read off his three screenshots
 

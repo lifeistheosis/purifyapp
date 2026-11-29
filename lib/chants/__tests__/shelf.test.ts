@@ -69,12 +69,15 @@ describe("the chants door on both Prayers pages", () => {
 
   it("stands on a phone and on a computer in place of the play band and the play disc", () => {
     const phone = code("components/mobile/PrayersMobile.tsx");
-    const computer = code("app/(app)/prayers/page.tsx");
+    // The computer's Prayers draws the phone's parts from 2.0 (components/prayers/PrayersDesktop.tsx).
+    const computer = code("components/prayers/PrayersDesktop.tsx");
+    const page = code("app/(app)/prayers/page.tsx");
     expect(phone).toContain("<ChantsDoor covers={chantCovers} />");
     expect(phone).not.toContain("FeatureBand");
     expect(computer).toContain("<ChantsDoor covers={chantCovers}");
-    expect(computer).toContain("<PrayersMobile chantCovers={chantCovers} />");
-    expect(computer).toContain("chantShelf(chantIndex())");
+    expect(page).toContain("<PrayersMobile chantCovers={chantCovers} />");
+    expect(page).toContain("<PrayersDesktop chantCovers={chantCovers} />");
+    expect(page).toContain("chantShelf(chantIndex())");
     expect(computer).not.toMatch(/\bPlay\b/);
   });
 });

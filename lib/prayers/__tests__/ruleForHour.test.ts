@@ -99,6 +99,8 @@ const DECIDES_A_DAY_PART: string[] = [
   "components/prayers/TodayHourRule.tsx",
   "components/prayers/PrayNow.tsx",
   "components/mobile/PrayersMobile.tsx",
+  // The computer's Prayers (2.0) reads the hour as the phone's does, for the rule and the Hour.
+  "components/prayers/PrayersDesktop.tsx",
   "components/streak/StreakSheet.tsx",
   "lib/prayers/suggest.ts",
   // The day as a timeline (1.7): which part of the day the clock is in, from

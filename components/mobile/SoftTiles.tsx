@@ -166,6 +166,7 @@ export function PictureTile({
   tone = "a",
   external = false,
   priority = false,
+  className,
 }: {
   href: string;
   label: React.ReactNode;
@@ -189,6 +190,8 @@ export function PictureTile({
   external?: boolean;
   /** On the first screen: its picture is asked for at once, not when scrolled to. */
   priority?: boolean;
+  /** The tile's size where it is wider than a phone's two across (the computer's Prayers, 2.0). */
+  className?: string;
 }) {
   const Tag = external ? "a" : Link;
   const Heading = heading;
@@ -200,6 +203,7 @@ export function PictureTile({
       className={cn(
         "lm-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden rounded-[22px] pb-3 ps-3.5 pe-3 pt-3 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10",
         lit && "tile-lit",
+        className,
       )}
       style={{ background: TONES[tone] }}
     >
