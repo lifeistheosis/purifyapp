@@ -230,10 +230,14 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     expect(browser.match(/setActive(Group|Century)\(/g)).toHaveLength(4);
   });
 
-  it("Job's order: the order grows by its row and the moments left glide; a hint is let down", () => {
+  it("Job's order: the order grows by its row and the moments left glide; a hint is let down (glided by transform from 2.0)", () => {
     const order = read("components/walkthrough/Synthesis.tsx");
-    expect(order).toContain("{ grows: [listRef.current], glides: [...left, ...partsAfter(poolRef.current)] },");
-    expect(order).toContain("movePage(() => setHint(expected), { grows: [hintRef.current] });");
+    // lib/ui/glide.ts, the same look without a picture of the page (lib/ui/__tests__/glide.test.ts).
+    expect(order).toContain("moves: [...left, ...partsAfter(poolRef.current)],");
+    expect(order).toContain("opens: () => [listRef.current, hintRef.current, sectionRef.current?.nextElementSibling],");
+    expect(order).toContain("leaves: pressed,");
+    expect(order).toContain("glide(() => setHint(expected), { moves: partsAfter(hintRef.current), opens: () => [hintRef.current] });");
+    expect(order).not.toContain("movePage(");
   });
 
   it("Try it reads the feature's screen first and cross-fades to it, and back", () => {
