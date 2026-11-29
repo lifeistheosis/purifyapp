@@ -34,9 +34,9 @@
 //   5. What you have kept, as a shelf of covers with their counts, See all
 //      with the total (../you/KeptShelf).
 //   6. The catechisms seen through, in one quiet line.
-//   7. The reader's own rows, the lightest thing on the page: Your rule, and
-//      ONE door to Settings, which holds the account and everything else
-//      once. See the note at the list below.
+//   7. The reader's own rows, the lightest thing on the page: the journal,
+//      the Florilegium, and ONE door to Settings, which holds the account and
+//      everything else once. See the note at the list below.
 //
 // Each part is drawn only when there is something in it. Round 3 of the
 // fifteen screens (build 98 note 11) holds that to the end: fresh eyes found
