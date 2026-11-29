@@ -9,11 +9,14 @@ import { UPDATE_CATEGORIES, type LinePicture, type NoteItem, type UpdateCategory
 /**
  * His editing in place on /whats-new (2.0). His word, 2026-11-29: "if a
  * moderator is signed in ensure im able to easy click and edit anything on the
- * what-new page", and his calls: him alone, and a before and after on any line.
+ * what-new page", and his calls: him alone, and a before and after on any line;
+ * then, the same day, "able to edit this screen on whats new when signed into a
+ * moderator account": every admin, the owner and each moderator.
  *
  * Each release card (ReleaseDetails, `editable`) holds one door. It asks once
- * a page whether the reader is him: no session, no question; anyone else is
- * answered 403 by /api/admin/whats-new and the door draws nothing. For him, a
+ * a page whether the reader is an admin: no session, no question; anyone else
+ * is answered 403 by /api/admin/whats-new and the door draws nothing. For an
+ * admin, a
  * quiet Edit opens the release in place: its name, kind, date and summary, and
  * each line with its category and its before and after, uploaded to the
  * note's bucket as they are chosen. Save goes through the admin tab's own
@@ -42,8 +45,8 @@ function hisNotes(): Promise<OwnerNote[] | null> {
       if (!data.session) return null;
       const r = await fetch("/api/admin/whats-new", { cache: "no-store" });
       if (!r.ok) return null;
-      const j = (await r.json()) as { owner?: boolean; notes?: OwnerNote[] };
-      return j.owner && Array.isArray(j.notes) ? j.notes : null;
+      const j = (await r.json()) as { editor?: boolean; notes?: OwnerNote[] };
+      return j.editor && Array.isArray(j.notes) ? j.notes : null;
     } catch {
       return null;
     }

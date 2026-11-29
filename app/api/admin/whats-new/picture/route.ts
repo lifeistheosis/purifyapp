@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { logActivity } from "@/lib/admin/activityLog";
-import { getOwnerUser } from "@/lib/owner/access";
+import { getAdminUser } from "@/lib/admin/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WHATS_NEW_BUCKET, WHATS_NEW_MAX_BYTES, WHATS_NEW_TYPES } from "@/lib/whatsNew/pictures";
 
@@ -11,15 +11,16 @@ export const dynamic = "force-dynamic";
 
 /**
  * A before or an after for a line of a note (2.0; his word of 2026-11-29, "allow
- * us to upload before and after images"). His alone, as the editing in place
- * is. Multipart, `file`: a JPEG, PNG or WebP of 4 MB or less, kept in the
+ * us to upload before and after images"). Every admin's, the owner and each
+ * moderator, as the editing in place is (his word of the same day: "able to
+ * edit this screen on whats new when signed into a moderator account"). Multipart, `file`: a JPEG, PNG or WebP of 4 MB or less, kept in the
  * whats-new bucket (his SQL of 2026-11-29) under the month it came, and
  * answered with its public address, which the line then carries. Nothing is
  * written from the page itself: the service role writes here, never the reader.
  */
 export async function POST(req: Request) {
-  const owner = await getOwnerUser();
-  if (!owner) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const editor = await getAdminUser();
+  if (!editor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   let form: FormData;
   try {
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
 
   const url = admin.storage.from(WHATS_NEW_BUCKET).getPublicUrl(path).data.publicUrl;
   void logActivity({
-    actorEmail: owner.email ?? null,
+    actorEmail: editor.email ?? null,
     action: "whats_new.picture",
     entityType: "storage_object",
     entityId: `${WHATS_NEW_BUCKET}/${path}`,
