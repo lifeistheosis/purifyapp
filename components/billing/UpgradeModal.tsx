@@ -512,9 +512,20 @@ function UpgradeSheet({
       // back to the list beside the feature's name, and the sheet may rise to
       // the top of the screen (r3-07 A: "the sheet rises to the top").
       header={tryer.row ? <PlusTryHead name={t(tryer.row.name)} onBack={tryer.back} onClose={onClose} /> : undefined}
-      panelClassName={tryer.row ? "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)]" : undefined}
+      // On a computer (2.0; his word of 2026-11-29: "lets add a custom bigger optimized paywall
+      // design for desktop"; docs/plans/v2.0/paywall-desktop.md) the paywall is wide, in two
+      // columns: why and the plans held on the left, the features and the reviews on the right,
+      // scrolling on their own. Centred in the screen. A phone keeps the sheet as it was.
+      panelClassName={cn(
+        !done && "lg:max-w-[1000px] lg:h-[min(700px,calc(100%-3rem))] lg:max-h-none lg:bottom-[max(1.5rem,calc(50%-350px))]",
+        tryer.row && "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)]",
+      )}
       // No padding under the body: the plans stand on its bottom edge.
-      bodyClassName={done ? "px-5 pb-6 pt-1" : "px-5 pt-1 !pb-0"}
+      bodyClassName={
+        done
+          ? "px-5 pb-6 pt-1"
+          : "px-5 pt-1 !pb-0 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-10 lg:overflow-hidden lg:px-8 lg:!pb-6"
+      }
     >
       {done ? (
         <>
@@ -551,31 +562,38 @@ function UpgradeSheet({
         </>
       ) : (
         <>
-          {tryer.row ? (
-            // A feature tried: its own screen for a moment, then Next.
-            <PlusTryPage row={tryer.row} next={tryer.next} onNext={tryer.start} />
-          ) : (
-            <>
-              {/* Kept by those it helps: the scribe, the headline and the
-                  app's own line, plus.footer, which used to close the sheet. */}
-              <KeptHero place="sheet" />
+          {/* Kept by those it helps: the scribe, the headline and the app's
+              own line, plus.footer, which used to close the sheet. On a
+              computer it holds the left above the plans, a feature tried
+              too; on a phone it gives way to the feature tried. */}
+          <KeptHero
+            place="sheet"
+            className={cn("lg:col-start-1 lg:row-start-1 lg:mx-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden lg:rounded-2xl lg:pb-1", tryer.row && "max-lg:hidden")}
+          />
+          {/* The right on a computer, scrolling on its own; on a phone, the sheet's own flow. */}
+          <div className="scrollbar-panel lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-6 lg:pe-2">
+            {tryer.row ? (
+              // A feature tried: its own screen for a moment, then Next.
+              <PlusTryPage row={tryer.row} next={tryer.next} onNext={tryer.start} />
+            ) : (
+              <>
+                {/* The features working, in depth: the one this lock was for
+                    first, lit, with what stays free beside it, each ending in
+                    Try it (r3-07 A). With no lock leading, each part as it
+                    looks, as the Plus page shows them (PlusParts). */}
+                <div ref={list}>
+                  {ledBy ? (
+                    <PlusFeatureRows lead={feature} onTry={tryer.start} className="mt-4 lg:mt-1" />
+                  ) : (
+                    <PlusParts onTry={tryer.start} className="mt-4 lg:mt-1" />
+                  )}
+                </div>
 
-              {/* The features working, in depth: the one this lock was for
-                  first, lit, with what stays free beside it, each ending in
-                  Try it (r3-07 A). With no lock leading, each part as it
-                  looks, as the Plus page shows them (PlusParts). */}
-              <div ref={list}>
-                {ledBy ? (
-                  <PlusFeatureRows lead={feature} onTry={tryer.start} className="mt-4" />
-                ) : (
-                  <PlusParts onTry={tryer.start} className="mt-4" />
-                )}
-              </div>
-
-              {/* What readers say: the stores' own reviews, word for word. */}
-              <PlusReviews className="mt-6" />
-            </>
-          )}
+                {/* What readers say: the stores' own reviews, word for word. */}
+                <PlusReviews className="mt-6" />
+              </>
+            )}
+          </div>
 
           {/* The plans, held at the bottom while the features scroll, and
               while a feature is tried. The price is whatever the store just
@@ -584,7 +602,7 @@ function UpgradeSheet({
               The store's small print (plus.billedThroughStore) stands in the
               apps whatever happens, as it always has. */}
           <PlansDock
-            className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1"
+            className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1 lg:static lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-6 lg:pb-0"
             offers={canBuyHere ? offers : null}
             plan={plan}
             onPlan={onPlan}

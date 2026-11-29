@@ -101,16 +101,21 @@ export function KeptHero({
   place,
   eyebrow,
   heading: Heading = "h2",
+  className,
 }: {
   place: "sheet" | "screen";
   eyebrow?: string;
   heading?: "h1" | "h2";
+  /** Where it stands in its place (2.0: the left of the computer's wide paywall, components/billing/UpgradeModal.tsx). */
+  className?: string;
 }) {
   const { t } = useTranslate();
   const sheet = place === "sheet";
   return (
-    <div className={cn("relative", sheet ? "-mx-5" : "mx-auto w-full max-w-[600px]")}>
-      <ScribePicture className={sheet ? "h-[196px]" : "h-[min(36svh,288px)]"} />
+    <div className={cn("relative", sheet ? "-mx-5" : "mx-auto w-full max-w-[600px]", className)}>
+      {/* On a computer, where the sheet's paywall is wide (2.0), the scribe fills what the plans
+          leave of the column, so the plans stand whole at any height of screen. */}
+      <ScribePicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} />
       <div className={cn("relative -mt-[88px] px-5", !sheet && "mx-auto max-w-[520px] sm:px-6")}>
         {eyebrow ? (
           // Over the scribe's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
