@@ -379,7 +379,7 @@ describe("the floating pill, with Listen", () => {
     // The verse being read is lit by the follower the screen already mounts.
     expect(code(SCREEN)).toContain("<ReadAloudFollow book={slug} chapter={chapter} bible={downloaded?.bible ?? null} />");
     // On the computer Listen joins the toolbar, as the reader's own pill.
-    const toolbar = code(SCREEN).slice(code(SCREEN).indexOf('cn("hidden md:block native-md-hidden"'), code(SCREEN).indexOf("<RestoreTranslation"));
+    const toolbar = code(SCREEN).slice(code(SCREEN).indexOf('"hidden md:block native-md-hidden"'), code(SCREEN).indexOf("<RestoreTranslation"));
     // Not over a chapter shown in a downloaded Bible, which has no reading (1.9).
     expect(toolbar).toMatch(/\{listens \? <ListenButton book=\{slug\} chapter=\{chapter\} bookName=\{book\.name\} bible=\{downloaded\?\.bible \?\? null\} \/> : null\}\s*<AmbienceButton variant="toolbar" \/>/);
     expect(read).toMatch(/<ReaderPill onClick=\{start\}/);
@@ -590,7 +590,7 @@ describe("a tablet in the apps", () => {
     expect(screen).toMatch(/rail && "lg:grid /);
     expect(screen).toMatch(/<aside className="hidden lg:block native-md-hidden" data-reader-chrome>/);
     // The computer's toolbar stays the computer's.
-    expect(screen).toMatch(/cn\("hidden md:block native-md-hidden"/);
+    expect(screen).toContain('<div className="hidden md:block native-md-hidden" data-reader-chrome>');
     const verse = code("components/bible/VerseRow.tsx");
     expect(verse.match(/hidden lg:inline-flex native-md-hidden/g)?.length).toBe(2);
     expect(verse.match(/lg:hidden native-md-inline-flex/g)?.length).toBe(2);

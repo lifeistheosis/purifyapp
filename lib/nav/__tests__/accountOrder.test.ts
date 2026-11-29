@@ -54,9 +54,12 @@ describe("a sheet's backdrop", () => {
 // His word, 2026-11-29, on the desktop reader: "the reader is clearly has ui bugs and misalignments",
 // and on its panel, "also add a dedicated scroller design here".
 describe("the reader on a computer", () => {
-  it("parts its toolbar's two groups to the ends, and wraps the second under the first at the left", () => {
+  // And on Wisdom 2, a book with no rail: "button pills clearly bugged", the second group on a line of its own.
+  it("parts its toolbar's two groups to the ends of one line, as wide as its pills need over a rail-less book's text; wraps the second under the first at the left only where the screen is too narrow", () => {
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('<div className="mb-4 flex items-center justify-between gap-2.5 flex-wrap" data-reader-toolbar="">');
+    expect(screen).toContain('className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !rail && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}');
+    // The search keeps the text's width under it.
+    expect(screen).toContain('<div className={cn("mb-6", !rail && "mx-auto max-w-[680px]")}>');
     const toolbar = screen.slice(screen.indexOf("data-reader-toolbar"), screen.indexOf("<BibleSearch />"));
     expect(toolbar).not.toContain("ml-auto");
     expect(toolbar).not.toContain("justify-end");

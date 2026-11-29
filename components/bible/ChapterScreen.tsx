@@ -232,14 +232,20 @@ export function ChapterScreen({
                 not comment on has no rail, and the text stands in the middle,
                 so the toolbar takes the text's width there. Phones and
                 tablets have the round buttons over the page instead. */}
-            <div className={cn("hidden md:block native-md-hidden", !rail && "mx-auto max-w-[680px]")} data-reader-chrome>
-              {/* The two groups part to the ends of one line, and where the line is too
-                  short for both (a book with no rail, the text's 680 pixels) the second
-                  stands under the first at the left, as the search and the verses do.
-                  Pushed to the end with ml-auto, it hung at the right of a line of its
-                  own (his word, 2026-11-29: "the reader is clearly has ui bugs and
+            <div className="hidden md:block native-md-hidden" data-reader-chrome>
+              {/* The two groups part to the ends of one line. A book with no rail
+                  stands in the text's 680 pixels, where the pills do not fit on one
+                  line: there the line takes the width its pills need, centred over
+                  the text as the title is, and never less than the text's (his word,
+                  2026-11-29: "button pills clearly bugged", Wisdom 2, where the second
+                  group stood under the first on a line of its own). Only a screen too
+                  narrow for one line lets the second group under the first, at the
+                  left, as before ("the reader is clearly has ui bugs and
                   misalignments", 2 Kings 16). */}
-              <div className="mb-4 flex items-center justify-between gap-2.5 flex-wrap" data-reader-toolbar="">
+              <div
+                className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !rail && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}
+                data-reader-toolbar=""
+              >
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <TranslationSwitcher currentSlug={slug} configuredLicensed={configuredLicensed} />
                   <BookSwitcher currentSlug={slug} />
@@ -259,7 +265,7 @@ export function ChapterScreen({
                   <ReaderFocusButton />
                 </div>
               </div>
-              <div className="mb-6">
+              <div className={cn("mb-6", !rail && "mx-auto max-w-[680px]")}>
                 <BibleSearch />
               </div>
             </div>
