@@ -11,6 +11,7 @@ import { ChapterDiscussions } from "@/components/bible/ChapterDiscussions";
 import { ChapterKeyNav } from "@/components/bible/ChapterKeyNav";
 import { ChapterPager } from "@/components/bible/ChapterPager";
 import { DownloadedChapter } from "@/components/bible/DownloadedChapter";
+import { ChapterWheel } from "@/components/bible/ReaderWheels";
 import { KeepScrolling } from "@/components/bible/KeepScrolling";
 import { KeptPlace } from "@/components/bible/KeptPlace";
 import { ReadingsFlowBar } from "@/components/bible/ReadingsFlowBar";
@@ -309,7 +310,10 @@ export function ChapterScreen({
                         <T k={`bible.books.${slug}`} />
                       </span>{" "}
                       <span className="page-open-sub mt-1.5 block font-sans text-ui font-normal tracking-normal text-paper/55">
-                        <T k="bible.chapterN" replacements={{ n: chapter }} />
+                        {/* On a computer the wheel turned over it steps through the chapters (2.0, ChapterWheel). */}
+                        <ChapterWheel slug={slug} chapter={chapter}>
+                          <T k="bible.chapterN" replacements={{ n: chapter }} />
+                        </ChapterWheel>
                         <span aria-hidden data-reader-chrome className="ms-[5px] inline-flex align-[-3px] text-paper/50 md:hidden native-md-inline-flex">
                           <ChevronDown size={17} />
                         </span>

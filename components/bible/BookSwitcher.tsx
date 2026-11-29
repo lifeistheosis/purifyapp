@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Search } from "@/components/ui/icons/Search";
 import { ReaderPill } from "./ReaderPill";
+import { BookWheel } from "./ReaderWheels";
 import {
   getBook,
   getOldTestamentCategories,
@@ -94,19 +95,22 @@ export function BookSwitcher({ currentSlug }: { currentSlug: string }) {
 
   return (
     <div ref={rootRef} className="relative inline-block">
-      {/* The reader's pill, as in the phone's row: the book's name alone. */}
-      <ReaderPill
-        chevron
-        onClick={() => {
-          if (!open) setQuery("");
-          setOpen((v) => !v);
-        }}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        title={t("bible.switchBook")}
-      >
-        <span className="truncate">{current ? t(`bible.books.${current.slug}`) : t("bible.select")}</span>
-      </ReaderPill>
+      {/* The reader's pill, as in the phone's row: the book's name alone. On a
+          computer the wheel turned over it steps through the books (2.0, BookWheel). */}
+      <BookWheel currentSlug={currentSlug}>
+        <ReaderPill
+          chevron
+          onClick={() => {
+            if (!open) setQuery("");
+            setOpen((v) => !v);
+          }}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          title={t("bible.switchBook")}
+        >
+          <span className="truncate">{current ? t(`bible.books.${current.slug}`) : t("bible.select")}</span>
+        </ReaderPill>
+      </BookWheel>
 
       {open && (
         <div
