@@ -148,7 +148,7 @@ export function standardPieces(drop: Drop): Piece[] {
       id: "board",
       channel: "board",
       moment: "web",
-      title: "The board message above the notes",
+      title: "The board message in the bell",
       subject: `${R} is here`,
       text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), "The full note is below."].join("\n"),
       note: "Eyebrow: This week at Purify. The first line is the headline, the rest is the body.",

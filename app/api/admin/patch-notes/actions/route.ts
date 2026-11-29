@@ -68,7 +68,7 @@ const Body = z.discriminatedUnion("action", [
   // be reviewed by the owner too. Optional; the editor saves directly.
   z.object({ action: z.literal("revision-propose"), noteId: Id.nullable(), summary: z.string().trim().min(1).max(400) })
     .merge(z.object({ after: PatchNoteInput })),
-  // The weekly board message above the notes. Same shapes, its own table.
+  // The weekly board message, in the bell. Same shapes, its own table.
   z.object({ action: z.literal("board-upsert"), id: Id.optional() }).merge(BoardInput),
   z.object({ action: z.literal("board-publish"), id: Id }),
   z.object({ action: z.literal("board-unpublish"), id: Id }),

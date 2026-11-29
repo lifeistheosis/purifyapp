@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -93,5 +95,30 @@ describe("weekly board message", () => {
       `the newest board message, ${newest?.week} (${newest?.date}), is ${days} days older than the ${CURRENT_VERSION} note. ` +
         "Run node scripts/release.mjs board, or pull a newer one: node scripts/patch-notes.mjs pull --apply",
     ).toBe(false);
+  });
+});
+
+// His word, 2026-11-29: "whenever a new update comes out ensure it automatically update this too
+// (incorporate it into the drop kits also (crucial rule)". The table still said "1.7 is here" three
+// weeks after 1.9 shipped, while the release's own message was in the file.
+describe("the message readers see follows each release", () => {
+  const row = (date: string, headline: string) => ({ week: "w", date, eyebrow: "This week at Purify", headline, body: [] });
+
+  it("is the newer of the table's and the release's file, the table's on the same day", async () => {
+    const { newerBoard } = await import("@/lib/whatsNew/board");
+    expect(newerBoard(row("2026-10-19", "1.7 is here"), row("2026-11-10", "1.9 is here"))).toEqual({ message: row("2026-11-10", "1.9 is here"), from: "file" });
+    expect(newerBoard(row("2026-11-20", "A week of fixes"), row("2026-11-10", "1.9 is here")).from).toBe("table");
+    expect(newerBoard(row("2026-11-10", "1.9 is here, edited"), row("2026-11-10", "1.9 is here")).from).toBe("table");
+    expect(newerBoard(null, row("2026-11-10", "1.9 is here")).from).toBe("file");
+    expect(newerBoard(null, null)).toEqual({ message: null, from: null });
+  });
+
+  it("is read that way for the bell and the apps' content pack, and shown that way in admin", () => {
+    const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+    expect(read("lib/whatsNew/boardLive.ts")).toContain("newerBoard(boardRowToMessage(data as BoardRow), currentBoardMessage())");
+    expect(read("lib/packs/server.ts")).toContain("getBoardMessage(),");
+    expect(read("components/admin/tabs/BoardMessageCard.tsx")).toMatch(/newerBoard<Shown>\(newestRow \?\? null,/);
+    // The drop kit's piece names where it is.
+    expect(read("lib/drop/compose.ts")).toContain('title: "The board message in the bell",');
   });
 });

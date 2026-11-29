@@ -11,6 +11,7 @@
 
 import { useState } from "react";
 import { BoardMessageView } from "@/components/whats-new/BoardMessageView";
+import { currentBoardMessage, newerBoard } from "@/lib/whatsNew/board";
 import type { BoardRow } from "@/lib/whatsNew/boardLive";
 import { boardEmDashField, isoWeekOf, type BoardInput } from "@/lib/whatsNew/boardShape";
 import { isoToDisplayDate } from "@/lib/whatsNew/dates";
@@ -57,7 +58,11 @@ export function BoardMessageCard({
   const [deleting, setDeleting] = useState<BoardRow | null>(null);
 
   const canWrite = !tableAbsent && !fromFallback;
-  const live = rows.filter((r) => r.status === "published").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const newestRow = rows.filter((r) => r.status === "published").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  // What readers see: the newer of the table's newest and the release's file (lib/whatsNew/board.ts).
+  type Shown = { id?: string; week: string; date: string; eyebrow: string; headline: string; body: string[] };
+  const shown = newerBoard<Shown>(newestRow ?? null, fromFallback || tableAbsent ? null : (currentBoardMessage() ?? null));
+  const live = shown.message;
 
   async function save(d: Draft) {
     const input: BoardInput = {
@@ -116,7 +121,9 @@ export function BoardMessageCard({
         {live && (
           <div className="mb-4">
             <span className="mb-1 block font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-              Live now, as a reader sees it
+              {shown.from === "file" && !fromFallback
+                ? "Live now, as a reader sees it: the release's own message (data/changelog/board.json), newer than the newest here. A newer message published here takes its place."
+                : "Live now, as a reader sees it"}
             </span>
             <div className="bg-night rounded-[var(--adm-radius)] px-5 pt-4 pb-1">
               <BoardMessageView

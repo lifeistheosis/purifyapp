@@ -1,12 +1,13 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { currentBoardMessage, type BoardMessage } from "@/lib/whatsNew/board";
+import { currentBoardMessage, newerBoard, type BoardMessage } from "@/lib/whatsNew/board";
 
 /**
  * The board message readers see, and where it came from.
  *
  * Same shape as lib/whatsNew/notes.ts: the live row when the board_messages
- * table answers, the committed data/changelog/board.json otherwise. The table
+ * table answers and its newest is not older than the committed
+ * data/changelog/board.json's, the file otherwise (newerBoard). The table
  * may not exist (the migration ships NOT SIGNED OFF), the build machine for the
  * native export has no service role key, and neither case may reach a reader
  * as anything but the file.
@@ -53,7 +54,9 @@ export async function getBoardMessage(): Promise<{
       .limit(1)
       .maybeSingle();
     if (error || !data) return fallback;
-    return { message: boardRowToMessage(data as BoardRow), fromFallback: false };
+    // The newer of the table's and the release's file (lib/whatsNew/board.ts, newerBoard).
+    const shown = newerBoard(boardRowToMessage(data as BoardRow), currentBoardMessage());
+    return { message: shown.message ?? undefined, fromFallback: shown.from !== "table" };
   } catch {
     return fallback;
   }
