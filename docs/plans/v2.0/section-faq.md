@@ -165,6 +165,10 @@ Each choice, and why:
 - **Not yet:** the "i" on a computer (the bars it stands in are a phone's; its place beside each page's heading is drawn next, for his yes), the 20 languages and German's own FAQ file (after his yes to the English), and the jurisdiction calendars (2.1).
 - **Tests:** `lib/faq/__tests__/sectionFaq.test.ts`, and the bars' own tests read it in.
 
+### The "i" on a computer: drawn (2026-11-30, for his yes)
+
+`docs/plans/v2.0/section-faq/drawings-desktop.jpg`, by `docs/plans/v2.0/section-faq/draw-desktop.mjs` on the website at 1440 wide. On a computer the sections' own heads differ (centred, to the left, three columns, a picture beside), so a button beside each would stand somewhere else on every page. The phone's rule puts it at the right end of the top row, and a computer's top row is the site's own bar, the same on every page: the "i" stands first in its right-hand group, before Support, on the eleven sections' own pages only, in the bar's own ink on the top's one round button, named on hover ("About the Saints"). Its pop-up is the shared sheet's centred panel. Both pass `checkMock`. A tablet's website (768 to 1023 wide, where the bar folds into its menu) is the same rule's next drawing, once this one has his yes.
+
 ### For him, one or two at a time (answered above)
 
 1. The sections in part 1: yes, or which to change?
