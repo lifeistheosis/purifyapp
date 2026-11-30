@@ -135,7 +135,17 @@ It joins the gate's list of permissions awaited, and it promises nothing beyond 
 
 **Recommended:** the pop-ups in 2.0 (about $30 to $50). They answer the reader now, and the Calendar's says plainly that practice differs, which is the question that started this. The calendars by jurisdiction go in 2.0 only if their sources and the clergy review are done by about 7 December; the review's timing is not ours, so otherwise 2.1. His call (SCOPE C18 and D7).
 
-### For him, one or two at a time
+### His answers (2026-11-30, relayed by the goals chat; his words: "Yes to all recommended")
+
+1. **The sections:** Prayers, Saints, the Calendar, the Bible, Councils, Theology, History, Chants, Catechism, Community and the Shop, as part 1 has them. Not Discover.
+2. **The first jurisdictions:** Greek, Russian (and ROCOR), Antiochian, Serbian, and the OCA too. The OCA's one SQL change still waits for his sign-off on its text, and travels with the calendars.
+3. **The tradition is chosen in the Calendar**, and saved to the account.
+4. **The owners' line**, as drafted in part 5.
+5. **The calendars by jurisdiction go in 2.1 outright**, so slow sources and the clergy review cannot hold 2.0. **The "i" pop-ups stay in 2.0**, the Calendar's included, which says that fasting practice differs.
+
+Next: the drawings (the button on each section and one pop-up, about $10 to $15), for his yes before the build.
+
+### For him, one or two at a time (answered above)
 
 1. The sections in part 1: yes, or which to change?
 2. The first jurisdictions: Greek, Russian, Antiochian, Serbian, and the OCA as well (one small SQL change)?
