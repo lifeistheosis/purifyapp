@@ -142,6 +142,14 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
           { tab: "revenue", label: "Revenue", folded: true },
           { tab: "subscriptions", label: "Subscriptions", folded: true },
           { tab: "costs", label: "Costs", folded: true },
+          // His own Cash App before the LLC (2026-11-30, "on its own"): a page of its own,
+          // never one of Overview's lines, so none of it reads as Purify's money.
+          {
+            tab: "before-llc",
+            label: "Before the LLC",
+            title: "Before the LLC",
+            sentence: "What you paid for Purify from your own Cash App before the company was formed. Kept on this device only.",
+          },
         ],
       },
       {

@@ -649,6 +649,7 @@ export function ToolbarButton({
   disabled,
   variant = "default",
   title,
+  touch = false,
 }: {
   onClick: () => void | Promise<void>;
   children: ReactNode;
@@ -657,6 +658,8 @@ export function ToolbarButton({
   disabled?: boolean;
   variant?: "default" | "danger" | "primary" | "chosen";
   title?: string;
+  /** A finger's height on a phone (44px), the toolbar's own 34 from the small breakpoint up: for a page he uses on his phone. */
+  touch?: boolean;
 }) {
   // Hover is handed down as custom properties rather than set here, because
   // an inline `background` beats any class rule and a hover:bg-* utility
@@ -729,7 +732,7 @@ export function ToolbarButton({
         // the only sub-44 target the ratchet cannot see, because that test
         // matches `h-1` through `h-10` classes and this button sets no height
         // class at all.
-        "adm-toolbtn adm-rail-item adm-control adm-outline inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--adm-radius-sm)] border px-2.5 font-sans text-[12.5px] font-medium " +
+        `adm-toolbtn adm-rail-item adm-control adm-outline inline-flex ${touch ? "min-h-11 sm:min-h-[34px]" : "min-h-[34px]"} items-center gap-1.5 rounded-[var(--adm-radius-sm)] border px-2.5 font-sans text-[12.5px] font-medium ` +
         "disabled:cursor-not-allowed disabled:opacity-45"
       }
       style={style[variant]}
