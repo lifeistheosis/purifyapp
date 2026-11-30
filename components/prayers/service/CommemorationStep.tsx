@@ -2,7 +2,7 @@
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useReaderPrefs } from "@/components/reader/ReaderPrefs";
-import { LINE_SIZE, lineFont } from "@/components/prayers/service/PrayerStep";
+import { LINE_SIZE, PRAYER_LABEL, PRAYER_STEP, lineFont } from "@/components/prayers/service/PrayerStep";
 import type { CarriedCampaign } from "@/lib/campaigns/carried";
 import { dayText, setIn } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
@@ -63,11 +63,11 @@ export function CommemorationStep({
   // A step of the page, set in the middle as every prayer of it is since 1.8
   // (PrayerStep, the owner's pick B, Immersive).
   return (
-    <section id={stepId} data-step aria-labelledby={`${stepId}-title`} className="relative scroll-mt-16 border-t border-paper/10 py-9 text-center md:scroll-mt-24">
-      <h2 id={`${stepId}-title`} tabIndex={-1} className="font-serif text-title-sm font-semibold leading-snug text-paper/90 focus:outline-none">
+    <section id={stepId} data-step aria-labelledby={`${stepId}-title`} className={PRAYER_STEP}>
+      <h2 id={`${stepId}-title`} tabIndex={-1} className={PRAYER_LABEL}>
         {t("prayers.mine.names")}
       </h2>
-      <p className="mt-4 font-serif text-detail italic leading-[1.55] text-paper/55">
+      <p className="mt-2 font-serif text-detail italic leading-[1.55] text-paper/55">
         {hasLiving || hasDeparted ? t("prayers.mine.namesInstruction") : t("prayers.mine.namesNone")}
       </p>
 

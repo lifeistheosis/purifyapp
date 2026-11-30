@@ -49,6 +49,16 @@ export function lineFont(font: keyof typeof FONT_CLASSES): string {
   return font === "sans" ? FONT_CLASSES.sans : FONT_CLASSES.serif;
 }
 
+
+/** A step of a rule: one office, so no line above it and a breath of room (his word, 2026-11-30). */
+export const PRAYER_STEP = "relative scroll-mt-16 pt-10 text-center md:scroll-mt-24";
+
+/**
+ * A prayer's name in the flow: a small quiet label, as a prayer book prints it, not a heading. Its face
+ * and weight are the sitewide heading's (app/globals.css sets every h2 in it, on purpose), and its size
+ * is held there too, against the short-screen heading sizes ("A prayer's name in the flow").
+ */
+export const PRAYER_LABEL = "text-caption leading-snug text-paper/80 text-balance focus:outline-none";
 export function PrayerStep({
   ruleId,
   prayer,
@@ -100,7 +110,12 @@ export function PrayerStep({
       data-step
       {...save}
       aria-labelledby={`${prayer.id}-title`}
-      className="relative scroll-mt-16 border-t border-paper/10 py-9 text-center md:scroll-mt-24"
+      // One office, not ten prayers (2.0; his word of 2026-11-30: a rule is
+      // "one long guided session" that ends in the dismissal, not "prayer,
+      // amen, prayer, amen"): no line between prayers and a breath of room,
+      // the name a small quiet label as a prayer book prints it, never a
+      // heading. Every word stays; the book's own instructions guide.
+      className={PRAYER_STEP}
     >
       {from ? <p className="mb-1 font-sans text-caption text-paper/50">{t("prayers.mine.fromRule", { rule: from })}</p> : null}
       {note ? <p className="mb-1 break-words font-sans text-caption text-paper/50">{note}</p> : null}
@@ -109,7 +124,7 @@ export function PrayerStep({
         tabIndex={-1}
         lang={contentLang}
         dir={textDir(contentLang)}
-        className="font-serif text-title-sm font-semibold leading-snug text-paper/90 text-balance focus:outline-none"
+        className={PRAYER_LABEL}
       >
         {title}
       </h2>
@@ -126,7 +141,7 @@ export function PrayerStep({
       ) : null}
 
       {instruction ? (
-        <p lang={contentLang} dir={textDir(contentLang)} className="mx-auto mt-4 max-w-[46ch] font-serif text-detail italic leading-[1.55] text-paper/55">
+        <p lang={contentLang} dir={textDir(contentLang)} className="mx-auto mt-2 max-w-[46ch] font-serif text-detail italic leading-[1.55] text-paper/55">
           {instruction}
         </p>
       ) : null}
@@ -146,7 +161,7 @@ export function PrayerStep({
                 "aria-labelledby": `${wordingBase}-tab-v${Math.min(variantIdx, variants.length - 1)}`,
               }
             : {})}
-          className="mt-5 whitespace-pre-line"
+          className="mt-3 whitespace-pre-line"
           style={leading}
           // The prayer's own words keep their edition's dashes, and say so (lib/ui/__tests__/editionDashes.test.ts).
           data-mock-allow="emdash"

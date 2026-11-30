@@ -13142,9 +13142,20 @@ html[data-look="blush"] [data-prayer-reader] {
 :where([data-motion="full"]) [data-prayer-reader] [data-step] > * {
  transition: opacity 420ms var(--ease-house);
 }
+/* A prayer's name in the flow (2.0, one office): a small label in the sitewide
+   heading face, so the short-screen heading sizes (main > section h2, 36px
+   !important on a laptop window under 720px tall) never raise it. */
+[data-prayer-reader] [data-step] > h2 {
+ font-size: var(--text-caption) !important;
+ line-height: 1.35 !important;
+}
+
+/* One office (2.0; his word of 2026-11-30): the prayers before and after the
+   one being prayed step back as far as its own unlit lines, and no further,
+   so the page reads as one text with one line lit, not as prayers apart. */
 :where([data-motion="full"]) [data-prayer-reader][data-following] [data-step]:not([data-praying]) [data-line],
 :where([data-motion="full"]) [data-prayer-reader][data-following] [data-step]:not([data-praying]) > h2 {
- opacity: var(--prayer-rest);
+ opacity: var(--prayer-unlit, var(--prayer-rest));
 }
 
 /* Easy Scroll's snapping (1.9, build 89 note 7; by the verse from build 90

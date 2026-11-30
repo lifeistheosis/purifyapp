@@ -144,7 +144,8 @@ describe("the line being prayed lit, the rest dim", () => {
     // Each palette's own step, every word still 4.5:1 (1.9, his page's 131;
     // the arithmetic is prayerLight.test.ts).
     const around = ':where([data-motion="full"]) [data-prayer-reader][data-following] [data-step]:not([data-praying])';
-    expect(rule(css, `${around} [data-line],\n${around} > h2`)).toContain("opacity: var(--prayer-rest);");
+    // One office (his word, 2026-11-30): as far back as the prayer's own unlit lines, no further.
+    expect(rule(css, `${around} [data-line],\n${around} > h2`)).toContain("opacity: var(--prayer-unlit, var(--prayer-rest));");
     expect(css).not.toMatch(/:where\(\[data-motion="reduce"\]\)[^{]*\[data-step\][^{]*\{\s*opacity/);
   });
 
@@ -157,10 +158,19 @@ describe("the line being prayed lit, the rest dim", () => {
     expect(rule(css, 'html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit]')).toContain("text-shadow: none;");
   });
 
-  it("sets the prayers in the middle of the page", () => {
-    // `relative` holds Easy Scroll's rests, placed inside each step (build 90 note 6).
-    expect(code(STEP)).toMatch(/className="relative scroll-mt-16 border-t border-paper\/10 py-9 text-center md:scroll-mt-24"/);
-    expect(code(NAMES)).toMatch(/className="relative scroll-mt-16 border-t border-paper\/10 py-9 text-center md:scroll-mt-24"/);
+  it("sets the prayers in the middle of the page, as one office: no line between them, each named by a small label", () => {
+    // `relative` holds Easy Scroll's rests, placed inside each step (build 90 note 6). His word of
+    // 2026-11-30: a rule is one guided session ending in the dismissal, not "prayer, amen, prayer,
+    // amen", so no hairline and no heading between prayers (docs/plans/v2.0/prayers-one-office.md).
+    expect(code(STEP)).toContain('export const PRAYER_STEP = "relative scroll-mt-16 pt-10 text-center md:scroll-mt-24";');
+    expect(code(STEP)).toContain('export const PRAYER_LABEL = "text-caption leading-snug text-paper/80 text-balance focus:outline-none";');
+    // Small on every screen: the short-screen heading sizes (main > section h2, 36px !important) never raise it.
+    expect(css).toMatch(/\[data-prayer-reader\] \[data-step\] > h2 \{\s*font-size: var\(--text-caption\) !important;\s*line-height: 1\.35 !important;\s*\}/);
+    for (const file of [STEP, NAMES]) {
+      expect(code(file), file).toContain("className={PRAYER_STEP}");
+      expect(code(file), file).toContain("className={PRAYER_LABEL}");
+      expect(code(file), file).not.toMatch(/border-t border-paper\/10 py-9/);
+    }
   });
 
   it("draws a prayer as a step, its words line by line, nothing to tick under it", () => {
