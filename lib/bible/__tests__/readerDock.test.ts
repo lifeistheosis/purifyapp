@@ -124,8 +124,14 @@ describe("the dock's drawing (app/globals.css)", () => {
   it("is a card of 112px at rest (taller when a long name sends the chapter's controls down a line), which draws in to a pill of 52px while the reader reads on and in focus mode", () => {
     expect(rule(".reader-dock")).toContain("height: var(--reader-dock-card-h, 112px);");
     const drawn = rule("body[data-reader-away] .reader-dock,\nhtml.reader-focus .reader-dock");
-    expect(drawn).toContain("width: var(--reader-dock-pill-w, 10rem);");
     expect(drawn).toContain("height: 52px;");
+    // Drawn in by transform and opacity alone, as the mini player is (his word of 2026-11-30 on that
+    // draw-in: "low fps"): the card's ground and face shrink onto the pill, measured, and no rule
+    // moves a width, a height or a corner.
+    expect(CSS).toContain("transform: scale(var(--reader-dock-sx, 0.36), var(--reader-dock-sy, 0.4643));");
+    expect((52 / 112).toFixed(4)).toBe("0.4643");
+    const block = CSS.slice(CSS.indexOf(".reader-dock {"), CSS.indexOf("/* The fade the card floats on goes with the card"));
+    for (const t of block.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|border-radius)\b/);
   });
 
   it("keeps the card while the keyboard is on one of its controls", () => {

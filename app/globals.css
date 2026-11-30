@@ -1165,30 +1165,62 @@ html[data-keyboard="up"] :is([data-screen-edge="bottom"], .now-playing-lift, [da
    until 2026-11-30, when it moved to transform and opacity alone.) In the apps it comes down to the foot with the tab bar.
    The chapter goes to the top, between the plates, which stay while it
    plays. A control the keyboard is on keeps the card. */
+/* The card and its pill are one surface to the eye, drawn in as the mini
+   player's are (2.0; his word of 2026-11-30 on that draw-in: "the animation
+   from this turning into this is low fps"): the card's ground and face shrink
+   onto the pill by a scale (the pill's width over the card's, and 52px over
+   the card's height, measured into --reader-dock-sx and --reader-dock-sy),
+   and the pill comes in on its own ground as they meet. Only transform and
+   opacity move, which the compositor draws on its own; the box takes the
+   pill's height at once, unseen, and the ground and the card are held to its
+   foot at the card's own height. */
 .reader-dock {
  width: 100%;
  /* Two rows, 112px, and taller when a long name sends the chapter's
     controls down a line (ReaderDock.tsx measures it). */
  height: var(--reader-dock-card-h, 112px);
- border-radius: 24px;
- background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
- transition:
-  width var(--reader-back-duration) var(--ease-house),
-  height var(--reader-back-duration) var(--ease-house),
-  border-radius var(--reader-back-duration) var(--ease-house);
 }
 body[data-reader-away] .reader-dock,
 html.reader-focus .reader-dock {
- width: var(--reader-dock-pill-w, 10rem);
  height: 52px;
- border-radius: 26px;
 }
-/* Drawing in as the reader reads on, at the bars' pace. */
-body[data-reader-away] .reader-dock {
+.reader-dock-ground,
+.reader-dock-pill {
+ background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
+}
+.reader-dock-ground {
+ height: var(--reader-dock-card-h, 112px);
+ border-radius: 24px;
+ pointer-events: none;
+}
+.reader-dock-ground,
+.reader-dock-card {
+ transform-origin: 50% 100%;
+ will-change: transform, opacity;
+}
+body[data-reader-away] .reader-dock-ground,
+body[data-reader-away] .reader-dock-card,
+html.reader-focus .reader-dock-ground,
+html.reader-focus .reader-dock-card {
+ transform: scale(var(--reader-dock-sx, 0.36), var(--reader-dock-sy, 0.4643));
+}
+.reader-dock-ground {
+ opacity: 1;
  transition:
-  width var(--reader-away-duration) var(--reader-away-ease),
-  height var(--reader-away-duration) var(--reader-away-ease),
-  border-radius var(--reader-away-duration) var(--reader-away-ease);
+  transform var(--reader-back-duration) var(--ease-house),
+  opacity 120ms var(--ease-house);
+}
+body[data-reader-away] .reader-dock-ground,
+html.reader-focus .reader-dock-ground {
+ opacity: 0;
+}
+/* Drawing in as the reader reads on, at the bars' pace: the ground gives way
+   to the pill's while it is still a little larger, so its corners, squared by
+   the shrinking, are never seen at the pill's ends. */
+body[data-reader-away] .reader-dock-ground {
+ transition:
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  opacity 180ms var(--reader-away-ease) calc(var(--reader-away-duration) - 260ms);
 }
 .reader-dock-card,
 body[data-reader-away] .reader-dock-pill,
@@ -1196,7 +1228,10 @@ html.reader-focus .reader-dock-pill {
  opacity: 1;
  visibility: visible;
  pointer-events: auto;
+}
+.reader-dock-card {
  transition:
+  transform var(--reader-back-duration) var(--ease-house),
   opacity var(--duration-fast) var(--ease-house) 120ms,
   visibility 0s;
 }
@@ -1206,35 +1241,42 @@ html.reader-focus .reader-dock-card {
  opacity: 0;
  visibility: hidden;
  pointer-events: none;
+}
+.reader-dock-pill {
  transition:
   opacity var(--duration-fast) var(--ease-house),
   visibility 0s linear var(--duration-fast);
 }
-/* As the reader reads on, the card's face goes over the first part of the
-   narrowing and the pill's comes over the rest, ending with it. */
 body[data-reader-away] .reader-dock-card {
  transition:
-  opacity calc(var(--reader-away-duration) - 200ms) var(--reader-away-ease),
-  visibility 0s linear calc(var(--reader-away-duration) - 200ms);
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  opacity calc(var(--reader-away-duration) - 320ms) var(--reader-away-ease),
+  visibility 0s linear calc(var(--reader-away-duration) - 320ms);
 }
 body[data-reader-away] .reader-dock-pill {
  transition:
-  opacity calc(var(--reader-away-duration) - 200ms) var(--reader-away-ease) 200ms,
+  opacity calc(var(--reader-away-duration) - 300ms) var(--reader-away-ease) 220ms,
   visibility 0s;
 }
+/* A control the keyboard is on keeps the card. */
 body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) {
- width: 100%;
  height: var(--reader-dock-card-h, 112px);
- border-radius: 24px;
 }
-body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reader-dock-card {
+body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) :is(.reader-dock-ground, .reader-dock-card) {
+ transform: none;
  opacity: 1;
  visibility: visible;
+}
+body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reader-dock-card {
  pointer-events: auto;
 }
 body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reader-dock-pill {
  opacity: 0;
  visibility: hidden;
+ pointer-events: none;
+}
+/* Under Now Playing, nothing in it takes a tap. */
+.reader-dock[data-covered] :is(.reader-dock-card, .reader-dock-pill) {
  pointer-events: none;
 }
 /* The fade the card floats on goes with the card: the pill floats on the
@@ -1336,6 +1378,7 @@ html.is-native.has-text-pill .safe-pb {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px);
 }
 :where([data-motion="reduce"]) .reader-dock,
+:where([data-motion="reduce"]) .reader-dock-ground,
 :where([data-motion="reduce"]) .reader-dock-card,
 :where([data-motion="reduce"]) .reader-dock-pill,
 :where([data-motion="reduce"]) .reader-dock-fade,
@@ -1344,6 +1387,7 @@ html.is-native.has-text-pill .safe-pb {
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-fade,
 :where([data-motion="reduce"]) body[data-reader-away] [data-reader-dock],
+:where([data-motion="reduce"]) body[data-reader-away] .reader-dock-ground,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-card,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-pill,
 :where([data-motion="reduce"]) body[data-reader-away] [data-dock-title] {

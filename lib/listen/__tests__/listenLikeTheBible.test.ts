@@ -66,7 +66,7 @@ describe("one way to listen, the Bible's (build 98 note 2)", () => {
     expect(TEXT).toContain("useOwnPlayer(shows ? HOSTS_EVERYTHING : NOTHING);");
     expect(TEXT).toMatch(/\{docked \? \(\s*<ReaderDock/);
     // The dock is the Bible's, which wears the foot player's name, so a tab switch morphs it (note 14).
-    expect(DOCK).toContain('"reader-dock relative bg-night-soft');
+    expect(DOCK).toContain('className="reader-dock pointer-events-none relative"');
     expect(read("app/globals.css")).toMatch(/\.mini-player,\s*\.reader-dock \{\s*view-transition-name: foot-player;/);
   });
 

@@ -70,6 +70,10 @@ const CARD_PX = 112;
 const CHAPTER_ROW_PX = 32;
 /** The card's height when a long name makes it taller (globals.css, registered as not inherited). */
 const CARD_H = "--reader-dock-card-h";
+/** The pill's height (globals.css, .reader-dock). */
+const PILL_PX = 52;
+/** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
+const DOCK_GROUND = "bg-night-soft shadow-[0_14px_34px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.08]";
 /** The page's foot, which keeps the card's room: a reader's page, and a page with a text's own pill. */
 const FOOT_ROOM = ".safe-pb-reader, html.has-text-pill .safe-pb";
 
@@ -170,6 +174,8 @@ export function ReaderDock({
     const measure = () => {
       const oneLine = parseFloat(getComputedStyle(row).minHeight) || CHAPTER_ROW_PX;
       const px = Math.ceil(CARD_PX + Math.max(0, row.getBoundingClientRect().height - oneLine - 0.5));
+      // The card's ground shrinks onto the pill by this much in height (globals.css, .reader-dock).
+      surface.style.setProperty("--reader-dock-sy", (PILL_PX / px).toFixed(4));
       const want = px === CARD_PX ? [] : [surface, ...document.querySelectorAll<HTMLElement>(FOOT_ROOM)];
       for (const el of held) if (!want.includes(el)) el.style.removeProperty(CARD_H);
       for (const el of want) if (el.style.getPropertyValue(CARD_H) !== `${px}px`) el.style.setProperty(CARD_H, `${px}px`);
@@ -189,16 +195,22 @@ export function ReaderDock({
     };
   }, []);
 
-  // The pill's own width, which the surface draws in to. The time sets it.
+  // The pill's own width over the card's, which the card's ground shrinks by
+  // (a scale, which the compositor draws: globals.css, .reader-dock). The time
+  // sets the pill's width and the window the card's.
   useLayoutEffect(() => {
     const surface = surfaceRef.current;
     const face = pillRef.current;
     if (!surface || !face) return;
-    const measure = () => surface.style.setProperty("--reader-dock-pill-w", `${Math.ceil(face.getBoundingClientRect().width)}px`);
+    const measure = () => {
+      const card = surface.getBoundingClientRect().width;
+      if (card > 0) surface.style.setProperty("--reader-dock-sx", (Math.ceil(face.getBoundingClientRect().width) / card).toFixed(4));
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(face);
+    observer.observe(surface);
     return () => observer.disconnect();
   }, []);
 
@@ -259,14 +271,11 @@ export function ReaderDock({
             under it. It goes while the reader reads on. */}
         <span aria-hidden className="reader-dock-fade pill-fade pointer-events-none absolute inset-x-0 -z-10" />
         <div className="flex w-full max-w-md justify-center">
-          <div
-            ref={surfaceRef}
-            className={cn(
-              "reader-dock relative bg-night-soft shadow-[0_14px_34px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.08]",
-              covered ? "pointer-events-none" : "pointer-events-auto",
-            )}
-          >
-            <div className="reader-dock-card absolute inset-0 flex flex-col overflow-hidden rounded-[inherit] px-3.5 pb-[5px] pt-3">
+          {/* The box, with no ground of its own and no taps of its own: the card's
+              ground, the card and the pill on its own ground stand at its foot. */}
+          <div ref={surfaceRef} data-covered={covered ? "" : undefined} className="reader-dock pointer-events-none relative">
+            <div aria-hidden className={cn("reader-dock-ground absolute inset-x-0 bottom-0", DOCK_GROUND)} />
+            <div className="reader-dock-card absolute inset-x-0 bottom-0 flex h-[var(--reader-dock-card-h,112px)] flex-col overflow-hidden rounded-[24px] px-3.5 pb-[5px] pt-3">
               {/* The player: the cover, the title over how far it has
                   played, the sound while one plays, and Play or Pause. */}
               <div className="flex h-[46px] shrink-0 items-center gap-3">
@@ -378,7 +387,7 @@ export function ReaderDock({
             {/* The pill: the cover, Play or Pause, and the time. */}
             <div
               ref={pillRef}
-              className="reader-dock-pill absolute bottom-0 left-1/2 flex h-[52px] w-max -translate-x-1/2 items-center gap-2.5 pe-4 ps-1.5"
+              className={cn("reader-dock-pill absolute bottom-0 left-1/2 flex h-[52px] w-max -translate-x-1/2 items-center gap-2.5 rounded-[26px] pe-4 ps-1.5", DOCK_GROUND)}
             >
               <button
                 type="button"

@@ -122,9 +122,26 @@ export function packagePrice(pkg: Package | null): string | null {
 }
 
 /**
+ * What a yearly price comes to a month: the price over twelve, in its own
+ * currency (2.0; his yes of 2026-11-30 to the true figure). RevenueCat's own
+ * per-month figure counts thirty-day months, so $199.00 a year read "$16.35 a
+ * month", where twelve months of $16.58 make the year: the figure shown is
+ * one a reader can check. RevenueCat's own stands where the currency cannot
+ * be formatted.
+ */
+export function perMonthOfYear(micros: number | undefined, currency: string | undefined, fallback: string | null, locale?: string): string | null {
+  if (typeof micros !== "number" || !Number.isFinite(micros) || micros <= 0 || !currency) return fallback;
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(Math.round(micros / 12 / 10_000) / 100);
+  } catch {
+    return fallback;
+  }
+}
+
+/**
  * A web package as the paywall draws it (1.8, lib/billing/offers.ts): the
- * price RevenueCat formats, the month a yearly price comes to as RevenueCat
- * works it out, and the free trial the offering carries. getOfferings hands
+ * price RevenueCat formats, the month a yearly price comes to (the price over
+ * twelve, perMonthOfYear), and the free trial the offering carries. getOfferings hands
  * over only the options this customer may have, so a trial named here is one
  * the checkout will give.
  */
@@ -137,7 +154,9 @@ export function webOffer(pkg: Package | null, yearly: boolean): PlanOffer | null
   return {
     price,
     amount: typeof micros === "number" && Number.isFinite(micros) ? micros / 1_000_000 : null,
-    perMonth: yearly ? (product.defaultSubscriptionOption?.base?.pricePerMonth?.formattedPrice ?? null) : null,
+    perMonth: yearly
+      ? perMonthOfYear(micros, product.currentPrice?.currency, product.defaultSubscriptionOption?.base?.pricePerMonth?.formattedPrice ?? null)
+      : null,
     trial: trial ? trialPeriod(trial.unit, trial.number) : null,
   };
 }

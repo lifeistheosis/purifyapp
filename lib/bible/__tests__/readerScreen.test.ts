@@ -439,7 +439,7 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
       return css.slice(at, css.indexOf("}", at));
     };
     for (const selector of [
-      "body[data-reader-away] .reader-dock",
+      "body[data-reader-away] .reader-dock-ground",
       "body[data-reader-away] .reader-dock-fade",
       "body[data-reader-away] [data-reader-dock]",
       "body[data-reader-away] [data-dock-title]",
@@ -447,9 +447,9 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
     ]) {
       expect(away(selector), selector).toContain("var(--reader-away-duration) var(--reader-away-ease)");
     }
-    // The card's face goes over the first part of the narrowing, the pill's comes over the rest, ending with it.
-    expect(away("body[data-reader-away] .reader-dock-card")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 200ms\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-away-duration\) - 200ms\)/);
-    expect(away("body[data-reader-away] .reader-dock-pill")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 200ms\) var\(--reader-away-ease\) 200ms,\s*visibility 0s/);
+    // The card's face goes over the first part of the shrinking, the pill's comes as the two meet, ending with it.
+    expect(away("body[data-reader-away] .reader-dock-card")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 320ms\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-away-duration\) - 320ms\)/);
+    expect(away("body[data-reader-away] .reader-dock-pill")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 300ms\) var\(--reader-away-ease\) 220ms,\s*visibility 0s/);
     // And each with its escape for reduced motion, at its weight.
     for (const selector of [
       "body[data-reader-away] .reader-dock,",
