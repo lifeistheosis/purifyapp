@@ -337,7 +337,8 @@ describe("components/bible/ChapterScreen.tsx", () => {
     expect(at(" : reader}")).toBeGreaterThan(at('id="chapter-title"'));
     expect(at(" : reader}")).toBeLessThan(at("<ChapterPager"));
     expect(screen).toContain("{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} /> : reader}");
-    expect(at("{rail}")).toBeGreaterThan(at("<ChapterDiscussions"));
+    // The rail as shown: none beside a chapter a downloaded Bible numbers apart (lib/bible/numberedApart.ts).
+    expect(at("{railShown}")).toBeGreaterThan(at("<ChapterDiscussions"));
   });
 
   it("does not bring in the pair an app never uses", () => {

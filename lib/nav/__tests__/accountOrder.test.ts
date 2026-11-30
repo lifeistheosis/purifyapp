@@ -57,10 +57,10 @@ describe("the reader on a computer", () => {
   // And on Wisdom 2, a book with no rail: "button pills clearly bugged", the second group on a line of its own.
   it("parts its toolbar's two groups to the ends of one line, as wide as its pills need over a rail-less book's text; wraps the second under the first at the left only where the screen is too narrow", () => {
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !rail && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}');
+    expect(screen).toContain('className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !railShown && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}');
     // The search keeps the text's width under it.
     // On a wide screen it grows with the text (2.0, the desktop reading standard; components/reader/ReaderPrefs.tsx).
-    expect(screen).toContain('<div className={cn("mb-6", !rail && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>');
+    expect(screen).toContain('<div className={cn("mb-6", !railShown && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>');
     const toolbar = screen.slice(screen.indexOf("data-reader-toolbar"), screen.indexOf("<BibleSearch />"));
     expect(toolbar).not.toContain("ml-auto");
     expect(toolbar).not.toContain("justify-end");
