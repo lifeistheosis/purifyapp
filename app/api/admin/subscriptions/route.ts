@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { subscriptionStats } from "@/lib/entitlements/adminStats";
 import { estimatedMrrCents, estimatedArrCents } from "@/lib/premium/mrr";
 import { getProjectMetrics } from "@/lib/billing/revenuecatMetrics";
+import { readLifetimeCounts } from "@/lib/premium/lifetimeServer";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,8 @@ export async function GET() {
 
   const admin = createAdminClient();
   const subs = await subscriptionStats(admin);
+  // Plus for life (2.0): the founders' places taken and what it brought in; null until its SQL is run.
+  const lifetime = await readLifetimeCounts(admin);
   // RevenueCat's real MRR when it answers, as the Revenue tab reads it, so the
   // two tabs never show two different run rates for one business.
   const live = await getProjectMetrics();
@@ -48,6 +51,9 @@ export async function GET() {
       legacyPlus: subs.legacyPlus,
       /** In a free trial now, from the kept RevenueCat events (admin item A2); not in paidPlus. */
       trialPlus: subs.trialPlus,
+      /** Plus for life, paid once: not in paidPlus or the MRR (from 2.0). */
+      lifetimePlus: subs.lifetimePlus,
+      lifetime,
       trialsKnown: subs.trialsKnown,
       supporters: subs.supporters,
       bySource: subs.bySource,

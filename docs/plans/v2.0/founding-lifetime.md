@@ -2,7 +2,13 @@
 
 His words, 2026-11-30: "I want it to be the most expensive subscription ... more than the yearly for the Pro"; "just stick with 299 for lifetime"; "we could do $2.49 for the first 20, right? Or the first 10, and then $300 for anyone after that"; "20 spots is good. I like that."
 
-Status: plan only. Nothing is built until his yes on this page, the drawing, the terms' words and the SQL.
+Status (2026-11-30, at his "start Working on that"): **the money side is built on the branch and held from main.** What waits on him: his sign-off on the SQL, the drawing of the pricing card, the terms' words, and three switches only he can set (below).
+
+What is built: `supabase/migrations/20261130041430_plus_for_life.sql` (the twenty places, the purchases, one transaction to settle, the refund, and a guard on entitlements so no write can shorten Plus for life; run twice on a local Postgres 16 and walked through twelve money paths, 2026-11-30); `lib/premium/lifetime.ts` (the prices, the credit, the metadata checked to the cent); `app/api/plus-life` (the quote) and `app/api/plus-life/checkout` (server-priced Stripe Checkout, the place held while it is open); the Stripe webhook (settle, expired, refunded); the admin's Subscriptions counts (Plus for life apart from monthly income, founders N of 20, money in). Tests: `lib/premium/__tests__/lifetime.test.ts`.
+
+His switches, after the SQL: `PLUS_LIFETIME_OPEN=1` on Render (until then nothing shows and the checkout answers "not open yet"); in Stripe, the webhook endpoint's events gain `checkout.session.expired` (a place left unpaid comes back at once, not an hour later) and `charge.refunded` (a full refund ends Plus for life and frees the number).
+
+Known on the apps in readers' hands (1.9): a lifetime member's Your plan reads "Renews on December 31, 2999" there; 2.0 says "Lifetime". Plus itself works on 1.9, which reads only that the date is ahead.
 
 ## The offer
 

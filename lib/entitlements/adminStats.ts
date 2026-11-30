@@ -38,8 +38,8 @@ export type SubscriptionStats = {
    * times larger than the one paying. The breakdown existed only inside
    * `bySource`, several cards further down, behind a chart.
    *
-   * These seven always sum to `activePlus`: paid, comped, gifted, legacy,
-   * developer, test and trial.
+   * These eight always sum to `activePlus`: paid, comped, gifted, legacy,
+   * developer, test, trial and lifetime.
    */
   /** Someone is being billed for these. */
   paidPlus: number;
@@ -90,6 +90,14 @@ export type SubscriptionStats = {
    * of `paidPlus` and `paidCounts`.
    */
   trialPlus: number;
+  /**
+   * Plus for life (plus_source = 'lifetime', from 2.0): paid once, so money
+   * that came in, but not a month's income. Kept out of `paidPlus` and
+   * `paidCounts`, which price members monthly for the MRR estimate. A member
+   * who holds it and also pays for Pro is counted by the Pro they pay for:
+   * plus_source then names Pro's store (supabase/migrations/20261130041430_plus_for_life.sql).
+   */
+  lifetimePlus: number;
   /**
    * False while the events cannot say who is in a trial (the table is not
    * there yet, or could not be read): every trial then counts as paying, as
@@ -163,6 +171,7 @@ export async function subscriptionStats(
   let proPaid = 0;
   let compedPlus = 0;
   let giftedPlus = 0;
+  let lifetimePlus = 0;
   let legacyPlus = 0;
   let developerPlus = 0;
   let testPlus = 0;
@@ -193,16 +202,19 @@ export async function subscriptionStats(
     // plus_source vocabulary (lib/billing/plusSource.ts): 'apple' | 'google'
     // | 'stripe' pay; 'comp' is a grant (the admin's, or RevenueCat's
     // promotional), 'gift' a redeemed gift, 'legacy' a grandfathered account
-    // from the paywall launch, 'test' a purchase made with test money. Only
+    // from the paywall launch, 'test' a purchase made with test money,
+    // 'lifetime' Plus for life (paid once, not a month's income). Only
     // the first three are income ('unknown', a store the webhook could not
     // name, is counted as paying: someone was billed somewhere).
     // A member in a free trial has Plus and has paid nothing yet.
     const inTrial = trials?.has(r.user_id) ?? false;
-    const unpaid = source === "comp" || source === "gift" || source === "legacy" || source === "test" || isDeveloper || inTrial;
+    const unpaid =
+      source === "comp" || source === "gift" || source === "legacy" || source === "test" || source === "lifetime" || isDeveloper || inTrial;
     if (source === "comp") compedPlus += 1;
     else if (source === "gift") giftedPlus += 1;
     else if (source === "legacy") legacyPlus += 1;
     else if (source === "test") testPlus += 1;
+    else if (source === "lifetime") lifetimePlus += 1;
     else if (isDeveloper) developerPlus += 1;
     else if (inTrial) trialPlus += 1;
 
@@ -229,6 +241,7 @@ export async function subscriptionStats(
     developerPlus,
     testPlus,
     trialPlus,
+    lifetimePlus,
     trialsKnown: trials !== null,
   };
 }

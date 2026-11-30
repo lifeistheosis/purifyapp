@@ -17,6 +17,7 @@ import { insertNotifications } from "@/lib/community/notify";
 import { giftOf, isGiftSession, settleGiftSession, type GiftDb, type GiftSession } from "@/lib/gifts/purchase";
 import { cardDue, isGiftCardSession, settleGiftCardSession, type CardDb, type CardSession } from "@/lib/gifts/card";
 import { sendGiftCard } from "@/lib/gifts/cardSend";
+import { isLifetimeSession, releaseExpired, settleLifetimeSession, type LifetimeDb, type LifetimeSession } from "@/lib/premium/lifetime";
 
 /**
  * Stripe webhook. The signature is verified with STRIPE_WEBHOOK_SECRET; with
@@ -128,6 +129,93 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ received: true, result });
+  }
+
+  // Plus for life (app/api/plus-life/checkout/route.ts, 2.0). Told apart by the
+  // metadata that route writes, and settled before the shop's path. Paid in
+  // full to the cent of what its metadata says it costs, or nothing
+  // (lib/premium/lifetime.ts); the session id makes a redelivery do nothing.
+  if (settlesCheckout(event) && isLifetimeSession(event.data.object as unknown as LifetimeSession)) {
+    const session = event.data.object as unknown as LifetimeSession;
+    const settled = await settleLifetimeSession(createAdminClient() as unknown as LifetimeDb, session);
+    if (settled.result === "failed") {
+      // 500 so Stripe retries; the session id makes the retry idempotent.
+      return NextResponse.json({ error: "Lifetime write failed." }, { status: 500 });
+    }
+    if (settled.result === "granted") {
+      void notifyOwner({
+        ...saleAlert(session.amount_total ?? 0, session.currency ?? "usd"),
+        title: settled.foundingNumber ? `Purify: Founding Member #${settled.foundingNumber}` : "Purify: Plus for life",
+      });
+      if (settled.placeLost) {
+        // A founder's checkout whose place was gone by the time the money landed, with none left.
+        void notifyOwner({
+          title: "Purify: a founder without a number",
+          body: "A $249 founding checkout landed after the last place was taken. Plus for life is granted; settle the number or refund the difference.",
+          url: "/admin#tab=orders",
+          kind: "owner-sale",
+        });
+      }
+    }
+    if (settled.result === "owned") {
+      void notifyOwner({
+        title: "Purify: Plus for life bought twice",
+        body: "A member who already has Plus for life paid again. Refund the second payment in Stripe.",
+        url: "/admin#tab=orders",
+        kind: "owner-sale",
+      });
+    }
+    void logActivity({
+      actorEmail: "stripe-webhook",
+      action: "lifetime.webhook",
+      entityType: "plus_lifetime",
+      entityId: session.id,
+      detail: { eventType: event.type, result: settled.result },
+    });
+    return NextResponse.json({ received: true, result: settled.result });
+  }
+
+  // A lifetime checkout left unpaid: its founding place goes back now rather
+  // than an hour later. ENABLE checkout.session.expired IN THE STRIPE DASHBOARD
+  // for it to arrive; until then the hold lapses on its own.
+  if (event.type === "checkout.session.expired" && isLifetimeSession(event.data.object as unknown as LifetimeSession)) {
+    const session = event.data.object as unknown as LifetimeSession;
+    const result = await releaseExpired(createAdminClient() as unknown as LifetimeDb, session);
+    if (result === "failed") return NextResponse.json({ error: "Release failed." }, { status: 500 });
+    void logActivity({
+      actorEmail: "stripe-webhook",
+      action: "lifetime.webhook",
+      entityType: "plus_lifetime",
+      entityId: session.id,
+      detail: { eventType: event.type, result },
+    });
+    return NextResponse.json({ received: true, result });
+  }
+
+  // A payment refunded in full: when it bought Plus for life, the purchase is
+  // marked, its founding place goes back, and the member's Plus returns to what
+  // it was (refund_plus_lifetime). Any other charge answers "none". A partial
+  // refund (a goodwill credit) changes nothing. ENABLE charge.refunded IN THE
+  // STRIPE DASHBOARD for it to arrive.
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as { refunded?: boolean; payment_intent?: string | { id?: string } | null };
+    const intent = typeof charge.payment_intent === "string" ? charge.payment_intent : (charge.payment_intent?.id ?? null);
+    if (charge.refunded === true && intent) {
+      const { data, error } = await createAdminClient().rpc("refund_plus_lifetime", { p_payment_intent: intent });
+      if (error && !/refund_plus_lifetime/.test(error.message)) {
+        return NextResponse.json({ error: "Refund write failed." }, { status: 500 });
+      }
+      if (data === "refunded") {
+        void logActivity({
+          actorEmail: "stripe-webhook",
+          action: "lifetime.webhook",
+          entityType: "plus_lifetime",
+          entityId: intent,
+          detail: { eventType: event.type, result: "refunded" },
+        });
+        return NextResponse.json({ received: true, result: "refunded" });
+      }
+    }
   }
 
   // A year of Plus given by email (app/api/gifts/card/checkout/route.ts, 2.0).

@@ -27,9 +27,13 @@ export type MemberCountsData = {
   giftedPlus: number;
   trialPlus?: number;
   trialsKnown?: boolean;
+  /** Plus for life, paid once (2.0): not among those billed. */
+  lifetimePlus?: number;
+  lifetime?: { members: number; founders: number; foundingPlaces: number; foundingLeft: number; cents: number } | null;
 };
 
 const n = new Intl.NumberFormat("en-US");
+const dollarsIn = (cents: number) => `$${n.format(Math.round(cents / 100))}`;
 
 /** "14 comped, 3 gifted and 5 in a free trial": the ones that are not zero. */
 export function othersLine(d: MemberCountsData): string {
@@ -38,6 +42,7 @@ export function othersLine(d: MemberCountsData): string {
     [d.giftedPlus, "gifted"],
     [d.legacyPlus, "grandfathered"],
     [d.trialsKnown ? (d.trialPlus ?? 0) : 0, "in a free trial"],
+    [d.lifetimePlus ?? 0, "for life, paid once"],
   ]
     .filter(([v]) => (v as number) > 0)
     .map(([v, w]) => `${n.format(v as number)} ${w}`);
@@ -69,7 +74,7 @@ export function MemberCounts({ data }: { data: MemberCountsData | null }) {
         </p>
       </div>
 
-      <Disclosure title="Every count" hint="The nine counts, one card each">
+      <Disclosure title="Every count" hint="Each count, one card each">
         <div className="space-y-4 px-3 pb-3 md:px-4">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             <StatCard label="Paying" value={data?.paidPlus ?? "?"} accent hint="billed, incl. Pro" />
@@ -85,6 +90,13 @@ export function MemberCounts({ data }: { data: MemberCountsData | null }) {
             <StatCard label="Active Pro" value={data?.activePro ?? "?"} hint="members" />
             <StatCard label="Plus only" value={data?.plusOnly ?? "?"} />
             <StatCard label="Supporters" value={data?.supporters ?? "?"} hint="lifetime sync" />
+            {data?.lifetime ? (
+              <StatCard
+                label="Plus for life"
+                value={data.lifetime.members}
+                hint={`${data.lifetime.founders} of ${data.lifetime.foundingPlaces} founders, ${dollarsIn(data.lifetime.cents)} in`}
+              />
+            ) : null}
           </div>
         </div>
       </Disclosure>

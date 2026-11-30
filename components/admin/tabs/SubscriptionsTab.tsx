@@ -31,6 +31,9 @@ type Subs = {
   trialPlus?: number;
   /** False until the kept events can say who is in a trial. */
   trialsKnown?: boolean;
+  /** Plus for life, paid once (2.0): not among those billed. */
+  lifetimePlus?: number;
+  lifetime?: { members: number; founders: number; foundingPlaces: number; foundingLeft: number; cents: number } | null;
   mrrCents: number;
   arrCents: number;
   estimated: boolean;
