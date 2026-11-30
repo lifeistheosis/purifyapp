@@ -31,4 +31,4 @@ Checked: `checkMock` passes on the computer's column and on the phone's sheet (c
 palettes, 44px targets, mirroring, stripes, sparkle, rays, em dashes, cut words). `drawing.jpg` is
 made by `draw.mjs` from the app's own page.
 
-His answer: waiting.
+His answer: yes, 2026-11-30 ("Yes, push now", and each design ticked to go out in the same silent update).

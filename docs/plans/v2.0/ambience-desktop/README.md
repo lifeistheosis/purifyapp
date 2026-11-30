@@ -42,4 +42,4 @@ Checked: `checkMock` passes with one and two sounds playing at 1440 and with one
 scroll. `drawing.jpg` is made by `draw.mjs` from the app's own sheet, the sounds playing for real.
 The tests: `lib/ambience/__tests__/sheetDesign.test.ts`, "on a computer, a wide deck".
 
-His answer: waiting.
+His answer: yes, 2026-11-30 ("Yes, push now", and each design ticked to go out in the same silent update).

@@ -44,4 +44,4 @@ card.
 (Plus, sample prices). `draw.mjs` makes it. The code: `TierScreen`'s `Beside` in
 `components/billing/PlusPaywall.tsx`; `lib/premium/__tests__/paywallR2.test.ts` holds it.
 
-His answer: waiting.
+His answer: yes, 2026-11-30 ("Yes, push now", and each design ticked to go out in the same silent update).

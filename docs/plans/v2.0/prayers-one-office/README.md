@@ -26,4 +26,4 @@ short laptop window the sitewide heading sizes (36px) no longer reach the labels
 `drawing.jpg`: before, after in the same place, and after into the dismissal; `draw.mjs` makes it.
 Tests: `lib/prayers/__tests__/immersive.test.ts`, `prayerLight.test.ts`.
 
-His answer: waiting.
+His answer: yes, 2026-11-30 ("Yes, push now", and each design ticked to go out in the same silent update).

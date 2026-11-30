@@ -25,4 +25,4 @@ Checked: `checkMock` passes on the bar; View goes to /saved and Romans 8 is list
 again shows Removed with Undo. `drawing.jpg` is made by `draw.mjs` from the app's own page.
 `lib/ui/__tests__/savedNote.test.ts` holds it.
 
-His answer: waiting.
+His answer: yes, 2026-11-30 ("Yes, push now", and each design ticked to go out in the same silent update).
