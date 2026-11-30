@@ -929,6 +929,30 @@ it), so that letter was taken out.
 
 ---
 
+## Part three, continued: a letter added on 2026-11-30
+
+His word that day: "add icons for every saint that doesn't have icons ... find images for them and sources." One shop already holds a permission for three of the saints on the plate; this letter asks whether it reaches us, and if not, for the way to the monks who gave it.
+
+### 23. Athonite, United States: St Paisios, St Arsenios the Cappadocian, St Iakovos of Evia
+
+- **To:** info@athoniteusa.com, or the form at https://www.athoniteusa.com/pages/contact-us. Telephone +1 650-544-0788.
+- **In:** English.
+- **Why them:** each of the three icons' pages says it is "reproduced, with permission, from the authentic icon painted by the monks in the Cell of St. John the Theologian Holy Monastery of Koutloumousiou in Mount Athos, Greece" (`docs/1.9-build/ICON-PERMISSIONS.md`, the rows for the three). It does not replace letter 1 to Souroti: whichever answers first, the icon is shown with the credit its holder asks for.
+
+> Dear friends at Athonite,
+>
+> I write on behalf of Purify (purifyapp.net), an Orthodox app for prayer, Holy Scripture and the lives of the saints, made by Purify Orthodox LLC. Each saint's life in Purify is shown with an icon of the saint, and the lives and their icons are free for every reader. Purify also offers an optional subscription for some reading tools; the lives of the saints and their icons are never part of it.
+>
+> Your pages say that your icons of St Paisios the Athonite, St Arsenios the Cappadocian and St Elder Iakovos Tsalikis of Evia are reproduced with permission from the icons painted by the monks of the Cell of St John the Theologian of the Holy Monastery of Koutloumousiou. We ask whether you could give us written permission to show these three icons beside the lives of these saints, or, if that permission is not yours to give, how we may write to the Cell to ask the fathers' blessing ourselves. If it is allowed, please tell us how the Cell and you wish to be named beneath the icons, and whether you could send each at its full size.
+>
+> We would show them only where a reader meets the saint, in the app and on our website, and never in advertising, in store listings or in anything sold. If you or the fathers ever asked us to, we would take them down at once.
+>
+> With thanks, and asking your prayers,
+>
+> Edgar, the Purify Team
+> Purify Orthodox LLC
+> legal@purifyapp.net
+
 ## Part four: a note to confirm a licence already stated (the voices chat, 2026-11-11, the arbiter's word of 15:56 UTC)
 
 Not a request for permission: these three pictures are shown now. Each is a

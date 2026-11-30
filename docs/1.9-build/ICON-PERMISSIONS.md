@@ -38,6 +38,17 @@ gate", part 3).
   published. Wikipedia names agiospaisios.gr as the monastery's own site.
 - **For the letter:** the monastery has a publishing house; the site sells
   no prints and states no licence. Write in Greek if possible.
+- **A second route (found 2026-11-30, his word that day: "add icons for
+  every saint that doesn't have icons ... find images for them and sources"):**
+  Athonite (athoniteusa.com), an icon shop in the United States, sells
+  mounted prints of three icons of him (half-length in the monastic cap, in the hood, and standing), each page saying in its own words: "This icon
+  of Saint Paisios is reproduced, with permission, from the authentic icon painted
+  by the monks in the Cell of St. John the Theologian Holy Monastery of
+  Koutloumousiou in Mount Athos, Greece." (https://www.athoniteusa.com/products/saint-paisios-the-athonite, /saint-paisios-of-mount-athos and /saint-paisios-of-mount-athos-with-cap). The same Cell painted
+  the shop's icons of St Paisios, St Arsenios the Cappadocian and St
+  Iakovos of Evia, so one letter in English asks for all three: letter 23
+  in `docs/1.9-build/PERMISSION-LETTERS.md`. Contact: info@athoniteusa.com,
+  +1 650-544-0788, or https://www.athoniteusa.com/pages/contact-us.
 
 ## St Porphyrios of Kavsokalyvia (1906 to 1991)
 
@@ -196,6 +207,17 @@ each).
   say: "All the images are copyrighted and All Rights Reserved. They may not
   be used or reproduced in any way without my explicit written permission."
   A written permission is what she asks for.
+- **A second route (found 2026-11-30, his word that day: "add icons for
+  every saint that doesn't have icons ... find images for them and sources"):**
+  Athonite (athoniteusa.com), an icon shop in the United States, sells
+  mounted prints of an icon of him, each page saying in its own words: "This icon
+  of Saint Elder Iakovos Tsalikis of Evia is reproduced, with permission, from the authentic icon painted
+  by the monks in the Cell of St. John the Theologian Holy Monastery of
+  Koutloumousiou in Mount Athos, Greece." (https://www.athoniteusa.com/products/saint-elder-iakovos-tsalikis-of-evia). The same Cell painted
+  the shop's icons of St Paisios, St Arsenios the Cappadocian and St
+  Iakovos of Evia, so one letter in English asks for all three: letter 23
+  in `docs/1.9-build/PERMISSION-LETTERS.md`. Contact: info@athoniteusa.com,
+  +1 650-544-0788, or https://www.athoniteusa.com/pages/contact-us.
 
 ## St Sophrony of Essex (1896 to 1993)
 
@@ -287,6 +309,17 @@ each).
 - **For the letter:** in Greek, by post.
 - **A photograph:** none was found. He reposed in 1924; a photograph of him
   published before 1929 would be free, but none is shown anywhere read.
+- **A second route (found 2026-11-30, his word that day: "add icons for
+  every saint that doesn't have icons ... find images for them and sources"):**
+  Athonite (athoniteusa.com), an icon shop in the United States, sells
+  mounted prints of an icon of him, each page saying in its own words: "This icon
+  of Saint Arsenios the Cappadocian is reproduced, with permission, from the authentic icon painted
+  by the monks in the Cell of St. John the Theologian Holy Monastery of
+  Koutloumousiou in Mount Athos, Greece." (https://www.athoniteusa.com/products/saint-arsenios-the-cappadocian). The same Cell painted
+  the shop's icons of St Paisios, St Arsenios the Cappadocian and St
+  Iakovos of Evia, so one letter in English asks for all three: letter 23
+  in `docs/1.9-build/PERMISSION-LETTERS.md`. Contact: info@athoniteusa.com,
+  +1 650-544-0788, or https://www.athoniteusa.com/pages/contact-us.
 
 ## St George the Chozebite (died in the 7th century)
 
