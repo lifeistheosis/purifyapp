@@ -2,7 +2,7 @@
 
 His word, 2026-11-29: "realistically, we can use it to guess anything, right? They could choose a topic that they're actively inquiring in ... If they're learning about the councils, then it could pop up and say something like, we believe in blank almighty ... or a certain theological concept, like energies ... So like, it can realistically be universal, but I still think there should be presets so the system's more clear on what it shows. and schedule this for version 2.0."
 
-Status: built for 2.0 (`SCOPE.md`, C.16), switched off. His picks, 2026-11-29 ("sure plus"): sets are in Plus, and the Creed is learned as prayed. His "yes to all" of 2026-11-30 to the mock-up and to the rest of the build. The switch waits for a priest's reading, or for his word to release them marked (below, "Built").
+Status: released, marked for a priest's later reading (his "yes" of 2026-11-30, the clergy queue's item 33): on the main web from that day, in the apps with the 2.0 batch. His picks: in Plus, the Creed as prayed ("sure plus", 2026-11-29); the mock-up, the build and the finish's look ("yes to all", "yes", 2026-11-30). `NEXT_PUBLIC_LEARN_SETS=0` at build time turns the sets off again.
 
 ## The answer: yes, with one line
 

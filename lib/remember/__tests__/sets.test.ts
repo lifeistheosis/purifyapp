@@ -92,12 +92,21 @@ describe("a reader in a set", () => {
   });
 });
 
-describe("before his yes", () => {
-  it("is dark: nothing shows unless NEXT_PUBLIC_LEARN_SETS is 1", () => {
-    expect(SETS_LIVE).toBe(process.env.NEXT_PUBLIC_LEARN_SETS === "1");
+describe("released, marked for review", () => {
+  // His word of 2026-11-30 ("yes"): on, marked for a priest's later reading, with a way to turn it off.
+  it("is on unless a build turns it off with NEXT_PUBLIC_LEARN_SETS=0", () => {
+    expect(SETS_LIVE).toBe(process.env.NEXT_PUBLIC_LEARN_SETS !== "0");
     const sheet = readFileSync(join(process.cwd(), "components/learn/ChooseSheet.tsx"), "utf8");
     expect(sheet).toContain('...(SETS_LIVE ? [{ id: "set" as const, label: t("learn.set") }] : [])');
     expect(readFileSync(join(process.cwd(), "components/learn/LearnSetDoor.tsx"), "utf8")).toContain("if (!SETS_LIVE || !set) return null;");
+  });
+
+  it("stays marked for a priest, with its packet written from the data", () => {
+    const stored = data as unknown as { review: { status: string; packet: string } };
+    expect(stored.review.status).toBe("awaiting-clergy-review");
+    const packet = readFileSync(join(process.cwd(), stored.review.packet), "utf8");
+    for (const set of LEARN_SETS) expect(packet).toContain(`## ${set.title}`);
+    expect(packet.match(/^\d+\. /gm)).toHaveLength(all.length);
   });
 });
 

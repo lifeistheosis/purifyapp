@@ -336,7 +336,7 @@ describe("components/bible/ChapterScreen.tsx", () => {
     // The page's reader, or a Bible the reader downloaded in its place (1.9).
     expect(at(" : reader}")).toBeGreaterThan(at('id="chapter-title"'));
     expect(at(" : reader}")).toBeLessThan(at("<ChapterPager"));
-    expect(screen).toContain("{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} chapter={chapter} /> : reader}");
+    expect(screen).toContain("{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} /> : reader}");
     expect(at("{rail}")).toBeGreaterThan(at("<ChapterDiscussions"));
   });
 
