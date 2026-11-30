@@ -18,6 +18,7 @@ import { giftOf, isGiftSession, settleGiftSession, type GiftDb, type GiftSession
 import { cardDue, isGiftCardSession, settleGiftCardSession, type CardDb, type CardSession } from "@/lib/gifts/card";
 import { sendGiftCard } from "@/lib/gifts/cardSend";
 import { isLifetimeSession, releaseExpired, settleLifetimeSession, type LifetimeDb, type LifetimeSession } from "@/lib/premium/lifetime";
+import { settleOtherBilling } from "@/lib/premium/lifetimeBilling.server";
 
 /**
  * Stripe webhook. The signature is verified with STRIPE_WEBHOOK_SECRET; with
@@ -143,6 +144,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Lifetime write failed." }, { status: 500 });
     }
     if (settled.result === "granted") {
+      // Nobody pays twice (lib/premium/lifetimeBilling.ts): after the answer, a
+      // website Plus subscription is turned off and the thank-you names any
+      // store subscription still to cancel.
+      const { userId } = settled.order;
+      const founder = settled.foundingNumber;
+      after(async () => void (await settleOtherBilling(createAdminClient(), userId, founder).catch(() => undefined)));
       void notifyOwner({
         ...saleAlert(session.amount_total ?? 0, session.currency ?? "usd"),
         title: settled.foundingNumber ? `Purify: Founding Member #${settled.foundingNumber}` : "Purify: Plus for life",

@@ -3,17 +3,20 @@
 //
 // OPEN only when the owner turns it on: PLUS_LIFETIME_OPEN=1 on the website,
 // after he has signed off and run supabase/migrations/20261130041430_plus_for_life.sql,
-// and with Stripe's key set. Until then the card does not show and the
+// with Stripe's key and RevenueCat's v2 key set. Until then the card does not show and the
 // checkout answers "not open yet", so the code can reach main ahead of the SQL.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { revenuecatV2Configured } from "@/lib/billing/revenuecatV2";
 
 import { LIFETIME, creditFor, quoteFor, type LifetimeQuote } from "./lifetime";
 
 export function lifetimeOpen(env: Record<string, string | undefined> = process.env): boolean {
-  return env.PLUS_LIFETIME_OPEN === "1" && !!env.STRIPE_SECRET_KEY;
+  // RevenueCat's v2 key too: without it a website subscription could not be
+  // turned off for a buyer, and they would pay twice (lib/premium/lifetimeBilling.ts).
+  return env.PLUS_LIFETIME_OPEN === "1" && !!env.STRIPE_SECRET_KEY && revenuecatV2Configured(env);
 }
 
 /** The founding places still to be had; 0 when the table is not there yet. */

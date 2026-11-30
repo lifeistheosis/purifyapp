@@ -235,3 +235,76 @@ export function termsChangedEmail(opts: { effective: Date }): EmailContent {
     action: { label: "Read the terms", href: url("/terms") },
   });
 }
+
+/* ── Plus for life: nobody pays twice (2.0) ─────────────────────────────── */
+// His word, 2026-11-30: "lets fix the double billing" (lib/premium/lifetimeBilling.ts).
+
+type LifetimeStore = "google" | "apple";
+
+/**
+ * The thank-you for Plus for life, which also says what happens to any
+ * subscription they still pay for: turned off for them on the website, or
+ * theirs to cancel in a store, with the day it would charge next.
+ */
+export function lifetimeThanksEmail(opts: {
+  foundingNumber: number | null;
+  turnedOff: boolean;
+  remind: { store: LifetimeStore; chargeOn: Date | null } | null;
+  keepsPro: boolean;
+  /** RevenueCat could not be read: the general word on cancelling, in place of the particular one. */
+  unchecked: boolean;
+}): EmailContent {
+  const paragraphs = ["Purify Plus is yours for life, on this account. There is nothing to renew and nothing to cancel."];
+  if (opts.foundingNumber) paragraphs.push(`You are Founding Member #${opts.foundingNumber}, one of the first twenty. The number is yours for good.`);
+  if (opts.turnedOff) paragraphs.push("We have turned off your Plus subscription on the website, so it will not charge you again.");
+  const manage = opts.remind ? manageSubscription(opts.remind.store) : null;
+  if (opts.remind && manage) {
+    const when = opts.remind.chargeOn ? ` before ${longDate(opts.remind.chargeOn)}, when it would charge you next` : "";
+    paragraphs.push(`You also pay for Plus through ${manage.label}. Only you can cancel that one, so please cancel it there${when}. Plus for life carries on either way.`);
+  }
+  if (opts.keepsPro) paragraphs.push("Your Pro membership carries on as it is: Plus for life does not change it.");
+  if (opts.unchecked) paragraphs.push("If you also pay for Plus in Google Play, the App Store or on the website, please cancel that subscription so you are not charged again.");
+  paragraphs.push("Purify is built by a very small team, and you have helped keep the library free for everyone else.");
+  return build({
+    eyebrow: "Membership",
+    subject: opts.foundingNumber ? `Founding Member #${opts.foundingNumber}: Purify Plus is yours for life` : "Purify Plus is yours for life",
+    heading: "Thank you",
+    paragraphs,
+    action: manage ? { label: `Open ${manage.label}`, href: manage.href } : { label: "Your account", href: url("/account") },
+  });
+}
+
+/** Three days before a store subscription would charge a member who holds Plus for life. */
+export function lifetimeReminderEmail(opts: { store: LifetimeStore; chargeOn: Date }): EmailContent {
+  const manage = manageSubscription(opts.store);
+  return build({
+    eyebrow: "Membership",
+    subject: `Cancel your Plus subscription before ${longDate(opts.chargeOn)}`,
+    heading: "One step left",
+    paragraphs: [
+      `You have Purify Plus for life, but your Plus subscription in ${manage.label} is still set to renew on ${longDate(opts.chargeOn)}.`,
+      `Please cancel it in ${manage.label} so you are not charged for Plus you already have. Plus for life carries on either way.`,
+    ],
+    action: { label: `Open ${manage.label}`, href: manage.href },
+  });
+}
+
+/** A Plus renewal charged a member who holds Plus for life: the apology, the refund, and the way to stop it. */
+export function lifetimeChargedEmail(opts: { store: LifetimeStore | "web"; turnedOff: boolean }): EmailContent {
+  const paragraphs: string[] = [];
+  if (opts.store === "web") {
+    paragraphs.push("Your Plus subscription on the website renewed, though you have Purify Plus for life.");
+    paragraphs.push("We will refund this charge; there is nothing you need to do for it.");
+    paragraphs.push(opts.turnedOff ? "We have turned the subscription off, so it will not happen again." : "We are turning the subscription off, so it will not happen again.");
+    return build({ eyebrow: "Membership", subject: "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action: { label: "Your account", href: url("/account") } });
+  }
+  const manage = manageSubscription(opts.store);
+  paragraphs.push(`Your Plus subscription in ${manage.label} renewed, though you have Purify Plus for life.`);
+  paragraphs.push(
+    opts.store === "google"
+      ? "We will refund this charge; there is nothing you need to do for it."
+      : "Apple handles App Store refunds: you can ask Apple for this one at reportaproblem.apple.com.",
+  );
+  paragraphs.push(`Please cancel the subscription in ${manage.label} so it does not happen again. Plus for life carries on either way.`);
+  return build({ eyebrow: "Membership", subject: "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action: { label: `Open ${manage.label}`, href: manage.href } });
+}

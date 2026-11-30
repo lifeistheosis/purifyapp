@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { runAutoSends } from "@/lib/admin/autoSends";
+import { remindBeforeCharge } from "@/lib/premium/lifetimeBilling.server";
 import { sendOwnerBrief } from "@/lib/admin/ownerBriefSend";
 import { pruneReports } from "@/lib/ops/prune";
 import { clearMatured, runAmbassadorPayouts } from "@/lib/ambassadors/payouts";
@@ -194,6 +195,10 @@ export async function runMaintenance(admin: SupabaseClient, now: number = Date.n
   // fourteen days after it, the job reads nothing and says so; after it has
   // cleared them it finds nothing set.
   report.prayerRequestsEnd = await every("prayerRequestsEnd", 20 * 3_600_000, now, () => endPrayerRequests(admin, now));
+  // Plus for life (lib/premium/lifetimeBilling.server.ts): a store subscription
+  // still set to charge a member who holds it gets one reminder three days
+  // before. Once a day; nothing is read until RevenueCat's v2 key is set.
+  report.lifetimeReminders = await every("lifetimeReminders", 20 * 3_600_000, now, () => remindBeforeCharge(admin, new Date(now)));
   // The Monday email is the owner's brief on its weekly day now (above).
   return report;
 }

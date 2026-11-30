@@ -1,5 +1,8 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { chargedTwice } from "@/lib/premium/lifetimeBilling";
+import { chargedAnyway } from "@/lib/premium/lifetimeBilling.server";
+import { ownLifetime } from "@/lib/premium/lifetimeServer";
 import { resolveWebhookGrant } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
 import { sendLifecycleEmail, writeLifecycleState } from "@/lib/billing/applyLifecycle";
@@ -174,6 +177,26 @@ export async function POST(req: NextRequest) {
   // Access is written. Now what the event means beyond access.
   const effects = effectsFor(event);
   await writeLifecycleState(admin, appUserId, effects);
+
+  // A member who holds Plus for life (2.0): a store's "payment failed" or
+  // "membership active" email would read as a reason to pay again, so neither
+  // goes; and a Plus charge that lands anyway is refunded and stopped
+  // (lib/premium/lifetimeBilling.ts). Pro they pay for is theirs and untouched.
+  if (await ownLifetime(admin, appUserId)) {
+    if (chargedTwice(type, isPro)) {
+      const tell = () =>
+        chargedAnyway(admin, appUserId, event.store ?? "", String(event.expiration_at_ms)).then(
+          () => undefined,
+          (e) => console.warn(`[revenuecat] lifetime charge not told: ${(e as Error).message}`),
+        );
+      try {
+        after(tell);
+      } catch {
+        await tell();
+      }
+    }
+    return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, lifetime: true });
+  }
   if (effects.email) {
     const sendIt = () =>
       sendLifecycleEmail(admin, appUserId, effects, source).catch((e) =>
