@@ -51,6 +51,8 @@ function placeInfo(about) {
     return b;
   };
   const shown = (el) => el && el.getBoundingClientRect().width > 0;
+  // The back bar outlives a page: one section's button would still be in it on the next.
+  for (const old of document.querySelectorAll('[data-proposed="info"]')) old.remove();
   // The shared top bar: at the end of its trailing cluster, after search.
   const bar = [...document.querySelectorAll("[data-mobile-topbar]:not([data-plates])")].find(shown);
   if (bar) {
