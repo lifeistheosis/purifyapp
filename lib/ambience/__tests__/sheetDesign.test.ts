@@ -10,6 +10,9 @@
 // volume, each sound's own volume, the sleep timer) opens above them; and the
 // sleep timer's line keeps its place while the timer is off.
 
+import fs from "node:fs";
+import path from "node:path";
+
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -154,7 +157,7 @@ describe("a sound that takes another's place moves nothing above the sounds (Upd
 // unique design on website pc (it doesnt look optimized for pc in terms of formatting and sizing. its
 // too veritical and less horizontal)". Drawn for his yes: docs/plans/v2.0/ambience-desktop/.
 describe("on a computer, a wide deck (2.0)", () => {
-  const src = () => require("node:fs").readFileSync(require("node:path").join(process.cwd(), "components/player/AmbienceSheet.tsx"), "utf8") as string;
+  const src = () => fs.readFileSync(path.join(process.cwd(), "components/player/AmbienceSheet.tsx"), "utf8");
 
   it("is 880px wide from lg up, the six sounds in one row, and a phone's three by two below it", () => {
     expect(src()).toContain('panelClassName="lg:max-w-[880px]"');
