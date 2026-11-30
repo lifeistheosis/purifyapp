@@ -3,6 +3,7 @@ import { T } from "@/components/i18n/T";
 import { shownCite } from "@/lib/citations/shown";
 import { byPronoun, type Pronoun } from "@/lib/saints/pronoun";
 import type { Quote } from "@/lib/saints/saints";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /**
  * "In his own words": a few lines from the saint's works, each with where
@@ -27,13 +28,13 @@ export function QuotesSection({ quotes: all, pronoun }: { quotes: Quote[]; prono
           their: <T k="saints.inTheirOwnWords" />,
         })}
       </h2>
-      <ul className="mt-2 max-w-[680px] divide-y divide-paper/8">
+      <ul className={`mt-2 max-w-[680px] ${DESKTOP_READING.column} divide-y divide-paper/8`}>
         {quotes.map((q, i) => {
           const cite = shownCite(q.cite);
           return (
             <li key={i} className="py-5">
               <figure>
-                <blockquote lang="en" dir="ltr" className="font-serif text-lede leading-[1.55] text-paper/90">{q.text}</blockquote>
+                <blockquote lang="en" dir="ltr" className={`font-serif text-lede leading-[1.55] text-paper/90 ${DESKTOP_READING.text19} xl:leading-[1.65]`}>{q.text}</blockquote>
                 <figcaption className="mt-2">
                   {cite ? <SourceLine cite={cite} /> : null}
                 </figcaption>

@@ -2,6 +2,7 @@ import { SourceList, marked, type ListedSource } from "@/components/citations/Ma
 import { MarkHost } from "@/components/reading/MarkHost";
 import { named } from "@/components/saints/SaintNames";
 import { textDir } from "@/lib/i18n/textDir";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /** Where a mark in a saint's life leads: its source, under the life. */
 const LIFE_SOURCE = "life-source-";
@@ -18,12 +19,12 @@ const LIFE_SOURCE = "life-source-";
 export function LifeSection({ paragraphs, sources = [], saint, name, lang = "en" }: { paragraphs: string[]; sources?: ListedSource[]; saint?: string; name?: string; lang?: string }) {
   if (paragraphs.length === 0) return null;
   return (
-    <div className="max-w-[680px]">
+    <div className={`max-w-[680px] ${DESKTOP_READING.column}`}>
       {/* The life says its language, English or the reader's own where it is written in it (build 90 note 4). */}
       <div lang={lang} dir={textDir(lang)} className="space-y-5">
         {paragraphs.map((p, i) => {
           const words = (
-            <p key={i} data-mk-text={saint && name ? "" : undefined} className="font-serif text-lede leading-[1.7] text-paper/85">
+            <p key={i} data-mk-text={saint && name ? "" : undefined} className={`font-serif text-lede leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
               {named(marked(p, sources, LIFE_SOURCE), saint)}
             </p>
           );

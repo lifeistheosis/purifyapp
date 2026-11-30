@@ -5,6 +5,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { akathistTitleKey, listAkathists } from "@/lib/prayers/akathists";
 import { hymnsOf } from "@/lib/saints/hymns";
 import { loadWriting } from "@/lib/saints/load";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /**
  * The Hymns door of a saint's page (1.8, round 3b D): the Church's hymns to
@@ -36,7 +37,7 @@ export async function HymnsSection({ slug }: { slug: string }) {
   if (!hymns.length && !akathist) return null;
 
   return (
-    <div className="max-w-[680px] space-y-12">
+    <div className={`max-w-[680px] ${DESKTOP_READING.column} space-y-12`}>
       {akathist ? (
         <article>
           <p className="font-sans text-caption font-semibold text-paper/55">

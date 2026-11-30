@@ -11,6 +11,7 @@ import { eraById, eventBySlug, eventParams } from "@/lib/history/events";
 import { loadEventBody } from "@/lib/history/load";
 import { eventGallery, eventPicture } from "@/lib/history/media";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 // Every published event page is statically generated, on the website for
 // search engines and inside the apps' bundle for offline reading (its words;
@@ -92,7 +93,7 @@ export default async function HistoryEventPage({ params }: { params: Promise<{ s
         trailing={<EventBarActions meta={meta} />}
       />
       <section className="history-line bg-night px-5 pb-16 pt-5 md:px-8 md:pt-12">
-        <div className="mx-auto w-full max-w-[760px]">
+        <div className={`mx-auto w-full max-w-[760px] ${DESKTOP_READING.wide}`}>
           <EventPictures picture={picture} gallery={gallery} className="mb-7" />
           <EventHeader meta={meta} />
           <EventArticle meta={meta} body={body} people={people} pictures={gallery} />

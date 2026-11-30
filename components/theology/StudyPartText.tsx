@@ -9,6 +9,7 @@ import { ListenHere } from "@/components/reading/ListenHere";
 import { listenId } from "@/lib/listen/texts";
 import { MarkHost } from "@/components/reading/MarkHost";
 import { SaintNames } from "@/components/saints/SaintNames";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /**
  * A part of a study as it is read (1.8, round 3 r3-13): the study's own
@@ -34,7 +35,7 @@ export function StudyPartText({ blocks, summary, study, part }: { blocks: EssayB
       {summary ? (
         // The summary stands before the first part: part 0.
         <MarkHost {...host(0, 0)}>
-          <p data-mk-text="" className="font-serif text-[17px] leading-[1.65] text-paper/90">{summary}</p>
+          <p data-mk-text="" className={`font-serif text-[17px] leading-[1.65] text-paper/90 ${DESKTOP_READING.text17} xl:leading-[1.75]`}>{summary}</p>
         </MarkHost>
       ) : null}
       {blocks.map((b, i) =>
@@ -56,7 +57,7 @@ function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean 
   }
   if (block.kind === "blockquote") {
     return (
-      <blockquote className="ps-5 font-serif text-[16.5px] italic leading-[1.7] text-paper/85">
+      <blockquote className={`ps-5 font-serif text-[16.5px] italic leading-[1.7] text-paper/85 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
         {block.text}
         {block.source ? <p className="mt-2 font-sans text-detail not-italic text-paper/50">{block.source}</p> : null}
       </blockquote>
@@ -64,7 +65,7 @@ function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean 
   }
   if (block.kind === "list") {
     return (
-      <ul className="list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+      <ul className={`list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
         {block.items.map((it, i) => (
           <li key={i}>
             <SaintNames text={it} />
@@ -74,7 +75,7 @@ function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean 
     );
   }
   return (
-    <p data-mk-text={markable ? "" : undefined} className="font-serif text-[16.5px] leading-[1.7] text-paper/88">
+    <p data-mk-text={markable ? "" : undefined} className={`font-serif text-[16.5px] leading-[1.7] text-paper/88 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
       <SaintNames text={block.text} />
     </p>
   );

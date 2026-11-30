@@ -12,6 +12,7 @@ import { readAfter, readIdOf } from "@/lib/theology/path";
 import { pathSteps } from "@/lib/theology/pathSteps";
 import { studyPassages } from "@/lib/theology/passages";
 import { getTopicMeta, topicParams } from "@/lib/theology/topics";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 export const dynamicParams = false;
 
@@ -82,7 +83,7 @@ export default async function StudyReadPage({ params }: { params: Promise<{ topi
         searchPlace="theology"
       />
       <section className="relative overflow-x-clip bg-night px-5 pb-12 md:px-8 md:py-14">
-        <div className="mx-auto w-full max-w-[680px]">
+        <div className={`mx-auto w-full max-w-[680px] ${DESKTOP_READING.column}`}>
           <StudyReader
             slug={topic}
             title={meta.title}

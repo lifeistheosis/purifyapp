@@ -23,6 +23,7 @@ import { QuotesSection } from "./QuotesSection";
 import { SaintFacts } from "./SaintFacts";
 import { SuggestAddition } from "./SuggestAddition";
 import { TitlesSection } from "./TitlesSection";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /**
  * The Life part of a saint's page (1.7): what he was, then the facts at a
@@ -136,7 +137,7 @@ export function SaintLife({
             as a page of the new standard names its source under the entry
             (lib/saints/lifeSources.ts). */}
         {readFrom.length ? (
-          <section aria-labelledby="life-books" className="mt-8 max-w-[680px]">
+          <section aria-labelledby="life-books" className={`mt-8 max-w-[680px] ${DESKTOP_READING.column}`}>
             {/* A sans label: the heading rule in globals.css sets Lora on every heading. */}
             <h3 id="life-books" className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
               <T k="study.history.sources" />

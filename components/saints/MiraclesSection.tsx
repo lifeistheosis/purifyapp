@@ -1,5 +1,6 @@
 import { loadWriting } from "@/lib/saints/load";
 import { T } from "@/components/i18n/T";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /**
  * "Miracles", a saint's proclaimed miracles told in the exact, verbatim words
@@ -27,7 +28,7 @@ export async function MiraclesSection({ slug }: { slug: string }) {
 
  return (
   <div>
-   <div className="max-w-[760px] space-y-14">
+   <div className={`max-w-[760px] ${DESKTOP_READING.wide} space-y-14`}>
     {content.sections.map((sec) => (
      <article key={sec.n}>
       {sec.title && (
@@ -55,7 +56,7 @@ export async function MiraclesSection({ slug }: { slug: string }) {
 
       <div lang="en" dir="ltr" className="space-y-5">
        {sec.paragraphs.map((p, i) => (
-        <p key={i} className="font-serif text-lede leading-[1.7] text-paper/85">
+        <p key={i} className={`font-serif text-lede leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
          {p}
         </p>
        ))}

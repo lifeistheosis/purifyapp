@@ -37,7 +37,7 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
         // A section can be opened by its number (#s3, 1.8): a quotation
         // elsewhere in the app links to the canon or decree it quotes. Its
         // title is the page's head (components/saints/WorkHead.tsx).
-        <section key={s.n} id={`s${s.n}`} data-council-part={s.n} className="mx-auto max-w-[680px] scroll-mt-24">
+        <section key={s.n} id={`s${s.n}`} data-council-part={s.n} className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24">
           {s.framing && (
             <div className="mb-8">
               <p className="font-sans text-caption font-semibold text-paper/55 mb-2">

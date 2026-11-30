@@ -43,6 +43,7 @@ import { listenId } from "@/lib/listen/texts";
 import { MarkHost } from "@/components/reading/MarkHost";
 import { ReadingMarks } from "@/components/reading/SelectionToolsLazy";
 import { SaintNames } from "@/components/saints/SaintNames";
+import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
 /** The ids of the four parts, which the row of parts and its tests name. */
 export const PART_IDS = {
@@ -66,7 +67,7 @@ function Block({ block, at }: { block: EssayBlock; at?: BlockAt }) {
       const cite = block.cite ? shownCite(block.cite) : null;
       return (
         <figure className="ps-4 md:ps-6">
-          <blockquote className="font-serif text-body italic leading-[1.7] text-paper/90">
+          <blockquote className={`font-serif text-body italic leading-[1.7] text-paper/90 ${DESKTOP_READING.text17} xl:leading-[1.8]`}>
             {at ? (
               // A passage the account quotes can be marked and is lit as it is read (1.9). It is signed
               // with its own source, never Purify: these are another's words.
@@ -112,7 +113,7 @@ function Block({ block, at }: { block: EssayBlock; at?: BlockAt }) {
       );
     }
     default: {
-      const words = <p data-mk-text={at ? "" : undefined} className="font-sans text-body leading-[1.75] text-paper/85"><SaintNames text={block.text} /></p>;
+      const words = <p data-mk-text={at ? "" : undefined} className={`font-sans text-body leading-[1.75] text-paper/85 ${DESKTOP_READING.text17} xl:leading-[1.85]`}><SaintNames text={block.text} /></p>;
       // The account is Purify's own, and a copy or a picture of its words says so.
       return at ? (
         <MarkHost place={{ kind: "text", text: "history", slug: at.slug, doc: "-", sectionN: at.sectionN, paragraphIdx: at.paragraphIdx }} cite={`${at.title}, Purify`} link={`/history/${at.slug}`} name="Purify" work={at.title}>
