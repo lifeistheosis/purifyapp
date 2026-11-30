@@ -2125,7 +2125,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     artist: "Anonymous",
     workDate: "Between 1375 and 1425",
     source: "Wikimedia Commons, Triumph orthodoxy.jpg (PD-Art, PD-old-100-expired)",
-    license: "PD-Art",
+    license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Triumph_orthodoxy.jpg",
   },
   "matrona-of-constantinople.jpg": {
