@@ -4,7 +4,7 @@
 // page, a council's document and a theology page, one quiet row opens the Learn sheet on the sets,
 // this one first. A door at the end of what was read, not a pop-up over it (his "it could pop up",
 // answered in the plan): it is there when the reader finishes, and breaks no reading. Nothing about
-// what a reader reads is kept. Dark until his yes and the priest check (SETS_LIVE).
+// what a reader reads is kept. Behind SETS_LIVE, on since his yes of 2026-11-30.
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";

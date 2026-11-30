@@ -12,7 +12,9 @@
  * that names its set (q:screed03). A 1.9 phone rebuilds each item from the fields it knows, so
  * nothing else is stored on it: a reader follows a set because they hold a line of it.
  *
- * Dark until his yes to the mock-up and the priest check: on only where NEXT_PUBLIC_LEARN_SETS is 1.
+ * On since his word of 2026-11-30 ("yes"): released marked for a priest's later reading, as the chants
+ * and November's Lives were (docs/editorial-standards.md, the clergy queue's item 33). Building with
+ * NEXT_PUBLIC_LEARN_SETS=0 turns the sets off again with no change to the code.
  */
 
 import data from "@/data/remember/sets.json";
@@ -20,7 +22,7 @@ import data from "@/data/remember/sets.json";
 import { isGone, type KeptItem, type LearnQuote, type QuotePlace } from "./items";
 import { dayOf, INTERVALS, keepItem, rememberStore, type Entry } from "./schedule";
 
-export const SETS_LIVE = process.env.NEXT_PUBLIC_LEARN_SETS === "1";
+export const SETS_LIVE = process.env.NEXT_PUBLIC_LEARN_SETS !== "0";
 
 export type SetLine = { key: string; text: string; by: string; cite: QuotePlace; blanks: string[] };
 export type LearnSet = { id: string; title: string; line: string; page?: string; lines: SetLine[] };
