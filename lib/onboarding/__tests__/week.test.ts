@@ -100,7 +100,10 @@ describe("the steps a week can hold", () => {
     const title = (slug: string) => HISTORY_EVENTS.find((e) => e.slug === slug)!.title;
     expect(messages["onboard.week.schism"]).toBe(title("great-schism-1054"));
     expect(messages["onboard.week.afterChalcedon"]).toBe(title("non-chalcedonian-estrangement"));
-    expect(messages["onboard.week.pentecost"]).toBe(title("pentecost"));
+    // Pentecost by its page's own bar name (SCOPE B8, his word of 2026-11-30 to the proposal): its
+    // full title put two colons in the week's "Tomorrow: ..." line.
+    const bar = (slug: string) => HISTORY_EVENTS.find((e) => e.slug === slug)!.shortTitle;
+    expect(messages["onboard.week.pentecost"]).toBe(bar("pentecost"));
   });
 });
 

@@ -57,7 +57,7 @@ The plan it belongs to is docs/plans/reader-map.md.
   protestant (bible): The Gospel of John > St. Ignatius of Antioch > First Council of Nicaea > What is prayer? > Council of Carthage (419) > The Council of Ephesus > Your first Liturgy
   protestant (liturgical): The Gospel of John > First Council of Nicaea > St. Leo the Great > The Jesus Prayer > Council of Carthage (419) > Your first Liturgy > Find a parish
   christian: The Nicene Creed > First Council of Nicaea > The Gospel of John > The Council of Chalcedon > The Estrangement of the Non-Chalcedonian Churches > The Trisagion Prayers > Your first Liturgy
-  seeker: St. Ignatius of Antioch > Pentecost: the Descent of the Holy Spirit > First Council of Nicaea > The Council of Ephesus > Start with the Fathers > The Trisagion Prayers > Your first Liturgy
+  seeker: St. Ignatius of Antioch > Pentecost > First Council of Nicaea > The Council of Ephesus > Start with the Fathers > The Trisagion Prayers > Your first Liturgy
   newcomer: What is prayer? > St. Mary of Egypt > The Gospel of John > The Nicene Creed > The Sign of the Cross > The Church's year > Your first Liturgy
 
   A reader's own picks then arrange it (week.ts, weekFor). What each pick brings:
@@ -65,7 +65,7 @@ The plan it belongs to is docs/plans/reader-map.md.
   fathers: Start with the Fathers
   gospels: The Gospel of John
   councils: First Council of Nicaea
-  history: Pentecost: the Descent of the Holy Spirit
+  history: Pentecost
   beliefs: The Nicene Creed
   liturgy: Your first Liturgy (inquirer, no level); The Trisagion Prayers (learning); The Church's year (practicing)
   feasts: Fasts and feasts
@@ -137,4 +137,4 @@ The plan it belongs to is docs/plans/reader-map.md.
   St. Mary of Egypt: /saints/mary-of-egypt
   The Excommunications of 1054: /history/great-schism-1054
   The Estrangement of the Non-Chalcedonian Churches: /history/non-chalcedonian-estrangement
-  Pentecost: the Descent of the Holy Spirit: /history/pentecost
+  Pentecost: /history/pentecost
