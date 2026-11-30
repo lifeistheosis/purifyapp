@@ -40,6 +40,7 @@ import { useDownloadedChapter } from "@/lib/bible/downloads/useShownBible";
 import { useInterlinear } from "@/lib/bible/interlinear";
 import { interlinearOffered, webGreekBook, webGreekChapter } from "@/lib/bible/webGreekIndex";
 import { hebrewLine } from "@/lib/bible/psalmNumbers";
+import { numberedApart } from "@/lib/bible/numberedApart";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { cn } from "@/lib/cn";
 import { useScrollAway } from "@/lib/ui/scrollAway";
@@ -160,6 +161,11 @@ export function ChapterScreen({
   // 150 and Daniel at 12, so Psalm 151 and Susanna and Bel are in English.
   const { t } = useTranslate();
   const { lacking, downloaded, missing, unopened } = useDownloadedChapter(slug, chapter, book.chapters);
+  // Beside a Bible that numbers as most Bibles do (the Hebrew's Psalms), a
+  // chapter it numbers apart from the app's has no rail: the Fathers' notes
+  // follow the app's numbers and would stand at the wrong verses, or on the
+  // wrong psalm (2.0, suggestions.md item 29; lib/bible/numberedApart.ts).
+  const railShown = downloaded?.bible.psalms === "hebrew" && numberedApart(slug, chapter) ? null : rail;
   // The Interlinear switch, where it changes the page: over the English where
   // its Greek or Hebrew stands, over the World English Bible where a chapter of
   // its book has the Greek, and over no other downloaded Bible (2.0;
@@ -243,7 +249,7 @@ export function ChapterScreen({
                   left, as before ("the reader is clearly has ui bugs and
                   misalignments", 2 Kings 16). */}
               <div
-                className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !rail && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}
+                className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !railShown && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}
                 data-reader-toolbar=""
               >
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -265,7 +271,7 @@ export function ChapterScreen({
                   <ReaderFocusButton />
                 </div>
               </div>
-              <div className={cn("mb-6", !rail && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>
+              <div className={cn("mb-6", !railShown && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>
                 <BibleSearch />
               </div>
             </div>
@@ -288,7 +294,7 @@ export function ChapterScreen({
             <div
               className={cn(
                 "reader-grid native-md-block",
-                rail && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-10",
+                railShown && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-10",
               )}
             >
               {/* Reader column */}
@@ -517,13 +523,13 @@ export function ChapterScreen({
               </div>
 
               {/* Desktop study rail: the website's wide screen only. */}
-              {rail ? (
+              {railShown ? (
                 <aside className="hidden lg:block native-md-hidden" data-reader-chrome>
                   <div className="sticky top-[88px] max-h-[calc(100dvh-104px)] overflow-y-auto scrollbar-thin pr-2 -mr-2">
                     <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
                       <T k="bible.patristicCommentary" />
                     </p>
-                    {rail}
+                    {railShown}
                   </div>
                 </aside>
               ) : null}

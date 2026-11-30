@@ -587,7 +587,7 @@ describe("a tablet in the apps", () => {
   it("reads one centred column: no rail beside the text, the Fathers in the sheet", () => {
     const screen = code(SCREEN);
     expect(screen).toMatch(/"reader-grid native-md-block"/);
-    expect(screen).toMatch(/rail && "lg:grid /);
+    expect(screen).toMatch(/railShown && "lg:grid /);
     expect(screen).toMatch(/<aside className="hidden lg:block native-md-hidden" data-reader-chrome>/);
     // The computer's toolbar stays the computer's.
     expect(screen).toContain('<div className="hidden md:block native-md-hidden" data-reader-chrome>');
