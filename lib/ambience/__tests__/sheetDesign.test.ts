@@ -130,7 +130,7 @@ describe("a sound that takes another's place moves nothing above the sounds (Upd
 
   /** The opening tag of the glide that holds the words a key names. */
   const glideOf = (html: string, key: string) => {
-    const inner = html.lastIndexOf('<div class="min-h-0 overflow-hidden">', html.indexOf(key));
+    const inner = html.lastIndexOf('<div class="-mx-2 min-h-0 overflow-hidden px-2">', html.indexOf(key));
     const tag = html.lastIndexOf("<div", inner - 1);
     return html.slice(tag, html.indexOf(">", tag) + 1);
   };
@@ -147,5 +147,33 @@ describe("a sound that takes another's place moves nothing above the sounds (Upd
     const tag = glideOf(await sheet(), "ambience.layerHint");
     expect(tag).toContain("grid-rows-[1fr]");
     expect(tag).not.toContain("aria-hidden");
+  });
+});
+
+// His word, 2026-11-30, with the sheet on the website at his desk: "make the music player have its own
+// unique design on website pc (it doesnt look optimized for pc in terms of formatting and sizing. its
+// too veritical and less horizontal)". Drawn for his yes: docs/plans/v2.0/ambience-desktop/.
+describe("on a computer, a wide deck (2.0)", () => {
+  const src = () => require("node:fs").readFileSync(require("node:path").join(process.cwd(), "components/player/AmbienceSheet.tsx"), "utf8") as string;
+
+  it("is 880px wide from lg up, the six sounds in one row, and a phone's three by two below it", () => {
+    expect(src()).toContain('panelClassName="lg:max-w-[880px]"');
+    expect(src()).toContain('className="grid grid-cols-3 gap-2.5 lg:grid-cols-6"');
+  });
+
+  it("sets the volume and the sleep timer side by side, the two sounds' volumes under them, the balance last", () => {
+    const s = src();
+    expect(s).toContain('className="mb-4 space-y-4 border-b border-paper/10 pb-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:space-y-0"');
+    expect(s).toContain('<div className="lg:col-start-1 lg:row-start-1">');
+    expect(s).toContain('<SleepChoices className="lg:col-start-2 lg:row-start-1" />');
+    expect(s).toContain('<Glide open={Boolean(pair)} className="lg:col-span-2 lg:row-start-2">');
+    expect(s).toContain('<div className="lg:col-start-1 lg:row-start-3 lg:mt-4">');
+    // On a phone the order is the reading order, one column: volume, the two sounds, the balance, the timer.
+    const order = ['t("ambience.volume")', "kept.map(", 't("ambience.balance")', "<SleepChoices "].map((k) => s.indexOf(k));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("keeps a slider's knob whole at either end: the glide's clip reaches past its sides", () => {
+    expect(src()).toContain('<div className="-mx-2 min-h-0 overflow-hidden px-2">{children}</div>');
   });
 });

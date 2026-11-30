@@ -82,6 +82,10 @@ function AmbienceSheetHost() {
       layer={overPlayer ? "over-player" : undefined}
       titleExtra={<TitleMark />}
       bodyClassName="pt-1"
+      // On a computer, a wide deck rather than a phone's column (his word, 2026-11-30: "make the
+      // music player have its own unique design on website pc ... its too veritical and less
+      // horizontal"): the six sounds in one row, the controls side by side above them.
+      panelClassName="lg:max-w-[880px]"
     >
       <AmbienceSheetContent overPlayer={overPlayer} />
     </Sheet>
@@ -151,8 +155,10 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
   return (
     <>
       <Glide open={playing}>
-        <div className="mb-4 space-y-4 border-b border-paper/10 pb-4">
-          <div>
+        {/* On a computer a grid of two columns: the volume and the sleep timer side by side, the
+            two sounds' own volumes side by side under them, then the balance. On a phone, one column. */}
+        <div className="mb-4 space-y-4 border-b border-paper/10 pb-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:space-y-0">
+          <div className="lg:col-start-1 lg:row-start-1">
             <p className={LABEL}>{t("ambience.volume")}</p>
             <Slider
               value={ambience.volume}
@@ -165,8 +171,8 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
           </div>
 
           {/* Two playing (1.9): each its own volume, under the one for both. */}
-          <Glide open={Boolean(pair)}>
-            <div className="space-y-4">
+          <Glide open={Boolean(pair)} className="lg:col-span-2 lg:row-start-2">
+            <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:space-y-0 lg:pt-4">
               {kept.map((id) => {
                 const track = getAmbienceTrack(id);
                 if (!track) return null;
@@ -191,7 +197,7 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
           {/* The balance, while the app's player holds a reading or a chant:
               how far the sound steps back while the voice speaks. */}
           {hasTrack ? (
-            <div>
+            <div className="lg:col-start-1 lg:row-start-3 lg:mt-4">
               <p className={LABEL}>{t("ambience.balance")}</p>
               <div className="flex items-center gap-3">
                 <span className="shrink-0 font-sans text-caption text-paper/70">{t("ambience.balanceVoice")}</span>
@@ -209,7 +215,7 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
             </div>
           ) : null}
 
-          <SleepChoices />
+          <SleepChoices className="lg:col-start-2 lg:row-start-1" />
         </div>
       </Glide>
 
@@ -218,7 +224,8 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
         <p className="pb-3 font-sans text-caption text-paper/50">{t("ambience.layerHint")}</p>
       </Glide>
 
-      <div ref={tilesRef} className="grid grid-cols-3 gap-2.5">
+      {/* The six sounds: three by two on a phone, one row on a computer. */}
+      <div ref={tilesRef} className="grid grid-cols-3 gap-2.5 lg:grid-cols-6">
         {AMBIENCE_TRACKS.map((track) => {
           const lit = ambience.layers.includes(track.id);
           const loading = ambience.loading === track.id;
@@ -260,7 +267,7 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
  * app's motion off it is simply there. Closed, it is out of reach: inert and
  * hidden from a screen reader.
  */
-function Glide({ open, children }: { open: boolean; children: ReactNode }) {
+function Glide({ open, className, children }: { open: boolean; className?: string; children: ReactNode }) {
   return (
     <div
       aria-hidden={open ? undefined : true}
@@ -268,9 +275,13 @@ function Glide({ open, children }: { open: boolean; children: ReactNode }) {
       className={cn(
         "grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300 motion-safe:ease-house",
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        className,
       )}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      {/* Its clip reaches 8px past each side, so a slider's knob at either end is
+          whole (it stands half past its track: at 100%, the default for each of
+          two sounds, it was cut in half at the right edge). */}
+      <div className="-mx-2 min-h-0 overflow-hidden px-2">{children}</div>
     </div>
   );
 }
@@ -366,7 +377,7 @@ function SoundTile({
 }
 
 /** Off, 15, 30 or 60 minutes: the one sleep timer, and how long it has left. */
-function SleepChoices() {
+function SleepChoices({ className }: { className?: string }) {
   const { t } = useTranslate();
   const sleep = useSleepTimer();
   const [now, setNow] = useState(() => Date.now());
@@ -384,7 +395,7 @@ function SleepChoices() {
   ];
 
   return (
-    <div>
+    <div className={className}>
       <p className={LABEL}>{t("player.sleep")}</p>
       <div role="group" aria-label={t("player.sleep")} className="mt-2 grid grid-cols-4 gap-2">
         {choices.map((c) => {
