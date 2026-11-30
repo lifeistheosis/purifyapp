@@ -306,6 +306,7 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "martyrs-of-melitene": ["martyrs"],
   "lazarus-of-galesion": ["desert-monastics", "wonderworkers"],
   "onesiphorus-and-porphyrius": ["apostles", "martyrs"],
+  "theodora-the-empress": ["women", "rulers"],
   "matrona-of-constantinople": ["women", "desert-monastics"],
   "erastus-olympas-rodion-sosipater-quartus-and-tertius": ["apostles"],
   "arsenius-of-cappadocia": ["wonderworkers"],

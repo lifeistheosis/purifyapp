@@ -6239,6 +6239,23 @@ export const SAINTS: Saint[] = [
   },
 
   {
+    slug: "theodora-the-empress",
+    iconUrl: "/saints/icons/theodora-the-empress.jpg",
+    name: "St. Theodora the Empress",
+    epithet: "Empress · Restorer of the holy icons",
+    born: "Ebissa in Paphlagonia, about 812",
+    reposed: "About 868",
+    feastDays: ["February 11"],
+    pronoun: "her",
+    shortBio:
+      "The daughter of Marinus of Ebissa, she was chosen in 830 as the wife of the Emperor Theophilus. Left a widow, and regent for her young son Michael III, she brought the long iconoclast persecution to its end, and the holy icons were restored in the churches of the East: the victory the Church keeps each year as the Triumph of Orthodoxy. She died about 868.",
+    entrySource:
+      "Agnes B. C. Dunbar, A Dictionary of Saintly Women II (1905), under Theodora (14), pp. 255 to 256; the Church's calendar, February 11",
+    life: [],
+    works: [],
+  },
+
+  {
     slug: "matrona-of-constantinople",
     iconUrl: "/saints/icons/matrona-of-constantinople.jpg",
     name: "St. Matrona of Constantinople",

@@ -109,6 +109,7 @@ export const SAINT_NAME_FORMS: [string, string][] = [
   ["Savva of Storozhevsk", "savva-of-storozhevsk"],
   ["Silouan the Athonite", "silouan-the-athonite"],
   ["Ten Martyrs of Crete", "ten-martyrs-of-crete"],
+  ["Theodora the Empress", "theodora-the-empress"],
   ["Theodore the Branded", "theodore-the-branded"],
   ["Theodore the Studite", "theodore-the-studite"],
   ["Theophan the Recluse", "theophan-the-recluse"],

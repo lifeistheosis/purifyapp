@@ -2117,6 +2117,17 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_03071_%D0%98%D0%B5%D1%80%D0%BE%D0%BD.png",
   },
+  "theodora-the-empress.jpg": {
+    status: "verified",
+    inspectedOn: "2026-11-30",
+    alt: "A detail of an old icon on a gold ground: the empress in a tall jewelled crown and a red robe with a jewelled collar, her name written in Greek above her.",
+    work: "The Triumph of Orthodoxy, the British Museum: a detail, the empress Theodora to the waist, with her name. A crop of the History picture triumph-of-orthodoxy.v1.jpg (docs/licensing/HISTORY_MEDIA.md)",
+    artist: "Anonymous",
+    workDate: "Between 1375 and 1425",
+    source: "Wikimedia Commons, Triumph orthodoxy.jpg (PD-Art, PD-old-100-expired)",
+    license: "PD-Art",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Triumph_orthodoxy.jpg",
+  },
   "matrona-of-constantinople.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
