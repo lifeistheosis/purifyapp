@@ -47,6 +47,7 @@ import { OrdersTab } from "./tabs/OrdersTab";
 import { RevenueTab } from "./tabs/RevenueTab";
 import { AmbassadorsTab } from "./tabs/AmbassadorsTab";
 import { SustainabilityTab } from "./tabs/SustainabilityTab";
+import { BeforeLlcTab } from "./tabs/BeforeLlcTab";
 import { GoalsTab } from "./tabs/GoalsTab";
 import { CalendarTab } from "./tabs/CalendarTab";
 import { CatechismTab } from "./tabs/CatechismTab";
@@ -126,6 +127,7 @@ type OpsTabId =
   | "orders"
   | "revenue"
   | "costs"
+  | "before-llc"
   | "subscriptions"
   | "messages"
   | "users"
@@ -183,6 +185,7 @@ const COMPONENTS: Partial<Record<TabId, ComponentType>> = {
   orders: OrdersTab,
   revenue: RevenueTab,
   costs: SustainabilityTab,
+  "before-llc": BeforeLlcTab,
   subscriptions: SubscriptionsTab,
   users: ReadersTab,
   carts: LiveCartsTab,
