@@ -425,46 +425,79 @@ html.is-native .now-playing-lift {
  padding-bottom: 0;
 }
 
-/* The card and its pill are one surface. Drawing in, it narrows to the
-   pill's own width (measured into --mini-player-pill-w), lowers to its
-   height and rounds to its ends, while the card's face fades out and the
-   pill's fades in after it; coming back, the other way. A face not shown
-   is hidden once it has faded, so neither a tap nor a key reaches it.
-   Solid, with no blur, for the reason the component gives; the sheen is
-   the palette's own (--panel-sheen), so Parchment and True black keep
-   theirs. */
+/* The card and its pill are one surface to the eye. Drawing in, the card's
+   ground shrinks onto the pill's own (the pill's width over the card's,
+   measured into --mini-player-sx; 2.5rem over 3.5rem tall), while the card's
+   face goes with it and fades out, and the pill, on its own ground, fades in
+   over it as the two meet; coming back, the other way.
+
+   Only transform and opacity move (his word, 2026-11-30: "the animation from
+   this turning into this is low fps"). The surface used to narrow by its
+   width, height and corner, which the page's main thread lays out and paints
+   again on every frame, the soft shadow with it, and that thread is busiest
+   just then, on the scroll that draws it in. Transform and opacity are drawn
+   by the screen's compositor on its own, on time whatever the page is doing.
+   The box itself has no ground and takes the pill's height at once, unseen,
+   so what stands at the foot of the screen is right from the first frame;
+   the ground and the card are held to its foot at the card's own height, so
+   nothing in them moves when it does.
+
+   A face not shown is hidden once it has faded, so neither a tap nor a key
+   reaches it. Solid, with no blur, for the reason the component gives; the
+   sheen is the palette's own (--panel-sheen), so Parchment and True black
+   keep theirs. */
 .mini-player {
  width: 100%;
  height: 3.5rem;
- border-radius: 14px;
- background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
- transition:
-  width var(--reader-back-duration) var(--ease-house),
-  height var(--reader-back-duration) var(--ease-house),
-  border-radius var(--reader-back-duration) var(--ease-house);
 }
 [data-mini-player][data-drawn] .mini-player {
- width: var(--mini-player-pill-w, 9rem);
  height: 2.5rem;
- border-radius: 1.25rem;
+}
+.mini-player-ground,
+.mini-player-pill {
+ background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
+}
+.mini-player-ground {
+ height: 3.5rem;
+ border-radius: 14px;
+ pointer-events: none;
+}
+.mini-player-ground,
+.mini-player-card {
+ transform-origin: 50% 100%;
+ will-change: transform, opacity;
+}
+[data-mini-player][data-drawn] .mini-player-ground,
+[data-mini-player][data-drawn] .mini-player-card {
+ transform: scale(var(--mini-player-sx, 0.32), 0.7143);
+}
+.mini-player-ground {
+ opacity: 1;
+ transition:
+  transform var(--reader-back-duration) var(--ease-house),
+  opacity 120ms var(--ease-house);
 }
 /* Drawing in at the reader's bars' pace (his word, 2026-11-09: the whole
-   bottom slower, one pace for all that moves on that scroll): it narrows
-   over --reader-away-duration on the even curve, the card's face going over
-   the first part and the pill's coming over the rest; it comes back at
-   --reader-back-duration (above). */
-[data-mini-player][data-drawn] .mini-player {
+   bottom slower, one pace for all that moves on that scroll): the ground
+   shrinks over --reader-away-duration on the even curve, and the pill comes
+   in over it while it is still a little larger than the pill, so its corners,
+   squared by the shrinking, are never seen at the pill's ends; it comes back
+   at --reader-back-duration (above), from under the pill as it goes. */
+[data-mini-player][data-drawn] .mini-player-ground {
+ opacity: 0;
  transition:
-  width var(--reader-away-duration) var(--reader-away-ease),
-  height var(--reader-away-duration) var(--reader-away-ease),
-  border-radius var(--reader-away-duration) var(--reader-away-ease);
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  opacity 180ms var(--reader-away-ease) calc(var(--reader-away-duration) - 260ms);
 }
 .mini-player-card,
 [data-mini-player][data-drawn] .mini-player-pill {
  opacity: 1;
  visibility: visible;
  pointer-events: auto;
+}
+.mini-player-card {
  transition:
+  transform var(--reader-back-duration) var(--ease-house),
   opacity var(--duration-fast) var(--ease-house) 120ms,
   visibility 0s;
 }
@@ -473,22 +506,25 @@ html.is-native .now-playing-lift {
  opacity: 0;
  visibility: hidden;
  pointer-events: none;
+}
+.mini-player-pill {
  transition:
   opacity var(--duration-fast) var(--ease-house),
   visibility 0s linear var(--duration-fast);
 }
 [data-mini-player][data-drawn] .mini-player-card {
  transition:
-  opacity calc(var(--reader-away-duration) - 200ms) var(--reader-away-ease),
-  visibility 0s linear calc(var(--reader-away-duration) - 200ms);
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  opacity calc(var(--reader-away-duration) - 320ms) var(--reader-away-ease),
+  visibility 0s linear calc(var(--reader-away-duration) - 320ms);
 }
 [data-mini-player][data-drawn] .mini-player-pill {
  transition:
-  opacity calc(var(--reader-away-duration) - 200ms) var(--reader-away-ease) 200ms,
+  opacity calc(var(--reader-away-duration) - 300ms) var(--reader-away-ease) 220ms,
   visibility 0s;
 }
-:where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player,
-:where([data-motion="reduce"]) .mini-player,
+:where([data-motion="reduce"]) .mini-player-ground,
+:where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player-ground,
 :where([data-motion="reduce"]) .mini-player-card,
 :where([data-motion="reduce"]) .mini-player-pill,
 :where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player-card,
@@ -1123,10 +1159,10 @@ html[data-keyboard="up"] :is([data-screen-edge="bottom"], .now-playing-lift, [da
    components/bible/ReaderDock.tsx). While anything is loaded in the player,
    the chapter's pill and the player are one card at the reader's foot, two
    rows, 112px. While the reader reads on, and in focus mode, it draws in to
-   a pill of 52px, the cover, Play and the time, as the mini player draws in
-   (.mini-player above): the surface narrows to the pill's measured width,
-   lowers and rounds to its ends, while the card's face fades out and the
-   pill's fades in. In the apps it comes down to the foot with the tab bar.
+   a pill of 52px, the cover, Play and the time: the surface narrows to the
+   pill's measured width, lowers and rounds to its ends, while the card's face
+   fades out and the pill's fades in. (The mini player above drew in this way
+   until 2026-11-30, when it moved to transform and opacity alone.) In the apps it comes down to the foot with the tab bar.
    The chapter goes to the top, between the plates, which stay while it
    plays. A control the keyboard is on keeps the card. */
 .reader-dock {

@@ -76,6 +76,7 @@ import { EVERYTHING, hostsEverything, playsOnPage, usePagePlayer } from "@/lib/p
 import { openNowPlaying, useNowPlayingSheet } from "@/lib/player/sheet";
 import { pause, play, unload, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { noteFootMoved, watchScrollAway } from "@/lib/ui/scrollAway";
+import { cn } from "@/lib/cn";
 
 export function NowPlayingBar() {
   const { t } = useTranslate();
@@ -308,17 +309,23 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
     [],
   );
 
-  // The pill's own width, which the surface draws in to. The name sets it,
-  // so a new title, a language or a font arriving can change it.
+  // The pill's own width over the card's, which the card's ground shrinks
+  // by as it draws in (a scale, which the compositor draws: app/globals.css).
+  // The name sets the pill's width and the window the card's, so a new title,
+  // a language, a font arriving or the window changing can change it.
   useLayoutEffect(() => {
     const surface = surfaceRef.current;
     const face = pillRef.current;
     if (!surface || !face) return;
-    const measure = () => surface.style.setProperty("--mini-player-pill-w", `${Math.ceil(face.getBoundingClientRect().width)}px`);
+    const measure = () => {
+      const card = surface.getBoundingClientRect().width;
+      if (card > 0) surface.style.setProperty("--mini-player-sx", (Math.ceil(face.getBoundingClientRect().width) / card).toFixed(4));
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(face);
+    observer.observe(surface);
     return () => observer.disconnect();
   }, []);
 
@@ -344,14 +351,15 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
       aria-hidden={under || undefined}
     >
       <div className="mx-auto max-w-md">
-        <div
-          ref={surfaceRef}
-          className="mini-player pointer-events-auto relative mx-auto bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]"
-        >
+        {/* The box, with no ground of its own: the card's ground, the card
+            and the pill on its own ground stand at its foot (app/globals.css,
+            "The card and its pill are one surface to the eye"). */}
+        <div ref={surfaceRef} className="mini-player relative mx-auto">
+          <div aria-hidden className={cn("mini-player-ground absolute inset-x-0 bottom-0", MINI_PLAYER_GROUND)} />
           <div
             inert={drawn}
             aria-hidden={drawn || undefined}
-            className="mini-player-card absolute inset-0 flex items-center gap-3 overflow-hidden rounded-[inherit] ps-2 pe-1.5"
+            className="mini-player-card absolute inset-x-0 bottom-0 flex h-14 items-center gap-3 overflow-hidden rounded-[14px] ps-2 pe-1.5"
           >
             {card}
           </div>
@@ -359,7 +367,7 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
             ref={pillRef}
             inert={!drawn}
             aria-hidden={!drawn || undefined}
-            className="mini-player-pill absolute bottom-0 left-1/2 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 px-1"
+            className={cn("mini-player-pill absolute bottom-0 left-1/2 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 rounded-[1.25rem] px-1", MINI_PLAYER_GROUND)}
           >
             {pill}
           </div>
@@ -368,6 +376,9 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
     </div>
   );
 }
+
+/** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
+const MINI_PLAYER_GROUND = "bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]";
 
 /** Whether the keyboard's focus is on one of the player's own controls. */
 function keyboardOn(shell: HTMLElement | null): boolean {

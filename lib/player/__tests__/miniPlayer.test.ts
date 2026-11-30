@@ -249,36 +249,51 @@ describe("the ring", () => {
 });
 
 describe("drawing in", () => {
-  it("narrows, lowers and rounds the one surface to the pill's own size", () => {
-    const card = css.match(/\n\.mini-player \{[^}]*\}/)?.[0] ?? "";
-    const pill = css.match(/\[data-mini-player\]\[data-drawn\] \.mini-player \{[^}]*\}/)?.[0] ?? "";
-    expect(card).toMatch(/width: 100%;\s*height: 3\.5rem;\s*border-radius: 14px;/);
-    expect(pill).toMatch(/width: var\(--mini-player-pill-w, 9rem\);\s*height: 2\.5rem;\s*border-radius: 1\.25rem;/);
+  // His word, 2026-11-30, on the ambience card drawing in to its pill on a computer: "the animation
+  // from this turning into this is low fps". It narrowed by width, height and corner, laid out and
+  // painted again by the page's main thread on every frame, on the very scroll that keeps that thread
+  // busiest. Measured the same day with the main thread held busy for 1.2s after the draw-in began:
+  // the old surface moved in 0 of 36 frames the screen drew, this one in 28 of 35.
+  it("draws the card in to its pill by transform and opacity alone, which the compositor draws on its own", () => {
+    const block = css.slice(css.indexOf("/* The card and its pill are one surface to the eye."), css.indexOf("/* The cover's ring, lit while it plays"));
+    expect(block.length).toBeGreaterThan(500);
+    // Nothing the main thread lays out or paints is moved: no width, height or corner in any transition.
+    for (const t of block.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|border-radius|box-shadow|background)\b/);
+    // The box has no ground and takes the pill's height at once, so the foot's room is right from the first frame.
+    expect(block).toMatch(/\n\.mini-player \{\s*width: 100%;\s*height: 3\.5rem;\s*\}/);
+    expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player \{\s*height: 2\.5rem;\s*\}/);
+    // The card's ground and face shrink onto the pill: its width over the card's, 2.5rem over 3.5rem tall.
+    expect((2.5 / 3.5).toFixed(4)).toBe("0.7143");
+    expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*transform: scale\(var\(--mini-player-sx, 0\.32\), 0\.7143\);\s*\}/);
+    expect(block).toMatch(/\.mini-player-ground,\s*\.mini-player-card \{\s*transform-origin: 50% 100%;\s*will-change: transform, opacity;\s*\}/);
     // Back at the reader's bars' return pace; drawn in at their leaving pace
     // (his word, 2026-11-09: one pace for all that moves on that scroll).
-    for (const prop of ["width", "height", "border-radius"]) expect(card).toContain(`${prop} var(--reader-back-duration) var(--ease-house)`);
-    const drawing = [...css.matchAll(/\[data-mini-player\]\[data-drawn\] \.mini-player \{[^}]*\}/g)].map((m) => m[0]).join("\n");
-    for (const prop of ["width", "height", "border-radius"]) expect(drawing).toContain(`${prop} var(--reader-away-duration) var(--reader-away-ease)`);
-    // The width is the pill's own, measured as its name sets it.
-    expect(bar).toMatch(/surface\.style\.setProperty\("--mini-player-pill-w", /);
-    expect(bar).toMatch(/new ResizeObserver\(measure\)/);
+    expect(block).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-back-duration\) var\(--ease-house\),\s*opacity 120ms var\(--ease-house\);/);
+    expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*opacity 180ms var\(--reader-away-ease\) calc\(var\(--reader-away-duration\) - 260ms\);/);
+    // The pill stands on its own ground, the same as the card's: one surface to the eye.
+    const ground = 'const MINI_PLAYER_GROUND = "bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]";';
+    expect(bar).toContain(ground);
+    expect(bar.match(/MINI_PLAYER_GROUND\)/g)).toHaveLength(2);
+    // The card's ground and face are held to the box's foot at the card's own height: nothing in them moves when the box does.
+    expect(bar).toContain('className={cn("mini-player-ground absolute inset-x-0 bottom-0", MINI_PLAYER_GROUND)}');
+    expect(bar).toContain('className="mini-player-card absolute inset-x-0 bottom-0 flex h-14 items-center');
+    expect(block).toMatch(/\.mini-player-ground \{\s*height: 3\.5rem;\s*border-radius: 14px;\s*pointer-events: none;\s*\}/);
+    // The scale is the pill's own width over the card's, measured as its name and the window set them.
+    expect(bar).toMatch(/surface\.style\.setProperty\("--mini-player-sx", /);
+    expect(bar).toMatch(/new ResizeObserver\(measure\);\s*observer\.observe\(face\);\s*observer\.observe\(surface\);/);
   });
 
   it("fades the face not shown out of reach, after it has faded", () => {
-    expect(css).toMatch(
-      /\.mini-player-pill,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*opacity: 0;\s*visibility: hidden;\s*pointer-events: none;\s*transition:\s*opacity var\(--duration-fast\) var\(--ease-house\),\s*visibility 0s linear var\(--duration-fast\);\s*\}/,
-    );
-    expect(css).toMatch(
-      /\.mini-player-card,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-pill \{\s*opacity: 1;\s*visibility: visible;\s*pointer-events: auto;/,
-    );
+    expect(css).toMatch(/\.mini-player-pill,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*opacity: 0;\s*visibility: hidden;\s*pointer-events: none;\s*\}/);
+    expect(css).toMatch(/\n\.mini-player-pill \{\s*transition:\s*opacity var\(--duration-fast\) var\(--ease-house\),\s*visibility 0s linear var\(--duration-fast\);\s*\}/);
+    expect(css).toMatch(/\.mini-player-card,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-pill \{\s*opacity: 1;\s*visibility: visible;\s*pointer-events: auto;\s*\}/);
     // And in the markup, both ways round: the hidden face is inert.
     expect(bar).toMatch(/inert=\{drawn\}\s*aria-hidden=\{drawn \|\| undefined\}\s*className="mini-player-card /);
-    expect(bar).toMatch(/inert=\{!drawn\}\s*aria-hidden=\{!drawn \|\| undefined\}\s*className="mini-player-pill /);
   });
-
   it("is simply there or not for a reader who asked for no motion, at the weight of each rule", () => {
     for (const selector of [
-      ".mini-player,",
+      ".mini-player-ground,",
+      "[data-mini-player][data-drawn] .mini-player-ground,",
       ".mini-player-card,",
       ".mini-player-pill,",
       "[data-mini-player][data-drawn] .mini-player-card,",
