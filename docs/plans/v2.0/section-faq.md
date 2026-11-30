@@ -1,0 +1,86 @@
+# Section FAQs, and the Church's calendars by jurisdiction
+
+A brief for the v2.0 development chat (session_01VuYTwc1qekL8Gg5GoJmqaf), written 2026-11-30 in the two-week goals chat (session_01VuYTwaU1wvNXTzsfDMk1iv) at his word. **Nothing is planned in detail and nothing is built.** Plan first, his yes, then work, and the cost is named before anything that costs.
+
+## His words (verbatim, 2026-11-30)
+
+"Actually, yeah. You should. If you can, add the other traditional calendars for the jurisdictions and their fasting rules. And yeah, just add that to the quick FAQ. If anything, you should add a FAQ to the yeah, you should add a FAQ to every section. So for example, add a FAQ to prayers, add a FAQ to saints, add a FAQ to discover. Not discover, but add a FAQ to the calendar, add a FAQ to the Bible. And honestly, I kind of want it as a pop-up, right? Like it's like a little info button, right? Maybe the I for the whole entire thing. However it is, and it explains the most asked questions, right? So for example, if it's on saints, right? How do we source the saints, right? How can we request saints? How is the work translated, etc. And then just explain that we use public domain. But then also do I was gonna say that we're open to, you know, if you own the work and you want us to use it, you can send it to us. Also the calendars, if you're gonna add the other jurisdictions and their fasting rules, incorporate that, and then also mention that in their FAQ and their little information tab. But like also we have to go over the design on where the button's gonna be for each section, especially for mobile also, so it's clean and it looks nice. Yeah, and also I've been working in the other chat, so if you can real quick, just connect to 2.0 development."
+
+## Why it came up
+
+A reader asked in Community (2026-11-29): "I'm a little confused on the calendar about the fast I thought it was fish only on Sunday and Saturday but that's what I heard. Can someone explain it".
+
+The calendar shows one usage for everyone. In the Nativity Fast, `fastingStatus` in `lib/calendar/orthodox.ts` (the block under "Nativity Fast") gives fish on every day but Wednesday and Friday until 19 December, then wine and oil on weekdays from 20 to 24 December, with fish on Saturday and Sunday throughout. Its own comment calls this "common Eastern Orthodox practice (Constantinople/Greek tradition)". Many parishes and monasteries keep fish on Saturday and Sunday only, which is what the reader had heard. Nothing on the calendar tells a reader that practice differs. `/faq` says it (`faq.fasting.q`), but a reader on the calendar never sees it.
+
+A reply was drafted for him to post (in plain words: both are real, Purify follows the common Greek parish practice, many keep the stricter rule, follow your priest). The "his yes" asked was whether the calendar should say this, and his answer is this brief.
+
+## What exists (read on the branch, 2026-11-30)
+
+- **The FAQ page:** `app/(app)/faq/page.tsx` and `components/faq/FaqList.tsx`. Each question has a key with its answer in all 21 languages (`lib/i18n/messages/`). It already has the calendar (`faq.calendar.q`, `ui.theDefaultIsTheNew`), the fast (`faq.fasting.q`, `ui.trustYourPriestTheFasting`), the prayer texts, and "Where are the Russian saints?" (`ui.theSaintsIndexLeansGreek`, which already says "write to us").
+- **The parts for the button and the pop-up:** `components/ui/icons/Info.tsx` and the shared bottom sheet `components/ui/Sheet.tsx`, which is mobile-only by convention (a computer uses a popover or sidebar unless the caller opts in with `desktop`).
+- **Jurisdictions on the calendar: scaffolding only.** `lib/calendar/matrix.ts` has two axes. The reckoning (New or Old) is live as the calendar's toggle. The tradition axis declares `ecumenical`, `moscow`, `constantinople`, `antiochian`, `serbian` and `rocor`, but only `ecumenical` ships. `fastingRulesRef` is declared and nothing reads it. See also `data/calendar/README.md`.
+- **A reader's jurisdiction is already asked elsewhere:** in the clergy steps of onboarding (`lib/onboarding/clergy.ts`, `components/onboarding/ClergySteps.tsx`) and in the parish finder (`lib/parishes/`). Check whether a reader's jurisdiction is already known, so the calendar can follow it without asking twice.
+- **The calendar is already being changed in this chat:** `docs/plans/v2.0/calendar.md` is the admin's own calendar, not the readers'. Keep the two apart.
+
+## What he asked
+
+1. **An info button on each section** that opens a short pop-up of that section's most-asked questions. He named Prayers, Saints, the Calendar and the Bible, and said "every section", but not Discover. The plan proposes the full list for his yes.
+2. **The Saints' questions, his examples:** how the saints are sourced; how to ask for a saint; how a work is translated; that we use the public domain; and that someone who owns a work and wants us to use it can send it to us.
+3. **The Church's other calendars by jurisdiction, with their fasting rules,** chosen by the reader and explained in the Calendar's pop-up and in `/faq` ("the quick FAQ").
+4. **Where the button stands on each section,** phone first, drawn for his yes before anything is built.
+
+## What binds it
+
+- **Content: `docs/editorial-standards.md`.**
+  - A jurisdiction's fasting rule comes from that jurisdiction's own published source (its typikon or its official calendar) and is cited in the data, rule by rule.
+  - The facts are restated in plain words. Text from a copyrighted calendar is never copied, and nothing is guessed.
+  - A jurisdiction whose rule cannot be sourced is not offered.
+  - Wording about the faith or practice goes to the clergy and editorial queue and then to his yes, never straight to ship.
+  - Check today's default against its own source first, before anything is built on it: the Nativity Fast's weekday fish, Monday as well, until 19 December.
+- **Every answer is true today** (the pre-build gate, rule 4). While there, read the existing `/faq` for lines older than the app. "Will there be akathists, audio, accounts, and cross-device sync?" and "Where are the Russian saints?" both read that way.
+- **The owners' line** ("if you own the work"):
+  - It is an invitation, never a promise to publish, and needs written permission.
+  - It joins the gate's named list of permissions awaited.
+  - Its wording is legal acceptance, so it is his to approve (a stop condition in AGENTS.md).
+- **Plus:** never promised to every reader. If a pop-up mentions Plus at all, it says truly what is free and what is Plus.
+- **Design: the rules in CLAUDE.md.**
+  - Drawn from the app's own parts (the `Info` icon, `Sheet`) and rendered from the native export.
+  - `checkMock` passes: five palettes, 44 px targets, no side stripe beside an answer, no sparkle, no rays, no em dashes, Arabic mirrored.
+  - Phone first (360 to 412 px), and no parchment in the drawing.
+  - Each thing once: the pop-up does not repeat what its page already shows, and it ends with a way to the full `/faq`.
+  - No floating pill and no floating action button.
+  - The pop-up opens in the house's motion, and reduced motion stays still.
+  - Every choice in the drawing carries its reason, for his yes or no.
+- **Languages:** 21.
+  - Existing keys come first: `/faq`'s answers can serve the pop-ups.
+  - New answers are written in English first, for his yes.
+  - The translations are priced before they run.
+- **Where it ships:** with 2.0, nothing to main. Add it to `docs/plans/v2.0/SCOPE.md` under its right letter, with its cost.
+
+## The order of work (proposed)
+
+1. **The plan, in this file, for his yes, with its cost:**
+   - the sections that get a button;
+   - each pop-up's questions, in plain English;
+   - where the button stands on each section, on a phone and on a computer;
+   - the jurisdictions offered first, each with its source.
+2. **The drawings:** the button's place on each section and one pop-up, from the native export, `checkMock` passing, each choice justified. His yes.
+3. **The pop-ups and the `/faq` additions,** in English first.
+4. **The calendars by jurisdiction:**
+   - each rule as data, with its source;
+   - the reader's choice (in the calendar, or once for the whole app: his call);
+   - `fastingStatus` reading the matrix's rule;
+   - tests that hold each rule to its cited source on known days (for example a Tuesday of the Nativity Fast under each tradition).
+5. **The translations,** priced first.
+6. **The fix checklist** (`docs/OPERATIONS.md`) and the gate's probes.
+
+## For him to answer (one or two at a time)
+
+1. Which sections get a button beyond Prayers, Saints, the Calendar and the Bible.
+2. Which jurisdictions come first.
+3. Does a reader choose a tradition in the calendar alone, or once for the whole app?
+4. The owners' line, in its final words.
+
+## Cost
+
+Not yet measured. The plan and the drawings come first and are priced before they start. The jurisdictions' sources are the larger part (reading each jurisdiction's own rule), so they are priced on their own.
