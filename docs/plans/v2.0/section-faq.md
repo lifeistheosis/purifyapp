@@ -84,3 +84,61 @@ A reply was drafted for him to post (in plain words: both are real, Purify follo
 ## Cost
 
 Not yet measured. The plan and the drawings come first and are priced before they start. The jurisdictions' sources are the larger part (reading each jurisdiction's own rule), so they are priced on their own.
+
+## The plan (2026-11-30, his "Write the plan, do that"; for his yes)
+
+### 1. The sections that get the "i"
+
+Prayers, Saints, the Calendar (with the Fast), the Bible, Councils, Theology (with Apologetics, Heresies and Topics), History, Chants, Today's Catechism, Community and the Shop (EIKON). **Not** Discover (his word), not Today (it is the day, not a section), and not Settings or the account, which carry their own help.
+
+### 2. What each pop-up asks
+
+Three to five questions a section, each opening its answer in place, and a last row, **All questions**, to `/faq`. Each thing once: a pop-up never repeats what its page already shows. Answers come from `/faq`'s keys where they exist, and the rest are written in English at step 3, true today (gate rule 4).
+
+- **Saints** (his five): Where do the saints' lives come from? Can I ask for a saint? How are the works translated? Why only the public domain? I own a work: can Purify carry it? The answers say what the editorial standards say: public-domain sources, cited; the Fathers' works only in public-domain English, word for word, never translated by us (`docs/editorial-standards.md`); a saint asked for is read and added when a public-domain source is found (`ui.theSaintsIndexLeansGreek` already says "write to us").
+- **Calendar:** Which calendar does Purify follow, and can I switch? (`faq.calendar.q`) Why is the fast here different from my parish? (new: practice differs; Purify follows the common Greek parish usage; many keep fish on Saturday and Sunday alone; follow your priest; through the clergy queue). Can I choose my Church's calendar? (said only once it can). Why do the saints of the day differ between Churches?
+- **Bible:** Which Bible do you use, and why? (`faq.bible.q`) Why the King James for the New Testament? (`faq.kingJames.q`) Why Nestle 1904 for the Greek? (`faq.nestle.q`) Where does the commentary come from? Can I listen?
+- **Prayers:** Where do the prayers come from? (`faq.prayerTexts.q`) Can I pray with others? Why is a prayer shorter here than in my prayer book? (the public-domain printing, as the Akathist's note says).
+- **Councils, Theology, History, Chants, Catechism, Community, Shop:** two or three each (where the words come from, who wrote what is not a source, what waits for a priest's review, how to tell us of a mistake), listed at step 3 for his yes.
+
+### 3. Where the button stands (drawn for his yes before anything is built)
+
+- **One place everywhere:** the trailing end of the section's title row, top right on a phone and on the left in Arabic and Urdu, which mirror. The `Info` glyph (`components/ui/icons/Info.tsx`) at 20 px in a 44 px target, in the page's own ink.
+- Sections with the shared top bar (the Calendar, Councils, Theology, History and the rest) put it in the bar's `trailing` slot; the tabs with their own header (Prayers, Saints, the Bible) put it beside their title.
+- **The pop-up** is the shared sheet (`components/ui/Sheet.tsx`): from the bottom on a phone, and with its `desktop` opt-in a centred panel on a computer. It opens in the house's motion; reduced motion stays still.
+- Not a floating button, not a pill, no side stripe beside an answer (his rules).
+
+### 4. The calendars by jurisdiction
+
+- **First, before anything is built on it:** today's default is checked against its own source (the Greek Archdiocese's published fasting guidance), above all the Nativity Fast's weekday fish to 19 December (`lib/calendar/orthodox.ts`, "Nativity Fast").
+- **Proposed first:** Greek (Constantinople), Russian (Moscow, and ROCOR on the Old calendar), Antiochian and Serbian: the traditions the code already names (`lib/calendar/matrix.ts`). The OCA is not among them; adding it is one more value in the tradition check, a small SQL change for his sign-off.
+- **Each rule** from that Church's own published source, cited rule by rule in `data/calendar/fasting-<tradition>.json`, restated in plain words and never copied. A tradition whose rule cannot be sourced is not offered.
+- **The reader's choice:** in the Calendar, beside the New and Old switch, saved on the account in `profiles.calendar_tradition` (already in production, so no SQL for the six named) and on the device when signed out. `fastingStatus` reads the chosen rule. Tests hold each rule to its source on known days (a Tuesday of the Nativity Fast under each).
+- **Wording** through the clergy queue, then his yes.
+
+### 5. The owners' line (a draft; his words to approve, since it is a legal invitation)
+
+> Do you hold the rights to an Orthodox work and want readers to have it? Write to us. We read every offer, and we publish only with written permission.
+
+It joins the gate's list of permissions awaited, and it promises nothing beyond reading.
+
+### 6. The cost, and what goes in 2.0
+
+| Step | Cost |
+|---|---|
+| The drawings: the button on each section and one pop-up, from the export, `checkMock` passing, each choice justified | about $10 to $15 |
+| The pop-ups and the `/faq` additions, in English | about $10 to $15 |
+| The translations, 21 languages | about $10 to $20 |
+| The calendars by jurisdiction: reading four Churches' sources | about $15 to $30 |
+| The calendars by jurisdiction: the data, the choice, the tests | about $15 to $25 |
+| **In all** | **about $60 to $105** |
+
+**Recommended:** the pop-ups in 2.0 (about $30 to $50). They answer the reader now, and the Calendar's says plainly that practice differs, which is the question that started this. The calendars by jurisdiction go in 2.0 only if their sources and the clergy review are done by about 7 December; the review's timing is not ours, so otherwise 2.1. His call (SCOPE C18 and D7).
+
+### For him, one or two at a time
+
+1. The sections in part 1: yes, or which to change?
+2. The first jurisdictions: Greek, Russian, Antiochian, Serbian, and the OCA as well (one small SQL change)?
+3. A tradition chosen in the Calendar (recommended), or once for the whole app?
+4. The owners' line, in its final words.
+5. The calendars by jurisdiction in 2.0 or 2.1.
