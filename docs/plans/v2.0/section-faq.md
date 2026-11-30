@@ -145,6 +145,18 @@ It joins the gate's list of permissions awaited, and it promises nothing beyond 
 
 Next: the drawings (the button on each section and one pop-up, about $10 to $15), for his yes before the build.
 
+### The drawings (2026-11-30, in progress, for his yes)
+
+Drawn by `docs/plans/v2.0/section-faq/draw.mjs` on the native export at phone size: the eleven sections' own screens with the proposed button placed, and the Calendar's pop-up. Nothing is built. Each button is a copy of the control beside it (its classes, so its size, ink and 44 px target) holding the Info glyph's own drawing; the pop-up is `components/ui/Sheet.tsx`'s own markup. Each placed screen is held to `checkMock` (contrast on the five palettes, targets, glyphs, palette tokens, stripes, mirroring, rays, sparkle, em dashes). Checked so far, all passing: Prayers, the Saints, the Calendar and its pop-up, and the Bible. The other seven are still being drawn; the picture for him follows when they are done.
+
+Each choice, and why:
+
+1. **Where:** at the right end of the section's top row, in Arabic and Urdu at the left (logical sides, so it mirrors), the one place a reader looks for a page's own actions, the same on every section so it is learnt once. On the shared bar (the Calendar, Councils, Theology, History) it comes after search; on the plain back bar (the Saints, Chants, Catechism, Community, the Shop) it stands alone at the end.
+2. **Prayers and the Bible:** their header already holds Plus, search and the bell, so a fourth round button there would crowd the row. The "i" stands just after the title instead, where it reads as "about Prayers".
+3. **The look:** the Info glyph (a ring with the letter's stem and dot, drawn in the hand of the bell and the back arrow), 20 px in a 44 px target, in the bar's own ink. Not a pill, not a floating button, no stripe (his rules).
+4. **The pop-up:** the app's shared sheet, up from the bottom on a phone (on a computer its centred panel). Three questions, each answer opening in place, and **All questions** to `/faq`. The drawn one is the Calendar's, the question that started this: its fasting answer is the FAQ's own words ("Trust your priest ..."), and a reader learns that practice differs without leaving the calendar.
+5. **What it does for the reader:** the answer where the question comes up, in one tap, and back to the page with one more.
+
 ### For him, one or two at a time (answered above)
 
 1. The sections in part 1: yes, or which to change?
