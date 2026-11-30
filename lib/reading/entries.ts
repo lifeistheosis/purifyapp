@@ -1333,6 +1333,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   // St. John of Damascus's works (December's push 2), whole, in Mary H. Allies's English (1898).
   "john-of-damascus/on-holy-images": { by: "john-of-damascus", form: "treatise", scope: "complete", themes: [], review: R },
   "john-of-damascus/sermons-on-the-dormition": { by: "john-of-damascus", form: "homilies", scope: "complete", themes: [], review: R },
+  "john-of-damascus/disputation-between-a-saracen-and-a-christian": { by: "john-of-damascus", form: "treatise", scope: "complete", themes: [], review: R },
   // St. Ambrose's works (December's push 2), whole, from NPNF II 10.
   "ambrose-of-milan/on-the-duties-of-the-clergy": { by: "ambrose-of-milan", form: "treatise", scope: "complete", themes: [], review: R },
   "ambrose-of-milan/on-the-holy-spirit": { by: "ambrose-of-milan", form: "treatise", scope: "complete", themes: [], review: R },

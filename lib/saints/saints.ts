@@ -1170,6 +1170,16 @@ export const SAINTS: Saint[] = [
  "His three sermons for the feast of the falling asleep of the Mother of God, which the 1898 English calls the Assumption. In the public-domain English of 1898.",
  topics: ["Theotokos", "Feasts"],
  },
+ // 2.0, the owner's word of 2026-11-30: "add ... Disputation Between a Saracen and a Christian".
+ {
+ slug: "disputation-between-a-saracen-and-a-christian",
+ title: "Disputation Between a Saracen and a Christian",
+ subtitle: "A Christian's answers to a Muslim's questions",
+ year: "8th century",
+ blurb:
+ "How a Christian should answer a Muslim's questions on the Word of God, the Incarnation and free will, from a Father who served at the caliph's court. Saracen was the name the Christians of his time gave the Arab Muslims. It has come down under his name; some scholars hold that Theodore Abu Qurrah wrote it down from his teaching. In the public-domain English of 1935.",
+ topics: ["Apologetics", "Islam", "Incarnation", "Free Will"],
+ },
  ],
  },
  {
