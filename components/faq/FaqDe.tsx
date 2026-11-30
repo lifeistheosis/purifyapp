@@ -2,6 +2,7 @@ import { T } from "@/components/i18n/T";
 import { SUPPORT_EMAIL } from "@/lib/legal/entity";
 
 import { FaqList, type QA } from "./FaqList";
+import { FROM_SECTIONS } from "./fromSections";
 
 /**
  * The FAQ in German (1.9, the reader's language in the apps): its own file,
@@ -158,7 +159,7 @@ const QUESTIONS_DE: QA[] = [
 export function FaqDe() {
  return (
  <FaqList
- questions={QUESTIONS_DE}
+ questions={[...QUESTIONS_DE, ...FROM_SECTIONS]}
  eyebrow="Häufige Fragen"
  h1="Ehrliche Antworten auf häufige Fragen."
  lead="Ehrliche Antworten. Die erste ist offen; tippe auf jede andere, um sie zu öffnen."
