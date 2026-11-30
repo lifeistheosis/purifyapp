@@ -27,6 +27,20 @@ Status: plan only. Nothing is built until his yes on this page, the drawing, the
 8. **The terms:** what "for life" means (for as long as Purify offers Purify Plus), one account, not transferable, refunds as the web refund rule says. His words to accept; a lawyer's read is optional.
 9. **Stripe Tax** on or off: his call, as for the gift.
 
+## The upgrade credit (his word, 2026-11-30)
+
+His words: "an automatic discounted system ... When you buy the $10 subscription, the $20 subscription on its first month will go $10 instead of $20 ... So it won't go past $10 subtraction. So the same logic is applied to the $299", then "Some of the numbers is wrong in that, but you get the point."
+
+A member who pays for a plan has that plan's price taken off their first payment for a higher one, once. To keep the prices whole, the credit is the plan's monthly price rounded to the dollar:
+
+| You have | You buy | You pay |
+|---|---|---|
+| Plus ($9.99 a month) | Pro, the first month | $9.99, then $19.99 |
+| Plus | Plus for life ($299) | $289 |
+| Pro ($19.99 a month) | Plus for life ($299) | $279 |
+
+Recommended with it, his to change: not on top of the founders' $249; a yearly member gets the same monthly credit; on the website first (the stores credit unused time themselves when a member upgrades in the app). To check at the build: that the web billing can take a one-time discount for Plus to Pro; if not, that one goes through Stripe directly. The server works out the credit from the member's entitlement; the page never sends it.
+
 ## When
 
 Website only, so it can go live before 2.0, with the gift of Plus, for the Christmas window (about 10 December). The stores follow with 2.0 or after.
