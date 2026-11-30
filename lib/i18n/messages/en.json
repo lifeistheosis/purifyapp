@@ -5066,6 +5066,7 @@
   "learn.setHeld": "{n} of {total} begun",
   "learn.setPlace": "{set}, {n} of {total}",
   "learn.setPlaceOnly": "{n} of {total}",
+  "learn.setKnown": "Every line, known by heart.",
   "ambience.title": "Ambience",
   "ambience.rain": "Rain",
   "ambience.birds": "Morning birds",

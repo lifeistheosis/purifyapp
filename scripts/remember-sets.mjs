@@ -242,9 +242,52 @@ const sets = [
 sets[0].page = "/theology/creed";
 sets[1].page = "/councils";
 
+// Our own words in the sets (the titles, the lines under them, which words are blanked, the Creed in
+// twelve articles, the names on the councils' lines) are framing, and wait for a priest
+// (docs/editorial-standards.md, the clergy queue). Marked as the chants are, so a reviewer finds them.
+const review = { status: "awaiting-clergy-review", packet: "docs/editorial/learn-sets-review.md" };
 const out = path.join(ROOT, "data/remember/sets.json");
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, `${JSON.stringify({ sets }, null, 2)}\n`);
+fs.writeFileSync(out, `${JSON.stringify({ review, sets }, null, 2)}\n`);
+
+// The packet a priest reads: every set and every line, the blanked words in brackets, and where each
+// line stands. Written from the same data, so it is always what the app shows.
+const blanked = (text, named) => {
+  const words = text.split(/(\s+)/);
+  let from = 0;
+  for (const n of named) {
+    for (let i = from; i < words.length; i++) {
+      const core = words[i].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "");
+      if (core.toLowerCase() === n.toLowerCase()) {
+        words[i] = words[i].replace(core, `[${core}]`);
+        from = i + 1;
+        break;
+      }
+    }
+  }
+  return words.join("");
+};
+const packet = [
+  "# Learn by heart, by topic: the sets, for a priest's reading",
+  "",
+  "Written by `scripts/remember-sets.mjs` from `data/remember/sets.json`; do not edit by hand. The plan and the owner's words: `docs/plans/v2.0/learn-sets.md`.",
+  "",
+  "Every line below is the words of a text the app carries, word for word (held by `lib/remember/__tests__/sets.test.ts`). What is ours, and what is asked of a reviewer: each set's title and the line under it; the words left blank, in brackets, which a reader is asked to say; the Creed in twelve articles; and the name on each council's line.",
+  "",
+  ...sets.flatMap((set) => [
+    `## ${set.title}`,
+    "",
+    `*${set.line}*`,
+    "",
+    ...set.lines.flatMap((l, i) => [
+      `${i + 1}. ${blanked(l.text, l.blanks)}`,
+      `   ${[l.by === l.cite.work ? "" : l.by, [l.cite.work, l.cite.place].filter(Boolean).join(", "), l.cite.edition].filter(Boolean).join(". ")}. (${l.blanks.length ? "the set names its blanks" : "blanks by the card's own rule: the longer words"})`,
+      "",
+    ]),
+  ]),
+].join("\n");
+fs.mkdirSync(path.join(ROOT, "docs/editorial"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "docs/editorial/learn-sets-review.md"), packet);
 for (const s of sets) console.log(`${s.id}: ${s.lines.length} lines`);
 console.log(`total: ${sets.reduce((n, s) => n + s.lines.length, 0)}`);
 if (skipped.length) console.log(`left out:\n  ${skipped.join("\n  ")}`);

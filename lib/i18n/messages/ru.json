@@ -5188,6 +5188,7 @@
   "learn.setHeld": "Начато: {n} из {total}",
   "learn.setPlace": "{set}, {n} из {total}",
   "learn.setPlaceOnly": "{n} из {total}",
+  "learn.setKnown": "Каждая строка выучена наизусть.",
   "ambience.title": "Фоновый звук",
   "ambience.rain": "Дождь",
   "ambience.birds": "Утренние птицы",

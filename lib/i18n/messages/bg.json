@@ -5030,6 +5030,7 @@
   "learn.setHeld": "Започнати {n} от {total}",
   "learn.setPlace": "{set}, {n} от {total}",
   "learn.setPlaceOnly": "{n} от {total}",
+  "learn.setKnown": "Всеки ред, научен наизуст.",
   "ambience.title": "Звуков фон",
   "ambience.rain": "Дъжд",
   "ambience.birds": "Утринни птици",

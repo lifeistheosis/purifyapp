@@ -5190,6 +5190,7 @@
   "learn.setHeld": "Rozpoczęte: {n} z {total}",
   "learn.setPlace": "{set}, {n} z {total}",
   "learn.setPlaceOnly": "{n} z {total}",
+  "learn.setKnown": "Każda linijka, znana na pamięć.",
   "ambience.title": "Tło dźwiękowe",
   "ambience.rain": "Deszcz",
   "ambience.birds": "Poranne ptaki",

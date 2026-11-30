@@ -20,6 +20,7 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - **"Discover on a computer shows every place in the library with its picture, as the app does."** The pills and icon cards gave way to the phone's doors, side by side (his word, 2026-11-28: "push out the discover redesign update"). `66b50939`. Website only: on the main web from `c3ae34f2` (2026-11-28, his word: "make the ui desk top changes public"; the way back is `1aea88f7`), cut from main with Silver Night's tiles left out, since main has none.
 - **"On the website's front page, the verse stands on white."** Nahum 1:7 on the palette's own white, where it stood on black (his word, 2026-11-28: "make this places background white rather than black"). `1c3ed590`. Website only: on the main web from `23d85812`, in the same push.
+- **Learn by heart, by topic: sets** (his word, 2026-11-29: "there should be presets so the system's more clear on what it shows"; "sure plus"; "yes to all"). The Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each line a carried text's own words, with a finish when a set is known. In Plus. **Built and switched off** until a priest reads it or he releases it marked (`docs/plans/v2.0/learn-sets.md`, clergy queue item 33): not for the patch notes until it is on.
 
 ## Shop
 

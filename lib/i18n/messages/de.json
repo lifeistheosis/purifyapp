@@ -5030,6 +5030,7 @@
   "learn.setHeld": "{n} von {total} begonnen",
   "learn.setPlace": "{set}, {n} von {total}",
   "learn.setPlaceOnly": "{n} von {total}",
+  "learn.setKnown": "Jede Zeile, auswendig gelernt.",
   "ambience.title": "Klangkulisse",
   "ambience.rain": "Regen",
   "ambience.birds": "Morgenvögel",

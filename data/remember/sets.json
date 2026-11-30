@@ -1,4 +1,8 @@
 {
+  "review": {
+    "status": "awaiting-clergy-review",
+    "packet": "docs/editorial/learn-sets-review.md"
+  },
   "sets": [
     {
       "id": "creed",

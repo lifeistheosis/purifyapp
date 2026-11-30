@@ -18,13 +18,14 @@
 import data from "@/data/remember/sets.json";
 
 import { isGone, type KeptItem, type LearnQuote, type QuotePlace } from "./items";
+import { dayOf, INTERVALS, keepItem, rememberStore, type Entry } from "./schedule";
 
 export const SETS_LIVE = process.env.NEXT_PUBLIC_LEARN_SETS === "1";
 
 export type SetLine = { key: string; text: string; by: string; cite: QuotePlace; blanks: string[] };
 export type LearnSet = { id: string; title: string; line: string; page?: string; lines: SetLine[] };
 
-type Stored = { sets: (Omit<LearnSet, "lines"> & { lines: (SetLine & { from: string })[] })[] };
+type Stored = { review: { status: string; packet: string }; sets: (Omit<LearnSet, "lines"> & { lines: (SetLine & { from: string })[] })[] };
 
 export const LEARN_SETS: readonly LearnSet[] = (data as Stored).sets.map((s) => ({
   id: s.id,
@@ -74,4 +75,43 @@ export function nextLine(set: LearnSet, items: Readonly<Record<string, KeptItem>
 /** Whether a council's document gives the Seven Councils' set a line: its page then offers the set. */
 export function councilGivesLine(council: string, document: string): boolean {
   return setById("councils")?.lines.some((l) => l.cite.href.startsWith(`/councils/${council}/${document}#`) || l.cite.href === `/councils/${council}/${document}`) ?? false;
+}
+
+/** The box past the last: a line there is known (lib/remember/schedule.ts, answer). */
+const KNOWN_BOX = INTERVALS.length + 1;
+
+/** Whether every line of a set is known by heart: each taken up, and past the fifth box. */
+export function setKnown(set: LearnSet, entries: Readonly<Record<string, Entry>>): boolean {
+  return set.lines.every((l) => (entries[l.key]?.box ?? 0) >= KNOWN_BOX);
+}
+
+/**
+ * The set's next line, on a day it has room (his yes of 2026-11-30): while a reader is learning a
+ * line of a set, its next line is taken up on a day when nothing of the set is due, the newest line
+ * has been answered, and today's card has not been answered yet. The card asks one thing a day, so
+ * a line due again comes first and a new one waits for a free day: early on a new line comes every
+ * other day or so, later as the reviews allow. Taken up, it is chosen, so it is asked first.
+ * Nothing new is stored: the day a line was taken up is its addedAt. Returns the line taken up.
+ */
+export function nextLineDue(
+  store: { items: Readonly<Record<string, KeptItem>>; entries: Readonly<Record<string, Entry>>; chosen?: { key: string }; answeredOn?: string },
+  today: string,
+): SetLine | null {
+  if (store.answeredOn === today) return null;
+  const hit = store.chosen?.key ? setOfKey(store.chosen.key) : null;
+  if (!hit) return null;
+  const held = heldLines(hit.set, store.items);
+  if (!held.length) return null;
+  // A line not answered yet, or due again, has the day.
+  if (held.some((l) => !store.entries[l.key] || store.entries[l.key].due <= today)) return null;
+  const newest = held.reduce((a, b) => ((store.items[b.key] as LearnQuote).addedAt > (store.items[a.key] as LearnQuote).addedAt ? b : a));
+  if (dayOf(new Date((store.items[newest.key] as LearnQuote).addedAt)) >= today) return null;
+  return nextLine(hit.set, store.items);
+}
+
+/** Takes up the set's next line when today has room for it (nextLineDue). */
+export function advanceSet(today: string): SetLine | null {
+  const line = nextLineDue(rememberStore(), today);
+  if (line) keepItem(setLineItem(line));
+  return line;
 }

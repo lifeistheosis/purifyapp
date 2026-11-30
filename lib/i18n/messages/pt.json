@@ -5035,6 +5035,7 @@
   "learn.setHeld": "{n} de {total} começadas",
   "learn.setPlace": "{set}, {n} de {total}",
   "learn.setPlaceOnly": "{n} de {total}",
+  "learn.setKnown": "Cada linha, sabida de cor.",
   "ambience.title": "Ambiente",
   "ambience.rain": "Chuva",
   "ambience.birds": "Pássaros da manhã",

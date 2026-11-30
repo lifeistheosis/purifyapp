@@ -5035,6 +5035,7 @@
   "learn.setHeld": "{n} di {total} iniziate",
   "learn.setPlace": "{set}, {n} di {total}",
   "learn.setPlaceOnly": "{n} di {total}",
+  "learn.setKnown": "Ogni riga, imparata a memoria.",
   "ambience.title": "Atmosfera",
   "ambience.rain": "Pioggia",
   "ambience.birds": "Uccelli del mattino",

@@ -11,7 +11,8 @@ import data from "@/data/remember/sets.json";
 import { namedBlanks, stepWords } from "@/lib/remember/blanks";
 import { cleanItem, ITEMS_MAX, kindOfKey, QUOTE_MAX } from "@/lib/remember/items";
 import { hintWords } from "@/lib/remember/schedule";
-import { councilGivesLine, heldIn, LEARN_SETS, nextLine, setLineItem, setOfKey, SETS_LIVE } from "@/lib/remember/sets";
+import { councilGivesLine, heldIn, LEARN_SETS, nextLine, nextLineDue, setKnown, setLineItem, setOfKey, SETS_LIVE } from "@/lib/remember/sets";
+import { widgetVerse } from "@/lib/widget/remember";
 
 type Stored = { sets: { id: string; lines: { key: string; text: string; from: string; blanks: string[] }[] }[] };
 const stored = (data as Stored).sets;
@@ -97,5 +98,67 @@ describe("before his yes", () => {
     const sheet = readFileSync(join(process.cwd(), "components/learn/ChooseSheet.tsx"), "utf8");
     expect(sheet).toContain('...(SETS_LIVE ? [{ id: "set" as const, label: t("learn.set") }] : [])');
     expect(readFileSync(join(process.cwd(), "components/learn/LearnSetDoor.tsx"), "utf8")).toContain("if (!SETS_LIVE || !set) return null;");
+  });
+});
+
+// His "yes to all" of 2026-11-30: a new line on a day with room for it, and a finish when a set is known.
+describe("a set's next line", () => {
+  const creed = LEARN_SETS[0];
+  const day = (iso: string) => new Date(`${iso}T09:00:00`).getTime();
+  const one = setLineItem(creed.lines[0], day("2026-11-28"));
+  const base = { items: { [one.key]: one }, chosen: { key: one.key } };
+
+  it("comes on a day when nothing of the set is due and the newest line was answered", () => {
+    const entries = { [one.key]: { box: 2, due: "2026-12-02" } };
+    expect(nextLineDue({ ...base, entries }, "2026-11-30")?.key).toBe("q:screed02");
+  });
+
+  it("waits while a line is new or due again, since the card asks one thing a day", () => {
+    expect(nextLineDue({ ...base, entries: {} }, "2026-11-30")).toBeNull();
+    expect(nextLineDue({ ...base, entries: { [one.key]: { box: 1, due: "2026-11-30" } } }, "2026-11-30")).toBeNull();
+  });
+
+  it("waits once today's card is answered, and never comes twice in a day", () => {
+    const entries = { [one.key]: { box: 2, due: "2026-12-02" } };
+    expect(nextLineDue({ ...base, entries, answeredOn: "2026-11-30" }, "2026-11-30")).toBeNull();
+    const today = setLineItem(creed.lines[0], day("2026-11-30"));
+    expect(nextLineDue({ items: { [today.key]: today }, chosen: { key: today.key }, entries }, "2026-11-30")).toBeNull();
+  });
+
+  it("is only for a reader learning a line of a set, and stops at the set's end", () => {
+    const entries = { [one.key]: { box: 2, due: "2026-12-02" } };
+    expect(nextLineDue({ ...base, chosen: { key: "john/3/16" }, entries }, "2026-11-30")).toBeNull();
+    const all = Object.fromEntries(creed.lines.map((l) => [l.key, setLineItem(l, day("2026-11-01"))]));
+    const answered = Object.fromEntries(creed.lines.map((l) => [l.key, { box: 3, due: "2026-12-09" }]));
+    expect(nextLineDue({ items: all, chosen: { key: "q:screed12" }, entries: answered }, "2026-11-30")).toBeNull();
+  });
+});
+
+describe("a set known by heart", () => {
+  it("is every line past the fifth box, and not before", () => {
+    const creed = LEARN_SETS[0];
+    const known = Object.fromEntries(creed.lines.map((l) => [l.key, { box: 6, due: "2026-12-30" }]));
+    expect(setKnown(creed, known)).toBe(true);
+    expect(setKnown(creed, { ...known, "q:screed12": { box: 5, due: "2026-12-16" } })).toBe(false);
+    const missing = Object.fromEntries(Object.entries(known).filter(([k]) => k !== "q:screed07"));
+    expect(setKnown(creed, missing)).toBe(false);
+  });
+
+  it("is shown in the card's own frame, in the house's motion, and still when motion is off", () => {
+    const card = readFileSync(join(process.cwd(), "components/today/RememberCard.tsx"), "utf8");
+    expect(card).toContain("if (inSet && knew && !wasKnown && setKnown(inSet.set, rememberStore().entries)) setFinished(inSet.set.id);");
+    expect(card).toContain('<div data-set-finish="" role="status"');
+    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+    expect(css).toContain(".set-finish-title {\n animation: page-open-rise 520ms var(--ease-house) backwards;");
+    expect(css).toContain(':where([data-motion="reduce"]) .set-finish-line {\n animation: none;\n}');
+  });
+});
+
+describe("the widget", () => {
+  it("blanks the words a set names, as the card does", () => {
+    const article = LEARN_SETS[0].lines[1];
+    const written = widgetVerse(article.text, 1, article.blanks) ?? "";
+    expect(written).toContain("the _____________,");
+    expect(written).toContain("not ____;");
   });
 });

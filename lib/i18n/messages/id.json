@@ -5027,6 +5027,7 @@
   "learn.setHeld": "{n} dari {total} dimulai",
   "learn.setPlace": "{set}, {n} dari {total}",
   "learn.setPlaceOnly": "{n} dari {total}",
+  "learn.setKnown": "Setiap baris, sudah hafal.",
   "ambience.title": "Suasana",
   "ambience.rain": "Hujan",
   "ambience.birds": "Burung pagi",

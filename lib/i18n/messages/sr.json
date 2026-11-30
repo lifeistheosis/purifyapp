@@ -5112,6 +5112,7 @@
   "learn.setHeld": "Започето: {n} од {total}",
   "learn.setPlace": "{set}, {n} од {total}",
   "learn.setPlaceOnly": "{n} од {total}",
+  "learn.setKnown": "Сваки ред, научен напамет.",
   "ambience.title": "Звучна позадина",
   "ambience.rain": "Киша",
   "ambience.birds": "Јутарње птице",
