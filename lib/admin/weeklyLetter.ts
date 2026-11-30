@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readDayRows } from "@/lib/admin/dayCounts.server";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { adminEmails } from "@/lib/admin/access";
@@ -40,15 +42,14 @@ const sum = (rows: DayRow[], from: string, through: string, k: "visitors" | "vie
     return d >= from && d <= through;
   }).reduce((a, r) => a + (Number(r[k]) || 0), 0);
 
-/** Visitors, page views and accounts, both weeks, from the same function Traffic counts with. */
-async function readTraffic(admin: SupabaseClient, w: WeekWindow): Promise<Pick<WeekFigures, "visitors" | "views" | "signups">> {
+/**
+ * Visitors, page views and accounts, both weeks, from the server's one memory of
+ * days (lib/admin/dayCounts.server.ts): two whole weeks that are over, counted
+ * once and kept, not asked of the database again each Monday.
+ */
+async function readTraffic(w: WeekWindow): Promise<Pick<WeekFigures, "visitors" | "views" | "signups">> {
   try {
-    const { data, error } = await admin.rpc("analytics_daily_buckets", {
-      p_since: `${w.priorStart}T00:00:00.000Z`,
-      p_days: 14,
-    });
-    if (error || !Array.isArray(data)) return { visitors: null, views: null, signups: null };
-    const rows = data as DayRow[];
+    const rows: DayRow[] = await readDayRows(w.priorStart, 14);
     const pair = (k: "visitors" | "views" | "signups"): Pair => ({
       now: sum(rows, w.start, w.end, k),
       before: sum(rows, w.priorStart, w.priorEnd, k),
@@ -178,7 +179,7 @@ export async function readWaiting(admin: SupabaseClient): Promise<WeekFigures["w
 /** Every figure for the week, each read on its own. Exported for the tests. */
 export async function readWeek(admin: SupabaseClient, w: WeekWindow): Promise<WeekFigures> {
   const [traffic, shop, plus, locks, waiting] = await Promise.all([
-    readTraffic(admin, w),
+    readTraffic(w),
     readShop(admin, w).catch(() => null),
     readPlus(admin, w).catch(() => null),
     readLocks(admin, w).catch(() => null),

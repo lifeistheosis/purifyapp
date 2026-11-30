@@ -79,7 +79,14 @@ describe("the readers of the days", () => {
   const src = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
   it("share the server's one memory of days instead of asking the function themselves", () => {
-    for (const p of ["lib/admin/goals.server.ts", "app/api/owner/digest/route.ts", "app/api/admin/traffic/route.ts"]) {
+    for (const p of [
+      "lib/admin/goals.server.ts",
+      "app/api/owner/digest/route.ts",
+      "app/api/admin/traffic/route.ts",
+      // From 2026-11-30 the brief and the Monday letter too (docs/plans/v2.0/suggestions.md, item 23).
+      "lib/admin/briefFigures.ts",
+      "lib/admin/weeklyLetter.ts",
+    ]) {
       const s = src(p);
       expect(s, p).not.toContain('rpc("analytics_daily_buckets"');
       expect(s, p).toContain('from "@/lib/admin/dayCounts.server"');

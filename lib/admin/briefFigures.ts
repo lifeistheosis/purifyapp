@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readDayRows } from "@/lib/admin/dayCounts.server";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { testLines, type TestLine } from "@/lib/ab/briefLines";
@@ -65,22 +67,15 @@ const miss = (error: DbError | null | undefined): "not read" | "not kept yet" =>
 
 // ── Readers ────────────────────────────────────────────────────────────
 
-type DayRow = { day: string; visitors: number | string; views: number | string; signups: number | string };
-
-/** Visitors, page views and new accounts each day, from the function Traffic counts with. */
-async function readReaders(admin: SupabaseClient, span: BriefSpan): Promise<Got<Readers>> {
+/**
+ * Visitors, page views and new accounts each day, from the server's one memory
+ * of days (lib/admin/dayCounts.server.ts), as Traffic, Goals and the digest
+ * read them: the brief's days are all over, so once they are held they are
+ * not counted again (the Disk IO work, docs/plans/v2.0/disk-io.md).
+ */
+async function readReaders(span: BriefSpan): Promise<Got<Readers>> {
   try {
-    const { data, error } = await admin.rpc("analytics_daily_buckets", {
-      p_since: startIso(span.priorStart),
-      p_days: daysFrom(span.priorStart, span.end),
-    });
-    if (error || !Array.isArray(data)) return "not read";
-    const rows = (data as DayRow[]).map((r) => ({
-      day: String(r.day).slice(0, 10),
-      visitors: Number(r.visitors) || 0,
-      views: Number(r.views) || 0,
-      signups: Number(r.signups) || 0,
-    }));
+    const rows = await readDayRows(span.priorStart, daysFrom(span.priorStart, span.end));
     const between = (a: string, b: string) => rows.filter((r) => r.day >= a && r.day <= b);
     const sum = (list: typeof rows, k: "visitors" | "views" | "signups") => list.reduce((t, r) => t + r[k], 0);
     const now = between(span.start, span.end);
@@ -391,7 +386,7 @@ export async function readBriefFigures(admin: SupabaseClient, span: BriefSpan): 
   const plus = await readPlusFacts(admin, startIso(span.priorStart)).catch((): PlusRead => ({ state: "unavailable" }));
   const settle = <T>(p: Promise<Got<T>>): Promise<Got<T>> => p.catch((): Got<T> => "not read");
   const [readers, money, opened, community, misses, errors, context, week] = await Promise.all([
-    settle(readReaders(admin, span)),
+    settle(readReaders(span)),
     settle(readMoney(admin, span, plus)),
     settle(readOpened(admin, span)),
     settle(readCommunity(admin, span)),

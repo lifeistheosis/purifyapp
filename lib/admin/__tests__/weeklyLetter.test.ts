@@ -17,6 +17,14 @@ const state = vi.hoisted(() => ({
   rcRange: {} as Record<string, number>,
 }));
 
+// The two weeks come from the server's one memory of days (lib/admin/dayCounts.server.ts).
+vi.mock("@/lib/admin/dayCounts.server", () => ({
+  readDayRows: async () => {
+    if (state.bucketsFail) throw new Error("timeout");
+    return state.buckets;
+  },
+}));
+
 vi.mock("@/lib/email/ledger", () => ({
   sendEmailOnce: async (_admin: unknown, msg: Record<string, unknown>) => {
     state.sent.push(msg);

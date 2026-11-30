@@ -34,8 +34,9 @@ import { createTrafficSeries, type DayPoint } from "./trafficSeries";
  * first day is the oldest of the 28 it looks through for a change.
  *
  * The owner's brief and the weekly letter (lib/admin/briefFigures.ts,
- * lib/admin/weeklyLetter.ts) still ask the function themselves: once a day
- * and once a week, for a fortnight, which is not where the load came from.
+ * lib/admin/weeklyLetter.ts) read it too, from 2026-11-30: their days are all
+ * over, so a server that has counted them does not count them again. No
+ * reader asks the function itself any more.
  */
 
 type Row = { day: string; visitors: number | string; views: number | string; signups: number | string };

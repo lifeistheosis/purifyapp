@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { signedInUser } from "@/lib/community/social";
-import { readQuote } from "@/lib/premium/lifetimeServer";
+import { quoteFor } from "@/lib/premium/lifetime";
+import { lifetimeOpen, readQuote } from "@/lib/premium/lifetimeServer";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -14,6 +15,13 @@ export const dynamic = "force-dynamic";
  * prices and the places alone. Website only (lib/premium/lifetime.ts).
  */
 export async function GET(req: Request) {
+  // Closed: said at once, with no sign-in read and no database read. Every
+  // visit to the pricing page asks this.
+  if (!lifetimeOpen()) {
+    return NextResponse.json(quoteFor({ open: false, foundingLeft: 0, credit: null, owned: false, foundingNumber: null }), {
+      headers: { "cache-control": "no-store" },
+    });
+  }
   const user = await signedInUser(req).catch(() => null);
   const quote = await readQuote(createAdminClient(), user?.id ?? null);
   return NextResponse.json(quote, { headers: { "cache-control": "no-store" } });

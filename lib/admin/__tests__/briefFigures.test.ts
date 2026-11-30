@@ -4,6 +4,17 @@ vi.mock("@/lib/admin/weeklyLetter", () => ({
   readWaiting: async () => ({ messages: 2, refunds: 0, toPost: 1 }),
   readWeek: async () => null,
 }));
+// The days come from the server's one memory of them (lib/admin/dayCounts.server.ts), as
+// Traffic's do: eight days from 9 November, the last with five new accounts.
+vi.mock("@/lib/admin/dayCounts.server", () => ({
+  readDayRows: async () =>
+    Array.from({ length: 8 }, (_, i) => ({
+      day: new Date(Date.parse("2026-11-09T00:00:00Z") + i * 86_400_000).toISOString().slice(0, 10),
+      visitors: 100 + i,
+      views: 700,
+      signups: i === 7 ? 5 : 3,
+    })),
+}));
 
 import { openedTitle, readBriefFigures, saleLines, topOpened } from "../briefFigures";
 import { spanFor } from "../ownerBrief";
