@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
+import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
 import type { SectionHead } from "@/lib/saints/parts";
 
 import { usePartWords } from "./partWords";
@@ -11,8 +12,6 @@ import { textDir } from "@/lib/i18n/textDir";
 
 /** How long the reader rests at the end before the next chapter opens. */
 const HOLD_MS = 450;
-/** A gesture this recent counts as the reader scrolling. */
-const GESTURE_MS = 1500;
 
 /**
  * The next chapter of a work, waiting under the last line (1.8, the owner's
@@ -22,7 +21,10 @@ const GESTURE_MS = 1500;
  * same page (its address, #sN). The Bible's setting turns it off for both
  * (lib/reader/readingFlow.ts); the pill's arrow and the contents still turn
  * the page. It moves only on the reader's own scroll, and the end has to be
- * held a moment, so a bounce off the bottom does not turn the page.
+ * held a moment, so a bounce off the bottom does not turn the page. Since 2.0
+ * it moves only for a pull begun with the page already at its end: a swipe
+ * that ran out there had turned it, and a reader took the turn for the page
+ * jumping to its top (lib/reader/pullOnward.ts).
  */
 export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n: number) => void }) {
   const { t } = useTranslate();
@@ -36,7 +38,8 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
 
   useEffect(() => {
     if (!on || to === null) return;
-    let lastGesture = 0;
+    // A pull the reader means: begun with the page at its end (lib/reader/pullOnward.ts).
+    const pull = newPullState();
     let raf = 0;
     let hold = 0;
     let done = false;
@@ -48,7 +51,9 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
       const r = el.getBoundingClientRect();
       const seen = Math.max(0, Math.min(1, (window.innerHeight - r.top) / Math.max(1, r.height)));
       if (fill.current) fill.current.style.transform = `scaleX(${seen})`;
-      if (atEnd() && performance.now() - lastGesture < GESTURE_MS) {
+      const now = performance.now();
+      noteEnd(pull, atEnd(), now);
+      if (pullingOnward(pull, now)) {
         if (!hold) {
           hold = window.setTimeout(() => {
             hold = 0;
@@ -68,22 +73,33 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
     }
     // A pull at the very end moves nothing, so it fires no scroll event: the
     // gesture itself asks for a look as well.
-    const gesture = () => {
-      lastGesture = performance.now();
+    const touchStart = () => noteTouchStart(pull, performance.now());
+    const touchMove = () => {
+      noteTouchMove(pull, performance.now());
+      onScroll();
+    };
+    const wheel = () => {
+      noteWheel(pull, performance.now());
+      onScroll();
+    };
+    const key = () => {
+      noteKey(pull, performance.now());
       onScroll();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", gesture, { passive: true });
-    window.addEventListener("touchmove", gesture, { passive: true });
-    window.addEventListener("keydown", gesture);
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: true });
+    window.addEventListener("keydown", key);
     raf = requestAnimationFrame(check);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(hold);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", gesture);
-      window.removeEventListener("touchmove", gesture);
-      window.removeEventListener("keydown", gesture);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("touchmove", touchMove);
+      window.removeEventListener("keydown", key);
     };
   }, [on, to, onGo]);
 

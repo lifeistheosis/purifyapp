@@ -17,13 +17,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { getBook, nextChapter } from "@/lib/bible/books";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
+import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
 import { usePlanSession } from "@/lib/plans/session";
 import { useReadingsFlow } from "@/lib/readings/flow";
 
 /** How long the reader rests at the end before the next chapter opens. */
 const HOLD_MS = 450;
-/** A gesture this recent counts as the reader scrolling. */
-const GESTURE_MS = 1500;
 
 export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: number; v?: string }) {
   const { t } = useTranslate();
@@ -47,15 +46,25 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
 
   useEffect(() => {
     if (!keepScrolling || !href) return;
-    let lastGesture = 0;
+    // A pull the reader means: begun with the page at its end (lib/reader/pullOnward.ts).
+    const pull = newPullState();
     let raf = 0;
     let hold = 0;
     let done = false;
     let prefetched = false;
     // A pull at the very end moves nothing, so it fires no scroll event:
     // the gesture itself asks for a look as well.
-    const gesture = () => {
-      lastGesture = performance.now();
+    const touchStart = () => noteTouchStart(pull, performance.now());
+    const touchMove = () => {
+      noteTouchMove(pull, performance.now());
+      onScroll();
+    };
+    const wheel = () => {
+      noteWheel(pull, performance.now());
+      onScroll();
+    };
+    const key = () => {
+      noteKey(pull, performance.now());
       onScroll();
     };
     const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
@@ -70,7 +79,9 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
         prefetched = true;
         router.prefetch(href);
       }
-      if (atEnd() && performance.now() - lastGesture < GESTURE_MS) {
+      const now = performance.now();
+      noteEnd(pull, atEnd(), now);
+      if (pullingOnward(pull, now)) {
         if (!hold) {
           hold = window.setTimeout(() => {
             hold = 0;
@@ -89,17 +100,19 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
       if (!raf) raf = requestAnimationFrame(check);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", gesture, { passive: true });
-    window.addEventListener("touchmove", gesture, { passive: true });
-    window.addEventListener("keydown", gesture);
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: true });
+    window.addEventListener("keydown", key);
     raf = requestAnimationFrame(check);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(hold);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", gesture);
-      window.removeEventListener("touchmove", gesture);
-      window.removeEventListener("keydown", gesture);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("touchmove", touchMove);
+      window.removeEventListener("keydown", key);
     };
   }, [keepScrolling, href, router]);
 
