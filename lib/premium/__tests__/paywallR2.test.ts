@@ -174,8 +174,27 @@ describe("the plans, held at the bottom", () => {
   it("stay at the bottom of the sheet and above the apps' tab bar while the features scroll", () => {
     expect(bare("components/billing/UpgradeModal.tsx")).toMatch(/<PlansDock\s+className="sticky bottom-0/);
     const screen = bare("components/billing/PlusPaywall.tsx");
-    expect(screen).toMatch(/<PlansDock\s+className="[^"]*\bsticky\b/);
+    expect(screen).toMatch(/<PlansDock\s+className=\{cn\("[^"]*\bsticky\b/);
     expect(screen).toContain("var(--tab-bar-h, 0px)");
+  });
+
+  // His word of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and you cant
+  // really see what's going on in the middle of the screen. ensure pc has a optimized design for this
+  // one specifically". Drawn for his yes: docs/plans/v2.0/pricing-desktop/.
+  it("stand beside the features on a computer, on the website alone, held under the bar and never over them", () => {
+    const screen = bare("components/billing/PlusPaywall.tsx");
+    // Both the list and a feature being tried, with the plans (or a word) as the side.
+    expect(screen.match(/<Beside wide=\{place === "web"\} side=\{children\}>/g)).toHaveLength(2);
+    // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there.
+    expect(screen).toContain('className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
+    expect(screen).toContain('className="contents lg:block lg:min-w-0"');
+    expect(screen).toContain('className="contents lg:sticky lg:top-24 lg:mt-6 lg:block"');
+    // The apps keep the dock at the bottom on every size: no wrapper at all.
+    expect(screen).toMatch(/if \(!wide\) \{\s*return \(\s*<>\s*\{children\}\s*\{side\}\s*<\/>/);
+    // In the card, the dock and the word where nothing is sold take its frame, and nothing is held to the bottom.
+    expect(screen).toContain('const SIDE_CARD = "lg:static lg:mt-0 lg:rounded-[26px] lg:border lg:border-paper/10 lg:bg-night-soft');
+    expect(screen).toContain('className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD)}');
+    expect(screen).toMatch(/export function PaywallFoot[\s\S]{0,200}const side = useSideCard\(\);[\s\S]{0,300}side && SIDE_CARD/);
   });
 
   it("make the billed price the big number and the month it comes to the small one", () => {

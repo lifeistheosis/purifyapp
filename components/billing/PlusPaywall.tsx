@@ -40,7 +40,7 @@
 // said plainly wherever the screen sells.
 
 import { countPricingBought, markAccountFrom } from "@/lib/analytics/moreCount";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import {
   initBilling,
@@ -336,37 +336,77 @@ export function TierScreen({
   if (tier === "plus" && tryer.row) {
     return (
       <PaywallScreen>
-        <TryingOnScreen tryer={tryer} />
-        {children}
+        <Beside wide={place === "web"} side={children}>
+          <TryingOnScreen tryer={tryer} />
+        </Beside>
       </PaywallScreen>
     );
   }
 
   return (
     <PaywallScreen>
-      <KeptHero place="screen" eyebrow={t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title")} heading="h1" />
+      <Beside wide={place === "web"} side={children}>
+        <KeptHero place="screen" eyebrow={t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title")} heading="h1" />
 
-      {/* Plus / Pro */}
-      <div className="paywall-in mx-auto mt-5 w-full max-w-[520px] px-5" style={{ animationDelay: "260ms" }}>
-        <TierSwitch tier={tier} onSwitch={onTier} />
-      </div>
+        {/* Plus / Pro */}
+        <div className="paywall-in mx-auto mt-5 w-full max-w-[520px] px-5" style={{ animationDelay: "260ms" }}>
+          <TierSwitch tier={tier} onSwitch={onTier} />
+        </div>
 
-      {/* Each part of Plus as it looks (round 3 of the fifteen screens,
-          components/billing/PlusParts.tsx): a specimen of the part, its name
-          and its line in the app's own words, the whole piece the way to try
-          it. Pro keeps its rows, with the terms of the EIKON Box under them;
-          every word in the reader's language. Then what readers say, before
-          the plans. */}
-      <section ref={list} className="mx-auto mt-4 w-full max-w-[520px] px-5">
-        {tier === "pro" ? <ProRows /> : <PlusParts onTry={tryer.start} />}
-        {tier === "plus" && place === "web" ? (
-          <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.promise.supporters")}</p>
-        ) : null}
-        <PlusReviews className="mt-6" />
-      </section>
-
-      {children}
+        {/* Each part of Plus as it looks (round 3 of the fifteen screens,
+            components/billing/PlusParts.tsx): a specimen of the part, its name
+            and its line in the app's own words, the whole piece the way to try
+            it. Pro keeps its rows, with the terms of the EIKON Box under them;
+            every word in the reader's language. Then what readers say, before
+            the plans. */}
+        <section ref={list} className="mx-auto mt-4 w-full max-w-[520px] px-5">
+          {tier === "pro" ? <ProRows /> : <PlusParts onTry={tryer.start} />}
+          {tier === "plus" && place === "web" ? (
+            <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.promise.supporters")}</p>
+          ) : null}
+          <PlusReviews className="mt-6" />
+        </section>
+      </Beside>
     </PaywallScreen>
+  );
+}
+
+/**
+ * On a computer, the website's plans stand beside the features (2.0; his word
+ * of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
+ * you cant really see what's going on in the middle of the screen. ensure pc
+ * has a optimized design for this one specifically"). From lg up the screen is
+ * two columns: the scribe, the switch, the features and what readers say on
+ * one side, and the screen's last part (the plans, or a word where nothing is
+ * sold) on the other, a card held under the bar while the features scroll, so
+ * nothing stands over them. Below lg, and in the apps, both wrappers are
+ * `contents` and the screen is the phone's: the plans held at the bottom.
+ */
+const SideCard = createContext(false);
+
+/** Whether this part stands in the computer's side card (the website, lg and up): PlansDock and PaywallFoot take its frame. */
+const useSideCard = () => useContext(SideCard);
+
+/** The side card's frame on a computer: the dock's own ground and edge, round on every corner, nothing held to the bottom. */
+const SIDE_CARD = "lg:static lg:mt-0 lg:rounded-[26px] lg:border lg:border-paper/10 lg:bg-night-soft lg:px-6 lg:pb-3 lg:pt-6";
+
+function Beside({ wide, side, children }: { wide: boolean; side: ReactNode; children: ReactNode }) {
+  if (!wide) {
+    return (
+      <>
+        {children}
+        {side}
+      </>
+    );
+  }
+  return (
+    <div data-paywall-beside="" className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px] lg:items-start lg:justify-center lg:gap-x-12 lg:px-8 lg:pb-16">
+      <div className="contents lg:block lg:min-w-0">{children}</div>
+      {/* Under the bar (72px) by its own gap, from the first frame: the card does not move when the page starts to scroll. */}
+      <div data-paywall-side="" className="contents lg:sticky lg:top-24 lg:mt-6 lg:block">
+        <SideCard.Provider value>{side}</SideCard.Provider>
+      </div>
+    </div>
   );
 }
 
@@ -467,6 +507,7 @@ export function ReadyBottom({
   life,
 }: ReadyProps) {
   const { t } = useTranslate();
+  const side = useSideCard();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
   const tierAvailable = Boolean(offers.monthly || offers.yearly);
   const sellingThisTier = tierAvailable && !(tier === "plus" && plusOwned);
@@ -505,7 +546,7 @@ export function ReadyBottom({
   // time the features scroll.
   return (
     <PlansDock
-      className="paywall-in sticky z-10 mt-6 pb-2"
+      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD)}
       style={{ ...DOCK_BOTTOM, animationDelay: "420ms" }}
       offers={offers}
       plan={selected}
@@ -558,9 +599,10 @@ export function PaywallScreen({ children }: { children: ReactNode }) {
 
 /** The screen's last part where nothing is sold: a word, the way to manage, the small print. */
 export function PaywallFoot({ children }: { children: ReactNode }) {
+  const side = useSideCard();
   return (
     <div
-      className="paywall-in mx-auto mt-6 w-full max-w-[520px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
+      className={cn("paywall-in mx-auto mt-6 w-full max-w-[520px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]", side && SIDE_CARD, side && "lg:pb-6")}
       style={{ animationDelay: "420ms" }}
     >
       {children}

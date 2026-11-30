@@ -132,7 +132,8 @@ describe("the Plus page's rows", () => {
     expect(sheet.match(/<PlansDock\b/g)).toHaveLength(1);
     expect(sheet.indexOf("<PlusTryPage")).toBeLessThan(sheet.indexOf("<PlansDock"));
     const screen = bare("components/billing/PlusPaywall.tsx");
-    expect(screen).toMatch(/<TryingOnScreen tryer=\{tryer\} \/>\s*\{children\}/);
+    // At the foot after the page tried (Beside puts the side after it), or beside it on a computer.
+    expect(screen).toMatch(/<Beside wide=\{place === "web"\} side=\{children\}>\s*<TryingOnScreen tryer=\{tryer\} \/>/);
     expect(screen).toMatch(/<TryingOnScreen tryer=\{tryer\} \/>[\s\S]*<SignedOutFoot place="store" \/>/);
   });
 
