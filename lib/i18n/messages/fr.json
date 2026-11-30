@@ -5058,6 +5058,7 @@
   "learn.setHeld": "{n} sur {total} commencées",
   "learn.setPlace": "{set}, {n} sur {total}",
   "learn.setPlaceOnly": "{n} sur {total}",
+  "learn.setKnown": "Chaque ligne, sue par cœur.",
   "ambience.title": "Ambiance",
   "ambience.rain": "Pluie",
   "ambience.birds": "Oiseaux du matin",

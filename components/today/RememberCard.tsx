@@ -43,7 +43,7 @@ import { localBookNames } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { stepWords, type BlankedWord } from "@/lib/remember/blanks";
-import { setOfKey, SETS_LIVE } from "@/lib/remember/sets";
+import { advanceSet, setById, setKnown, setOfKey, SETS_LIVE } from "@/lib/remember/sets";
 import { textDir } from "@/lib/i18n/textDir";
 import { learnName, useLearning } from "@/lib/remember/useLearning";
 import {
@@ -86,6 +86,13 @@ export function RememberCard({ className }: { className?: string }) {
   const [shownFor, setShownFor] = useState<string | null>(null);
   const [knewKey, setKnewKey] = useState<string | null>(null);
   const [fetched, setFetched] = useState<{ key: string; text: string | null } | null>(null);
+  // A set known by heart this visit (2.0): the card shows its finish in place of when the line comes back.
+  const [finished, setFinished] = useState<string | null>(null);
+
+  // A set's next line, on a day it has room (lib/remember/sets.ts, nextLineDue).
+  useEffect(() => {
+    if (SETS_LIVE && client) advanceSet(today);
+  }, [client, today]);
 
   const answeredKey = store.answeredOn === today ? store.answeredKey : undefined;
   const answeredEntry: Entry | undefined = answeredKey ? store.entries[answeredKey] : undefined;
@@ -124,6 +131,7 @@ export function RememberCard({ className }: { className?: string }) {
   if (!client || (!due && !back)) return null;
   const books = localBookNames(t);
   const inSet = SETS_LIVE && due ? setOfKey(due.key) : null;
+  const finishedSet = finished ? setById(finished) : null;
 
   return (
     <>
@@ -132,7 +140,9 @@ export function RememberCard({ className }: { className?: string }) {
         // "Remember the verse" is a verse's name; a quote and the reader's own words are learned by heart;
         // a line of a set (2.0) says its set and its place in it.
         title={
-          inSet
+          finishedSet
+            ? t("you.verse.learn")
+            : inSet
             ? // Each thing once (his rule of 2026-11-22): the Symbol of Faith's card names it in its title, so its eyebrow says only the place.
               inSet.line.by === inSet.set.title
               ? t("learn.setPlaceOnly", { n: inSet.index + 1, total: inSet.set.lines.length })
@@ -142,6 +152,7 @@ export function RememberCard({ className }: { className?: string }) {
               : undefined
         }
         blanks={inSet?.line.blanks}
+        finished={finishedSet ? { title: finishedSet.title } : undefined}
         reference={due ? learnName(due, t, books) : ""}
         referenceLang={due?.kind === "quote" ? "en" : undefined}
         href={due ? (due.kind === "verse" ? `/bible/${due.book}/${due.chapter}#v${due.verse}` : due.kind === "quote" ? due.cite.href : undefined) : undefined}
@@ -161,8 +172,11 @@ export function RememberCard({ className }: { className?: string }) {
         }}
         onReply={(knew) => {
           if (!due) return;
+          // The answer that knows a set's last line is its finish (his rule of 2026-11-22: a finish is a moment of its own).
+          const wasKnown = inSet ? setKnown(inSet.set, rememberStore().entries) : true;
           setKnewKey(knew ? due.key : null);
           answer(due.key, knew, today);
+          if (inSet && knew && !wasKnown && setKnown(inSet.set, rememberStore().entries)) setFinished(inSet.set.id);
         }}
         onLocked={() => upgrade.open("remember")}
         onChange={learn.change}
@@ -199,6 +213,7 @@ export function RememberCardView({
   plainLine = false,
   onChange,
   blanks,
+  finished,
 }: {
   /** The card's name; "Remember the verse" unless said (a quote and the reader's own words are "Learn by heart"). */
   title?: string;
@@ -239,6 +254,8 @@ export function RememberCardView({
   onChange?: () => void;
   /** The words a set names to blank (2.0, lib/remember/sets.ts); with none, the card's own rule. */
   blanks?: readonly string[];
+  /** A set just known by heart (2.0): its finish, in place of when the line comes back. */
+  finished?: { title: string };
 }) {
   const { t } = useTranslate();
   const words = useMemo(() => (text ? stepWords(text, step, blanks) : []), [text, step, blanks]);
@@ -286,7 +303,18 @@ export function RememberCardView({
           {badge}
         </p>
 
-        {back ? (
+        {finished ? (
+          // The finish (2.0; his rule of 2026-11-22, "a high quality smooth finish animation"): the set's
+          // name rises into place, a short rule draws out from its middle, and the line comes in under it,
+          // in the house's motion (.set-finish-*, app/globals.css). Motion off, it is all there at once.
+          <div data-set-finish="" role="status" className="mt-2">
+            <p lang="en" dir="ltr" className="set-finish-title font-heading text-[24px] font-bold leading-tight text-paper">
+              {finished.title}
+            </p>
+            <span aria-hidden className="set-finish-rule mx-auto mt-3.5 block h-px w-10 bg-paper/40" />
+            <p className="set-finish-line mt-3.5 font-serif text-[18px] leading-[1.62] text-paper/90">{t("learn.setKnown")}</p>
+          </div>
+        ) : back ? (
           <p ref={statusRef} tabIndex={-1} role="status" className="mt-3 flex items-center justify-center gap-2 font-sans text-ui text-paper/75 outline-none">
             {knew ? <Check size={16} className="check-draw shrink-0" /> : null}
             {back}

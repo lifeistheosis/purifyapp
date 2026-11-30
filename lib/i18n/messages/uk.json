@@ -5187,6 +5187,7 @@
   "learn.setHeld": "Розпочато: {n} з {total}",
   "learn.setPlace": "{set}, {n} з {total}",
   "learn.setPlaceOnly": "{n} з {total}",
+  "learn.setKnown": "Кожен рядок вивчено напам’ять.",
   "ambience.title": "Фоновий звук",
   "ambience.rain": "Дощ",
   "ambience.birds": "Ранкові птахи",

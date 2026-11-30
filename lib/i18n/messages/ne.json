@@ -5030,6 +5030,7 @@
   "learn.setHeld": "{total} मध्ये {n} सुरु भएका",
   "learn.setPlace": "{set}, {total} मध्ये {n}",
   "learn.setPlaceOnly": "{total} मध्ये {n}",
+  "learn.setKnown": "हरेक पङ्क्ति, कण्ठ भइसक्यो।",
   "ambience.title": "पृष्ठभूमि ध्वनि",
   "ambience.rain": "वर्षा",
   "ambience.birds": "बिहानका चराहरू",

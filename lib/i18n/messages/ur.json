@@ -5030,6 +5030,7 @@
   "learn.setHeld": "{total} میں سے {n} شروع",
   "learn.setPlace": "{set}، {total} میں سے {n}",
   "learn.setPlaceOnly": "{total} میں سے {n}",
+  "learn.setKnown": "ہر سطر، زبانی یاد۔",
   "ambience.title": "پس منظر کی آواز",
   "ambience.rain": "بارش",
   "ambience.birds": "صبح کے پرندے",

@@ -5030,6 +5030,7 @@
   "learn.setHeld": "დაწყებულია {n} / {total}",
   "learn.setPlace": "{set}, {n} / {total}",
   "learn.setPlaceOnly": "{n} / {total}",
+  "learn.setKnown": "ყოველი სტრიქონი, ზეპირად ნასწავლი.",
   "ambience.title": "ფონური ხმა",
   "ambience.rain": "წვიმა",
   "ambience.birds": "დილის ჩიტები",

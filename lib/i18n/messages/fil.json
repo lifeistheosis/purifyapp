@@ -5030,6 +5030,7 @@
   "learn.setHeld": "{n} sa {total} nasimulan",
   "learn.setPlace": "{set}, {n} sa {total}",
   "learn.setPlaceOnly": "{n} sa {total}",
+  "learn.setKnown": "Bawat linya, saulado na.",
   "ambience.title": "Paligid na tunog",
   "ambience.rain": "Ulan",
   "ambience.birds": "Mga ibon sa umaga",

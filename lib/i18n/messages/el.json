@@ -5030,6 +5030,7 @@
   "learn.setHeld": "{n} από {total} ξεκίνησαν",
   "learn.setPlace": "{set}, {n} από {total}",
   "learn.setPlaceOnly": "{n} από {total}",
+  "learn.setKnown": "Κάθε γραμμή, γνωστή απ’ έξω.",
   "ambience.title": "Ατμόσφαιρα",
   "ambience.rain": "Βροχή",
   "ambience.birds": "Πουλιά το πρωί",

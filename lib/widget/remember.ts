@@ -1,6 +1,7 @@
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { stepWords } from "@/lib/remember/blanks";
 import type { LearnItem } from "@/lib/remember/items";
+import { setOfKey, SETS_LIVE } from "@/lib/remember/sets";
 import { addDays, askedOn, backWords, learnablesOf, stepOf, type Entry, type RememberStep, type RememberStore, type SavedVerse } from "@/lib/remember/schedule";
 
 /**
@@ -74,9 +75,9 @@ const letters = (word: string) => (word.match(/\P{M}\p{M}*/gu) ?? []).length;
  * kept, as lib/remember/schedule.ts's firstLetters writes it. The third step
  * shows no words. Punctuation and every word not blanked stay as they are.
  */
-export function widgetVerse(text: string, step: RememberStep): string | null {
+export function widgetVerse(text: string, step: RememberStep, named?: readonly string[]): string | null {
   if (step === 3) return null;
-  const words = stepWords(text, step);
+  const words = stepWords(text, step, named);
   if (!words.length) return null;
   return words
     .map((w) => {
@@ -177,7 +178,8 @@ export function rememberFaces(input: RememberInput): RememberEntry | undefined {
     days[day] = {
       ref: ref(due),
       step,
-      words: text ? widgetVerse(text, step) : null,
+      // A line of a set blanks the words its set names, as the card does (2.0).
+      words: text ? widgetVerse(text, step, SETS_LIVE ? setOfKey(due.key)?.line.blanks : undefined) : null,
       // A verse whose words have not been fetched yet shows its reference
       // and the line for saying it from memory, the step that needs none.
       line: stepLine(t, text ? step : 3, due.kind === "verse"),

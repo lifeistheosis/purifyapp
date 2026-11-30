@@ -5323,6 +5323,7 @@
   "learn.setHeld": "بدأت {n} من {total}",
   "learn.setPlace": "{set}، {n} من {total}",
   "learn.setPlaceOnly": "{n} من {total}",
+  "learn.setKnown": "كل سطر، محفوظ عن ظهر قلب.",
   "ambience.title": "أجواء",
   "ambience.rain": "مطر",
   "ambience.birds": "طيور الصباح",

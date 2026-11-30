@@ -5040,6 +5040,7 @@
   "learn.setHeld": "{n} de {total} empezadas",
   "learn.setPlace": "{set}, {n} de {total}",
   "learn.setPlaceOnly": "{n} de {total}",
+  "learn.setKnown": "Cada línea, sabida de memoria.",
   "ambience.title": "Ambiente",
   "ambience.rain": "Lluvia",
   "ambience.birds": "Pájaros al amanecer",

@@ -5120,6 +5120,7 @@
   "learn.setHeld": "Începute: {n} din {total}",
   "learn.setPlace": "{set}, {n} din {total}",
   "learn.setPlaceOnly": "{n} din {total}",
+  "learn.setKnown": "Fiecare rând, știut pe de rost.",
   "ambience.title": "Ambianță",
   "ambience.rain": "Ploaie",
   "ambience.birds": "Păsări de dimineață",
