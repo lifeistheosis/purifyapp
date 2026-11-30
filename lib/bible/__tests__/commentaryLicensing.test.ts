@@ -17,6 +17,12 @@
 //            series, and inventing a number here would be the kind of tidy
 //            fiction this file exists to prevent. The 1842 imprint is what
 //            makes it public domain, and the string carries that date.
+//   Catena Aurea (Oxford, Rivington, 1843) and (…, 1845)
+//            Its volumes III (Luke) and IV (John), the same translation and
+//            press, added in 2.0 (his word of 2026-11-30, "add a bunch more
+//            commentaries"). Each carries its own imprint's date, read from
+//            the Dominican House of Studies' pages of the volumes, since CCEL
+//            holds only I and II (scripts/ingest-catena-aurea.mjs).
 //   Morals on the Book of Job (Oxford, Parker, 1844)
 //            St. Gregory the Great's Moralia, in the Library of the Fathers
 //            translation. Named in full rather than "LFC N" because the series
@@ -58,7 +64,7 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, "data/bible/commentary");
 
 const PUBLIC_DOMAIN =
-  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 1842\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\))/;
+  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 184[235]\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\))/;
 
 /**
  * Notes still citing a non-public-domain series, pending editorial review.

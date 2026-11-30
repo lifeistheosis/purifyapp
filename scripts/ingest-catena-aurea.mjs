@@ -40,10 +40,22 @@
 // Run from the project root:
 //   node scripts/ingest-catena-aurea.mjs --book mark
 //   node scripts/ingest-catena-aurea.mjs --book matthew
+//   node scripts/ingest-catena-aurea.mjs --book luke     (2.0: volume III, 1843)
+//   node scripts/ingest-catena-aurea.mjs --book john     (2.0: volume IV, 1845)
+//
+// CCEL holds only volumes I and II. Luke and John are read from the Dominican
+// House of Studies' pages of the same Oxford translation (isidore.co), turned
+// into CCEL's shape by scripts/lib/catena-html.mjs. On those two books the
+// library already gives some Fathers' own whole commentaries (St John
+// Chrysostom's homilies and St Augustine's tractates on John, St Cyril on Luke
+// and on John), so the Golden Chain's extracts of those Fathers are left out
+// there (`skipAuthors`): one Father's words on a verse once, not twice in two
+// translations (his rule: each thing once on a screen).
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
+import { catenaHtmlToText } from "./lib/catena-html.mjs";
 import { createAlignmentReport, createLemmaVerifier } from "./lib/lemma-verify.mjs";
 
 // Verse counts (KJV) are a backstop on the verifier: a note anchored past the
@@ -57,6 +69,15 @@ const MATTHEW_VERSES = {
   1: 25, 2: 23, 3: 17, 4: 25, 5: 48, 6: 34, 7: 29, 8: 34, 9: 38, 10: 42,
   11: 30, 12: 50, 13: 58, 14: 36, 15: 39, 16: 28, 17: 27, 18: 35, 19: 30,
   20: 34, 21: 46, 22: 46, 23: 39, 24: 51, 25: 46, 26: 75, 27: 66, 28: 20,
+};
+
+const LUKE_VERSES = {
+  1: 80, 2: 52, 3: 38, 4: 44, 5: 39, 6: 49, 7: 50, 8: 56, 9: 62, 10: 42, 11: 54, 12: 59,
+  13: 35, 14: 35, 15: 32, 16: 31, 17: 37, 18: 43, 19: 48, 20: 47, 21: 38, 22: 71, 23: 56, 24: 53,
+};
+const JOHN_VERSES = {
+  1: 51, 2: 25, 3: 36, 4: 54, 5: 47, 6: 71, 7: 53, 8: 59, 9: 41, 10: 42, 11: 57,
+  12: 50, 13: 38, 14: 31, 15: 27, 16: 33, 17: 26, 18: 40, 19: 42, 20: 31, 21: 25,
 };
 
 const VOLUMES = {
@@ -75,6 +96,30 @@ const VOLUMES = {
     chapters: 28,
     work: "Catena Aurea on Matthew",
     verseCounts: MATTHEW_VERSES,
+  },
+  luke: {
+    id: "isidore-luke",
+    html: "https://isidore.co/aquinas/english/CALuke.htm",
+    bookSlug: "luke",
+    bookName: "Luke",
+    chapters: 24,
+    work: "Catena Aurea on Luke",
+    verseCounts: LUKE_VERSES,
+    citation: "Catena Aurea (Oxford, Rivington, 1843)",
+    year: 1843,
+    skipAuthors: ["St. Cyril of Alexandria"],
+  },
+  john: {
+    id: "isidore-john",
+    html: "https://isidore.co/aquinas/english/CAJohn.htm",
+    bookSlug: "john",
+    bookName: "John",
+    chapters: 21,
+    work: "Catena Aurea on John",
+    verseCounts: JOHN_VERSES,
+    citation: "Catena Aurea (Oxford, Rivington, 1845)",
+    year: 1845,
+    skipAuthors: ["St. John Chrysostom", "St. Augustine", "St. Cyril of Alexandria"],
   },
 };
 
@@ -171,6 +216,15 @@ const SPEAKERS = new Map(Object.entries({
   "Pseudo-Leo": "Pseudo-Leo",
   "Pseudo-Cyril": "Pseudo-Cyril",
   "Pseudo-Theophylact": "Pseudo-Theophylact",
+  // The Luke and John pages' own labels (2.0, scripts/lib/catena-html.mjs).
+  "GreekEx": "Greek Expositor",
+  "Nazianzen": "St. Gregory the Theologian",
+  "Pelusiot": "St. Isidore of Pelusium",
+  "Epiphanius": "St. Epiphanius of Cyprus",
+  "Alcuin": "Alcuin of York",
+  "Ephesus": "Acts of the Council of Ephesus",
+  "ClementAlex": "Clement of Alexandria",
+  "DionysiusAlex": "St. Dionysius of Alexandria",
 }));
 
 const args = process.argv.slice(2);
@@ -181,12 +235,27 @@ if (!vol) {
   process.exit(1);
 }
 
+// The volume's own date and source: Luke (III) is 1843 and John (IV) 1845, read from isidore.co's pages.
+const CITE = vol.citation ?? CITATION;
+const SOURCE = vol.html
+  ? `St. Thomas Aquinas, Catena Aurea, Oxford translation, J.G.F. and J. Rivington, London, ${vol.year}. Public domain. Read from the Dominican House of Studies' pages of it (${vol.html}). Attributions are those printed by the edition, including its own Pseudo- markings; on this book the extracts of ${vol.skipAuthors.join(", ")} are left out, whose own commentaries the library already gives.`
+  : SOURCE_NOTE;
+
 const CACHE = path.join(os.tmpdir(), "purify-catena");
 fs.mkdirSync(CACHE, { recursive: true });
 
 async function load(id) {
   const file = path.join(CACHE, `${id}.txt`);
   if (fs.existsSync(file)) return fs.readFileSync(file, "utf8");
+  if (vol.html) {
+    process.stdout.write(`fetching ${vol.html} ... `);
+    const res = await fetch(vol.html);
+    if (!res.ok) throw new Error(`${vol.html} -> ${res.status}`);
+    const text = catenaHtmlToText(await res.text());
+    fs.writeFileSync(file, text, "utf8");
+    console.log(`${(text.length / 1024) | 0} KB as text`);
+    return text;
+  }
   const url = `https://www.ccel.org/ccel/aquinas/${id}/cache/${id}.txt`;
   process.stdout.write(`fetching ${url} ... `);
   const res = await fetch(url);
@@ -202,7 +271,7 @@ const VERIFIER = createLemmaVerifier(vol.bookSlug);
 const REPORT = createAlignmentReport({
   label: `${vol.work}: lemma alignment`,
   command: `node scripts/ingest-catena-aurea.mjs --book ${bookArg}`,
-  source: SOURCE_NOTE,
+  source: SOURCE,
 });
 
 let raw = await load(vol.id);
@@ -252,6 +321,7 @@ function paragraphs(block) {
 }
 
 let noteCount = 0;
+let skippedCount = 0;
 let blockCount = 0;
 const out = new Map(); // chapter -> { verse -> notes[] }
 
@@ -296,22 +366,29 @@ for (const region of regions) {
   for (const b of blocks) {
     blockCount++;
     const notes = [];
+    // A Father left out on this book (vol.skipAuthors) takes his following paragraphs with him.
+    let skipping = false;
     for (const p of paragraphs(b.buf.join("\n"))) {
       const m = /^([A-Z][A-Za-z'’\-]{1,24})\.?(?:,\s*([^:]{1,90}))?:\s+(.+)$/s.exec(p);
       if (m) {
         const mapped = SPEAKERS.get(m[1]);
         if (mapped === undefined) {
           REPORT.unnamedLabel(m[1]);
-          if (notes.length) notes[notes.length - 1].text += " " + p;
+          if (notes.length && !skipping) notes[notes.length - 1].text += " " + p;
+          continue;
+        }
+        skipping = Boolean(vol.skipAuthors?.includes(mapped));
+        if (skipping) {
+          skippedCount++;
           continue;
         }
         notes.push({
           author: mapped,
           work: m[2] ? `${vol.work} (${m[2].trim()})` : vol.work,
-          citation: CITATION,
+          citation: CITE,
           text: m[3].trim(),
         });
-      } else if (notes.length) {
+      } else if (notes.length && !skipping) {
         notes[notes.length - 1].text += " " + p;
       }
     }
@@ -362,7 +439,7 @@ for (const [chapter, byVerse] of out) {
   const file = path.join(DIR, `${chapter}.json`);
   const existing = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   for (const verse of Object.keys(byVerse)) {
-    const others = (existing[verse] ?? []).filter((n) => n.citation !== CITATION);
+    const others = (existing[verse] ?? []).filter((n) => n.citation !== CITE);
     kept += others.length;
     existing[verse] = others.concat(byVerse[verse]);
   }
@@ -376,4 +453,5 @@ console.log(
     `Other sources preserved: ${kept}.`,
 );
 console.log(`review: ${REVIEW}`);
-console.log(SOURCE_NOTE);
+if (skippedCount) console.log(`Left out on this book (their own commentaries are in the library): ${skippedCount} extracts.`);
+console.log(SOURCE);
