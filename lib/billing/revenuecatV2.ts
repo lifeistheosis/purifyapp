@@ -106,3 +106,26 @@ export async function cancelWebSubscription(subscriptionId: string, fetchImpl: t
     return "failed";
   }
 }
+
+/**
+ * Refund a website (Web Billing) subscription's latest payment, which also ends
+ * it at once (RevenueCat: "Cancel a Web Billing subscription by refunding the
+ * most recent payment. The customer will immediately lose access to the
+ * associated entitlements."). For a Plus charge that should never have
+ * happened: a member who holds Plus for life, or pays for Pro, keeps Plus
+ * through that.
+ */
+export async function refundWebSubscription(subscriptionId: string, fetchImpl: typeof fetch = fetch, env: Env = process.env): Promise<"refunded" | "failed"> {
+  const s = setup(env);
+  if (!s) return "failed";
+  try {
+    const res = await fetchImpl(`${BASE}/projects/${s.project}/subscriptions/${encodeURIComponent(subscriptionId)}/actions/refund`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${s.key}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok ? "refunded" : "failed";
+  } catch {
+    return "failed";
+  }
+}

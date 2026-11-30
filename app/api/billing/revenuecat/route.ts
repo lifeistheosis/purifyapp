@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { chargedTwice } from "@/lib/premium/lifetimeBilling";
-import { chargedAnyway } from "@/lib/premium/lifetimeBilling.server";
+import { chargedTwice, paysForProAhead } from "@/lib/premium/lifetimeBilling";
+import { refundDoubleCharge, settleOnPro } from "@/lib/premium/lifetimeBilling.server";
 import { ownLifetime } from "@/lib/premium/lifetimeServer";
 import { resolveWebhookGrant } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
   //     same path carrying `pro`.
   const { data: existing } = await admin
     .from("entitlements")
-    .select("is_supporter, pro_until")
+    .select("is_supporter, pro_until, plus_source")
     .eq("user_id", appUserId)
     .maybeSingle();
   const isSupporter = existing?.is_supporter === true;
@@ -178,24 +178,35 @@ export async function POST(req: NextRequest) {
   const effects = effectsFor(event);
   await writeLifecycleState(admin, appUserId, effects);
 
-  // A member who holds Plus for life (2.0): a store's "payment failed" or
-  // "membership active" email would read as a reason to pay again, so neither
-  // goes; and a Plus charge that lands anyway is refunded and stopped
-  // (lib/premium/lifetimeBilling.ts). Pro they pay for is theirs and untouched.
-  if (await ownLifetime(admin, appUserId)) {
-    if (chargedTwice(type, isPro)) {
-      const tell = () =>
-        chargedAnyway(admin, appUserId, event.store ?? "", String(event.expiration_at_ms)).then(
-          () => undefined,
-          (e) => console.warn(`[revenuecat] lifetime charge not told: ${(e as Error).message}`),
-        );
-      try {
-        after(tell);
-      } catch {
-        await tell();
-      }
+  // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts).
+  // A member who already has Plus through a higher plan (Plus for life, or Pro
+  // they pay for, a day ahead or more): a Plus charge is refunded and that
+  // subscription ended, and a store's email about their Plus subscription
+  // ("payment failed", "membership active"), which would read as a reason to
+  // pay again, does not go. Pro, paid (not a trial), turns off the Plus it
+  // replaces. Each is after the answer: RevenueCat is never kept waiting.
+  const later = (job: () => Promise<unknown>) => {
+    const run = () => job().then(
+      () => undefined,
+      (e) => console.warn(`[revenuecat] billing follow-up failed: ${(e as Error).message}`),
+    );
+    try {
+      after(run);
+    } catch {
+      void run();
     }
-    return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, lifetime: true });
+  };
+  const extra = event as { product_id?: string | null; period_type?: string | null };
+  const higher = Boolean(await ownLifetime(admin, appUserId)) || paysForProAhead(existing, new Date());
+  if (higher && chargedTwice(type, isPro)) {
+    later(() => refundDoubleCharge(admin, appUserId, event.store ?? "", extra.product_id ?? "", String(event.expiration_at_ms)));
+    return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, doubleCharge: true });
+  }
+  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
+    later(() => settleOnPro(admin, appUserId, String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms)));
+  }
+  if (higher && !isPro) {
+    return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, higherPlan: true });
   }
   if (effects.email) {
     const sendIt = () =>

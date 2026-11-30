@@ -1,12 +1,23 @@
 import "server-only";
 
-// Plus for life, and the member's other billing, carried out (the rules are
-// lib/premium/lifetimeBilling.ts; his word of 2026-11-30: "lets fix the double
-// billing"). Three moments: the purchase (settleOtherBilling, from the Stripe
-// webhook), the days before a store's next charge (remindBeforeCharge, once a
-// day from lib/ops/maintenance.ts), and a Plus charge that lands anyway
-// (chargedAnyway, from the RevenueCat webhook). No push carries a reader's
-// detail: it shows on a lock screen. The audit log names the account.
+// Nobody pays twice, carried out (the rules are lib/premium/lifetimeBilling.ts).
+// His words, 2026-11-30: "lets fix the double billing", then "if you buy one
+// subscription, it cancels the other subscription, and if you get double
+// billed, it should refund the old subscription".
+//
+//   A higher plan begins (Plus for life from the Stripe webhook; Pro from the
+//   RevenueCat webhook): the Plus subscription it replaces is turned off on
+//   the website (API v2) and in Google Play (API v1), and the member is told.
+//   The App Store lets no one but the member cancel: they are told how, and
+//   reminded three days before its next charge (once a day, lib/ops/maintenance.ts).
+//
+//   A Plus charge lands anyway (the RevenueCat webhook): it is refunded and
+//   the subscription ended, on the website and in Google Play, and the member
+//   is told; in the App Store, which only Apple refunds, they are told how to
+//   ask Apple. The owner's phone hears only of what could not be done by itself.
+//
+// No push carries a reader's detail: it shows on a lock screen. The audit log
+// names the account.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -14,15 +25,20 @@ import { emailByUserId } from "@/lib/admin/accountEmails";
 import { logActivity } from "@/lib/admin/activityLog";
 import { notifyOwner } from "@/lib/admin/ownerAlert";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
-import { cancelWebSubscription, listSubscriptions, revenuecatV2Configured } from "@/lib/billing/revenuecatV2";
+import { cancelGoogle, googleSubscriptions, refundGoogle, revenuecatGoogleConfigured } from "@/lib/billing/revenuecatGoogle";
+import { cancelWebSubscription, listSubscriptions, refundWebSubscription, revenuecatV2Configured } from "@/lib/billing/revenuecatV2";
 import { sendEmailOnce } from "@/lib/email/ledger";
-import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail } from "@/lib/email/templates/account";
+import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail, plusOffForProEmail } from "@/lib/email/templates/account";
 
-import { planOtherBilling, proPaidThrough, remindNow, storeOf } from "./lifetimeBilling";
+import { planOtherBilling, proPaidThrough, remindNow, storeOf, willCharge } from "./lifetimeBilling";
 
 export type BillingDeps = {
   list: typeof listSubscriptions;
   cancel: typeof cancelWebSubscription;
+  refundWeb: typeof refundWebSubscription;
+  google: (userId: string) => ReturnType<typeof googleSubscriptions>;
+  cancelGoogle: (userId: string, storeTransactionId: string) => ReturnType<typeof cancelGoogle>;
+  refundGoogle: (userId: string, productId: string) => ReturnType<typeof refundGoogle>;
   emailOf: (userId: string) => Promise<string | null>;
   send: typeof sendEmailOnce;
   alert: typeof notifyOwner;
@@ -32,6 +48,10 @@ export type BillingDeps = {
 const DEFAULTS: BillingDeps = {
   list: (id) => listSubscriptions(id),
   cancel: (id) => cancelWebSubscription(id),
+  refundWeb: (id) => refundWebSubscription(id),
+  google: (id) => googleSubscriptions(id),
+  cancelGoogle: (id, tx) => cancelGoogle(id, tx),
+  refundGoogle: (id, product) => refundGoogle(id, product),
   emailOf: (id) => emailByUserId(id).catch(() => null),
   send: sendEmailOnce,
   alert: notifyOwner,
@@ -46,11 +66,54 @@ async function proStoreOf(admin: SupabaseClient, userId: string, now: Date) {
 /** The noon of a day, so a date said in an email never slips across midnight. */
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
 
+type TurnedOff = {
+  turnedOff: ("web" | "google")[];
+  failed: number;
+  remind: { id: string; store: "google" | "apple"; chargeOn: string | null }[];
+  keepsPro: boolean;
+  /** RevenueCat was read. */
+  checked: boolean;
+};
+
+/** The Plus a member no longer needs, turned off wherever a server may: the website and Google Play. */
+async function turnOffPlus(admin: SupabaseClient, userId: string, now: Date, d: BillingDeps): Promise<TurnedOff> {
+  const [subs, google, proStore] = await Promise.all([d.list(userId), d.google(userId), proStoreOf(admin, userId, now)]);
+  const plan = planOtherBilling(subs ?? [], proStore, google);
+  const turnedOff = new Set<"web" | "google">();
+  let failed = 0;
+  for (const id of plan.cancel) {
+    if ((await d.cancel(id)) === "cancelled") turnedOff.add("web");
+    else failed += 1;
+  }
+  const remind = [...plan.remind];
+  for (const g of plan.cancelGoogle) {
+    if ((await d.cancelGoogle(userId, g.storeTransactionId)) === "cancelled") turnedOff.add("google");
+    else {
+      failed += 1;
+      remind.push({ id: g.productId, store: "google", chargeOn: null });
+    }
+  }
+  return { turnedOff: [...turnedOff], failed, remind, keepsPro: plan.keepsPro, checked: subs !== null };
+}
+
+async function alertIfStuck(d: BillingDeps, r: TurnedOff, what: string) {
+  if (r.checked && r.failed === 0) return;
+  await d
+    .alert({
+      title: "Purify: a member's billing needs a look",
+      body: r.checked
+        ? `${what}: a subscription would not turn off by itself. Turn it off in RevenueCat; the audit log names the account.`
+        : `${what}: RevenueCat could not be read, so their other subscriptions were not checked. The audit log names the account.`,
+      url: "/admin#tab=audit",
+      kind: "owner-sale",
+    })
+    .catch(() => undefined);
+}
+
 /**
- * Just bought: turn off a website Plus subscription, and write the thank-you,
- * which names any store subscription still to cancel and the day it would
- * charge next. When RevenueCat cannot be read, or a website subscription will
- * not turn off, the email says the general word and the owner is told.
+ * Plus for life just bought: the Plus subscription it replaces is turned off,
+ * and the thank-you says so, or names an App Store one still to cancel and the
+ * day it would charge next.
  */
 export async function settleOtherBilling(
   admin: SupabaseClient,
@@ -58,51 +121,52 @@ export async function settleOtherBilling(
   foundingNumber: number | null,
   now: Date = new Date(),
   deps: Partial<BillingDeps> = {},
-): Promise<{ turnedOff: number; failed: number; reminded: number; checked: boolean }> {
+): Promise<TurnedOff> {
   const d = { ...DEFAULTS, ...deps };
-  const [subs, proStore] = await Promise.all([d.list(userId), proStoreOf(admin, userId, now)]);
-  const plan = planOtherBilling(subs ?? [], proStore);
-  let turnedOff = 0;
-  let failed = 0;
-  for (const id of plan.cancel) {
-    if ((await d.cancel(id)) === "cancelled") turnedOff += 1;
-    else failed += 1;
-  }
-  const first = plan.remind[0] ?? null;
+  const r = await turnOffPlus(admin, userId, now, d);
+  const first = r.remind[0] ?? null;
   const to = await d.emailOf(userId);
   if (to) {
     const content = lifetimeThanksEmail({
       foundingNumber,
-      turnedOff: turnedOff > 0,
+      turnedOff: r.turnedOff,
       remind: first ? { store: first.store, chargeOn: first.chargeOn ? noon(first.chargeOn) : null } : null,
-      keepsPro: plan.keepsPro,
-      unchecked: subs === null || failed > 0,
+      keepsPro: r.keepsPro,
+      unchecked: !r.checked,
     });
     await d.send(admin, { dedupeKey: `lifetime_thanks:${userId}`, kind: "lifetime_thanks", userId, to, subject: content.subject, html: content.html, text: content.text });
   }
-  if (subs === null || failed > 0) {
-    await d
-      .alert({
-        title: "Purify: a Plus for life buyer's billing needs a look",
-        body:
-          subs === null
-            ? "RevenueCat could not be read, so their other subscriptions were not checked. The audit log names the account."
-            : "Their website subscription would not turn off. Turn it off in RevenueCat; the audit log names the account.",
-        url: "/admin#tab=audit",
-        kind: "owner-sale",
-      })
-      .catch(() => undefined);
-  }
-  const result = { turnedOff, failed, reminded: plan.remind.length, checked: subs !== null };
-  void d.log({ actorEmail: "lifetime", action: "lifetime.billing", entityType: "plus_lifetime", entityId: userId, detail: { ...result, keepsPro: plan.keepsPro } });
-  return result;
+  await alertIfStuck(d, r, "A Plus for life buyer");
+  void d.log({ actorEmail: "lifetime", action: "lifetime.billing", entityType: "plus_lifetime", entityId: userId, detail: { ...r } });
+  return r;
 }
 
 /**
- * Once a day: for every member who holds Plus for life, a store subscription
- * still set to charge within three days gets one reminder, and a website one
- * that is somehow still on is turned off. Reads nothing until RevenueCat's key
- * is set, and nothing more than one call a member a day after.
+ * Pro just began (the RevenueCat webhook's first Pro purchase): the Plus
+ * subscription it replaces is turned off, and the member told. Once a member:
+ * a Pro bought again later is told again only if something was turned off.
+ */
+export async function settleOnPro(admin: SupabaseClient, userId: string, purchaseKey: string, now: Date = new Date(), deps: Partial<BillingDeps> = {}): Promise<TurnedOff> {
+  const d = { ...DEFAULTS, ...deps };
+  const r = await turnOffPlus(admin, userId, now, d);
+  const apple = r.remind.some((x) => x.store === "apple");
+  if (r.turnedOff.length || apple) {
+    const to = await d.emailOf(userId);
+    if (to) {
+      const content = plusOffForProEmail({ turnedOff: r.turnedOff, apple });
+      await d.send(admin, { dedupeKey: `plus_off_for_pro:${userId}:${purchaseKey}`, kind: "plus_off_for_pro", userId, to, subject: content.subject, html: content.html, text: content.text });
+    }
+  }
+  await alertIfStuck(d, r, "A new Pro member");
+  void d.log({ actorEmail: "billing", action: "pro.plus_off", entityType: "entitlements", entityId: userId, detail: { ...r } });
+  return r;
+}
+
+/**
+ * Once a day: for every member who holds Plus for life, a website or Google
+ * Play Plus subscription somehow still on is turned off, and an App Store one
+ * (or a Google Play one while it cannot be read) set to charge within three
+ * days gets one reminder. Reads nothing until RevenueCat's v2 key is set.
  */
 export async function remindBeforeCharge(
   admin: SupabaseClient,
@@ -118,15 +182,16 @@ export async function remindBeforeCharge(
   for (const { user_id: userId } of (data ?? []) as { user_id: string }[]) {
     const subs = await d.list(userId);
     if (!subs) continue;
-    const plan = planOtherBilling(subs, await proStoreOf(admin, userId, now));
-    for (const id of plan.cancel) if ((await d.cancel(id)) === "cancelled") turnedOff += 1;
-    for (const r of plan.remind) {
-      const at = subs.find((s) => s.id === r.id)?.current_period_ends_at ?? null;
+    const r = await turnOffPlus(admin, userId, now, d);
+    turnedOff += r.turnedOff.length;
+    for (const x of r.remind) {
+      // The day it charges: the store's own period end, from API v2.
+      const at = subs.find((s) => s.id === x.id && willCharge(s))?.current_period_ends_at ?? (x.chargeOn ? Date.parse(`${x.chargeOn}T00:00:00Z`) : null);
       if (at === null || !remindNow(at, now)) continue;
       const to = await d.emailOf(userId);
       if (!to) continue;
-      const content = lifetimeReminderEmail({ store: r.store, chargeOn: new Date(at) });
-      const sent = await d.send(admin, { dedupeKey: `lifetime_remind:${r.id}:${at}`, kind: "lifetime_remind", userId, to, subject: content.subject, html: content.html, text: content.text });
+      const content = lifetimeReminderEmail({ store: x.store, chargeOn: new Date(at) });
+      const sent = await d.send(admin, { dedupeKey: `lifetime_remind:${x.id}:${at}`, kind: "lifetime_remind", userId, to, subject: content.subject, html: content.html, text: content.text });
       if (sent.status === "sent") reminded += 1;
     }
   }
@@ -134,45 +199,58 @@ export async function remindBeforeCharge(
 }
 
 /**
- * A Plus charge landed for a member who holds Plus for life (the RevenueCat
- * webhook, lib/premium/lifetimeBilling.ts chargedTwice). A website one is
- * turned off at once; the member is told it will be refunded (Google Play and
- * the website), or how to ask Apple; the owner is told to refund it. Once for
- * each charge: `chargeKey` is the period it paid for.
+ * A Plus charge landed for a member who already has Plus through a higher plan
+ * (the RevenueCat webhook; lib/premium/lifetimeBilling.ts chargedTwice). It is
+ * refunded and that subscription ended, on the website and in Google Play; in
+ * the App Store the member is told how to ask Apple. Once for each charge:
+ * `chargeKey` is the period it paid for.
  */
-export async function chargedAnyway(
+export async function refundDoubleCharge(
   admin: SupabaseClient,
   userId: string,
   rcStore: string,
+  productId: string,
   chargeKey: string,
   now: Date = new Date(),
   deps: Partial<BillingDeps> = {},
-): Promise<"told" | "already" | "no address" | "not a store we sell through"> {
+): Promise<"refunded" | "told" | "already" | "no address" | "not a store we sell through"> {
   const d = { ...DEFAULTS, ...deps };
   const where = storeOf(rcStore.toLowerCase());
   if (!where) return "not a store we sell through";
-  let turnedOff = false;
+  let refunded = false;
   if (where === "web") {
-    const subs = await d.list(userId);
-    const plan = planOtherBilling(subs ?? [], await proStoreOf(admin, userId, now));
-    for (const id of plan.cancel) if ((await d.cancel(id)) === "cancelled") turnedOff = true;
+    const subs = (await d.list(userId)) ?? [];
+    const proStore = await proStoreOf(admin, userId, now);
+    for (const s of subs) {
+      if (storeOf(s.store) !== "web" || !s.gives_access) continue;
+      const isPro = s.entitlements ? s.entitlements.some((e) => /pro/i.test(e)) : proStore === "web";
+      if (isPro) continue;
+      if ((await d.refundWeb(s.id)) === "refunded") refunded = true;
+    }
+  } else if (where === "google" && productId) {
+    refunded = (await d.refundGoogle(userId, productId)) === "refunded";
   }
   const to = await d.emailOf(userId);
   if (!to) return "no address";
-  const content = lifetimeChargedEmail({ store: where, turnedOff });
+  const content = lifetimeChargedEmail({ store: where, refunded });
   const sent = await d.send(admin, { dedupeKey: `lifetime_charged:${userId}:${chargeKey}`, kind: "lifetime_charged", userId, to, subject: content.subject, html: content.html, text: content.text });
   if (sent.status !== "sent") return "already";
-  await d
-    .alert({
-      title: "Purify: refund a double charge",
-      body:
-        where === "apple"
-          ? "A Plus for life member was charged by an App Store renewal. They have been told how to ask Apple for a refund."
-          : `A Plus for life member was charged for a Plus renewal on ${where === "google" ? "Google Play" : "the website"}. Refund it in RevenueCat: they have been told it will be. The audit log names the account.`,
-      url: "/admin#tab=audit",
-      kind: "owner-sale",
-    })
-    .catch(() => undefined);
-  void d.log({ actorEmail: "lifetime", action: "lifetime.charged", entityType: "plus_lifetime", entityId: userId, detail: { store: where, chargeKey, turnedOff } });
-  return "told";
+  if (!refunded) {
+    await d
+      .alert({
+        title: where === "apple" ? "Purify: an App Store double charge" : "Purify: refund a double charge",
+        body:
+          where === "apple"
+            ? "A member who already has Plus was charged by an App Store renewal. Only Apple refunds it; they have been told how to ask."
+            : `A member who already has Plus was charged on ${where === "google" ? "Google Play" : "the website"}, and the refund did not go through by itself. Refund it in RevenueCat; the audit log names the account.`,
+        url: "/admin#tab=audit",
+        kind: "owner-sale",
+      })
+      .catch(() => undefined);
+  }
+  void d.log({ actorEmail: "billing", action: "plus.double_charge", entityType: "entitlements", entityId: userId, detail: { store: where, chargeKey, refunded } });
+  return refunded ? "refunded" : "told";
 }
+
+/** Whether Google Play can be cancelled and refunded by the server (RevenueCat's v1 key is set). */
+export const googleAutomatic = () => revenuecatGoogleConfigured();

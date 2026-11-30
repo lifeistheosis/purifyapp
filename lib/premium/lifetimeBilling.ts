@@ -15,6 +15,7 @@
 //
 // Pure, so every rule is tested (lib/premium/__tests__/lifetimeBilling.test.ts).
 
+import type { GoogleSub } from "@/lib/billing/revenuecatGoogle";
 import type { RcSubscription } from "@/lib/billing/revenuecatV2";
 
 export type Store = "google" | "apple";
@@ -42,9 +43,11 @@ export function willCharge(s: Pick<RcSubscription, "auto_renewal_status" | "stat
 }
 
 export type OtherBilling = {
-  /** Website Plus subscriptions to turn off now. */
+  /** Website Plus subscriptions to turn off now (RevenueCat API v2). */
   cancel: string[];
-  /** Store subscriptions only the member can cancel, and the day (YYYY-MM-DD) each would charge next. */
+  /** Google Play Plus subscriptions to turn off now (RevenueCat API v1). */
+  cancelGoogle: { productId: string; storeTransactionId: string }[];
+  /** Subscriptions only the member can cancel (the App Store; Google Play while it cannot be read), and the day (YYYY-MM-DD) each would charge next. */
   remind: { id: string; store: Store; chargeOn: string | null }[];
   /** A Pro subscription they pay for, which carries on. */
   keepsPro: boolean;
@@ -57,12 +60,27 @@ const day = (ms: number | null) => (ms === null ? null : new Date(ms).toISOStrin
  * the member's Pro when its entitlements say so, or, when RevenueCat does not
  * say, when it is the store their Pro is paid through.
  */
-export function planOtherBilling(subs: readonly RcSubscription[], proStore: Store | "web" | null): OtherBilling {
-  const plan: OtherBilling = { cancel: [], remind: [], keepsPro: false };
+export function planOtherBilling(
+  subs: readonly RcSubscription[],
+  proStore: Store | "web" | null,
+  /** The member's Google Play subscriptions read through API v1, or null when they cannot be: then Google Play is reminded, not cancelled. */
+  google: readonly GoogleSub[] | null = null,
+): OtherBilling {
+  const plan: OtherBilling = { cancel: [], cancelGoogle: [], remind: [], keepsPro: false };
+  if (google) {
+    for (const g of google) {
+      if (!g.renewing) continue;
+      if (g.isPro) plan.keepsPro = true;
+      else if (g.storeTransactionId) plan.cancelGoogle.push({ productId: g.productId, storeTransactionId: g.storeTransactionId });
+      else plan.remind.push({ id: g.productId, store: "google", chargeOn: g.expiresAt ? g.expiresAt.slice(0, 10) : null });
+    }
+  }
   for (const s of subs) {
     if (!willCharge(s)) continue;
     const where = storeOf(s.store);
     if (!where) continue;
+    // Google Play read through API v1 above is decided there.
+    if (where === "google" && google) continue;
     const isPro = s.entitlements ? s.entitlements.some((e) => /pro/i.test(e)) : proStore !== null && where === proStore;
     if (isPro) {
       plan.keepsPro = true;
@@ -84,9 +102,20 @@ export function remindNow(chargeAtMs: number | null, now: Date): boolean {
 }
 
 /**
- * The store webhook's event, for a member who holds Plus for life: a charge for
- * Plus they no longer need is a Plus renewal or purchase that is not Pro.
+ * The store webhook's event, for a member who holds a higher plan (Plus for
+ * life, or Pro they pay for): a charge for Plus they no longer need is a Plus
+ * renewal or purchase that is not Pro.
  */
 export function chargedTwice(eventType: string, isPro: boolean): boolean {
   return !isPro && (eventType === "RENEWAL" || eventType === "INITIAL_PURCHASE");
+}
+
+/**
+ * Pro a member pays for, far enough ahead that a Plus charge beside it is a
+ * second charge: a day's margin, so the renewal that carries a member down from
+ * Pro to Plus at Pro's end (a store's downgrade) is never taken for one.
+ */
+export function paysForProAhead(row: { pro_until?: string | null; plus_source?: string | null } | null | undefined, now: Date): boolean {
+  if (!proPaidThrough(row, now)) return false;
+  return Date.parse(row!.pro_until as string) - now.getTime() > DAY_MS;
 }

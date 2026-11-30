@@ -236,19 +236,28 @@ export function termsChangedEmail(opts: { effective: Date }): EmailContent {
   });
 }
 
-/* ── Plus for life: nobody pays twice (2.0) ─────────────────────────────── */
-// His word, 2026-11-30: "lets fix the double billing" (lib/premium/lifetimeBilling.ts).
+/* ── Plus for life, and Pro: nobody pays twice (2.0) ───────────────────── */
+// His words, 2026-11-30: "lets fix the double billing", then "if you buy one
+// subscription, it cancels the other subscription, and if you get double
+// billed, it should refund the old subscription" (lib/premium/lifetimeBilling.ts).
 
 type LifetimeStore = "google" | "apple";
 
+/** "on the website", "in Google Play", or both, as the email says where a subscription was turned off. */
+function whereOff(turnedOff: readonly ("web" | "google")[]): string {
+  const said = turnedOff.map((w) => (w === "web" ? "on the website" : "in Google Play"));
+  return said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said[said.length - 1]}` : (said[0] ?? "");
+}
+
 /**
- * The thank-you for Plus for life, which also says what happens to any
- * subscription they still pay for: turned off for them on the website, or
- * theirs to cancel in a store, with the day it would charge next.
+ * The thank-you for Plus for life, which also says what happened to any
+ * subscription they still paid for: turned off for them on the website and in
+ * Google Play, or, in the App Store, which only they can cancel, theirs to
+ * cancel, with the day it would charge next.
  */
 export function lifetimeThanksEmail(opts: {
   foundingNumber: number | null;
-  turnedOff: boolean;
+  turnedOff: readonly ("web" | "google")[];
   remind: { store: LifetimeStore; chargeOn: Date | null } | null;
   keepsPro: boolean;
   /** RevenueCat could not be read: the general word on cancelling, in place of the particular one. */
@@ -256,11 +265,11 @@ export function lifetimeThanksEmail(opts: {
 }): EmailContent {
   const paragraphs = ["Purify Plus is yours for life, on this account. There is nothing to renew and nothing to cancel."];
   if (opts.foundingNumber) paragraphs.push(`You are Founding Member #${opts.foundingNumber}, one of the first twenty. The number is yours for good.`);
-  if (opts.turnedOff) paragraphs.push("We have turned off your Plus subscription on the website, so it will not charge you again.");
+  if (opts.turnedOff.length) paragraphs.push(`We have turned off your Plus subscription ${whereOff(opts.turnedOff)}, so it will not charge you again.`);
   const manage = opts.remind ? manageSubscription(opts.remind.store) : null;
   if (opts.remind && manage) {
     const when = opts.remind.chargeOn ? ` before ${longDate(opts.remind.chargeOn)}, when it would charge you next` : "";
-    paragraphs.push(`You also pay for Plus through ${manage.label}. Only you can cancel that one, so please cancel it there${when}. Plus for life carries on either way.`);
+    paragraphs.push(`You also pay for Plus through ${manage.label}, which only you can cancel: please cancel it there${when}. Plus for life carries on either way.`);
   }
   if (opts.keepsPro) paragraphs.push("Your Pro membership carries on as it is: Plus for life does not change it.");
   if (opts.unchecked) paragraphs.push("If you also pay for Plus in Google Play, the App Store or on the website, please cancel that subscription so you are not charged again.");
@@ -274,7 +283,7 @@ export function lifetimeThanksEmail(opts: {
   });
 }
 
-/** Three days before a store subscription would charge a member who holds Plus for life. */
+/** Three days before a store subscription would charge a member who already has Plus through a higher plan. */
 export function lifetimeReminderEmail(opts: { store: LifetimeStore; chargeOn: Date }): EmailContent {
   const manage = manageSubscription(opts.store);
   return build({
@@ -282,29 +291,43 @@ export function lifetimeReminderEmail(opts: { store: LifetimeStore; chargeOn: Da
     subject: `Cancel your Plus subscription before ${longDate(opts.chargeOn)}`,
     heading: "One step left",
     paragraphs: [
-      `You have Purify Plus for life, but your Plus subscription in ${manage.label} is still set to renew on ${longDate(opts.chargeOn)}.`,
-      `Please cancel it in ${manage.label} so you are not charged for Plus you already have. Plus for life carries on either way.`,
+      `You already have Purify Plus, but your Plus subscription in ${manage.label} is still set to renew on ${longDate(opts.chargeOn)}.`,
+      `Please cancel it in ${manage.label} so you are not charged for Plus you already have. Your Plus carries on either way.`,
     ],
     action: { label: `Open ${manage.label}`, href: manage.href },
   });
 }
 
-/** A Plus renewal charged a member who holds Plus for life: the apology, the refund, and the way to stop it. */
-export function lifetimeChargedEmail(opts: { store: LifetimeStore | "web"; turnedOff: boolean }): EmailContent {
-  const paragraphs: string[] = [];
-  if (opts.store === "web") {
-    paragraphs.push("Your Plus subscription on the website renewed, though you have Purify Plus for life.");
-    paragraphs.push("We will refund this charge; there is nothing you need to do for it.");
-    paragraphs.push(opts.turnedOff ? "We have turned the subscription off, so it will not happen again." : "We are turning the subscription off, so it will not happen again.");
-    return build({ eyebrow: "Membership", subject: "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action: { label: "Your account", href: url("/account") } });
+/**
+ * A Plus charge landed for a member who already has Plus through a higher plan:
+ * refunded and ended for them on the website and in Google Play; in the App
+ * Store, which only Apple refunds, how to ask Apple.
+ */
+export function lifetimeChargedEmail(opts: { store: LifetimeStore | "web"; refunded: boolean }): EmailContent {
+  const label = opts.store === "web" ? "on the website" : `in ${manageSubscription(opts.store).label}`;
+  const paragraphs = [`Your Plus subscription ${label} charged you again, though you already have Purify Plus.`];
+  if (opts.store === "apple") {
+    paragraphs.push("Apple handles App Store refunds: you can ask Apple for this one at reportaproblem.apple.com.");
+    paragraphs.push("Please cancel the subscription in the App Store so it does not happen again. Your Plus carries on either way.");
+  } else if (opts.refunded) {
+    paragraphs.push("We have refunded it and ended that subscription, so it cannot happen again. There is nothing you need to do.");
+  } else {
+    paragraphs.push("We will refund it and end that subscription; there is nothing you need to do.");
   }
-  const manage = manageSubscription(opts.store);
-  paragraphs.push(`Your Plus subscription in ${manage.label} renewed, though you have Purify Plus for life.`);
-  paragraphs.push(
-    opts.store === "google"
-      ? "We will refund this charge; there is nothing you need to do for it."
-      : "Apple handles App Store refunds: you can ask Apple for this one at reportaproblem.apple.com.",
-  );
-  paragraphs.push(`Please cancel the subscription in ${manage.label} so it does not happen again. Plus for life carries on either way.`);
-  return build({ eyebrow: "Membership", subject: "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action: { label: `Open ${manage.label}`, href: manage.href } });
+  const action = opts.store === "apple" ? { label: "Open the App Store", href: manageSubscription("apple").href } : { label: "Your account", href: url("/account") };
+  return build({ eyebrow: "Membership", subject: opts.refunded ? "We refunded a charge for Plus you already have" : "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action });
+}
+
+/** Pro began: the Plus subscription it replaces, turned off for them, or in the App Store theirs to cancel. */
+export function plusOffForProEmail(opts: { turnedOff: readonly ("web" | "google")[]; apple: boolean }): EmailContent {
+  const paragraphs = ["Purify Pro includes everything in Plus, so you do not need to pay for both."];
+  if (opts.turnedOff.length) paragraphs.push(`We have turned off your Plus subscription ${whereOff(opts.turnedOff)}. The time you paid for still runs, and it will not charge you again.`);
+  if (opts.apple) paragraphs.push("Your Plus subscription in the App Store is one only you can cancel: please cancel it there so you are not charged for both.");
+  return build({
+    eyebrow: "Membership",
+    subject: "Your Plus subscription, now that you have Pro",
+    heading: "Welcome to Pro",
+    paragraphs,
+    action: opts.apple ? { label: "Open the App Store", href: manageSubscription("apple").href } : { label: "Your account", href: url("/account") },
+  });
 }
