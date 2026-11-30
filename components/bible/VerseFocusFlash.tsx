@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 
-import { goOnArrival, goToReadingPlace, holdAtReadingPlace } from "@/lib/ui/readingPlace";
+import { goOnArrival, goToReadingPlace, holdAtReadingPlace, landWhenDrawn } from "@/lib/ui/readingPlace";
 
 // On the server there is no page to read, and useLayoutEffect only warns.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -46,6 +46,15 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
  * effect and then a frame. It goes now while the page is put on screen,
  * before it is painted (lib/ui/readingPlace.ts, goOnArrival). With motion on
  * it glides from the next frame, as it did.
+ *
+ * The chapter's words can come after the page (2.0, his report of
+ * 2026-11-30: John 3:16, searched for while reading in the World English
+ * Bible, opened John 3 at its top). A downloaded Bible's book is read once
+ * the page stands, and its words take the place of the English the page was
+ * drawn with, so at arrival the verse was not there, or the line landed on
+ * was taken away a moment later. The verse is landed on again when it is
+ * drawn, until the reader moves the page (lib/ui/readingPlace.ts,
+ * landWhenDrawn).
  */
 export function VerseFocusFlash() {
  const pathname = usePathname();
@@ -53,6 +62,7 @@ export function VerseFocusFlash() {
  useIsoLayoutEffect(() => {
  let timer: ReturnType<typeof setTimeout> | null = null;
  let letGo: (() => void) | null = null;
+ let stopWaiting: (() => void) | null = null;
  let live = true;
 
  function focusFromHash(arriving: boolean) {
@@ -65,10 +75,12 @@ export function VerseFocusFlash() {
  const to = m[2] ? parseInt(m[2], 10) : from;
  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return;
 
+ let landedOn: HTMLElement | null = null;
  const land = () => {
  if (!live) return;
  const head = document.getElementById(`v${from}`);
  if (!head) return;
+ landedOn = head;
 
  const flashed: HTMLElement[] = [];
  const root = document.documentElement;
@@ -91,6 +103,21 @@ export function VerseFocusFlash() {
  root.removeAttribute("data-verse-focus");
  }, 2000);
  };
+ // Drawn later, or drawn anew (a downloaded Bible's words for the
+ // English): landed on again then, a frame after the lines change.
+ stopWaiting?.();
+ let frame = 0;
+ stopWaiting = landWhenDrawn(
+ () => document.getElementById(`v${from}`),
+ () => landedOn,
+ () => {
+ if (!frame)
+ frame = requestAnimationFrame(() => {
+ frame = 0;
+ land();
+ });
+ },
+ );
  // Arriving, the verse list has mounted and laid out with the page. A
  // change of the hash on the page waits a frame, as it always has.
  if (arriving) goOnArrival(land);
@@ -102,6 +129,7 @@ export function VerseFocusFlash() {
  window.addEventListener("hashchange", onHash);
  return () => {
  live = false;
+ stopWaiting?.();
  window.removeEventListener("hashchange", onHash);
  if (timer) clearTimeout(timer);
  letGo?.();

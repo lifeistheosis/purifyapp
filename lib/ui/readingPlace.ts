@@ -479,3 +479,70 @@ export function holdAtReadingPlace(
   for (const type of HAND_EVENTS) window.addEventListener(type, hand, { capture: true, passive: true });
   return letGo;
 }
+
+/** How long an arrival waits for its verse to be drawn: a downloaded Bible's book read over a slow network. */
+export const LINE_WAIT_MS = 10000;
+
+/** What landWhenDrawn needs of the page; a test gives its own. */
+export type DrawnWatch = {
+  /** Calls `changed` whenever lines are added to or taken from the page; answers the way to stop. */
+  watch: (changed: () => void) => () => void;
+  /** Calls `moved` at the reader's first touch, wheel or key; answers the way to stop. */
+  hand: (moved: () => void) => () => void;
+  wait: (done: () => void, ms: number) => () => void;
+};
+
+const PAGE: DrawnWatch = {
+  watch: (changed) => {
+    const observer = new MutationObserver(changed);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  },
+  hand: (moved) => {
+    for (const type of HAND_EVENTS) window.addEventListener(type, moved, { capture: true, passive: true });
+    return () => {
+      for (const type of HAND_EVENTS) window.removeEventListener(type, moved, true);
+    };
+  },
+  wait: (done, ms) => {
+    const timer = setTimeout(done, ms);
+    return () => clearTimeout(timer);
+  },
+};
+
+/**
+ * Lands again when the line an arrival is for is drawn after the page (2.0,
+ * his report of 2026-11-30: a verse searched for while reading in a
+ * downloaded Bible opened its chapter at the top). A downloaded Bible's book
+ * is read once the page stands, and its words take the place of the English
+ * the page was drawn with: the verse was not there to land on, or the line
+ * landed on was taken away. So while the arrival is young, whenever lines
+ * come or go, `again` is called if the line `find` answers is there and is
+ * not the one landed on (`landed`, still on the page). It stops at the
+ * reader's first touch, wheel or key, after `waitMs`, or when told; answers
+ * the way to stop.
+ */
+export function landWhenDrawn(
+  find: () => Element | null,
+  landed: () => Element | null,
+  again: () => void,
+  { waitMs = LINE_WAIT_MS, page = PAGE }: { waitMs?: number; page?: DrawnWatch } = {},
+): () => void {
+  if (typeof window === "undefined" && page === PAGE) return () => {};
+  let done = false;
+  const stops: (() => void)[] = [];
+  const stop = () => {
+    if (done) return;
+    done = true;
+    for (const s of stops.splice(0)) s();
+  };
+  const changed = () => {
+    if (done) return;
+    const was = landed();
+    if (was?.isConnected) return;
+    const line = find();
+    if (line && line !== was) again();
+  };
+  stops.push(page.watch(changed), page.hand(stop), page.wait(stop, waitMs));
+  return stop;
+}

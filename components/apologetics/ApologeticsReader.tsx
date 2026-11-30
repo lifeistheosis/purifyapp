@@ -16,6 +16,7 @@ import { LEAF_CARD, LEAF_LEAD, LEAF_TEXT, LEAF_WORDS, WAY_H2, WAY_TRAY } from "@
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Shield } from "@/components/ui/icons/Shield";
 import { shownCite } from "@/lib/citations/shown";
+import { scriptureHref } from "@/lib/bible/parseReferences";
 import { SCHEMES } from "@/lib/saints/divisions";
 import type { RelatedGroups } from "@/lib/theology/relations";
 
@@ -113,7 +114,7 @@ export function ApologeticsReader({
             {body.scripture.map((s, i) => (
               <li key={i} className="theology-rule">
                 <Link
-                  href={`/bible?q=${encodeURIComponent(s.bibleRef ?? s.ref)}`}
+                  href={scriptureHref(s.bibleRef ?? s.ref)}
                   className="theology-row flex min-h-[54px] items-start gap-3 rounded-[14px] px-2.5 py-3 theology-row-leaves"
                 >
                   <span className="min-w-0 flex-1">

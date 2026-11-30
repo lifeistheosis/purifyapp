@@ -36,6 +36,29 @@ export function referenceHref(ref: Reference): string {
 }
 
 /**
+ * Where a written reference opens, for a link that names one ("John 15:26",
+ * "Mark 16:9-20", "John 14:16, 26"): the verse, the range or the chapter the
+ * search opens for the same words, several on the references' page, a book
+ * at its start, and the Bible's books only when the words name nothing.
+ *
+ * The theology and apologetics pages link their Scripture this way (2.0, his
+ * report of 2026-11-30: a cross-reference on the Filioque opened the Bible's
+ * books, not the verse). They linked to "/bible?q=", an address the Bible's
+ * page does not read; components/bible/BibleQueryJump.tsx now sends an old
+ * link of that kind on to where this one goes.
+ */
+export function scriptureHref(words: string): string {
+  const query = words.trim();
+  if (!query) return "/bible";
+  if (isMultiReferenceQuery(query)) {
+    return parseReferences(query).length > 0 ? `/bible/multi?q=${encodeURIComponent(query)}` : "/bible";
+  }
+  const hit = searchBible(query, 1)[0];
+  if (!hit) return "/bible";
+  return hit.kind === "book" ? `/bible/${hit.book.slug}` : referenceHref(hit);
+}
+
+/**
  * Detect whether a query is intended as a multi-reference query.
  * The contract is simple: a comma or semicolon separator means the user
  * is asking for multiple things at once. We do NOT try to be clever

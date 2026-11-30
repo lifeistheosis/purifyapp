@@ -1,5 +1,6 @@
 import { CategorizedBookList } from "@/components/bible/CategorizedBookList";
 import { BibleSearch } from "@/components/bible/BibleSearch";
+import { BibleQueryJump } from "@/components/bible/BibleQueryJump";
 import { StartHereStrip } from "@/components/bible/StartHereStrip";
 import { BibleContinueDesktop } from "@/components/bible/BibleContinueDesktop";
 import { OrnamentHeadpiece } from "@/components/calendar/OrnamentHeadpiece";
@@ -20,6 +21,8 @@ export const metadata = {
 export default function BiblePage() {
   return (
     <>
+      {/* An old "/bible?q=John 15:26" link goes on to the verse. */}
+      <BibleQueryJump />
       {/* Mobile shell, md:hidden inside, so this collapses to nothing on desktop. */}
       <BibleMobile />
 

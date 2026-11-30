@@ -418,7 +418,9 @@ describe("an answer", () => {
 
   it("sets the Scriptures it cites as rows into the Bible, 44px and more to the touch", () => {
     const reader = code(READER);
-    expect(reader).toContain("href={`/bible?q=${encodeURIComponent(s.bibleRef ?? s.ref)}`}");
+    // Straight to the verse (2.0, his report of 2026-11-30): "/bible?q=" opened the Bible's books.
+    expect(reader).toContain("href={scriptureHref(s.bibleRef ?? s.ref)}");
+    expect(reader).not.toContain("/bible?q=");
     expect(reader).toMatch(/className="theology-row flex min-h-\[54px\] items-start /);
   });
 });

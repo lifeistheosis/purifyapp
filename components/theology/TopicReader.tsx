@@ -25,6 +25,7 @@ import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
 const TOPIC_SETS: Readonly<Record<string, string>> = { "essence-energies": "energies", "the-theotokos": "theotokos" };
 import { StudyContents, type ContentsFather } from "./StudyContents";
 import { StudyCover } from "./StudyCover";
+import { scriptureHref } from "@/lib/bible/parseReferences";
 
 /** The light behind a study that belongs to no subject: Rublev's Trinity, Theology's own tile. */
 const FALLBACK_COVER = { src: "/discover/tiles/theology.v2.webp" };
@@ -189,7 +190,7 @@ function ScripturePart({ body }: { body: TheologyBody }) {
         {refs.map((s, i) => (
           <li key={i} className="theology-rule">
             <Link
-              href={`/bible?q=${encodeURIComponent(s.bibleRef ?? s.ref)}`}
+              href={scriptureHref(s.bibleRef ?? s.ref)}
               className="theology-row mx-1.5 flex items-start gap-3 rounded-[14px] px-3 py-3 theology-row-leaves"
             >
               <span className="min-w-0 flex-1">
