@@ -5626,5 +5626,21 @@
   "study.florilegium.pages": "Paginile tale",
   "study.florilegium.writeHere": "Scrie în această culegere",
   "study.florilegium.writePage": "Scrie o pagină",
-  "campaigns.takeDownConfirmPlain": "Retrageți definitiv această campanie? Cei care se roagă nu o vor mai vedea. Această acțiune nu poate fi anulată."
+  "campaigns.takeDownConfirmPlain": "Retrageți definitiv această campanie? Cei care se roagă nu o vor mai vedea. Această acțiune nu poate fi anulată.",
+  "plus.life.once": "{price} o singură dată",
+  "plus.life.left": "Au mai rămas {left} din {places}",
+  "plus.life.foundingLine": "Primii douăzeci sunt Membri Fondatori, numerotați pentru totdeauna. Apoi {price}.",
+  "plus.life.creditLine": "Plus cât timp Purify îl oferă. Creditul tău de {credit} din plan se scade.",
+  "plus.life.line": "Plus cât timp Purify îl oferă, pe acest cont.",
+  "plus.life.ctaFounding": "Devino Membru Fondator",
+  "plus.life.cta": "Ia Plus pe viață",
+  "plus.life.fine": "O singură plată, fără reînnoire. Purify Plus pe acest cont cât timp Purify îl oferă. Plătit pe site.",
+  "plus.life.ownedTitle": "Ai Plus pe viață.",
+  "plus.life.founder": "Membru Fondator nr. {n}",
+  "plus.life.ownedBody": "Tot ce e aici e al tău. Dacă plătești Plus și în Google Play sau în App Store, anulează-l acolo ca să nu fii taxat din nou.",
+  "plus.life.thanksTitle": "Mulțumim.",
+  "plus.life.waiting": "Plata ta e pe drum. Plus pe viață se deschide aici într-o clipă.",
+  "plus.life.upgradeFounding": "Sau păstrează-l pentru totdeauna: Plus pe viață, {price} o singură dată, ca unul dintre primii douăzeci de Membri Fondatori.",
+  "plus.life.upgradeCredit": "Sau păstrează-l pentru totdeauna: Plus pe viață, {price} o singură dată cu creditul tău de {credit}.",
+  "plus.life.upgrade": "Sau păstrează-l pentru totdeauna: Plus pe viață, {price} o singură dată."
 }

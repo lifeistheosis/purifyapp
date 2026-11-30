@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "तपाईंका पानाहरू",
   "study.florilegium.writeHere": "यस सङ्ग्रहमा लेख्नुहोस्",
   "study.florilegium.writePage": "एउटा पाना लेख्नुहोस्",
-  "campaigns.takeDownConfirmPlain": "यो अभियान सधैंका लागि हटाउने हो? प्रार्थना गरिरहेकाहरूले यो अब देख्ने छैनन्। यसलाई पूर्ववत् गर्न सकिँदैन।"
+  "campaigns.takeDownConfirmPlain": "यो अभियान सधैंका लागि हटाउने हो? प्रार्थना गरिरहेकाहरूले यो अब देख्ने छैनन्। यसलाई पूर्ववत् गर्न सकिँदैन।",
+  "plus.life.once": "{price} एक पटक",
+  "plus.life.left": "{places} मध्ये {left} बाँकी",
+  "plus.life.foundingLine": "पहिला बीस जना संस्थापक सदस्य हुन्, सधैँका लागि नम्बर सहित। त्यसपछि {price}।",
+  "plus.life.creditLine": "Purify ले उपलब्ध गराएसम्म Plus। तपाईंको योजनाको {credit} क्रेडिट घटाइन्छ।",
+  "plus.life.line": "Purify ले उपलब्ध गराएसम्म Plus, यो खातामा।",
+  "plus.life.ctaFounding": "संस्थापक सदस्य बन्नुहोस्",
+  "plus.life.cta": "जीवनभरका लागि Plus लिनुहोस्",
+  "plus.life.fine": "एउटै भुक्तानी, कहिल्यै नवीकरण हुँदैन। Purify ले उपलब्ध गराएसम्म यो खातामा Purify Plus। वेबसाइटमा भुक्तानी गरिन्छ।",
+  "plus.life.ownedTitle": "तपाईंसँग जीवनभरका लागि Plus छ।",
+  "plus.life.founder": "संस्थापक सदस्य #{n}",
+  "plus.life.ownedBody": "यहाँ सबै तपाईंकै हो। यदि तपाईं Google Play वा App Store मा पनि Plus को भुक्तानी गर्नुहुन्छ भने, फेरि शुल्क नलागोस् भनी त्यहीँ रद्द गर्नुहोस्।",
+  "plus.life.thanksTitle": "धन्यवाद।",
+  "plus.life.waiting": "तपाईंको भुक्तानी आउँदैछ। जीवनभरका लागि Plus यहाँ केही क्षणमै खुल्छ।",
+  "plus.life.upgradeFounding": "वा सधैँका लागि राख्नुहोस्: जीवनभरका लागि Plus, {price} एक पटक, पहिला बीस संस्थापक सदस्यमध्ये एकका रूपमा।",
+  "plus.life.upgradeCredit": "वा सधैँका लागि राख्नुहोस्: जीवनभरका लागि Plus, तपाईंको {credit} क्रेडिटसहित {price} एक पटक।",
+  "plus.life.upgrade": "वा सधैँका लागि राख्नुहोस्: जीवनभरका लागि Plus, {price} एक पटक।"
 }

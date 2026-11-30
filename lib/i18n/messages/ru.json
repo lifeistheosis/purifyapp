@@ -5696,5 +5696,21 @@
   "study.florilegium.pages": "Ваши страницы",
   "study.florilegium.writeHere": "Написать в этом собрании",
   "study.florilegium.writePage": "Написать страницу",
-  "campaigns.takeDownConfirmPlain": "Удалить эту просьбу навсегда? Молящиеся больше её не увидят. Это действие необратимо."
+  "campaigns.takeDownConfirmPlain": "Удалить эту просьбу навсегда? Молящиеся больше её не увидят. Это действие необратимо.",
+  "plus.life.once": "{price} один раз",
+  "plus.life.left": "Осталось {left} из {places}",
+  "plus.life.foundingLine": "Первые двадцать становятся членами-основателями, с номером навсегда. Затем {price}.",
+  "plus.life.creditLine": "Plus, пока Purify его предлагает. Кредит вашего плана, {credit}, вычитается.",
+  "plus.life.line": "Plus, пока Purify его предлагает, на этом аккаунте.",
+  "plus.life.ctaFounding": "Стать членом-основателем",
+  "plus.life.cta": "Получить Plus навсегда",
+  "plus.life.fine": "Один платёж, без продления. Purify Plus на этом аккаунте, пока Purify его предлагает. Оплата на сайте.",
+  "plus.life.ownedTitle": "У вас Plus навсегда.",
+  "plus.life.founder": "Член-основатель № {n}",
+  "plus.life.ownedBody": "Всё здесь ваше. Если вы также платите за Plus в Google Play или App Store, отмените подписку там, чтобы с вас больше не списывали деньги.",
+  "plus.life.thanksTitle": "Спасибо.",
+  "plus.life.waiting": "Ваш платёж в пути. Plus навсегда откроется здесь через мгновение.",
+  "plus.life.upgradeFounding": "Или оставьте его навсегда: Plus навсегда, {price} один раз, как один из первых двадцати членов-основателей.",
+  "plus.life.upgradeCredit": "Или оставьте его навсегда: Plus навсегда, {price} один раз с вашим кредитом {credit}.",
+  "plus.life.upgrade": "Или оставьте его навсегда: Plus навсегда, {price} один раз."
 }

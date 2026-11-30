@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "آپ کے صفحات",
   "study.florilegium.writeHere": "اس مجموعے میں لکھیں",
   "study.florilegium.writePage": "ایک صفحہ لکھیں",
-  "campaigns.takeDownConfirmPlain": "یہ مہم ہمیشہ کے لیے ہٹا دیں؟ دعا کرنے والے اسے مزید نہیں دیکھ سکیں گے۔ یہ واپس نہیں ہو سکتا۔"
+  "campaigns.takeDownConfirmPlain": "یہ مہم ہمیشہ کے لیے ہٹا دیں؟ دعا کرنے والے اسے مزید نہیں دیکھ سکیں گے۔ یہ واپس نہیں ہو سکتا۔",
+  "plus.life.once": "{price} ایک بار",
+  "plus.life.left": "{places} میں سے {left} باقی",
+  "plus.life.foundingLine": "پہلے بیس بانی ارکان ہیں، جن کا نمبر ہمیشہ کے لیے ہے۔ اس کے بعد {price}۔",
+  "plus.life.creditLine": "جب تک Purify اسے پیش کرے، Plus۔ آپ کے پلان کا {credit} کریڈٹ منہا کیا جاتا ہے۔",
+  "plus.life.line": "جب تک Purify اسے پیش کرے، اس اکاؤنٹ پر Plus۔",
+  "plus.life.ctaFounding": "بانی رکن بنیں",
+  "plus.life.cta": "تاحیات Plus حاصل کریں",
+  "plus.life.fine": "ایک ادائیگی، کبھی تجدید نہیں ہوتی۔ جب تک Purify اسے پیش کرے، اس اکاؤنٹ پر Purify Plus۔ ادائیگی ویب سائٹ پر ہوتی ہے۔",
+  "plus.life.ownedTitle": "آپ کے پاس تاحیات Plus ہے۔",
+  "plus.life.founder": "بانی رکن نمبر {n}",
+  "plus.life.ownedBody": "یہاں سب کچھ آپ کا ہے۔ اگر آپ Google Play یا App Store میں بھی Plus کی ادائیگی کرتے ہیں تو وہیں اسے منسوخ کریں تاکہ آپ سے دوبارہ رقم نہ لی جائے۔",
+  "plus.life.thanksTitle": "شکریہ۔",
+  "plus.life.waiting": "آپ کی ادائیگی راستے میں ہے۔ تاحیات Plus یہاں ایک لمحے میں کھل جائے گا۔",
+  "plus.life.upgradeFounding": "یا اسے ہمیشہ کے لیے رکھیں: تاحیات Plus، {price} ایک بار، پہلے بیس بانی ارکان میں سے ایک کے طور پر۔",
+  "plus.life.upgradeCredit": "یا اسے ہمیشہ کے لیے رکھیں: تاحیات Plus، آپ کے {credit} کریڈٹ کے ساتھ {price} ایک بار۔",
+  "plus.life.upgrade": "یا اسے ہمیشہ کے لیے رکھیں: تاحیات Plus، {price} ایک بار۔"
 }

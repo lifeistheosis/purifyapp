@@ -5695,5 +5695,21 @@
   "study.florilegium.pages": "Ваші сторінки",
   "study.florilegium.writeHere": "Написати в цьому зібранні",
   "study.florilegium.writePage": "Написати сторінку",
-  "campaigns.takeDownConfirmPlain": "Видалити цю кампанію назавжди? Ті, хто молиться, більше її не побачать. Цю дію не можна скасувати."
+  "campaigns.takeDownConfirmPlain": "Видалити цю кампанію назавжди? Ті, хто молиться, більше її не побачать. Цю дію не можна скасувати.",
+  "plus.life.once": "{price} одноразово",
+  "plus.life.left": "Залишилося {left} з {places}",
+  "plus.life.foundingLine": "Перші двадцять стають членами-засновниками, з номером назавжди. Потім {price}.",
+  "plus.life.creditLine": "Plus, доки Purify його пропонує. Кредит вашого плану, {credit}, віднімається.",
+  "plus.life.line": "Plus, доки Purify його пропонує, на цьому акаунті.",
+  "plus.life.ctaFounding": "Стати членом-засновником",
+  "plus.life.cta": "Отримати Plus назавжди",
+  "plus.life.fine": "Один платіж, без поновлення. Purify Plus на цьому акаунті, доки Purify його пропонує. Оплата на сайті.",
+  "plus.life.ownedTitle": "У вас Plus назавжди.",
+  "plus.life.founder": "Член-засновник № {n}",
+  "plus.life.ownedBody": "Усе тут ваше. Якщо ви також платите за Plus у Google Play чи App Store, скасуйте підписку там, щоб з вас більше не списували кошти.",
+  "plus.life.thanksTitle": "Дякуємо.",
+  "plus.life.waiting": "Ваш платіж уже в дорозі. Plus назавжди відкриється тут за мить.",
+  "plus.life.upgradeFounding": "Або залиште його назавжди: Plus назавжди, {price} одноразово, як один із перших двадцяти членів-засновників.",
+  "plus.life.upgradeCredit": "Або залиште його назавжди: Plus назавжди, {price} одноразово з вашим кредитом {credit}.",
+  "plus.life.upgrade": "Або залиште його назавжди: Plus назавжди, {price} одноразово."
 }

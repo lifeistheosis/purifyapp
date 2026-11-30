@@ -5539,5 +5539,21 @@
   "study.florilegium.pages": "Suas páginas",
   "study.florilegium.writeHere": "Escrever nesta coletânea",
   "study.florilegium.writePage": "Escrever uma página",
-  "campaigns.takeDownConfirmPlain": "Remover esta campanha definitivamente? Quem está orando deixará de vê-la. Isso não pode ser desfeito."
+  "campaigns.takeDownConfirmPlain": "Remover esta campanha definitivamente? Quem está orando deixará de vê-la. Isso não pode ser desfeito.",
+  "plus.life.once": "{price} uma única vez",
+  "plus.life.left": "Restam {left} de {places}",
+  "plus.life.foundingLine": "Os primeiros vinte são Membros Fundadores, numerados para sempre. Depois, {price}.",
+  "plus.life.creditLine": "Plus enquanto o Purify o oferecer. Seu crédito de {credit} do plano é descontado.",
+  "plus.life.line": "Plus enquanto o Purify o oferecer, nesta conta.",
+  "plus.life.ctaFounding": "Torne-se Membro Fundador",
+  "plus.life.cta": "Garanta o Plus vitalício",
+  "plus.life.fine": "Um único pagamento, nunca renovado. Purify Plus nesta conta enquanto o Purify o oferecer. Cobrado no site.",
+  "plus.life.ownedTitle": "Você tem o Plus vitalício.",
+  "plus.life.founder": "Membro Fundador nº {n}",
+  "plus.life.ownedBody": "Tudo aqui é seu. Se você também paga o Plus no Google Play ou na App Store, cancele lá para não ser cobrado de novo.",
+  "plus.life.thanksTitle": "Obrigado.",
+  "plus.life.waiting": "Seu pagamento está a caminho. O Plus vitalício abre aqui em um instante.",
+  "plus.life.upgradeFounding": "Ou fique com ele para sempre: Plus vitalício, {price} uma única vez, como um dos primeiros vinte Membros Fundadores.",
+  "plus.life.upgradeCredit": "Ou fique com ele para sempre: Plus vitalício, {price} uma única vez com seu crédito de {credit}.",
+  "plus.life.upgrade": "Ou fique com ele para sempre: Plus vitalício, {price} uma única vez."
 }

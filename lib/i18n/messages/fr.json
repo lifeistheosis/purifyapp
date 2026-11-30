@@ -5562,5 +5562,21 @@
   "study.florilegium.pages": "Vos pages",
   "study.florilegium.writeHere": "Écrire dans ce recueil",
   "study.florilegium.writePage": "Écrire une page",
-  "campaigns.takeDownConfirmPlain": "Retirer définitivement cette campagne ? Les personnes qui prient ne la verront plus. Cette action est irréversible."
+  "campaigns.takeDownConfirmPlain": "Retirer définitivement cette campagne ? Les personnes qui prient ne la verront plus. Cette action est irréversible.",
+  "plus.life.once": "{price} une seule fois",
+  "plus.life.left": "Il en reste {left} sur {places}",
+  "plus.life.foundingLine": "Les vingt premiers sont Membres fondateurs, numérotés pour toujours. Ensuite, {price}.",
+  "plus.life.creditLine": "Plus tant que Purify le propose. Votre crédit de {credit} sur votre formule est déduit.",
+  "plus.life.line": "Plus tant que Purify le propose, sur ce compte.",
+  "plus.life.ctaFounding": "Devenir Membre fondateur",
+  "plus.life.cta": "Obtenir Plus à vie",
+  "plus.life.fine": "Un seul paiement, jamais renouvelé. Purify Plus sur ce compte tant que Purify le propose. Payé sur le site.",
+  "plus.life.ownedTitle": "Vous avez Plus à vie.",
+  "plus.life.founder": "Membre fondateur n° {n}",
+  "plus.life.ownedBody": "Tout ici est à vous. Si vous payez aussi Plus dans Google Play ou l'App Store, résiliez-le là-bas pour ne pas être facturé à nouveau.",
+  "plus.life.thanksTitle": "Merci.",
+  "plus.life.waiting": "Votre paiement est en route. Plus à vie s'ouvre ici dans un instant.",
+  "plus.life.upgradeFounding": "Ou gardez-le pour toujours : Plus à vie, {price} une seule fois, comme l'un des vingt premiers Membres fondateurs.",
+  "plus.life.upgradeCredit": "Ou gardez-le pour toujours : Plus à vie, {price} une seule fois avec votre crédit de {credit}.",
+  "plus.life.upgrade": "Ou gardez-le pour toujours : Plus à vie, {price} une seule fois."
 }

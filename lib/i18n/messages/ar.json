@@ -5835,5 +5835,21 @@
   "study.florilegium.pages": "صفحاتك",
   "study.florilegium.writeHere": "اكتب في هذه المجموعة",
   "study.florilegium.writePage": "اكتب صفحة",
-  "campaigns.takeDownConfirmPlain": "إزالة هذه الحملة نهائيًا؟ لن يراها المصلّون بعد الآن. لا يمكن التراجع عن هذا."
+  "campaigns.takeDownConfirmPlain": "إزالة هذه الحملة نهائيًا؟ لن يراها المصلّون بعد الآن. لا يمكن التراجع عن هذا.",
+  "plus.life.once": "{price} مرة واحدة",
+  "plus.life.left": "تبقّى {left} من {places}",
+  "plus.life.foundingLine": "أول عشرين هم الأعضاء المؤسسون، بأرقام تبقى لهم دائمًا. ثم {price}.",
+  "plus.life.creditLine": "Plus ما دام Purify يقدّمه. يُخصم منه رصيد خطتك البالغ {credit}.",
+  "plus.life.line": "Plus ما دام Purify يقدّمه، على هذا الحساب.",
+  "plus.life.ctaFounding": "كن عضوًا مؤسسًا",
+  "plus.life.cta": "احصل على Plus مدى الحياة",
+  "plus.life.fine": "دفعة واحدة، لا تتجدّد أبدًا. Purify Plus على هذا الحساب ما دام Purify يقدّمه. يُدفع على الموقع.",
+  "plus.life.ownedTitle": "لديك Plus مدى الحياة.",
+  "plus.life.founder": "العضو المؤسس رقم {n}",
+  "plus.life.ownedBody": "كل ما هنا لك. إن كنت تدفع أيضًا مقابل Plus في Google Play أو App Store، فألغِه هناك حتى لا تُحاسَب مرة أخرى.",
+  "plus.life.thanksTitle": "شكرًا لك.",
+  "plus.life.waiting": "دفعتك في الطريق. يُفتح Plus مدى الحياة هنا بعد لحظة.",
+  "plus.life.upgradeFounding": "أو احتفظ به دائمًا: Plus مدى الحياة، {price} مرة واحدة، كواحد من أول عشرين عضوًا مؤسسًا.",
+  "plus.life.upgradeCredit": "أو احتفظ به دائمًا: Plus مدى الحياة، {price} مرة واحدة مع رصيدك البالغ {credit}.",
+  "plus.life.upgrade": "أو احتفظ به دائمًا: Plus مدى الحياة، {price} مرة واحدة."
 }

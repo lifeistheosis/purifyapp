@@ -5698,5 +5698,21 @@
   "study.florilegium.pages": "Twoje strony",
   "study.florilegium.writeHere": "Pisz w tym zbiorze",
   "study.florilegium.writePage": "Napisz stronę",
-  "campaigns.takeDownConfirmPlain": "Usunąć tę intencję na zawsze? Modlący się przestaną ją widzieć. Tego nie można cofnąć."
+  "campaigns.takeDownConfirmPlain": "Usunąć tę intencję na zawsze? Modlący się przestaną ją widzieć. Tego nie można cofnąć.",
+  "plus.life.once": "{price} jednorazowo",
+  "plus.life.left": "Zostało {left} z {places}",
+  "plus.life.foundingLine": "Pierwsza dwudziestka to Członkowie Założyciele, z numerem na zawsze. Potem {price}.",
+  "plus.life.creditLine": "Plus, dopóki Purify go oferuje. Twój kredyt z planu, {credit}, zostaje odliczony.",
+  "plus.life.line": "Plus, dopóki Purify go oferuje, na tym koncie.",
+  "plus.life.ctaFounding": "Zostań Członkiem Założycielem",
+  "plus.life.cta": "Weź Plus dożywotnio",
+  "plus.life.fine": "Jedna płatność, bez odnawiania. Purify Plus na tym koncie, dopóki Purify go oferuje. Płatne na stronie.",
+  "plus.life.ownedTitle": "Masz Plus dożywotnio.",
+  "plus.life.founder": "Członek Założyciel nr {n}",
+  "plus.life.ownedBody": "Wszystko tutaj jest twoje. Jeśli płacisz też za Plus w Google Play lub App Store, anuluj go tam, by nie zostać obciążonym ponownie.",
+  "plus.life.thanksTitle": "Dziękujemy.",
+  "plus.life.waiting": "Twoja płatność jest w drodze. Plus dożywotnio otworzy się tu za chwilę.",
+  "plus.life.upgradeFounding": "Albo zachowaj go na zawsze: Plus dożywotnio, {price} jednorazowo, jako jeden z pierwszych dwudziestu Członków Założycieli.",
+  "plus.life.upgradeCredit": "Albo zachowaj go na zawsze: Plus dożywotnio, {price} jednorazowo z twoim kredytem {credit}.",
+  "plus.life.upgrade": "Albo zachowaj go na zawsze: Plus dożywotnio, {price} jednorazowo."
 }

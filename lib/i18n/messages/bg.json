@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Вашите страници",
   "study.florilegium.writeHere": "Пишете в тази сбирка",
   "study.florilegium.writePage": "Напишете страница",
-  "campaigns.takeDownConfirmPlain": "Да свалим ли тази кампания завинаги? Хората, които се молят, повече няма да я виждат. Това не може да бъде отменено."
+  "campaigns.takeDownConfirmPlain": "Да свалим ли тази кампания завинаги? Хората, които се молят, повече няма да я виждат. Това не може да бъде отменено.",
+  "plus.life.once": "{price} еднократно",
+  "plus.life.left": "Остават {left} от {places}",
+  "plus.life.foundingLine": "Първите двадесет са Членове основатели, номерирани завинаги. След това {price}.",
+  "plus.life.creditLine": "Plus, докато Purify го предлага. Кредитът от Вашия план, {credit}, се приспада.",
+  "plus.life.line": "Plus, докато Purify го предлага, в този профил.",
+  "plus.life.ctaFounding": "Станете Член основател",
+  "plus.life.cta": "Вземете Plus завинаги",
+  "plus.life.fine": "Едно плащане, без подновяване. Purify Plus в този профил, докато Purify го предлага. Плаща се на уебсайта.",
+  "plus.life.ownedTitle": "Имате Plus завинаги.",
+  "plus.life.founder": "Член основател №{n}",
+  "plus.life.ownedBody": "Всичко тук е Ваше. Ако плащате и за Plus в Google Play или App Store, откажете го там, за да не бъдете таксувани отново.",
+  "plus.life.thanksTitle": "Благодарим Ви.",
+  "plus.life.waiting": "Плащането Ви е на път. Plus завинаги се отваря тук след миг.",
+  "plus.life.upgradeFounding": "Или го запазете завинаги: Plus завинаги, {price} еднократно, като един от първите двадесет Членове основатели.",
+  "plus.life.upgradeCredit": "Или го запазете завинаги: Plus завинаги, {price} еднократно с Вашия кредит от {credit}.",
+  "plus.life.upgrade": "Или го запазете завинаги: Plus завинаги, {price} еднократно."
 }

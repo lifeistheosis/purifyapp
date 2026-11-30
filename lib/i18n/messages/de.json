@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Deine Seiten",
   "study.florilegium.writeHere": "In dieser Sammlung schreiben",
   "study.florilegium.writePage": "Eine Seite schreiben",
-  "campaigns.takeDownConfirmPlain": "Dieses Gebetsanliegen endgültig entfernen? Die Betenden sehen es nicht mehr. Das lässt sich nicht rückgängig machen."
+  "campaigns.takeDownConfirmPlain": "Dieses Gebetsanliegen endgültig entfernen? Die Betenden sehen es nicht mehr. Das lässt sich nicht rückgängig machen.",
+  "plus.life.once": "{price} einmalig",
+  "plus.life.left": "Noch {left} von {places}",
+  "plus.life.foundingLine": "Die ersten zwanzig sind Gründungsmitglieder, für immer nummeriert. Danach {price}.",
+  "plus.life.creditLine": "Plus, solange Purify es anbietet. Dein Guthaben von {credit} aus deinem Abo wird abgezogen.",
+  "plus.life.line": "Plus, solange Purify es anbietet, für dieses Konto.",
+  "plus.life.ctaFounding": "Gründungsmitglied werden",
+  "plus.life.cta": "Plus auf Lebenszeit holen",
+  "plus.life.fine": "Eine Zahlung, nie verlängert. Purify Plus für dieses Konto, solange Purify es anbietet. Bezahlt auf der Website.",
+  "plus.life.ownedTitle": "Du hast Plus auf Lebenszeit.",
+  "plus.life.founder": "Gründungsmitglied Nr. {n}",
+  "plus.life.ownedBody": "Hier gehört dir alles. Wenn du Plus auch über Google Play oder den App Store bezahlst, kündige es dort, damit dir nichts mehr berechnet wird.",
+  "plus.life.thanksTitle": "Danke.",
+  "plus.life.waiting": "Deine Zahlung ist unterwegs. Plus auf Lebenszeit öffnet sich hier gleich.",
+  "plus.life.upgradeFounding": "Oder behalte es für immer: Plus auf Lebenszeit, einmalig {price}, als eines der ersten zwanzig Gründungsmitglieder.",
+  "plus.life.upgradeCredit": "Oder behalte es für immer: Plus auf Lebenszeit, einmalig {price} mit deinem Guthaben von {credit}.",
+  "plus.life.upgrade": "Oder behalte es für immer: Plus auf Lebenszeit, einmalig {price}."
 }

@@ -5539,5 +5539,21 @@
   "study.florilegium.pages": "Le tue pagine",
   "study.florilegium.writeHere": "Scrivi in questa raccolta",
   "study.florilegium.writePage": "Scrivi una pagina",
-  "campaigns.takeDownConfirmPlain": "Rimuovere definitivamente questa campagna? Chi prega non la vedrà più. L’operazione non può essere annullata."
+  "campaigns.takeDownConfirmPlain": "Rimuovere definitivamente questa campagna? Chi prega non la vedrà più. L’operazione non può essere annullata.",
+  "plus.life.once": "{price} una tantum",
+  "plus.life.left": "Ne restano {left} su {places}",
+  "plus.life.foundingLine": "I primi venti sono Membri fondatori, numerati per sempre. Poi {price}.",
+  "plus.life.creditLine": "Plus finché Purify lo offre. Il tuo credito di {credit} del piano viene scalato.",
+  "plus.life.line": "Plus finché Purify lo offre, su questo account.",
+  "plus.life.ctaFounding": "Diventa Membro fondatore",
+  "plus.life.cta": "Ottieni Plus a vita",
+  "plus.life.fine": "Un solo pagamento, mai rinnovato. Purify Plus su questo account finché Purify lo offre. Addebitato sul sito.",
+  "plus.life.ownedTitle": "Hai Plus a vita.",
+  "plus.life.founder": "Membro fondatore n. {n}",
+  "plus.life.ownedBody": "Qui è tutto tuo. Se paghi Plus anche su Google Play o sull'App Store, annullalo lì per non ricevere altri addebiti.",
+  "plus.life.thanksTitle": "Grazie.",
+  "plus.life.waiting": "Il tuo pagamento è in arrivo. Plus a vita si apre qui tra un attimo.",
+  "plus.life.upgradeFounding": "Oppure tienilo per sempre: Plus a vita, {price} una tantum, come uno dei primi venti Membri fondatori.",
+  "plus.life.upgradeCredit": "Oppure tienilo per sempre: Plus a vita, {price} una tantum con il tuo credito di {credit}.",
+  "plus.life.upgrade": "Oppure tienilo per sempre: Plus a vita, {price} una tantum."
 }

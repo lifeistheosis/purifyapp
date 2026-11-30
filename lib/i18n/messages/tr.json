@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Sayfalarınız",
   "study.florilegium.writeHere": "Bu derlemeye yaz",
   "study.florilegium.writePage": "Bir sayfa yaz",
-  "campaigns.takeDownConfirmPlain": "Bu kampanya temelli kaldırılsın mı? Dua edenler kampanyayı artık göremez. Bu işlem geri alınamaz."
+  "campaigns.takeDownConfirmPlain": "Bu kampanya temelli kaldırılsın mı? Dua edenler kampanyayı artık göremez. Bu işlem geri alınamaz.",
+  "plus.life.once": "{price} tek seferlik",
+  "plus.life.left": "{places} yerden {left} kaldı",
+  "plus.life.foundingLine": "İlk yirmi kişi, numarası kalıcı olan Kurucu Üyelerdir. Sonrasında {price}.",
+  "plus.life.creditLine": "Purify sunduğu sürece Plus. Planınızdaki {credit} tutarındaki kredi düşülür.",
+  "plus.life.line": "Purify sunduğu sürece Plus, bu hesapta.",
+  "plus.life.ctaFounding": "Kurucu Üye olun",
+  "plus.life.cta": "Ömür boyu Plus edinin",
+  "plus.life.fine": "Tek ödeme, asla yenilenmez. Purify sunduğu sürece bu hesapta Purify Plus. Ödeme web sitesinde alınır.",
+  "plus.life.ownedTitle": "Ömür boyu Plus'a sahipsiniz.",
+  "plus.life.founder": "Kurucu Üye #{n}",
+  "plus.life.ownedBody": "Buradaki her şey sizin. Plus için Google Play veya App Store'da da ödeme yapıyorsanız, tekrar ücretlendirilmemek için orada iptal edin.",
+  "plus.life.thanksTitle": "Teşekkürler.",
+  "plus.life.waiting": "Ödemeniz yolda. Ömür boyu Plus birazdan burada açılacak.",
+  "plus.life.upgradeFounding": "Ya da sonsuza dek saklayın: Ömür boyu Plus, ilk yirmi Kurucu Üyeden biri olarak tek seferlik {price}.",
+  "plus.life.upgradeCredit": "Ya da sonsuza dek saklayın: Ömür boyu Plus, {credit} kredinizle tek seferlik {price}.",
+  "plus.life.upgrade": "Ya da sonsuza dek saklayın: Ömür boyu Plus, tek seferlik {price}."
 }

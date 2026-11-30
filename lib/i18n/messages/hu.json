@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Az oldalaid",
   "study.florilegium.writeHere": "Írás ebbe a gyűjteménybe",
   "study.florilegium.writePage": "Oldal írása",
-  "campaigns.takeDownConfirmPlain": "Végleg eltávolítja ezt a kampányt? Az érte imádkozók többé nem látják. Ez nem vonható vissza."
+  "campaigns.takeDownConfirmPlain": "Végleg eltávolítja ezt a kampányt? Az érte imádkozók többé nem látják. Ez nem vonható vissza.",
+  "plus.life.once": "{price} egyszeri",
+  "plus.life.left": "{places} helyből {left} maradt",
+  "plus.life.foundingLine": "Az első húsz Alapító Tag, örökre sorszámmal. Utána {price}.",
+  "plus.life.creditLine": "Plus, amíg a Purify kínálja. A csomagod {credit} jóváírását levonjuk.",
+  "plus.life.line": "Plus, amíg a Purify kínálja, ezen a fiókon.",
+  "plus.life.ctaFounding": "Légy Alapító Tag",
+  "plus.life.cta": "Szerezd meg a Plust egy életre",
+  "plus.life.fine": "Egyszeri fizetés, soha nem újul meg. Purify Plus ezen a fiókon, amíg a Purify kínálja. A weboldalon fizeted.",
+  "plus.life.ownedTitle": "A tiéd a Plus egy életre.",
+  "plus.life.founder": "{n}. számú Alapító Tag",
+  "plus.life.ownedBody": "Itt minden a tiéd. Ha a Plusért a Google Playen vagy az App Store-ban is fizetsz, ott mondd le, hogy ne terheljünk meg újra.",
+  "plus.life.thanksTitle": "Köszönjük.",
+  "plus.life.waiting": "A fizetésed úton van. A Plus egy életre egy pillanat múlva megnyílik itt.",
+  "plus.life.upgradeFounding": "Vagy tartsd meg örökre: Plus egy életre, egyszeri {price}, az első húsz Alapító Tag egyikeként.",
+  "plus.life.upgradeCredit": "Vagy tartsd meg örökre: Plus egy életre, egyszeri {price} a {credit} jóváírásoddal.",
+  "plus.life.upgrade": "Vagy tartsd meg örökre: Plus egy életre, egyszeri {price}."
 }

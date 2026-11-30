@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "თქვენი გვერდები",
   "study.florilegium.writeHere": "წერა ამ კრებულში",
   "study.florilegium.writePage": "გვერდის დაწერა",
-  "campaigns.takeDownConfirmPlain": "სამუდამოდ მოვხსნათ ეს კამპანია? მლოცველები მას ვეღარ დაინახავენ. ამის დაბრუნება შეუძლებელია."
+  "campaigns.takeDownConfirmPlain": "სამუდამოდ მოვხსნათ ეს კამპანია? მლოცველები მას ვეღარ დაინახავენ. ამის დაბრუნება შეუძლებელია.",
+  "plus.life.once": "{price} ერთჯერადად",
+  "plus.life.left": "დარჩა {left} {places}-დან",
+  "plus.life.foundingLine": "პირველი ოცი დამფუძნებელი წევრია, სამუდამოდ დანომრილი. შემდეგ {price}.",
+  "plus.life.creditLine": "Plus, სანამ Purify მას გთავაზობთ. თქვენი გეგმის {credit} კრედიტი გამოიქვითება.",
+  "plus.life.line": "Plus, სანამ Purify მას გთავაზობთ, ამ ანგარიშზე.",
+  "plus.life.ctaFounding": "გახდით დამფუძნებელი წევრი",
+  "plus.life.cta": "მიიღეთ Plus სამუდამოდ",
+  "plus.life.fine": "ერთი გადახდა, არასოდეს განახლდება. Purify Plus ამ ანგარიშზე, სანამ Purify მას გთავაზობთ. იხდით ვებსაიტზე.",
+  "plus.life.ownedTitle": "თქვენ გაქვთ Plus სამუდამოდ.",
+  "plus.life.founder": "დამფუძნებელი წევრი №{n}",
+  "plus.life.ownedBody": "აქ ყველაფერი თქვენია. თუ Plus-ის საფასურს Google Play-ში ან App Store-შიც იხდით, გააუქმეთ იქ, რომ თანხა აღარ ჩამოგეჭრათ.",
+  "plus.life.thanksTitle": "გმადლობთ.",
+  "plus.life.waiting": "თქვენი გადახდა გზაშია. Plus სამუდამოდ აქ წამში გაიხსნება.",
+  "plus.life.upgradeFounding": "ან შეინარჩუნეთ სამუდამოდ: Plus სამუდამოდ, {price} ერთჯერადად, როგორც პირველი ოცი დამფუძნებელი წევრიდან ერთ-ერთმა.",
+  "plus.life.upgradeCredit": "ან შეინარჩუნეთ სამუდამოდ: Plus სამუდამოდ, {price} ერთჯერადად, თქვენი {credit} კრედიტით.",
+  "plus.life.upgrade": "ან შეინარჩუნეთ სამუდამოდ: Plus სამუდამოდ, {price} ერთჯერადად."
 }

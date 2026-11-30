@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Iyong mga pahina",
   "study.florilegium.writeHere": "Sumulat sa tipong ito",
   "study.florilegium.writePage": "Sumulat ng pahina",
-  "campaigns.takeDownConfirmPlain": "Tanggalin nang tuluyan ang kampanyang ito? Hindi na ito makikita ng mga nananalangin. Hindi na ito maibabalik."
+  "campaigns.takeDownConfirmPlain": "Tanggalin nang tuluyan ang kampanyang ito? Hindi na ito makikita ng mga nananalangin. Hindi na ito maibabalik.",
+  "plus.life.once": "{price} isang beses",
+  "plus.life.left": "{left} na lang sa {places}",
+  "plus.life.foundingLine": "Ang unang dalawampu ay mga Founding Member, may numero habambuhay. Pagkatapos, {price}.",
+  "plus.life.creditLine": "Plus hangga't iniaalok ito ng Purify. Ibabawas ang iyong {credit} na credit mula sa plan.",
+  "plus.life.line": "Plus hangga't iniaalok ito ng Purify, sa account na ito.",
+  "plus.life.ctaFounding": "Maging Founding Member",
+  "plus.life.cta": "Kunin ang Plus habambuhay",
+  "plus.life.fine": "Isang bayad, hindi na mare-renew. Purify Plus sa account na ito hangga't iniaalok ito ng Purify. Binabayaran sa website.",
+  "plus.life.ownedTitle": "Mayroon kang Plus habambuhay.",
+  "plus.life.founder": "Founding Member #{n}",
+  "plus.life.ownedBody": "Iyo ang lahat ng narito. Kung nagbabayad ka rin para sa Plus sa Google Play o App Store, kanselahin ito roon para hindi ka na masingil muli.",
+  "plus.life.thanksTitle": "Salamat.",
+  "plus.life.waiting": "Papunta na ang iyong bayad. Magbubukas dito ang Plus habambuhay sa isang saglit.",
+  "plus.life.upgradeFounding": "O panatilihin ito habambuhay: Plus habambuhay, {price} isang beses, bilang isa sa unang dalawampung Founding Member.",
+  "plus.life.upgradeCredit": "O panatilihin ito habambuhay: Plus habambuhay, {price} isang beses kasama ang iyong {credit} na credit.",
+  "plus.life.upgrade": "O panatilihin ito habambuhay: Plus habambuhay, {price} isang beses."
 }

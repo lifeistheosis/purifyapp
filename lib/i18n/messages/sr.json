@@ -5618,5 +5618,21 @@
   "study.florilegium.pages": "Ваше странице",
   "study.florilegium.writeHere": "Пишите у овој збирци",
   "study.florilegium.writePage": "Напишите страницу",
-  "campaigns.takeDownConfirmPlain": "Да заувек уклонимо ову кампању? Они који се моле више је неће видети. Ово се не може опозвати."
+  "campaigns.takeDownConfirmPlain": "Да заувек уклонимо ову кампању? Они који се моле више је неће видети. Ово се не може опозвати.",
+  "plus.life.once": "{price} једнократно",
+  "plus.life.left": "Преостало {left} од {places}",
+  "plus.life.foundingLine": "Првих двадесет су чланови оснивачи, нумерисани заувек. Затим {price}.",
+  "plus.life.creditLine": "Plus док га Purify нуди. Кредит Вашег плана од {credit} се одбија.",
+  "plus.life.line": "Plus док га Purify нуди, на овом налогу.",
+  "plus.life.ctaFounding": "Постаните члан оснивач",
+  "plus.life.cta": "Узмите Plus доживотно",
+  "plus.life.fine": "Једна уплата, без обнављања. Purify Plus на овом налогу док га Purify нуди. Плаћа се на сајту.",
+  "plus.life.ownedTitle": "Имате Plus доживотно.",
+  "plus.life.founder": "Члан оснивач бр. {n}",
+  "plus.life.ownedBody": "Све овде је Ваше. Ако Plus плаћате и преко Google Play-а или App Store-а, откажите га тамо да Вам се не би поново наплатило.",
+  "plus.life.thanksTitle": "Хвала Вам.",
+  "plus.life.waiting": "Ваша уплата је на путу. Plus доживотно се овде отвара за тренутак.",
+  "plus.life.upgradeFounding": "Или га задржите заувек: Plus доживотно, {price} једнократно, као један од првих двадесет чланова оснивача.",
+  "plus.life.upgradeCredit": "Или га задржите заувек: Plus доживотно, {price} једнократно уз Ваш кредит од {credit}.",
+  "plus.life.upgrade": "Или га задржите заувек: Plus доживотно, {price} једнократно."
 }

@@ -5534,5 +5534,21 @@
   "study.florilegium.pages": "Οι σελίδες σας",
   "study.florilegium.writeHere": "Γράψτε σε αυτή τη συλλογή",
   "study.florilegium.writePage": "Γράψτε μια σελίδα",
-  "campaigns.takeDownConfirmPlain": "Να αποσυρθεί οριστικά αυτό το αίτημα; Όσοι προσεύχονται δεν θα το βλέπουν πια. Η ενέργεια δεν αναιρείται."
+  "campaigns.takeDownConfirmPlain": "Να αποσυρθεί οριστικά αυτό το αίτημα; Όσοι προσεύχονται δεν θα το βλέπουν πια. Η ενέργεια δεν αναιρείται.",
+  "plus.life.once": "{price} εφάπαξ",
+  "plus.life.left": "Απομένουν {left} από {places}",
+  "plus.life.foundingLine": "Τα πρώτα είκοσι είναι Ιδρυτικά Μέλη, με αριθμό για πάντα. Έπειτα {price}.",
+  "plus.life.creditLine": "Plus για όσο το προσφέρει το Purify. Αφαιρείται η πίστωση {credit} από το πρόγραμμά σας.",
+  "plus.life.line": "Plus για όσο το προσφέρει το Purify, σε αυτόν τον λογαριασμό.",
+  "plus.life.ctaFounding": "Γίνετε Ιδρυτικό Μέλος",
+  "plus.life.cta": "Αποκτήστε το Plus εφ' όρου ζωής",
+  "plus.life.fine": "Μία πληρωμή, χωρίς ανανέωση. Purify Plus σε αυτόν τον λογαριασμό για όσο το προσφέρει το Purify. Χρεώνεται στον ιστότοπο.",
+  "plus.life.ownedTitle": "Έχετε Plus εφ' όρου ζωής.",
+  "plus.life.founder": "Ιδρυτικό Μέλος αρ. {n}",
+  "plus.life.ownedBody": "Όλα εδώ είναι δικά σας. Αν πληρώνετε επίσης για το Plus στο Google Play ή στο App Store, ακυρώστε το εκεί για να μη χρεωθείτε ξανά.",
+  "plus.life.thanksTitle": "Σας ευχαριστούμε.",
+  "plus.life.waiting": "Η πληρωμή σας είναι καθ' οδόν. Το Plus εφ' όρου ζωής ανοίγει εδώ σε λίγο.",
+  "plus.life.upgradeFounding": "Ή κρατήστε το για πάντα: Plus εφ' όρου ζωής, {price} εφάπαξ, ως ένα από τα πρώτα είκοσι Ιδρυτικά Μέλη.",
+  "plus.life.upgradeCredit": "Ή κρατήστε το για πάντα: Plus εφ' όρου ζωής, {price} εφάπαξ με την πίστωση {credit}.",
+  "plus.life.upgrade": "Ή κρατήστε το για πάντα: Plus εφ' όρου ζωής, {price} εφάπαξ."
 }

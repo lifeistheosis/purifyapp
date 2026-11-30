@@ -5531,5 +5531,21 @@
   "study.florilegium.pages": "Halaman Anda",
   "study.florilegium.writeHere": "Tulis di kumpulan ini",
   "study.florilegium.writePage": "Tulis halaman",
-  "campaigns.takeDownConfirmPlain": "Turunkan kampanye ini untuk selamanya? Orang-orang yang mendoakannya tidak akan melihatnya lagi. Tindakan ini tidak dapat dibatalkan."
+  "campaigns.takeDownConfirmPlain": "Turunkan kampanye ini untuk selamanya? Orang-orang yang mendoakannya tidak akan melihatnya lagi. Tindakan ini tidak dapat dibatalkan.",
+  "plus.life.once": "{price} sekali",
+  "plus.life.left": "Tersisa {left} dari {places}",
+  "plus.life.foundingLine": "Dua puluh pertama adalah Anggota Pendiri, bernomor untuk selamanya. Setelah itu {price}.",
+  "plus.life.creditLine": "Plus selama Purify menyediakannya. Kredit paket Anda sebesar {credit} dipotong.",
+  "plus.life.line": "Plus selama Purify menyediakannya, di akun ini.",
+  "plus.life.ctaFounding": "Menjadi Anggota Pendiri",
+  "plus.life.cta": "Dapatkan Plus seumur hidup",
+  "plus.life.fine": "Satu kali bayar, tidak pernah diperpanjang. Purify Plus di akun ini selama Purify menyediakannya. Ditagih di situs web.",
+  "plus.life.ownedTitle": "Anda memiliki Plus seumur hidup.",
+  "plus.life.founder": "Anggota Pendiri #{n}",
+  "plus.life.ownedBody": "Semua di sini milik Anda. Jika Anda juga membayar Plus di Google Play atau App Store, batalkan di sana agar tidak ditagih lagi.",
+  "plus.life.thanksTitle": "Terima kasih.",
+  "plus.life.waiting": "Pembayaran Anda sedang diproses. Plus seumur hidup terbuka di sini sebentar lagi.",
+  "plus.life.upgradeFounding": "Atau simpan untuk selamanya: Plus seumur hidup, {price} sekali, sebagai salah satu dari dua puluh Anggota Pendiri pertama.",
+  "plus.life.upgradeCredit": "Atau simpan untuk selamanya: Plus seumur hidup, {price} sekali dengan kredit Anda sebesar {credit}.",
+  "plus.life.upgrade": "Atau simpan untuk selamanya: Plus seumur hidup, {price} sekali."
 }
