@@ -15,6 +15,7 @@ import {
   MIDDLE_ROOM,
   MIN_FLING,
   NODE_ROOM,
+  RIDE_CLEAR,
   STEP,
   advanceGlide,
   afterPull,
@@ -41,6 +42,7 @@ import {
   pullCard,
   putBack,
   restorePlaces,
+  rideOf,
   settle,
   settleFrame,
   step,
@@ -598,5 +600,35 @@ describe("the web moved by hand", () => {
     expect(flingPan({ x: 12, y: -8 }, { x: MIN_FLING - 1, y: 0 }, r)).toEqual({ x: 12, y: -8 });
     expect(flickOf({ x: 120, y: -90 })).toEqual({ x: 0, y: 0 });
     expect(flickOf({ x: 600, y: 0 })).toEqual({ x: 600, y: 0 });
+  });
+});
+
+describe("the card at the room's foot on the website (2.0, his word of 2026-11-30)", () => {
+  // The desktop window of his screenshot: 910 tall, the bar's foot at 73, the short card's top at rest at 808.
+  const at = (scrolled: number) => rideOf({ footTop: 910, roomBottom: 910 - scrolled, top: 808, barFoot: 73 });
+
+  it("stands still while the room reaches the foot of the screen, a web taller than the screen too", () => {
+    expect(at(0)).toEqual({ lift: 0, away: false });
+    expect(rideOf({ footTop: 910, roomBottom: 1400, top: 808, barFoot: 73 })).toEqual({ lift: 0, away: false });
+  });
+
+  it("goes up with the room once the page scrolls past its foot, so the footer is never under the card", () => {
+    expect(at(300)).toEqual({ lift: 300, away: false });
+    // Its foot stays where it stood over the room's foot: 24px over it at rest, 24px over it scrolled.
+    expect(910 - 24 - at(300).lift).toBe(910 - 300 - 24);
+  });
+
+  it("steps away rather than cross the bar, and comes back as the page goes back up", () => {
+    const last = 808 - 73 - RIDE_CLEAR;
+    expect(at(last)).toEqual({ lift: last, away: false });
+    expect(at(last + 1)).toEqual({ lift: last + 1, away: true });
+    expect(at(725).away).toBe(true);
+    expect(at(120).away).toBe(false);
+  });
+
+  it("measures the foot over the mini player and Today's readings, and has nothing to do when nothing shows", () => {
+    // The mini player (62px) raises the foot of the room and of the card alike.
+    expect(rideOf({ footTop: 910 - 62, roomBottom: 910 - 62, top: 808 - 62, barFoot: 73 })).toEqual({ lift: 0, away: false });
+    expect(rideOf({ footTop: 910, roomBottom: 300, top: Infinity, barFoot: 73 })).toEqual({ lift: 610, away: false });
   });
 });

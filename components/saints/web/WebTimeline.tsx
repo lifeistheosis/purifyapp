@@ -38,7 +38,9 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
   const last = timeline.length - 1;
 
   return (
-    <div className="pb-12">
+    // On a computer the year-by-year lines keep a reading length (about seventy letters), under the page's
+    // heading; across the whole page they ran to 170 (2.0, his word of 2026-11-30 on the saint web on desktop).
+    <div className="pb-12 md:max-w-[600px]">
       <div className="flex items-center gap-3.5 pt-3">
         <WebAvatar node={{ kind: "saint", id: "center", person: center, ties: [] }} size={58} />
         <div className="min-w-0">

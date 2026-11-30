@@ -67,6 +67,7 @@ import {
   pull,
   putBack,
   restorePlaces,
+  rideOf,
   settle,
   settleFrame,
   threadPath,
@@ -271,8 +272,11 @@ type Press = {
 type Geo = {
   vh: number;
   vw: number;
-  /** The foot of the bar. */
+  /** The top of the space the web stands in: the bar's foot, or on a computer the room's own top, under the page's heading (2.0). */
   bandTop: number;
+  /** The bar's own foot, and the foot bars' height (the mini player, Today's readings): the card rides the room between them on the website. */
+  barFoot: number;
+  foot: number;
   /** The card's foot above the window's, and the tucked handle's top. */
   cardBottom: number;
   handleTop: number;
@@ -286,6 +290,8 @@ type Geo = {
 };
 
 const NO_MOVE: Point = { x: 0, y: 0 };
+/** What rides the room's foot on the website, while it shows: the card, the tucked handle and Put back. */
+const RIDERS = "[data-saint-web-card]:not([data-away]), [data-saint-web-handle][data-shown], .saint-web-putback[data-shown]";
 const isMoved = (p: Point | undefined) => Boolean(p && (Math.abs(p.x) > 0.5 || Math.abs(p.y) > 0.5));
 
 /**
@@ -637,12 +643,19 @@ export function WebConstellation({
     const bottomOf = (el: HTMLElement | null) => (el ? parseFloat(getComputedStyle(el).bottom) || 0 : 0);
     const cardEl = document.querySelector<HTMLElement>("[data-saint-web-card]");
     const handleEl = document.querySelector<HTMLElement>("[data-saint-web-handle]");
-    const bandTop = visibleBand().top;
+    const barFoot = visibleBand().top;
+    // On a computer the page's heading stands over the room, and the room cuts the web at its top: the web's space
+    // begins there, not at the bar (2.0). On a phone and in the apps the room begins at the bar's foot.
+    const bandTop = Math.max(barFoot, Math.round(top));
+    const rootStyle = getComputedStyle(document.documentElement);
+    const footBar = (name: string) => parseFloat(rootStyle.getPropertyValue(name)) || 0;
     const key = keyRef.current;
     geo.current = {
       vh,
       vw: document.documentElement.clientWidth || window.innerWidth,
       bandTop,
+      barFoot,
+      foot: footBar("--now-playing-h") + footBar("--readings-flow-h"),
       cardBottom: bottomOf(cardEl),
       handleTop: handleEl ? vh - bottomOf(handleEl) - handleEl.offsetHeight : vh,
       slotTop: slotBox.top + sy,
@@ -900,6 +913,51 @@ export function WebConstellation({
       cancelAnimationFrame(queued);
     };
   }, [measure, aimWeb]);
+
+  // On the website the page goes on under the room, to the footer. Past the
+  // room's foot, the card, its handle and Put back ride up with the room and
+  // never stand over what follows; once it no longer holds them under the bar
+  // they step away (rideOf; globals.css, --saint-web-lift and
+  // data-saint-web-ridden). The apps have no footer. His word, 2026-11-30.
+  useEffect(() => {
+    const room = roomRef.current;
+    const place = room?.parentElement;
+    if (!room || !place || document.documentElement.classList.contains("is-native")) return;
+    let queued = 0;
+    let lifted = 0;
+    const ride = () => {
+      queued = 0;
+      const g = geo.current;
+      if (!g) return;
+      // Where each piece that shows stands with no lift.
+      let top = Infinity;
+      for (const el of place.querySelectorAll<HTMLElement>(RIDERS)) top = Math.min(top, el.getBoundingClientRect().top + lifted);
+      const now = rideOf({ footTop: window.innerHeight - g.foot, roomBottom: room.getBoundingClientRect().bottom, top, barFoot: g.barFoot });
+      if (now.lift !== lifted) {
+        lifted = now.lift;
+        if (lifted) place.style.setProperty("--saint-web-lift", `${lifted}px`);
+        else place.style.removeProperty("--saint-web-lift");
+      }
+      place.toggleAttribute("data-saint-web-ridden", now.away);
+    };
+    const queue = () => {
+      if (!queued) queued = requestAnimationFrame(ride);
+    };
+    ride();
+    // A web of another size, or the foot bars coming and going, move the room's foot as a scroll does.
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(queue);
+    ro?.observe(room);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      cancelAnimationFrame(queued);
+      place.style.removeProperty("--saint-web-lift");
+      place.removeAttribute("data-saint-web-ridden");
+    };
+  }, []);
 
   // Short, pulled up or tucked: the web to its place for the card.
   useLayoutEffect(() => {

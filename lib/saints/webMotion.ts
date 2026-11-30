@@ -499,6 +499,25 @@ export type Band = { top: number; bottom: number };
 export const CARD_CLEAR = 16;
 /** How far from the space's edges the middle saint's centre stays when the web is moved by hand. */
 export const KEEP_IN_SIGHT = 56;
+/** How near the bar's foot the card, its handle or Put back may ride before they step away. */
+export const RIDE_CLEAR = 16;
+
+/**
+ * The card, its handle and Put back on the website, where the page goes on
+ * under the web's room to the footer (2.0; his word of 2026-11-30 on the
+ * saint web on a computer: "the bottom is way too like tall ... it's clearly
+ * cramped in. So if you can optimize it for desktop, and if it happens on any
+ * other platform, optimize it for them too"). The room reaches the foot of the
+ * screen (`footTop`, over the mini player and Today's readings) and they stand
+ * at its foot. Once the page scrolls past the room's foot they go up with it
+ * by `lift`, so nothing after the room is ever under them; and once the
+ * highest of them (`top`, where it stands with no lift) would come within
+ * RIDE_CLEAR of the bar's foot, they step away (`away`) rather than cross it.
+ */
+export function rideOf(s: { footTop: number; roomBottom: number; top: number; barFoot: number }): { lift: number; away: boolean } {
+  const lift = Math.max(0, Math.round(s.footTop - s.roomBottom));
+  return { lift, away: lift > 0 && s.top - lift < s.barFoot + RIDE_CLEAR };
+}
 
 /**
  * The web's own box, from its layout, in pixels down the canvas: the middle

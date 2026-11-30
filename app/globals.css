@@ -1709,6 +1709,8 @@ html[data-reading-mode="parchment"] .reader-lit {
 .saint-web-room {
  position: relative;
  overflow: clip;
+ min-height: calc(100vh - var(--saint-web-top, calc(3rem + env(safe-area-inset-top, 0px))) - var(--now-playing-h) - var(--readings-flow-h));
+ min-height: calc(100svh - var(--saint-web-top, calc(3rem + env(safe-area-inset-top, 0px))) - var(--now-playing-h) - var(--readings-flow-h));
  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 28px);
  touch-action: none;
  -webkit-tap-highlight-color: transparent;
@@ -1719,10 +1721,30 @@ html[data-reading-mode="parchment"] .reader-lit {
 .saint-web-room[data-page-scrolls] {
  touch-action: pan-y pinch-zoom;
 }
-@media (max-width: 767.98px) {
- .saint-web-room {
-  min-height: calc(100vh - var(--saint-web-top, calc(3rem + env(safe-area-inset-top, 0px))) - var(--now-playing-h) - var(--readings-flow-h));
-  min-height: calc(100svh - var(--saint-web-top, calc(3rem + env(safe-area-inset-top, 0px))) - var(--now-playing-h) - var(--readings-flow-h));
+/* The room reaches the foot of the screen at every width, on a computer too
+   (2.0). Until then it did only on a phone: on a computer it ended under the
+   web, the website's footer rose into the screen and the card stood over it.
+   His word, 2026-11-30, with a screenshot at 1680 wide: "the bottom is way too
+   like tall ... it's clearly cramped in. So if you can optimize it for
+   desktop, and if it happens on any other platform, optimize it for them
+   too". The web stands in the middle of the space under the page's heading
+   (WebConstellation, measure). On the website the page still goes on to the
+   footer under the room: past the room's foot, the card, its handle and Put
+   back go up with the room by --saint-web-lift, so the footer is never under
+   them, and once the room no longer holds them under the bar they step away
+   (data-saint-web-ridden; lib/saints/webMotion.ts, rideOf). The apps have no
+   footer, so none of this is theirs. */
+html:not(.is-native) :is(.saint-web-sheet, .saint-web-handle, .saint-web-putback) {
+ margin-bottom: var(--saint-web-lift, 0px);
+}
+/* The web's outline while it arrives on the website is as tall as the room
+   will be, so the footer does not rise into the screen for a moment under it. */
+html:not(.is-native) .saint-web-outline {
+ min-height: calc(100svh - 3rem);
+}
+@media (min-width: 768px) {
+ html:not(.is-native) .saint-web-outline {
+  min-height: calc(100svh - 72px);
  }
 }
 html.is-native .saint-web-room {
@@ -1975,6 +1997,15 @@ html.is-native .saint-web-handle {
 html.is-native .saint-web-putback {
  bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 42px);
 }
+/* Stepped away on the website, the room no longer holding them under the bar
+   (data-saint-web-ridden, only ever set there): after the rules that show
+   them, so it outweighs each. */
+[data-saint-web-ridden] :is(.saint-web-sheet, .saint-web-handle, .saint-web-putback) {
+ opacity: 0;
+ pointer-events: none;
+ visibility: hidden;
+ transition: opacity var(--duration-fast) var(--ease-house), visibility 0s linear var(--duration-fast);
+}
 /* The key: the kinds as one carved track, the chosen part raised and lit,
    on the page's own ground so a web moved under it does not show through. */
 .saint-web-key {
@@ -2092,6 +2123,7 @@ html[data-reading-mode="parchment"] .saint-web-ring-on {
 :where([data-motion="reduce"]) .saint-web-card[data-moving],
 :where([data-motion="reduce"]) .saint-web-handle,
 :where([data-motion="reduce"]) .saint-web-putback,
+:where([data-motion="reduce"]) [data-saint-web-ridden] :is(.saint-web-sheet, .saint-web-handle, .saint-web-putback),
 :where([data-motion="reduce"]) .saint-web-ring,
 :where([data-motion="reduce"]) [data-saint-web-canvas] .saint-web-node {
  transition: none;

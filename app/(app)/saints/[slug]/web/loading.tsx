@@ -14,7 +14,7 @@ function SaintWebOutline() {
     { left: "50%", top: 302 },
   ];
   return (
-    <div className="bg-night px-5 md:px-8">
+    <div className="saint-web-outline bg-night px-5 md:px-8">
       <div className="mx-auto w-full max-w-[1100px] pt-4 md:pt-14">
         <div className="cascade flex gap-[7px]">
           {[40, 72, 64].map((w, i) => (

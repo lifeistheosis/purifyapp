@@ -162,14 +162,14 @@ describe("the safe areas", () => {
 
 describe("the chapter opens like a book", () => {
   const screen = code(SCREEN);
-  const column = screen.indexOf('<div className="min-w-0 mx-auto w-full max-w-[680px]">');
+  const column = screen.indexOf('<div className="min-w-0 mx-auto w-full max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]">');
   const title = screen.indexOf('<header id="chapter-title"');
   const header = screen.slice(title, screen.indexOf("</header>", title));
 
   it("opens on its words: nothing stands above the title in the text's column", () => {
     expect(column).toBeGreaterThan(-1);
     expect(title).toBeGreaterThan(column);
-    expect(screen.slice(column, title).replace(/<div className="min-w-0 mx-auto w-full max-w-\[680px\]">/, "").trim()).toBe("");
+    expect(screen.slice(column, title).replace(/<div className="min-w-0 mx-auto w-full max-w-\[680px\] xl:max-w-\[clamp\(680px,calc\(465px\+17\.1vw\),794px\)\]">/, "").trim()).toBe("");
     // The 1.7 row, the field and the strip are not on the page.
     for (const gone of ["<MobileTranslationPill", "<MobileBookPill", "<MobileChapterStrip", "<BibleSearch layer", '<div className="md:hidden native-md-block" data-reader-chrome>']) {
       expect(screen, gone).not.toContain(gone);

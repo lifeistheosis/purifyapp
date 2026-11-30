@@ -190,6 +190,24 @@ describe("the saint web's rules (app/globals.css)", () => {
     expect(rule("html.is-native .saint-web-room")).toMatch(/min-height: calc\(100vh - var\(--saint-web-top/);
   });
 
+  it("gives the web the screen at every width, a computer's too, and keeps the website's footer out from under the card", () => {
+    // His word, 2026-11-30, at 1680 wide: the room ended under the web, and the footer rose into the screen with the card over it.
+    expect(rule(".saint-web-room")).toMatch(/min-height: calc\(100svh - var\(--saint-web-top/);
+    expect(css).not.toMatch(/@media \(max-width: 767\.98px\) \{\s*\.saint-web-room \{/);
+    // Past the room's foot the card, its handle and Put back ride up with it, and step away before the bar; the apps have no footer.
+    const riders = "html:not(.is-native) :is(.saint-web-sheet, .saint-web-handle, .saint-web-putback)";
+    expect(rule(riders)).toContain("margin-bottom: var(--saint-web-lift, 0px);");
+    const away = rule("[data-saint-web-ridden] :is(.saint-web-sheet, .saint-web-handle, .saint-web-putback)");
+    expect(away).toContain("opacity: 0;");
+    expect(away).toContain("pointer-events: none;");
+    expect(away).toContain("visibility: hidden;");
+    const web = fs.readFileSync(path.join(process.cwd(), "components/saints/web/WebConstellation.tsx"), "utf8");
+    expect(web).toContain('document.documentElement.classList.contains("is-native")) return;');
+    expect(web).toContain('place.toggleAttribute("data-saint-web-ridden", now.away);');
+    // On a computer the web stands in the middle of the space under the page's heading, where the room begins.
+    expect(web).toContain("const bandTop = Math.max(barFoot, Math.round(top));");
+  });
+
   it("greys the middle icon's light, white on the dark grounds and ink on Parchment", () => {
     expect(rule(".saint-web-light")).toContain("grayscale(1)");
     expect(rule('html[data-reading-mode="parchment"] .saint-web-light')).toContain("grayscale(1)");

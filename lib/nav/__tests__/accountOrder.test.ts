@@ -59,7 +59,8 @@ describe("the reader on a computer", () => {
     const screen = code("components/bible/ChapterScreen.tsx");
     expect(screen).toContain('className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !rail && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}');
     // The search keeps the text's width under it.
-    expect(screen).toContain('<div className={cn("mb-6", !rail && "mx-auto max-w-[680px]")}>');
+    // On a wide screen it grows with the text (2.0, the desktop reading standard; components/reader/ReaderPrefs.tsx).
+    expect(screen).toContain('<div className={cn("mb-6", !rail && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>');
     const toolbar = screen.slice(screen.indexOf("data-reader-toolbar"), screen.indexOf("<BibleSearch />"));
     expect(toolbar).not.toContain("ml-auto");
     expect(toolbar).not.toContain("justify-end");
