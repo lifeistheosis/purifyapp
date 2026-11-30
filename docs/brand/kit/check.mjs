@@ -97,6 +97,42 @@ async function parchmentSelfTest(browser) {
 const KIT = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(KIT, "../../..");
 const args = process.argv.slice(2);
+// His word, 2026-11-30 ("you already know I don't like that font. I like the other fonts we use"):
+// a design is all sans. A word shown in a serif face fails, whatever the page names first.
+const SERIF_FACE = /^(dm serif.*|lora|georgia|times( new roman)?|playfair.*|(eb )?garamond|cormorant.*|noto serif|serif)$/i;
+export const isSerifFace = (family) => SERIF_FACE.test(String(family).split(",")[0].trim().replace(/^["']|["']$/g, ""));
+
+async function facesOn(page) {
+  const shown = await page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const text = n.textContent.trim();
+      const el = n.parentElement;
+      if (!text || !el || el.closest("style,script,noscript")) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || !el.getClientRects().length) continue;
+      const cls = typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/)[0]}` : "";
+      out.push({ family: cs.fontFamily, where: `${el.tagName.toLowerCase()}${cls}`, text: text.slice(0, 32) });
+    }
+    return out;
+  });
+  return shown.filter((f) => isSerifFace(f.family)).map((f) => `${f.where} "${f.text}" is in ${f.family.split(",")[0]}`);
+}
+
+/** The faces measure's own proof: the display serif and Lora caught, the sans passed. */
+async function facesSelfTest(browser) {
+  const page = await browser.newPage();
+  await page.setContent(`<body style="font-family:'DM Sans',sans-serif"><h1 style="font-family:'DM Serif Display',serif">Title</h1><p style="font-family:Lora,Georgia,serif">Words</p><span>Fine</span></body>`);
+  const bad = await facesOn(page);
+  await page.setContent(`<body style="font-family:'DM Sans',system-ui,sans-serif"><h1>Title</h1><p>Words</p></body>`);
+  const good = await facesOn(page);
+  await page.close();
+  const ok = bad.length === 2 && good.length === 0;
+  console.log(ok ? "ok   faces self-test: DM Serif Display and Lora caught; DM Sans passed" : `NO   faces self-test: caught ${bad.length} of 2, failed ${good.length} clean`);
+  return ok;
+}
+
 const shotsAt = args.includes("--shots") ? path.resolve(args[args.indexOf("--shots") + 1]) : null;
 /** A page made from the kit, checked in place of the template: the same widths, palettes and measures. */
 const pageAt = args.includes("--page") ? path.resolve(args[args.indexOf("--page") + 1]) : null;
@@ -165,6 +201,7 @@ async function main() {
   const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own } : {});
   try {
     ok = (await parchmentSelfTest(browser)) && ok;
+    ok = (await facesSelfTest(browser)) && ok;
     for (const [name, file] of [pageAt ? [path.basename(pageAt), pageAt] : ["the artifact template", ARTIFACT]]) for (const width of WIDTHS) {
       const phone = width < 600;
       const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: "dark", isMobile: phone, hasTouch: phone });
@@ -182,6 +219,12 @@ async function main() {
         for (const f of parchment) console.log(`  NO   parchment   ${name}: ${f}`);
         if (parchment.length) ok = false;
         else console.log(`  ok   parchment   ${name}: no parchment, cream or sepia ground, as it opens, light, a light system, or on any palette`);
+      }
+      if (width === 390) {
+        const faces = await facesOn(page);
+        for (const f of faces.slice(0, 6)) console.log(`  NO   faces       ${name}: ${f}`);
+        if (faces.length) ok = false;
+        else console.log(`  ok   faces       ${name}: every word in the app's sans`);
       }
       if (wide > 0) {
         console.log(`  NO   width       ${name} at ${width}: the page is ${wide}px wider than the screen`);

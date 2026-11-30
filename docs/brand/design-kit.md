@@ -62,7 +62,7 @@ The kit is also a claude.ai design system, so decks and designs start from Purif
 
 ## The look, in five lines
 
-- **A page opens the way a chapter opens in the app:** the mark, a small line, the title, a line under it in italics, the short rule. Centred, and nothing else on the page is.
+- **A page opens the way a chapter opens in the app:** the mark, a small line, the title, a line under it in the quieter ink, the short rule. Centred, and nothing else on the page is.
 - **One thing leads, and it stands on the night.** The app's Night sky look, once on a page, holds the one figure that matters most and its week. Everything after it is quiet.
 - **Quiet things sit on the page itself,** as rows with hairlines between. A thing is raised only when it is a thing to act on, and then it is the app's own tray.
 - **Every value is whole.** A chart says each number over its mark, since a phone has no hover. The eight-point star stands over the best day, once, in a soft pool of light.
@@ -74,8 +74,8 @@ Each choice, its reason, and what it does for whoever reads the page.
 
 | The choice | Why | What it does for the reader |
 |---|---|---|
-| The page opens like a chapter in the app: mark, small line, title, italic line, short rule | It is the app's own opening, so a page reads as Purify before a word is read. No other product opens this way. | He knows at once what the page is and for which week. |
-| DM Serif Display for the title and the lead figure, Lora for words, DM Sans for labels and numbers | They are the app's three faces, each in the job the app gives it. | Names and sentences read like the library; figures scan like an instrument. |
+| The page opens like a chapter in the app: mark, small line, title, a quiet line, short rule | It is the app's own opening, so a page reads as Purify before a word is read. No other product opens this way. | He knows at once what the page is and for which week. |
+| One face, DM Sans, for everything: the title, headings, words, figures and labels (his word, 2026-11-20, "the minimalist, better font", and 2026-11-30: "you already know I don't like that font. I like the other fonts we use") | The app's own plain face, the one its buttons and labels use; one face keeps a design quiet. | It reads clean at phone size, and figures scan like an instrument. |
 | One figure leads, on the app's Night sky | A page of equal boxes says nothing is more important than anything else. The night is the app's own look and the Nativity card's, so the lead is unmistakably Purify. | The one number that matters is read first, in one glance, on a phone. |
 | Thin columns, every value over its column, the week before as a dashed line | A phone has no hover, so a bar with no number is a guess. The dashed line is the app's own way to show the period before. | Every day's figure is read without a tap, and the week is set against the last one in the same picture. |
 | The eight-point star over the best day, in a soft pool of light | It is the Nativity card's own star, used once and for a reason: it marks something true. Never the four-point sparkle, never rays. | The week's best day is found without reading seven numbers. |
@@ -90,25 +90,25 @@ Each choice, its reason, and what it does for whoever reads the page.
 
 ## The pieces, in one line each
 
-- **Title** (`.k-title`): the app's cross in the page's ink, a small line, the title in DM Serif Display (34px on a phone to 48px wide), one line under it in Lora italic, the short rule.
-- **Section** (`.k-section`): a heading in Lora (22px on a phone), running text in Lora at 17px on a 68-character line, as in the emails. A hairline between sections, never down an edge.
-- **The night** (`.k-night`): Night sky, the app's own look: its sky, its small stars, the light along its horizon. Dark on every palette, as the Nativity card is. Whatever stands in it reads the night's ink.
-- **The lead** (`.k-lead`): the one figure that leads, large in DM Serif Display with the glowing white's soft light, a line of what changed in words, and its chart. On the night. Once on a page.
+- **Title** (`.k-title`): the app's cross in the page's ink, a small line, the title in DM Sans, bold (34px on a phone to 48px wide), one line under it in the quieter ink, the short rule.
+- **Section** (`.k-section`): a heading in DM Sans (22px on a phone), running text in DM Sans at 17px on a 68-character line. A hairline between sections, never down an edge.
+- **The night** (`.k-night`), **not for a design's lead** (his word above): Night sky, the app's own look: its sky, its small stars, the light along its horizon. Dark on every palette, as the Nativity card is. Whatever stands in it reads the night's ink.
+- **The lead** (`.k-lead`), **retired from designs** at his word of 2026-11-30, with the night behind it: "I don't like the galaxy thing, like the galaxy band ... I don't like the number". A page leads with its title and its first rows; the piece stays in the CSS only for what already uses it.
 - **Figures** (`.k-stats`): the quiet ones, as rows: a name and what changed at the start, the number at the end. Rows at every width, never tiles.
 - **Chart** (`.k-chart`): the app's own method (`components/admin/charts.tsx`): one ink, thin columns, the period before as a dashed line, a legend for two series or more, every value over its column. The star marks the best day.
 - **Split** (`.k-split`, `.k-keys`): one whole by its parts, for money in by source: one bar in money's own hues with a gap of the page between its parts, and each part named with its amount and the week before. No part is told by its colour alone.
 - **Bars** (`.k-bars`): what was most: a name, its count, a thin bar to the longest.
-- **Table** (`.k-table`): figures side by side: the words in the serif, the numbers to the end in tabular figures, sentence-case headings, hairlines, a caption under it.
+- **Table** (`.k-table`): figures side by side: the words and the numbers in the sans, the numbers to the end in tabular figures, sentence-case headings, hairlines, a caption under it.
 - **Figure** (`.k-figure`): a picture from the app, or a short film of it (a `<video>`, muted and looping, filmed on the export), rounded as the app's cards are, with a caption that names where it comes from. A still of a screen at a phone's width wears `.k-phone` too: it takes the column on a phone and stands at 390 in the middle of a wide one.
 - **Pair** (`.k-pair`): before and after, two stills of one thing side by side at every width, each with its word under it. For a change that is seen and not read (a colour, a shape); a change to be read goes one under the other. Not shown in the template, since it needs two stills.
-- **Note** (`.k-note`): a small line and the serif in italics, set in from the line. It stands on its own type: no rule beside it, no box.
+- **Note** (`.k-note`): a small line in the quieter ink, set in from the line. It stands on its own type: no rule beside it, no box.
 - **Tray** (`.k-tray`): the app's raised card (`.theology-tray`): a step of the card's colour down its height, a fine edge, a sheen along its top, a soft shade under it.
 - **List** (`.k-list`, `.k-row`): things to act on, as rows in one tray, each a way in with the app's chevron. Never three cards side by side.
 - **Card** (`.k-card`): one thing and its one button, as Today's card is in the app and the saint's card in the emails.
 - **Button** (`.k-button`): the app's primary (a pill in the ink, the ground's colour for its words), 48px tall and across its card on a phone. One to a page. The quiet one (`.k-button-quiet`) stands in a hairline, and a link that stands alone (`.k-link`) is underlined and 44px tall.
 - **Choice** (`.k-choice`): a small choice that switches what is on the screen. Equal buttons in one grid, the one that is on in the app's primary look and the rest in a hairline, 44 tall. Its columns are set where it is used (`--k-choice-cols`), to a number its buttons fill, so no row is left with an orphan. Never a list of places to go. Not shown in the template; first used under the reader web.
 - **Web** (`.k-web`): a map of ways, for a thing with many paths. Places are plates, the ways between them are threads, and one way is lit at a time: its ring, its fill and its thread, with the rest left faint and still above 4.5:1. Its frame wears the night, so it is the one thing that leads on its page. It is drawn once at its own size and shown at two: all of it, fitted to the column, where only its marks are read, and near, where it scrolls both ways under a finger. A line keeps its weight at both. A web may carry numbers: a plate its count, a thread its weight (to scale, as a share of the most) and beside it the share that went on; a count too small to show says so in words. A plate is never a control; the Choice beside it is. A web is always written by a script from a source the tests hold, never by hand (the first is `docs/plans/reader-map/web.mjs`). Not shown in the template, since it is drawn from a map.
-- **Footer** (`.k-foot`): a hairline, "Edgar, the Purify Team" in italics, one small line.
+- **Footer** (`.k-foot`): a hairline, "Edgar, the Purify Team" in the quieter ink, one small line.
 
 In an email the same pieces are drawn with tables and inline styles (`email/build.mjs`): the opening, the week as a leaf of the calendar, figures, columns, the split, bars, the card and its button.
 

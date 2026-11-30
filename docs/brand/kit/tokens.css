@@ -37,7 +37,11 @@
   /* ── Type (globals.css 161-191; app/layout.tsx 31-48) ─────────────── */
   --k-font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;      /* --font-sans, 161 */
   --k-font-serif: "Lora", Georgia, serif;                                             /* --font-serif and --font-heading, 165 and 175 */
-  --k-font-display: "DM Serif Display", Georgia, serif;                               /* --font-display-serif, 169 */
+  /* The app's reading face is named here, but a design does not wear it: designs are all sans
+     (his word, 2026-11-30), and check.mjs fails a page that shows a serif face. */
+  /* His word, 2026-11-20 and 2026-11-30 ("you already know I don't like that font"): titles in the
+     app's own sans, "the minimalist, better font", never DM Serif Display. */
+  --k-font-display: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --k-text-eyebrow: 11px;   /* 180 */
   --k-text-caption: 12px;   /* 181 */
   --k-text-detail: 13px;    /* 182 */
