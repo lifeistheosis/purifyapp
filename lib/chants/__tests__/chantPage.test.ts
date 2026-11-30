@@ -136,7 +136,9 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     const web = rule(".chant-dock");
     expect(web).toContain("position: sticky;");
     expect(web).toContain("bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 12px);");
-    expect(web).toContain("height: 104px;");
+    // Its rows set its height since 2.0 (the line and its times, then one row
+    // of controls), each row a fixed size in every state (note 61, below).
+    expect(web).toContain("Its rows set its height (2.0)");
     // Solid: a blurred layer over a moving page drops frames on Android.
     expect(web).not.toContain("backdrop-filter");
   });
@@ -158,12 +160,15 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     const html = dock(firstFrame("psalm-135", "en"));
     expect(html).toContain('data-screen-edge="bottom"');
     const buttons = [...html.matchAll(/<button [^>]*aria-label="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
-    // The fourth, the volume's speaker, is drawn on a computer alone (2.0, lib/player/__tests__/volume.test.ts).
-    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds", "Mute"]);
-    for (const [, tag] of buttons.slice(0, 3)) expect(tag).toContain('disabled=""');
-    expect(buttons[3][1]).toContain('aria-pressed="false"');
-    expect(buttons[1][1]).toContain('aria-busy="true"');
-    expect(buttons[1][1]).toContain("width:54px;height:54px");
+    // Loop first (2.0, his "replay"), dim until the recording is in the player;
+    // the chant before and after are links, drawn once the list is read; the
+    // volume's speaker is drawn on a computer alone (lib/player/__tests__/volume.test.ts).
+    expect(buttons.map(([label]) => label)).toEqual(["Loop", "Back 15 seconds", "Play", "Forward 15 seconds", "Mute"]);
+    for (const [, tag] of buttons.slice(0, 4)) expect(tag).toContain('disabled=""');
+    expect(buttons[0][1]).toContain('aria-pressed="false"');
+    expect(buttons[4][1]).toContain('aria-pressed="false"');
+    expect(buttons[2][1]).toContain('aria-busy="true"');
+    expect(buttons[2][1]).toContain("width:54px;height:54px");
     // The line, still, with the version's length, before it plays (534.96 s).
     expect(html).toContain(">0:00</span>");
     expect(html).toMatch(/>-(<!-- -->)?8:54<\/span>/);

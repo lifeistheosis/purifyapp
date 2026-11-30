@@ -13627,7 +13627,8 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
  z-index: 20;
  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 12px);
  flex: none;
- height: 104px;
+ /* Its rows set its height (2.0): the line and its times, then one row of
+    controls, where a fixed 104px held them by offsets. */
  margin-top: auto;
  margin-bottom: 12px;
  border-radius: 24px;

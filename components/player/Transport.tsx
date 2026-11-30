@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Slider } from "@/components/ui/Slider";
 import { Play } from "@/components/ui/icons/Play";
@@ -66,8 +68,13 @@ export function PositionBar({
   );
 }
 
-/** Where previous or next goes, named for a screen reader, or null where there is nothing to go to. */
-export type Step = { label: string; go: () => void } | null;
+/**
+ * Where previous or next goes, named for a screen reader, or null where there
+ * is nothing to go to: a thing to do (`go`, Now Playing's steps), or a page to
+ * open (`href`, the chant card's chant before and after, 2.0), which opens as a
+ * link does, in the house's page motion.
+ */
+export type Step = ({ label: string } & ({ go: () => void; href?: undefined } | { href: string; go?: undefined })) | null;
 
 /**
  * Back 15, Play or Pause, forward 15. `size` is the white button's: 68px in
@@ -180,13 +187,15 @@ export function Transport({
 function StepButton({ step, back = false }: { step: Step; back?: boolean }) {
   const edge = back ? "-ms-2.5" : "-me-2.5";
   if (!step) return <span aria-hidden className={cn("h-11 w-11 shrink-0", edge)} />;
+  const look = cn("tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]", edge);
+  if (step.href)
+    return (
+      <Link href={step.href} aria-label={step.label} className={look}>
+        <StepGlyph back={back} />
+      </Link>
+    );
   return (
-    <button
-      type="button"
-      onClick={step.go}
-      aria-label={step.label}
-      className={cn("tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]", edge)}
-    >
+    <button type="button" onClick={step.go} aria-label={step.label} className={look}>
       <StepGlyph back={back} />
     </button>
   );

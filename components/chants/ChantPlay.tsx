@@ -1,19 +1,24 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { clock, Transport } from "@/components/player/Transport";
+import { clock, Transport, type Step } from "@/components/player/Transport";
 import { VolumeControl } from "@/components/player/VolumeControl";
 import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
+import { Repeat } from "@/components/ui/icons/Repeat";
 import { Slider } from "@/components/ui/Slider";
 import { cn } from "@/lib/cn";
 import { useChantAvailability, type Availability } from "@/lib/chants/live";
 import { playChant, useChantPlayback } from "@/lib/chants/play";
 import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
-import { pause, play, seek, skipBy, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
+import { chantTitleKey } from "@/lib/chants/names";
+import type { ChantIndexRow } from "@/lib/chants/types";
+import { loadChantIndex } from "@/lib/player/chants";
+import { pause, play, seek, setLoopMode, skipBy, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
 /**
  * Playing one version of a chant from a button (1.7), in one place for the
@@ -154,12 +159,42 @@ export function PlayPill({
  * line's middle, between the two times, so nothing moves when it does; so
  * does a recording that was started and would not load (1.9).
  */
+/**
+ * Previous and next on the chant card: the chant before and after in the
+ * Chants list, opened and playing (lib/chants/neighbours.ts; his word of
+ * 2026-11-30, "music player options (replay etc skip)"). Nothing at either
+ * end, and nothing until the list is read: the places are kept.
+ */
+function useChantSteps(slug: string): { previous: Step; next: Step } {
+  const { t } = useTranslate();
+  const [rows, setRows] = useState<ChantIndexRow[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadChantIndex().then((r) => {
+      if (alive && r) setRows(r);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return useMemo(() => {
+    if (!rows) return { previous: null, next: null };
+    const { previous, next } = chantNeighbours(rows, slug);
+    const step = (row: ChantIndexRow | null, key: "player.previous" | "player.next"): Step =>
+      row ? { label: t(key, { name: t(chantTitleKey(row.key)) }), href: stepHref(row.slug) } : null;
+    return { previous: step(previous, "player.previous"), next: step(next, "player.next") };
+  }, [rows, slug, t]);
+}
+
 export function ChantDock({
+  slug,
   variant,
   play: chant,
   label,
   className,
 }: {
+  /** The chant, for previous and next. */
+  slug: string;
   variant: ChantIndexVariant;
   play: ReturnType<typeof useChantPlay>;
   /** What it plays, for assistive technology: the chant's name and the version's. */
@@ -178,6 +213,9 @@ export function ChantDock({
   // stays lit, since a tap on it loads the recording afresh.
   const stuck = loaded && audio.failed ? (typeof navigator !== "undefined" && navigator.onLine === false ? "chants.needsConnection" : "error.tryAgain") : null;
   const why = availabilityKey(chant.availability) ?? stuck;
+  const steps = useChantSteps(slug);
+  // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
+  const looping = loaded && audio.loopMode !== "off";
   return (
     <div
       role="region"
@@ -185,10 +223,10 @@ export function ChantDock({
       data-chant-control="dock"
       // What stands at the foot of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="bottom"
-      className={cn("chant-dock", className)}
+      className={cn("chant-dock flex flex-col px-4 pb-3", className)}
     >
-      {/* Where it is: the line 17px down, as the sheet draws it, in a box 44px tall for a thumb. */}
-      <div className="absolute inset-x-5 -top-[5px]">
+      {/* Where it is, in a box 44px tall for a thumb, and its two times under the line's ends (2.0). */}
+      <div className="relative -mt-[5px]">
         {loaded ? (
           <Slider
             value={current}
@@ -205,25 +243,45 @@ export function ChantDock({
           </div>
         )}
       </div>
-      <div className="pointer-events-none absolute inset-x-5 top-[25px] flex items-baseline justify-between gap-3 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
+      <div className="-mt-2 flex items-baseline justify-between gap-3 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
         <span>{clock(current)}</span>
         <span aria-live="polite" className="min-w-0 truncate text-center text-paper/70">
           {why ? t(why) : null}
         </span>
         <span>{left}</span>
       </div>
-      <Transport
-        playing={chant.playing}
-        onToggle={chant.toggle}
-        onSkip={skipBy}
-        canPlay={loaded || chant.availability === "playable"}
-        canSkip={loaded}
-        busy={chant.availability === "checking"}
-        size={54}
-        className="absolute inset-x-0 top-[42px] gap-[30px]"
-      />
-      {/* On a computer, the volume at the row's end, on the play button's middle (2.0). */}
-      <VolumeControl className="absolute end-3 top-[47px]" />
+      {/* One row: Repeat at its start, the chant before, back 15, Play,
+          forward 15 and the chant after spread evenly, and on a computer the
+          volume at its end (2.0). */}
+      <div className="mt-2.5 flex items-center gap-1.5 md:gap-3">
+        <button
+          type="button"
+          onClick={() => setLoopMode(looping ? "off" : "inf")}
+          disabled={!loaded}
+          aria-pressed={looping}
+          aria-label={t("prayers.audio.loop")}
+          className={cn(
+            "tap-press relative grid h-11 w-11 shrink-0 place-items-center rounded-full motion-safe:transition-colors disabled:opacity-35",
+            looping ? "text-paper" : "text-paper/60 hover:text-paper",
+          )}
+        >
+          <Repeat size={20} />
+          {/* On: a dot under the mark, as a music player says it. */}
+          <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full bg-paper", looping ? "opacity-100" : "opacity-0")} />
+        </button>
+        <Transport
+          playing={chant.playing}
+          onToggle={chant.toggle}
+          onSkip={skipBy}
+          canPlay={loaded || chant.availability === "playable"}
+          canSkip={loaded}
+          busy={chant.availability === "checking"}
+          size={54}
+          steps={steps}
+          className="min-w-0 flex-1 px-1.5"
+        />
+        <VolumeControl className="shrink-0" />
+      </div>
     </div>
   );
 }

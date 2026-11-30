@@ -63,7 +63,8 @@ describe("where it is drawn", () => {
   });
 
   it("stands in the chant's dock, at the end of the play row", () => {
-    expect(read("components/chants/ChantPlay.tsx")).toContain('<VolumeControl className="absolute end-3 top-[47px]" />');
+    // The row's last part since 2.0: Repeat, the steps and the transport before it.
+    expect(read("components/chants/ChantPlay.tsx")).toContain('<VolumeControl className="shrink-0" />');
   });
 
   it("is a 44px speaker that says it mutes and a line that says it is the volume, in the house's words", () => {

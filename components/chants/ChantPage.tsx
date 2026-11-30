@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { STEP_PLAY, openedToPlay } from "@/lib/chants/neighbours";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { cn } from "@/lib/cn";
@@ -87,6 +88,19 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
     coverSrc: chant.cover?.src,
     open: false,
   });
+  // A chant opened by the card's previous or next plays as it arrives, once,
+  // and the address loses its "play" so a reload does not start it again
+  // (lib/chants/neighbours.ts).
+  const stepped = useRef(false);
+  useEffect(() => {
+    if (stepped.current || !openedToPlay(window.location.search)) return;
+    if (play.availability !== "playable" || play.loaded) return;
+    stepped.current = true;
+    play.toggle();
+    const url = new URL(window.location.href);
+    url.searchParams.delete(STEP_PLAY);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [play]);
   const availabilityFor = useChantAvailability();
   const prefs = useWordsPrefs();
   const door = useChantDoor();
@@ -233,6 +247,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
         </div>
 
         <ChantDock
+          slug={chant.slug}
           variant={indexVariant}
           play={play}
           label={`${title} (${variant.label})`}

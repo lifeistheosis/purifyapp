@@ -110,8 +110,11 @@ describe("previous and next, drawn", () => {
     const transport = read("components/player/Transport.tsx");
     expect(transport).toMatch(/<StepButton step=\{steps\.previous\} back \/>\s*\{middle\}\s*<StepButton step=\{steps\.next\} \/>/);
     expect(transport).toMatch(/if \(!step\) return <span aria-hidden className=\{cn\("h-11 w-11 shrink-0", edge\)\} \/>;/);
-    // A chant's page keeps its own three controls.
-    expect(read("components/chants/ChantPlay.tsx")).not.toContain("steps=");
+    // A chant's page steps chant to chant since 2.0 (his word, 2026-11-30:
+    // "music player options (replay etc skip)"), by links to the chant before
+    // and after (lib/chants/neighbours.ts), where Now Playing steps versions.
+    expect(read("components/chants/ChantPlay.tsx")).toContain("steps={steps}");
+    expect(read("components/chants/ChantPlay.tsx")).toContain("href: stepHref(row.slug)");
     expect(read("components/player/NowPlayingSheet.tsx")).toContain('<PlayerTransport audio={audio} className="mt-3" />');
   });
 });
