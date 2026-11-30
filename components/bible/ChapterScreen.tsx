@@ -265,7 +265,7 @@ export function ChapterScreen({
                   <ReaderFocusButton />
                 </div>
               </div>
-              <div className={cn("mb-6", !rail && "mx-auto max-w-[680px]")}>
+              <div className={cn("mb-6", !rail && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>
                 <BibleSearch />
               </div>
             </div>
@@ -292,7 +292,7 @@ export function ChapterScreen({
               )}
             >
               {/* Reader column */}
-              <div className="min-w-0 mx-auto w-full max-w-[680px]">
+              <div className="min-w-0 mx-auto w-full max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]">
                 {/* The chapter opens like a book (1.8, the owner's pick B of
                     round 2): the book's name, large, over "Chapter 1", and a
                     short rule, all in the middle, then the words. One

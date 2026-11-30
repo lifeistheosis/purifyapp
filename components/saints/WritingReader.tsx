@@ -202,7 +202,7 @@ export function WritingReader({
  <SelectionToolsLazy />
  {/* One chapter, as its own page: keyed by its number, so the page opens
  again as the Bible's chapter does (globals.css, "The page"). */}
- <section key={sec.n} id={`s${sec.n}`} data-chapter={sec.n} className="mx-auto w-full max-w-[680px] scroll-mt-24">
+ <section key={sec.n} id={`s${sec.n}`} data-chapter={sec.n} className="mx-auto w-full max-w-[680px] xl:max-w-[36em] scroll-mt-24">
  <WorkHead head={head} />
  <div className="page-open-after">
  <SectionParagraphs saint={saint} content={content} sec={sec} cites={cites} art={about?.header.card.cover?.src ?? null} />
@@ -231,7 +231,7 @@ export function WritingReader({
  <KeepReading next={next} onGo={go} />
  </section>
 
- <footer id="source" className="mx-auto max-w-[680px] scroll-mt-24 border-t border-paper/8 pt-8">
+ <footer id="source" className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24 border-t border-paper/8 pt-8">
  <p className="font-sans text-caption text-paper/45">
  {t("prayers.reader.sourceLabel")} {content.source}
  </p>
@@ -411,7 +411,7 @@ function SectionParagraphs({
  {/* The work's words keep their edition's dashes, and say so to checkMock;
  an editorial section's prose is the house's own, and never does. */}
  <div
- className={sec.voice === "editorial" ? "space-y-5 font-sans" : "space-y-5"}
+ className={sec.voice === "editorial" ? "space-y-5 xl:space-y-[1.15em] font-sans" : "space-y-5 xl:space-y-[1.15em]"}
  data-mock-allow={sec.voice === "editorial" ? undefined : "emdash"}
  data-mock-why={sec.voice === "editorial" ? undefined : "the work's own words, as its edition prints them"}
  >

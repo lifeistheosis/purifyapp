@@ -130,14 +130,14 @@ export function CouncilReader({
     <article data-council-reader="" data-work-reader="" className={`pb-24 safe-pb-reader ${FONT_CLASSES[font]} ${SIZE_CLASSES[size]}`}>
       {/* The section being read, and only it: a rule written with the page. */}
       <style>{`[data-council-reader] [data-council-part]:not([data-council-part="${head.n}"]) { display: none; }`}</style>
-      <div key={head.n} className="mx-auto w-full max-w-[680px]">
+      <div key={head.n} className="mx-auto w-full max-w-[680px] xl:max-w-[36em]">
         <WorkHead head={head} />
       </div>
       {/* Keyed by the section, so a section opens as the Bible's chapter does. */}
       <div key={`words-${head.n}`} className="page-open-after">
         {children}
       </div>
-      <div className="mx-auto w-full max-w-[680px]">
+      <div className="mx-auto w-full max-w-[680px] xl:max-w-[36em]">
         <KeepReading next={next} onGo={go} />
       </div>
       <MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} />

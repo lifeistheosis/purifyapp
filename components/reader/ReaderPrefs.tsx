@@ -66,11 +66,17 @@ const PREFS_EVENT = "purify:reader-prefs";
 // BOTH breakpoints: previously md and lg both mapped to md:text-lede, so
 // "Large" was a no-op on desktop. Scale (mobile → desktop):
 //   sm 14→17 · md 17→19 · lg 19→22 · xl 22→28
+// On a computer wider than 1280px (2.0, his word of 2026-11-30: "make it
+// wider, make the text a little bit more cleaner, spaced out ... the standard
+// for everything on desktop ... optimizes itself automatically to the
+// screen"), each size grows with the window: as it is at 1280px, about a
+// tenth larger at 1680px and a sixth at 1920px, where it stops. The reading
+// columns grow with it in em (36em), so a line keeps its seventy-odd letters.
 export const SIZE_CLASSES: Record<ReaderSize, string> = {
-  sm: "text-ui md:text-body leading-[1.55]",
-  md: "text-body md:text-lede leading-[1.6]",
-  lg: "text-lede md:text-title-sm leading-[1.65]",
-  xl: "text-title-sm md:text-title leading-[1.7]",
+  sm: "text-ui md:text-body xl:[font-size:clamp(17px,calc(11.56px+0.425vw),19.72px)] leading-[1.55]",
+  md: "text-body md:text-lede xl:[font-size:clamp(19px,calc(12.92px+0.475vw),22.04px)] leading-[1.6]",
+  lg: "text-lede md:text-title-sm xl:[font-size:clamp(22px,calc(14.96px+0.55vw),25.52px)] leading-[1.65]",
+  xl: "text-title-sm md:text-title xl:[font-size:clamp(28px,calc(19.04px+0.7vw),32.48px)] leading-[1.7]",
 };
 
 // Font-family classes per preset.

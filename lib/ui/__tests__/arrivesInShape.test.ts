@@ -69,8 +69,9 @@ describe("a Father's work in the apps, before its text has come", () => {
     const outer = classesAt(html, "data-work-outline");
     for (const c of ["pb-24", "safe-pb-reader", "font-serif", "leading-[1.6]"]) expect(outer, c).toContain(c);
     // The chapter's column (WritingReader's section: mx-auto w-full max-w-[680px]).
-    expect(reader).toMatch(/className="mx-auto w-full max-w-\[680px\] scroll-mt-24"/);
-    expect(html).toMatch(/class="mx-auto min-h-\[70vh\] w-full max-w-\[680px\]"/);
+    // The column grows with the window on a computer since 2.0 (36em of the reader's size), in both.
+    expect(reader).toMatch(/className="mx-auto w-full max-w-\[680px\] xl:max-w-\[36em\] scroll-mt-24"/);
+    expect(html).toMatch(/class="mx-auto min-h-\[70vh\] w-full max-w-\[680px\] xl:max-w-\[36em\]"/);
   });
 
   it("sets the head's lines in WorkHead's own type, so its words come where the bars stood", async () => {
