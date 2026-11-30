@@ -5,6 +5,7 @@ import { FaqInReadersLanguage } from "@/components/faq/FaqInReadersLanguage";
 import { FaqList, type QA } from "@/components/faq/FaqList";
 import { T } from "@/components/i18n/T";
 import { SUPPORT_EMAIL } from "@/lib/legal/entity";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 
 export const metadata = {
  title: "FAQ",
@@ -153,6 +154,25 @@ const QUESTIONS: QA[] = [
  </>
  ),
  },
+ // The gift of Plus (/give, 2.0, live from 2026-11-28), on the website only:
+ // the stores bill digital goods themselves and do not let an app point to a
+ // purchase made elsewhere, so the apps' FAQ never names it.
+ ...(IS_STATIC_EXPORT
+ ? []
+ : [
+ {
+ q: "Can I give Purify Plus to someone?",
+ k: "faq.gift.q",
+ a: (
+ <p>
+ <T k="faq.gift.a" />{" "}
+ <Link href="/give" className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">
+ <T k="faq.gift.link" />
+ </Link>
+ </p>
+ ),
+ },
+ ]),
  {
  q: "What is Today's Catechism?",
  k: "faq.catechism.q",

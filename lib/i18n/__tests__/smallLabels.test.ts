@@ -1,4 +1,5 @@
-// The forty-five small labels that had no catalog key until 1.6.
+// The small labels that had no catalog key until 1.6 (forty-five), and the
+// FAQ's gift question since (2.0).
 //
 // The palette names and their one lines, the saints' groups, the four feasts
 // that move with Pascha, the FAQ's questions, two lines of the support screen
@@ -17,7 +18,7 @@
 //  - English in the catalog is the English in the source, letter for letter.
 //    Wiring these changed no English word, and a reader in English must see
 //    no difference.
-//  - Every one of the forty-five has words in all twenty-one languages.
+//  - Every one of them has words in all twenty-one languages.
 //
 // What it does not hold: whether the words are the right ones. The saint and
 // feast words were drafted and still wait for a native reader.
@@ -111,14 +112,15 @@ const writtenOut: Pair[] = [
 const ALL: Pair[] = [...palettes, ...groups, ...feasts, ...questions, ...writtenOut];
 
 describe("the small labels", () => {
-  it("are forty-five, each with a key of its own", () => {
+  it("are forty-six, each with a key of its own", () => {
     expect(palettes.length).toBe(10);
     expect(groups.length).toBe(14);
     expect(feasts.length).toBe(4);
-    expect(questions.length).toBe(14);
-    expect(ALL.length).toBe(45);
+    // Fifteen from 2.0: the gift of Plus, asked on the website only.
+    expect(questions.length).toBe(15);
+    expect(ALL.length).toBe(46);
     for (const { key, from } of ALL) expect(key, from).toMatch(/^[a-z]+(\.[A-Za-z]+)+$/);
-    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(45);
+    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(46);
   });
 
   it("say in English exactly what the source says", () => {
