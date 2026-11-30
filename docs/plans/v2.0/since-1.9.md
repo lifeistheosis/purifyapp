@@ -71,6 +71,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - 2026-11-30, evening, at his "Yes, push now" with every design ticked: on a computer, the plans in a card beside the features (/pricing), the ambience as a wide deck with the six sounds in one row, History's filters as rows with a check (the Era group off the computer's column), a note with View when a chapter is saved, and the "i" in the top bar; prayers read as one office (small labels, no lines between prayers); the mini player and the Bible's listening bar drawing in by transform alone; the true monthly figure on /pricing ($199.00 a year is $16.58 a month); no Fathers' rail beside a chapter a downloaded Bible numbers apart; "Tomorrow: Pentecost" in every language; the section questions in all 21 languages and on the German questions page; and the Golden Chain on Luke (3,247 notes) and John (968). The way back is `bf586741`. No migration; the store builds' files and routes unchanged (`scripts/apps-compat.mjs`).
 
+- 2026-11-30, night, at his "Also, silent push the disputation, right? And send me the link.": St. John of Damascus's Disputation Between a Saracen and a Christian (`bce76691`). The way back is `81e67ee4`. No migration; a new book only, so the store builds' files and routes are unchanged (`scripts/apps-compat.mjs`).
+
 ## For the 2.0 merge
 
 - Done in `fc83f475`: main merged into 2.0, and 2.0 pushed to main as `a43e26d4`. Main and the branch are one line again; a mobile batch is cut from the branch as before.
