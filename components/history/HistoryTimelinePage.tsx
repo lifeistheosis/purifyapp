@@ -323,7 +323,8 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
               active={activeCentury}
               onJump={jumpToCentury}
             />
-            <TimelineFilters value={state} onChange={update} />
+            {/* The Eras list above is the column's one place for the eras. */}
+            <TimelineFilters value={state} onChange={update} eras={false} />
           </div>
         </aside>
 

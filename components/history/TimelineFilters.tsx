@@ -1,11 +1,22 @@
 "use client";
 
 // The timeline's filters, one logic everywhere, two places: the Filter sheet
-// (a phone, a tablet) and the computer's side column. Chips are buttons with
-// a pressed state, never colour alone, and 44px tall. Every word is the
+// (a phone, a tablet) and the computer's side column. Every word is the
 // reader's language (lib/history/labels.ts).
+//
+// Each choice is a row in a list, not a pill (2.0; his word of 2026-11-30 on
+// the computer's column, a wall of outlined pills: "maybe a redesign on this
+// part specifically. i dont really like that pill design"). A row is a button
+// with a pressed state, 44px tall: on, it takes a fine fill, its words their
+// full ink and weight, and a check at its end, so it is never told by colour
+// alone. Two columns on a phone and a tablet, one in the computer's narrow
+// column. The computer's column already lists the eras right above (the Eras
+// list that takes the reader to each), so there the Era group is left out:
+// each thing once on a screen (his word, 2026-11-22). Drawn for his yes:
+// docs/plans/v2.0/history-filters/.
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Check } from "@/components/ui/icons/Check";
 import { Close } from "@/components/ui/icons/Close";
 import { cn } from "@/lib/cn";
 import {
@@ -26,7 +37,7 @@ import {
   eraShort,
 } from "@/lib/history/labels";
 
-function Chip({
+function Choice({
   active,
   onClick,
   children,
@@ -44,16 +55,18 @@ function Chip({
       aria-pressed={active}
       title={title}
       className={cn(
-        "tap-press min-h-11 rounded-pill border px-4 font-sans text-detail motion-safe:transition-colors",
-        active
-          ? "border-paper bg-paper font-semibold text-night"
-          : "border-paper/15 text-paper/70 hover:border-paper/35 hover:text-paper",
+        "tap-press flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-start font-sans text-detail motion-safe:transition-colors",
+        active ? "bg-paper/[0.09] font-semibold text-paper" : "text-paper/75 hover:bg-paper/[0.05] hover:text-paper",
       )}
     >
-      {children}
+      <span className="min-w-0">{children}</span>
+      {active ? <Check size={16} className="shrink-0" aria-hidden /> : null}
     </button>
   );
 }
+
+/** A group's choices: two columns where there is room, one in the computer's narrow column. */
+const CHOICES = "mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 xl:grid-cols-1";
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return <p className="font-sans text-caption font-semibold text-paper/60">{children}</p>;
@@ -62,9 +75,12 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
 export function TimelineFilters({
   value,
   onChange,
+  eras = true,
 }: {
   value: TimelineFilterState;
   onChange: (next: TimelineFilterState) => void;
+  /** The Era group; left out where the eras are already listed beside it (the computer's column). */
+  eras?: boolean;
 }) {
   const { t } = useTranslate();
   const toggleEra = (era: Era) => onChange({ ...value, era: value.era === era ? undefined : era });
@@ -80,43 +96,46 @@ export function TimelineFilters({
 
   return (
     <div className="space-y-6">
-      <div>
-        <GroupLabel>{t("study.era")}</GroupLabel>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {HISTORY_ERAS.map((e) => (
-            <Chip key={e.id} active={value.era === e.id} onClick={() => toggleEra(e.id)}>
-              {eraShort(t, e.id)}
-            </Chip>
-          ))}
+      {eras ? (
+        <div>
+          <GroupLabel>{t("study.era")}</GroupLabel>
+          <div className={CHOICES}>
+            {HISTORY_ERAS.map((e) => (
+              <Choice key={e.id} active={value.era === e.id} onClick={() => toggleEra(e.id)}>
+                {eraShort(t, e.id)}
+              </Choice>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
       <div>
         <GroupLabel>{t("study.category")}</GroupLabel>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className={CHOICES}>
           {EVENT_CATEGORIES.map((c) => (
-            <Chip
+            <Choice
               key={c.id}
               active={value.categories.includes(c.id)}
               onClick={() => toggleCategory(c.id)}
               title={categoryDescription(t, c.id)}
             >
               {categoryLabel(t, c.id)}
-            </Chip>
+            </Choice>
           ))}
         </div>
       </div>
       <div>
         <GroupLabel>{t("study.history.historicalCertainty")}</GroupLabel>
-        <div className="mt-3 flex flex-wrap gap-2">
+        {/* Longer names: one column everywhere. */}
+        <div className="mt-2 grid grid-cols-1 gap-y-0.5">
           {CERTAINTY_LEVELS.map((c) => (
-            <Chip
+            <Choice
               key={c.id}
               active={value.certainty === c.id}
               onClick={() => toggleCertainty(c.id)}
               title={certaintyGloss(t, c.id)}
             >
               {certaintyLabel(t, c.id)}
-            </Chip>
+            </Choice>
           ))}
         </div>
       </div>
