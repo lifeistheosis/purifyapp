@@ -1,4 +1,5 @@
 import { sendGoalMail } from "@/lib/admin/goalMail";
+import { issueOnTheHour } from "@/lib/eikonBox/issue";
 import { NextResponse, after, type NextRequest } from "next/server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -148,6 +149,19 @@ export async function GET(req: NextRequest) {
   // The goal email (lib/admin/goalMail.ts, his word of 2026-11-24: "build the
   // sender"): once for each goal he reaches, after the response like the
   // reminders, so it never holds this run open and never stops it.
+  // The EIKON Box, sent and not claimed (2.0): each hour while a drop is open, a member who joined
+  // since has this month's box made (lib/eikonBox/issue.ts). Cheap: one insert of what is missing.
+  after(async () => {
+    try {
+      const issued = await issueOnTheHour(createAdminClient());
+      if (issued && issued !== "later" && (issued.made || issued.owed)) {
+        console.log("[cron/hourly-goals] eikon boxes made", JSON.stringify(issued));
+      }
+    } catch (e) {
+      console.error("[cron/hourly-goals] eikon boxes failed", e instanceof Error ? e.message : String(e));
+    }
+  });
+
   after(async () => {
     try {
       const run = await sendGoalMail(createAdminClient(), new Date());

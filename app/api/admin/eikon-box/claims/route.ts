@@ -41,7 +41,30 @@ export async function GET(req: Request) {
   );
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const rows = data;
+  // 2.0, sent and not claimed: a box of an earlier (or cancelled) month that is ready and not packed
+  // yet, an owed box filled when its member saved an address among them, goes out with this one.
+  // Listed with this drop's boxes, marked as carried, so the order and the labels hold every box.
+  const carriedRes = await pageAllSettled((from, to) =>
+    admin
+      .from("eikon_drop_claims")
+      .select(
+        "id, user_id, email, status, outbound_tracking, shipping_address, pro_until_at_claim, cancel_reason, admin_note, claimed_at, updated_at, drop_id, eikon_drops(period_month)",
+      )
+      .neq("drop_id", dropId)
+      .eq("status", "claimed")
+      .order("claimed_at", { ascending: true })
+      .order("id")
+      .range(from, to),
+  );
+  const carriedIds = new Set<string>();
+  const fromPeriodOf = new Map<string, string | null>();
+  for (const r of (carriedRes.error ? [] : carriedRes.data) as { id: string; eikon_drops?: { period_month?: string } | { period_month?: string }[] | null }[]) {
+    carriedIds.add(r.id);
+    const d = Array.isArray(r.eikon_drops) ? r.eikon_drops[0] : r.eikon_drops;
+    fromPeriodOf.set(r.id, d?.period_month ?? null);
+  }
+
+  const rows = [...data, ...((carriedRes.error ? [] : carriedRes.data) as typeof data)];
   const now = Date.now();
 
   // Who has since lapsed. One .in() rather than a query per row. A lapsed
@@ -86,6 +109,7 @@ export async function GET(req: Request) {
     const address = parseStoredAddress(r.shipping_address);
     return {
       id: r.id,
+      ...(carriedIds.has(r.id) ? { carried: true, fromPeriod: fromPeriodOf.get(r.id) ?? null } : {}),
       userId: r.user_id,
       email: r.email,
       status: r.status,

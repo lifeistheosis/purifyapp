@@ -76,7 +76,44 @@ async function handleGET(req: Request) {
     return NextResponse.json(EMPTY);
   }
 
+  let savedAddress = null;
+  let savedRaw: unknown = null;
+  try {
+    const { data } = await admin
+      .from("member_addresses")
+      .select("address")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    savedRaw = data?.address ?? null;
+    savedAddress = parseStoredAddress(savedRaw);
+  } catch {
+    /* ignore */
+  }
+
+  // 2.0, sent and not claimed (docs/plans/v2.0/eikon-box-12.md): a Pro member opening the box
+  // while a drop is open has this month's box made now, if the hour's issuing has not reached
+  // them yet: with their saved address, or owed until they save one. Made once (the unique index);
+  // before the SQL is run the status is refused and nothing is made.
+  if (drop && eligible && drop.status === "open") {
+    try {
+      await admin.from("eikon_drop_claims").upsert(
+        {
+          drop_id: drop.id,
+          user_id: user.id,
+          shipping_address: savedAddress ? savedRaw : null,
+          email: user.email ?? null,
+          status: savedAddress ? "claimed" : "owed",
+          pro_until_at_claim: proUntil,
+        },
+        { onConflict: "drop_id,user_id", ignoreDuplicates: true },
+      );
+    } catch {
+      /* the hour's issuing makes it */
+    }
+  }
+
   let claim: EikonBoxCurrent["claim"] = null;
+  let box: EikonBoxCurrent["box"] = null;
   if (drop) {
     try {
       const { data } = await admin
@@ -86,7 +123,7 @@ async function handleGET(req: Request) {
         .eq("user_id", user.id)
         .maybeSingle();
       if (data) {
-        claim = {
+        box = {
           id: data.id,
           status: data.status,
           claimedAt: data.claimed_at,
@@ -94,22 +131,25 @@ async function handleGET(req: Request) {
           shippingAddress: parseStoredAddress(data.shipping_address),
           cancelReason: data.cancel_reason,
         };
+        // A phone on 1.9 knows no owed box: it sees none, shows its claim form, and its Claim
+        // fills the address in (claim_eikon_box).
+        claim = data.status === "owed" ? null : box;
       }
     } catch {
       /* a missing claim is the common case, not an error */
     }
   }
 
-  let savedAddress = null;
+  let waiting = 0;
   try {
-    const { data } = await admin
-      .from("member_addresses")
-      .select("address")
+    const { count } = await admin
+      .from("eikon_drop_claims")
+      .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
-      .maybeSingle();
-    savedAddress = parseStoredAddress(data?.address);
+      .eq("status", "owed");
+    waiting = count ?? 0;
   } catch {
-    /* ignore */
+    /* none known */
   }
 
   const suggestedAddress = savedAddress ? null : await suggestedAddressFor(user.id);
@@ -118,6 +158,8 @@ async function handleGET(req: Request) {
     eligible,
     drop,
     claim,
+    box,
+    waiting,
     savedAddress,
     suggestedAddress,
   };

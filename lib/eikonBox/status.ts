@@ -5,7 +5,8 @@ import type { ClaimStatus, DropStatus } from "./types";
 
 /** The calm step ladder a member sees, in order. */
 export const CLAIM_STEPS = [
-  "Claimed",
+  // 2.0: a box is made for each Pro member, not claimed (docs/plans/v2.0/eikon-box-12.md).
+  "Set aside",
   "Being gathered",
   "Packed",
   "Shipped",
@@ -37,14 +38,15 @@ export function memberClaimStep(
     case "cancelled":
       // Terminal; callers render a pill, not the ladder. Reported as the
       // first step so a stray render never shows a cancelled box as sent.
-      return "Claimed";
+      return "Set aside";
+    case "owed":
     case "claimed":
     default:
       return drop.status === "closed" ||
         drop.status === "fulfilling" ||
         drop.status === "shipped"
         ? "Being gathered"
-        : "Claimed";
+        : "Set aside";
   }
 }
 

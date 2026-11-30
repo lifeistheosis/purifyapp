@@ -30,6 +30,8 @@ export type DropStatus =
   | "cancelled";
 
 export type ClaimStatus =
+  /** 2.0: made for a Pro member with no address saved yet; ships with their next box once they save one. */
+  | "owed"
   | "claimed"
   | "packed"
   | "shipped"
@@ -66,6 +68,14 @@ export type EikonBoxCurrent = {
   savedAddress: ShippingAddress | null;
   /** Last paid shop order's address, offered when nothing is saved yet. */
   suggestedAddress: ShippingAddress | null;
+  /**
+   * 2.0, boxes sent and not claimed (docs/plans/v2.0/eikon-box-12.md): this month's box as it
+   * stands, owed included. `claim` above stays null for an owed box, so a phone on 1.9 shows its
+   * claim form and its Claim fills the address in; this is what 2.0 reads.
+   */
+  box?: MemberClaim | null;
+  /** 2.0: boxes made for this member and waiting for an address, this month's among them. */
+  waiting?: number;
 };
 
 /** One row of a member's own box history. */

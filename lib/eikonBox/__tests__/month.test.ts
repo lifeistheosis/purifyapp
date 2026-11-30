@@ -109,23 +109,23 @@ describe("the one move now", () => {
   const now = new Date("2026-10-30T12:00:00Z");
 
   it("counts the claims by where each box is, leaving the cancelled out", () => {
-    expect(counts).toEqual({ waiting: 5, packed: 10, posted: 0, lapsed: 1, total: 15 });
+    expect(counts).toEqual({ waiting: 5, packed: 10, posted: 0, lapsed: 1, total: 15, owed: 0 });
   });
 
   it("while gathering: order what is still to come, file the labels, paste the trackings", () => {
     const m = oneMove(drop({}), counts, now);
-    expect(m.line).toBe("15 claims. 10 are here and packed; 5 are still to come from Temu.");
+    expect(m.line).toBe("15 boxes. 10 are here and packed; 5 are still to come from Temu.");
     expect(m.primary).toEqual({ kind: "temu", url: "https://www.temu.com/goods.html?id=1", label: "Order 5 on Temu" });
     expect(m.also).toEqual(["mark-packed", "label-file", "trackings"]);
   });
 
   it("offers only the moves the route allows from each status", () => {
     const zero = claimCounts([]);
-    expect(oneMove(drop({ status: "open" }), zero, now).primary).toEqual({ kind: "status", to: "closed", label: "Close claims" });
+    expect(oneMove(drop({ status: "open" }), zero, now).primary).toEqual({ kind: "status", to: "closed", label: "Close the drop" });
     expect(oneMove(drop({ status: "draft", claims_close_at: "2026-11-10T23:59:00Z" }), zero, now).primary).toEqual({
       kind: "status",
       to: "open",
-      label: "Open claims",
+      label: "Open the drop",
     });
     // A draft whose deadline has passed cannot be opened (the route answers 409): set one first.
     expect(oneMove(drop({ status: "draft", claims_close_at: "2026-10-10T23:59:00Z" }), zero, now).primary?.kind).toBe("edit");
@@ -138,8 +138,9 @@ describe("the one move now", () => {
   });
 
   it("says where the take-up stands", () => {
-    expect(takeUpLine(61, 14, 1)).toBe("Lapsed: Pro ended after claiming. Of 61 Pro members, 47 did not claim.");
-    expect(takeUpLine(1, 3, 0)).toBe("Of 1 Pro member, 0 did not claim.");
+    // 2.0: every member's box is made; what is left to say is who has no address yet.
+    expect(takeUpLine(61, 3, 1)).toBe("Lapsed: Pro ended after the box was made. Of 61 Pro members, 3 have no address yet.");
+    expect(takeUpLine(1, 1, 0)).toBe("Of 1 Pro member, 1 has no address yet.");
   });
 });
 

@@ -8,6 +8,7 @@ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
 import { normalizeAddress, validateAddress } from "@/lib/eikonBox/address";
 import { TERMS_VERSION } from "@/lib/legal/version";
+import { pointBoxesTo } from "@/lib/eikonBox/issue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -131,6 +132,13 @@ async function handlePOST(req: Request) {
         { onConflict: "user_id" },
       );
     if (addrError) console.warn("[eikon-box] address save failed", addrError.message);
+  }
+
+  // 2.0: boxes of earlier months still owed for want of an address take this one and ship with it.
+  try {
+    await pointBoxesTo(admin, user.id, address);
+  } catch (e) {
+    console.warn("[eikon-box] owed boxes not filled", e instanceof Error ? e.message : String(e));
   }
 
   if (result === "ok") {

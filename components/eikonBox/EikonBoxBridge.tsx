@@ -1,6 +1,7 @@
 "use client";
 
-// Tells a Pro member, once per app open, that this month's box is claimable.
+// Tells a Pro member, once per app open, when this month's box needs an address to ship (2.0:
+// boxes are sent, not claimed; docs/plans/v2.0/eikon-box-12.md). A box with an address needs nothing.
 //
 // A quiet card, not a modal: the gift reveal ceremony is for gifts, and an
 // interruption is the wrong register for "your subscription benefit is
@@ -49,7 +50,9 @@ export function EikonBoxBridge() {
         if (!res.ok) return;
         const data = (await res.json()) as EikonBoxCurrent;
         if (!alive) return;
-        if (!data.eligible || !data.drop || data.claim) return;
+        // A box with an address ships by itself; only one owed, or none yet with no address saved, asks.
+        const needsAddress = data.box ? data.box.status === "owed" : !data.claim && !data.savedAddress;
+        if (!data.eligible || !data.drop || !needsAddress) return;
         if (!dropIsOpen(data.drop)) return;
         try {
           if (window.localStorage.getItem(SEEN_KEY) === data.drop.id) return;
@@ -58,8 +61,8 @@ export function EikonBoxBridge() {
         }
         setDrop(data.drop);
       } catch {
-        // Never surface a lookup failure. The box stays claimable and will
-        // be found on the next open.
+        // Never surface a lookup failure. The box stays owed and will be
+        // found on the next open.
       }
     })();
 
@@ -69,14 +72,6 @@ export function EikonBoxBridge() {
   }, []);
 
   if (!drop) return null;
-
-  const deadline = drop.claimsCloseAt
-    ? new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        day: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(drop.claimsCloseAt))
-    : null;
 
   function dismiss() {
     try {
@@ -106,11 +101,10 @@ export function EikonBoxBridge() {
           </button>
         </div>
         <p className="mt-1.5 font-serif text-lede text-paper leading-snug">
-          {drop.title} is open
+          Where should your box go?
         </p>
         <p className="mt-1 font-sans text-caption text-paper/60 leading-[1.55]">
-          {deadline ? `Claim yours by ${deadline}. ` : ""}
-          We gather each box to the number claimed.
+          {drop.title} is set aside for you. Add your address once, and every box ships there.
         </p>
         <div className="mt-3 flex items-center gap-2">
           <Link
@@ -118,7 +112,7 @@ export function EikonBoxBridge() {
             onClick={dismiss}
             className="inline-flex min-h-11 items-center rounded-pill bg-gold px-4 py-2 font-sans text-detail font-semibold text-night"
           >
-            Claim your box
+            Add your address
           </Link>
           <button
             type="button"

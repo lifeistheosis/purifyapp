@@ -75,6 +75,9 @@ type AdminDrop = {
   notShippedCount: number;
 };
 
+/** What each box's status says on the roster (2.0: boxes are made for every member, not claimed). */
+const STATUS_WORD: Partial<Record<ClaimStatus, string>> = { owed: "no address yet", claimed: "ready" };
+
 type AdminClaim = {
   id: string;
   userId: string;
@@ -95,6 +98,9 @@ type AdminClaim = {
   } | null;
   proUntilAtClaim: string | null;
   lapsed: boolean;
+  /** 2.0: a box of an earlier month, ready and not packed, that goes out with this one. */
+  carried?: boolean;
+  fromPeriod?: string | null;
   cancelReason: string | null;
   adminNote: string | null;
   claimedAt: string;
@@ -419,7 +425,7 @@ export function EikonBoxTab() {
         </Modal>
       ) : null}
       {dialog === "roster" && month ? (
-        <Modal title={`Who claimed ${month.title}`} subtitle={`${monthName(month.period_month, true)} · ${counts.total} claimed`} onClose={() => setDialog(null)} wide>
+        <Modal title={`Who gets ${month.title}`} subtitle={`${monthName(month.period_month, true)} · ${counts.total} made`} onClose={() => setDialog(null)} wide>
           <Roster
             claims={rows}
             counts={counts}
@@ -473,11 +479,11 @@ function MonthCard({
   const move = oneMove(drop, counts, new Date());
   const st = dropState(drop);
   const tiles: [string, number, MarkKind][] = [
-    ["Claimed", counts.total, "wait"],
+    ["Made", counts.total, "wait"],
     ["Packed", counts.packed, "done"],
     ["Posted", counts.posted, "idle"],
     ["Lapsed", counts.lapsed, "late"],
-    ["Did not claim", Math.max(0, activePro - counts.total), "idle"],
+    ["No address yet", counts.owed, "idle"],
   ];
 
   const primary = move.primary;
@@ -579,12 +585,12 @@ function MonthCard({
         ))}
       </ul>
       <p className="mt-2.5 font-sans text-[11.5px]" style={ink3}>
-        {takeUpLine(activePro, counts.total, counts.lapsed)}
+        {takeUpLine(activePro, counts.owed, counts.lapsed)}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t pt-2.5 font-sans text-[12px]" style={{ borderColor: "var(--adm-line)", color: "var(--adm-ink-2)" }}>
         <button type="button" onClick={() => onDialog("roster")} className="hit-44 min-h-9 underline underline-offset-[3px]">
-          Who claimed
+          Who gets one
         </button>
         <button type="button" onClick={() => onDialog("edit")} className="hit-44 min-h-9 underline underline-offset-[3px]">
           Edit the drop
@@ -630,8 +636,8 @@ function NextCard({
         </span>
       </button>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <Btn small primary busy={busy} disabled={!ready} onClick={onOpenClaims} title={ready ? undefined : "Set a deadline in the future first"}>
-          Open claims
+        <Btn small primary busy={busy} disabled={!ready} onClick={onOpenClaims} title={ready ? undefined : "Set a closing day in the future first"}>
+          Open the drop
         </Btn>
         <Btn small icon="mail" onClick={onAnnounce}>
           Announce
@@ -686,12 +692,12 @@ function DropEditor({
 
       <div>
         <label htmlFor="eb-close" className="mb-1 block font-sans text-[11.5px] font-medium" style={ink3}>
-          Claims close, in UTC
+          Boxes stop being made, in UTC
         </label>
         <input id="eb-close" type="datetime-local" className={INPUT} style={FIELD} value={close} onChange={(e) => setClose(e.target.value)} />
         <p className="mt-1 font-sans text-[11.5px]" style={ink3}>
           {closeIso ? `That is ${new Date(closeIso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} where you are. ` : ""}A drop cannot be
-          opened without a deadline in the future: that is what makes &ldquo;an unclaimed box is not carried over&rdquo; hold.
+          opened without a closing day in the future: until then a box is made for every Pro member.
         </p>
       </div>
 
@@ -761,8 +767,8 @@ function Roster({
         <StatCard label="Waiting for their piece" value={counts.waiting} accent hint="Order this many" />
         <StatCard label="Packed" value={counts.packed} />
         <StatCard label="Posted" value={counts.posted} />
-        <StatCard label="Lapsed" value={counts.lapsed} hint="Pro ended since claiming" />
-        <StatCard label="Did not claim" value={Math.max(0, activePro - counts.total)} hint={`${activePro} active Pro`} />
+        <StatCard label="Lapsed" value={counts.lapsed} hint="Pro ended since the box was made" />
+        <StatCard label="No address yet" value={counts.owed} hint={`${activePro} active Pro`} />
       </div>
 
       <Toolbar>
@@ -774,15 +780,15 @@ function Roster({
             )
           }
           loading={busy || counts.waiting === 0}
-          title="Freezes each address and moves the claim to packed"
+          title="Freezes each address and moves the box to packed"
         >
-          Mark all claimed as packed
+          Mark all ready as packed
         </ToolbarButton>
       </Toolbar>
 
       <DataTable<AdminClaim>
         columns={[
-          { key: "claimed", label: "Claimed", render: (c) => fmtDate(c.claimedAt), csv: (c) => c.claimedAt },
+          { key: "claimed", label: "Made", render: (c) => fmtDate(c.claimedAt), csv: (c) => c.claimedAt },
           { key: "name", label: "Name", render: (c) => <Sensitive value={c.address?.name} />, csv: (c) => c.address?.name ?? "" },
           { key: "email", label: "Email", render: (c) => <Email value={c.email} />, csv: (c) => c.email ?? "" },
           { key: "line1", label: "Address", render: (c) => <Sensitive value={c.addressLine} />, csv: (c) => c.address?.address.line1 ?? "" },
@@ -795,7 +801,8 @@ function Roster({
             label: "Status",
             render: (c) => (
               <span className="inline-flex items-center gap-1.5">
-                <Pill tone={c.status === "cancelled" ? "rose" : "neutral"}>{c.status}</Pill>
+                <Pill tone={c.status === "cancelled" ? "rose" : "neutral"}>{STATUS_WORD[c.status] ?? c.status}</Pill>
+                {c.carried ? <Pill tone="neutral">{`from ${c.fromPeriod ? monthName(c.fromPeriod) : "an earlier month"}`}</Pill> : null}
                 {c.lapsed && c.status !== "cancelled" && <Pill tone="rose">lapsed</Pill>}
               </span>
             ),
@@ -805,7 +812,7 @@ function Roster({
         ]}
         rows={claims}
         rowKey={(c) => c.id}
-        empty="No claims yet."
+        empty="No boxes yet."
         csvFilename={`eikon-roster-${period}.csv`}
       />
 
@@ -838,13 +845,13 @@ function ClaimRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-sans text-[13px] font-semibold" style={{ color: "var(--adm-ink)" }}>
-            <Sensitive value={claim.address?.name} /> {claim.lapsed && <Pill tone="rose">Pro lapsed since claiming</Pill>}
+            <Sensitive value={claim.address?.name} /> {claim.lapsed && <Pill tone="rose">Pro lapsed since the box was made</Pill>}
           </p>
           <p className="mt-0.5 font-sans text-[12px]" style={{ color: "var(--adm-ink-2)" }}>
             <Sensitive value={claim.addressLine} fallback="No address on file" />
           </p>
           <p className="mt-0.5 font-sans text-[11.5px]" style={ink3}>
-            <Email value={claim.email} fallback="no email" /> · claimed {fmtDate(claim.claimedAt)} · Pro until {fmtDate(claim.proUntilAtClaim)}
+            <Email value={claim.email} fallback="no email" /> · made {fmtDate(claim.claimedAt)} · Pro until {fmtDate(claim.proUntilAtClaim)}
           </p>
         </div>
         <Pill>{claim.status}</Pill>
@@ -999,7 +1006,7 @@ function AnnouncePanel({ drop }: { drop: AdminDrop }) {
   // is sent to that bar, and the date stays in the email and on the drop.
   const [title, setTitle] = useState(() => eikonBoxAnnouncement(drop.title).title);
   const [body, setBody] = useState(() => eikonBoxAnnouncement(drop.title).body);
-  const [subject, setSubject] = useState(`Your ${drop.title} is ready to claim`);
+  const [subject, setSubject] = useState(`Your ${drop.title} is set aside for you`);
   const [withEmail, setWithEmail] = useState(true);
   // Push and email are separate switches: with Apple and Firebase keys
   // missing, a push-only announcement reaches nobody, and email is how the

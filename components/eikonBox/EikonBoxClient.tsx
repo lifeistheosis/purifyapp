@@ -24,9 +24,11 @@ import { cn } from "@/lib/cn";
  * "not Pro", which on a slow connection would tell a paying member they are
  * not a member, on the one screen where that is unforgivable.
  *
- * The claim form IS the address form. There is no separate address step:
- * a returning member sees their saved address collapsed to one line with a
- * Change affordance, and a first-time claimer fills it in once.
+ * 2.0, sent and not claimed (the owner's words of 2026-11-30, "they should
+ * have the ease to just get it automatically"; docs/plans/v2.0/eikon-box-12.md):
+ * every Pro member's box is made each month and ships to their saved address.
+ * The screen says where it ships, with Change; a member with no address saved
+ * gives one once, and every box (any waiting among them) ships there.
  */
 
 function monthLabel(periodMonth: string): string {
@@ -36,16 +38,6 @@ function monthLabel(periodMonth: string): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${periodMonth}T12:00:00Z`));
-}
-
-function deadlineLabel(iso: string | null): string | null {
-  if (!iso) return null;
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(iso));
 }
 
 const CARD =
@@ -59,7 +51,7 @@ export function EikonBoxClient() {
 
   const [fields, setFields] = useState<AddressFields>(EMPTY_ADDRESS);
   const [editingAddress, setEditingAddress] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -75,7 +67,7 @@ export function EikonBoxClient() {
       const data = (await res.json()) as EikonBoxCurrent;
       setState(data);
       setLoadError(false);
-      const prefill = data.claim?.shippingAddress ?? data.savedAddress ?? data.suggestedAddress;
+      const prefill = (data.box ?? data.claim)?.shippingAddress ?? data.savedAddress ?? data.suggestedAddress;
       setFields(toFields(prefill));
       setEditingAddress(!prefill);
     } catch {
@@ -105,7 +97,17 @@ export function EikonBoxClient() {
     };
   }, [state?.claim?.id]);
 
-  async function claim() {
+  const addressBody = () => ({
+    name: fields.name,
+    line1: fields.line1,
+    line2: fields.line2 || null,
+    city: fields.city,
+    state: fields.state,
+    postalCode: fields.postalCode,
+  });
+
+  /** The first address: this month's box (and any waiting) ships there. */
+  async function sendHere() {
     if (!state?.drop) return;
     setSubmitting(true);
     setFieldErrors({});
@@ -114,24 +116,44 @@ export function EikonBoxClient() {
       const res = await apiFetch("/api/eikon-box/claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dropId: state.drop.id,
-          address: {
-            name: fields.name,
-            line1: fields.line1,
-            line2: fields.line2 || null,
-            city: fields.city,
-            state: fields.state,
-            postalCode: fields.postalCode,
-          },
-          saveAddress: true,
-          termsAccepted: true,
-        }),
+        body: JSON.stringify({ dropId: state.drop.id, address: addressBody(), saveAddress: true, termsAccepted: true }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setFieldErrors(data.fields ?? {});
-        setFormError(data.error ?? "Could not claim this box.");
+        setFormError(data.error ?? "Could not save the address.");
+        return;
+      }
+      setLoading(true);
+      await load();
+    } catch {
+      setFormError("Could not reach the server. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  /** A new address for a box that is ready, and for every box after it. */
+  async function moveTo() {
+    setSubmitting(true);
+    setFieldErrors({});
+    setFormError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch("/api/eikon-box/address", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: addressBody(), applyToOpenClaim: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.savedForNextTime) {
+        setNotice(data.error ?? "This box is already packed. We saved the address for your next one.");
+        setEditingAddress(false);
+        return;
+      }
+      if (!res.ok) {
+        setFieldErrors(data.fields ?? {});
+        setFormError(data.error ?? "Could not save the address.");
         return;
       }
       setLoading(true);
@@ -149,7 +171,7 @@ export function EikonBoxClient() {
         <h1 className="font-serif text-title-sm text-paper">The EIKON Box</h1>
         <p className="mt-2 font-sans text-ui text-paper/60 leading-[1.6]">
           Opening soon. Your Pro membership already includes it, and we will
-          tell you the moment the first box is ready to claim.
+          tell you the moment the first box is on its way.
         </p>
       </div>
     );
@@ -192,9 +214,9 @@ export function EikonBoxClient() {
         </p>
         <h1 className="mt-2 font-serif text-title-sm text-paper">The EIKON Box</h1>
         <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
-          Each month we open a curated box of Orthodox devotional goods: an
-          icon, a prayer rope, incense, a booklet, or seasonal gifts. Pro
-          members claim theirs in the app while the window is open.
+          Each month a curated box of Orthodox devotional goods: an icon, a
+          prayer rope, incense, a booklet, or seasonal gifts. Pro members get
+          one sent to their door every month, twelve a year.
         </p>
         <Link
           href="/pricing"
@@ -208,19 +230,32 @@ export function EikonBoxClient() {
   }
 
   const drop = state.drop;
-  const claim_ = state.claim;
+  // 2.0: the box as the server sees it, owed included; a server before 2.0 sends only `claim`.
+  const box = state.box !== undefined ? state.box : state.claim;
   const open = drop ? dropIsOpen(drop) : false;
-  const deadline = deadlineLabel(drop?.claimsCloseAt ?? null);
+  const needsAddress = box ? box.status === "owed" : open;
+  const waiting = state.waiting ?? 0;
+
+  const addressLine = (a: NonNullable<typeof box>["shippingAddress"]) =>
+    a ? `${a.name}, ${a.address.line1}${a.address.line2 ? `, ${a.address.line2}` : ""}, ${a.address.city} ${a.address.state}` : "";
+
+  const form = (
+    <AddressForm value={fields} onChange={setFields} errors={fieldErrors} disabled={submitting} />
+  );
+  const error = formError ? (
+    <p role="alert" className="font-sans text-caption text-crimson">
+      {formError}
+    </p>
+  ) : null;
 
   return (
     <div className="space-y-5">
-      {/* ── No drop to act on ──────────────────────────────────────── */}
+      {/* ── No drop yet ──────────────────────────────────────────────── */}
       {!drop && (
         <div className={CARD}>
           <h1 className="font-serif text-title-sm text-paper">Your EIKON Box</h1>
           <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
-            The next box opens at the start of the month. We will tell you when
-            it does.
+            The next box is gathered at the start of the month, and one is set aside for you.
           </p>
         </div>
       )}
@@ -248,43 +283,65 @@ export function EikonBoxClient() {
               </p>
             )}
 
-            {/* Claimed already */}
-            {claim_ && (
-              <div className="mt-4 space-y-3">
+            {/* Made, with an address: where it is, and where it goes */}
+            {box && !needsAddress && (
+              <div className="mt-4 space-y-3" data-eikon-box="ready">
                 <DropProgress
-                  claimStatus={claim_.status}
+                  claimStatus={box.status}
                   dropStatus={drop.status}
-                  claimedAt={claim_.claimedAt}
-                  tracking={claim_.tracking}
+                  claimedAt={box.claimedAt}
+                  tracking={box.tracking}
                   claimsCloseAt={drop.claimsCloseAt}
                 />
-                {claim_.shippingAddress && claim_.status !== "cancelled" && (
-                  <p className="font-sans text-caption text-paper/55 leading-[1.55]">
-                    Shipping to {claim_.shippingAddress.name},{" "}
-                    {claim_.shippingAddress.address.line1},{" "}
-                    {claim_.shippingAddress.address.city}{" "}
-                    {claim_.shippingAddress.address.state}
-                    {claim_.status === "claimed" && (
-                      <>
-                        {" · "}
-                        <Link href="/account/profile" className="underline">
-                          Need to change it?
-                        </Link>
-                      </>
+                {box.shippingAddress && box.status !== "cancelled" && !editingAddress && (
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-sans text-caption text-paper/60 leading-[1.55]">
+                      Ships to {addressLine(box.shippingAddress)}
+                    </p>
+                    {box.status === "claimed" && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingAddress(true)}
+                        className="min-h-11 shrink-0 font-sans text-detail font-semibold text-gold-pale underline"
+                      >
+                        Change
+                      </button>
                     )}
+                  </div>
+                )}
+                {editingAddress && (
+                  <div className="space-y-3">
+                    {form}
+                    {error}
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => void moveTo()}
+                      className={cn(
+                        "w-full rounded-pill px-4 py-3 font-sans text-ui font-semibold transition-colors",
+                        submitting ? "bg-paper/10 text-paper/40" : "bg-gold text-night",
+                      )}
+                    >
+                      {submitting ? "Saving…" : "Ship my boxes here"}
+                    </button>
+                  </div>
+                )}
+                {notice && (
+                  <p role="status" className="font-sans text-caption text-paper/60 leading-[1.55]">
+                    {notice}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Open, unclaimed: the claim form */}
-            {!claim_ && open && (
-              <div className="mt-4 space-y-4">
-                {deadline && (
-                  <p className="rounded-md border border-gold/30 bg-gold/[0.07] px-3.5 py-2.5 font-sans text-detail font-medium text-gold-pale">
-                    Claims close {deadline}.
-                  </p>
-                )}
+            {/* Set aside and waiting for an address: give it once */}
+            {needsAddress && (
+              <div className="mt-4 space-y-4" data-eikon-box="address">
+                <p className="font-sans text-ui text-paper/75 leading-[1.6]">
+                  {waiting > 1
+                    ? `${waiting} boxes are set aside for you. Add your address, and they ship together.`
+                    : "One is set aside for you. Where should it go?"}
+                </p>
 
                 {!editingAddress ? (
                   <div className="flex items-start justify-between gap-3 rounded-md border border-paper/12 bg-paper/[0.04] px-3.5 py-3">
@@ -298,7 +355,7 @@ export function EikonBoxClient() {
                         {fields.state} {fields.postalCode}
                       </p>
                       {state.suggestedAddress && !state.savedAddress && (
-                        <p className="mt-1 font-sans text-[11px] text-paper/45">
+                        <p className="mt-1 font-sans text-[11px] text-paper/55">
                           From your last EIKON order
                         </p>
                       )}
@@ -306,66 +363,45 @@ export function EikonBoxClient() {
                     <button
                       type="button"
                       onClick={() => setEditingAddress(true)}
-                      className="shrink-0 font-sans text-detail font-semibold text-gold-pale underline"
+                      className="min-h-11 shrink-0 font-sans text-detail font-semibold text-gold-pale underline"
                     >
                       Change
                     </button>
                   </div>
                 ) : (
-                  <AddressForm
-                    value={fields}
-                    onChange={setFields}
-                    errors={fieldErrors}
-                    disabled={submitting}
-                  />
+                  form
                 )}
 
-                <label className="flex items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={(e) => setAccepted(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-gold"
-                  />
-                  <span className="font-sans text-caption text-paper/60 leading-[1.55]">
-                    I understand this box is made to the number claimed, and
-                    that a box I do not claim before the window closes is not
-                    carried over and is not refunded.
-                  </span>
-                </label>
+                <p className="font-sans text-caption text-paper/55 leading-[1.55]">
+                  Every box ships to this address, one a month, as the{" "}
+                  <Link href="/terms" className="underline">
+                    terms
+                  </Link>{" "}
+                  say.
+                </p>
 
-                {formError && (
-                  <p role="alert" className="font-sans text-caption text-crimson">
-                    {formError}
-                  </p>
-                )}
+                {error}
 
                 <button
                   type="button"
-                  disabled={!accepted || submitting}
-                  onClick={() => void claim()}
+                  disabled={submitting}
+                  onClick={() => void sendHere()}
                   className={cn(
                     "w-full rounded-pill px-4 py-3 font-sans text-ui font-semibold transition-colors",
-                    accepted && !submitting
-                      ? "bg-gold text-night"
-                      : "bg-paper/10 text-paper/40",
+                    submitting ? "bg-paper/10 text-paper/40" : "bg-gold text-night",
                   )}
                 >
-                  {submitting
-                    ? "Claiming…"
-                    : editingAddress
-                      ? "Claim my box"
-                      : "Confirm and claim"}
+                  {submitting ? "Saving…" : "Ship my box here"}
                 </button>
               </div>
             )}
 
-            {/* Closed, and they did not claim */}
-            {!claim_ && !open && (
+            {/* Closed, and no box of this month for them */}
+            {!box && !open && (
               <p className="mt-4 font-sans text-ui text-paper/60 leading-[1.6]">
                 {drop.status === "cancelled"
-                  ? "This month's box was cancelled. Nothing was charged for it."
-                  : "This box has closed. The next one opens at the start of the month, and we will tell you when it does."}
+                  ? "This month's drop was moved. Your box comes with your next one."
+                  : "Your first box comes with next month's drop."}
               </p>
             )}
           </div>

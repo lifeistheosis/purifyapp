@@ -112,8 +112,8 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
   },
   eikonBoxOpen: {
     key: "eikonBoxOpen",
-    title: "The EIKON Box is open",
-    body: "Claim yours in Purify. We gather each box to the number claimed.",
+    title: "This month's EIKON Box",
+    body: "One is set aside for you, to ship to the address in Purify.",
     url: "/account/eikon-box",
     rationale:
       "The owner's word to Pro members that a drop is open (app/api/admin/eikon-box/announce). It names no date and no count: the claim window is on the drop's own page, and a deadline on a lock screen is a clock on the reader. The ready-made words used to give the closing date, which the bar refuses.",
@@ -329,7 +329,7 @@ export function campaignCopy(campaignId: string): {
  */
 export function eikonBoxAnnouncement(dropTitle: string): { title: string; body: string; url: string } {
   const row = NOTIFICATION_COPY.eikonBoxOpen;
-  const named = `${dropTitle.replace(/\s+/g, " ").trim()} is open`;
+  const named = `${dropTitle.replace(/\s+/g, " ").trim()} is set aside for you`;
   const title = dropTitle.trim() && checkNotificationCopy({ title: named, body: row.body }).length === 0 ? named : row.title;
   return { title, body: row.body, url: row.url as string };
 }

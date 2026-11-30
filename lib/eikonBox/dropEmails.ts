@@ -44,12 +44,12 @@ export async function sendDropOpenEmail(opts: {
 }): Promise<SendResult> {
   const deadline = longDate(opts.claimsCloseAt);
   const body =
-    p("This month’s box is open, and it is yours to claim.") +
+    p("This month’s box is being gathered, and one is set aside for you.") +
     (opts.teaser ? p(opts.teaser) : "") +
     pHtml(
-      `Claim it in the app${deadline ? ` by <strong>${escapeHtml(deadline)}</strong>` : ""}. We gather each box to the number claimed, so a box that is not claimed inside its window is not sent and is not carried over. It takes about a minute: confirm where it should go, and we will do the rest.`,
+      `It ships to the address saved in the app. If you have not added one yet, add it once and every box goes there${deadline ? `; we start gathering after <strong>${escapeHtml(deadline)}</strong>` : ""}.`,
     ) +
-    button({ label: "Claim your box", href: BOX_URL }) +
+    button({ label: "Your EIKON Box", href: BOX_URL }) +
     note("You are receiving this because you are a Purify Pro member.");
   return sendLoggedEmail("eikon_drop_open", {
     to: opts.to,
@@ -71,7 +71,7 @@ export async function sendClaimConfirmedEmail(opts: {
   const body =
     p(
       `We have you down for ${opts.dropTitle}. We will gather it${
-        deadline ? ` after the window closes on ${deadline}` : ""
+        deadline ? ` after ${deadline}` : ""
       } and write to you again when it ships.`,
     ) +
     microLabel("Shipping to") +
@@ -80,8 +80,8 @@ export async function sendClaimConfirmedEmail(opts: {
     button({ label: "Your EIKON Box", href: BOX_URL });
   return sendLoggedEmail("eikon_claim_confirmed", {
     to: opts.to,
-    subject: `Your ${opts.dropTitle} is claimed`,
-    html: emailLayout({ heading: "Claimed", bodyHtml: body, eyebrow: "EIKON Box" }),
+    subject: `Your ${opts.dropTitle} is set aside`,
+    html: emailLayout({ heading: "Set aside", bodyHtml: body, eyebrow: "EIKON Box" }),
   });
 }
 

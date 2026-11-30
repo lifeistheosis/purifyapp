@@ -41,6 +41,8 @@ async function handleGET(req: Request) {
         "id, status, claimed_at, outbound_tracking, shipping_address, cancel_reason, drop_id, drop:eikon_drops(title, period_month, image_url, status)",
       )
       .eq("user_id", user.id)
+      // An owed box waits for an address and is not history yet; a phone on 1.9 knows no such status.
+      .neq("status", "owed")
       .order("claimed_at", { ascending: false })
       .limit(24);
 

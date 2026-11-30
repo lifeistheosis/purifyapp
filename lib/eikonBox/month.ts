@@ -95,16 +95,19 @@ export type ClaimCounts = {
   lapsed: number;
   /** Every claim that is not cancelled. */
   total: number;
+  /** 2.0: made and waiting for an address; not shippable yet, so not in `waiting`. */
+  owed: number;
 };
 
 export function claimCounts(
   claims: readonly { status: ClaimStatus; lapsed?: boolean }[],
 ): ClaimCounts {
-  const c: ClaimCounts = { waiting: 0, packed: 0, posted: 0, lapsed: 0, total: 0 };
+  const c: ClaimCounts = { waiting: 0, packed: 0, posted: 0, lapsed: 0, total: 0, owed: 0 };
   for (const cl of claims) {
     if (cl.status === "cancelled") continue;
     c.total += 1;
-    if (cl.status === "claimed") c.waiting += 1;
+    if (cl.status === "owed") c.owed += 1;
+    else if (cl.status === "claimed") c.waiting += 1;
     else if (cl.status === "packed") c.packed += 1;
     else c.posted += 1;
     if (cl.lapsed) c.lapsed += 1;
@@ -169,32 +172,32 @@ export function oneMove(d: MonthDrop, c: ClaimCounts, now: Date): OneMove {
       const future = d.claims_close_at ? Date.parse(d.claims_close_at) > now.getTime() : false;
       return future
         ? {
-            line: `A draft. Once it is open, claims close ${closes} (UTC).`,
-            primary: { kind: "status", to: "open", label: "Open claims" },
+            line: `A draft. Once it is open, a box is made for every Pro member until ${closes} (UTC).`,
+            primary: { kind: "status", to: "open", label: "Open the drop" },
             also: ["announce"],
           }
         : {
-            line: "A draft with no deadline in the future. Set one before it opens: an unclaimed box is not carried over.",
-            primary: { kind: "edit", label: "Set the deadline" },
+            line: "A draft with no closing day in the future. Set one before it opens: boxes are made for every Pro member while it is open.",
+            primary: { kind: "edit", label: "Set the closing day" },
             also: [],
           };
     }
     case "open":
       return {
-        line: `${plural(c.total, "claim")} so far.${closes ? ` Claims close ${closes}.` : ""}`,
-        primary: { kind: "status", to: "closed", label: "Close claims" },
+        line: `${plural(c.total, "box", "boxes")} made so far${c.owed ? `, ${c.owed} waiting for an address` : ""}.${closes ? ` It closes ${closes}.` : ""}`,
+        primary: { kind: "status", to: "closed", label: "Close the drop" },
         also: ["announce"],
       };
     case "closed":
       return {
-        line: `${plural(c.total, "claim")}. Order ${c.waiting} on Temu, then start gathering.`,
+        line: `${plural(c.total, "box", "boxes")}. Order ${c.waiting} on Temu, then start gathering.`,
         primary: { kind: "temu", url: link, label: `Order ${c.waiting} on Temu` },
         also: ["start-gathering"],
       };
     case "fulfilling": {
       if (c.waiting === 0 && c.packed === 0) {
         return {
-          line: c.total === 0 ? "Nobody claimed this month." : `All ${c.total} posted.`,
+          line: c.total === 0 ? "No boxes this month." : `All ${c.total} posted.`,
           primary: { kind: "status", to: "shipped", label: "Mark the month shipped" },
           also: [],
         };
@@ -202,7 +205,7 @@ export function oneMove(d: MonthDrop, c: ClaimCounts, now: Date): OneMove {
       const here = c.packed === 1 ? "1 is here and packed" : `${c.packed} are here and packed`;
       const toCome = c.waiting === 1 ? "1 is still to come from Temu" : `${c.waiting} are still to come from Temu`;
       return {
-        line: `${plural(c.total, "claim")}. ${here}; ${toCome}.`,
+        line: `${plural(c.total, "box", "boxes")}. ${here}; ${toCome}.`,
         primary: c.waiting > 0 ? { kind: "temu", url: link, label: `Order ${c.waiting} on Temu` } : null,
         also: [
           ...(c.waiting > 0 ? (["mark-packed"] as const) : []),
@@ -217,11 +220,10 @@ export function oneMove(d: MonthDrop, c: ClaimCounts, now: Date): OneMove {
   }
 }
 
-/** "Of 61 Pro members, 47 did not claim." */
-export function takeUpLine(activePro: number, claims: number, lapsed: number): string {
-  const missed = Math.max(0, activePro - claims);
-  const head = lapsed > 0 ? `Lapsed: Pro ended after claiming. ` : "";
-  return `${head}Of ${plural(activePro, "Pro member")}, ${missed} did not claim.`;
+/** "Of 61 Pro members, 3 have no address yet." (2.0: every member's box is made; some wait for an address.) */
+export function takeUpLine(activePro: number, owed: number, lapsed: number): string {
+  const head = lapsed > 0 ? `Lapsed: Pro ended after the box was made. ` : "";
+  return `${head}Of ${plural(activePro, "Pro member")}, ${owed} ${owed === 1 ? "has" : "have"} no address yet.`;
 }
 
 /** The label file for the packed boxes, in the same columns as an order's. */
@@ -229,7 +231,7 @@ export function claimLabelCsv(
   claims: readonly { id: string; email: string | null; status: ClaimStatus; address: ShippingAddress | null }[],
 ): string {
   return toCsv(
-    ["Claim", "Name", "Street1", "Street2", "City", "State", "Zip", "Country", "Email", "Weight (lb)"],
+    ["Box", "Name", "Street1", "Street2", "City", "State", "Zip", "Country", "Email", "Weight (lb)"],
     claims
       .filter((c) => c.status === "packed")
       .map((c) => [

@@ -214,24 +214,22 @@ export function TermsText() {
           renews automatically at the then-current price until you cancel.
         </p>
         <p className={P}>
-          The EIKON Box is claimed, not sent automatically. Each month we open
-          a box and announce it in the app. While the claim window for that box
-          is open, an active Pro member may claim it once and give a shipping
-          address. We then gather and ship to the number of boxes claimed. A
-          box you do not claim before its window closes is not carried over to
-          a later month, is not replaced, and is not refunded or exchanged for
-          cash or credit. Your subscription pays for the Purify Pro tier as a
-          whole, not for a box in any particular month. One box per member per
-          month. Contents are a curated selection that varies month to month;
-          no specific item is promised. You must be an active Pro member at the
-          moment you claim. If your subscription ends after you have claimed
-          but before that box ships, we still send it. We ship to United States
-          addresses at present, and you are responsible for the accuracy of the
-          address you give us. If a box comes back to us as undeliverable we
-          will write to the email on your account; we may reship once at our
-          discretion, and we are not obliged to reship a second time. We may
-          cancel a drop before it ships, in which case nothing further is owed
-          to you.
+          Purify Pro includes the EIKON Box: a box with each month&rsquo;s
+          drop while you are a Pro member, so twelve over a year of Pro. Boxes
+          are sent to the shipping address saved in your account; there is
+          nothing to claim. We aim to send one box each month. A box may ship
+          later than its month, or two months&rsquo; boxes may come together in
+          one package, and a package that holds two boxes counts as both. If no
+          address is saved when a month&rsquo;s box is sent, that box waits and
+          ships with your next one once you add an address. Contents are a
+          curated selection that varies month to month; no specific item is
+          promised. A box owed for a month you paid for is still sent if your
+          subscription ends before it ships. We ship to United States addresses
+          at present, and you are responsible for the accuracy of the address
+          you give us. If a box comes back to us as undeliverable we will write
+          to the email on your account; we may reship once at our discretion,
+          and we are not obliged to reship a second time. Boxes are not
+          refunded or exchanged for cash or credit.
         </p>
         <p className={P}>
           EIKON member benefits include free standard shipping on EIKON shop
@@ -249,9 +247,9 @@ export function TermsText() {
           by Stripe; you can cancel from the manage-subscription link on the
           pricing page. Either way, cancellation takes effect at the end of the
           current billing period and you keep your subscription until then;
-          canceling Pro means you may no longer claim a new box once your paid
-          period ends; a box you have already claimed will still be sent, and a
-          box already shipped is not refundable.
+          canceling Pro ends new boxes once your paid period ends; a box owed
+          for a month you paid for will still be sent, and a box already
+          shipped is not refundable.
           Renewals, cancellations, and refunds for purchases made through Apple
           or Google are governed by that platform&rsquo;s billing terms; web
           purchases are governed by these terms and the provider&rsquo;s rules.

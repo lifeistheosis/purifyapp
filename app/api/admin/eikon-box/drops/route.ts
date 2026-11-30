@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { issueDrop } from "@/lib/eikonBox/issue";
 import { canMoveDrop } from "@/lib/eikonBox/status";
 import type { DropStatus } from "@/lib/eikonBox/types";
 
@@ -161,16 +162,16 @@ export async function PATCH(req: Request) {
         { status: 409 },
       );
     }
-    // An open drop with no deadline makes "an unclaimed box is not carried
-    // over" unenforceable, and that rule is the whole economic model. Refuse
-    // to open one.
+    // A drop opens with the day its boxes stop being made: in 2.0 every Pro
+    // member's box is made while it is open (issue_eikon_boxes), and the
+    // phones still on 1.9 claim until then.
     if (p.status === "open") {
       const close = p.claimsCloseAt ?? current.claims_close_at;
       if (!close || new Date(close).getTime() <= Date.now()) {
         return NextResponse.json(
           {
             error:
-              "Set a claim deadline in the future before opening this drop.",
+              "Set the day this month's boxes stop being made, in the future, before opening this drop.",
           },
           { status: 409 },
         );
@@ -194,26 +195,16 @@ export async function PATCH(req: Request) {
     .eq("id", p.dropId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Cancelling the drop cancels every box that has not already gone out.
-  // A shipped claim is left alone: the parcel exists.
-  if (p.status === "cancelled") {
-    const { error: cascade } = await admin
-      .from("eikon_drop_claims")
-      .update({
-        status: "cancelled",
-        cancel_reason: "Drop cancelled",
-        updated_at: now,
-      })
-      .eq("drop_id", p.dropId)
-      .in("status", ["claimed", "packed"]);
-    if (cascade) {
-      console.error("[eikon-box] cancel cascade failed", cascade.message);
-      return NextResponse.json(
-        { error: "Drop cancelled, but some claims could not be updated." },
-        { status: 500 },
-      );
-    }
-  }
+  // Opening a drop makes every Pro member's box at once (2.0; the hour's
+  // issuing then reaches anyone who joins while it is open).
+  let issued: Awaited<ReturnType<typeof issueDrop>> = null;
+  if (p.status === "open") issued = await issueDrop(admin, p.dropId);
 
-  return NextResponse.json({ ok: true });
+  // Cancelling a drop no longer cancels its boxes (2.0, twelve a year
+  // guaranteed, docs/plans/v2.0/eikon-box-12.md): a box is owed whatever
+  // happens to its month, so one not yet shipped stays as it is and is
+  // carried onto the next drop's shipping list (the claims route's carried
+  // boxes), to go out with the member's next box.
+
+  return NextResponse.json({ ok: true, ...(issued ? { issued } : {}) });
 }

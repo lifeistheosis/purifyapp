@@ -7,9 +7,9 @@ import {
 } from "@/lib/eikonBox/status";
 
 describe("memberClaimStep", () => {
-  it("reads Claimed while the drop is still taking claims", () => {
+  it("reads Set aside while the drop is still open (2.0: made, not claimed)", () => {
     expect(memberClaimStep({ status: "claimed" }, { status: "open" })).toBe(
-      "Claimed",
+      "Set aside",
     );
   });
 

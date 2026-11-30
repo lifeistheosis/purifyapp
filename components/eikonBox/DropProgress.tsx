@@ -47,7 +47,7 @@ export function DropProgress({
 
   const gathering =
     step === "Being gathered" && claimsCloseAt
-      ? `We gather the boxes after claims close on ${new Intl.DateTimeFormat("en-US", {
+      ? `We gather the boxes after ${new Intl.DateTimeFormat("en-US", {
           month: "long",
           day: "numeric",
           timeZone: "UTC",
@@ -79,7 +79,7 @@ export function DropProgress({
       </ol>
 
       <p className="mt-3.5 font-sans text-caption text-paper/55 leading-[1.55]">
-        Claimed{" "}
+        Set aside{" "}
         {new Intl.DateTimeFormat("en-US", {
           month: "long",
           day: "numeric",

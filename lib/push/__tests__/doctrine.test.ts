@@ -275,8 +275,8 @@ describe("no notification string lives outside the table", () => {
       expect(checkNotificationCopy(words), name).toEqual([]);
       expect(words.url).toBe("/account/eikon-box");
     }
-    expect(eikonBoxAnnouncement("The Nativity box").title).toBe("The Nativity box is open");
-    expect(eikonBoxAnnouncement("Box 12").title).toBe("The EIKON Box is open");
+    expect(eikonBoxAnnouncement("The Nativity box").title).toBe("The Nativity box is set aside for you");
+    expect(eikonBoxAnnouncement("Box 12").title).toBe("This month's EIKON Box");
     // No date and no count in what is offered.
     expect(eikonBoxAnnouncement("The Nativity box").body).not.toMatch(/\d/);
   });

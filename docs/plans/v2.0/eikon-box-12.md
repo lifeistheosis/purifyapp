@@ -2,7 +2,11 @@
 
 His words, 2026-11-30: "for pro users, they get 12 boxes in total for their whole year. But the standard would be 1 box per month, but some users, right, their boxes may get delayed, or not even delayed, it might get packaged with their next box ... include this in the terms of service. And yes, if needed, send out when version 2.0 drops that there's new terms." Asked whether boxes stay claimed in the app or are sent, his pick: **"12 guaranteed, sent"**.
 
-Status: plan only. Nothing changes until his yes on the wording, the build and its SQL.
+Status: built on the branch at his word ("this is a better system with the guaranteed 12, so we can actually budget"), held from main. Two things wait: **his sign-off on the SQL** (`supabase/migrations/20261130032008_eikon_box_sent.sql`, written to run twice), and **the 2.0 drop**, when the terms change and the notice goes out together.
+
+What was built: boxes made for every Pro member when a drop opens and each hour while it is open (`lib/eikonBox/issue.ts`, the heartbeat), and when a member opens the box; an owed box filled the moment an address is saved, by the address or the claim route; a phone on 1.9 shown its claim form for an owed box, whose Claim fills it in; a cancelled drop's boxes kept and carried onto the next roster; the box screen with "Ships to" and Change, or one address asked once; the app-open card only when a box needs an address; the emails, the push, the admin's month flow and roster ("no address yet", "ready", carried boxes); the terms, the pricing page and the box's lines in all 21 languages. Tests: `lib/eikonBox/__tests__/sentNotClaimed.test.ts`, and the full suite green.
+
+At the drop (RELEASE.md): `TERMS_VERSION` and the terms' effective date to the drop day; a What's New line saying the terms changed; an email and a bell note to Pro members; then the SQL's sign-off is run by the merge (or by hand first, as the header says).
 
 ## What changes
 
