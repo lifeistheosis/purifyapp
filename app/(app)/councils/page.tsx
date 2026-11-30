@@ -8,6 +8,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { councilMap } from "@/lib/councils/map";
 import { NUMERALS, councilFocus, councilLine, councilPicture, councilsInOrder, isCirca, placeOf, shortName } from "@/lib/councils/page";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata = {
  title: "The Ecumenical Councils",
@@ -34,7 +35,7 @@ export default function CouncilsPage() {
  const { seven, local } = councilsInOrder();
  return (
  <>
- <MobileTopBar titleKey="councils.eyebrow" back backFallback="/discover" revealTitleOn="councils-title" />
+ <MobileTopBar titleKey="councils.eyebrow" back backFallback="/discover" revealTitleOn="councils-title" trailing={<SectionInfo section="councils" />} />
  <section className="bg-night px-5 md:px-8 pt-6 pb-16 md:py-24">
  <div className="mx-auto max-w-[1200px] w-full">
  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}

@@ -63,7 +63,8 @@ function sources(dir: string): string[] {
 }
 
 /** What may stand opposite the way back: each draws its button from TOP_PLATE. */
-const PLATES = ["MobileReaderActions", "MobileWorkActions", "ShareButton", "BookmarkSaintButton", "BookmarkEventButton", "EventBarActions", "CampaignMenuButton"];
+// SectionInfo: a section's "i" (2.0), drawn on TOP_PLATE with TOP_ICON (components/faq/SectionInfo.tsx).
+const PLATES = ["MobileReaderActions", "MobileWorkActions", "ShareButton", "BookmarkSaintButton", "BookmarkEventButton", "EventBarActions", "CampaignMenuButton", "SectionInfo"];
 
 /** Each `trailing` a page hands MobileTopBar, a name it holds resolved to what it holds. */
 function trailings(): { file: string; expr: string }[] {

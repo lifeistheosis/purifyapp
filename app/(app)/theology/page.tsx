@@ -18,6 +18,7 @@ import { FathersShelf } from "@/components/theology/FathersShelf";
 import { RecentStudies, type RecentStudy } from "@/components/theology/RecentStudies";
 import { TheologyHub } from "@/components/theology/TheologyHub";
 import { CouncilFilm, CreedRow, WaysRows, WaysTiles, type FilmCouncil, type WayCounts } from "@/components/theology/TheologyLibrary";
+import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata = {
   title: "Theology",
@@ -123,7 +124,7 @@ export default async function TheologyHubPage() {
 
   return (
     <>
-      <MobileTopBar titleKey="nav.discoverMenu.theology" back backFallback="/discover" searchPlace="theology" />
+      <MobileTopBar titleKey="nav.discoverMenu.theology" back backFallback="/discover" searchPlace="theology" trailing={<SectionInfo section="theology" />} />
       <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14">
         <div className="mx-auto w-full max-w-[640px]">
           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}

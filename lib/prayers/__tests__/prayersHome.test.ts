@@ -75,7 +75,8 @@ describe("the head of Prayers", () => {
 
   it("runs the picture under the one tab bar, which goes clear over it on a phone and solid once it has gone", () => {
     // The bar is the one every tab wears, with no prop of its own for this.
-    expect(code(PAGE)).toContain('header={<MobileHeader titleKey="nav.prayers" />}');
+    // Its one prop is the section's "i" beside the title (2.0, lib/faq/sectionFaq.ts).
+    expect(code(PAGE)).toContain('header={<MobileHeader titleKey="nav.prayers" info="prayers" />}');
     // The observer is shared with the Ladder at the top of You since note 71
     // (components/mobile/barOverPicture.ts), and watches this picture.
     // And since 1.9 the verse standing on it, so the tab's name and the verse never cross

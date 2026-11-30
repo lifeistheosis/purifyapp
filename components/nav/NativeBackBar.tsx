@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { shouldShowBack } from "@/lib/nav/backBar";
+import { SectionInfo } from "@/components/faq/SectionInfo";
+import { BACK_BAR_SECTIONS, sectionOfPath } from "@/lib/faq/sectionFaq";
 import { goBack } from "@/lib/nav/goBack";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 
@@ -63,6 +65,9 @@ export function NativeBackBar() {
   const { t } = useTranslate();
 
   if (!shouldShowBack(pathname)) return null;
+  // A section whose own page has this bar alone keeps its "i" at the bar's end (2.0, his yes to the drawings of 2026-11-30).
+  const section = sectionOfPath(pathname);
+  const info = section && BACK_BAR_SECTIONS.includes(section) ? section : null;
 
   return (
     <div
@@ -85,6 +90,7 @@ export function NativeBackBar() {
       >
         <ChevronLeft size={22} className="rtl:-scale-x-100" />
       </button>
+      {info ? <SectionInfo section={info} className="ms-auto text-paper/80" /> : null}
     </div>
   );
 }

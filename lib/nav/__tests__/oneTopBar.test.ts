@@ -38,12 +38,20 @@ const TABS: [file: string, titleKey: string][] = [
   ["components/mobile/YouMobile.tsx", "nav.you"],
 ];
 
+/** The tabs whose title carries its section's questions (lib/faq/sectionFaq.ts). */
+const INFO: Record<string, string> = {
+  "components/mobile/BibleMobile.tsx": "bible",
+  "components/mobile/PrayersMobile.tsx": "prayers",
+};
+
 describe("the phone's tab bar", () => {
   it("is the one bar on all five tabs, each named by its tab's own word", () => {
     for (const [file, key] of TABS) {
       const bars = [...code(file).matchAll(/<MobileHeader\b[^>]*\/>/g)].map((m) => m[0]);
       expect(bars.length, file).toBeGreaterThan(0);
-      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}" />`);
+      // Prayers and the Bible carry their section's "i" beside the title (2.0, his yes of 2026-11-30 to the drawings).
+      const info = INFO[file];
+      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}"` : ""} />`);
     }
     // Today's own bar is gone, so nothing can draw it again.
     expect(existsSync(join(root, "components/today/MobileTopTabs.tsx"))).toBe(false);
@@ -58,7 +66,10 @@ describe("the phone's tab bar", () => {
     // as the prayer rope (components/today/StreakRow.tsx).
     const bar = code(BAR);
     const drawn = [...bar.matchAll(/<([A-Z][A-Za-z]*)[\s/>]/g)].map((m) => m[1]);
-    expect(drawn).toEqual(["MobilePremiumButton", "SearchTrigger", "NotificationsButton"]);
+    // The section's "i" stands with the title, on its left (2.0, his yes of 2026-11-30: Prayers and the Bible), never in the
+    // right-hand row, so the pill, search and the bell are the same three on every tab and never move.
+    expect(drawn).toEqual(["SectionInfo", "MobilePremiumButton", "SearchTrigger", "NotificationsButton"]);
+    expect(bar.indexOf("<SectionInfo")).toBeLessThan(bar.indexOf("data-tab-actions"));
     for (const gone of ["Streak", "useStreak", "Flame"]) expect(bar.includes(gone), gone).toBe(false);
     expect(bar).toMatch(/<h1\b/);
     // No slot through which one tab can put something else on the right, so

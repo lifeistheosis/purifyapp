@@ -7,6 +7,8 @@ import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { SectionInfo } from "@/components/faq/SectionInfo";
+import type { SectionId } from "@/lib/faq/sectionFaq";
 
 /**
  * The phone's tab bar: one bar, drawn the same on all five tabs (Today,
@@ -50,11 +52,18 @@ export function MobileHeader({
   title,
   titleKey,
   sticky = true,
+  info,
 }: {
   title?: string;
   /** Catalog key resolved client-side; wins over title. */
   titleKey?: string;
   sticky?: boolean;
+  /**
+   * The section whose questions its "i" opens, just after the title (2.0, his
+   * yes to the drawings of 2026-11-30): Prayers and the Bible, whose row
+   * already holds Plus, search and the bell. None on Today or You.
+   */
+  info?: SectionId;
 }) {
   const { t } = useTranslate();
   const resolvedTitle = titleKey ? t(titleKey) : title;
@@ -107,9 +116,16 @@ export function MobileHeader({
       <div className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
         {/* `title-in` lifts the title a few px as the screen arrives. Transform
             only: the opacity is already owned by `.route-fade` above it. */}
-        <h1 ref={nameRef} className="title-in min-w-0 flex-1 truncate text-lede leading-tight tracking-[-0.01em] text-paper">
+        <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight tracking-[-0.01em] text-paper", !info && "flex-1")}>
           {resolvedTitle}
         </h1>
+        {info ? (
+          <>
+            {/* The glyph about ten pixels from the title's last letter: its target's own room is twelve. */}
+            <SectionInfo section={info} className="-ms-1.5 text-paper/80" />
+            <span aria-hidden className="flex-1" />
+          </>
+        ) : null}
         {/* data-tab-actions: where the bar stands over a page's picture
             (Prayers, 1.8), globals.css sets the round buttons on plates,
             the Premium pill keeping its own.

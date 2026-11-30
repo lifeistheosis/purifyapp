@@ -50,7 +50,7 @@ import { T } from "@/components/i18n/T";
 export function BibleMobile() {
   return (
     <MobileShell
-      header={<MobileHeader titleKey="nav.bible" />}
+      header={<MobileHeader titleKey="nav.bible" info="bible" />}
       eyebrow={<T k="saints.read" />}
     >
       {/* Codex Sinaiticus: the Greek uncial behind the text being read. */}

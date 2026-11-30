@@ -64,7 +64,7 @@ describe("the selection page (A)", () => {
   });
 
   it("wears its own bar, which the apps' back bar steps aside for", () => {
-    expect(page).toMatch(/<MobileTopBar titleKey="councils\.eyebrow" back backFallback="\/discover" revealTitleOn="councils-title" \/>/);
+    expect(page).toMatch(/<MobileTopBar titleKey="councils\.eyebrow" back backFallback="\/discover" revealTitleOn="councils-title" trailing=\{<SectionInfo section="councils" \/>\} \/>/);
     expect(page).toContain('id="councils-title"');
   });
 });

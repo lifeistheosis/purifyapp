@@ -141,7 +141,7 @@ describe("the timeline", () => {
 
   it("wears its own bar, in the apps too, and not the back bar as well", () => {
     const timeline = code("app/(app)/history/page.tsx");
-    expect(timeline).toMatch(/<MobileTopBar titleKey="nav\.discoverMenu\.history" back backFallback="\/discover" revealTitleOn="history-title" \/>/);
+    expect(timeline).toMatch(/<MobileTopBar titleKey="nav\.discoverMenu\.history" back backFallback="\/discover" revealTitleOn="history-title" trailing=\{<SectionInfo section="history" \/>\} \/>/);
     expect(timeline).toContain('id="history-title"');
     const event = code("app/(app)/history/[slug]/page.tsx");
     expect(event).toMatch(

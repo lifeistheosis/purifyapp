@@ -4,6 +4,7 @@ import { ArtHead } from "@/components/art/ArtHead";
 import { CalendarClient } from "@/components/calendar/CalendarClient";
 import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
+import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata = {
   title: "Orthodox Calendar",
@@ -46,7 +47,7 @@ export const metadata = {
 export default function CalendarPage() {
   return (
     <>
-      <MobileTopBar titleKey="nav.calendar" back backFallback="/discover" />
+      <MobileTopBar titleKey="nav.calendar" back backFallback="/discover" trailing={<SectionInfo section="calendar" />} />
       {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
       <div className="bg-night px-5 pt-4 md:px-8">
         <div className="mx-auto w-full max-w-[720px]">

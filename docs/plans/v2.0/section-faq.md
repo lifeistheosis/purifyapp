@@ -157,6 +157,14 @@ Each choice, and why:
 4. **The pop-up:** the app's shared sheet, up from the bottom on a phone (on a computer its centred panel). Three questions, each answer opening in place, and **All questions** to `/faq`. The drawn one is the Calendar's, the question that started this: its fasting answer is the FAQ's own words ("Trust your priest ..."), and a reader learns that practice differs without leaving the calendar.
 5. **What it does for the reader:** the answer where the question comes up, in one tap, and back to the page with one more.
 
+### Built (2026-11-30, his "yes to all, continue")
+
+- **The "i" and its pop-up:** `components/faq/SectionInfo.tsx`, the questions in `lib/faq/sectionFaq.ts`, as drawn: beside the title on Prayers and the Bible (`components/mobile/MobileHeader.tsx`, `info`), at the end of the apps' back bar on the Saints, Chants, the Catechism, Community and the Shop (`components/nav/NativeBackBar.tsx`), and after search on the shared bar of the Calendar, Councils, Theology and History. Built on the top's one round button (`components/nav/topPlate.ts`). Walked on the phone website: each opens its sheet, each answer opens in place.
+- **The words, in English, for his yes:** 51 new keys (`sectionFaq.*` in `lib/i18n/messages/en.json`), each checked against the app first: the Bible read aloud (all 260 New Testament chapters, no Old Testament, held by the test to `public/audio/read/index.json`), the councils' edition (33 of 38 documents cite Percival's volume, every one names its own, held by the test to `data/councils/`), and what is Purify's own waiting for a priest's review (the standing note). Dropped as not true for every reader today: "Can I pray with others?" (campaigns are open to testers only, `lib/campaigns/flags.ts`).
+- **/faq:** every new question joins the end of its list, in the sections' order, so "All questions" finds them; and its Russian saints answer is made true (St Sergius and St John of Kronstadt were "on the roadmap" and are in the app).
+- **Not yet:** the "i" on a computer (the bars it stands in are a phone's; its place beside each page's heading is drawn next, for his yes), the 20 languages and German's own FAQ file (after his yes to the English), and the jurisdiction calendars (2.1).
+- **Tests:** `lib/faq/__tests__/sectionFaq.test.ts`, and the bars' own tests read it in.
+
 ### For him, one or two at a time (answered above)
 
 1. The sections in part 1: yes, or which to change?

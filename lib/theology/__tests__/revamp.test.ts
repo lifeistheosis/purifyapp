@@ -115,7 +115,7 @@ describe("the hub, transitionary (C)", () => {
     const page = code(HUB_PAGE);
     expect(page).not.toContain("TheologySearch");
     expect(page).not.toContain("FaithMap");
-    expect(page).toMatch(/<MobileTopBar titleKey="nav\.discoverMenu\.theology" back backFallback="\/discover" searchPlace="theology" \/>/);
+    expect(page).toMatch(/<MobileTopBar titleKey="nav\.discoverMenu\.theology" back backFallback="\/discover" searchPlace="theology" trailing=\{<SectionInfo section="theology" \/>\} \/>/);
     for (const file of ["components/theology/FaithMap.tsx", "components/theology/DoctrineDoors.tsx", "components/theology/FathersDeck.tsx"]) {
       expect(fs.existsSync(path.join(ROOT, file)), file).toBe(false);
     }

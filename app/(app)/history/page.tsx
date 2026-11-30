@@ -7,6 +7,7 @@ import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
 import { historyMap } from "@/lib/history/map";
+import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata: Metadata = {
   title: "Orthodox History, an interactive timeline of the Church",
@@ -54,7 +55,7 @@ export default function HistoryPage() {
 
   return (
     <>
-      <MobileTopBar titleKey="nav.discoverMenu.history" back backFallback="/discover" revealTitleOn="history-title" />
+      <MobileTopBar titleKey="nav.discoverMenu.history" back backFallback="/discover" revealTitleOn="history-title" trailing={<SectionInfo section="history" />} />
       <div className="bg-night pb-16 safe-pb">
         {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
         <div className="mx-auto w-full max-w-[1440px] px-5 pt-4 md:px-8">
