@@ -311,7 +311,7 @@ export function attention(f: BriefFigures): string[] {
 /** A day with nothing to tell: nothing needs him, nothing goes out, and every figure read came back empty. */
 export function isQuiet(f: BriefFigures, today: TodayPart): boolean {
   if (f.span.kind !== "day") return false;
-  if (today.needs.length || today.pieces.length || today.board || f.context.length) return false;
+  if (today.needs.length || today.pieces.length || today.board || today.tomorrow?.length || f.context.length) return false;
   if (f.waiting.messages || f.waiting.refunds || f.waiting.toPost) return false;
   if (isMiss(f.money) || cameIn(f.money.total) > 0 || f.money.total.refunds > 0 || f.money.orders.now > 0) return false;
   if (isMiss(f.plus) || f.plus.joined.now || f.plus.trials || f.plus.renewalOff || f.plus.left || f.plus.cardFailed) return false;
@@ -471,6 +471,13 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
       if (b.text) rows.push(`<tr><td${p.c({ fg: "quiet" }, `padding:10px 0 0;font-family:${SERIF};font-style:italic;font-size:16px;line-height:25px;`)}>${esc(b.text)}</td></tr>`);
       rows.push(linkRow(p, `${links.admin}#tab=patch-notes`, "Open Patch notes"));
     }
+  }
+
+  // The calendar's heads-up (docs/plans/v2.0/calendar.md): tomorrow's release step, box or his own item.
+  if (today.tomorrow?.length) {
+    rows.push(label(p, "Tomorrow"));
+    today.tomorrow.forEach((t, i) => rows.push(para(p, esc(`${t}.`), i === 0 ? 2 : 6)));
+    rows.push(linkRow(p, `${links.admin}#tab=calendar`, "Open the calendar"));
   }
 
   if (week) {

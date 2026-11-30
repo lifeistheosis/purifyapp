@@ -7,7 +7,7 @@
 // things fade. What fills it is Purify's own (the routine, the release, the box, money, the
 // Church's feasts) and his own items; this draws whatever it is given.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
@@ -52,10 +52,27 @@ const INK = { color: "var(--adm-ink)" };
 const INK_2 = { color: "var(--adm-ink-2)" };
 const INK_3 = { color: "var(--adm-ink-3)" };
 
-export function MonthCalendar({ items, today, onAdd }: { items: readonly CalendarItem[]; today: string; onAdd?: (day: string) => void }) {
+export function MonthCalendar({
+  items,
+  today,
+  onAdd,
+  onView,
+  onOpen,
+}: {
+  items: readonly CalendarItem[];
+  today: string;
+  onAdd?: (day: string) => void;
+  /** The first and last day the grid shows, each time the month changes: what to fetch. */
+  onView?: (from: string, to: string) => void;
+  /** Open one of the chosen day's things (its sheet), when it can be opened. */
+  onOpen?: (id: string) => void;
+}) {
   const [view, setView] = useState(() => ({ year: Number(today.slice(0, 4)), month0: Number(today.slice(5, 7)) - 1 }));
   const [chosen, setChosen] = useState(today);
   const days = useMemo(() => monthDays(view.year, view.month0), [view]);
+  useEffect(() => {
+    onView?.(days[0], days[days.length - 1]);
+  }, [days, onView]);
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarItem[]>();
     for (const it of items) m.set(it.date, [...(m.get(it.date) ?? []), it]);
@@ -160,20 +177,34 @@ export function MonthCalendar({ items, today, onAdd }: { items: readonly Calenda
         </div>
         {agenda.length ? (
           <ul className="mt-2">
-            {agenda.map((it, i) => (
-              <li key={it.id} className="flex items-start gap-3 py-3" style={{ borderTop: i ? "1px solid var(--adm-line)" : undefined }}>
-                <span className="mt-[7px] inline-flex h-2 w-2 shrink-0 rounded-full" aria-hidden="true" style={it.done ? { boxShadow: "inset 0 0 0 1px var(--adm-ink-3)" } : { background: "var(--adm-ink-2)" }} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] leading-5" style={it.done ? INK_3 : INK}>
-                    {it.title}
+            {agenda.map((it, i) => {
+              const row = (
+                <>
+                  <span className="mt-[7px] inline-flex h-2 w-2 shrink-0 rounded-full" aria-hidden="true" style={it.done ? { boxShadow: "inset 0 0 0 1px var(--adm-ink-3)" } : { background: "var(--adm-ink-2)" }} />
+                  <span className="min-w-0 flex-1 text-start">
+                    <span className="block text-[15px] leading-5" style={it.done ? INK_3 : INK}>
+                      {it.title}
+                    </span>
+                    <span className="mt-0.5 block text-[12.5px]" style={INK_3}>
+                      {it.done ? "Done" : KIND_WORD[it.kind]}
+                    </span>
                   </span>
-                  <span className="mt-0.5 block text-[12.5px]" style={INK_3}>
-                    {it.done ? "Done" : KIND_WORD[it.kind]}
-                  </span>
-                </span>
-                {it.done ? <Check size={16} aria-hidden className="mt-0.5 shrink-0" style={INK_3} /> : null}
-              </li>
-            ))}
+                  {it.done ? <Check size={16} aria-hidden className="mt-0.5 shrink-0" style={INK_3} /> : null}
+                </>
+              );
+              const openable = onOpen && it.kind !== "church";
+              return (
+                <li key={it.id} style={{ borderTop: i ? "1px solid var(--adm-line)" : undefined }}>
+                  {openable ? (
+                    <button type="button" onClick={() => onOpen(it.id)} className="flex min-h-11 w-full items-start gap-3 py-3">
+                      {row}
+                    </button>
+                  ) : (
+                    <div className="flex items-start gap-3 py-3">{row}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="mt-3 text-[14px]" style={INK_3}>

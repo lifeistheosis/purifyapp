@@ -5,6 +5,7 @@ import { Card, SubTabs, Toolbar, ToolbarButton } from "../primitives";
 import { Select } from "../Select";
 import { OwnerDesk } from "../planner/OwnerDesk";
 import { PlanBoard } from "../planner/PlanBoard";
+import { PlanMonth } from "../calendar/PlanMonth";
 import { CalendarGrid } from "../insights/CalendarGrid";
 import { DayDetail } from "../insights/DayDetail";
 import { GradeBadge, RatioMeter, StandingPill } from "../insights/GradeBadge";
@@ -79,28 +80,31 @@ type DailyRevenue = {
   truncated?: boolean;
 };
 
-type View = "plan" | "results";
+type View = "month" | "plan" | "results";
 
 export function CalendarTab() {
-  const [view, setView] = useState<View>("plan");
+  // The month first (his words of 2026-11-30, docs/plans/v2.0/calendar.md): the same feed as the
+  // week board, drawn as one clean month. The week board stays as it was, a tap away.
+  const [view, setView] = useState<View>("month");
   return (
     <div className="space-y-5">
       <SubTabs<View>
         tabs={[
-          ["plan", "Plan"],
+          ["month", "Month"],
+          ["plan", "Week"],
           ["results", "Results"],
         ]}
         active={view}
         onChange={setView}
       />
-      {view === "plan" ? (
+      {view === "results" ? (
+        <ResultsView />
+      ) : (
         <>
           {/* The owner's desk first: today's emails with their Hold, and his brief's hour. */}
           <OwnerDesk />
-          <PlanBoard />
+          {view === "month" ? <PlanMonth /> : <PlanBoard />}
         </>
-      ) : (
-        <ResultsView />
       )}
     </div>
   );

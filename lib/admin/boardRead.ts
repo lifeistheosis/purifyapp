@@ -20,13 +20,15 @@ export const BOARD_LOOKBACK_DAYS = 42;
  * `error` is set when the stored rows could not be read. Then a skip or a
  * "not before" day may be missing, so nothing may send by itself on it.
  */
-export async function readBoard(admin: SupabaseClient, day: string): Promise<{ tasks: BoardTask[]; error: string | null }> {
+export async function readBoard(admin: SupabaseClient, day: string, ahead = 0): Promise<{ tasks: BoardTask[]; error: string | null }> {
   const from = addDays(day, -BOARD_LOOKBACK_DAYS);
+  // `ahead`: days past `day` to read too (the brief reads tomorrow, for the calendar's heads-up).
+  const to = addDays(day, ahead);
   const products = await listProducts({ limit: 60 }).catch(() => []);
-  const planned = plannedTasks(from, day, products);
+  const planned = plannedTasks(from, to, products);
   const [stored, evidence] = await Promise.all([
-    readStoredTasks(admin, { from, to: day }, planned.map((t) => t.ruleKey)).catch((e: Error) => ({ rows: [], error: e.message })),
-    plannerEvidence(admin, { from, to: day }).catch(() => new Set<string>()),
+    readStoredTasks(admin, { from, to }, planned.map((t) => t.ruleKey)).catch((e: Error) => ({ rows: [], error: e.message })),
+    plannerEvidence(admin, { from, to }).catch(() => new Set<string>()),
   ]);
   return { tasks: mergeBoard({ planned, stored: stored.rows, evidence }), error: stored.error };
 }

@@ -9,7 +9,8 @@ import { SITE_URL } from "@/lib/site";
 import { adminEmails } from "./access";
 import { saveBoardDraft } from "./boardDraft";
 import { readBriefFigures } from "./briefFigures";
-import { readToday, type TodayPart } from "./briefToday";
+import { readToday, todayPush, type TodayPart } from "./briefToday";
+import { notifyOwner } from "./ownerAlert";
 import { briefEmail, spanFor, type BriefFigures } from "./ownerBrief";
 import { briefWindowOpen, isWeeklyBrief, localClock, type AnnouncedPiece } from "./ownerDesk";
 import { briefSent, DESK_KEYS, readDesk, writeDesk, type DeskState } from "./ownerDeskStore";
@@ -135,6 +136,12 @@ export async function sendOwnerBrief(admin: SupabaseClient, now: Date = new Date
   }
   sentOn = day;
   failedAt = 0;
+
+  // The calendar's reminder on his phone, once, with the brief (docs/plans/v2.0/calendar.md): what
+  // needs him today, and tomorrow's big things. Not awaited for its result: a push that fails
+  // never fails the brief, and notifyOwner swallows its own errors.
+  const push = todayPush(brief.today);
+  if (push) void notifyOwner({ title: "Purify today", body: push, url: "/admin#tab=calendar", kind: "owner-today" });
 
   // Only now, with the brief in his inbox, may what it named go out by itself.
   let named = 0;

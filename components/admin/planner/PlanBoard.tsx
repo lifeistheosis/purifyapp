@@ -461,7 +461,7 @@ function RunChip({ run, onOpen, onSkip }: { run: Run; onOpen: () => void; onSkip
   );
 }
 
-function TaskModal({
+export function TaskModal({
   task,
   today,
   onClose,
@@ -564,7 +564,7 @@ function TaskModal({
   );
 }
 
-function AddModal({
+export function AddModal({
   day,
   onClose,
   onAdded,

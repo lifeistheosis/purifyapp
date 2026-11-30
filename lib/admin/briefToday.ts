@@ -22,7 +22,7 @@ import {
   type DeskSettings,
 } from "./ownerDesk";
 import { briefSent, type DeskState } from "./ownerDeskStore";
-import { morningMail, ruleFamily, type BoardTask } from "./planner";
+import { addDays, isBigThing, morningMail, ruleFamily, type BoardTask } from "./planner";
 
 /**
  * Today, as the owner's brief and the desk's panel say it: what needs his hand
@@ -74,7 +74,18 @@ export type TodayPart = {
   board: BoardDraft | null;
   /** Set when the board's stored rows could not be read: then nothing goes by itself. */
   boardError: string | null;
+  /** Tomorrow's big things, by title (lib/admin/planner.ts isBigThing): the calendar's heads-up. */
+  tomorrow?: string[];
 };
+
+/** "Today: the box roster; the board message. Tomorrow: 2.0 to the stores.": one line for his phone, or null when there is nothing. */
+export function todayPush(t: Pick<TodayPart, "needs" | "tomorrow">): string | null {
+  const said = (list: string[]) => `${list.slice(0, 2).join("; ")}${list.length > 2 ? `, and ${list.length - 2} more` : ""}`;
+  const parts: string[] = [];
+  if (t.needs.length) parts.push(`Today: ${said(t.needs.map((n) => n.text))}.`);
+  if (t.tomorrow?.length) parts.push(`Tomorrow: ${said(t.tomorrow)}.`);
+  return parts.length ? parts.join(" ") : null;
+}
 
 /**
  * When a piece due today goes by itself, said before the brief has gone:
@@ -98,7 +109,7 @@ export async function readToday(
   mode: "brief" | "panel",
 ): Promise<TodayPart & { announce: AnnouncedPiece[] }> {
   const clock = localClock(now);
-  const board = await readBoard(admin, clock.day);
+  const board = await readBoard(admin, clock.day, 1);
   const tasks = board.tasks;
   const mail = morningMail(tasks, clock.day);
   const due = (t: BoardTask) => t.status === "open" && t.dueOn === clock.day;
@@ -188,9 +199,13 @@ export async function readToday(
   const boardTask = tasks.find((t) => ruleFamily(t.ruleKey) === "board" && due(t));
   const draft = boardTask ? await boardDraft(admin, now).catch(() => null) : null;
 
+  const next = addDays(clock.day, 1);
+  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t)).map((t) => t.title);
+
   return {
     day: clock.day,
     needs: mail ? mail.lines.map((l) => ({ text: l.text, when: l.when })) : [],
+    tomorrow,
     pieces,
     board: boardTask ? (draft ?? { text: null, week: null, sources: [] }) : null,
     boardError: board.error,

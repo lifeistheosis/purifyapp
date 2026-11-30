@@ -15,6 +15,9 @@ const state = vi.hoisted(() => ({
   savedDrafts: 0,
   board: null as null | { text: string; week: string; sources: string[] },
   announce: [{ ruleKey: "email-weekly:2026-W47", kind: "weekly", periodKey: "2026-W47" }],
+  needs: [] as { text: string; when: string | null }[],
+  tomorrow: [] as string[],
+  pushes: [] as Record<string, unknown>[],
 }));
 
 vi.mock("@/lib/admin/access", () => ({ adminEmails: () => ["owner@example.org"] }));
@@ -32,12 +35,21 @@ vi.mock("@/lib/admin/briefToday", () => ({
     state.composes += 1;
     return {
       day: "2026-11-22",
-      needs: [],
+      needs: state.needs,
+      tomorrow: state.tomorrow,
       pieces: [{ ruleKey: "email-weekly:2026-W47", name: "The Sunday email", kind: "weekly", periodKey: "2026-W47", subject: "The week ahead", state: "goes", at: "12 noon", why: null }],
       board: state.board ? { ...state.board } : null,
       boardError: null,
       announce: mode === "brief" ? state.announce : [],
     };
+  },
+  todayPush: (t: { needs: { text: string }[]; tomorrow?: string[] }) =>
+    t.needs.length || t.tomorrow?.length ? `Today: ${t.needs.map((n) => n.text).join("; ")}. Tomorrow: ${(t.tomorrow ?? []).join("; ")}.` : null,
+}));
+vi.mock("@/lib/admin/ownerAlert", () => ({
+  notifyOwner: async (alert: Record<string, unknown>) => {
+    state.pushes.push(alert);
+    return { sent: 1 };
   },
 }));
 vi.mock("@/lib/admin/briefFigures", () => ({
@@ -89,6 +101,9 @@ beforeEach(() => {
   state.composes = 0;
   state.savedDrafts = 0;
   state.board = null;
+  state.needs = [];
+  state.tomorrow = [];
+  state.pushes = [];
 });
 
 describe("the brief's sending", () => {
@@ -105,6 +120,21 @@ describe("the brief's sending", () => {
     expect(state.sends[0]).toMatchObject({ dedupeKey: "owner_brief:2026-11-22", kind: "owner_brief", to: "owner@example.org", userId: null });
     expect(await sendOwnerBrief({} as never, SUNDAY(7, 40))).toMatchObject({ sent: false, reason: "already sent today" });
     expect(state.sends).toHaveLength(1);
+  });
+
+  it("tells his phone once, with the brief, what is due today and tomorrow (the calendar's reminder)", async () => {
+    state.needs = [{ text: "Paste the database query", when: "today" }];
+    state.tomorrow = ["2.0 sent to the stores"];
+    await sendOwnerBrief({} as never, SUNDAY(7, 30));
+    await sendOwnerBrief({} as never, SUNDAY(7, 40));
+    expect(state.pushes).toEqual([
+      { title: "Purify today", body: "Today: Paste the database query. Tomorrow: 2.0 sent to the stores.", url: "/admin#tab=calendar", kind: "owner-today" },
+    ]);
+  });
+
+  it("sends no push on a day with nothing due", async () => {
+    await sendOwnerBrief({} as never, SUNDAY(7, 30));
+    expect(state.pushes).toEqual([]);
   });
 
   it("names the pieces that go by themselves only after it was sent", async () => {

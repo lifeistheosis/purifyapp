@@ -428,6 +428,15 @@ export const READY_PIECES: Readonly<Record<string, { name: string; tab: string }
  * The subject never counts what is late: it names what needs him first, or
  * else what is ready, and says how many more of that kind there are.
  */
+/**
+ * A thing worth a word the day before (the calendar's heads-up, his words of 2026-11-30:
+ * "send notifications ... notices on my email"): a release step, the EIKON Box, or anything he
+ * put on the calendar himself. The routine's weekly pieces are not: they come every week.
+ */
+export function isBigThing(t: BoardTask): boolean {
+  return t.category === "update" || t.category === "eikon" || !t.auto;
+}
+
 export function morningMail(
   tasks: readonly BoardTask[],
   today: string,
