@@ -2,7 +2,7 @@
 
 His word, 2026-11-29: "https://purifyapp.net/prayers update this page on desktop to match mobiles design but also have a optimized wed/windows design". His pick the same day, of the two ways put to him: **"Each thing once"** (his rule of 2026-11-22: a thing that stands twice keeps its fuller place and leaves the other).
 
-On the 2.0 branch for his yes. Picture: `prayers-computer.jpg` (1280: the top of the page, Pray now and the tiles, the prayer book). `checkMock` passes on the page on the five palettes.
+**His yes, 2026-11-30** (to the website in that day's silent push; his pick of the three designs waiting). Built on the 2.0 branch. Picture: `prayers-computer.jpg` (1280: the top of the page, Pray now and the tiles, the prayer book). `checkMock` passes on the page on the five palettes.
 
 ## What stands where
 
