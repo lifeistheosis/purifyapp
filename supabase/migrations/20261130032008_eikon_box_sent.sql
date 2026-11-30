@@ -4,7 +4,9 @@
 -- it automatically", and "this is a better system with the guaranteed 12, so
 -- we can actually budget". The plan: docs/plans/v2.0/eikon-box-12.md.
 --
--- WAITS FOR HIS SIGN-OFF. Merging this to main runs it against production.
+-- SIGNED OFF by the owner, 2026-11-30, with its Terms (his answer: "Yes, SQL and
+-- Terms"), for the silent push of that day. Merging this to main runs it
+-- against production.
 --
 -- WHAT THIS CHANGES
 --   eikon_drop_claims   a box may now be 'owed': made for a Pro member who

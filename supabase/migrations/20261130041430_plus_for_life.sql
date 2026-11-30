@@ -4,8 +4,8 @@
 -- "just stick with 299 for lifetime"; "we could do $2.49 for the first 20";
 -- "20 spots is good. I like that." The plan: docs/plans/v2.0/founding-lifetime.md.
 --
--- FOR HIS SIGN-OFF BEFORE THE MERGE (AGENTS.md): merging this to main runs it on
--- production. Written to run twice: every table and index "if not exists",
+-- SIGNED OFF by the owner, 2026-11-30 (his answer: "Yes, run it"), for the silent
+-- push of that day (AGENTS.md): merging this to main runs it on production. Written to run twice: every table and index "if not exists",
 -- every policy and trigger dropped before it is made, every function
 -- "create or replace", the twenty places inserted "on conflict do nothing".
 --
