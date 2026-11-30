@@ -7,7 +7,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { createElement, type ReactElement } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { PlansDock } from "@/components/billing/KeptPaywall";
+import { LifeOwnedFoot } from "@/components/billing/PlusPaywall";
+import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import type { PlusOffers } from "@/lib/billing/offers";
+import { getMessages } from "@/lib/i18n";
 
 import {
   LIFETIME,
@@ -238,5 +246,53 @@ describe("the admin counts", () => {
     expect(s.lifetimePlus).toBe(1);
     expect(s.paidCounts).toEqual({ plusOnly: 0, pro: 1 });
     expect(s.paidPlus + s.compedPlus + s.giftedPlus + s.legacyPlus + s.developerPlus + s.testPlus + s.trialPlus + s.lifetimePlus).toBe(s.activePlus);
+  });
+});
+
+describe("the pricing page's choice, drawn", () => {
+  // Rendered from the paywall's own pieces, in English, as the drawing he was sent shows them.
+  const render = (node: ReactElement) =>
+    renderToString(createElement(MessagesProvider, { locale: "en", messages: getMessages("en") } as Parameters<typeof MessagesProvider>[0], node));
+  const OFFERS: PlusOffers = {
+    yearly: { price: "$71.99", amount: 71.99, perMonth: "$6.00", trial: null },
+    monthly: { price: "$9.99", amount: 9.99, perMonth: null, trial: null },
+  };
+  const dock = (quote: ReturnType<typeof quoteFor>, on: boolean) =>
+    render(
+      createElement(PlansDock, {
+        offers: OFFERS,
+        plan: "yearly",
+        onPlan: () => undefined,
+        place: "web",
+        busy: null,
+        onBuy: () => undefined,
+        life: { quote, on, onPick: () => undefined, onBuy: () => undefined },
+      }),
+    );
+
+  it("offers the founders' price and the places left, with no renewal line", () => {
+    const html = dock(quoteFor({ open: true, foundingLeft: 12, credit: null, owned: false, foundingNumber: null }), true);
+    expect(html).toContain("$249 once");
+    expect(html).toContain("12 of 20 left");
+    expect(html).toContain("Become a Founding Member");
+    expect(html).toContain("One payment, never renewed.");
+    expect(html).not.toContain("Renews automatically");
+  });
+
+  it("after the twentieth, the price less the member's credit; and Yearly as it was when it is chosen", () => {
+    const after = dock(quoteFor({ open: true, foundingLeft: 0, credit: "plus", owned: false, foundingNumber: null }), true);
+    expect(after).toContain("$289 once");
+    expect(after).toContain("Your $10 plan credit is taken off.");
+    expect(after).toContain("Get Plus for life");
+    const yearly = dock(quoteFor({ open: true, foundingLeft: 12, credit: null, owned: false, foundingNumber: null }), false);
+    expect(yearly).toContain("For life");
+    expect(yearly).toContain("$71.99 a year");
+    expect(yearly).not.toContain("$249 once");
+  });
+
+  it("thanks a founder by number once it is theirs", () => {
+    const html = render(createElement(LifeOwnedFoot, { foundingNumber: 7 }));
+    expect(html).toContain("You have Plus for life.");
+    expect(html).toContain("Founding Member #7");
   });
 });

@@ -71,6 +71,7 @@ import {
   PlansDock,
   PlusReviews,
   type BuyPlace,
+  type LifeDock,
 } from "@/components/billing/KeptPaywall";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, usePlusTry, type PlusTry } from "@/components/billing/PlusTry";
@@ -428,6 +429,8 @@ type ReadyProps = {
   /** Restore purchases, where the store can (the apps). */
   onRestore?: () => void;
   onManage: () => void;
+  /** Plus for life, on the website's Plus tab (2.0): a third choice in the dock. */
+  life?: LifeDock;
 };
 
 /**
@@ -461,6 +464,7 @@ export function ReadyBottom({
   onSubscribe,
   onRestore,
   onManage,
+  life,
 }: ReadyProps) {
   const { t } = useTranslate();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
@@ -519,6 +523,7 @@ export function ReadyBottom({
       }
       onBuy={onSubscribe}
       onRestore={onRestore}
+      life={tier === "plus" && place === "web" ? life : undefined}
     />
   );
 }
@@ -600,11 +605,14 @@ export function PlusOwnedFoot({
   busy,
   message,
   endsOn = null,
+  life,
 }: {
   onManage: () => void;
   onRestore?: () => void;
   busy: "buy" | "restore" | null;
   message?: string | null;
+  /** Plus for life offered to a member who pays for Plus, with their credit (the website, 2.0). */
+  life?: ReactNode;
   /**
    * The day Plus ends when the member turned renewal off (keep-members step 4,
    * 2026-11-25): one quiet line saying so, and the button keeps Plus by opening
@@ -624,9 +632,56 @@ export function PlusOwnedFoot({
       <button type="button" onClick={onManage} className={cn(PREMIUM_GHOST, "mt-5 w-full")}>
         {day ? t("plus.screen.keepIt") : t("ui.manageSubscription")}
       </button>
+      {life}
       {message ? <DockNote>{message}</DockNote> : null}
       <FooterRow onRestore={onRestore} busy={busy} />
     </PaywallFoot>
+  );
+}
+
+/**
+ * Plus for life, held (2.0): nothing to sell or manage, the founder's number
+ * when they are one, and the one thing to do if a store still bills them.
+ * `waiting` is the moment after the checkout, before the payment has landed.
+ */
+export function LifeOwnedFoot({ foundingNumber, waiting = false }: { foundingNumber: number | null; waiting?: boolean }) {
+  const { t } = useTranslate();
+  return (
+    <PaywallFoot>
+      <div data-life-owned="" aria-live="polite">
+        <p className="text-center font-heading text-title-sm font-semibold text-paper">
+          {waiting ? t("plus.life.thanksTitle") : t("plus.life.ownedTitle")}
+        </p>
+        {foundingNumber && !waiting ? (
+          <p className="mt-1 text-center font-sans text-[13px] font-semibold text-paper/70 tabular-nums">
+            {t("plus.life.founder", { n: foundingNumber })}
+          </p>
+        ) : null}
+        <p className="mx-auto mt-2 max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/65">
+          {waiting ? t("plus.life.waiting") : t("plus.life.ownedBody")}
+        </p>
+      </div>
+      <FooterRow busy={null} />
+    </PaywallFoot>
+  );
+}
+
+/** Plus for life offered under "You have Purify Plus": the price with the member's credit, and its action. */
+export function LifeUpgrade({ youPay, credit, founding, busy, onBuy }: { youPay: string; credit: string | null; founding: boolean; busy: boolean; onBuy: () => void }) {
+  const { t } = useTranslate();
+  return (
+    <div data-life-upgrade="" className="mt-7 text-center">
+      <p className="mx-auto max-w-[320px] font-sans text-[13px] leading-snug text-paper/70">
+        {founding
+          ? t("plus.life.upgradeFounding", { price: youPay })
+          : credit
+            ? t("plus.life.upgradeCredit", { price: youPay, credit })
+            : t("plus.life.upgrade", { price: youPay })}
+      </p>
+      <button type="button" onClick={onBuy} disabled={busy} className={cn(PREMIUM_CTA, "mt-3 min-h-[50px] w-full text-[16px]")}>
+        {busy ? t("plus.opening") : t(founding ? "plus.life.ctaFounding" : "plus.life.cta")}
+      </button>
+    </div>
   );
 }
 

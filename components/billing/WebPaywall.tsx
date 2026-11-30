@@ -33,6 +33,8 @@ import { useRouter } from "next/navigation";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import {
   FooterRow,
+  LifeOwnedFoot,
+  LifeUpgrade,
   PaywallFoot,
   PlusOwnedFoot,
   ProOwnedFoot,
@@ -60,6 +62,7 @@ import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { PLAY_STORE_URL } from "@/lib/site";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { UPGRADE_CREDIT_CENTS, dollars, type LifetimeQuote } from "@/lib/premium/lifetime";
 
 type Phase = "loading" | "signed-out" | "unavailable" | "ready" | "subscribed";
 
@@ -89,6 +92,11 @@ export function WebPaywall() {
   const [busy, setBusy] = useState<"buy" | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [manageUrl, setManageUrl] = useState<string | null>(null);
+  // Plus for life (2.0): the server's quote for this reader, the choice, and
+  // the return from its checkout (/pricing?life=thanks).
+  const [life, setLife] = useState<LifetimeQuote | null>(null);
+  const [lifeOn, setLifeOn] = useState(false);
+  const [thanks, setThanks] = useState(false);
 
   const load = useCallback(async () => {
     if (!webBillingAvailable()) {
@@ -135,6 +143,54 @@ export function WebPaywall() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  // The quote, again for each reader who signs in. Just back from the
+  // checkout, asked a few times more until the payment has landed.
+  useEffect(() => {
+    let alive = true;
+    let tries = 0;
+    let timer: number | undefined;
+    const back = new URLSearchParams(window.location.search).get("life") === "thanks";
+    const ask = async () => {
+      try {
+        const res = await fetch("/api/plus-life", { credentials: "same-origin", cache: "no-store" });
+        const q = res.ok ? ((await res.json()) as LifetimeQuote) : null;
+        if (!alive) return;
+        setLife(q);
+        setThanks(back);
+        if (q?.owned) emitEntitlementsChanged();
+        else if (back && tries < 6) {
+          tries += 1;
+          timer = window.setTimeout(ask, 2500);
+        }
+      } catch {
+        // No quote: the choice is not shown, and nothing else changes.
+      }
+    };
+    void ask();
+    return () => {
+      alive = false;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [userId]);
+
+  const onBuyLife = useCallback(async () => {
+    if (busy) return;
+    setBusy("buy");
+    setNote(null);
+    try {
+      const res = await fetch("/api/plus-life/checkout", { method: "POST", credentials: "same-origin" });
+      const body = (await res.json().catch(() => ({}))) as { url?: string };
+      if (res.ok && body.url) {
+        window.location.assign(body.url);
+        return;
+      }
+      setNote("failed");
+    } catch {
+      setNote("failed");
+    }
+    setBusy(null);
+  }, [busy]);
 
   // If the bootstrap hangs (a slow or unreachable web offering), the reader
   // is not left on the waiting bar: after a grace period, the way to the app.
@@ -209,11 +265,32 @@ export function WebPaywall() {
   const ownsPro = phase === "subscribed" || held === "pro";
   const ownsPlus = ownsPro || active === "plus" || held === "plus";
 
+  const lifeSold = life?.open && !life.owned ? life : null;
+  const lifeDock = lifeSold ? { quote: lifeSold, on: lifeOn, onPick: setLifeOn, onBuy: () => void onBuyLife() } : undefined;
+
   let bottom: ReactNode;
-  if (ownsPro) {
+  if (tier === "plus" && (life?.owned || thanks)) {
+    bottom = <LifeOwnedFoot foundingNumber={life?.foundingNumber ?? null} waiting={!life?.owned} />;
+  } else if (ownsPro) {
     bottom = <ProOwnedFoot onManage={onManage} />;
   } else if (tier === "plus" && ownsPlus) {
-    bottom = <PlusOwnedFoot onManage={onManage} busy={busy} />;
+    bottom = (
+      <PlusOwnedFoot
+        onManage={onManage}
+        busy={busy}
+        life={
+          lifeSold ? (
+            <LifeUpgrade
+              youPay={dollars(lifeSold.youPay)}
+              credit={lifeSold.credit ? dollars(UPGRADE_CREDIT_CENTS[lifeSold.credit]) : null}
+              founding={lifeSold.foundingLeft > 0}
+              busy={busy === "buy"}
+              onBuy={() => void onBuyLife()}
+            />
+          ) : undefined
+        }
+      />
+    );
   } else if (phase === "loading" || (phase === "ready" && held === "loading" && heldGrace)) {
     bottom = (
       <PaywallFoot>
@@ -252,6 +329,7 @@ export function WebPaywall() {
         note={note}
         onSubscribe={onSubscribe}
         onManage={onManage}
+        life={lifeDock}
       />
     );
   }

@@ -50,6 +50,7 @@ import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { paywallReviews } from "@/lib/premium/paywallReviews";
+import { UPGRADE_CREDIT_CENTS, dollars, type LifetimeQuote } from "@/lib/premium/lifetime";
 import { plusRowsLedBy, rowLeads, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { LegalLink } from "@/components/legal/LegalLink";
@@ -374,38 +375,63 @@ function percentWords(pct: number, locale: LocaleCode): string {
 }
 
 /** Yearly and Monthly, the chosen one white and softly lit; the year carries what it saves. */
+/**
+ * Plus for life on the website's Plus tab (2.0; his words of 2026-11-30,
+ * docs/plans/v2.0/founding-lifetime.md): a third choice beside Monthly and
+ * Yearly, the price the server quoted this reader (lib/premium/lifetime.ts),
+ * and its own action. Never in the apps, whose stores bill digital goods.
+ */
+export type LifeDock = {
+  quote: LifetimeQuote;
+  on: boolean;
+  onPick: (on: boolean) => void;
+  onBuy: () => void;
+};
+
 function PlanSwitch({
   plans,
   plan,
   onPlan,
   save,
+  life,
 }: {
   plans: Plan[];
   plan: Plan;
   onPlan: (p: Plan) => void;
   save: string | null;
+  life?: Pick<LifeDock, "on" | "onPick">;
 }) {
   const { t } = useTranslate();
+  // Three choices share the row with Plus for life: Yearly, which carries its
+  // saving, is given the room for its whole name (checkMock's cut rule, 360 wide).
+  const choice = (on: boolean, wide = false) =>
+    cn(
+      "paywall-choice flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
+      wide ? "flex-[1.8]" : "flex-1",
+      life && "px-1 text-[13.5px]",
+      on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
+    );
   return (
     <div className="flex gap-1 rounded-pill bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10">
       {plans.map((p) => {
-        const on = p === plan;
+        const on = p === plan && !life?.on;
         return (
           <button
             key={p}
             type="button"
-            onClick={() => onPlan(p)}
+            onClick={() => {
+              life?.onPick(false);
+              onPlan(p);
+            }}
             aria-pressed={on}
-            className={cn(
-              "paywall-choice flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
-              on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
-            )}
+            className={choice(on, !!life && p === "yearly" && !!save)}
           >
             <span className="truncate">{t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly")}</span>
             {p === "yearly" && save ? (
               <span
                 className={cn(
-                  "paywall-choice shrink-0 whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] font-bold",
+                  "paywall-choice shrink-0 whitespace-nowrap rounded-pill py-0.5 text-[11px] font-bold",
+                  life ? "px-1.5" : "px-2",
                   on ? "bg-night text-paper" : "bg-paper text-night",
                 )}
               >
@@ -415,6 +441,38 @@ function PlanSwitch({
           </button>
         );
       })}
+      {life ? (
+        <button type="button" onClick={() => life.onPick(true)} aria-pressed={life.on} className={choice(life.on)}>
+          <span className="truncate">{t("plus.plan.life")}</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Plus for life, chosen: the price once, the founders' places or the credit, and what it is. */
+function LifePlan({ quote }: { quote: LifetimeQuote }) {
+  const { t } = useTranslate();
+  const founding = quote.foundingLeft > 0;
+  return (
+    <div data-life-plan="">
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">
+          {t("plus.life.once", { price: dollars(quote.youPay) })}
+        </p>
+        {founding ? (
+          <p className="shrink-0 font-sans text-[12.5px] text-paper/65 tabular-nums">
+            {t("plus.life.left", { left: quote.foundingLeft, places: quote.foundingPlaces })}
+          </p>
+        ) : null}
+      </div>
+      <p className="mt-0.5 font-sans text-[13px] leading-snug text-paper/70">
+        {founding
+          ? t("plus.life.foundingLine", { price: dollars(quote.cents) })
+          : quote.credit
+            ? t("plus.life.creditLine", { credit: dollars(UPGRADE_CREDIT_CENTS[quote.credit]) })
+            : t("plus.life.line")}
+      </p>
     </div>
   );
 }
@@ -459,6 +517,7 @@ export function PlansDock({
   more,
   className,
   style,
+  life,
 }: {
   offers: PlusOffers | null;
   plan: Plan;
@@ -480,8 +539,11 @@ export function PlansDock({
   more?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /** Plus for life, on the website's Plus tab only (2.0). */
+  life?: LifeDock;
 }) {
   const { t, tn, locale } = useTranslate();
+  const lifeOn = life?.on === true;
   const plans = offers ? offeredPlans(offers) : [];
   const chosen = offers ? (offers[plan] ?? null) : null;
   const pct = offers ? savingsPct(offers) : null;
@@ -512,9 +574,11 @@ export function PlansDock({
       data-plans-dock=""
     >
       <div className="mx-auto w-full max-w-[520px]">
-        {plans.length > 1 ? <PlanSwitch plans={plans} plan={plan} onPlan={onPlan} save={save} /> : null}
+        {plans.length > 1 || life ? <PlanSwitch plans={plans} plan={plan} onPlan={onPlan} save={save} life={life} /> : null}
 
-        {chosen && billed ? (
+        {life && lifeOn ? <LifePlan quote={life.quote} /> : null}
+
+        {!lifeOn && chosen && billed ? (
           <>
             <div className={cn("flex items-baseline justify-between gap-3", plans.length > 1 && "mt-3")}>
               <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">{billed}</p>
@@ -536,6 +600,10 @@ export function PlansDock({
           <Link href={href} onClick={onNavigate} className={action}>
             {join}
           </Link>
+        ) : life && lifeOn ? (
+          <button type="button" onClick={life.onBuy} disabled={busy !== null} className={action}>
+            {busy === "buy" ? t("plus.opening") : t(life.quote.foundingLeft > 0 ? "plus.life.ctaFounding" : "plus.life.cta")}
+          </button>
         ) : (
           <button type="button" onClick={onBuy} disabled={!chosen || busy !== null} className={action}>
             {busy === "buy" ? t("plus.opening") : join}
@@ -549,7 +617,10 @@ export function PlansDock({
             Monastery (build 95, the Discover walk). At 65 it holds 4.5:1 on
             every palette and look, by the pixels; at 62 Candlelight still
             read 4.37. The words are the same. */}
-        {terms || cancel ? (
+        {lifeOn ? (
+          // One payment: nothing renews, so no renewal line; what it is, and who bills it.
+          <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
+        ) : terms || cancel ? (
           <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">
             {[terms, renews, cancel].filter(Boolean).join(" ")}
           </p>

@@ -394,7 +394,10 @@ describe("the website's /pricing, as R2", () => {
     expect(web).toContain('const ownsPro = phase === "subscribed" || held === "pro";');
     expect(web).toContain('const ownsPlus = ownsPro || active === "plus" || held === "plus";');
     expect(web).toContain("<ProOwnedFoot onManage={onManage} />");
-    expect(web).toContain("<PlusOwnedFoot onManage={onManage} busy={busy} />");
+    // Plus held: managed, never sold again. Plus for life (2.0) may be offered
+    // under it, as another purchase, only while it is on sale and not held.
+    expect(web).toMatch(/<PlusOwnedFoot\s+onManage=\{onManage\}\s+busy=\{busy\}/);
+    expect(web).toContain("const lifeSold = life?.open && !life.owned ? life : null;");
     // On a first visit the row is given a moment before any plan is shown.
     expect(web).toContain('phase === "ready" && held === "loading" && heldGrace');
     // The Terms name the manage-subscription link on the pricing page as the
