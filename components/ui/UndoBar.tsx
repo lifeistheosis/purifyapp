@@ -13,6 +13,7 @@
 // pill, whose top showed above it. It comes 40ms after they begin to go, so
 // the two never read through each other.
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -29,7 +30,7 @@ import type { UndoEntry } from "@/lib/ui/useUndo";
  */
 export const UNDO_LEAVE_MS = 200;
 
-export function UndoBar({ entry, onUndo }: { entry: UndoEntry | null; onUndo: () => void }) {
+export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUndo: () => void; onGo?: () => void }) {
   const { t } = useTranslate();
   // The bar drawn: the live entry, or the last one while it goes.
   const [drawn, setDrawn] = useState<UndoEntry | null>(entry);
@@ -79,14 +80,26 @@ export function UndoBar({ entry, onUndo }: { entry: UndoEntry | null; onUndo: ()
             )}
           >
             <p className="min-w-0 flex-1 truncate font-sans text-ui text-paper">{drawn.label}</p>
-            <button
-              type="button"
-              tabIndex={leaving ? -1 : undefined}
-              onClick={onUndo}
-              className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-ui font-semibold text-paper hover:bg-paper/10"
-            >
-              {t("common.undo")}
-            </button>
+            {drawn.go ? (
+              // The way to where the thing now is, in the action's own place and look.
+              <Link
+                href={drawn.go.href}
+                tabIndex={leaving ? -1 : undefined}
+                onClick={onGo}
+                className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-ui font-semibold text-paper hover:bg-paper/10"
+              >
+                {drawn.go.label}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                tabIndex={leaving ? -1 : undefined}
+                onClick={onUndo}
+                className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-ui font-semibold text-paper hover:bg-paper/10"
+              >
+                {t("common.undo")}
+              </button>
+            )}
           </div>
         ) : null}
       </div>

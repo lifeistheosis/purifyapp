@@ -18,6 +18,14 @@ export type UndoEntry = {
   label: string;
   restore: () => void;
   commit?: () => void;
+  /**
+   * Instead of Undo, the way to where the thing now is: "Saved to bookmarks",
+   * View (2.0; his word of 2026-11-30 on the Bible's Save: "make a small
+   * notification pop up when you click bookmark and then within that small
+   * notification that appears you can click where that bookmark actually goes
+   * too"). Its tap goes there and closes the bar.
+   */
+  go?: { label: string; href: string };
 };
 
 export function useUndo(ms: number = UNDO_MS) {
@@ -51,6 +59,10 @@ export function useUndo(ms: number = UNDO_MS) {
   const undo = useCallback(() => {
     settle()?.restore();
   }, [settle]);
+  /** The bar goes now, its entry final: its way somewhere was taken. */
+  const dismiss = useCallback(() => {
+    settle()?.commit?.();
+  }, [settle]);
 
   // Leaving the screen makes the last removal final.
   useEffect(
@@ -62,5 +74,5 @@ export function useUndo(ms: number = UNDO_MS) {
     [],
   );
 
-  return { entry, offer, undo };
+  return { entry, offer, undo, dismiss };
 }
