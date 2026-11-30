@@ -145,9 +145,9 @@ It joins the gate's list of permissions awaited, and it promises nothing beyond 
 
 Next: the drawings (the button on each section and one pop-up, about $10 to $15), for his yes before the build.
 
-### The drawings (2026-11-30, in progress, for his yes)
+### The drawings (2026-11-30, for his yes)
 
-Drawn by `docs/plans/v2.0/section-faq/draw.mjs` on the native export at phone size: the eleven sections' own screens with the proposed button placed, and the Calendar's pop-up. Nothing is built. Each button is a copy of the control beside it (its classes, so its size, ink and 44 px target) holding the Info glyph's own drawing; the pop-up is `components/ui/Sheet.tsx`'s own markup. Each placed screen is held to `checkMock` (contrast on the five palettes, targets, glyphs, palette tokens, stripes, mirroring, rays, sparkle, em dashes). Checked so far, all passing: Prayers, the Saints, the Calendar and its pop-up, and the Bible. The other seven are still being drawn; the picture for him follows when they are done.
+`docs/plans/v2.0/section-faq/drawings-390.jpg`, drawn by `docs/plans/v2.0/section-faq/draw.mjs` on the native export at phone size: ten sections' own screens with the proposed button placed, and the Calendar's pop-up. Nothing is built. Each button is a copy of the control beside it (its classes, so its size, ink and 44 px target) holding the Info glyph's own drawing; the pop-up is `components/ui/Sheet.tsx`'s own markup. All eleven placed screens and the pop-up pass `checkMock` (contrast on the five palettes, targets, glyphs, palette tokens, stripes, mirroring, rays, sparkle, em dashes). **The Shop is not in the picture:** the export was built with the shop switched off (`NEXT_PUBLIC_SHOP_ENABLED`, `app/(app)/shop/layout.tsx`), so its pages answer "This page is not in our index", and a button over that would be a picture of an error. Its bar is the plain back bar, so its button stands as Community's does.
 
 Each choice, and why:
 
