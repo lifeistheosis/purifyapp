@@ -4525,7 +4525,7 @@
   "bible.psalm.hebrew.part": "Частина Псалма {n} у єврейській нумерації",
   "bible.psalm.hebrew.none": "Немає в єврейській Псалтирі",
   "bible.minLeft": "ще {min} хв",
-  "bible.keepScrolling.hint": "Наступний розділ відкриється, коли ви дійдете до кінця.",
+  "bible.keepScrolling.hint": "Наступний розділ відкриється, якщо гортати далі за кінцем.",
   "bible.keepScrolling.going": "Відкривається наступний розділ",
   "bible.keepScrolling.setting": "Гортати далі в наступний розділ",
   "bible.beforeYouRead": "Перед читанням",

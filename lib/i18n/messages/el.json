@@ -4386,7 +4386,7 @@
   "bible.psalm.hebrew.part": "Μέρος του Ψαλμού {n} στην εβραϊκή αρίθμηση",
   "bible.psalm.hebrew.none": "Δεν υπάρχει στο εβραϊκό Ψαλτήριο",
   "bible.minLeft": "απομένουν {min} λεπ.",
-  "bible.keepScrolling.hint": "Το επόμενο κεφάλαιο ανοίγει όταν φτάσετε στο τέλος.",
+  "bible.keepScrolling.hint": "Το επόμενο κεφάλαιο ανοίγει όταν συνεχίσετε την κύλιση πέρα από το τέλος.",
   "bible.keepScrolling.going": "Ανοίγει το επόμενο κεφάλαιο",
   "bible.keepScrolling.setting": "Συνέχεια στο επόμενο κεφάλαιο",
   "bible.beforeYouRead": "Πριν διαβάσετε",

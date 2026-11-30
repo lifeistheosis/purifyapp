@@ -4386,7 +4386,7 @@
   "bible.psalm.hebrew.part": "Част от Псалом {n} в еврейската номерация",
   "bible.psalm.hebrew.none": "Не е в еврейския Псалтир",
   "bible.minLeft": "още {min} мин",
-  "bible.keepScrolling.hint": "Следващата глава се отваря, щом стигнете до края.",
+  "bible.keepScrolling.hint": "Следващата глава се отваря, щом продължите да превъртате след края.",
   "bible.keepScrolling.going": "Отваря се следващата глава",
   "bible.keepScrolling.setting": "Продължаване към следващата глава",
   "bible.beforeYouRead": "Преди да четете",

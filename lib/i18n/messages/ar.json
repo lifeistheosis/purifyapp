@@ -4643,7 +4643,7 @@
   "bible.psalm.hebrew.part": "جزء من المزمور {n} في الترقيم العبري",
   "bible.psalm.hebrew.none": "ليس في المزامير العبرية",
   "bible.minLeft": "متبقٍّ {min} د",
-  "bible.keepScrolling.hint": "يُفتح الإصحاح التالي حين تبلغ النهاية.",
+  "bible.keepScrolling.hint": "يُفتح الإصحاح التالي حين تواصل التمرير بعد النهاية.",
   "bible.keepScrolling.going": "يُفتح الإصحاح التالي",
   "bible.keepScrolling.setting": "التمرير إلى الإصحاح التالي",
   "bible.beforeYouRead": "قبل أن تقرأ",

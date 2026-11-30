@@ -4391,7 +4391,7 @@
   "bible.psalm.hebrew.part": "Parte del Salmo {n} nella maggior parte delle Bibbie",
   "bible.psalm.hebrew.none": "Assente nella maggior parte delle Bibbie",
   "bible.minLeft": "ancora {min} min",
-  "bible.keepScrolling.hint": "Il capitolo seguente si apre quando arrivi alla fine.",
+  "bible.keepScrolling.hint": "Il capitolo seguente si apre quando continui a scorrere oltre la fine.",
   "bible.keepScrolling.going": "Si apre il capitolo seguente",
   "bible.keepScrolling.setting": "Continua nel capitolo seguente",
   "bible.beforeYouRead": "Prima di leggere",

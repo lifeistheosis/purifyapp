@@ -4386,7 +4386,7 @@
   "bible.psalm.hebrew.part": "Teil von Psalm {n} in den meisten Bibeln",
   "bible.psalm.hebrew.none": "In den meisten Bibeln nicht enthalten",
   "bible.minLeft": "noch {min} Min.",
-  "bible.keepScrolling.hint": "Das nächste Kapitel öffnet sich, wenn Sie das Ende erreichen.",
+  "bible.keepScrolling.hint": "Das nächste Kapitel öffnet sich, wenn Sie über das Ende hinaus weiterscrollen.",
   "bible.keepScrolling.going": "Das nächste Kapitel öffnet sich",
   "bible.keepScrolling.setting": "Ins nächste Kapitel weiterscrollen",
   "bible.beforeYouRead": "Bevor Sie lesen",

@@ -4526,7 +4526,7 @@
   "bible.psalm.hebrew.part": "Часть Псалма {n} в еврейской нумерации",
   "bible.psalm.hebrew.none": "Нет в еврейской Псалтири",
   "bible.minLeft": "ещё {min} мин",
-  "bible.keepScrolling.hint": "Следующая глава откроется, когда вы дойдёте до конца.",
+  "bible.keepScrolling.hint": "Следующая глава откроется, если продолжить прокрутку за концом.",
   "bible.keepScrolling.going": "Открывается следующая глава",
   "bible.keepScrolling.setting": "Листать дальше в следующую главу",
   "bible.beforeYouRead": "Перед чтением",
