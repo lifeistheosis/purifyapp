@@ -40,6 +40,8 @@ export function SectionInfo({ section, className }: { section: SectionId; classN
         type="button"
         data-section-info={section}
         aria-label={title}
+        // Named on hover on a computer, where the glyph stands among the bar's words.
+        title={title}
         aria-haspopup="dialog"
         onClick={() => {
           haptic("light");

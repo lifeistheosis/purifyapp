@@ -20,6 +20,8 @@ import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
+import { SectionInfo } from "@/components/faq/SectionInfo";
+import { sectionOfPath } from "@/lib/faq/sectionFaq";
 
 export function AppNav() {
   const pathname = usePathname();
@@ -39,6 +41,8 @@ export function AppNav() {
   useCloseMenuWhenRowReturns(compact, setOpen);
 
   const { primary: NAV, secondary: SECONDARY, menu: MENU } = useSiteNav();
+  // The section whose own page this is, if any: its "i" stands in the right-hand group (lib/faq/sectionFaq.ts).
+  const section = sectionOfPath(pathname ?? "/");
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + "/");
@@ -187,6 +191,10 @@ export function AppNav() {
           className={cn("appnav-in col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}
           style={{ animationDelay: `${80 + NAV.length * 35}ms` }}
         >
+          {/* On a section's own page, its "i" first in this group, in the links' own ink (2.0; his yes of
+              2026-11-30 to docs/plans/v2.0/section-faq/drawings-desktop.jpg): the phone's rule, the right
+              end of the top row, where a computer's top row is this bar on every page. */}
+          {section ? <SectionInfo section={section} className="text-paper/65" /> : null}
           {SECONDARY.map((it) => (
             <Link
               key={it.key}

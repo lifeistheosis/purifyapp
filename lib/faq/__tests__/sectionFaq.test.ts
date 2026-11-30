@@ -97,6 +97,11 @@ describe("where the \"i\" stands", () => {
     expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-paper/80" />');
     expect(code("components/nav/NativeBackBar.tsx")).toContain('<SectionInfo section={info} className="ms-auto text-paper/80" />');
     expect(BACK_BAR_SECTIONS).toEqual(["saints", "chants", "catechism", "community", "shop"]);
+    // On a computer: first in the app bar's right-hand group, in its links' ink, named on hover (his yes to the drawing).
+    const appNav = code("components/nav/AppNav.tsx");
+    expect(appNav).toContain('{section ? <SectionInfo section={section} className="text-paper/65" /> : null}');
+    expect(appNav.indexOf("<SectionInfo")).toBeLessThan(appNav.indexOf("{SECONDARY.map("));
+    expect(code("components/faq/SectionInfo.tsx")).toContain("title={title}");
     for (const [page, s] of [
       ["app/(app)/calendar/page.tsx", "calendar"],
       ["app/(app)/councils/page.tsx", "councils"],
