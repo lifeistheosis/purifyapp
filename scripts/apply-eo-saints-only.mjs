@@ -26,28 +26,10 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, "data", "bible", "commentary");
 const apply = process.argv.includes("--apply");
 
-// Venerated in the Orthodox calendar. Western Fathers from before the schism are
-// included where the calendar keeps them.
-const KEEP = new Set([
-  "St. John Chrysostom", "St. Augustine", "St. Augustine of Hippo", "St. Jerome",
-  "St. Bede", "St. Gregory the Great", "St. Gregory of Nyssa",
-  "St. Gregory the Theologian", "St. Basil the Great", "St. Cyril of Alexandria",
-  "St. Ambrose", "St. Hilary of Poitiers", "St. Isidore of Seville", "St. Cyprian of Carthage",
-  "St. Peter Chrysologus", "St. John Cassian", "St. John of Damascus",
-  "St. Maximus the Confessor", "St. Athanasius the Great", "St. Leo the Great",
-  "St. Victorinus of Pettau", "Blessed Theophylact", "St. Irenaeus of Lyons",
-  "St. Ignatius of Antioch",
-]);
-
-// One deliberate exception, and the reason for it. The Corpus Areopagiticum is
-// pseudonymous and the Church has always known it, yet it is quoted as authority
-// by St Maximus the Confessor and St Gregory Palamas and stands behind Orthodox
-// theology of the divine names and the uncreated light. Removing it as "not a
-// saint" would be a mechanical answer to a question the tradition has already
-// answered differently.
-const KEEP_ANYWAY = new Set(["Pseudo-Dionysius the Areopagite"]);
-
-const keeps = (author) => KEEP.has(author) || KEEP_ANYWAY.has(author);
+// The list, and the one deliberate exception (the Corpus Areopagiticum), are
+// lib/bible/commentaryVoices.ts: one list for every hand that writes the rail.
+const { inRail } = await import("../lib/bible/commentaryVoices.ts");
+const keeps = (author) => inRail(author);
 
 const removed = new Map();
 let before = 0;

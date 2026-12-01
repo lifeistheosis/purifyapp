@@ -24,16 +24,8 @@ const DIR = path.join(ROOT, "data", "bible", "commentary");
 // Venerated as a saint in the Eastern Orthodox Church. Western Fathers from
 // before the schism are included where the Orthodox calendar keeps them, which
 // is why Ambrose, Jerome, Leo, Gregory the Dialogist and Bede are here.
-const EO_SAINTS = new Set([
-  "St. John Chrysostom", "St. Augustine", "St. Augustine of Hippo", "St. Jerome",
-  "St. Bede", "St. Gregory the Great", "St. Gregory of Nyssa",
-  "St. Gregory the Theologian", "St. Basil the Great", "St. Cyril of Alexandria",
-  "St. Ambrose", "St. Hilary of Poitiers", "St. Isidore of Seville", "St. Cyprian of Carthage",
-  "St. Peter Chrysologus", "St. John Cassian", "St. John of Damascus",
-  "St. Maximus the Confessor", "St. Athanasius the Great", "St. Leo the Great",
-  "St. Victorinus of Pettau", "Blessed Theophylact",
-  "St. Irenaeus of Lyons", "St. Ignatius of Antioch",
-]);
+// The list is lib/bible/commentaryVoices.ts, shared with every hand that writes the rail.
+const { VENERATED: EO_SAINTS } = await import("../lib/bible/commentaryVoices.ts");
 
 // Not saints, with the reason. A reader is entitled to know which of these is a
 // condemned teacher and which is merely an anonymous medieval note.

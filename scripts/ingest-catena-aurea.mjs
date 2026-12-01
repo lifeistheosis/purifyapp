@@ -58,6 +58,9 @@ import os from "node:os";
 import { catenaHtmlToText } from "./lib/catena-html.mjs";
 import { createAlignmentReport, createLemmaVerifier } from "./lib/lemma-verify.mjs";
 
+// Only saints the Orthodox Church venerates speak in the rail (lib/bible/commentaryVoices.ts).
+const { inRail } = await import("../lib/bible/commentaryVoices.ts");
+
 // Verse counts (KJV) are a backstop on the verifier: a note anchored past the
 // end of its chapter proves something upstream is wrong. Once verification is
 // in, this should never fire.
@@ -220,7 +223,7 @@ const SPEAKERS = new Map(Object.entries({
   "GreekEx": "Greek Expositor",
   "Nazianzen": "St. Gregory the Theologian",
   "Pelusiot": "St. Isidore of Pelusium",
-  "Epiphanius": "St. Epiphanius of Cyprus",
+  "Epiphanius": "St. Epiphanius of Salamis",
   "Alcuin": "Alcuin of York",
   "Ephesus": "Acts of the Council of Ephesus",
   "ClementAlex": "Clement of Alexandria",
@@ -366,7 +369,8 @@ for (const region of regions) {
   for (const b of blocks) {
     blockCount++;
     const notes = [];
-    // A Father left out on this book (vol.skipAuthors) takes his following paragraphs with him.
+    // A Father left out on this book (vol.skipAuthors), or a voice the Church
+    // does not venerate as a saint (inRail), takes his following paragraphs with him.
     let skipping = false;
     for (const p of paragraphs(b.buf.join("\n"))) {
       const m = /^([A-Z][A-Za-z'’\-]{1,24})\.?(?:,\s*([^:]{1,90}))?:\s+(.+)$/s.exec(p);
@@ -377,7 +381,7 @@ for (const region of regions) {
           if (notes.length && !skipping) notes[notes.length - 1].text += " " + p;
           continue;
         }
-        skipping = Boolean(vol.skipAuthors?.includes(mapped));
+        skipping = Boolean(vol.skipAuthors?.includes(mapped)) || !inRail(mapped);
         if (skipping) {
           skippedCount++;
           continue;
