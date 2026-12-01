@@ -217,7 +217,8 @@ export function writeNotes(notes, { author, citation, workRoot }) {
       }
       const out = {};
       for (const [v, arr] of Object.entries(doc)) {
-        const kept = arr.filter((x) => !(x.author === author && x.citation === citation && String(x.work).startsWith(workRoot)));
+        // Our own summaries of a Father (summary: true) are not a source's notes, and are never replaced by them.
+        const kept = arr.filter((x) => x.summary || !(x.author === author && x.citation === citation && String(x.work).startsWith(workRoot)));
         if (kept.length) out[v] = kept;
       }
       for (const n of byFile.get(`${book}/${chapter}`) ?? []) {
