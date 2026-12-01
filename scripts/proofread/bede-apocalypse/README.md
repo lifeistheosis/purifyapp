@@ -42,6 +42,14 @@ part of chapter 8, 13:18, and 18:10 to 18:20; the paragraphs cut by those gaps
 are left out whole, never ended by us. Another copy of the 1878 printing
 (HathiTrust, Google Books) would fill them: the same tools read new pages.
 
+A second pass, 2026-12-01, at his yes: 31 slips found in the notes as
+published, each read off its page image and kept in `fixes.tsv` under the
+second comment, the source corrected to match. A stop that was a fleck of the
+paper (25), a word broken at a line's end whose hyphen was read as a stop
+(three: "num-ber", "Be-ware", "Incar-nation"), "TI" for an opening mark and
+"I" (two), and a fleck read as a colon in "but they lie". One mark is left as
+it stands: "city:" in 21:17, which the page does not show plainly.
+
 To run again: download the scan's `_tif.zip` and `_djvu.xml` into a folder,
 run Tesseract as above into `tsv/` and `tsv2/`, build the word list, then
 `python3 -I vote.py <folder> <words.json> 24 179` and
