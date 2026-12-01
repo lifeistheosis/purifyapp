@@ -1,0 +1,455 @@
+"""Promo edit 6, "The eyes": a reference copied 1:1, with art of the Fall of Constantinople.
+
+His word, 2026-12-01: "copy this edit 1:1 ensure ITS 1:1. effects, transition, etc. the theme here is the fall of
+Constantinople. use art that depics the fall. and at the end pug it in that you can read about it in purify".
+The reference is @v.f.x.007's "The Eyes Chico" (tiktok.com/@v.f.x.007/video/7714232767038426399): 15 s, 1920x1080
+at 15 fps. Every frame below is placed on the reference's own frame numbers, measured from it (RECORD.md): its
+black open, the painting that fades in under "THE EYES", the white frames, the eye strips two frames each, the
+smoke, the face that turns and closes in under "NEVER LIE" with the band of eyes above it, the flicker, the
+dissolves, the smear, the burn and the white flash into "THAT SCAR ON YOUR", the repeat, the fade.
+
+Where it is not the reference's, by his rules: the reference's two eased zooms run at one steady speed with the
+same start, end and length (CLAUDE.md, "No bounce"); the type is DM Sans; and after its last black frame it holds
+1.5 s longer on the line that the Fall can be read in Purify (its page: purifyapp.net/history/fall-of-constantinople).
+
+  python3 docs/plans/promo-edits/edit-6/edit.py            # render the master
+  python3 docs/plans/promo-edits/edit-6/edit.py --frames   # check frames only
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+WORK = os.path.join(ROOT, ".promo", "edit-6")
+ART = os.path.join(WORK, "art")
+OUT = os.path.join(WORK, "out")
+FONT_PATH = os.path.join(ROOT, ".promo", "edit-5", "assets", "DMSans-var.ttf")
+REF = os.path.join(WORK, "ref.mp4")
+W, H, FPS = 1920, 1080, 15
+N_REF = 225          # the reference's frames
+N = 248              # ours: the reference, then the line about Purify held to 16.53 s
+RNG = np.random.default_rng(6)
+
+
+# ------------------------------------------------------------------ matrices
+def sim(s=1.0, deg=0.0, tx=0.0, ty=0.0):
+    """A similarity as the reference was measured: x' = s R x + t, in frame pixels (y down)."""
+    r = math.radians(deg)
+    return np.array([[s * math.cos(r), -s * math.sin(r), tx], [s * math.sin(r), s * math.cos(r), ty], [0, 0, 1]])
+
+
+def place(scale, src, dst):
+    return np.array([[scale, 0, dst[0] - scale * src[0]], [0, scale, dst[1] - scale * src[1]], [0, 0, 1]])
+
+
+def warp(img, m):
+    return cv2.warpAffine(img, m[:2], (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+
+
+# ------------------------------------------------------------------ pictures
+_cache = {}
+
+
+def art(name):
+    if name not in _cache:
+        im = Image.open(os.path.join(ART, name + ".jpg")).convert("RGB")
+        _cache[name] = np.asarray(im).astype(np.float32) / 255
+    return _cache[name]
+
+
+def grade(x, sat=0.55, warm=0.05, contrast=1.1, lift=0.0):
+    lum = x @ np.float32([0.2126, 0.7152, 0.0722])
+    x = lum[..., None] + (x - lum[..., None]) * sat
+    x = x * np.float32([1 + warm, 1.0, 1 - warm])
+    x = (x - 0.5) * contrast + 0.5 + lift
+    return np.clip(x, 0, 1)
+
+
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+RAD = np.sqrt(((XX - W / 2) / (W / 2)) ** 2 + ((YY - H / 2) / (H / 2)) ** 2) / math.sqrt(2)
+VIGNETTE = (1 - 0.5 * np.clip(RAD, 0, 1) ** 1.6)[..., None]
+LEFT_DARK = np.clip((XX - 120) / 820, 0, 1) ** 1.4  # the face shots fall to black on the left, under the words
+LEFT_DARK = LEFT_DARK[..., None]
+
+
+def finish(x):
+    """The reference's film: vignette, softness, grain at its frame rate."""
+    x = x * VIGNETTE
+    x = cv2.GaussianBlur(x, (0, 0), 0.7)
+    x = x + RNG.normal(0, 0.03, (H, W, 1)).astype(np.float32)
+    return np.clip(x, 0, 1)
+
+
+def smoke(seed, scale=1.0):
+    r = np.random.default_rng(seed)
+    acc = np.zeros((H, W), np.float32)
+    for k, amp in ((8, 1.0), (16, 0.5), (32, 0.25), (64, 0.12)):
+        n = r.random((k * 9 // 16 + 2, k + 2)).astype(np.float32)
+        acc += amp * cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    acc = cv2.GaussianBlur(acc, (0, 0), 18 * scale)
+    acc = (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
+    blob = np.clip(1 - RAD * 1.6, 0, 1)
+    return np.clip((acc - 0.45) * 2.2, 0, 1) * blob
+
+
+SMOKE_A, SMOKE_B = smoke(11), smoke(12, 1.4)
+
+
+def hblur(x, k):
+    k = int(k)
+    if k < 3:
+        return x
+    k += 1 - k % 2
+    return cv2.filter2D(x, -1, np.full((1, k), 1.0 / k, np.float32))
+
+
+def mix(a, b, t):
+    return a * (1 - t) + b * t
+
+
+# ------------------------------------------------------------------ the shots
+def s1(f):
+    """The fallen in Benjamin-Constant's foreground: fades in, draws back and slides, as the reference's first painting."""
+    m = place(2.885, (600, 1700), (760, 430))
+    for _ in range(max(0, f - 8)):
+        m = sim(0.9938, 0, 6.6, 3.2) @ m
+    return grade(warp(art("bc-1920"), m), sat=0.6, warm=0.06, contrast=1.15)
+
+
+S4_DELTAS = {**{f: sim(1, 0, 13, 0) for f in range(46, 50)}, **{f: sim(1.0175, 0.47, -3.4, -11.2) for f in range(50, 65)}}
+
+
+def bellini():
+    """Bellini's sitter alone in the dark of his arch: the painted column and parapet are taken to black (cropped,
+    not redrawn), so the face stands in darkness as the reference's does."""
+    if "bellini-face" not in _cache:
+        b = art("bellini")
+        yy, xx = np.mgrid[0:b.shape[0], 0:b.shape[1]].astype(np.float32)
+        m = np.clip((xx - 380) / 50, 0, 1) * np.clip((1990 - yy) / 60, 0, 1)
+        _cache["bellini-face"] = b * m[..., None]
+    return _cache["bellini-face"]
+
+
+def s4(f):
+    """Mehmed II by Gentile Bellini (1480): the face that closes in and turns under NEVER LIE."""
+    m = place(1.35, (600, 1075), (1330, 420))
+    for k in range(46, min(f, 64) + 1):
+        m = S4_DELTAS.get(k, np.eye(3)) @ m
+    x = grade(warp(bellini(), m), sat=0.5, warm=0.05, contrast=1.2)
+    return x * LEFT_DARK
+
+
+def s4_flicker():
+    m = place(1.8, (600, 1075), (1150, 470))
+    return grade(warp(bellini(), m), sat=0.7, warm=0.12, contrast=1.15, lift=0.08)
+
+
+S9_DELTAS = {135: sim(1.0039, 0.10, -0.4, -2.2), 136: sim(1.0168, 0.31, -2.4, -8.4), 138: sim(1.0171, 0.31, -2.4, -8.6)}
+
+
+def s9(f):
+    m = place(1.5, (600, 1075), (1300, 470))
+    for k in range(134, min(f, 163) + 1):
+        m = S9_DELTAS.get(k, sim(1.0005, 0, -0.2, -0.3)) @ m
+    x = grade(warp(bellini(), m), sat=0.5, warm=0.05, contrast=1.2)
+    return x * LEFT_DARK
+
+
+def s5():
+    """A fallen defender, arm thrown out, in Benjamin-Constant's foreground: grey, still, in smoke."""
+    x = grade(warp(art("bc-1920"), place(2.6, (1540, 1900), (960, 540))), sat=0.25, warm=0.04, contrast=1.15)
+    return np.clip(x * 0.9 + 0.15 * SMOKE_B[..., None], 0, 1)
+
+
+def s6():
+    """The breach: an engraving of the storming of the walls."""
+    return grade(warp(art("fall-comma"), place(1.0, (960, 1240), (960, 540))), sat=1.0, warm=0.08, contrast=1.05, lift=-0.08)
+
+
+def helmet(f, f0, n_frames, total):
+    s = total ** (1 / n_frames)
+    m = place(3.2, (725, 835), (1100, 430))
+    for _ in range(max(0, f - f0)):
+        m = sim(s, 0, -1.2, -0.3) @ m  # one steady speed: the reference's eased push, made linear
+    return grade(warp(art("bc-1920"), m), sat=0.5, warm=0.08, contrast=1.3, lift=-0.16) * 0.6  # dark, as the reference's helmet
+
+
+def face_d():
+    return grade(warp(art("mehmed-double"), place(2.4, (1220, 490), (960, 470))), sat=0.6, warm=0.1, contrast=1.1, lift=0.05)
+
+
+def figure_f():
+    return grade(warp(art("theophilos-1929"), place(1.6, (900, 700), (960, 540))), sat=0.6, warm=0.08, contrast=1.05)
+
+
+def s8(f):
+    """Zonaro's Conquest of Constantinople: the reference's push in, at one steady speed."""
+    m = place(1.45, (985, 520), (960, 540))
+    for _ in range(max(0, min(f, 129) - 117)):
+        m = sim(1.00557, 0, -5.27, -2.97) @ m
+    return grade(warp(art("zonaro-conquest"), m), sat=0.75, warm=0.04, contrast=1.1)
+
+
+# eye strips: the window the reference uses, and what each shows (source rect in the 1920 px file)
+STRIP = (632, 404, 1288, 676)
+EYES = [
+    ("bellini", (470, 1010, 900, 1190), 1.0),
+    ("mehmed-double", (360, 420, 640, 537), 1.0),
+    ("mehmed-double", (1110, 420, 1460, 566), 1.0),
+    ("mehmed-veronese", (800, 880, 1250, 1068), 1.0),
+    ("isidore", (650, 500, 1050, 667), 1.0),
+    ("bc-1920", (1720, 1555, 1920, 1638), 1.0),
+    ("bc-1920", (650, 805, 800, 868), 1.0),
+    ("mehmed-demus", (640, 600, 1060, 775), 1.9),  # the washed strip before the white frame
+]
+
+
+def crop_to(name, rect, size):
+    x0, y0, x1, y1 = rect
+    c = art(name)[y0:y1, x0:x1]
+    return cv2.resize(c, size, interpolation=cv2.INTER_CUBIC)
+
+
+def strip_frame(k):
+    name, rect, gain = EYES[k]
+    x = np.zeros((H, W, 3), np.float32)
+    sx0, sy0, sx1, sy1 = STRIP
+    c = grade(crop_to(name, rect, (sx1 - sx0, sy1 - sy0)), sat=0.55, warm=0.05, contrast=1.15)
+    if gain > 1:
+        c = np.clip(c * 0.45 + 0.55, 0, 1)
+    x[sy0:sy1, sx0:sx1] = c
+    return x
+
+
+def inset(x, which):
+    """The band of black-and-white eyes over the face (Isidore of Kiev, inside the walls in 1453), and its blur below."""
+    if which == 4:
+        box, src = (756, 84, 1372, 264), (620, 520, 1080, 654)
+    else:
+        box, src = (893, 83, 1448, 266), (630, 505, 1070, 650)
+    x0, y0, x1, y1 = box
+    c = crop_to("isidore", src, (x1 - x0, y1 - y0))
+    c = grade(c, sat=0.0, warm=0.0, contrast=1.35, lift=0.08)
+    x[y0:y1, x0:x1] = c * 0.95 + x[y0:y1, x0:x1] * 0.05
+    b = cv2.GaussianBlur(cv2.resize(c, (440, 105)), (0, 0), 12)
+    x[905:1010, 1060:1500] = mix(x[905:1010, 1060:1500], b, 0.35)
+    return x
+
+
+# ------------------------------------------------------------------ type
+def font(px, weight=250):
+    f = ImageFont.truetype(FONT_PATH, px)
+    f.set_variation_by_axes([min(40, max(9, px / 2)), weight])
+    return f
+
+
+WORDS = {  # word: (x, y top, cap height in px), as measured on the reference
+    "THE": (816, 480, 34), "EYES": (855, 516, 80),
+    "NEVER": (276, 418, 46), "LIE": (469, 478, 22),
+    "THAT": (153, 382, 60), "SCAR": (327, 509, 34), "ON": (251, 609, 58), "YOUR": (444, 618, 24),
+    "READ ABOUT IT": (153, 382, 60), "IN": (327, 509, 34), "PURIFY": (251, 609, 58), "purifyapp.net": (255, 712, 26),
+}
+
+
+def type_layer(words, track=0.18, extra_track=0.0, alpha=1.0, displace=False):
+    lay = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(lay)
+    for w in words:
+        x, y, cap = WORDS[w]
+        f = font(int(cap / 0.70))
+        top = f.getbbox("H")[1]
+        cx = x
+        for ch in w:
+            d.text((cx, y - top), ch, font=f, fill=255)
+            cx += f.getlength(ch) + f.size * (track + extra_track)
+    a = np.asarray(lay).astype(np.float32) / 255
+    if displace:  # the reference's glitch out: bands of the type slide sideways
+        for y0 in range(0, H, 14):
+            if RNG.random() < 0.5:
+                a[y0:y0 + 14] = np.roll(a[y0:y0 + 14], int(RNG.integers(-40, 40)), axis=1)
+    glow = cv2.GaussianBlur(a, (0, 0), 6) * 0.35
+    return np.clip(a + glow, 0, 1)[..., None] * alpha
+
+
+def put_type(x, words, **kw):
+    t = type_layer(words, **kw)
+    return x * (1 - t) + t
+
+
+def bars(x, box):
+    x0, y0, x1, y1 = box
+    for _ in range(4):
+        h = int(RNG.integers(8, 26))
+        yy = int(RNG.integers(y0, y1 - h))
+        ww = int(RNG.integers(60, x1 - x0))
+        xx = int(RNG.integers(x0, x1 - ww))
+        x[yy:yy + h, xx:xx + ww] = 1.0
+    return x
+
+
+def blocks(x, region):
+    x0, y0, x1, y1 = region
+    for _ in range(18):
+        bw, bh = int(RNG.integers(30, 120)), int(RNG.integers(20, 60))
+        bx, by = int(RNG.integers(x0, x1 - bw)), int(RNG.integers(y0, y1 - bh))
+        dx = int(RNG.integers(-60, 60))
+        sx = min(max(bx + dx, 0), W - bw)
+        x[by:by + bh, bx:bx + bw] = x[by:by + bh, sx:sx + bw]
+    return x
+
+
+# ------------------------------------------------------------------ the frame
+S1_GAIN = {8: .02, 9: .05, 10: .08, 11: .16, 12: .25, 13: .32, 14: .42, 15: .58, 16: .59, 17: .69, 18: .82, 19: .83,
+           20: .95, 21: 1.0, 22: .96, 23: 1.0, 24: 1.25, 25: .7}
+
+
+def frame(f):
+    black = np.zeros((H, W, 3), np.float32)
+    if f <= 7:
+        return black
+    if f <= 25:  # the painting fades in under THE EYES
+        x = s1(f) * S1_GAIN[f] * 0.72  # as dark as the reference's first painting
+        if f == 25:
+            x = blocks(x, (0, 200, 900, 900))
+        x = finish(x)
+        if f == 13:
+            x = put_type(x, ["THE"], alpha=0.8)
+        elif 15 <= f <= 24:
+            x = put_type(x, ["THE", "EYES"], alpha=0.85 if f % 2 else 1.0, displace=(f == 24))
+        return x
+    if f == 26:
+        return black
+    if f in (27, 42):
+        return np.ones((H, W, 3), np.float32)
+    if 28 <= f <= 41:  # the eyes, two frames each
+        k = min((f - 28) // 2, 6) if f < 40 else (6 if f == 40 else 7)
+        return finish(strip_frame(k))
+    if f == 43:
+        return finish(black + 0.12 * SMOKE_A[..., None])
+    if f == 44:
+        return finish(black + 0.55 * SMOKE_A[..., None])
+    if 45 <= f <= 69:  # the face, NEVER LIE, the band of eyes, the flicker
+        if f in (65, 67, 69):
+            return finish(s4_flicker() * 1.25)
+        gain = min(1.0, 0.45 + (f - 45) * 0.08)
+        x = s4(f) * gain
+        if f == 45:
+            x = x + 0.25 * SMOKE_A[..., None]
+        x = inset(x, 4)
+        x = finish(x)
+        if f in (47, 48):
+            return bars(x, (276, 410, 560, 472))
+        words = ["NEVER"] if f == 49 else (["NEVER", "LIE"] if f >= 51 else ["NEVER"])
+        if f == 50:
+            x = put_type(x, ["LIE"], alpha=0.3)
+        return put_type(x, words) if f >= 49 else x
+    if 70 <= f <= 88:  # the fallen man, then the breach
+        a = s5()
+        if f == 70:
+            a = mix(inset(s4(64), 4), a, 0.5)
+        w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
+        return finish(mix(a, s6(), w6) if w6 else a)
+    if 89 <= f <= 102:  # the breach, then the gold-crowned rider (one steady push)
+        h = helmet(f, 95, 8, 1.0083)
+        w7 = {93: .35, 94: .65}.get(f, 1.0 if f >= 95 else 0.0)
+        x = mix(s6(), h, w7) if w7 < 1 else h
+        if f >= 100:
+            x = hblur(x, (f - 99) * 22)
+        return finish(x)
+    if 103 <= f <= 116:  # the smear: Mehmed's face, a rider of Theophilos, into Zonaro
+        hb = helmet(102, 95, 8, 1.0083)
+        d = face_d()
+        if f <= 105:
+            x = mix(hblur(hb, 90), hblur(d, 110), {103: .4, 104: .6, 105: .8}[f])
+        elif f <= 112:
+            k = {106: 120, 107: 90, 108: 60, 109: 40, 110: 25, 111: 30, 112: 45}[f]
+            x = np.clip(hblur(d, k) * 1.12, 0, 1)
+        else:
+            # as the reference: the face holds under a figure laid over it; the battle comes on the next frame
+            fig = figure_f()
+            w, k, g = {113: (.25, 50, 1.0), 114: (.35, 55, 1.0), 115: (.45, 60, .95), 116: (.65, 60, .8)}[f]
+            x = mix(hblur(d, k), hblur(fig, k), w) * g
+        return finish(x)
+    if 117 <= f <= 129:  # Zonaro's Conquest: the steady push, brightening
+        x = s8(f)
+        x = hblur(x, {117: 50, 118: 35, 119: 20, 120: 10}.get(f, 0))
+        x = np.clip(x * (0.8 + (f - 117) * 0.04), 0, 1)
+        if f >= 128:
+            x = cv2.GaussianBlur(x, (0, 0), 1.5 * (f - 127))
+        return finish(x)
+    if f == 130:
+        x = s8(129)
+        lum = x @ np.float32([0.2126, 0.7152, 0.0722])
+        x = np.clip(lum[..., None] * 0.55 + 0.22, 0, 1).repeat(3, 2)
+        return put_type(finish(x), ["THAT"], extra_track=0.35, alpha=0.85)
+    if f in (131, 132):  # the burn, then the white flash, into the face
+        base = inset(s9(133), 9)
+        edge = np.clip(RAD * 1.5, 0, 1) ** 2.0
+        if f == 131:
+            col = np.float32([1.0, 0.68, 0.38])
+            x = base * (1 - edge[..., None] * 0.85) + col * edge[..., None] * 0.85
+        else:
+            x = base * (1 - np.clip(edge * 2.2, 0, 1)[..., None]) + np.clip(edge * 2.2, 0, 1)[..., None]
+        return put_type(finish(x), ["THAT"])
+    if 133 <= f <= 169:  # the face again; THAT SCAR ON YOUR, word by word; flicker out into the fallen man
+        x = inset(s9(f), 9)
+        if f >= 163:
+            x = x * {163: .75, 164: .6}.get(f, 0.55)
+        if f >= 165:
+            x = mix(x, s5(), {165: .1, 166: .25, 167: .45, 168: .65, 169: .85}[f])
+        x = finish(x)
+        words = ["THAT"] + (["SCAR"] if f >= 138 else []) + (["ON"] if f >= 143 else []) + (["YOUR"] if f >= 151 else [])
+        if f >= 164 and f not in (165, 167):
+            return x
+        return put_type(x, words, alpha=0.8 if f >= 165 else 1.0)
+    if 170 <= f <= 191:  # the fallen man, the breach
+        w = {182: .25, 183: .5, 184: .7, 185: .85}.get(f, 1.0 if f >= 186 else 0.0)
+        x = mix(s5(), s6(), w) if 0 < w < 1 else (s6() if w >= 1 else s5())
+        if f >= 190:
+            x = mix(s6(), helmet(192, 192, 13, 1.0138), {190: .35, 191: .65}[f])
+        return finish(x)
+    if 192 <= f <= 205:  # the rider again, fading to black
+        g = {199: .95, 200: .85, 201: .75, 202: .6, 203: .42, 204: .23, 205: .07}.get(f, 1.0)
+        return finish(helmet(f, 192, 13, 1.0138) * g)
+    # the line about Purify, in the reference's own type, on its black
+    x = finish(black)
+    if f == 206:
+        return bars(x, (153, 376, 900, 446))
+    words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
+    return put_type(x, words)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    if "--frames" in sys.argv:
+        for f in (20, 30, 44, 52, 60, 65, 75, 90, 100, 108, 115, 124, 130, 131, 132, 140, 160, 175, 196, 215, 235):
+            Image.fromarray((frame(f) * 255).astype(np.uint8)).save(os.path.join(OUT, f"check-f{f:03d}.png"))
+        print("check frames in", OUT)
+        return
+    master = os.path.join(OUT, "edit-6-the-eyes.mp4")
+    dur = N / FPS
+    enc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+         "-i", "-", "-i", REF, "-map", "0:v", "-map", "1:a",
+         "-af", f"afade=t=out:st=14.77:d=0.25,apad=whole_dur={dur:.3f}",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
+         "-c:a", "aac", "-b:a", "256k", "-t", f"{dur:.3f}", "-movflags", "+faststart", master],
+        stdin=subprocess.PIPE)
+    for f in range(N):
+        enc.stdin.write((frame(f) * 255).astype(np.uint8).tobytes())
+    enc.stdin.close()
+    enc.wait()
+    print(master)
+
+
+if __name__ == "__main__":
+    with open(os.path.join(HERE, "art.json")) as fh:
+        json.load(fh)  # the sources are recorded before anything renders
+    main()

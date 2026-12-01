@@ -1,0 +1,58 @@
+# Promo edit 6, "The eyes": the record
+
+Made 2026-12-01 (about 22:45 to 23:50 UTC) in session_01VuYTwcFn3njx1g1smBg3yj, after edits 4 and 5.
+
+## His words (verbatim, 2026-12-01)
+
+"copy this edit 1:1 ensure ITS 1:1. effects, transition, etc. the theme here is the fall of Constantinople. use art that depics the fall. and at the end pug it in that you can read about it in purify", with the link tiktok.com/t/ZPNCYFpft/.
+
+## The reference, measured
+
+@v.f.x.007, "|| The Eyes Chico ||" (tiktok.com/@v.f.x.007/video/7714232767038426399), 15.0 s, 1920x1080 at 15 fps, 225 frames. Its sound is a voice ("The eyes, chico, they never lie", then "The gods favor you... wealth, power, conquest, all you desire. The wealth is yours!") over music. Read frame by frame (all 225 in one sheet), with the motion between every pair of frames measured (ORB features and a similarity fit) and its words, flashes and boxes measured on the full frames:
+
+- f0 to f7 black. f8 to f25 a painting of two fallen faces fades in while it draws back and slides (0.62% smaller and 6.6 px right, 3.2 px down each frame, at one speed); "THE / EYES" shimmers on it from f13 and f15, glitches sideways at f24 and the picture breaks into blocks at f25. f26 black, f27 white.
+- f28 to f41: eyes in a 656x272 window at the centre, a new pair every two frames, the last washed out. f42 white. f43 and f44 smoke clears.
+- f45 to f69: a face in darkness on the right, falling to black on the left, closes in and turns at one speed from f50 (1.75% larger and 0.47 degrees a frame); a band of black-and-white eyes above it (756 to 1372, 84 to 264) and a blurred copy below; "NEVER" arrives at f49 after two frames of white bars, "LIE" at f51. f65, f67 and f69 flicker to a warmer, closer cut of the face, without the words.
+- f70 to f102: dissolves through a fallen figure (still, grey, in smoke), a battle under arches (still), a gold-helmeted warrior (a slow push that eases, about 1%), whose picture starts to smear sideways.
+- f103 to f116: a face in a sideways smear, with a figure laid over it; f117 a red battle, blurred, sharpening, with a push of about 7% that eases in and out, brightening to f129.
+- f130 the battle greys under "T H A T"; f131 an orange burn; f132 a white radial flash; f133 to f163 the face again under "THAT", with two hard steps closer at f136 and f138, and "SCAR" (f138), "ON" (f143) and "YOUR" (f151) arriving word by word; the words flicker out over f164 to f168 as it dissolves to the fallen figure.
+- f170 to f205: the fallen figure, the battle, the helmet again (the same slow push), fading to black by f205; black to f224.
+
+## Ours
+
+1920x1080 at 15 fps, 16.53 s (248 frames), H.264 with the reference's own sound (AAC; its last quarter second faded, then silence). Every effect sits on the reference's own frame numbers (`edit.py`); the pictures are art of the Fall and of its people (`art.json`):
+
+- The fallen faces: the dead woman in Benjamin-Constant's "The Entry of Mahomet II into Constantinople" (1876).
+- The eyes: Bellini's Mehmed II (1480); both sitters of the double portrait of Mehmed; the Veronese-workshop Mehmed; Cardinal Isidore of Kiev (inside the walls in 1453); an old defender dead and Mehmed crowned, both from Benjamin-Constant; the 1481 portrait medal of Mehmed, washed out.
+- The face under NEVER LIE and THAT SCAR ON YOUR: Bellini's Mehmed II, the painted column and parapet of his arch taken to black (cropped, not redrawn) so he stands in darkness as the reference's face does. The band above: Isidore's eyes in black and white, the Christian side watching the conqueror.
+- The fallen figure: a defender with his arm thrown out, from Benjamin-Constant. The battle under arches: an engraving of the storming of the breach. The gold helmet: Mehmed's crowned turban in Benjamin-Constant. The smear: the double portrait's Mehmed, under a rider of Theophilos's "Constantine Palaeologus" (1929). The red battle: Zonaro's "Conquest of Constantinople" (1903).
+- The words are the reference's own ("THE EYES", "NEVER LIE", "THAT SCAR ON YOUR"), at its sizes and places, in DM Sans Light with its wide tracking.
+- The end: where the reference shows black from 13.67 s, ours brings "READ ABOUT IT / IN / PURIFY" in the same type, word by word, after the same two frames of white bars "NEVER" arrived on, then "purifyapp.net", held 1.5 s past the reference's last frame so it can be read. True: Purify's page "The Fall of Constantinople" is live (`https://purifyapp.net/history/fall-of-constantinople` answered 200, 2026-12-01; `data/history/fall-of-constantinople.json`).
+
+Measured on the master: white frames at 1.80, 2.80 and 8.80 s, the reference's own; hard cuts at 1.80, 2.87 and 8.87 s as in the reference, and the switch into the red battle at 7.80 s, where the reference switches under its blur.
+
+## Where ours is not the reference's, and why
+
+- Its two eased pushes (the helmets, about 1%; the red battle, about 7% over 0.8 s, quick in the middle and slow at each end) run at one steady speed with the same start, end and length: his rule, "no zoom that lands" (CLAUDE.md, "No bounce"). At these sizes the difference is hard to see.
+- The type is DM Sans Light, not the reference's thin display face (his rule: designs are in the app's sans).
+- 1.5 s longer, for the Purify line he asked for.
+- Horizontal, as the reference is, because he asked for 1:1; his phone-first rule would make it vertical, and a vertical cut is a short change if he wants one.
+- The faces are portraits of the Fall's people, not scenes of the Fall: the battle paintings' faces are 40 to 100 px across at the size that could be fetched, too small for the reference's close-ups. Bellini painted Mehmed in Constantinople in 1480.
+
+## Sources tried and not used
+
+- Wikimedia's original-file host answered 429 (Retry-After: 600) to this shared address; it was waited out once and asked again, refused again, and not worked around. Its standard 1920 px thumbnails were fetched instead, a few seconds apart. One label on Wikipedia was wrong: "The greatest of the Constantines... (Constantine) XII" is a 1913 photograph of King Constantine I of Greece, not the last emperor; it was not used.
+- The Moldovita fresco shows the siege of 626 and was left out. Theophilos's faces and Zonaro's gate are too small for close crops.
+
+## The rules, checked
+
+No bounce (the test's patterns read `edit.py` and pass); no rays; no sparkle; no em dash (none on screen or in these files). Edits need not be public domain (his rule); every picture here is old art in any case. Photosensitivity as the reference: three white frames, at least a second apart, and one flicker of the face over 0.33 s.
+
+## Caption, if he wants one (the reference's own grammar)
+
+|| The Eyes Chico || the fall of Constantinople, 29 May 1453 ☦️ #history #byzantium #constantinople #orthodox #purifyapp
+
+## Files and cost
+
+- Master: `.promo/edit-6/out/edit-6-the-eyes.mp4`; the copy sent: `.promo/edit-6/out/send/` (CRF 22). Pictures: `.promo/edit-6/art/`. All outside git.
+- No credits: no generated picture or film. Four local renders of the master.
