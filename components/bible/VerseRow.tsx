@@ -691,7 +691,12 @@ export function VerseRow({
  rows.push({
  key: "commentary",
  label: t("bible.openCommentary"),
- onSelect: () => openFathers(verse.n, () => (onOpenCommentary ? onOpenCommentary() : (window.location.hash = railAnchor(verse.n)))),
+ onSelect: () => {
+ // The window goes first, as for Compare, Gather and the journal, and as beside the World English Bible:
+ // on a computer it stood over the page while the rail went to the verse behind it (2026-12-01).
+ setShowTools(false);
+ openFathers(verse.n, () => (onOpenCommentary ? onOpenCommentary() : (window.location.hash = railAnchor(verse.n))));
+ },
  // The rail where it stands beside the text (a computer), the sheet elsewhere: the sheet is not drawn on a
  // computer, where this row opened nothing (2.0, lib/bible/fathersOpen.ts).
  });

@@ -39,6 +39,8 @@ import {
 } from "../showOpened";
 // The catch-up in a move of its own (Gate 2, 2026-11-14), read off the module so the tests before it stand without it.
 import * as opened from "../showOpened";
+// The Bible page's controls that step away for reading (his walk, 2026-12-01: the last describe).
+import { AWAY_AFTER_PX, TOP_PX, watchScrollAway } from "../scrollAway";
 
 /** What the two modules above answer. A phone: the page's bar ends 112px down, the tab bar begins at 806. */
 let motionOff = false;
@@ -838,5 +840,61 @@ describe("replies that land in a move of their own: the page goes with them in i
     post.arrive(289);
     expect(opened.catchUpOpened(post.part as unknown as Element)).toBe(false);
     expect(b.moved()).toBe(0);
+  });
+});
+
+// The page's follow is the page's own move (his walk, 2026-12-01, James 1's
+// About this book on a phone: "opening this was a little buggy"). The tap
+// that opened it is a hand on the glass, and the glide, inside a moment of
+// it, read as the reader reading on: the Bible page's round buttons and pill
+// stepped away in the middle of it (lib/ui/scrollAway.ts), the room kept for
+// them at the top went with them, and the page, still following, moved a
+// second time. Here the watcher itself listens as the follow moves the page.
+describe("the page's follow is its own move: the controls that step away for reading stay", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** A finger opens the book's second chapter, drawn at once, and the page follows it; the window says each scroll. */
+  function tapAndFollow(b: ReturnType<typeof stubBrowser>) {
+    vi.stubGlobal("requestAnimationFrame", (fn: () => void) => b.win.requestAnimationFrame(fn));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    const book = prayerBook(b);
+    const seen: boolean[] = [];
+    const stop = watchScrollAway((away) => seen.push(away));
+    b.fire("pointerdown");
+    b.fire("touchstart");
+    book.openTo(240);
+    follow(book.page, { head: book.title, whole: book.chapters, tapped: 505 });
+    for (let i = 0; i < 400 && b.waiting(); i += 1) {
+      const y = b.state.scrollY;
+      b.frame();
+      if (b.state.scrollY !== y) b.fire("scroll");
+    }
+    return { seen, stop };
+  }
+
+  it("the page goes 206px for what the tap opened, and the controls do not step away for it", () => {
+    const b = stubBrowser();
+    const { seen, stop } = tapAndFollow(b);
+    stop();
+    // Far enough that the reader's own hand, going as far, would have sent them away.
+    expect(b.moved()).toBeCloseTo(206, 5);
+    expect(b.moved()).toBeGreaterThan(TOP_PX + AWAY_AFTER_PX);
+    expect(seen).toEqual([]);
+  });
+
+  it("and the reader's own scroll after it still sends them away", () => {
+    const b = stubBrowser();
+    const { seen, stop } = tapAndFollow(b);
+    expect(seen).toEqual([]);
+    b.fire("touchstart");
+    for (let k = 0; k < 6; k += 1) {
+      b.state.scrollY += 20;
+      b.fire("scroll");
+      b.frame();
+    }
+    stop();
+    expect(seen).toEqual([true]);
   });
 });

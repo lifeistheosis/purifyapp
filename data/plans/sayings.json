@@ -4564,6 +4564,13 @@
       "citation": "ANF07",
       "from": "data/bible/commentary/revelation/15.json"
     },
+    "254": {
+      "text": "Blessed are they whose sins are covered, who hide the baseness of a reprehensible life before the eyes of the just at the judgment, by the covering of subsequent good works. In the Gospel also, the Lord, under the example of the thief to be guarded against, commands His servants to watch.",
+      "author": "St. Bede",
+      "work": "Explanation of the Apocalypse, Book III",
+      "citation": "Explanation of the Apocalypse (Oxford, Parker, 1878)",
+      "from": "data/bible/commentary/revelation/16.json"
+    },
     "257": {
       "text": "The horse, and He that sits upon him, sets forth our Lord coming to His kingdom with the heavenly army.",
       "author": "St. Victorinus of Pettau",
@@ -4584,6 +4591,13 @@
       "work": "Commentary on the Apocalypse",
       "citation": "ANF07",
       "from": "data/bible/commentary/revelation/21.json"
+    },
+    "260": {
+      "text": "The vision of God is reserved to us as the reward of faith, and Philip understood this to be the chief good, when he said, “Lord, shew us the Father, and it sufficeth us.” For it was diligently to be inculcated, that the saints would see and possess in reality that which they believe while living from faith.",
+      "author": "St. Bede",
+      "work": "Explanation of the Apocalypse, Book III",
+      "citation": "Explanation of the Apocalypse (Oxford, Parker, 1878)",
+      "from": "data/bible/commentary/revelation/22.json"
     }
   },
   "psalter": {

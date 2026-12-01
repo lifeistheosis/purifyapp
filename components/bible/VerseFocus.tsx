@@ -341,6 +341,12 @@ function studyIcon(key: string) {
  * Study, as cards (1.9, with the focus): the verse in its words, then each of
  * what studies it and what the old hold menu held besides, two to a row. A
  * Plus tool wears the one Plus mark and opens the upgrade sheet named for it.
+ *
+ * On a computer too (`desktop`), as the window's Image and colour names open
+ * there: the window came to the computer's Bible with a click on a verse
+ * (2.0), and a sheet without it is hidden from 768px up (components/ui/
+ * Sheet.tsx), so Study did nothing there, and the Fathers' row in it could
+ * not be reached (found on the website, 2026-12-01).
  */
 function StudySheet({
   open,
@@ -358,7 +364,7 @@ function StudySheet({
   onClose: () => void;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={`${reference} · ${edition}`}>
+    <Sheet open={open} onClose={onClose} title={`${reference} · ${edition}`} desktop>
       <p lang="en" dir="ltr" className="font-serif text-body leading-[1.6] text-paper/85">
         {verseText}
       </p>

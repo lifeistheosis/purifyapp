@@ -336,7 +336,10 @@ describe("components/bible/ChapterScreen.tsx", () => {
     // The page's reader, or a Bible the reader downloaded in its place (1.9).
     expect(at(" : reader}")).toBeGreaterThan(at('id="chapter-title"'));
     expect(at(" : reader}")).toBeLessThan(at("<ChapterPager"));
-    expect(screen).toContain("{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} /> : reader}");
+    // With the Fathers beside the World English Bible (2.0, his word of 2026-12-01): the verses they comment on, and whether the rail stands beside.
+    expect(screen).toContain(
+      "{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} fathersVerses={commentaryVerses} railShown={!!railShown} /> : reader}",
+    );
     // The rail as shown: none beside a chapter a downloaded Bible numbers apart (lib/bible/numberedApart.ts).
     expect(at("{railShown}")).toBeGreaterThan(at("<ChapterDiscussions"));
   });

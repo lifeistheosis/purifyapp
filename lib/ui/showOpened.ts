@@ -60,11 +60,22 @@
  * an opening the reader has just asked for is followed: one a page makes on
  * its own moves nothing under their finger.
  *
+ * The page's follow is the page's own move, and says so (notePageMoved,
+ * lib/ui/scrollAway.ts), as every move the page makes by itself does. The
+ * tap that opened the part is a hand on the glass, and the follow's glide,
+ * inside a moment of it, read as the reader reading on: on the Bible's page
+ * the round buttons and the pill stepped away in the middle of it, the room
+ * kept for them at the top went with them, and the page, still following,
+ * moved a second time. His walk, 2026-12-01, James 1's About this book on a
+ * phone: "opening this was a little buggy"; the page glided about 420px,
+ * all but stopped, and set off again for 57px more.
+ *
  * No React here, so it can be tested with a stubbed window.
  */
 
 import { isMovingInPage } from "./inPageMove";
 import { prefersReducedMotion } from "./motion";
+import { notePageMoved } from "./scrollAway";
 import { visibleBand } from "./readingPlace";
 
 /** The room kept between what opened and the bars, top and foot. */
@@ -173,8 +184,11 @@ function bandOf(where: Where): { top: number; bottom: number } {
 function moveBy(where: Where, by: number): void {
   // At once, whatever the scroll behaviour set on it says: the glide is made here, a frame at a time.
   const jump = { top: by, left: 0, behavior: "instant" as ScrollBehavior };
-  if (where.kind === "page") window.scrollBy(jump);
-  else if (where.kind === "box") {
+  if (where.kind === "page") {
+    // The page's own move, never the reader's: the controls that step away for reading stay (see above).
+    notePageMoved();
+    window.scrollBy(jump);
+  } else if (where.kind === "box") {
     if (typeof where.el.scrollBy === "function") where.el.scrollBy(jump);
     else where.el.scrollTop += by;
   }

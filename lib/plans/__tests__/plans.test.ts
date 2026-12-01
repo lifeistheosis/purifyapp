@@ -108,15 +108,18 @@ describe("Acts in 28 days and the New Testament in a year (1.9)", () => {
       else if (sayings.newtestament[day]) expect(sayings.newtestament[day].from).toBe(`data/bible/commentary/${r.book}/${r.chapter}.json`);
     });
     // Every chapter of Acts and the Epistles with commentary has one; Revelation's
-    // only where St Victorinus's words stand without his reading of the beast,
-    // Babylon and the emperors (9, 13, 14 and 17 have none).
+    // only where the Fathers' words stand without their reading of the beast,
+    // Babylon and the emperors (9, 13, 14 and 17 have none). St Bede's notes
+    // (2026-12-01) gave 16, 18 and 22 their first: 16 and 22 have his words,
+    // on the blessing of those who watch and on the vision of God; 18, the
+    // fall of Babylon whole, has none.
     const without = nt.days
       .map(([r], i) => ({ r, has: Boolean(sayings.newtestament[String(i + 1)]) }))
       .filter(({ r, has }) => !has && existsSync(`data/bible/commentary/${r.book}/${r.chapter}.json`))
       .map(({ r }) => `${r.book} ${r.chapter}`);
-    expect(without).toEqual(["revelation 9", "revelation 13", "revelation 14", "revelation 17"]);
+    expect(without).toEqual(["revelation 9", "revelation 13", "revelation 14", "revelation 17", "revelation 18"]);
     expect(Object.keys(sayings.acts).length).toBe(27);
-    expect(Object.keys(sayings.newtestament).length).toBe(236);
+    expect(Object.keys(sayings.newtestament).length).toBe(238);
   });
 });
 

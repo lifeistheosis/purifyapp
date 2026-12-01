@@ -141,9 +141,12 @@ describe("a reading plan's saying of the Fathers", () => {
       expect(COMMENTARY_WORKS[s.at!.work], where).toBeDefined();
     }
     // The rest are from works the library does not hold: St Augustine on the Psalms and on
-    // 1 John, St Victorinus on the Apocalypse (1.9, the New Testament's plan), the Catena Aurea.
+    // 1 John, St Victorinus on the Apocalypse (1.9, the New Testament's plan), the Catena Aurea,
+    // and St Bede on the Apocalypse (2.0, the plan's Revelation 16 and 22).
     for (const { where, s } of all.filter(({ s }) => !s.at))
-      expect(s.work, where).toMatch(/^(?:Expositions on the Book of Psalms|Homilies on the First Epistle of John|Commentary on the Apocalypse|Catena Aurea)/);
+      expect(s.work, where).toMatch(
+        /^(?:Expositions on the Book of Psalms|Homilies on the First Epistle of John|Commentary on the Apocalypse|Catena Aurea|Explanation of the Apocalypse, Book )/,
+      );
   });
 
   it("is shown with the line every quotation in the app has", () => {
