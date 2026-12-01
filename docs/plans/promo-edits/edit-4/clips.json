@@ -1,0 +1,157 @@
+{
+ "what": "The clips promo edit 4 cuts from, downloaded with yt-dlp into .promo/clips/ (outside git). Accounts: @solovki_mon.",
+ "audio": {
+  "from": "https://www.tiktok.com/@tr1mzedits_/video/7714062244555787553",
+  "song": "Ticking, TIN (sped up and bass boosted), as the reference uses it"
+ },
+ "rule": "His word, 2026-12-01: clips from the web, public domain not needed. The risk he accepted (CLAUDE.md, 'Edits need not be public domain'): a post can be taken down or its sound muted.",
+ "clips": [
+  {
+   "name": "bells-before-vigil",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7063920381807070465",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 8.2
+  },
+  {
+   "name": "gates",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7053421747122523393",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 6.67
+  },
+  {
+   "name": "russian-winter",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7044793725456846082",
+   "account": "@solovki_mon",
+   "size": "576x1024",
+   "seconds": 3.83
+  },
+  {
+   "name": "bells-count",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7067118283425615106",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 9.36
+  },
+  {
+   "name": "monks-from-service",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7043802166041054466",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 7.38
+  },
+  {
+   "name": "fire-from-altar",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7056415677464333569",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 12.93
+  },
+  {
+   "name": "monks-service",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7049627508446186754",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 11.73
+  },
+  {
+   "name": "censer-bells-2",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7043818667066313986",
+   "account": "@solovki_mon",
+   "size": "576x1024",
+   "seconds": 19.1
+  },
+  {
+   "name": "procession",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7056673453566479617",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 9.4
+  },
+  {
+   "name": "monks-where-going",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7045981620465077505",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 8.22
+  },
+  {
+   "name": "winter-beauty",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7046783245676973313",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 10.1
+  },
+  {
+   "name": "censer-bells",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7045159648546049281",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 5.25
+  },
+  {
+   "name": "candles-in-hands",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7045982983752535297",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 18.6
+  },
+  {
+   "name": "lights-count",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7045607387549519106",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 19.46
+  },
+  {
+   "name": "vigil-meeting",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7065228974607109378",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 41.42
+  },
+  {
+   "name": "evening-service",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7044804679116573954",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 14.6
+  },
+  {
+   "name": "cross-procession",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7051168069959372033",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 18.37
+  },
+  {
+   "name": "montage",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7055943882495773953",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 37.1
+  },
+  {
+   "name": "domes-crosses",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7070063615709023490",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 11.5
+  },
+  {
+   "name": "candles-count",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7057478366751886593",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 28.57
+  },
+  {
+   "name": "monk-candles-praying",
+   "url": "https://www.tiktok.com/@solovki_mon/video/7051549288962215170",
+   "account": "@solovki_mon",
+   "size": "720x1280",
+   "seconds": 24.17
+  }
+ ]
+}
