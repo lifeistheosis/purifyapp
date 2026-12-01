@@ -47,6 +47,8 @@ export const VENERATED: ReadonlySet<string> = new Set([
   "St. Isidore of Pelusium",
   "St. Epiphanius of Salamis",
   "St. Dionysius of Alexandria",
+  // 2.0, the Fathers' exegesis from the Ante-Nicene volumes (scripts/lib/fathers-fragments.mjs).
+  "St. Hippolytus of Rome",
 ]);
 
 /**

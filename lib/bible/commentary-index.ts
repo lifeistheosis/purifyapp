@@ -11,11 +11,19 @@ export const COMMENTED_BOOKS: ReadonlySet<string> = new Set([
   // Old Testament (selected)
   "genesis",
   "exodus",
+  // St. Hippolytus of Rome's fragments (2.0, ANF 5): Balaam's blessings, the
+  // Proverbs, the Song, Isaiah, Ezekiel's temple, and Daniel with Susanna.
+  "numbers",
   "1-samuel",
   // St. Gregory the Great, the Moralia, which is the commentary on Job for the
   // whole Latin Middle Ages and the only complete English one out of copyright.
   "job",
   "psalms",
+  "proverbs",
+  "song-of-solomon",
+  "isaiah",
+  "ezekiel",
+  "daniel",
   // Gospels + Acts
   "matthew",
   "mark",
