@@ -90,20 +90,32 @@ export function readRef(text, { book = null, chapter = null } = {}) {
   return null;
 }
 
-const verseCounts = new Map();
-/** The verses the app's chapter has, or 0 when it has none. */
-export function versesIn(book, chapter) {
+const chapterVerses = new Map();
+/** The verse numbers the app's chapter holds (not always 1 to n: Daniel iii runs to 97 in 93 verses). */
+function numbersIn(book, chapter) {
   const key = `${book}/${chapter}`;
-  if (!verseCounts.has(key)) {
-    let n = 0;
+  if (!chapterVerses.has(key)) {
+    let set = new Set();
     try {
-      n = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "bible", book, `${chapter}.json`), "utf8")).verses.length;
+      set = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "bible", book, `${chapter}.json`), "utf8")).verses.map((v) => Number(v.n)));
     } catch {
-      n = 0;
+      set = new Set();
     }
-    verseCounts.set(key, n);
+    chapterVerses.set(key, set);
   }
-  return verseCounts.get(key);
+  return chapterVerses.get(key);
+}
+
+/** The app's chapter's last verse number, or 0 when it has none. */
+export function versesIn(book, chapter) {
+  let max = 0;
+  for (const n of numbersIn(book, chapter)) if (n > max) max = n;
+  return max;
+}
+
+/** Whether the app's chapter holds this verse number. */
+export function hasVerse(book, chapter, verse) {
+  return numbersIn(book, chapter).has(verse);
 }
 
 /**
@@ -117,7 +129,7 @@ export function toApp({ book, chapter, verse }) {
   const moved = MAP[book]?.moved?.[`${chapter}:${verse}`];
   if (moved) [c, v] = moved.split(":").map(Number);
   if (!Number.isFinite(c) || !Number.isFinite(v) || v < 1) return null;
-  return v <= versesIn(book, c) ? { book, chapter: c, verse: v } : null;
+  return hasVerse(book, c, v) ? { book, chapter: c, verse: v } : null;
 }
 
 const RULE = /^\s*_{20,}\s*$/;

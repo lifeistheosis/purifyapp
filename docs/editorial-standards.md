@@ -27,6 +27,38 @@ The standing rules this codebase already practices, written down so they are enf
 - **The committed corpus is ingest output plus `scripts/apply-eo-saints-only.mjs` plus `scripts/clean-commentary-footnotes.mjs`, so re-running an ingest is only half the job.** The purge is a separate post-ingest stage and it is easy to forget: a raw re-run of the Catena on Mark restores 410 notes under Pseudo-Jerome, Pseudo-Chrysostom, The Gloss and Origen, and only the purge takes them out again. Note also that Mark is no longer byte-identical after a full re-run even with the purge applied, because the Catena merge re-inserts preserved foreign-source notes before rather than after its own. **So the Mark oracle's live half is the 679 of 679 lemma verification, which is the regression signal for `scripts/lib/`. Byte-identity is not, and has not been since the purge landed.**
 - **Why the cleaner stage disguises itself.** Raw CCEL output carries editorial apparatus that reads as prose: manuscript notes ("Field reads *egelasate* with one or two mss."), stray "O.T." markers, orphaned reference headings. The cleaner strips them, and the shipped data has been through it. This matters because it disguises itself: re-running an untouched ingest today produces files that differ from what is committed, which looks like the source drifting under us and is not. Verified 2026-08-15 on Romans, where the whole difference was five apparatus segments in three notes. Run the cleaner dry after any ingest, read the "containing English" list, then `--apply`, and only then judge whether anything really moved. Apparatus has leaked to production twice already, in `john/21.json` and `psalms/150.json`.
 
+## Translations of 1929 to 1963 (his yes, 2026-12-01)
+
+A translation first published in the United States from 1929 to 1963 had to
+have its copyright renewed in its 28th year; one never renewed is in the
+public domain in the United States. His word of 2026-12-01, asked whether to
+take such translations of the saints' commentaries ("Yes, check each and
+include"), admits them on three conditions:
+
+- **Each book is checked, and the check is written down** beside its ingest
+  and in `lib/bible/__tests__/commentaryLicensing.test.ts`: a US first
+  publication; no renewal in the Copyright Office's records (the Stanford
+  Copyright Renewal Database, searched by title, by translator and by
+  publisher); and, where there is one, the publisher's or HathiTrust's own
+  word (HathiTrust's "pdus" marks a book its reviewers found public domain in
+  the US).
+- **A book that was renewed stays out.** The Fathers of the Church series
+  renewed its volumes of 1947 to 1955 (St Peter Chrysologus's sermons of 1953,
+  renewed 1981), so each of its later volumes is checked on its own.
+- **The risk he accepted** is named here: such a translation is public domain
+  in the United States, not everywhere, and its publisher may still sell it
+  and ask for it to be taken down. Translations from before 1929 carry no such
+  risk and are always preferred where one exists.
+
+Taken so far: St. Jerome's Commentary on Daniel, tr. Gleason L. Archer (Baker,
+1958; no renewal, and the publisher's own word that it is public domain).
+Found public domain but not yet readable here: St. Basil's Exegetic Homilies
+(FOTC 46, 1963; HathiTrust "pdus"), whose text HathiTrust serves only to a
+browser. Not renewed on the record, text not yet open: St. Ambrose's
+Hexameron, Paradise and Cain and Abel (FOTC 42, 1961), St. Augustine's Sermons
+on the Liturgical Seasons (FOTC 38, 1959), St. Gregory of Nyssa's The Lord's
+Prayer and The Beatitudes (ACW 18, 1954).
+
 ## The coverage ceiling, and why it is not 100%
 
 Run `node scripts/audit-corpus-coverage.mjs` for the current number. What follows

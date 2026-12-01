@@ -37,6 +37,17 @@
 //            citing it as "LFC 48" would be an invented number. Public domain
 //            twice over, by the 1859 imprint and by Payne Smith's death in 1895.
 //
+//   Jerome's Commentary on Daniel (Baker, Archer, 1958)
+//            St. Jerome on Daniel, tr. Gleason L. Archer (Grand Rapids: Baker
+//            Book House, 1958). Public domain in the United States: a 1958
+//            book needed its copyright renewed in 1986 and none is recorded
+//            (Stanford Copyright Renewal Database, by title and translator,
+//            2026-12-01), and the publisher's permissions coordinator wrote
+//            to its transcriber that "The text of this book is in the public
+//            domain" (tertullian.org). Admitted at his yes of 2026-12-01 to
+//            translations of 1929 to 1963 never renewed, each checked
+//            (docs/editorial-standards.md, "Translations of 1929 to 1963").
+//
 // NOT public domain:
 //   FOTC #   Fathers of the Church, CUA Press, ongoing
 //   ACW #    Ancient Christian Writers, Paulist/Newman, ongoing
@@ -64,7 +75,7 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, "data/bible/commentary");
 
 const PUBLIC_DOMAIN =
-  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 184[235]\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\))/;
+  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 184[235]\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\)|Jerome's Commentary on Daniel \(Baker, Archer, 1958\))/;
 
 /**
  * Notes still citing a non-public-domain series, pending editorial review.
