@@ -51,6 +51,7 @@ export const VENERATED: ReadonlySet<string> = new Set([
   "St. Hippolytus of Rome",
   "St. Gregory the Wonderworker",
   "St. Justin Martyr",
+  "St. Methodius of Olympus",
 ]);
 
 /**
