@@ -94,6 +94,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - 2026-12-01, evening, at his "Yes, push now": the Fathers beside the World English Bible (its verses red where they comment, the sheet on a phone, the rail on a computer), and the verse window's Fathers row leading to the rail on a computer, in the KJV too (`74b72133`). The way back is `47ffeb81`. No migration; the notes files it reads were already served, and no route the apps call changed (`scripts/apps-compat.mjs`).
 
+- 2026-12-01, night, at his "Yes, push now": About this book opening in one glide on a phone (his report with two pictures of James 1), Study opening on a computer with the Fathers' row closing the verse's window, and St Bede's words on Revelation 16 and 22 in the New Testament plan (`ca6d20c3`). The way back is `dfaee538`. No migration; no route the apps call changed (`scripts/apps-compat.mjs`).
+
 ## For the 2.0 merge
 
 - Done in `fc83f475`: main merged into 2.0, and 2.0 pushed to main as `a43e26d4`. Main and the branch are one line again; a mobile batch is cut from the branch as before.
