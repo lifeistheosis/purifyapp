@@ -272,12 +272,15 @@ export function MobileCommentarySheet({
   bookName,
   chapter,
   verse,
+  heading = null,
   commentary,
   onClose,
 }: {
   bookName: string;
   chapter: number;
   verse: number | null;
+  /** The verse as the reader tapped it, where that is not the app's number: the World English Bible's (2.0). */
+  heading?: string | null;
   commentary: ChapterCommentary;
   onClose: () => void;
 }) {
@@ -295,6 +298,8 @@ export function MobileCommentarySheet({
   const [lastVerse, setLastVerse] = useState<number | null>(verse);
   if (verse !== null && verse !== lastVerse) setLastVerse(verse);
   const shownVerse = verse ?? lastVerse;
+  const [lastHeading, setLastHeading] = useState<string | null>(heading);
+  if (verse !== null && heading !== lastHeading) setLastHeading(heading);
 
   // Lock body scroll while open, and flag the global overlay so other
   // floating UI (the PWA install banner) steps aside.
@@ -363,7 +368,7 @@ export function MobileCommentarySheet({
                 {t("bible.patristicCommentary")}
               </p>
               <p id={titleId} className="mt-0.5 truncate font-serif text-body text-paper">
-                {bookName} {chapter}:{shownVerse}
+                {lastHeading ?? `${bookName} ${chapter}:${shownVerse}`}
                 {notes.length > 0 ? (
                   <span className="ms-2 rounded-full bg-paper/10 px-1.5 py-0.5 align-middle font-sans text-eyebrow font-semibold tabular-nums text-paper/55">
                     {notes.length}

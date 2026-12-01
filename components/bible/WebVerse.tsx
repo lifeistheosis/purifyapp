@@ -21,7 +21,7 @@ import { appChaptersOf, webWordParts } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
 import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
 
-import { MarkedWords, type VerseLook } from "./DownloadedVerse";
+import { MarkedWords, VerseLabel, type FathersMark, type VerseLook } from "./DownloadedVerse";
 import { GreekLine } from "./GreekLine";
 import { WordPopover } from "./WordPopover";
 
@@ -104,6 +104,7 @@ export function WebVerse({
   look,
   wordsOpenGreek = true,
   greekOpenerRef,
+  mark: fathersMark = null,
 }: {
   label: number | string;
   words: string;
@@ -116,6 +117,8 @@ export function WebVerse({
   wordsOpenGreek?: boolean;
   /** Filled with the way to open the Greek of the verse's nth word, for the window's card (2.0). */
   greekOpenerRef?: MutableRefObject<((word: number) => boolean) | null>;
+  /** The Fathers' mark on the verse's number, where they comment on the app's verse it stands for (2.0). */
+  mark?: FathersMark | null;
 }) {
   const [hover, setHover] = useState<WordHover>(null);
   const [open, setOpen] = useState<{ index: number; rect: DOMRect; english?: string } | null>(null);
@@ -149,9 +152,7 @@ export function WebVerse({
     };
   });
 
-  const number = label !== "" ? (
-    <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
-  ) : null;
+  const number = label !== "" ? <VerseLabel label={label} mark={fathersMark} /> : null;
 
   // The verse's highlight, worn as the default Bible's words wear it.
   const highlight = look?.verseColor ?? null;
@@ -166,7 +167,7 @@ export function WebVerse({
 
   if (!hasGreek) {
     return look ? (
-      <MarkedWords label={label} words={words} look={look} />
+      <MarkedWords label={label} words={words} look={look} mark={fathersMark} />
     ) : (
       <p data-verse-words="" className="indent-0 min-w-0">
         {number}

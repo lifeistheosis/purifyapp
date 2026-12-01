@@ -110,6 +110,7 @@ export function ChapterScreen({
   introFacts = null,
   introSources = [],
   hasChapterCommentary,
+  commentaryVerses = [],
   namedWhole,
   namedInner,
   topBar,
@@ -142,6 +143,8 @@ export function ChapterScreen({
   /** The quotations in "About this book", numbered where they stand, each with its line (1.8). */
   introSources?: ListedSource[];
   hasChapterCommentary: boolean;
+  /** The verses the Fathers comment on, for a downloaded Bible that carries them (2.0, the World English Bible). */
+  commentaryVerses?: number[];
   /** The name the Church knows the whole chapter by, if it has one. */
   namedWhole: NamedPassageId | null;
   /** Named passages that begin partway through the chapter. */
@@ -449,7 +452,7 @@ export function ChapterScreen({
                     (community, #purify-suggestions: "How am I able to read his
                     commentary?"). This names the affordance, as one plain line: it was a
                     red-tinted box until 1.7. */}
-                {hasChapterCommentary && !usingLicensed && !downloaded && (
+                {hasChapterCommentary && !usingLicensed && (!downloaded || downloaded.bible.id === "en-web") && (
                   <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70">
                     <span className="font-semibold text-paper"><T k="bible.readWithFathers" /></span>{" "}
                     <T k="bible.commentaryHint1" />{" "}
@@ -471,7 +474,8 @@ export function ChapterScreen({
                   </p>
                 ) : null}
 
-                {downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} /> : reader}
+                {/* The Fathers beside the World English Bible: the verses they comment on, and whether the rail is beside it (2.0). */}
+                {downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} fathersVerses={commentaryVerses} railShown={!!railShown} /> : reader}
 
                 {/* When this chapter is today's step of a reader's first week (2.0, off for readers), the
                     day is kept once its last verse has stood on the screen a moment (the owner's yes of

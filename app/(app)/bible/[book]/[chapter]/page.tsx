@@ -161,6 +161,8 @@ export default async function BibleChapterPage({
    introFacts={introFacts}
    introSources={introSources}
    hasChapterCommentary={hasChapterCommentary}
+   // The verses the Fathers comment on, for the World English Bible's marks (2.0).
+   commentaryVerses={commentaryVerses}
    namedWhole={passageForChapter(book, chapterNum)}
    namedInner={NAMED_PASSAGES.filter((p) => p.book === book && p.chapter === chapterNum && p.verse).map((p) => ({
     id: p.id,

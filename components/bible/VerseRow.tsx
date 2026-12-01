@@ -53,6 +53,7 @@ import {
 } from "@/lib/bible/verseGesture";
 import { lastPageScrollAt, watchPageScroll } from "@/lib/ui/pageScroll";
 import { openVerseNote } from "@/lib/journal/openVerseNote";
+import { openFathers, railAnchor } from "@/lib/bible/fathersOpen";
 
 /**
  * The mobile commentary marker is a superscript verse number plus a 5px dot,
@@ -690,10 +691,9 @@ export function VerseRow({
  rows.push({
  key: "commentary",
  label: t("bible.openCommentary"),
- onSelect: () => {
- if (onOpenCommentary) onOpenCommentary();
- else window.location.hash = `rail-v${verse.n}`;
- },
+ onSelect: () => openFathers(verse.n, () => (onOpenCommentary ? onOpenCommentary() : (window.location.hash = railAnchor(verse.n)))),
+ // The rail where it stands beside the text (a computer), the sheet elsewhere: the sheet is not drawn on a
+ // computer, where this row opened nothing (2.0, lib/bible/fathersOpen.ts).
  });
  }
  rows.push({
@@ -1199,12 +1199,8 @@ export function VerseRow({
  groups.push([
  {
  label: t("bible.openCommentary"),
- onClick: () => {
- // Mobile wires the bottom sheet; the #rail anchor only
- // exists in the desktop study rail.
- if (onOpenCommentary) onOpenCommentary();
- else window.location.hash = `rail-v${verse.n}`;
- },
+ onClick: () => openFathers(verse.n, () => (onOpenCommentary ? onOpenCommentary() : (window.location.hash = railAnchor(verse.n)))),
+ // The rail on a computer, the sheet on a phone (lib/bible/fathersOpen.ts).
  },
  ]);
  }

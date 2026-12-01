@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { fathersCanOpen, fathersVerseOf, openFathers, railAnchor } from "@/lib/bible/fathersOpen";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import { appVerseOf, loadCompareMap, type CompareMap } from "@/lib/bible/compare";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
@@ -13,6 +14,7 @@ import { highlightVars } from "@/lib/bible/highlightPalette";
 import { isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
 import { useBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/cn";
+import { textDir } from "@/lib/i18n/textDir";
 import { openVerseNote } from "@/lib/journal/openVerseNote";
 import { keepText, verseKey } from "@/lib/remember/schedule";
 import { shareLink } from "@/lib/site";
@@ -30,6 +32,21 @@ const MOUSE_DRAG_PX = 4;
 
 /** How the verse wears its marks: the whole verse's colour, and the words marked with theirs. */
 export type VerseLook = { verseColor: string | null; words: ReadonlySet<number>; wordColor: string | null };
+
+/**
+ * The Fathers on the page's chapter, for a Bible that carries them (2.0, the
+ * World English Bible; his word of 2026-12-01: "make the commentaries be
+ * attached to WEB also not just KJV"): the app's verses they comment on, whether
+ * the rail stands beside the page, and how to open them on one verse.
+ */
+export type FathersOnPage = {
+  verses: ReadonlySet<number>;
+  rail: boolean;
+  open: (appVerse: number, heading: string) => void;
+};
+
+/** A verse's mark where the Fathers comment on the app's verse it stands for. */
+export type FathersMark = { verse: number; rail: boolean; open: () => void };
 
 const gestureTime = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -70,6 +87,7 @@ export function DownloadedVerse({
   words,
   children,
   greek = false,
+  fathers = null,
   onQuickHighlight,
 }: {
   bible: DownloadableBible;
@@ -81,10 +99,12 @@ export function DownloadedVerse({
   chapter: number;
   verse: number | "";
   words: string;
-  /** The verse as the page draws it, given how it wears its marks and the way its Greek is opened. */
-  children: (look: VerseLook, greekOpenerRef: MutableRefObject<((word: number) => boolean) | null>) => ReactNode;
+  /** The verse as the page draws it, given how it wears its marks, the way its Greek is opened, and its Fathers' mark. */
+  children: (look: VerseLook, greekOpenerRef: MutableRefObject<((word: number) => boolean) | null>, fathersMark: FathersMark | null) => ReactNode;
   /** The Greek stands beside it (the World English Bible): a word of the window's card opens its Greek. */
   greek?: boolean;
+  /** The Fathers on the page's chapter, where this Bible carries them (the World English Bible). */
+  fathers?: FathersOnPage | null;
   /** A double click's highlight, offered back for a moment (the chapter's Undo bar). */
   onQuickHighlight?: (entry: UndoEntry) => void;
 }) {
@@ -132,6 +152,11 @@ export function DownloadedVerse({
   );
 
   const reference = verse === "" ? `${bookName} ${chapter}` : `${bookName} ${chapter}:${verse}`;
+  // The Fathers on the app's verse this one stands for, through the same map
+  // as its highlight and note: marked, and opened, as the app's verse is.
+  const fathersAt = fathers ? fathersVerseOf(target, pageChapter, fathers.verses) : null;
+  const fathersMark: FathersMark | null =
+    fathers && fathersAt !== null ? { verse: fathersAt, rail: fathers.rail, open: () => fathers.open(fathersAt, reference) } : null;
   const link = shareLink(target ? `/bible/${book}/${target.chapter}#v${target.verse}` : `/bible/${book}/${pageChapter}`);
 
   async function copy(text: string) {
@@ -371,8 +396,19 @@ export function DownloadedVerse({
   const study: StudyRow[] = [];
   if (locator) study.push({ key: "bookmark", label: saved ? t("study.saved.removeBookmark") : t("bible.bookmarkVerse"), onSelect: toggleBookmark });
   study.push({ key: "quote", label: t("bible.copyAsQuote"), onSelect: () => void copyQuote() });
+  if (fathersMark && fathersCanOpen(fathersMark.rail)) {
+    study.push({
+      key: "commentary",
+      label: t("bible.openCommentary"),
+      onSelect: () => {
+        setOpen(false);
+        openFathers(fathersMark.verse, fathersMark.open);
+      },
+    });
+  }
 
-  // The verse's menu: VerseRow's, less what belongs to the app's own page (its cross references, its commentary).
+  // The verse's menu: VerseRow's, less the cross references, which belong to the app's own page (the
+  // Fathers are carried across where this Bible has them).
   function menuGroups(): ContextMenuGroup[] {
     const groups: ContextMenuGroup[] = [
       [
@@ -393,6 +429,9 @@ export function DownloadedVerse({
       })),
     ];
     if (locator) groups.push([{ label: saved ? t("study.saved.removeBookmark") : t("bible.bookmarkVerse"), onClick: toggleBookmark, destructive: saved }]);
+    if (fathersMark && fathersCanOpen(fathersMark.rail)) {
+      groups.push([{ label: t("bible.openCommentary"), onClick: () => openFathers(fathersMark.verse, fathersMark.open) }]);
+    }
     return groups;
   }
 
@@ -413,7 +452,7 @@ export function DownloadedVerse({
         onTouchEnd={onTouchEnd}
         onTouchCancel={() => onTouchEnd()}
       >
-        {children(look, greekOpenerRef)}
+        {children(look, greekOpenerRef, fathersMark)}
       </div>
       {open ? (
         <VerseFocus
@@ -448,7 +487,7 @@ export function DownloadedVerse({
  * (data-word-idx, so a press drawn across them marks them), the words marked
  * tinted and joined, the whole verse's highlight under them all.
  */
-export function MarkedWords({ label, words, look }: { label: number | string; words: string; look: VerseLook }) {
+export function MarkedWords({ label, words, look, mark = null }: { label: number | string; words: string; look: VerseLook; mark?: FathersMark | null }) {
   const list = words.trim().split(/\s+/);
   const tint = look.wordColor ? { ...(highlightVars(look.wordColor) as React.CSSProperties), backgroundColor: "var(--hl-word)" } : undefined;
   const inner = list.map((w, i) => {
@@ -475,7 +514,7 @@ export function MarkedWords({ label, words, look }: { label: number | string; wo
   });
   return (
     <p data-verse-words="" className="indent-0 min-w-0">
-      {label !== "" ? <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup> : null}
+      <VerseLabel label={label} mark={mark} />
       {look.verseColor ? (
         <span data-hl-color={look.verseColor} style={highlightVars(look.verseColor)} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
           {inner}
@@ -484,6 +523,73 @@ export function MarkedWords({ label, words, look }: { label: number | string; wo
         inner
       )}
     </p>
+  );
+}
+
+/**
+ * The commentary mark's dot is the same red on every palette (his pick, "keep
+ * red", 2026-11-09), as on the app's verse (components/bible/VerseRow.tsx).
+ */
+const KEEP_RED = {
+  "data-mock-allow": "palette",
+  "data-mock-why": "the commentary mark stays red on every palette: his pick, keep red (2026-11-09, the photo page's 11)",
+} as const;
+
+/**
+ * A downloaded verse's number. Where the Fathers comment on the app's verse it
+ * stands for, it is marked as the app's verse is (components/bible/VerseRow.tsx):
+ * red, with its dot; on the website's wide screen a link to the rail beside the
+ * text, on a phone and on a tablet in the apps a button that opens the sheet,
+ * its touch square beside the mark (hit-44-lead). Where the rail is not beside
+ * the page, a computer shows the plain number: there is nowhere for it to lead.
+ */
+export function VerseLabel({ label, mark = null }: { label: number | string; mark?: FathersMark | null }) {
+  const { t, locale } = useTranslate();
+  if (label === "") return null;
+  const plain = "me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55";
+  if (!mark) return <sup className={plain}>{label}</sup>;
+  const named = t("bible.openCommentaryOnVerse", { verse: String(label) });
+  const face = (hover: boolean) => (
+    <span dir="ltr" className="inline-flex items-baseline">
+      <sup className={cn("font-sans text-eyebrow font-semibold tracking-[0.05em]", hover && "group-hover/cmt:underline underline-offset-2")}>{label}</sup>
+      <span
+        aria-hidden
+        className={cn("ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-accent/75", hover && "group-hover/cmt:bg-accent transition-colors")}
+        {...KEEP_RED}
+      />
+    </span>
+  );
+  return (
+    <span className="inline-flex items-baseline me-1.5 align-super" data-fathers-mark={mark.verse}>
+      {mark.rail ? (
+        <a
+          href={`#${railAnchor(mark.verse)}`}
+          className="hidden lg:inline-flex native-md-hidden group/cmt items-baseline text-comment hover:text-comment-hover transition-colors"
+          lang={locale}
+          dir={textDir(locale)}
+          aria-label={named}
+          title={t("bible.openCommentary")}
+        >
+          {face(true)}
+        </a>
+      ) : (
+        <sup className="hidden lg:inline native-md-hidden font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
+      )}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          mark.open();
+        }}
+        className="lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors touch-manipulation hit-44 hit-44-lead"
+        lang={locale}
+        dir={textDir(locale)}
+        aria-label={named}
+      >
+        {face(false)}
+      </button>
+    </span>
   );
 }
 
