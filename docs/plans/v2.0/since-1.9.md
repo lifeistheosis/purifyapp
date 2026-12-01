@@ -96,6 +96,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - 2026-12-01, night, at his "Yes, push now": About this book opening in one glide on a phone (his report with two pictures of James 1), Study opening on a computer with the Fathers' row closing the verse's window, and St Bede's words on Revelation 16 and 22 in the New Testament plan (`ca6d20c3`). The way back is `dfaee538`. No migration; no route the apps call changed (`scripts/apps-compat.mjs`).
 
+- 2026-12-01, night, at his "Yes, push now": St Bede's notes on Revelation with the 31 slips the scan left corrected, each read off its page image (`d5b49df1`). The way back is `1faf7078`. No migration; content only (`scripts/apps-compat.mjs`).
+
 ## For the 2.0 merge
 
 - Done in `fc83f475`: main merged into 2.0, and 2.0 pushed to main as `a43e26d4`. Main and the branch are one line again; a mobile batch is cut from the branch as before.
