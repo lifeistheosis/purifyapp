@@ -11,10 +11,11 @@ import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
 import { wayCounts } from "@/lib/theology/wayCounts";
 import { loadAllTopics } from "@/lib/topics/topics";
 
+// Foundations, the shelf's name from 2026-12-01 (his pick): "Topics" read as a second Doctrine. The address stays /topics.
 export const metadata = {
-  title: "Topics",
+  title: "Foundations",
   description:
-    "A reference index for enquirers and apologists: doctrinal topics with their Orthodox definition and the patristic citations that confess them.",
+    "The foundations of the faith, for enquirers and apologists: each teaching with its Orthodox definition and the patristic citations that confess it.",
 };
 
 export const revalidate = 3600;
