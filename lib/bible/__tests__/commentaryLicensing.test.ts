@@ -75,7 +75,7 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, "data/bible/commentary");
 
 const PUBLIC_DOMAIN =
-  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 184[235]\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\)|Jerome's Commentary on Daniel \(Baker, Archer, 1958\))/;
+  /^(NPNF\d-\d+|ANF\d+|LFC \d+|Catena Aurea \(Oxford, Rivington, 184[235]\)|Commentary on Luke \(Oxford, Payne Smith, 1859\)|Morals on the Book of Job \(Oxford, Parker, 1844\)|Jerome's Commentary on Daniel \(Baker, Archer, 1958\)|Explanation of the Apocalypse \(Oxford, Parker, 1878\))/;
 
 /**
  * Notes still citing a non-public-domain series, pending editorial review.
