@@ -20,6 +20,8 @@ export const COMMENTED_BOOKS: ReadonlySet<string> = new Set([
   "job",
   "psalms",
   "proverbs",
+  // St. Gregory the Wonderworker's Metaphrase, whole, and St. Dionysius on chapters i to iii (2.0, ANF 6).
+  "ecclesiastes",
   "song-of-solomon",
   "isaiah",
   "ezekiel",

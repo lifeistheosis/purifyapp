@@ -110,7 +110,8 @@ const VOLUMES = {
     verseCounts: LUKE_VERSES,
     citation: "Catena Aurea (Oxford, Rivington, 1843)",
     year: 1843,
-    skipAuthors: ["St. Cyril of Alexandria"],
+    // St. Dionysius too (2.0): his own interpretation of xxii. 42-48 stands there from ANF 6 (scripts/ingest-ecclesiastes-fathers.mjs).
+    skipAuthors: ["St. Cyril of Alexandria", "St. Dionysius of Alexandria"],
   },
   john: {
     id: "isidore-john",
