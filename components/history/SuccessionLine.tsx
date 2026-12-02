@@ -25,7 +25,7 @@ import { SaintIcon } from "@/components/saints/SaintIcon";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { HISTORY_ERAS } from "@/lib/history/events";
 import { eraKey } from "@/lib/history/labels";
-import { SUCCESSION_SOURCE, successionByEra, THE_CALL, type Bishop } from "@/lib/history/succession";
+import { SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, successionByEra, THE_CALL, type Bishop } from "@/lib/history/succession";
 import { getSaint } from "@/lib/saints/saints";
 import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 
@@ -260,11 +260,11 @@ export function SuccessionLine({ lead }: { lead: ReactNode }) {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center underline decoration-paper/25 underline-offset-4 hover:text-paper hover:decoration-paper/60 pointer-fine:min-h-0"
               >
-                {SUCCESSION_SOURCE.publisher}, {SUCCESSION_SOURCE.title}
+                {SUCCESSION_SOURCE_LABEL}
               </a>
             </li>
             <li lang="en" dir="ltr" className="font-sans text-ui leading-[1.6] text-paper/85">
-              {THE_CALL.ref}, King James Version
+              {THE_CALL.cite}
             </li>
           </ul>
         </section>

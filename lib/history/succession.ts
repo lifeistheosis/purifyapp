@@ -66,12 +66,16 @@ export type Bishop = {
 };
 
 export const SUCCESSION_SOURCE = source.source;
+/** The list as the page's sources name it: its publisher and its title, as an event's sources are named. */
+export const SUCCESSION_SOURCE_LABEL = `${source.source.publisher}, ${source.source.title}`;
 export const SUCCESSION_ROWS: readonly SuccessionRow[] = source.rows;
 
 /** Christ's call of Andrew, Matthew 4:18-20, in the King James Version the app's Bible carries (data/bible/matthew/4.json). */
 export const THE_CALL = {
   ref: "Matthew 4:18-20",
   href: "/bible/matthew/4#v18",
+  /** The verses as the page's sources name them. */
+  cite: "Matthew 4:18-20, King James Version",
   text: "And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers. And he saith unto them, Follow me, and I will make you fishers of men. And they straightway left their nets, and followed him.",
 } as const;
 
