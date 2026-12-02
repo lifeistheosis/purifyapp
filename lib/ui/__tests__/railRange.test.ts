@@ -47,3 +47,14 @@ describe("a row's place inside its range", () => {
     expect(rail.match(/withinRow\(/g)?.length).toBe(3);
   });
 });
+
+// His screenshot of Reading at 1680, 2026-12-02: "i am able to scroll left and right this is a issue".
+// A card's label for a screen reader is placed absolutely; with no frame inside the row it was placed
+// against the box around the row, outside the row's clip, and the page grew to 2726px.
+describe("a row holds what it carries", () => {
+  it("is the frame of whatever inside it is placed absolutely, so its own clip holds it", () => {
+    const rail = readFileSync(join(__dirname, "..", "..", "..", "components", "ui", "ScrollRail.tsx"), "utf8");
+    expect(rail).toContain('"relative flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"');
+  });
+});
+

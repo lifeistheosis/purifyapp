@@ -184,8 +184,12 @@ export function ScrollRail({
         aria-label={label}
         data-sweep={sweep}
         onScroll={measure}
+        // relative: the row is the frame of whatever inside it is placed absolutely (a card's hidden
+        // label for a screen reader), so the row's own clip holds it. Without it such a label was placed
+        // against the box around the row, outside the clip, and Reading's rows made the whole page
+        // 2726px wide at 1680 (his screenshot, 2026-12-02: "i am able to scroll left and right").
         className={cn(
-          "flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0",
+          "relative flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0",
           snap && "snap-x snap-proximity [&>*]:snap-start",
           trackClassName,
         )}
