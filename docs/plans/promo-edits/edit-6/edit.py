@@ -424,6 +424,106 @@ def s6():
     return grade(warp(art("fall-comma"), place(1.0, (960, 1240), (960, 540))), sat=1.0, warm=0.08, contrast=1.05, lift=-0.08)
 
 
+# His word, 2026-12-02, on the burn into the gold-crowned rider at 6 s: "make the effects have more depth for this specific
+# part rather than that". Each painting is given its depth (Depth Anything V2 small, Apache-2.0, run once on the crop that
+# shows: bright is near), so the camera can move through it: the near parts come forward faster than the far ones.
+RIDER_DEPTH = ("rider-depth.png", (0, 400))     # its file, and where its crop sits in bc-1920
+BREACH_DEPTH = ("breach-depth.png", (0, 600))   # in fall-comma
+RIDER_AT = 93                                   # the rider's move is counted from here, where he is first seen clear
+
+
+def depth_of(name, shape, file, off):
+    """A painting's depth map, laid over the whole picture (its edges run on), softened so nothing tears."""
+    key = "depth-" + name
+    if key not in _cache:
+        d = np.asarray(Image.open(os.path.join(ART, file))).astype(np.float32) / 65535
+        h, w = shape[:2]
+        full = cv2.copyMakeBorder(d, off[1], max(0, h - off[1] - d.shape[0]), off[0], max(0, w - off[0] - d.shape[1]),
+                                  cv2.BORDER_REPLICATE)[:h, :w]
+        _cache[key] = cv2.GaussianBlur(full, (0, 0), 5)
+    return _cache[key]
+
+
+def view3d(img, depth, m0, k, centre, near, far, slide=(0.0, 0.0)):
+    """The picture as a scene: k frames into the move, each point has grown about the centre by (1 + far) a frame if it
+    is far and (1 + near) if near, and slid by `slide` px a frame for its nearness. One steady speed for each depth."""
+    inv = np.linalg.inv(m0)
+    cx, cy = centre
+    d = np.full((H, W), 0.5, np.float32)
+    for _ in range(3):  # find, for each pixel of the frame, the point of the picture at its own depth
+        sc = (1 + far + (near - far) * d) ** k
+        px = cx + (XX - cx - slide[0] * k * d) / sc
+        py = cy + (YY - cy - slide[1] * k * d) / sc
+        u = (inv[0, 0] * px + inv[0, 1] * py + inv[0, 2]).astype(np.float32)
+        v = (inv[1, 0] * px + inv[1, 1] * py + inv[1, 2]).astype(np.float32)
+        d = cv2.remap(depth, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    x = cv2.remap(img, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    far_w = (np.clip(1 - 1.6 * d, 0, 1) * 0.85)[..., None]  # the far parts a little out of focus, and hazed
+    x = x * (1 - far_w) + cv2.GaussianBlur(x, (0, 0), 2.4) * far_w
+    return x * (1 - 0.1 * (1 - d[..., None])) + np.float32([0.5, 0.45, 0.4]) * 0.1 * (1 - d[..., None])
+
+
+def s6_3d(f):
+    """The breach, in depth: the camera pushes into it, the storming crowd below coming on faster than the walls."""
+    img = art("fall-comma")
+    x = view3d(img, depth_of("breach", img.shape, *BREACH_DEPTH), place(1.0, (960, 1240), (960, 540)), f - 84,
+               (960, 470), near=0.02, far=0.004)
+    return grade(x, sat=1.0, warm=0.08, contrast=1.05, lift=-0.08)
+
+
+def rider(f):
+    """The gold-crowned rider, in depth: the push goes on out of the smoke, his horse and the men by him coming on
+    faster than the banners behind, which sit a little out of focus."""
+    img = art("bc-1920")
+    x = view3d(img, depth_of("rider", img.shape, *RIDER_DEPTH), place(3.2, (725, 835), (1100, 430)), f - RIDER_AT,
+               (1100, 430), near=0.022, far=0.004, slide=(-5.0, 0.0))
+    return grade(x, sat=0.5, warm=0.08, contrast=1.3, lift=-0.16) * 0.6  # dark, as the reference's helmet
+
+
+def _smoke_tex(seed):
+    r = np.random.default_rng(seed)
+    acc = np.zeros((H, W), np.float32)
+    for k, amp in ((5, 1.0), (10, 0.55), (20, 0.3), (40, 0.16), (80, 0.08)):
+        n = r.random((k * 9 // 16 + 2, k + 2)).astype(np.float32)
+        acc += amp * cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    return (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
+
+
+SMOKE_BANKS = [  # when each bank of smoke reaches the lens, and where it opens from
+    (90.0, (900, 520), _smoke_tex(31), _smoke_tex(41)),
+    (91.5, (1040, 560), _smoke_tex(32), _smoke_tex(42)),
+    (92.5, (960, 500), _smoke_tex(33), _smoke_tex(43)),
+]
+
+
+def _bank_opacity(sc):
+    if sc <= 0.55 or sc >= 2.8:
+        return 0.0
+    if sc < 1.1:
+        return (sc - 0.55) / 0.55
+    return 1.0 if sc <= 1.7 else (2.8 - sc) / 1.1
+
+
+def smoke_banks(x, f):
+    """The camera flies through three banks of battle smoke, one after another: each grows as it comes on at one steady
+    rate, the nearer the larger and softer, thick enough at 6.13 and 6.2 s to hide the breach giving way to the rider."""
+    banks = sorted(((1.32 ** (f - t), c, dens, shade) for t, c, dens, shade in SMOKE_BANKS), key=lambda b: b[0])
+    for sc, (cx, cy), dens, shade in banks:  # the farthest first
+        op = _bank_opacity(sc)
+        if op <= 0:
+            continue
+        m = np.float32([[sc, 0, cx * (1 - sc)], [0, sc, cy * (1 - sc)]])
+        a = cv2.warpAffine(dens, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        g = cv2.warpAffine(shade, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        soft = 1.0 + 5.0 * max(0.0, sc - 0.6)
+        a = cv2.GaussianBlur(np.clip((a - 0.22) * 3.2, 0, 1), (0, 0), soft) * op
+        g = cv2.GaussianBlur(g, (0, 0), soft)
+        col = np.float32([0.32, 0.31, 0.30]) + (np.float32([0.70, 0.68, 0.64]) - np.float32([0.32, 0.31, 0.30])) * g[..., None]
+        col = col + (YY / H)[..., None] ** 2 * np.float32([0.10, 0.05, 0.0])  # the fires below warm its underside
+        x = x * (1 - a[..., None]) + col * a[..., None]
+    return x
+
+
 def helmet(f, f0, n_frames, total):
     s = total ** (1 / n_frames)
     m = place(3.2, (725, 835), (1100, 430))
@@ -648,18 +748,18 @@ def frame(f):
         if f == 70:  # the last white silhouette dissolves into him, smoother than the colour face back for one frame
             a = mix(s4_silhouette(69), a, 0.5)
         w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
-        return finish(mix(a, s6(), w6) if w6 else a)
-    if 89 <= f <= 102:  # the breach; smoke burns through to the gold-crowned rider, who holds clean, then trails away
-        h = helmet(f, 95, 8, 1.0083)
-        if f <= 90:
-            x = s6()
-        elif f <= 94:
-            x = burn(s6(), h, {91: .15, 92: .35, 93: .55, 94: .8}[f])
+        return finish(mix(a, s6_3d(f), w6) if w6 else a)
+    if 89 <= f <= 102:  # the breach in depth; the camera flies through smoke out of it to the gold-crowned rider, in depth
+        swap = 0.0 if f < 92 else (0.5 if f == 92 else 1.0)  # under the thickest smoke (9 in 10 of the frame)
+        if swap <= 0:
+            x = s6_3d(f)
+        elif swap >= 1:
+            x = rider(f)
         else:
-            x = h
-        return finish(x)
+            x = mix(s6_3d(f), rider(f), swap)
+        return finish(smoke_banks(x, f))
     if 103 <= f <= 116:  # the rider gives way to Mehmed's face through light; the face under a Theophilos rider
-        hb = helmet(102, 95, 8, 1.0083)
+        hb = rider(min(f, 106))  # the push goes on into the light
         d = face_d()
         fig = figure_f()
         if f <= 106:

@@ -153,3 +153,13 @@ His words, verbatim, on the woods and the fire: "I guess the way they move for t
 - The shot (3.00 to 4.60 s) moved at three speeds: the reference's slow pan, then its turn, then nothing at all under the flicker. It is now one move: from a little wider, his eyes pushed in on at one rate (2.36% a frame, so he grows to 1.75 times his first size by the cut), turning at one rate (0.29 degrees a frame) and drifting right at one speed, straight through the black and white switch and the flicker into the cut. The icon and the realistic portrait share it.
 - The woods and the fire close in at 1% a frame, slower than he does, and slide left at 18 px a frame against his drift, so they run past behind him.
 - Nothing eases, pops or settles. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v11.mp4`.
+
+## Depth at the breach and the rider (2026-12-02)
+
+His words, verbatim, on a screenshot of the smoke burn into the gold-crowned rider at 6 s: "make the effects have more depth for this specific part rather than that."
+
+- The burn's dark patches are gone. Both paintings now carry their depth: a depth model (Depth Anything V2 small, Apache-2.0, run once in the container on the part of each painting that shows; the maps are `.promo/edit-6/art/rider-depth.png` and `breach-depth.png`, outside git) tells near from far, so the camera moves through each picture as a scene. The near parts come forward faster than the far ones, each depth at its own steady rate, and the far parts sit a little out of focus and hazed.
+- The breach (5.6 to 6.2 s): the camera pushes into it from its first frame, the storming crowd below coming on faster than the walls.
+- The way through (5.93 to 6.4 s): the camera flies through three banks of battle smoke, one after another, each growing as it comes on, the nearer the larger and softer. At 6.13 and 6.2 s, where they are thickest (9 in 10 of the frame), the breach gives way to the rider, who comes out of the smoke from the middle of the frame.
+- The rider (6.2 to 7.0 s): the push goes on, his horse and the men beside him coming on faster than the banners behind, which slide less and sit softer, and it runs on into the light that gives way to Mehmed's face.
+- No rays, nothing pops or settles, no trail of copies. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v12.mp4`.
