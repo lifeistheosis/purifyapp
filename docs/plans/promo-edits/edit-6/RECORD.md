@@ -203,3 +203,10 @@ His words, verbatim, on v16: "the audio bugs and resets". Before it, on the end:
 - The sound: the bar played again was heard as a jump back. The reference's sound is the creator's own fifteen-second clip ("original sound", 15 s), so no longer copy of it exists to borrow from. Now the song stops on its last full hit (14.872 s), let go 0.12 s after it, and that last moment rings on in a hall made from noise, each frequency dying on its own and the highs fastest, so it darkens as it goes: about 20 dB under the music through the page, then out over the last third of a second, silent on the last frame. Nothing repeats. The address, purifyapp.net, now lands on that last hit (14.87 s, from 15.07 s).
 - OUT ON: Purify is live on both stores (its Google Play and App Store pages answer, "Purify: Orthodox Hub App"). The line stands at the foot of the frame, centred: OUT ON in the label's type, then the Android robot's head and the Apple logo, white, one colour (Simple Icons). It comes in over three frames from 15.67 s as the last of the words leave the page, and holds to the end; the foot of the frame falls almost to black under it, so the page reads from its top (Purify's bar, the siege) while its title sinks into the dark behind the line. The risk named to him: Apple's rules allow its logo to others only in its own badge, so Apple could ask for the post to come down.
 - Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v17.mp4`.
+
+## A smoother end (2026-12-02)
+
+His words, verbatim: "make the outro smoother it seems laggy".
+
+- The edit ran at the reference's fifteen frames a second throughout. That suits its cuts, but a page scrolling at one steady speed steps visibly at that rate. The file is now thirty frames a second: up to the line about Purify every frame is the reference's, shown twice, so nothing there changes; from 13.73 s every thirtieth of a second is its own frame, so the page's scroll and push, the focus pull and the fades of the words and of OUT ON move twice as finely. The white bars at 13.73 s hold their whole fifteenth, the same bars in both halves.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v18.mp4`.

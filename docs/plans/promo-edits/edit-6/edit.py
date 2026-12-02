@@ -738,13 +738,14 @@ def put_type(x, words, **kw):
     return x * (1 - t) + t
 
 
-def bars(x, box):
+def bars(x, box, rng=None):
+    rng = RNG if rng is None else rng
     x0, y0, x1, y1 = box
     for _ in range(4):
-        h = int(RNG.integers(8, 26))
-        yy = int(RNG.integers(y0, y1 - h))
-        ww = int(RNG.integers(60, x1 - x0))
-        xx = int(RNG.integers(x0, x1 - ww))
+        h = int(rng.integers(8, 26))
+        yy = int(rng.integers(y0, y1 - h))
+        ww = int(rng.integers(60, x1 - x0))
+        xx = int(rng.integers(x0, x1 - ww))
         x[yy:yy + h, xx:xx + ww] = 1.0
     return x
 
@@ -965,11 +966,11 @@ def frame(f):
         fade = 1 - page_focus(f)
         return put_plug(x, shown, alpha=fade) if fade > 0 else x
     x = finish(black)
-    if f == 206:  # the reference's white bars, across where the words will stand, as they come
+    if 206 <= f < 207:  # the reference's white bars, across where the words will stand, as they come
         x0, y0, _, _ = plug_box("READ")
         _, _, x1, _ = plug_box("IN")
         _, _, _, y1 = plug_box("PURIFY")
-        return bars(x, (x0 - 40, y0 - 20, x1 + 40, y1))
+        return bars(x, (x0 - 40, y0 - 20, x1 + 40, y1), np.random.default_rng(206))
     return put_plug(x, shown)
 
 
@@ -1111,6 +1112,24 @@ def soundtrack(path):
     return path
 
 
+# His word, 2026-12-02, on the end: "make the outro smoother it seems laggy". The edit keeps the reference's fifteen
+# frames a second, each shown twice in a file of thirty; from the line about Purify on, every thirtieth of a second is
+# its own frame, so the page's scroll and push, the focus pull and the fades move twice as finely.
+OUT_FPS = 30
+SMOOTH_FROM = 206
+
+
+def frames_out():
+    for f in range(N):
+        if f < SMOOTH_FROM:
+            x = frame(f)
+            yield x
+            yield x
+        else:
+            yield frame(f)
+            yield frame(f + 0.5)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if "--frames" in sys.argv:
@@ -1122,14 +1141,14 @@ def main():
     dur = N / FPS
     mix = soundtrack(os.path.join(OUT, "edit-6-sound.wav"))
     enc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(OUT_FPS),
          "-i", "-", "-i", mix, "-map", "0:v", "-map", "1:a",
          "-af", f"apad=whole_dur={dur:.3f}",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
+         "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(OUT_FPS),
          "-c:a", "aac", "-b:a", "256k", "-t", f"{dur:.3f}", "-movflags", "+faststart", master],
         stdin=subprocess.PIPE)
-    for f in range(N):
-        enc.stdin.write((frame(f) * 255).astype(np.uint8).tobytes())
+    for img in frames_out():
+        enc.stdin.write((img * 255).astype(np.uint8).tobytes())
     enc.stdin.close()
     enc.wait()
     print(master)
