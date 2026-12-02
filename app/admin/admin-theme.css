@@ -1976,3 +1976,12 @@
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
 }
 
+/* A table's head as the SSM board sets it (2026-12-02): small capitals in the third grey, spaced a
+   little, over a hairline. */
+.adm .adm-thead th {
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+

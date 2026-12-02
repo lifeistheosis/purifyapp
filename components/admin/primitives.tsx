@@ -122,7 +122,8 @@ export function Card({
         <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           {title && (
             <h3
-              className="font-sans text-[13px] font-semibold leading-tight"
+              // The SSM board's panel head (2026-12-02): 15px, the panel's name in full ink.
+              className="font-sans text-[15px] font-semibold leading-tight"
               // --adm-accent-line, not --adm-accent. An accent card's ground is
               // 93% panel, so it is very nearly the ordinary panel, and the
               // saturated accent as INK on it measured 3.38:1. The -line token
@@ -140,7 +141,7 @@ export function Card({
       )}
       {subtitle && (
         <p
-          className="-mt-1.5 mb-2.5 font-sans text-[12px] leading-snug"
+          className="-mt-1.5 mb-2.5 font-sans text-[13px] leading-snug"
           style={{ color: "var(--adm-ink-3)" }}
         >
           {subtitle}
