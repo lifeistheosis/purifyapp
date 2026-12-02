@@ -1,0 +1,120 @@
+# Promo edit 6, "The eyes": the record
+
+Made 2026-12-01 (about 22:45 to 23:50 UTC) in session_01VuYTwcFn3njx1g1smBg3yj, after edits 4 and 5.
+
+## His words (verbatim, 2026-12-01)
+
+"copy this edit 1:1 ensure ITS 1:1. effects, transition, etc. the theme here is the fall of Constantinople. use art that depics the fall. and at the end pug it in that you can read about it in purify", with the link tiktok.com/t/ZPNCYFpft/.
+
+## The reference, measured
+
+@v.f.x.007, "|| The Eyes Chico ||" (tiktok.com/@v.f.x.007/video/7714232767038426399), 15.0 s, 1920x1080 at 15 fps, 225 frames. Its sound is a voice ("The eyes, chico, they never lie", then "The gods favor you... wealth, power, conquest, all you desire. The wealth is yours!") over music. Read frame by frame (all 225 in one sheet), with the motion between every pair of frames measured (ORB features and a similarity fit) and its words, flashes and boxes measured on the full frames:
+
+- f0 to f7 black. f8 to f25 a painting of two fallen faces fades in while it draws back and slides (0.62% smaller and 6.6 px right, 3.2 px down each frame, at one speed); "THE / EYES" shimmers on it from f13 and f15, glitches sideways at f24 and the picture breaks into blocks at f25. f26 black, f27 white.
+- f28 to f41: eyes in a 656x272 window at the centre, a new pair every two frames, the last washed out. f42 white. f43 and f44 smoke clears.
+- f45 to f69: a face in darkness on the right, falling to black on the left, closes in and turns at one speed from f50 (1.75% larger and 0.47 degrees a frame); a band of black-and-white eyes above it (756 to 1372, 84 to 264) and a blurred copy below; "NEVER" arrives at f49 after two frames of white bars, "LIE" at f51. f65, f67 and f69 flicker to a warmer, closer cut of the face, without the words.
+- f70 to f102: dissolves through a fallen figure (still, grey, in smoke), a battle under arches (still), a gold-helmeted warrior (a slow push that eases, about 1%), whose picture starts to smear sideways.
+- f103 to f116: a face in a sideways smear, with a figure laid over it; f117 a red battle, blurred, sharpening, with a push of about 7% that eases in and out, brightening to f129.
+- f130 the battle greys under "T H A T"; f131 an orange burn; f132 a white radial flash; f133 to f163 the face again under "THAT", with two hard steps closer at f136 and f138, and "SCAR" (f138), "ON" (f143) and "YOUR" (f151) arriving word by word; the words flicker out over f164 to f168 as it dissolves to the fallen figure.
+- f170 to f205: the fallen figure, the battle, the helmet again (the same slow push), fading to black by f205; black to f224.
+
+## Ours
+
+1920x1080 at 15 fps, 16.53 s (248 frames), H.264 with the reference's own sound (AAC; its last quarter second faded, then silence). Every effect sits on the reference's own frame numbers (`edit.py`); the pictures are art of the Fall and of its people (`art.json`):
+
+- The fallen faces: the dead woman in Benjamin-Constant's "The Entry of Mahomet II into Constantinople" (1876).
+- The eyes: Bellini's Mehmed II (1480); both sitters of the double portrait of Mehmed; the Veronese-workshop Mehmed; Cardinal Isidore of Kiev (inside the walls in 1453); an old defender dead and Mehmed crowned, both from Benjamin-Constant; the 1481 portrait medal of Mehmed, washed out.
+- The face under NEVER LIE and THAT SCAR ON YOUR: Bellini's Mehmed II, the painted column and parapet of his arch taken to black (cropped, not redrawn) so he stands in darkness as the reference's face does. The band above: Isidore's eyes in black and white, the Christian side watching the conqueror.
+- The fallen figure: a defender with his arm thrown out, from Benjamin-Constant. The battle under arches: an engraving of the storming of the breach. The gold helmet: Mehmed's crowned turban in Benjamin-Constant. The smear: the double portrait's Mehmed, under a rider of Theophilos's "Constantine Palaeologus" (1929). The red battle: Zonaro's "Conquest of Constantinople" (1903).
+- The words are the reference's own ("THE EYES", "NEVER LIE", "THAT SCAR ON YOUR"), at its sizes and places, in DM Sans Light with its wide tracking.
+- The end: where the reference shows black from 13.67 s, ours brings "READ ABOUT IT / IN / PURIFY" in the same type, word by word, after the same two frames of white bars "NEVER" arrived on, then "purifyapp.net", held 1.5 s past the reference's last frame so it can be read. True: Purify's page "The Fall of Constantinople" is live (`https://purifyapp.net/history/fall-of-constantinople` answered 200, 2026-12-01; `data/history/fall-of-constantinople.json`).
+
+Measured on the master: white frames at 1.80, 2.80 and 8.80 s, the reference's own; hard cuts at 1.80, 2.87 and 8.87 s as in the reference, and the switch into the red battle at 7.80 s, where the reference switches under its blur.
+
+## Where ours is not the reference's, and why
+
+- Its two eased pushes (the helmets, about 1%; the red battle, about 7% over 0.8 s, quick in the middle and slow at each end) run at one steady speed with the same start, end and length: his rule, "no zoom that lands" (CLAUDE.md, "No bounce"). At these sizes the difference is hard to see.
+- The type is DM Sans Light, not the reference's thin display face (his rule: designs are in the app's sans).
+- 1.5 s longer, for the Purify line he asked for.
+- Horizontal, as the reference is, because he asked for 1:1; his phone-first rule would make it vertical, and a vertical cut is a short change if he wants one.
+- The faces are portraits of the Fall's people, not scenes of the Fall: the battle paintings' faces are 40 to 100 px across at the size that could be fetched, too small for the reference's close-ups. Bellini painted Mehmed in Constantinople in 1480.
+
+## Sources tried and not used
+
+- Wikimedia's original-file host answered 429 (Retry-After: 600) to this shared address; it was waited out once and asked again, refused again, and not worked around. Its standard 1920 px thumbnails were fetched instead, a few seconds apart. One label on Wikipedia was wrong: "The greatest of the Constantines... (Constantine) XII" is a 1913 photograph of King Constantine I of Greece, not the last emperor; it was not used.
+- The Moldovita fresco shows the siege of 626 and was left out. Theophilos's faces and Zonaro's gate are too small for close crops.
+
+## The rules, checked
+
+No bounce (the test's patterns read `edit.py` and pass); no rays; no sparkle; no em dash (none on screen or in these files). Edits need not be public domain (his rule); every picture here is old art in any case. Photosensitivity as the reference: three white frames, at least a second apart, and one flicker of the face over 0.33 s.
+
+## Caption, if he wants one (the reference's own grammar)
+
+|| The Eyes Chico || the fall of Constantinople, 29 May 1453 ☦️ #history #byzantium #constantinople #orthodox #purifyapp
+
+## Files and cost
+
+- Master: `.promo/edit-6/out/edit-6-the-eyes.mp4`; the copy sent: `.promo/edit-6/out/send/` (CRF 22). Pictures: `.promo/edit-6/art/`. All outside git.
+- No credits: no generated picture or film. Four local renders of the master.
+
+## Constantine XI in Mehmed's place (2026-12-02)
+
+His words, verbatim: "who is that guy when you put the "the eyes never lie"" (Mehmed II, in Bellini's portrait), then "yes our Orthodox emperor at the time would be fitting and show me different arts works that we can use (high quality)".
+
+- Shown to him: a board of six works of Constantine XI, each rendered in the real "NEVER LIE" frame beside the whole work (`.promo/edit-6/out/constantine-options.jpg`): the Modena manuscript (the only portrait of his lifetime), Photios Kontoglou's icon, the Aigialeia fresco, the Athens War Museum painting, the Maritime Museum of Crete painting, the Château de Beauregard portrait (turbaned, so likely to be read as a Turk); and the War Museum's marble relief of the fallen emperor for the fallen-figure shot. Named to him with the icon: it is an icon of him as a saint, set to a Scarface line, and some may read that as disrespect.
+- His choices: Kontoglou's icon for the face; the relief, yes; the eye strips half Constantine (yes).
+- Then, on four screenshots of the first cut (the opening of the fallen under THE EYES, the fallen defender, the engraving of the breach, the gold-crowned rider): "the images are perfect btw keep these specific ones the rest can change". All four stay. The fallen figure plays twice; the defender keeps its first place (5 s, his screenshot) and the relief he said yes to takes the repeat (11 s).
+- Made: the face under NEVER LIE and THAT SCAR ON YOUR, and the flicker, are Kontoglou's Constantine (the same steady close-in and turn, the gold eased a little into the film's dark); the eye strips run Constantine and Mehmed in turn (Kontoglou, Bellini, the Modena manuscript, the Veronese workshop, Crete, the double portrait, the War Museum, the medal). Isidore's eyes stay in the band. White frames still land at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-constantine.mp4`.
+- The works were fetched as Wikimedia's standard thumbnails (Kontoglou's at 960 px; its original file host refused, 429), into `.promo/edit-6/c11/` and `.promo/edit-6/art/`.
+
+## A better transition, and a new picture at 11 s (2026-12-02)
+
+His words, verbatim, on two screenshots (the engraving of the breach, then the gold-crowned rider smeared at 6 s): "add a better transition effect her"; then, on a screenshot of the relief at 11 s: "new image for this one".
+
+- The breach to the rider (6.07 to 6.27 s, the reference's own frames for this change): smoke burns through the engraving, its brightest places (the cannon fire) first, along a soft warm edge, in place of a plain crossfade. The rider then holds clean from 6.33 to 6.67 s, where he had been smeared almost from his first frame.
+- The smear (6.73 to 8.0 s): the box blur that turned the rider and the faces to mud is now a sideways ghost trail, sharp copies at even steps, each fainter, as the reference's own echo looks, growing and clearing on the same frames as before.
+- 11 s: the relief gives way to a dead elder against the wall in Benjamin-Constant's foreground, grey and still in smoke, from the painting of the four images he kept. The defender keeps 5 s.
+- Measured on the master: white frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v3.mp4`.
+
+## The trail out, light in, and the end card centred (2026-12-02)
+
+His words, verbatim: on a screenshot of the end card, "keep the same text edit style just move it in the middle rather the. the left of the frame"; on a screenshot of the trail on Mehmed's face at 7 s, "make a better transition effect here (stop using that specific one from now on)".
+
+- The ghost trail is gone from the edit, and is now a standing rule (CLAUDE.md, "No ghost trail"; `lib/marketing/__tests__/noBounce.test.ts` fails a renderer that defines one; all 16 promo renderers it reads pass).
+- In its place, a dissolve through light, twice: the rider gives way to Mehmed's face (6.87 to 7.07 s), and the face under the Theophilos rider gives way to Zonaro's battle (7.73 to 7.93 s). The pictures' own highlights swell softly, the next picture arrives inside the light at its fullest, and the light is gone two frames later; both pictures stay sharp and nothing moves. Between them the face holds clean, then lies under the figure as in the reference. The smoke burn-through from the breach to the rider (6.07 s) stays.
+- The end card keeps its type, its stagger and its two frames of white bars, moved whole to the centre (452 px right, 20 px up).
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v4.mp4`.
+
+## His painting under THAT SCAR ON YOUR, the silhouettes, and sharp eyes (2026-12-02)
+
+His words, verbatim: on a screenshot of THAT SCAR, with a painting (an Ottoman soldier standing over a fallen knight in plate, the emperor's regalia on the ground): "let's change the photo I the back actually to this one but crop or shadow the background of the guy on the ground and the guy standing and ensure his sword is in the frame and make a cool animation with a linear movement effect". On a screenshot of a strip at 1.9 s: "in this section very high quality art of the eyes in every frame you use for that part rather than low quality selections". On the cut-out's matte (seen in the session): "this effect looks so cool can you incorporate that?".
+
+- THAT SCAR ON YOUR now stands on his painting. The two men were lifted off the wall with a cut-out (rembg, isnet-general-use; the matte is `.promo/edit-6/art/fallen-knight-mask.png`), the wall behind them filled in and shadowed to 28% and softly blurred, its left edge melted into the black under the words. One steady push toward the fallen knight's sword, the same ratio every frame: the men 7% and 1.0 px a frame, the wall 3% and 0.4 px, so they move against it with depth. Both men and his sword stay in frame from the first frame to the last; the soldier's head stays below the band.
+- The matte, as he asked: the two men as white silhouettes on black, framed and moving exactly as the painting, at the cut in (8.73 s, where the orange burn was), on SCAR (9.20 s) and YOUR (10.07 s), and twice as the words flicker out (10.93 and 11.07 s); never more than three flashes in any second. The white flash at 8.80 s now opens on the two men. The band's blurred copy is left out of this shot so it does not hide the soldier's feet.
+- The eye strips: every pair is now sharp, from art at its own size or larger (nothing enlarged beyond 1.6 times, most reduced), using Wikimedia's 3840 px copies where they exist: Constantine (Athens War Museum), Mehmed (Bellini), Constantine (Chateau de Beauregard), Mehmed (the double portrait), Constantine (the engraved portrait), the young man of the double portrait, Mehmed (Veronese workshop), and Constantine again, washed, before the white frame. Those frames skip the film's softening. The small sources (Kontoglou's icon at 960 px, the Modena manuscript, Crete) and Isidore's blocky scan are out of the strips; the medal too. The band of eyes over the face shots is now Bellini's Mehmed, sharp in black and white.
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v5.mp4`.
+
+## The realistic Constantine, the burning walls, and the two men close (2026-12-02)
+
+His words, verbatim: on THAT SCAR and a realistic painting of Constantine XI, "make it have a smooth unique effect that switches mid linear turn from that to this realistic photo of constantine"; on Zonaro's battle at 8 s and a panorama of the burning walls, "change this photo to this one"; on the two men at 10 s, "can you make it bigger they are top small on the bottom right. make it move too (zoomed in on the killer and then that flash effect to the guy down) (fyi the same flash effect you do on the text at the outro)".
+
+- NEVER LIE (the shot where the icon still turns): the icon and the realistic portrait are lined up by their eyes and given the same turn, and mid-turn (3.60 to 3.93 s) the portrait opens out of the icon's eyes in a soft ring that widens at one steady speed, with a faint warm edge. The faces start 200 px further left so the turn lands the realistic face inside the frame, and a soft pool of light on it lets his pale ground fall into the dark. The flicker is now his face.
+- The battle at 7.8 to 8.7 s is now the panorama of the burning walls, with the same steady push in, centred. Named to him before it was made: it reads as made with an image model, and its skyline shows minarets, which came after 1453; history viewers sometimes say so.
+- THAT SCAR ON YOUR is now two close shots: the killer from helmet to thigh (8.73 to 9.80 s), his silhouette at the cut in and on SCAR; the outro's white bars across the picture for two frames (9.80 and 9.87 s, the cut under the second); then the man on the ground, large, his whole bloody sword in frame, the killer's legs beside him, his silhouette on YOUR and twice as the words go. Each shot is one steady push, the men faster than the shadowed wall.
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v6.mp4`.
+
+## The same effect on Constantine (2026-12-02)
+
+His words, verbatim: "add that same effect honestly to constantine".
+
+- The realistic Constantine is cut out the same way as the two men (rembg, isnet-general-use; `.promo/edit-6/art/constantine-real-mask.png`): from the switch on he stands lit and his painted ground falls into shadow, as theirs does.
+- The reference's flicker (4.33, 4.47 and 4.60 s) is now his white silhouette on black, framed and turning exactly as his face: the dome of the crown, the profile, the beard, the hanging chains. It takes the flicker's own three frames, so no flash is added.
+- The faces now start 130 px further left (the eyes at x 1000), so the turn ends with his whole head in frame (worked out frame by frame: at 4.27 s the eyes stand at x 1241 and the crown's far edge at 1784).
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v7.mp4`.
+
+## The white bars on the icon (2026-12-02)
+
+His words, verbatim, on a screenshot of the icon under NEVER LIE: "add the flash effect here".
+
+- Read as the flash he named before ("the same flash effect you do on the text at the outro"): the white bars cross the icon for two frames (3.53 and 3.60 s) as it gives way, and the realistic Constantine opens out of its eyes from the next frame. Set there, not later, so that with the silhouette flicker at 4.33 s no second holds more than three flashes. The words stay readable over the bars.
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v8.mp4`.

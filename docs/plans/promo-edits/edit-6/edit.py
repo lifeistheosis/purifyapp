@@ -1,0 +1,666 @@
+"""Promo edit 6, "The eyes": a reference copied 1:1, with art of the Fall of Constantinople.
+
+His word, 2026-12-01: "copy this edit 1:1 ensure ITS 1:1. effects, transition, etc. the theme here is the fall of
+Constantinople. use art that depics the fall. and at the end pug it in that you can read about it in purify".
+The reference is @v.f.x.007's "The Eyes Chico" (tiktok.com/@v.f.x.007/video/7714232767038426399): 15 s, 1920x1080
+at 15 fps. Every frame below is placed on the reference's own frame numbers, measured from it (RECORD.md): its
+black open, the painting that fades in under "THE EYES", the white frames, the eye strips two frames each, the
+smoke, the face that turns and closes in under "NEVER LIE" with the band of eyes above it, the flicker, the
+dissolves, the smear, the burn and the white flash into "THAT SCAR ON YOUR", the repeat, the fade.
+
+Where it is not the reference's, by his rules: the reference's two eased zooms run at one steady speed with the
+same start, end and length (CLAUDE.md, "No bounce"); the type is DM Sans; and after its last black frame it holds
+1.5 s longer on the line that the Fall can be read in Purify (its page: purifyapp.net/history/fall-of-constantinople).
+
+  python3 docs/plans/promo-edits/edit-6/edit.py            # render the master
+  python3 docs/plans/promo-edits/edit-6/edit.py --frames   # check frames only
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+WORK = os.path.join(ROOT, ".promo", "edit-6")
+ART = os.path.join(WORK, "art")
+OUT = os.path.join(WORK, "out")
+FONT_PATH = os.path.join(ROOT, ".promo", "edit-5", "assets", "DMSans-var.ttf")
+REF = os.path.join(WORK, "ref.mp4")
+W, H, FPS = 1920, 1080, 15
+N_REF = 225          # the reference's frames
+N = 248              # ours: the reference, then the line about Purify held to 16.53 s
+RNG = np.random.default_rng(6)
+
+
+# ------------------------------------------------------------------ matrices
+def sim(s=1.0, deg=0.0, tx=0.0, ty=0.0):
+    """A similarity as the reference was measured: x' = s R x + t, in frame pixels (y down)."""
+    r = math.radians(deg)
+    return np.array([[s * math.cos(r), -s * math.sin(r), tx], [s * math.sin(r), s * math.cos(r), ty], [0, 0, 1]])
+
+
+def place(scale, src, dst):
+    return np.array([[scale, 0, dst[0] - scale * src[0]], [0, scale, dst[1] - scale * src[1]], [0, 0, 1]])
+
+
+def warp(img, m):
+    return cv2.warpAffine(img, m[:2], (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+
+
+# ------------------------------------------------------------------ pictures
+_cache = {}
+
+
+def art(name):
+    if name not in _cache:
+        im = Image.open(os.path.join(ART, name + ".jpg")).convert("RGB")
+        _cache[name] = np.asarray(im).astype(np.float32) / 255
+    return _cache[name]
+
+
+def grade(x, sat=0.55, warm=0.05, contrast=1.1, lift=0.0):
+    lum = x @ np.float32([0.2126, 0.7152, 0.0722])
+    x = lum[..., None] + (x - lum[..., None]) * sat
+    x = x * np.float32([1 + warm, 1.0, 1 - warm])
+    x = (x - 0.5) * contrast + 0.5 + lift
+    return np.clip(x, 0, 1)
+
+
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+RAD = np.sqrt(((XX - W / 2) / (W / 2)) ** 2 + ((YY - H / 2) / (H / 2)) ** 2) / math.sqrt(2)
+VIGNETTE = (1 - 0.5 * np.clip(RAD, 0, 1) ** 1.6)[..., None]
+LEFT_DARK = np.clip((XX - 120) / 820, 0, 1) ** 1.4  # the face shots fall to black on the left, under the words
+LEFT_DARK = LEFT_DARK[..., None]
+
+
+def finish(x, soft=True, grain=0.03):
+    """The reference's film: vignette, softness, grain at its frame rate. The eye strips keep their detail (soft=False):
+    his word, 2026-12-02, "very high quality art of the eyes in every frame you use for that part"."""
+    x = x * VIGNETTE
+    if soft:
+        x = cv2.GaussianBlur(x, (0, 0), 0.7)
+    x = x + RNG.normal(0, grain, (H, W, 1)).astype(np.float32)
+    return np.clip(x, 0, 1)
+
+
+def smoke(seed, scale=1.0):
+    r = np.random.default_rng(seed)
+    acc = np.zeros((H, W), np.float32)
+    for k, amp in ((8, 1.0), (16, 0.5), (32, 0.25), (64, 0.12)):
+        n = r.random((k * 9 // 16 + 2, k + 2)).astype(np.float32)
+        acc += amp * cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    acc = cv2.GaussianBlur(acc, (0, 0), 18 * scale)
+    acc = (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
+    blob = np.clip(1 - RAD * 1.6, 0, 1)
+    return np.clip((acc - 0.45) * 2.2, 0, 1) * blob
+
+
+SMOKE_A, SMOKE_B = smoke(11), smoke(12, 1.4)
+
+
+def hblur(x, k):
+    k = int(k)
+    if k < 3:
+        return x
+    k += 1 - k % 2
+    return cv2.filter2D(x, -1, np.full((1, k), 1.0 / k, np.float32))
+
+
+def shift_x(x, dx):
+    if dx == 0:
+        return x
+    if dx > 0:
+        return np.concatenate([np.repeat(x[:, :1], dx, axis=1), x[:, :-dx]], axis=1)
+    dx = -dx
+    return np.concatenate([x[:, dx:], np.repeat(x[:, -1:], dx, axis=1)], axis=1)
+
+
+def light_dissolve(a, b, t, peak=0.55):
+    """A dissolve through light: the pictures' own highlights swell softly and the next picture arrives inside that
+    light, which is fullest halfway and then gone. Both pictures stay sharp; nothing moves. His word, 2026-12-02, on
+    the trail that stood here: "make a better transition effect here (stop using that specific one from now on)"."""
+    t = float(np.clip(t, 0, 1))
+    x = mix(a, b, float(np.clip((t - 0.25) / 0.5, 0, 1)))
+    k = peak * math.sin(math.pi * t)
+    glow = cv2.GaussianBlur(np.clip(x - 0.45, 0, 1), (0, 0), 30) * 2.2
+    return np.clip(x + k * (glow + 0.3), 0, 1)
+
+
+def _burn_field():
+    r = np.random.default_rng(21)
+    acc = np.zeros((H, W), np.float32)
+    for k, amp in ((6, 1.0), (12, 0.5), (24, 0.25), (48, 0.12)):
+        n = r.random((k * 9 // 16 + 2, k + 2)).astype(np.float32)
+        acc += amp * cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    acc = cv2.GaussianBlur(acc, (0, 0), 10)
+    return (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
+
+
+BURN_FIELD = _burn_field()
+
+
+def burn(a, b, t):
+    """Smoke burns through from a to b, the brightest places of a (the cannon fire) first, along a soft warm edge."""
+    lum = a @ np.float32([0.2126, 0.7152, 0.0722])
+    field = 0.6 * BURN_FIELD + 0.4 * (1 - lum)
+    m = np.clip((t - field) / 0.12 + 0.5, 0, 1)[..., None]
+    edge = np.exp(-((field - t) / 0.045) ** 2)[..., None] * 0.22
+    return np.clip(a * (1 - m) + b * m + edge * np.float32([1.0, 0.82, 0.58]), 0, 1)
+
+
+def mix(a, b, t):
+    return a * (1 - t) + b * t
+
+
+# ------------------------------------------------------------------ the shots
+def s1(f):
+    """The fallen in Benjamin-Constant's foreground: fades in, draws back and slides, as the reference's first painting."""
+    m = place(2.885, (600, 1700), (760, 430))
+    for _ in range(max(0, f - 8)):
+        m = sim(0.9938, 0, 6.6, 3.2) @ m
+    return grade(warp(art("bc-1920"), m), sat=0.6, warm=0.06, contrast=1.15)
+
+
+S4_DELTAS = {**{f: sim(1, 0, 13, 0) for f in range(46, 50)}, **{f: sim(1.0175, 0.47, -3.4, -11.2) for f in range(50, 65)}}
+
+
+def emperor():
+    """Constantine XI, the last emperor, in Photios Kontoglou's icon: his choice (2026-12-02). Nothing in it is redrawn."""
+    return art("kontoglou")
+
+
+ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point between the eyes, and its scale
+REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
+FACE_AT = (1000, 420)                      # where the eyes start; the turn carries them right, so they land in frame
+SWITCH = (54, 59)                           # the frames of the switch, mid-turn (3.60 to 3.93 s)
+ICON_BARS = (53, 54)                        # the white bars across the icon as it gives way (3.53, 3.60 s); later
+                                            # would put four flashes in a second with the flicker at 4.33 s
+
+
+def warp_ext(img, m):
+    """A warp whose picture runs on past its edges (the portrait's plain ground), so the turn never shows a corner."""
+    return cv2.warpAffine(img, m[:2], (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def s4_moves(f):
+    """The reference's turn, the same for both faces, so it runs straight on through the switch."""
+    mi, mr = place(ICON_SCALE, ICON_EYES, FACE_AT), place(REAL_SCALE, REAL_EYES, FACE_AT)
+    for k in range(46, min(f, 64) + 1):
+        d = S4_DELTAS.get(k, np.eye(3))
+        mi, mr = d @ mi, d @ mr
+    return mi, mr
+
+
+def s4(f):
+    """Constantine XI under NEVER LIE: Kontoglou's icon closes in and turns, and mid-turn the realistic portrait he sent
+    opens out of its eyes, in a soft ring that widens at one steady speed (his word, 2026-12-02: "make it have a smooth
+    unique effect that switches mid linear turn from that to this realistic photo of constantine")."""
+    mi, mr = s4_moves(f)
+    t = (f - SWITCH[0]) / (SWITCH[1] - SWITCH[0])
+    icon = real = None
+    if t < 1:
+        icon = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
+    if t > 0:
+        real = grade(warp_ext(art("constantine-real"), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85
+        real = real * (0.3 + 0.7 * warp_ext(constantine_mask(), mr))  # him lit, his ground in shadow, as the two men
+    if t <= 0:
+        x = icon
+    elif t >= 1:
+        x = real
+    else:
+        ex, ey = (mi @ np.array([ICON_EYES[0], ICON_EYES[1], 1.0]))[:2]
+        r = np.sqrt((XX - ex) ** 2 + (YY - ey) ** 2)
+        R = t * 1500
+        m = np.clip((R - r) / 140 + 0.5, 0, 1)[..., None]
+        rim = (np.exp(-((r - R) / 55) ** 2) * 0.22 * (1 - 0.5 * t))[..., None] * np.float32([1.0, 0.85, 0.6])
+        x = np.clip(icon * (1 - m) + real * m + rim, 0, 1)
+    return x * LEFT_DARK
+
+
+def constantine_mask():
+    """The realistic Constantine cut out (rembg, isnet-general-use, made once into constantine-real-mask.png)."""
+    if "constantine-mask" not in _cache:
+        path = os.path.join(ART, "constantine-real-mask.png")
+        if not os.path.exists(path):
+            from rembg import new_session, remove
+            remove(Image.open(os.path.join(ART, "constantine-real.jpg")).convert("RGB"),
+                   session=new_session("isnet-general-use"), only_mask=True).save(path)
+        m = np.asarray(Image.open(path).convert("L")).astype(np.float32) / 255
+        _cache["constantine-mask"] = cv2.GaussianBlur(np.clip((m - 0.1) / 0.8, 0, 1), (0, 0), 1.2)[..., None].repeat(3, 2)
+    return _cache["constantine-mask"]
+
+
+def s4_silhouette(f):
+    """His word, 2026-12-02: "add that same effect honestly to constantine". The reference's flicker frames become his
+    white silhouette on black, framed and turning exactly as his face."""
+    _, mr = s4_moves(f)
+    return warp_ext(constantine_mask(), mr) * 0.92
+
+
+KNIGHT = os.path.join(ART, "fallen-knight.jpg")
+KNIGHT_MASK = os.path.join(ART, "fallen-knight-mask.png")
+# His word, 2026-12-02: "can you make it bigger they are too small on the bottom right. make it move too (zoomed in on
+# the killer and then that flash effect to the guy down) (fyi the same flash effect you do on the text at the outro)".
+# Two close shots in turn, each one steady push (the men faster than the wall), joined by the outro's white bars.
+KILLER = dict(base=place(1.6, (365, 565), (1300, 300)), p=(365, 650), f0=131, n=17, fg=(1.08, -0.8), bg=(1.04, -0.3))
+FALLEN = dict(base=place(1.8, (790, 1255), (1612, 650)), p=(800, 1260), f0=148, n=21, fg=(1.06, -0.6), bg=(1.03, -0.25))
+BARS_AT = (147, 148)  # the white bars; the man on the ground is under the second
+FLASH_EDGE = np.clip(np.clip(np.sqrt(((XX - 1350) / 1100) ** 2 + ((YY - 620) / 700) ** 2), 0, 1) ** 2.0 * 2.2, 0, 1)[..., None]
+_knight = {}
+
+
+def knight():
+    """His painting (2026-12-02): an Ottoman soldier over a fallen knight, the emperor's regalia on the ground. The two
+    men are lifted off the wall by a cut-out (rembg, isnet-general-use, made once into fallen-knight-mask.png); the wall
+    behind them is filled in so it can move on its own."""
+    if not _knight:
+        if not os.path.exists(KNIGHT_MASK):
+            from rembg import new_session, remove
+            remove(Image.open(KNIGHT).convert("RGB"), session=new_session("isnet-general-use"), only_mask=True).save(KNIGHT_MASK)
+        img = art("fallen-knight")
+        m = np.asarray(Image.open(KNIGHT_MASK).convert("L")).astype(np.float32) / 255
+        m = cv2.GaussianBlur(np.clip((m - 0.1) / 0.8, 0, 1), (0, 0), 1.2)
+        hole = cv2.dilate((m > 0.05).astype(np.uint8), np.ones((15, 15), np.uint8)) * 255
+        bg = cv2.inpaint((img * 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        _knight.update(fg=img, mask=m[..., None].repeat(3, 2), bg=bg)
+    return _knight
+
+
+def knight_moves(f):
+    """The shot's camera at frame f: close on the killer, then close on the man on the ground (from f149). Each push keeps
+    the same ratio every frame, so nothing eases or lands; the wall moves less than the men, for depth."""
+    shot = KILLER if f < BARS_AT[1] else FALLEN  # the cut happens under the second frame of bars
+    k = max(0, min(f - shot["f0"], shot["n"]))
+    px, py = shot["p"]
+    out = []
+    for total, drift in (shot["bg"], shot["fg"]):
+        sc = total ** (k / shot["n"])
+        mz = np.array([[sc, 0, px - sc * px], [0, sc, py - sc * py], [0, 0, 1]])
+        out.append(sim(1, 0, drift * k, 0) @ shot["base"] @ mz)
+    return out
+
+
+def s9(f):
+    """Under THAT SCAR ON YOUR (his word, 2026-12-02: "crop or shadow the background of the guy on the ground and the guy
+    standing and ensure his sword is in the frame and make a cool animation with a linear movement effect")."""
+    L = knight()
+    mb, mf = knight_moves(f)
+    edge = (mb @ np.array([0.0, 0.0, 1.0]))[0]  # the painting's left edge, which melts into the black under the words
+    fade = (np.clip((XX - edge) / 380, 0, 1) ** 1.2)[..., None]
+    bg = cv2.GaussianBlur(grade(warp(L["bg"], mb), sat=0.5, warm=0.05, contrast=1.1), (0, 0), 2.5) * 0.28 * fade * LEFT_DARK
+    fg = grade(warp(L["fg"], mf), sat=0.6, warm=0.05, contrast=1.15)
+    a = warp(L["mask"], mf)
+    return fg * a + bg * (1 - a)
+
+
+def s9_silhouette(f):
+    """His word, 2026-12-02, on the cut-out's matte: "this effect looks so cool can you incorporate that?". The two men
+    as white silhouettes on black, framed and moving exactly as the painting."""
+    _, mf = knight_moves(f)
+    return warp(knight()["mask"], mf) * 0.92
+
+
+def bars_wide(x):
+    """The outro's white bars, laid across the picture: the flash from the killer to the man on the ground."""
+    for _ in range(9):
+        h = int(RNG.integers(10, 34))
+        yy = int(RNG.integers(60, H - 60 - h))
+        ww = int(RNG.integers(160, 900))
+        xx = int(RNG.integers(560, W - ww))
+        x[yy:yy + h, xx:xx + ww] = 1.0
+    return x
+
+
+def s5():
+    """A fallen defender, arm thrown out, in Benjamin-Constant's foreground: grey, still, in smoke. Kept at his word
+    (2026-12-02, on a screenshot of it: "the images are perfect btw keep these specific ones")."""
+    x = grade(warp(art("bc-1920"), place(2.6, (1540, 1900), (960, 540))), sat=0.25, warm=0.04, contrast=1.15)
+    return np.clip(x * 0.9 + 0.15 * SMOKE_B[..., None], 0, 1)
+
+
+def s10():
+    """The repeat of the fallen figure: a dead elder against the wall in Benjamin-Constant's foreground, grey, still, in
+    smoke. His word on the relief that stood here, 2026-12-02: "new image for this one"."""
+    x = grade(warp(art("bc-1920"), place(3.0, (1600, 1580), (960, 540))), sat=0.25, warm=0.04, contrast=1.15)
+    return np.clip(x * 0.9 + 0.15 * SMOKE_B[..., None], 0, 1)
+
+
+def s6():
+    """The breach: an engraving of the storming of the walls."""
+    return grade(warp(art("fall-comma"), place(1.0, (960, 1240), (960, 540))), sat=1.0, warm=0.08, contrast=1.05, lift=-0.08)
+
+
+def helmet(f, f0, n_frames, total):
+    s = total ** (1 / n_frames)
+    m = place(3.2, (725, 835), (1100, 430))
+    for _ in range(max(0, f - f0)):
+        m = sim(s, 0, -1.2, -0.3) @ m  # one steady speed: the reference's eased push, made linear
+    return grade(warp(art("bc-1920"), m), sat=0.5, warm=0.08, contrast=1.3, lift=-0.16) * 0.6  # dark, as the reference's helmet
+
+
+def face_d():
+    return grade(warp(art("mehmed-double"), place(2.4, (1220, 490), (960, 470))), sat=0.6, warm=0.1, contrast=1.1, lift=0.05)
+
+
+def figure_f():
+    return grade(warp(art("theophilos-1929"), place(1.6, (900, 700), (960, 540))), sat=0.6, warm=0.08, contrast=1.05)
+
+
+def s8(f):
+    """The siege at the burning walls, the picture he sent (2026-12-02: "change this photo to this one"), in place of
+    Zonaro: the reference's push in, at one steady speed, centred."""
+    m = place(1.42, (682.5, 384), (960, 540))
+    for _ in range(max(0, min(f, 129) - 117)):
+        m = sim(1.00557, 0, -5.27, -2.97) @ m
+    return grade(warp(art("siege-panorama"), m), sat=0.75, warm=0.04, contrast=1.1)
+
+
+# eye strips: the window the reference uses, and what each shows
+STRIP = (632, 404, 1288, 676)
+A_STRIP = (1288 - 632) / (676 - 404)
+
+
+def eye_rect(cx, cy, w):
+    h = w / A_STRIP
+    return (int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))
+
+
+EYES = [  # the two sides in turn; each pair from art at its own size or larger, nothing blown up (his word, 2026-12-02)
+    ("war-museum-3840", eye_rect(1690, 1610, 760), False),  # Constantine XI, Athens War Museum
+    ("bellini-3840", eye_rect(1480, 2130, 700), False),     # Mehmed II, Gentile Bellini, 1480
+    ("beauregard", eye_rect(775, 872, 560), False),         # Constantine XI, Chateau de Beauregard, 1600s
+    ("double-3840", eye_rect(2470, 985, 600), False),       # Mehmed II, the double portrait
+    ("engraving", eye_rect(1000, 845, 760), False),         # Constantine XI, the engraved portrait
+    ("double-3840", eye_rect(945, 965, 520), False),        # the young man of the double portrait
+    ("veronese-3840", eye_rect(1640, 2040, 600), False),    # Mehmed II, Veronese workshop
+    ("beauregard", eye_rect(845, 875, 420), True),          # Constantine XI again: the washed strip before the white frame
+]
+_crops = {}
+
+
+def crop_to(name, rect, size):
+    """A region of a picture at the size it is shown, read once (the 3840 px files are only cropped, never kept whole)."""
+    key = (name, rect, size)
+    if key not in _crops:
+        with Image.open(os.path.join(ART, name + ".jpg")) as im:
+            c = np.asarray(im.convert("RGB").crop(rect)).astype(np.float32) / 255
+        interp = cv2.INTER_AREA if c.shape[1] >= size[0] else cv2.INTER_LANCZOS4
+        _crops[key] = cv2.resize(c, size, interpolation=interp)
+    return _crops[key]
+
+
+def strip_frame(k):
+    name, rect, washed = EYES[k]
+    x = np.zeros((H, W, 3), np.float32)
+    sx0, sy0, sx1, sy1 = STRIP
+    c = grade(crop_to(name, rect, (sx1 - sx0, sy1 - sy0)), sat=0.7, warm=0.03, contrast=1.08)
+    if washed:
+        c = np.clip(c * 0.45 + 0.55, 0, 1)
+    x[sy0:sy1, sx0:sx1] = c
+    return x
+
+
+def inset(x, which):
+    """The band of black-and-white eyes: Bellini's Mehmed II, sharp, the conqueror's eyes over the emperor and over the
+    fallen (his word, 2026-12-02, on the eyes); and its blur below."""
+    if which == 4:
+        box, src = (756, 84, 1372, 264), (1250, 2027, 1950, 2232)
+    else:
+        box, src = (893, 83, 1448, 266), (1260, 2018, 1940, 2242)
+    x0, y0, x1, y1 = box
+    c = crop_to("bellini-3840", src, (x1 - x0, y1 - y0))
+    c = grade(c, sat=0.0, warm=0.0, contrast=1.35, lift=0.08)
+    x[y0:y1, x0:x1] = c * 0.95 + x[y0:y1, x0:x1] * 0.05
+    if which == 4:  # its blurred copy below; not over the two men, whose feet it would hide
+        b = cv2.GaussianBlur(cv2.resize(c, (440, 105)), (0, 0), 12)
+        x[905:1010, 1060:1500] = mix(x[905:1010, 1060:1500], b, 0.35)
+    return x
+
+
+# ------------------------------------------------------------------ type
+def font(px, weight=250):
+    f = ImageFont.truetype(FONT_PATH, px)
+    f.set_variation_by_axes([min(40, max(9, px / 2)), weight])
+    return f
+
+
+WORDS = {  # word: (x, y top, cap height in px), as measured on the reference
+    "THE": (816, 480, 34), "EYES": (855, 516, 80),
+    "NEVER": (276, 418, 46), "LIE": (469, 478, 22),
+    "THAT": (153, 382, 60), "SCAR": (327, 509, 34), "ON": (251, 609, 58), "YOUR": (444, 618, 24),
+    "READ ABOUT IT": (153, 382, 60), "IN": (327, 509, 34), "PURIFY": (251, 609, 58), "purifyapp.net": (255, 712, 26),
+}
+PLUG = ["READ ABOUT IT", "IN", "PURIFY", "purifyapp.net"]
+
+
+def _tracked_width(w, track=0.18):
+    f = font(int(WORDS[w][2] / 0.70))
+    return sum(f.getlength(ch) + f.size * track for ch in w) - f.size * track
+
+
+def _centre_plug():
+    """His word, 2026-12-02: "keep the same text edit style just move it in the middle rather the. the left of the
+    frame". The block keeps its type and its stagger, and moves whole to the centre."""
+    left = min(WORDS[w][0] for w in PLUG)
+    right = max(WORDS[w][0] + _tracked_width(w) for w in PLUG)
+    top = min(WORDS[w][1] for w in PLUG)
+    bottom = max(WORDS[w][1] + WORDS[w][2] for w in PLUG)
+    dx, dy = round(W / 2 - (left + right) / 2), round(H / 2 - (top + bottom) / 2)
+    for w in PLUG:
+        x, y, cap = WORDS[w]
+        WORDS[w] = (x + dx, y + dy, cap)
+    return dx, dy
+
+
+PLUG_SHIFT = _centre_plug()
+
+
+def type_layer(words, track=0.18, extra_track=0.0, alpha=1.0, displace=False):
+    lay = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(lay)
+    for w in words:
+        x, y, cap = WORDS[w]
+        f = font(int(cap / 0.70))
+        top = f.getbbox("H")[1]
+        cx = x
+        for ch in w:
+            d.text((cx, y - top), ch, font=f, fill=255)
+            cx += f.getlength(ch) + f.size * (track + extra_track)
+    a = np.asarray(lay).astype(np.float32) / 255
+    if displace:  # the reference's glitch out: bands of the type slide sideways
+        for y0 in range(0, H, 14):
+            if RNG.random() < 0.5:
+                a[y0:y0 + 14] = np.roll(a[y0:y0 + 14], int(RNG.integers(-40, 40)), axis=1)
+    glow = cv2.GaussianBlur(a, (0, 0), 6) * 0.35
+    return np.clip(a + glow, 0, 1)[..., None] * alpha
+
+
+def put_type(x, words, **kw):
+    t = type_layer(words, **kw)
+    return x * (1 - t) + t
+
+
+def bars(x, box):
+    x0, y0, x1, y1 = box
+    for _ in range(4):
+        h = int(RNG.integers(8, 26))
+        yy = int(RNG.integers(y0, y1 - h))
+        ww = int(RNG.integers(60, x1 - x0))
+        xx = int(RNG.integers(x0, x1 - ww))
+        x[yy:yy + h, xx:xx + ww] = 1.0
+    return x
+
+
+def blocks(x, region):
+    x0, y0, x1, y1 = region
+    for _ in range(18):
+        bw, bh = int(RNG.integers(30, 120)), int(RNG.integers(20, 60))
+        bx, by = int(RNG.integers(x0, x1 - bw)), int(RNG.integers(y0, y1 - bh))
+        dx = int(RNG.integers(-60, 60))
+        sx = min(max(bx + dx, 0), W - bw)
+        x[by:by + bh, bx:bx + bw] = x[by:by + bh, sx:sx + bw]
+    return x
+
+
+# ------------------------------------------------------------------ the frame
+S1_GAIN = {8: .02, 9: .05, 10: .08, 11: .16, 12: .25, 13: .32, 14: .42, 15: .58, 16: .59, 17: .69, 18: .82, 19: .83,
+           20: .95, 21: 1.0, 22: .96, 23: 1.0, 24: 1.25, 25: .7}
+
+
+def frame(f):
+    black = np.zeros((H, W, 3), np.float32)
+    if f <= 7:
+        return black
+    if f <= 25:  # the painting fades in under THE EYES
+        x = s1(f) * S1_GAIN[f] * 0.72  # as dark as the reference's first painting
+        if f == 25:
+            x = blocks(x, (0, 200, 900, 900))
+        x = finish(x)
+        if f == 13:
+            x = put_type(x, ["THE"], alpha=0.8)
+        elif 15 <= f <= 24:
+            x = put_type(x, ["THE", "EYES"], alpha=0.85 if f % 2 else 1.0, displace=(f == 24))
+        return x
+    if f == 26:
+        return black
+    if f in (27, 42):
+        return np.ones((H, W, 3), np.float32)
+    if 28 <= f <= 41:  # the eyes, two frames each
+        k = min((f - 28) // 2, 6) if f < 40 else (6 if f == 40 else 7)
+        return finish(strip_frame(k), soft=False, grain=0.012)
+    if f == 43:
+        return finish(black + 0.12 * SMOKE_A[..., None])
+    if f == 44:
+        return finish(black + 0.55 * SMOKE_A[..., None])
+    if 45 <= f <= 69:  # the face, NEVER LIE, the band of eyes, the flicker
+        if f in (65, 67, 69):
+            return finish(s4_silhouette(f))
+        gain = min(1.0, 0.45 + (f - 45) * 0.08)
+        x = s4(f) * gain
+        if f == 45:
+            x = x + 0.25 * SMOKE_A[..., None]
+        x = inset(x, 4)
+        if f in ICON_BARS:  # his word, 2026-12-02, on the icon: "add the flash effect here" (the outro's white bars)
+            x = bars_wide(x)
+        x = finish(x)
+        if f in (47, 48):
+            return bars(x, (276, 410, 560, 472))
+        words = ["NEVER"] if f == 49 else (["NEVER", "LIE"] if f >= 51 else ["NEVER"])
+        if f == 50:
+            x = put_type(x, ["LIE"], alpha=0.3)
+        return put_type(x, words) if f >= 49 else x
+    if 70 <= f <= 88:  # the fallen man, then the breach
+        a = s5()
+        if f == 70:
+            a = mix(inset(s4(64), 4), a, 0.5)
+        w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
+        return finish(mix(a, s6(), w6) if w6 else a)
+    if 89 <= f <= 102:  # the breach; smoke burns through to the gold-crowned rider, who holds clean, then trails away
+        h = helmet(f, 95, 8, 1.0083)
+        if f <= 90:
+            x = s6()
+        elif f <= 94:
+            x = burn(s6(), h, {91: .15, 92: .35, 93: .55, 94: .8}[f])
+        else:
+            x = h
+        return finish(x)
+    if 103 <= f <= 116:  # the rider gives way to Mehmed's face through light; the face under a Theophilos rider
+        hb = helmet(102, 95, 8, 1.0083)
+        d = face_d()
+        fig = figure_f()
+        if f <= 106:
+            x = light_dissolve(hb, d, (f - 102) / 4)
+        elif f <= 112:
+            x = np.clip(d * 1.08, 0, 1)
+        elif f <= 115:
+            # as the reference: the face holds under a figure laid over it
+            w, g = {113: (.25, 1.0), 114: (.35, 1.0), 115: (.45, .95)}[f]
+            x = mix(d, fig, w) * g
+        else:
+            x = light_dissolve(mix(d, fig, .65) * .8, s8(117), 0.25)
+        return finish(x)
+    if 117 <= f <= 129:  # Zonaro's Conquest: the steady push, brightening
+        x = s8(f)
+        if f <= 118:  # Zonaro's battle arrives inside the light
+            x = light_dissolve(mix(face_d(), figure_f(), .65) * .8, x, {117: 0.5, 118: 0.75}[f])
+        x = np.clip(x * (0.8 + (f - 117) * 0.04), 0, 1)
+        if f >= 128:
+            x = cv2.GaussianBlur(x, (0, 0), 1.5 * (f - 127))
+        return finish(x)
+    if f == 130:
+        x = s8(129)
+        lum = x @ np.float32([0.2126, 0.7152, 0.0722])
+        x = np.clip(lum[..., None] * 0.55 + 0.22, 0, 1).repeat(3, 2)
+        return put_type(finish(x), ["THAT"], extra_track=0.35, alpha=0.85)
+    if f in (131, 132):  # the two men as white silhouettes, then the white flash, into the painting
+        if f == 131:
+            x = inset(s9_silhouette(131), 9)
+        else:
+            base = inset(s9(133), 9)
+            x = base * (1 - FLASH_EDGE) + FLASH_EDGE  # the white flash opens on the two men
+        return put_type(finish(x), ["THAT"])
+    if 133 <= f <= 169:  # the two men; THAT SCAR ON YOUR, word by word; flicker out into the fallen elder
+        # the silhouettes strike on SCAR and YOUR and twice as the words go (never more than 3 flashes in a second)
+        sil = f in (138, 151, 164, 166)
+        x = inset(s9_silhouette(f) if sil else s9(f), 9)
+        if f in BARS_AT:
+            x = bars_wide(x)
+        if f >= 163 and not sil:
+            x = x * {163: .75, 164: .6}.get(f, 0.55)
+        if f >= 165:
+            x = mix(x, s10(), {165: .1, 166: .25, 167: .45, 168: .65, 169: .85}[f])
+        x = finish(x)
+        words = ["THAT"] + (["SCAR"] if f >= 138 else []) + (["ON"] if f >= 143 else []) + (["YOUR"] if f >= 151 else [])
+        if f >= 164 and f not in (165, 167):
+            return x
+        return put_type(x, words, alpha=0.8 if f >= 165 else 1.0)
+    if 170 <= f <= 191:  # the fallen man, the breach
+        w = {182: .25, 183: .5, 184: .7, 185: .85}.get(f, 1.0 if f >= 186 else 0.0)
+        x = mix(s10(), s6(), w) if 0 < w < 1 else (s6() if w >= 1 else s10())
+        if f >= 190:
+            x = mix(s6(), helmet(192, 192, 13, 1.0138), {190: .35, 191: .65}[f])
+        return finish(x)
+    if 192 <= f <= 205:  # the rider again, fading to black
+        g = {199: .95, 200: .85, 201: .75, 202: .6, 203: .42, 204: .23, 205: .07}.get(f, 1.0)
+        return finish(helmet(f, 192, 13, 1.0138) * g)
+    # the line about Purify, in the reference's own type, on its black
+    x = finish(black)
+    if f == 206:
+        return bars(x, (153 + PLUG_SHIFT[0], 376 + PLUG_SHIFT[1], 900 + PLUG_SHIFT[0], 446 + PLUG_SHIFT[1]))
+    words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
+    return put_type(x, words)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    if "--frames" in sys.argv:
+        for f in (20, 30, 44, 52, 60, 65, 75, 90, 100, 108, 115, 124, 130, 131, 132, 140, 160, 175, 196, 215, 235):
+            Image.fromarray((frame(f) * 255).astype(np.uint8)).save(os.path.join(OUT, f"check-f{f:03d}.png"))
+        print("check frames in", OUT)
+        return
+    master = os.path.join(OUT, "edit-6-the-eyes.mp4")
+    dur = N / FPS
+    enc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+         "-i", "-", "-i", REF, "-map", "0:v", "-map", "1:a",
+         "-af", f"afade=t=out:st=14.77:d=0.25,apad=whole_dur={dur:.3f}",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
+         "-c:a", "aac", "-b:a", "256k", "-t", f"{dur:.3f}", "-movflags", "+faststart", master],
+        stdin=subprocess.PIPE)
+    for f in range(N):
+        enc.stdin.write((frame(f) * 255).astype(np.uint8).tobytes())
+    enc.stdin.close()
+    enc.wait()
+    print(master)
+
+
+if __name__ == "__main__":
+    with open(os.path.join(HERE, "art.json")) as fh:
+        json.load(fh)  # the sources are recorded before anything renders
+    main()

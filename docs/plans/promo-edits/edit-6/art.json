@@ -1,0 +1,124 @@
+{
+ "what": "The pictures promo edit 6 cuts from, fetched as Wikimedia's 1920 px thumbnails into .promo/edit-6/art/ (outside git). Wikimedia's original-file host refused this container all evening (429, Retry-After 600); its standard thumbnails were fetched instead, a few seconds apart. The 3840 px copies (bellini, war-museum, veronese, double, medal) were fetched the same way for the eye strips (his word, 2026-12-02, \"very high quality art of the eyes\").",
+ "reference": {
+  "url": "https://www.tiktok.com/@v.f.x.007/video/7714232767038426399",
+  "title": "|| The Eyes Chico || (its sound is the edit's sound)"
+ },
+ "rule": "His word, 2026-12-01: public domain not needed for edits. Every picture here is an old painting, engraving or medal; nothing in any is redrawn.",
+ "pictures": [
+  {
+   "file": "bc-1920",
+   "what": "Jean-Joseph Benjamin-Constant, The Entry of Mahomet II into Constantinople, 1876 (Musée des Augustins, Toulouse)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Benjamin-Constant-The_Entry_of_Mahomet_II_into_Constantinople-1876.jpg",
+   "used_for": "the opening of the fallen under THE EYES; the fallen defender at 5 s; Mehmed crowned, the gold rider (all three kept at his word); the dead elder at 11 s (his word: \"new image for this one\")"
+  },
+  {
+   "file": "bellini",
+   "what": "Gentile Bellini, Sultan Mehmet II, 1480 (National Gallery, London)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Bellini%2C_Gentile_-_Sultan_Mehmet_II.jpg",
+   "used_for": "an eye strip and the band of eyes over the face shots, from its 3840 px copy (bellini-3840)"
+  },
+  {
+   "file": "mehmed-double",
+   "what": "Double portrait of Mehmed II with a young man, late 15th century",
+   "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II_Doppelbildnis.jpg",
+   "used_for": "two eye strips from its 3840 px copy (double-3840); the face in the light dissolves"
+  },
+  {
+   "file": "mehmed-veronese",
+   "what": "Follower of Paolo Veronese, Sultan Mohammed II (Bavarian State Painting Collections, 2247)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Paolo_Veronese_%28Nachfolger%29_-_Sultan_Mohammed_II._%281451_-_1481%29_-_2247_-_Bavarian_State_Painting_Collections.jpg",
+   "used_for": "an eye strip from its 3840 px copy (veronese-3840)"
+  },
+  {
+   "file": "mehmed-demus",
+   "what": "Portrait medal of Mehmed II, 1481",
+   "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II._Fatih_DE-MUS-814819-18210904-av.jpg",
+   "used_for": "no longer in the cut"
+  },
+  {
+   "file": "isidore",
+   "what": "Isidore of Kiev, engraved portrait (the cardinal was inside the walls in 1453)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Isidore_of_Kiev.jpg",
+   "used_for": "no longer in the cut: its large copy is a blocky scan"
+  },
+  {
+   "file": "fall-comma",
+   "what": "The Fall of Constantinople, engraving: the storming of the breach",
+   "commons": "https://commons.wikimedia.org/wiki/File:The_Fall_of_Constantinople%2C.jpg",
+   "used_for": "the battle under the arches (kept at his word, 2026-12-02)"
+  },
+  {
+   "file": "theophilos-1929",
+   "what": "Theophilos Hatzimihail, Constantine Palaeologus, 1929",
+   "commons": "https://commons.wikimedia.org/wiki/File:Theophilos_Hatzimihail_Constantine_Palaeologus_1929.jpg",
+   "used_for": "a rider in the smear"
+  },
+  {
+   "file": "zonaro-conquest",
+   "what": "Fausto Zonaro, The Conquest of Constantinople (Mehmed II enters the City), 1903",
+   "commons": "https://commons.wikimedia.org/wiki/File:Conquest_of_Constantinople%2C_Zonaro.jpg",
+   "used_for": "no longer in the cut: replaced at his word, 2026-12-02 (\"change this photo to this one\")"
+  },
+  {
+   "file": "kontoglou",
+   "what": "Photios Kontoglou, icon of Constantine XI Palaiologos (20th century)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Icon_of_Konstantinos_XI_Palaiologos_by_Photios_Kontoglou.webp",
+   "used_for": "the face under NEVER LIE until mid-turn, when the realistic portrait opens out of its eyes (his choice, 2026-12-02)"
+  },
+  {
+   "file": "modena",
+   "what": "Constantine XI in the Modena manuscript (Mutinensis gr. 122), 15th century, the only portrait of his lifetime",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_Palaiologos_miniature_%28color_corrected%29.png",
+   "used_for": "no longer in the cut (too small for a sharp strip)"
+  },
+  {
+   "file": "crete",
+   "what": "Constantine XI in armour, painting in the Maritime Museum of Crete, Chania",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_-_from_collection_of_Maritime_Museum_of_Crete_%28Chania%29.jpg",
+   "used_for": "no longer in the cut (too small for a sharp strip)"
+  },
+  {
+   "file": "war-museum",
+   "what": "Constantine XI crowned, painting in the Athens War Museum",
+   "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_painting_-_Athens_War_Museum.jpg",
+   "used_for": "an eye strip, from its 3840 px copy (war-museum-3840)"
+  },
+  {
+   "file": "relief",
+   "what": "The fallen emperor, marble relief (1453-1953), Athens War Museum",
+   "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_in_Athens_War_Museum.jpg",
+   "used_for": "no longer in the cut: it stood at 11 s until his word, 2026-12-02, \"new image for this one\""
+  },
+  {
+   "file": "beauregard",
+   "what": "Constantine XI (Constantin Paleologue, dernier empereur de Constantinople), portrait in the Galerie des Illustres, Chateau de Beauregard, 1600s",
+   "commons": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Beauregard_-_Galerie_des_Illustres_40.jpg",
+   "used_for": "two eye strips (one washed)"
+  },
+  {
+   "file": "engraving",
+   "what": "Constantinus Palaeologus, engraved portrait (PA00664)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantinus_Pal%C3%A6ologus%2C_PA00664.jpg",
+   "used_for": "an eye strip"
+  },
+  {
+   "file": "fallen-knight",
+   "what": "An Ottoman soldier over a fallen knight, the emperor's regalia on the ground: the painting he sent, 2026-12-02",
+   "commons": null,
+   "used_for": "under THAT SCAR ON YOUR: the two men cut out (rembg), the wall shadowed, one steady push with depth; their white silhouettes at 8.73 s, on SCAR and YOUR, and twice as the words go"
+  },
+  {
+   "file": "constantine-real",
+   "what": "Constantine XI, a realistic modern painting: the picture he sent, 2026-12-02",
+   "commons": null,
+   "used_for": "under NEVER LIE from mid-turn (3.60 to 3.93 s it opens out of the icon's eyes), and the flicker"
+  },
+  {
+   "file": "siege-panorama",
+   "what": "The siege at the burning walls, a modern illustration: the picture he sent, 2026-12-02 (it reads as made with an image model, and its skyline shows minarets, which came after 1453: both named to him)",
+   "commons": null,
+   "used_for": "the red battle's place (7.8 to 8.7 s), with the reference's push in at one steady speed"
+  }
+ ]
+}
