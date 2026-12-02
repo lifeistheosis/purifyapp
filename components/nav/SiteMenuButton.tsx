@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PremiumNavCta } from "@/components/nav/PremiumNavCta";
 import { useSiteNav } from "@/components/nav/siteNav";
+import { litPlace } from "@/lib/nav/litPlace";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { Menu } from "@/components/ui/icons/Menu";
 import { Sheet } from "@/components/ui/Sheet";
@@ -26,7 +27,9 @@ export function SiteMenuButton() {
   const { menu } = useSiteNav();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // One place lit, the nearest root, as the website's bar (lib/nav/litPlace.ts): Today alone on Today.
+  const lit = litPlace(pathname, [...menu.map((it) => it.href), "/premium"]);
+  const isActive = (href: string) => lit === href;
 
   return (
     <>

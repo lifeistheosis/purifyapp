@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { returnBy } from "@/lib/ui/routeMotion";
 import { cn } from "@/lib/cn";
 import { PremiumNavCta } from "@/components/nav/PremiumNavCta";
 import { useScrolled } from "@/lib/useScrolled";
@@ -15,22 +14,50 @@ import {
 import { shopEnabled } from "@/lib/shop/flags";
 import { Close } from "@/components/ui/icons/Close";
 import { Menu } from "@/components/ui/icons/Menu";
+import { PurifyMark } from "@/components/ui/PurifyMark";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
+import { litPlace } from "@/lib/nav/litPlace";
 import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { sectionOfPath } from "@/lib/faq/sectionFaq";
 
+/**
+ * The website's one bar, on the front page and on every page after it (his
+ * word, 2026-12-02: "the ui difference on when you click today is very
+ * clear. ensure the whole top bar stays consistent no matter the page its
+ * on"). Until then the front page drew a bar of its own (Navbar.tsx, gone):
+ * the cross and the word, its links brighter, "Account" in words for a reader
+ * signed in; and every other page drew this one with a back arrow where the
+ * cross stood, the word moved over, its links fainter, the reader's picture,
+ * and a cascade as it came in. Two copies of one bar drift, and these had.
+ *
+ * What holds it still from page to page:
+ *  - one component, so every page draws the same parts in the same places;
+ *  - one place lit, the nearest (lib/nav/litPlace.ts): Today, not Today and
+ *    Prayers, on Today;
+ *  - the section's "i" keeps a place of its own in the right-hand group on
+ *    every page, empty where the page is not a section's own, so the links
+ *    do not move 49px when it comes and goes (measured on the main web,
+ *    2026-12-02);
+ *  - no entrance cascade: the bar does not arrive, it is already there, and
+ *    the page change passes under it (view-transition-name app-nav on
+ *    [data-appnav], app/globals.css).
+ * A way back is the browser's on the website, as AppFrame's own note says of
+ * the native back bar: the cross leads home from every page.
+ *
+ * Held by lib/nav/__tests__/oneBar.test.ts.
+ */
 export function AppNav() {
-  const pathname = usePathname();
-  const router = useRouter();
+  const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled();
   // The reader's name and picture, shared with the phone header and the
   // account page (lib/profile/myPicture.ts, which also keeps this nav's old
-  // note on never calling auth from an auth callback).
+  // note on never calling auth from an auth callback). Held in one store, so a
+  // page change does not read it again and the picture does not flicker.
   const me = useMyPicture();
   const signedIn = me.state === "in";
   const { t } = useTranslate();
@@ -42,15 +69,23 @@ export function AppNav() {
 
   const { primary: NAV, secondary: SECONDARY, menu: MENU } = useSiteNav();
   // The section whose own page this is, if any: its "i" stands in the right-hand group (lib/faq/sectionFaq.ts).
-  const section = sectionOfPath(pathname ?? "/");
+  const section = sectionOfPath(pathname);
 
+  // One place lit on a page, the nearest root that holds it. Discover's own
+  // pages light Discover, as its dropdown lists them.
+  const lit = litPlace(pathname, [
+    ...NAV.map((it) => it.href),
+    ...DISCOVER_CHILD_HREFS,
+    ...(shopEnabled() ? ["/shop"] : []),
+    ...SECONDARY.map((it) => it.href),
+    "/account",
+    "/premium",
+  ]);
   function isActive(href: string) {
-    return pathname === href || pathname.startsWith(href + "/");
+    return lit === href;
   }
-
   function isDiscoverActive() {
-    if (isActive("/discover")) return true;
-    return DISCOVER_CHILD_HREFS.some((h) => isActive(h));
+    return lit === "/discover" || (lit !== null && DISCOVER_CHILD_HREFS.includes(lit));
   }
 
   // Always show the bg when the mobile menu is open, even at the very top.
@@ -60,74 +95,58 @@ export function AppNav() {
     <header
       // On a phone, a page that brings its own MobileTopBar replaces this
       // header with it (globals.css, "One bar on a phone"); the attribute is
-      // what that rule finds.
+      // what that rule finds, and what pictures the bar apart from the page
+      // in a page change (view-transition-name app-nav).
       data-appnav
-      // What stands at the top of the screen (lib/ui/readingPlace.ts).
+      // What stands at the top of the screen (lib/ui/readingPlace.ts): the
+      // footer's language list, opened upward, stops under it.
       data-screen-edge="top"
       // Clear the iOS notch / status bar on mobile web. viewport-fit=cover
       // (app/layout.tsx) lets the page run under the notch, so without this the
-      // back button and menu toggle sit under the status bar and can't be
-      // tapped (reported on iPhone Safari). env(safe-area-inset-top) is 0 on
-      // desktop and non-notched devices, so this is a no-op there; the native
-      // shell uses safe-pt instead and never renders this web nav.
+      // menu toggle sits under the status bar and can't be tapped (reported on
+      // iPhone Safari). env(safe-area-inset-top) is 0 on desktop and
+      // non-notched devices, so this is a no-op there; the native shell uses
+      // safe-pt instead and never renders this web nav.
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200",
+        // It fills at once as the page leaves its top, and clears over 200ms when it comes back:
+        // filling over 200ms, a quick glide or one turn of the wheel carried the page under a bar
+        // still clear, and the two were read through each other (2 Kings and Genesis, 2026-11-29).
+        "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter]",
+        showBg ? "duration-0" : "duration-200",
         showBg
           ? "bg-night/85 backdrop-blur border-b border-white/8"
           : "bg-transparent border-b border-transparent",
       )}
     >
       {/* Tighter gaps between lg and xl so the English row fits from 1024px;
-          the measured fallback above covers every language it still does not.
-          Navbar.tsx carries the same values: change them in both. */}
+          the measured fallback above covers every language it still does not. */}
       <div
         ref={rowRef}
         // Three columns, the outer two sharing what is left alike, so the links stand on the bar's
-        // middle and not wherever the two sides' widths left them: 63px left of it at every computer
-        // width while the right side was the wider (his word, 2026-11-29: "ensure each section is
-        // optimized in terms of spacing and placing"). Where the row is tight, a side keeps its own
-        // width (max-content) and the links give way, as the space between them did.
+        // middle and not wherever the two sides' widths left them (his word, 2026-11-29: "ensure
+        // each section is optimized in terms of spacing and placing"). Where the row is tight, a
+        // side keeps its own width (max-content) and the links give way, as the space between them did.
         className="mx-auto max-w-[1240px] h-[72px] grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 xl:gap-6 px-5 md:px-8"
       >
-        <div className="col-start-1 flex items-center gap-3 justify-self-start">
-          <button
-            type="button"
-            aria-label={t("common.back")}
-            // Pictured where it can be, as every way back in the app is
-            // (lib/ui/routeMotion.ts, 1.9).
-            onClick={() => returnBy(() => router.back())}
-            style={{ animationDelay: "0ms" }}
-            className="appnav-in hit-44 inline-flex items-center justify-center h-9 w-9 rounded-pill border border-paper/20 text-paper/70 hover:text-paper hover:border-paper/40 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2"
-          >
-            <svg
-              width={18}
-              height={18}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M15 5 L8 12 L15 19" />
-            </svg>
-          </button>
-          <Link
-            href="/"
-            style={{ animationDelay: "40ms" }}
-            className="appnav-in font-sans text-title-sm font-bold tracking-[-0.01em] text-paper hover:text-paper/80 transition-colors duration-150"
-          >
-            Purify
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className="group col-start-1 inline-flex min-h-11 items-center gap-3 justify-self-start font-sans text-title-sm font-bold tracking-[-0.01em] text-paper hover:text-paper/80 transition-colors duration-150"
+        >
+          {/* The cross in a 36px slot, centred, as the row has always measured it. */}
+          <span className="inline-flex h-9 w-9 items-center justify-center">
+            <PurifyMark
+              size={24}
+              className="text-gold-pale transition-colors group-hover:text-paper"
+            />
+          </span>
+          Purify
+        </Link>
 
         {/* Below lg (tablet portrait included), or wherever the row does not
             fit, the menu button takes over so the header never overflows. */}
         <nav className={cn("col-start-2 hidden items-center gap-4 justify-self-center xl:gap-7", !compact && "lg:flex")}>
-          {NAV.map((it, i) => {
-            const delay = { animationDelay: `${80 + i * 35}ms` };
+          {NAV.map((it) => {
             if (it.key === "discover") {
               return (
                 <DiscoverDropdown
@@ -135,9 +154,8 @@ export function AppNav() {
                   pathname={pathname}
                   triggerLabel={it.label}
                   triggerHref={it.href}
-                  triggerStyle={delay}
                   triggerClassName={cn(
-                    "appnav-in whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                    "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                     isDiscoverActive()
                       ? "text-paper"
                       : "text-paper/65 hover:text-paper",
@@ -153,9 +171,9 @@ export function AppNav() {
                 onClick={(e) => {
                   if (it.open && alreadyAtPlace(pathname, it.open)) e.preventDefault();
                 }}
-                style={delay}
+                aria-current={isActive(it.href) ? "page" : undefined}
                 className={cn(
-                  "appnav-in whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                  "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                   isActive(it.href)
                     ? "text-paper"
                     : "text-paper/65 hover:text-paper",
@@ -171,12 +189,12 @@ export function AppNav() {
           {shopEnabled() && (
             <Link
               href="/shop"
-              style={{ animationDelay: `${80 + NAV.length * 35}ms` }}
+              aria-current={isActive("/shop") ? "page" : undefined}
               className={cn(
                 // The pill stands at the row's own gap from the link before it, as every link does
                 // from the next. Pulled left by its own padding, its ring stood 12px from Community
                 // where the words stand 28px apart (2026-11-29).
-                "appnav-in hit-44 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
+                "hit-44 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/shop")
                   ? "border-gold text-gold-pale bg-gold/10"
                   : "border-gold/45 text-gold-pale hover:border-gold hover:bg-gold/10",
@@ -187,18 +205,22 @@ export function AppNav() {
           )}
         </nav>
 
-        <div
-          className={cn("appnav-in col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}
-          style={{ animationDelay: `${80 + NAV.length * 35}ms` }}
-        >
+        <div className={cn("col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}>
           {/* On a section's own page, its "i" first in this group, in the links' own ink (2.0; his yes of
               2026-11-30 to docs/plans/v2.0/section-faq/drawings-desktop.jpg): the phone's rule, the right
-              end of the top row, where a computer's top row is this bar on every page. */}
-          {section ? <SectionInfo section={section} className="text-paper/65" /> : null}
+              end of the top row, where a computer's top row is this bar on every page. On every other
+              page its place is kept, empty, so the group is one width on every page and nothing beside
+              it moves (2026-12-02). */}
+          {section ? (
+            <SectionInfo section={section} className="text-paper/65" />
+          ) : (
+            <span aria-hidden="true" data-section-info-place="" className="h-11 w-11 shrink-0" />
+          )}
           {SECONDARY.map((it) => (
             <Link
               key={it.key}
               href={it.href}
+              aria-current={isActive(it.href) ? "page" : undefined}
               className={cn(
                 "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                 isActive(it.href)
@@ -213,6 +235,7 @@ export function AppNav() {
             <Link
               href="/account"
               aria-label={t("nav.yourAccount")}
+              aria-current={isActive("/account") ? "page" : undefined}
               // The ring shows where you are: brighter on /account, and on
               // hover. Neutral since 2026-09-25, no gold (see InitialsAvatar).
               // Their picture when they have one, else their initials.
@@ -231,6 +254,7 @@ export function AppNav() {
             // detected the avatar branch above takes over in place.
             <Link
               href="/account"
+              aria-current={isActive("/account") ? "page" : undefined}
               className={cn(
                 "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/account")
@@ -270,6 +294,7 @@ export function AppNav() {
                     if (it.open && alreadyAtPlace(pathname, it.open)) e.preventDefault();
                     setOpen(false);
                   }}
+                  aria-current={isActive(it.href) ? "page" : undefined}
                   className="font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
                 >
                   {it.label}

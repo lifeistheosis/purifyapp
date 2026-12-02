@@ -4,7 +4,7 @@
 // /discover when clicked, and reveals a hover/focus dropdown listing the
 // study verticals that no longer get their own top-level slot.
 //
-// Used by both AppNav (in-app header) and Navbar (marketing header).
+// Used by AppNav, the website's one bar on every page.
 // The dropdown contents and timing live here once; each caller passes
 // the trigger styling so the slot reads visually like the rest of its
 // own nav row.
@@ -184,7 +184,7 @@ export function DiscoverDropdown({
     // 17px body strut instead, making it ~5px taller. `items-center` then
     // centred two different heights and baseline-aligned the 14px label to
     // the taller strut, so "Discover" sat visibly lower than every word
-    // beside it, on both the marketing Navbar and AppNav. Making the wrapper
+    // beside it, on the front page's bar and AppNav, one bar since 2026-12-02. Making the wrapper
     // a flex container blockifies the Link and removes the strut entirely.
     <div
       className="relative flex items-center"

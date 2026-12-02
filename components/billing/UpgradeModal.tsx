@@ -148,7 +148,7 @@ const UpgradeModalContext = createContext<Ctx | null>(null);
  * Open the modal from any gate.
  *
  * Degrades rather than throwing when no provider is above it: the marketing
- * shell (app/page.tsx -> Navbar) renders PremiumNavCta outside the (app) group
+ * shell (app/page.tsx -> AppNav) renders PremiumNavCta outside the (app) group
  * where the provider is mounted, and a nav button that throws is worse than a
  * nav button that navigates.
  */

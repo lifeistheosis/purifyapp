@@ -8,8 +8,8 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { PlusCheck } from "@/components/premium/PremiumUI";
 
 /**
- * The Plus pill in the site header, shared by the marketing Navbar and the
- * in-app AppNav so the call-to-action is identical everywhere. It said
+ * The Plus pill in the site header (AppNav, on every page since 2026-12-02)
+ * and the phone's menu, so the call-to-action is identical everywhere. It said
  * "Premium" until 1.8, when the subscription took one name, Plus (note 71,
  * refinement 3): its word is nav.premium, which says Plus.
  *
@@ -52,7 +52,7 @@ export function PremiumNavCta({
   // One class list, two elements. A reader who is being SOLD something gets a
   // button, because it opens a dialog; a reader who already owns it gets a link
   // to their plan. Inside the marketing shell there is no UpgradeModalProvider
-  // above this (app/page.tsx renders Navbar outside the (app) group), so the
+  // above this (app/page.tsx renders AppNav outside the (app) group), so the
   // link is kept there rather than regressing that shell to a full navigation.
   const className = cn(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill font-sans text-ui font-semibold transition-[background,border-color,color] duration-150 motion-reduce:transition-none",

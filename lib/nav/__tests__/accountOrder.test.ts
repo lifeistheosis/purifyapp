@@ -117,7 +117,9 @@ describe("a chapter on a computer", () => {
   });
 
   it("fills the top bar at once as the page leaves its top", () => {
-    const bar = code("components/nav/Navbar.tsx");
+    // The website's one bar, on the chapter as on every page (2026-12-02): the rule was written into the
+    // front page's own bar, while the chapters it was for drew AppNav.
+    const bar = code("components/nav/AppNav.tsx");
     expect(bar).toContain('showBg ? "duration-0" : "duration-200",');
   });
 

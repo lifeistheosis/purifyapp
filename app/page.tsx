@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { DesktopInstallCTA } from "@/components/pwa/DesktopInstallCTA";
-import { Navbar } from "@/components/nav/Navbar";
+import { AppNav } from "@/components/nav/AppNav";
 import { Footer } from "@/components/layout/Footer";
 import { HeroChristIcon } from "@/components/marketing/HeroChristIcon";
 import { WhatsNewChip } from "@/components/marketing/WhatsNewChip";
@@ -235,7 +235,8 @@ export default async function Home() {
     rendered. scripts/export-walk.mjs holds this. */}
  {IS_STATIC_EXPORT || !proof ? null : (
  <WebOnly>
- <Navbar />
+ {/* The website's one bar, the same on every page (his word, 2026-12-02; components/nav/AppNav.tsx). */}
+ <AppNav />
  <main className="flex-1">
  {/* PHONE (under 768px): its own front page, one story read top to
  bottom, with nothing snapping (1.8). Hidden from 768px. */}

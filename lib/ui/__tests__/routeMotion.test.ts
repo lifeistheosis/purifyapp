@@ -1086,7 +1086,9 @@ describe("the wiring", () => {
     expect(back.match(/noteNav\("back"\);\s*router\.push\(floor\);/g) ?? []).toHaveLength(2);
     // The one bare router.back() left is the step itself.
     expect(back.match(/router\.back\(\)/g) ?? []).toHaveLength(1);
-    expect(read("components/nav/AppNav.tsx")).toContain("returnBy(() => router.back())");
+    // The website's bar has no chevron since 2026-12-02 (one bar on every page, the cross where it
+    // stood): a way back on the website is the browser's, as on every page AppFrame frames.
+    expect(read("components/nav/AppNav.tsx")).not.toContain("router.back()");
   });
 
   it("the phone's Back button steps back from here, and a sheet that has taken it keeps it", () => {

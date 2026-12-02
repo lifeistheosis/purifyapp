@@ -54,10 +54,9 @@ describe("the language list's place", () => {
     expect(menu).toContain('import { visibleBand } from "@/lib/ui/readingPlace";');
     expect(menu).toMatch(/if \(placement === "up"\) \{\s*const room = anchor\.top - GAP_PX - Math\.max\(ceiling, visibleBand\(\)\.top \+ EDGE_PX\);/);
     expect(menu).not.toContain('if (placement !== "down") return;');
-    // Both of the website's headers are what the band measures.
+    // The website's header, one bar on every page since 2026-12-02, is what the band measures.
     const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
     expect(read("components/nav/AppNav.tsx")).toContain('data-screen-edge="top"');
-    expect(read("components/nav/Navbar.tsx")).toContain('data-screen-edge="top"');
   });
 
   it("moves itself sideways once drawn, and again when the screen turns", () => {

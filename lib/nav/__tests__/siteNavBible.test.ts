@@ -37,11 +37,10 @@ describe("the website's Bible link", () => {
     }
   });
 
-  it("is followed by the home page's own header", () => {
-    const home = read("components/nav/Navbar.tsx");
-    expect(home).toContain('{ key: "bible", label: t("nav.bible"), href: "/bible", open: bibleHref }');
-    expect(home).toContain("href={item.open ?? item.href}");
-    expect(home).toContain("href={it.open ?? it.href}");
+  it("is followed by the home page, whose bar is the same one (2026-12-02)", () => {
+    const home = read("app/page.tsx");
+    expect(home).toContain("<AppNav />");
+    expect(home).not.toContain("Navbar");
   });
 
   it("opens John 1 for a reader who has read nothing", () => {
