@@ -110,6 +110,50 @@ def hblur(x, k):
     return cv2.filter2D(x, -1, np.full((1, k), 1.0 / k, np.float32))
 
 
+def shift_x(x, dx):
+    if dx == 0:
+        return x
+    if dx > 0:
+        return np.concatenate([np.repeat(x[:, :1], dx, axis=1), x[:, :-dx]], axis=1)
+    dx = -dx
+    return np.concatenate([x[:, dx:], np.repeat(x[:, -1:], dx, axis=1)], axis=1)
+
+
+def echo(x, step):
+    """A sideways ghost trail: sharp copies of the picture at even steps, each fainter, as the reference's echo, in place
+    of a smear (his word, 2026-12-02: "add a better transition effect here")."""
+    step = int(step)
+    if step < 2:
+        return x
+    acc, wsum = np.zeros_like(x), 0.0
+    for i, w in enumerate((1.0, 0.6, 0.36, 0.22, 0.13)):
+        acc += w * shift_x(x, -i * step)
+        wsum += w
+    return hblur(acc / wsum, 7)
+
+
+def _burn_field():
+    r = np.random.default_rng(21)
+    acc = np.zeros((H, W), np.float32)
+    for k, amp in ((6, 1.0), (12, 0.5), (24, 0.25), (48, 0.12)):
+        n = r.random((k * 9 // 16 + 2, k + 2)).astype(np.float32)
+        acc += amp * cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    acc = cv2.GaussianBlur(acc, (0, 0), 10)
+    return (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
+
+
+BURN_FIELD = _burn_field()
+
+
+def burn(a, b, t):
+    """Smoke burns through from a to b, the brightest places of a (the cannon fire) first, along a soft warm edge."""
+    lum = a @ np.float32([0.2126, 0.7152, 0.0722])
+    field = 0.6 * BURN_FIELD + 0.4 * (1 - lum)
+    m = np.clip((t - field) / 0.12 + 0.5, 0, 1)[..., None]
+    edge = np.exp(-((field - t) / 0.045) ** 2)[..., None] * 0.22
+    return np.clip(a * (1 - m) + b * m + edge * np.float32([1.0, 0.82, 0.58]), 0, 1)
+
+
 def mix(a, b, t):
     return a * (1 - t) + b * t
 
@@ -164,10 +208,10 @@ def s5():
 
 
 def s10():
-    """The repeat of the fallen figure: the emperor himself, in the marble relief of 1953 in the Athens War Museum
-    (his yes, 2026-12-02), grey, still, in smoke."""
-    x = grade(warp(art("relief"), place(1.6, (720, 560), (960, 540))), sat=0.2, warm=0.04, contrast=1.2, lift=-0.05)
-    return np.clip(x * 0.9 + 0.12 * SMOKE_B[..., None], 0, 1)
+    """The repeat of the fallen figure: a dead elder against the wall in Benjamin-Constant's foreground, grey, still, in
+    smoke. His word on the relief that stood here, 2026-12-02: "new image for this one"."""
+    x = grade(warp(art("bc-1920"), place(3.0, (1600, 1580), (960, 540))), sat=0.25, warm=0.04, contrast=1.15)
+    return np.clip(x * 0.9 + 0.15 * SMOKE_B[..., None], 0, 1)
 
 
 def s6():
@@ -358,30 +402,34 @@ def frame(f):
             a = mix(inset(s4(64), 4), a, 0.5)
         w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
         return finish(mix(a, s6(), w6) if w6 else a)
-    if 89 <= f <= 102:  # the breach, then the gold-crowned rider (one steady push)
+    if 89 <= f <= 102:  # the breach; smoke burns through to the gold-crowned rider, who holds clean, then trails away
         h = helmet(f, 95, 8, 1.0083)
-        w7 = {93: .35, 94: .65}.get(f, 1.0 if f >= 95 else 0.0)
-        x = mix(s6(), h, w7) if w7 < 1 else h
-        if f >= 100:
-            x = hblur(x, (f - 99) * 22)
+        if f <= 90:
+            x = s6()
+        elif f <= 94:
+            x = burn(s6(), h, {91: .15, 92: .35, 93: .55, 94: .8}[f])
+        else:
+            x = h
+        if f >= 101:
+            x = echo(x, (f - 100) * 9)
         return finish(x)
-    if 103 <= f <= 116:  # the smear: Mehmed's face, a rider of Theophilos, into Zonaro
+    if 103 <= f <= 116:  # the trail: Mehmed's face, a rider of Theophilos, into Zonaro
         hb = helmet(102, 95, 8, 1.0083)
         d = face_d()
         if f <= 105:
-            x = mix(hblur(hb, 90), hblur(d, 110), {103: .4, 104: .6, 105: .8}[f])
+            x = mix(echo(hb, 20), echo(d, 24), {103: .4, 104: .6, 105: .8}[f])
         elif f <= 112:
-            k = {106: 120, 107: 90, 108: 60, 109: 40, 110: 25, 111: 30, 112: 45}[f]
-            x = np.clip(hblur(d, k) * 1.12, 0, 1)
+            k = {106: 24, 107: 18, 108: 12, 109: 8, 110: 5, 111: 6, 112: 9}[f]
+            x = np.clip(echo(d, k) * 1.12, 0, 1)
         else:
             # as the reference: the face holds under a figure laid over it; the battle comes on the next frame
             fig = figure_f()
-            w, k, g = {113: (.25, 50, 1.0), 114: (.35, 55, 1.0), 115: (.45, 60, .95), 116: (.65, 60, .8)}[f]
-            x = mix(hblur(d, k), hblur(fig, k), w) * g
+            w, k, g = {113: (.25, 10, 1.0), 114: (.35, 11, 1.0), 115: (.45, 12, .95), 116: (.65, 12, .8)}[f]
+            x = mix(echo(d, k), echo(fig, k), w) * g
         return finish(x)
     if 117 <= f <= 129:  # Zonaro's Conquest: the steady push, brightening
         x = s8(f)
-        x = hblur(x, {117: 50, 118: 35, 119: 20, 120: 10}.get(f, 0))
+        x = echo(x, {117: 10, 118: 7, 119: 4, 120: 2}.get(f, 0))
         x = np.clip(x * (0.8 + (f - 117) * 0.04), 0, 1)
         if f >= 128:
             x = cv2.GaussianBlur(x, (0, 0), 1.5 * (f - 127))

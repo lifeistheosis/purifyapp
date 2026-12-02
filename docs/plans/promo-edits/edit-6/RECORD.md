@@ -66,3 +66,12 @@ His words, verbatim: "who is that guy when you put the "the eyes never lie"" (Me
 - Then, on four screenshots of the first cut (the opening of the fallen under THE EYES, the fallen defender, the engraving of the breach, the gold-crowned rider): "the images are perfect btw keep these specific ones the rest can change". All four stay. The fallen figure plays twice; the defender keeps its first place (5 s, his screenshot) and the relief he said yes to takes the repeat (11 s).
 - Made: the face under NEVER LIE and THAT SCAR ON YOUR, and the flicker, are Kontoglou's Constantine (the same steady close-in and turn, the gold eased a little into the film's dark); the eye strips run Constantine and Mehmed in turn (Kontoglou, Bellini, the Modena manuscript, the Veronese workshop, Crete, the double portrait, the War Museum, the medal). Isidore's eyes stay in the band. White frames still land at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-constantine.mp4`.
 - The works were fetched as Wikimedia's standard thumbnails (Kontoglou's at 960 px; its original file host refused, 429), into `.promo/edit-6/c11/` and `.promo/edit-6/art/`.
+
+## A better transition, and a new picture at 11 s (2026-12-02)
+
+His words, verbatim, on two screenshots (the engraving of the breach, then the gold-crowned rider smeared at 6 s): "add a better transition effect her"; then, on a screenshot of the relief at 11 s: "new image for this one".
+
+- The breach to the rider (6.07 to 6.27 s, the reference's own frames for this change): smoke burns through the engraving, its brightest places (the cannon fire) first, along a soft warm edge, in place of a plain crossfade. The rider then holds clean from 6.33 to 6.67 s, where he had been smeared almost from his first frame.
+- The smear (6.73 to 8.0 s): the box blur that turned the rider and the faces to mud is now a sideways ghost trail, sharp copies at even steps, each fainter, as the reference's own echo looks, growing and clearing on the same frames as before.
+- 11 s: the relief gives way to a dead elder against the wall in Benjamin-Constant's foreground, grey and still in smoke, from the painting of the four images he kept. The defender keeps 5 s.
+- Measured on the master: white frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v3.mp4`.
