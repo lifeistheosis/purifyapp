@@ -1694,17 +1694,24 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
       resultedIn: ["moscow-patriarchate-established"],
     },
     media: {
-      hero: "/history/media/fall-of-constantinople.v1.jpg",
+      // His word, 2026-12-02, with the page and its More pictures sheet: "change
+      // the main cover photo on the actual post to this one rather than this
+      // one". Zonaro's ships hauled overland, from the gallery, at the size of
+      // its Commons original (700 by 506; nothing larger was found), whole; Le
+      // Tavernier's miniature, the cover until then, takes its place in the
+      // gallery at the same step. The old cover's file stays where it is: the
+      // apps already installed ask the website for it by name.
+      hero: "/history/media/fall-of-constantinople-zonaro-ships.v1.jpg",
       shape: "whole",
-      width: 809,
-      height: 1200,
-      alt: "Late medieval miniature of the siege of Constantinople: the walled city on its peninsula, ships in the water around it, and the Ottoman camp with its tents in the foreground.",
-      work: "The siege of Constantinople, in Bertrandon de la Broquière's Voyage d'Outremer (BnF fr. 9087), folio 207v",
-      artist: "Jean Le Tavernier",
-      workDate: "after 1455",
-      source: "File:Le siège de Constantinople (1453) by Jean Le Tavernier after 1455.jpg",
+      width: 694,
+      height: 502,
+      alt: "Sultan Mehmed II on a white horse points to the ships being hauled up and over the hill, his officers around him and boats on the water below",
+      work: "Mehmed II at the siege of Constantinople, his ships hauled overland, undated, Dolmabahçe Palace",
+      artist: "Fausto Zonaro",
+      workDate: "undated on its page",
+      source: "File:Kusatma Zonaro.jpg",
       license: "Public domain",
-      evidenceUrl: "https://commons.wikimedia.org/wiki/File:Le_si%C3%A8ge_de_Constantinople_(1453)_by_Jean_Le_Tavernier_after_1455.jpg",
+      evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kusatma_Zonaro.jpg",
       // 1.8, the owner's note 84 of build 86: "add alot more photos to the
       // fall of Constantinople section". Eleven, in the order the account
       // speaks of them, each opened and looked at and recorded in
@@ -1792,17 +1799,19 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
           evidenceUrl: "https://commons.wikimedia.org/wiki/File:Les_Murs_-_Abdullah_Fr%C3%A8res._LCCN2003677076.tif",
         },
         {
-          src: "/history/media/fall-of-constantinople-zonaro-ships.v1.jpg",
+          // The cover until 2026-12-02, here at the step it also paints: the
+          // ships dragged over the hill at its left.
+          src: "/history/media/fall-of-constantinople-tavernier.v1.jpg",
           step: "22 April 1453",
-          width: 694,
-          height: 502,
-          alt: "Sultan Mehmed II on a white horse points to the ships being hauled up and over the hill, his officers around him and boats on the water below",
-          work: "Mehmed II at the siege of Constantinople, his ships hauled overland, undated, Dolmabahçe Palace",
-          artist: "Fausto Zonaro",
-          workDate: "undated on its page",
-          source: "File:Kusatma Zonaro.jpg",
+          width: 809,
+          height: 1200,
+          alt: "Late medieval miniature of the siege of Constantinople: the walled city on its peninsula, ships in the water around it, and the Ottoman camp with its tents in the foreground.",
+          work: "The siege of Constantinople, in Bertrandon de la Broquière's Voyage d'Outremer (BnF fr. 9087), folio 207v, after 1455",
+          artist: "Jean Le Tavernier",
+          workDate: "after 1455",
+          source: "File:Le siège de Constantinople (1453) by Jean Le Tavernier after 1455.jpg",
           license: "Public domain",
-          evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kusatma_Zonaro.jpg",
+          evidenceUrl: "https://commons.wikimedia.org/wiki/File:Le_si%C3%A8ge_de_Constantinople_(1453)_by_Jean_Le_Tavernier_after_1455.jpg",
         },
         {
           src: "/history/media/fall-of-constantinople-moldovita.v1.jpg",
