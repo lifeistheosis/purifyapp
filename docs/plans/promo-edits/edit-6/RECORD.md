@@ -118,3 +118,95 @@ His words, verbatim, on a screenshot of the icon under NEVER LIE: "add the flash
 
 - Read as the flash he named before ("the same flash effect you do on the text at the outro"): the white bars cross the icon for two frames (3.53 and 3.60 s) as it gives way, and the realistic Constantine opens out of its eyes from the next frame. Set there, not later, so that with the silhouette flicker at 4.33 s no second holds more than three flashes. The words stay readable over the bars.
 - White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v8.mp4`.
+
+## The black and white switch (2026-12-02)
+
+His words, verbatim, on a screenshot of the ring opening the realistic Constantine out of the icon at 3 s: "I don't like this specific transition remove it and stick to the black and white transition one".
+
+- The ring is gone. "The black and white transition" read as the white silhouette on black he chose for the two men and then for Constantine: the icon now gives way in one black and white frame of Constantine's silhouette (3.60 s), and the realistic portrait comes out of it on the next frame (3.67 s), still on the same turn.
+- The white bars he asked for on the icon stay, one frame earlier (3.47 and 3.53 s), on the song's strongest hit in that second (3.44 s); the black and white frame lands on the next hit (3.59 s). Any later and the flicker at 4.33 s would make four flashes in a second.
+- Flashes are now measured on the master, not counted by hand (each pixel's luminance, WCAG's general flash: a change of 0.1 or more with the darker side under 0.8, two opposing changes a flash). The measure found v7 and v8 over the line: up to 14% of the frame made more than three flashes in the second from 3.80 s, because the half frame after the flicker (4.67 s) brought the colour face back between the last white silhouette and the defender. That half frame now dissolves the white silhouette into the defender, so the light only falls. Nothing in this edit's switch or flicker passes three flashes in a second now; what remains is the reference's own band of eyes (1.47 to 1.80 s, at most 2.9% of the frame) and its flickering THE EYES (0.03%), both small areas, which WCAG allows.
+- The realistic portrait's file has a black top row, which the turn ran on past the edge as a dark wedge across the top of the frame (in v7 and v8 too). The row below now takes its place; nothing else in the picture changes.
+- White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v9.mp4`.
+
+## No flash limit (2026-12-02)
+
+His words, verbatim, on the flash measure above: "don't worry about seizures they shouldn't even be on tiktok".
+
+- From now on no promo edit is held to WCAG's three flashes a second (CLAUDE.md, "No flash limit in edits"). The risk named to him: TikTok can put a photosensitivity warning on a strobing post, and viewers who chose to skip such posts will not see it.
+- v9 stands as sent. The half frame at 4.67 s keeps the white silhouette dissolving into the defender for its look, smoother than the colour face coming back for one frame; the bars at 3.47 s and the black and white frame at 3.60 s sit on the song's hits.
+
+## The woods and the fire behind Constantine (2026-12-02)
+
+His words, verbatim, on a screenshot of the realistic Constantine under NEVER LIE at 3 s: "add an effect/filter to him and a better colored background and shadow effect (and maybe change that background to like the woods or something and then change it into a fire)".
+
+- One photograph does both: the Lick Fire at night in the Umatilla National Forest (U.S. Forest Service, 2021; `art.json`), pines black against glowing smoke. From 3.67 s it stands behind him graded cold, woods at night in a blue mist, its glow and flames held down; on the song's hit at 3.97 s the woods burn through (3.93 to 4.07 s, the burn the edit already uses at the breach) into the same photograph in its own fire, full from 4.13 s. The same trees catch fire, so it reads as one place burning, not a swap: the city's end in one shot.
+- He is cut out of his pale yellow painted ground with the mask made for the silhouettes, the colour at his edges carried out from just inside, so no yellow rim shows. The filter on him: more contrast, colour held, shadows cooled toward the woods, highlights warmed, his detail drawn up so the painting holds at phone size.
+- The shadow: his shadow falls back and to the right on the mist, as the light on his face comes from the left. Once the fire is behind him his shadow softens, his face falls a little into shadow, and the fire's light wraps the edges of his crown, brow and beard, strongest where it burns brightest. In the woods his edges catch a faint cold light. Cold blue against his warm face, then the whole frame in fire.
+- The ground moves slower than he does, closing in and drifting with his turn, so he stands in front of it. Nothing pops or settles; no rays: the light is the smoke's own glow and a soft edge on him.
+- The black and white frames (3.60, 4.33, 4.47, 4.60 s) and the band of eyes are unchanged. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v10.mp4`.
+
+## One steady move for the Constantine scene (2026-12-02)
+
+His words, verbatim, on the woods and the fire: "I guess the way they move for those can you make it more linear and impactful rather than a slow pace for that scene".
+
+- The shot (3.00 to 4.60 s) moved at three speeds: the reference's slow pan, then its turn, then nothing at all under the flicker. It is now one move: from a little wider, his eyes pushed in on at one rate (2.36% a frame, so he grows to 1.75 times his first size by the cut), turning at one rate (0.29 degrees a frame) and drifting right at one speed, straight through the black and white switch and the flicker into the cut. The icon and the realistic portrait share it.
+- The woods and the fire close in at 1% a frame, slower than he does, and slide left at 18 px a frame against his drift, so they run past behind him.
+- Nothing eases, pops or settles. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v11.mp4`.
+
+## Depth at the breach and the rider (2026-12-02)
+
+His words, verbatim, on a screenshot of the smoke burn into the gold-crowned rider at 6 s: "make the effects have more depth for this specific part rather than that."
+
+- The burn's dark patches are gone. Both paintings now carry their depth: a depth model (Depth Anything V2 small, Apache-2.0, run once in the container on the part of each painting that shows; the maps are `.promo/edit-6/art/rider-depth.png` and `breach-depth.png`, outside git) tells near from far, so the camera moves through each picture as a scene. The near parts come forward faster than the far ones, each depth at its own steady rate, and the far parts sit a little out of focus and hazed.
+- The breach (5.6 to 6.2 s): the camera pushes into it from its first frame, the storming crowd below coming on faster than the walls.
+- The way through (5.93 to 6.4 s): the camera flies through three banks of battle smoke, one after another, each growing as it comes on, the nearer the larger and softer. At 6.13 and 6.2 s, where they are thickest (9 in 10 of the frame), the breach gives way to the rider, who comes out of the smoke from the middle of the frame.
+- The rider (6.2 to 7.0 s): the push goes on, his horse and the men beside him coming on faster than the banners behind, which slide less and sit softer, and it runs on into the light that gives way to Mehmed's face.
+- No rays, nothing pops or settles, no trail of copies. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v12.mp4`.
+
+## The sounds on the effects (2026-12-02)
+
+His words, verbatim: "and add a click or flicker sound that matches the effects (white switch transition or the glitches)".
+
+- Made in `edit.py` from noise and tones, so nothing is borrowed and nothing needs clearing: a shutter's click (a sharp tick, a little metal, a short body and a breath of air) on each white frame (1.80, 2.80 and 8.80 s); a tube's flicker (buzz and crackle catching three times, about 70 ms) on each black and white frame (3.60, 4.33, 4.47, 4.60, 8.73, 9.20, 10.07, 10.93 and 11.07 s), with a click on top at 3.60 s, the switch to the realistic Constantine, where the song is at its loudest and a flicker alone was lost (measured); a digital glitch (a crushed burst that falls in pitch and cuts out and back) on each burst of white bars and on the opening's broken frame (1.60, 3.13, 3.47, 9.80 and 13.73 s); a softer tick on the grey THAT (8.67 s).
+- Each lands on its frame. Each is as loud as its kind allows and no more than a set amount over the song around it, so a click is clear without jumping out of a quiet bar (the white frame at 2.80 s, where the song is quiet, takes its click 6 dB softer than the one at 1.80 s). Where the song and the sounds pass 0.9 of full scale they are bent softly under it, never clipped (the song's own loudest peaks, which went past full scale, are now held too).
+- The mix is written as `.promo/edit-6/out/edit-6-sound.wav` and is the master's sound. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v13.mp4`.
+
+## The page in Purify at the end (2026-12-02)
+
+His words, verbatim: "make the read about it in purify show the desktop version of the 1054 history page". Asked which page, since Purify's 1054 page is the Great Schism and this edit is the fall of Constantinople, he chose "1453: the fall".
+
+- The page is purifyapp.net/history/fall-of-constantinople, captured from the live site at desktop size (1440 by 900 at twice the pixels, its dark palette). The full-page capture dropped the site's header bar, so the bar is taken from the screen capture at the same scroll (the two match to within half a level below it). The real page: its own type, its picture of the siege (Jean Le Tavernier, public domain) and its title.
+- Laid straight over the page, the centred words fell on the page's own centred text, white on white. So on PURIFY (14.47 s) the page comes in behind the words out of focus and in shadow, and the words read clean; from 15.33 s the focus pulls to it at one steady rate while the words fade, and the edit ends on the page itself, sharp, scrolled up at one speed to its top (Purify's bar, the siege and the title), coming on toward us at one rate. Over the page a soft dark halo hugs each letter instead of a box.
+- White frames still at 1.80 and 2.80 s. Made as v14, which was not sent: his word on the type (below) came first, and it went to him as v15.
+
+## Cleaner type at the end (2026-12-02)
+
+His words, verbatim: "in the outro make the text font cleaner and the placing cleaner".
+
+- The line about Purify leaves the reference's thin, glowing stagger (each line starting at a different point, the lightest weight with a blur around it) for a clean stack on one centre line, all in DM Sans, drawn at twice the size for clean edges, with no glow: READ ABOUT IT IN as a small spaced label (medium weight), PURIFY large (medium, 96 px caps), purifyapp.net small beneath (regular, a little dimmer), an even rhythm between them, the block centred in the frame.
+- Each word still comes in on the reference's beat, already where it will stay, so nothing moves when the next arrives. The white bars at 13.73 s cross the area the words will fill.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v15.mp4`.
+
+## The music to the last frame, and the storm over the wall (2026-12-02)
+
+His words, verbatim: "there is a part where the audio ends and the edit is still playing. make sure the outro matches the audio ending." Then, while that was being made, on Mehmed's turbaned profile at 7 s and a painting of the Ottoman storm over the broken wall: "I don't like this image can you replace it with this image".
+
+- The sound: the reference's own sound is cut off at 15.02 s with the song still playing near full strength (-13 dB at 15.0 s, against -10 dB at 13.0 s), and the old fade stopped it there while the end ran on to 16.53 s in silence. Now the song plays its last bar once more: just before the drum hit that starts at 14.872 s it goes back exactly one bar (2.0956 s, four beats at 114.65 bpm, measured from the song's own beat), to the same hit at 12.777 s, the join (8 ms) hidden under the hit. Every hit of the repeated bar lands one bar after its original (measured), so the beat never breaks; the music fades over the last half second and is silent on the last frame, as the page stands sharp.
+- The storm: in the profile's place (6.87 to 7.87 s) the painting he sent, given its depth like the breach and the rider (Depth Anything V2 small): the camera pushes in, the broken wall and the fallen in front coming on faster than the banner and the city behind. It arrives from the rider through the same light and gives way to the burning walls through it. The Theophilos rider that was laid over the face for three frames went with it: over a crowded battle it would only blur it.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v16.mp4`.
+
+## The ring at the end, and OUT ON (2026-12-02)
+
+His words, verbatim, on v16: "the audio bugs and resets". Before it, on the end: "and say out on (android logo) and (iPhone logo)"; asked which marks, with Apple's rule on its logo named (only its own App Store badge is licensed to others), he chose "Android robot + Apple logo", then asked "wait what is the apple badges?" and was shown both stores' badges where they would stand; his choice stood.
+
+- The sound: the bar played again was heard as a jump back. The reference's sound is the creator's own fifteen-second clip ("original sound", 15 s), so no longer copy of it exists to borrow from. Now the song stops on its last full hit (14.872 s), let go 0.12 s after it, and that last moment rings on in a hall made from noise, each frequency dying on its own and the highs fastest, so it darkens as it goes: about 20 dB under the music through the page, then out over the last third of a second, silent on the last frame. Nothing repeats. The address, purifyapp.net, now lands on that last hit (14.87 s, from 15.07 s).
+- OUT ON: Purify is live on both stores (its Google Play and App Store pages answer, "Purify: Orthodox Hub App"). The line stands at the foot of the frame, centred: OUT ON in the label's type, then the Android robot's head and the Apple logo, white, one colour (Simple Icons). It comes in over three frames from 15.67 s as the last of the words leave the page, and holds to the end; the foot of the frame falls almost to black under it, so the page reads from its top (Purify's bar, the siege) while its title sinks into the dark behind the line. The risk named to him: Apple's rules allow its logo to others only in its own badge, so Apple could ask for the post to come down.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v17.mp4`.
+
+## A smoother end (2026-12-02)
+
+His words, verbatim: "make the outro smoother it seems laggy".
+
+- The edit ran at the reference's fifteen frames a second throughout. That suits its cuts, but a page scrolling at one steady speed steps visibly at that rate. The file is now thirty frames a second: up to the line about Purify every frame is the reference's, shown twice, so nothing there changes; from 13.73 s every thirtieth of a second is its own frame, so the page's scroll and push, the focus pull and the fades of the words and of OUT ON move twice as finely. The white bars at 13.73 s hold their whole fifteenth, the same bars in both halves.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v18.mp4`.
