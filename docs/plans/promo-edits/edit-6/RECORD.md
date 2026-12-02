@@ -163,3 +163,11 @@ His words, verbatim, on a screenshot of the smoke burn into the gold-crowned rid
 - The way through (5.93 to 6.4 s): the camera flies through three banks of battle smoke, one after another, each growing as it comes on, the nearer the larger and softer. At 6.13 and 6.2 s, where they are thickest (9 in 10 of the frame), the breach gives way to the rider, who comes out of the smoke from the middle of the frame.
 - The rider (6.2 to 7.0 s): the push goes on, his horse and the men beside him coming on faster than the banners behind, which slide less and sit softer, and it runs on into the light that gives way to Mehmed's face.
 - No rays, nothing pops or settles, no trail of copies. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v12.mp4`.
+
+## The sounds on the effects (2026-12-02)
+
+His words, verbatim: "and add a click or flicker sound that matches the effects (white switch transition or the glitches)".
+
+- Made in `edit.py` from noise and tones, so nothing is borrowed and nothing needs clearing: a shutter's click (a sharp tick, a little metal, a short body and a breath of air) on each white frame (1.80, 2.80 and 8.80 s); a tube's flicker (buzz and crackle catching three times, about 70 ms) on each black and white frame (3.60, 4.33, 4.47, 4.60, 8.73, 9.20, 10.07, 10.93 and 11.07 s); a digital glitch (a crushed burst that falls in pitch and cuts out and back) on each burst of white bars and on the opening's broken frame (1.60, 3.13, 3.47, 9.80 and 13.73 s); a softer tick on the grey THAT (8.67 s).
+- Each lands on its frame. Each is as loud as its kind allows and no more than a set amount over the song around it, so a click is clear without jumping out of a quiet bar (the white frame at 2.80 s, where the song is quiet, takes its click 6 dB softer than the one at 1.80 s). Where the song and the sounds pass 0.9 of full scale they are bent softly under it, never clipped (the song's own loudest peaks, which went past full scale, are now held too).
+- The mix is written as `.promo/edit-6/out/edit-6-sound.wav` and is the master's sound. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v13.mp4`.

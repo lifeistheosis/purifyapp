@@ -20,6 +20,7 @@ import math
 import os
 import subprocess
 import sys
+import wave
 
 import cv2
 import numpy as np
@@ -825,6 +826,92 @@ def frame(f):
     return put_type(x, words)
 
 
+# ------------------------------------------------------------------ the sound
+# His word, 2026-12-02: "and add a click or flicker sound that matches the effects (white switch transition or the
+# glitches)". Made here from noise and tones, so nothing is borrowed: a shutter's click on each white frame, a tube's
+# flicker on each black and white frame, a digital glitch on each burst of white bars. Each lands on its frame.
+SR = 44100
+SFX_AT = [  # frame, sound
+    (24, "glitch"), (27, "click"), (42, "click"), (47, "glitch"), (52, "glitch"), (54, "flicker"),
+    (65, "flicker"), (67, "flicker"), (69, "flicker"), (130, "tick"), (131, "flicker"), (132, "click"),
+    (138, "flicker"), (147, "glitch"), (151, "flicker"), (164, "flicker"), (166, "flicker"), (206, "glitch"),
+]
+SFX_PEAK = {"click": -6.0, "flicker": -9.0, "glitch": -10.0, "tick": -14.0}  # dBFS at the loudest, at most
+SFX_OVER = {"click": 12.0, "flicker": 9.0, "glitch": 8.0, "tick": 4.0}       # dB over the song around it, at most
+
+
+def _band(x, lo, hi):
+    """Only the frequencies between lo and hi (Hz), with soft edges."""
+    fr = np.fft.rfftfreq(len(x), 1 / SR)
+    m = np.clip((fr - lo * 0.85) / (lo * 0.3), 0, 1) * np.clip((hi * 1.15 - fr) / (hi * 0.3), 0, 1)
+    return np.fft.irfft(np.fft.rfft(x) * m, len(x))
+
+
+def sfx(kind, rng):
+    """One sound, mono, at a peak of 1."""
+    if kind in ("click", "tick"):
+        n = int(0.14 * SR)
+        t = np.arange(n) / SR
+        nz = rng.standard_normal(n)
+        x = _band(nz, 2500, 12000) * np.exp(-t / 0.0035)               # the shutter's tick
+        x += 0.45 * np.sin(2 * np.pi * 1750 * t) * np.exp(-t / 0.008)   # its metal
+        x += 0.35 * np.sin(2 * np.pi * 105 * t) * np.exp(-t / 0.02)     # its body
+        if kind == "click":
+            x += 0.22 * _band(nz, 4000, 10000) * np.exp(-t / 0.05)      # a breath of air after it
+    elif kind == "flicker":
+        n = int(0.1 * SR)
+        t = np.arange(n) / SR
+        buzz = 0.5 * np.sign(np.sin(2 * np.pi * 120 * t)) + 0.3 * np.sin(2 * np.pi * 360 * t)
+        x = _band(buzz + 0.9 * rng.standard_normal(n), 150, 9000)
+        gate = np.zeros(n)
+        for s0, amp in ((0.0, 1.0), (0.024, 0.75), (0.046, 0.5)):  # a tube catching three times
+            i0 = int(s0 * SR)
+            i1 = min(n, i0 + int(0.016 * SR))
+            gate[i0:i1] = amp * np.exp(-np.arange(i1 - i0) / SR / 0.006)
+        x = x * gate
+    else:  # the glitch: a burst falling in pitch, crushed, cutting out and back
+        n = int(0.12 * SR)
+        t = np.arange(n) / SR
+        fq = 1500 * (260 / 1500) ** (t / t[-1])
+        x = 0.55 * np.sign(np.sin(2 * np.pi * np.cumsum(fq) / SR)) + 0.6 * rng.standard_normal(n)
+        hold = SR // 3500
+        x = np.repeat(x[::hold], hold)[:n]
+        x = np.round(x * 3) / 3
+        for a0, a1 in ((0.030, 0.038), (0.068, 0.075), (0.095, 0.099)):
+            x[int(a0 * SR):int(a1 * SR)] = 0
+        x = x * np.exp(-t / 0.07)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def soundtrack(path):
+    """The reference's song with the sounds laid on it, each as loud as its kind allows and no louder over the music
+    around it than its kind allows; what passes 0.9 of full scale is bent softly under it. Written as a 16-bit WAV."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", REF, "-vn", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                         capture_output=True, check=True).stdout
+    song = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+    n = int(round(N / FPS * SR))
+    mix = np.zeros((n, 2))
+    mix[:min(n, len(song))] = song[:n]
+    rng = np.random.default_rng(7)
+    for f, kind in SFX_AT:
+        i0 = int(round(f / FPS * SR))
+        around = song[max(0, i0 - SR // 8):i0 + SR // 8]
+        local = 20 * np.log10(np.sqrt((around ** 2).mean()) + 1e-9) if len(around) else -60.0
+        s = sfx(kind, rng) * 10 ** (min(SFX_PEAK[kind], local + SFX_OVER[kind]) / 20)
+        st = np.stack([s, np.roll(s, 13) if kind == "glitch" else s], axis=1)  # the glitch a touch wider
+        i1 = min(n, i0 + len(s))
+        mix[i0:i1] += st[:i1 - i0]
+    a = np.abs(mix)
+    over = a > 0.9
+    mix[over] = np.sign(mix[over]) * (0.9 + 0.1 * np.tanh((a[over] - 0.9) / 0.1))
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
+    return path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if "--frames" in sys.argv:
@@ -834,9 +921,10 @@ def main():
         return
     master = os.path.join(OUT, "edit-6-the-eyes.mp4")
     dur = N / FPS
+    mix = soundtrack(os.path.join(OUT, "edit-6-sound.wav"))
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-         "-i", "-", "-i", REF, "-map", "0:v", "-map", "1:a",
+         "-i", "-", "-i", mix, "-map", "0:v", "-map", "1:a",
          "-af", f"afade=t=out:st=14.77:d=0.25,apad=whole_dur={dur:.3f}",
          "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
          "-c:a", "aac", "-b:a", "256k", "-t", f"{dur:.3f}", "-movflags", "+faststart", master],
