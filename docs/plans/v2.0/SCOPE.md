@@ -4,6 +4,17 @@ His words: "1.9 is live we are making v2.0" and "Full 2.0, wait" (2026-11-25, `d
 
 One page: every piece of 2.0, where it stands, whose it is and what it costs. The steps that ship it are `RELEASE.md` beside this file. Costs are estimates from the rate in `docs/NOW.md` (Spend) until measured. Written 2026-11-27 from the branch `ccr-07896cf2-bo0afd` at `ab503faf`.
 
+## Frozen, 2026-12-02 (his words: "rec yes to all and just continue", then "do all recc on 2.0 priorities also")
+
+His yes to every recommendation on the Priorities page (https://claude.ai/artifact/E5MRdzHqqMbuWfWi5792g1, updated the same evening):
+
+- **The scope is frozen**, with the cut line below as recommended: in, A, B, C and D4; to 2.1, D1, D2, D3 and D5; D6 his. **The dates stand:** faults fixed by Dec 5, the test build Dec 8, the stores Dec 11, live about Dec 15. New asks after this day go to the website as they are done, silently, and reach the apps with 2.1; a fault still goes into 2.0.
+- **The week's close (C1):** built for 2.0, from mock-up 14.
+- **The commentary, short first (C15):** ships marked "waiting for a priest's review", the summaries staying marked until a priest has read them.
+- **The plans page:** ships as it is; the table that compares the plans line by line is 2.1.
+- **Silver Night art:** 2.1, when every picture is there.
+- **Cash App Pay at the gift's checkouts:** yes, once he turns it on in Stripe.
+
 ## Why the date matters
 
 The account step after the welcome is on the main web since 2026-11-25 and reaches phones only with 2.0. Until then sign-ups in the apps stay near 2.7% of visitors, where they were about 5.5% with it (`docs/handoffs/store-build.md`). Level 1, Purify paying its own bills, needs about 36 paying members; there were 17 on 2026-11-24 (`docs/plans/levels.md`). So each open piece below is either needed for 2.0 or moves to 2.1.
