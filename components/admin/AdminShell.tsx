@@ -40,8 +40,13 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentType,
 } from "react";
+import { PurifyMark } from "@/components/ui/PurifyMark";
+import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { Check } from "@/components/ui/icons/Check";
+import { ADMIN_TAB_ICONS, ADMIN_TAB_ICON_FALLBACK } from "./nav-icons";
 import { MoneyOverviewTab } from "./tabs/MoneyOverviewTab";
 import { OrdersTab } from "./tabs/OrdersTab";
 import { RevenueTab } from "./tabs/RevenueTab";
@@ -292,23 +297,32 @@ function NavItem({
         onClick={() => onSelect(page.id)}
         aria-current={on ? "page" : undefined}
         aria-expanded={tabViews(page).length > 1 ? on : undefined}
-        className="adm-control flex min-h-11 w-full items-center gap-2 rounded-[var(--adm-radius-sm)] px-2.5 text-left font-sans text-[13.5px] pointer-fine:min-h-0 pointer-fine:py-[7px]"
+        // The SSM board's row (his word, 2026-12-02: its design 1:1): the page's mark and its name,
+        // the open page on a quiet fill in full ink, 31px to a mouse and 44px to a finger.
+        className="adm-control flex min-h-11 w-full items-center gap-[11px] rounded-[8px] px-2.5 text-left font-sans text-[13.5px] pointer-fine:min-h-0 pointer-fine:py-[5px]"
         style={
           on
             ? ({
-                "--_bg": "var(--adm-accent)",
-                "--_bg-hover": "var(--adm-accent)",
-                color: "var(--adm-on-accent)",
+                "--_bg": "var(--adm-nav-on)",
+                "--_bg-hover": "var(--adm-nav-on)",
+                color: "var(--adm-ink)",
                 fontWeight: 600,
-                boxShadow: "var(--adm-lit)",
               } as React.CSSProperties)
             : ({
                 "--_bg": "transparent",
                 "--_bg-hover": "var(--adm-hover)",
                 color: "var(--adm-ink-2)",
+                fontWeight: 500,
               } as React.CSSProperties)
         }
       >
+        <span
+          aria-hidden
+          className="grid h-[18px] w-[18px] shrink-0 place-items-center [&>svg]:h-[17px] [&>svg]:w-[17px]"
+          style={{ color: on ? "var(--adm-ink)" : "var(--adm-ink-3)" }}
+        >
+          {ADMIN_TAB_ICONS[page.id] ?? ADMIN_TAB_ICON_FALLBACK}
+        </span>
         <span className="min-w-0 flex-1 truncate">{page.label}</span>
         {figure && badge && !on ? (
           <span title={badge.title} className="inline-flex">
@@ -318,7 +332,7 @@ function NavItem({
         {figure ? (
           <span
             className={"shrink-0 whitespace-nowrap font-mono text-[11.5px] font-medium " + (figure.sensitive ? SENSITIVE : "")}
-            style={{ color: on ? "var(--adm-on-accent)" : "var(--adm-ink-3)", opacity: on ? 0.6 : 1 }}
+            style={{ color: "var(--adm-ink-3)" }}
             title={figure.title}
           >
             {figure.text}
@@ -326,7 +340,7 @@ function NavItem({
         ) : badge ? (
           <span
             className="shrink-0 font-mono text-[11.5px] font-medium"
-            style={{ color: on ? "var(--adm-on-accent)" : "var(--adm-ink-3)", opacity: on ? 0.6 : 1 }}
+            style={{ color: "var(--adm-ink-3)" }}
             title={badge.title}
           >
             {badge.count}
@@ -362,60 +376,6 @@ function NavItem({
 }
 
 /**
- * The Tools line: the pages he barely opens, folded into one quiet line of
- * links (the owner's pick A). Each link still opens its page and every view
- * under it, so nothing went away; it only stopped asking to be looked at. A
- * page with somebody waiting keeps its count beside its name.
- */
-function ToolsLine({
-  pages,
-  activeId,
-  badgeOf,
-  onSelect,
-}: {
-  pages: AdminPage[];
-  activeId: string;
-  badgeOf: (p: AdminPage) => Badge | null;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <ul
-      className="flex flex-wrap px-2.5 py-1 font-sans text-[12px] leading-[1.8]"
-      style={{ color: "var(--adm-ink-3)" }}
-    >
-      {pages.map((p, i) => {
-        const on = p.id === activeId;
-        const badge = badgeOf(p);
-        return (
-          <li key={p.id} className="whitespace-nowrap">
-            <button
-              type="button"
-              onClick={() => onSelect(p.id)}
-              aria-current={on ? "page" : undefined}
-              title={badge?.title}
-              className="inline-flex min-h-11 items-center rounded-[var(--adm-radius-xs)] underline-offset-[3px] hover:text-[color:var(--adm-ink)] hover:underline pointer-fine:min-h-0"
-              style={on ? { color: "var(--adm-ink)", fontWeight: 600 } : undefined}
-            >
-              {p.label}
-              {badge ? (
-                <span className="ml-1 font-mono text-[10.5px]" style={{ color: "var(--adm-ink-2)" }}>
-                  {badge.count}
-                </span>
-              ) : null}
-            </button>
-            {i < pages.length - 1 ? (
-              <span aria-hidden className="mr-1" style={{ opacity: 0.6 }}>
-                ,
-              </span>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/**
  * Operations | Owner. It replaces a link to another route, so it reads as a
  * place you are rather than a place you go: the switch every period in the
  * panel is, the half you are in solid.
@@ -436,34 +396,121 @@ function ModeSwitch({ mode, onChange, tall = false }: { mode: Mode; onChange: (m
   );
 }
 
-// A neutral mark, not an accented one: the rail's one lit thing is the open
-// page, and a branded tile would be a second one competing for the same eye.
-function Wordmark({ isOwner }: { isOwner: boolean }) {
+/**
+ * The top of the rail, as the SSM board draws it (his word, 2026-12-02: its design 1:1): the house's
+ * cross on a small plate, "Purify", and under it the half of the panel you are in. For the owner it
+ * opens the two halves, Operations and Owner, as the board's opens its sides; an admin who is not the
+ * owner sees the plate and the word, and nothing to open.
+ */
+function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; onChange: (m: Mode) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const side = isOwner ? (mode === "owner" ? "Owner" : "Operations") : "Admin";
+  const face = (size: number) => (
+    <span
+      aria-hidden
+      className="grid shrink-0 place-items-center"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size > 32 ? 10 : 9,
+        background: "var(--adm-face)",
+        boxShadow: "inset 0 0 0 1px var(--adm-face-ring)",
+        color: "var(--adm-ink)",
+      }}
+    >
+      <PurifyMark size={size > 32 ? 22 : 19} />
+    </span>
+  );
+  const inner = (
+    <>
+      {face(36)}
+      <span className="grid min-w-0 text-left">
+        <b className="truncate font-sans text-[14px] font-[650] tracking-[-0.01em]" style={{ color: "var(--adm-ink)" }}>
+          Purify
+        </b>
+        <span className="truncate font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+          {side}
+        </span>
+      </span>
+    </>
+  );
+  if (!isOwner) {
+    return <div className="mb-2.5 grid w-full grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 py-1.5 pl-1.5 pr-2">{inner}</div>;
+  }
   return (
-    <div className="mb-1 flex items-center gap-2 px-1.5 py-[3px]">
-      <span
-        className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[7px]"
-        style={{ background: "var(--adm-panel-2)", color: "var(--adm-ink-2)" }}
-        aria-hidden
+    <div ref={box} className="relative mb-2.5">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="adm-control grid min-h-11 w-full grid-cols-[36px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 pl-1.5 pr-2"
+        style={{ "--_bg": open ? "var(--adm-panel-2)" : "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
       >
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
-          <path d="M8 2.2v11.6M5.9 4.4h4.2M4.2 7.1h7.6M6.1 10.6l3.8-1.1" />
-        </svg>
-      </span>
-      <span className="min-w-0 flex-1 truncate font-sans text-[14px] font-semibold" style={{ color: "var(--adm-ink)" }}>
-        Purify
-      </span>
-      {/* The role, not a plan tier: which of the two gates this session
-          cleared. A quiet outlined label, because a fill here would mean
-          chosen, and the tag is a fact. */}
-      <span
-        className="shrink-0 rounded-[var(--adm-radius-xs)] border px-1.5 font-sans text-[11px]"
-        style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}
-      >
-        {isOwner ? "Owner" : "Admin"}
-      </span>
+        {inner}
+        <ChevronDown size={16} aria-hidden style={{ color: "var(--adm-ink-3)" }} />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          aria-label="Panel"
+          className="adm-panel-enter absolute left-0 right-0 top-full z-50 mt-1 grid gap-0.5 rounded-[14px] border p-1.5"
+          style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
+        >
+          {(
+            [
+              ["ops", "Operations"],
+              ["owner", "Owner"],
+            ] as const
+          ).map(([m, word]) => (
+            <button
+              key={m}
+              type="button"
+              role="menuitemradio"
+              aria-checked={mode === m}
+              onClick={() => {
+                setOpen(false);
+                onChange(m);
+              }}
+              className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 pl-1.5 pr-2 text-left font-sans text-[13.5px] font-medium"
+              style={{ color: "var(--adm-ink)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
+            >
+              {face(32)}
+              <span className="truncate">{word}</span>
+              <Check size={16} aria-hidden style={{ opacity: mode === m ? 1 : 0 }} />
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
+}
+
+/** A computer's width (the rail's own breakpoint, lg): the search, the bell and the eye stand in one place or the other, never both. */
+const LG = "(min-width: 1024px)";
+function onLg(cb: () => void) {
+  const m = window.matchMedia(LG);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+}
+function useLg(): boolean {
+  return useSyncExternalStore(onLg, () => window.matchMedia(LG).matches, () => false);
 }
 
 type OverviewPayload = {
@@ -685,22 +732,35 @@ export function AdminShell({
   // he opened.
   useUsageLog(booted ? active : null);
 
+  // Every view of every page in the rail, under the rail's own group names, so a view folded into a
+  // page is still one search away. On a computer the search stands in the rail ("Jump to", as the SSM
+  // board's); on a phone, in the bar.
+  const lg = useLg();
+  const searchable = visiblePageGroups.flatMap((g) =>
+    g.pages.flatMap((p) =>
+      p.views.map((v) => ({
+        id: v.tab,
+        label: viewName(p, v),
+        eyebrow: headingOf(p, v.tab).sentence,
+        group: g.group,
+      })),
+    ),
+  );
+
   const nav = (
     <nav aria-label="Admin sections">
       {visiblePageGroups.map((g, i) => (
         // Three groups with a quiet name each, set apart by room rather than
         // rules, as the design draws them.
-        <div key={g.group} className={i === 0 ? "" : "mt-4"}>
-          {/* A group of one page with its own name needs no heading. */}
+        <div key={g.group} className={i === 0 ? "" : "mt-1.5"}>
+          {/* A group of one page with its own name needs no heading. The name in the SSM board's small
+              capitals (his word, 2026-12-02); every page a row of its own, Tools as well. */}
           {g.pages.length === 1 && g.pages[0].label === g.group ? null : (
-            <p className="mb-1 px-2.5 font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+            <p className="px-2.5 pb-1 pt-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--adm-ink-3)" }}>
               {g.group}
             </p>
           )}
-          {g.quiet ? (
-            <ToolsLine pages={g.pages} activeId={page.id} badgeOf={pageBadge} onSelect={select} />
-          ) : (
-            <ul className="space-y-px">
+          <ul className="space-y-px">
               {g.pages.map((p) => (
                 <NavItem
                   key={p.id}
@@ -714,7 +774,6 @@ export function AdminShell({
                 />
               ))}
             </ul>
-          )}
         </div>
       ))}
     </nav>
@@ -724,7 +783,7 @@ export function AdminShell({
   const settings = (
     <details className="group">
       <summary
-        className="adm-control flex min-h-[40px] w-full cursor-pointer list-none items-center gap-2 rounded-[var(--adm-radius-sm)] px-2 font-sans text-[12.5px] [&::-webkit-details-marker]:hidden"
+        className="adm-control flex min-h-[40px] w-full cursor-pointer list-none items-center gap-[11px] rounded-[8px] px-2.5 font-sans text-[13.5px] font-medium [&::-webkit-details-marker]:hidden"
         style={
           {
             color: "var(--adm-ink-2)",
@@ -739,7 +798,7 @@ export function AdminShell({
           <circle cx="6.5" cy="14" r="1.8" />
         </svg>
         <span className="flex-1">Settings</span>
-        <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+        <ChevronDown size={14} aria-hidden className="transition-transform motion-reduce:transition-none group-open:rotate-180" />
       </summary>
       <div className="mt-1 flex flex-col gap-1">
         <div className="grid grid-cols-3 gap-1">
@@ -790,11 +849,12 @@ export function AdminShell({
 
   // Identity, freshness, and the settings, at the foot of the rail.
   const railFooter = (
-    <div className="mt-2 shrink-0 border-t pt-2.5" style={{ borderColor: "var(--adm-line)" }}>
-      <div className="flex items-center gap-2 rounded-[var(--adm-radius-sm)] px-2 py-[7px]" style={{ background: "var(--adm-panel-2)" }}>
+    // The SSM board's foot (his word, 2026-12-02): a hairline over quiet rows, a word and its control.
+    <div className="-mx-3 mt-2 shrink-0 border-t px-3 pt-2" style={{ borderColor: "var(--adm-line)" }}>
+      <div className="flex items-center gap-2.5 px-2.5 py-1.5">
         <span
           className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full font-sans text-[11px] font-semibold uppercase"
-          style={{ background: "var(--adm-accent)", color: "var(--adm-on-accent)" }}
+          style={{ background: "var(--adm-face)", boxShadow: "inset 0 0 0 1px var(--adm-face-ring)", color: "var(--adm-ink)" }}
           aria-hidden
         >
           {adminEmail.slice(0, 1)}
@@ -803,7 +863,7 @@ export function AdminShell({
             is dropped under streamer mode, or the tooltip would hand back
             exactly what the blur is covering. */}
         <span
-          className="adm-sensitive min-w-0 flex-1 truncate font-sans text-[11.5px]"
+          className="adm-sensitive min-w-0 flex-1 truncate font-sans text-[12.5px]"
           style={{ color: "var(--adm-ink-2)" }}
           title={streaming ? undefined : adminEmail}
         >
@@ -812,7 +872,7 @@ export function AdminShell({
       </div>
       {/* When the rail's numbers were last true. A live panel that cannot
           tell you it has gone stale is worse than a static one. */}
-      <div className="px-2 pb-1 pt-2">
+      <div className="px-2.5 pb-1 pt-1">
         <Freshness lastSynced={overview.lastSynced} failing={overview.failing} onRefresh={overview.refresh} />
       </div>
       {settings}
@@ -878,13 +938,13 @@ export function AdminShell({
           className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-[var(--adm-rail-w)] flex-col border-r px-3 pb-3 pt-3.5 lg:flex"
           style={{ background: "var(--adm-rail)", borderColor: "var(--adm-line)" }}
         >
-          <Wordmark isOwner={isOwner} />
-          {isOwner ? (
-            <div className="mb-1 mt-2.5">
-              <ModeSwitch mode={mode} onChange={switchMode} />
+          <Workspace isOwner={isOwner} mode={mode} onChange={switchMode} />
+          {lg ? (
+            <div className="mx-0.5 mb-3">
+              <TabSearch tabs={searchable} onSelect={select} rail />
             </div>
           ) : null}
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto">{nav}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
           {railFooter}
         </aside>
 
@@ -897,7 +957,7 @@ export function AdminShell({
               centre line. Sticky so search stays in reach a thousand rows into
               an order list. z-scale: content 0-10, rail 30, bar 40, Modal 100. */}
           <div
-            className="adm-topbar sticky top-0 z-40 border-b"
+            className="adm-topbar sticky top-0 z-40 border-b lg:hidden"
             style={{ background: "var(--adm-bg)", borderColor: "var(--adm-line)" }}
           >
             <div className="mx-auto flex w-full max-w-[var(--adm-content-max)] items-center justify-end gap-2 px-4 py-3 md:px-6">
@@ -913,24 +973,12 @@ export function AdminShell({
                   ))}
                 </ol>
               </nav>
-              <ActivityFeed strip={false} />
+              {lg ? null : <ActivityFeed strip={false} />}
               {/* Every view of every page in the rail, under the rail's own
                   group names, so a view folded into Tools is still one search
                   away. */}
-              <TabSearch
-                tabs={visiblePageGroups.flatMap((g) =>
-                  g.pages.flatMap((p) =>
-                    p.views.map((v) => ({
-                      id: v.tab,
-                      label: viewName(p, v),
-                      eyebrow: headingOf(p, v.tab).sentence,
-                      group: g.group,
-                    })),
-                  ),
-                )}
-                onSelect={select}
-              />
-              <AdminStreamerToggle compact />
+              {lg ? null : <TabSearch tabs={searchable} onSelect={select} />}
+              {lg ? null : <AdminStreamerToggle compact />}
             </div>
           </div>
 
@@ -990,16 +1038,29 @@ export function AdminShell({
               // holds the place of a page's heading and draws no view.
               <div className="mb-5 min-h-[54px]" aria-hidden />
             )}
-            <header className={booted ? "mb-5" : "hidden"}>
-              <h1
-                className="font-sans text-[24px] font-semibold leading-tight tracking-[-0.02em] md:text-[27px]"
-                style={{ color: "var(--adm-ink)" }}
-              >
-                {heading.title}
-              </h1>
-              <p className="mt-1 font-sans text-[13.5px]" style={{ color: "var(--adm-ink-3)" }}>
-                {heading.sentence}
-              </p>
+            {/* The SSM board's head (his word, 2026-12-02): the name large, its sentence in grey under
+                it, a hairline under both; on a computer the bell and the eye at its right, where the bar
+                that held them was. */}
+            <header className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"} style={{ borderColor: "var(--adm-line)" }}>
+              <div className="flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <h1
+                    className="font-sans text-[24px] font-[650] leading-[1.15] tracking-[-0.02em] md:text-[28px]"
+                    style={{ color: "var(--adm-ink)" }}
+                  >
+                    {heading.title}
+                  </h1>
+                  <p className="mt-1.5 font-sans text-[14px]" style={{ color: "var(--adm-ink-3)" }}>
+                    {heading.sentence}
+                  </p>
+                </div>
+                {lg ? (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <ActivityFeed strip={false} />
+                    <AdminStreamerToggle compact />
+                  </div>
+                ) : null}
+              </div>
               {/* Folded views (lib/admin/pages.ts) are reached from inside
                   their page, so they are not in this switch. */}
               {tabViews(page).length > 1 ? (

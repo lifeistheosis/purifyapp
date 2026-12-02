@@ -185,7 +185,8 @@ describe("placeholders, on every palette", () => {
     expect(theme).toMatch(/\.adm ::placeholder \{\s*color: var\(--adm-ink-3\);/);
     // Dark and light: the ink against the ground and, tightest, the wells.
     for (const [ink, grounds] of [
-      ["#939393", ["#0a0a0a", "#191919"]],
+      // The SSM board's third grey since 2026-12-02.
+      ["#8d8d8d", ["#0a0a0a", "#191919"]],
       ["#6b6b6b", ["#ffffff", "#f3f3f3"]],
     ] as const) {
       expect(theme).toContain(`--adm-ink-3: ${ink};`);

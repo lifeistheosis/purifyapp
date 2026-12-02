@@ -1,0 +1,48 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// His word, 2026-12-02: "can you copy the design assets that our SSM board has and incorporate that
+// same design into our admin panel? (1:1 design asset copy and incorporate into it)". The values are
+// the board's own, read off its published page as it draws (https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd).
+
+const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
+const SHELL = read("components/admin/AdminShell.tsx");
+const THEME = read("app/admin/admin-theme.css");
+
+describe("the admin in the SSM board's look", () => {
+  it("is set in the board's face, Inter, with Plex Mono for figures", () => {
+    const layout = read("app/admin/layout.tsx");
+    expect(layout).toContain('import { IBM_Plex_Mono, Inter, Noto_Emoji } from "next/font/google";');
+    expect(layout).toContain("`--adm-font-sans:${boardSans.style.fontFamily};`");
+  });
+
+  it("has the board's rail: 252px, a shade off the ground, the open page on a quiet fill", () => {
+    expect(THEME).toContain("--adm-rail-w: 252px;");
+    expect(THEME).toContain("--adm-rail: #0c0c0c;");
+    expect(THEME).toContain("--adm-nav-on: rgb(255 255 255 / 0.08);");
+    expect(THEME).toContain("--adm-search: rgb(255 255 255 / 0.043);");
+    expect(THEME).toContain("--adm-content-max: 1176px;");
+  });
+
+  it("opens with the house's cross on its plate and the half of the panel you are in, then Jump to", () => {
+    expect(SHELL).toContain("<Workspace isOwner={isOwner} mode={mode} onChange={switchMode} />");
+    expect(SHELL).toContain("<TabSearch tabs={searchable} onSelect={select} rail />");
+    expect(read("components/admin/TabSearch.tsx")).toContain('placeholder={rail ? "Jump to" : "Search"}');
+  });
+
+  it("names each group in small capitals and draws every page as a row with its mark", () => {
+    expect(SHELL).toContain('className="px-2.5 pb-1 pt-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em]"');
+    expect(SHELL).toContain("{ADMIN_TAB_ICONS[page.id] ?? ADMIN_TAB_ICON_FALLBACK}");
+  });
+
+  it("sets a page's views in under it with no line down their side and no bar beside the chosen one", () => {
+    expect(THEME).not.toContain(".adm-rail-views::before");
+    expect(THEME).not.toContain('.adm-rail-view[aria-current="page"]::before');
+  });
+
+  it("heads a page with its name, its sentence and a hairline, the bell and the eye at its right on a computer, and no bar above", () => {
+    expect(SHELL).toContain('className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"}');
+    expect(SHELL).toContain('className="adm-topbar sticky top-0 z-40 border-b lg:hidden"');
+  });
+});

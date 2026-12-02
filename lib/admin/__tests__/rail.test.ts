@@ -141,8 +141,11 @@ describe("the Tools line", () => {
     );
   });
 
-  it("is drawn as one line of links in the rail and as quiet rows on the phone", () => {
-    expect(SHELL).toMatch(/g\.quiet \? \(\s*<ToolsLine/);
+  // Since 2026-12-02 the rail is the SSM board's (his word: "copy the design assets that our SSM board
+  // has ... 1:1"): every page a row with its mark, Tools as well, under its name in small capitals.
+  it("is drawn as rows in the rail, as the SSM board draws every part, and as quiet rows on the phone", () => {
+    expect(SHELL).not.toContain("<ToolsLine");
+    expect(SHELL).toContain("{ADMIN_TAB_ICONS[page.id] ?? ADMIN_TAB_ICON_FALLBACK}");
     expect(MOBILE).toMatch(/g\.quiet \?/);
   });
 });

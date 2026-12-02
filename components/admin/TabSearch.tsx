@@ -20,11 +20,24 @@ export type SearchableTab = { id: string; label: string; eyebrow: string; group:
 export function TabSearch({
   tabs,
   onSelect,
+  rail = false,
 }: {
   tabs: SearchableTab[];
   onSelect: (id: string) => void;
+  /**
+   * In the rail, as the SSM board draws it (his word, 2026-12-02: the board's design 1:1): "Jump to",
+   * a quiet filled field the rail's width, the shortcut as plain small type, the results under it.
+   */
+  rail?: boolean;
 }) {
   const [q, setQ] = useState("");
+  // The shortcut as this keyboard says it: Ctrl K, or the Mac's own. Read after the first paint, so
+  // the server's page and the browser's agree.
+  const [mac, setMac] = useState(false);
+  useEffect(() => {
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- the platform is only known in the browser */
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+  }, []);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -77,11 +90,11 @@ export function TabSearch({
     // shrink an input below its intrinsic size, so the row would still
     // overflow on a 320px phone. Fixed width returns at lg, where the bar has
     // room and a search field that grew to fill an ultrawide would look absurd.
-    <div ref={boxRef} className="relative min-w-0 flex-1 lg:flex-none">
+    <div ref={boxRef} className={rail ? "relative w-full" : "relative min-w-0 flex-1 lg:flex-none"}>
       <div className="relative">
         <span
           aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+          className={"pointer-events-none absolute top-1/2 -translate-y-1/2 " + (rail ? "left-[11px]" : "left-3")}
           style={{ color: "var(--adm-ink-3)" }}
         >
           <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -102,7 +115,7 @@ export function TabSearch({
           // operator heard the field and nothing else while the selection
           // walked the list under them.
           aria-activedescendant={open && hits[cursor] ? `${listId}-${hits[cursor].id}` : undefined}
-          placeholder="Search"
+          placeholder={rail ? "Jump to" : "Search"}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -126,9 +139,13 @@ export function TabSearch({
               choose(hits[cursor].id);
             }
           }}
-          className="h-11 w-full rounded-[var(--adm-radius-sm)] border pl-9 pr-3 font-sans text-[12.5px] lg:w-[190px] lg:pr-14"
+          className={
+            rail
+              ? "adm-jump h-11 w-full rounded-[10px] border pl-[33px] pr-14 font-sans text-[13px] font-medium pointer-fine:h-[30px]"
+              : "h-11 w-full rounded-[var(--adm-radius-sm)] border pl-9 pr-3 font-sans text-[12.5px] lg:w-[190px] lg:pr-14"
+          }
           style={{
-            background: "var(--adm-control)",
+            background: rail ? "var(--adm-search)" : "var(--adm-control)",
             borderColor: "var(--adm-line)",
             color: "var(--adm-ink)",
           }}
@@ -139,14 +156,18 @@ export function TabSearch({
           aria-hidden
           // Hidden on a phone, which has no meta key. It was costing 44px of
           // padding to advertise a shortcut that cannot be pressed.
-          className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[6px] border px-1.5 py-0.5 font-sans text-[10.5px] lg:block"
-          style={{
-            borderColor: "var(--adm-line)",
-            background: "var(--adm-panel-2)",
-            color: "var(--adm-ink-3)",
-          }}
+          className={
+            rail
+              ? "pointer-events-none absolute right-[9px] top-1/2 hidden -translate-y-1/2 font-sans text-[11px] font-medium lg:block"
+              : "pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[6px] border px-1.5 py-0.5 font-sans text-[10.5px] lg:block"
+          }
+          style={
+            rail
+              ? { color: "var(--adm-ink-2)" }
+              : { borderColor: "var(--adm-line)", background: "var(--adm-panel-2)", color: "var(--adm-ink-3)" }
+          }
         >
-          ⌘K
+          {mac ? "⌘K" : "Ctrl K"}
         </span>
       </div>
 
@@ -157,7 +178,10 @@ export function TabSearch({
           // min() rather than a flat 280: the field can now be narrower than
           // its own results panel, and right-0 would push the left edge off a
           // 320px screen.
-          className="adm-panel-enter absolute right-0 z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1"
+          className={
+            "adm-panel-enter absolute z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1 " +
+            (rail ? "left-0" : "right-0")
+          }
           style={{
             background: "var(--adm-panel)",
             borderColor: "var(--adm-line-strong)",

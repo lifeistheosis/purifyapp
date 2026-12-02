@@ -78,7 +78,11 @@
      There is no shadow under a card in either theme. A shadow is a second
      way of saying "this is a separate thing", and the hairline has already
      said it. */
-  --adm-rail: #0a0a0a;   /* nav rail */
+  /* The SSM board's look (his word, 2026-12-02: "copy the design assets that our SSM board has and
+     incorporate that same design into our admin panel ... 1:1"), its values read off the board as it
+     draws: a rail a shade off the ground behind a hairline, a quiet fill for the open page, a filled
+     search, three greys of ink. */
+  --adm-rail: #0c0c0c;   /* nav rail */
   --adm-bg: #0a0a0a;     /* content ground */
   --adm-panel: #0a0a0a;  /* cards and panels: the ground, inside a hairline */
   --adm-panel-2: #191919;/* wells, table header, chosen nav row */
@@ -89,22 +93,27 @@
   --adm-control: #0a0a0a;
 
   /* One hover wash for rows and controls. */
-  --adm-hover: rgb(242 242 242 / 0.06);
+  --adm-hover: rgb(255 255 255 / 0.05);
+  /* The open page's row in the rail, the search's field, and the plate the house's cross stands on. */
+  --adm-nav-on: rgb(255 255 255 / 0.08);
+  --adm-search: rgb(255 255 255 / 0.043);
+  --adm-face: #1b1b1b;
+  --adm-face-ring: rgb(255 255 255 / 0.08);
   /* The inset shade inside a switch's well (sheet r3-15). */
   --adm-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.55);
 
   /* Hairlines. Two weights only: one that separates, one that outlines a
      control. Opaque greys rather than a white wash, so a line is the same
      line wherever it falls. */
-  --adm-line: #262626;
-  --adm-line-strong: #3d3d3d;
+  --adm-line: #1d1d1d;
+  --adm-line-strong: #333333;
 
   /* Ink. Three steps of one grey, all clearing 4.5:1 on every surface above;
      lib/admin/__tests__/adminTheme.test.ts does the arithmetic on each run.
      Tightest is --adm-ink-3 on --adm-panel-2 at 5.72:1. */
   --adm-ink: #f2f2f2;
-  --adm-ink-2: #bdbdbd;
-  --adm-ink-3: #939393;
+  --adm-ink-2: #b9b9b9;
+  --adm-ink-3: #8d8d8d;
 
   /* The solid. What used to be a violet accent is now the ink itself used as
      a FILL: the chosen tab, the primary button, the one feature card. On a
@@ -297,14 +306,16 @@
      disagree: the fixed rail's own width, and the padding-left that keeps the
      canvas clear of it. Hard-coding both is how a shell ends up with content
      tucked under its own sidebar. */
-  --adm-rail-w: 220px;
+  --adm-rail-w: 252px;
 
   /* The content measure. Two places consume it, the top bar's inner row and
      the content column, and they must agree or the bar's action bank drifts
      off the content edge on a wide monitor.
 
      1760 binds only above roughly a 2000px viewport. */
-  --adm-content-max: 1760px;
+  /* The SSM board's measure (2026-12-02): 1120px of content, centred beside the rail, plus the
+     canvas's own padding. */
+  --adm-content-max: 1176px;
 
   /* The board's radii. Six for anything with a border (a card, a button, a
      field), four for a label or a mark inside one, fourteen for the one thing
@@ -782,12 +793,12 @@
 :root:has(.adm-page) {
   background: #0a0a0a;
   color-scheme: dark;
-  scrollbar-color: #3d3d3d transparent;
+  scrollbar-color: #333333 transparent;
 }
 :root[data-adm-theme="light"]:has(.adm-page) {
   background: #ffffff;
   color-scheme: light;
-  scrollbar-color: #c4c4c4 transparent;
+  scrollbar-color: #d4d4d4 transparent;
 }
 
 /* ── Light ────────────────────────────────────────────────────────────────
@@ -797,16 +808,20 @@
  * Only chromatic tokens appear here. Anything structural stays above.
  */
 :root[data-adm-theme="light"] .adm {
-  --adm-rail: #ffffff;
+  --adm-rail: #fafafa;
   --adm-bg: #ffffff;
   --adm-panel: #ffffff;
   --adm-panel-2: #f3f3f3;
   --adm-control: #ffffff;
-  --adm-hover: rgb(10 10 10 / 0.05);
+  --adm-hover: rgb(10 10 10 / 0.04);
+  --adm-nav-on: rgb(10 10 10 / 0.06);
+  --adm-search: rgb(10 10 10 / 0.035);
+  --adm-face: #f0f0f0;
+  --adm-face-ring: rgb(10 10 10 / 0.08);
   --adm-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.08);
 
-  --adm-line: #e3e3e3;
-  --adm-line-strong: #c4c4c4;
+  --adm-line: #ebebeb;
+  --adm-line-strong: #d4d4d4;
 
   --adm-ink: #0a0a0a;    /* 19.80:1 on white */
   --adm-ink-2: #474747;  /* 9.29:1 on white */
@@ -1700,19 +1715,12 @@
 
 /* The open page's views, unfolded under it in the rail: a hairline down the
    left, the open view in the well with a short lit bar beside it. */
+/* The open page's own views, under its row (2026-12-02, the SSM board's look): set in under the page's
+   name, past its mark, with no line down their side and no bar beside the chosen one; the chosen one is
+   in full ink on the rail's quiet fill, as the page's own row is. */
 .adm-rail-views {
-  position: relative;
-  margin: 6px 0 6px 15px;
-  padding-left: 9px;
-}
-.adm-rail-views::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 3px;
-  bottom: 3px;
-  width: 1px;
-  background: var(--adm-line-strong);
+  margin: 2px 0 4px;
+  padding-left: 29px;
 }
 .adm-rail-view {
   position: relative;
@@ -1720,13 +1728,17 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 28px;
-  padding: 0 9px;
-  border-radius: 5px;
-  font-size: 12.5px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
   text-align: left;
   color: var(--adm-ink-3);
   transition: color 140ms var(--adm-ease), background-color 140ms var(--adm-ease);
+}
+@media (pointer: fine) {
+  .adm-rail-view { min-height: 28px; }
 }
 .adm-rail-view:hover {
   color: var(--adm-ink);
@@ -1734,19 +1746,8 @@
 }
 .adm-rail-view[aria-current="page"] {
   color: var(--adm-ink);
-  font-weight: 500;
-  background: var(--adm-panel-2);
-}
-.adm-rail-view[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -11px;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--adm-ink);
-  box-shadow: var(--adm-lit-soft);
+  font-weight: 600;
+  background: var(--adm-nav-on);
 }
 
 /* The switch: a well with the chosen segment solid and lit. */

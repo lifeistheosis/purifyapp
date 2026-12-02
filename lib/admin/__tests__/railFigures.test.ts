@@ -83,7 +83,8 @@ describe("the shell", () => {
   const MOBILE = readFileSync(join(process.cwd(), "components/admin/AdminMobileNav.tsx"), "utf8");
 
   it("lights the open page and unfolds its views under it in the rail", () => {
-    expect(SHELL).toContain('boxShadow: "var(--adm-lit)"');
+    // The SSM board's quiet fill for the open page (2026-12-02), where a lit solid stood.
+    expect(SHELL).toContain('"--_bg": "var(--adm-nav-on)"');
     expect(SHELL).toContain('className="adm-rail-views"');
     expect(SHELL).toContain("figure={figureOf(p.figure)}");
   });

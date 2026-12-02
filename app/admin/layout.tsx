@@ -1,4 +1,4 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans, Noto_Emoji } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Noto_Emoji } from "next/font/google";
 import { headers } from "next/headers";
 import { NONCE_HEADER } from "@/lib/security/headers";
 import "./admin-theme.css";
@@ -8,12 +8,14 @@ import "./admin-theme.css";
 // never downloads a font the reader app does not use, and the native export
 // never bundles one, because scripts/native-build.mjs stashes this tree.
 //
-// Plex Sans is a variable font, so one file covers every weight the panel
+// Inter, like Plex Sans before it, is a variable font, so one file covers every weight the panel
 // sets (400 to 700). Plex Mono is not, and the panel only ever sets it at
 // regular and medium. `subsets` names what is PRELOADED; the other scripts
 // Plex covers (Greek and Cyrillic, which a customer's name can be in) still
 // get their @font-face rule and load on first use.
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], display: "swap" });
+// Inter since 2026-12-02, the SSM board's own face now (his word: its design 1:1); Plex Mono stays
+// for the figures and handles, as on the board.
+const boardSans = Inter({ subsets: ["latin"], display: "swap" });
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -49,7 +51,7 @@ const notoEmoji = Noto_Emoji({ subsets: ["emoji"], display: "swap", preload: fal
 // request.
 const ADM_FONT_VARS =
   ":root{" +
-  `--adm-font-sans:${plexSans.style.fontFamily};` +
+  `--adm-font-sans:${boardSans.style.fontFamily};` +
   `--adm-font-mono:${plexMono.style.fontFamily};` +
   `--adm-font-emoji:${notoEmoji.style.fontFamily}` +
   "}";
