@@ -145,3 +145,11 @@ His words, verbatim, on a screenshot of the realistic Constantine under NEVER LI
 - The shadow: his shadow falls back and to the right on the mist, as the light on his face comes from the left. Once the fire is behind him his shadow softens, his face falls a little into shadow, and the fire's light wraps the edges of his crown, brow and beard, strongest where it burns brightest. In the woods his edges catch a faint cold light. Cold blue against his warm face, then the whole frame in fire.
 - The ground moves slower than he does, closing in and drifting with his turn, so he stands in front of it. Nothing pops or settles; no rays: the light is the smoke's own glow and a soft edge on him.
 - The black and white frames (3.60, 4.33, 4.47, 4.60 s) and the band of eyes are unchanged. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v10.mp4`.
+
+## One steady move for the Constantine scene (2026-12-02)
+
+His words, verbatim, on the woods and the fire: "I guess the way they move for those can you make it more linear and impactful rather than a slow pace for that scene".
+
+- The shot (3.00 to 4.60 s) moved at three speeds: the reference's slow pan, then its turn, then nothing at all under the flicker. It is now one move: from a little wider, his eyes pushed in on at one rate (2.36% a frame, so he grows to 1.75 times his first size by the cut), turning at one rate (0.29 degrees a frame) and drifting right at one speed, straight through the black and white switch and the flicker into the cut. The icon and the realistic portrait share it.
+- The woods and the fire close in at 1% a frame, slower than he does, and slide left at 18 px a frame against his drift, so they run past behind him.
+- Nothing eases, pops or settles. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v11.mp4`.

@@ -167,7 +167,10 @@ def s1(f):
     return grade(warp(art("bc-1920"), m), sat=0.6, warm=0.06, contrast=1.15)
 
 
-S4_DELTAS = {**{f: sim(1, 0, 13, 0) for f in range(46, 50)}, **{f: sim(1.0175, 0.47, -3.4, -11.2) for f in range(50, 65)}}
+# His word, 2026-12-02, on the Constantine scene: "can you make it more linear and impactful rather than a slow pace for
+# that scene". One steady move for the whole shot (3.00 to 4.60 s), where the reference's pan, its turn and a stop under
+# the flicker had been: from a little wider, his eyes pushed in on at one rate, turning at one rate, drifting right.
+S4_START, S4_ZOOM, S4_TURN, S4_DRIFT = 0.8, 1.0236, 0.29, (8.3, 1.7)
 
 
 def emperor():
@@ -188,12 +191,16 @@ def warp_ext(img, m):
 
 
 def s4_moves(f):
-    """The reference's turn, the same for both faces, so it runs straight on through the switch."""
-    mi, mr = place(ICON_SCALE, ICON_EYES, FACE_AT), place(REAL_SCALE, REAL_EYES, FACE_AT)
-    for k in range(46, min(f, 64) + 1):
-        d = S4_DELTAS.get(k, np.eye(3))
-        mi, mr = d @ mi, d @ mr
-    return mi, mr
+    """The move, the same for both faces, so it runs straight on through the switch: each frame his eyes travel the
+    same distance, the picture grows by the same ratio and turns by the same angle, from 3.00 s to the cut."""
+    k = min(max(f, 45), 69) - 45
+    ex, ey = FACE_AT[0] + S4_DRIFT[0] * k, FACE_AT[1] + S4_DRIFT[1] * k
+
+    def at(scale, eyes):
+        m = sim(scale * S4_START * S4_ZOOM ** k, S4_TURN * k)
+        return np.array([[1, 0, ex], [0, 1, ey], [0, 0, 1]]) @ m @ np.array([[1, 0, -eyes[0]], [0, 1, -eyes[1]], [0, 0, 1]])
+
+    return at(ICON_SCALE, ICON_EYES), at(REAL_SCALE, REAL_EYES)
 
 
 def s4(f):
@@ -258,12 +265,13 @@ def woods_and_fire():
 
 
 def ground_move(f):
-    """The ground behind him: the brightest smoke behind his head, closing in and drifting with his turn, slower."""
+    """The ground behind him: the brightest smoke behind his head, closing in slower than he does and sliding the other
+    way at one steady speed, so the woods and the fire run past behind him."""
     h, w = art("forest-fire").shape[:2]
     m = place(2.4 * 960 / w, (w * 0.55, h * 0.35), (1150, 400))
     k = max(0, f - SWITCH)
-    z = 1.005 ** k
-    return sim(z, 0, (1 - z) * 1250 + 3.0 * k, (1 - z) * 420 + 1.2 * k) @ m
+    z = 1.01 ** k
+    return sim(z, 0, (1 - z) * 1250 - 18.0 * k, (1 - z) * 420) @ m
 
 
 def real_cutout():
