@@ -44,6 +44,11 @@ What a chat reports from these is analysis, not the books: the accounting record
 
 Known gap: the bank is empty until the stores' payouts and the bills move to Mercury (his step, after Apple and Google move his accounts from personal to his company).
 
+**Every transaction noted** (his word, 2026-12-02: "note every transaction from now on"). He writes a note on each Mercury transaction, in Mercury (open the transaction, Note); the chats cannot, because the Mercury key here is read-only on purpose, and a key that could write could also send money. The note is what the bank reading trusts first (`lib/owner/bank.mjs`, `NOTED`):
+- "Owner contribution" on his own money moved in, and "Owner draw" on money he takes out: neither is Purify's earnings nor its costs, so both stay out of the month's in and out, the running costs and the goals, and show under their own names.
+- Any other note leaves the line to its counterparty, as before. A few cents a payer sends to check the account ("ACCTVERIFY", Google's two in November 2026) are a "Bank account check", not a payout.
+- `node scripts/owner-report.mjs` ends its bank part with the lines that still have no note, each with what it is read as meanwhile, so none is missed. The first list, 2026-12-02: Google's three check deposits and $0.32 sent on 30 November to "Edgar's Account", a linked Mercury account outside the company (an owner draw, read as a transfer until noted).
+
 ## In the admin panel (2026-11-24, his "reflects the newest data autonomously")
 
 - **The bank** on Money's Overview: Mercury's balances, this month in, out and kept by kind, and the newest eight lines (`components/admin/money/BankPanel.tsx`, `app/api/owner/bank`, `lib/owner/mercury.server.ts`). Owner only (OWNER_EMAILS): other admins get 403 and the panel renders nothing. Read when the tab opens and kept ten minutes on the server. Needs `MERCURY_API_TOKEN` on Render, a read-only Mercury token (a second one, made for Render, so either can be turned off alone). Unset: "The bank is not connected on this server."

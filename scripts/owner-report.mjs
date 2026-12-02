@@ -20,7 +20,7 @@
 
 const RC_PROJECT = "proj2ed00c93";
 
-import { summarizeBank } from "../lib/owner/bank.mjs";
+import { categorize, summarizeBank, unnoted } from "../lib/owner/bank.mjs";
 
 
 async function getJson(url) {
@@ -66,7 +66,19 @@ async function main() {
     digest: digest.ok ?? { error: digest.err },
     revenuecat: rc.ok ?? { error: rc.err },
     bank: bank.ok
-      ? { windowDays: days, accounts: bank.ok.accounts, lines: bank.ok.transactions.length, months: summarizeBank(bank.ok.transactions) }
+      ? {
+          windowDays: days,
+          accounts: bank.ok.accounts,
+          lines: bank.ok.transactions.length,
+          months: summarizeBank(bank.ok.transactions),
+          // His rule, 2026-12-02: every transaction gets a note in Mercury. These have none yet.
+          unnoted: unnoted(bank.ok.transactions).map((t) => ({
+            at: String(t.postedAt ?? t.createdAt ?? "").slice(0, 10),
+            amount: t.amount,
+            who: t.counterpartyName ?? t.bankDescription ?? "",
+            kind: categorize(t),
+          })),
+        }
       : { error: bank.err },
   };
   if (args.includes("--json")) return console.log(JSON.stringify(report, null, 2));
@@ -100,6 +112,10 @@ async function main() {
       console.log(`  ${month}: in $${m.in}, out $${m.out}, net $${m.net}`);
       for (const [cat, v] of Object.entries(m.byCategory).sort((x, y) => x[1] - y[1])) console.log(`    ${cat}: $${v}`);
     }
+    const open = b.unnoted ?? [];
+    console.log(open.length ? `  Not noted yet in Mercury: ${open.length} (every transaction gets a note)` : "  Every line has its note in Mercury.");
+    for (const u of open.slice(0, 12)) console.log(`    ${u.at}  $${u.amount}  ${u.who}  (read as ${u.kind})`);
+    if (open.length > 12) console.log(`    and ${open.length - 12} more`);
   }
 }
 
