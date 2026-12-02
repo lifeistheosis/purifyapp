@@ -791,6 +791,57 @@ def desktop_page(f):
     return x * (0.45 + 0.4 * q)
 
 
+# His word, 2026-12-02: "and say out on (android logo) and (iPhone logo)". Asked, with Apple's rule on its logo named to
+# him (its own App Store badge is the only licensed way to show it), he chose the Android robot and the Apple logo. Purify
+# is live on both (Google Play and the App Store answer for it, checked the same day). The marks are one-colour drawings
+# from Simple Icons (its files are CC0; the marks stay their owners'), white like the words.
+OUT_ON_AT = 235              # it comes in as the last of the words leave the page, over three frames
+OUT_ON_CAP, OUT_ON_MARK = 26, 46   # the label's cap height, and the marks' height (px)
+OUT_ON_TOP = 968             # the label's cap top
+
+
+def out_on_layer():
+    """OUT ON and the two marks on one line, centred at the foot of the frame, drawn large and brought down."""
+    if "out-on" in _cache:
+        return _cache["out-on"]
+    f = _plug_font(OUT_ON_CAP, 500)
+    b = f.getbbox("H")
+    track = 0.22
+    label_w = (sum(f.getlength(ch) + f.size * track for ch in "OUT ON") - f.size * track) / PLUG_SS
+    marks = []
+    for name in ("android", "apple"):
+        m = Image.open(os.path.join(ART, f"logo-{name}.png")).split()[3]
+        h = OUT_ON_MARK * PLUG_SS * (0.78 if name == "android" else 1.0)  # the robot's head reads larger for its width
+        marks.append(m.resize((int(round(m.width * h / m.height)), int(round(h))), Image.LANCZOS))
+    gap_label, gap_marks = 30, 26
+    total = label_w + gap_label + sum(m.width for m in marks) / PLUG_SS + gap_marks
+    x = W / 2 - total / 2
+    lay = Image.new("L", (W * PLUG_SS, H * PLUG_SS), 0)
+    d = ImageDraw.Draw(lay)
+    cx = x * PLUG_SS
+    for ch in "OUT ON":
+        d.text((cx, OUT_ON_TOP * PLUG_SS - b[1]), ch, font=f, fill=int(255 * 0.92))
+        cx += f.getlength(ch) + f.size * track
+    mid = (OUT_ON_TOP + OUT_ON_CAP / 2) * PLUG_SS     # the marks sit on the label's middle
+    mx = (x + label_w + gap_label) * PLUG_SS
+    for k, m in enumerate(marks):
+        lay.paste(255, (int(mx), int(mid - m.height / 2)), m)
+        mx += m.width + gap_marks * PLUG_SS
+    a = np.asarray(lay.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    shade = np.clip((YY - (H - 420)) / 280, 0, 1) * 0.97  # the foot falls almost to black, so the line stands clear
+    _cache["out-on"] = (a[..., None], shade[..., None])
+    return _cache["out-on"]
+
+
+def out_on(x, f):
+    a = float(np.clip((f - OUT_ON_AT + 1) / 3, 0, 1))
+    if a <= 0:
+        return x
+    t, shade = out_on_layer()
+    x = x * (1 - shade * a)
+    return x * (1 - t * a) + t * a
+
+
 # ------------------------------------------------------------------ the frame
 S1_GAIN = {8: .02, 9: .05, 10: .08, 11: .16, 12: .25, 13: .32, 14: .42, 15: .58, 16: .59, 17: .69, 18: .82, 19: .83,
            20: .95, 21: 1.0, 22: .96, 23: 1.0, 24: 1.25, 25: .7}
@@ -908,9 +959,9 @@ def frame(f):
         g = {199: .95, 200: .85, 201: .75, 202: .6, 203: .42, 204: .23, 205: .07}.get(f, 1.0)
         return finish(helmet(f, 192, 13, 1.0138) * g)
     # the line about Purify, on black; from PURIFY, over the page it names
-    shown = ["READ", "ABOUT", "IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
+    shown = ["READ", "ABOUT", "IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 223 else [])
     if f >= PAGE_AT:  # the words fade as the focus pulls to the page, which ends the edit on its own
-        x = finish(desktop_page(f), soft=False, grain=0.012)
+        x = out_on(finish(desktop_page(f), soft=False, grain=0.012), f)
         fade = 1 - page_focus(f)
         return put_plug(x, shown, alpha=fade) if fade > 0 else x
     x = finish(black)
@@ -980,29 +1031,54 @@ def sfx(kind, rng):
 
 
 # His word, 2026-12-02: "there is a part where the audio ends and the edit is still playing. make sure the outro matches
-# the audio ending." The reference's sound is cut off at 15.02 s with the song still at full strength, and the line
-# about Purify runs to 16.53 s. So the song's last bar (four beats at 114.8 bpm) plays once more from a point on the
-# beat where the two sides match best, and the music fades over the last half second to end with the last frame.
-SONG_SPLICE = 14.868   # just before the drum hit that starts at 14.872 s
-SONG_BAR = 2.0956      # back to the same hit one bar earlier (12.777 s): four beats at 114.65 bpm, measured
-SONG_END_FADE = 0.5
+# the audio ending." The reference's sound is the creator's own fifteen-second clip, cut off at 15.02 s mid-song, and
+# the end runs to 16.53 s. A bar played again was heard as a jump ("the audio bugs and resets", the same day), so now
+# the song stops on its last full hit (14.87 s) and that moment rings on in a hall that darkens as it dies, silent on
+# the last frame. Nothing repeats.
+SONG_STOP = 14.872 + 0.12     # the last full hit starts at 14.872 s; the song is let go 0.12 s after it
+SONG_TAIL_RT = 4.0            # how long the hall rings (s, to a thousandth of its first loudness, in the lows)
 
 
-def extend_song(song, n):
-    """The song carried on to n samples: just before the hit at 14.87 s it goes back one bar, to the same hit at
-    12.78 s, and plays that bar again, the beat unbroken and the join (8 ms) hidden under the hit; then it fades out
-    over the last half second, silent on the last frame."""
-    p, lag, x = int(round(SONG_SPLICE * SR)), int(round(SONG_BAR * SR)), int(0.008 * SR)
+def _hall(length, rng):
+    """A hall's ring, made from noise: each frequency dies away on its own, the highs fastest, so it darkens."""
+    nfft, hop = 2048, 512
+    frames = length // hop + 1
+    fr = np.fft.rfftfreq(nfft, 1 / SR)
+    rt = SONG_TAIL_RT / (1 + (fr / 2500) ** 1.2)          # the highs ring shorter
+    t = np.arange(frames)[:, None] * hop / SR
+    env = np.exp(-6.9 * t / rt[None, :])
+    out = np.zeros((length + nfft, 2))
+    win = np.hanning(nfft)
+    for ch in range(2):
+        ph = rng.uniform(0, 2 * np.pi, (frames, len(fr)))
+        spec = env * np.exp(1j * ph)
+        for k in range(frames):
+            out[k * hop:k * hop + nfft, ch] += np.fft.irfft(spec[k], nfft) * win
+    ir = out[:length]
+    pre = int(0.018 * SR)  # a breath before the room answers
+    ir = np.concatenate([np.zeros((pre, 2)), ir])[:length]
+    return ir / np.sqrt((ir ** 2).sum(axis=0, keepdims=True))
+
+
+def end_song(song, n):
+    """The song to its last hit, then its last moment ringing on to silence on the last frame."""
+    from scipy.signal import fftconvolve
+    p = int(round(SONG_STOP * SR))
     out = np.zeros((n, 2))
     out[:p] = song[:p]
-    rest = n - p
-    seg = song[p - lag:p - lag + rest]
-    while len(seg) < rest:  # longer than one bar: the bar again
-        seg = np.concatenate([seg, song[p - lag:p - lag + rest - len(seg)]])
-    out[p:] = seg[:rest]
-    ramp = np.linspace(0, 1, x)[:, None]
-    out[p - x:p] = song[p - x:p] * (1 - ramp) + song[p - lag - x:p - lag] * ramp
-    k = int(SONG_END_FADE * SR)
+    x = int(0.06 * SR)  # the dry song lets go over 60 ms
+    out[p - x:p] *= np.linspace(1, 0, x)[:, None]
+    src = song[p - int(0.45 * SR):p].copy()               # the last moment, into the hall
+    src *= np.hanning(2 * len(src))[len(src):][:, None] ** 0.3
+    ir = _hall(n - p + int(0.45 * SR), np.random.default_rng(11))
+    wet = np.stack([fftconvolve(src[:, ch], ir[:, ch])[:n] for ch in range(2)], axis=1)
+    wet = wet[len(src) - x:]                               # from where the dry song begins to let go
+    dry_level = np.sqrt((song[p - int(0.25 * SR):p] ** 2).mean())
+    wet_level = np.sqrt((wet[x:x + int(0.1 * SR)] ** 2).mean()) + 1e-9
+    wet = wet * (0.75 * dry_level / wet_level)
+    m = min(len(wet), n - (p - x))
+    out[p - x:p - x + m] += wet[:m]
+    k = int(0.35 * SR)  # and to silence on the last frame
     out[n - k:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k)))[:, None]
     return out
 
@@ -1014,7 +1090,7 @@ def soundtrack(path):
                          capture_output=True, check=True).stdout
     song = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
     n = int(round(N / FPS * SR))
-    mix = extend_song(song, n)
+    mix = end_song(song, n)
     rng = np.random.default_rng(7)
     for f, kind in SFX_AT:
         i0 = int(round(f / FPS * SR))
