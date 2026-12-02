@@ -43,6 +43,7 @@ describe("a row's place inside its range", () => {
     const rail = readFileSync(join(__dirname, "..", "..", "..", "components", "ui", "ScrollRail.tsx"), "utf8");
     expect(rail).not.toMatch(/\.scrollBy\(/);
     // The opening move (centring what is current) and the arrows' nudge.
-    expect(rail.match(/withinRow\(/g)?.length).toBe(2);
+    // A third since 2026-12-02: the arrows' move by one item (byItem, History's pictures).
+    expect(rail.match(/withinRow\(/g)?.length).toBe(3);
   });
 });

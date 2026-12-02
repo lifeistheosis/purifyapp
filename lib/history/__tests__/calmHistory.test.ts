@@ -376,8 +376,8 @@ describe("History's words", () => {
       "study.history.earlier",
       "study.history.later",
       "study.history.inEnglish",
-      "study.history.morePictures.other",
-      "study.history.morePicturesTitle",
+      "study.history.pictures",
+      "study.history.pictureOf",
       "study.history.viewInHistory",
     ];
     for (const { code: locale } of LOCALES) {

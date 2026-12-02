@@ -31,6 +31,11 @@
 //
 // `pan` is Immersive History (Purify Plus): the picture moves, slowly, inside
 // its frame, only with the app's motion on (globals.css, .history-pan).
+//
+// `strip` is the event's pictures in one sideways row (EventPictures.tsx, his
+// word of 2026-12-02): every picture the same height, whole, at its own
+// proportions, as wide as that makes it and never wider than the row, so the
+// next one shows at the edge and the credits under them all start on one line.
 
 import { useEffect, useRef, useState } from "react";
 
@@ -42,6 +47,9 @@ export function EventPlate({
   pan = false,
   priority = false,
   tallest,
+  strip,
+  tabIndex,
+  label,
   className,
 }: {
   picture: EventPicture;
@@ -50,6 +58,11 @@ export function EventPlate({
   priority?: boolean;
   /** How tall a whole picture may stand (a CSS length); the screen's own share by default, less under a step. */
   tallest?: string;
+  /** In the event's sideways row: the frame's height (a CSS length); the width follows the picture. */
+  strip?: string;
+  /** In the row: reached by Tab, and named by its place in it ("3 of 12"). */
+  tabIndex?: number;
+  label?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLImageElement>(null);
@@ -68,7 +81,7 @@ export function EventPlate({
     if (img?.complete && img.naturalWidth > 0) setArrived(true);
   }, []);
 
-  const focus = picture.shape === "wide" && picture.focus ? { objectPosition: picture.focus } : undefined;
+  const focus = !strip && picture.shape === "wide" && picture.focus ? { objectPosition: picture.focus } : undefined;
   const img = (
     <picture className="contents">
       {picture.avif && !jpegOnly ? <source type="image/avif" srcSet={picture.avif} /> : null}
@@ -92,7 +105,11 @@ export function EventPlate({
         }}
         style={focus}
         className={cn(
-          picture.shape === "wide" ? "absolute inset-0 h-full w-full object-cover" : "relative block h-auto w-full",
+          strip
+            ? "absolute inset-0 h-full w-full object-contain"
+            : picture.shape === "wide"
+              ? "absolute inset-0 h-full w-full object-cover"
+              : "relative block h-auto w-full",
           "motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out",
           arrived ? "opacity-100" : "opacity-0",
           pan && "history-pan",
@@ -116,6 +133,27 @@ export function EventPlate({
   const credit = (
     <figcaption lang="en" dir="ltr" className="mt-2 font-sans text-[11px] leading-snug text-paper/50">{picture.credit}</figcaption>
   );
+
+  if (strip) {
+    // Its own proportions at the row's height, never wider than the row: a picture wider than that
+    // stands whole inside its frame, on its own colours.
+    const ratio = picture.width / picture.height;
+    return (
+      <figure
+        data-event-plate="strip"
+        tabIndex={tabIndex}
+        aria-label={label}
+        className={className}
+        style={{ width: `min(100%, calc(${strip} * ${ratio.toFixed(4)}))` }}
+      >
+        <div className="relative w-full overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10" style={{ height: strip }}>
+          {preview}
+          {img}
+        </div>
+        {credit}
+      </figure>
+    );
+  }
 
   if (picture.shape === "whole") {
     // The frame is the picture's size before the picture is there (lib/history/media.ts,

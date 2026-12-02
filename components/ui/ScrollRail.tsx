@@ -52,6 +52,7 @@ export function ScrollRail({
   arrows = true,
   snap = false,
   ticks = false,
+  byItem = false,
 }: {
   children: ReactNode;
   /** Names the row for assistive technology. */
@@ -76,6 +77,8 @@ export function ScrollRail({
   snap?: boolean;
   /** A small click in the hand as each item passes the row's middle, in the apps (lib/ui/scrollTicks.ts). */
   ticks?: boolean;
+  /** The arrows move one item at a time, to its start, where a row of pictures settles (History's, 2026-12-02). */
+  byItem?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement | null>(null);
   const track = useRef<HTMLElement | null>(null);
@@ -144,6 +147,29 @@ export function ScrollRail({
   const nudge = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
+    if (byItem) {
+      // The item whose start stands nearest the row's start, then the next one along, brought to the
+      // row's start inside its own scroll padding, right to left included.
+      const rtl = getComputedStyle(el).direction === "rtl";
+      const row = el.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(el).scrollPaddingInlineStart) || 0;
+      const items = Array.from(el.children) as HTMLElement[];
+      const from = (it: HTMLElement) => {
+        const r = it.getBoundingClientRect();
+        return Math.abs((rtl ? row.right - r.right : r.left - row.left) - pad);
+      };
+      let at = 0;
+      items.forEach((it, i) => {
+        if (from(it) < from(items[at])) at = i;
+      });
+      const next = items[Math.max(0, Math.min(items.length - 1, at + dir))];
+      if (!next) return;
+      // The row alone moves, never the page under it (scrollIntoView would bring the page along).
+      const r = next.getBoundingClientRect();
+      const delta = rtl ? r.right - (row.right - pad) : r.left - (row.left + pad);
+      el.scrollTo({ left: withinRow(el.scrollLeft + delta, el, rtl), behavior: scrollBehavior() });
+      return;
+    }
     const rtl = getComputedStyle(el).direction === "rtl";
     const left = withinRow(el.scrollLeft + dir * (rtl ? -1 : 1) * Math.round(el.clientWidth * 0.7), el, rtl);
     el.scrollTo({ left, behavior: scrollBehavior() });
@@ -200,7 +226,8 @@ function RailEdge({
           tabIndex={-1}
           onClick={onClick}
           className={cn(
-            "hidden size-9 items-center justify-center rounded-full border border-paper/20 bg-night/90 font-sans text-lede leading-none text-paper/80 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)] transition-colors hover:border-paper/40 hover:text-paper [@media(pointer:fine)]:inline-flex",
+            // hit-44: a 44px target for the pointer, around the same 36px ring (the row's pictures, 2026-12-02).
+            "hit-44 hidden size-9 items-center justify-center rounded-full border border-paper/20 bg-night/90 font-sans text-lede leading-none text-paper/80 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)] transition-colors hover:border-paper/40 hover:text-paper [@media(pointer:fine)]:inline-flex",
             side === "start"
               ? "group-data-[more-start]/rail:pointer-events-auto"
               : "group-data-[more-end]/rail:pointer-events-auto",
