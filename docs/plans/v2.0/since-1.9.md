@@ -107,6 +107,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - 2026-12-02, at his "Yes, push now": the Fall of Constantinople's new cover, Zonaro's ships, with Le Tavernier's miniature in the gallery (`61ee366e`), and with it the promo chat's edit 6, notes and scripts only, and the money plan's note of where the payouts stood. The way back is `c4def4b6`. No migration; the old cover's file stays for the apps already installed (`scripts/apps-compat.mjs`).
 
+- 2026-12-02, evening, at his "rec yes to all and just continue": one top bar on every page (`7abe4d71`), an event's pictures in one sideways row (`bec95bd1`), a prayer read as its words with the sources once at the end (`618f27ba`), the bank reading his notes on Mercury (`42cbe783`), and the plan for History's Step by step as a journey (`428c13f9`, a note only). The way back is `0766adf3`. No migration (`scripts/apps-compat.mjs`).
+
 ## For the 2.0 merge
 
 - Done in `fc83f475`: main merged into 2.0, and 2.0 pushed to main as `a43e26d4`. Main and the branch are one line again; a mobile batch is cut from the branch as before.
