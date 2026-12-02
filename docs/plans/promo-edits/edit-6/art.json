@@ -58,13 +58,13 @@
    "file": "zonaro-conquest",
    "what": "Fausto Zonaro, The Conquest of Constantinople (Mehmed II enters the City), 1903",
    "commons": "https://commons.wikimedia.org/wiki/File:Conquest_of_Constantinople%2C_Zonaro.jpg",
-   "used_for": "the red battle with the push in"
+   "used_for": "no longer in the cut: replaced at his word, 2026-12-02 (\"change this photo to this one\")"
   },
   {
    "file": "kontoglou",
    "what": "Photios Kontoglou, icon of Constantine XI Palaiologos (20th century)",
    "commons": "https://commons.wikimedia.org/wiki/File:Icon_of_Konstantinos_XI_Palaiologos_by_Photios_Kontoglou.webp",
-   "used_for": "the face under NEVER LIE; the flicker (his choice, 2026-12-02)"
+   "used_for": "the face under NEVER LIE until mid-turn, when the realistic portrait opens out of its eyes (his choice, 2026-12-02)"
   },
   {
    "file": "modena",
@@ -107,6 +107,18 @@
    "what": "An Ottoman soldier over a fallen knight, the emperor's regalia on the ground: the painting he sent, 2026-12-02",
    "commons": null,
    "used_for": "under THAT SCAR ON YOUR: the two men cut out (rembg), the wall shadowed, one steady push with depth; their white silhouettes at 8.73 s, on SCAR and YOUR, and twice as the words go"
+  },
+  {
+   "file": "constantine-real",
+   "what": "Constantine XI, a realistic modern painting: the picture he sent, 2026-12-02",
+   "commons": null,
+   "used_for": "under NEVER LIE from mid-turn (3.60 to 3.93 s it opens out of the icon's eyes), and the flicker"
+  },
+  {
+   "file": "siege-panorama",
+   "what": "The siege at the burning walls, a modern illustration: the picture he sent, 2026-12-02 (it reads as made with an image model, and its skyline shows minarets, which came after 1453: both named to him)",
+   "commons": null,
+   "used_for": "the red battle's place (7.8 to 8.7 s), with the reference's push in at one steady speed"
   }
  ]
 }

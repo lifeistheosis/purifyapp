@@ -175,26 +175,73 @@ def emperor():
     return art("kontoglou")
 
 
-def s4(f):
-    """Constantine XI in Kontoglou's icon: the face that closes in and turns under NEVER LIE."""
-    m = place(2.7, (470, 300), (1330, 420))
+ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point between the eyes, and its scale
+REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
+FACE_AT = (1130, 420)                      # where the eyes start; the turn carries them right, so they land in frame
+SWITCH = (54, 59)                           # the frames of the switch, mid-turn (3.60 to 3.93 s)
+
+
+def warp_ext(img, m):
+    """A warp whose picture runs on past its edges (the portrait's plain ground), so the turn never shows a corner."""
+    return cv2.warpAffine(img, m[:2], (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def s4_moves(f):
+    """The reference's turn, the same for both faces, so it runs straight on through the switch."""
+    mi, mr = place(ICON_SCALE, ICON_EYES, FACE_AT), place(REAL_SCALE, REAL_EYES, FACE_AT)
     for k in range(46, min(f, 64) + 1):
-        m = S4_DELTAS.get(k, np.eye(3)) @ m
-    x = grade(warp(emperor(), m), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the film's dark
+        d = S4_DELTAS.get(k, np.eye(3))
+        mi, mr = d @ mi, d @ mr
+    return mi, mr
+
+
+def s4(f):
+    """Constantine XI under NEVER LIE: Kontoglou's icon closes in and turns, and mid-turn the realistic portrait he sent
+    opens out of its eyes, in a soft ring that widens at one steady speed (his word, 2026-12-02: "make it have a smooth
+    unique effect that switches mid linear turn from that to this realistic photo of constantine")."""
+    mi, mr = s4_moves(f)
+    t = (f - SWITCH[0]) / (SWITCH[1] - SWITCH[0])
+    icon = real = None
+    if t < 1:
+        icon = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
+    if t > 0:
+        real = grade(warp_ext(art("constantine-real"), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85 * face_pool(mr)
+    if t <= 0:
+        x = icon
+    elif t >= 1:
+        x = real
+    else:
+        ex, ey = (mi @ np.array([ICON_EYES[0], ICON_EYES[1], 1.0]))[:2]
+        r = np.sqrt((XX - ex) ** 2 + (YY - ey) ** 2)
+        R = t * 1500
+        m = np.clip((R - r) / 140 + 0.5, 0, 1)[..., None]
+        rim = (np.exp(-((r - R) / 55) ** 2) * 0.22 * (1 - 0.5 * t))[..., None] * np.float32([1.0, 0.85, 0.6])
+        x = np.clip(icon * (1 - m) + real * m + rim, 0, 1)
     return x * LEFT_DARK
 
 
+def face_pool(m):
+    """A soft pool of light on the realistic face; his pale ground falls away into the film's dark."""
+    cx, cy = (m @ np.array([600.0, 380.0, 1.0]))[:2]
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
+    return (0.3 + 0.7 * np.exp(-((d / 620) ** 2)))[..., None]
+
+
 def s4_flicker():
-    m = place(3.6, (470, 300), (1150, 470))
-    return grade(warp(emperor(), m), sat=0.75, warm=0.08, contrast=1.1, lift=0.05)
+    """The flicker's closer, warmer cut: the realistic face, which the shot ends on."""
+    m = place(REAL_SCALE * 1.33, REAL_EYES, (1150, 470))
+    return grade(warp_ext(art("constantine-real"), m), sat=0.75, warm=0.08, contrast=1.1, lift=0.05) * face_pool(m)
 
 
 KNIGHT = os.path.join(ART, "fallen-knight.jpg")
 KNIGHT_MASK = os.path.join(ART, "fallen-knight-mask.png")
-KNIGHT_P = (840, 1260)  # the fallen knight's sword: the point the camera closes on (painting px)
-KNIGHT_BASE = place(0.95, (0, 0), (1010, -281))  # both men and his sword in frame, the soldier's head below the band
-KNIGHT_FADE = (np.clip((XX - 1000) / 380, 0, 1) ** 1.2)[..., None]  # the painting's left edge melts into the black
-FLASH_EDGE = np.clip(np.clip(np.sqrt(((XX - 1480) / 1100) ** 2 + ((YY - 680) / 700) ** 2), 0, 1) ** 2.0 * 2.2, 0, 1)[..., None]
+# His word, 2026-12-02: "can you make it bigger they are too small on the bottom right. make it move too (zoomed in on
+# the killer and then that flash effect to the guy down) (fyi the same flash effect you do on the text at the outro)".
+# Two close shots in turn, each one steady push (the men faster than the wall), joined by the outro's white bars.
+KILLER = dict(base=place(1.6, (365, 565), (1300, 300)), p=(365, 650), f0=131, n=17, fg=(1.08, -0.8), bg=(1.04, -0.3))
+FALLEN = dict(base=place(1.8, (790, 1255), (1612, 650)), p=(800, 1260), f0=148, n=21, fg=(1.06, -0.6), bg=(1.03, -0.25))
+BARS_AT = (147, 148)  # the white bars; the man on the ground is under the second
+FLASH_EDGE = np.clip(np.clip(np.sqrt(((XX - 1350) / 1100) ** 2 + ((YY - 620) / 700) ** 2), 0, 1) ** 2.0 * 2.2, 0, 1)[..., None]
 _knight = {}
 
 
@@ -216,15 +263,16 @@ def knight():
 
 
 def knight_moves(f):
-    """One steady push toward his sword, the men faster than the wall (7% and 1.0 px a frame against 3% and 0.4 px),
-    from the cut in (f131) to the dissolve (f166). The same ratio every frame: nothing eases or lands."""
-    k = max(0, min(f, 166) - 131)
-    px, py = KNIGHT_P
+    """The shot's camera at frame f: close on the killer, then close on the man on the ground (from f149). Each push keeps
+    the same ratio every frame, so nothing eases or lands; the wall moves less than the men, for depth."""
+    shot = KILLER if f < BARS_AT[1] else FALLEN  # the cut happens under the second frame of bars
+    k = max(0, min(f - shot["f0"], shot["n"]))
+    px, py = shot["p"]
     out = []
-    for total, drift in ((1.03, -0.4), (1.07, -1.0)):
-        sc = total ** (k / 35)
+    for total, drift in (shot["bg"], shot["fg"]):
+        sc = total ** (k / shot["n"])
         mz = np.array([[sc, 0, px - sc * px], [0, sc, py - sc * py], [0, 0, 1]])
-        out.append(sim(1, 0, drift * k, 0) @ KNIGHT_BASE @ mz)
+        out.append(sim(1, 0, drift * k, 0) @ shot["base"] @ mz)
     return out
 
 
@@ -233,7 +281,9 @@ def s9(f):
     standing and ensure his sword is in the frame and make a cool animation with a linear movement effect")."""
     L = knight()
     mb, mf = knight_moves(f)
-    bg = cv2.GaussianBlur(grade(warp(L["bg"], mb), sat=0.5, warm=0.05, contrast=1.1), (0, 0), 2.5) * 0.28 * KNIGHT_FADE
+    edge = (mb @ np.array([0.0, 0.0, 1.0]))[0]  # the painting's left edge, which melts into the black under the words
+    fade = (np.clip((XX - edge) / 380, 0, 1) ** 1.2)[..., None]
+    bg = cv2.GaussianBlur(grade(warp(L["bg"], mb), sat=0.5, warm=0.05, contrast=1.1), (0, 0), 2.5) * 0.28 * fade * LEFT_DARK
     fg = grade(warp(L["fg"], mf), sat=0.6, warm=0.05, contrast=1.15)
     a = warp(L["mask"], mf)
     return fg * a + bg * (1 - a)
@@ -244,6 +294,17 @@ def s9_silhouette(f):
     as white silhouettes on black, framed and moving exactly as the painting."""
     _, mf = knight_moves(f)
     return warp(knight()["mask"], mf) * 0.92
+
+
+def bars_wide(x):
+    """The outro's white bars, laid across the picture: the flash from the killer to the man on the ground."""
+    for _ in range(9):
+        h = int(RNG.integers(10, 34))
+        yy = int(RNG.integers(60, H - 60 - h))
+        ww = int(RNG.integers(160, 900))
+        xx = int(RNG.integers(560, W - ww))
+        x[yy:yy + h, xx:xx + ww] = 1.0
+    return x
 
 
 def s5():
@@ -282,11 +343,12 @@ def figure_f():
 
 
 def s8(f):
-    """Zonaro's Conquest of Constantinople: the reference's push in, at one steady speed."""
-    m = place(1.45, (985, 520), (960, 540))
+    """The siege at the burning walls, the picture he sent (2026-12-02: "change this photo to this one"), in place of
+    Zonaro: the reference's push in, at one steady speed, centred."""
+    m = place(1.42, (682.5, 384), (960, 540))
     for _ in range(max(0, min(f, 129) - 117)):
         m = sim(1.00557, 0, -5.27, -2.97) @ m
-    return grade(warp(art("zonaro-conquest"), m), sat=0.75, warm=0.04, contrast=1.1)
+    return grade(warp(art("siege-panorama"), m), sat=0.75, warm=0.04, contrast=1.1)
 
 
 # eye strips: the window the reference uses, and what each shows
@@ -535,6 +597,8 @@ def frame(f):
         # the silhouettes strike on SCAR and YOUR and twice as the words go (never more than 3 flashes in a second)
         sil = f in (138, 151, 164, 166)
         x = inset(s9_silhouette(f) if sil else s9(f), 9)
+        if f in BARS_AT:
+            x = bars_wide(x)
         if f >= 163 and not sil:
             x = x * {163: .75, 164: .6}.get(f, 0.55)
         if f >= 165:
