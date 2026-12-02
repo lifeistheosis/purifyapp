@@ -82,31 +82,44 @@
      incorporate that same design into our admin panel ... 1:1"), its values read off the board as it
      draws: a rail a shade off the ground behind a hairline, a quiet fill for the open page, a filled
      search, three greys of ink. */
-  --adm-rail: #0c0c0c;   /* nav rail */
+  --adm-rail: rgb(14 14 14 / 0.5);   /* nav rail: thin glass over the faded light, as the board's */
   --adm-bg: #0a0a0a;     /* content ground */
-  --adm-panel: #0a0a0a;  /* cards and panels: the ground, inside a hairline */
-  --adm-panel-2: #191919;/* wells, table header, chosen nav row */
+  /* Glass since 2026-12-02 (his word: "that same glassmorphism and clear design like how the ssm board
+     has it"): a card is smoked glass over the faded light, a well a step deeper. The ink is measured on
+     each glass's own colour by adminTheme.test.ts, and on the light under it by checkMock's pixels. */
+  --adm-panel: rgb(18 18 18 / 0.55);  /* cards and panels: smoked glass, inside a hairline */
+  --adm-panel-2: rgb(30 30 30 / 0.6); /* wells, table header, chosen nav row */
 
   /* Buttons, inputs and selects sit on the ground with a border doing the
      separating. Kept as its own token because the two were different once
      and a control is not a well. */
-  --adm-control: #0a0a0a;
+  --adm-control: rgb(20 20 20 / 0.45);
 
   /* One hover wash for rows and controls. */
   --adm-hover: rgb(255 255 255 / 0.05);
   /* The open page's row in the rail, the search's field, and the plate the house's cross stands on. */
   --adm-nav-on: rgb(255 255 255 / 0.08);
-  --adm-search: rgb(255 255 255 / 0.043);
+  --adm-search: rgb(255 255 255 / 0.045);
   --adm-face: #1b1b1b;
   --adm-face-ring: rgb(255 255 255 / 0.08);
+  /* The board's glass: a hairline of light at a glass edge, the rail's foot nearly solid, a menu or a
+     list that opens over the page as smoked glass that blurs what is under it. */
+  --adm-glass-line: rgb(255 255 255 / 0.07);
+  --adm-rail-foot: rgb(14 14 14 / 0.92);
+  --adm-pop: rgb(24 24 24 / 0.72);
+  /* The faded light behind the whole panel: the board's own, its posters blurred past recognition
+     (ssm/board-ambient.mjs), Organic's behind Operations and HQ's behind Owner, as the board lights
+     each side by its own. */
+  --adm-amb-ops: url("data:image/jpeg;base64,/9j/2wBDAA0JCgwKCA0MCwwPDg0QFCIWFBISFCkdHxgiMSszMjArLy42PE1CNjlJOi4vQ1xESVBSV1dXNEFfZl5UZU1VV1P/2wBDAQ4PDxQSFCcWFidTNy83U1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1P/wAARCAA5AEADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAgMAAQQFBgf/xAAeEAACAwEAAwEBAAAAAAAAAAAAAgEDEiEEETETQf/EABcBAQEBAQAAAAAAAAAAAAAAAAEAAgP/xAAVEQEBAAAAAAAAAAAAAAAAAAAAEf/aAAwDAQACEQMRAD8A+f4LwPwTJ0jJMKFkbkmQJWSZH4JgyWeVBlTVNYDICOyT0EUdWQ+goUgawBRVDisZWvselfsyWWagGqOj+XAHpBOXomhEOXoaDokahlVumiqRTbTBtqQx0HQpgCOK+APWaljgLrwE8RDF6FwXBI1W6aqm6Y1+mmr6IdPx5OjRJzPHOjR/CTas8KeeFL8Bf4ZL/9k=");
+  --adm-amb-owner: url("data:image/jpeg;base64,/9j/2wBDAA0JCgwKCA0MCwwPDg0QFCIWFBISFCkdHxgiMSszMjArLy42PE1CNjlJOi4vQ1xESVBSV1dXNEFfZl5UZU1VV1P/2wBDAQ4PDxQSFCcWFidTNy83U1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1P/wAARCAA5AEADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAQIDAAQH/8QAGRABAQEBAQEAAAAAAAAAAAAAAAIBERIx/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIDBAD/xAAXEQEBAQEAAAAAAAAAAAAAAAAAAQIR/9oADAMBAAIRAxEAPwDz2ZVmWiVokqvAyD5B5k+S53EvAbDo8hsiFjlqE6l1VKNyaQtCMXnCRi84ku04pmBmGwYFANNpdPCUlIW6K+IWpInRjF5ShaWdp4Igwx1jbpd0d0u6plPQUjatI2tIjTxquajKmMbdIfrdKwwbB3S9HSr4Q2FalSlJUvIz6f/Z");
   /* The inset shade inside a switch's well (sheet r3-15). */
   --adm-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.55);
 
   /* Hairlines. Two weights only: one that separates, one that outlines a
      control. Opaque greys rather than a white wash, so a line is the same
      line wherever it falls. */
-  --adm-line: #1d1d1d;
-  --adm-line-strong: #333333;
+  --adm-line: rgb(255 255 255 / 0.075);
+  --adm-line-strong: rgb(255 255 255 / 0.14);
 
   /* Ink. Three steps of one grey, all clearing 4.5:1 on every surface above;
      lib/admin/__tests__/adminTheme.test.ts does the arithmetic on each run.
@@ -793,12 +806,12 @@
 :root:has(.adm-page) {
   background: #0a0a0a;
   color-scheme: dark;
-  scrollbar-color: #333333 transparent;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
 }
 :root[data-adm-theme="light"]:has(.adm-page) {
   background: #ffffff;
   color-scheme: light;
-  scrollbar-color: #d4d4d4 transparent;
+  scrollbar-color: rgb(10 10 10 / 0.16) transparent;
 }
 
 /* ── Light ────────────────────────────────────────────────────────────────
@@ -808,11 +821,14 @@
  * Only chromatic tokens appear here. Anything structural stays above.
  */
 :root[data-adm-theme="light"] .adm {
-  --adm-rail: #fafafa;
+  --adm-rail: rgb(255 255 255 / 0.6);
   --adm-bg: #ffffff;
-  --adm-panel: #ffffff;
-  --adm-panel-2: #f3f3f3;
-  --adm-control: #ffffff;
+  --adm-panel: rgb(255 255 255 / 0.62);
+  --adm-panel-2: rgb(243 243 243 / 0.72);
+  --adm-control: rgb(255 255 255 / 0.6);
+  --adm-glass-line: rgb(10 10 10 / 0.07);
+  --adm-rail-foot: rgb(250 250 250 / 0.92);
+  --adm-pop: rgb(255 255 255 / 0.8);
   --adm-hover: rgb(10 10 10 / 0.04);
   --adm-nav-on: rgb(10 10 10 / 0.06);
   --adm-search: rgb(10 10 10 / 0.035);
@@ -820,8 +836,8 @@
   --adm-face-ring: rgb(10 10 10 / 0.08);
   --adm-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.08);
 
-  --adm-line: #ebebeb;
-  --adm-line-strong: #d4d4d4;
+  --adm-line: rgb(10 10 10 / 0.08);
+  --adm-line-strong: rgb(10 10 10 / 0.16);
 
   --adm-ink: #0a0a0a;    /* 19.80:1 on white */
   --adm-ink-2: #474747;  /* 9.29:1 on white */
@@ -1902,3 +1918,61 @@
 .adm-map-swatch[data-step="3"] { background: var(--adm-heat-3); }
 .adm-map-swatch[data-step="4"] { background: var(--adm-heat-4); }
 .adm-map-swatch[data-step="5"] { background: var(--adm-heat-5); box-shadow: var(--adm-lit-soft); }
+
+/* ── Faded light and glass, as the SSM board (his word, 2026-12-02: "that same glassmorphism and
+   clear design like how the ssm board has it"). The board's own layer, copied: one picture behind
+   everything, blurred past recognition and faded under a veil, fixed so it never scrolls; the chrome
+   over it is thin glass. The panel root is the frame the two layers sit in (isolation), so they paint
+   over its own ground and under everything on it. No live blur over the page: what is under the glass
+   is already a blur. ─────────────────────────────────────────────────────────────────────────── */
+.adm-page {
+  isolation: isolate;
+  --adm-amb: var(--adm-amb-ops);
+}
+.adm-page[data-adm-side="owner"] {
+  --adm-amb: var(--adm-amb-owner);
+}
+.adm-page::before {
+  content: "";
+  position: fixed;
+  inset: -120px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--adm-amb) center / cover no-repeat;
+  opacity: 0.85;
+}
+.adm-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 85% at 72% 0%, rgb(10 10 10 / 0.05), rgb(10 10 10 / 0.6) 70%),
+    linear-gradient(180deg, rgb(10 10 10 / 0.1), rgb(10 10 10 / 0.55));
+}
+/* Light: the same light, quieter, under a white veil. */
+:root[data-adm-theme="light"] .adm-page::before {
+  opacity: 0.3;
+}
+/* Strong enough that the faintest grey still reads 4.5:1 on the pixels under it (measured, 2026-12-02). */
+:root[data-adm-theme="light"] .adm-page::after {
+  background:
+    radial-gradient(110% 85% at 72% 0%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.92) 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.9));
+}
+/* The rail's foot, nearly solid, as the board's. */
+.adm-rail-foot {
+  background: var(--adm-rail-foot);
+}
+/* What opens over the page (a menu, a list of results) is smoked glass that blurs what is under it,
+   with a hairline of light and the board's long soft shade. */
+.adm :is([role="menu"], [role="listbox"]),
+.adm.adm-glass {
+  background: var(--adm-pop) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  backdrop-filter: blur(28px) saturate(1.2);
+  border-color: var(--adm-glass-line) !important;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+}
+

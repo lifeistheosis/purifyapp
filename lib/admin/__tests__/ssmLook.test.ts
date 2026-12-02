@@ -19,9 +19,9 @@ describe("the admin in the SSM board's look", () => {
 
   it("has the board's rail: 252px, a shade off the ground, the open page on a quiet fill", () => {
     expect(THEME).toContain("--adm-rail-w: 252px;");
-    expect(THEME).toContain("--adm-rail: #0c0c0c;");
+    expect(THEME).toContain("--adm-rail: rgb(14 14 14 / 0.5);");
     expect(THEME).toContain("--adm-nav-on: rgb(255 255 255 / 0.08);");
-    expect(THEME).toContain("--adm-search: rgb(255 255 255 / 0.043);");
+    expect(THEME).toContain("--adm-search: rgb(255 255 255 / 0.045);");
     expect(THEME).toContain("--adm-content-max: 1176px;");
   });
 
@@ -44,5 +44,14 @@ describe("the admin in the SSM board's look", () => {
   it("heads a page with its name, its sentence and a hairline, the bell and the eye at its right on a computer, and no bar above", () => {
     expect(SHELL).toContain('className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"}');
     expect(SHELL).toContain('className="adm-topbar sticky top-0 z-40 border-b lg:hidden"');
+  });
+
+  // His word, 2026-12-02: "that same glassmorphism and clear design like how the ssm board has it".
+  it("stands on the board's faded light, fixed behind everything, under thin glass", () => {
+    expect(THEME).toMatch(/\.adm-page::before \{[^}]*position: fixed;\s*inset: -120px;\s*z-index: -1;[^}]*background: var\(--adm-amb\) center \/ cover no-repeat;\s*opacity: 0\.85;/);
+    expect(THEME).toMatch(/--adm-amb-ops: url\("data:image\/jpeg;base64,/);
+    expect(SHELL).toMatch(/<div\s+className="adm adm-page min-h-\[100dvh\]"[^>]*data-adm-side=\{mode\}\s*>/);
+    expect(THEME).toContain("--adm-panel: rgb(18 18 18 / 0.55);");
+    expect(THEME).toMatch(/\.adm :is\(\[role="menu"\], \[role="listbox"\]\),\s*\.adm\.adm-glass \{[^}]*backdrop-filter: blur\(28px\) saturate\(1\.2\);/);
   });
 });

@@ -146,7 +146,7 @@ export function TabSearch({
           }
           style={{
             background: rail ? "var(--adm-search)" : "var(--adm-control)",
-            borderColor: "var(--adm-line)",
+            borderColor: rail ? "var(--adm-glass-line)" : "var(--adm-line)",
             color: "var(--adm-ink)",
           }}
         />

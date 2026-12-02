@@ -850,7 +850,7 @@ export function AdminShell({
   // Identity, freshness, and the settings, at the foot of the rail.
   const railFooter = (
     // The SSM board's foot (his word, 2026-12-02): a hairline over quiet rows, a word and its control.
-    <div className="-mx-3 mt-2 shrink-0 border-t px-3 pt-2" style={{ borderColor: "var(--adm-line)" }}>
+    <div className="adm-rail-foot -mx-3 -mb-3 mt-2 shrink-0 border-t px-3 pb-3 pt-2" style={{ borderColor: "var(--adm-glass-line)" }}>
       <div className="flex items-center gap-2.5 px-2.5 py-1.5">
         <span
           className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full font-sans text-[11px] font-semibold uppercase"
@@ -930,13 +930,17 @@ export function AdminShell({
     // dashboard read the same grades. Mounted per tab, every navigation would
     // throw the state away.
     <InsightsProvider>
-      <div className="adm adm-page min-h-[100dvh]">
+      <div
+        className="adm adm-page min-h-[100dvh]"
+        // Which half's faded light stands behind the panel (admin-theme.css, "Faded light and glass").
+        data-adm-side={mode}
+      >
         {/* The rail. Fixed to the viewport so it reaches its full height and
             the canvas keeps the rest of the width. Only the nav region
             scrolls, which keeps the identity block pinned. */}
         <aside
           className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-[var(--adm-rail-w)] flex-col border-r px-3 pb-3 pt-3.5 lg:flex"
-          style={{ background: "var(--adm-rail)", borderColor: "var(--adm-line)" }}
+          style={{ background: "var(--adm-rail)", borderColor: "var(--adm-glass-line)" }}
         >
           <Workspace isOwner={isOwner} mode={mode} onChange={switchMode} />
           {lg ? (
