@@ -128,3 +128,10 @@ His words, verbatim, on a screenshot of the ring opening the realistic Constanti
 - Flashes are now measured on the master, not counted by hand (each pixel's luminance, WCAG's general flash: a change of 0.1 or more with the darker side under 0.8, two opposing changes a flash). The measure found v7 and v8 over the line: up to 14% of the frame made more than three flashes in the second from 3.80 s, because the half frame after the flicker (4.67 s) brought the colour face back between the last white silhouette and the defender. That half frame now dissolves the white silhouette into the defender, so the light only falls. Nothing in this edit's switch or flicker passes three flashes in a second now; what remains is the reference's own band of eyes (1.47 to 1.80 s, at most 2.9% of the frame) and its flickering THE EYES (0.03%), both small areas, which WCAG allows.
 - The realistic portrait's file has a black top row, which the turn ran on past the edge as a dark wedge across the top of the frame (in v7 and v8 too). The row below now takes its place; nothing else in the picture changes.
 - White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v9.mp4`.
+
+## No flash limit (2026-12-02)
+
+His words, verbatim, on the flash measure above: "don't worry about seizures they shouldn't even be on tiktok".
+
+- From now on no promo edit is held to WCAG's three flashes a second (CLAUDE.md, "No flash limit in edits"). The risk named to him: TikTok can put a photosensitivity warning on a strobing post, and viewers who chose to skip such posts will not see it.
+- v9 stands as sent. The half frame at 4.67 s keeps the white silhouette dissolving into the defender for its look, smoother than the colour face coming back for one frame; the bars at 3.47 s and the black and white frame at 3.60 s sit on the song's hits.

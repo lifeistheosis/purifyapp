@@ -179,8 +179,7 @@ ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point betwee
 REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
 FACE_AT = (1000, 420)                      # where the eyes start; the turn carries them right, so they land in frame
 SWITCH = 54                                 # the black-and-white frame where the icon gives way, mid-turn (3.60 s)
-ICON_BARS = (52, 53)                        # the white bars across the icon on the beat before it (3.47, 3.53 s); any
-                                            # later would put four flashes in a second with the flicker at 4.33 s
+ICON_BARS = (52, 53)                        # the white bars across the icon on the song's hit before it (3.47, 3.53 s)
 
 
 def warp_ext(img, m):
@@ -555,7 +554,7 @@ def frame(f):
         return put_type(x, words) if f >= 49 else x
     if 70 <= f <= 88:  # the fallen man, then the breach
         a = s5()
-        if f == 70:  # the last white silhouette dissolves into him; the colour face here made a fourth flash in a second
+        if f == 70:  # the last white silhouette dissolves into him, smoother than the colour face back for one frame
             a = mix(s4_silhouette(69), a, 0.5)
         w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
         return finish(mix(a, s6(), w6) if w6 else a)
@@ -604,7 +603,7 @@ def frame(f):
             x = base * (1 - FLASH_EDGE) + FLASH_EDGE  # the white flash opens on the two men
         return put_type(finish(x), ["THAT"])
     if 133 <= f <= 169:  # the two men; THAT SCAR ON YOUR, word by word; flicker out into the fallen elder
-        # the silhouettes strike on SCAR and YOUR and twice as the words go (never more than 3 flashes in a second)
+        # the silhouettes strike on SCAR and YOUR and twice as the words go
         sil = f in (138, 151, 164, 166)
         x = inset(s9_silhouette(f) if sil else s9(f), 9)
         if f in BARS_AT:
