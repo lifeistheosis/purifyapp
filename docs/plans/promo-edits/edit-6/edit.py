@@ -832,12 +832,12 @@ def frame(f):
 # flicker on each black and white frame, a digital glitch on each burst of white bars. Each lands on its frame.
 SR = 44100
 SFX_AT = [  # frame, sound
-    (24, "glitch"), (27, "click"), (42, "click"), (47, "glitch"), (52, "glitch"), (54, "flicker"),
+    (24, "glitch"), (27, "click"), (42, "click"), (47, "glitch"), (52, "glitch"), (54, "click"), (54, "flicker"),
     (65, "flicker"), (67, "flicker"), (69, "flicker"), (130, "tick"), (131, "flicker"), (132, "click"),
     (138, "flicker"), (147, "glitch"), (151, "flicker"), (164, "flicker"), (166, "flicker"), (206, "glitch"),
 ]
-SFX_PEAK = {"click": -6.0, "flicker": -9.0, "glitch": -10.0, "tick": -14.0}  # dBFS at the loudest, at most
-SFX_OVER = {"click": 12.0, "flicker": 9.0, "glitch": 8.0, "tick": 4.0}       # dB over the song around it, at most
+SFX_PEAK = {"click": -6.0, "flicker": -6.0, "glitch": -10.0, "tick": -14.0}  # dBFS at the loudest, at most
+SFX_OVER = {"click": 12.0, "flicker": 10.0, "glitch": 8.0, "tick": 4.0}      # dB over the song around it, at most
 
 
 def _band(x, lo, hi):
