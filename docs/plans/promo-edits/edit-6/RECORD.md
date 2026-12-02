@@ -118,3 +118,13 @@ His words, verbatim, on a screenshot of the icon under NEVER LIE: "add the flash
 
 - Read as the flash he named before ("the same flash effect you do on the text at the outro"): the white bars cross the icon for two frames (3.53 and 3.60 s) as it gives way, and the realistic Constantine opens out of its eyes from the next frame. Set there, not later, so that with the silhouette flicker at 4.33 s no second holds more than three flashes. The words stay readable over the bars.
 - White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v8.mp4`.
+
+## The black and white switch (2026-12-02)
+
+His words, verbatim, on a screenshot of the ring opening the realistic Constantine out of the icon at 3 s: "I don't like this specific transition remove it and stick to the black and white transition one".
+
+- The ring is gone. "The black and white transition" read as the white silhouette on black he chose for the two men and then for Constantine: the icon now gives way in one black and white frame of Constantine's silhouette (3.60 s), and the realistic portrait comes out of it on the next frame (3.67 s), still on the same turn.
+- The white bars he asked for on the icon stay, one frame earlier (3.47 and 3.53 s), on the song's strongest hit in that second (3.44 s); the black and white frame lands on the next hit (3.59 s). Any later and the flicker at 4.33 s would make four flashes in a second.
+- Flashes are now measured on the master, not counted by hand (each pixel's luminance, WCAG's general flash: a change of 0.1 or more with the darker side under 0.8, two opposing changes a flash). The measure found v7 and v8 over the line: up to 14% of the frame made more than three flashes in the second from 3.80 s, because the half frame after the flicker (4.67 s) brought the colour face back between the last white silhouette and the defender. That half frame now dissolves the white silhouette into the defender, so the light only falls. Nothing in this edit's switch or flicker passes three flashes in a second now; what remains is the reference's own band of eyes (1.47 to 1.80 s, at most 2.9% of the frame) and its flickering THE EYES (0.03%), both small areas, which WCAG allows.
+- The realistic portrait's file has a black top row, which the turn ran on past the edge as a dark wedge across the top of the frame (in v7 and v8 too). The row below now takes its place; nothing else in the picture changes.
+- White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v9.mp4`.

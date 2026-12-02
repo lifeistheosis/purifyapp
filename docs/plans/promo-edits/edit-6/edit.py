@@ -178,9 +178,9 @@ def emperor():
 ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point between the eyes, and its scale
 REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
 FACE_AT = (1000, 420)                      # where the eyes start; the turn carries them right, so they land in frame
-SWITCH = (54, 59)                           # the frames of the switch, mid-turn (3.60 to 3.93 s)
-ICON_BARS = (53, 54)                        # the white bars across the icon as it gives way (3.53, 3.60 s); later
-                                            # would put four flashes in a second with the flicker at 4.33 s
+SWITCH = 54                                 # the black-and-white frame where the icon gives way, mid-turn (3.60 s)
+ICON_BARS = (52, 53)                        # the white bars across the icon on the beat before it (3.47, 3.53 s); any
+                                            # later would put four flashes in a second with the flicker at 4.33 s
 
 
 def warp_ext(img, m):
@@ -198,29 +198,27 @@ def s4_moves(f):
 
 
 def s4(f):
-    """Constantine XI under NEVER LIE: Kontoglou's icon closes in and turns, and mid-turn the realistic portrait he sent
-    opens out of its eyes, in a soft ring that widens at one steady speed (his word, 2026-12-02: "make it have a smooth
-    unique effect that switches mid linear turn from that to this realistic photo of constantine")."""
+    """Constantine XI under NEVER LIE: Kontoglou's icon closes in and turns; the white bars cross it on the beat, one
+    black-and-white frame of his silhouette takes it, and the realistic portrait he sent comes out of it, still on the
+    same turn (his word, 2026-12-02, on the ring that had opened the portrait out of the icon's eyes: "I don't like this
+    specific transition remove it and stick to the black and white transition one")."""
     mi, mr = s4_moves(f)
-    t = (f - SWITCH[0]) / (SWITCH[1] - SWITCH[0])
-    icon = real = None
-    if t < 1:
-        icon = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
-    if t > 0:
-        real = grade(warp_ext(art("constantine-real"), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85
-        real = real * (0.3 + 0.7 * warp_ext(constantine_mask(), mr))  # him lit, his ground in shadow, as the two men
-    if t <= 0:
-        x = icon
-    elif t >= 1:
-        x = real
+    if f < SWITCH:
+        x = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
     else:
-        ex, ey = (mi @ np.array([ICON_EYES[0], ICON_EYES[1], 1.0]))[:2]
-        r = np.sqrt((XX - ex) ** 2 + (YY - ey) ** 2)
-        R = t * 1500
-        m = np.clip((R - r) / 140 + 0.5, 0, 1)[..., None]
-        rim = (np.exp(-((r - R) / 55) ** 2) * 0.22 * (1 - 0.5 * t))[..., None] * np.float32([1.0, 0.85, 0.6])
-        x = np.clip(icon * (1 - m) + real * m + rim, 0, 1)
+        x = grade(warp_ext(real_portrait(), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85
+        x = x * (0.3 + 0.7 * warp_ext(constantine_mask(), mr))  # him lit, his ground in shadow, as the two men
     return x * LEFT_DARK
+
+
+def real_portrait():
+    """The realistic portrait he sent. Its file's top row is black, and the turn ran it on past the edge as a dark wedge
+    across the top of the frame; the row below takes its place, so the plain ground runs on instead."""
+    if "constantine-real-clean" not in _cache:
+        x = art("constantine-real").copy()
+        x[0] = x[1]
+        _cache["constantine-real-clean"] = x
+    return _cache["constantine-real-clean"]
 
 
 def constantine_mask():
@@ -539,7 +537,7 @@ def frame(f):
     if f == 44:
         return finish(black + 0.55 * SMOKE_A[..., None])
     if 45 <= f <= 69:  # the face, NEVER LIE, the band of eyes, the flicker
-        if f in (65, 67, 69):
+        if f == SWITCH or f in (65, 67, 69):  # black and white: the switch, then the reference's flicker
             return finish(s4_silhouette(f))
         gain = min(1.0, 0.45 + (f - 45) * 0.08)
         x = s4(f) * gain
@@ -557,8 +555,8 @@ def frame(f):
         return put_type(x, words) if f >= 49 else x
     if 70 <= f <= 88:  # the fallen man, then the breach
         a = s5()
-        if f == 70:
-            a = mix(inset(s4(64), 4), a, 0.5)
+        if f == 70:  # the last white silhouette dissolves into him; the colour face here made a fourth flash in a second
+            a = mix(s4_silhouette(69), a, 0.5)
         w6 = {84: .3, 85: .5, 86: .7, 87: .85, 88: 1.0}.get(f, 0.0)
         return finish(mix(a, s6(), w6) if w6 else a)
     if 89 <= f <= 102:  # the breach; smoke burns through to the gold-crowned rider, who holds clean, then trails away
