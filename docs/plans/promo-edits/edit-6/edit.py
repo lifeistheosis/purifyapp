@@ -119,17 +119,15 @@ def shift_x(x, dx):
     return np.concatenate([x[:, dx:], np.repeat(x[:, -1:], dx, axis=1)], axis=1)
 
 
-def echo(x, step):
-    """A sideways ghost trail: sharp copies of the picture at even steps, each fainter, as the reference's echo, in place
-    of a smear (his word, 2026-12-02: "add a better transition effect here")."""
-    step = int(step)
-    if step < 2:
-        return x
-    acc, wsum = np.zeros_like(x), 0.0
-    for i, w in enumerate((1.0, 0.6, 0.36, 0.22, 0.13)):
-        acc += w * shift_x(x, -i * step)
-        wsum += w
-    return hblur(acc / wsum, 7)
+def light_dissolve(a, b, t, peak=0.55):
+    """A dissolve through light: the pictures' own highlights swell softly and the next picture arrives inside that
+    light, which is fullest halfway and then gone. Both pictures stay sharp; nothing moves. His word, 2026-12-02, on
+    the trail that stood here: "make a better transition effect here (stop using that specific one from now on)"."""
+    t = float(np.clip(t, 0, 1))
+    x = mix(a, b, float(np.clip((t - 0.25) / 0.5, 0, 1)))
+    k = peak * math.sin(math.pi * t)
+    glow = cv2.GaussianBlur(np.clip(x - 0.45, 0, 1), (0, 0), 30) * 2.2
+    return np.clip(x + k * (glow + 0.3), 0, 1)
 
 
 def _burn_field():
@@ -302,6 +300,29 @@ WORDS = {  # word: (x, y top, cap height in px), as measured on the reference
     "THAT": (153, 382, 60), "SCAR": (327, 509, 34), "ON": (251, 609, 58), "YOUR": (444, 618, 24),
     "READ ABOUT IT": (153, 382, 60), "IN": (327, 509, 34), "PURIFY": (251, 609, 58), "purifyapp.net": (255, 712, 26),
 }
+PLUG = ["READ ABOUT IT", "IN", "PURIFY", "purifyapp.net"]
+
+
+def _tracked_width(w, track=0.18):
+    f = font(int(WORDS[w][2] / 0.70))
+    return sum(f.getlength(ch) + f.size * track for ch in w) - f.size * track
+
+
+def _centre_plug():
+    """His word, 2026-12-02: "keep the same text edit style just move it in the middle rather the. the left of the
+    frame". The block keeps its type and its stagger, and moves whole to the centre."""
+    left = min(WORDS[w][0] for w in PLUG)
+    right = max(WORDS[w][0] + _tracked_width(w) for w in PLUG)
+    top = min(WORDS[w][1] for w in PLUG)
+    bottom = max(WORDS[w][1] + WORDS[w][2] for w in PLUG)
+    dx, dy = round(W / 2 - (left + right) / 2), round(H / 2 - (top + bottom) / 2)
+    for w in PLUG:
+        x, y, cap = WORDS[w]
+        WORDS[w] = (x + dx, y + dy, cap)
+    return dx, dy
+
+
+PLUG_SHIFT = _centre_plug()
 
 
 def type_layer(words, track=0.18, extra_track=0.0, alpha=1.0, displace=False):
@@ -410,26 +431,26 @@ def frame(f):
             x = burn(s6(), h, {91: .15, 92: .35, 93: .55, 94: .8}[f])
         else:
             x = h
-        if f >= 101:
-            x = echo(x, (f - 100) * 9)
         return finish(x)
-    if 103 <= f <= 116:  # the trail: Mehmed's face, a rider of Theophilos, into Zonaro
+    if 103 <= f <= 116:  # the rider gives way to Mehmed's face through light; the face under a Theophilos rider
         hb = helmet(102, 95, 8, 1.0083)
         d = face_d()
-        if f <= 105:
-            x = mix(echo(hb, 20), echo(d, 24), {103: .4, 104: .6, 105: .8}[f])
+        fig = figure_f()
+        if f <= 106:
+            x = light_dissolve(hb, d, (f - 102) / 4)
         elif f <= 112:
-            k = {106: 24, 107: 18, 108: 12, 109: 8, 110: 5, 111: 6, 112: 9}[f]
-            x = np.clip(echo(d, k) * 1.12, 0, 1)
+            x = np.clip(d * 1.08, 0, 1)
+        elif f <= 115:
+            # as the reference: the face holds under a figure laid over it
+            w, g = {113: (.25, 1.0), 114: (.35, 1.0), 115: (.45, .95)}[f]
+            x = mix(d, fig, w) * g
         else:
-            # as the reference: the face holds under a figure laid over it; the battle comes on the next frame
-            fig = figure_f()
-            w, k, g = {113: (.25, 10, 1.0), 114: (.35, 11, 1.0), 115: (.45, 12, .95), 116: (.65, 12, .8)}[f]
-            x = mix(echo(d, k), echo(fig, k), w) * g
+            x = light_dissolve(mix(d, fig, .65) * .8, s8(117), 0.25)
         return finish(x)
     if 117 <= f <= 129:  # Zonaro's Conquest: the steady push, brightening
         x = s8(f)
-        x = echo(x, {117: 10, 118: 7, 119: 4, 120: 2}.get(f, 0))
+        if f <= 118:  # Zonaro's battle arrives inside the light
+            x = light_dissolve(mix(face_d(), figure_f(), .65) * .8, x, {117: 0.5, 118: 0.75}[f])
         x = np.clip(x * (0.8 + (f - 117) * 0.04), 0, 1)
         if f >= 128:
             x = cv2.GaussianBlur(x, (0, 0), 1.5 * (f - 127))
@@ -471,7 +492,7 @@ def frame(f):
     # the line about Purify, in the reference's own type, on its black
     x = finish(black)
     if f == 206:
-        return bars(x, (153, 376, 900, 446))
+        return bars(x, (153 + PLUG_SHIFT[0], 376 + PLUG_SHIFT[1], 900 + PLUG_SHIFT[0], 446 + PLUG_SHIFT[1]))
     words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
     return put_type(x, words)
 

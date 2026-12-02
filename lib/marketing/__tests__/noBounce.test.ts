@@ -19,6 +19,8 @@ const FORBIDDEN: [RegExp, string][] = [
   [/overshoot|elastic|spring\(/i, "an overshoot or spring curve"],
   [/bezier\(\s*0?\.34\s*,\s*1\.56/, "the house's ease-pop, which overshoots"],
   [/def\s+bend\s*\(/, "a page that bends and settles"],
+  // His word, 2026-12-02 (CLAUDE.md, "No ghost trail"): "stop using that specific one from now on".
+  [/def\s+echo\s*\(|ghost[ -]?trail/i, "a sideways ghost trail of fading copies"],
 ];
 
 describe("no bounce in a promo edit", () => {

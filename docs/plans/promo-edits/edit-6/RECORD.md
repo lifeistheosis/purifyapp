@@ -75,3 +75,12 @@ His words, verbatim, on two screenshots (the engraving of the breach, then the g
 - The smear (6.73 to 8.0 s): the box blur that turned the rider and the faces to mud is now a sideways ghost trail, sharp copies at even steps, each fainter, as the reference's own echo looks, growing and clearing on the same frames as before.
 - 11 s: the relief gives way to a dead elder against the wall in Benjamin-Constant's foreground, grey and still in smoke, from the painting of the four images he kept. The defender keeps 5 s.
 - Measured on the master: white frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v3.mp4`.
+
+## The trail out, light in, and the end card centred (2026-12-02)
+
+His words, verbatim: on a screenshot of the end card, "keep the same text edit style just move it in the middle rather the. the left of the frame"; on a screenshot of the trail on Mehmed's face at 7 s, "make a better transition effect here (stop using that specific one from now on)".
+
+- The ghost trail is gone from the edit, and is now a standing rule (CLAUDE.md, "No ghost trail"; `lib/marketing/__tests__/noBounce.test.ts` fails a renderer that defines one; all 16 promo renderers it reads pass).
+- In its place, a dissolve through light, twice: the rider gives way to Mehmed's face (6.87 to 7.07 s), and the face under the Theophilos rider gives way to Zonaro's battle (7.73 to 7.93 s). The pictures' own highlights swell softly, the next picture arrives inside the light at its fullest, and the light is gone two frames later; both pictures stay sharp and nothing moves. Between them the face holds clean, then lies under the figure as in the reference. The smoke burn-through from the breach to the rider (6.07 s) stays.
+- The end card keeps its type, its stagger and its two frames of white bars, moved whole to the centre (452 px right, 20 px up).
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v4.mp4`.
