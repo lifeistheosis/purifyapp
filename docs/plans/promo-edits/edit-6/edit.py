@@ -179,6 +179,8 @@ ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point betwee
 REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
 FACE_AT = (1000, 420)                      # where the eyes start; the turn carries them right, so they land in frame
 SWITCH = (54, 59)                           # the frames of the switch, mid-turn (3.60 to 3.93 s)
+ICON_BARS = (53, 54)                        # the white bars across the icon as it gives way (3.53, 3.60 s); later
+                                            # would put four flashes in a second with the flicker at 4.33 s
 
 
 def warp_ext(img, m):
@@ -544,6 +546,8 @@ def frame(f):
         if f == 45:
             x = x + 0.25 * SMOKE_A[..., None]
         x = inset(x, 4)
+        if f in ICON_BARS:  # his word, 2026-12-02, on the icon: "add the flash effect here" (the outro's white bars)
+            x = bars_wide(x)
         x = finish(x)
         if f in (47, 48):
             return bars(x, (276, 410, 560, 472))

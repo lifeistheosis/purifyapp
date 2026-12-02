@@ -111,3 +111,10 @@ His words, verbatim: "add that same effect honestly to constantine".
 - The reference's flicker (4.33, 4.47 and 4.60 s) is now his white silhouette on black, framed and turning exactly as his face: the dome of the crown, the profile, the beard, the hanging chains. It takes the flicker's own three frames, so no flash is added.
 - The faces now start 130 px further left (the eyes at x 1000), so the turn ends with his whole head in frame (worked out frame by frame: at 4.27 s the eyes stand at x 1241 and the crown's far edge at 1784).
 - White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v7.mp4`.
+
+## The white bars on the icon (2026-12-02)
+
+His words, verbatim, on a screenshot of the icon under NEVER LIE: "add the flash effect here".
+
+- Read as the flash he named before ("the same flash effect you do on the text at the outro"): the white bars cross the icon for two frames (3.53 and 3.60 s) as it gives way, and the realistic Constantine opens out of its eyes from the next frame. Set there, not later, so that with the silhouette flicker at 4.33 s no second holds more than three flashes. The words stay readable over the bars.
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v8.mp4`.
