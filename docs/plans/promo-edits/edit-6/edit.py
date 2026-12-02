@@ -697,6 +697,45 @@ def blocks(x, region):
     return x
 
 
+# His word, 2026-12-02: "make the read about it in purify show the desktop version of the 1054 history page", and, asked
+# which page, his choice the same day: the fall of Constantinople (purifyapp.net/history/fall-of-constantinople), the page
+# for this edit's own event. Captured from the live site at desktop size (1440 x 900, twice the pixels, its dark palette)
+# into purify-1453-desktop.png: the real page, its own type and picture.
+PAGE_AT, PAGE_END = 217, 247          # it comes in on PURIFY and runs to the end
+PAGE_ZOOM, PAGE_SCROLL = 1.003, 760   # its push a frame, and how far up it scrolls (page pixels) to its top
+FOCUS = (230, 238)                    # the focus pulls from the words to the page, at one steady rate
+
+
+def page_focus(f):
+    """0 while the page sits behind the words, out of focus; 1 once it is sharp and the words have gone."""
+    return float(np.clip((f - FOCUS[0]) / (FOCUS[1] - FOCUS[0]), 0, 1))
+
+
+def desktop_page(f):
+    """The page across the frame as a desktop shows it, scrolling up at one steady speed from its story to its top
+    (Purify's bar, the siege, the title), which it reaches on the last frame, and coming on toward us at one rate."""
+    if "page" not in _cache:
+        _cache["page"] = np.asarray(Image.open(os.path.join(ART, "purify-1453-desktop.png")).convert("RGB"))
+    page = _cache["page"]
+    k = min(f, PAGE_END) - PAGE_AT
+    sc = W / page.shape[1] * PAGE_ZOOM ** k
+    top = PAGE_SCROLL * (1 - k / (PAGE_END - PAGE_AT))
+    m = np.float32([[sc, 0, (W - page.shape[1] * sc) / 2], [0, sc, -top * sc]])
+    x = cv2.warpAffine(page, m, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
+    q = page_focus(f)
+    if q < 1:  # behind the words it sits out of focus and in shadow, as the far side of a lens
+        x = cv2.GaussianBlur(x, (0, 0), 14 * (1 - q) + 0.01)
+    return x * (0.45 + 0.4 * q)
+
+
+def put_type_on(x, words, halo=0.8, alpha=1.0):
+    """The words over a picture: a soft dark halo hugs each letter, so they read without a box behind them."""
+    t = type_layer(words, alpha=alpha)
+    glow = cv2.GaussianBlur(t[..., 0], (0, 0), 12)[..., None]
+    x = x * (1 - halo * np.clip(glow * 2.2, 0, 1))
+    return x * (1 - t) + t
+
+
 # ------------------------------------------------------------------ the frame
 S1_GAIN = {8: .02, 9: .05, 10: .08, 11: .16, 12: .25, 13: .32, 14: .42, 15: .58, 16: .59, 17: .69, 18: .82, 19: .83,
            20: .95, 21: 1.0, 22: .96, 23: 1.0, 24: 1.25, 25: .7}
@@ -818,11 +857,15 @@ def frame(f):
     if 192 <= f <= 205:  # the rider again, fading to black
         g = {199: .95, 200: .85, 201: .75, 202: .6, 203: .42, 204: .23, 205: .07}.get(f, 1.0)
         return finish(helmet(f, 192, 13, 1.0138) * g)
-    # the line about Purify, in the reference's own type, on its black
+    # the line about Purify, in the reference's own type, on its black; from PURIFY, over the page it names
+    words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
+    if f >= PAGE_AT:  # the words fade as the focus pulls to the page, which ends the edit on its own
+        x = finish(desktop_page(f), soft=False, grain=0.012)
+        fade = 1 - page_focus(f)
+        return put_type_on(x, words, alpha=fade) if fade > 0 else x
     x = finish(black)
     if f == 206:
         return bars(x, (153 + PLUG_SHIFT[0], 376 + PLUG_SHIFT[1], 900 + PLUG_SHIFT[0], 446 + PLUG_SHIFT[1]))
-    words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
     return put_type(x, words)
 
 
