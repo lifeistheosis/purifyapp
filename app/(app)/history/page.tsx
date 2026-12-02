@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { ArtHead } from "@/components/art/ArtHead";
 import { CouncilMap } from "@/components/councils/CouncilMap";
 import { HistoryTimelinePage } from "@/components/history/HistoryTimelinePage";
+import { SuccessionDoor } from "@/components/history/SuccessionLine";
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
 import { historyMap } from "@/lib/history/map";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata: Metadata = {
@@ -50,6 +52,9 @@ export default function HistoryPage() {
       <p className="mt-1 font-sans text-detail text-paper/55">
         <T k="study.theHistoryTheSourcesAnd" />
       </p>
+      {/* The line of Constantinople's bishops back to Christ (2026-12-02): the website's alone until 2.1,
+          when the apps carry its page (scripts/native-build.mjs). */}
+      {IS_STATIC_EXPORT ? null : <SuccessionDoor className="mt-5" />}
     </header>
   );
 

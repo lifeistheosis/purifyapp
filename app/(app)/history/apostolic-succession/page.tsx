@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+
+import { SectionInfo } from "@/components/faq/SectionInfo";
+import { SuccessionLine } from "@/components/history/SuccessionLine";
+import { T } from "@/components/i18n/T";
+import { MobileTopBar } from "@/components/nav/MobileTopBar";
+
+const TITLE = "Apostolic succession: every Patriarch of Constantinople, back to the Apostle Andrew";
+const DESCRIPTION =
+  "The line of the bishops of Constantinople from Patriarch Bartholomew back to the Apostle Andrew, whom Christ called: every name with the years they served and the saints' feast days, from the Ecumenical Patriarchate's own list.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/history/apostolic-succession" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "article", url: "/history/apostolic-succession" },
+};
+
+/**
+ * The line of Constantinople's bishops, from Bartholomew back to Christ (his
+ * word, 2026-12-02: "i want you to make a full entire lineage from one of our
+ * patriarchs all the way back to jesus"). On the website first; the apps take
+ * it with 2.1, the scope of 2.0 being frozen (docs/plans/v2.0/SCOPE.md), so
+ * scripts/native-build.mjs leaves this page out of their export until then.
+ * The plan and its reasons: docs/plans/v2.0/apostolic-succession.md.
+ */
+export default function ApostolicSuccessionPage() {
+  // The page's one h1, as History's own lead is (lib/history/__tests__/calmHistory.test.ts).
+  const lead = (
+    <header className="pb-6">
+      <p className="font-sans text-caption font-semibold text-paper/65">
+        <T k="study.history.succession.bar" />
+      </p>
+      <h1
+        id="succession-title"
+        className="mt-2 max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+      >
+        <T k="study.history.succession.title" />
+      </h1>
+      <p className="mt-3 max-w-[600px] font-sans text-ui leading-[1.6] text-paper/75">
+        <T k="study.history.succession.lede" />
+      </p>
+    </header>
+  );
+  return (
+    <>
+      <MobileTopBar
+        titleKey="study.history.succession.bar"
+        back
+        backFallback="/history"
+        revealTitleOn="succession-title"
+        trailing={<SectionInfo section="history" />}
+      />
+      <SuccessionLine lead={lead} />
+    </>
+  );
+}

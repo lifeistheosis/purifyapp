@@ -122,6 +122,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     });
   }
+  // The line of Constantinople's bishops back to Christ (2026-12-02).
+  entries.push({ url: `${SITE}/history/apostolic-succession`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
 
   return entries;
 }

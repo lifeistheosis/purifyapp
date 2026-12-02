@@ -10885,6 +10885,25 @@ html.is-native .event-thread {
  background-color: var(--color-night);
 }
 
+/* The line of Constantinople's bishops ends in Christ's call of Andrew
+   (2026-12-02, components/history/SuccessionLine.tsx). With the app's motion
+   on, the call rises softly into its place as it comes into view: one steady
+   move with the scroll, whole by the time it is fully in view, no overshoot
+   (his word of 2026-11-22: a finish is a moment of its own). Only where the
+   browser runs scroll-driven animations; anywhere else, and with motion
+   reduced, it stands in its place. */
+@supports (animation-timeline: view()) {
+ @keyframes succession-call-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+ }
+ :where([data-motion="full"]) .succession-call {
+  animation: succession-call-rise linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 100%;
+ }
+}
+
 /* Every row of the timeline is drawn at its own height (1.9, the gate's
    final run of 2026-11-12). The rows were windowed (content-visibility:
    auto), each undrawn row standing in at one height for its width; but a
