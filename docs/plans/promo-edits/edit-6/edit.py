@@ -79,11 +79,13 @@ LEFT_DARK = np.clip((XX - 120) / 820, 0, 1) ** 1.4  # the face shots fall to bla
 LEFT_DARK = LEFT_DARK[..., None]
 
 
-def finish(x):
-    """The reference's film: vignette, softness, grain at its frame rate."""
+def finish(x, soft=True, grain=0.03):
+    """The reference's film: vignette, softness, grain at its frame rate. The eye strips keep their detail (soft=False):
+    his word, 2026-12-02, "very high quality art of the eyes in every frame you use for that part"."""
     x = x * VIGNETTE
-    x = cv2.GaussianBlur(x, (0, 0), 0.7)
-    x = x + RNG.normal(0, 0.03, (H, W, 1)).astype(np.float32)
+    if soft:
+        x = cv2.GaussianBlur(x, (0, 0), 0.7)
+    x = x + RNG.normal(0, grain, (H, W, 1)).astype(np.float32)
     return np.clip(x, 0, 1)
 
 
@@ -187,15 +189,61 @@ def s4_flicker():
     return grade(warp(emperor(), m), sat=0.75, warm=0.08, contrast=1.1, lift=0.05)
 
 
-S9_DELTAS = {135: sim(1.0039, 0.10, -0.4, -2.2), 136: sim(1.0168, 0.31, -2.4, -8.4), 138: sim(1.0171, 0.31, -2.4, -8.6)}
+KNIGHT = os.path.join(ART, "fallen-knight.jpg")
+KNIGHT_MASK = os.path.join(ART, "fallen-knight-mask.png")
+KNIGHT_P = (840, 1260)  # the fallen knight's sword: the point the camera closes on (painting px)
+KNIGHT_BASE = place(0.95, (0, 0), (1010, -281))  # both men and his sword in frame, the soldier's head below the band
+KNIGHT_FADE = (np.clip((XX - 1000) / 380, 0, 1) ** 1.2)[..., None]  # the painting's left edge melts into the black
+FLASH_EDGE = np.clip(np.clip(np.sqrt(((XX - 1480) / 1100) ** 2 + ((YY - 680) / 700) ** 2), 0, 1) ** 2.0 * 2.2, 0, 1)[..., None]
+_knight = {}
+
+
+def knight():
+    """His painting (2026-12-02): an Ottoman soldier over a fallen knight, the emperor's regalia on the ground. The two
+    men are lifted off the wall by a cut-out (rembg, isnet-general-use, made once into fallen-knight-mask.png); the wall
+    behind them is filled in so it can move on its own."""
+    if not _knight:
+        if not os.path.exists(KNIGHT_MASK):
+            from rembg import new_session, remove
+            remove(Image.open(KNIGHT).convert("RGB"), session=new_session("isnet-general-use"), only_mask=True).save(KNIGHT_MASK)
+        img = art("fallen-knight")
+        m = np.asarray(Image.open(KNIGHT_MASK).convert("L")).astype(np.float32) / 255
+        m = cv2.GaussianBlur(np.clip((m - 0.1) / 0.8, 0, 1), (0, 0), 1.2)
+        hole = cv2.dilate((m > 0.05).astype(np.uint8), np.ones((15, 15), np.uint8)) * 255
+        bg = cv2.inpaint((img * 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        _knight.update(fg=img, mask=m[..., None].repeat(3, 2), bg=bg)
+    return _knight
+
+
+def knight_moves(f):
+    """One steady push toward his sword, the men faster than the wall (7% and 1.0 px a frame against 3% and 0.4 px),
+    from the cut in (f131) to the dissolve (f166). The same ratio every frame: nothing eases or lands."""
+    k = max(0, min(f, 166) - 131)
+    px, py = KNIGHT_P
+    out = []
+    for total, drift in ((1.03, -0.4), (1.07, -1.0)):
+        sc = total ** (k / 35)
+        mz = np.array([[sc, 0, px - sc * px], [0, sc, py - sc * py], [0, 0, 1]])
+        out.append(sim(1, 0, drift * k, 0) @ KNIGHT_BASE @ mz)
+    return out
 
 
 def s9(f):
-    m = place(3.0, (470, 300), (1300, 470))
-    for k in range(134, min(f, 163) + 1):
-        m = S9_DELTAS.get(k, sim(1.0005, 0, -0.2, -0.3)) @ m
-    x = grade(warp(emperor(), m), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the film's dark
-    return x * LEFT_DARK
+    """Under THAT SCAR ON YOUR (his word, 2026-12-02: "crop or shadow the background of the guy on the ground and the guy
+    standing and ensure his sword is in the frame and make a cool animation with a linear movement effect")."""
+    L = knight()
+    mb, mf = knight_moves(f)
+    bg = cv2.GaussianBlur(grade(warp(L["bg"], mb), sat=0.5, warm=0.05, contrast=1.1), (0, 0), 2.5) * 0.28 * KNIGHT_FADE
+    fg = grade(warp(L["fg"], mf), sat=0.6, warm=0.05, contrast=1.15)
+    a = warp(L["mask"], mf)
+    return fg * a + bg * (1 - a)
+
+
+def s9_silhouette(f):
+    """His word, 2026-12-02, on the cut-out's matte: "this effect looks so cool can you incorporate that?". The two men
+    as white silhouettes on black, framed and moving exactly as the painting."""
+    _, mf = knight_moves(f)
+    return warp(knight()["mask"], mf) * 0.92
 
 
 def s5():
@@ -241,49 +289,65 @@ def s8(f):
     return grade(warp(art("zonaro-conquest"), m), sat=0.75, warm=0.04, contrast=1.1)
 
 
-# eye strips: the window the reference uses, and what each shows (source rect in the 1920 px file)
+# eye strips: the window the reference uses, and what each shows
 STRIP = (632, 404, 1288, 676)
-EYES = [  # the two sides of the Fall, in turn (his word: half Constantine)
-    ("kontoglou", (360, 275, 580, 367), 1.0),         # Constantine XI, Kontoglou's icon
-    ("bellini", (470, 1010, 900, 1190), 1.0),         # Mehmed II, Bellini, 1480
-    ("modena", (140, 266, 360, 358), 1.0),            # Constantine XI, the Modena manuscript, his lifetime
-    ("mehmed-veronese", (800, 880, 1250, 1068), 1.0), # Mehmed II, Veronese workshop
-    ("crete", (770, 1015, 1010, 1115), 1.0),          # Constantine XI, Maritime Museum of Crete
-    ("mehmed-double", (1110, 420, 1460, 566), 1.0),   # Mehmed II, the double portrait
-    ("war-museum", (722, 776, 978, 883), 1.0),        # Constantine XI, Athens War Museum
-    ("mehmed-demus", (640, 600, 1060, 775), 1.9),     # Mehmed II's medal: the washed strip before the white frame
+A_STRIP = (1288 - 632) / (676 - 404)
+
+
+def eye_rect(cx, cy, w):
+    h = w / A_STRIP
+    return (int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))
+
+
+EYES = [  # the two sides in turn; each pair from art at its own size or larger, nothing blown up (his word, 2026-12-02)
+    ("war-museum-3840", eye_rect(1690, 1610, 760), False),  # Constantine XI, Athens War Museum
+    ("bellini-3840", eye_rect(1480, 2130, 700), False),     # Mehmed II, Gentile Bellini, 1480
+    ("beauregard", eye_rect(775, 872, 560), False),         # Constantine XI, Chateau de Beauregard, 1600s
+    ("double-3840", eye_rect(2470, 985, 600), False),       # Mehmed II, the double portrait
+    ("engraving", eye_rect(1000, 845, 760), False),         # Constantine XI, the engraved portrait
+    ("double-3840", eye_rect(945, 965, 520), False),        # the young man of the double portrait
+    ("veronese-3840", eye_rect(1640, 2040, 600), False),    # Mehmed II, Veronese workshop
+    ("beauregard", eye_rect(845, 875, 420), True),          # Constantine XI again: the washed strip before the white frame
 ]
+_crops = {}
 
 
 def crop_to(name, rect, size):
-    x0, y0, x1, y1 = rect
-    c = art(name)[y0:y1, x0:x1]
-    return cv2.resize(c, size, interpolation=cv2.INTER_CUBIC)
+    """A region of a picture at the size it is shown, read once (the 3840 px files are only cropped, never kept whole)."""
+    key = (name, rect, size)
+    if key not in _crops:
+        with Image.open(os.path.join(ART, name + ".jpg")) as im:
+            c = np.asarray(im.convert("RGB").crop(rect)).astype(np.float32) / 255
+        interp = cv2.INTER_AREA if c.shape[1] >= size[0] else cv2.INTER_LANCZOS4
+        _crops[key] = cv2.resize(c, size, interpolation=interp)
+    return _crops[key]
 
 
 def strip_frame(k):
-    name, rect, gain = EYES[k]
+    name, rect, washed = EYES[k]
     x = np.zeros((H, W, 3), np.float32)
     sx0, sy0, sx1, sy1 = STRIP
-    c = grade(crop_to(name, rect, (sx1 - sx0, sy1 - sy0)), sat=0.55, warm=0.05, contrast=1.15)
-    if gain > 1:
+    c = grade(crop_to(name, rect, (sx1 - sx0, sy1 - sy0)), sat=0.7, warm=0.03, contrast=1.08)
+    if washed:
         c = np.clip(c * 0.45 + 0.55, 0, 1)
     x[sy0:sy1, sx0:sx1] = c
     return x
 
 
 def inset(x, which):
-    """The band of black-and-white eyes over the face (Isidore of Kiev, inside the walls in 1453), and its blur below."""
+    """The band of black-and-white eyes: Bellini's Mehmed II, sharp, the conqueror's eyes over the emperor and over the
+    fallen (his word, 2026-12-02, on the eyes); and its blur below."""
     if which == 4:
-        box, src = (756, 84, 1372, 264), (620, 520, 1080, 654)
+        box, src = (756, 84, 1372, 264), (1250, 2027, 1950, 2232)
     else:
-        box, src = (893, 83, 1448, 266), (630, 505, 1070, 650)
+        box, src = (893, 83, 1448, 266), (1260, 2018, 1940, 2242)
     x0, y0, x1, y1 = box
-    c = crop_to("isidore", src, (x1 - x0, y1 - y0))
+    c = crop_to("bellini-3840", src, (x1 - x0, y1 - y0))
     c = grade(c, sat=0.0, warm=0.0, contrast=1.35, lift=0.08)
     x[y0:y1, x0:x1] = c * 0.95 + x[y0:y1, x0:x1] * 0.05
-    b = cv2.GaussianBlur(cv2.resize(c, (440, 105)), (0, 0), 12)
-    x[905:1010, 1060:1500] = mix(x[905:1010, 1060:1500], b, 0.35)
+    if which == 4:  # its blurred copy below; not over the two men, whose feet it would hide
+        b = cv2.GaussianBlur(cv2.resize(c, (440, 105)), (0, 0), 12)
+        x[905:1010, 1060:1500] = mix(x[905:1010, 1060:1500], b, 0.35)
     return x
 
 
@@ -397,7 +461,7 @@ def frame(f):
         return np.ones((H, W, 3), np.float32)
     if 28 <= f <= 41:  # the eyes, two frames each
         k = min((f - 28) // 2, 6) if f < 40 else (6 if f == 40 else 7)
-        return finish(strip_frame(k))
+        return finish(strip_frame(k), soft=False, grain=0.012)
     if f == 43:
         return finish(black + 0.12 * SMOKE_A[..., None])
     if f == 44:
@@ -460,18 +524,18 @@ def frame(f):
         lum = x @ np.float32([0.2126, 0.7152, 0.0722])
         x = np.clip(lum[..., None] * 0.55 + 0.22, 0, 1).repeat(3, 2)
         return put_type(finish(x), ["THAT"], extra_track=0.35, alpha=0.85)
-    if f in (131, 132):  # the burn, then the white flash, into the face
-        base = inset(s9(133), 9)
-        edge = np.clip(RAD * 1.5, 0, 1) ** 2.0
+    if f in (131, 132):  # the two men as white silhouettes, then the white flash, into the painting
         if f == 131:
-            col = np.float32([1.0, 0.68, 0.38])
-            x = base * (1 - edge[..., None] * 0.85) + col * edge[..., None] * 0.85
+            x = inset(s9_silhouette(131), 9)
         else:
-            x = base * (1 - np.clip(edge * 2.2, 0, 1)[..., None]) + np.clip(edge * 2.2, 0, 1)[..., None]
+            base = inset(s9(133), 9)
+            x = base * (1 - FLASH_EDGE) + FLASH_EDGE  # the white flash opens on the two men
         return put_type(finish(x), ["THAT"])
-    if 133 <= f <= 169:  # the face again; THAT SCAR ON YOUR, word by word; flicker out into the fallen man
-        x = inset(s9(f), 9)
-        if f >= 163:
+    if 133 <= f <= 169:  # the two men; THAT SCAR ON YOUR, word by word; flicker out into the fallen elder
+        # the silhouettes strike on SCAR and YOUR and twice as the words go (never more than 3 flashes in a second)
+        sil = f in (138, 151, 164, 166)
+        x = inset(s9_silhouette(f) if sil else s9(f), 9)
+        if f >= 163 and not sil:
             x = x * {163: .75, 164: .6}.get(f, 0.55)
         if f >= 165:
             x = mix(x, s10(), {165: .1, 166: .25, 167: .45, 168: .65, 169: .85}[f])

@@ -1,5 +1,5 @@
 {
- "what": "The pictures promo edit 6 cuts from, fetched as Wikimedia's 1920 px thumbnails into .promo/edit-6/art/ (outside git). Wikimedia's original-file host refused this container all evening (429, Retry-After 600); its standard thumbnails were fetched instead, a few seconds apart.",
+ "what": "The pictures promo edit 6 cuts from, fetched as Wikimedia's 1920 px thumbnails into .promo/edit-6/art/ (outside git). Wikimedia's original-file host refused this container all evening (429, Retry-After 600); its standard thumbnails were fetched instead, a few seconds apart. The 3840 px copies (bellini, war-museum, veronese, double, medal) were fetched the same way for the eye strips (his word, 2026-12-02, \"very high quality art of the eyes\").",
  "reference": {
   "url": "https://www.tiktok.com/@v.f.x.007/video/7714232767038426399",
   "title": "|| The Eyes Chico || (its sound is the edit's sound)"
@@ -16,31 +16,31 @@
    "file": "bellini",
    "what": "Gentile Bellini, Sultan Mehmet II, 1480 (National Gallery, London)",
    "commons": "https://commons.wikimedia.org/wiki/File:Bellini%2C_Gentile_-_Sultan_Mehmet_II.jpg",
-   "used_for": "an eye strip (the face under NEVER LIE is now Constantine XI)"
+   "used_for": "an eye strip and the band of eyes over the face shots, from its 3840 px copy (bellini-3840)"
   },
   {
    "file": "mehmed-double",
    "what": "Double portrait of Mehmed II with a young man, late 15th century",
    "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II_Doppelbildnis.jpg",
-   "used_for": "an eye strip; the face in the smear"
+   "used_for": "two eye strips from its 3840 px copy (double-3840); the face in the light dissolves"
   },
   {
    "file": "mehmed-veronese",
    "what": "Follower of Paolo Veronese, Sultan Mohammed II (Bavarian State Painting Collections, 2247)",
    "commons": "https://commons.wikimedia.org/wiki/File:Paolo_Veronese_%28Nachfolger%29_-_Sultan_Mohammed_II._%281451_-_1481%29_-_2247_-_Bavarian_State_Painting_Collections.jpg",
-   "used_for": "an eye strip"
+   "used_for": "an eye strip from its 3840 px copy (veronese-3840)"
   },
   {
    "file": "mehmed-demus",
    "what": "Portrait medal of Mehmed II, 1481",
    "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II._Fatih_DE-MUS-814819-18210904-av.jpg",
-   "used_for": "the washed eye strip before the white frame"
+   "used_for": "no longer in the cut"
   },
   {
    "file": "isidore",
    "what": "Isidore of Kiev, engraved portrait (the cardinal was inside the walls in 1453)",
    "commons": "https://commons.wikimedia.org/wiki/File:Isidore_of_Kiev.jpg",
-   "used_for": "the band of black-and-white eyes over the face"
+   "used_for": "no longer in the cut: its large copy is a blocky scan"
   },
   {
    "file": "fall-comma",
@@ -64,31 +64,49 @@
    "file": "kontoglou",
    "what": "Photios Kontoglou, icon of Constantine XI Palaiologos (20th century)",
    "commons": "https://commons.wikimedia.org/wiki/File:Icon_of_Konstantinos_XI_Palaiologos_by_Photios_Kontoglou.webp",
-   "used_for": "the face under NEVER LIE and THAT SCAR ON YOUR; the flicker; an eye strip (his choice, 2026-12-02)"
+   "used_for": "the face under NEVER LIE; the flicker (his choice, 2026-12-02)"
   },
   {
    "file": "modena",
    "what": "Constantine XI in the Modena manuscript (Mutinensis gr. 122), 15th century, the only portrait of his lifetime",
    "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_Palaiologos_miniature_%28color_corrected%29.png",
-   "used_for": "an eye strip"
+   "used_for": "no longer in the cut (too small for a sharp strip)"
   },
   {
    "file": "crete",
    "what": "Constantine XI in armour, painting in the Maritime Museum of Crete, Chania",
    "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_-_from_collection_of_Maritime_Museum_of_Crete_%28Chania%29.jpg",
-   "used_for": "an eye strip"
+   "used_for": "no longer in the cut (too small for a sharp strip)"
   },
   {
    "file": "war-museum",
    "what": "Constantine XI crowned, painting in the Athens War Museum",
    "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_painting_-_Athens_War_Museum.jpg",
-   "used_for": "an eye strip"
+   "used_for": "an eye strip, from its 3840 px copy (war-museum-3840)"
   },
   {
    "file": "relief",
    "what": "The fallen emperor, marble relief (1453-1953), Athens War Museum",
    "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_in_Athens_War_Museum.jpg",
    "used_for": "no longer in the cut: it stood at 11 s until his word, 2026-12-02, \"new image for this one\""
+  },
+  {
+   "file": "beauregard",
+   "what": "Constantine XI (Constantin Paleologue, dernier empereur de Constantinople), portrait in the Galerie des Illustres, Chateau de Beauregard, 1600s",
+   "commons": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Beauregard_-_Galerie_des_Illustres_40.jpg",
+   "used_for": "two eye strips (one washed)"
+  },
+  {
+   "file": "engraving",
+   "what": "Constantinus Palaeologus, engraved portrait (PA00664)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantinus_Pal%C3%A6ologus%2C_PA00664.jpg",
+   "used_for": "an eye strip"
+  },
+  {
+   "file": "fallen-knight",
+   "what": "An Ottoman soldier over a fallen knight, the emperor's regalia on the ground: the painting he sent, 2026-12-02",
+   "commons": null,
+   "used_for": "under THAT SCAR ON YOUR: the two men cut out (rembg), the wall shadowed, one steady push with depth; their white silhouettes at 8.73 s, on SCAR and YOUR, and twice as the words go"
   }
  ]
 }
