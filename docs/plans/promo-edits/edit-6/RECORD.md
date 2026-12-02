@@ -56,3 +56,13 @@ No bounce (the test's patterns read `edit.py` and pass); no rays; no sparkle; no
 
 - Master: `.promo/edit-6/out/edit-6-the-eyes.mp4`; the copy sent: `.promo/edit-6/out/send/` (CRF 22). Pictures: `.promo/edit-6/art/`. All outside git.
 - No credits: no generated picture or film. Four local renders of the master.
+
+## Constantine XI in Mehmed's place (2026-12-02)
+
+His words, verbatim: "who is that guy when you put the "the eyes never lie"" (Mehmed II, in Bellini's portrait), then "yes our Orthodox emperor at the time would be fitting and show me different arts works that we can use (high quality)".
+
+- Shown to him: a board of six works of Constantine XI, each rendered in the real "NEVER LIE" frame beside the whole work (`.promo/edit-6/out/constantine-options.jpg`): the Modena manuscript (the only portrait of his lifetime), Photios Kontoglou's icon, the Aigialeia fresco, the Athens War Museum painting, the Maritime Museum of Crete painting, the Château de Beauregard portrait (turbaned, so likely to be read as a Turk); and the War Museum's marble relief of the fallen emperor for the fallen-figure shot. Named to him with the icon: it is an icon of him as a saint, set to a Scarface line, and some may read that as disrespect.
+- His choices: Kontoglou's icon for the face; the relief, yes; the eye strips half Constantine (yes).
+- Then, on four screenshots of the first cut (the opening of the fallen under THE EYES, the fallen defender, the engraving of the breach, the gold-crowned rider): "the images are perfect btw keep these specific ones the rest can change". All four stay. The fallen figure plays twice; the defender keeps its first place (5 s, his screenshot) and the relief he said yes to takes the repeat (11 s).
+- Made: the face under NEVER LIE and THAT SCAR ON YOUR, and the flicker, are Kontoglou's Constantine (the same steady close-in and turn, the gold eased a little into the film's dark); the eye strips run Constantine and Mehmed in turn (Kontoglou, Bellini, the Modena manuscript, the Veronese workshop, Crete, the double portrait, the War Museum, the medal). Isidore's eyes stay in the band. White frames still land at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-constantine.mp4`.
+- The works were fetched as Wikimedia's standard thumbnails (Kontoglou's at 960 px; its original file host refused, 429), into `.promo/edit-6/c11/` and `.promo/edit-6/art/`.

@@ -10,19 +10,19 @@
    "file": "bc-1920",
    "what": "Jean-Joseph Benjamin-Constant, The Entry of Mahomet II into Constantinople, 1876 (Musée des Augustins, Toulouse)",
    "commons": "https://commons.wikimedia.org/wiki/File:Benjamin-Constant-The_Entry_of_Mahomet_II_into_Constantinople-1876.jpg",
-   "used_for": "the opening of the fallen; the fallen man; Mehmed crowned, the gold rider; two eye strips"
+   "used_for": "the opening of the fallen under THE EYES; the fallen defender at 5 s; Mehmed crowned, the gold rider (all three kept at his word, 2026-12-02)"
   },
   {
    "file": "bellini",
    "what": "Gentile Bellini, Sultan Mehmet II, 1480 (National Gallery, London)",
    "commons": "https://commons.wikimedia.org/wiki/File:Bellini%2C_Gentile_-_Sultan_Mehmet_II.jpg",
-   "used_for": "the face under NEVER LIE and THAT SCAR ON YOUR; the flicker; an eye strip"
+   "used_for": "an eye strip (the face under NEVER LIE is now Constantine XI)"
   },
   {
    "file": "mehmed-double",
    "what": "Double portrait of Mehmed II with a young man, late 15th century",
    "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II_Doppelbildnis.jpg",
-   "used_for": "two eye strips; the face in the smear"
+   "used_for": "an eye strip; the face in the smear"
   },
   {
    "file": "mehmed-veronese",
@@ -40,13 +40,13 @@
    "file": "isidore",
    "what": "Isidore of Kiev, engraved portrait (the cardinal was inside the walls in 1453)",
    "commons": "https://commons.wikimedia.org/wiki/File:Isidore_of_Kiev.jpg",
-   "used_for": "the band of black-and-white eyes over the face; an eye strip"
+   "used_for": "the band of black-and-white eyes over the face"
   },
   {
    "file": "fall-comma",
    "what": "The Fall of Constantinople, engraving: the storming of the breach",
    "commons": "https://commons.wikimedia.org/wiki/File:The_Fall_of_Constantinople%2C.jpg",
-   "used_for": "the battle under the arches"
+   "used_for": "the battle under the arches (kept at his word, 2026-12-02)"
   },
   {
    "file": "theophilos-1929",
@@ -59,6 +59,36 @@
    "what": "Fausto Zonaro, The Conquest of Constantinople (Mehmed II enters the City), 1903",
    "commons": "https://commons.wikimedia.org/wiki/File:Conquest_of_Constantinople%2C_Zonaro.jpg",
    "used_for": "the red battle with the push in"
+  },
+  {
+   "file": "kontoglou",
+   "what": "Photios Kontoglou, icon of Constantine XI Palaiologos (20th century)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Icon_of_Konstantinos_XI_Palaiologos_by_Photios_Kontoglou.webp",
+   "used_for": "the face under NEVER LIE and THAT SCAR ON YOUR; the flicker; an eye strip (his choice, 2026-12-02)"
+  },
+  {
+   "file": "modena",
+   "what": "Constantine XI in the Modena manuscript (Mutinensis gr. 122), 15th century, the only portrait of his lifetime",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_Palaiologos_miniature_%28color_corrected%29.png",
+   "used_for": "an eye strip"
+  },
+  {
+   "file": "crete",
+   "what": "Constantine XI in armour, painting in the Maritime Museum of Crete, Chania",
+   "commons": "https://commons.wikimedia.org/wiki/File:Constantine_XI_-_from_collection_of_Maritime_Museum_of_Crete_%28Chania%29.jpg",
+   "used_for": "an eye strip"
+  },
+  {
+   "file": "war-museum",
+   "what": "Constantine XI crowned, painting in the Athens War Museum",
+   "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_painting_-_Athens_War_Museum.jpg",
+   "used_for": "an eye strip"
+  },
+  {
+   "file": "relief",
+   "what": "The fallen emperor, marble relief (1453-1953), Athens War Museum",
+   "commons": "https://commons.wikimedia.org/wiki/File:Konstantinos_XI_Palaiologos_in_Athens_War_Museum.jpg",
+   "used_for": "the repeat of the fallen figure at 11 s (his yes, 2026-12-02)"
   }
  ]
 }

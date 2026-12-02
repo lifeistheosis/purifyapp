@@ -126,46 +126,48 @@ def s1(f):
 S4_DELTAS = {**{f: sim(1, 0, 13, 0) for f in range(46, 50)}, **{f: sim(1.0175, 0.47, -3.4, -11.2) for f in range(50, 65)}}
 
 
-def bellini():
-    """Bellini's sitter alone in the dark of his arch: the painted column and parapet are taken to black (cropped,
-    not redrawn), so the face stands in darkness as the reference's does."""
-    if "bellini-face" not in _cache:
-        b = art("bellini")
-        yy, xx = np.mgrid[0:b.shape[0], 0:b.shape[1]].astype(np.float32)
-        m = np.clip((xx - 380) / 50, 0, 1) * np.clip((1990 - yy) / 60, 0, 1)
-        _cache["bellini-face"] = b * m[..., None]
-    return _cache["bellini-face"]
+def emperor():
+    """Constantine XI, the last emperor, in Photios Kontoglou's icon: his choice (2026-12-02). Nothing in it is redrawn."""
+    return art("kontoglou")
 
 
 def s4(f):
-    """Mehmed II by Gentile Bellini (1480): the face that closes in and turns under NEVER LIE."""
-    m = place(1.35, (600, 1075), (1330, 420))
+    """Constantine XI in Kontoglou's icon: the face that closes in and turns under NEVER LIE."""
+    m = place(2.7, (470, 300), (1330, 420))
     for k in range(46, min(f, 64) + 1):
         m = S4_DELTAS.get(k, np.eye(3)) @ m
-    x = grade(warp(bellini(), m), sat=0.5, warm=0.05, contrast=1.2)
+    x = grade(warp(emperor(), m), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the film's dark
     return x * LEFT_DARK
 
 
 def s4_flicker():
-    m = place(1.8, (600, 1075), (1150, 470))
-    return grade(warp(bellini(), m), sat=0.7, warm=0.12, contrast=1.15, lift=0.08)
+    m = place(3.6, (470, 300), (1150, 470))
+    return grade(warp(emperor(), m), sat=0.75, warm=0.08, contrast=1.1, lift=0.05)
 
 
 S9_DELTAS = {135: sim(1.0039, 0.10, -0.4, -2.2), 136: sim(1.0168, 0.31, -2.4, -8.4), 138: sim(1.0171, 0.31, -2.4, -8.6)}
 
 
 def s9(f):
-    m = place(1.5, (600, 1075), (1300, 470))
+    m = place(3.0, (470, 300), (1300, 470))
     for k in range(134, min(f, 163) + 1):
         m = S9_DELTAS.get(k, sim(1.0005, 0, -0.2, -0.3)) @ m
-    x = grade(warp(bellini(), m), sat=0.5, warm=0.05, contrast=1.2)
+    x = grade(warp(emperor(), m), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the film's dark
     return x * LEFT_DARK
 
 
 def s5():
-    """A fallen defender, arm thrown out, in Benjamin-Constant's foreground: grey, still, in smoke."""
+    """A fallen defender, arm thrown out, in Benjamin-Constant's foreground: grey, still, in smoke. Kept at his word
+    (2026-12-02, on a screenshot of it: "the images are perfect btw keep these specific ones")."""
     x = grade(warp(art("bc-1920"), place(2.6, (1540, 1900), (960, 540))), sat=0.25, warm=0.04, contrast=1.15)
     return np.clip(x * 0.9 + 0.15 * SMOKE_B[..., None], 0, 1)
+
+
+def s10():
+    """The repeat of the fallen figure: the emperor himself, in the marble relief of 1953 in the Athens War Museum
+    (his yes, 2026-12-02), grey, still, in smoke."""
+    x = grade(warp(art("relief"), place(1.6, (720, 560), (960, 540))), sat=0.2, warm=0.04, contrast=1.2, lift=-0.05)
+    return np.clip(x * 0.9 + 0.12 * SMOKE_B[..., None], 0, 1)
 
 
 def s6():
@@ -199,15 +201,15 @@ def s8(f):
 
 # eye strips: the window the reference uses, and what each shows (source rect in the 1920 px file)
 STRIP = (632, 404, 1288, 676)
-EYES = [
-    ("bellini", (470, 1010, 900, 1190), 1.0),
-    ("mehmed-double", (360, 420, 640, 537), 1.0),
-    ("mehmed-double", (1110, 420, 1460, 566), 1.0),
-    ("mehmed-veronese", (800, 880, 1250, 1068), 1.0),
-    ("isidore", (650, 500, 1050, 667), 1.0),
-    ("bc-1920", (1720, 1555, 1920, 1638), 1.0),
-    ("bc-1920", (650, 805, 800, 868), 1.0),
-    ("mehmed-demus", (640, 600, 1060, 775), 1.9),  # the washed strip before the white frame
+EYES = [  # the two sides of the Fall, in turn (his word: half Constantine)
+    ("kontoglou", (360, 275, 580, 367), 1.0),         # Constantine XI, Kontoglou's icon
+    ("bellini", (470, 1010, 900, 1190), 1.0),         # Mehmed II, Bellini, 1480
+    ("modena", (140, 266, 360, 358), 1.0),            # Constantine XI, the Modena manuscript, his lifetime
+    ("mehmed-veronese", (800, 880, 1250, 1068), 1.0), # Mehmed II, Veronese workshop
+    ("crete", (770, 1015, 1010, 1115), 1.0),          # Constantine XI, Maritime Museum of Crete
+    ("mehmed-double", (1110, 420, 1460, 566), 1.0),   # Mehmed II, the double portrait
+    ("war-museum", (722, 776, 978, 883), 1.0),        # Constantine XI, Athens War Museum
+    ("mehmed-demus", (640, 600, 1060, 775), 1.9),     # Mehmed II's medal: the washed strip before the white frame
 ]
 
 
@@ -403,7 +405,7 @@ def frame(f):
         if f >= 163:
             x = x * {163: .75, 164: .6}.get(f, 0.55)
         if f >= 165:
-            x = mix(x, s5(), {165: .1, 166: .25, 167: .45, 168: .65, 169: .85}[f])
+            x = mix(x, s10(), {165: .1, 166: .25, 167: .45, 168: .65, 169: .85}[f])
         x = finish(x)
         words = ["THAT"] + (["SCAR"] if f >= 138 else []) + (["ON"] if f >= 143 else []) + (["YOUR"] if f >= 151 else [])
         if f >= 164 and f not in (165, 167):
@@ -411,7 +413,7 @@ def frame(f):
         return put_type(x, words, alpha=0.8 if f >= 165 else 1.0)
     if 170 <= f <= 191:  # the fallen man, the breach
         w = {182: .25, 183: .5, 184: .7, 185: .85}.get(f, 1.0 if f >= 186 else 0.0)
-        x = mix(s5(), s6(), w) if 0 < w < 1 else (s6() if w >= 1 else s5())
+        x = mix(s10(), s6(), w) if 0 < w < 1 else (s6() if w >= 1 else s10())
         if f >= 190:
             x = mix(s6(), helmet(192, 192, 13, 1.0138), {190: .35, 191: .65}[f])
         return finish(x)
