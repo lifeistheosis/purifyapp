@@ -135,3 +135,13 @@ His words, verbatim, on the flash measure above: "don't worry about seizures the
 
 - From now on no promo edit is held to WCAG's three flashes a second (CLAUDE.md, "No flash limit in edits"). The risk named to him: TikTok can put a photosensitivity warning on a strobing post, and viewers who chose to skip such posts will not see it.
 - v9 stands as sent. The half frame at 4.67 s keeps the white silhouette dissolving into the defender for its look, smoother than the colour face coming back for one frame; the bars at 3.47 s and the black and white frame at 3.60 s sit on the song's hits.
+
+## The woods and the fire behind Constantine (2026-12-02)
+
+His words, verbatim, on a screenshot of the realistic Constantine under NEVER LIE at 3 s: "add an effect/filter to him and a better colored background and shadow effect (and maybe change that background to like the woods or something and then change it into a fire)".
+
+- One photograph does both: the Lick Fire at night in the Umatilla National Forest (U.S. Forest Service, 2021; `art.json`), pines black against glowing smoke. From 3.67 s it stands behind him graded cold, woods at night in a blue mist, its glow and flames held down; on the song's hit at 3.97 s the woods burn through (3.93 to 4.07 s, the burn the edit already uses at the breach) into the same photograph in its own fire, full from 4.13 s. The same trees catch fire, so it reads as one place burning, not a swap: the city's end in one shot.
+- He is cut out of his pale yellow painted ground with the mask made for the silhouettes, the colour at his edges carried out from just inside, so no yellow rim shows. The filter on him: more contrast, colour held, shadows cooled toward the woods, highlights warmed, his detail drawn up so the painting holds at phone size.
+- The shadow: his shadow falls back and to the right on the mist, as the light on his face comes from the left. Once the fire is behind him his shadow softens, his face falls a little into shadow, and the fire's light wraps the edges of his crown, brow and beard, strongest where it burns brightest. In the woods his edges catch a faint cold light. Cold blue against his warm face, then the whole frame in fire.
+- The ground moves slower than he does, closing in and drifting with his turn, so he stands in front of it. Nothing pops or settles; no rays: the light is the smoke's own glow and a soft edge on him.
+- The black and white frames (3.60, 4.33, 4.47, 4.60 s) and the band of eyes are unchanged. White frames still at 1.80 and 2.80 s, the white flash at 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v10.mp4`.

@@ -205,8 +205,7 @@ def s4(f):
     if f < SWITCH:
         x = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
     else:
-        x = grade(warp_ext(real_portrait(), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85
-        x = x * (0.3 + 0.7 * warp_ext(constantine_mask(), mr))  # him lit, his ground in shadow, as the two men
+        x = s4_real(f, mr)
     return x * LEFT_DARK
 
 
@@ -231,6 +230,90 @@ def constantine_mask():
         m = np.asarray(Image.open(path).convert("L")).astype(np.float32) / 255
         _cache["constantine-mask"] = cv2.GaussianBlur(np.clip((m - 0.1) / 0.8, 0, 1), (0, 0), 1.2)[..., None].repeat(3, 2)
     return _cache["constantine-mask"]
+
+
+# His word, 2026-12-02, on the realistic Constantine under NEVER LIE: "add an effect/filter to him and a better colored
+# background and shadow effect (and maybe change that background to like the woods or something and then change it into
+# a fire)". One photograph does both: pines at night against the smoke of the Lick Fire (Umatilla National Forest, 2021),
+# first graded cold, woods in a blue mist, then burning through on the song's hits into the fire itself.
+BURN_AT = {59: 0.42, 60: 0.62, 61: 0.84}    # the woods burn into the fire (3.93 to 4.07 s; the hits at 3.97 and 4.15 s)
+
+
+def fire_amount(f):
+    """How far the fire has taken the ground, for the light it throws on him."""
+    if f < 59:
+        return 0.0
+    return float(np.clip((BURN_AT.get(f, 1.3) - 0.3) / 0.6, 0, 1))
+
+
+def woods_and_fire():
+    """The photograph twice: as cold woods in a blue mist (its glow and flames held down), and as the fire it is."""
+    if "woods" not in _cache:
+        img = art("forest-fire")
+        lum = img @ np.float32([0.2126, 0.7152, 0.0722])
+        mist = 0.5 * np.tanh(lum / 0.5) * 0.8
+        _cache["woods"] = (mist[..., None] * np.float32([0.58, 0.84, 1.0])).astype(np.float32)
+        _cache["fire"] = grade(img, sat=1.0, warm=0.04, contrast=1.12).astype(np.float32)
+    return _cache["woods"], _cache["fire"]
+
+
+def ground_move(f):
+    """The ground behind him: the brightest smoke behind his head, closing in and drifting with his turn, slower."""
+    h, w = art("forest-fire").shape[:2]
+    m = place(2.4 * 960 / w, (w * 0.55, h * 0.35), (1150, 400))
+    k = max(0, f - SWITCH)
+    z = 1.005 ** k
+    return sim(z, 0, (1 - z) * 1250 + 3.0 * k, (1 - z) * 420 + 1.2 * k) @ m
+
+
+def real_cutout():
+    """The realistic Constantine lifted off his pale yellow ground: the colour at his edges is carried out from just
+    inside them, so no rim of the old ground shows against the woods. Made once."""
+    if "real-cutout" not in _cache:
+        img = real_portrait()
+        constantine_mask()
+        m = np.asarray(Image.open(os.path.join(ART, "constantine-real-mask.png")).convert("L")).astype(np.float32) / 255
+        core = (m > 0.96).astype(np.float32)
+        fill = cv2.GaussianBlur(img * core[..., None], (0, 0), 4)
+        fill = fill / np.maximum(cv2.GaussianBlur(core, (0, 0), 4), 1e-3)[..., None]
+        w = np.clip((m - 0.88) / 0.08, 0, 1)[..., None]
+        _cache["real-cutout"] = np.clip(img * w + fill * (1 - w), 0, 1).astype(np.float32)
+    return _cache["real-cutout"]
+
+
+def s4_real(f, mr):
+    """Him graded and lit, his shadow behind him, on the cold woods that burn into the fire (his word, above)."""
+    fire = fire_amount(f)
+    m = warp_ext(constantine_mask(), mr)[..., :1]
+    fig = grade(warp_ext(real_cutout(), mr), sat=0.72, warm=0.02, contrast=1.3)
+    # the filter: shadows cooled toward the woods, highlights warmed, his detail drawn up
+    lum = (fig @ np.float32([0.2126, 0.7152, 0.0722]))[..., None]
+    fig = fig + np.clip(1 - 2 * lum, 0, 1) * np.float32([-0.03, 0.0, 0.035])
+    fig = fig + np.clip(2 * lum - 1, 0, 1) * np.float32([0.04, 0.015, -0.03])
+    fig = fig + 0.35 * (fig - cv2.GaussianBlur(fig, (0, 0), 10))
+    fig = fig * (0.95 - 0.15 * fire)  # the fire behind him puts his face in shadow
+    # the ground: the cold woods, burning through into the fire
+    woods, flames = woods_and_fire()
+    mg = ground_move(f)
+    gw = cv2.GaussianBlur(warp_ext(woods, mg), (0, 0), 1.6)
+    gf = cv2.GaussianBlur(warp_ext(flames, mg), (0, 0), 1.2)
+    if f < 59:
+        ground = gw
+    elif f in BURN_AT:
+        ground = burn(gw, gf, BURN_AT[f])
+    else:
+        ground = gf
+    # his shadow on it, thrown back and to the right by the light on his face, softer once the fire is behind him
+    shadow = cv2.GaussianBlur(shift_x(m[..., 0], 70), (0, 0), 28)
+    shadow = np.concatenate([np.zeros((40, W), np.float32), shadow[:-40]], axis=0)[..., None]
+    ground = ground * (1 - (0.6 - 0.35 * fire) * shadow)
+    # the light on his edges: cold from the mist, then the fire behind him, strongest where it burns brightest
+    rim = np.clip(2 * (m[..., 0] - cv2.GaussianBlur(m[..., 0], (0, 0), 8)), 0, 1)[..., None] * m
+    wrap = np.clip(m[..., 0] - cv2.GaussianBlur(m[..., 0], (0, 0), 30), 0, 1)[..., None] * m
+    glow = np.clip(cv2.GaussianBlur(gf @ np.float32([0.2126, 0.7152, 0.0722]), (0, 0), 35) * 2.2, 0, 1)[..., None]
+    fig = fig + rim * (1 - fire) * 0.2 * np.float32([0.55, 0.7, 0.9])
+    fig = fig + (rim * 1.1 + wrap * 0.45) * fire * glow * np.float32([1.0, 0.56, 0.22])
+    return np.clip(ground * (1 - m) + np.clip(fig, 0, 1) * m, 0, 1)
 
 
 def s4_silhouette(f):

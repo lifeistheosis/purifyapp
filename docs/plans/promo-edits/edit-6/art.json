@@ -4,7 +4,7 @@
   "url": "https://www.tiktok.com/@v.f.x.007/video/7714232767038426399",
   "title": "|| The Eyes Chico || (its sound is the edit's sound)"
  },
- "rule": "His word, 2026-12-01: public domain not needed for edits. Every picture here is an old painting, engraving or medal; nothing in any is redrawn.",
+ "rule": "His word, 2026-12-01: public domain not needed for edits. Most pictures here are old paintings, engravings or medals; the realistic Constantine and the siege panorama (both his) and the forest fire are modern. Nothing in any is redrawn.",
  "pictures": [
   {
    "file": "bc-1920",
@@ -119,6 +119,12 @@
    "what": "The siege at the burning walls, a modern illustration: the picture he sent, 2026-12-02 (it reads as made with an image model, and its skyline shows minarets, which came after 1453: both named to him)",
    "commons": null,
    "used_for": "the red battle's place (7.8 to 8.7 s), with the reference's push in at one steady speed"
+  },
+  {
+   "file": "forest-fire",
+   "what": "The Lick Fire burning at night in the Umatilla National Forest, Oregon, 16 July 2021: a U.S. Forest Service photograph, fetched as Wikimedia's 1280 px thumbnail (the 1920 px one was refused, 429)",
+   "commons": "https://commons.wikimedia.org/wiki/File:Lick_Fire_on_the_Umatilla_National_Forest_burning_at_night.jpg",
+   "used_for": "the ground behind the realistic Constantine (3.67 to 4.6 s): first graded cold, woods in a blue mist, then burning through into its own fire (his word, 2026-12-02)"
   }
  ]
 }
