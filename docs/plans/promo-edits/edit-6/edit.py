@@ -623,31 +623,88 @@ WORDS = {  # word: (x, y top, cap height in px), as measured on the reference
     "THE": (816, 480, 34), "EYES": (855, 516, 80),
     "NEVER": (276, 418, 46), "LIE": (469, 478, 22),
     "THAT": (153, 382, 60), "SCAR": (327, 509, 34), "ON": (251, 609, 58), "YOUR": (444, 618, 24),
-    "READ ABOUT IT": (153, 382, 60), "IN": (327, 509, 34), "PURIFY": (251, 609, 58), "purifyapp.net": (255, 712, 26),
 }
-PLUG = ["READ ABOUT IT", "IN", "PURIFY", "purifyapp.net"]
 
 
-def _tracked_width(w, track=0.18):
-    f = font(int(WORDS[w][2] / 0.70))
-    return sum(f.getlength(ch) + f.size * track for ch in w) - f.size * track
+# His word, 2026-12-02, on the end: "in the outro make the text font cleaner and the placing cleaner". The line about
+# Purify leaves the reference's thin, glowing stagger for a clean stack on one centre line, in the app's sans: a small
+# spaced label, the name large, the address small beneath, the same distance apart, no glow. Each word still comes in on
+# the reference's beat, already where it will stay, so nothing moves when the next arrives.
+PLUG_LINES = [  # the words of each line, cap height (px), weight, tracking (em), brightness
+    (["READ", "ABOUT", "IT", "IN"], 26, 500, 0.22, 0.92),
+    (["PURIFY"], 96, 500, 0.14, 1.0),
+    (["purifyapp.net"], 24, 400, 0.06, 0.78),
+]
+PLUG_GAPS = (34, 40)   # from the label's foot to the name's top, and from the name's foot to the address's top
+PLUG_SS = 2            # drawn at twice the size and brought down, for clean edges
 
 
-def _centre_plug():
-    """His word, 2026-12-02: "keep the same text edit style just move it in the middle rather the. the left of the
-    frame". The block keeps its type and its stagger, and moves whole to the centre."""
-    left = min(WORDS[w][0] for w in PLUG)
-    right = max(WORDS[w][0] + _tracked_width(w) for w in PLUG)
-    top = min(WORDS[w][1] for w in PLUG)
-    bottom = max(WORDS[w][1] + WORDS[w][2] for w in PLUG)
-    dx, dy = round(W / 2 - (left + right) / 2), round(H / 2 - (top + bottom) / 2)
-    for w in PLUG:
-        x, y, cap = WORDS[w]
-        WORDS[w] = (x + dx, y + dy, cap)
-    return dx, dy
+def _plug_font(cap, weight):
+    probe = ImageFont.truetype(FONT_PATH, 200)
+    probe.set_variation_by_axes([40, weight])
+    b = probe.getbbox("H")
+    px = cap * 200 / (b[3] - b[1])
+    f = ImageFont.truetype(FONT_PATH, int(round(px * PLUG_SS)))
+    f.set_variation_by_axes([min(40, max(9, px / 2)), weight])
+    return f
 
 
-PLUG_SHIFT = _centre_plug()
+def plug_layout():
+    """Where every word of the line about Purify stands, worked out once: (word, x, top of caps, font, brightness)."""
+    if "plug" in _cache:
+        return _cache["plug"]
+    lines, heights = [], []
+    for words, cap, weight, track, bright in PLUG_LINES:
+        f = _plug_font(cap, weight)
+        b = f.getbbox("H")
+        text = " ".join(words)
+        adv = [f.getlength(ch) + f.size * track for ch in text]
+        width = sum(adv) - f.size * track
+        lines.append((words, f, b, adv, width, bright))
+        heights.append((b[3] - b[1]) / PLUG_SS)
+    block = sum(heights) + sum(PLUG_GAPS)
+    top = H / 2 - block / 2
+    placed = []
+    for n, (words, f, b, adv, width, bright) in enumerate(lines):
+        x = W / 2 - width / PLUG_SS / 2
+        k = 0
+        for w in words:
+            placed.append((w, x + sum(adv[:k]) / PLUG_SS, top, f, b, bright))
+            k += len(w) + 1
+        top += heights[n] + (PLUG_GAPS[n] if n < len(PLUG_GAPS) else 0)
+    _cache["plug"] = placed
+    return placed
+
+
+def plug_layer(shown, alpha=1.0):
+    """The words shown so far, white, drawn large and brought down to the frame."""
+    lay = Image.new("L", (W * PLUG_SS, H * PLUG_SS), 0)
+    d = ImageDraw.Draw(lay)
+    for w, x, top, f, b, bright in plug_layout():
+        if w in shown:
+            track = next(t for ws, _, _, t, _ in PLUG_LINES if w in ws)
+            cx = x * PLUG_SS
+            for ch in w:
+                d.text((cx, top * PLUG_SS - b[1]), ch, font=f, fill=int(255 * bright))
+                cx += f.getlength(ch) + f.size * track
+    a = np.asarray(lay.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    return a[..., None] * alpha
+
+
+def plug_box(word):
+    """The box around one word of the line, for the reference's white bars."""
+    for w, x, top, f, b, bright in plug_layout():
+        if w == word:
+            return int(x) - 24, int(top) - 12, int(x + f.getlength(w) / PLUG_SS * 1.25) + 24, int(top + (b[3] - b[1]) / PLUG_SS) + 12
+    raise KeyError(word)
+
+
+def put_plug(x, shown, alpha=1.0, halo=0.8):
+    """The line over a picture: a soft dark halo hugs each letter, so it reads without a box behind it."""
+    t = plug_layer(shown, alpha)
+    glow = cv2.GaussianBlur(t[..., 0], (0, 0), 12)[..., None]
+    x = x * (1 - halo * np.clip(glow * 2.2, 0, 1))
+    return x * (1 - t) + t
 
 
 def type_layer(words, track=0.18, extra_track=0.0, alpha=1.0, displace=False):
@@ -726,14 +783,6 @@ def desktop_page(f):
     if q < 1:  # behind the words it sits out of focus and in shadow, as the far side of a lens
         x = cv2.GaussianBlur(x, (0, 0), 14 * (1 - q) + 0.01)
     return x * (0.45 + 0.4 * q)
-
-
-def put_type_on(x, words, halo=0.8, alpha=1.0):
-    """The words over a picture: a soft dark halo hugs each letter, so they read without a box behind them."""
-    t = type_layer(words, alpha=alpha)
-    glow = cv2.GaussianBlur(t[..., 0], (0, 0), 12)[..., None]
-    x = x * (1 - halo * np.clip(glow * 2.2, 0, 1))
-    return x * (1 - t) + t
 
 
 # ------------------------------------------------------------------ the frame
@@ -857,16 +906,19 @@ def frame(f):
     if 192 <= f <= 205:  # the rider again, fading to black
         g = {199: .95, 200: .85, 201: .75, 202: .6, 203: .42, 204: .23, 205: .07}.get(f, 1.0)
         return finish(helmet(f, 192, 13, 1.0138) * g)
-    # the line about Purify, in the reference's own type, on its black; from PURIFY, over the page it names
-    words = ["READ ABOUT IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
+    # the line about Purify, on black; from PURIFY, over the page it names
+    shown = ["READ", "ABOUT", "IT"] + (["IN"] if f >= 212 else []) + (["PURIFY"] if f >= 217 else []) + (["purifyapp.net"] if f >= 226 else [])
     if f >= PAGE_AT:  # the words fade as the focus pulls to the page, which ends the edit on its own
         x = finish(desktop_page(f), soft=False, grain=0.012)
         fade = 1 - page_focus(f)
-        return put_type_on(x, words, alpha=fade) if fade > 0 else x
+        return put_plug(x, shown, alpha=fade) if fade > 0 else x
     x = finish(black)
-    if f == 206:
-        return bars(x, (153 + PLUG_SHIFT[0], 376 + PLUG_SHIFT[1], 900 + PLUG_SHIFT[0], 446 + PLUG_SHIFT[1]))
-    return put_type(x, words)
+    if f == 206:  # the reference's white bars, across where the words will stand, as they come
+        x0, y0, _, _ = plug_box("READ")
+        _, _, x1, _ = plug_box("IN")
+        _, _, _, y1 = plug_box("PURIFY")
+        return bars(x, (x0 - 40, y0 - 20, x1 + 40, y1))
+    return put_plug(x, shown)
 
 
 # ------------------------------------------------------------------ the sound

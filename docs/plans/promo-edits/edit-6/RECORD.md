@@ -178,4 +178,12 @@ His words, verbatim: "make the read about it in purify show the desktop version 
 
 - The page is purifyapp.net/history/fall-of-constantinople, captured from the live site at desktop size (1440 by 900 at twice the pixels, its dark palette). The full-page capture dropped the site's header bar, so the bar is taken from the screen capture at the same scroll (the two match to within half a level below it). The real page: its own type, its picture of the siege (Jean Le Tavernier, public domain) and its title.
 - Laid straight over the page, the centred words fell on the page's own centred text, white on white. So on PURIFY (14.47 s) the page comes in behind the words out of focus and in shadow, and the words read clean; from 15.33 s the focus pulls to it at one steady rate while the words fade, and the edit ends on the page itself, sharp, scrolled up at one speed to its top (Purify's bar, the siege and the title), coming on toward us at one rate. Over the page a soft dark halo hugs each letter instead of a box.
-- White frames still at 1.80 and 2.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v14.mp4`.
+- White frames still at 1.80 and 2.80 s. Made as v14, which was not sent: his word on the type (below) came first, and it went to him as v15.
+
+## Cleaner type at the end (2026-12-02)
+
+His words, verbatim: "in the outro make the text font cleaner and the placing cleaner".
+
+- The line about Purify leaves the reference's thin, glowing stagger (each line starting at a different point, the lightest weight with a blur around it) for a clean stack on one centre line, all in DM Sans, drawn at twice the size for clean edges, with no glow: READ ABOUT IT IN as a small spaced label (medium weight), PURIFY large (medium, 96 px caps), purifyapp.net small beneath (regular, a little dimmer), an even rhythm between them, the block centred in the frame.
+- Each word still comes in on the reference's beat, already where it will stay, so nothing moves when the next arrives. The white bars at 13.73 s cross the area the words will fill.
+- Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v15.mp4`.
