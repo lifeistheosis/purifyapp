@@ -95,6 +95,7 @@ import { isKept } from "@/lib/rhythm/marks";
 import { clicksOn } from "@/lib/ui/clicksSetting";
 import { quietMoment, softTick } from "@/lib/ui/softTick";
 import { textDir } from "@/lib/i18n/textDir";
+import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 
 // Re-exported for back-compat: the rule pages import these as types.
 export type { Prayer, PrayerVariant, Rule } from "@/lib/prayers/types";
@@ -303,12 +304,29 @@ export function PrayerRuleReader({
     const m = rule.kind === "akathist" ? STANZA.exec(p.id) : null;
     return m ? t(`prayers.akathist.${m[1]}`, { n: Number(m[2]) }) : p.title;
   };
-  const fromTitle = (p: Prayer): string | undefined => {
+  // Each source once, with the rule a prayer was brought from and the prayers that carry it.
+  const sources = (() => {
+    const out: { from?: string; source: string; names: string[] }[] = [];
+    for (const p of rule.prayers) {
+      const from = fromTitle(p);
+      const said = [
+        ...(p.variants ?? []).map((v) => `${v.jurisdiction} · ${v.source}`),
+        ...(p.variants?.length ? [] : [p.source ?? rule.source ?? ""]),
+      ].filter(Boolean);
+      for (const source of said) {
+        const at = out.find((s) => s.from === from && s.source === source);
+        if (at) at.names.push(stepTitle(p));
+        else out.push({ from, source, names: [stepTitle(p)] });
+      }
+    }
+    return out;
+  })();
+  function fromTitle(p: Prayer): string | undefined {
     if (!p.origin) return undefined;
     const key = `prayers.rule.${p.origin.ruleId}.title`;
     const v = t(key);
     return v === key ? undefined : v;
-  };
+  }
 
   return (
     <>
@@ -345,7 +363,6 @@ export function PrayerRuleReader({
                   ruleId={rule.id}
                   prayer={p}
                   title={stepTitle(p)}
-                  from={fromTitle(p)}
                   contentLang={contentLocale}
                   bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
                 />
@@ -376,17 +393,26 @@ export function PrayerRuleReader({
             resetDisabled={!hydrated}
           />
 
-          {/* A reader's own rule has no one source: each of its prayers names its own. */}
-          {rule.source ? (
-            <footer className="mt-12 border-t border-paper/10 pt-6 text-center">
-              {/* "Source:" is the reader's word; the source itself is the rule's own language (build 90 note 4). */}
-              <p className="font-sans text-caption leading-[1.6] text-paper/50">
-                {t("prayers.reader.sourceLabel")}{" "}
-                <span lang={contentLocale} dir={textDir(contentLocale)}>
-                  {rule.source}
-                </span>
-              </p>
-            </footer>
+          {/* Where the words come from, once, at the end, closed until the reader asks (his word,
+              2026-12-02: "the source is clearly a clutter to the users eyes unless he asks for it. and
+              same with the title of every prayer"). Each source is named once, with the rule a prayer
+              was brought from and the prayers it carries; a prayer's other wordings name theirs. */}
+          {sources.length ? (
+            <details data-prayer-sources="" className="group/sources mt-12 rounded-[18px] border border-paper/10 bg-paper/[0.03]">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-sans text-caption font-medium text-paper/70 [&::-webkit-details-marker]:hidden">
+                {t("study.history.sources")}
+                <ChevronDown size={16} className="shrink-0 transition-transform motion-reduce:transition-none duration-200 group-open/sources:rotate-180" aria-hidden />
+              </summary>
+              <ul className="space-y-4 px-4 pb-4 text-start">
+                {sources.map((s) => (
+                  <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
+                    {s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}
+                    <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/65">{s.source}</p>
+                    <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/50">{s.names.join(", ")}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
           ) : null}
         </div>
       </article>

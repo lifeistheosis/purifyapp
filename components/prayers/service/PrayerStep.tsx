@@ -63,7 +63,6 @@ export function PrayerStep({
   ruleId,
   prayer,
   title,
-  from,
   note,
   contentLang,
   bookmarkable = true,
@@ -72,8 +71,6 @@ export function PrayerStep({
   prayer: Prayer;
   /** The prayer's name as shown: the catalog's where the app names it. */
   title: string;
-  /** The rule it was brought from, in a reader's own rule. */
-  from?: string;
   /** One line over its name, already in the reader's words: why it stands here (a campaign's psalm, 1.9). */
   note?: string;
   contentLang: string;
@@ -117,7 +114,6 @@ export function PrayerStep({
       // heading. Every word stays; the book's own instructions guide.
       className={PRAYER_STEP}
     >
-      {from ? <p className="mb-1 font-sans text-caption text-paper/50">{t("prayers.mine.fromRule", { rule: from })}</p> : null}
       {note ? <p className="mb-1 break-words font-sans text-caption text-paper/50">{note}</p> : null}
       <h2
         id={`${prayer.id}-title`}
@@ -195,18 +191,6 @@ export function PrayerStep({
         </p>
       ) : null}
 
-      {active ? (
-        <p lang={contentLang} dir={textDir(contentLang)} className="mt-4 font-sans text-caption text-paper/50">
-          {active.jurisdiction} · {active.source}
-        </p>
-      ) : prayer.source ? (
-        <p className="mt-4 font-sans text-caption text-paper/50">
-          {t("prayers.reader.sourceLabel")}{" "}
-          <span lang={contentLang} dir={textDir(contentLang)}>
-            {prayer.source}
-          </span>
-        </p>
-      ) : null}
 
       {prayer.audio ? <AudioRow src={prayer.audio} /> : null}
     </section>

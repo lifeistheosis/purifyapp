@@ -218,9 +218,9 @@ describe("the prayer page's reading light", () => {
     const around = ':where([data-motion="full"]) [data-prayer-reader][data-following] [data-step]:not([data-praying])';
     // One office (his word, 2026-11-30): the prayers around step back as far as the prayer's own
     // unlit lines and no further, so the page reads as one text; the rest step stays as the fallback.
-    for (const part of ["[data-line]", "> h2"]) {
-      expect(rules(`${around} ${part}`).join(""), part).toMatch(/opacity:\s*var\(--prayer-unlit, var\(--prayer-rest\)\)/);
-    }
+    expect(rules(`${around} [data-line]`).join("")).toMatch(/opacity:\s*var\(--prayer-unlit, var\(--prayer-rest\)\)/);
+    // The names are not stepped back since 2026-12-02 (words first): they wait unseen until their prayer is prayed.
+    expect(rules(':where([data-motion="full"]) [data-prayer-reader] [data-step]:not([data-praying]) > h2').join("")).toMatch(/opacity:\s*0;?/);
   });
 
   it("the step back reaches the lines and the names, never the captions and notes", () => {

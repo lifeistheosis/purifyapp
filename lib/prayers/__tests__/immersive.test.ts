@@ -145,7 +145,10 @@ describe("the line being prayed lit, the rest dim", () => {
     // the arithmetic is prayerLight.test.ts).
     const around = ':where([data-motion="full"]) [data-prayer-reader][data-following] [data-step]:not([data-praying])';
     // One office (his word, 2026-11-30): as far back as the prayer's own unlit lines, no further.
-    expect(rule(css, `${around} [data-line],\n${around} > h2`)).toContain("opacity: var(--prayer-unlit, var(--prayer-rest));");
+    expect(rule(css, `${around} [data-line]`)).toContain("opacity: var(--prayer-unlit, var(--prayer-rest));");
+    // Words first (his word, 2026-12-02): a name shows only while its prayer is prayed, and waits
+    // unseen in its place everywhere else, with motion on (lib/prayers/__tests__/wordsFirst.test.ts).
+    expect(rule(css, ':where([data-motion="full"]) [data-prayer-reader] [data-step]:not([data-praying]) > h2')).toContain("opacity: 0;");
     expect(css).not.toMatch(/:where\(\[data-motion="reduce"\]\)[^{]*\[data-step\][^{]*\{\s*opacity/);
   });
 
