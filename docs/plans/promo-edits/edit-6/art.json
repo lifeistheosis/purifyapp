@@ -22,7 +22,7 @@
    "file": "mehmed-double",
    "what": "Double portrait of Mehmed II with a young man, late 15th century",
    "commons": "https://commons.wikimedia.org/wiki/File:Mehmed_II_Doppelbildnis.jpg",
-   "used_for": "two eye strips from its 3840 px copy (double-3840); the face in the light dissolves"
+   "used_for": "two eye strips from its 3840 px copy (double-3840); the face in the light dissolves; no longer used from v16: his painting of the storm over the wall took this place (his word, 2026-12-02)"
   },
   {
    "file": "mehmed-veronese",
@@ -52,7 +52,7 @@
    "file": "theophilos-1929",
    "what": "Theophilos Hatzimihail, Constantine Palaeologus, 1929",
    "commons": "https://commons.wikimedia.org/wiki/File:Theophilos_Hatzimihail_Constantine_Palaeologus_1929.jpg",
-   "used_for": "a rider in the smear"
+   "used_for": "a rider in the smear; no longer used from v16: his painting of the storm over the wall took this place (his word, 2026-12-02)"
   },
   {
    "file": "zonaro-conquest",
@@ -131,6 +131,12 @@
    "what": "Purify's own page on the fall of Constantinople (purifyapp.net/history/fall-of-constantinople), captured from the live site on 2026-12-02 at desktop size (1440 x 900 at twice the pixels, the dark palette); the header bar from the screen capture, the rest from the full-page capture",
    "commons": null,
    "used_for": "the end: behind READ ABOUT IT IN PURIFY out of focus, then sharp as the words fade (his word, 2026-12-02; his choice of the 1453 page)"
+  },
+  {
+   "file": "assault",
+   "what": "The Ottoman storm over the broken wall: a modern painting he sent, 2026-12-02 (800 x 536)",
+   "commons": null,
+   "used_for": "6.87 to 7.87 s, in Mehmed's turbaned profile's place, in depth (assault-depth.png, Depth Anything V2 small), between the rider and the burning walls"
   }
  ]
 }

@@ -533,12 +533,18 @@ def helmet(f, f0, n_frames, total):
     return grade(warp(art("bc-1920"), m), sat=0.5, warm=0.08, contrast=1.3, lift=-0.16) * 0.6  # dark, as the reference's helmet
 
 
-def face_d():
-    return grade(warp(art("mehmed-double"), place(2.4, (1220, 490), (960, 470))), sat=0.6, warm=0.1, contrast=1.1, lift=0.05)
+# His word, 2026-12-02, on Mehmed's turbaned profile at 7 s: "I don't like this image can you replace it with this
+# image", with a painting of the Ottoman storm over the broken wall (800 x 536). It moves in depth, as the breach does.
+ASSAULT_DEPTH = ("assault-depth.png", (0, 0))
 
 
-def figure_f():
-    return grade(warp(art("theophilos-1929"), place(1.6, (900, 700), (960, 540))), sat=0.6, warm=0.08, contrast=1.05)
+def assault(f):
+    """The storm over the broken wall, the painting he sent, in depth: the camera pushes in, the wall and the fallen in
+    front coming on faster than the banner and the city behind, which sit a little out of focus."""
+    img = art("assault")
+    x = view3d(img, depth_of("assault", img.shape, *ASSAULT_DEPTH), place(2.5, (400, 268), (960, 540)), f - 103,
+               (980, 470), near=0.022, far=0.004, slide=(-4.0, 0.0))
+    return grade(x, sat=0.8, warm=0.04, contrast=1.12, lift=-0.05) * 0.9
 
 
 def s8(f):
@@ -847,25 +853,20 @@ def frame(f):
         else:
             x = mix(s6_3d(f), rider(f), swap)
         return finish(smoke_banks(x, f))
-    if 103 <= f <= 116:  # the rider gives way to Mehmed's face through light; the face under a Theophilos rider
+    if 103 <= f <= 116:  # the rider gives way through light to the storm over the broken wall, in depth
         hb = rider(min(f, 106))  # the push goes on into the light
-        d = face_d()
-        fig = figure_f()
+        a = assault(f)
         if f <= 106:
-            x = light_dissolve(hb, d, (f - 102) / 4)
-        elif f <= 112:
-            x = np.clip(d * 1.08, 0, 1)
+            x = light_dissolve(hb, a, (f - 102) / 4)
         elif f <= 115:
-            # as the reference: the face holds under a figure laid over it
-            w, g = {113: (.25, 1.0), 114: (.35, 1.0), 115: (.45, .95)}[f]
-            x = mix(d, fig, w) * g
+            x = a
         else:
-            x = light_dissolve(mix(d, fig, .65) * .8, s8(117), 0.25)
+            x = light_dissolve(a * .8, s8(117), 0.25)
         return finish(x)
-    if 117 <= f <= 129:  # Zonaro's Conquest: the steady push, brightening
+    if 117 <= f <= 129:  # the burning walls: the steady push, brightening
         x = s8(f)
-        if f <= 118:  # Zonaro's battle arrives inside the light
-            x = light_dissolve(mix(face_d(), figure_f(), .65) * .8, x, {117: 0.5, 118: 0.75}[f])
+        if f <= 118:  # the walls arrive inside the light
+            x = light_dissolve(assault(f) * .8, x, {117: 0.5, 118: 0.75}[f])
         x = np.clip(x * (0.8 + (f - 117) * 0.04), 0, 1)
         if f >= 128:
             x = cv2.GaussianBlur(x, (0, 0), 1.5 * (f - 127))
@@ -978,6 +979,34 @@ def sfx(kind, rng):
     return x / (np.abs(x).max() + 1e-9)
 
 
+# His word, 2026-12-02: "there is a part where the audio ends and the edit is still playing. make sure the outro matches
+# the audio ending." The reference's sound is cut off at 15.02 s with the song still at full strength, and the line
+# about Purify runs to 16.53 s. So the song's last bar (four beats at 114.8 bpm) plays once more from a point on the
+# beat where the two sides match best, and the music fades over the last half second to end with the last frame.
+SONG_SPLICE = 14.868   # just before the drum hit that starts at 14.872 s
+SONG_BAR = 2.0956      # back to the same hit one bar earlier (12.777 s): four beats at 114.65 bpm, measured
+SONG_END_FADE = 0.5
+
+
+def extend_song(song, n):
+    """The song carried on to n samples: just before the hit at 14.87 s it goes back one bar, to the same hit at
+    12.78 s, and plays that bar again, the beat unbroken and the join (8 ms) hidden under the hit; then it fades out
+    over the last half second, silent on the last frame."""
+    p, lag, x = int(round(SONG_SPLICE * SR)), int(round(SONG_BAR * SR)), int(0.008 * SR)
+    out = np.zeros((n, 2))
+    out[:p] = song[:p]
+    rest = n - p
+    seg = song[p - lag:p - lag + rest]
+    while len(seg) < rest:  # longer than one bar: the bar again
+        seg = np.concatenate([seg, song[p - lag:p - lag + rest - len(seg)]])
+    out[p:] = seg[:rest]
+    ramp = np.linspace(0, 1, x)[:, None]
+    out[p - x:p] = song[p - x:p] * (1 - ramp) + song[p - lag - x:p - lag] * ramp
+    k = int(SONG_END_FADE * SR)
+    out[n - k:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k)))[:, None]
+    return out
+
+
 def soundtrack(path):
     """The reference's song with the sounds laid on it, each as loud as its kind allows and no louder over the music
     around it than its kind allows; what passes 0.9 of full scale is bent softly under it. Written as a 16-bit WAV."""
@@ -985,8 +1014,7 @@ def soundtrack(path):
                          capture_output=True, check=True).stdout
     song = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
     n = int(round(N / FPS * SR))
-    mix = np.zeros((n, 2))
-    mix[:min(n, len(song))] = song[:n]
+    mix = extend_song(song, n)
     rng = np.random.default_rng(7)
     for f, kind in SFX_AT:
         i0 = int(round(f / FPS * SR))
@@ -1020,7 +1048,7 @@ def main():
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
          "-i", "-", "-i", mix, "-map", "0:v", "-map", "1:a",
-         "-af", f"afade=t=out:st=14.77:d=0.25,apad=whole_dur={dur:.3f}",
+         "-af", f"apad=whole_dur={dur:.3f}",
          "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
          "-c:a", "aac", "-b:a", "256k", "-t", f"{dur:.3f}", "-movflags", "+faststart", master],
         stdin=subprocess.PIPE)
