@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fall of Constantinople</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* A story card for the Fall of Constantinople, drawn at 1080 x 1920, minimal
+   at his word (2026-12-02: "make it better and minimalist"): the mark, the
+   picture, the date, the name, and where to find the app (his word the
+   same day: "add the out on iOS and Android and purify orthodox hub"), the
+   store name once, at the foot, so the top carries the mark alone. From the Purify
+   design kit (docs/brand/kit/tokens.css): the app's Dark ground and ink, all
+   DM Sans, no parchment. The picture is the cover of Purify's own History
+   entry (lib/history/events.ts) from 2026-12-02, at his word: Fausto Zonaro's
+   Mehmed II at the siege, the ships hauled overland, public domain, credited
+   under it with the painter's death, so a modern painting is not read as an
+   eyewitness's. Wide, so the block is centred in the safe area. Everything stands between
+   276 and 1660 px, clear of the strips a story's own controls cover. Every
+   size is in --u, a 1080th of the width, so the card is the same picture at
+   any width. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;          /* --color-night, globals.css 81 */
+  --k-ink-base: #ffffff;        /* --color-paper, globals.css 71 */
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css 68 */
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+.mark {
+  position: absolute;
+  top: calc(447 * var(--u));
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(14 * var(--u));
+}
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+.mark span { font-size: calc(32 * var(--u)); font-weight: 600; letter-spacing: -0.01em; }
+.plate {
+  position: absolute;
+  top: calc(541 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  height: calc(660 * var(--u));
+  border-radius: calc(32 * var(--u));
+  overflow: hidden;
+  border: 1px solid var(--k-line);
+}
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+.credit {
+  position: absolute;
+  top: calc(1221 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(19 * var(--u));
+  color: var(--k-ink-3);
+}
+.date {
+  position: absolute;
+  top: calc(1289 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(30 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--k-ink-2);
+}
+h1 {
+  position: absolute;
+  top: calc(1341 * var(--u));
+  inset-inline: calc(60 * var(--u));
+  margin: 0;
+  font-size: calc(78 * var(--u));
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--k-ink);
+}
+.site {
+  position: absolute;
+  top: calc(1451 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(28 * var(--u));
+  font-weight: 500;
+  color: var(--k-ink-3);
+}
+.site b { font-weight: 600; color: var(--k-ink); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <div class="plate"><img src="../../../../public/history/media/fall-of-constantinople-zonaro-ships.v1.jpg" alt="Sultan Mehmed II on a white horse points to the ships being hauled up and over the hill, his officers around him and boats on the water below."></div>
+  <p class="credit">Fausto Zonaro (died 1929), Mehmed II at the siege of Constantinople</p>
+  <p class="date">29 May 1453</p>
+  <h1>The Fall of Constantinople</h1>
+  <p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>
+</div>
+</body>
+</html>

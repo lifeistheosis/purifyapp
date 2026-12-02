@@ -1,0 +1,2 @@
+# Drawn cards are made on demand (render.mjs) and sent, not kept here.
+*.png
