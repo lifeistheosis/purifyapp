@@ -102,3 +102,12 @@ His words, verbatim: on THAT SCAR and a realistic painting of Constantine XI, "m
 - The battle at 7.8 to 8.7 s is now the panorama of the burning walls, with the same steady push in, centred. Named to him before it was made: it reads as made with an image model, and its skyline shows minarets, which came after 1453; history viewers sometimes say so.
 - THAT SCAR ON YOUR is now two close shots: the killer from helmet to thigh (8.73 to 9.80 s), his silhouette at the cut in and on SCAR; the outro's white bars across the picture for two frames (9.80 and 9.87 s, the cut under the second); then the man on the ground, large, his whole bloody sword in frame, the killer's legs beside him, his silhouette on YOUR and twice as the words go. Each shot is one steady push, the men faster than the shadowed wall.
 - White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v6.mp4`.
+
+## The same effect on Constantine (2026-12-02)
+
+His words, verbatim: "add that same effect honestly to constantine".
+
+- The realistic Constantine is cut out the same way as the two men (rembg, isnet-general-use; `.promo/edit-6/art/constantine-real-mask.png`): from the switch on he stands lit and his painted ground falls into shadow, as theirs does.
+- The reference's flicker (4.33, 4.47 and 4.60 s) is now his white silhouette on black, framed and turning exactly as his face: the dome of the crown, the profile, the beard, the hanging chains. It takes the flicker's own three frames, so no flash is added.
+- The faces now start 130 px further left (the eyes at x 1000), so the turn ends with his whole head in frame (worked out frame by frame: at 4.27 s the eyes stand at x 1241 and the crown's far edge at 1784).
+- White frames still at 1.80, 2.80 and 8.80 s. Copy sent: `.promo/edit-6/out/send/edit-6-the-eyes-v7.mp4`.

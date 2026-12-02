@@ -177,7 +177,7 @@ def emperor():
 
 ICON_EYES, ICON_SCALE = (470, 300), 2.7     # Kontoglou's icon: the point between the eyes, and its scale
 REAL_EYES, REAL_SCALE = (548, 272), 1.45    # the realistic portrait he sent, sized so the two faces match
-FACE_AT = (1130, 420)                      # where the eyes start; the turn carries them right, so they land in frame
+FACE_AT = (1000, 420)                      # where the eyes start; the turn carries them right, so they land in frame
 SWITCH = (54, 59)                           # the frames of the switch, mid-turn (3.60 to 3.93 s)
 
 
@@ -205,7 +205,8 @@ def s4(f):
     if t < 1:
         icon = grade(warp(emperor(), mi), sat=0.6, warm=0.03, contrast=1.15) * 0.85  # the gold, eased into the dark
     if t > 0:
-        real = grade(warp_ext(art("constantine-real"), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85 * face_pool(mr)
+        real = grade(warp_ext(art("constantine-real"), mr), sat=0.6, warm=0.03, contrast=1.15) * 0.85
+        real = real * (0.3 + 0.7 * warp_ext(constantine_mask(), mr))  # him lit, his ground in shadow, as the two men
     if t <= 0:
         x = icon
     elif t >= 1:
@@ -220,17 +221,24 @@ def s4(f):
     return x * LEFT_DARK
 
 
-def face_pool(m):
-    """A soft pool of light on the realistic face; his pale ground falls away into the film's dark."""
-    cx, cy = (m @ np.array([600.0, 380.0, 1.0]))[:2]
-    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
-    return (0.3 + 0.7 * np.exp(-((d / 620) ** 2)))[..., None]
+def constantine_mask():
+    """The realistic Constantine cut out (rembg, isnet-general-use, made once into constantine-real-mask.png)."""
+    if "constantine-mask" not in _cache:
+        path = os.path.join(ART, "constantine-real-mask.png")
+        if not os.path.exists(path):
+            from rembg import new_session, remove
+            remove(Image.open(os.path.join(ART, "constantine-real.jpg")).convert("RGB"),
+                   session=new_session("isnet-general-use"), only_mask=True).save(path)
+        m = np.asarray(Image.open(path).convert("L")).astype(np.float32) / 255
+        _cache["constantine-mask"] = cv2.GaussianBlur(np.clip((m - 0.1) / 0.8, 0, 1), (0, 0), 1.2)[..., None].repeat(3, 2)
+    return _cache["constantine-mask"]
 
 
-def s4_flicker():
-    """The flicker's closer, warmer cut: the realistic face, which the shot ends on."""
-    m = place(REAL_SCALE * 1.33, REAL_EYES, (1150, 470))
-    return grade(warp_ext(art("constantine-real"), m), sat=0.75, warm=0.08, contrast=1.1, lift=0.05) * face_pool(m)
+def s4_silhouette(f):
+    """His word, 2026-12-02: "add that same effect honestly to constantine". The reference's flicker frames become his
+    white silhouette on black, framed and turning exactly as his face."""
+    _, mr = s4_moves(f)
+    return warp_ext(constantine_mask(), mr) * 0.92
 
 
 KNIGHT = os.path.join(ART, "fallen-knight.jpg")
@@ -530,7 +538,7 @@ def frame(f):
         return finish(black + 0.55 * SMOKE_A[..., None])
     if 45 <= f <= 69:  # the face, NEVER LIE, the band of eyes, the flicker
         if f in (65, 67, 69):
-            return finish(s4_flicker() * 1.25)
+            return finish(s4_silhouette(f))
         gain = min(1.0, 0.45 + (f - 45) * 0.08)
         x = s4(f) * gain
         if f == 45:
