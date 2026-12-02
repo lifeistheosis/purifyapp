@@ -118,6 +118,8 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 
 - 2026-12-02, night, at his "push the small follow-up too": the admin's cards and tables in the SSM board's type (`e632df16`). The way back is `66ede959`. No migration; the admin alone changes (`scripts/apps-compat.mjs`).
 
+- 2026-12-02, night, at his "Yes, push now": History's line of Constantinople's bishops, from Patriarch Bartholomew back to Christ (`4da7dd4a`, `34c91d84`), on the website alone until 2.1. The way back is `48761822`. No migration; the apps' export leaves the page out, and no route the apps call changed (`scripts/apps-compat.mjs`).
+
 ## For the 2.0 merge
 
 - Done in `fc83f475`: main merged into 2.0, and 2.0 pushed to main as `a43e26d4`. Main and the branch are one line again; a mobile batch is cut from the branch as before.
