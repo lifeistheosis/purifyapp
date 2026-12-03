@@ -19,7 +19,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Daniel | 6 | 6 | 0 | 0 | 0 | 2026-12-03 |
 | Acts | 59 | 59 | 0 | 0 | 0 | 2026-12-03 |
 | Romans | 40 | 32 | 8 | 0 | 0 | 2026-12-03 |
-| 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
+| 1 Corinthians | 61 | 25 | 2 | 0 | 34 | 2026-12-03 |
 | 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
 | Galatians | 4 | 0 | 0 | 0 | 4 |  |
 | Ephesians | 28 | 0 | 0 | 0 | 28 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **980** | **54** | **1** | **291** | |
+| **All** | **1326** | **1005** | **56** | **1** | **264** | |
 
 ## The notes skipped, and why
 
@@ -94,6 +94,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Romans 7:11 [0], St John Chrysostom, Homilies on Romans, Homily 13. Not about the verse it is filed under: its words are on Romans 8:11 (But if the Spirit of him that raised up Jesus from the dead dwell in you), on the resurrection of the body, not on 7:11 (For sin, taking occasion by the commandment, deceived me).
 - Romans 14:7 [1], St John Chrysostom, Homilies on Romans, Homily 27. Not about the verse it is filed under: its words are on Romans 15:7 (Wherefore receive ye one another, as Christ also received us), not on 14:7 (For none of us liveth to himself).
 - Romans 15:5 [0], St John Chrysostom, Homilies on Romans, Homily 30. Not about the verse it is filed under: its words are on Romans 16:5 (Likewise greet the church that is in their house), not on 15:5 (Now the God of patience and consolation grant you to be likeminded).
+- 1 Corinthians 3:2 [0], St John Chrysostom, Homilies on 1 Corinthians, Homily 10. Not about the verse it is filed under: its words are on 1 Corinthians 4:2 (Moreover it is required in stewards, that a man be found faithful), on every gift as a master's goods held in trust, not on 3:2 (I have fed you with milk, and not with meat).
+- 1 Corinthians 5:11 [0], St John Chrysostom, Homilies on 1 Corinthians, Homily 16. Not about the verse it is filed under: its words are on 1 Corinthians 6:11 (And such were some of you: but ye are washed, but ye are sanctified) and on bearing wrong rather than going to law, not on 5:11 (not to keep company, if any man that is called a brother be a fornicator).
 
 ## The notes held back, and why
 
