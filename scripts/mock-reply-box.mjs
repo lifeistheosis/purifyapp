@@ -11,14 +11,14 @@
 //
 //   npm run build:android, then:
 //   node scripts/mock-reply-box.mjs                 checkMock with pixels: the five states at 390 and 1032 wide,
-//                                                   on every palette, in English and in Arabic
+//                                                   on the five palettes and the two earned, in English and in Arabic
 //   WALK=1 node scripts/mock-reply-box.mjs          the box used: Enter, growing, sending, its breaks kept
 //   SHOTS=dir node scripts/mock-reply-box.mjs       and a still of each state (2x) in that folder
 //   WIDTHS=390 LOCALES=en node scripts/mock-reply-box.mjs   a narrower run
 import fs from "node:fs";
 import path from "node:path";
 
-import { EVERY, checkMock, openPhone, printMockCheck } from "./mock-check.mjs";
+import { checkMock, openPhone, printMockCheck } from "./mock-check.mjs";
 import { go } from "./lib/shell-server.mjs";
 
 const WALK = process.env.WALK === "1";
@@ -26,7 +26,9 @@ const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 const WIDTHS = (process.env.WIDTHS ?? "390,1032").split(",").map(Number);
 const LOCALES = (process.env.LOCALES ?? "en,ar").split(",");
 const HEIGHT = { 390: 844, 800: 1280, 1032: 1376 };
-const WORN = { palettes: EVERY, pixels: true };
+// The five palettes and the two earned by reading (checkMock's own WORN), each word read on the pixels
+// under it where a picture stands behind it. Every look as well (EVERY) is 21 palettes a state.
+const WORN = { pixels: true };
 
 const ANNA = "11111111-1111-4111-8111-111111111111";
 const P_BEN = "46464646-4646-4646-8646-464646464646";
