@@ -110,7 +110,7 @@ const body = `<main class="k-page">
       ["The app's own rows", "Each book is the row a saint's Writings already draws (its cover and title), with the saint's name under it and, for a book begun, the line and thin bar its card wears in Reading. No new parts, no pills, no boxes."],
       ["Opens where it was left", "The place is the paragraph the app already keeps as you read. Nothing new is stored."],
       ["Kept on this device, said plainly", "The line under the title says so, so no one expects their books on another phone. Nothing is sent."],
-      ["Two ways in", `Reading, where a reader already looks for ${CONTINUE}; and You, with their journal and their own things.`],
+      ["Two ways in", `Reading, where a reader already looks for ${CONTINUE}; and You, with their journal and their own things. Like Your journal, the page has two homes, so the bar lights the tab the reader came from (here You).`],
       ["Phone first", "Drawn at phone width first. On a computer it is one column, as Your saved is."],
       ["Motion", "It opens as every page switch does, in the house's motion. Reduced motion stays still."],
       ["The look", "The app's own type, rows, covers and bar, held to the mock check on the five palettes, the two earned, and in Arabic."],
