@@ -31,10 +31,10 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 2 Timothy | 11 | 10 | 1 | 0 | 0 | 2026-12-03 |
 | Titus | 9 | 8 | 1 | 0 | 0 | 2026-12-03 |
 | Philemon | 3 | 3 | 0 | 0 | 0 | 2026-12-03 |
-| Hebrews | 46 | 25 | 2 | 0 | 19 | 2026-12-03 |
+| Hebrews | 46 | 42 | 4 | 0 | 0 | 2026-12-03 |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1212** | **79** | **1** | **34** | |
+| **All** | **1326** | **1229** | **81** | **1** | **15** | |
 
 ## The notes skipped, and why
 
@@ -119,6 +119,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Titus 2:6 [1], St John Chrysostom, Homilies on Titus, Homily 5. Not about the verse it is filed under: its words are on Titus 3:6-7 (Which he shed on us abundantly through Jesus Christ our Saviour; that being justified by his grace) and on the life of the heathen before Christ, not on 2:6 (Young men likewise exhort to be sober minded).
 - Hebrews 1:2 [0], St John Chrysostom, Homilies on Hebrews, Homily 3. Not about the verse it is filed under: its words are on Hebrews 2:1-4 (we ought to give the more earnest heed ... how shall we escape, if we neglect so great salvation), not on 1:2 (Hath in these last days spoken unto us by his Son).
 - Hebrews 2:6 [0], St John Chrysostom, Homilies on Hebrews, Homily 5. Not about the verse it is filed under: its words are on Hebrews 3:6 (But Christ as a son over his own house ... if we hold fast the confidence and the rejoicing of the hope firm unto the end), not on 2:6 (What is man, that thou art mindful of him?).
+- Hebrews 11:3 [1], St John Chrysostom, Homilies on Hebrews, Homily 28. Not about the verse it is filed under: its words are on Hebrews 12:3 (For consider him that endured such contradiction of sinners against himself, lest ye be wearied and faint in your minds) and the homily after it, not on 11:3 (Through faith we understand that the worlds were framed by the word of God).
+- Hebrews 12:16 [1], St John Chrysostom, Homilies on Hebrews, Homily 33. Not about the verse it is filed under: its words are on Hebrews 13:2-5 and 13:16 (be not forgetful to entertain strangers; marriage is honourable; to do good and to communicate forget not), not on 12:16 (Lest there be any fornicator, or profane person, as Esau).
 
 ## The notes held back, and why
 
