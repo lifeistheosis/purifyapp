@@ -23,7 +23,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 2 Corinthians | 33 | 31 | 2 | 0 | 0 | 2026-12-03 |
 | Galatians | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
 | Ephesians | 28 | 26 | 2 | 0 | 0 | 2026-12-03 |
-| Philippians | 24 | 0 | 0 | 0 | 24 |  |
+| Philippians | 24 | 10 | 1 | 0 | 13 | 2026-12-03 |
 | Colossians | 15 | 0 | 0 | 0 | 15 |  |
 | 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
 | 2 Thessalonians | 4 | 0 | 0 | 0 | 4 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1098** | **62** | **1** | **165** | |
+| **All** | **1326** | **1108** | **63** | **1** | **154** | |
 
 ## The notes skipped, and why
 
@@ -102,6 +102,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 2 Corinthians 7:6 [1], St John Chrysostom, Homilies on 2 Corinthians, Homily 16. Not about the verse it is filed under: its words are on 2 Corinthians 8:6 (Insomuch that we desired Titus, that as he had begun, so he would also finish in you the same grace also) and on almsgiving as a grace, not on 7:6 (God, that comforteth those that are cast down, comforted us by the coming of Titus).
 - Ephesians 2:7 [1], St John Chrysostom, Homilies on Ephesians, Homily 6. Not about the verse it is filed under: its words are on Ephesians 3:7 (Whereof I was made a minister, according to the gift of the grace of God given unto me by the effectual working of his power), on Paul's ministry as the gift of God's grace and power, not on 2:7 (That in the ages to come he might shew the exceeding riches of his grace in his kindness toward us through Christ Jesus).
 - Ephesians 4:4 [2], St John Chrysostom, Homilies on Ephesians, Homily 17. Not about the verse it is filed under: its words are on Ephesians 5:4 (Neither filthiness, nor foolish talking, nor jesting, which are not convenient: but rather giving of thanks), on jesting and idle words, not on 4:4 (There is one body, and one Spirit, even as ye are called in one hope of your calling).
+- Philippians 1:19 [0], St John Chrysostom, Homilies on Philippians, Homily 2. Not about the verse it is filed under: under the heading of 1:19 its words carry on his reading of 1:18 (whether in pretence, or in truth, Christ is preached), on the devil's heretics, whose preaching, fasting and virginity win them no reward, and then turn to envy, wealth and poverty; nothing in it is on 1:19 (For I know that this shall turn to my salvation through your prayer, and the supply of the Spirit of Jesus Christ).
 
 ## The notes held back, and why
 
