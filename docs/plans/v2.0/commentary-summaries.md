@@ -11,7 +11,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
 | Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 123 | 5 | 144 | 2026-12-03 |
+| John | 272 | 146 | 7 | 119 | 2026-12-03 |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
 | Psalms | 76 | 0 | 0 | 76 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **430** | **19** | **877** | |
+| **All** | **1326** | **453** | **21** | **852** | |
 
 ## The notes skipped, and why
 
@@ -59,6 +59,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 4:1 [1], St. Augustine, Tractates on the Gospel of John, Tractate 17. Not about the verse it is filed under: the tractate is on John 5:1 to 18 (the pool with five porches, the healing of the man sick thirty-eight years, and the Sabbath), and stands under John 4:1 (the Pharisees hearing that Jesus made more disciples than John); nothing in it treats John 4:1.
 - John 4:48 [2], St. Augustine, The Harmony of the Gospels, Book 4, Chapter 10. Not about the verse it is filed under: the last part of the chapter on the Gospel of John, on the Lord's discourses at the Supper, before Pilate and after the resurrection, His word that John tarry till He come, and the contemplative life; nothing in it treats the word to the nobleman at John 4:48.
 - John 5:31 [2], St. Augustine, Sermons on Selected Lessons, Sermon 78. Not about the verse it is filed under: the second half of the sermon, on the Apostle's words that the flesh lusts against the Spirit, that sin must not reign in the mortal body, and the three dead the Lord raised as figures of sin in the heart, in the deed and in habit; nothing in it treats John 5:31.
+- John 9:12 [1], St. John Chrysostom, Homilies on the Gospel of St. John, Homily 59. Not about the verse it is filed under: the close of the homily is on John 10:12 (the hireling who sees the wolf coming and flees), keyed by its own Ver. 12, and stands under John 9:12 (the healed man saying he does not know where Jesus is); nothing in it treats John 9:12.
+- John 11:8 [1], St John Chrysostom, Homily 65. Not about the verse it is filed under: the close of the homily is on John 12:8 (Me ye have not always), keyed by its own Ver. 8, on Judas whom nothing turned back and on the love of money as idolatry, and stands under John 11:8 (the disciples warning that the Jews of late sought to stone Him); nothing in it treats John 11:8.
 
 ## How a summary was written
 
