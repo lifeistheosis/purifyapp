@@ -25,7 +25,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Ephesians | 28 | 26 | 2 | 0 | 0 | 2026-12-03 |
 | Philippians | 24 | 22 | 2 | 0 | 0 | 2026-12-03 |
 | Colossians | 15 | 11 | 4 | 0 | 0 | 2026-12-03 |
-| 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
+| 1 Thessalonians | 15 | 12 | 3 | 0 | 0 | 2026-12-03 |
 | 2 Thessalonians | 4 | 0 | 0 | 0 | 4 |  |
 | 1 Timothy | 23 | 0 | 0 | 0 | 23 |  |
 | 2 Timothy | 11 | 0 | 0 | 0 | 11 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1131** | **68** | **1** | **126** | |
+| **All** | **1326** | **1143** | **71** | **1** | **111** | |
 
 ## The notes skipped, and why
 
@@ -108,6 +108,9 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Colossians 2:2 [0], St John Chrysostom, Homilies on Colossians, Homily 7. Not about the verse it is filed under: its words are on Colossians 3:2-4 (Set your affection on things above, not on things on the earth; for ye are dead, and your life is hid with Christ in God), not on 2:2 (That their hearts might be comforted, being knit together in love, and unto all riches of the full assurance of understanding).
 - Colossians 3:3 [0], St John Chrysostom, Homilies on Colossians, Homily 10. Not about the verse it is filed under: its words are on Colossians 4:3-4 (Withal praying also for us, that God would open unto us a door of utterance, to speak the mystery of Christ, for which I am also in bonds), and then on the adornment of women, not on 3:3 (For ye are dead, and your life is hid with Christ in God).
 - Colossians 1:15 [0], St John Chrysostom, Homilies on Colossians, Homily 2. Not about the verse it is filed under: under the heading of 1:15 he says that the question it raises must wait for the next day; its words are on the Son's work of freeing from sin (1:13-14) and then on the Judgment, with nothing on 1:15 (Who is the image of the invisible God, the firstborn of every creature), which he reads in his next homily, told at 1:15 [1].
+- 1 Thessalonians 1:7 [1], St John Chrysostom, Homilies on 1 Thessalonians, Homily 2. Not about the verse it is filed under: its words are on 1 Thessalonians 2:7-8 (But we were gentle among you, even as a nurse cherisheth her children: so being affectionately desirous of you, we were willing to have imparted unto you, not the gospel of God only, but also our own souls), not on 1:7 (So that ye were ensamples to all that believe in Macedonia and Achaia).
+- 1 Thessalonians 2:4 [0], St John Chrysostom, Homilies on 1 Thessalonians, Homily 3. Not about the verse it is filed under: its words are on 1 Thessalonians 3:4 (For verily, when we were with you, we told you before that we should suffer tribulation; even as it came to pass, and ye know), not on 2:4 (But as we were allowed of God to be put in trust with the gospel, even so we speak; not as pleasing men, but God).
+- 1 Thessalonians 5:28 [0], St John Chrysostom, Homilies on 1 Thessalonians, Homily 11. Not about the verse it is filed under: under the heading of 5:28 its words are on 5:27 (I charge you by the Lord that this epistle be read unto all the holy brethren), on heeding such adjurations and on the poor at the church doors, with nothing on 5:28 (The grace of our Lord Jesus Christ be with you. Amen).
 
 ## The notes held back, and why
 
