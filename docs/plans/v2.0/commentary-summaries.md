@@ -11,7 +11,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
 | Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 222 | 8 | 42 | 2026-12-03 |
+| John | 272 | 246 | 9 | 17 | 2026-12-03 |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
 | Psalms | 76 | 0 | 0 | 76 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **529** | **22** | **775** | |
+| **All** | **1326** | **553** | **23** | **750** | |
 
 ## The notes skipped, and why
 
@@ -62,6 +62,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 9:12 [1], St. John Chrysostom, Homilies on the Gospel of St. John, Homily 59. Not about the verse it is filed under: the close of the homily is on John 10:12 (the hireling who sees the wolf coming and flees), keyed by its own Ver. 12, and stands under John 9:12 (the healed man saying he does not know where Jesus is); nothing in it treats John 9:12.
 - John 11:8 [1], St John Chrysostom, Homily 65. Not about the verse it is filed under: the close of the homily is on John 12:8 (Me ye have not always), keyed by its own Ver. 8, on Judas whom nothing turned back and on the love of money as idolatry, and stands under John 11:8 (the disciples warning that the Jews of late sought to stone Him); nothing in it treats John 11:8.
 - John 15:4 [0], St John Chrysostom, Homily 77. Not about the verse it is filed under: the close of the homily is on John 16:4 (These things have I told you, that when the time shall come, ye may remember them), keyed by its own Ver. 4, on the Lord foretelling persecution and on almsgiving, and stands under John 15:4 (Abide in me, and I in you); nothing in it treats John 15:4.
+- John 18:14 [1], St John Chrysostom, Homily 84. Not about the verse it is filed under: the close of the homily is on John 19:14 and 15 (Behold your king, and We have no king but Caesar), keyed by its own Ver. 14, 15, on the Jews rejecting His kingship and on bearing insults as He bore them, and stands under John 18:14 (Caiaphas, who had counselled that one man should die for the people); nothing in it treats John 18:14.
 
 ## How a summary was written
 
