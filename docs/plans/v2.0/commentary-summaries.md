@@ -17,7 +17,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Psalms | 76 | 76 | 0 | 0 | 0 | 2026-12-03 |
 | Proverbs | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
 | Daniel | 6 | 6 | 0 | 0 | 0 | 2026-12-03 |
-| Acts | 59 | 25 | 0 | 0 | 34 | 2026-12-03 |
+| Acts | 59 | 50 | 0 | 0 | 9 | 2026-12-03 |
 | Romans | 40 | 0 | 0 | 0 | 40 |  |
 | 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
 | 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **914** | **46** | **1** | **365** | |
+| **All** | **1326** | **939** | **46** | **1** | **340** | |
 
 ## The notes skipped, and why
 
