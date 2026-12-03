@@ -22,7 +22,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 1 Corinthians | 61 | 57 | 4 | 0 | 0 | 2026-12-03 |
 | 2 Corinthians | 33 | 31 | 2 | 0 | 0 | 2026-12-03 |
 | Galatians | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
-| Ephesians | 28 | 0 | 0 | 0 | 28 |  |
+| Ephesians | 28 | 25 | 2 | 0 | 1 | 2026-12-03 |
 | Philippians | 24 | 0 | 0 | 0 | 24 |  |
 | Colossians | 15 | 0 | 0 | 0 | 15 |  |
 | 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1072** | **60** | **1** | **193** | |
+| **All** | **1326** | **1097** | **62** | **1** | **166** | |
 
 ## The notes skipped, and why
 
@@ -100,6 +100,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 1 Corinthians 12:3 [1], St John Chrysostom, Homilies on 1 Corinthians, Homily 32. Not about the verse it is filed under: its words are on 1 Corinthians 13:3 (And though I bestow all my goods to feed the poor, and though I give my body to be burned, and have not charity, it profiteth me nothing), not on 12:3 (no man speaking by the Spirit of God calleth Jesus accursed).
 - 2 Corinthians 1:11 [0], St John Chrysostom, Homilies on 2 Corinthians, Homily 4. Not about the verse it is filed under: its words are on 2 Corinthians 2:11 (Lest Satan should get an advantage of us: for we are not ignorant of his devices), on forgiving and restoring the penitent, not on 1:11 (Ye also helping together by prayer for us).
 - 2 Corinthians 7:6 [1], St John Chrysostom, Homilies on 2 Corinthians, Homily 16. Not about the verse it is filed under: its words are on 2 Corinthians 8:6 (Insomuch that we desired Titus, that as he had begun, so he would also finish in you the same grace also) and on almsgiving as a grace, not on 7:6 (God, that comforteth those that are cast down, comforted us by the coming of Titus).
+- Ephesians 2:7 [1], St John Chrysostom, Homilies on Ephesians, Homily 6. Not about the verse it is filed under: its words are on Ephesians 3:7 (Whereof I was made a minister, according to the gift of the grace of God given unto me by the effectual working of his power), on Paul's ministry as the gift of God's grace and power, not on 2:7 (That in the ages to come he might shew the exceeding riches of his grace in his kindness toward us through Christ Jesus).
+- Ephesians 4:4 [2], St John Chrysostom, Homilies on Ephesians, Homily 17. Not about the verse it is filed under: its words are on Ephesians 5:4 (Neither filthiness, nor foolish talking, nor jesting, which are not convenient: but rather giving of thanks), on jesting and idle words, not on 4:4 (There is one body, and one Spirit, even as ye are called in one hope of your calling).
 
 ## The notes held back, and why
 
