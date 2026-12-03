@@ -16,7 +16,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const src = fs.readFileSync(path.join(process.cwd(), "components/community/CommunityClient.tsx"), "utf8");
-const at = src.indexOf("{result === undefined ? (\n                // The conversations feed is fetched on the device");
+// The outline stands while the feed is read, and while a post a link names is read beside it (2.0,
+// SCOPE B5: lib/community/__tests__/linkedPostFirst.test.ts).
+const at = src.indexOf('{result === undefined || (linkWait !== null && result.state === "ok") ? (\n                // The conversations feed is fetched on the device');
 const states = src.slice(at, src.indexOf("\n            </div>", at));
 /** The class of the first element a branch of the feed's states draws (after its comments). */
 const firstOf = (branch: RegExp) => {
@@ -29,7 +31,7 @@ const margins = (cls: string | null) => (cls ?? "").split(/\s+/).filter((c) => /
 describe("the feed's states take the outline's place without moving", () => {
   it("finds the feed's states and the outline that comes first, padded", () => {
     expect(at).toBeGreaterThan(0);
-    expect(firstOf(/result === undefined \? \(/)).toMatch(/\bpt-3\b/);
+    expect(firstOf(/result === undefined \|\| \(linkWait !== null && result\.state === "ok"\) \? \(/)).toMatch(/\bpt-3\b/);
   });
   it("the card when the feed cannot be reached has no top margin of its own", () => {
     const card = firstOf(/result\.state === "error" \? \(/);
