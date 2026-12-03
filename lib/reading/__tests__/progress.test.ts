@@ -11,11 +11,15 @@ describe("a reader's progress in a work", () => {
     expect(store["john-cassian/institutes"]).toEqual({ n: 157, i: 156, of: 268, at: 1000 });
   });
 
-  it("is done at the last section, and stays done when the reader looks back", () => {
-    let store = withProgress({}, "a/b", { n: 12, i: 11, of: 12 }, 1);
+  it("is done once read past its last words, and stays done when the reader looks back", () => {
+    let store = withProgress({}, "a/b", { n: 12, i: 11, of: 12 }, 1, true);
     expect(store["a/b"].done).toBe(true);
     store = withProgress(store, "a/b", { n: 3, i: 2, of: 12 }, 2);
     expect(store["a/b"]).toMatchObject({ n: 3, i: 2, done: true });
+  });
+
+  it("is not done for its last section merely reached (2026-12-03)", () => {
+    expect(withProgress({}, "a/b", { n: 12, i: 11, of: 12 }, 1)["a/b"].done).toBeUndefined();
   });
 
   it("refuses what is not a place in a work, and lets the oldest go", () => {
