@@ -22,6 +22,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 import { createClientFromRequest } from "@/lib/supabase/server";
 import { signInPicture } from "@/lib/profile/signInPicture";
+import { tidyReply } from "@/lib/community/replyWords";
 
 // `user_id` is deliberately not selected; see the note in ../../route.ts.
 //
@@ -282,7 +283,12 @@ async function handlePOST(req: Request, id: string) {
 
   // The word filter (lib/moderation), as on posts: masked, asked first, held
   // for a moderator.
-  const ownBody = parsed.data.body.trim();
+  // The reader's own lines and paragraphs, tidied as the box tidied them
+  // (lib/community/replyWords.ts): breaks kept, no wall of empty lines.
+  const ownBody = tidyReply(parsed.data.body);
+  if (!ownBody) {
+    return NextResponse.json({ error: "Write a little more before posting." }, { status: 400 });
+  }
   const censored = await censorPost(admin, { body: ownBody });
   if (censored.hits > 0 && !parsed.data.confirmFiltered) {
     return NextResponse.json(

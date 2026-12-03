@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
@@ -15,9 +15,26 @@ import { searchHandles } from "@/lib/profile/client";
  * Enter or Tab puts the handle in, Escape closes the list. Handles only, no
  * names: a stored name can still be the first half of an email address.
  *
- * One component for the composer's textareas and the reply's single line,
- * so a mention works the same wherever a reader writes.
+ * One component for the composer's textareas and the reply's box, so a
+ * mention works the same wherever a reader writes.
  */
+
+/**
+ * A reply's box, written or edited (2026-12-03, the owner: "allow the text
+ * preview to show what the user is typing"): one line at rest, as tall as
+ * Reply beside it (min-h-11, 46.75px on the house's 17px rem, over the 44px a
+ * finger needs); a line more for each line written, to six, then it scrolls
+ * within itself. In rem, so it holds at any root size: a 1.375rem line, and
+ * room above and below that with the 1px edge fills min-h-11 exactly
+ * ((2.75rem - 2px - 1.375rem) / 2), so a single line sits in the middle; six
+ * lines and that room are 9.625rem.
+ */
+export const REPLY_SIZE = "min-h-11 max-h-[min(9.625rem,38svh)] !py-[calc(0.6875rem-1px)] leading-[1.375rem]";
+
+/** Whether this engine sizes a field to its words itself (field-sizing: content). */
+function sizesItself(): boolean {
+  return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("field-sizing", "content");
+}
 
 type Shared = {
   value: string;
@@ -29,7 +46,9 @@ type Shared = {
   fieldRef?: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
 };
 
-export function MentionField(props: Shared & ({ as: "textarea"; rows?: number } | { as: "input" })) {
+export function MentionField(
+  props: Shared & ({ as: "textarea"; rows?: number; /** Grows with its words, to its max-height. */ grow?: boolean } | { as: "input" }),
+) {
   const { t } = useTranslate();
   const { value, onChange, onKeyDown, fieldRef, className, placeholder, maxLength } = props;
   const [at, setAt] = useState<{ start: number; query: string } | null>(null);
@@ -39,6 +58,18 @@ export function MentionField(props: Shared & ({ as: "textarea"; rows?: number } 
   const ref = fieldRef ?? ownRef;
   const listId = useId();
   const query = at?.query ?? "";
+  const grow = props.as === "textarea" && Boolean(props.grow);
+
+  // A field that grows sizes itself to its words in the class
+  // (field-sizing-content). An engine without field-sizing (Safari before 26,
+  // Firefox) is given its height by hand, the words' height and its edges,
+  // which the class's max-height still caps; it then scrolls within itself.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!grow || !(el instanceof HTMLTextAreaElement) || sizesItself()) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [grow, ref, value]);
 
   // Ask once the typing pauses; a stale answer for an older query is dropped.
   useEffect(() => {
@@ -124,6 +155,7 @@ export function MentionField(props: Shared & ({ as: "textarea"; rows?: number } 
       {props.as === "textarea" ? (
         <textarea dir="auto"
           {...common}
+          className={cn(className, grow && "block resize-none overflow-y-auto field-sizing-content")}
           ref={ref as RefObject<HTMLTextAreaElement>}
           rows={props.rows}
           onChange={(e) => track(e.target.value, e.target.selectionStart ?? e.target.value.length)}
