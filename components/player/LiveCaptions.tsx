@@ -598,6 +598,10 @@ export const LiveCaptions = memo(function LiveCaptions({
               <span
                 data-sung-main
                 data-sung-latin={main.sung && main.latin ? "" : undefined}
+                // Each word over its sound in the large line itself (Both, the
+                // English turned off): Now Playing steps it back by the steps
+                // that hold the small sound (app/globals.css, data-sung-stacked).
+                data-sung-stacked={main.sung && sounds ? "" : undefined}
                 dir={textDir(main.sung ? sungLang : "en")}
                 lang={main.sung ? sungLang : "en"}
                 className="block"

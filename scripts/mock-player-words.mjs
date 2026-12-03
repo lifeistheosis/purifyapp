@@ -15,6 +15,11 @@
 //   PIXELS=0 LOCALES=ar node scripts/mock-player-words.mjs   Arabic, its colours read without the pixels pass
 //                                                   (the same palettes and words as English: its pixels say the same)
 //
+// Then each word over its sound where a line stands paused while sung, the rest stepped back, held to
+// checkMock where the light steps once stood under the floor (2.0, the pixels of 2026-12-03): Agni
+// Parthene's own page in Both (English), and the Prayer Rope Anthem's Arabic in the player, whose
+// lines have no English, so each word stands over its sound in the large line itself (Arabic).
+//
 // Then the player's own next (English): Psalm 135, started in English from its page, stepped in the
 // player to its Greek, whose sound is written out, keeps the switch and its words; stepped on to its
 // Serbian, whose sound is not, it has none to show.
@@ -57,7 +62,7 @@ const screen = (page) =>
     return { up: Boolean(sheet), parts, words };
   });
 
-const LIVE = ["agni-parthene/el", "psalm-135/ar", "psalm-135/en", "psalm-135/el", "psalm-135/sr"];
+const LIVE = ["agni-parthene/el", "prayer-rope-anthem/ar", "psalm-135/ar", "psalm-135/en", "psalm-135/el", "psalm-135/sr"];
 
 /** Up into the player from another page, on Words. */
 async function openWords(page) {
@@ -146,6 +151,74 @@ for (const locale of LOCALES) {
     await browser.close();
   }
 }
+/** The lines' light: how many stand lit, near and far, under `root`. */
+const light = (page, root) =>
+  page.evaluate((root) => {
+    const states = [...document.querySelectorAll(`${root} li[data-sung]`)].map((li) => li.getAttribute("data-sung"));
+    const stacked = document.querySelectorAll(`${root} [data-sung-main][data-sung-stacked]`).length;
+    return { lit: states.includes("lit"), back: states.some((s) => s === "near" || s === "far"), stacked, pairs: document.querySelectorAll(`${root} [data-sung-sound]`).length };
+  }, root);
+
+// A chant's own page, each word over its sound, a line sung and the rest stepped back: the sound
+// stands at its word's strength (it stood at 72% of it, under the floor once its line stepped back).
+{
+  console.log("\n  Agni Parthene's own page, Both, paused while a line is sung (390 by 844, real touch, en)");
+  const { browser, ctx, page } = await openPhone({ scale: SHOTS ? 2 : 1 });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
+    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await go(page, "/chants/agni-parthene/", { timeout: 60000 });
+    await sleep(1500);
+    await playFromDock(page);
+    await page.locator('[data-chant-control="words-view"] [role="radio"]').nth(2).tap();
+    await sleep(3500);
+    // Paused as a reader pauses it, in the dock: the line being sung stays lit where it stopped.
+    await page.locator('[data-chant-control="dock"] button.bg-paper').first().tap();
+    await sleep(1200);
+    const now = await light(page, '[data-sung-look="page"]');
+    check(now.lit && now.back && now.pairs > 0, `a line lit, the rest stepped back, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);
+    const ok = printMockCheck(await checkMock(page, '[data-sung-look="page"]', WORN), "the chant's page, Both, a line sung (390, en)");
+    if (!ok) faults += 1;
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "page-words-both-en.png") });
+    if (errors.length) check(false, "", `page errors: ${errors.slice(0, 3).join(" | ")}`);
+  } catch (e) {
+    check(false, "", `the walk stopped: ${e.message}`);
+  } finally {
+    await browser.close();
+  }
+}
+
+// A version whose lines have no English (the Prayer Rope Anthem's Arabic), in Both: each word over its
+// sound in the large line itself, which Now Playing steps back by the steps that hold the small sound.
+{
+  console.log("\n  The Prayer Rope Anthem's Arabic, Both, in the player (390 by 844, real touch, ar)");
+  const set = { "CapacitorStorage.purify_locale": "ar", "purify:chant.words": JSON.stringify({ view: "both", en: true }) };
+  const { browser, ctx, page } = await openPhone({ scale: SHOTS ? 2 : 1, set });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
+    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await go(page, "/chants/prayer-rope-anthem/", { timeout: 60000 });
+    await sleep(1500);
+    await playFromDock(page);
+    await openWords(page);
+    await pause(page);
+    const now = await light(page, "[data-now-playing]");
+    check(now.lit && now.back && now.stacked > 0, `a line lit, the rest stepped back, each word over its sound in the large line (${now.stacked} lines)`, `the player's lines stand ${JSON.stringify(now)}`);
+    const ok = printMockCheck(await checkMock(page, "[data-now-playing]", WORN), "the player's Words screen, Both, no English (390, ar)");
+    if (!ok) faults += 1;
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "player-words-stacked-ar.png") });
+    if (errors.length) check(false, "", `page errors: ${errors.slice(0, 3).join(" | ")}`);
+  } catch (e) {
+    check(false, "", `the walk stopped: ${e.message}`);
+  } finally {
+    await browser.close();
+  }
+}
+
 // The player's own next: the words of a version the player steps to are its page's, switch and all.
 {
   console.log("\n  Psalm 135, the player's own next (390 by 844, real touch, en)");

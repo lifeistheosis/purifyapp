@@ -33,6 +33,17 @@ import { READING_THEMES } from "@/lib/reader/readingModes";
  * whole, with none of the fall to night below. The sheet's own numbers are
  * held here too, so a change to them asks for this sum again.
  *
+ * A chant sung under its English carries its sung words in the 15px line
+ * under it, so a word of the line being sung waits there at its line's share
+ * times the waiting step, and a word's sound (Both) stood at 72% of its
+ * word: checkMock's pixels measured both under 4.5:1 on the export
+ * (2026-12-03, Agni Parthene, down to 1.73:1). Now the under line waits at
+ * its own step (`--sung-under-wait`), no fainter than the English of the
+ * lines beside it; the sound stands at its word's strength; a large line
+ * carrying each word's sound (the English turned off) steps back by the
+ * steps that hold small words; and the words switch over the cover takes 68%
+ * for the parts not chosen. This holds all four.
+ *
  * What it cannot see: a screen. checkMock measures the words view on the
  * export, on the pixels under the words.
  *
@@ -140,7 +151,7 @@ function rooms(): { season: string; rgb: Rgb; share: number }[] {
   }));
 }
 
-const STEPS = ["--sung-wait", "--sung-near", "--sung-far", "--sung-under", "--sung-under-lit", "--sung-under-near", "--sung-under-far"] as const;
+const STEPS = ["--sung-wait", "--sung-near", "--sung-far", "--sung-under", "--sung-under-lit", "--sung-under-near", "--sung-under-far", "--sung-under-wait"] as const;
 type Steps = Record<(typeof STEPS)[number], number>;
 
 /** The palette's steps, as the cascade answers: a look's shared rule, else its mode's own, else the player's. */
@@ -209,6 +220,18 @@ describe("Now Playing's sung words, every line legible", () => {
     expect(CAPTIONS).toContain('getComputedStyle(el).getPropertyValue("--sung-wait")');
     expect(CAPTIONS).toContain("el.style.opacity = String(waiting.current);");
     expect(CAPTIONS).toContain("const o = waiting.current + (1 - waiting.current) * Math.min(1, since / 0.12);");
+    // Sung under its English, its words wait at the under line's own step, read where they stand (2.0).
+    expect(at('[data-sung-look="player"] [data-sung-under]')).toMatch(/--sung-wait:\s*var\(--sung-under-wait\)/);
+    // A word's sound has no share of its own: it stands at its word's strength.
+    expect(rules("[data-sung-sound]").length).toBeGreaterThan(0);
+    expect(rules("[data-sung-sound]").join("")).not.toMatch(/opacity/);
+    // A large line carrying each word's sound (the English off) steps back by the steps that hold small words.
+    expect(CAPTIONS).toContain('data-sung-stacked={main.sung && sounds ? "" : undefined}');
+    expect(at('[data-sung-look="player"] [data-sung="near"] [data-sung-main][data-sung-stacked]')).toMatch(/opacity:\s*var\(--sung-under-near\)/);
+    expect(at('[data-sung-look="player"] [data-sung="far"] [data-sung-main][data-sung-stacked]')).toMatch(/opacity:\s*var\(--sung-under-far\)/);
+    expect(at('[data-sung-look="player"] [data-sung-main][data-sung-stacked]')).toMatch(/--sung-wait:\s*var\(--sung-under\)/);
+    // The words switch over the cover: the parts not chosen at 68% of the ink.
+    expect(at('[data-now-playing] .words-view > button[aria-checked="false"]')).toMatch(/color-mix\(in srgb, var\(--color-paper\) 68%, transparent\)/);
   });
 
   for (const p of PALETTES) {
@@ -225,6 +248,14 @@ describe("Now Playing's sung words, every line legible", () => {
         ["the English under the line sung", s["--sung-under-lit"], 4.5],
         ["the English under a line beside it", s["--sung-under-near"], 4.5],
         ["the English under a line further off", s["--sung-under-far"], 4.5],
+        // Sung under its English (15px): the line's share times its own waiting step.
+        ["a word sung under its English, waiting to be sung", s["--sung-under-lit"] * s["--sung-under-wait"], 4.5],
+        // The sound under a large line's words (Both, the English off), at the steps that hold it.
+        ["a word's sound in a large line, waiting to be sung", s["--sung-under"], 4.5],
+        ["a word's sound in a large line beside the one sung", s["--sung-under-near"], 4.5],
+        ["a word's sound in a large line further off", s["--sung-under-far"], 4.5],
+        // The words switch over the cover, a part not chosen.
+        ["a part of the words switch not chosen", 0.68, 4.5],
       ] as const) {
         const r = ratio(mix(paper, ground, at), ground);
         if (r < floor) short.push(`${what}, at ${Math.round(at * 100)}%: ${r.toFixed(2)}:1`);
@@ -241,6 +272,9 @@ describe("Now Playing's sung words, every line legible", () => {
       expect(s["--sung-under-near"]).toBeLessThanOrEqual(s["--sung-under"]);
       expect(s["--sung-under"]).toBeLessThan(s["--sung-under-lit"]);
       expect(s["--sung-under-lit"]).toBeLessThanOrEqual(1);
+      // Sung under its English: a word waiting no fainter than the English beside it, and lit as it is sung.
+      expect(s["--sung-under-lit"] * s["--sung-under-wait"], "a word waiting under the English never fainter than the lines beside it").toBeGreaterThanOrEqual(s["--sung-under-near"]);
+      expect(s["--sung-under-wait"], "a word under the English lights as it is sung").toBeLessThan(1);
     });
   }
 
@@ -251,6 +285,14 @@ describe("Now Playing's sung words, every line legible", () => {
       expect(ratio(mix(paper, ground, 0.17), ground), p.id).toBeLessThan(3);
       expect(ratio(mix(paper, ground, 0.15), ground), p.id).toBeLessThan(4.5);
     }
+  });
+
+  it("is the sum that failed the words of 2026-12-03: a word waiting under its English, and a sound at 72%", () => {
+    // Dark's own steps of 1.9: the line sung at 75%, a word waiting at 58% of it; a sound at 72% of a line further off at 56%.
+    const { night, paper } = colours({ id: "default" });
+    const ground = lightest(night);
+    expect(ratio(mix(paper, ground, 0.75 * 0.58), ground)).toBeLessThan(4.5);
+    expect(ratio(mix(paper, ground, 0.56 * 0.72), ground)).toBeLessThan(4.5);
   });
 });
 

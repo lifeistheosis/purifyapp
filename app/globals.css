@@ -13331,7 +13331,12 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
 /* Both (1.8, notes 56 and 59): each sung word over its sound, one stack a
    word, read in the line's own direction (right to left for Arabic), so a
    reader can match word to sound. The stack lights as one word. The sound in
-   the sans, about half the line's size and never under 11px, a step back. */
+   the sans, about half the line's size and never under 11px, a step back by
+   its size alone: it stands at its word's own strength (2.0). It stood at 72%
+   of it, and since every step of a line is already at the floor its words
+   are held to, the sound fell under it while a chant played: 3.87:1 in Now
+   Playing's Both, down to 1.73:1 for a word waiting to be sung (checkMock's
+   pixels, 2026-12-03, Agni Parthene). sungLight.test.ts holds it. */
 [data-sung-pair] {
  display: inline-flex;
  flex-direction: column;
@@ -13345,7 +13350,6 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  font-style: normal;
  font-weight: 500;
  line-height: 1.3;
- opacity: 0.72;
  white-space: nowrap;
 }
 /* Now Playing: the verse being read 29px over 24px (round 8 B). Each line
@@ -13381,7 +13385,12 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
    than the lines beside it, those a step back, the rest further. Now Playing
    is a dark island, so on Light and the light looks it keeps Dark's tokens and
    Dark's steps; Candlelight's dimmer ink, Monastery's, the two earned
-   palettes' and the looks' ask a little more. lib/player/__tests__/
+   palettes' and the looks' ask a little more. A chant sung under its English
+   carries its sung words in the line under it (15px), where a word waiting
+   to be sung stood at the waiting step of the line's own share, 44% of the ink
+   (4.31:1, then down to 3.57:1 on Candlelight, checkMock's pixels on
+   2026-12-03): there it waits at --sung-under-wait, so that it stands no
+   fainter than the English of the lines beside it (2.0). lib/player/__tests__/
    sungLight.test.ts does the arithmetic for every palette. */
 [data-sung-look="player"] {
  --sung-wait: 0.58;
@@ -13391,6 +13400,7 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  --sung-under-lit: 0.75;
  --sung-under-near: 0.6;
  --sung-under-far: 0.56;
+ --sung-under-wait: 0.8;
 }
 html[data-reading-mode="candlelight"] [data-sung-look="player"] {
  --sung-wait: 0.66;
@@ -13400,6 +13410,7 @@ html[data-reading-mode="candlelight"] [data-sung-look="player"] {
  --sung-under-lit: 0.8;
  --sung-under-near: 0.7;
  --sung-under-far: 0.67;
+ --sung-under-wait: 0.88;
 }
 html[data-reading-mode="monastery"] [data-sung-look="player"] {
  --sung-wait: 0.62;
@@ -13409,6 +13420,7 @@ html[data-reading-mode="monastery"] [data-sung-look="player"] {
  --sung-under-lit: 0.78;
  --sung-under-near: 0.66;
  --sung-under-far: 0.63;
+ --sung-under-wait: 0.85;
 }
 html[data-reading-mode="councils"] [data-sung-look="player"],
 html[data-reading-mode="cappadocian"] [data-sung-look="player"] {
@@ -13419,6 +13431,7 @@ html[data-reading-mode="cappadocian"] [data-sung-look="player"] {
  --sung-under-lit: 0.78;
  --sung-under-near: 0.67;
  --sung-under-far: 0.64;
+ --sung-under-wait: 0.86;
 }
 :where(html[data-look]) [data-sung-look="player"] {
  --sung-wait: 0.63;
@@ -13428,8 +13441,10 @@ html[data-reading-mode="cappadocian"] [data-sung-look="player"] {
  --sung-under-lit: 0.78;
  --sung-under-near: 0.68;
  --sung-under-far: 0.65;
+ --sung-under-wait: 0.88;
 }
 [data-sung-look="player"] [data-sung-under] {
+ --sung-wait: var(--sung-under-wait);
  margin-top: 6px;
  font-size: 15px;
  line-height: 1.45;
@@ -13448,6 +13463,20 @@ html[data-reading-mode="cappadocian"] [data-sung-look="player"] {
  opacity: var(--sung-under-near);
 }
 [data-sung-look="player"] [data-sung="far"] [data-sung-under] {
+ opacity: var(--sung-under-far);
+}
+/* A line read without its English and shown as each word over its sound
+   (Both, the English turned off) carries the sound in its own large line,
+   where the sound is small: it steps back by the steps that hold small words
+   (2.0), so the sound under each word holds 4.5:1 as the English under a
+   line does. */
+[data-sung-look="player"] [data-sung-main][data-sung-stacked] {
+ --sung-wait: var(--sung-under);
+}
+[data-sung-look="player"] [data-sung="near"] [data-sung-main][data-sung-stacked] {
+ opacity: var(--sung-under-near);
+}
+[data-sung-look="player"] [data-sung="far"] [data-sung-main][data-sung-stacked] {
  opacity: var(--sung-under-far);
 }
 /* A chant's own page (1.8, sheet r3-18, the owner's pick of 2026-10-31, B's
@@ -13649,6 +13678,14 @@ html[data-reading-mode="parchment"] .words-view > button[aria-checked="false"] {
 }
 html[data-reading-mode="parchment"] .words-view > button::before {
  box-shadow: none;
+}
+/* In Now Playing (2.0) the switch stands over the track's cover, a lighter
+   ground than a chant's page: at 55 percent a part not chosen read 4.49:1 on
+   Candlelight (checkMock's pixels, 2026-12-03, Agni Parthene). At 68 it holds
+   4.5:1 on the lightest ground the player lays, on every palette
+   (sungLight.test.ts). */
+[data-now-playing] .words-view > button[aria-checked="false"] {
+ color: color-mix(in srgb, var(--color-paper) 68%, transparent);
 }
 :where([data-motion="reduce"]) .words-view > button,
 :where([data-motion="reduce"]) .words-view > button::before {
