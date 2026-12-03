@@ -18,7 +18,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Proverbs | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
 | Daniel | 6 | 6 | 0 | 0 | 0 | 2026-12-03 |
 | Acts | 59 | 59 | 0 | 0 | 0 | 2026-12-03 |
-| Romans | 40 | 0 | 0 | 0 | 40 |  |
+| Romans | 40 | 25 | 8 | 0 | 7 | 2026-12-03 |
 | 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
 | 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
 | Galatians | 4 | 0 | 0 | 0 | 4 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **948** | **46** | **1** | **331** | |
+| **All** | **1326** | **973** | **54** | **1** | **298** | |
 
 ## The notes skipped, and why
 
@@ -86,6 +86,14 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Job 31:36 [1], St Gregory the Great, Morals, Book 22. Not about the verse it is filed under: its words are on Job 31:38 and 39 (If my land cry against me, or that the furrows likewise thereof complain; if I have eaten the fruits thereof without money, or have afflicted the soul of the tillers thereof), on rulers of the Church and those in their charge, not on 31:36 (That I might bear it upon my shoulder, and put it round me like a crown).
 - Job 36:4 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: its words are on the opening of Elihu's words in Job 35 (I will answer thy words, and thy friends with thee; Look unto the heaven, and see ... If thou hast sinned, what wilt thou hurt Him?), which the app has at 35:4 and 5, on man's sin not hurting God and the creation as a way to its Maker, not on 36:4 (I will speak just things truly).
 - Job 38:41 [1], St Gregory the Great, Morals, Book 30. Not about the verse it is filed under: its words are on Job 39:1 (Knowest thou the time when the wild goats bring forth in the rocks, or hast thou observed the hinds when they calve?), on spiritual teachers and their hearers bringing forth good works, not on 38:41 (Who prepareth for the raven his food).
+- Romans 1:16 [1], St John Chrysostom, Homilies on Romans, Homily 5. Not about the verse it is filed under: its words are on Romans 2:16 (In the day when God shall judge the secrets of men by Jesus Christ, according to my Gospel) and what follows it, not on 1:16 (For I am not ashamed of the gospel of Christ).
+- Romans 2:8 [0], St John Chrysostom, Homilies on Romans, Homily 6. Not about the verse it is filed under: its words are on Romans 3:8 (Let us do evil, that good may come? whose damnation is just), not on 2:8 (But unto them that are contentious, and do not obey the truth).
+- Romans 4:11 [1], St John Chrysostom, Homilies on Romans, Homily 9. Not about the verse it is filed under: its words are on Romans 5:11 (And not only so, but we also joy in God through our Lord Jesus Christ), not on 4:11 (And he received the sign of circumcision).
+- Romans 5:3 [0], St John Chrysostom, Homilies on Romans, Homily 10. Not about the verse it is filed under: its words are on Romans 6:3 and 4 (so many of us as were baptized into Jesus Christ were baptized into his death), on baptism as dying with Christ, not on 5:3 (we glory in tribulations also).
+- Romans 6:13 [1], St John Chrysostom, Homilies on Romans, Homily 12. Not about the verse it is filed under: its words are on Romans 7:13 (Was then that which is good made death unto me? God forbid), not on 6:13 (Neither yield ye your members as instruments of unrighteousness unto sin).
+- Romans 7:11 [0], St John Chrysostom, Homilies on Romans, Homily 13. Not about the verse it is filed under: its words are on Romans 8:11 (But if the Spirit of him that raised up Jesus from the dead dwell in you), on the resurrection of the body, not on 7:11 (For sin, taking occasion by the commandment, deceived me).
+- Romans 14:7 [1], St John Chrysostom, Homilies on Romans, Homily 27. Not about the verse it is filed under: its words are on Romans 15:7 (Wherefore receive ye one another, as Christ also received us), not on 14:7 (For none of us liveth to himself).
+- Romans 15:5 [0], St John Chrysostom, Homilies on Romans, Homily 30. Not about the verse it is filed under: its words are on Romans 16:5 (Likewise greet the church that is in their house), not on 15:5 (Now the God of patience and consolation grant you to be likeminded).
 
 ## The notes held back, and why
 
