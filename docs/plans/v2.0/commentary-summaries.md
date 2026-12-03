@@ -13,7 +13,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
 | Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
-| Job | 236 | 52 | 17 | 0 | 167 | 2026-12-03 |
+| Job | 236 | 79 | 17 | 0 | 140 | 2026-12-03 |
 | Psalms | 76 | 0 | 0 | 0 | 76 |  |
 | Proverbs | 4 | 0 | 0 | 0 | 4 |  |
 | Daniel | 6 | 0 | 0 | 0 | 6 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **640** | **42** | **1** | **643** | |
+| **All** | **1326** | **667** | **42** | **1** | **616** | |
 
 ## The notes skipped, and why
 
