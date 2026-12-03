@@ -28,13 +28,13 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 1 Thessalonians | 15 | 12 | 3 | 0 | 0 | 2026-12-03 |
 | 2 Thessalonians | 4 | 2 | 2 | 0 | 0 | 2026-12-03 |
 | 1 Timothy | 23 | 21 | 2 | 0 | 0 | 2026-12-03 |
-| 2 Timothy | 11 | 0 | 0 | 0 | 11 |  |
+| 2 Timothy | 11 | 10 | 1 | 0 | 0 | 2026-12-03 |
 | Titus | 9 | 0 | 0 | 0 | 9 |  |
 | Philemon | 3 | 0 | 0 | 0 | 3 |  |
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1166** | **75** | **1** | **84** | |
+| **All** | **1326** | **1176** | **76** | **1** | **73** | |
 
 ## The notes skipped, and why
 
@@ -115,6 +115,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 2 Thessalonians 2:2 [0], St John Chrysostom, Homilies on 2 Thessalonians, Homily 4. Not about the verse it is filed under: its words are on 2 Thessalonians 3:2 (And that we may be delivered from unreasonable and wicked men: for all men have not faith), and on asking the prayers of the faithful, not on 2:2 (That ye be not soon shaken in mind, or be troubled ... as that the day of Christ is at hand).
 - 1 Timothy 4:5 [0], St John Chrysostom, Homilies on 1 Timothy, Homily 13. Not about the verse it is filed under: its words are on 1 Timothy 5:5-6 (Now she that is a widow indeed, and desolate, trusteth in God ... But she that liveth in pleasure is dead while she liveth), not on 4:5 (For it is sanctified by the word of God and prayer).
 - 1 Timothy 5:2 [0], St John Chrysostom, Homilies on 1 Timothy, Homily 16. Not about the verse it is filed under: its words are on 1 Timothy 6:2 (And they that have believing masters, let them not despise them, because they are brethren) and on 5:21-24 (sins going before to judgment), not on 5:2 (The elder women as mothers; the younger as sisters, with all purity).
+- 2 Timothy 3:8 [1], St John Chrysostom, Homilies on 2 Timothy, Homily 9. Not about the verse it is filed under: its words are on 2 Timothy 4:8 (Henceforth there is laid up for me a crown of righteousness ... and not to me only, but unto all them also that love his appearing), not on 3:8 (Now as Jannes and Jambres withstood Moses, so do these also resist the truth).
 
 ## The notes held back, and why
 
