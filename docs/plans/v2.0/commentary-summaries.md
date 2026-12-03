@@ -8,7 +8,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 
 | Book | Long notes | Told | Skipped | Left | Day written |
 | --- | --- | --- | --- | --- | --- |
-| Matthew | 173 | 37 | 3 | 133 | 2026-12-03 |
+| Matthew | 173 | 60 | 6 | 107 | 2026-12-03 |
 | Mark | 8 | 0 | 0 | 8 |  |
 | Luke | 140 | 0 | 0 | 140 |  |
 | John | 272 | 0 | 0 | 272 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **37** | **3** | **1286** | |
+| **All** | **1326** | **60** | **6** | **1260** | |
 
 ## The notes skipped, and why
 
@@ -43,6 +43,9 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Matthew 1:18 [17], St Augustine, The Harmony of the Gospels, Book 2, Chapter 5. The Gospel text alone: the rest of his combined account of the infancy narratives, from Luke and Matthew, with no teaching of his own in it.
 - Matthew 5:3 [2], St Augustine, Sermons on Selected Lessons, Sermon 3. Not about the verse it is filed under: the second half of the sermon, on the faith that works by love, the pure heart and the sight of God (Matthew 5:8), with nothing on the poor in spirit.
 - Matthew 5:34 [1], St Augustine, Our Lord's Sermon on the Mount, Book 2, Chapter 9. Not about the verse it is filed under: on the last two petitions of the Lord's Prayer (Matthew 6:13), where Matthew 5:34 is only quoted in passing.
+- Matthew 8:8 [1], St Augustine, Sermons on Selected Lessons, Sermon 12. Not about the verse it is filed under: the second half of the sermon, against Christians who sit at meat in idol temples and wound weak consciences, and on obeying rulers but never against God, with nothing on the centurion.
+- Matthew 10:7 [0], St John Chrysostom, Homilies on the Gospel of St. Matthew, Homily 37. Not about the verse it is filed under: Homily 37 is on Matthew 11:7 and after (Christ's witness to John the Baptist, the children in the market place, the woes on the cities), and it stands under Matthew 10:7.
+- Matthew 10:25 [0], St Augustine, Sermons on Selected Lessons, Sermon 15. Not about the verse it is filed under: the sermon is on Matthew 10:28 (fear not them which kill the body, but fear Him who can destroy both soul and body), and it stands under Matthew 10:25.
 
 ## How a summary was written
 
