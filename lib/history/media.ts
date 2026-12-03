@@ -86,6 +86,18 @@ export function creditLine(m: { work: string; artist: string; license: string })
   return `${m.work} · ${m.artist} · ${m.license}`;
 }
 
+/**
+ * Who made a picture and its standing, from its credit line: its last two
+ * parts. The journey's stage prints this under a picture it sets beside its
+ * place (components/history/EventJourney.tsx), where the whole line would be
+ * cut short; the whole line stays on the picture's own plate in the gallery.
+ * lib/history/__tests__/journey.test.ts holds it to every picture's artist and
+ * licence, so a work's title with the separator in it cannot pass unseen.
+ */
+export function creditByline(credit: string): string {
+  return credit.split(" · ").slice(-2).join(" · ");
+}
+
 /** The event's one picture as a plate draws it, or null when it has none. */
 export function eventPicture(meta: Pick<HistoryEventMeta, "media">, native: boolean): EventPicture | null {
   const m = meta.media;

@@ -42,7 +42,7 @@ import {
   type Stage,
   type View,
 } from "@/lib/history/journeyCamera";
-import type { EventPicture } from "@/lib/history/media";
+import { creditByline, type EventPicture } from "@/lib/history/media";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { blockAt } from "@/lib/ui/readingPlace";
 
@@ -315,6 +315,7 @@ function JourneyStage({
               ) : null}
             </g>
           </g>
+          {/* A point only for the step that names it: a mark with no name beside it says nothing. */}
           {journey.places
             .filter((p) => p.kind === "point")
             .map((p) => (
@@ -324,9 +325,12 @@ function JourneyStage({
                   if (el) dots.current.set(p.id, el);
                   else dots.current.delete(p.id);
                 }}
-                r={lit.has(p.id) ? 6.5 : 3.5}
-                className={lit.has(p.id) ? "fill-paper stroke-night-soft" : "fill-paper/45"}
-                strokeWidth={lit.has(p.id) ? 3 : 0}
+                r={6.5}
+                strokeWidth={3}
+                className={cn(
+                  "fill-paper stroke-night-soft motion-safe:transition-opacity motion-safe:duration-300",
+                  lit.has(p.id) ? "opacity-100" : "opacity-0",
+                )}
               />
             ))}
         </svg>
@@ -384,26 +388,34 @@ function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: St
 
 /** How tall a picture's credit stands under it, with the plate's own edge. */
 const CREDIT = 40;
+/** The narrowest a plate is, so a tall picture's credit is never cut: two lines at most. */
+const PLATE_LEAST = 248;
 
-/** A step's picture on the stage, framed as a plate, with its credit on the plate's own ground. */
+/**
+ * A step's picture on the stage, framed as a plate, with who made it and its
+ * standing on the plate's own ground, whole (the full credit is on its plate
+ * in the gallery). A tall, narrow picture stands in the middle of a plate wide
+ * enough for its credit, as a print in its mount.
+ */
 function StagePlate({ picture, area, on }: { picture: EventPicture; area: Area; on: boolean }) {
   const [arrived, setArrived] = useState(false);
   const room: Area = { x0: area.x0, y0: area.y0, x1: area.x1, y1: area.y1 - CREDIT };
   const size = fitPicture(picture.width, picture.height, room);
-  const left = (area.x0 + area.x1) / 2 - size.w / 2 - 6;
+  const width = Math.max(size.w + 12, Math.min(PLATE_LEAST, area.x1 - area.x0));
+  const left = (area.x0 + area.x1) / 2 - width / 2;
   const top = Math.max(area.y0, (area.y0 + area.y1) / 2 - (size.h + CREDIT) / 2);
   return (
     <figure
       aria-hidden={on ? undefined : true}
       data-journey-plate=""
-      style={{ left, top, width: size.w + 12 }}
+      style={{ left, top, width }}
       className={cn(
         "absolute m-0 rounded-[14px] bg-night p-1.5 shadow-[0_18px_44px_-16px_rgb(0_0_0/0.6)] ring-1 ring-paper/12",
         "motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
         on ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
-      <span className="relative block overflow-hidden rounded-[9px] bg-night-soft" style={{ width: size.w, height: size.h }}>
+      <span className="relative mx-auto block overflow-hidden rounded-[9px] bg-night-soft" style={{ width: size.w, height: size.h }}>
         {picture.preview ? (
           // eslint-disable-next-line @next/next/no-img-element -- a data address, 24px wide.
           <img aria-hidden alt="" src={picture.preview} className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg" />
@@ -427,8 +439,8 @@ function StagePlate({ picture, area, on }: { picture: EventPicture; area: Area; 
           />
         </picture>
       </span>
-      <figcaption lang="en" dir="ltr" className="line-clamp-2 px-1 pb-0.5 pt-1.5 font-sans text-[11px] leading-snug text-paper/65">
-        {picture.credit}
+      <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-[11px] leading-snug text-paper/65">
+        {creditByline(picture.credit)}
       </figcaption>
     </figure>
   );

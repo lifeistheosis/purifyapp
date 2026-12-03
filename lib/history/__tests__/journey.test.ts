@@ -17,7 +17,9 @@ import {
   type Box,
   type View,
 } from "@/lib/history/journeyCamera";
+import { HISTORY_EVENTS } from "@/lib/history/events";
 import { loadEventBody } from "@/lib/history/load";
+import { creditByline, creditLine } from "@/lib/history/media";
 
 // The Step by step as a journey (2.0, the website first;
 // docs/plans/v2.0/history-journey.md). His word, 2026-12-02: "while they
@@ -188,9 +190,29 @@ describe("the stage", () => {
   });
 
 
-  it("names a place only for the step that names it, and the city in its corner", () => {
-    expect(stageCode).toContain('lit.has(p.id) ? "opacity-100" : "opacity-0"');
+  it("names a place only for the step that names it, marks it only then, and titles the city in its corner", () => {
+    // The names, and the points: a mark with no name beside it says nothing.
+    expect(stageCode.match(/lit\.has\(p\.id\) \? "opacity-100" : "opacity-0"/g)).toHaveLength(2);
+    expect(stageCode).not.toMatch(/fill-paper\/45/);
     expect(stageCode).toContain("{journey.title}");
+  });
+
+  it("prints a picture's maker and standing whole under it, on a plate wide enough to hold them", () => {
+    expect(stageCode).toContain("{creditByline(picture.credit)}");
+    expect(stageCode).not.toMatch(/line-clamp-\d[^"]*text-\[11px\]/);
+    expect(stageCode).toMatch(/const PLATE_LEAST = \d+;/);
+    // The byline is the credit's own artist and licence, for every picture of every event.
+    let pictures = 0;
+    for (const e of HISTORY_EVENTS) {
+      const m = e.media as unknown as ({ work: string; artist: string; license: string; gallery?: { work: string; artist: string; license: string }[] } | undefined);
+      if (!m) continue;
+      for (const p of [m, ...(m.gallery ?? [])]) {
+        if (!p.work || !p.artist || !p.license) continue;
+        pictures += 1;
+        expect(creditByline(creditLine(p)), `${e.slug}: ${p.work}`).toBe(`${p.artist} · ${p.license}`);
+      }
+    }
+    expect(pictures).toBeGreaterThan(50);
   });
 
   it("gives the click in the hand at each step, at its own reading place", () => {
