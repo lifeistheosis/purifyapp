@@ -9,7 +9,7 @@ One page: every piece of 2.0, where it stands, whose it is and what it costs. Th
 His yes to every recommendation on the Priorities page (https://claude.ai/artifact/E5MRdzHqqMbuWfWi5792g1, updated the same evening):
 
 - **The scope is frozen**, with the cut line below as recommended: in, A, B, C and D4; to 2.1, D1, D2, D3 and D5; D6 his. **The dates stand:** faults fixed by Dec 5, the test build Dec 8, the stores Dec 11, live about Dec 15. New asks after this day go to the website as they are done, silently, and reach the apps with 2.1; a fault still goes into 2.0.
-- **The week's close (C1):** built for 2.0, from mock-up 14.
+- **The week's close (C1):** built for 2.0, from mock-up 14. **Built 2026-12-03** (`d6588f5d`), dark behind the day's frame until C3 lights it; three differences from the plan wait on his word (`docs/plans/onboarding-2.0.md`, "The close, built").
 - **The commentary, short first (C15):** ships marked "waiting for a priest's review", the summaries staying marked until a priest has read them.
 - **The plans page:** ships as it is; the table that compares the plans line by line is 2.1.
 - **Silver Night art:** 2.1, when every picture is there.
@@ -48,7 +48,7 @@ His rule: a release ships finished, and a fault never waits for a point release.
 
 ## C. To build for 2.0 (recommended in)
 
-1. **Onboarding section 5, after day seven:** 5.1 the week's close and 5.2 its next step by road (being drawn now), then 5.3 "I went". About $28 to $47. In because 2.0 lights "Done for today": without a close, a kept week ends on a bare line. The plan: `docs/plans/onboarding-2.0.md`, "Section 5, after day seven: the plan".
+1. **Onboarding section 5, after day seven:** 5.1 the week's close and 5.2 its next step by road (**built 2026-12-03**, `d6588f5d`, dark until C3 lights the frame; test `lib/onboarding/__tests__/weekClose.test.ts`), then 5.3 "I went", to be drawn for his yes. About $28 to $47. In because 2.0 lights "Done for today": without a close, a kept week ends on a bare line. The plan: `docs/plans/onboarding-2.0.md`, "Section 5, after day seven: the plan".
 2. **"Studio Audio" on Purify Pro** (`lib/premium/plans.ts:217`), a perk promised as coming while Heart is the only voice: keep or remove, his word. The gate fails a line that promises what is not true. Removing it: about $2.
 3. **Lighting "Done for today":** the privacy page's sentence saying "kept" (his read, `docs/plans/reader-map.md`, section 12), and lit for every reader or as a tested fork (his word).
 4. **New store pictures** from the 2.0 export: the 1.9 set shows old screens. The variants he kept for 2.0 (2026-11-12) only if he wants them. About $10 to $20.

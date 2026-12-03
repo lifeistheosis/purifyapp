@@ -991,3 +991,23 @@ At his "organize everything and start working on v2 0". Drawn from the app's own
 - **The finish:** 1.4 s on the house curve: a soft light of the palette's silver comes down into the card from its top, brightens and settles to half; the sentence comes up, then tomorrow's step. Reduced motion shows the end.
 - **Two changes from the plan, for his word:** no button (a kept day has none; tomorrow the card offers the step with its own Begin), and no marks for the seven days ("Day 7 of 7" says it; marks would read as a count, and each thing is said once).
 - **Waiting for his yes or no,** and his answers on 5.4 and the Plus card's day. On a yes the build is next (about $10 to $20).
+
+### The close, built (2026-12-03)
+
+At his yes of 2026-12-02 ("rec yes to all and just continue", then "do all recc on 2.0 priorities also": the week's close built for 2.0, from mock-up 14). Commit `d6588f5d`. Dark behind the day's frame (`DAY_FRAME_LIVE`): a reader without the frame meets nothing new.
+
+- **The close (5.1):** when the seventh day is kept by the reader's own Done, the week is written closed (`weekClosed`, `lib/onboarding/keepDay.ts`) and the kept card becomes the close (`CloseCard`, `components/onboarding/FirstStepsNudge.tsx`): "Day 7 of 7, kept", then "Your first week is kept." (`onboard.week.close`, in all 21 languages), then "Tomorrow:" and the next step by its page's own name. Nothing to tap, as mock-up 14 drew it.
+- **The finish:** the first time Today shows the close after the app opens, a soft light of the palette's own comes down into the card from its top, brightens and settles to half (1.4 s); the sentence comes up from 0.28 s, then tomorrow's step from 0.49 s (0.77 s each), all on the house curve (`app/globals.css`, `week-close-*`). A pool of light, never rays, and nothing pops or settles back. With the app's motion reduced the card stands as it ends; back on Today in the same opening it stands still.
+- **The next step (5.2):** from the next day the reader opens Purify, the card offers it, called "Your next step", with its own Begin and close: after Find a parish, Your first Liturgy; after Your first Liturgy, Find a parish (`AFTER_THE_WEEK` and `stepAfter`, `lib/onboarding/week.ts`). A day away costs nothing: it waits. Once opened or closed it is behind the reader (`afterMet`), and the week's card is gone from Today.
+- **Only a closed week brings it:** a week whose seventh day was opened without the frame, was passed over, or ended before this was built brings nothing after it.
+- **Nothing new leaves the phone or is counted:** the close is kept in the week's own place on the phone (`purify:week`), and the next step is not counted (the rule above, until the privacy page says so).
+
+**Three differences from the plan, for his word:**
+
+1. **The chosen Sunday is not the next step.** The plan gave the Christian, seeker, newcomer and Protestant (Bible) roads the Sunday they chose, when the guide holds one, with the close and the reminder as one card that day; otherwise Find a parish. Built: Find a parish for all four. A Sunday already chosen stays where it stands, on Today's Liturgy reminder, so it is still said once; joining the two cards changes the reminder too and was never drawn. Recommended: leave it so for 2.0.
+2. **The next step is taken when it is opened, not kept by its page's end.** The day's frame keeps the seven days by their place in the week, and the step after the week has no place there, so it is taken when it is opened, as every day was before the frame. Keeping it by Done is a small change if he wants it.
+3. **The practicing road has no next step yet.** Its next step was to be the first day of 5.4, and (a) or (b) for 5.4 is his. Until then its close says the week is kept, with no "Tomorrow", and the day after has no card.
+
+**Checks:** `lib/onboarding/__tests__/weekClose.test.ts`, 12 tests, all 12 failing on the code before `d6588f5d`; the full unit suite green (1,354 files, 16,243 tests, 7 skipped), typecheck 0, lint 0. Stills on the native export of `d6588f5d` at 390 by 844, a Catholic road's reader with Testers mode on (`docs/plans/reader-map/close-built-stills.mjs`): `img/close-built.jpg` (the close at rest), `img/close-built-ar.jpg` (in Arabic, mirrored), `img/close-built-next.jpg` (the next day), `img/close-built-motion.jpg` (the finish held at 0.2, 0.6 and 1.4 s). Every still passed `checkMock`.
+
+**Still to come in section 5:** 5.3 "I went", drawn first for his yes; 5.4 waits on his (a) or (b); the Plus card's day (5.5) is his. The close reaches readers only when "Done for today" is lit (2.0 scope C3: the privacy page's sentence, and lit for every reader or as a tested fork, both his).
