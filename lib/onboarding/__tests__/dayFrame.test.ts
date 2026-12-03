@@ -133,8 +133,12 @@ describe("which steps the frame serves", () => {
 describe("the frame", () => {
   const frame = flat("components/onboarding/DayFrame.tsx");
 
-  it("is off for readers: it ships with 2.0, as one part of the new first week", () => {
-    expect(DAY_FRAME_LIVE).toBe(false);
+  it("is on for every reader from 2.0 (his word, 2026-12-03: \"Everyone\"), and only with the privacy page saying a day is finished", () => {
+    expect(DAY_FRAME_LIVE).toBe(true);
+    // A kept day is counted ("kept", lib/analytics/moreCounting.ts), so the page says it first, in both languages.
+    const page = flat("components/legal/PrivacyText.tsx");
+    expect(page).toContain("whether it was opened, closed or finished with &ldquo;Done for today&rdquo;, never which step.");
+    expect(page).toContain("ob er geöffnet, geschlossen oder mit &bdquo;Fertig für heute&ldquo; beendet wurde, nie welcher Schritt.");
   });
 
   it("is mounted by each kind of page it serves, once, at the end of the page's own column", () => {

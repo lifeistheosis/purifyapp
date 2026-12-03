@@ -38,7 +38,10 @@ describe("the switch", () => {
   const german = page.slice(page.indexOf("function PrivacyDe()"));
   const english = page.slice(0, page.indexOf("function PrivacyDe()"));
   const onPage = (text: string, sentence: string) =>
-    text.includes(sentence) || text.includes(sentence.replace(/'/g, "&rsquo;").replace(/"([^"]*)"/g, "&ldquo;$1&rdquo;"));
+    text.includes(sentence) ||
+    text.includes(sentence.replace(/'/g, "&rsquo;").replace(/"([^"]*)"/g, "&ldquo;$1&rdquo;")) ||
+    // The German page writes its quotation marks as entities: „…“ as &bdquo;…&ldquo;.
+    text.includes(sentence.replace(/„/g, "&bdquo;").replace(/“/g, "&ldquo;"));
 
   it("is on only while every count's sentence is on the privacy page, in English and in German", () => {
     const missing = PRIVACY_SENTENCES.filter((s) => !onPage(english, s.en) || !onPage(german, s.de)).map((s) => s.what);

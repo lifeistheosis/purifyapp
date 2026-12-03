@@ -272,7 +272,7 @@ They await his yes or no. With mock-ups 2 to 4 and the numbers drawing, seven dr
 
 1. **"Your first Liturgy" stays in every week that has it.** A reader's picks may move other pages; never it, and never the road's door. *The roads' rule: it is where every road leads.*
 2. **The seven drawings: yes, as one thing, "the new first week".** The need asked first, picks that say what they do, the week as the last screen, and days that begin, are kept by Done and end on tomorrow. *His goal: it is the reader's need, heard, shown and followed for seven days.*
-3. **It is built as one fork and tested against today's first week,** on all readers together, the website first. Judged by day one kept; guarded by finishing the questions and coming back in the second week. *A measured answer before a permanent one; an extra question may cost finishes, and only a count can say.*
+3. **Overturned 2026-12-03 by his own word, "Everyone"** (asked whether the new first week goes to half of new readers as a test or to everyone): it is lit for every reader with 2.0, with no fork. What was chosen for him here: **It is built as one fork and tested against today's first week,** on all readers together, the website first. Judged by day one kept; guarded by finishing the questions and coming back in the second week. *A measured answer before a permanent one; an extra question may cost finishes, and only a count can say.*
 4. **Three parts are not a matter of taste and need no test.** The picks' line that promises more than is given changes to a true one. The rough switch from the week's card is mended. The card's Begin is drawn clear of the tab bar. *Every line true; a fault is mended.*
 5. **Numbers begin with what needs nothing new:** by road and by first pick, from the counts that exist. The first pick says nothing of a reader's faith, so it is the first way to cut every number. *Know the reader, with the least asked of them.*
 6. **The five lines about a need go to a priest before they ship.** *The editorial rule.*
@@ -691,7 +691,7 @@ Served: a council (9 days), a saint (5), a moment in history (2). They are named
 **Not done, and what each needs.**
 
 - ~~The four new lines are English in the other nineteen languages.~~ Done the same day, in twenty languages (there are twenty beside English, not nineteen): the section after this one.
-- **The privacy page's sentence about a week's step.** It must say "kept" before the frame is lit; the count's closed list already takes the word, and nothing sends it yet.
+- ~~**The privacy page's sentence about a week's step.**~~ Done 2026-12-03 at his yes ("Yes, use it"): "...whether it was opened, closed or finished with \"Done for today\", never which step", in English and German, in the change that lit the frame. Before: it must say "kept" before the frame is lit; the count's closed list already takes the word, and nothing sends it yet.
 - **A finish is a moment of its own** (his note of 22 November). This is the first finish of the first week. It moves in the house's motion today; its own animation is still to be drawn with him.
 - **Seen at the end of the 1054 page.** Its own "Related in Purify" links to two studies, on the filioque and the papacy, that the week leaves out on purpose until they pass the clergy's reading (`lib/onboarding/week.ts`, `ROAD_WEEKS`). A reader on that day ends it beside those links. Nothing was changed: it is his and the clergy queue's.
 
@@ -980,8 +980,8 @@ Section 5 with (b): about $40 to $65 in all, one piece at a time, each at his ye
 
 1. Yes or no to this order, beginning with the drawing of 5.1 and 5.2.
 2. ~~(a) or (b) for 5.4.~~ Chosen: (b), the Church's own day, in 2.0 (his yes to every recommendation, 2026-12-02; `docs/plans/v2.0/SCOPE.md`, D4).
-3. The Plus card a day after the close: yes or no, and whether it waits for its test's end.
-4. Once drawn: the close's one line and "I went"'s three.
+3. The Plus card a day after the close: yes or no, and whether it waits for its test's end. **Answered 2026-12-03: "When the test ends"** (plus-introduced, 2027-02-09, or sooner if it settles).
+4. Once drawn: the close's one line and "I went"'s three. **Answered:** the close at his word of 2026-12-03 ("Keep"); "I went" and its four lines, "Yes, build it", the same day.
 
 ### Mock-up 14: the week's close, drawn (2026-11-27)
 
@@ -1012,7 +1012,7 @@ At his yes of 2026-12-02 ("rec yes to all and just continue", then "do all recc 
 
 **His answer, 2026-12-03:** keep the three differences as built, and draw 5.3 next for 2.0 ("Keep, and draw 5.3 next").
 
-**Still to come in section 5:** 5.3 "I went", drawn first for his yes (mock-up 15, below); 5.4 is (b), the Church's own day, in 2.0 at his yes of 2026-12-02 (SCOPE D4), drawn next as mock-up 16; the Plus card's day (5.5) is his. The close reaches readers only when "Done for today" is lit (2.0 scope C3: the privacy page's sentence, and lit for every reader or as a tested fork, both his).
+**Still to come in section 5:** 5.3 "I went", built at his yes of 2026-12-03 (mock-up 15, below); 5.4 is (b), the Church's own day, in 2.0 at his yes of 2026-12-02 (SCOPE D4), drawn next as mock-up 16; the Plus card's day (5.5) waits for its test's end (his word, 2026-12-03). **"Done for today" is lit for every reader from 2.0** (his words of 2026-12-03 to scope C3: the privacy page's sentence, "Yes, use it", and "Everyone"), so the close reaches every reader who keeps the seventh day.
 
 ### Mock-up 15: "I went", drawn (2026-12-03)
 
@@ -1025,4 +1025,4 @@ At his "Keep, and draw 5.3 next" (2026-12-03). Drawn from the app's own Today on
 - **Kept** in the guide's own place on the phone (`purify:firstLiturgy`), never sent, and not counted until the privacy page says so.
 - **Words for his yes:** four new, not three: "Did you go?", "I went", "Not yet" and "You went."; the rest are the guide's own, in all 21 languages today.
 - **One difference from the plan:** the finish names the guide's own Coming back as the next step, not 5.4: the Church's own day (5.4 (b), chosen 2026-12-02) begins the day after, so this finish needs nothing from it.
-- **Waiting for his yes or no.** On a yes, the build: the plan's new fields, the card's three states in both looks, the four lines in twenty more languages, and a test that fails on today's code.
+- **His yes, 2026-12-03: "Yes, build it"**, with the four lines. The build: the plan's new fields, the card's three states in both looks, the four lines in twenty more languages, and a test that fails on today's code.

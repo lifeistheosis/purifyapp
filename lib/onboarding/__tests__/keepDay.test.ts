@@ -102,12 +102,13 @@ describe("keeping a day whose act ends on another page", () => {
     expect(counted).toEqual([]);
   });
 
-  it("keeps nothing for a reader without the frame: their day is taken when it is opened, as before", async () => {
+  it("keeps the day for every reader, in Testers mode or not: the frame is lit for everyone (his word, 2026-12-03: \"Everyone\")", async () => {
     const { keepDayOf } = await import("../keepDay");
     practicing(false);
     store.set(WEEK, JSON.stringify({ at: 1, day: "2026-12-05", passed: 0 }));
-    expect(keepDayOf("readings", at("2026-12-06"))).toBe(false);
-    expect(JSON.parse(store.get(WEEK)!)).toEqual({ at: 1, day: "2026-12-05", passed: 0 });
+    expect(keepDayOf("readings", at("2026-12-06"))).toBe(true);
+    expect(JSON.parse(store.get(WEEK)!)).toEqual({ at: 2, day: "2026-12-06", passed: 0 });
+    expect(counted).toEqual([[2, "kept"]]);
   });
 
   it("keeps nothing for a reader with no road, or who never came through the questions", async () => {
