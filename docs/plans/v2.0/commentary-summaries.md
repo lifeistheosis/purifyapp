@@ -32,9 +32,9 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Titus | 9 | 8 | 1 | 0 | 0 | 2026-12-03 |
 | Philemon | 3 | 3 | 0 | 0 | 0 | 2026-12-03 |
 | Hebrews | 46 | 42 | 4 | 0 | 0 | 2026-12-03 |
-| 1 John | 10 | 0 | 0 | 0 | 10 |  |
+| 1 John | 10 | 10 | 0 | 0 | 0 | 2026-12-03 |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1229** | **81** | **1** | **15** | |
+| **All** | **1326** | **1239** | **81** | **1** | **5** | |
 
 ## The notes skipped, and why
 
