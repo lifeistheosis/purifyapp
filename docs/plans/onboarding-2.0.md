@@ -1010,4 +1010,6 @@ At his yes of 2026-12-02 ("rec yes to all and just continue", then "do all recc 
 
 **Checks:** `lib/onboarding/__tests__/weekClose.test.ts`, 12 tests, all 12 failing on the code before `d6588f5d`; the full unit suite green (1,354 files, 16,243 tests, 7 skipped), typecheck 0, lint 0. Stills on the native export of `d6588f5d` at 390 by 844, a Catholic road's reader with Testers mode on (`docs/plans/reader-map/close-built-stills.mjs`): `img/close-built.jpg` (the close at rest), `img/close-built-ar.jpg` (in Arabic, mirrored), `img/close-built-next.jpg` (the next day), `img/close-built-motion.jpg` (the finish held at 0.2, 0.6 and 1.4 s). Every still passed `checkMock`.
 
+**His answer, 2026-12-03:** keep the three differences as built, and draw 5.3 next for 2.0 ("Keep, and draw 5.3 next").
+
 **Still to come in section 5:** 5.3 "I went", drawn first for his yes; 5.4 waits on his (a) or (b); the Plus card's day (5.5) is his. The close reaches readers only when "Done for today" is lit (2.0 scope C3: the privacy page's sentence, and lit for every reader or as a tested fork, both his).

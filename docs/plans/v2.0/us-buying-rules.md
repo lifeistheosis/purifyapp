@@ -37,6 +37,10 @@ The question on the Priorities page: may the apps send readers to purifyapp.net 
 2. For 2.1, the iPhone link to the gift and Plus for life: yes or no?
 3. A lawyer reads any link plan before it is built: yes or no?
 
+## His answer, 2026-12-03
+
+"Yes to all three", to the three questions above as recommended: no buying links in the 2.0 apps; for 2.1, one plain iPhone link to the gift and to Plus for life for US readers, with Apple's own purchase of Plus beside it, once the Supreme Court has decided; and a lawyer reads any link plan before it is built. Android: not now.
+
 ## Sources
 
 - Google Play Console Help, "Enrolling in the external content links program for users in the US": https://support.google.com/googleplay/android-developer/answer/16470497 (read 2026-12-03; it cites its update of July 22, 2026).

@@ -53,3 +53,5 @@ On a note (`lib/bible/load.ts`): `digest`, our summary, and `passages`, his line
 - **Tests:** `lib/bible/__tests__/noteBrief.test.ts` (every note with a summary is marked; the mark stays in our files; the cards never read it), `lib/bible/__tests__/commentaryBriefTool.test.ts` (the cutting, the summary's rules, a trial run writes nothing), `lib/admin/__tests__/reviewQueue.test.ts` (the list).
 
 **Not yet written: the summaries themselves.** No note is told briefly yet, so readers meet the notes as before. The writing is the one job left: a chat for that job alone, at his yes, the Gospels' 593 long notes first, then the rest of the 1,326.
+
+**His answer, 2026-12-03: "Yes, all 1,326 in one go".** A second chat (Opus 5.5 at max, his word of 2026-11-29) for that one job: the 1,326 long notes, the Gospels' 593 first, without a stop between, each told with the tool and marked for a priest. It works on the branch and touches only the notes' files and its own record; the website and the apps take the summaries with their next push and batch, each at his word.
