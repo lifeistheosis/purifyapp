@@ -224,6 +224,11 @@ describe("Now Playing's sung words, every line legible", () => {
     expect(CAPTIONS).not.toContain("el.style.opacity = String(waiting.current);");
     expect(at("[data-sung-waiting]")).toMatch(/opacity:\s*var\(--sung-wait, 0\.36\)/);
     expect(at("[data-sung-waiting]")).toMatch(/text-shadow:\s*none/);
+    // A word over its sound has a holder of its own, never a plain word's span: switched while a line is
+    // sung, the plain span kept as its holder carried the clock's paint under the new word's own, and the
+    // line's waiting words stood at the step twice (3.62:1 on a chant's page, 2026-12-03).
+    expect(CAPTIONS).toContain("<span key={`pair-${j}`}>");
+    expect(CAPTIONS).not.toMatch(/<span key=\{j\}>\s*<span ref=\{ref\(j\)\} data-sung-pair>/);
     expect(CAPTIONS).toContain("const o = waiting.current + (1 - waiting.current) * Math.min(1, since / 0.12);");
     // Sung under its English, its words wait at the under line's own step, read where they stand (2.0).
     expect(at('[data-sung-look="player"] [data-sung-under]')).toMatch(/--sung-wait:\s*var\(--sung-under-wait\)/);

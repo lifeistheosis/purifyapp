@@ -64,6 +64,15 @@ const screen = (page) =>
 
 const LIVE = ["agni-parthene/el", "prayer-rope-anthem/ar", "psalm-135/ar", "psalm-135/en", "psalm-135/el", "psalm-135/sr"];
 
+/** The network a walk needs, answered here: the live list, and every recording with the export's bell
+ *  (Agni Parthene and Psalm 135 stream from audio.purifyapp.net, the Prayer Rope Anthem from purifyapp.net,
+ *  which the anthem's first run of 2026-12-03 left unanswered, so it never played). */
+async function answer(ctx) {
+  await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
+  await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+  await ctx.route("https://purifyapp.net/audio/chants/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", headers: { "Access-Control-Allow-Origin": "*" }, body: bell }));
+}
+
 /** Up into the player from another page, on Words. */
 async function openWords(page) {
   await page.locator("[data-tab-bar] a").nth(3).tap();
@@ -126,8 +135,7 @@ for (const locale of LOCALES) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
-    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
-    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await answer(ctx);
     await go(page, "/chants/agni-parthene/", { timeout: 60000 });
     await sleep(1500);
     await playFromDock(page);
@@ -179,8 +187,7 @@ const light = (page, root) =>
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
-    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
-    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await answer(ctx);
     await go(page, "/chants/agni-parthene/", { timeout: 60000 });
     await sleep(1500);
     await playFromDock(page);
@@ -191,6 +198,8 @@ const light = (page, root) =>
     await sleep(1200);
     const now = await light(page, '[data-sung-look="page"]');
     check(now.lit && now.back && now.pairs > 0, `a line lit, the rest stepped back, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);
+    const twice = await page.evaluate(() => document.querySelectorAll('[data-sung-look="page"] [data-sung-waiting] [data-sung-waiting], [data-sung-look="page"] [data-sung-waiting] [style*="opacity"]').length);
+    check(twice === 0, "switched to Both while a line was sung, no word waits twice (the plain word's paint left behind)", `${twice} words wait inside a word already waiting`);
     const ok = printMockCheck(await checkMock(page, '[data-sung-look="page"]', WORN), "the chant's page, Both, a line sung (390, en)");
     if (!ok) faults += 1;
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "page-words-both-en.png") });
@@ -211,8 +220,7 @@ const light = (page, root) =>
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
-    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
-    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await answer(ctx);
     await go(page, "/chants/prayer-rope-anthem/", { timeout: 60000 });
     await sleep(1500);
     await playFromDock(page);
@@ -238,8 +246,7 @@ const light = (page, root) =>
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
-    await ctx.route("https://purifyapp.net/audio/chants/live.json", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ v: 1, live: LIVE, pulled: [] }) }));
-    await ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", body: bell }));
+    await answer(ctx);
     await go(page, "/chants/psalm-135/", { timeout: 60000 });
     await sleep(1500);
     await playFromDock(page);
