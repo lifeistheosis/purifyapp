@@ -8,7 +8,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 
 | Book | Long notes | Told | Skipped | Left | Day written |
 | --- | --- | --- | --- | --- | --- |
-| Matthew | 173 | 60 | 6 | 107 | 2026-12-03 |
+| Matthew | 173 | 85 | 6 | 82 | 2026-12-03 |
 | Mark | 8 | 0 | 0 | 8 |  |
 | Luke | 140 | 0 | 0 | 140 |  |
 | John | 272 | 0 | 0 | 272 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **60** | **6** | **1260** | |
+| **All** | **1326** | **85** | **6** | **1235** | |
 
 ## The notes skipped, and why
 
