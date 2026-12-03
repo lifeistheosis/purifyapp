@@ -31,10 +31,10 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 2 Timothy | 11 | 10 | 1 | 0 | 0 | 2026-12-03 |
 | Titus | 9 | 8 | 1 | 0 | 0 | 2026-12-03 |
 | Philemon | 3 | 3 | 0 | 0 | 0 | 2026-12-03 |
-| Hebrews | 46 | 0 | 0 | 0 | 46 |  |
+| Hebrews | 46 | 25 | 2 | 0 | 19 | 2026-12-03 |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1187** | **77** | **1** | **61** | |
+| **All** | **1326** | **1212** | **79** | **1** | **34** | |
 
 ## The notes skipped, and why
 
@@ -117,6 +117,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 1 Timothy 5:2 [0], St John Chrysostom, Homilies on 1 Timothy, Homily 16. Not about the verse it is filed under: its words are on 1 Timothy 6:2 (And they that have believing masters, let them not despise them, because they are brethren) and on 5:21-24 (sins going before to judgment), not on 5:2 (The elder women as mothers; the younger as sisters, with all purity).
 - 2 Timothy 3:8 [1], St John Chrysostom, Homilies on 2 Timothy, Homily 9. Not about the verse it is filed under: its words are on 2 Timothy 4:8 (Henceforth there is laid up for me a crown of righteousness ... and not to me only, but unto all them also that love his appearing), not on 3:8 (Now as Jannes and Jambres withstood Moses, so do these also resist the truth).
 - Titus 2:6 [1], St John Chrysostom, Homilies on Titus, Homily 5. Not about the verse it is filed under: its words are on Titus 3:6-7 (Which he shed on us abundantly through Jesus Christ our Saviour; that being justified by his grace) and on the life of the heathen before Christ, not on 2:6 (Young men likewise exhort to be sober minded).
+- Hebrews 1:2 [0], St John Chrysostom, Homilies on Hebrews, Homily 3. Not about the verse it is filed under: its words are on Hebrews 2:1-4 (we ought to give the more earnest heed ... how shall we escape, if we neglect so great salvation), not on 1:2 (Hath in these last days spoken unto us by his Son).
+- Hebrews 2:6 [0], St John Chrysostom, Homilies on Hebrews, Homily 5. Not about the verse it is filed under: its words are on Hebrews 3:6 (But Christ as a son over his own house ... if we hold fast the confidence and the rejoicing of the hope firm unto the end), not on 2:6 (What is man, that thou art mindful of him?).
 
 ## The notes held back, and why
 
