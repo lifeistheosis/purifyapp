@@ -334,8 +334,35 @@ async function still(page, name, label, { fullPage = false, selector = "body" } 
   const result = await checkMock(page, selector, { pixels: true });
   const passed = printMockCheck(result, label);
   ok = passed && ok;
+  // A whole-page photo draws a fixed bar where the first screen ends, which put the tab bar across the
+  // middle of the page. On a phone it stands at the foot of the screen, so for the photo it stands at the
+  // foot of the page, and goes back after.
+  const moved = fullPage && (await barToFoot(page));
   await page.screenshot({ path: path.join(IMG, `${name}.jpg`), type: "jpeg", quality: 88, fullPage });
+  if (moved) await page.evaluate(() => {
+    const bar = document.querySelector("nav[data-tab-bar]");
+    bar.setAttribute("style", bar.dataset.mockStyle);
+    delete bar.dataset.mockStyle;
+  });
   console.log(`  ${passed ? "kept" : "KEPT, BUT FAILED"} img/${name}.jpg`);
+}
+
+/** Sets the tab bar at the foot of the whole page, for a whole-page photo. */
+function barToFoot(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector("nav[data-tab-bar]");
+    if (!bar || getComputedStyle(bar).display === "none") return false;
+    bar.dataset.mockStyle = bar.getAttribute("style") ?? "";
+    const height = bar.getBoundingClientRect().height;
+    const foot = document.documentElement.scrollHeight;
+    bar.style.position = "absolute";
+    bar.style.bottom = "auto";
+    bar.style.top = "0px";
+    // An absolute bar is placed from its nearest positioned parent: see where 0 lands, then move it down.
+    const zero = bar.getBoundingClientRect().top + window.scrollY;
+    bar.style.top = `${foot - height - zero}px`;
+    return true;
+  });
 }
 
 /** The rows of one reader, in one language, from the app's own screens. */

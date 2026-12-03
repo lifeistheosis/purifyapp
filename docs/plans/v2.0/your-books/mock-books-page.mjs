@@ -54,6 +54,7 @@ const READING = EN["nav.reading"];
 const PLUS_GENERAL = EN["plus.general.body"];
 const PLUS_ACTIVE = EN["plus.active.body"];
 const ALSO = EN["reading.row.alsoInLibrary"];
+const LEFT_OFF = EN["prayers.today.whereYouLeftOff"];
 
 const body = `<main class="k-page">
   <header class="k-title k-rise">
@@ -104,7 +105,7 @@ const body = `<main class="k-page">
     <h2>Why it is drawn this way</h2>
     ${table(["The choice", "Why, and what it does for the reader"], [
       ["The name: Your books, not Your library", `Plus already promises "${PLUS_GENERAL}" and "${PLUS_ACTIVE}" These places are kept on the phone only, so a free page called Your library would make Plus's own words untrue. Library is also the app's word for everything in it ("${ALSO}"). Your books says what it holds.`],
-      ["One place, each thing once", `Reading's ${CONTINUE} row stays as it is; the page is where its ${SEE_ALL} leads. A finished book leaves ${CONTINUE} and stands under ${FINISHED}, so no book shows twice.`],
+      ["One place, each thing once", `Reading's ${CONTINUE} row stays as it is; the page is where its ${SEE_ALL} leads. A finished book leaves ${CONTINUE} and stands under ${FINISHED}, so no book shows twice. On You, the card "${LEFT_OFF}" keeps only the book read last, beside the last chapter, prayer and plan; the new row is a door with no book on it, so nothing stands twice there either.`],
       ["Every book begun, not only the last ten", "The row in Reading shows the ten read last. The page shows every book whose place the phone keeps (the 60 read last), so a book put down weeks ago is still one tap away."],
       ["The app's own rows", "Each book is the row a saint's Writings already draws (its cover and title), with the saint's name under it and, for a book begun, the line and thin bar its card wears in Reading. No new parts, no pills, no boxes."],
       ["Opens where it was left", "The place is the paragraph the app already keeps as you read. Nothing new is stored."],
