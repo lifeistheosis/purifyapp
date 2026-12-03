@@ -1600,10 +1600,21 @@ function PostCardInner({
     if (!focusNonce || cardStep.current === focusNonce) return;
     const id = window.setTimeout(() => {
       cardStep.current = focusNonce;
-      setOpen(true);
+      // The thread opens in the house's motion, as a tap on its replies opens
+      // it. Opened at once, it pushed the feed under the card 28px down in one
+      // frame, a moment after John 1's link had set the two in place (2.0,
+      // SCOPE B5). The card is brought into view once that move has ended: a
+      // scroll under a moving picture would carry the page from under it.
+      movePage(
+        () => {
+          setOpen(true);
+          if (!repliesLoaded) setRepliesState("loading");
+        },
+        { grows: [cardRef.current] },
+      );
       if (!repliesLoaded) void loadReplies();
       setLit("post");
-      cardRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+      void afterMoves().then(() => cardRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() }));
     }, 0);
     return () => window.clearTimeout(id);
   }, [focusNonce, repliesLoaded, loadReplies]);

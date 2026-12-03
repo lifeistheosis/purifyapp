@@ -57,4 +57,16 @@ describe("a link to one post", () => {
     // A post already among the feed's own rows waits for nothing.
     expect(client).toMatch(/if \(feedIdsRef\.current\.has\(postId\)\) \{\s*setLinked\(null\);\s*settled\.current = postId;\s*setLinkWait\(null\);\s*return;/);
   });
+
+  it("opens the post's thread in the house's motion, then brings the card into view", () => {
+    // Opened at once a moment after the post came, the thread pushed the feed 28px down in one
+    // frame (the motion walk on the export, three runs, 2026-12-03).
+    const start = client.indexOf("if (!focusNonce || cardStep.current === focusNonce) return;");
+    expect(start).toBeGreaterThan(0);
+    const effect = client.slice(start, client.indexOf("}, [focusNonce, repliesLoaded, loadReplies]);", start));
+    expect(effect).toMatch(/movePage\(\s*\(\) => \{\s*setOpen\(true\);\s*if \(!repliesLoaded\) setRepliesState\("loading"\);\s*\},\s*\{ grows: \[cardRef\.current\] \},?\s*\);/);
+    expect(effect).not.toMatch(/cardStep\.current = focusNonce;\s*setOpen\(true\);/);
+    // The scroll waits for the move: under a moving picture it would carry the page from under it.
+    expect(effect).toMatch(/afterMoves\(\)\.then\(\(\) => cardRef\.current\?\.scrollIntoView\(/);
+  });
 });
