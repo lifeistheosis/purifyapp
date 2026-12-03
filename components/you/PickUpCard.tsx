@@ -46,7 +46,7 @@ import { nextDay, usePlans } from "@/lib/plans/progress";
 import { useRecentPrayers } from "@/lib/prayers/storage";
 import { useReadingHistory } from "@/lib/reading/history";
 import { useReadToItsEnd } from "@/lib/reading/finished";
-import { useReadingProgress } from "@/lib/reading/progress";
+import { shareRead, useReadingProgress } from "@/lib/reading/progress";
 import { saintNameOf } from "@/lib/saved/passages";
 import { cameBack } from "@/lib/ui/scrollReset";
 import { coverOf, type CoverSubject } from "@/lib/you/covers";
@@ -137,9 +137,11 @@ export function usePickUp(): PickUpRow[] {
         href: e.href,
         title: e.label,
         detail: e.saintSlug ? saintNameOf(e.saintSlug) : undefined,
-        // The chapter by the work's own name (r3-29 A); a reading kept before it by its place.
-        note: p?.pill ? sayPill(p.pill) : p && p.of > 1 ? t("saints.sectionOf", { n: p.i + 1, total: p.of }) : t("reading.continue"),
-        far: p && p.of > 1 ? howFar(p.i + 1, p.of) : null,
+        // The chapter by the work's own name (r3-29 A); a reading kept before it by its place. A
+        // one-section work's one chapter is its title, said just above: Continue reading instead.
+        note: p && p.of > 1 ? (p.pill ? sayPill(p.pill) : t("saints.sectionOf", { n: p.i + 1, total: p.of })) : t("reading.continue"),
+        // How far the reader is, by the paragraph (lib/reading/progress.ts, shareRead).
+        far: shareRead(p) ?? null,
         cover: e.saintSlug ? { kind: "saint", slug: e.saintSlug } : null,
       });
       break;

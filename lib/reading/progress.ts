@@ -14,7 +14,7 @@ import type { SectionHead } from "@/lib/saints/parts";
  * says it, and whether it was read past its last words.
  *
  * Storage, per device, like the reading history (lib/reading/history.ts):
- *   purify:reading-progress = { "<saint>/<work>": { n, i, of, at, done?, pill? } }
+ *   purify:reading-progress = { "<saint>/<work>": { n, i, of, at, f?, done?, pill? } }
  * No expiry: a book half read in March is still half read in May. The
  * oldest are let go past CAP.
  */
@@ -28,6 +28,13 @@ export type Progress = {
   of: number;
   /** Date.now() of the reading. */
   at: number;
+  /**
+   * How far through the whole work, 0 to 1, by the paragraph at the reading
+   * line (2.0): 1 once read past its last words. The Continue row's bar. None
+   * for a reading kept before it, whose bar counts the sections reached, which
+   * a one-section work fills at its first scroll (the review of 2026-12-03).
+   */
+  f?: number;
   /**
    * Read past the work's last words (components/saints/useWorkPlace.ts).
    * Until 2.0 it was written for the last section merely reached, which a
@@ -72,15 +79,16 @@ function parse(raw: string | null): Store {
 export function withProgress(
   store: Store,
   key: string,
-  at: { n: number; i: number; of: number; pill?: SectionHead["pill"] },
+  at: { n: number; i: number; of: number; pill?: SectionHead["pill"]; f?: number },
   now: number,
   finished = false,
 ): Store {
   if (!Number.isFinite(at.i) || !Number.isFinite(at.of) || at.of < 1 || at.i < 0) return store;
   const done = finished;
   const prev = store[key];
+  const f = done ? 1 : typeof at.f === "number" && Number.isFinite(at.f) ? Math.round(Math.min(Math.max(at.f, 0), 0.999) * 1000) / 1000 : undefined;
   // A book once finished stays finished when its reader looks back into it.
-  const next: Progress = { n: at.n, i: Math.min(at.i, at.of - 1), of: at.of, at: now, ...(done || prev?.done ? { done: true as const } : {}), ...(at.pill ? { pill: at.pill } : {}) };
+  const next: Progress = { n: at.n, i: Math.min(at.i, at.of - 1), of: at.of, at: now, ...(f !== undefined ? { f } : {}), ...(done || prev?.done ? { done: true as const } : {}), ...(at.pill ? { pill: at.pill } : {}) };
   const entries = Object.entries({ ...store, [key]: next }).sort((a, b) => b[1].at - a[1].at);
   return Object.fromEntries(entries.slice(0, CAP));
 }
@@ -149,7 +157,20 @@ export function readToItsEnd(key: string, p: Progress | undefined, ends: Pick<Re
   return Boolean(p?.done) && !placeKept;
 }
 
-export function recordProgress(key: string, at: { n: number; i: number; of: number; pill?: SectionHead["pill"] }, finished = false) {
+/**
+ * How much of a work its bar fills, 0 to 1: how far the reader is, by the
+ * paragraph (f, from 2.0). For a reading kept before, the sections reached,
+ * and no bar for a one-section work, which that count fills at its first
+ * scroll: the reading room's Continue row drew such a book read a few lines
+ * as read through (the review of 2026-12-03). Pure, for its test.
+ */
+export function shareRead(p: Pick<Progress, "i" | "of" | "f"> | undefined): number | undefined {
+  if (!p || !Number.isFinite(p.of) || p.of < 1) return undefined;
+  if (typeof p.f === "number" && Number.isFinite(p.f)) return Math.min(Math.max(p.f, 0), 1);
+  return p.of > 1 ? Math.min((p.i + 1) / p.of, 1) : undefined;
+}
+
+export function recordProgress(key: string, at: { n: number; i: number; of: number; pill?: SectionHead["pill"]; f?: number }, finished = false) {
   if (typeof window === "undefined") return;
   try {
     const next = withProgress(parse(window.localStorage.getItem(STORAGE_KEY)), key, at, Date.now(), finished);

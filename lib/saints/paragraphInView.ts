@@ -46,6 +46,23 @@ export function paragraphAtReadingPlace(): { sectionN: number; paragraph: number
   return { ...place, past };
 }
 
+/**
+ * How far through its section a paragraph stands, 0 to under 1, by the
+ * paragraphs the page draws for that section (2.0, the reading room's bar): its
+ * last paragraph is not the section read past. Null when the section is not on
+ * the page.
+ */
+export function shareOfSection(sectionN: number, paragraph: number): number | null {
+  if (typeof document === "undefined") return null;
+  let last = 0;
+  for (const row of document.querySelectorAll<HTMLElement>(`[data-place^="${sectionN}:"]`)) {
+    const place = parsePlace(row.getAttribute("data-place"));
+    if (place && place.sectionN === sectionN && place.paragraph > last) last = place.paragraph;
+  }
+  if (last <= 0) return null;
+  return Math.min(Math.max(paragraph, 0), last) / (last + 1);
+}
+
 /** The element a place lands on: the paragraph, else its section's top. */
 export function elementOfPlace(p: { sectionN: number; paragraph: number }): HTMLElement | null {
   if (typeof document === "undefined") return null;

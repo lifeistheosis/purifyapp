@@ -63,13 +63,24 @@ async function aboutSays(page, finger) {
   return words;
 }
 
-/** The titles in Reading's Continue row, or none. */
+/** The addresses in Reading's Continue row, or none. */
 async function continueRow(page) {
+  return (await continueCards(page)).map((c) => c.href);
+}
+
+/** Reading's Continue row: each card's address, its bar's share and the line under it. */
+async function continueCards(page) {
   await go(page, "/reading/", { timeout: 60000 });
   await page.waitForTimeout(2500);
   return page.evaluate(() => {
     const row = document.querySelector('[data-reading-row="continue"]');
-    return row ? [...row.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "") : [];
+    return row
+      ? [...row.querySelectorAll("a")].map((a) => {
+          const bar = a.querySelector("span.rounded-full > span.rounded-full");
+          const lines = [...a.querySelectorAll(":scope > span.block")].map((s) => s.textContent.trim()).filter(Boolean);
+          return { href: a.getAttribute("href") ?? "", bar: bar ? bar.style.width : null, line: lines[lines.length - 1] ?? "" };
+        })
+      : [];
   });
 }
 
@@ -89,8 +100,13 @@ async function continueRow(page) {
     check(little.place !== null && little.progress !== null && !little.progress.done && !little.ended, `read a little: its place is kept, and it is not finished (${JSON.stringify(little.progress)})`, `read a little, the phone keeps ${JSON.stringify(little)}`);
     const about = await aboutSays(page, finger);
     check(about.length > 0 && !about.includes(FINISHED), `About this book does not say "${FINISHED}"`, about ? `About this book says "${FINISHED}" after a few lines` : "About this book did not open");
-    const row = await continueRow(page);
-    check(row.some((h) => h.includes(KEY)), "it stands in Reading's Continue row, to go back to where it stopped", `Reading's Continue row holds ${JSON.stringify(row)}`);
+    const cards = await continueCards(page);
+    const card = cards.find((c) => c.href.includes(KEY));
+    check(Boolean(card), "it stands in Reading's Continue row, to go back to where it stopped", `Reading's Continue row holds ${JSON.stringify(cards)}`);
+    // Its bar is how far it was read, not its one section reached (the old bar stood full), and the line
+    // under its cover is the time left, not its title again.
+    const share = card?.bar ? parseFloat(card.bar) : NaN;
+    check(share > 0 && share < 50 && /min left/.test(card?.line ?? ""), `its bar shows how far it was read (${card?.bar}) and the line under it the time left ("${card?.line}")`, `its card in Continue draws ${JSON.stringify(card)}`);
 
     // To its end: its last words read past.
     await go(page, WORK, { timeout: 60000 });

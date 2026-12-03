@@ -250,7 +250,7 @@ describe("a book's page", () => {
 
   it("records how far the reader is, beside the place it keeps", () => {
     const keeper = code("components/saints/useWorkPlace.ts");
-    expect(keeper).toContain("recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN) })");
+    expect(keeper).toContain("recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN), f: within === null ? undefined : (i + within) / of })");
     expect(keeper).toContain("savePosition(owner, slug, p.sectionN, p.paragraph)");
   });
 });
