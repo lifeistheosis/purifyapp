@@ -30,11 +30,11 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | 1 Timothy | 23 | 21 | 2 | 0 | 0 | 2026-12-03 |
 | 2 Timothy | 11 | 10 | 1 | 0 | 0 | 2026-12-03 |
 | Titus | 9 | 8 | 1 | 0 | 0 | 2026-12-03 |
-| Philemon | 3 | 0 | 0 | 0 | 3 |  |
+| Philemon | 3 | 3 | 0 | 0 | 0 | 2026-12-03 |
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1184** | **77** | **1** | **64** | |
+| **All** | **1326** | **1187** | **77** | **1** | **61** | |
 
 ## The notes skipped, and why
 
