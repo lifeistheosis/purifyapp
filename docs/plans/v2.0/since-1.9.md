@@ -119,6 +119,7 @@ Kept from 2026-11-28 on, at his word that day ("when v2.0 comes out incorporate 
 - 2026-12-02, night, at his "push the small follow-up too": the admin's cards and tables in the SSM board's type (`e632df16`). The way back is `66ede959`. No migration; the admin alone changes (`scripts/apps-compat.mjs`).
 
 - 2026-12-02, night, at his "Yes, push now": History's line of Constantinople's bishops, from Patriarch Bartholomew back to Christ (`4da7dd4a`, `34c91d84`), on the website alone until 2.1. The way back is `48761822`. No migration; the apps' export leaves the page out, and no route the apps call changed (`scripts/apps-compat.mjs`).
+- 2026-12-03, at his "Yes, push now": History's 1453 Step by step as a journey (`fcc91254`, `a99f21e7`), on the website alone; a link to one Community post opens with the post above the feed, in the house's motion (B5, `c1b7d6eb`, `62efcf07`, `96b7cc98`); Testers mode's mark over the foot's highest piece (B9, `d1f864ec`); the first week's close and the step after it, dark behind the onboarding frame (`d6588f5d`); and each commentary summary of ours marked for a priest, with the tool that cuts his lines (`ccf5a76c`), no summary written yet, so every note reads as before. Pushed as `844057eb`. The way back is `545761c3`. No migration; no route the apps call changed in this push, and `scripts/apps-compat.mjs` finds every store build served (streamed files all there, every /api/ address with a route). The web build passed first.
 
 ## For the 2.0 merge
 
