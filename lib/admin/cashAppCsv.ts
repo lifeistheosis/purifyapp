@@ -5,8 +5,11 @@
  * (components/admin/tabs/BeforeLlcTab.tsx) and never sent anywhere: Cash App gives no API for a
  * personal account, and this is his money, not Purify's books.
  *
- * Only what the record needs is kept: money that went out, completed, before the day the LLC was
- * formed. Deposits, money received and everything after that day are dropped as the file is read.
+ * Only what the record needs is kept: money that went out, completed, before the day Purify's own bank
+ * took over. Deposits, money received and everything from that day on are dropped as the file is read.
+ * Until 2026-12-03 the end was the day the LLC was formed; his statements then showed Purify's bills
+ * still paid from his own card for a month after it, until the company's bank was open, and at his
+ * word ("yes for all") the page keeps those too, each marked as after the LLC (`afterTheLlc`).
  *
  * Cash App's columns are found by their names, since guides disagree on the export and it may
  * change: the transaction's id, its date, its type, the amount (the net amount when there is one),
@@ -104,8 +107,11 @@ export function dayOfDate(raw: string): string | null {
 
 const FAILED = /fail|cancel|declin|revers|refund|pending|waiting/i;
 
-/** The money that went out, completed, before `formedOn` (YYYY-MM-DD), from a Cash App CSV file. */
-export function readCashApp(text: string, formedOn: string): ReadResult {
+/**
+ * The money that went out, completed, from a Cash App CSV file: before `until` (YYYY-MM-DD, the day
+ * Purify's own bank took over), or all of it while that day is not set ("").
+ */
+export function readCashApp(text: string, until: string): ReadResult {
   const rows = csvRows(text);
   if (!rows.length) return { ok: false, error: "The file is empty.", columns: [] };
   const head = rows[0].map((h) => h.trim().toLowerCase());
@@ -126,7 +132,7 @@ export function readCashApp(text: string, formedOn: string): ReadResult {
     const date = dayOfDate(get(at.date));
     const cents = centsOf(get(at.amount));
     if (!date || cents === null || cents >= 0) continue;
-    if (date >= formedOn) continue;
+    if (until && date >= until) continue;
     if (FAILED.test(get(at.status))) continue;
     const to = get(at.to);
     const id = get(at.id) || `${date}|${cents}|${to}|${get(at.note)}`;
@@ -149,31 +155,55 @@ export function markAllTo(payments: readonly Payment[], marks: Marks, to: string
   return next;
 }
 
-export function totals(payments: readonly Payment[], marks: Marks): { purifyCents: number; purify: number; open: number } {
+/**
+ * Paid after the LLC was formed, from his own money all the same. The day it was formed counts with
+ * before: the filing fee that formed it is paid that day.
+ */
+export const afterTheLlc = (date: string, formedOn: string): boolean => Boolean(formedOn) && date > formedOn;
+
+export function totals(
+  payments: readonly Payment[],
+  marks: Marks,
+  formedOn = "",
+): { purifyCents: number; purify: number; open: number; beforeCents: number; afterCents: number } {
   let purifyCents = 0;
   let purify = 0;
   let open = 0;
+  let afterCents = 0;
   for (const p of payments) {
     const m = marks[p.id];
     if (m?.state === "purify") {
       purifyCents += p.cents;
       purify += 1;
+      if (afterTheLlc(p.date, formedOn)) afterCents += p.cents;
     } else if (!m) open += 1;
   }
-  return { purifyCents, purify, open };
+  return { purifyCents, purify, open, beforeCents: purifyCents - afterCents, afterCents };
 }
 
 const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 export const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/** The list for his CPA: every payment marked for Purify, oldest first, and the total. */
-export function cpaCsv(payments: readonly Payment[], marks: Marks): string {
+/**
+ * The list for his CPA: every payment marked for Purify, oldest first, each saying whether it came
+ * before the LLC or after it (paid from his own money all the same), and the total; with a total for
+ * each part when there is an after.
+ */
+export function cpaCsv(payments: readonly Payment[], marks: Marks, formedOn = ""): string {
   const mine = payments.filter((p) => marks[p.id]?.state === "purify").sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const lines = [["Date", "Paid to", "Amount (USD)", "What for", "Note", "Cash App note", "Cash App type", "Cash App transaction ID"].join(",")];
+  const when = (p: Payment) => (afterTheLlc(p.date, formedOn) ? "After the LLC, paid personally" : "Before the LLC");
+  const lines = [["Date", "Paid to", "Amount (USD)", "What for", "When", "Note", "Cash App note", "Cash App type", "Cash App transaction ID"].join(",")];
   for (const p of mine) {
     const m = marks[p.id];
-    lines.push([p.date, p.to, (p.cents / 100).toFixed(2), m?.what ?? "", m?.note ?? "", p.note, p.type, p.id].map((v) => cell(String(v))).join(","));
+    lines.push([p.date, p.to, (p.cents / 100).toFixed(2), m?.what ?? "", when(p), m?.note ?? "", p.note, p.type, p.id].map((v) => cell(String(v))).join(","));
   }
-  lines.push(["Total", "", (mine.reduce((n, p) => n + p.cents, 0) / 100).toFixed(2), "", "", "", "", ""].join(","));
+  const total = (label: string, list: readonly Payment[]) =>
+    [label, "", (list.reduce((n, p) => n + p.cents, 0) / 100).toFixed(2), "", "", "", "", "", ""].map((v) => cell(v)).join(",");
+  const after = mine.filter((p) => afterTheLlc(p.date, formedOn));
+  if (after.length) {
+    lines.push(total("Total before the LLC", mine.filter((p) => !afterTheLlc(p.date, formedOn))));
+    lines.push(total("Total after the LLC, paid personally", after));
+  }
+  lines.push(total("Total", mine));
   return `${lines.join("\r\n")}\r\n`;
 }

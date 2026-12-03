@@ -16,8 +16,12 @@ const pay = (id: string, date: string, cents: number, to: string, type: string, 
 
 const SAMPLE: BeforeLlcKept = {
   formedOn: "2025-03-04",
+  ownBankOn: "",
   files: ["cash_app_report.csv"],
   payments: [
+    // After the LLC was formed, from his own card all the same (his "yes for all", 2026-12-03).
+    pay("s11", "2025-04-03", 700, "RENDER.COM", "Cash Card Debit"),
+    pay("s10", "2025-03-21", 2000, "ANTHROPIC", "Cash Card Debit"),
     pay("s1", "2025-03-01", 699, "NAMECHEAP", "Cash Card Debit"),
     pay("s2", "2025-02-27", 9900, "APPLE DEVELOPER", "Cash Card Debit"),
     pay("s3", "2025-02-20", 1499, "CANVA", "Cash Card Debit"),
@@ -29,6 +33,8 @@ const SAMPLE: BeforeLlcKept = {
     pay("s9", "2024-12-03", 700, "RENDER.COM", "Cash Card Debit"),
   ],
   marks: {
+    s11: { state: "purify", what: "Hosting and services" },
+    s10: { state: "purify", what: "Software and tools" },
     s6: { state: "purify", what: "Equipment" },
     s7: { state: "purify", what: "Hosting and services" },
     s5: { state: "not" },

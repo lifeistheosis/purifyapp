@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { centsOf, cpaCsv, csvRows, dayOfDate, markAllTo, mergePayments, readCashApp, totals } from "../cashAppCsv";
+import { afterTheLlc, centsOf, cpaCsv, csvRows, dayOfDate, markAllTo, mergePayments, readCashApp, totals } from "../cashAppCsv";
 
 const FILE = [
   "﻿Transaction ID,Date,Transaction Type,Currency,Amount,Fee,Net Amount,Asset Type,Asset Price,Asset Amount,Status,Notes,Name of sender/receiver,Account",
@@ -19,7 +19,7 @@ const FILE = [
 ].join("\r\n");
 
 describe("reading a Cash App file", () => {
-  it("keeps only money out, completed, before the day the LLC was formed", () => {
+  it("keeps only money out, completed, before the day Purify's own bank took over", () => {
     const res = readCashApp(FILE, "2025-03-04");
     if (!res.ok) throw new Error(res.error);
     expect(res.read).toBe(8);
@@ -27,6 +27,13 @@ describe("reading a Cash App file", () => {
     expect(res.payments.map((p) => p.id).sort()).toEqual(["a1", "a2", "a3", "a6", "a8"]);
     const laptop = res.payments.find((p) => p.id === "a2");
     expect(laptop).toEqual({ id: "a2", date: "2025-02-10", cents: 129900, to: "BEST BUY", type: "Cash Card Debit", note: "laptop, for the app" });
+  });
+
+  it("keeps every payment out, completed, while Purify's bills still come from his card (no such day yet)", () => {
+    // His statements, 2026-12-03: his own card paid Purify's bills for a month after the LLC was formed.
+    const res = readCashApp(FILE, "");
+    if (!res.ok) throw new Error(res.error);
+    expect(res.payments.map((p) => p.id).sort()).toEqual(["a1", "a2", "a3", "a6", "a7", "a8"]);
   });
 
   it("refuses a file with no date or amount, naming only its columns", () => {
@@ -66,15 +73,34 @@ describe("marking, adding up and the CPA's list", () => {
     const marks = markAllTo(payments, {}, "RENDER.COM", { state: "purify", what: "Hosting and services" });
     expect(Object.keys(marks).sort()).toEqual(["a1", "a6", "a8"]);
     const withLaptop = { ...marks, a2: { state: "purify" as const, what: "Equipment" }, a3: { state: "not" as const } };
-    expect(totals(payments, withLaptop)).toEqual({ purifyCents: 700 * 3 + 129900, purify: 4, open: 0 });
+    const all = 700 * 3 + 129900;
+    expect(totals(payments, withLaptop)).toEqual({ purifyCents: all, purify: 4, open: 0, beforeCents: all, afterCents: 0 });
+    // After the LLC was formed on Feb 5: the laptop (Feb 10) and March's Render (Mar 3), his own money all the same.
+    expect(totals(payments, withLaptop, "2025-02-05")).toEqual({ purifyCents: all, purify: 4, open: 0, beforeCents: 1400, afterCents: 700 + 129900 });
+  });
+
+  it("counts the day the LLC was formed with before it: the filing fee that formed it is paid that day", () => {
+    expect(afterTheLlc("2026-10-22", "2026-10-22")).toBe(false);
+    expect(afterTheLlc("2026-10-23", "2026-10-22")).toBe(true);
+    expect(afterTheLlc("2026-10-21", "2026-10-22")).toBe(false);
+    expect(afterTheLlc("2026-10-23", "")).toBe(false);
   });
 
   it("writes the CPA's list oldest first, with the total, and quotes what needs it", () => {
     const marks = { a8: { state: "purify" as const, what: "Hosting and services" }, a2: { state: "purify" as const, what: "Equipment", note: "MacBook" } };
     const csv = cpaCsv(payments, marks).trim().split("\r\n");
-    expect(csv[0]).toBe("Date,Paid to,Amount (USD),What for,Note,Cash App note,Cash App type,Cash App transaction ID");
-    expect(csv[1]).toBe("2025-01-03,RENDER.COM,7.00,Hosting and services,,,Cash Card Debit,a8");
-    expect(csv[2]).toBe('2025-02-10,BEST BUY,1299.00,Equipment,MacBook,"laptop, for the app",Cash Card Debit,a2');
-    expect(csv[3]).toBe("Total,,1306.00,,,,,");
+    expect(csv[0]).toBe("Date,Paid to,Amount (USD),What for,When,Note,Cash App note,Cash App type,Cash App transaction ID");
+    expect(csv[1]).toBe("2025-01-03,RENDER.COM,7.00,Hosting and services,Before the LLC,,,Cash Card Debit,a8");
+    expect(csv[2]).toBe('2025-02-10,BEST BUY,1299.00,Equipment,Before the LLC,MacBook,"laptop, for the app",Cash Card Debit,a2');
+    expect(csv[3]).toBe("Total,,1306.00,,,,,,");
+    expect(csv).toHaveLength(4);
+  });
+
+  it("says which payments came after the LLC, with a total for each part, when some did", () => {
+    const marks = { a8: { state: "purify" as const, what: "Hosting and services" }, a2: { state: "purify" as const, what: "Equipment" } };
+    const csv = cpaCsv(payments, marks, "2025-02-05").trim().split("\r\n");
+    expect(csv[1]).toBe("2025-01-03,RENDER.COM,7.00,Hosting and services,Before the LLC,,,Cash Card Debit,a8");
+    expect(csv[2]).toBe('2025-02-10,BEST BUY,1299.00,Equipment,"After the LLC, paid personally",,"laptop, for the app",Cash Card Debit,a2');
+    expect(csv.slice(3)).toEqual(["Total before the LLC,,7.00,,,,,,", '"Total after the LLC, paid personally",,1299.00,,,,,,', "Total,,1306.00,,,,,,"]);
   });
 });

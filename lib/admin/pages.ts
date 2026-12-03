@@ -148,7 +148,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
             tab: "before-llc",
             label: "Before the LLC",
             title: "Before the LLC",
-            sentence: "What you paid for Purify from your own Cash App before the company was formed. Kept on this device only.",
+            sentence: "What you paid for Purify from your own Cash App before Purify had its own bank. Kept on this device only.",
           },
         ],
       },
