@@ -11,7 +11,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
 | Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 0 | 0 | 272 |  |
+| John | 272 | 49 | 2 | 221 | 2026-12-03 |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
 | Psalms | 76 | 0 | 0 | 76 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **307** | **14** | **1005** | |
+| **All** | **1326** | **356** | **16** | **954** | |
 
 ## The notes skipped, and why
 
@@ -54,6 +54,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Luke 11:5 [1], St Augustine, Sermons on Selected Lessons, Sermon 55 (second part). The second half of the sermon: on the passing of earthly kingdoms, Virgil's flattery of Rome, the idols and the sack of Rome, with nothing on the friend at midnight; the first half is told under Luke 11:5 [0].
 - Luke 24:24 [2] St Augustine, The Harmony of the Gospels, Book 3, Chapter 25. Not about the verse it is filed under: the third part of the chapter, on the close of Mark's Gospel and the Ascension, the appearance by the sea of Tiberias in John, and when the Lord was seen in Galilee as Matthew tells; nothing in it treats the two disciples' report at Luke 24:24.
 - Luke 24:24 [3] St Augustine, The Harmony of the Gospels, Book 3, Chapter 25. Not about the verse it is filed under: the last part of the chapter, on why John counts the appearance by the sea of Tiberias as the third, the ten appearances the Gospels record, the forty days, St Paul's list, and the meaning of Galilee; nothing in it treats Luke 24:24.
+- John 1:4 [0] St John Chrysostom, Homilies on the Gospel of St. John, Homily 21. Not about the verse it is filed under: the homily is on John 2:4 (Woman, what have I to do with thee, at the wedding in Cana), and stands under John 1:4 (In Him was life).
+- John 2:4 [1] St John Chrysostom, Homilies on the Gospel of St. John, Homily 24. Not about the verse it is filed under: the homily is on John 3:4 (Nicodemus asking how a man can be born when he is old), and stands under John 2:4 (Woman, what have I to do with thee).
 
 ## How a summary was written
 
