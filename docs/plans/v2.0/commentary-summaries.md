@@ -10,7 +10,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | --- | --- | --- | --- | --- | --- |
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
-| Luke | 140 | 101 | 3 | 36 | 2026-12-03 |
+| Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
 | John | 272 | 0 | 0 | 272 |  |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **273** | **12** | **1041** | |
+| **All** | **1326** | **307** | **14** | **1005** | |
 
 ## The notes skipped, and why
 
@@ -52,6 +52,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Luke 2:22 [13], St Hippolytus of Rome, On Luke (fragments). Not about the verse it is filed under: a fragment on Luke 23 (the Lord, a soul among souls, in Hades) joined to the Doubtful Fragments on the Pentateuch (the handing down of the law from Moses, Noah and the ark), which say nothing of the presentation in the temple; Simeon is named once, in a list.
 - Luke 7:2 [0], St Augustine, Sermons on Selected Lessons, Sermon 48. Not about the verse it is filed under: the sermon is on the raising of the widow's son at Nain (Luke 7:11 to 15), with Jairus's daughter and Lazarus, as three kinds of sinners raised, and it stands under Luke 7:2 (the centurion's servant).
 - Luke 11:5 [1], St Augustine, Sermons on Selected Lessons, Sermon 55 (second part). The second half of the sermon: on the passing of earthly kingdoms, Virgil's flattery of Rome, the idols and the sack of Rome, with nothing on the friend at midnight; the first half is told under Luke 11:5 [0].
+- Luke 24:24 [2] St Augustine, The Harmony of the Gospels, Book 3, Chapter 25. Not about the verse it is filed under: the third part of the chapter, on the close of Mark's Gospel and the Ascension, the appearance by the sea of Tiberias in John, and when the Lord was seen in Galilee as Matthew tells; nothing in it treats the two disciples' report at Luke 24:24.
+- Luke 24:24 [3] St Augustine, The Harmony of the Gospels, Book 3, Chapter 25. Not about the verse it is filed under: the last part of the chapter, on why John counts the appearance by the sea of Tiberias as the third, the ten appearances the Gospels record, the forty days, St Paul's list, and the meaning of Galilee; nothing in it treats Luke 24:24.
 
 ## How a summary was written
 
