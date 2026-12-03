@@ -151,7 +151,9 @@ describe("the tool's trial run", () => {
         },
       ]),
     );
-    const out = execFileSync("node", ["scripts/commentary-brief.mjs", "apply", drafts], { encoding: "utf8" });
+    // Genesis 1:1 is told now (the summaries job, 2026-12-03), so the trial asks to tell it again:
+    // without --write, even --replace only says what it would write.
+    const out = execFileSync("node", ["scripts/commentary-brief.mjs", "apply", drafts, "--replace"], { encoding: "utf8" });
     expect(out).toContain("| He first establishes a beginning, so that it might not be supposed that the world never had a beginning.");
     expect(out).toContain("Nothing written: --write writes them.");
     expect(hash()).toBe(before);

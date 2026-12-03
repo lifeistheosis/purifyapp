@@ -12,7 +12,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Mark | 8 | 8 | 0 | 0 | 0 | 2026-12-03 |
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
-| Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
+| Genesis | 21 | 21 | 0 | 0 | 0 | 2026-12-03 |
 | Job | 236 | 215 | 21 | 0 | 0 | 2026-12-03 |
 | Psalms | 76 | 76 | 0 | 0 | 0 | 2026-12-03 |
 | Proverbs | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 42 | 4 | 0 | 0 | 2026-12-03 |
 | 1 John | 10 | 10 | 0 | 0 | 0 | 2026-12-03 |
 | Revelation | 5 | 5 | 0 | 0 | 0 | 2026-12-03 |
-| **All** | **1326** | **1244** | **81** | **1** | **0** | |
+| **All** | **1326** | **1245** | **81** | **0** | **0** | |
 
 ## The notes skipped, and why
 
@@ -126,11 +126,35 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 
 A note held back is drafted and passes the tool's trial, but is not written, for a reason outside this job's edge. Its draft is kept here word for word, ready for `apply --write` once the reason is gone.
 
-- Genesis 1:1 [0], St Basil the Great, Hexaemeron, Homily 1. Held back, not skipped: the tool's own test (lib/bible/__tests__/commentaryBriefTool.test.ts, 'the tool's trial run') trials a draft on this very note and fails once the note is told, and this job may not change a test. Its summary and lines are drafted and pass the tool's trial; they wait for the test to take another note or --replace.
+- Genesis 1:1 [0], St Basil the Great, Hexaemeron, Homily 1. Held back by the summaries chat, not skipped: the tool's own test (lib/bible/__tests__/commentaryBriefTool.test.ts, 'the tool's trial run') trialled a draft on this very note and would fail once the note was told, and that job could not change a test. Written on 2026-12-03 by the arbiter: the trial now asks with --replace (without --write it still writes nothing), each line of the summary was checked against the note, and the draft below went in as it stands.
 
   ```json
   [{"book":"genesis","chapter":1,"verse":1,"n":0,"author":"St. Basil the Great","digest":"St Basil the Great says Moses sets the name of God at the head of creation so that none may think the world arose by chance or without beginning; and what began in time will also end. After the invisible world of spiritual powers, God made this one as a school where souls learn to know Him, led by visible things to the invisible. By His will it arose in an instant, and all of it is upheld by His power.","passages":[{"from":"To guard us against this error the writer on the creation,","to":"the world never had a beginning."},{"from":"You will finally discover that the world was not conceived by chance","to":"to the contemplation of invisible things."},{"from":"Thus then, if it is said,","to":"all at once and in a moment."}]}]
   ```
+
+## What the job found, for his word and the priest's
+
+The summaries chat's report of 2026-12-03, kept here so it is not lost with the chat. No note's text was changed.
+
+**Faults in the notes' words, for his word** (each a separate data fix):
+
+1. Hebrews 1:4 [1], St Athanasius, 53,463 characters: from character 27,859 to its end the note is not his. It is the nineteenth-century English editor's "Excursus B" on the Nicene anathema (it cites Bishop Bull and the editor's own notes), then a stray "Discourse II." and a row of dashes. About half the note stands as a Father's words when it is not. Its summary and lines come from his part only.
+2. 1 John 5:1 [0] ends with a row of asterisks and an editor's note in brackets ("[The remainder of the Homily is wanting in all the manuscripts ...]"), which is not St Augustine's.
+3. The 79 notes skipped as filed under the wrong verse could move to the verses their words are on; the list above names each one's true verse.
+4. Slips of the printing or the scan (the lines chosen avoid every one): "1ife", "fol1ow" and "externa1" in Job; a stray heading or word left at a note's end at Philippians 1:7 ("below.]"), 2 Thessalonians 3:17 ("Argument."), 1 Timothy 6:12 ("Bishop. to godliness."), 2 Timothy 3:1 ("body.") and Titus 2:10 ("has."); a paragraph that starts mid-sentence, or a note that ends at a section mark, at Acts 9:26, Acts 21:18 and 1 Corinthians 2:5, 2:9, 3:12, 7:23, 12:25 and 15:29; a closing paragraph printed again after the Amen at Acts 10:1, and an opening sentence printed twice at Romans 6:13 [1]; "destination" where "destruction" is meant at Titus 1:11, and "move moved" at Titus 1:12; St Athanasius's opening quotation marks lost (Philippians 2:9 [1], Hebrews 1:4 [1], Hebrews 3:2 [0]); small slips at Revelation 21:19 and 21:20, and some in John and at Luke 23:32 that the chat saw and did not list (a pass over every note finds them again).
+
+**For the priest.** Each summary tells only what the Father says of the verse. These are the places where lines were left out on purpose, or where a summary tells something he should read closely:
+
+- Wording on the Spirit's procession that the Orthodox would not use, kept out of the summaries: John 16:13 [1], Job 1:5 [1] and 1:22 [2], Acts 2:1 [2] (St Leo).
+- Harsh lines about the Jews, left out: St Augustine on the Psalms (52:4, 58:11, 64:1, 72:1, 73:1, 75:1, 78:1, 113:1, 124:2); St Gregory on Job (37:8, 38:27, 38:41, 39:19 [1], 41:6; Job 38:30 is told as he gives it); St John Chrysostom (Acts 7:6, 19:21, 23:6; Philippians 3:1; Romans 14:13); St Jerome (Daniel 9:23 and 11:24); St Hilary (Psalms 53:3 [1]).
+- Hell and the judgment: 1 Corinthians 3:12 is told as he reads it (hell has no end, and "so as by fire" means a punishment that lasts, not a burning up); at Psalms 6:1 St Augustine's line that some are purged at the judgment is left out; at 2 Corinthians 5:10 and Job 5:22 the lines that the saved lose pity for the damned are left out; Psalms 48:10 is left out.
+- Slaves, told as each Father gives the counsel: 1 Corinthians 7:23, Ephesians 6:5, Titus 2:10 and Philemon.
+- Women: at 1 Corinthians 11:3, Ephesians 5:33, 1 Timothy 2:11, 2 Thessalonians 3:17 and Ephesians 4:24 the teaching on the verse is told and the lines calling women weak, fickle or less perfect are left out; Romans 1:26 is told with its harshest lines left out.
+- Other teaching left out: 1 John 2:27 (St Augustine: all are born under condemnation, and infants are baptized to be freed from it); Revelation 13:18 [2] (St Irenaeus: the kingdom after Antichrist, and his guesses at the name); Psalms 53:3 [1] (St Hilary: the divine nature felt no pain in the Passion); Acts 2:36 (a jab at the Arians); St Augustine's arguments against the Donatists, in the Psalms and 1 John.
+
+**Written though near the edge** (a heading that spans several verses, or words that fit the verse beside it better; any can be taken back): Psalms 1:1 [1] (St Hippolytus's preface to the whole Psalter); Ephesians 4:5 and 6:22; 1 Thessalonians 5:17; 1 Timothy 6:2; Titus 1:16; Hebrews 3:9 (from its one paragraph on 3:9); Acts 4:36, 5:34, 7:54, 8:26 and 28:1; Daniel 9:23; some parts of St Augustine's Harmony, and short fragments, in the Gospels.
+
+**How the work went.** Some Matthew summaries had their wording put into the third person afterwards (944890cc). Once a script moved drafts aside after a failed write; the chat caught it and wrote them again, and nothing was lost. Commit af3a6807's message gives the wrong number of skips; this record has the right one.
 
 ## How a summary was written
 
