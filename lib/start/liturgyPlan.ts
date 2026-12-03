@@ -65,6 +65,12 @@ export type LiturgyPlan = {
   checked: CheckId[];
   /** The day whose reminder the reader put away on Today. */
   hiddenFor: string | null;
+  /** The chosen day the reader said they went (2.0, "I went"): asked on Today after that day. */
+  went: string | null;
+  /** The reader's own day they said it: the finish stands on Today for the rest of that day. */
+  wentSaid: string | null;
+  /** The chosen day "Did you go?" was answered for, "I went" or "Not yet": it is asked once a day chosen. */
+  askedFor: string | null;
 };
 
 export const EMPTY_PLAN: LiturgyPlan = Object.freeze({
@@ -77,6 +83,9 @@ export const EMPTY_PLAN: LiturgyPlan = Object.freeze({
   done: false,
   checked: [],
   hiddenFor: null,
+  went: null,
+  wentSaid: null,
+  askedFor: null,
 }) as LiturgyPlan;
 
 export const LITURGY_PLAN_KEY = "purify:firstLiturgy";
@@ -119,6 +128,9 @@ export function parsePlan(raw: string | null): LiturgyPlan {
     done: data.done === true,
     checked: Array.isArray(data.checked) ? [...new Set(data.checked.filter(isCheck))] : [],
     hiddenFor: typeof data.hiddenFor === "string" && DAY.test(data.hiddenFor) ? data.hiddenFor : null,
+    went: typeof data.went === "string" && DAY.test(data.went) ? data.went : null,
+    wentSaid: typeof data.wentSaid === "string" && DAY.test(data.wentSaid) ? data.wentSaid : null,
+    askedFor: typeof data.askedFor === "string" && DAY.test(data.askedFor) ? data.askedFor : null,
   };
 }
 
@@ -247,6 +259,46 @@ export function reminderFor(plan: LiturgyPlan, today: string): { date: string; d
   const daysAway = daysBetween(today, plan.date);
   if (daysAway < 0 || daysAway > REMINDER_DAYS) return null;
   return { date: plan.date, daysAway };
+}
+
+/**
+ * A day chosen, or none ("Not sure yet"): the guide's own way of setting it, used by the guide's
+ * When card and by Today's card after "Not yet". A day chosen is a reader going; the reminder put
+ * away stays away only for the day it was put away for.
+ */
+export function chooseDay(next: string | null): LiturgyPlan {
+  return updatePlan((p) => ({ ...p, date: next, going: next ? true : p.going, hiddenFor: next === p.hiddenFor ? p.hiddenFor : null }));
+}
+
+// ---- After the day (2.0, onboarding section 5.3; docs/plans/onboarding-2.0.md, mock-up 15: the
+// owner's yes of 2026-12-03). The first time the reader opens Purify after the day they chose, and
+// until six days after it, the reminder's place on Today asks once: "Did you go?". "I went" is a
+// finish of its own, in the week's close's motion, that stands for the rest of that day. "Not yet"
+// asks the guide's own "When are you going?", with this Sunday in one tap or "Not sure yet". All of
+// it is kept here on the device, never sent and never counted.
+
+/** How many days after the day chosen its question waits on Today: the Monday to the Saturday after a Sunday. */
+export const AFTER_DAYS = 6;
+
+/** What Today's card says after the day: the question, the guide's own "When are you going?" after "Not yet", or the finish. */
+export type AfterCard = { kind: "ask" | "when" | "went"; date: string };
+
+export function afterFor(plan: LiturgyPlan, today: string): AfterCard | null {
+  if (plan.went && plan.wentSaid === today) return plan.hiddenFor === plan.went ? null : { kind: "went", date: plan.went };
+  if (!plan.date || plan.going === false || plan.hiddenFor === plan.date || plan.went === plan.date) return null;
+  const since = daysBetween(plan.date, today);
+  if (since < 1 || since > AFTER_DAYS) return null;
+  return { kind: plan.askedFor === plan.date ? "when" : "ask", date: plan.date };
+}
+
+/** "I went": the day chosen is the day gone, said today. */
+export function sayWent(today: string): LiturgyPlan {
+  return updatePlan((p) => (p.date ? { ...p, went: p.date, wentSaid: today, askedFor: p.date } : p));
+}
+
+/** "Not yet": the question is answered for that day, and the guide's own question takes its place. */
+export function sayNotYet(): LiturgyPlan {
+  return updatePlan((p) => (p.date ? { ...p, askedFor: p.date } : p));
 }
 
 /** The first day the reminder shows, for a day still further off. */

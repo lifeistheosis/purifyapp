@@ -29,6 +29,7 @@ import {
 } from "@/lib/start/firstLiturgy";
 import {
   CHECK_IDS,
+  chooseDay,
   dayOf,
   daysBetween,
   formatDay,
@@ -241,8 +242,7 @@ export function StepWhen({ headingRef, plan }: { headingRef: HeadingRef; plan: L
           ? "other"
           : "none";
 
-  const setDate = (next: string | null) =>
-    updatePlan((p) => ({ ...p, date: next, going: next ? true : p.going, hiddenFor: next === p.hiddenFor ? p.hiddenFor : null }));
+  const setDate = chooseDay;
 
   const choices: { id: DayChoice; label: string; sub?: string }[] = [
     {
