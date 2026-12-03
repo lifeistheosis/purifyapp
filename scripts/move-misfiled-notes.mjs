@@ -17,8 +17,9 @@
 //
 // A pass over every note after them found more of the same: 137 short parts headed "Ver. N" and filed
 // a chapter early (MOVES_SHORT), 27 parts of the Morals filed a chapter or two early (MOVES_JOB), and
-// three that stand a verse from the Greek line their words answer: 240 moves in all, with the one
-// short note at Job 29:7 that shares a first line with a long one.
+// three that stand a verse from the Greek line their words answer. With one homily of St John
+// Chrysostom whose printed heading names the verse before its own (John 12:9), 241 moves in all, with
+// the one short note at Job 29:7 that shares a first line with a long one.
 //
 //   node scripts/move-misfiled-notes.mjs            says what it would move
 //   node scripts/move-misfiled-notes.mjs --write    moves them
@@ -38,7 +39,9 @@ const MOVES = [
   ["matthew", "10", "7", "\"And as they departed, Jesus began to say", "matthew", "11", "7"],
   ["matthew", "10", "25", "1. The Divine oracles which have just been read", "matthew", "10", "28"],
   ["matthew", "17", "21", "1. Yesterday the holy Gospel warned us", "matthew", "18", "21"],
-  ["matthew", "19", "28", "1. We heard in the Gospel that the Lord, rejoicing", "matthew", "11", "25"],
+  // St Augustine's Sermon 19 opens with the reading from Matthew 11:25 but is on 11:28, "Come unto Me,
+  // all ye that labour", as the Catena files its words; the library's title misprints "Matt. xix. 28".
+  ["matthew", "19", "28", "1. We heard in the Gospel that the Lord, rejoicing", "matthew", "11", "28"],
   ["matthew", "25", "46", "147. Matthew continues in the following strain", "matthew", "24", "3"],
   ["luke", "7", "2", "1. The miracles of our Lord and Saviour", "luke", "7", "11"],
   ["john", "1", "4", "Ver. 4. \"Woman, what have I to do with thee?", "john", "2", "4"],
@@ -47,6 +50,9 @@ const MOVES = [
   ["john", "5", "31", "10. So then here to;", "galatians", "5", "17"],
   ["john", "9", "12", "Ver. 12. \"But he that is an hireling", "john", "10", "12"],
   ["john", "11", "8", "Ver. 8. \"But Me ye have not always.\"", "john", "12", "8"],
+  // Homily 66 is on John 12:9, whose words it sets under its heading; the printed book misprints the
+  // heading "John xii. 8" (NPNF1-14), and the library keeps the printed heading.
+  ["john", "12", "8", "\u201cMuch people of the Jews therefore knew that He was there,", "john", "12", "9"],
   ["john", "15", "4", "Ver. 4. \"These things have I told you,", "john", "16", "4"],
   ["john", "18", "14", "Ver. 14, 15. \"Behold your king!\"", "john", "19", "14"],
   ["john", "19", "2", "Ver. 2. \"They have taken away,\"", "john", "20", "2"],

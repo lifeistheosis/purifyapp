@@ -400,11 +400,12 @@ export const SECOND_ROUND: ChapterWalk[] = [
         hook: "Sophar closes by declaring God's verdict on the wicked, as though he could see it.",
         body: "Sophar speaks as if he could read the Lord's ledger, but the book will overturn him (42:7). Our part is St. Ephraim's Lenten prayer: grant me to see my own sins and not to judge my brother.",
         question: "What would change if you prayed to see your own faults before anyone else's?",
+        // St Gregory on Sophar's own verdict (Morals 15, §39). The line on God's secret judgments that
+        // stood here was his note on Job 21:22, filed under 20:22 until 2026-12-03 (scripts/move-misfiled-notes.mjs).
         father: {
-          verse: 22,
+          verse: 29,
           index: 0,
-          excerpt:
-            "For see, whereas scourges recover the Elect to life, and not even scourges keep the wicked from bad deeds, Almighty God’s judgments upon us are very secret and are not unjust.",
+          excerpt: "For him, whom he saw beneath the rod, he supposed to have displeased God.",
         },
       },
     ],

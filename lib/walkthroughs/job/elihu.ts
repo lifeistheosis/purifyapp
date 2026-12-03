@@ -184,11 +184,14 @@ export const ELIHU: ChapterWalk[] = [
         hook: "Elius sketches the humble prayer: show me if I have done wrong, and I will not do it again.",
         body: "Elius gets this right. The penitent does not argue his case but asks to be shown: teach me what I cannot see. It echoes the Psalmist, purge thou me from my secret sins (Psalm 18:12), a prayer worth praying daily.",
         question: "What would you ask God to show you that you cannot see in yourself?",
+        // St Gregory on the next verse (Morals 26, §3): the holy count it a gain to be shown their faults now.
+        // The line that stood here was his note on Job 36:18, filed under 34:18 until 2026-12-03
+        // (scripts/move-misfiled-notes.mjs).
         father: {
-          verse: 18,
-          index: 1,
+          verse: 33,
+          index: 0,
           excerpt:
-            "Every one, who is required to correct the vices of others, ought first of all to look carefully into himself;",
+            "But the consciences of the holy consider on the other hand, that a great reward is conferred on them, when they are now convicted of some of their unlawful deeds.",
         },
       },
     ],
