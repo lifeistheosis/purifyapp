@@ -13,10 +13,10 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
 | Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
-| Job | 236 | 104 | 18 | 0 | 114 | 2026-12-03 |
-| Psalms | 76 | 0 | 0 | 0 | 76 |  |
-| Proverbs | 4 | 0 | 0 | 0 | 4 |  |
-| Daniel | 6 | 0 | 0 | 0 | 6 |  |
+| Job | 236 | 215 | 21 | 0 | 0 | 2026-12-03 |
+| Psalms | 76 | 76 | 0 | 0 | 0 | 2026-12-03 |
+| Proverbs | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
+| Daniel | 6 | 6 | 0 | 0 | 0 | 2026-12-03 |
 | Acts | 59 | 0 | 0 | 0 | 59 |  |
 | Romans | 40 | 0 | 0 | 0 | 40 |  |
 | 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **692** | **43** | **1** | **590** | |
+| **All** | **1326** | **889** | **46** | **1** | **390** | |
 
 ## The notes skipped, and why
 
@@ -83,6 +83,9 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Job 5:8 [1], St Gregory the Great, Morals, Book 6. Not about the verse it is filed under: the second half of the section begun at 5:8, its words are on Job 5:11 (He sets on high those that be low, and exalts with safety those that mourn), set against Isaiah's daughter of Babylon, not on 5:8 (I will beseech the Lord).
 - Job 6:30 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: the second half of the section begun at 6:30, its words are on Job 7:2 and 3 (As a servant desires the shadow, so am I made to possess months of vanity), not on 6:30 (There is no injustice in my tongue).
 - Job 28:19 [1], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: the second half of the section begun at 28:19, its words are on Job 28:21 (Seeing that it is hid from the eyes of all living), on the sight of God in the life to come, not on 28:19 (The topaz of Ethiopia shall not equal it).
+- Job 31:36 [1], St Gregory the Great, Morals, Book 22. Not about the verse it is filed under: its words are on Job 31:38 and 39 (If my land cry against me, or that the furrows likewise thereof complain; if I have eaten the fruits thereof without money, or have afflicted the soul of the tillers thereof), on rulers of the Church and those in their charge, not on 31:36 (That I might bear it upon my shoulder, and put it round me like a crown).
+- Job 36:4 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: its words are on the opening of Elihu's words in Job 35 (I will answer thy words, and thy friends with thee; Look unto the heaven, and see ... If thou hast sinned, what wilt thou hurt Him?), which the app has at 35:4 and 5, on man's sin not hurting God and the creation as a way to its Maker, not on 36:4 (I will speak just things truly).
+- Job 38:41 [1], St Gregory the Great, Morals, Book 30. Not about the verse it is filed under: its words are on Job 39:1 (Knowest thou the time when the wild goats bring forth in the rocks, or hast thou observed the hinds when they calve?), on spiritual teachers and their hearers bringing forth good works, not on 38:41 (Who prepareth for the raven his food).
 
 ## The notes held back, and why
 
