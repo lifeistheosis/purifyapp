@@ -6,35 +6,35 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 
 ## Where it stands
 
-| Book | Long notes | Told | Skipped | Left | Day written |
-| --- | --- | --- | --- | --- | --- |
-| Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
-| Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
-| Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 98 | 5 | 169 | 2026-12-03 |
-| Genesis | 21 | 0 | 0 | 21 |  |
-| Job | 236 | 0 | 0 | 236 |  |
-| Psalms | 76 | 0 | 0 | 76 |  |
-| Proverbs | 4 | 0 | 0 | 4 |  |
-| Daniel | 6 | 0 | 0 | 6 |  |
-| Acts | 59 | 0 | 0 | 59 |  |
-| Romans | 40 | 0 | 0 | 40 |  |
-| 1 Corinthians | 61 | 0 | 0 | 61 |  |
-| 2 Corinthians | 33 | 0 | 0 | 33 |  |
-| Galatians | 4 | 0 | 0 | 4 |  |
-| Ephesians | 28 | 0 | 0 | 28 |  |
-| Philippians | 24 | 0 | 0 | 24 |  |
-| Colossians | 15 | 0 | 0 | 15 |  |
-| 1 Thessalonians | 15 | 0 | 0 | 15 |  |
-| 2 Thessalonians | 4 | 0 | 0 | 4 |  |
-| 1 Timothy | 23 | 0 | 0 | 23 |  |
-| 2 Timothy | 11 | 0 | 0 | 11 |  |
-| Titus | 9 | 0 | 0 | 9 |  |
-| Philemon | 3 | 0 | 0 | 3 |  |
-| Hebrews | 46 | 0 | 0 | 46 |  |
-| 1 John | 10 | 0 | 0 | 10 |  |
-| Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **405** | **19** | **902** | |
+| Book | Long notes | Told | Skipped | Held | Left | Day written |
+| --- | --- | --- | --- | --- | --- | --- |
+| Matthew | 173 | 164 | 9 | 0 | 0 | 2026-12-03 |
+| Mark | 8 | 8 | 0 | 0 | 0 | 2026-12-03 |
+| Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
+| John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
+| Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
+| Job | 236 | 52 | 17 | 0 | 167 | 2026-12-03 |
+| Psalms | 76 | 0 | 0 | 0 | 76 |  |
+| Proverbs | 4 | 0 | 0 | 0 | 4 |  |
+| Daniel | 6 | 0 | 0 | 0 | 6 |  |
+| Acts | 59 | 0 | 0 | 0 | 59 |  |
+| Romans | 40 | 0 | 0 | 0 | 40 |  |
+| 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
+| 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
+| Galatians | 4 | 0 | 0 | 0 | 4 |  |
+| Ephesians | 28 | 0 | 0 | 0 | 28 |  |
+| Philippians | 24 | 0 | 0 | 0 | 24 |  |
+| Colossians | 15 | 0 | 0 | 0 | 15 |  |
+| 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
+| 2 Thessalonians | 4 | 0 | 0 | 0 | 4 |  |
+| 1 Timothy | 23 | 0 | 0 | 0 | 23 |  |
+| 2 Timothy | 11 | 0 | 0 | 0 | 11 |  |
+| Titus | 9 | 0 | 0 | 0 | 9 |  |
+| Philemon | 3 | 0 | 0 | 0 | 3 |  |
+| Hebrews | 46 | 0 | 0 | 0 | 46 |  |
+| 1 John | 10 | 0 | 0 | 0 | 10 |  |
+| Revelation | 5 | 0 | 0 | 0 | 5 |  |
+| **All** | **1326** | **640** | **42** | **1** | **643** | |
 
 ## The notes skipped, and why
 
@@ -59,6 +59,39 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 4:1 [1], St. Augustine, Tractates on the Gospel of John, Tractate 17. Not about the verse it is filed under: the tractate is on John 5:1 to 18 (the pool with five porches, the healing of the man sick thirty-eight years, and the Sabbath), and stands under John 4:1 (the Pharisees hearing that Jesus made more disciples than John); nothing in it treats John 4:1.
 - John 4:48 [2], St. Augustine, The Harmony of the Gospels, Book 4, Chapter 10. Not about the verse it is filed under: the last part of the chapter on the Gospel of John, on the Lord's discourses at the Supper, before Pilate and after the resurrection, His word that John tarry till He come, and the contemplative life; nothing in it treats the word to the nobleman at John 4:48.
 - John 5:31 [2], St. Augustine, Sermons on Selected Lessons, Sermon 78. Not about the verse it is filed under: the second half of the sermon, on the Apostle's words that the flesh lusts against the Spirit, that sin must not reign in the mortal body, and the three dead the Lord raised as figures of sin in the heart, in the deed and in habit; nothing in it treats John 5:31.
+- John 9:12 [1], St. John Chrysostom, Homilies on the Gospel of St. John, Homily 59. Not about the verse it is filed under: the close of the homily is on John 10:12 (the hireling who sees the wolf coming and flees), keyed by its own Ver. 12, and stands under John 9:12 (the healed man saying he does not know where Jesus is); nothing in it treats John 9:12.
+- John 11:8 [1], St John Chrysostom, Homily 65. Not about the verse it is filed under: the close of the homily is on John 12:8 (Me ye have not always), keyed by its own Ver. 8, on Judas whom nothing turned back and on the love of money as idolatry, and stands under John 11:8 (the disciples warning that the Jews of late sought to stone Him); nothing in it treats John 11:8.
+- John 15:4 [0], St John Chrysostom, Homily 77. Not about the verse it is filed under: the close of the homily is on John 16:4 (These things have I told you, that when the time shall come, ye may remember them), keyed by its own Ver. 4, on the Lord foretelling persecution and on almsgiving, and stands under John 15:4 (Abide in me, and I in you); nothing in it treats John 15:4.
+- John 18:14 [1], St John Chrysostom, Homily 84. Not about the verse it is filed under: the close of the homily is on John 19:14 and 15 (Behold your king, and We have no king but Caesar), keyed by its own Ver. 14, 15, on the Jews rejecting His kingship and on bearing insults as He bore them, and stands under John 18:14 (Caiaphas, who had counselled that one man should die for the people); nothing in it treats John 18:14.
+- John 19:2 [0], St John Chrysostom, Homily 85. Not about the verse it is filed under: the close of the homily is on John 20:2 (They have taken away my Lord, and I know not where they have laid Him), keyed by its own Ver. 2, on the empty tomb and the grave clothes as a sign of the resurrection and on costly funerals, and stands under John 19:2 (the soldiers platting a crown of thorns); nothing in it treats John 19:2.
+- John 20:14 [1], St John Chrysostom, Homily 87. Not about the verse it is filed under: the close of the homily is on John 21:14 (the third time that Jesus appeared to them after He arose), keyed by its own Ver. 14, on the fish brought and the Lord eating in proof of the Resurrection and on the love of money, and stands under John 20:14 (Mary turning and seeing Jesus standing); nothing in it treats John 20:14.
+- Job 3:4 [2], St Gregory the Great, Morals, Book 4. Not about the verse it is filed under: it expounds Job 3:14 (With kings and counsellors of the earth, which build desolate places for themselves), and stands under 3:4 (Let that night be darkness).
+- Job 3:7 [1], St Gregory the Great, Morals, Book 4. Not about the verse it is filed under: it expounds Job 3:5 (Let darkness and the shadow of death stain it), and stands under 3:7 (Let that night be pain).
+- Job 3:12 [0], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: it expounds Job 4:12 (Now a hidden word was spoken to me), and stands under 3:12 (Why did the knees support me?).
+- Job 5:13 [1], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: it expounds Job 4:13 (In the horror of a vision of the night), and stands under 5:13 (He takes the wise in their wisdom).
+- Job 6:17 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: it expounds Job 8:17 (His roots will be wrapped about the heap of rocks), and stands under 6:17.
+- Job 11:5 [0], St Gregory the Great, Morals, Book 10. Not about the verse it is filed under: it expounds Job 12:5 (A lamp despised in the thought of the rich), and stands under 11:5 (Oh that the Lord would speak to thee).
+- Job 24:13 [1], St Gregory the Great, Morals, Book 17. Not about the verse it is filed under: it expounds Job 26:13 (His Spirit garnished the heavens), and stands under 24:13.
+- Job 27:11 [0], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: it expounds Job 28:14 (The bottomless pit saith, It is not with me), and stands under 27:11.
+- Job 27:17 [0], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: it expounds Job 28:17 (The gold and the glass cannot equal it), and stands under 27:17.
+- Job 29:7 [1], St Gregory the Great, Morals, Book 20. Not about the verse it is filed under: it expounds Job 30:7 (Who rejoiced in the midst of the like, and reckoned there were delights under the brambles), and stands under 29:7.
+- Job 29:21 [0], St Gregory the Great, Morals, Book 20. Not about the verse it is filed under: it expounds Job 30:21 (Thou art changed to be cruel unto me), and stands under 29:21 (Men heard me, and gave heed).
+- Job 34:16 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:16 (He will bring thee safely from a narrow opening into a broad place), and stands under 34:16.
+- Job 34:18 [1], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:18 (Let not anger overcome thee, to oppress any one), and stands under 34:18.
+- Job 39:10 [2], St Gregory the Great, Morals, Book 32. Not about the verse it is filed under: it expounds the verse on Behemoth (Behold Behemoth, which I made with thee, Job 40:15 in the English Bible), and stands under 39:10 (Wilt thou bind his yoke with thongs).
+- Job 3:26 [1], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: the second half of the section that begins at 3:26, its words are on how the less good should question their betters and on Eliphaz's opening speech (Job 4:1 to 4), not on 3:26 (Yet wrath came upon me).
+- Job 5:8 [1], St Gregory the Great, Morals, Book 6. Not about the verse it is filed under: the second half of the section begun at 5:8, its words are on Job 5:11 (He sets on high those that be low, and exalts with safety those that mourn), set against Isaiah's daughter of Babylon, not on 5:8 (I will beseech the Lord).
+- Job 6:30 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: the second half of the section begun at 6:30, its words are on Job 7:2 and 3 (As a servant desires the shadow, so am I made to possess months of vanity), not on 6:30 (There is no injustice in my tongue).
+
+## The notes held back, and why
+
+A note held back is drafted and passes the tool's trial, but is not written, for a reason outside this job's edge. Its draft is kept here word for word, ready for `apply --write` once the reason is gone.
+
+- Genesis 1:1 [0], St Basil the Great, Hexaemeron, Homily 1. Held back, not skipped: the tool's own test (lib/bible/__tests__/commentaryBriefTool.test.ts, 'the tool's trial run') trials a draft on this very note and fails once the note is told, and this job may not change a test. Its summary and lines are drafted and pass the tool's trial; they wait for the test to take another note or --replace.
+
+  ```json
+  [{"book":"genesis","chapter":1,"verse":1,"n":0,"author":"St. Basil the Great","digest":"St Basil the Great says Moses sets the name of God at the head of creation so that none may think the world arose by chance or without beginning; and what began in time will also end. After the invisible world of spiritual powers, God made this one as a school where souls learn to know Him, led by visible things to the invisible. By His will it arose in an instant, and all of it is upheld by His power.","passages":[{"from":"To guard us against this error the writer on the creation,","to":"the world never had a beginning."},{"from":"You will finally discover that the world was not conceived by chance","to":"to the contemplation of invisible things."},{"from":"Thus then, if it is said,","to":"all at once and in a moment."}]}]
+  ```
 
 ## How a summary was written
 
