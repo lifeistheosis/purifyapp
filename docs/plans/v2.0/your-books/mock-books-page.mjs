@@ -104,12 +104,12 @@ const body = `<main class="k-page">
   <section class="k-section">
     <h2>Why it is drawn this way</h2>
     ${table(["The choice", "Why, and what it does for the reader"], [
-      ["The name: Your books, not Your library", `Plus already promises "${PLUS_GENERAL}" and "${PLUS_ACTIVE}" These places are kept on the phone only, so a free page called Your library would make Plus's own words untrue. Library is also the app's word for everything in it ("${ALSO}"). Your books says what it holds.`],
+      ["The name: Your books, not Your library", `Plus already promises "${PLUS_GENERAL}" and "${PLUS_ACTIVE}" This list stays on the phone (with Plus the place inside each book already goes to every device, but the list of books does not), so a free page called Your library would contradict Plus's own words. Library is also the app's word for everything in it ("${ALSO}"). Your books says what it holds.`],
       ["One place, each thing once", `Reading's ${CONTINUE} row stays as it is; the page is where its ${SEE_ALL} leads. A finished book leaves ${CONTINUE} and stands under ${FINISHED}, so no book shows twice. On You, the card "${LEFT_OFF}" keeps only the book read last, beside the last chapter, prayer and plan; the new row is a door with no book on it, so nothing stands twice there either.`],
       ["Every book begun, not only the last ten", "The row in Reading shows the ten read last. The page shows every book whose place the phone keeps (the 60 read last), so a book put down weeks ago is still one tap away."],
       ["The app's own rows", "Each book is the row a saint's Writings already draws (its cover and title), with the saint's name under it and, for a book begun, the line and thin bar its card wears in Reading. No new parts, no pills, no boxes."],
       ["Opens where it was left", "The place is the paragraph the app already keeps as you read. Nothing new is stored."],
-      ["Kept on this device, said plainly", "The line under the title says so, so no one expects their books on another phone. Nothing is sent."],
+      ["Kept on this device, said plainly", "The line under the title says so, so no one expects the list on another phone. The page sends nothing."],
       ["Two ways in", `Reading, where a reader already looks for ${CONTINUE}; and You, with their journal and their own things. Like Your journal, the page has two homes, so the bar lights the tab the reader came from (here You).`],
       ["Phone first", "Drawn at phone width first. On a computer it is one column, as Your saved is."],
       ["Motion", "It opens as every page switch does, in the house's motion. Reduced motion stays still."],
@@ -123,7 +123,7 @@ const body = `<main class="k-page">
     ${table(["The part", "What it would be"], [
       ["A book tapped", "It opens at its kept paragraph, as from its card in Reading."],
       ["A book finished", `The next time the page opens it stands under ${FINISHED}, and leaves ${CONTINUE}. A tap opens it at its start.`],
-      ["A book begun on another phone", "Not here: places stay on the phone that kept them, as today."],
+      ["A book begun on another phone", "Not on this list, which stays on the phone that read it. With Plus the place inside the book is carried between devices (lib/sync/kept.ts), so the book opened here picks up where it was left."],
     ])}
   </section>
 
