@@ -218,7 +218,12 @@ describe("Now Playing's sung words, every line legible", () => {
     expect(at('[data-sung-look="player"] [data-sung="lit"] [data-sung-main]')).not.toMatch(/opacity/);
     // Its words wait at the palette's step until each is sung, read where they stand, not a share typed in.
     expect(CAPTIONS).toContain('getComputedStyle(el).getPropertyValue("--sung-wait")');
-    expect(CAPTIONS).toContain("el.style.opacity = String(waiting.current);");
+    // Named, not painted as a number: a waiting word keeps its palette's step through a palette changed
+    // mid-line or a pause, and stands without the line's glow until it is sung (2.0).
+    expect(CAPTIONS).toContain('if (!el.hasAttribute("data-sung-waiting")) el.setAttribute("data-sung-waiting", "");');
+    expect(CAPTIONS).not.toContain("el.style.opacity = String(waiting.current);");
+    expect(at("[data-sung-waiting]")).toMatch(/opacity:\s*var\(--sung-wait, 0\.36\)/);
+    expect(at("[data-sung-waiting]")).toMatch(/text-shadow:\s*none/);
     expect(CAPTIONS).toContain("const o = waiting.current + (1 - waiting.current) * Math.min(1, since / 0.12);");
     // Sung under its English, its words wait at the under line's own step, read where they stand (2.0).
     expect(at('[data-sung-look="player"] [data-sung-under]')).toMatch(/--sung-wait:\s*var\(--sung-under-wait\)/);

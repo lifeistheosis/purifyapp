@@ -84,9 +84,21 @@ async function openWords(page) {
 async function pause(page) {
   const button = page.locator("[data-now-playing] [data-transport] button.bg-paper").first();
   const before = await page.locator("[data-now-playing]").innerText();
+  const clock = async () => (await page.locator("[data-now-playing]").innerText()).match(/\d+:\d\d/g)?.join(" ") ?? "";
+  // A line being sung first, so the lines stand lit and stepped back: the recording past its first
+  // line's start, set going here if the dock's tap found it still loading (the Arabic anthem's first
+  // run of 2026-12-03 paused before its first line, every line at rest).
+  const lit = page.locator('[data-now-playing] li[data-sung="lit"]');
+  for (let i = 0; i < 40 && !(await lit.count()); i++) {
+    if (i === 8) {
+      const still = await clock();
+      await sleep(1000);
+      if ((await clock()) === still) await button.tap();
+    }
+    await sleep(500);
+  }
   await button.tap();
   await sleep(900);
-  const clock = async () => (await page.locator("[data-now-playing]").innerText()).match(/\d+:\d\d/g)?.join(" ") ?? "";
   const a = await clock();
   await sleep(1500);
   if ((await clock()) !== a) {
