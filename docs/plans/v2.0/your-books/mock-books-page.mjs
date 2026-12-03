@@ -68,7 +68,7 @@ const body = `<main class="k-page">
   <section class="k-section">
     <h2>1. The page</h2>
     ${still("books", `Your books: the title, the line under it, then ${CONTINUE} with four books, each with its cover, title, the saint's name, where it picks up and a thin bar of how far in; then ${FINISHED} with three books.`, `Two lists: ${CONTINUE}, every book begun, the one read last on top, each with where it picks up and how far in; and ${FINISHED}, the books read to the end.`)}
-    <p>A tap opens the book at the paragraph the app kept, the same place its card in Reading opens. A finished book opens at its start, as it does today.</p>
+    <p>A tap opens a book begun at the paragraph the app kept, the same place its card in Reading opens. A finished book opens at its start. On a phone today a finished book opens at its end again, a fault from 1.9 found with this review; the build fixes that first.</p>
   </section>
 
   <section class="k-section">
@@ -122,7 +122,7 @@ const body = `<main class="k-page">
     <h2>What a still cannot show</h2>
     ${table(["The part", "What it would be"], [
       ["A book tapped", "It opens at its kept paragraph, as from its card in Reading."],
-      ["A book finished", `The next time the page opens it stands under ${FINISHED}, and leaves ${CONTINUE}.`],
+      ["A book finished", `The next time the page opens it stands under ${FINISHED}, and leaves ${CONTINUE}. A tap opens it at its start.`],
       ["A book begun on another phone", "Not here: places stay on the phone that kept them, as today."],
     ])}
   </section>
