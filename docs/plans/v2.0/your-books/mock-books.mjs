@@ -106,6 +106,15 @@ async function device({ computer = false, language } = {}) {
   );
   if (language) await ctx.addCookies([{ name: "purify_locale", value: language, url: "https://localhost" }]);
   await serveLikeTheShell(ctx, OUT, {});
+  // The covers the apps ask of the website (lib/media/streamed.ts), answered with the website's own
+  // files (public/covers/), so the books wear the covers a reader online sees, not the plate the app
+  // shows with no connection. Registered after the shell's route, so it is asked first.
+  await ctx.route(/^https:\/\/purifyapp\.net\/covers\//, (route) => {
+    const file = path.join(ROOT, "public", decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!fs.existsSync(file)) return route.fulfill({ status: 404, contentType: "text/plain", body: "not found" });
+    const type = { ".jpg": "image/jpeg", ".avif": "image/avif", ".webp": "image/webp", ".png": "image/png" }[path.extname(file)] ?? "application/octet-stream";
+    return route.fulfill({ path: file, contentType: type, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -385,7 +394,7 @@ async function rowsOf(page, kept, lang) {
   await page.waitForTimeout(2000);
   const you = await page.evaluate(
     ({ to, words }) => {
-      const journal = document.querySelector('[data-you-rows] a[href="/journal"]')?.closest("li");
+      const journal = document.querySelector('[data-you-rows] a[href="/journal/"], [data-you-rows] a[href="/journal"]')?.closest("li");
       const later = document.querySelector('[data-you-rows] li:nth-child(2)');
       if (!journal || !later) return "no rows";
       const row = journal.cloneNode(true);
