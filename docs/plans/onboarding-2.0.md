@@ -979,7 +979,7 @@ Section 5 with (b): about $40 to $65 in all, one piece at a time, each at his ye
 ### What is his
 
 1. Yes or no to this order, beginning with the drawing of 5.1 and 5.2.
-2. (a) or (b) for 5.4.
+2. ~~(a) or (b) for 5.4.~~ Chosen: (b), the Church's own day, in 2.0 (his yes to every recommendation, 2026-12-02; `docs/plans/v2.0/SCOPE.md`, D4).
 3. The Plus card a day after the close: yes or no, and whether it waits for its test's end.
 4. Once drawn: the close's one line and "I went"'s three.
 
@@ -1006,13 +1006,13 @@ At his yes of 2026-12-02 ("rec yes to all and just continue", then "do all recc 
 
 1. **The chosen Sunday is not the next step.** The plan gave the Christian, seeker, newcomer and Protestant (Bible) roads the Sunday they chose, when the guide holds one, with the close and the reminder as one card that day; otherwise Find a parish. Built: Find a parish for all four. A Sunday already chosen stays where it stands, on Today's Liturgy reminder, so it is still said once; joining the two cards changes the reminder too and was never drawn. Recommended: leave it so for 2.0.
 2. **The next step is taken when it is opened, not kept by its page's end.** The day's frame keeps the seven days by their place in the week, and the step after the week has no place there, so it is taken when it is opened, as every day was before the frame. Keeping it by Done is a small change if he wants it.
-3. **The practicing road has no next step yet.** Its next step was to be the first day of 5.4, and (a) or (b) for 5.4 is his. Until then its close says the week is kept, with no "Tomorrow", and the day after has no card.
+3. **The practicing road has no next step yet.** Its next step was to be the first day of 5.4, and (a) or (b) for 5.4 is his. Until then its close says the week is kept, with no "Tomorrow", and the day after has no card. **Since chosen (2026-12-02):** (b), so its next step is the first of the Church's days of 5.4, drawn next as mock-up 16.
 
 **Checks:** `lib/onboarding/__tests__/weekClose.test.ts`, 12 tests, all 12 failing on the code before `d6588f5d`; the full unit suite green (1,354 files, 16,243 tests, 7 skipped), typecheck 0, lint 0. Stills on the native export of `d6588f5d` at 390 by 844, a Catholic road's reader with Testers mode on (`docs/plans/reader-map/close-built-stills.mjs`): `img/close-built.jpg` (the close at rest), `img/close-built-ar.jpg` (in Arabic, mirrored), `img/close-built-next.jpg` (the next day), `img/close-built-motion.jpg` (the finish held at 0.2, 0.6 and 1.4 s). Every still passed `checkMock`.
 
 **His answer, 2026-12-03:** keep the three differences as built, and draw 5.3 next for 2.0 ("Keep, and draw 5.3 next").
 
-**Still to come in section 5:** 5.3 "I went", drawn first for his yes (mock-up 15, below); 5.4 waits on his (a) or (b); the Plus card's day (5.5) is his. The close reaches readers only when "Done for today" is lit (2.0 scope C3: the privacy page's sentence, and lit for every reader or as a tested fork, both his).
+**Still to come in section 5:** 5.3 "I went", drawn first for his yes (mock-up 15, below); 5.4 is (b), the Church's own day, in 2.0 at his yes of 2026-12-02 (SCOPE D4), drawn next as mock-up 16; the Plus card's day (5.5) is his. The close reaches readers only when "Done for today" is lit (2.0 scope C3: the privacy page's sentence, and lit for every reader or as a tested fork, both his).
 
 ### Mock-up 15: "I went", drawn (2026-12-03)
 
@@ -1024,5 +1024,5 @@ At his "Keep, and draw 5.3 next" (2026-12-03). Drawn from the app's own Today on
 - **The quiet line** (an Orthodox reader, `lib/today/smallLook.ts`): the same question and answers. Holding a question, the line is no longer one door, so its arrow goes and its × stands level with the question.
 - **Kept** in the guide's own place on the phone (`purify:firstLiturgy`), never sent, and not counted until the privacy page says so.
 - **Words for his yes:** four new, not three: "Did you go?", "I went", "Not yet" and "You went."; the rest are the guide's own, in all 21 languages today.
-- **One difference from the plan:** the finish names the guide's own Coming back as the next step, since 5.4 is not chosen; whichever he chooses begins the day after, and this finish needs neither.
+- **One difference from the plan:** the finish names the guide's own Coming back as the next step, not 5.4: the Church's own day (5.4 (b), chosen 2026-12-02) begins the day after, so this finish needs nothing from it.
 - **Waiting for his yes or no.** On a yes, the build: the plan's new fields, the card's three states in both looks, the four lines in twenty more languages, and a test that fails on today's code.

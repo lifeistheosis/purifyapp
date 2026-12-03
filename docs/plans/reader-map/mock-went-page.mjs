@@ -121,7 +121,7 @@ const body = `<main class="k-page">
       ["The move from the question to the finish", "The question and its answers fade out as the light begins: one move, no cut."],
       ["This Sunday, tapped", "The card becomes the reminder for that Sunday, as the app already draws it."],
       ["The quiet line's finish", "The same two lines in the line's own type, with the same light under it."],
-      ["Section 5.4", "Still yours, (a) or (b). This finish needs neither: whichever you choose begins the day after."],
+      ["The day after", "The Church's own day (section 5.4, in 2.0 at your yes of 2 December) begins the next day; it is drawn next, as mock-up 16. This finish needs nothing from it."],
     ])}
   </section>
 
