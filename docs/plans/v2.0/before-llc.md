@@ -41,3 +41,13 @@ He sent his eleven Cash App statements (January to November 2026, as PDFs) for t
 - **Goods to sell (inventory)** joins what a payment was for (his word the same day: Temu is "where I actually source the items" for the shop). Stock is counted against what it sells for, not as a bill, so the CPA sees it on its own line.
 
 Pictures (made-up payments): `before-llc/4-phone-after-llc.jpg`, `5-phone-for-purify-after-llc.jpg`.
+
+## Temu receipts: paused until Temu's refunds land (his word, 2026-12-03)
+
+He sent two of his Temu orders as share links, then: "just pause on temu for now we will match them with the receipts AFTER we receive all the refunds from temu". Nothing of his orders is in the repo; this is how to pick it up.
+
+- **A share link is not a receipt.** Temu's "share your order" page gives the items, the order's total and the courier, but no date, order number, payment or quantities, and its prices are the store's prices on the day it is opened. What is needed is each order's details page in the Temu app (Your orders, then the order) and, for a refunded order, its refund details (amount, date, where the money went).
+- **Match each order to its payment.** His Cash App statements for the period show one Temu payment, so one checkout can hold several orders; an order paid any other way needs that statement too. The order's date puts it before or after the LLC, as on the page (`afterTheLlc`).
+- **Refunds.** A refunded order costs nothing and stays in the packet, marked refunded; a part refund lowers the cost; a refund to Temu credit is a refund, and the order that spends the credit is noted; an item refunded and kept costs nothing, though it can still be sold; a refund that lands in 2027 is his CPA's. Refunds that land in December are on his December statement (out in January).
+- **The packet.** Each original kept as sent; a copy cropped to the receipt with nothing on it edited; a SHA-256 of each original; an index page (time, order number, Temu account, total, card, the matching statement line, the items, shop or personal). Equipment (a label printer for shipping) stands apart from goods to sell. It goes to him as files, never into the repo, and the CPA's list and the page's backup take the real shop share.
+- **From Mercury on**, receipts attach to Mercury's own lines through Mercury's receipt matching (a mail rule that forwards Temu's emails), with no key that can write: the chats' Mercury key reads only, and Mercury takes a key that writes only from addresses listed in advance.
