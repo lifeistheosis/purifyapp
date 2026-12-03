@@ -1,0 +1,611 @@
+{
+ "comment": "The land walls of Constantinople as a line, south to north: the Marble Tower on the Sea of Marmara, the 97 numbered towers of the Theodosian walls that Wikidata lists (Kara Surları No. T1 to T99; T72 and T80 are not listed and the line runs straight past them), then the walls of Blachernae by Eğrikapı and the Prison of Anemas, and on to the Golden Horn, where scripts/maps/build_constantinople.py ends the line at the shore on the way to Ayvansaray's pier. Wikidata's data is dedicated to the public domain (CC0). Read 2026-12-03.",
+ "line": [
+  {
+   "name": "Marble Tower",
+   "lat": 40.988628,
+   "lon": 28.920822,
+   "wikidata": "Q116046933"
+  },
+  {
+   "name": "Tower 1",
+   "lat": 40.989014,
+   "lon": 28.919979,
+   "wikidata": "Q135035312"
+  },
+  {
+   "name": "Tower 2",
+   "lat": 40.989487,
+   "lon": 28.920059,
+   "wikidata": "Q135035287"
+  },
+  {
+   "name": "Tower 3",
+   "lat": 40.990036,
+   "lon": 28.920362,
+   "wikidata": "Q135035288"
+  },
+  {
+   "name": "Tower 4",
+   "lat": 40.990517,
+   "lon": 28.920582,
+   "wikidata": "Q135035289"
+  },
+  {
+   "name": "Tower 5",
+   "lat": 40.990971,
+   "lon": 28.921034,
+   "wikidata": "Q135035290"
+  },
+  {
+   "name": "Tower 6",
+   "lat": 40.991341,
+   "lon": 28.921509,
+   "wikidata": "Q135035291"
+  },
+  {
+   "name": "Tower 7",
+   "lat": 40.991863,
+   "lon": 28.921982,
+   "wikidata": "Q135035292"
+  },
+  {
+   "name": "Tower 8",
+   "lat": 40.992256,
+   "lon": 28.922518,
+   "wikidata": "Q135035293"
+  },
+  {
+   "name": "Tower 9",
+   "lat": 40.992855,
+   "lon": 28.922441,
+   "wikidata": "Q135035295"
+  },
+  {
+   "name": "Tower 10",
+   "lat": 40.993237,
+   "lon": 28.922304,
+   "wikidata": "Q135035296"
+  },
+  {
+   "name": "Tower 11",
+   "lat": 40.993767,
+   "lon": 28.922167,
+   "wikidata": "Q135035299"
+  },
+  {
+   "name": "Tower 12",
+   "lat": 40.994171,
+   "lon": 28.922041,
+   "wikidata": "Q135035302"
+  },
+  {
+   "name": "Tower 13",
+   "lat": 40.994713,
+   "lon": 28.921694,
+   "wikidata": "Q135035311"
+  },
+  {
+   "name": "Tower 14",
+   "lat": 40.995342,
+   "lon": 28.92157,
+   "wikidata": "Q135035304"
+  },
+  {
+   "name": "Tower 15",
+   "lat": 40.995911,
+   "lon": 28.921438,
+   "wikidata": "Q135035307"
+  },
+  {
+   "name": "Tower 16",
+   "lat": 40.996506,
+   "lon": 28.921352,
+   "wikidata": "Q135035309"
+  },
+  {
+   "name": "Tower 17",
+   "lat": 40.997143,
+   "lon": 28.921204,
+   "wikidata": "Q135035283"
+  },
+  {
+   "name": "Tower 18",
+   "lat": 40.997585,
+   "lon": 28.921087,
+   "wikidata": "Q135035285"
+  },
+  {
+   "name": "Tower 19",
+   "lat": 40.998165,
+   "lon": 28.920912,
+   "wikidata": "Q135035265"
+  },
+  {
+   "name": "Tower 20",
+   "lat": 40.998661,
+   "lon": 28.920771,
+   "wikidata": "Q135035267"
+  },
+  {
+   "name": "Tower 21",
+   "lat": 40.999245,
+   "lon": 28.920589,
+   "wikidata": "Q135035270"
+  },
+  {
+   "name": "Tower 22",
+   "lat": 40.999756,
+   "lon": 28.9205,
+   "wikidata": "Q135035322"
+  },
+  {
+   "name": "Tower 23",
+   "lat": 40.999973,
+   "lon": 28.920437,
+   "wikidata": "Q135035323"
+  },
+  {
+   "name": "Tower 24",
+   "lat": 41.00045,
+   "lon": 28.920504,
+   "wikidata": "Q135035271"
+  },
+  {
+   "name": "Tower 25",
+   "lat": 41.000904,
+   "lon": 28.920544,
+   "wikidata": "Q135035272"
+  },
+  {
+   "name": "Tower 26",
+   "lat": 41.001373,
+   "lon": 28.920671,
+   "wikidata": "Q135035273"
+  },
+  {
+   "name": "Tower 27",
+   "lat": 41.001858,
+   "lon": 28.92083,
+   "wikidata": "Q135035274"
+  },
+  {
+   "name": "Tower 28",
+   "lat": 41.002319,
+   "lon": 28.920948,
+   "wikidata": "Q135035275"
+  },
+  {
+   "name": "Tower 29",
+   "lat": 41.002804,
+   "lon": 28.921112,
+   "wikidata": "Q135035276"
+  },
+  {
+   "name": "Tower 30",
+   "lat": 41.003269,
+   "lon": 28.921213,
+   "wikidata": "Q135035303"
+  },
+  {
+   "name": "Tower 31",
+   "lat": 41.003826,
+   "lon": 28.92131,
+   "wikidata": "Q135035301"
+  },
+  {
+   "name": "Tower 32",
+   "lat": 41.004364,
+   "lon": 28.921436,
+   "wikidata": "Q135035278"
+  },
+  {
+   "name": "Tower 33",
+   "lat": 41.004951,
+   "lon": 28.921534,
+   "wikidata": "Q135035279"
+  },
+  {
+   "name": "Tower 34",
+   "lat": 41.005478,
+   "lon": 28.921656,
+   "wikidata": "Q135035280"
+  },
+  {
+   "name": "Tower 35",
+   "lat": 41.005985,
+   "lon": 28.921772,
+   "wikidata": "Q135035319"
+  },
+  {
+   "name": "Tower 36",
+   "lat": 41.006226,
+   "lon": 28.921787,
+   "wikidata": "Q135035320"
+  },
+  {
+   "name": "Tower 37",
+   "lat": 41.006775,
+   "lon": 28.921907,
+   "wikidata": "Q135035281"
+  },
+  {
+   "name": "Tower 38",
+   "lat": 41.007309,
+   "lon": 28.922052,
+   "wikidata": "Q135035282"
+  },
+  {
+   "name": "Tower 39",
+   "lat": 41.007866,
+   "lon": 28.922148,
+   "wikidata": "Q135035329"
+  },
+  {
+   "name": "Tower 40",
+   "lat": 41.00808,
+   "lon": 28.922203,
+   "wikidata": "Q135035328"
+  },
+  {
+   "name": "Tower 41",
+   "lat": 41.008644,
+   "lon": 28.922392,
+   "wikidata": "Q135035284"
+  },
+  {
+   "name": "Tower 42",
+   "lat": 41.009296,
+   "lon": 28.922367,
+   "wikidata": "Q135035286"
+  },
+  {
+   "name": "Tower 43",
+   "lat": 41.009876,
+   "lon": 28.922379,
+   "wikidata": "Q135035266"
+  },
+  {
+   "name": "Tower 44",
+   "lat": 41.010483,
+   "lon": 28.922421,
+   "wikidata": "Q135035269"
+  },
+  {
+   "name": "Tower 45",
+   "lat": 41.01112,
+   "lon": 28.922445,
+   "wikidata": "Q135035247"
+  },
+  {
+   "name": "Tower 46",
+   "lat": 41.01165,
+   "lon": 28.922457,
+   "wikidata": "Q135035249"
+  },
+  {
+   "name": "Tower 47",
+   "lat": 41.012337,
+   "lon": 28.922203,
+   "wikidata": "Q135035251"
+  },
+  {
+   "name": "Tower 48",
+   "lat": 41.012833,
+   "lon": 28.922001,
+   "wikidata": "Q135035253"
+  },
+  {
+   "name": "Tower 49",
+   "lat": 41.013363,
+   "lon": 28.921904,
+   "wikidata": "Q135035255"
+  },
+  {
+   "name": "Tower 50",
+   "lat": 41.014004,
+   "lon": 28.921986,
+   "wikidata": "Q135035314"
+  },
+  {
+   "name": "Tower 51",
+   "lat": 41.014271,
+   "lon": 28.922029,
+   "wikidata": "Q135035317"
+  },
+  {
+   "name": "Tower 52",
+   "lat": 41.014896,
+   "lon": 28.922186,
+   "wikidata": "Q135035256"
+  },
+  {
+   "name": "Tower 53",
+   "lat": 41.015549,
+   "lon": 28.922331,
+   "wikidata": "Q135035257"
+  },
+  {
+   "name": "Tower 54",
+   "lat": 41.016109,
+   "lon": 28.922438,
+   "wikidata": "Q135035258"
+  },
+  {
+   "name": "Tower 55",
+   "lat": 41.016781,
+   "lon": 28.922796,
+   "wikidata": "Q135035259"
+  },
+  {
+   "name": "Tower 56",
+   "lat": 41.017437,
+   "lon": 28.923145,
+   "wikidata": "Q135035260"
+  },
+  {
+   "name": "Tower 57",
+   "lat": 41.01796,
+   "lon": 28.923477,
+   "wikidata": "Q135035261"
+  },
+  {
+   "name": "Tower 58",
+   "lat": 41.018475,
+   "lon": 28.923815,
+   "wikidata": "Q135035262"
+  },
+  {
+   "name": "Tower 59",
+   "lat": 41.018967,
+   "lon": 28.924131,
+   "wikidata": "Q135035308"
+  },
+  {
+   "name": "Tower 60",
+   "lat": 41.019272,
+   "lon": 28.924343,
+   "wikidata": "Q135035306"
+  },
+  {
+   "name": "Tower 61",
+   "lat": 41.019787,
+   "lon": 28.924667,
+   "wikidata": "Q135035263"
+  },
+  {
+   "name": "Tower 62",
+   "lat": 41.020329,
+   "lon": 28.925013,
+   "wikidata": "Q135035264"
+  },
+  {
+   "name": "Tower 63",
+   "lat": 41.020844,
+   "lon": 28.925344,
+   "wikidata": "Q135035245"
+  },
+  {
+   "name": "Tower 64",
+   "lat": 41.021271,
+   "lon": 28.925854,
+   "wikidata": "Q135035246"
+  },
+  {
+   "name": "Tower 65",
+   "lat": 41.021576,
+   "lon": 28.926197,
+   "wikidata": "Q135035325"
+  },
+  {
+   "name": "Tower 66",
+   "lat": 41.021759,
+   "lon": 28.926298,
+   "wikidata": "Q135035326"
+  },
+  {
+   "name": "Tower 67",
+   "lat": 41.02216,
+   "lon": 28.926842,
+   "wikidata": "Q135035248"
+  },
+  {
+   "name": "Tower 68",
+   "lat": 41.022629,
+   "lon": 28.927301,
+   "wikidata": "Q135035250"
+  },
+  {
+   "name": "Tower 69",
+   "lat": 41.023048,
+   "lon": 28.927786,
+   "wikidata": "Q135035252"
+  },
+  {
+   "name": "Tower 70",
+   "lat": 41.023529,
+   "lon": 28.928257,
+   "wikidata": "Q135035254"
+  },
+  {
+   "name": "Tower 71",
+   "lat": 41.023895,
+   "lon": 28.928724,
+   "wikidata": "Q135035218"
+  },
+  {
+   "name": "Tower 73",
+   "lat": 41.02483,
+   "lon": 28.929787,
+   "wikidata": "Q135035241"
+  },
+  {
+   "name": "Tower 74",
+   "lat": 41.02533,
+   "lon": 28.93018,
+   "wikidata": "Q135035236"
+  },
+  {
+   "name": "Tower 75",
+   "lat": 41.025803,
+   "lon": 28.930655,
+   "wikidata": "Q135035239"
+  },
+  {
+   "name": "Tower 76",
+   "lat": 41.026272,
+   "lon": 28.931192,
+   "wikidata": "Q135035243"
+  },
+  {
+   "name": "Tower 77",
+   "lat": 41.026817,
+   "lon": 28.931673,
+   "wikidata": "Q135035206"
+  },
+  {
+   "name": "Tower 78",
+   "lat": 41.026978,
+   "lon": 28.931826,
+   "wikidata": "Q135035208"
+  },
+  {
+   "name": "Tower 79",
+   "lat": 41.027439,
+   "lon": 28.932364,
+   "wikidata": "Q135035210"
+  },
+  {
+   "name": "Tower 81",
+   "lat": 41.028217,
+   "lon": 28.933458,
+   "wikidata": "Q135035214"
+  },
+  {
+   "name": "Tower 82",
+   "lat": 41.028652,
+   "lon": 28.933949,
+   "wikidata": "Q135035212"
+  },
+  {
+   "name": "Tower 83",
+   "lat": 41.029339,
+   "lon": 28.934635,
+   "wikidata": "Q135035233"
+  },
+  {
+   "name": "Tower 84",
+   "lat": 41.029541,
+   "lon": 28.934822,
+   "wikidata": "Q135035230"
+  },
+  {
+   "name": "Tower 85",
+   "lat": 41.029789,
+   "lon": 28.935043,
+   "wikidata": "Q135035227"
+  },
+  {
+   "name": "Tower 86",
+   "lat": 41.030132,
+   "lon": 28.935209,
+   "wikidata": "Q135035221"
+  },
+  {
+   "name": "Tower 87",
+   "lat": 41.030453,
+   "lon": 28.935452,
+   "wikidata": "Q135035224"
+  },
+  {
+   "name": "Tower 88",
+   "lat": 41.030704,
+   "lon": 28.935596,
+   "wikidata": "Q135035216"
+  },
+  {
+   "name": "Tower 89",
+   "lat": 41.030949,
+   "lon": 28.935745,
+   "wikidata": "Q135035219"
+  },
+  {
+   "name": "Tower 90",
+   "lat": 41.03146,
+   "lon": 28.936111,
+   "wikidata": "Q135035222"
+  },
+  {
+   "name": "Tower 91",
+   "lat": 41.031792,
+   "lon": 28.936737,
+   "wikidata": "Q135035225"
+  },
+  {
+   "name": "Tower 92",
+   "lat": 41.032063,
+   "lon": 28.937408,
+   "wikidata": "Q135035228"
+  },
+  {
+   "name": "Tower 93",
+   "lat": 41.032421,
+   "lon": 28.938047,
+   "wikidata": "Q135035231"
+  },
+  {
+   "name": "Tower 94",
+   "lat": 41.032715,
+   "lon": 28.938669,
+   "wikidata": "Q135035234"
+  },
+  {
+   "name": "Tower 95",
+   "lat": 41.033016,
+   "lon": 28.939302,
+   "wikidata": "Q135035237"
+  },
+  {
+   "name": "Tower 96",
+   "lat": 41.033394,
+   "lon": 28.939898,
+   "wikidata": "Q135035240"
+  },
+  {
+   "name": "Tower 97",
+   "lat": 41.033691,
+   "lon": 28.940113,
+   "wikidata": "Q135035242"
+  },
+  {
+   "name": "Tower 98",
+   "lat": 41.033997,
+   "lon": 28.940208,
+   "wikidata": "Q135035244"
+  },
+  {
+   "name": "Tower 99",
+   "lat": 41.034515,
+   "lon": 28.940294,
+   "wikidata": "Q135035207"
+  },
+  {
+   "name": "Eğrikapı",
+   "lat": 41.03646483,
+   "lon": 28.939595,
+   "wikidata": "Q6069178"
+  },
+  {
+   "name": "Prison of Anemas",
+   "lat": 41.03848,
+   "lon": 28.94083,
+   "wikidata": "Q3081830"
+  }
+ ],
+ "toShore": {
+  "name": "Ayvansaray pier, on the Golden Horn",
+  "lat": 41.040802979,
+  "lon": 28.944757107,
+  "wikidata": "Q113407620"
+ }
+}

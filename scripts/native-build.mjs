@@ -253,6 +253,11 @@ const STASH_PATHS = [
   // History's door to it is the website's alone until then (IS_STATIC_EXPORT).
   // Appended, for the slot-index reason above.
   ["app", "(app)", "history", "apostolic-succession"],
+  // The cities' own grounds for the Step by step journey on an event's page
+  // (2.0, docs/plans/v2.0/history-journey.md): the website's until 2.1, as the
+  // journey is (components/history/EventArticle.tsx, IS_STATIC_EXPORT); the
+  // apps keep the Thread and its map. Appended, for the slot-index reason above.
+  ["app", "history-grounds.json"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

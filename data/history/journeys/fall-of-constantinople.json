@@ -1,0 +1,145 @@
+{
+ "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json.",
+ "slug": "fall-of-constantinople",
+ "ground": "constantinople",
+ "title": "Constantinople",
+ "home": {
+  "west": 28.912,
+  "south": 40.984,
+  "east": 28.995,
+  "north": 41.048
+ },
+ "places": {
+  "hagia-sophia": {
+   "name": "Hagia Sophia",
+   "kind": "point",
+   "lat": 41.008,
+   "lon": 28.98,
+   "side": "right"
+  },
+  "golden-horn-mouth": {
+   "name": "Golden Horn",
+   "kind": "point",
+   "lat": 41.019,
+   "lon": 28.974,
+   "side": "right"
+  },
+  "golden-horn": {
+   "name": "Golden Horn",
+   "kind": "water",
+   "lat": 41.0278,
+   "lon": 28.9622,
+   "frame": {
+    "west": 28.932,
+    "south": 41.012,
+    "east": 28.99,
+    "north": 41.05
+   }
+  },
+  "bosporus": {
+   "name": "Bosporus",
+   "kind": "water",
+   "lat": 41.0531,
+   "lon": 29.0439,
+   "frame": {
+    "west": 28.962,
+    "south": 41.0,
+    "east": 29.08,
+    "north": 41.096
+   }
+  },
+  "land-walls": {
+   "name": "Land walls",
+   "kind": "line",
+   "lat": 41.0217,
+   "lon": 28.9263,
+   "side": "left"
+  }
+ },
+ "steps": [
+  {
+   "places": []
+  },
+  {
+   "places": [
+    [
+     "bosporus",
+     "on the Bosporus"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "hagia-sophia",
+     "celebrated in Hagia Sophia"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "golden-horn-mouth",
+     "the mouth of the Golden Horn"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "land-walls",
+     "before the land walls"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "land-walls",
+     "The bombardment of the walls"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "golden-horn",
+     "into the harbour"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "golden-horn",
+     "hauled overland into the Golden Horn"
+    ]
+   ]
+  },
+  {
+   "places": [
+    [
+     "land-walls",
+     "Processions along the walls"
+    ],
+    [
+     "hagia-sophia",
+     "the last Christian service is held in Hagia Sophia"
+    ]
+   ],
+   "frame": "home"
+  },
+  {
+   "places": [
+    [
+     "hagia-sophia",
+     "Hagia Sophia becomes a mosque"
+    ]
+   ],
+   "frame": "home"
+  },
+  {
+   "places": []
+  }
+ ]
+}

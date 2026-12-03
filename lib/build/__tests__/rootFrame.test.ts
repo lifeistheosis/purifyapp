@@ -95,7 +95,7 @@ describe("the head an app's page carries", () => {
       [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
     );
     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
-    expect(entries.slice(-20, -15)).toEqual([
+    expect(entries.slice(-21, -16)).toEqual([
       "app/opengraph-image.png",
       "app/opengraph-image.alt.txt",
       "app/sitemap.ts",
@@ -107,7 +107,7 @@ describe("the head an app's page carries", () => {
     // recordings with the list that can pull one, the read-aloud covers, and
     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
     // product photos (the full optimize) and the Bibles a reader downloads.
-    expect(entries.slice(-15, -8)).toEqual([
+    expect(entries.slice(-16, -9)).toEqual([
       "public/kitchen-photos",
       "public/audio/chants",
       "public/covers",
@@ -127,8 +127,10 @@ describe("the head an app's page carries", () => {
     // the apps ask the website for (lib/listen/recordings.ts); and in 2.0 the
     // page that gives a year of Plus, paid on the web (lib/gifts/card.ts); and
     // the line of Constantinople's bishops back to Christ, on the website
-    // until 2.1 (lib/history/succession.ts).
-    expect(entries.slice(-8)).toEqual([
+    // until 2.1 (lib/history/succession.ts); and the cities' grounds for the
+    // Step by step journey, the website's until 2.1 as the journey is
+    // (lib/history/journey.ts).
+    expect(entries.slice(-9)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
       "app/audio",
@@ -137,8 +139,9 @@ describe("the head an app's page carries", () => {
       "public/audio/listen",
       "app/(app)/give",
       "app/(app)/history/apostolic-succession",
+      "app/history-grounds.json",
     ]);
-    for (const entry of entries.slice(-20)) {
+    for (const entry of entries.slice(-21)) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
     }
   });

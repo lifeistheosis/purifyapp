@@ -21,7 +21,8 @@ import { SETTLE_MS, handTicks } from "@/lib/ui/scrollTicks";
  * Where the reader is is read from the page once a frame at most while it
  * moves. In a browser the click is inert (handTicks).
  */
-export function useStepClicks(ref: RefObject<HTMLElement | null>, items = "[data-step]") {
+export function useStepClicks(ref: RefObject<HTMLElement | null>, items = "[data-step]", line?: () => number) {
+  // `line`: where the reading place is, when a page has its own (the journey's, under its pinned stage).
   useEffect(() => {
     const root = ref.current;
     if (!root || typeof window === "undefined") return;
@@ -33,7 +34,7 @@ export function useStepClicks(ref: RefObject<HTMLElement | null>, items = "[data
 
     /** The step standing at the reading place, or null where none does. */
     const here = (): string | null => {
-      const place = placeIn(visibleBand(), READING_PLACE);
+      const place = line ? line() : placeIn(visibleBand(), READING_PLACE);
       for (const el of root.querySelectorAll<HTMLElement>(items)) {
         const box = el.getBoundingClientRect();
         if (box.top <= place && place < box.bottom) return el.dataset.step ?? null;
@@ -86,5 +87,5 @@ export function useStepClicks(ref: RefObject<HTMLElement | null>, items = "[data
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [ref, items]);
+  }, [ref, items, line]);
 }

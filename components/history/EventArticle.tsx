@@ -29,9 +29,11 @@ import type { EssayBlock } from "@/lib/theology/load";
 import { SourceLine } from "@/components/citations/SourceLine";
 import { shownCite } from "@/lib/citations/shown";
 
+import { eventJourney } from "@/lib/history/journey";
 import { eventThread } from "@/lib/history/thread";
 
 import { BookmarkEventButton } from "./BookmarkEventButton";
+import { EventJourney } from "./EventJourney";
 import { EventPartsNav, type EventPart } from "./EventPartsNav";
 import { EventPeople } from "./EventPeople";
 import { EventThread } from "./EventThread";
@@ -305,6 +307,8 @@ export function EventArticle({
   const secondary = body.sources.filter((s) => s.kind === "secondary");
   const scripture = meta.rel?.scripture ?? [];
   const here = { slug: meta.slug, title: meta.title };
+  // The journey is the website's until 2.1 (docs/plans/v2.0/SCOPE.md): the apps keep the Thread.
+  const journey = IS_STATIC_EXPORT ? null : eventJourney(meta.slug, body.chronology);
 
   const parts: EventPart[] = [
     { id: PART_IDS.happened, labelKey: "study.history.pill.story" },
@@ -334,8 +338,13 @@ export function EventArticle({
         {body.chronology?.length ? (
           <>
             <Subhead k="study.history.stepByStep" />
-            {/* The plain list for every reader, the Thread with its map for Plus (1.9). */}
-            <EventThread thread={eventThread(meta.slug, body.chronology)} pictures={pictures} />
+            {/* The plain list for every reader, the Thread with its map for Plus (1.9); on the website,
+                where an event has one, the journey on its own map for every reader (2.0, the apps with 2.1). */}
+            {journey ? (
+              <EventJourney journey={journey} pictures={pictures} />
+            ) : (
+              <EventThread thread={eventThread(meta.slug, body.chronology)} pictures={pictures} />
+            )}
           </>
         ) : null}
       </Part>
