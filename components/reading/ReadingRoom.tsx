@@ -40,7 +40,7 @@ import {
 } from "@/lib/reading/select";
 import { useMounted } from "@/lib/useMounted";
 
-import { CoverRow, CoverTile, cardMeta, readingTime } from "./CoverRow";
+import { CoverRow, CoverTile, cardMeta, continueLine, readingTime } from "./CoverRow";
 import { FeaturedWork } from "./FeaturedWork";
 import { FeelingsRow } from "./FeelingsRow";
 import { ReadingSearch } from "./ReadingSearch";
@@ -345,25 +345,16 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               </CoverRow>
 
               {continuing.length ? (
-                <CoverRow id="continue" title={t("reading.continue")} eager>
+                // Every book begun, and those finished, are Your books (2.0, the reader's review of
+                // 2026-12-03): the row shows the ten opened last, its See all every one.
+                <CoverRow id="continue" title={t("reading.continue")} seeAll="/reading/books" eager>
                   {continuing.map(({ card, at, of, n, pill, share }) => (
                     <CoverTile
                       key={card.key}
                       card={card}
                       href={n !== undefined ? `${cardHref(card)}#s${n}` : cardHref(card)}
-                      // The chapter by the work's own name (r3-29 A); a reading kept before it by its place. A
-                      // one-section work's one chapter is its title, on the cover already: the time left instead.
-                      meta={
-                        of === 1
-                          ? share !== undefined && share < 1 && card.minutes > 0
-                            ? t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })
-                            : cardMeta(card, t)
-                          : pill
-                            ? sayPill(pill)
-                            : at !== undefined && of
-                              ? t("saints.sectionOf", { n: at + 1, total: of })
-                              : cardMeta(card, t)
-                      }
+                      // Where it picks up, as its row in Your books says it (continueLine).
+                      meta={continueLine(card, { i: at, of, pill, share }, t, sayPill)}
                       // How far the reader is, by the paragraph (lib/reading/progress.ts, shareRead).
                       progress={share}
                     />

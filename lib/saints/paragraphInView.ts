@@ -28,22 +28,65 @@ export function parsePlace(value: string | null | undefined): { sectionN: number
   return sectionN >= 1 ? { sectionN, paragraph } : null;
 }
 
+/** How near the page's foot counts as there: a scroll rounds to a fraction of a pixel. */
+export const AT_FOOT_PX = 2;
+
 /**
- * The place over the reading line, and whether the reader has read past the
- * end of the work (its last paragraph's foot above the line). Null when no
- * work is on the page (the reader has left it).
+ * Whether the reader has read past the work's last words, from what the page
+ * measures. Pure, for its test.
+ *
+ * Past the reading line, as from 1.8: the last paragraph's foot above it. Or
+ * (2.0) the page gone as far as it goes with that foot on the screen: on a
+ * phone a long last paragraph over a short foot can never rise above the line
+ * (On the Incarnation's last paragraph is 1,160px tall over a foot of 334px),
+ * so the place was never let go and a finished book opened at its end again,
+ * not at its start (found on the export with a finger, 2026-12-03).
  */
-export function paragraphAtReadingPlace(): { sectionN: number; paragraph: number; past: boolean } | null {
+export function pastTheEnd(m: {
+  /** The paragraph over the reading line is the page's last place. */
+  atLast: boolean;
+  /** That last place is the work's last paragraph (`data-work-end`). */
+  isEnd: boolean;
+  /** Its foot, from the top of the window. */
+  lastBottom: number;
+  /** The reading line, from the top of the window. */
+  line: number;
+  /** The foot of what can be seen between the bars, from the top of the window. */
+  bandBottom: number;
+  /** How far the page could still go down. */
+  belowFold: number;
+}): boolean {
+  if (!m.isEnd) return false;
+  if (m.atLast && m.lastBottom < m.line) return true;
+  return m.belowFold <= AT_FOOT_PX && m.lastBottom <= m.bandBottom;
+}
+
+/**
+ * The place over the reading line, whether it is the work's last paragraph,
+ * and whether the reader has read past the end of the work (pastTheEnd). Null
+ * when no work is on the page (the reader has left it).
+ */
+export function paragraphAtReadingPlace(): { sectionN: number; paragraph: number; last: boolean; past: boolean } | null {
   if (typeof document === "undefined") return null;
   const rows = document.querySelectorAll<HTMLElement>(PLACE_ROWS);
   if (rows.length === 0) return null;
-  const line = placeIn(visibleBand(), KEPT_AT);
+  const band = visibleBand();
+  const line = placeIn(band, KEPT_AT);
   const at = blockAt(rows.length, (i) => rows[i].getBoundingClientRect().top, line);
   const place = parsePlace(rows[at].getAttribute("data-place"));
   if (!place) return null;
-  const last = rows[rows.length - 1];
-  const past = at === rows.length - 1 && last.hasAttribute("data-work-end") && last.getBoundingClientRect().bottom < line;
-  return { ...place, past };
+  const end = rows[rows.length - 1];
+  const isEnd = end.hasAttribute("data-work-end");
+  const atLast = at === rows.length - 1;
+  const past = pastTheEnd({
+    atLast,
+    isEnd,
+    lastBottom: end.getBoundingClientRect().bottom,
+    line,
+    bandBottom: band.bottom,
+    belowFold: document.documentElement.scrollHeight - (window.scrollY + window.innerHeight),
+  });
+  return { ...place, last: atLast && isEnd, past };
 }
 
 /**

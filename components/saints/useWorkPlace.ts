@@ -329,6 +329,8 @@ export function useKeepPlace(
     let frame = 0;
     let own = false;
     let written = "";
+    // Read past the end in this visit: the last paragraph is not kept again by a look back at it.
+    let ended = false;
 
     function write(p: WorkPlace) {
       lastWrite = Date.now();
@@ -366,7 +368,10 @@ export function useKeepPlace(
       const place = paragraphAtReadingPlace();
       if (!place) return;
       if (place.past) {
-        // Finished: the next visit starts at the beginning, and the book is read.
+        // Finished: the next visit starts at the beginning, and the book is read. Once per visit: a
+        // phone's foot answers every frame of the bounce at the end.
+        if (ended) return;
+        ended = true;
         if (timer) clearTimeout(timer);
         timer = null;
         pending = null;
@@ -376,6 +381,10 @@ export function useKeepPlace(
         if (progressKey && last) recordProgress(progressKey, { n: last.n, i: of - 1, of, pill: pillOf?.(last.n) }, true);
         return;
       }
+      // A look back at the last paragraph just read past keeps no place there, or the book would open at
+      // its end again (2026-12-03); a step back above it is reading again, and is kept.
+      if (ended && place.last) return;
+      ended = false;
       persist({ sectionN: place.sectionN, paragraph: place.paragraph });
     }
     function onScroll(isOwn: boolean) {

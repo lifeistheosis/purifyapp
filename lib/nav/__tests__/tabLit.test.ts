@@ -35,4 +35,16 @@ describe("the tab the bar lights", () => {
     expect(bar).toContain("const lit = tabLit(claims, lastSingleTab);");
     expect(bar).toContain("const active = key === lit;");
   });
+
+  it("Your books is claimed by Discover, where Reading is, and by You, where its row is (2.0)", () => {
+    // Reading's Continue reading opens it from Discover, and its row from You: it lit Discover alone, so a
+    // reader who came from You saw the wrong tab lit.
+    expect(tab("discover")).toContain('p.startsWith("/reading/")');
+    expect(tab("you")).toContain('p === "/reading/books"');
+    expect(tab("you")).toContain('p.startsWith("/reading/books/")');
+    // And no other page of Reading's is You's.
+    expect(tab("you")).not.toMatch(/p === "\/reading"(?!\/books)|p\.startsWith\("\/reading\/"\)/);
+    expect(tabLit(["discover", "you"], "you")).toBe("you");
+    expect(tabLit(["discover", "you"], "discover")).toBe("discover");
+  });
 });

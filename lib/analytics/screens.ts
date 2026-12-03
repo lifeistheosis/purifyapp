@@ -94,6 +94,8 @@ export const SCREENS = [
   "reading-path",
   "reading-councils",
   "reading-council",
+  // Your books (2.0): every book of the Fathers begun, each where it was left.
+  "reading-books",
   "start",
   "first-liturgy",
   // The reader's own.
@@ -208,6 +210,7 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/catechism/collections/*", "catechism-collection"],
   ["/who-said-it", "who-said-it"],
   ["/reading", "reading"],
+  ["/reading/books", "reading-books"],
   ["/reading/collections/*", "reading-collection"],
   ["/reading/paths", "reading-paths"],
   ["/reading/paths/*", "reading-path"],

@@ -264,6 +264,9 @@ export function MobileTabBar() {
         // The journal has two homes, the Bible's study row and You: it lights the one the reader came from (lib/nav/tabLit.ts).
         p === "/journal" ||
         p.startsWith("/journal/") ||
+        // So has Your books (2.0): Reading's Continue reading, under Discover, and its row on You.
+        p === "/reading/books" ||
+        p.startsWith("/reading/books/") ||
         p === "/saved" ||
         p.startsWith("/saved/") ||
         // The Florilegium is Saved's first row (1.8): it lit no tab at all.

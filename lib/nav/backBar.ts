@@ -123,6 +123,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // The reading room (fresh eyes M3, 1.9): its own bar, Back to Discover.
   /^\/reading$/,
   /^\/reading\/collections\/[^/]+$/,
+  // Your books (2.0): Your saved's frame, its own bar, Back to where the reader came from.
+  /^\/reading\/books$/,
   // Orthodox History (1.7, the owner's note 20): the timeline and each
   // event are phone pages with their own bar, so the apps show one bar and
   // not the back bar as well. The timeline's leads back to Discover, an

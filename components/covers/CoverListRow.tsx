@@ -17,6 +17,7 @@ export function CoverListRow({
   title,
   meta,
   blurb,
+  progress,
   footer,
   className,
 }: {
@@ -26,6 +27,11 @@ export function CoverListRow({
   title: ReactNode;
   meta?: ReactNode;
   blurb?: ReactNode;
+  /**
+   * How far the reader is, 0 to 1: the thin bar a book wears in Continue reading
+   * (components/reading/CoverRow.tsx, CoverTile), here under the row's words (Your books, 2.0).
+   */
+  progress?: number;
   footer?: ReactNode;
   className?: string;
 }) {
@@ -37,6 +43,11 @@ export function CoverListRow({
         {meta ? <span className="mt-1 font-sans text-caption text-paper/55">{meta}</span> : null}
         {blurb ? (
           <span className="mt-1.5 line-clamp-2 font-sans text-detail leading-relaxed text-paper/65">{blurb}</span>
+        ) : null}
+        {progress !== undefined ? (
+          <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
+            <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />
+          </span>
         ) : null}
         {!href && footer ? <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">{footer}</span> : null}
       </span>

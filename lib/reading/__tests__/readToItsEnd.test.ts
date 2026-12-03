@@ -73,8 +73,10 @@ describe("the screens", () => {
   });
 
   it("say a one-section work's time left, not its title again under its cover", () => {
+    // One line for Continue reading's cards and Your books' rows (2.0): continueLine, beside the cards.
     const room = read("components/reading/ReadingRoom.tsx");
-    expect(room).toContain('t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })');
+    expect(room).toContain("meta={continueLine(card, { i: at, of, pill, share }, t, sayPill)}");
+    expect(read("components/reading/CoverRow.tsx")).toContain('t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })');
     expect(read("components/you/PickUpCard.tsx")).toContain('note: p && p.of > 1 ? (p.pill ? sayPill(p.pill) : t("saints.sectionOf", { n: p.i + 1, total: p.of })) : t("reading.continue"),');
   });
 });

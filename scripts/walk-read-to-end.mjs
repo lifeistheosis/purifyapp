@@ -122,10 +122,12 @@ async function continueCards(page) {
     const end = await kept(page);
     // The true end is the foot seen (components/reading/ReadToEndMark.tsx), and it is what the three
     // screens read first (lib/reading/progress.ts, readToItsEnd). The place is let go, and the progress
-    // marked done, only once the last words are drawn above the reading line, which a long last
-    // paragraph over a short foot does not allow on a phone: noted, not a fault of this fix.
+    // marked done, once the last words are read past: above the reading line, or (2.0) the page gone as
+    // far as it goes with them on the screen, as a long last paragraph over a short foot leaves them on
+    // a phone (lib/saints/paragraphInView.ts, pastTheEnd). Until then the place stayed kept at the end,
+    // and the finished book opened there again.
     check(end.ended, "read to its end, it is finished (its foot seen, kept as read to the end)", `at its end the phone keeps ${JSON.stringify(end)}`);
-    if (end.place) console.log(`    note its place is still kept at its end (${end.place}), so it opens there again; the place is let go only past the reading line`);
+    check(end.place === null && Boolean(end.progress?.done), "and its place is let go, so it opens at its start next time", `at its end its place is still kept (${JSON.stringify(end)}), so it opens there again`);
     const aboutEnd = await aboutSays(page, finger2);
     check(aboutEnd.includes(FINISHED), `About this book now says "${FINISHED}"`, "at its end About this book does not say it was read");
     const rowEnd = await continueRow(page);

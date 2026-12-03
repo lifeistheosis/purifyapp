@@ -229,6 +229,14 @@ export function YouMobile() {
   // (KeptVerse): the subscription is named once on this screen, by the pill in
   // the bar. The page it opens shows that reader what is theirs
   // (components/florilegium/FlorilegiumGate.tsx).
+  // Your books first (2.0, the reader's review of 2026-12-03: "There must be a 'library' section where I
+  // can read from where I left off"): every book of the Fathers begun, each where it was left
+  // (app/(app)/reading/books). Reading's Continue reading is its other way in, its See all.
+  settings.push({
+    label: t("reading.books.title"),
+    href: "/reading/books",
+    hint: t("reading.books.hint"),
+  });
   settings.push(
     {
       label: t("journal.title"),

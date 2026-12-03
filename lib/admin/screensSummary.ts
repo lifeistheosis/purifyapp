@@ -105,6 +105,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
   "reading-path": "A reading path",
   "reading-councils": "The councils' shelves",
   "reading-council": "A council's shelf",
+  "reading-books": "Your books",
   start: "Start here",
   "first-liturgy": "Your first Liturgy",
   "account-settings": "An account setting",

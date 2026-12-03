@@ -48,7 +48,9 @@ describe("the You tab's rows", () => {
     // lead the reader's own rows (lib/journal/__tests__/waysIn.test.ts).
     // 2.0 (his word, 2026-11-29): Your rule and Prayer campaigns went from this list; the names a reader
     // carries are said on Prayers' own door to their rule (components/prayers/NamesYouCarry.tsx).
-    expect(hrefs).toEqual(["/account/eikon-box", "/journal", "/florilegium", "/settings"]);
+    // 2.0 (a reader's review, relayed by the owner on 2026-12-03, and his yes to the drawing): Your
+    // books leads them, every book of the Fathers begun, each where it was left (app/(app)/reading/books).
+    expect(hrefs).toEqual(["/account/eikon-box", "/reading/books", "/journal", "/florilegium", "/settings"]);
   });
 
   it("name the subscription nowhere: the pill in the bar is its one door", () => {

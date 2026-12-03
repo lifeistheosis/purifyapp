@@ -9,6 +9,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { cn } from "@/lib/cn";
 import { arrive, awaitArrival, movePageUntil } from "@/lib/ui/inPageMove";
+import type { Progress } from "@/lib/reading/progress";
 import { cardHref, type Card, type TileCard } from "@/lib/reading/select";
 
 type T = (key: string, replacements?: Record<string, string | number>) => string;
@@ -24,6 +25,29 @@ export function readingTime(minutes: number, t: T): string {
 /** A card's quiet line: how long, and "Selections" for an excerpt. */
 export function cardMeta(card: Pick<Card, "minutes" | "selections">, t: T): string {
   return [card.selections ? t("reading.work.selections") : null, readingTime(card.minutes, t)].filter(Boolean).join(" · ");
+}
+
+/**
+ * Where a book begun picks up, as its card in Continue reading says it and its row in Your books (2.0):
+ * the chapter by the work's own name (r3-29 A); a reading kept before it by its place; a one-section
+ * work, whose one chapter is its title and on its cover already, by the time left (the review of
+ * 2026-12-03); else how long it is.
+ */
+export function continueLine(
+  card: Pick<Card, "minutes" | "selections">,
+  place: { i?: number; of?: number; pill?: Progress["pill"]; share?: number },
+  t: T,
+  sayPill: (pill: NonNullable<Progress["pill"]>) => string,
+): string {
+  const { i, of, pill, share } = place;
+  if (of === 1) {
+    return share !== undefined && share < 1 && card.minutes > 0
+      ? t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })
+      : cardMeta(card, t);
+  }
+  if (pill) return sayPill(pill);
+  if (i !== undefined && of) return t("saints.sectionOf", { n: i + 1, total: of });
+  return cardMeta(card, t);
 }
 
 /** What a row says as the room's list takes its place (lib/ui/inPageMove.ts, arrive). */
