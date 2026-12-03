@@ -190,6 +190,13 @@ function postAnchorId(postId: string): string {
   return `post-${postId}`;
 }
 
+/** The post an address links to (`#post-<id>`), or null. */
+function postIdOfHash(hash: string): string | null {
+  if (!hash.startsWith("#post-")) return null;
+  const postId = hash.slice("#post-".length);
+  return /^[0-9a-f-]{36}$/i.test(postId) ? postId : null;
+}
+
 /** Anchor id for one reply in a thread, so a notification can bring it forward. */
 function replyAnchorId(replyId: string): string {
   return `reply-${replyId}`;
@@ -413,6 +420,30 @@ function CommunityScreen({
   const [linked, setLinked] = useState<CommunityPost | null>(null);
   const [gone, setGone] = useState(false);
   const focusSeq = useRef(0);
+  // A link to one post (a chapter's conversations, a notification's address, a shared link) is
+  // read at once, beside the feed, and the feed waits for it under its skeleton, so the post
+  // stands above the feed from the first frame the feed is drawn in. It was read only once the
+  // feed had come and then set above it: from John 1's link the feed dropped 286px in one frame,
+  // 2.1s after the tap (2.0, SCOPE B5). An address opened from outside (a push, an email) is read
+  // in the first render, where nothing drawn depends on it until the feed has come, so the
+  // server's render and the device's agree. After a tap inside the app the router writes the
+  // address only as this page is first drawn, so it is read again once written, a tick after the
+  // first frame, long before the feed can come over the network.
+  const [linkWait, setLinkWait] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : postIdOfHash(window.location.hash),
+  );
+  const early = useRef<{ id: string; post: Promise<CommunityPost | null> } | null>(null);
+  /** The post the wait was ended for: a read a tick late never starts it again. */
+  const settled = useRef<string | null>(null);
+  useEffect(() => {
+    const postId = postIdOfHash(window.location.hash);
+    if (!postId) return;
+    early.current = { id: postId, post: fetchCommunityPost(postId) };
+    const id = window.setTimeout(() => {
+      if (settled.current !== postId) setLinkWait((w) => w ?? postId);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -664,12 +695,20 @@ function CommunityScreen({
     setFocus({ postId, replyId, nonce });
     if (feedIdsRef.current.has(postId)) {
       setLinked(null);
+      settled.current = postId;
+      setLinkWait(null);
       return;
     }
-    void fetchCommunityPost(postId).then((post) => {
+    // The address's own post was asked for as the page opened (linkWait, above).
+    const asked = early.current?.id === postId ? early.current.post : fetchCommunityPost(postId);
+    early.current = null;
+    void asked.then((post) => {
       // A later tap has taken over: this answer is for a row no longer asked.
       if (focusSeq.current !== nonce) return;
+      // The post and the feed under it come in one frame.
       setLinked(post);
+      settled.current = postId;
+      setLinkWait(null);
       if (!post) {
         setFocus(null);
         setGone(true);
@@ -753,10 +792,9 @@ function CommunityScreen({
   useEffect(() => {
     if (result?.state !== "ok") return;
     const hash = window.location.hash;
-    if (!hash.startsWith("#post-")) return;
+    const postId = postIdOfHash(hash);
+    if (!postId) return;
     if (scrolledFor.current === hash) return;
-    const postId = hash.slice("#post-".length);
-    if (!/^[0-9a-f-]{36}$/i.test(postId)) return;
     const id = window.setTimeout(() => {
       scrolledFor.current = hash;
       focusPost(postId, null);
@@ -956,9 +994,12 @@ function CommunityScreen({
             ) : null}
 
             {/* The feed, set like a page: no box around a post, a hairline
-                between one and the next. */}
-            <div className="mt-2">
-              {result === undefined ? (
+                between one and the next. While a linked post is waited for
+                the skeleton stands in a box of its own, and the post and the
+                feed come into a new one: nothing drawn is pushed down by the
+                post set above it (SCOPE B5). */}
+            <div className="mt-2" key={linkWait !== null ? "wait" : "feed"}>
+              {result === undefined || (linkWait !== null && result.state === "ok") ? (
                 // The conversations feed is fetched on the device, so a route
                 // loading.tsx never covers this wait. Skeleton rows rather than
                 // a line of text: they say how much is coming and where it will
@@ -1059,7 +1100,7 @@ function CommunityScreen({
             {/* Beside the feed on a wide screen, under it otherwise. At 45,
                 as beside the feed: at 40 it was 3.82:1 on Dark and 2.31:1 on
                 Light (fresh eyes L5). */}
-            {result !== undefined ? (
+            {result !== undefined && !(linkWait !== null && result.state === "ok") ? (
               <p className="mt-8 text-center font-sans text-caption text-paper/45 lg:hidden">
                 {t("community.houseRules")}
               </p>
