@@ -13,7 +13,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
 | Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
-| Job | 236 | 26 | 14 | 0 | 196 | 2026-12-03 |
+| Job | 236 | 52 | 17 | 0 | 167 | 2026-12-03 |
 | Psalms | 76 | 0 | 0 | 0 | 76 |  |
 | Proverbs | 4 | 0 | 0 | 0 | 4 |  |
 | Daniel | 6 | 0 | 0 | 0 | 6 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **614** | **39** | **1** | **672** | |
+| **All** | **1326** | **640** | **42** | **1** | **643** | |
 
 ## The notes skipped, and why
 
@@ -79,6 +79,9 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Job 34:16 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:16 (He will bring thee safely from a narrow opening into a broad place), and stands under 34:16.
 - Job 34:18 [1], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:18 (Let not anger overcome thee, to oppress any one), and stands under 34:18.
 - Job 39:10 [2], St Gregory the Great, Morals, Book 32. Not about the verse it is filed under: it expounds the verse on Behemoth (Behold Behemoth, which I made with thee, Job 40:15 in the English Bible), and stands under 39:10 (Wilt thou bind his yoke with thongs).
+- Job 3:26 [1], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: the second half of the section that begins at 3:26, its words are on how the less good should question their betters and on Eliphaz's opening speech (Job 4:1 to 4), not on 3:26 (Yet wrath came upon me).
+- Job 5:8 [1], St Gregory the Great, Morals, Book 6. Not about the verse it is filed under: the second half of the section begun at 5:8, its words are on Job 5:11 (He sets on high those that be low, and exalts with safety those that mourn), set against Isaiah's daughter of Babylon, not on 5:8 (I will beseech the Lord).
+- Job 6:30 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: the second half of the section begun at 6:30, its words are on Job 7:2 and 3 (As a servant desires the shadow, so am I made to possess months of vanity), not on 6:30 (There is no injustice in my tongue).
 
 ## The notes held back, and why
 
