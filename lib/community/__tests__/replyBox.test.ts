@@ -75,6 +75,8 @@ describe("the box on a thread", () => {
     // Where the engine has no field-sizing, the height follows the words by hand.
     expect(field).toContain('CSS.supports("field-sizing", "content")');
     expect(field).toContain("el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;");
+    // Written on at the end past six lines, the last line keeps its room below, not against the edge.
+    expect(field).toContain("if (document.activeElement === el && el.selectionEnd === el.value.length && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight;");
   });
 
   it("sends the words tidied, by Enter only where Enter sends", () => {
