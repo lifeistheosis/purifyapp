@@ -2,9 +2,10 @@
 
 import type { KeyboardEvent, RefObject } from "react";
 
-import { MentionField } from "@/components/community/MentionField";
+import { MentionField, REPLY_SIZE } from "@/components/community/MentionField";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
+import { enterSends, typingByTouch } from "@/lib/community/replyWords";
 
 /**
  * A reader's own words, open to edit where they stood (1.9, build 95 note
@@ -18,7 +19,9 @@ import { cn } from "@/lib/cn";
  * (MentionField, so an @mention is suggested as when writing), with a fine
  * edge and no ring when tapped, and Cancel and Save under them at the end a
  * thumb reaches, each 44px to the touch. Escape cancels; in a reply, Enter
- * saves, as it sends one.
+ * saves, as it sends one, with a computer's keyboard: on a phone, whose
+ * keyboard has no Shift, Enter is a new line and Save saves (2026-12-03,
+ * lib/community/replyWords.ts). Every field grows with its words.
  */
 export type EditWordsKind = "discussion" | "share" | "reply";
 
@@ -57,7 +60,7 @@ export function EditWords({
       onCancel();
       return;
     }
-    if (reply && e.key === "Enter" && !e.shiftKey) {
+    if (reply && enterSends(e, typingByTouch())) {
       e.preventDefault();
       if (canSave) onSave();
     }
@@ -82,7 +85,8 @@ export function EditWords({
         fieldRef={fieldRef}
         value={body}
         onChange={onBody}
-        rows={reply ? 2 : 3}
+        rows={reply ? 1 : 3}
+        grow
         maxLength={reply ? 2000 : 4000}
         placeholder={
           kind === "discussion"
@@ -91,7 +95,7 @@ export function EditWords({
               ? t("community.reflectionPlaceholder")
               : t("community.replyPlaceholder")
         }
-        className={cn(fieldClass, "block resize-none field-sizing-content", reply ? "min-h-11 !py-2" : "min-h-24 leading-[22px]")}
+        className={cn(fieldClass, reply ? REPLY_SIZE : "min-h-24 leading-[22px]")}
         onKeyDown={keys}
       />
       <div className={cn("flex items-center justify-end gap-2", reply ? "mt-1.5" : "mt-2")}>

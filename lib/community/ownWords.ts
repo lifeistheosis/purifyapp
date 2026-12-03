@@ -8,6 +8,7 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 import type { CommunityUser } from "./adminStanding";
 import { guardEdit } from "./guard";
 import { trimExcerpt } from "./notify";
+import { tidyReply } from "./replyWords";
 import {
   WITHDRAWN,
   WITHDRAWN_POST_PATCH,
@@ -373,7 +374,8 @@ export async function editOwnReply(
   if (reply.status !== "visible" || parent.status === "held") return UNDER_REVIEW;
   if (parent.group_id && !(await isMember(parent.group_id))) return NOT_FOUND;
 
-  const body = input.body.trim();
+  // Its lines and paragraphs kept, tidied as a new reply's are (./replyWords.ts).
+  const body = tidyReply(input.body);
   if (body.length < 1) return { ok: false, status: 400, error: "Write a little more before posting." };
   if (body === reply.body) return { ok: true, reply: { body: reply.body, edited_at: reply.edited_at ?? null } };
   if (await openReport(admin, "reply_id", id)) return UNDER_REVIEW;

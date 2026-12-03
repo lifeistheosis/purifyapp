@@ -487,10 +487,15 @@ describe("on the page", () => {
   it("a thread's reply box, its Reply button and a reply open to edit are 44px tall at every width", () => {
     // At 800 and 1032 they stood 40.7px (scripts/mock-own-words.mjs, checkMock's target):
     // on a phone the 16px a field is held to made them tall enough.
-    expect(src).toContain('className={field + " min-h-11 !py-2"}');
+    // From 2026-12-03 the box grows with its words (lib/community/__tests__/replyBox.test.ts), one
+    // size for writing and editing: a 1.375rem line, and room above and below that with its 1px edge
+    // fills min-h-11 exactly, as tall as Reply.
+    expect(src).toContain("className={cn(field, REPLY_SIZE)}");
     expect(src).toContain('className="min-h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-detail font-semibold text-night disabled:opacity-50"');
     const edit = readFileSync(join(process.cwd(), "components/community/EditWords.tsx"), "utf8");
-    expect(edit).toContain('reply ? "min-h-11 !py-2" : "min-h-24 leading-[22px]"');
+    expect(edit).toContain('reply ? REPLY_SIZE : "min-h-24 leading-[22px]"');
+    const box = readFileSync(join(process.cwd(), "components/community/MentionField.tsx"), "utf8");
+    expect(box).toContain('export const REPLY_SIZE = "min-h-11 max-h-[min(9.625rem,38svh)] !py-[calc(0.6875rem-1px)] leading-[1.375rem]";');
   });
 
   it("the words open as fields with Cancel and Save, each 44px to the touch", async () => {

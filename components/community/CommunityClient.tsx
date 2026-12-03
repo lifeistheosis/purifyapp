@@ -9,7 +9,7 @@ import type { User } from "@supabase/supabase-js";
 
 import { ActionMenu, type ActionMenuItem } from "@/components/community/ActionMenu";
 import { ReplyMenu } from "@/components/community/ReplyMenu";
-import { MentionField } from "@/components/community/MentionField";
+import { MentionField, REPLY_SIZE } from "@/components/community/MentionField";
 import { EditWords } from "@/components/community/EditWords";
 import { CommunityAvatar as Avatar } from "@/components/community/CommunityAvatar";
 import { CommunityBell } from "@/components/community/CommunityBell";
@@ -63,6 +63,7 @@ import {
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { resolveUser } from "@/lib/supabase/resolveUser";
 import { cn } from "@/lib/cn";
+import { enterSends, tidyReply, typingByTouch } from "@/lib/community/replyWords";
 import { sortPinnedFirst } from "@/lib/community/pinning";
 import { readableCount } from "@/lib/community/withdrawn";
 import { reconcilePosts, sameEntries, sameMembers } from "@/lib/community/reconcile";
@@ -1816,7 +1817,7 @@ function PostCardInner({
   }, [editingReply]);
 
   async function saveReplyEdit(id: string, confirmFiltered = false) {
-    const text = replyEdit.trim();
+    const text = tidyReply(replyEdit);
     if (sending.current || !text) return;
     sending.current = true;
     setBusy(true);
@@ -2459,7 +2460,7 @@ function PostCardInner({
                               onBody={setReplyEdit}
                               fieldRef={replyEditRef}
                               fieldClass={field}
-                              canSave={!busy && replyEdit.trim().length > 0 && replyEdit.trim() !== r.body}
+                              canSave={!busy && tidyReply(replyEdit).length > 0 && tidyReply(replyEdit) !== r.body}
                               onSave={() => void saveReplyEdit(r.id)}
                               onCancel={() => setEditingReply(null)}
                             />
@@ -2535,8 +2536,10 @@ function PostCardInner({
                     <p
                       dir="auto"
                       {...READERS_WORDS}
+                      // In the posted reply's own type and spacing, so nothing
+                      // moves when it lands.
                       className={
-                        "whitespace-pre-wrap font-sans text-detail leading-relaxed " +
+                        "mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] " +
                         (p.status === "failed" ? "text-paper/50" : "text-paper/60")
                       }
                     >
@@ -2573,27 +2576,38 @@ function PostCardInner({
                 // and its button stood 40.7px (found by scripts/mock-own-words.mjs,
                 // build 95 note 10; the gate's walks are signed out and never
                 // open a thread's box).
-                <div className="flex gap-2">
+                // The box grows with the words, a line at a time, so the reader
+                // sees all they have written (the owner, 2026-12-03: "allow the
+                // text preview to show what the user is typing"), to about six
+                // lines and then scrolls within itself; its breaks are kept
+                // (lib/community/replyWords.ts). Reply stays at its foot, by the
+                // line being written, where the thumb is.
+                <div className="flex items-end gap-2" data-reply-box="">
                   <MentionField
-                    as="input"
+                    as="textarea"
+                    rows={1}
+                    grow
                     value={draft}
                     onChange={setDraft}
                     maxLength={2000}
                     placeholder={t("community.replyPlaceholder")}
-                    className={field + " min-h-11 !py-2"}
+                    className={cn(field, REPLY_SIZE)}
                     onKeyDown={(e) => {
-                      if (e.key !== "Enter" || e.shiftKey) return;
+                      // Enter is a new line on a phone, whose keyboard has no
+                      // Shift; with a computer's keyboard it sends, and
+                      // Shift+Enter is the new line.
+                      if (!enterSends(e, typingByTouch())) return;
                       e.preventDefault();
                       // Same guard the button carries. Without it, Enter was the
                       // one path that could post an empty or duplicate reply.
-                      if (busy || !draft.trim()) return;
-                      void sendReply(draft.trim());
+                      if (busy || !tidyReply(draft)) return;
+                      void sendReply(tidyReply(draft));
                     }}
                   />
                   <button
                     type="button"
-                    onClick={() => void sendReply(draft.trim())}
-                    disabled={busy || !draft.trim()}
+                    onClick={() => void sendReply(tidyReply(draft))}
+                    disabled={busy || !tidyReply(draft)}
                     className="min-h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-detail font-semibold text-night disabled:opacity-50"
                   >
                     {t("community.reply")}
