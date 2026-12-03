@@ -27,14 +27,14 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Colossians | 15 | 11 | 4 | 0 | 0 | 2026-12-03 |
 | 1 Thessalonians | 15 | 12 | 3 | 0 | 0 | 2026-12-03 |
 | 2 Thessalonians | 4 | 2 | 2 | 0 | 0 | 2026-12-03 |
-| 1 Timothy | 23 | 0 | 0 | 0 | 23 |  |
+| 1 Timothy | 23 | 21 | 2 | 0 | 0 | 2026-12-03 |
 | 2 Timothy | 11 | 0 | 0 | 0 | 11 |  |
 | Titus | 9 | 0 | 0 | 0 | 9 |  |
 | Philemon | 3 | 0 | 0 | 0 | 3 |  |
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1145** | **73** | **1** | **107** | |
+| **All** | **1326** | **1166** | **75** | **1** | **84** | |
 
 ## The notes skipped, and why
 
@@ -113,6 +113,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 1 Thessalonians 5:28 [0], St John Chrysostom, Homilies on 1 Thessalonians, Homily 11. Not about the verse it is filed under: under the heading of 5:28 its words are on 5:27 (I charge you by the Lord that this epistle be read unto all the holy brethren), on heeding such adjurations and on the poor at the church doors, with nothing on 5:28 (The grace of our Lord Jesus Christ be with you. Amen).
 - 2 Thessalonians 1:5 [1], St John Chrysostom, Homilies on 2 Thessalonians, Homily 3. Not about the verse it is filed under: its words are on 2 Thessalonians 2:5 (Remember ye not, that, when I was yet with you, I told you these things?), on the need to be told the same things again, not on 1:5 (Which is a manifest token of the righteous judgment of God, that ye may be counted worthy of the kingdom of God).
 - 2 Thessalonians 2:2 [0], St John Chrysostom, Homilies on 2 Thessalonians, Homily 4. Not about the verse it is filed under: its words are on 2 Thessalonians 3:2 (And that we may be delivered from unreasonable and wicked men: for all men have not faith), and on asking the prayers of the faithful, not on 2:2 (That ye be not soon shaken in mind, or be troubled ... as that the day of Christ is at hand).
+- 1 Timothy 4:5 [0], St John Chrysostom, Homilies on 1 Timothy, Homily 13. Not about the verse it is filed under: its words are on 1 Timothy 5:5-6 (Now she that is a widow indeed, and desolate, trusteth in God ... But she that liveth in pleasure is dead while she liveth), not on 4:5 (For it is sanctified by the word of God and prayer).
+- 1 Timothy 5:2 [0], St John Chrysostom, Homilies on 1 Timothy, Homily 16. Not about the verse it is filed under: its words are on 1 Timothy 6:2 (And they that have believing masters, let them not despise them, because they are brethren) and on 5:21-24 (sins going before to judgment), not on 5:2 (The elder women as mothers; the younger as sisters, with all purity).
 
 ## The notes held back, and why
 
