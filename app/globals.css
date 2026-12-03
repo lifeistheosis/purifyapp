@@ -6892,9 +6892,10 @@ html[data-reading-mode="parchment"] .ob-on-mark {
    (--readings-flow-h, above): it stood on the bar's own words, "1 of 4" and
    "Today's readings are read.", and a first week's readings' day, which ends
    in that bar, is walked in Testers mode (the owner's "Fix all 3" of
-   2026-11-23). */
+   2026-11-23). The mark measures the pieces at the foot and stands over the
+   highest (--testers-lift, SCOPE B9): the sum above is its first frame. */
 .testers-mark {
- bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 12px);
+ bottom: calc(var(--testers-lift, calc(env(safe-area-inset-bottom, 0px) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h))) + 12px);
 }
 /* It steps aside while a sheet is open, and comes back when the sheet closes:
    it floated over the button at the foot of the Plus sheet, the one place an
