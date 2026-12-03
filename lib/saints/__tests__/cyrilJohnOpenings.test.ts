@@ -85,6 +85,9 @@ describe("St Cyril on John, the work", () => {
 
   it("has every word it had, in the same order, and no new word but the openings put back", () => {
     const leadOf = new Map(LEADS.map((l) => [l.section, l.lead]));
+    // A word the scan broke and the print has whole, put right since (scripts/fix-commentary-text.mjs,
+    // 2026-12-03): read back as it stood, so the count still holds every other word to the print.
+    const scanFixes = new Map<number, [now: string, was: string][]>([[844, [["the company of the saints", "the 3ompany of the saints"]]]]);
     const words: string[] = [];
     for (const s of WORK.sections) {
       // The one thing taken out: the translator's footnote that stood as section 452.
@@ -92,7 +95,9 @@ describe("St Cyril on John, the work", () => {
       s.paragraphs.forEach((p, i) => {
         const lead = i === 0 ? leadOf.get(s.n) : undefined;
         if (lead) expect(p.startsWith(`${lead} `), `section ${s.n} opens with its lead`).toBe(true);
-        words.push(...(lead ? p.slice(lead.length) : p).split(/\s+/).filter(Boolean));
+        let text = lead ? p.slice(lead.length) : p;
+        for (const [now, was] of scanFixes.get(s.n) ?? []) if (text.includes(now)) text = text.replace(now, was);
+        words.push(...text.split(/\s+/).filter(Boolean));
       });
     }
     expect(words.length).toBe(BEFORE.words);
