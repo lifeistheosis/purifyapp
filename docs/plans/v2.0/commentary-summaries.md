@@ -10,7 +10,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | --- | --- | --- | --- | --- | --- |
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
-| Luke | 140 | 0 | 0 | 140 |  |
+| Luke | 140 | 25 | 2 | 113 | 2026-12-03 |
 | John | 272 | 0 | 0 | 272 |  |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **172** | **9** | **1145** | |
+| **All** | **1326** | **197** | **11** | **1118** | |
 
 ## The notes skipped, and why
 
@@ -49,6 +49,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Matthew 17:21 [1], St Augustine, Sermons on Selected Lessons, Sermon 33. Not about the verse it is filed under: the sermon is on Matthew 18:21 to 35 (forgiving seventy times seven, and the servant who would not forgive his fellow), and it stands under Matthew 17:21.
 - Matthew 19:28 [0], St Augustine, Sermons on Selected Lessons, Sermon 19. Not about the verse it is filed under: the sermon is on Matthew 11:25 to 30 (Come unto Me, all ye that labour; learn of Me, for I am meek and lowly in heart), and it stands under Matthew 19:28.
 - Matthew 25:46 [11], St Augustine, The Harmony of the Gospels, Book 2, Chapter 77. Not about the verse it is filed under: his harmony of the whole discourse on the Mount of Olives (Matthew 24:3 to 25:46), which treats Matthew 24:14 to 20 and says nothing of Matthew 25:46, the verse that only closes the passage.
+- Luke 2:22 [13], St Hippolytus of Rome, On Luke (fragments). Not about the verse it is filed under: a fragment on Luke 23 (the Lord, a soul among souls, in Hades) joined to the Doubtful Fragments on the Pentateuch (the handing down of the law from Moses, Noah and the ark), which say nothing of the presentation in the temple; Simeon is named once, in a list.
+- Luke 7:2 [0], St Augustine, Sermons on Selected Lessons, Sermon 48. Not about the verse it is filed under: the sermon is on the raising of the widow's son at Nain (Luke 7:11 to 15), with Jairus's daughter and Lazarus, as three kinds of sinners raised, and it stands under Luke 7:2 (the centurion's servant).
 
 ## How a summary was written
 
