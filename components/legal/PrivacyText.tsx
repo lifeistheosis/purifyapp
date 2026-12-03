@@ -517,8 +517,8 @@ function PrivacyEn() {
   The first time a device finishes a prayer or a chapter, one row says
   which of the two it was and how many days after it first opened
   Purify. The steps of a first week are counted the same way: which
-  day of the seven it was and whether it was opened or closed, never
-  which step. When an account is made, one row says where in Purify it
+  day of the seven it was and whether it was opened, closed or
+  finished with &ldquo;Done for today&rdquo;, never which step. When an account is made, one row says where in Purify it
   was made, and nothing about the account. When reminders are turned
   on or off, one row says so and where. The note your device sends
   when you come back also says whether reminders were on.
@@ -1419,8 +1419,9 @@ function PrivacyDe() {
    Wenn ein Gerät zum ersten Mal ein Gebet oder ein Kapitel beendet,
    sagt eine Zeile, welches von beiden es war und wie viele Tage nach
    dem ersten Öffnen von Purify. Die Schritte einer ersten Woche werden
-   ebenso gezählt: welcher der sieben Tage es war und ob er geöffnet
-   oder geschlossen wurde, nie welcher Schritt. Wenn ein Konto angelegt
+   ebenso gezählt: welcher der sieben Tage es war und ob er geöffnet,
+   geschlossen oder mit &bdquo;Fertig für heute&ldquo; beendet wurde, nie
+   welcher Schritt. Wenn ein Konto angelegt
    wird, sagt eine Zeile, wo in Purify es angelegt wurde, und nichts
    über das Konto. Wenn Erinnerungen ein- oder ausgeschaltet werden,
    sagt eine Zeile das und wo. Die Notiz, die dein Gerät sendet, wenn

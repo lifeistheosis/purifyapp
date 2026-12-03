@@ -1,4 +1,4 @@
-// The gate's probe for the day's frame (2.0; lib/onboarding/flags.ts, off for readers; the owner's
+// The gate's probe for the day's frame (2.0; lib/onboarding/flags.ts, lit for every reader; the owner's
 // yes of 2026-11-23 to "Done for today" at the end of the day's page). Asked of the export in out/,
 // as a reader in their first week on the Android shell at phone size, with real touch.
 //
@@ -7,10 +7,10 @@
 // reader, completely new, who asked for quiet: a lesson on the first day, a path on the second, a
 // council on the third.
 //
-// With the frame off, as every reader has it: the day's page wears nothing of the frame, and
-// opening a step takes it, as before.
-//
-// With the frame on (Testers mode, which is how it is walked before its test begins):
+// The frame is on for every reader (his word, 2026-12-03: "Everyone"), so each walk is a reader's own,
+// out of Testers mode. The walks with the frame off (as every reader had it before 2.0: the day's page
+// wore nothing of the frame, and opening a step took it) run only on a build with the switch off, and
+// otherwise say they have no reader. With the frame on:
 //   1. a reader's own first pick opens one thing (19, below); no day of a week is left whose
 //      page the frame does not serve;
 //   2. on the council's day the page's head is untouched: its own bar and title stand where they
@@ -61,7 +61,7 @@
 //      has Done at its own end, after its closing prayer (the owner's "Fix all 3" of 2026-11-23);
 //  19. a reader's own first pick opens one thing, never a section's front page (the same word):
 //      a saint, Nicaea, Pentecost, the Creed, and for the fasts and feasts the calendar with Done;
-//  20. in Testers mode, where all of this is walked, the mark stands over the readings' bar.
+//  20. in Testers mode (the readings' day is walked in it), the mark stands over the readings' bar.
 //
 // The tap on Done is recorded frame by frame and judged by the gate's own motion check
 // (scripts/gate/frames.mjs): no cut, no jump, no flash; and with motion reduced, nothing that moves.
@@ -125,6 +125,12 @@ const SECOND_DAY = { "purify:week": JSON.stringify({ at: 1, day: YESTERDAY, pass
 const THIRD_DAY = { "purify:week": JSON.stringify({ at: 2, day: YESTERDAY, passed: 0 }) };
 /** Testers mode, as lib/onboarding/testers.ts starts it. */
 const TESTING = { "purify:testers": '{"v":1,"keys":{}}' };
+// The frame is lit for every reader from 2.0 (his word, 2026-12-03: "Everyone"). Every walk is then a
+// reader's own, out of Testers mode, and a walk with the frame off has no reader left: each says so.
+// Testers mode is walked once, on the readings' day, for its mark over the readings' bar (20).
+const LIT = /export const DAY_FRAME_LIVE = true;/.test(fs.readFileSync("lib/onboarding/flags.ts", "utf8"));
+const ON = LIT ? {} : TESTING;
+const unwalked = (what) => console.log(`    --   ${what}: no reader has the frame off since it was lit for everyone`);
 // The device's motion verdict (scripts/lib/motion.mjs) is dated a day and a half on, so it is not
 // stale on the day after either: a stale verdict is measured again four seconds in, and a walk that
 // asked for reduced motion would be walked with motion on without a word.
@@ -255,10 +261,17 @@ const toEnd = async (page) => {
 
 console.log("The day's frame: a reader in their first week on the Android shell at 390 by 844, with touch");
 
-// With the frame off.
+// The page as a reader has it on a day that is not theirs (with the frame off, as before 2.0).
 let plain = null;
-console.log("\n  With the frame off, as every reader has it (the third day, a council)");
-{
+if (!LIT) console.log("\n  With the frame off, as every reader had it before 2.0 (the third day, a council)");
+if (LIT) {
+  console.log("\n  The council's page on a day that is not the reader's (the second day): as every reader has it");
+  const ctx = await reader({ ...READER, ...SECOND_DAY });
+  const page = await open(ctx, COUNCIL);
+  plain = await measure(page);
+  check(!plain.end && !plain.mark, `the page (${plain.path}) wears nothing of the frame on a day that is not the reader's`, "the council's page wears the frame on a day that is not the reader's");
+  await ctx.close();
+} else {
   const ctx = await reader({ ...READER, ...THIRD_DAY });
   const page = await today(ctx);
   const c = await card(page);
@@ -274,7 +287,7 @@ console.log("\n  With the frame off, as every reader has it (the third day, a co
   await ctx.close();
 }
 
-console.log("\n  With the frame on (Testers mode), a reader's own first pick: one thing, never a section's front page");
+console.log("\n  With the frame on, a reader's own first pick: one thing, never a section's front page");
 {
   // A Catholic reader, completely new, by what they asked for first (the owner's "Fix all 3" of
   // 2026-11-23: saints = a saint, councils = Nicaea, history = Pentecost, beliefs = the Creed,
@@ -286,7 +299,7 @@ console.log("\n  With the frame on (Testers mode), a reader's own first pick: on
     ["beliefs", "what the Orthodox believe", "The Nicene Creed", "/prayers/creed", "own"],
     ["feasts", "the fasts and feasts", "Fasts and feasts", "/calendar", "done"],
   ]) {
-    const ctx = await reader({ ...READER, "purify:intent": pick, "purify:intents": JSON.stringify([pick]), ...TESTING });
+    const ctx = await reader({ ...READER, "purify:intent": pick, "purify:intents": JSON.stringify([pick]), ...ON });
     const page = await today(ctx);
     const c = await card(page);
     if (c.step?.[0] !== "Your first week · 1 of 7" || c.step[1] !== title || c.href?.replace(/\/$/, "") !== href) fault(`asked for ${asked} first, a reader begins at ${JSON.stringify(c.step)} (${c.href}), not at "${title}"`);
@@ -307,7 +320,7 @@ console.log("\n  With the frame on (Testers mode), a reader's own first pick: on
 
 console.log("\n  With the frame on, the council's day");
 {
-  const ctx = await reader({ ...READER, ...THIRD_DAY, ...TESTING }, { scale: STILLS ? 2 : 1 });
+  const ctx = await reader({ ...READER, ...THIRD_DAY, ...ON }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || !c.href) {
@@ -412,7 +425,7 @@ console.log("\n  With the frame on, the council's day");
 
 console.log("\n  With motion reduced");
 {
-  const ctx = await reader({ ...READER, ...THIRD_DAY, ...TESTING }, { motion: "reduce" });
+  const ctx = await reader({ ...READER, ...THIRD_DAY, ...ON }, { motion: "reduce" });
   const page = await open(ctx, COUNCIL);
   await toEnd(page);
   const before = await measure(page);
@@ -433,7 +446,7 @@ console.log("\n  With motion reduced");
 
 console.log("\n  At a tablet's size (800 by 1280)");
 {
-  const ctx = await reader({ ...READER, ...THIRD_DAY, ...TESTING }, { width: 800, height: 1280 });
+  const ctx = await reader({ ...READER, ...THIRD_DAY, ...ON }, { width: 800, height: 1280 });
   const page = await open(ctx, COUNCIL);
   await toEnd(page);
   const before = await measure(page);
@@ -480,9 +493,21 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
       };
     });
 
-  // As every reader has it.
+  // As every reader has it: with the frame lit, the lesson on a day that is not the reader's.
   let plainLesson = null;
-  {
+  if (LIT) {
+    const ctx = await reader({ ...READER, ...SECOND_DAY });
+    const page = await open(ctx, LESSON);
+    await toEnd(page);
+    await page.waitForTimeout(2600);
+    plainLesson = await ending(page);
+    check(
+      plainLesson.whites.length === 1 && /^Next lesson: /.test(plainLesson.whites[0]) && plainLesson.read === "Lesson read",
+      `on a day that is not the reader's, its end is the lesson's own: "${plainLesson.whites[0]}" and "${plainLesson.read}"`,
+      `on a day that is not the reader's its end is ${JSON.stringify({ whites: plainLesson.whites, read: plainLesson.read })}`,
+    );
+    await ctx.close();
+  } else {
     const ctx = await reader(READER);
     const page = await today(ctx);
     const c = await card(page);
@@ -500,7 +525,7 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
     await ctx.close();
   }
 
-  const ctx = await reader({ ...READER, ...TESTING }, { scale: STILLS ? 2 : 1 });
+  const ctx = await reader({ ...READER, ...ON }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== LESSON) {
@@ -600,7 +625,7 @@ console.log("\n  A prayer's day (the second day, the Creed)");
       };
     });
 
-  {
+  if (!LIT) {
     const ctx = await reader({ ...PRAYING, ...SECOND_DAY });
     const page = await today(ctx);
     const c = await card(page);
@@ -612,9 +637,9 @@ console.log("\n  A prayer's day (the second day, the Creed)");
       check(/"at":2/.test(m.kept ?? "") && !m.frame && !m.week, "with the frame off, opening the prayer took the step, as before, and its page wears nothing of the week", `with the frame off the week is ${m.kept}; the page shows the frame: ${m.frame}, the week's words: ${m.week}`);
     }
     await ctx.close();
-  }
+  } else unwalked("a prayer's day with the frame off");
 
-  const ctx = await reader({ ...PRAYING, ...SECOND_DAY, ...TESTING }, { scale: STILLS ? 2 : 1 });
+  const ctx = await reader({ ...PRAYING, ...SECOND_DAY, ...ON }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== CREED) {
@@ -663,7 +688,7 @@ console.log("\n  A prayer's day (the second day, the Creed)");
   // A prayer that is not today's step keeps nothing of the week. And one said earlier the same day
   // keeps the day as its page is opened: it was said today.
   {
-    const ctx2 = await reader({ ...PRAYING, ...TESTING });
+    const ctx2 = await reader({ ...PRAYING, ...ON });
     let page2 = await open(ctx2, CREED);
     await prayThrough(page2);
     const other = await prayer(page2);
@@ -697,7 +722,7 @@ console.log("\n  A chapter's day (the fourth day, the Gospel of John)");
 {
   const CHAPTER = "/bible/john/1";
   const FOURTH_DAY = { "purify:week": JSON.stringify({ at: 3, day: YESTERDAY, passed: 0 }) };
-  {
+  if (!LIT) {
     const ctx = await reader({ ...PRAYING, ...FOURTH_DAY });
     const page = await today(ctx);
     const c = await card(page);
@@ -709,9 +734,9 @@ console.log("\n  A chapter's day (the fourth day, the Gospel of John)");
       check(/"at":4/.test(m.kept ?? "") && !m.mark && !m.frame && !m.week, "with the frame off, opening the chapter took the step, as before, and nothing of the week is in its page", `with the frame off the week is ${m.kept}; the page holds the mark: ${JSON.stringify(m.mark)}, the frame: ${m.frame}, the week's words: ${m.week}`);
     }
     await ctx.close();
-  }
+  } else unwalked("a chapter's day with the frame off");
 
-  const ctx = await reader({ ...PRAYING, ...FOURTH_DAY, ...TESTING }, { scale: STILLS ? 2 : 1 });
+  const ctx = await reader({ ...PRAYING, ...FOURTH_DAY, ...ON }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== CHAPTER) {
@@ -752,7 +777,7 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
 {
   const GUIDE = "/start/first-liturgy";
   const SEVENTH_DAY = { "purify:week": JSON.stringify({ at: 6, day: YESTERDAY, passed: 0 }) };
-  {
+  if (!LIT) {
     const ctx = await reader({ ...PRAYING, ...SEVENTH_DAY });
     const page = await today(ctx);
     const c = await card(page);
@@ -764,9 +789,9 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
       check(/"at":7/.test(m.kept ?? "") && !m.frame && !m.week, "with the frame off, opening the guide took the step, as before", `with the frame off the week is ${m.kept}; the frame: ${m.frame}, the week's words: ${m.week}`);
     }
     await ctx.close();
-  }
+  } else unwalked("the guide's day with the frame off");
 
-  const ctx = await reader({ ...PRAYING, ...SEVENTH_DAY, ...TESTING }, { scale: STILLS ? 2 : 1 });
+  const ctx = await reader({ ...PRAYING, ...SEVENTH_DAY, ...ON }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== GUIDE) {
@@ -835,7 +860,7 @@ const keptAt = (n) => new RegExp(`"at":${n},"day":"${DAY}","passed":0`);
 console.log("\n  A path's day (the second day, Start with the Fathers)");
 {
   const PATH = "/reading/paths/start";
-  {
+  if (!LIT) {
     const ctx = await reader({ ...READER, ...weekAt(1) });
     const page = await today(ctx);
     await begin(page);
@@ -843,8 +868,8 @@ console.log("\n  A path's day (the second day, Start with the Fathers)");
     const m = await ownEndPage(page);
     check(m.path.replace(/\/$/, "") === PATH && /"at":2/.test(m.kept ?? ""), "with the frame off, opening the path took the step, as before", `with the frame off the page is ${m.path} and the week ${m.kept}`);
     await ctx.close();
-  }
-  const ctx = await reader({ ...READER, ...weekAt(1), ...TESTING });
+  } else unwalked("a path's day with the frame off");
+  const ctx = await reader({ ...READER, ...weekAt(1), ...ON });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== PATH) fault(`today's step is ${JSON.stringify(c.step)} (${c.href}), not the path`);
@@ -883,7 +908,7 @@ console.log("\n  Find a parish's day (the seventh day)");
     ["a parish finder", "[data-parish-finder]"],
     ["the way to the first Liturgy's guide", "[data-parish-guide]"],
   ]) {
-    const ctx = await reader({ ...READER, ...weekAt(6), ...TESTING });
+    const ctx = await reader({ ...READER, ...weekAt(6), ...ON });
     const page = await today(ctx);
     const c = await card(page);
     if (!c.step || c.href?.replace(/\/$/, "") !== PARISH) fault(`today's step is ${JSON.stringify(c.step)} (${c.href}), not Find a parish`);
@@ -903,7 +928,7 @@ console.log("\n  Find a parish's day (the seventh day)");
     }
     await ctx.close();
   }
-  {
+  if (!LIT) {
     const ctx = await reader({ ...READER, ...weekAt(6) });
     const page = await today(ctx);
     await begin(page);
@@ -911,7 +936,7 @@ console.log("\n  Find a parish's day (the seventh day)");
     const m = await ownEndPage(page);
     check(m.path.replace(/\/$/, "") === PARISH && /"at":7/.test(m.kept ?? ""), "with the frame off, opening Find a parish took the step, as before", `with the frame off the page is ${m.path} and the week ${m.kept}`);
     await ctx.close();
-  }
+  } else unwalked("Find a parish's day with the frame off");
 }
 
 console.log("\n  Your rule's day (a practicing reader's first day)");
@@ -919,7 +944,7 @@ console.log("\n  Your rule's day (a practicing reader's first day)");
   const BUILDER = "/prayers/personal";
   /** A rule of the reader's own for the morning: one prayer, the Creed. */
   const OWN_RULE = { "purify.prayers.mine": JSON.stringify({ v: 1, morning: [{ kind: "prayer", rule: "creed", prayer: "symbol-of-faith" }], evening: [], minutes: { morning: 2, evening: 0 }, updatedAt: "2026-11-20T00:00:00.000Z" }) };
-  const ctx = await reader({ ...PRACTICING, ...OWN_RULE, ...TESTING });
+  const ctx = await reader({ ...PRACTICING, ...OWN_RULE, ...ON });
   let page = await today(ctx);
   const c = await card(page);
   if (!c.step || c.href?.replace(/\/$/, "") !== BUILDER) fault(`today's step is ${JSON.stringify(c.step)} (${c.href}), not Your rule`);
@@ -947,7 +972,7 @@ console.log("\n  Three days that opened a section's front page");
 {
   // The newcomer's first day: the introduction's own first step.
   {
-    const ctx = await reader({ ...NO_PICK, "purify:background": "other-faith", ...TESTING });
+    const ctx = await reader({ ...NO_PICK, "purify:background": "other-faith", ...ON });
     const page = await today(ctx);
     const c = await card(page);
     check(c.step?.[0] === "Your first week · 1 of 7" && c.step[1] === "What is prayer?" && c.href?.replace(/\/$/, "") === "/prayers/learning/what-is-prayer", `a newcomer's first day is the lesson "${c.step?.[1]}", where it was Start here`, `a newcomer's first day is ${JSON.stringify(c.step)} (${c.href})`);
@@ -956,7 +981,7 @@ console.log("\n  Three days that opened a section's front page");
   // The seeker who asked for the Fathers: their path, St. Ignatius, then Pentecost, Nicaea and Ephesus.
   const SEEKER = { ...READER, "purify:background": "none", "purify:intent": "fathers", "purify:intents": '["fathers"]' };
   {
-    const ctx = await reader({ ...SEEKER, ...weekAt(2), ...TESTING }, { scale: STILLS ? 2 : 1 });
+    const ctx = await reader({ ...SEEKER, ...weekAt(2), ...ON }, { scale: STILLS ? 2 : 1 });
     const page = await today(ctx);
     const c = await card(page);
     if (c.step?.[1] !== "Pentecost: the Descent of the Holy Spirit" || c.href?.replace(/\/$/, "") !== "/history/pentecost") fault(`a seeker's third day is ${JSON.stringify(c.step)} (${c.href}), not Pentecost`);
@@ -971,7 +996,7 @@ console.log("\n  Three days that opened a section's front page");
     await ctx.close();
   }
   {
-    const ctx = await reader({ ...SEEKER, ...weekAt(4), ...TESTING });
+    const ctx = await reader({ ...SEEKER, ...weekAt(4), ...ON });
     const page = await today(ctx);
     const c = await card(page);
     check(c.step?.[0] === "Your first week · 5 of 7" && c.step[1] === "The Council of Ephesus" && c.href?.replace(/\/$/, "") === "/councils/ephesus", `and their day among the councils is one council, "${c.step?.[1]}"`, `a seeker's fifth day is ${JSON.stringify(c.step)} (${c.href})`);
@@ -983,7 +1008,7 @@ console.log("\n  Three days that opened a section's front page");
     ["councils", "the councils", "First Council of Nicaea", "/councils/first-nicaea"],
     ["history", "the Church's history", "Pentecost: the Descent of the Holy Spirit", "/history/pentecost"],
   ]) {
-    const ctx = await reader({ ...READER, "purify:background": "none", "purify:intent": pick, "purify:intents": JSON.stringify([pick]), ...TESTING });
+    const ctx = await reader({ ...READER, "purify:background": "none", "purify:intent": pick, "purify:intents": JSON.stringify([pick]), ...ON });
     const page = await today(ctx);
     const c = await card(page);
     check(c.step?.[0] === "Your first week · 1 of 7" && c.step[1] === title && c.href?.replace(/\/$/, "") === href, `a seeker who asked for ${asked} first begins at "${c.step?.[1]}", one thing, not at a front page`, `a seeker who asked for ${asked} first begins at ${JSON.stringify(c.step)} (${c.href})`);
@@ -995,7 +1020,7 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
 {
   const DAY_PAGE = "/prayers/today";
   const OWN_LINE = "The saint, the fast and the readings for today.";
-  {
+  if (!LIT) {
     const ctx = await reader({ ...PRACTICING, ...weekAt(1) });
     const page = await today(ctx);
     const c = await card(page);
@@ -1005,7 +1030,7 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
     const m = await ownEndPage(page);
     check(m.path.replace(/\/$/, "") === DAY_PAGE && /"at":2/.test(m.kept ?? ""), "and opening it took the step, as before", `with the frame off the page is ${m.path} and the week ${m.kept}`);
     await ctx.close();
-  }
+  } else unwalked("today's readings' day with the frame off");
   const ctx = await reader({ ...PRACTICING, ...weekAt(1), ...TESTING }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
@@ -1109,7 +1134,7 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
   else {
     const day = ahead(withPage);
     const saint = leadPage(day);
-    {
+    if (!LIT) {
       const ctx = await reader({ ...PRACTICING, ...weekAt(3) });
       const page = await today(ctx, on(withPage));
       const c = await card(page);
@@ -1119,8 +1144,8 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
       const m = await ownEndPage(page);
       check(m.path.replace(/\/$/, "") === CALENDAR && /"at":4/.test(m.kept ?? "") && !m.frame, "and opening it took the step, as before", `with the frame off the page is ${m.path}, the week ${m.kept}, the frame: ${m.frame}`);
       await ctx.close();
-    }
-    const ctx = await reader({ ...PRACTICING, ...weekAt(3), ...TESTING }, { scale: STILLS ? 2 : 1 });
+    } else unwalked("the Church's year's day with the frame off");
+    const ctx = await reader({ ...PRACTICING, ...weekAt(3), ...ON }, { scale: STILLS ? 2 : 1 });
     let page = await today(ctx, on(withPage));
     const c = await card(page);
     if (c.step?.[1] !== "The Church's year" || c.href?.replace(/\/$/, "") !== saint) fault(`on ${day} the step is ${JSON.stringify(c.step)} (${c.href}), not the page of who leads the day (${saint})`);
@@ -1156,7 +1181,7 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
     // The calendar's own day (the owner's "Fix all 3" of 2026-11-23: "Church's year on a day with
     // no saint page: the calendar gets "Done for today" at its end").
     const day = ahead(without);
-    const ctx = await reader({ ...PRACTICING, ...weekAt(3), ...TESTING }, { scale: STILLS ? 2 : 1 });
+    const ctx = await reader({ ...PRACTICING, ...weekAt(3), ...ON }, { scale: STILLS ? 2 : 1 });
     let page = await today(ctx, on(without));
     const c = await card(page);
     if (c.step?.[1] !== "The Church's year" || c.step[2] !== OWN_LINE || c.href?.replace(/\/$/, "") !== CALENDAR) fault(`on ${day}, a day whose lead has no page, the step is ${JSON.stringify(c.step)} (${c.href}), not the calendar under its own line`);
@@ -1184,7 +1209,7 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
       check(!kept.step && kept.kept?.[0] === "Day 4 of 7, kept" && kept.kept[1] === "Tomorrow: Pray with the Fathers", `Today says the day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
     }
     await ctx.close();
-    {
+    if (!LIT) {
       // With the frame off, on the same day: as every reader has it.
       const plainCtx = await reader({ ...PRACTICING, ...weekAt(3) });
       const plainPage = await today(plainCtx, on(without));
@@ -1193,7 +1218,7 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
       const m = await ownEndPage(plainPage);
       check(m.path.replace(/\/$/, "") === CALENDAR && keptOn(4, day).test(m.kept ?? "") && !m.frame && !m.week, "with the frame off, on that day, opening the calendar took the step and the calendar wears nothing of the week", `with the frame off the page is ${m.path}, the week ${m.kept}, the frame: ${m.frame}, the week's words: ${m.week}`);
       await plainCtx.close();
-    }
+    } else unwalked("the calendar's day, opened with the frame off");
   }
 }
 

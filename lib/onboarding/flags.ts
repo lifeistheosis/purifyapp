@@ -82,15 +82,16 @@ export function litNow(): { roads: boolean; plusIntro: boolean; plusOrder: boole
  * card stands in the button's place with tomorrow's step by name
  * (components/onboarding/DayFrame.tsx).
  *
- * OFF, and it ships with 2.0 (his word, 2026-11-23). It is one part of the
- * new first week, which is built as one fork and tested against today's
- * first week when its test begins (his choice of 2026-11-22; the questions'
- * test place is held until 2027-02-09). Until then a reader's week is as it
- * was: a step is taken when it is opened. Testers mode walks the frame, and
- * a build made with NEXT_PUBLIC_DAY_FRAME=1 has it whatever this says. It
- * needs the roads, since it is a week's days it frames.
+ * ON for every reader from 2.0 (his word, 2026-12-03, asked whether the new
+ * first week goes to half of new readers as a test or to everyone:
+ * "Everyone"; it ships with 2.0, his word of 2026-11-23). That overturns the
+ * fork chosen for him on 2026-11-22. It was lit in the same change that put
+ * "finished with Done for today" into the privacy page's sentence about a
+ * week's step (his yes of the same day), since a kept day is counted
+ * (lib/analytics/moreCounting.ts, STEP_DID). Testers mode walks the frame
+ * too. It needs the roads, since it is a week's days it frames.
  */
-export const DAY_FRAME_LIVE = false;
+export const DAY_FRAME_LIVE = true;
 
 /** The day's frame as the build has it, whoever is reading. */
 export function dayFrameBuilt(): boolean {

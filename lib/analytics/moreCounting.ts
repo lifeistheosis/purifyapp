@@ -73,9 +73,9 @@ export function actOf(ruleId: string): FirstAct | null {
 }
 
 // "kept" is the reader's own Done at the end of a day's page, sent only with
-// the day's frame on (2.0, lib/onboarding/flags.ts, off). The list takes it
-// before the privacy page says it: taking is not counting, and the frame is
-// not lit until that page's sentence about a week's step says "kept" too.
+// the day's frame on (2.0, lib/onboarding/flags.ts, lit for every reader at
+// his word of 2026-12-03). The privacy page says it as "finished with Done
+// for today" (his yes the same day), in the change that lit the frame.
 export const STEP_DID = ["opened", "passed", "kept"] as const;
 export type StepDid = (typeof STEP_DID)[number];
 
@@ -128,8 +128,8 @@ export const PRIVACY_SENTENCES: readonly { what: string; en: string; de: string 
   },
   {
     what: "week_step",
-    en: "The steps of a first week are counted the same way: which day of the seven it was and whether it was opened or closed, never which step.",
-    de: "Die Schritte einer ersten Woche werden ebenso gezählt: welcher der sieben Tage es war und ob er geöffnet oder geschlossen wurde, nie welcher Schritt.",
+    en: "The steps of a first week are counted the same way: which day of the seven it was and whether it was opened, closed or finished with \"Done for today\", never which step.",
+    de: "Die Schritte einer ersten Woche werden ebenso gezählt: welcher der sieben Tage es war und ob er geöffnet, geschlossen oder mit „Fertig für heute“ beendet wurde, nie welcher Schritt.",
   },
   {
     what: "account_made",

@@ -1,7 +1,7 @@
 "use client";
 
-// The day's frame (2.0; lib/onboarding/flags.ts, DAY_FRAME_LIVE, off for
-// readers; docs/plans/onboarding-2.0.md, row 3 and mock-ups 5 to 7).
+// The day's frame (2.0; lib/onboarding/flags.ts, DAY_FRAME_LIVE, on for every
+// reader; docs/plans/onboarding-2.0.md, row 3 and mock-ups 5 to 7).
 //
 // A day of a reader's first week was a link: the page it opened did not know
 // it was anyone's day, and the day was counted at the tap whether or not
