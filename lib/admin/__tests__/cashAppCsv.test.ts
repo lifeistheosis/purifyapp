@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { afterTheLlc, centsOf, cpaCsv, csvRows, dayOfDate, markAllTo, mergePayments, readCashApp, totals } from "../cashAppCsv";
+import { afterTheLlc, centsOf, cpaCsv, csvRows, dayOfDate, markAllTo, mergePayments, readCashApp, totals, WHAT_FOR } from "../cashAppCsv";
 
 const FILE = [
   "﻿Transaction ID,Date,Transaction Type,Currency,Amount,Fee,Net Amount,Asset Type,Asset Price,Asset Amount,Status,Notes,Name of sender/receiver,Account",
@@ -77,6 +77,12 @@ describe("marking, adding up and the CPA's list", () => {
     expect(totals(payments, withLaptop)).toEqual({ purifyCents: all, purify: 4, open: 0, beforeCents: all, afterCents: 0 });
     // After the LLC was formed on Feb 5: the laptop (Feb 10) and March's Render (Mar 3), his own money all the same.
     expect(totals(payments, withLaptop, "2025-02-05")).toEqual({ purifyCents: all, purify: 4, open: 0, beforeCents: 1400, afterCents: 700 + 129900 });
+  });
+
+  it("offers goods bought to sell as a line of their own, apart from bills and equipment", () => {
+    // His word, 2026-12-03: Temu is "where I actually source the items" for the shop.
+    expect(WHAT_FOR).toContain("Goods to sell (inventory)");
+    expect(new Set(WHAT_FOR).size).toBe(WHAT_FOR.length);
   });
 
   it("counts the day the LLC was formed with before it: the filing fee that formed it is paid that day", () => {

@@ -38,4 +38,6 @@ He sent his eleven Cash App statements (January to November 2026, as PDFs) for t
 - **Bring back a backup stands in the first card.** It stood under the list alone, so a page with nothing on it (a new device, a cleared browser) had no way to bring one back: his first backup could not have been opened.
 - **His statements were read in the session's scratchpad and nothing of his money is in the repo.** The CPA's list and a backup for this page went to him as files. A statement has no Cash App transaction IDs, so the backup's payments carry their own (`pdf|<day>|<cents>|<name>|<n>`), and a Cash App CSV of the same months brought in on top of it would show them twice.
 
+- **Goods to sell (inventory)** joins what a payment was for (his word the same day: Temu is "where I actually source the items" for the shop). Stock is counted against what it sells for, not as a bill, so the CPA sees it on its own line.
+
 Pictures (made-up payments): `before-llc/4-phone-after-llc.jpg`, `5-phone-for-purify-after-llc.jpg`.

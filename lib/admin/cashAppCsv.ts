@@ -35,8 +35,21 @@ export type Marks = Record<string, Mark>;
 
 export type ReadResult = { ok: true; payments: Payment[]; read: number; kept: number } | { ok: false; error: string; columns: string[] };
 
-/** What a payment for Purify was for: the lines a CPA sorts start-up costs by. */
-export const WHAT_FOR = ["Hosting and services", "Software and tools", "Design and content", "Equipment", "Legal and filing", "Marketing", "Other"] as const;
+/**
+ * What a payment for Purify was for: the lines a CPA sorts start-up costs by. Goods bought to sell in
+ * the shop stand apart (his word, 2026-12-03: Temu is "where I actually source the items"): stock is
+ * counted against what it sells for, not as a bill, so the CPA must see it on its own line.
+ */
+export const WHAT_FOR = [
+  "Hosting and services",
+  "Software and tools",
+  "Design and content",
+  "Equipment",
+  "Goods to sell (inventory)",
+  "Legal and filing",
+  "Marketing",
+  "Other",
+] as const;
 
 /** RFC 4180 rows: quoted fields, doubled quotes, commas and line breaks inside quotes, CRLF, a BOM. */
 export function csvRows(text: string): string[][] {
