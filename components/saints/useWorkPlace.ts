@@ -8,7 +8,7 @@ import { arrivalPlace, clearPosition, loadPosition, placeOfHash, savePosition, t
 import { recordProgress } from "@/lib/reading/progress";
 import { takeQuoteLanding } from "@/lib/reading/quoteFocus";
 import type { SectionHead } from "@/lib/saints/parts";
-import { elementOfPlace, paragraphAtReadingPlace } from "@/lib/saints/paragraphInView";
+import { elementOfPlace, paragraphAtReadingPlace, shareOfSection } from "@/lib/saints/paragraphInView";
 import { arrive, awaitArrival, isMovingInPage, movePage, movePageUntil } from "@/lib/ui/inPageMove";
 import { inputSince, watchInput } from "@/lib/ui/lastInput";
 import { untilSettled } from "@/lib/ui/routeMotion";
@@ -336,7 +336,10 @@ export function useKeepPlace(
       written = `${p.sectionN}:${p.paragraph}`;
       savePosition(owner, slug, p.sectionN, p.paragraph);
       const i = sections.findIndex((x) => x.n === p.sectionN);
-      if (progressKey && i >= 0) recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN) });
+      // How far through the whole work, for the reading room's bar: a one-section work read a
+      // few lines is a few lines in, not its one section reached (the review of 2026-12-03).
+      const within = shareOfSection(p.sectionN, p.paragraph);
+      if (progressKey && i >= 0) recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN), f: within === null ? undefined : (i + within) / of });
     }
     function persist(p: WorkPlace) {
       if (`${p.sectionN}:${p.paragraph}` === written && pending === null) return;

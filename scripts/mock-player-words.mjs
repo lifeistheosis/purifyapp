@@ -72,6 +72,26 @@ async function openWords(page) {
   }
 }
 
+/** The player paused, as a reader pauses it, so the words stand still while they are measured: playing,
+ *  the lines glide with the voice, and a line photographed twice as it moved read as its own ground
+ *  (1.00:1, the first English pixels pass of 2026-12-03, which a measure of the same words standing
+ *  still passed). The line being sung stays lit where it stopped. */
+async function pause(page) {
+  const button = page.locator("[data-now-playing] [data-transport] button.bg-paper").first();
+  const before = await page.locator("[data-now-playing]").innerText();
+  await button.tap();
+  await sleep(900);
+  const clock = async () => (await page.locator("[data-now-playing]").innerText()).match(/\d+:\d\d/g)?.join(" ") ?? "";
+  const a = await clock();
+  await sleep(1500);
+  if ((await clock()) !== a) {
+    // Still running: the tap found it already stopped and started it again; once more stops it.
+    await button.tap();
+    await sleep(900);
+  }
+  return before !== null;
+}
+
 /** Play in the chant's dock, once the live list has lit it. */
 async function playFromDock(page) {
   const playButton = page.locator('[data-chant-control="dock"] button.bg-paper').first();
@@ -96,6 +116,7 @@ for (const locale of LOCALES) {
     await playFromDock(page);
     // On to another page, where the mini player stands, and up into the player.
     await openWords(page);
+    await pause(page);
     const first = await screen(page);
     check(first.up && first.parts.length === 3, `the Words screen carries the switch: ${first.parts.map((p) => p.name).join(" | ")}`, `the Words screen shows ${JSON.stringify(first.parts)} (player up: ${first.up})`);
     check(first.parts.every((p) => p.h >= 44), "each of its parts is 44px or more to the touch", `its parts stand ${first.parts.map((p) => p.h).join(", ")}px`);

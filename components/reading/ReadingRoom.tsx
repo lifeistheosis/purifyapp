@@ -18,7 +18,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS, partKey, themeKey, traditionKey } from "@/lib/reading/catalog";
 import { useReadingHistory } from "@/lib/reading/history";
 import { useReadToItsEnd } from "@/lib/reading/finished";
-import { useReadingProgress, type Progress } from "@/lib/reading/progress";
+import { shareRead, useReadingProgress, type Progress } from "@/lib/reading/progress";
 import { usePartWords } from "@/components/saints/partWords";
 import { withPackedCovers } from "@/lib/reading/packedCovers";
 import { readingSeason } from "@/lib/reading/seasons";
@@ -231,14 +231,14 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   // between them (lib/reading/select.ts, apart).
   const continuing = useMemo(() => {
     if (!mounted) return [];
-    const out: { card: Card; at?: number; of?: number; n?: number; pill?: Progress["pill"] }[] = [];
+    const out: { card: Card; at?: number; of?: number; n?: number; pill?: Progress["pill"]; share?: number }[] = [];
     for (const e of history) {
       if (e.kind !== "work") continue;
       const key = keyOf(e.href);
       const card = cardOf(key);
       const p = progress[key];
       if (!card || finished(key) || out.some((o) => o.card.key === card.key)) continue;
-      out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill });
+      out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill, share: shareRead(p) });
       if (out.length >= 10) break;
     }
     return apart(out, (o) => pictureOf(o.card));
@@ -346,14 +346,26 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
 
               {continuing.length ? (
                 <CoverRow id="continue" title={t("reading.continue")} eager>
-                  {continuing.map(({ card, at, of, n, pill }) => (
+                  {continuing.map(({ card, at, of, n, pill, share }) => (
                     <CoverTile
                       key={card.key}
                       card={card}
                       href={n !== undefined ? `${cardHref(card)}#s${n}` : cardHref(card)}
-                      // The chapter by the work's own name (r3-29 A); a reading kept before it by its place.
-                      meta={pill ? sayPill(pill) : at !== undefined && of ? t("saints.sectionOf", { n: at + 1, total: of }) : cardMeta(card, t)}
-                      progress={at !== undefined && of ? (at + 1) / of : undefined}
+                      // The chapter by the work's own name (r3-29 A); a reading kept before it by its place. A
+                      // one-section work's one chapter is its title, on the cover already: the time left instead.
+                      meta={
+                        of === 1
+                          ? share !== undefined && share < 1 && card.minutes > 0
+                            ? t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })
+                            : cardMeta(card, t)
+                          : pill
+                            ? sayPill(pill)
+                            : at !== undefined && of
+                              ? t("saints.sectionOf", { n: at + 1, total: of })
+                              : cardMeta(card, t)
+                      }
+                      // How far the reader is, by the paragraph (lib/reading/progress.ts, shareRead).
+                      progress={share}
                     />
                   ))}
                 </CoverRow>

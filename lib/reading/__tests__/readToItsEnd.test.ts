@@ -59,6 +59,22 @@ describe("the screens", () => {
   it("count a work finished only when its reader reads past its last words", () => {
     const keeper = read("components/saints/useWorkPlace.ts");
     expect(keeper).toContain("recordProgress(progressKey, { n: last.n, i: of - 1, of, pill: pillOf?.(last.n) }, true);");
-    expect(keeper).toContain("recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN) });");
+    expect(keeper).toContain("recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN), f: within === null ? undefined : (i + within) / of });");
+  });
+
+  it("draw a book's bar by how far its reader is, never by its one section reached", () => {
+    const room = read("components/reading/ReadingRoom.tsx");
+    const pickUp = read("components/you/PickUpCard.tsx");
+    expect(room).toContain("out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill, share: shareRead(p) });");
+    expect(room).toContain("progress={share}");
+    expect(room).not.toContain("(at + 1) / of");
+    expect(pickUp).toContain("far: shareRead(p) ?? null,");
+    expect(pickUp).not.toContain("howFar(p.i + 1, p.of)");
+  });
+
+  it("say a one-section work's time left, not its title again under its cover", () => {
+    const room = read("components/reading/ReadingRoom.tsx");
+    expect(room).toContain('t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })');
+    expect(read("components/you/PickUpCard.tsx")).toContain('note: p && p.of > 1 ? (p.pill ? sayPill(p.pill) : t("saints.sectionOf", { n: p.i + 1, total: p.of })) : t("reading.continue"),');
   });
 });
