@@ -295,7 +295,7 @@ console.log("\n  With the frame on, a reader's own first pick: one thing, never 
   for (const [pick, asked, title, href, end] of [
     ["saints", "the lives of the saints", "St. Leo the Great", "/saints/leo-the-great", "done"],
     ["councils", "the councils", "First Council of Nicaea", "/councils/first-nicaea", "done"],
-    ["history", "the Church's history", "Pentecost: the Descent of the Holy Spirit", "/history/pentecost", "done"],
+    ["history", "the Church's history", "Pentecost", "/history/pentecost", "done"],
     ["beliefs", "what the Orthodox believe", "The Nicene Creed", "/prayers/creed", "own"],
     ["feasts", "the fasts and feasts", "Fasts and feasts", "/calendar", "done"],
   ]) {
@@ -843,7 +843,13 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
 
     page = await today(ctx);
     const kept = await card(page);
-    check(!kept.step && kept.kept?.[0] === "Day 7 of 7, kept" && kept.kept.length === 1 && kept.keptLinks === 0, `Today says the week's last day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
+    // The week's close (C1, mock-up 14, his yes of 2026-12-02): the week said kept in one sentence,
+    // with the step after it by name (the guide's road goes on to Find a parish).
+    check(
+      !kept.step && kept.kept?.[0] === "Day 7 of 7, kept" && kept.kept[1] === "Your first week is kept." && kept.kept[2] === "Tomorrow: Find a parish" && kept.keptLinks === 0,
+      `Today says the week's last day is kept, and the week with it: "${kept.kept?.join('", "')}"`,
+      `Today shows ${JSON.stringify(kept)}`,
+    );
     await still(page, "guide-2-today-kept");
   }
   await ctx.close();
@@ -984,7 +990,7 @@ console.log("\n  Three days that opened a section's front page");
     const ctx = await reader({ ...SEEKER, ...weekAt(2), ...ON }, { scale: STILLS ? 2 : 1 });
     const page = await today(ctx);
     const c = await card(page);
-    if (c.step?.[1] !== "Pentecost: the Descent of the Holy Spirit" || c.href?.replace(/\/$/, "") !== "/history/pentecost") fault(`a seeker's third day is ${JSON.stringify(c.step)} (${c.href}), not Pentecost`);
+    if (c.step?.[1] !== "Pentecost" || c.href?.replace(/\/$/, "") !== "/history/pentecost") fault(`a seeker's third day is ${JSON.stringify(c.step)} (${c.href}), not Pentecost`);
     else {
       await begin(page);
       await page.waitForTimeout(3000);
@@ -1006,7 +1012,7 @@ console.log("\n  Three days that opened a section's front page");
   // leads their week, and no front page is added to it (lib/onboarding/week.ts, ROAD_DAY_FOR).
   for (const [pick, asked, title, href] of [
     ["councils", "the councils", "First Council of Nicaea", "/councils/first-nicaea"],
-    ["history", "the Church's history", "Pentecost: the Descent of the Holy Spirit", "/history/pentecost"],
+    ["history", "the Church's history", "Pentecost", "/history/pentecost"],
   ]) {
     const ctx = await reader({ ...READER, "purify:background": "none", "purify:intent": pick, "purify:intents": JSON.stringify([pick]), ...ON });
     const page = await today(ctx);
