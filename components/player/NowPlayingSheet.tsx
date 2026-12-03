@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Reference } from "@/components/bible/Reference";
+import { WordsViewSwitch } from "@/components/chants/ChantWords";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BarSwitch } from "@/components/ui/BarSwitch";
 import { CrossPlate } from "@/components/ui/CrossPlate";
@@ -11,6 +12,8 @@ import { Book } from "@/components/ui/icons/Book";
 import { More } from "@/components/ui/icons/More";
 import { Timer } from "@/components/ui/icons/Timer";
 import { useAmbienceLeaving, useAmbienceSheet } from "@/lib/ambience/sheet";
+import { usePlayerWords } from "@/lib/chants/play";
+import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { cn } from "@/lib/cn";
 import { BACKDROP_FILTER, bakesBackdrop, paintBackdrop, readBackdrop, type Backdrop } from "@/lib/player/backdrop";
 import { WORDS_BUILT_CLOSED, WORDS_SPANNED_NEAR, buildsLongWords, captionWordCount, verseOf } from "@/lib/player/captions";
@@ -132,6 +135,11 @@ export function NowPlayingSheet() {
   const ambienceLeaving = useAmbienceLeaving() && ambienceSheet.overPlayer;
   const hasWords = Boolean(audio.captions && audio.captions.length > 0);
   const words = hasWords && view === "words";
+  // A chant whose words came with it and have their sound written out: the
+  // chant page's own switch stands on the Words screen too (2026-12-03, the
+  // owner: "allow the user to change the lyric mode on here").
+  const chantWords = usePlayerWords(audio.src);
+  const wordsView = useWordsPrefs().view;
   // A long text's words (a Father's work, a saint's life) are built once the
   // player is up, its slide has ended and the Words view is shown, and kept
   // for that text after; a chapter's and a chant's still stand built while
@@ -583,6 +591,9 @@ export function NowPlayingSheet() {
                   </div>
                   <SaveOffline src={audio.src} className="-me-2.5" />
                 </div>
+                {chantWords ? (
+                  <WordsViewSwitch variant={chantWords} view={wordsView} className="mt-3 shrink-0 self-start -ms-2" />
+                ) : null}
                 {wordsBuilt ? (
                   <LiveCaptions
                     source={audio.captions!}

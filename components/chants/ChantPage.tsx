@@ -12,7 +12,7 @@ import type { ChantDoor } from "@/lib/chants/doors";
 import { useChantAvailability } from "@/lib/chants/live";
 import { recordingTail, sameRecording } from "@/lib/chants/media";
 import { chantLineKey, chantTitleKey, kindKey } from "@/lib/chants/names";
-import { playChant, warmTiming } from "@/lib/chants/play";
+import { playChant, rememberChantWords, warmTiming } from "@/lib/chants/play";
 import type { Chant, ChantIndexRow } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOwnPlayer } from "@/lib/player/pagePlayer";
@@ -72,6 +72,8 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   // time; otherwise, and with no signal, the words the app carries.
   const cleared = useClearedWords();
   const variants = useMemo(() => withCleared(chant, cleared).variants, [chant, cleared]);
+  // Kept for the player: its own previous and next hand over these words too.
+  useEffect(() => rememberChantWords(chant.slug, variants), [chant.slug, variants]);
   // Until the reader chooses, the page shows the version playing, if one of
   // this chant's is: the player's Read opens this page to its words, lit
   // where the singing has got to (1.8, components/player/NowPlayingSheet.tsx).

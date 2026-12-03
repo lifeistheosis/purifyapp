@@ -69,6 +69,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Told each time the choice changes, from a chant's page or from the player's Words screen. */
+export function onWordsPrefs(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
 export function useWordsPrefs(): WordsPrefs {
   return useSyncExternalStore(subscribe, wordsPrefs, () => WORDS_DEFAULTS);
 }
