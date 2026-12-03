@@ -584,7 +584,13 @@ export const LiveCaptions = memo(function LiveCaptions({
             <>
               {said.map((word, j) =>
                 sounds ? (
-                  <span key={j}>
+                  // Its own key, never a plain word's: a view switched while the
+                  // line is sung would keep the plain word's span as this one's
+                  // holder, and the paint the clock left on it (its waiting step,
+                  // its glow) under the new word's own, so the line's waiting
+                  // words stood at the step twice (3.62:1, a chant's page in
+                  // Both, 2026-12-03).
+                  <span key={`pair-${j}`}>
                     <span ref={ref(j)} data-sung-pair>
                       <span>{word}</span>
                       <span data-sung-sound dir={textDir(latinLang)} lang={latinLang}>
