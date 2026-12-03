@@ -1,0 +1,49 @@
+# The Fathers' notes told briefly: the record (2.0, C15)
+
+His word of 2026-12-03: "Yes, all 1,326 in one go". The brief is `docs/handoffs/commentary-summaries.md`; the design and his words are `docs/plans/v2.0/commentary-brief.md`.
+
+For each note of 6,000 characters or more that is a Father's own words: our summary of what he teaches at the verse (`digest`, at most 450 characters, third person, only what the note says) and one to three whole sentences of his that say it (`passages`), cut from his own words by `node scripts/commentary-brief.mjs apply`, which refuses anything that is not his word for word. Each note told is marked for a priest (`review: { status: "awaiting-clergy-review", drafted }`); no reader sees the mark, and a priest reads every summary and its lines in Admin's clergy review list before it is counted as read. The Gospels first, then the other books in the Bible's order.
+
+## Where it stands
+
+| Book | Long notes | Told | Skipped | Left | Day written |
+| --- | --- | --- | --- | --- | --- |
+| Matthew | 173 | 37 | 3 | 133 | 2026-12-03 |
+| Mark | 8 | 0 | 0 | 8 |  |
+| Luke | 140 | 0 | 0 | 140 |  |
+| John | 272 | 0 | 0 | 272 |  |
+| Genesis | 21 | 0 | 0 | 21 |  |
+| Job | 236 | 0 | 0 | 236 |  |
+| Psalms | 76 | 0 | 0 | 76 |  |
+| Proverbs | 4 | 0 | 0 | 4 |  |
+| Daniel | 6 | 0 | 0 | 6 |  |
+| Acts | 59 | 0 | 0 | 59 |  |
+| Romans | 40 | 0 | 0 | 40 |  |
+| 1 Corinthians | 61 | 0 | 0 | 61 |  |
+| 2 Corinthians | 33 | 0 | 0 | 33 |  |
+| Galatians | 4 | 0 | 0 | 4 |  |
+| Ephesians | 28 | 0 | 0 | 28 |  |
+| Philippians | 24 | 0 | 0 | 24 |  |
+| Colossians | 15 | 0 | 0 | 15 |  |
+| 1 Thessalonians | 15 | 0 | 0 | 15 |  |
+| 2 Thessalonians | 4 | 0 | 0 | 4 |  |
+| 1 Timothy | 23 | 0 | 0 | 23 |  |
+| 2 Timothy | 11 | 0 | 0 | 11 |  |
+| Titus | 9 | 0 | 0 | 9 |  |
+| Philemon | 3 | 0 | 0 | 3 |  |
+| Hebrews | 46 | 0 | 0 | 46 |  |
+| 1 John | 10 | 0 | 0 | 10 |  |
+| Revelation | 5 | 0 | 0 | 5 |  |
+| **All** | **1326** | **37** | **3** | **1286** | |
+
+## The notes skipped, and why
+
+A note is skipped, never forced, when its words are not about the verse it is filed under, when it is a fragment with no teaching in it, or when no whole lines of his say what it teaches. A skipped note shows as it does today, the whole of it, with no summary.
+
+- Matthew 1:18 [17], St Augustine, The Harmony of the Gospels, Book 2, Chapter 5. The Gospel text alone: the rest of his combined account of the infancy narratives, from Luke and Matthew, with no teaching of his own in it.
+- Matthew 5:3 [2], St Augustine, Sermons on Selected Lessons, Sermon 3. Not about the verse it is filed under: the second half of the sermon, on the faith that works by love, the pure heart and the sight of God (Matthew 5:8), with nothing on the poor in spirit.
+- Matthew 5:34 [1], St Augustine, Our Lord's Sermon on the Mount, Book 2, Chapter 9. Not about the verse it is filed under: on the last two petitions of the Lord's Prayer (Matthew 6:13), where Matthew 5:34 is only quoted in passing.
+
+## How a summary was written
+
+Each note was read whole before a word was written. Where a homily ranges past its verse (a moral exhortation at its end, or the verses after it), the summary tells what the Father says of the verse it is filed under. A note filed under a verse that its homily only begins from was told by what it says of that verse and the passage it opens. No summary adds a teaching, a verse of Scripture or a conclusion the note does not hold, judges the Father, or sets him beside another.
