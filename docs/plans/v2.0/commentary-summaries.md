@@ -11,7 +11,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
 | Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
 | Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 74 | 4 | 194 | 2026-12-03 |
+| John | 272 | 98 | 5 | 169 | 2026-12-03 |
 | Genesis | 21 | 0 | 0 | 21 |  |
 | Job | 236 | 0 | 0 | 236 |  |
 | Psalms | 76 | 0 | 0 | 76 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **381** | **18** | **927** | |
+| **All** | **1326** | **405** | **19** | **902** | |
 
 ## The notes skipped, and why
 
@@ -58,6 +58,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 2:4 [1] St John Chrysostom, Homilies on the Gospel of St. John, Homily 24. Not about the verse it is filed under: the homily is on John 3:4 (Nicodemus asking how a man can be born when he is old), and stands under John 2:4 (Woman, what have I to do with thee).
 - John 4:1 [1], St. Augustine, Tractates on the Gospel of John, Tractate 17. Not about the verse it is filed under: the tractate is on John 5:1 to 18 (the pool with five porches, the healing of the man sick thirty-eight years, and the Sabbath), and stands under John 4:1 (the Pharisees hearing that Jesus made more disciples than John); nothing in it treats John 4:1.
 - John 4:48 [2], St. Augustine, The Harmony of the Gospels, Book 4, Chapter 10. Not about the verse it is filed under: the last part of the chapter on the Gospel of John, on the Lord's discourses at the Supper, before Pilate and after the resurrection, His word that John tarry till He come, and the contemplative life; nothing in it treats the word to the nobleman at John 4:48.
+- John 5:31 [2], St. Augustine, Sermons on Selected Lessons, Sermon 78. Not about the verse it is filed under: the second half of the sermon, on the Apostle's words that the flesh lusts against the Spirit, that sin must not reign in the mortal body, and the three dead the Lord raised as figures of sin in the heart, in the deed and in habit; nothing in it treats John 5:31.
 
 ## How a summary was written
 
