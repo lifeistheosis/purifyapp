@@ -50,7 +50,7 @@ const WORDS = {
   en: {
     post: "Which fast days do you keep in Advent?",
     paras: "Thank you for asking.\n\nWe keep Wednesdays and Fridays, and the days the calendar marks.\n\nGod bless!",
-    typed: "Thank you for asking this.\n\nWe keep the fast as the calendar gives it, and we ask our priest when we are unsure.\n\nGod bless!",
+    typed: "Thank you for asking.\n\nWe keep the fast as the calendar gives it.\n\nGod bless!",
     long: Array.from({ length: 9 }, (_, i) => `Line ${i + 1} of a long reply.`).join("\n"),
   },
   ar: {
@@ -277,6 +277,15 @@ async function walk() {
     await page.waitForTimeout(300);
     const long = await sizes(page);
     check(Math.abs(long.h - 9.625 * long.rem) <= 1 && long.scroll > long.client, `a long reply stops at six lines (${long.h}px) and scrolls within itself`, `with nine lines the box is ${long.h}px (six lines are ${9.625 * long.rem}px), scrolling ${long.scroll} in ${long.client}`);
+    // Written on at its end, as a finger writes: the last line keeps the room below it, off the edge.
+    await page.keyboard.press("End");
+    await page.keyboard.type(" Amen.");
+    await page.waitForTimeout(300);
+    const end = await page.evaluate(() => {
+      const el = document.querySelector("[data-reply-box] textarea");
+      return el ? { top: Math.round(el.scrollTop), client: el.clientHeight, scroll: el.scrollHeight } : null;
+    });
+    check(end !== null && end.top + end.client >= end.scroll - 1, "writing on at its end, the last line keeps its room below, off the box's edge", `writing at its end the box shows ${end?.top} to ${end ? end.top + end.client : "?"} of ${end?.scroll}px`);
     // A reply pasted with paragraphs keeps them (his Reina-Valera answer lost its breaks this way).
     await box(page).fill("");
     await box(page).focus();

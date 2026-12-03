@@ -17,6 +17,7 @@ import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS, partKey, themeKey, traditionKey } from "@/lib/reading/catalog";
 import { useReadingHistory } from "@/lib/reading/history";
+import { useReadToItsEnd } from "@/lib/reading/finished";
 import { useReadingProgress, type Progress } from "@/lib/reading/progress";
 import { usePartWords } from "@/components/saints/partWords";
 import { withPackedCovers } from "@/lib/reading/packedCovers";
@@ -146,6 +147,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   const [style] = useCalendarStyleDefault();
   const history = useReadingHistory();
   const progress = useReadingProgress();
+  const finished = useReadToItsEnd();
   // New to Orthodoxy leads for a beginner: "Completely new" or "Learning".
   const { level } = useSpace();
   const beginner = level === "inquirer" || level === "learning";
@@ -224,7 +226,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   /** A work registered twice was read under either address. */
   const cardOf = (key: string): Card | undefined => cards.get(key) ?? (key === "anthony-the-great/life-of-antony" ? cards.get("athanasius-the-great/life-of-antony") : undefined);
 
-  // What the reader is in the middle of: works opened, not finished, newest
+  // What the reader is in the middle of: works opened, not read to their end, newest
   // first, and two of one picture never side by side where another can stand
   // between them (lib/reading/select.ts, apart).
   const continuing = useMemo(() => {
@@ -235,13 +237,13 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
       const key = keyOf(e.href);
       const card = cardOf(key);
       const p = progress[key];
-      if (!card || p?.done || out.some((o) => o.card.key === card.key)) continue;
+      if (!card || finished(key) || out.some((o) => o.card.key === card.key)) continue;
       out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill });
       if (out.length >= 10) break;
     }
     return apart(out, (o) => pictureOf(o.card));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, history, progress, cards]);
+  }, [mounted, history, progress, finished, cards]);
 
   const lastRead = useMemo(() => {
     if (!mounted) return null;

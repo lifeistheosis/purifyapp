@@ -1,0 +1,64 @@
+// A Father's book is read to its end only when it is (a reader's review, relayed by the owner on
+// 2026-12-03: "The app was great, but whenever I click on a Church Father's book, the app assumes
+// that I completed it fully. There must be a 'library' section where I can read from where I left
+// off.").
+//
+// What a reader would notice if this broke: they open On the Incarnation, read a page, and its foot
+// already says "You have read this to the end"; the book leaves Reading's Continue row and the You
+// tab's Pick up, so there is nowhere to go back to it from where they stopped. 51 of the 251 works
+// have one section, and a one-section work was "finished" at its first scroll.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { readToItsEnd, withProgress } from "@/lib/reading/progress";
+
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\s+/g, " ");
+const KEY = "athanasius-the-great/on-the-incarnation";
+const NONE = { works: [] as string[] };
+
+describe("a one-section work, opened and scrolled", () => {
+  it("is being read, not finished", () => {
+    const store = withProgress({}, KEY, { n: 1, i: 0, of: 1 }, 1);
+    expect(store[KEY]).toEqual({ n: 1, i: 0, of: 1, at: 1 });
+    expect(readToItsEnd(KEY, store[KEY], NONE, true)).toBe(false);
+  });
+
+  it("is finished once its last words are read past, or its foot came into view", () => {
+    const store = withProgress({}, KEY, { n: 1, i: 0, of: 1 }, 1, true);
+    // Reading past the last words lets the place go (components/saints/useWorkPlace.ts).
+    expect(readToItsEnd(KEY, store[KEY], NONE, false)).toBe(true);
+    expect(readToItsEnd(KEY, undefined, { works: [KEY] }, true)).toBe(true);
+  });
+});
+
+describe("a reading kept before 2.0", () => {
+  it("whose `done` came of the last section merely reached, with the place still kept, is being read", () => {
+    expect(readToItsEnd(KEY, { n: 1, i: 0, of: 1, at: 1, done: true }, NONE, true)).toBe(false);
+    expect(readToItsEnd("a/b", { n: 2, i: 1, of: 2, at: 1, done: true }, NONE, true)).toBe(false);
+  });
+
+  it("whose place was let go at the end stays finished", () => {
+    expect(readToItsEnd("a/b", { n: 2, i: 1, of: 2, at: 1, done: true }, NONE, false)).toBe(true);
+  });
+});
+
+describe("the screens", () => {
+  it("ask whether a book was read to its end, never the old `done` alone", () => {
+    const room = read("components/reading/ReadingRoom.tsx");
+    const pickUp = read("components/you/PickUpCard.tsx");
+    const foot = read("components/reading/MoreLikeThis.tsx");
+    expect(room).toContain("if (!card || finished(key) || out.some((o) => o.card.key === card.key)) continue;");
+    expect(pickUp).toContain("if (finished(key)) continue;");
+    expect(foot).toContain("const done = mounted && finished(workKey);");
+    for (const screen of [room, pickUp, foot]) expect(screen).not.toMatch(/p\?\.done|\]\?\.done/);
+  });
+
+  it("count a work finished only when its reader reads past its last words", () => {
+    const keeper = read("components/saints/useWorkPlace.ts");
+    expect(keeper).toContain("recordProgress(progressKey, { n: last.n, i: of - 1, of, pill: pillOf?.(last.n) }, true);");
+    expect(keeper).toContain("recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN) });");
+  });
+});

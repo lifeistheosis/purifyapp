@@ -45,6 +45,7 @@ import { dayLabel, getPlan } from "@/lib/plans/plans";
 import { nextDay, usePlans } from "@/lib/plans/progress";
 import { useRecentPrayers } from "@/lib/prayers/storage";
 import { useReadingHistory } from "@/lib/reading/history";
+import { useReadToItsEnd } from "@/lib/reading/finished";
 import { useReadingProgress } from "@/lib/reading/progress";
 import { saintNameOf } from "@/lib/saved/passages";
 import { cameBack } from "@/lib/ui/scrollReset";
@@ -87,6 +88,7 @@ export function usePickUp(): PickUpRow[] {
   const { sayPill } = usePartWords();
   const history = useReadingHistory();
   const progress = useReadingProgress();
+  const finished = useReadToItsEnd();
   const prayers = useRecentPrayers();
   const plans = usePlans();
   const [seen, setSeen] = useState<{ last: LastRead | null; back: boolean } | undefined>(undefined);
@@ -128,7 +130,7 @@ export function usePickUp(): PickUpRow[] {
       if (e.kind !== "work") continue;
       const key = e.href.replace(/^\/saints\//, "").replace(/\/$/, "");
       const p = progress[key];
-      if (p?.done) continue;
+      if (finished(key)) continue;
       out.push({
         key: "work",
         at: Math.max(e.at, p?.at ?? 0),
@@ -170,7 +172,7 @@ export function usePickUp(): PickUpRow[] {
 
     const newest = latestFirst(out, 3);
     return seen.back ? inOrderShown(newest, drawnLast) : newest;
-  }, [seen, history, progress, prayers, plans, t, sayPill]);
+  }, [seen, history, progress, finished, prayers, plans, t, sayPill]);
 
   useEffect(() => {
     if (rows.length) drawnLast = rows.map((r) => r.key);

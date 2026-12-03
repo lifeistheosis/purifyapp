@@ -370,7 +370,7 @@ export function useKeepPlace(
         written = "past";
         clearPosition(owner, slug);
         const last = sections[of - 1];
-        if (progressKey && last) recordProgress(progressKey, { n: last.n, i: of - 1, of, pill: pillOf?.(last.n) });
+        if (progressKey && last) recordProgress(progressKey, { n: last.n, i: of - 1, of, pill: pillOf?.(last.n) }, true);
         return;
       }
       persist({ sectionN: place.sectionN, paragraph: place.paragraph });

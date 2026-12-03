@@ -66,9 +66,15 @@ export function MentionField(
   // which the class's max-height still caps; it then scrolls within itself.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!grow || !(el instanceof HTMLTextAreaElement) || sizesItself()) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+    if (!grow || !(el instanceof HTMLTextAreaElement)) return;
+    if (!sizesItself()) {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+    }
+    // Writing on at the end of a box at its six lines: the engine brings the
+    // caret's line just into view, against the edge; the last line keeps the
+    // room below it that the first has above.
+    if (document.activeElement === el && el.selectionEnd === el.value.length && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight;
   }, [grow, ref, value]);
 
   // Ask once the typing pauses; a stale answer for an older query is dropped.

@@ -12,6 +12,8 @@
 //   node scripts/mock-player-words.mjs              the walk and checkMock (pixels, every palette), in English and Arabic
 //   SHOTS=dir node scripts/mock-player-words.mjs    and a still of each way (2x) in that folder
 //   LOCALES=en node scripts/mock-player-words.mjs   English alone
+//   PIXELS=0 LOCALES=ar node scripts/mock-player-words.mjs   Arabic, its colours read without the pixels pass
+//                                                   (the same palettes and words as English: its pixels say the same)
 //
 // Then the player's own next (English): Psalm 135, started in English from its page, stepped in the
 // player to its Greek, whose sound is written out, keeps the switch and its words; stepped on to its
@@ -27,7 +29,7 @@ const LOCALES = (process.env.LOCALES ?? "en,ar").split(",");
 // The five palettes and the two earned by reading (checkMock's own WORN), each word read on the pixels
 // under it where the cover stands behind the words. Every look as well (EVERY) is 21 palettes on every
 // timed word, past half an hour a way.
-const WORN = { pixels: true };
+const WORN = { pixels: process.env.PIXELS !== "0" };
 const bell = fs.readFileSync(path.resolve("out/audio/ambience/bell.mp3"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

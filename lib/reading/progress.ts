@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import type { ReadToEnd } from "@/lib/reading/readToEnd";
 import type { SectionHead } from "@/lib/saints/parts";
 
 /**
@@ -10,7 +11,7 @@ import type { SectionHead } from "@/lib/saints/parts";
  * (components/saints/useWorkPlace.ts, with the place lib/reader/position.ts
  * keeps to the paragraph, with no expiry, since 1.8's round 6): the section
  * being read, its place among the work's sections, its name as the reader
- * says it, and whether the last one has been reached.
+ * says it, and whether it was read past its last words.
  *
  * Storage, per device, like the reading history (lib/reading/history.ts):
  *   purify:reading-progress = { "<saint>/<work>": { n, i, of, at, done?, pill? } }
@@ -27,7 +28,12 @@ export type Progress = {
   of: number;
   /** Date.now() of the reading. */
   at: number;
-  /** The last section was reached. */
+  /**
+   * Read past the work's last words (components/saints/useWorkPlace.ts).
+   * Until 2.0 it was written for the last section merely reached, which a
+   * one-chapter work is at its first scroll, so a reading kept before says it
+   * for books not finished: read it through readToItsEnd, never alone.
+   */
   done?: true;
   /**
    * The chapter's name as the reader says it (1.8, r3-29 A: one name for the
@@ -54,10 +60,24 @@ function parse(raw: string | null): Store {
   }
 }
 
-/** The next store after a reading: pure, so the test can hold it. */
-export function withProgress(store: Store, key: string, at: { n: number; i: number; of: number; pill?: SectionHead["pill"] }, now: number): Store {
+/**
+ * The next store after a reading: pure, so the test can hold it. `finished`
+ * when the reader read past the work's last words; the last section reached
+ * is not the work finished (a reader's review, relayed by the owner on
+ * 2026-12-03: "whenever I click on a Church Father's book, the app assumes
+ * that I completed it fully". 51 of the 251 works have one section, On the
+ * Incarnation among them, so their first scroll said "You have read this to
+ * the end" and took them off Continue).
+ */
+export function withProgress(
+  store: Store,
+  key: string,
+  at: { n: number; i: number; of: number; pill?: SectionHead["pill"] },
+  now: number,
+  finished = false,
+): Store {
   if (!Number.isFinite(at.i) || !Number.isFinite(at.of) || at.of < 1 || at.i < 0) return store;
-  const done = at.i >= at.of - 1;
+  const done = finished;
   const prev = store[key];
   // A book once finished stays finished when its reader looks back into it.
   const next: Progress = { n: at.n, i: Math.min(at.i, at.of - 1), of: at.of, at: now, ...(done || prev?.done ? { done: true as const } : {}), ...(at.pill ? { pill: at.pill } : {}) };
@@ -116,10 +136,23 @@ export function moveProgress(
   }
 }
 
-export function recordProgress(key: string, at: { n: number; i: number; of: number; pill?: SectionHead["pill"] }) {
+/**
+ * Whether a work was read to its end on this device: the foot of its last
+ * chapter came into view (lib/reading/readToEnd.ts, from 1.9), or, for a
+ * reading kept before, `done` with no place kept, since reading past the last
+ * words lets the place go (components/saints/useWorkPlace.ts) and the old
+ * `done` of a last section merely reached kept it. What the reading room's
+ * Continue row, the You tab's Pick up and a work's foot ask. Pure, for its test.
+ */
+export function readToItsEnd(key: string, p: Progress | undefined, ends: Pick<ReadToEnd, "works">, placeKept: boolean): boolean {
+  if (ends.works.includes(key)) return true;
+  return Boolean(p?.done) && !placeKept;
+}
+
+export function recordProgress(key: string, at: { n: number; i: number; of: number; pill?: SectionHead["pill"] }, finished = false) {
   if (typeof window === "undefined") return;
   try {
-    const next = withProgress(parse(window.localStorage.getItem(STORAGE_KEY)), key, at, Date.now());
+    const next = withProgress(parse(window.localStorage.getItem(STORAGE_KEY)), key, at, Date.now(), finished);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(EVENT));
   } catch {
