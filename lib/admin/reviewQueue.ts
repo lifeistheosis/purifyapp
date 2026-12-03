@@ -1,6 +1,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
+import { getBook } from "@/lib/bible/books";
+
 /**
  * The clergy review list, ours only (1.9; editorial standards 27, the owner's
  * rule of 2026-11-06: "if it needs to be reviewed by [clergy], that's going to
@@ -14,9 +16,15 @@ import path from "node:path";
  *
  * The Bible's own folder is not read: Scripture is carried verbatim from its
  * editions and never marked, and it is 5,210 of the 5,687 files (2026-11-06).
+ * The one place in it that is read is the Fathers' notes (data/bible/commentary,
+ * 2.0): there each note that carries our summary is marked on its own, and the
+ * list names each note by its verse and its Father (`noteItems`).
  */
 
 export const REVIEW_MARK = "awaiting-clergy-review";
+
+/** The Fathers' notes, under data/: the one part of the Bible's folder that holds our words. */
+const NOTES = ["bible", "commentary"] as const;
 
 export type ReviewItem = {
   /** The folder under data/: history, councils, chants, today... */
@@ -53,7 +61,41 @@ export function reviewItem(rel: string, doc: unknown): ReviewItem | null {
   return { area, file: rel, title, since: str(review.drafted) ?? str(review.since), basis: str(review.basis) };
 }
 
-/** Every marked file under data/, sorted by area, then title. */
+/**
+ * One chapter's file of the Fathers' notes (data/bible/commentary/<book>/<chapter>.json):
+ * an entry for each note whose summary waits for a priest, named by its verse and its
+ * Father. A note a priest has read, or one with no summary of ours, is not listed. Pure.
+ */
+export function noteItems(rel: string, doc: unknown): ReviewItem[] {
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return [];
+  const parts = rel.split(/[\\/]/);
+  const slug = parts[parts.length - 2] ?? "";
+  const chapter = (parts[parts.length - 1] ?? "").replace(/\.json$/, "");
+  const book = getBook(slug)?.name ?? slug;
+  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const items: ReviewItem[] = [];
+  for (const [verse, list] of Object.entries(doc as Record<string, unknown>)) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (!entry || typeof entry !== "object") continue;
+      const note = entry as Record<string, unknown>;
+      const review = note.review as Record<string, unknown> | undefined;
+      if (!review || review.status !== REVIEW_MARK) continue;
+      const by = [str(note.author), str(note.work)].filter(Boolean).join(", ");
+      const edition = [str(note.work), str(note.citation)].filter(Boolean).join(", ");
+      items.push({
+        area: "commentary",
+        file: rel,
+        title: `${book} ${chapter}:${verse}${by ? `, ${by}` : ""}`,
+        since: str(review.drafted) ?? str(review.since),
+        basis: str(review.basis) ?? (edition || null),
+      });
+    }
+  }
+  return items;
+}
+
+/** Every marked file under data/, and every marked note of the Fathers', sorted by area, then title. */
 export async function readReviewQueue(root: string): Promise<ReviewQueue> {
   const items: ReviewItem[] = [];
   const dataDir = path.join(root, "data");
@@ -87,6 +129,39 @@ export async function readReviewQueue(root: string): Promise<ReviewQueue> {
     }
   }
   await walk(dataDir, 0);
+  // The Fathers' notes: a book's folder, then a file for each chapter, each note marked on its own.
+  const notesDir = path.join(dataDir, ...NOTES);
+  let books: import("node:fs").Dirent[] = [];
+  try {
+    books = await fs.readdir(notesDir, { withFileTypes: true });
+  } catch {
+    // No notes in this tree.
+  }
+  for (const b of books) {
+    if (!b.isDirectory()) continue;
+    let files: string[] = [];
+    try {
+      files = await fs.readdir(path.join(notesDir, b.name));
+    } catch {
+      continue;
+    }
+    for (const f of files) {
+      if (!f.endsWith(".json")) continue;
+      const full = path.join(notesDir, b.name, f);
+      let raw: string;
+      try {
+        raw = await fs.readFile(full, "utf8");
+      } catch {
+        continue;
+      }
+      if (!raw.includes(REVIEW_MARK)) continue;
+      try {
+        items.push(...noteItems(path.relative(root, full).split(path.sep).join("/"), JSON.parse(raw)));
+      } catch {
+        // As above: a file that does not parse is the library check's to report.
+      }
+    }
+  }
   items.sort((a, b) => a.area.localeCompare(b.area) || a.title.localeCompare(b.title));
   const counts = new Map<string, number>();
   for (const it of items) counts.set(it.area, (counts.get(it.area) ?? 0) + 1);

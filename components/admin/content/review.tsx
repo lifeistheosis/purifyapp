@@ -25,7 +25,8 @@ export function ReviewDetail() {
     <div className="space-y-5">
       <p className="max-w-[72ch] font-sans text-[12.5px] leading-[1.55]" style={ink2}>
         Texts the editorials wrote, waiting for a priest to read them. Readers never see this. When a reviewer has read
-        one, its file in git records it (the review status, who, when).
+        one, its file in git records it (the review status, who, when). Under commentary, each of our summaries of a
+        Father&rsquo;s note, with the lines of his we chose for it, by its verse.
       </p>
       {data.areas.map(({ area, count }) => (
         <section key={area}>
@@ -35,8 +36,9 @@ export function ReviewDetail() {
           <ul className="mt-1.5 divide-y border-y" style={line}>
             {data.items
               .filter((i) => i.area === area)
-              .map((i) => (
-                <li key={i.file} className="py-2" style={line}>
+              .map((i, n) => (
+                // A chapter of the Fathers' notes can hold several marked notes, so a row is its file and its place.
+                <li key={`${i.file}#${n}`} className="py-2" style={line}>
                   <p className="font-sans text-[12.5px] font-medium" style={ink}>
                     {i.title}
                     {i.since ? <span style={ink3}> · since {i.since}</span> : null}

@@ -239,7 +239,19 @@ export type CommentaryNote = {
    * Kept whole in the apps' files, where `text` may be left to the library's.
    */
   passages?: string[];
+  /**
+   * Where our summary and its passages stand with a priest (2.0; his yes of
+   * 2026-12-02: the summaries ship marked, and stay marked until a priest has
+   * read them). Ours only: a reader never sees it (docs/editorial-standards.md,
+   * item 27), and Admin's clergy review list finds it (lib/admin/reviewQueue.ts).
+   * Every note with a digest carries one (lib/bible/__tests__/noteBrief.test.ts).
+   */
+  review?: NoteReview;
 };
+/** A summary waiting for a priest, from the day it was drafted; or read by one, on the day he read it. */
+export type NoteReview =
+  | { status: "awaiting-clergy-review"; drafted: string; basis?: string }
+  | { status: "reviewed"; on: string };
 export type ChapterCommentary = Record<string, CommentaryNote[]>;
 
 export async function loadCommentary(
@@ -249,8 +261,26 @@ export async function loadCommentary(
   try {
     const file = path.join(DATA_DIR, "commentary", bookSlug, `${chapter}.json`);
     const raw = await fs.readFile(file, "utf8");
-    return JSON.parse(raw) as ChapterCommentary;
+    const notes = JSON.parse(raw) as ChapterCommentary;
+    return raw.includes('"review"') ? withoutReview(notes) : notes;
   } catch {
     return {};
   }
+}
+
+/**
+ * A chapter's notes without their marks for a priest. The mark is ours and stays
+ * in the data file (docs/editorial-standards.md, item 27): every page and every
+ * app file takes its notes through loadCommentary, so none carries it. Pure.
+ */
+export function withoutReview(notes: ChapterCommentary): ChapterCommentary {
+  const out: ChapterCommentary = {};
+  for (const [verse, list] of Object.entries(notes))
+    out[verse] = list.map((note) => {
+      if (!("review" in note)) return note;
+      const shown = { ...note };
+      delete shown.review;
+      return shown;
+    });
+  return out;
 }

@@ -8,7 +8,16 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-type Note = { author: string; work: string; text: string; digest?: string; passages?: string[] };
+import { withoutReview } from "../load";
+
+type Note = {
+  author: string;
+  work: string;
+  text: string;
+  digest?: string;
+  passages?: string[];
+  review?: { status: string; drafted?: string; on?: string };
+};
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -44,6 +53,61 @@ describe("a note told briefly: its words", () => {
   it("rides whole into the apps' files, where the note's own words may be left to the library", () => {
     // storedNote spreads the note and takes out only its text.
     expect(read("lib/bible/chapterExtras.ts")).toContain('return span ? { ...note, text: "", span } : note;');
+  });
+});
+
+/**
+ * What is wrong with a note's mark for a priest, or null (2.0, C15; his yes of
+ * 2026-12-02: the summaries ship marked, and stay marked until a priest has read
+ * them). The mark is ours, in the data, never a reader's (editorial standards 27).
+ */
+function markProblem(note: Note): string | null {
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  if (!note.digest) return note.review ? "a mark with no summary of ours to read" : null;
+  const r = note.review;
+  if (!r) return "our summary, with no mark for a priest";
+  if (r.status === "awaiting-clergy-review") return day.test(r.drafted ?? "") ? null : "waiting, with no day drafted";
+  if (r.status === "reviewed") return day.test(r.on ?? "") ? null : "read, with no day";
+  return `a mark of its own kind: ${r.status}`;
+}
+
+describe("a note told briefly: marked for a priest", () => {
+  it("is marked wherever it has our summary, from the day it was drafted to the day a priest read it", () => {
+    for (const { where, note } of notes) expect(markProblem(note), where).toBeNull();
+  });
+
+  it("catches a summary left unmarked, or marked wrong", () => {
+    const ours: Note = { author: "A", work: "W", text: "t", digest: "Ours.", passages: ["His words, whole."] };
+    expect(markProblem(ours)).toMatch(/no mark/);
+    expect(markProblem({ ...ours, review: { status: "awaiting-clergy-review" } })).toMatch(/no day/);
+    expect(markProblem({ ...ours, review: { status: "reviewed" } })).toMatch(/no day/);
+    expect(markProblem({ ...ours, review: { status: "approved", on: "2026-12-20" } })).toMatch(/of its own kind/);
+    expect(markProblem({ ...ours, review: { status: "awaiting-clergy-review", drafted: "2026-12-03" } })).toBeNull();
+    expect(markProblem({ ...ours, review: { status: "reviewed", on: "2026-12-20" } })).toBeNull();
+    expect(markProblem({ author: "A", work: "W", text: "t", review: { status: "awaiting-clergy-review", drafted: "2026-12-03" } })).toMatch(
+      /no summary/,
+    );
+  });
+
+  it("stays in our files: every page and every app file takes its notes without it", () => {
+    const marked = { author: "A", work: "W", citation: "c", text: "t", digest: "Ours.", passages: ["His words, whole."] };
+    const plain = { author: "B", work: "W", citation: "c", text: "t" };
+    const review = { status: "awaiting-clergy-review" as const, drafted: "2026-12-03" };
+    const chapter = { "1": [{ ...marked, review }, plain] };
+    const shown = withoutReview(chapter);
+    expect(shown["1"][0]).toEqual(marked);
+    expect(shown["1"][1]).toBe(plain);
+    // The file's own copy keeps its mark.
+    expect(chapter["1"][0]).toHaveProperty("review", review);
+    expect(read("lib/bible/load.ts")).toContain(`return raw.includes('"review"') ? withoutReview(notes) : notes;`);
+    // Every way a note reaches a reader goes through loadCommentary: the website's chapter and the apps' files.
+    expect(read("app/(app)/bible/[book]/[chapter]/page.tsx")).toContain("loadCommentary(book, chapterNum)");
+    expect(read("lib/bible/chapterExtras.ts")).toContain("await loadCommentary(book, chapter)");
+  });
+
+  it("never shows the mark to a reader: the cards that draw a note never read it", () => {
+    for (const p of ["components/bible/NoteBrief.tsx", "components/bible/MobileCommentarySheet.tsx", "components/bible/StudyRail.tsx"])
+      expect(read(p), p).not.toMatch(/\breview\b/);
   });
 });
 
