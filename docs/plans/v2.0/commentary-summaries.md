@@ -13,7 +13,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
 | Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
-| Job | 236 | 131 | 19 | 0 | 86 | 2026-12-03 |
+| Job | 236 | 156 | 20 | 0 | 60 | 2026-12-03 |
 | Psalms | 76 | 0 | 0 | 0 | 76 |  |
 | Proverbs | 4 | 0 | 0 | 0 | 4 |  |
 | Daniel | 6 | 0 | 0 | 0 | 6 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **719** | **44** | **1** | **562** | |
+| **All** | **1326** | **744** | **45** | **1** | **536** | |
 
 ## The notes skipped, and why
 
@@ -84,6 +84,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Job 6:30 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: the second half of the section begun at 6:30, its words are on Job 7:2 and 3 (As a servant desires the shadow, so am I made to possess months of vanity), not on 6:30 (There is no injustice in my tongue).
 - Job 28:19 [1], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: the second half of the section begun at 28:19, its words are on Job 28:21 (Seeing that it is hid from the eyes of all living), on the sight of God in the life to come, not on 28:19 (The topaz of Ethiopia shall not equal it).
 - Job 31:36 [1], St Gregory the Great, Morals, Book 22. Not about the verse it is filed under: its words are on Job 31:38 and 39 (If my land cry against me, or that the furrows likewise thereof complain; if I have eaten the fruits thereof without money, or have afflicted the soul of the tillers thereof), on rulers of the Church and those in their charge, not on 31:36 (That I might bear it upon my shoulder, and put it round me like a crown).
+- Job 36:4 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: its words are on the opening of Elihu's words in Job 35 (I will answer thy words, and thy friends with thee; Look unto the heaven, and see ... If thou hast sinned, what wilt thou hurt Him?), which the app has at 35:4 and 5, on man's sin not hurting God and the creation as a way to its Maker, not on 36:4 (I will speak just things truly).
 
 ## The notes held back, and why
 
