@@ -8,7 +8,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 
 | Book | Long notes | Told | Skipped | Left | Day written |
 | --- | --- | --- | --- | --- | --- |
-| Matthew | 173 | 113 | 7 | 53 | 2026-12-03 |
+| Matthew | 173 | 138 | 8 | 27 | 2026-12-03 |
 | Mark | 8 | 0 | 0 | 8 |  |
 | Luke | 140 | 0 | 0 | 140 |  |
 | John | 272 | 0 | 0 | 272 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **113** | **7** | **1206** | |
+| **All** | **1326** | **138** | **8** | **1180** | |
 
 ## The notes skipped, and why
 
@@ -47,6 +47,7 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Matthew 10:7 [0], St John Chrysostom, Homilies on the Gospel of St. Matthew, Homily 37. Not about the verse it is filed under: Homily 37 is on Matthew 11:7 and after (Christ's witness to John the Baptist, the children in the market place, the woes on the cities), and it stands under Matthew 10:7.
 - Matthew 10:25 [0], St Augustine, Sermons on Selected Lessons, Sermon 15. Not about the verse it is filed under: the sermon is on Matthew 10:28 (fear not them which kill the body, but fear Him who can destroy both soul and body), and it stands under Matthew 10:25.
 - Matthew 17:21 [1], St Augustine, Sermons on Selected Lessons, Sermon 33. Not about the verse it is filed under: the sermon is on Matthew 18:21 to 35 (forgiving seventy times seven, and the servant who would not forgive his fellow), and it stands under Matthew 17:21.
+- Matthew 19:28 [0], St Augustine, Sermons on Selected Lessons, Sermon 19. Not about the verse it is filed under: the sermon is on Matthew 11:25 to 30 (Come unto Me, all ye that labour; learn of Me, for I am meek and lowly in heart), and it stands under Matthew 19:28.
 
 ## How a summary was written
 
