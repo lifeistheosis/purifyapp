@@ -20,7 +20,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Acts | 59 | 59 | 0 | 0 | 0 | 2026-12-03 |
 | Romans | 40 | 32 | 8 | 0 | 0 | 2026-12-03 |
 | 1 Corinthians | 61 | 57 | 4 | 0 | 0 | 2026-12-03 |
-| 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
+| 2 Corinthians | 33 | 25 | 2 | 0 | 6 | 2026-12-03 |
 | Galatians | 4 | 0 | 0 | 0 | 4 |  |
 | Ephesians | 28 | 0 | 0 | 0 | 28 |  |
 | Philippians | 24 | 0 | 0 | 0 | 24 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1037** | **58** | **1** | **230** | |
+| **All** | **1326** | **1062** | **60** | **1** | **203** | |
 
 ## The notes skipped, and why
 
@@ -98,6 +98,8 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - 1 Corinthians 5:11 [0], St John Chrysostom, Homilies on 1 Corinthians, Homily 16. Not about the verse it is filed under: its words are on 1 Corinthians 6:11 (And such were some of you: but ye are washed, but ye are sanctified) and on bearing wrong rather than going to law, not on 5:11 (not to keep company, if any man that is called a brother be a fornicator).
 - 1 Corinthians 9:12 [1], St John Chrysostom, Homilies on 1 Corinthians, Homily 23. Not about the verse it is filed under: its words are on 1 Corinthians 10:12 (Wherefore let him that thinketh he standeth take heed lest he fall) and on rising again from sin, not on 9:12 (If others be partakers of this power over you, are not we rather?).
 - 1 Corinthians 12:3 [1], St John Chrysostom, Homilies on 1 Corinthians, Homily 32. Not about the verse it is filed under: its words are on 1 Corinthians 13:3 (And though I bestow all my goods to feed the poor, and though I give my body to be burned, and have not charity, it profiteth me nothing), not on 12:3 (no man speaking by the Spirit of God calleth Jesus accursed).
+- 2 Corinthians 1:11 [0], St John Chrysostom, Homilies on 2 Corinthians, Homily 4. Not about the verse it is filed under: its words are on 2 Corinthians 2:11 (Lest Satan should get an advantage of us: for we are not ignorant of his devices), on forgiving and restoring the penitent, not on 1:11 (Ye also helping together by prayer for us).
+- 2 Corinthians 7:6 [1], St John Chrysostom, Homilies on 2 Corinthians, Homily 16. Not about the verse it is filed under: its words are on 2 Corinthians 8:6 (Insomuch that we desired Titus, that as he had begun, so he would also finish in you the same grace also) and on almsgiving as a grace, not on 7:6 (God, that comforteth those that are cast down, comforted us by the coming of Titus).
 
 ## The notes held back, and why
 
