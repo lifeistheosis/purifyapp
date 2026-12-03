@@ -13320,6 +13320,17 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  font-weight: 600;
  text-shadow: 0 0 18px rgba(255, 255, 255, 0.24);
 }
+/* A word of the line being sung, waiting to be sung (2.0): the palette's own
+   step where it stands (--sung-wait: the look's and palette's, or the line
+   under the English's own), and without the line's glow until it is sung.
+   components/player/LiveCaptions.tsx names it rather than painting a number,
+   so it keeps its palette's step through a palette changed mid-line or a
+   pause. The glow behind a waiting word took it under 4.5:1 on a chant's
+   page (checkMock, 2026-12-03, Agni Parthene in Both). */
+[data-sung-waiting] {
+ opacity: var(--sung-wait, 0.36);
+ text-shadow: none;
+}
 [data-sung-part="sung"] {
  font-family: var(--font-serif);
  font-style: italic;

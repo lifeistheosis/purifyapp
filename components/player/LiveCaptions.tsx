@@ -346,6 +346,7 @@ export const LiveCaptions = memo(function LiveCaptions({
     const clear = (i: number) => {
       for (const el of wordRefs.current[i] ?? []) {
         if (!el) continue;
+        el.removeAttribute("data-sung-waiting");
         el.style.opacity = "";
         el.style.textShadow = "";
       }
@@ -372,11 +373,19 @@ export const LiveCaptions = memo(function LiveCaptions({
       words.forEach((w, j) => {
         const el = els[j];
         if (!el) return;
+        // Waiting to be sung: the palette's own step where the word stands,
+        // without the line's glow until it is sung (app/globals.css,
+        // data-sung-waiting, 2.0). Named, not painted as a number, so a word
+        // keeps its palette's step through a palette changed mid-line or a
+        // pause; the glow behind a waiting word took it under 4.5:1 on a
+        // chant's page (checkMock, 2026-12-03).
         if (t < w.at) {
-          el.style.opacity = String(waiting.current);
+          if (!el.hasAttribute("data-sung-waiting")) el.setAttribute("data-sung-waiting", "");
+          el.style.opacity = "";
           el.style.textShadow = "";
           return;
         }
+        el.removeAttribute("data-sung-waiting");
         const since = t - w.at;
         const o = waiting.current + (1 - waiting.current) * Math.min(1, since / 0.12);
         // A word timed to its end (note 78) glows while it is held, and the
