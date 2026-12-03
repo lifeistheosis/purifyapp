@@ -24,7 +24,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Galatians | 4 | 4 | 0 | 0 | 0 | 2026-12-03 |
 | Ephesians | 28 | 26 | 2 | 0 | 0 | 2026-12-03 |
 | Philippians | 24 | 22 | 2 | 0 | 0 | 2026-12-03 |
-| Colossians | 15 | 0 | 0 | 0 | 15 |  |
+| Colossians | 15 | 11 | 4 | 0 | 0 | 2026-12-03 |
 | 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
 | 2 Thessalonians | 4 | 0 | 0 | 0 | 4 |  |
 | 1 Timothy | 23 | 0 | 0 | 0 | 23 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **1120** | **64** | **1** | **141** | |
+| **All** | **1326** | **1131** | **68** | **1** | **126** | |
 
 ## The notes skipped, and why
 
@@ -104,6 +104,10 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - Ephesians 4:4 [2], St John Chrysostom, Homilies on Ephesians, Homily 17. Not about the verse it is filed under: its words are on Ephesians 5:4 (Neither filthiness, nor foolish talking, nor jesting, which are not convenient: but rather giving of thanks), on jesting and idle words, not on 4:4 (There is one body, and one Spirit, even as ye are called in one hope of your calling).
 - Philippians 1:19 [0], St John Chrysostom, Homilies on Philippians, Homily 2. Not about the verse it is filed under: under the heading of 1:19 its words carry on his reading of 1:18 (whether in pretence, or in truth, Christ is preached), on the devil's heretics, whose preaching, fasting and virginity win them no reward, and then turn to envy, wealth and poverty; nothing in it is on 1:19 (For I know that this shall turn to my salvation through your prayer, and the supply of the Spirit of Jesus Christ).
 - Philippians 3:2 [0], St John Chrysostom, Homilies on Philippians, Homily 13. Not about the verse it is filed under: its words are on Philippians 4:2-3 (I beseech Euodias, and beseech Syntyche, that they be of the same mind in the Lord; help those women which laboured with me in the gospel), on those women and the true yokefellow, not on 3:2 (Beware of dogs, beware of evil workers, beware of the concision).
+- Colossians 1:5 [1], St John Chrysostom, Homilies on Colossians, Homily 5. Not about the verse it is filed under: its words are on Colossians 2:5 (For though I be absent in the flesh, yet am I with you in the spirit, joying and beholding your order, and the stedfastness of your faith in Christ), on their good order and steadfast faith, not on 1:5 (For the hope which is laid up for you in heaven, whereof ye heard before in the word of the truth of the gospel).
+- Colossians 2:2 [0], St John Chrysostom, Homilies on Colossians, Homily 7. Not about the verse it is filed under: its words are on Colossians 3:2-4 (Set your affection on things above, not on things on the earth; for ye are dead, and your life is hid with Christ in God), not on 2:2 (That their hearts might be comforted, being knit together in love, and unto all riches of the full assurance of understanding).
+- Colossians 3:3 [0], St John Chrysostom, Homilies on Colossians, Homily 10. Not about the verse it is filed under: its words are on Colossians 4:3-4 (Withal praying also for us, that God would open unto us a door of utterance, to speak the mystery of Christ, for which I am also in bonds), and then on the adornment of women, not on 3:3 (For ye are dead, and your life is hid with Christ in God).
+- Colossians 1:15 [0], St John Chrysostom, Homilies on Colossians, Homily 2. Not about the verse it is filed under: under the heading of 1:15 he says that the question it raises must wait for the next day; its words are on the Son's work of freeing from sin (1:13-14) and then on the Judgment, with nothing on 1:15 (Who is the image of the invisible God, the firstborn of every creature), which he reads in his next homily, told at 1:15 [1].
 
 ## The notes held back, and why
 
