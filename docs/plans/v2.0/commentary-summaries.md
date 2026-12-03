@@ -13,7 +13,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
 | John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
 | Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
-| Job | 236 | 0 | 0 | 0 | 236 |  |
+| Job | 236 | 26 | 14 | 0 | 196 | 2026-12-03 |
 | Psalms | 76 | 0 | 0 | 0 | 76 |  |
 | Proverbs | 4 | 0 | 0 | 0 | 4 |  |
 | Daniel | 6 | 0 | 0 | 0 | 6 |  |
@@ -34,7 +34,7 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 | Hebrews | 46 | 0 | 0 | 0 | 46 |  |
 | 1 John | 10 | 0 | 0 | 0 | 10 |  |
 | Revelation | 5 | 0 | 0 | 0 | 5 |  |
-| **All** | **1326** | **588** | **25** | **1** | **712** | |
+| **All** | **1326** | **614** | **39** | **1** | **672** | |
 
 ## The notes skipped, and why
 
@@ -65,6 +65,20 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 18:14 [1], St John Chrysostom, Homily 84. Not about the verse it is filed under: the close of the homily is on John 19:14 and 15 (Behold your king, and We have no king but Caesar), keyed by its own Ver. 14, 15, on the Jews rejecting His kingship and on bearing insults as He bore them, and stands under John 18:14 (Caiaphas, who had counselled that one man should die for the people); nothing in it treats John 18:14.
 - John 19:2 [0], St John Chrysostom, Homily 85. Not about the verse it is filed under: the close of the homily is on John 20:2 (They have taken away my Lord, and I know not where they have laid Him), keyed by its own Ver. 2, on the empty tomb and the grave clothes as a sign of the resurrection and on costly funerals, and stands under John 19:2 (the soldiers platting a crown of thorns); nothing in it treats John 19:2.
 - John 20:14 [1], St John Chrysostom, Homily 87. Not about the verse it is filed under: the close of the homily is on John 21:14 (the third time that Jesus appeared to them after He arose), keyed by its own Ver. 14, on the fish brought and the Lord eating in proof of the Resurrection and on the love of money, and stands under John 20:14 (Mary turning and seeing Jesus standing); nothing in it treats John 20:14.
+- Job 3:4 [2], St Gregory the Great, Morals, Book 4. Not about the verse it is filed under: it expounds Job 3:14 (With kings and counsellors of the earth, which build desolate places for themselves), and stands under 3:4 (Let that night be darkness).
+- Job 3:7 [1], St Gregory the Great, Morals, Book 4. Not about the verse it is filed under: it expounds Job 3:5 (Let darkness and the shadow of death stain it), and stands under 3:7 (Let that night be pain).
+- Job 3:12 [0], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: it expounds Job 4:12 (Now a hidden word was spoken to me), and stands under 3:12 (Why did the knees support me?).
+- Job 5:13 [1], St Gregory the Great, Morals, Book 5. Not about the verse it is filed under: it expounds Job 4:13 (In the horror of a vision of the night), and stands under 5:13 (He takes the wise in their wisdom).
+- Job 6:17 [1], St Gregory the Great, Morals, Book 8. Not about the verse it is filed under: it expounds Job 8:17 (His roots will be wrapped about the heap of rocks), and stands under 6:17.
+- Job 11:5 [0], St Gregory the Great, Morals, Book 10. Not about the verse it is filed under: it expounds Job 12:5 (A lamp despised in the thought of the rich), and stands under 11:5 (Oh that the Lord would speak to thee).
+- Job 24:13 [1], St Gregory the Great, Morals, Book 17. Not about the verse it is filed under: it expounds Job 26:13 (His Spirit garnished the heavens), and stands under 24:13.
+- Job 27:11 [0], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: it expounds Job 28:14 (The bottomless pit saith, It is not with me), and stands under 27:11.
+- Job 27:17 [0], St Gregory the Great, Morals, Book 18. Not about the verse it is filed under: it expounds Job 28:17 (The gold and the glass cannot equal it), and stands under 27:17.
+- Job 29:7 [1], St Gregory the Great, Morals, Book 20. Not about the verse it is filed under: it expounds Job 30:7 (Who rejoiced in the midst of the like, and reckoned there were delights under the brambles), and stands under 29:7.
+- Job 29:21 [0], St Gregory the Great, Morals, Book 20. Not about the verse it is filed under: it expounds Job 30:21 (Thou art changed to be cruel unto me), and stands under 29:21 (Men heard me, and gave heed).
+- Job 34:16 [0], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:16 (He will bring thee safely from a narrow opening into a broad place), and stands under 34:16.
+- Job 34:18 [1], St Gregory the Great, Morals, Book 26. Not about the verse it is filed under: it expounds Job 36:18 (Let not anger overcome thee, to oppress any one), and stands under 34:18.
+- Job 39:10 [2], St Gregory the Great, Morals, Book 32. Not about the verse it is filed under: it expounds the verse on Behemoth (Behold Behemoth, which I made with thee, Job 40:15 in the English Bible), and stands under 39:10 (Wilt thou bind his yoke with thongs).
 
 ## The notes held back, and why
 
