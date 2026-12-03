@@ -6,35 +6,35 @@ For each note of 6,000 characters or more that is a Father's own words: our summ
 
 ## Where it stands
 
-| Book | Long notes | Told | Skipped | Left | Day written |
-| --- | --- | --- | --- | --- | --- |
-| Matthew | 173 | 164 | 9 | 0 | 2026-12-03 |
-| Mark | 8 | 8 | 0 | 0 | 2026-12-03 |
-| Luke | 140 | 135 | 5 | 0 | 2026-12-03 |
-| John | 272 | 261 | 11 | 0 | 2026-12-03 |
-| Genesis | 21 | 0 | 0 | 21 |  |
-| Job | 236 | 0 | 0 | 236 |  |
-| Psalms | 76 | 0 | 0 | 76 |  |
-| Proverbs | 4 | 0 | 0 | 4 |  |
-| Daniel | 6 | 0 | 0 | 6 |  |
-| Acts | 59 | 0 | 0 | 59 |  |
-| Romans | 40 | 0 | 0 | 40 |  |
-| 1 Corinthians | 61 | 0 | 0 | 61 |  |
-| 2 Corinthians | 33 | 0 | 0 | 33 |  |
-| Galatians | 4 | 0 | 0 | 4 |  |
-| Ephesians | 28 | 0 | 0 | 28 |  |
-| Philippians | 24 | 0 | 0 | 24 |  |
-| Colossians | 15 | 0 | 0 | 15 |  |
-| 1 Thessalonians | 15 | 0 | 0 | 15 |  |
-| 2 Thessalonians | 4 | 0 | 0 | 4 |  |
-| 1 Timothy | 23 | 0 | 0 | 23 |  |
-| 2 Timothy | 11 | 0 | 0 | 11 |  |
-| Titus | 9 | 0 | 0 | 9 |  |
-| Philemon | 3 | 0 | 0 | 3 |  |
-| Hebrews | 46 | 0 | 0 | 46 |  |
-| 1 John | 10 | 0 | 0 | 10 |  |
-| Revelation | 5 | 0 | 0 | 5 |  |
-| **All** | **1326** | **568** | **25** | **733** | |
+| Book | Long notes | Told | Skipped | Held | Left | Day written |
+| --- | --- | --- | --- | --- | --- | --- |
+| Matthew | 173 | 164 | 9 | 0 | 0 | 2026-12-03 |
+| Mark | 8 | 8 | 0 | 0 | 0 | 2026-12-03 |
+| Luke | 140 | 135 | 5 | 0 | 0 | 2026-12-03 |
+| John | 272 | 261 | 11 | 0 | 0 | 2026-12-03 |
+| Genesis | 21 | 20 | 0 | 1 | 0 | 2026-12-03 |
+| Job | 236 | 0 | 0 | 0 | 236 |  |
+| Psalms | 76 | 0 | 0 | 0 | 76 |  |
+| Proverbs | 4 | 0 | 0 | 0 | 4 |  |
+| Daniel | 6 | 0 | 0 | 0 | 6 |  |
+| Acts | 59 | 0 | 0 | 0 | 59 |  |
+| Romans | 40 | 0 | 0 | 0 | 40 |  |
+| 1 Corinthians | 61 | 0 | 0 | 0 | 61 |  |
+| 2 Corinthians | 33 | 0 | 0 | 0 | 33 |  |
+| Galatians | 4 | 0 | 0 | 0 | 4 |  |
+| Ephesians | 28 | 0 | 0 | 0 | 28 |  |
+| Philippians | 24 | 0 | 0 | 0 | 24 |  |
+| Colossians | 15 | 0 | 0 | 0 | 15 |  |
+| 1 Thessalonians | 15 | 0 | 0 | 0 | 15 |  |
+| 2 Thessalonians | 4 | 0 | 0 | 0 | 4 |  |
+| 1 Timothy | 23 | 0 | 0 | 0 | 23 |  |
+| 2 Timothy | 11 | 0 | 0 | 0 | 11 |  |
+| Titus | 9 | 0 | 0 | 0 | 9 |  |
+| Philemon | 3 | 0 | 0 | 0 | 3 |  |
+| Hebrews | 46 | 0 | 0 | 0 | 46 |  |
+| 1 John | 10 | 0 | 0 | 0 | 10 |  |
+| Revelation | 5 | 0 | 0 | 0 | 5 |  |
+| **All** | **1326** | **588** | **25** | **1** | **712** | |
 
 ## The notes skipped, and why
 
@@ -65,6 +65,16 @@ A note is skipped, never forced, when its words are not about the verse it is fi
 - John 18:14 [1], St John Chrysostom, Homily 84. Not about the verse it is filed under: the close of the homily is on John 19:14 and 15 (Behold your king, and We have no king but Caesar), keyed by its own Ver. 14, 15, on the Jews rejecting His kingship and on bearing insults as He bore them, and stands under John 18:14 (Caiaphas, who had counselled that one man should die for the people); nothing in it treats John 18:14.
 - John 19:2 [0], St John Chrysostom, Homily 85. Not about the verse it is filed under: the close of the homily is on John 20:2 (They have taken away my Lord, and I know not where they have laid Him), keyed by its own Ver. 2, on the empty tomb and the grave clothes as a sign of the resurrection and on costly funerals, and stands under John 19:2 (the soldiers platting a crown of thorns); nothing in it treats John 19:2.
 - John 20:14 [1], St John Chrysostom, Homily 87. Not about the verse it is filed under: the close of the homily is on John 21:14 (the third time that Jesus appeared to them after He arose), keyed by its own Ver. 14, on the fish brought and the Lord eating in proof of the Resurrection and on the love of money, and stands under John 20:14 (Mary turning and seeing Jesus standing); nothing in it treats John 20:14.
+
+## The notes held back, and why
+
+A note held back is drafted and passes the tool's trial, but is not written, for a reason outside this job's edge. Its draft is kept here word for word, ready for `apply --write` once the reason is gone.
+
+- Genesis 1:1 [0], St Basil the Great, Hexaemeron, Homily 1. Held back, not skipped: the tool's own test (lib/bible/__tests__/commentaryBriefTool.test.ts, 'the tool's trial run') trials a draft on this very note and fails once the note is told, and this job may not change a test. Its summary and lines are drafted and pass the tool's trial; they wait for the test to take another note or --replace.
+
+  ```json
+  [{"book":"genesis","chapter":1,"verse":1,"n":0,"author":"St. Basil the Great","digest":"St Basil the Great says Moses sets the name of God at the head of creation so that none may think the world arose by chance or without beginning; and what began in time will also end. After the invisible world of spiritual powers, God made this one as a school where souls learn to know Him, led by visible things to the invisible. By His will it arose in an instant, and all of it is upheld by His power.","passages":[{"from":"To guard us against this error the writer on the creation,","to":"the world never had a beginning."},{"from":"You will finally discover that the world was not conceived by chance","to":"to the contemplation of invisible things."},{"from":"Thus then, if it is said,","to":"all at once and in a moment."}]}]
+  ```
 
 ## How a summary was written
 
