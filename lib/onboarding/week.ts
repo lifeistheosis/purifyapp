@@ -119,6 +119,8 @@ export const WEEK_STEPS: Readonly<Record<WeekStepKey, WeekStep>> = {
 };
 
 export const WEEK_LENGTH = 7;
+/** One past the week: the step after it (stepAfter, below) is behind the reader. */
+export const PAST_THE_WEEK = WEEK_LENGTH + 1;
 type Seven = readonly [WeekStepKey, WeekStepKey, WeekStepKey, WeekStepKey, WeekStepKey, WeekStepKey, WeekStepKey];
 
 /**
@@ -252,9 +254,13 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
 /**
  * `at` is how many steps are behind the reader, taken or passed over; `day`
  * the day (the device's own, YYYY-MM-DD) the last of them was; `passed` how
- * many in a row were passed over without being opened.
+ * many in a row were passed over without being opened. `closed`, only once
+ * the seventh day is kept by the reader's own act with the day's frame on
+ * (./keepDay.ts): the week's close was earned, and the step after the week
+ * comes the next day (stepAfter, below). One past the week (`at` 8) that step
+ * is behind the reader too.
  */
-export type WeekState = { at: number; day: string | null; passed: number };
+export type WeekState = { at: number; day: string | null; passed: number; closed?: true };
 export const NEW_WEEK: WeekState = { at: 0, day: null, passed: 0 };
 
 /** Two steps passed over in a row end the week quietly: the reader has said no twice. */
@@ -264,10 +270,10 @@ export function parseWeek(raw: string | null): WeekState {
   if (!raw) return NEW_WEEK;
   try {
     const w = JSON.parse(raw) as Partial<WeekState>;
-    const at = typeof w.at === "number" && Number.isInteger(w.at) && w.at >= 0 ? Math.min(w.at, WEEK_LENGTH) : 0;
+    const at = typeof w.at === "number" && Number.isInteger(w.at) && w.at >= 0 ? Math.min(w.at, PAST_THE_WEEK) : 0;
     const day = typeof w.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w.day) ? w.day : null;
     const passed = typeof w.passed === "number" && Number.isInteger(w.passed) && w.passed >= 0 ? w.passed : 0;
-    return { at, day, passed };
+    return w.closed === true && at === WEEK_LENGTH ? { at, day, passed, closed: true } : { at, day, passed };
   } catch {
     return NEW_WEEK;
   }
@@ -299,12 +305,55 @@ export function stepTaken(w: WeekState, today: string): WeekState {
  * reader at their own Done; without it the same state means only "opened".
  */
 export function keptToday(w: WeekState, today: string): number | null {
-  return w.at > 0 && w.day === today && w.passed === 0 ? w.at - 1 : null;
+  // Past the week the step behind the reader is the one after it, which is taken when it is opened.
+  return w.at > 0 && w.at <= WEEK_LENGTH && w.day === today && w.passed === 0 ? w.at - 1 : null;
 }
 
 /** The reader closed today's step unopened. */
 export function stepPassed(w: WeekState, today: string): WeekState {
   return { at: Math.min(w.at + 1, WEEK_LENGTH), day: today, passed: w.passed + 1 };
+}
+
+// --- After the week (2.0, the week's close) ------------------------------
+
+/**
+ * The one step after a kept week, by the week's own last day
+ * (docs/plans/onboarding-2.0.md, 5.2, and mock-up 14): after Find a parish,
+ * the first Liturgy's guide; after the first Liturgy, Find a parish. Pages
+ * Purify already has, by their own names. The practicing road's week ends on
+ * the Path of the Fathers and has none until the Church's own days (5.4) are
+ * drawn. The Sunday a reader chose in the guide is not said here a second
+ * time: it stands on Today's Liturgy reminder, its one place.
+ */
+export const AFTER_THE_WEEK: Readonly<Partial<Record<WeekStepKey, WeekStepKey>>> = {
+  parish: "firstLiturgy",
+  firstLiturgy: "parish",
+};
+
+/** The step after this week, or null. */
+export function stepAfter(week: readonly WeekStep[]): WeekStep | null {
+  const last = week[WEEK_LENGTH - 1];
+  const key = last ? AFTER_THE_WEEK[last.key] : undefined;
+  return key ? WEEK_STEPS[key] : null;
+}
+
+/** The seventh day kept by the reader's own act, on `today`: the week is closed. */
+export function weekClosed(w: WeekState, today: string): WeekState {
+  return { ...stepTaken(w, today), closed: true };
+}
+
+/**
+ * Whether the step after the week waits today: the week closed on an earlier
+ * day, and that step not yet met. A week whose seventh day was opened without
+ * the day's frame, or passed over, has no close and nothing after it.
+ */
+export function afterToday(w: WeekState, today: string): boolean {
+  return w.at === WEEK_LENGTH && w.closed === true && w.day !== null && w.day !== today;
+}
+
+/** The reader opened the step after the week, or closed it unopened: behind them either way. */
+export function afterMet(w: WeekState, today: string, passed: boolean): WeekState {
+  return { at: PAST_THE_WEEK, day: today, passed: passed ? w.passed + 1 : 0 };
 }
 
 /** The device's own day, YYYY-MM-DD: a week turns over at the reader's midnight, not Greenwich's. */

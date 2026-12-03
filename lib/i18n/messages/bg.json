@@ -4662,6 +4662,7 @@
   "onboard.week.done": "Готово за днес",
   "onboard.week.kept": "Ден {n} от 7, запазен",
   "onboard.week.tomorrow": "Утре: {title}",
+  "onboard.week.close": "Вашата първа седмица е запазена.",
   "onboard.week.sub": "Седем стъпки, по една на ден",
   "onboard.week.pentecost": "Петдесетница",
   "onboard.second.title": "Един въпрос, за да ви пасне Purify.",

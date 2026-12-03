@@ -181,7 +181,7 @@ describe("how such a day is kept", () => {
 
   it("the Church's year is the reader's day on the lead's own page, and on no other", () => {
     const steps = [WEEK_STEPS.yourRule, readings, WEEK_STEPS.psalter, year, WEEK_STEPS.prayFathers, WEEK_STEPS.beforeSleep, WEEK_STEPS.fathersPath];
-    const week = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps, waiting: null, kept: null, ...over });
+    const week = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps, waiting: null, kept: null, closed: false, after: null, ...over });
     expect(dayOfPage(week({ waiting: 3 }), "/saints/nicholas-the-wonderworker/")).toEqual({ index: 3, kept: false, tomorrow: steps[4] });
     expect(dayOfPage(week({ kept: 3 }), "/saints/nicholas-the-wonderworker")).toEqual({ index: 3, kept: true, tomorrow: steps[4] });
     expect(dayOfPage(week({ waiting: 3 }), "/saints/leo-the-great")).toBeNull();

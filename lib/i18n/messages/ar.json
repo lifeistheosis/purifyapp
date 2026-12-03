@@ -4943,6 +4943,7 @@
   "onboard.week.done": "تم لهذا اليوم",
   "onboard.week.kept": "اليوم {n} من 7، محفوظ",
   "onboard.week.tomorrow": "غدًا: {title}",
+  "onboard.week.close": "أسبوعك الأول محفوظ.",
   "onboard.week.sub": "سبع خطوات، واحدة كل يوم",
   "onboard.week.pentecost": "العنصرة",
   "onboard.second.title": "سؤال واحد، ليناسبك Purify.",

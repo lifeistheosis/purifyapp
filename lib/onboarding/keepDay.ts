@@ -13,14 +13,18 @@ import { countWeekStep } from "@/lib/analytics/moreCount";
 import { dayFrameEnabled, roadsEnabled } from "./flags";
 import { leanOf, roadOf } from "./road";
 import { isNudgeEligible, readBackground, readIntent, readIntents, readLevel, readReturning, readWeek, writeWeek } from "./state";
-import { localDay, stepTaken, stepToday, weekFor, type WeekStepKey } from "./week";
+import { WEEK_LENGTH, localDay, stepTaken, stepToday, weekClosed, weekFor, type WeekStepKey } from "./week";
 
-/** Keep today's step, if it is `index` and still waiting. Answers whether this call kept it. */
+/**
+ * Keep today's step, if it is `index` and still waiting. Answers whether this call kept it. The
+ * seventh kept closes the week (2.0, the week's close): the card on Today says so, and the step
+ * after the week comes the next day (./week.ts, stepAfter).
+ */
 export function keepDay(index: number, now: Date = new Date()): boolean {
   const today = localDay(now);
   const week = readWeek();
   if (stepToday(week, today) !== index) return false;
-  writeWeek(stepTaken(week, today));
+  writeWeek(index === WEEK_LENGTH - 1 ? weekClosed(week, today) : stepTaken(week, today));
   countWeekStep(index + 1, "kept");
   return true;
 }

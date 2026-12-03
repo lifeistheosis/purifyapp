@@ -20,7 +20,7 @@ import { WEEK_STEPS, type WeekStepKey } from "../week";
  */
 
 const steps = [WEEK_STEPS.jesusPrayer, WEEK_STEPS.fathersPath, WEEK_STEPS.nicaea, WEEK_STEPS.creed, WEEK_STEPS.leo, WEEK_STEPS.firstLiturgy, WEEK_STEPS.schism];
-const week = (over: Partial<WeekDay>): WeekDay => ({ road: "catholic", steps, waiting: null, kept: null, ...over });
+const week = (over: Partial<WeekDay>): WeekDay => ({ road: "catholic", steps, waiting: null, kept: null, closed: false, after: null, ...over });
 const src = (path: string) => readFileSync(path, "utf8");
 const flat = (path: string) => src(path).replace(/\s+/g, " ");
 /** Every .tsx file under these folders. */
@@ -122,7 +122,7 @@ describe("which steps the frame serves", () => {
       expect(kindOf(WEEK_STEPS[key].href), key).toBe("/calendar");
     }
     const days = [WEEK_STEPS.yourRule, WEEK_STEPS.readings, WEEK_STEPS.psalter, WEEK_STEPS.churchYear, WEEK_STEPS.prayFathers, WEEK_STEPS.beforeSleep, WEEK_STEPS.fathersPath];
-    const practicing = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps: days, waiting: null, kept: null, ...over });
+    const practicing = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps: days, waiting: null, kept: null, closed: false, after: null, ...over });
     expect(dayOfPage(practicing({ waiting: 3 }), "/calendar/")).toEqual({ index: 3, kept: false, tomorrow: days[4] });
     expect(dayOfPage(practicing({ kept: 3 }), "/calendar")).toEqual({ index: 3, kept: true, tomorrow: days[4] });
     // On any other day of theirs the calendar wears nothing.
@@ -193,7 +193,8 @@ describe("the frame", () => {
     expect(frame.split("keepDay(").length - 1).toBe(4);
     // And it is kept once: the step is taken only while it is still the one waiting, and counted there.
     const keep = flat("lib/onboarding/keepDay.ts");
-    expect(keep).toContain('if (stepToday(week, today) !== index) return false; writeWeek(stepTaken(week, today)); countWeekStep(index + 1, "kept"); return true;');
+    // The seventh closes the week as it is kept (2.0, the week's close: ./weekClose.test.ts).
+    expect(keep).toContain('if (stepToday(week, today) !== index) return false; writeWeek(index === WEEK_LENGTH - 1 ? weekClosed(week, today) : stepTaken(week, today)); countWeekStep(index + 1, "kept"); return true;');
   });
 
   it("stands at the end of the page and never over it: nothing of it is fixed or sticky", () => {

@@ -17,6 +17,7 @@ import { INTENTS, LEVELS, dayOneFor, type Intent, type Level } from "../space";
 import {
   NEW_WEEK,
   PASSES_THAT_END,
+  PAST_THE_WEEK,
   PROTESTANT_WEEKS,
   ROAD_WEEKS,
   WEEK_LENGTH,
@@ -335,7 +336,8 @@ describe("where a reader stands in their week", () => {
   it("reads back only a week it wrote", () => {
     expect(parseWeek(null)).toEqual(NEW_WEEK);
     expect(parseWeek("junk")).toEqual(NEW_WEEK);
-    expect(parseWeek(JSON.stringify({ at: 99, day: "yesterday", passed: -1 }))).toEqual({ at: WEEK_LENGTH, day: null, passed: 0 });
+    // One past the week at the most (2.0): the step after a closed week, met (./weekClose.test.ts).
+    expect(parseWeek(JSON.stringify({ at: 99, day: "yesterday", passed: -1 }))).toEqual({ at: PAST_THE_WEEK, day: null, passed: 0 });
     expect(parseWeek(JSON.stringify({ at: 2, day: mon, passed: 1 }))).toEqual({ at: 2, day: mon, passed: 1 });
   });
 

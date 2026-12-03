@@ -27,7 +27,7 @@ import {
 } from "./state";
 import { TESTERS_EVENT } from "./testing";
 import { useSpace } from "./useSpace";
-import { keptToday, localDay, parseWeek, stepToday, weekFor, type WeekStep } from "./week";
+import { afterToday, keptToday, localDay, parseWeek, stepAfter, stepToday, weekFor, type WeekStep } from "./week";
 
 /** The reader's road from what the device holds, or null. */
 export function readRoad(): Road | null {
@@ -37,12 +37,21 @@ export function readRoad(): Road | null {
 /**
  * Whether a step of the week is up now: the roads on, a reader who came
  * through the questions (never one marked done silently), a road to walk,
- * and a step not yet met today.
+ * and a step not yet met today. With the day's frame on, the step after a
+ * closed week too (2.0, the week's close): the card is up, and the streak's
+ * rope waits for it as for any day of the week.
  */
 export function isWeekStepShown(): boolean {
   if (typeof window === "undefined") return false;
-  if (!roadsEnabled() || !isNudgeEligible() || !readRoad()) return false;
-  return stepToday(readWeek(), localDay(new Date())) != null;
+  if (!roadsEnabled() || !isNudgeEligible()) return false;
+  const road = readRoad();
+  if (!road) return false;
+  const state = readWeek();
+  const today = localDay(new Date());
+  if (stepToday(state, today) != null) return true;
+  if (!dayFrameEnabled() || !afterToday(state, today)) return false;
+  const intent = readIntent();
+  return stepAfter(weekFor({ road, lean: leanOf(intent), level: readLevel(), picks: readIntents() })) != null;
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -98,6 +107,10 @@ export type WeekDay = {
   waiting: number | null;
   /** The step kept today, from 0, or null. */
   kept: number | null;
+  /** The seventh day was kept by the reader's own act: the week is closed (2.0, the week's close). */
+  closed: boolean;
+  /** The step after the week, from the day after its close until it is opened or closed; null otherwise. */
+  after: WeekStep | null;
 };
 
 /**
@@ -131,7 +144,9 @@ export function useWeekDay(): WeekDay | null {
       const readings = day.readings.length + day.ordinaryReadings.length + day.commemorationReadings.length;
       steps[at] = stepOnDay(steps[at], { readings, saint: day.headlineSaint?.slug ?? null }, steps);
     }
-    return { road, steps, waiting, kept };
+    const closed = state.closed === true;
+    const after = afterToday(state, today) ? stepAfter(steps) : null;
+    return { road, steps, waiting, kept, closed, after };
   }, [snap, background, level, intent, returning, intents, churchDay, style]);
 }
 

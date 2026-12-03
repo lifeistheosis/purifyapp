@@ -4662,6 +4662,7 @@
   "onboard.week.done": "Mára kész",
   "onboard.week.kept": "{n}. nap / 7, megvan",
   "onboard.week.tomorrow": "Holnap: {title}",
+  "onboard.week.close": "Az első heted megvan.",
   "onboard.week.sub": "Hét lépés, naponta egy",
   "onboard.week.pentecost": "Pünkösd",
   "onboard.second.title": "Egy kérdés, hogy a Purify hozzád igazodjon.",

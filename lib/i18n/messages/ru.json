@@ -4814,6 +4814,7 @@
   "onboard.week.done": "На сегодня всё",
   "onboard.week.kept": "День {n} из 7, сохранён",
   "onboard.week.tomorrow": "Завтра: {title}",
+  "onboard.week.close": "Ваша первая неделя сохранена.",
   "onboard.week.sub": "Семь шагов, по одному в день",
   "onboard.week.pentecost": "Пятидесятница",
   "onboard.second.title": "Один вопрос, чтобы Purify подошёл именно вам.",

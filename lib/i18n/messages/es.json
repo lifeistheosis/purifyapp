@@ -4672,6 +4672,7 @@
   "onboard.week.done": "Listo por hoy",
   "onboard.week.kept": "Día {n} de 7, cumplido",
   "onboard.week.tomorrow": "Mañana: {title}",
+  "onboard.week.close": "Tu primera semana está cumplida.",
   "onboard.week.sub": "Siete pasos, uno al día",
   "onboard.week.pentecost": "Pentecostés",
   "onboard.second.title": "Una pregunta, para que Purify se adapte a ti.",

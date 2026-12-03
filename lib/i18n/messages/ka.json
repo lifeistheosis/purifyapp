@@ -4662,6 +4662,7 @@
   "onboard.week.done": "დღეისთვის მზადაა",
   "onboard.week.kept": "დღე {n} / 7, დაცულია",
   "onboard.week.tomorrow": "ხვალ: {title}",
+  "onboard.week.close": "თქვენი პირველი კვირა დაცულია.",
   "onboard.week.sub": "შვიდი ნაბიჯი, დღეში ერთი",
   "onboard.week.pentecost": "სულთმოფენობა",
   "onboard.second.title": "ერთი კითხვა, რომ Purify თქვენ მოგერგოთ.",

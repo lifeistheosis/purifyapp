@@ -4662,6 +4662,7 @@
   "onboard.week.done": "Bugünlük tamam",
   "onboard.week.kept": "Gün {n} / 7, tamam",
   "onboard.week.tomorrow": "Yarın: {title}",
+  "onboard.week.close": "İlk haftanız tamam.",
   "onboard.week.sub": "Yedi adım, günde bir",
   "onboard.week.pentecost": "Pentekost",
   "onboard.second.title": "Tek bir soru, Purify size uysun diye.",

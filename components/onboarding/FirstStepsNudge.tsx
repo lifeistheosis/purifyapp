@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Close } from "@/components/ui/icons/Close";
@@ -19,7 +19,7 @@ import { DAY_ONE_KEYS, dayOneFor, type DayOneKey } from "@/lib/onboarding/space"
 import { useDayOneShown } from "@/lib/onboarding/useDayOne";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
-import { localDay, stepPassed, stepTaken } from "@/lib/onboarding/week";
+import { WEEK_LENGTH, afterMet, localDay, stepAfter, stepPassed, stepTaken } from "@/lib/onboarding/week";
 import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
 
 /**
@@ -58,6 +58,13 @@ import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
  * the day itself (lib/onboarding/dayStep.ts): Today's readings starts the
  * day's readings as one walk and opens the first of them, and the Church's
  * year opens the page of who leads the day. The card keeps each step's name.
+ *
+ * The week's close (2.0, docs/plans/onboarding-2.0.md, 5.1 and mock-up 14,
+ * with the frame): on the day the seventh is kept, the card says the week is
+ * kept, in one sentence, with tomorrow's step by name, and the end is shown
+ * in the house's motion. From the next day the reader opens Purify, that step
+ * is the card's, called their next step, with its own Begin (5.2); it is
+ * taken when it is opened, as a step was before the frame.
  */
 export function FirstStepsNudge() {
   const { t } = useTranslate();
@@ -78,6 +85,17 @@ export function FirstStepsNudge() {
 
   // Kept today on its own page, by the reader's Done or by a prayer's own end: the card says so until tomorrow, in place of the step.
   if (day && day.kept != null && !week && keptOnPage(day.steps[day.kept])) {
+    // The seventh, kept by the reader's own act: the week's close.
+    if (day.kept === WEEK_LENGTH - 1 && day.closed) {
+      const after = stepAfter(day.steps);
+      return (
+        <CloseCard
+          eyebrow={t("onboard.week.kept", { n: WEEK_LENGTH })}
+          line={t("onboard.week.close")}
+          next={after ? t("onboard.week.tomorrow", { title: t(after.titleKey) }) : null}
+        />
+      );
+    }
     const next = day.steps[day.kept + 1];
     return <KeptCard eyebrow={t("onboard.week.kept", { n: day.kept + 1 })} title={next ? t("onboard.week.tomorrow", { title: t(next.titleKey) }) : null} />;
   }
@@ -140,6 +158,27 @@ export function FirstStepsNudge() {
     );
   }
 
+  // The day after the week's close: the step after the week, called the reader's next step.
+  if (day?.after) {
+    const after = day.after;
+    const today = () => localDay(new Date());
+    return (
+      <StepCard
+        eyebrow={t("onboard.returning.nextEyebrow")}
+        title={t(after.titleKey)}
+        body={after.bodyKey ? t(after.bodyKey) : null}
+        href={after.href}
+        // Closed unopened: it is behind the reader, and nothing comes after it until the Church's own days are drawn (5.4).
+        onDismiss={() => writeWeek(afterMet(readWeek(), today(), true))}
+        onOpen={opening({
+          // Not counted: nothing new is counted until the privacy page's sentence says so (5.1).
+          count: () => {},
+          keep: () => writeWeek(afterMet(readWeek(), today(), false)),
+        })}
+      />
+    );
+  }
+
   const step = dayOneFor(level, intent);
   return (
     <StepCard
@@ -195,6 +234,37 @@ function KeptCard({ eyebrow, title }: { eyebrow: string; title: string | null })
     >
       <p className="font-sans text-caption font-semibold text-premium-ink">{eyebrow}</p>
       {title ? <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{title}</p> : null}
+    </div>
+  );
+}
+
+/** Whether the week's close has been shown since the app was opened: its finish is a moment, played once. */
+let closeShown = false;
+
+/**
+ * The week's card on the day its seventh is kept (2.0, mock-up 14): the day,
+ * the one sentence that the week is kept, and tomorrow's step by name. Nothing
+ * to tap. The finish, the first time it is shown: a soft light of the
+ * palette's own comes down into the card from its top, brightens and settles
+ * to half, and the sentence comes up, then tomorrow's step (app/globals.css,
+ * the week's close). With the app's motion reduced it simply stands as it ends.
+ */
+function CloseCard({ eyebrow, line, next }: { eyebrow: string; line: string; next: string | null }) {
+  const [moving] = useState(() => !closeShown);
+  useEffect(() => {
+    closeShown = true;
+  }, []);
+  return (
+    <div
+      data-first-step-kept=""
+      data-week-close={moving ? "moving" : ""}
+      className="lm-card relative mb-4 overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
+      style={CARD_BG}
+    >
+      <div aria-hidden className="week-close-pool" />
+      <p className="relative font-sans text-caption font-semibold text-premium-ink">{eyebrow}</p>
+      <p className="week-close-a relative mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{line}</p>
+      {next ? <p className="week-close-b relative mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{next}</p> : null}
     </div>
   );
 }

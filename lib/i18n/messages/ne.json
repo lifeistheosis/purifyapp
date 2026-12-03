@@ -4662,6 +4662,7 @@
   "onboard.week.done": "आजको लागि भयो",
   "onboard.week.kept": "दिन {n} / 7, पालन भयो",
   "onboard.week.tomorrow": "भोलि: {title}",
+  "onboard.week.close": "तपाईंको पहिलो हप्ता पालन भयो।",
   "onboard.week.sub": "सात पाइला, दिनको एक",
   "onboard.week.pentecost": "पेन्टिकोस्ट",
   "onboard.second.title": "एउटा प्रश्न, ताकि Purify तपाईंलाई सुहाओस्।",

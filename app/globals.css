@@ -6857,6 +6857,38 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  transform: translateX(-120%) skewX(-18deg);
  animation: ob-sheen 1400ms var(--ease-house) 900ms 1 backwards;
 }
+/* The week's close (2.0, docs/plans/onboarding-2.0.md, 5.1 and mock-up 14):
+   on the day the seventh is kept, the first time the card is shown, a soft
+   light of the palette's own comes down into it from its top, brightens and
+   settles to half, and the sentence comes up, then tomorrow's step. 1.4 s on
+   the house curve, each part in one steady move, never a pop that settles; a
+   pool of light, never rays. Shown again, and with the app's motion reduced,
+   the card simply stands as it ends. */
+@keyframes week-close-pool {
+ 0% { opacity: 0; transform: translateY(-22%); }
+ 45% { opacity: 1; transform: none; }
+ 100% { opacity: 0.5; transform: none; }
+}
+@keyframes week-close-line {
+ from { opacity: 0; transform: translateY(6px); }
+ to { opacity: 1; transform: none; }
+}
+.week-close-pool {
+ position: absolute;
+ inset: 0;
+ pointer-events: none;
+ border-radius: inherit;
+ opacity: 0.5;
+ background: radial-gradient(130% 85% at 50% 0%, color-mix(in oklab, var(--color-premium) 28%, transparent), transparent 72%);
+}
+[data-week-close="moving"] .week-close-pool { animation: week-close-pool 1400ms var(--ease-house) both; }
+[data-week-close="moving"] .week-close-a { animation: week-close-line 770ms var(--ease-house) 280ms both; }
+[data-week-close="moving"] .week-close-b { animation: week-close-line 770ms var(--ease-house) 490ms both; }
+:where([data-motion="reduce"]) [data-week-close] .week-close-pool,
+:where([data-motion="reduce"]) [data-week-close] .week-close-a,
+:where([data-motion="reduce"]) [data-week-close] .week-close-b {
+  animation: none;
+}
 :where([data-motion="reduce"]) .ob-step-fwd,
 :where([data-motion="reduce"]) .ob-step-back,
 :where([data-motion="reduce"]) .ob-rise,
