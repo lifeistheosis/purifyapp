@@ -33,11 +33,14 @@ const words = en as Record<string, string>;
 const PICTURE = /picture|photo|image/i;
 
 describe("pictures are off everywhere in 1.9", () => {
-  it("both switches are off for as long as the app's version is 1.9: the server's, and the store builds' own", () => {
-    // 1.9.1 turns them on by his word, with its own steps and its own test; until the version says so, they are off.
-    const in19 = CURRENT_VERSION === "1.9";
-    expect(in19 ? CAMPAIGN_PARTS.pictures : false).toBe(false);
-    expect(in19 ? PICTURES_IN_STORE_BUILDS : false).toBe(false);
+  it("both switches are off for as long as the app's version is 1.9 or 2.0: the server's, and the store builds' own", () => {
+    // 1.9.1 was to turn them on by his word, with its own steps and its own
+    // test. That word has not come, and 2.0 keeps them off: whether pictures
+    // come in 2.0 or after is his call (docs/plans/v2.0/SCOPE.md, D6). A
+    // release that turns them on says so here, with its own test.
+    const off = (["1.9", "2.0"] as string[]).includes(CURRENT_VERSION);
+    expect(off ? CAMPAIGN_PARTS.pictures : false).toBe(false);
+    expect(off ? PICTURES_IN_STORE_BUILDS : false).toBe(false);
   });
 
   it("off is off on the server: each of the pictures' routes answers 404 before it reads anything, and no picture can be reported", () => {

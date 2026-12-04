@@ -1,5 +1,42 @@
 [
   {
+    "id": "v2-0",
+    "version": "2.0",
+    "date": "2026-12-04",
+    "title": "Your first weeks, kept day by day, and many more of the Fathers",
+    "intro": "2.0 is a release for beginning well and reading deeper. Your first weeks are kept a day at a time and your first week closes with a moment of its own; the Fathers' longer notes on Scripture open with a short summary in plain words, then their own; many more Fathers stand beside the Bible; and Your books keeps every book you have begun.",
+    "sections": [
+      {
+        "heading": "Your first weeks, kept",
+        "body": "Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose, and after the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap. Find a parish opens with the guide's card and your own region first. If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days, and the fasts stay in the app to learn about."
+      },
+      {
+        "heading": "The Fathers, plainly and at the verse",
+        "body": "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. Seven Old Testament books open with their notes, with St Bede on the whole Apocalypse, St Jerome on Daniel, St Augustine on Genesis, St Irenaeus on the Antichrist and St Leo on the feasts, and the Golden Chain gathers the Fathers' words on Luke and John verse by verse. The notes stand under the verse they speak of and read as the printed book does, beside the World English Bible too, and only saints of the Church speak in them."
+      },
+      {
+        "heading": "Your books, and two whole books more",
+        "body": "Your books holds every book you have begun, each where you left it, then the books you have finished; open it from You, or from Continue reading in Reading. A Father's book counts as finished only when you have read it to its end. The Didache, the Teaching of the Twelve Apostles, joins the library whole in the English of 1891, on the page of the Holy Twelve Apostles, kept on June 30, and so does St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935. St Theodora the Empress has her page, kept on February 11."
+      },
+      {
+        "heading": "Learn by heart, by topic",
+        "body": "In Purify Plus, learn the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos a line at a time on Today's card, each in the Church's own words, with a finish when you know the set. The New Testament in a year carries St Bede on Revelation 16 and 22."
+      },
+      {
+        "heading": "One bell, and the way around",
+        "body": "One bell gathers everything meant for you: your orders, praying together, word from other readers, and news from Purify. An i in a section's top bar opens the questions readers ask most about it. Your account's list is simpler, What's new reads cleanly and a change can show itself before and after, and Topics is now Foundations. Edit your prayer campaign whenever you open it, add it to your post for readers to open from the feed, and a reply keeps its paragraphs as the box grows with your words."
+      },
+      {
+        "heading": "Listening and the chants",
+        "body": "Listen is Purify's own recorded reading, wherever a text has one, and on the Verse of the Day it plays only the words the card shows. A new chant, Agni Parthene, is sung in Greek by Magdalena Wyszyńska, every word timed as it is sung, and you can change how a chant's words show right on the player's Words screen. On a computer, a chant's player has a volume of its own."
+      },
+      {
+        "heading": "On a computer",
+        "body": "Reading grows with the window, in the Fathers' works, the councils, the Bible, a saint's Life, history and theology. The Bible's words stand in the middle, a click on a verse opens the same tools as on a phone, and the wheel over the chapter, the book or the translation steps through them. Purify Plus opens wide, with why and the plans on the left and the features on the right."
+      }
+    ]
+  },
+  {
     "id": "v1-9",
     "version": "1.9",
     "date": "2026-11-10",

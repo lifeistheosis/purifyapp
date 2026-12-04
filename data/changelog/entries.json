@@ -1,5 +1,214 @@
 [
   {
+    "version": "2.0",
+    "kind": "Your first weeks, kept day by day, and many more of the Fathers",
+    "date": "December 4, 2026",
+    "blurb": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose. The Fathers' longer notes on Scripture now open with a short summary in plain words, then their own, and many more Fathers stand beside the Bible. Your books keeps every book you have begun, one bell gathers everything meant for you, and the Didache and St John of Damascus's Disputation join the library.",
+    "items": [
+      "Your first weeks, a day at a time: each day of the guided weeks ends with Done for today.",
+      "When your first week is kept, it closes with a moment of its own and a next step on the road you chose.",
+      "After the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap.",
+      "One bell for everything meant for you: your orders, praying together, word from other readers, and news from Purify.",
+      "Your books: every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.",
+      {
+        "category": "library",
+        "text": "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words."
+      },
+      {
+        "category": "library",
+        "text": "More Fathers beside the Scriptures: seven Old Testament books open with their notes, with St Bede on the whole Apocalypse, St Jerome on Daniel, St Augustine on Genesis, St Irenaeus on the Antichrist and St Leo on the feasts."
+      },
+      {
+        "category": "library",
+        "text": "The Golden Chain beside Luke and John: the Fathers' words, gathered verse by verse."
+      },
+      {
+        "category": "library",
+        "text": "The Fathers stand beside the World English Bible too."
+      },
+      {
+        "category": "library",
+        "text": "The Fathers' notes stand under the verse they speak of, and read as the printed book does."
+      },
+      {
+        "category": "library",
+        "text": "Two whole books join the library: the Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935."
+      },
+      {
+        "category": "library",
+        "text": "A new chant: Agni Parthene, sung in Greek by Magdalena Wyszyńska, every word timed as it is sung."
+      },
+      {
+        "category": "library",
+        "text": "Change how a chant's words show right on the player's Words screen."
+      },
+      {
+        "category": "library",
+        "text": "Listen is Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone."
+      },
+      {
+        "category": "library",
+        "text": "The seven Bibles you download have the verse's own tools: highlight, note, copy, share and picture."
+      },
+      {
+        "category": "library",
+        "text": "In the Greek Old Testament, thousands more words open their card, and \"most high\" lights as one."
+      },
+      {
+        "category": "library",
+        "text": "An i in a section's top bar opens the questions readers ask most about it."
+      },
+      {
+        "category": "library",
+        "text": "If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days. The fasts stay in the app to learn about."
+      },
+      {
+        "category": "library",
+        "text": "Find a parish opens with the guide's card and your own region first."
+      },
+      {
+        "category": "library",
+        "text": "Your account's list is simpler: What's new, Purify Plus, Settings, Privacy, About, Support, Sign out. The names you carry are counted on Prayers' Your rule."
+      },
+      {
+        "category": "library",
+        "text": "Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."
+      },
+      {
+        "category": "library",
+        "text": "Add one of your prayer campaigns to your post, and readers open it from the feed."
+      },
+      {
+        "category": "library",
+        "text": "A reply keeps its paragraphs, and the box grows as you write, so you see all of it."
+      },
+      {
+        "category": "library",
+        "text": "What's new reads cleanly, and a change can show itself, before and after."
+      },
+      {
+        "category": "library",
+        "text": "Topics is now Foundations."
+      },
+      {
+        "category": "library",
+        "text": "On a computer, reading grows with the window: the Fathers' works, the councils, the Bible, a saint's Life, history and theology."
+      },
+      {
+        "category": "library",
+        "text": "On a computer, the Bible's words stand in the middle, and a click on a verse opens the same tools as on a phone."
+      },
+      {
+        "category": "library",
+        "text": "On a computer, the Bible's tools are words with their icons, on one line, and the wheel over the chapter, the book or the translation steps through them."
+      },
+      {
+        "category": "library",
+        "text": "On a computer, a chant's player has a volume: a speaker that mutes and a line that sets the level, kept for next time."
+      },
+      {
+        "category": "saints",
+        "text": "The Holy Twelve Apostles have their page, kept on June 30."
+      },
+      {
+        "category": "saints",
+        "text": "St Theodora the Empress has her page, kept on February 11."
+      },
+      {
+        "category": "saints",
+        "text": "The Fall of Constantinople opens on Zonaro's ships hauled overland."
+      },
+      {
+        "category": "perks",
+        "text": "Learn by heart, by topic, in Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words, with a finish when you know the set."
+      },
+      {
+        "category": "perks",
+        "text": "In Purify Plus, the New Testament in a year carries St Bede on Revelation 16 and 22."
+      },
+      {
+        "category": "perks",
+        "text": "On a computer, Purify Plus opens wide: why and the plans on the left, the features on the right."
+      },
+      {
+        "category": "shop",
+        "text": "With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim."
+      },
+      {
+        "category": "fixes",
+        "text": "Listen on the Verse of the Day plays only the words the card shows."
+      },
+      {
+        "category": "fixes",
+        "text": "Reaching the end of a Father's commentary no longer sends you back to the top: the next chapter turns only when you pull again."
+      },
+      {
+        "category": "fixes",
+        "text": "On iPhone, your patron saint's icon fills its widget without stretching, the face in view."
+      },
+      {
+        "category": "fixes",
+        "text": "A verse you search for, or a verse link you open, in a downloaded Bible lands on the verse, lit."
+      },
+      {
+        "category": "fixes",
+        "text": "A study's Scripture opens at the verse."
+      },
+      {
+        "category": "fixes",
+        "text": "Compare shows the right verse at the turns where Bibles number otherwise."
+      },
+      {
+        "category": "fixes",
+        "text": "About this book opens in one glide."
+      },
+      {
+        "category": "fixes",
+        "text": "Only saints of the Church speak in the Bible's commentary, as before."
+      },
+      {
+        "category": "fixes",
+        "text": "A prayer reads as its words: the sources once at the end, and only the name of the prayer being prayed."
+      },
+      {
+        "category": "fixes",
+        "text": "An event's pictures swipe from left to right."
+      },
+      {
+        "category": "fixes",
+        "text": "Pentecost's page names Paul's missions once."
+      },
+      {
+        "category": "fixes",
+        "text": "The journal lights the tab you opened it from."
+      },
+      {
+        "category": "fixes",
+        "text": "A link to a Community post opens with the post above the feed, without a jump."
+      },
+      {
+        "category": "fixes",
+        "text": "In German and Urdu, the line under today's readings is easier to read, and in German the Creed's row shows its whole title."
+      },
+      {
+        "category": "fixes",
+        "text": "What's new says each release once."
+      },
+      {
+        "category": "fixes",
+        "text": "A control that is on stays readable under the pointer."
+      },
+      {
+        "category": "fixes",
+        "text": "On a computer, the tour and Put it in order move smoothly, Study opens with the Fathers' row closing the window, and Reading no longer scrolls sideways."
+      },
+      {
+        "category": "fixes",
+        "text": "On the website, the top bar is the same on every page, and Today at the foot of every page opens the Today screen."
+      }
+    ]
+  },
+  {
     "version": "1.9",
     "kind": "Keep a journal by the Church's day, and go deeper into every verse",
     "date": "November 10, 2026",
