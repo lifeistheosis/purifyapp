@@ -689,12 +689,16 @@ export function ProfileAboutDoor({
                 // A reader's own link: never vouched for, never handed the
                 // page it came from.
                 rel="noopener noreferrer nofollow ugc"
-                className="flex min-h-[46px] items-center gap-3 px-3.5 font-sans text-[14.5px] text-paper/86 hover:text-paper"
+                className="flex min-h-[46px] items-center gap-3 px-3.5 py-2 font-sans text-[14.5px] text-paper/86 hover:text-paper"
               >
                 <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper/[0.07] text-paper" aria-hidden="true">
                   <SocialLinkIcon kind={l.kind} size={16} />
                 </span>
-                <span className="min-w-0 truncate">{l.label}</span>
+                {/* Read whole, where it leads: a website's address runs to 40 characters
+                    (lib/profile/socialLinks.ts), more than a phone's row holds beside its
+                    name, and an address cut short hides where a tap goes. It wraps instead,
+                    at any character, as an address has no spaces (Gate 2.0-1, 2026-12-04). */}
+                <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">{l.label}</span>
                 <span className="shrink-0 text-[13px] text-paper/50">{l.kind === "website" ? t("profile.linkWebsite") : networkName(l.kind)}</span>
                 <ChevronRight size={15} className="ms-auto shrink-0 text-paper/35 rtl:-scale-x-100" />
               </a>

@@ -256,6 +256,8 @@ const EXPECT = {
   "/pulled/": { verdict: "fail", why: /^moved: the page grew too short/ },
   "/back-held/": { verdict: "pass" },
   "/back-lost/": { verdict: "fail", why: /^back: Back returned with what was tapped/ },
+  "/back-docked/": { verdict: "pass", why: /^went to \/other\// },
+  "/back-docked-lost/": { verdict: "fail", why: /^back: Back returned to \d+px, the reader was at \d+px/ },
   "/redrawn/": { verdict: "pass" },
   "/allowed/": { verdict: "allowed" },
   "/dead/": { verdict: "fail", why: /^nothing:/ },
@@ -368,6 +370,26 @@ if (at === "/sticky/") {
   addEventListener("pageshow", () => {
     if (!sessionStorage.getItem("went") || document.getElementById("shelf")) return;
     setTimeout(() => (at === "/back-held/" ? m.prepend(block(300, "shelf")) : scrollTo(0, 0)), 300);
+  });
+} else if (at === "/back-docked/" || at === "/back-docked-lost/") {
+  // As a chant's page (ChantDock): the next chant's link in a dock fixed at the foot. It plays the next
+  // chant, so on Back that chant's plate stands at the foot and the dock rides above it: the link stands
+  // higher on the screen, the reader where they were. The lost one loses the reader's place as well.
+  const went = "went:" + at;
+  const dock = document.createElement("div"); dock.style.cssText = "position:fixed;left:0;right:0;bottom:90px;height:80px;background:#ddd;z-index:3";
+  const a = document.createElement("a"); a.href = "/other/"; a.textContent = "Next: Psalm 117"; a.onclick = () => sessionStorage.setItem(went, "1");
+  a.style.cssText = "display:block;padding:24px";
+  dock.append(a);
+  document.body.append(dock);
+  m.append(block(1500));
+  addEventListener("pageshow", () => {
+    if (!sessionStorage.getItem(went) || document.getElementById("plate")) return;
+    setTimeout(() => {
+      const plate = document.createElement("div"); plate.id = "plate"; plate.style.cssText = "position:fixed;left:0;right:0;bottom:30px;height:56px;background:#bbb;z-index:4";
+      document.body.append(plate);
+      dock.style.bottom = "146px";
+      if (at === "/back-docked-lost/") scrollTo(0, 600);
+    }, 300);
   });
 } else if (at === "/dead/") {
   // As the export does at a first touch: <html>'s style let go, and something put in the head.
@@ -1265,13 +1287,19 @@ async function walkScreen(ctx, at, kept) {
                   )
                   .catch(() => null)
               : null;
+          // A control in something fixed or stuck (a chant's dock at the foot) is placed by what holds
+          // it, not by the reader's place: there Back is held to the place, the page's own scroll. A
+          // chant's "Next" plays the next chant, so on Back its Now Playing plate stands at the foot and
+          // the dock rides above it, 56px higher, the reader still where they were (Gate 2.0-1, Agni
+          // Parthene, 2026-12-04; the self-test's /back-docked/ and /back-docked-lost/).
+          const docked = Boolean(start?.stuck);
           if (!back || back.href !== before.href) {
             row.verdict = "fail";
             row.why.push("back: Back did not return to this screen");
-          } else if (backAt !== null && Math.abs(backAt - start.y) > 48) {
+          } else if (backAt !== null && !docked && Math.abs(backAt - start.y) > 48) {
             row.verdict = "fail";
             row.why.push(`back: Back returned with what was tapped at ${backAt}px on the screen; it stood at ${Math.round(start.y)}px`);
-          } else if (backAt === null && Math.abs(back.y - before.y) > 48) {
+          } else if ((backAt === null || docked) && Math.abs(back.y - before.y) > 48) {
             row.verdict = "fail";
             row.why.push(`back: Back returned to ${back.y}px, the reader was at ${before.y}px`);
           }
