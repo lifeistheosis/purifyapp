@@ -39,8 +39,11 @@ export type JourneyFile = {
   title: string;
   home: Edges;
   places: Record<string, FilePlace>;
-  steps: { places: [id: string, words: string][]; frame?: "home" }[];
+  steps: { places: [id: string, words: string][]; frame?: "home"; air?: { kind: AirKind; at: string } }[];
 };
+
+/** The air of a step's moment, for the Plus look: smoke over a place, or the candles in one. */
+export type AirKind = "smoke" | "candles";
 
 const GROUNDS = { constantinople } as const;
 
@@ -66,6 +69,8 @@ export type JourneyStep = ChronologyEntry & {
   places: string[];
   /** What the stage shows for it, in the ground's units. */
   frame: Box;
+  /** The air of its moment in the Plus look (components/history/journeyAir.ts), where it has one: where it rises, in the ground's units. */
+  air?: { kind: AirKind; at: Pt[] };
 };
 
 export type JourneyData = {
@@ -84,6 +89,25 @@ const project = projectorFor(outline as Parameters<typeof projectorFor>[0]);
 
 /** How much of the city a single place is shown in: about 2.7 km across. */
 export const POINT_FRAME_DEG = 0.032;
+
+/** Where a step's air rises: along a line at even steps (smoke over the walls), or at a point. */
+function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air"] {
+  if (!place) return undefined;
+  if (!place.line) return { kind, at: [place.at] };
+  const line = place.line;
+  const seg = line.slice(1).map((p, i) => Math.hypot(p.x - line[i].x, p.y - line[i].y));
+  const total = seg.reduce((a, b) => a + b, 0);
+  const at: Pt[] = [];
+  const n = 10;
+  for (let k = 0; k < n; k += 1) {
+    let d = ((k + 0.5) / n) * total;
+    let i = 0;
+    while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+    const t = seg[i] > 0 ? d / seg[i] : 0;
+    at.push({ x: line[i].x + (line[i + 1].x - line[i].x) * t, y: line[i].y + (line[i + 1].y - line[i].y) * t });
+  }
+  return { kind, at };
+}
 
 export function eventJourney(slug: string, chronology: readonly ChronologyEntry[] | undefined): JourneyData | null {
   const file = JOURNEYS[slug];
@@ -121,7 +145,8 @@ export function eventJourney(slug: string, chronology: readonly ChronologyEntry[
     const step = file.steps[i];
     const ids = step.places.map(([id]) => id);
     const frame = step.frame === "home" || !ids.length ? home : unionOf(ids.map((id) => frames.get(id)!));
-    return { date: entry.date, text: entry.text, pivotal: entry.pivotal, places: ids, frame };
+    const air = step.air ? airAt(step.air.kind, places.find((p) => p.id === step.air?.at)) : undefined;
+    return { date: entry.date, text: entry.text, pivotal: entry.pivotal, places: ids, frame, ...(air ? { air } : {}) };
   });
 
   return {

@@ -258,6 +258,10 @@ const STASH_PATHS = [
   // journey is (components/history/EventArticle.tsx, IS_STATIC_EXPORT); the
   // apps keep the Thread and its map. Appended, for the slot-index reason above.
   ["app", "history-grounds.json"],
+  // The cities' reliefs for the journey's Plus look (2.0, the same plan): the
+  // land in its own colours and the sea's depth, as pictures, the website's
+  // until 2.1 as the journey is. Appended, for the slot-index reason above.
+  ["app", "history-relief"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

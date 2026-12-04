@@ -156,3 +156,87 @@ export function fitPicture(width: number, height: number, area: Area): { w: numb
   const k = Math.min(aw / width, ah / height, 1.4);
   return { w: Math.round(width * k), h: Math.round(height * k) };
 }
+
+/**
+ * The Plus look's lean (docs/plans/v2.0/history-journey.md, "the Plus look"):
+ * the ground tilts back from the stage's foot like a table seen from a chair,
+ * more as the stage comes nearer and not at all at its widest, and the places'
+ * marks stand up off it. The stage shows it with CSS's own perspective and
+ * rotateX about the stage's foot (components/history/EventJourney.tsx), and
+ * these are the same sums, so the marks and names stand on the points the
+ * leaning ground carries.
+ */
+export const TILT = {
+  /** The most it leans, in degrees. */
+  most: 32,
+  /** Flat until the stage is this many times nearer than its widest view; fully leaned from `to`. */
+  from: 1.6,
+  to: 3.2,
+  /** The eye's distance from the stage, in the stage's heights. */
+  eye: 3,
+  /** How tall a mark stands at the full lean, at the stage's foot, in the stage's heights (at least 16 px). */
+  stand: 0.042,
+} as const;
+
+const radians = (deg: number) => (deg * Math.PI) / 180;
+
+/** The eye's distance for a stage, in CSS px: CSS's perspective(). */
+export const eyeFor = (stage: Stage) => TILT.eye * stage.h;
+
+/**
+ * How far past the stage the leaning ground must reach, at each side and above
+ * it, for the stage to stay covered: its far edge rises toward the stage's top
+ * and narrows as it goes.
+ */
+export function tiltRoom(stage: Stage, deg: number): { x: number; y: number } {
+  if (deg <= 0) return { x: 0, y: 0 };
+  const a = radians(deg);
+  const eye = eyeFor(stage);
+  const tall = stage.h / (Math.cos(a) - (stage.h * Math.sin(a)) / eye);
+  const wide = stage.w * (1 + (tall * Math.sin(a)) / eye);
+  return { x: (wide - stage.w) / 2, y: tall - stage.h };
+}
+
+/** The lean for a view: by how near it is, and never more than the ground has room for past the stage. */
+export function tiltFor(stage: Stage, v: View, ground: { w: number; h: number }): number {
+  const z = zoomOf(stage, v);
+  const floor = Math.max(stage.w / ground.w, stage.h / ground.h);
+  const t = clamp((z / floor - TILT.from) / (TILT.to - TILT.from), 0, 1);
+  const wanted = TILT.most * t * t * (3 - 2 * t);
+  // The ground there is past the stage's top and sides, in CSS px.
+  const above = v.cy * z - stage.h / 2;
+  const side = Math.min(v.cx, ground.w - v.cx) * z - stage.w / 2;
+  const fits = (deg: number) => {
+    const r = tiltRoom(stage, deg);
+    return r.y <= above && r.x <= side;
+  };
+  if (wanted <= 0 || fits(wanted)) return wanted;
+  let lo = 0;
+  let hi = wanted;
+  for (let i = 0; i < 20; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/**
+ * Where a point of the flat stage is seen once the ground leans by `deg`, and
+ * `k`, how much nearer (more than 1) or farther (less) it is than the foot.
+ */
+export function leaned(stage: Stage, deg: number, q: Pt): Pt & { k: number } {
+  if (deg <= 0) return { x: q.x, y: q.y, k: 1 };
+  const a = radians(deg);
+  const eye = eyeFor(stage);
+  const ox = stage.w / 2;
+  const up = q.y - stage.h;
+  const k = eye / (eye - up * Math.sin(a));
+  return { x: ox + (q.x - ox) * k, y: stage.h + up * Math.cos(a) * k, k };
+}
+
+/** How tall a mark stands at a lean, where the point is `k` near. */
+export function standOf(stage: Stage, deg: number, k: number): number {
+  if (deg <= 0) return 0;
+  return (Math.max(16, TILT.stand * stage.h) * Math.sin(radians(deg)) * k) / Math.sin(radians(TILT.most));
+}

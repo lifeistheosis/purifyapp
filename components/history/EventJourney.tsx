@@ -24,18 +24,25 @@
 // stage is simply at each place, and the picture simply there. The click in
 // the hand at each step is the Thread's (./useStepClicks.ts).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { HOUSE } from "@/lib/councils/atlas";
+import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import type { JourneyData, JourneyPlace } from "@/lib/history/journey";
 import {
   PICTURE_ARRIVES,
+  TILT,
+  eyeFor,
   fitPicture,
   flightBetween,
   groundMatrix,
+  leaned,
   stageAreas,
+  standOf,
+  tiltFor,
+  tiltRoom,
   toScreen,
   viewFor,
   type Area,
@@ -46,7 +53,12 @@ import { creditByline, type EventPicture } from "@/lib/history/media";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { blockAt } from "@/lib/ui/readingPlace";
 
+import { depthScene } from "./depthScene";
+import { useStageAir, type Look, type WordBox } from "./journeyAir";
 import { useStepClicks } from "./useStepClicks";
+
+/** Where the reader is in the steps: the step at the reading place, how far through it (0 to 1), and who follows it. */
+type Reading = { step: number; at: number; follow: (() => void) | null };
 
 /** The picture an event has for a step, by the step's own date line. */
 function pictureFor(pictures: readonly EventPicture[], date: string): EventPicture | null {
@@ -62,6 +74,7 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
   const wideRef = useRef(false);
   const stageBox = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
+  const reading = useRef<Reading>({ step: 0, at: 0, follow: null });
 
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
@@ -91,7 +104,15 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       frame = 0;
       const items = list.current?.querySelectorAll<HTMLElement>("[data-step]");
       if (!items?.length) return;
-      setCurrent(blockAt(items.length, (i) => items[i].getBoundingClientRect().top, line()));
+      const at = line();
+      const i = blockAt(items.length, (k) => items[k].getBoundingClientRect().top, at);
+      setCurrent(i);
+      // How far through the step the reading place is, for a picture that moves with it.
+      const top = items[i].getBoundingClientRect().top;
+      const next = i + 1 < items.length ? items[i + 1].getBoundingClientRect().top : top + items[i].offsetHeight;
+      reading.current.step = i;
+      reading.current.at = Math.max(0, Math.min(1, (at - top) / Math.max(1, next - top)));
+      reading.current.follow?.();
     };
     const onMove = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -114,7 +135,7 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       data-journey=""
       className="relative -mx-5 mt-5 md:-mx-8 lg:ms-0 lg:me-[calc((100%-100vw)/2+3rem)] lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10"
     >
-      <JourneyStage journey={journey} pictures={pictures} current={current} wide={wide} box={stageBox} />
+      <JourneyStage journey={journey} pictures={pictures} current={current} wide={wide} box={stageBox} reading={reading} />
       <ol ref={list} className="px-5 pb-6 md:px-8 lg:order-1 lg:px-0 lg:pb-[10svh] lg:pt-[6svh]">
         {journey.steps.map((s, i) => (
           <li
@@ -163,23 +184,44 @@ function JourneyStage({
   current,
   wide,
   box,
+  reading,
 }: {
   journey: JourneyData;
   pictures: readonly EventPicture[];
   current: number;
   wide: boolean;
   box: RefObject<HTMLDivElement | null>;
+  reading: RefObject<Reading>;
 }) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
   const [stage, setStage] = useState<Stage | null>(null);
   const [land, setLand] = useState<string | null>(null);
+  // The Plus look (docs/plans/v2.0/history-journey.md, "the Plus look"): the
+  // land in its own colours and the sea's depth, from NASA's and NOAA's
+  // surveys (app/history-relief), laid under the drawn shore. Only once the
+  // answer is yes: a reader without Plus never sees it come and go, and a
+  // reader with it sees the plain map until both pictures are in, then the
+  // land comes up through it.
+  const relief = usePlusFeatures() === true;
+  const [reliefIn, setReliefIn] = useState(0);
+  const clip = `journey-shore-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
+  // With it, the ground leans back as the stage comes near and the marks stand
+  // up off it (journeyCamera.ts, TILT). Never with the app's motion off.
+  const lean = relief && !reduced;
+  const leaning = useRef(lean);
   // The step whose picture stands on the stage: none while the stage travels.
   const [shown, setShown] = useState<number | null>(null);
 
   const ground = useRef<SVGGElement>(null);
-  const dots = useRef(new Map<string, SVGCircleElement>());
+  const layer = useRef<HTMLDivElement>(null);
+  const fog = useRef<HTMLDivElement>(null);
+  const air = useRef<HTMLCanvasElement>(null);
+  const tiltNow = useRef(0);
+  const marks = useRef(new Map<string, SVGGElement>());
   const names = useRef(new Map<string, HTMLParagraphElement>());
+  const spots = useRef(new Map<string, WordBox>());
+  const title = useRef<HTMLParagraphElement>(null);
   const view = useRef<View | null>(null);
   const size = useRef<string>("");
 
@@ -216,23 +258,38 @@ function JourneyStage({
   const lit = new Set(step?.places ?? []);
   const picture = step ? pictureFor(pictures, step.date) : null;
 
-  /** Sets the ground, the marks and the names where a view puts them. */
+  // Read by draw, which stays the same function when the answer comes, so the
+  // stage does not travel again for it; the redraw below follows it.
+  useLayoutEffect(() => {
+    leaning.current = lean;
+  }, [lean]);
+
+  /** Sets the ground, its lean, the marks and the names where a view puts them. */
   const draw = useCallback(
     (s: Stage, v: View) => {
       view.current = v;
-      ground.current?.setAttribute("transform", `matrix(${groundMatrix(s, v).join(" ")})`);
+      const tilt = leaning.current;
+      const deg = tilt ? tiltFor(s, v, journey.size) : 0;
+      tiltNow.current = deg;
+      const room = roomFor(s, tilt);
+      const m = groundMatrix(s, v);
+      m[4] += room.x;
+      m[5] += room.y;
+      ground.current?.setAttribute("transform", `matrix(${m.join(" ")})`);
+      if (layer.current) {
+        layer.current.style.transform = deg > 0 ? `perspective(${Math.round(eyeFor(s))}px) rotateX(${deg.toFixed(2)}deg)` : "";
+      }
+      if (fog.current) fog.current.style.opacity = (deg / TILT.most).toFixed(3);
       for (const p of journey.places) {
-        const q = toScreen(s, v, p.at);
-        const dot = dots.current.get(p.id);
-        if (dot) {
-          dot.setAttribute("cx", q.x.toFixed(1));
-          dot.setAttribute("cy", q.y.toFixed(1));
-        }
+        const q = leaned(s, deg, toScreen(s, v, p.at));
+        const up = standOf(s, deg, q.k);
+        const mark = marks.current.get(p.id);
+        if (mark) placeMark(mark, q.x, q.y, up, q.k);
         const name = names.current.get(p.id);
-        if (name) placeName(name, p, q.x, q.y, s);
+        if (name) spots.current.set(p.id, placeName(name, p, q.x, q.y - up, s));
       }
     },
-    [journey.places],
+    [journey.places, journey.size],
   );
 
   // The travel to the step's places, and the picture after it (before the
@@ -270,14 +327,39 @@ function JourneyStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, stage, wide, reduced, draw]);
 
-  // The names that come and go are placed as they appear.
+  // The names that come and go are placed as they appear, and all of it again
+  // when the lean comes or goes.
   useLayoutEffect(() => {
     if (stage && view.current) draw(stage, view.current);
-  }, [current, stage, draw, land]);
+  }, [current, stage, draw, land, lean]);
+
+  // The air of the step's moment in the Plus look (./journeyAir.ts): smoke off
+  // the walls, or the candles' pool, where the step says so and only then.
+  useStageAir({
+    canvas: air,
+    box,
+    on: lean && stage !== null,
+    air: step?.air ?? null,
+    look: (): Look | null => {
+      const v = view.current;
+      if (!stage || !v) return null;
+      const deg = tiltNow.current;
+      // The words on the stage: its title, and the names of the step's places.
+      const words: WordBox[] = [];
+      const t = title.current;
+      if (t) words.push({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight });
+      for (const id of lit) {
+        const b = spots.current.get(id);
+        if (b) words.push(b);
+      }
+      return { w: stage.w, h: stage.h, deg, at: (p) => leaned(stage, deg, toScreen(stage, v, p)), words };
+    },
+  });
 
   const walls = journey.places.find((p) => p.kind === "line" && p.line);
   const label = [...lit].map((id) => journey.places.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
   const areas = stage ? stageAreas(stage, wide) : null;
+  const room = stage ? roomFor(stage, lean) : null;
   const near = (i: number) => Math.abs(i - current) <= 1 || i === shown;
 
   return (
@@ -285,59 +367,136 @@ function JourneyStage({
       ref={box}
       data-thread-map=""
       data-journey-stage=""
-      className="sticky top-[var(--history-sticky-top)] z-10 h-[clamp(320px,50svh,480px)] overflow-hidden border-b border-paper/10 bg-night-soft lg:order-2 lg:top-[calc(var(--history-sticky-top)+1rem)] lg:h-[calc(100svh-var(--history-sticky-top)-2rem)] lg:rounded-[18px] lg:border-b-0 lg:ring-1 lg:ring-inset lg:ring-paper/10"
+      data-relief={relief ? "" : undefined}
+      className={cn(
+        "sticky top-[var(--history-sticky-top)] z-10 h-[clamp(320px,50svh,480px)] overflow-hidden border-b border-paper/10 bg-night-soft lg:order-2 lg:top-[calc(var(--history-sticky-top)+1rem)] lg:h-[calc(100svh-var(--history-sticky-top)-2rem)] lg:rounded-[18px] lg:border-b-0 lg:ring-1 lg:ring-inset lg:ring-paper/10",
+        // The Plus look is a picture of the land at dusk: on the Light palette the
+        // stage keeps the night's own colours, as a picture keeps its own, so its
+        // names read on it (a dark island, app/globals.css).
+        relief && "dark-island",
+      )}
     >
-      {stage ? (
-        <svg
-          viewBox={`0 0 ${stage.w} ${stage.h}`}
-          role="img"
-          aria-label={`${t("history.thread.map")}: ${label || journey.title}`}
-          className="absolute inset-0 block h-full w-full"
-        >
-          <g
+      {stage && room ? (
+        <>
+          {/* The ground: the shore and the walls, and in the Plus look the land's own colours, leaning back. */}
+          <div
+            ref={layer}
+            aria-hidden
+            data-journey-ground=""
             className={cn(
-              "motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
+              "pointer-events-none absolute motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
               shown !== null ? "opacity-55" : "opacity-100",
             )}
+            style={{
+              left: -room.x,
+              top: -room.y,
+              width: stage.w + 2 * room.x,
+              height: stage.h + room.y,
+              transformOrigin: `${room.x + stage.w / 2}px ${room.y + stage.h}px`,
+            }}
           >
-            <g ref={ground}>
-              {land ? <path d={land} className="fill-paper/[0.11]" /> : null}
-              {walls?.line ? (
-                <path
-                  d={`M${walls.line.map((p) => `${p.x},${p.y}`).join("L")}`}
-                  fill="none"
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  strokeWidth={lit.has(walls.id) ? 3 : 1.5}
-                  className={lit.has(walls.id) ? "stroke-paper" : "stroke-paper/30"}
-                />
-              ) : null}
-            </g>
-          </g>
-          {/* A point only for the step that names it: a mark with no name beside it says nothing. */}
-          {journey.places
-            .filter((p) => p.kind === "point")
-            .map((p) => (
-              <circle
-                key={p.id}
-                ref={(el) => {
-                  if (el) dots.current.set(p.id, el);
-                  else dots.current.delete(p.id);
-                }}
-                r={6.5}
-                strokeWidth={3}
-                className={cn(
-                  "fill-paper stroke-night-soft motion-safe:transition-opacity motion-safe:duration-300",
-                  lit.has(p.id) ? "opacity-100" : "opacity-0",
-                )}
-              />
-            ))}
-        </svg>
+            <svg viewBox={`0 0 ${stage.w + 2 * room.x} ${stage.h + room.y}`} className="block h-full w-full">
+              <g ref={ground}>
+                {land ? <path d={land} className="fill-paper/[0.11]" /> : null}
+                {relief && land ? (
+                  <g
+                    data-journey-relief=""
+                    className={cn(
+                      "motion-safe:transition-opacity motion-safe:duration-700 motion-safe:ease-[var(--ease-house)]",
+                      reliefIn >= 2 ? "opacity-100" : "opacity-0",
+                    )}
+                  >
+                    <defs>
+                      <clipPath id={clip}>
+                        <path d={land} />
+                      </clipPath>
+                    </defs>
+                    {/* The sea's depth under it all, then the land inside the shore, so the coast is the line's own. */}
+                    <image
+                      href={`/history-relief/${journey.ground}-relief-sea.webp`}
+                      width={journey.size.w}
+                      height={journey.size.h}
+                      preserveAspectRatio="none"
+                      onLoad={() => setReliefIn((n) => n + 1)}
+                    />
+                    <image
+                      href={`/history-relief/${journey.ground}-relief-land.webp`}
+                      width={journey.size.w}
+                      height={journey.size.h}
+                      preserveAspectRatio="none"
+                      clipPath={`url(#${clip})`}
+                      onLoad={() => setReliefIn((n) => n + 1)}
+                    />
+                  </g>
+                ) : null}
+                {walls?.line ? (
+                  <path
+                    d={`M${walls.line.map((p) => `${p.x},${p.y}`).join("L")}`}
+                    fill="none"
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    strokeWidth={lit.has(walls.id) ? 3 : 1.5}
+                    className={lit.has(walls.id) ? "stroke-paper" : "stroke-paper/30"}
+                  />
+                ) : null}
+              </g>
+            </svg>
+          </div>
+          {/* The far edge in the evening's dusk as the ground leans; none while it lies flat. */}
+          <div
+            ref={fog}
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0"
+          />
+          {/* The air of the moment, over the ground and under the marks: only in the Plus look, with the motion on. Smoke is in the air, so it stays when the ground steps back for a picture. */}
+          {lean ? (
+            <canvas
+              ref={air}
+              aria-hidden
+              data-journey-air=""
+              className="pointer-events-none absolute inset-0 block h-full w-full"
+            />
+          ) : null}
+          <svg
+            viewBox={`0 0 ${stage.w} ${stage.h}`}
+            role="img"
+            aria-label={`${t("history.thread.map")}: ${label || journey.title}`}
+            className="absolute inset-0 block h-full w-full"
+          >
+            {/* A point only for the step that names it: a mark with no name beside it says nothing. It stands up off a leaning ground on its own short stem. */}
+            {journey.places
+              .filter((p) => p.kind === "point")
+              .map((p) => (
+                <g
+                  key={p.id}
+                  ref={(el) => {
+                    if (el) marks.current.set(p.id, el);
+                    else marks.current.delete(p.id);
+                  }}
+                  className={cn("motion-safe:transition-opacity motion-safe:duration-300", lit.has(p.id) ? "opacity-100" : "opacity-0")}
+                >
+                  <ellipse rx={6} ry={2.4} opacity={0} className="fill-night" />
+                  <line strokeWidth={2} strokeLinecap="round" opacity={0} className="stroke-paper" />
+                  <circle r={6.5} strokeWidth={3} className="fill-paper stroke-night-soft" />
+                </g>
+              ))}
+          </svg>
+        </>
       ) : null}
 
       {/* The map's title, in its corner, as a map is titled: the city it is of. */}
-      <p aria-hidden lang="en" dir="ltr" className="thread-map-name absolute start-4 top-3 font-sans text-caption font-semibold text-paper/80 lg:start-5 lg:top-4">
+      <p
+        ref={title}
+        aria-hidden
+        lang="en"
+        dir="ltr"
+        className={cn(
+          "thread-map-name absolute start-4 top-3 font-sans text-caption font-semibold lg:start-5 lg:top-4",
+          // Full ink on the land's colours, where four fifths of it would not read.
+          relief ? "text-paper" : "text-paper/80",
+        )}
+      >
         {journey.title}
       </p>
 
@@ -367,15 +526,51 @@ function JourneyStage({
         ? journey.steps.map((s, i) => {
             const pic = pictureFor(pictures, s.date);
             if (!pic || !near(i)) return null;
-            return <StagePlate key={s.date} picture={pic} area={areas.plate} on={shown === i} />;
+            return (
+              <StagePlate
+                key={s.date}
+                picture={pic}
+                area={areas.plate}
+                on={shown === i}
+                step={i}
+                depth={lean ? pic.depth : undefined}
+                reading={reading}
+              />
+            );
           })
         : null}
     </div>
   );
 }
 
+/** How far past the stage the ground's layer reaches, room for the lean at its most (none without the lean). */
+function roomFor(s: Stage, lean: boolean): { x: number; y: number } {
+  if (!lean) return { x: 0, y: 0 };
+  const r = tiltRoom(s, TILT.most);
+  return { x: Math.ceil(r.x) + 2, y: Math.ceil(r.y) + 2 };
+}
+
+/** A point's mark: its foot on the ground, standing `up` px on its stem, with a soft shadow where it stands. */
+function placeMark(g: SVGGElement, x: number, y: number, up: number, k: number) {
+  const [shadow, stem, head] = Array.from(g.children);
+  const top = (y - up).toFixed(1);
+  head.setAttribute("cx", x.toFixed(1));
+  head.setAttribute("cy", top);
+  stem.setAttribute("x1", x.toFixed(1));
+  stem.setAttribute("y1", y.toFixed(1));
+  stem.setAttribute("x2", x.toFixed(1));
+  stem.setAttribute("y2", top);
+  stem.setAttribute("opacity", up > 1 ? "0.9" : "0");
+  shadow.setAttribute("cx", x.toFixed(1));
+  shadow.setAttribute("cy", y.toFixed(1));
+  shadow.setAttribute("rx", (6 * k).toFixed(1));
+  shadow.setAttribute("ry", (2.4 * k).toFixed(1));
+  shadow.setAttribute("opacity", Math.min(0.5, up / 36).toFixed(2));
+}
+
 /** A place's name beside its mark (a point or a line) or on it (water), kept inside the stage. */
-function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: Stage) {
+/** Sets a place's name beside its mark, and says where it stands. */
+function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: Stage): WordBox {
   const w = el.offsetWidth;
   const h = el.offsetHeight;
   const gap = p.kind === "line" ? 14 : 12;
@@ -384,6 +579,7 @@ function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: St
   const top = Math.max(8, Math.min(s.h - 8 - h, y - h / 2));
   // Left to right on the map in every language: the map's left is the west.
   el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+  return { x: left, y: top, w, h };
 }
 
 /** How tall a picture's credit stands under it, with the plate's own edge. */
@@ -397,13 +593,73 @@ const PLATE_LEAST = 248;
  * in the gallery). A tall, narrow picture stands in the middle of a plate wide
  * enough for its credit, as a print in its mount.
  */
-function StagePlate({ picture, area, on }: { picture: EventPicture; area: Area; on: boolean }) {
+function StagePlate({
+  picture,
+  area,
+  on,
+  step,
+  depth,
+  reading,
+}: {
+  picture: EventPicture;
+  area: Area;
+  on: boolean;
+  step: number;
+  /** The picture's depth map, in the Plus look with the app's motion on: it moves as a scene with the reader's scroll. */
+  depth?: string;
+  reading: RefObject<Reading>;
+}) {
   const [arrived, setArrived] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const room: Area = { x0: area.x0, y0: area.y0, x1: area.x1, y1: area.y1 - CREDIT };
   const size = fitPicture(picture.width, picture.height, room);
   const width = Math.max(size.w + 12, Math.min(PLATE_LEAST, area.x1 - area.x0));
   const left = (area.x0 + area.x1) / 2 - width / 2;
   const top = Math.max(area.y0, (area.y0 + area.y1) / 2 - (size.h + CREDIT) / 2);
+
+  // The scene: one canvas while the picture is on the stage, drawn when the
+  // reader scrolls through its step, and given back when it leaves.
+  useEffect(() => {
+    const el = canvas.current;
+    const pic = img.current;
+    if (!on || !depth || !arrived || !el || !pic) return;
+    // The reading is one object for the stage's life; only its fields change.
+    const read = reading.current;
+    let scene: ReturnType<typeof depthScene> = null;
+    let frame = 0;
+    let live = true;
+    const follow = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+    const draw = () => {
+      frame = 0;
+      scene?.draw(read.step === step ? read.at : read.step > step ? 1 : 0);
+    };
+    const map = new Image();
+    map.decoding = "async";
+    map.onload = () => {
+      if (!live) return;
+      const k = Math.min(2, window.devicePixelRatio || 1);
+      el.width = Math.round(size.w * k);
+      el.height = Math.round(size.h * k);
+      scene = depthScene(el, pic, map);
+      if (!scene) return;
+      draw();
+      setMoving(true);
+      read.follow = follow;
+    };
+    map.src = depth;
+    return () => {
+      live = false;
+      if (frame) cancelAnimationFrame(frame);
+      if (read.follow === follow) read.follow = null;
+      scene?.dispose();
+      setMoving(false);
+    };
+  }, [on, depth, arrived, size.w, size.h, step, reading]);
+
   return (
     <figure
       aria-hidden={on ? undefined : true}
@@ -423,6 +679,7 @@ function StagePlate({ picture, area, on }: { picture: EventPicture; area: Area; 
         <picture className="contents">
           {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
           <img
+            ref={img}
             src={picture.src}
             alt={picture.alt}
             width={picture.width}
@@ -438,6 +695,16 @@ function StagePlate({ picture, area, on }: { picture: EventPicture; area: Area; 
             )}
           />
         </picture>
+        {depth ? (
+          <canvas
+            ref={canvas}
+            aria-hidden
+            className={cn(
+              "absolute inset-0 h-full w-full motion-safe:transition-opacity motion-safe:duration-300",
+              moving ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ) : null}
       </span>
       <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-[11px] leading-snug text-paper/65">
         {creditByline(picture.credit)}
