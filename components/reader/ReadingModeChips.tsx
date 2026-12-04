@@ -131,7 +131,9 @@ export function ReadingModeChips({
 
   return (
     <div className="set-root reader-modes" data-live={live ? "" : undefined}>
-      <div className="flex items-center justify-between gap-3">
+      {/* Over the shelf, which reaches up under it to give the light of the page that is on its room
+          (.reader-shelf[data-touch], build 102 note 2), so See all is still a finger's to its foot. */}
+      <div className="relative z-[1] flex items-center justify-between gap-3">
         <p className="font-sans text-caption font-semibold text-paper/55">{name}</p>
         {/* Every palette, by family, on its own page: the head's own link, a finger tall. */}
         <Link

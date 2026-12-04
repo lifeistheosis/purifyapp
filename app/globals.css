@@ -7295,13 +7295,23 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
    at the edge, between a quarter and three quarters shown, and a reader sees
    there is more (lib/settings/__tests__/modeRow.test.ts does the sums). The
    room above and below is for the lift and the light of the page that is on.
-   On a computer, where nothing is swept, all eight fit at a smaller scale. */
+   On a computer, where nothing is swept, all eight fit at a smaller scale.
+   A row swept sideways cuts whatever reaches past its top, and the light of
+   the page that is on reaches 22px past its edge, which stands 3px higher
+   for its lift: with 16px above, the light stopped in a straight line (build
+   102 note 2, the owner: "the white glow is actually getting cut off"). So
+   the row is given 28px above and drawn 12px higher, the pages stand where
+   they stood, and the head above stays over the row so the whole of it is
+   still a finger's (a.set-lab.set-link). Its margin is -18px because the
+   head's own -6px and this one meet as one margin, the deeper of the two.
+   lib/settings/__tests__/modeLight.test.ts holds the room to the light. */
 .set-mode-row {
  --mp-k: 0.4821;
  display: flex;
  gap: 16px;
+ margin-top: -18px;
  margin-inline: -16px;
- padding-block: 16px 8px;
+ padding-block: 28px 8px;
  padding-inline: 16px 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
@@ -15028,12 +15038,15 @@ html[data-look="linen"] .page-open-rule {
  padding-inline-end: 6px;
  font-size: 10px;
 }
+/* 28px above for the light of the page that is on, as Settings' row, and
+   drawn 14px higher so the pages stand where they stood (build 102 note 2). */
 .set-shelf {
  --mp-k: 0.62;
  display: flex;
  gap: 12px;
+ margin-top: -14px;
  margin-inline: -16px;
- padding-block: 14px 4px;
+ padding-block: 28px 4px;
  padding-inline: 22px 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
@@ -15098,8 +15111,13 @@ html[data-look="linen"] .page-open-rule {
 }
 
 /* The row's head in Settings is the way here (LitPanel's Row with href):
-   the whole head is the link, at a finger's height. */
+   the whole head is the link, at a finger's height. It stands over the row
+   of pages below it, which reaches up under it to give the light of the page
+   that is on its room (.set-mode-row, build 102 note 2), so a finger at its
+   foot still reaches the link and not the row. */
 a.set-lab.set-link {
+ position: relative;
+ z-index: 1;
  min-height: 44px;
  margin: -6px -8px;
  padding: 6px 8px;
@@ -15127,13 +15145,17 @@ a.set-lab.set-link {
  /* A name is measured against the shelf, so it keeps to its own column. */
  container-type: inline-size;
 }
+/* 28px above for the light of the page that is on, as Settings' row, drawn
+   14px higher so the pages stand where they stood; the head above with its
+   See all stays over it (ReadingModeChips, build 102 note 2). */
 .reader-shelf[data-touch] {
  --mp-k: 0.4;
  display: flex;
  container-type: normal;
  gap: 10px;
+ margin-top: -14px;
  margin-inline: -1rem;
- padding-block: 14px 4px;
+ padding-block: 28px 4px;
  padding-inline: 1rem 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
