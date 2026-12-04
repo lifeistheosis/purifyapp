@@ -21,8 +21,8 @@
 // board's middle, the board travels to the places its words name, lights them
 // and names them; where the step has a picture, the picture comes first, over
 // the board, then leaves it the room. The pieces lie where the step leaves
-// them, each a mark as a campaign map draws one: the city's solid white, the
-// Sultan's a white line round the night. The board is black and white, and its
+// them, each a board game's piece seen from above: the city's towers white
+// squares, the Sultan's pieces black stones with a white rim. The board is black and white, and its
 // one colour is its fire.
 //
 // With Purify Plus (and the app's motion on) the board is alive: the pieces
@@ -827,12 +827,9 @@ function PieceMark({ kind }: { kind: PieceKind }) {
   const { w, h } = MARK[kind];
   const ink = INK[SIDE_OF[kind]];
   const line = { fill: ink.fill, stroke: ink.stroke, strokeWidth: 1.5, vectorEffect: "non-scaling-stroke" as const, strokeLinejoin: "round" as const };
-  const tent = `M${-w / 2},${h / 2}L0,${-h / 2}L${w / 2},${h / 2}Z`;
   switch (kind) {
     case "tower":
       return <rect x={-w / 2} y={-h / 2} width={w} height={h} {...line} paintOrder="stroke" />;
-    case "ranks":
-      return <rect x={-w / 2} y={-h / 2} width={w} height={h} {...line} />;
     case "gun":
       return (
         <>
@@ -840,15 +837,16 @@ function PieceMark({ kind }: { kind: PieceKind }) {
           <circle r={w * 0.15} fill={ink.stroke} />
         </>
       );
-    case "tent":
-      return <path d={tent} {...line} />;
     case "pavilion":
       return (
         <>
-          <path d={tent} {...line} />
-          <circle cy={h * 0.16} r={w * 0.08} fill={ink.stroke} />
+          <circle r={w / 2} {...line} />
+          <circle r={w * 0.22} {...line} />
         </>
       );
+    case "ranks":
+    case "tent":
+      return <circle r={w / 2} {...line} />;
   }
 }
 

@@ -128,8 +128,19 @@ describe("marks, never figures, in black and white", () => {
       expect(MARK[k].h, k).toBeLessThanOrEqual(0.75);
     }
     expect(kinds.filter((k) => SIDE_OF[k] === "city")).toEqual(["tower"]);
-    // A division's bar runs along its front, which faces the walls: longer north to south than across.
-    expect(MARK.ranks.h).toBeGreaterThan(2 * MARK.ranks.w);
+    // His word, 2026-12-04: "I don't like the triangle and the rectangle". The
+    // Sultan's pieces are stones, round, and the towers alone are square: no
+    // triangle and no bar anywhere on the board.
+    const sultan = kinds.filter((k) => SIDE_OF[k] === "sultan");
+    for (const k of sultan) expect(MARK[k].w, k).toBe(MARK[k].h);
+    const piece = STAGE.slice(STAGE.indexOf("function PieceMark"), STAGE.indexOf("function placeMark"));
+    expect(piece).not.toMatch(/<path|<polygon|<polyline/);
+    expect(piece.match(/<rect/g)).toHaveLength(1);
+    expect(piece).toMatch(/case "tower":\s*return <rect/);
+    // Told apart by size: the pavilion the largest of his, a camp the smallest, and a division well above a camp.
+    expect(Math.max(...sultan.map((k) => MARK[k].w))).toBe(MARK.pavilion.w);
+    expect(Math.min(...sultan.map((k) => MARK[k].w))).toBe(MARK.tent.w);
+    expect(MARK.ranks.w).toBeGreaterThan(1.5 * MARK.tent.w);
     // The stage draws them in its own lines, and lays them back with the ground.
     expect(STAGE).toMatch(/<svg aria-hidden data-journey-pieces=""/);
     expect(STAGE).toMatch(/const flat = Math\.cos\(\(deg \* Math\.PI\) \/ 180\);/);

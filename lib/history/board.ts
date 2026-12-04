@@ -14,8 +14,8 @@ import type { Pt } from "./journeyCamera";
  *
  * The board fills the screen, and the steps are read on it: each step's words in
  * a small card at its foot, its picture first, then the board itself, where the
- * pieces stand as the step's moment has them, each a mark as a campaign map
- * draws one (MARK). For a reader with Plus (and the app's motion on) the board
+ * pieces stand as the step's moment has them, each a board game's piece seen
+ * from above (MARK). For a reader with Plus (and the app's motion on) the board
  * is alive: the pieces make their moves with the reader's scroll and go back
  * when the reader scrolls back, the arrows draw ahead of what moves, and fire
  * and smoke rise where there is fighting. For every other reader the pieces
@@ -190,20 +190,21 @@ export function pieceHeight(kind: PieceKind, zoom: number, k: number, stageW: nu
 }
 
 /**
- * Each piece's mark, as a campaign map draws one, lying on the ground about the
- * point it stands on: its width and its depth, in parts of the piece's height
- * (pieceHeight), and its shape. The city's are solid white; the Sultan's are a
- * white line round the night. A tower is a square on the walls; a division of
- * the army a bar along its front, which faces the walls; a gun a ring round its
- * mouth; a camp a tent's triangle; the Sultan's pavilion a larger one, with its
- * seat in it. No figures (his word, 2026-12-04).
+ * Each piece's mark, a board game's piece seen from above, lying on the ground
+ * about the point it stands on: its width and its depth, in parts of the
+ * piece's height (pieceHeight). The city's towers are white squares on the
+ * walls. The Sultan's pieces are black stones with a white rim, as in Go: a
+ * division of the army a stone, a camp a smaller one, a gun a stone with its
+ * mouth in it, his pavilion the largest, with a ring in it. No figures, and no
+ * triangle and no bar (his words, 2026-12-04: "I don't want you to draw like
+ * figures like that", then "I don't like the triangle and the rectangle").
  */
 export const MARK: Record<PieceKind, { w: number; h: number }> = {
   tower: { w: 0.36, h: 0.36 },
-  ranks: { w: 0.24, h: 0.72 },
+  ranks: { w: 0.44, h: 0.44 },
   gun: { w: 0.42, h: 0.42 },
-  tent: { w: 0.42, h: 0.36 },
-  pavilion: { w: 0.62, h: 0.52 },
+  tent: { w: 0.26, h: 0.26 },
+  pavilion: { w: 0.54, h: 0.54 },
 };
 
 /** Which side a piece is: the towers are the city's, the rest the Sultan's. */

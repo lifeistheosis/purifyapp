@@ -234,3 +234,19 @@ The still, on the website at a phone's size (390 by 844, at 2x), Plus on: docs/p
 Checks: checkMock, all fifteen rules on every palette, at a phone (12 April, the first step, 5 to 7 April, 28 and 29 May) and a computer (12 April, 5 to 7 April, 28 May). journeyBoard.test.ts holds the marks (never a figure, the city's solid, the Sultan's outlined, laid back with the ground), black and white (every ink a grey, the ground's ramps greys, the fire alone with a hue), each burning stretch on the walls' own line, every shot's flight the same so the strikes keep the shots' gaps, and no mark on another at three phones and two computers, now with the tilted whole city as well. journeyPlus.test.ts holds the relief to greys with the sea darker than the land, and the smoke to the wind, to its place, to a steady ripple and to flat veils, with the candles' pool the one soft light left.
 
 What he decides: yes or no on this variant.
+
+#### His word on the marks, the same day
+
+> I don't like the triangle and the rectangle
+
+Taken as: the Sultan's triangles (his camps and his pavilion) and his bars (the divisions of his army) go, and nothing else changes. His pieces become black stones with a white rim, as in Go, the board game that is only black and white: a division a stone, a camp a smaller one, his pavilion the largest, with a ring in it, and a gun the stone it already was, with its mouth in it. The city's towers stay white squares on the walls. So the two sides are told apart twice over, square from round and white from black, and his pieces from each other by size: a division is well over half again a camp's width. A grey stone was tried in a still and set aside: it read as a button, and the gun on its black arrow lost its edge.
+
+The arrows keep their shape, a shaft and a point, since he named the pieces. If he meant the arrows, they are the next thing to redraw.
+
+To the Vault: the triangles and bars, in the code at commit 44a9e608, and its still, board-12-april-mono.jpg, kept beside the new one.
+
+The still, the same moment as the last one, so the two can be laid side by side: docs/plans/v2.0/history-journey/board-12-april-stones.jpg (12 April: a shot in flight from the Pempton's battery, the three stretches burning, their smoke lying east).
+
+Checks: journeyBoard.test.ts holds the round pieces (every one of his marks as wide as it is deep, no path in a piece's drawing and one square, the tower's, and the sizes in their order), and fails on the triangles and bars; checkMock as before.
+
+What he decides: yes or no on the stones.
