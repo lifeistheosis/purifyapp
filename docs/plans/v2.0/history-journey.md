@@ -258,3 +258,52 @@ What he decides: yes or no on the stones.
 - **The line for a reader without Plus: yes.** "With Purify Plus, the board comes alive." It is not built yet; it goes in with the board's build, in place of the line the pilot's Plus look proposed.
 - **The stones: not yet a yes.** "Stones" meant the Sultan's round pieces, the black pieces of Go; the word was the chat's, not the reader's, and is said plainly to him with the film.
 - **A film, for his look:** the journey on a phone with Plus, from the page above it to 12 April (the first six steps, the ones the board has moves for so far), rendered frame by frame by scripts/journey-film.mjs, which now reads the board: in a step with a picture it stops on the picture, then drags slowly through the step's moves to the board and stops there; a step without one, the drag alone; the last stop the longest, for the fire and the smoke. `--to 5` ends it on 12 April. The film is sent to him, not kept in the repository.
+
+## His word on the guided session, 2026-12-04 (plan, for his yes)
+
+> So the way I envision it is not simply just an image of the place and then a photo and like one sentence. I actually want a full guided session, right? And this actually could be for Plus users. So Plus users get a full guided session, right? Or actually, I'm not sure. Let's just stick with all users get this, so it's easier. So yeah, the Plus users, they get a full guided experience with colors, but ensure the color is just the area. Let me give an example. Instead of coloring the whole entire map, just color the individual part where the historical event is happening. It's kind of like those games where on their map, it's only colored on where they can go, and the gray areas, blocks them, right? The places where you can't go. So kind of like that. Also make the color seamless, right? So it fades in rather than a hardcore line block. Keep the detail of the mountains, right? That detail looks nice with the shadows. But yeah, also I want the text to speech to actually have a play button, right? So you could play and resume the history, whatever. And it explains what is going on, what happened. So it's like a quick summary, or if not a quick summary, right? Like it's like a full explanation, but ensure it's guided to each part, each section. Obviously, there's going to be a distinction with the free users and the Plus users, right? The Plus users maybe get sound effects, while they also get chants, music in the back. But free users will just read it, right? They get the static read. They get the grayscale, right? They don't get anything colored. They don't get the sound effects. And they don't get the text-to-speech, the in-depth text-to-speech.
+
+Read as: every reader gets the full guided session, each step explained part by part; Plus adds the colour where it happens, the voice, the sound and the music. Nothing below is built; it waits for his yes.
+
+### Who gets what
+
+| | Every reader | Plus |
+|---|---|---|
+| The guided explanation: each step in full, part by part | Read on the board | Read, or heard |
+| The map | Grey, its hills shaded | Grey, and in colour only where the step happens, fading in |
+| The board | Still: the pieces stand where each step leaves them | Alive: the moves, the arrows, the fire and the smoke (his yes of 2026-12-04) |
+| The voice, with play, pause and resume | No | Yes |
+| The sound of the moment (the guns, the sea, a bell) | No | Yes, only where the step says it |
+| The ambience or a chant behind | No | Yes |
+
+### How it works
+
+1. **Each step explained in full.** Today a step is the chronology's one sentence. The guided session gives each step a few short paragraphs: what happened, where, and why it mattered, each paragraph about one part of the board (the walls, the harbour, the camp), and the board shows that part while it is read. The words lead; the pieces, the colour and the voice follow them.
+2. **The words are history's, and cited.** Written from public-domain histories (Pears, *The Destruction of the Greek Empire*, 1903, first; then Gibbon's chapter 68 and Mijatović, *Constantine, the Last Emperor of the Greeks*, 1892), each paragraph with its source and page. Nobody is given words: a quotation only where the source prints it. Any line about the Church (the union of Florence, the last Liturgy in Hagia Sophia) goes to the clergy queue before it ships (`docs/editorial-standards.md`). He reads the first event's words before any voice is made.
+3. **Colour only where it happens (Plus).** The board stays black and white, as his word of 2026-12-04 has it, and the colour relief (green plains, brown heights, blue sea; in the Vault at `e5f1c344`) shows only inside the step's area, fading out over about half a kilometre, with the hills' shading kept under it. Each step's area is written by hand into the journey's file from the places its words name (a stretch of the walls, the Golden Horn, Hagia Sophia), never guessed; a step that names no place colours nothing. As the reader moves on, the old area fades and the new one fades in, at one steady speed.
+4. **The voice (Plus).** Heart reads each step's explanation: the Bible's read-aloud voice, made ahead on our own machine with its word timings, kept beside the Bible's recordings (audio.purifyapp.net). A bar on the board: play, pause, resume, and the step it is on. While it plays the board moves itself from step to step with the voice; a touch or a scroll by hand pauses it, and play goes on from there.
+5. **Sound and music (Plus).** Sounds only where the step says them, as the air already is: the guns on the days of the bombardment, the sea at the chain and the ships, a bell where a step is a service. Small and real: never a battle's din, and no sound of a person hurt (the board's dignity rule). Behind the voice, the ambience the app already has (the sea, the wind), and a chant at the finish. Every sound CC0 or public domain, each with its row in `docs/licensing/audio-provenance.md`.
+6. **The reader without Plus reads.** The same explanation on the grey board: no colour, no voice, no sound. The line already agreed stands: "With Purify Plus, the board comes alive."
+
+### What holds it
+- **Motion off:** no fade between areas (the colour is simply there) and a still board; the voice still plays.
+- **Words readable:** the explanation stands on the step card's own ground. The names on the board stay readable over the colour: the colour relief was made under the grey's brightness cap, and its brightest pixel measured 2026-12-04 still holds the softest white (#d4d4d8) at about 4.7 to 1.
+- **Phones:** the colour is one picture under one soft mask, and the sounds are short files fetched once.
+- **Website first:** the journey is the website's until 2.1 (the apps' export leaves it out, and 2.0's scope is frozen), so the guided session reaches the apps with 2.1.
+
+### The still, 2026-12-04
+`docs/plans/v2.0/history-journey/guided-colour-12-april.jpg`: 12 April on a phone at 2x, the board as it is today in greys beside the same moment with the colour laid in where the guns struck (the walls from the Gate of the Pege to Blachernae, the three batteries and the Sultan's tent). Taken from the board itself, with the colour laid in for the still alone and taken out again.
+
+### The work, in order
+1. **The words for 1453's eleven steps,** from the sources and cited, to him to read. *Size: medium. Difficulty: medium. Risk: some (the history must be right, and Church lines wait for a priest).*
+2. **Colour where it happens:** the colour relief back from the Vault, an area for each step, the soft mask that follows the steps. *Size: medium. Difficulty: medium. Risk: safe.*
+3. **The voice:** Heart's recordings of the eleven explanations with their timings, the play bar, the board following the voice. *Size: major. Difficulty: hard. Risk: some (sound on phones, and a board that moves itself must still give way to the reader's hand).*
+4. **Sound and music:** the sounds found and recorded, the ambience under the voice, the chant at the finish. *Size: medium. Difficulty: medium. Risk: some (too loud and it reads as a game; it is kept low).*
+5. **Checks and a film,** for his yes; then the website at his yes. *Size: medium. Difficulty: medium. Risk: safe.*
+
+### What he decides
+1. Who gets what, as in the table?
+2. The free map: grey with its hills (recommended: his word, "they get the grayscale", and it costs nothing more), or the flat map as today?
+3. While the voice plays, the board moves itself step by step and a touch pauses it (recommended), or the reader scrolls and the voice follows?
+4. Behind the voice: the ambience, with a chant at the finish (recommended: two sets of words at once are hard to follow), or a chant softly all the way?
+5. Website first and the apps with 2.1, as the frozen scope has it (recommended), or into the 2.0 apps, which moves the test build past Dec 8?
