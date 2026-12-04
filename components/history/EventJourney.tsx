@@ -1,35 +1,51 @@
 "use client";
 
-// An event's Step by step as a journey (2.0, the website first; the apps keep
-// the Thread until 2.1). His word, 2026-12-02: "for both free and premium
-// while they scroll the user is taken through the different aread and the art
-// pops up and shows the user thats dedicated to that specific time in
-// history". The plan, and the reason for each choice, is
-// docs/plans/v2.0/history-journey.md; what the stage shows for each step, and
-// why, is lib/history/journey.ts.
+// An event's Step by step as a journey on a board (2.0, the website first; the
+// apps keep the Thread until 2.1). His word, 2026-12-02: "for both free and
+// premium while they scroll the user is taken through the different aread and
+// the art pops up and shows the user thats dedicated to that specific time in
+// history"; then, 2026-12-04: "the whole thing must be a full impressive not
+// just a small screen above that moves. it should feel like on of those board
+// games that feel alive", and "at the bare minimum for plus add small effects
+// (fire, smoke, horses running, and arrows guiding the users experience)". The
+// plan, and the reason for each choice, is docs/plans/v2.0/history-journey.md;
+// what the board shows for each step, and why, is lib/history/journey.ts and
+// lib/history/board.ts.
 //
-// The map is the stage the steps are read on, for every reader. On a phone it
-// is pinned under the bar, the steps passing up under it one at a time; on a
-// computer it stands beside them, the height of the screen. As a step comes to
-// the reading place (just under the stage on a phone), the stage travels to
-// the places its words name, lights them and names them; a step that names
-// none stands at the city. Where the step has a picture, the picture leaves
-// with the step before, the map travels, and the new one comes onto the stage
-// over the place it shows, the map dimmed behind it; its credit is on its own
-// ground under it. The words are never on the map or on a picture.
+// The board is the whole screen, for every reader: pinned under the bar while
+// the steps are read, each step a screen of the page's scroll. Its words are a
+// small card at its foot, on the card's own ground. As a step comes to the
+// board's middle, the board travels to the places its words name, lights them
+// and names them; where the step has a picture, the picture comes first, over
+// the board, then leaves it the room. The pieces stand where the step leaves
+// them: carved, ivory for the city and ivory stained red for the Sultan.
 //
-// Motion is the house's: the travel is one smooth move (lib/history/
-// journeyCamera.ts, no overshoot), the picture comes in with a fade and a
-// short steady drift on the house's curve. With the app's motion off the
-// stage is simply at each place, and the picture simply there. The click in
-// the hand at each step is the Thread's (./useStepClicks.ts).
+// With Purify Plus (and the app's motion on) the board is alive: the pieces
+// make the step's moves with the reader's scroll, and make them back when the
+// reader scrolls back; an arrow is drawn ahead of what moves; the horsemen
+// run, the guns fire and the walls burn where the step has them
+// (./journeyAir.ts). Every move is at one steady speed or on the house's curve,
+// never a pop or a settle. With the motion off, or without Plus, the board
+// stands still at each step's end, the arrows whole. The click in the hand at
+// each step is the Thread's (./useStepClicks.ts).
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import pieceFiles from "@/data/history/board/pieces.json";
 import { cn } from "@/lib/cn";
 import { HOUSE } from "@/lib/councils/atlas";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
+import { ARROWS, ART_HOLDS, artHolds, boardTurn, pieceHeight, piecesAt, wayTo, within, type PieceKind } from "@/lib/history/board";
 import type { JourneyData, JourneyPlace } from "@/lib/history/journey";
 import {
   PICTURE_ARRIVES,
@@ -39,13 +55,17 @@ import {
   flightBetween,
   groundMatrix,
   leaned,
+  leanedViewFor,
   stageAreas,
   standOf,
   tiltFor,
   tiltRoom,
   toScreen,
   viewFor,
+  zoomOf,
   type Area,
+  type Box,
+  type Pt,
   type Stage,
   type View,
 } from "@/lib/history/journeyCamera";
@@ -57,44 +77,48 @@ import { depthScene } from "./depthScene";
 import { useStageAir, type Look, type WordBox } from "./journeyAir";
 import { useStepClicks } from "./useStepClicks";
 
-/** Where the reader is in the steps: the step at the reading place, how far through it (0 to 1), and who follows it. */
-type Reading = { step: number; at: number; follow: (() => void) | null };
+/** Where the reader is in the steps: the step at the board's middle, how far through it (0 to 1), and who follows it. */
+type Reading = { step: number; at: number; follows: Set<() => void> };
 
 /** The picture an event has for a step, by the step's own date line. */
 function pictureFor(pictures: readonly EventPicture[], date: string): EventPicture | null {
   return pictures.find((p) => p.step === date) ?? null;
 }
 
-/** How a wide screen is told: the stage beside the steps from here. */
+/** How a wide screen is told: the board in the window's room beside the account's column from here. */
 const WIDE = "(min-width: 1024px)";
+
+/** The pieces' pictures, each a third of its pixels across in CSS px (sharp on a phone's 3x screen), and where its foot is. */
+const SPRITES = pieceFiles.pieces;
+const BASE = (kind: PieceKind) => SPRITES[kind].h / 3;
+
+/** The arrows' tones: the side that moves (lib/history/board.ts). Never a gold (lib/ui/goldTone.ts). */
+const ARROW_TONE = { city: "rgb(238 233 222)", sultan: "rgb(226 98 80)" } as const;
 
 export function EventJourney({ journey, pictures = [] }: { journey: JourneyData; pictures?: EventPicture[] }) {
   const [current, setCurrent] = useState(0);
+  // Whether the step's picture holds the screen: the first part of a step that has one.
+  const [art, setArt] = useState(false);
   const [wide, setWide] = useState(false);
-  const wideRef = useRef(false);
   const stageBox = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const reading = useRef<Reading>({ step: 0, at: 0, follow: null });
+  const reading = useRef<Reading>({ step: 0, at: 0, follows: new Set() });
+  const framed = useMemo(() => journey.steps.map((s) => pictureFor(pictures, s.date) !== null), [journey.steps, pictures]);
 
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
-    const on = () => {
-      wideRef.current = mq.matches;
-      setWide(mq.matches);
-    };
+    const on = () => setWide(mq.matches);
     on();
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
 
-  // The reading place: a little under the pinned stage on a phone, and on a
-  // computer a little above the screen's middle, where the eye reads.
+  // The reading place: the board's middle, where the eye rests on it.
   const line = useCallback(() => {
-    const h = window.innerHeight;
     const el = stageBox.current;
-    if (!el || wideRef.current) return h * 0.42;
-    const foot = el.getBoundingClientRect().bottom;
-    return foot + (h - foot) * 0.2;
+    if (!el) return window.innerHeight / 2;
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2;
   }, []);
   useStepClicks(list, "[data-step]", line);
 
@@ -106,13 +130,16 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       if (!items?.length) return;
       const at = line();
       const i = blockAt(items.length, (k) => items[k].getBoundingClientRect().top, at);
-      setCurrent(i);
-      // How far through the step the reading place is, for a picture that moves with it.
+      // How far through the step the board's middle is: the board's moves follow it.
       const top = items[i].getBoundingClientRect().top;
       const next = i + 1 < items.length ? items[i + 1].getBoundingClientRect().top : top + items[i].offsetHeight;
-      reading.current.step = i;
-      reading.current.at = Math.max(0, Math.min(1, (at - top) / Math.max(1, next - top)));
-      reading.current.follow?.();
+      const through = Math.max(0, Math.min(1, (at - top) / Math.max(1, next - top)));
+      setCurrent(i);
+      setArt(artHolds(through, framed[i]));
+      const r = reading.current;
+      r.step = i;
+      r.at = through;
+      for (const follow of r.follows) follow();
     };
     const onMove = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -125,49 +152,40 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       window.removeEventListener("resize", onMove);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [line]);
+  }, [line, framed]);
 
-  const last = journey.steps.length - 1;
   return (
-    // On a computer the journey keeps the account's left edge and takes the
-    // room beside the column for its stage, to 3rem from the window's edge.
+    // The board is a screen tall (under the bar; on a computer with a margin
+    // round it), and each step a screen of the page's scroll; a step with a
+    // picture a little more, for its picture's part. On a computer it keeps
+    // the account's left edge and takes the window's room to 3rem from its edge.
     <div
       data-journey=""
-      className="relative -mx-5 mt-5 md:-mx-8 lg:ms-0 lg:me-[calc((100%-100vw)/2+3rem)] lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10"
+      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top))] md:-mx-8 lg:ms-0 lg:me-[calc((100%-100vw)/2+3rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem)]"
     >
-      <JourneyStage journey={journey} pictures={pictures} current={current} wide={wide} box={stageBox} reading={reading} />
-      <ol ref={list} className="px-5 pb-6 md:px-8 lg:order-1 lg:px-0 lg:pb-[10svh] lg:pt-[6svh]">
+      <JourneyStage
+        journey={journey}
+        pictures={pictures}
+        framed={framed}
+        current={current}
+        art={art}
+        wide={wide}
+        box={stageBox}
+        reading={reading}
+      />
+      <ol ref={list} className="pointer-events-none relative -mt-[var(--board-h)] py-[calc(var(--board-h)/2)]">
         {journey.steps.map((s, i) => (
           <li
             key={i}
             data-step={i}
             aria-current={i === current ? "step" : undefined}
-            className={cn(
-              "py-5 lg:py-6",
-              i === last
-                ? "min-h-[calc(100svh-var(--history-sticky-top)-clamp(320px,50svh,480px))] lg:min-h-[62svh]"
-                : "min-h-[30svh] lg:min-h-[46svh]",
-            )}
+            className={framed[i] ? "h-[calc(var(--board-h)*1.35)]" : "h-[var(--board-h)]"}
           >
-            <p
-              lang="en"
-              dir="ltr"
-              className={cn(
-                "font-sans text-caption font-semibold tabular-nums motion-safe:transition-colors motion-safe:duration-300",
-                i === current ? "text-paper/85" : "text-paper/65",
-              )}
-            >
+            {/* The step's words for a screen reader, in their order; the eye reads them on the board's card. */}
+            <p lang="en" dir="ltr" className="sr-only">
               {s.date}
             </p>
-            <p
-              lang="en"
-              dir="ltr"
-              className={cn(
-                "mt-1 max-w-[34rem] font-sans text-ui leading-[1.65] motion-safe:transition-colors motion-safe:duration-300 lg:text-lede lg:leading-[1.6]",
-                s.pivotal && "font-medium",
-                i === current ? "text-paper" : "text-paper/75",
-              )}
-            >
+            <p lang="en" dir="ltr" className="sr-only">
               {s.text}
             </p>
           </li>
@@ -177,18 +195,22 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
   );
 }
 
-/** The map the steps are read on: the city's shore, its places, and the step's picture. */
+/** The board the steps are read on: the city's shore, its places, the pieces, the step's picture and its card. */
 function JourneyStage({
   journey,
   pictures,
+  framed,
   current,
+  art,
   wide,
   box,
-  reading,
+  reading: readingRef,
 }: {
   journey: JourneyData;
   pictures: readonly EventPicture[];
+  framed: readonly boolean[];
   current: number;
+  art: boolean;
   wide: boolean;
   box: RefObject<HTMLDivElement | null>;
   reading: RefObject<Reading>;
@@ -196,6 +218,8 @@ function JourneyStage({
   const { t } = useTranslate();
   const reduced = useReducedMotion();
   const [stage, setStage] = useState<Stage | null>(null);
+  /** How far up from the board's foot its card reaches, in CSS px, for what is drawn (cardRoom reads it fresh for the travel). */
+  const [cardTall, setCardTall] = useState(0);
   const [land, setLand] = useState<string | null>(null);
   // The Plus look (docs/plans/v2.0/history-journey.md, "the Plus look"): the
   // land in its own colours and the sea's depth, from NASA's and NOAA's
@@ -206,23 +230,28 @@ function JourneyStage({
   const relief = usePlusFeatures() === true;
   const [reliefIn, setReliefIn] = useState(0);
   const clip = `journey-shore-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
-  // With it, the ground leans back as the stage comes near and the marks stand
-  // up off it (journeyCamera.ts, TILT). Never with the app's motion off.
+  // With it, the board is alive: the ground leans back as the board comes near
+  // and the marks stand up off it (journeyCamera.ts, TILT), the pieces move
+  // with the scroll, and the air has its life. Never with the app's motion off.
   const lean = relief && !reduced;
   const leaning = useRef(lean);
-  // The step whose picture stands on the stage: none while the stage travels.
-  const [shown, setShown] = useState<number | null>(null);
+  // The step the board has travelled to, far enough for its picture to come.
+  const [arrived, setArrived] = useState<number | null>(null);
 
   const ground = useRef<SVGGElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const fog = useRef<HTMLDivElement>(null);
   const air = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const tiltNow = useRef(0);
   const marks = useRef(new Map<string, SVGGElement>());
   const names = useRef(new Map<string, HTMLParagraphElement>());
   const spots = useRef(new Map<string, WordBox>());
+  const pieceEls = useRef(new Map<string, HTMLImageElement>());
+  const arrowEls = useRef(new Map<string, SVGPathElement>());
   const title = useRef<HTMLParagraphElement>(null);
   const view = useRef<View | null>(null);
+  const stageNow = useRef<Stage | null>(null);
   const size = useRef<string>("");
 
   useEffect(() => {
@@ -247,24 +276,85 @@ function JourneyStage({
       const w = Math.round(r.width);
       const h = Math.round(r.height);
       if (w > 0 && h > 0) setStage((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+      // And how far up the card reaches, which its words and the width set.
+      const c = card.current;
+      if (h > 0) setCardTall(c ? Math.max(0, Math.round(h - c.offsetTop)) : 0);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    if (card.current) observer.observe(card.current);
     return () => observer.disconnect();
   }, [box]);
 
   const step = journey.steps[current];
   const lit = new Set(step?.places ?? []);
   const picture = step ? pictureFor(pictures, step.date) : null;
+  // The step's picture stands on the board while it holds the screen, once the board has come to its place.
+  const shown = picture && art && arrived === current ? current : null;
+  const board = journey.board;
 
   // Read by draw, which stays the same function when the answer comes, so the
-  // stage does not travel again for it; the redraw below follows it.
+  // board does not travel again for it; the redraw below follows it.
   useLayoutEffect(() => {
     leaning.current = lean;
-  }, [lean]);
+    stageNow.current = stage;
+  }, [lean, stage]);
 
-  /** Sets the ground, its lean, the marks and the names where a view puts them. */
+  /** How far up from the board's foot its card reaches, in CSS px. */
+  const cardRoom = useCallback((s: Stage) => {
+    const el = card.current;
+    return el ? s.h - el.offsetTop : 0;
+  }, []);
+
+  /** The view that stands a step's frame on the board, above its card; in the Plus look fit to the leaning ground, so the lean does not leave it sitting low. */
+  const fitFor = useCallback(
+    (frame: Box, s: Stage, w: boolean) => {
+      const area = stageAreas(s, w, cardRoom(s)).board;
+      return leaning.current ? leanedViewFor(frame, s, area, journey.size) : viewFor(frame, s, area, journey.size);
+    },
+    [cardRoom, journey.size],
+  );
+
+  /** Sets the pieces and the arrows where the view puts them, at the point of its step the reader is at. */
+  const drawBoard = useCallback(
+    (s: Stage, v: View, deg: number) => {
+      if (!board) return;
+      const alive = leaning.current;
+      const r = readingRef.current;
+      const u = alive ? boardTurn(r.at, framed[r.step] ?? false) : 1;
+      const zoom = zoomOf(s, v);
+      const on = new Set<string>();
+      for (const { piece, at, shows } of piecesAt(board, r.step, u, alive)) {
+        const el = pieceEls.current.get(piece.id);
+        if (!el) continue;
+        on.add(piece.id);
+        const q = leaned(s, deg, toScreen(s, v, at));
+        const tall = pieceHeight(piece.kind, zoom, q.k, s.w);
+        el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) scale(${(tall / BASE(piece.kind)).toFixed(4)})`;
+        el.style.opacity = shows.toFixed(3);
+        el.style.zIndex = String(Math.round(q.y));
+        el.style.visibility = shows > 0 ? "visible" : "hidden";
+      }
+      for (const [id, el] of pieceEls.current) if (!on.has(id)) el.style.visibility = "hidden";
+      // The step's arrows: drawn with the scroll ahead of what moves, and whole on a board that stands still.
+      const f = alive ? within(u, ARROWS) : 1;
+      const width = Math.max(4, Math.min(8, 0.3 * pieceHeight("gun", zoom, 1, s.w)));
+      for (const [key, path] of arrowEls.current) {
+        const [si, ai] = key.split(":").map(Number);
+        const arrow = board.steps[si]?.arrows[ai];
+        if (!arrow || si !== r.step || f <= 0) {
+          path.style.visibility = "hidden";
+          continue;
+        }
+        path.setAttribute("d", arrowShape(wayTo(arrow.path, f).map((p) => leaned(s, deg, toScreen(s, v, p))), width));
+        path.style.visibility = "visible";
+      }
+    },
+    [board, framed, readingRef],
+  );
+
+  /** Sets the ground, its lean, the marks, the names and the pieces where a view puts them. */
   const draw = useCallback(
     (s: Stage, v: View) => {
       view.current = v;
@@ -288,16 +378,29 @@ function JourneyStage({
         const name = names.current.get(p.id);
         if (name) spots.current.set(p.id, placeName(name, p, q.x, q.y - up, s));
       }
+      drawBoard(s, v, deg);
     },
-    [journey.places, journey.size],
+    [journey.places, journey.size, drawBoard],
   );
 
+  // The board follows the reader's scroll through a step: the pieces' moves and the arrows.
+  useEffect(() => {
+    const read = readingRef.current;
+    const follow = () => {
+      const s = stageNow.current;
+      if (s && view.current) drawBoard(s, view.current, tiltNow.current);
+    };
+    read.follows.add(follow);
+    return () => {
+      read.follows.delete(follow);
+    };
+  }, [drawBoard, readingRef]);
+
   // The travel to the step's places, and the picture after it (before the
-  // first paint, so the map is never drawn at the wrong scale for a frame).
+  // first paint, so the board is never drawn at the wrong scale for a frame).
   useLayoutEffect(() => {
     if (!stage || !step) return;
-    const areas = stageAreas(stage, wide);
-    const target = viewFor(step.frame, stage, picture ? areas.withPlate : areas.alone, journey.size);
+    const target = fitFor(step.frame, stage, wide);
     const key = `${stage.w}x${stage.h}:${wide}`;
     const from = view.current;
     const resized = size.current !== key;
@@ -306,9 +409,9 @@ function JourneyStage({
     let wait = 0;
     if (!from || reduced || resized) {
       draw(stage, target);
-      setShown(picture ? current : null);
+      setArrived(current);
     } else {
-      setShown(null);
+      setArrived(null);
       const flight = flightBetween(from, target);
       const start = performance.now();
       const tick = (now: number) => {
@@ -317,34 +420,49 @@ function JourneyStage({
         if (k < 1) frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
-      if (picture) wait = window.setTimeout(() => setShown(current), Math.round(flight.ms * PICTURE_ARRIVES));
+      wait = window.setTimeout(() => setArrived(current), Math.round(flight.ms * PICTURE_ARRIVES));
     }
     return () => {
       if (frame) cancelAnimationFrame(frame);
       if (wait) window.clearTimeout(wait);
     };
-    // The step's own frame and picture follow `current`.
+    // The step's own frame follows `current`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, stage, wide, reduced, draw]);
 
   // The names that come and go are placed as they appear, and all of it again
-  // when the lean comes or goes.
+  // when the lean comes or goes: then the step is stood anew for the ground's
+  // new shape, where it is, without a journey (Plus's answer can come after the
+  // first draw).
+  const leanWas = useRef(lean);
   useLayoutEffect(() => {
-    if (stage && view.current) draw(stage, view.current);
-  }, [current, stage, draw, land, lean]);
+    if (!stage || !view.current) return;
+    if (leanWas.current !== lean) {
+      leanWas.current = lean;
+      if (step) {
+        draw(stage, fitFor(step.frame, stage, wide));
+        return;
+      }
+    }
+    draw(stage, view.current);
+    // The step and the width are the travel's (above); this follows the lean.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, stage, draw, land, lean, fitFor]);
 
-  // The air of the step's moment in the Plus look (./journeyAir.ts): smoke off
-  // the walls, or the candles' pool, where the step says so and only then.
+  // The air of the step's moment, and the board's life while it is read
+  // (./journeyAir.ts): smoke off the walls, the candles' pool, the guns' fire
+  // and the horsemen, where the step says so and only then.
   useStageAir({
     canvas: air,
     box,
     on: lean && stage !== null,
     air: step?.air ?? null,
+    life: lean && !art && board ? (board.steps[current] ?? null) : null,
     look: (): Look | null => {
       const v = view.current;
       if (!stage || !v) return null;
       const deg = tiltNow.current;
-      // The words on the stage: its title, and the names of the step's places.
+      // The words on the board: its title, and the names of the step's places.
       const words: WordBox[] = [];
       const t = title.current;
       if (t) words.push({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight });
@@ -352,13 +470,13 @@ function JourneyStage({
         const b = spots.current.get(id);
         if (b) words.push(b);
       }
-      return { w: stage.w, h: stage.h, deg, at: (p) => leaned(stage, deg, toScreen(stage, v, p)), words };
+      return { w: stage.w, h: stage.h, deg, at: (p) => leaned(stage, deg, toScreen(stage, v, p)), words, zoom: zoomOf(stage, v) };
     },
   });
 
   const walls = journey.places.find((p) => p.kind === "line" && p.line);
   const label = [...lit].map((id) => journey.places.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
-  const areas = stage ? stageAreas(stage, wide) : null;
+  const areas = stage ? stageAreas(stage, wide, cardTall) : null;
   const room = stage ? roomFor(stage, lean) : null;
   const near = (i: number) => Math.abs(i - current) <= 1 || i === shown;
 
@@ -369,24 +487,28 @@ function JourneyStage({
       data-journey-stage=""
       data-relief={relief ? "" : undefined}
       className={cn(
-        "sticky top-[var(--history-sticky-top)] z-10 h-[clamp(320px,50svh,480px)] overflow-hidden border-b border-paper/10 bg-night-soft lg:order-2 lg:top-[calc(var(--history-sticky-top)+1rem)] lg:h-[calc(100svh-var(--history-sticky-top)-2rem)] lg:rounded-[18px] lg:border-b-0 lg:ring-1 lg:ring-inset lg:ring-paper/10",
-        // The Plus look is a picture of the land at dusk: on the Light palette the
-        // stage keeps the night's own colours, as a picture keeps its own, so its
-        // names read on it (a dark island, app/globals.css).
-        relief && "dark-island",
+        "sticky top-[var(--history-sticky-top)] z-10 h-[var(--board-h)] overflow-hidden bg-night-soft lg:top-[calc(var(--history-sticky-top)+1rem)] lg:rounded-[18px] lg:ring-1 lg:ring-inset lg:ring-paper/10",
+        // The board is a thing on the table, with its own colours on every
+        // palette, as a picture keeps its own: on Light its names and its card
+        // keep the night's colours and read on it (a dark island, app/globals.css).
+        "dark-island",
       )}
     >
       {stage && room ? (
-        <>
+        // The board itself, stepping back while the step's picture stands on it.
+        <div
+          data-journey-board=""
+          className={cn(
+            "pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
+            shown !== null ? "opacity-50" : "opacity-100",
+          )}
+        >
           {/* The ground: the shore and the walls, and in the Plus look the land's own colours, leaning back. */}
           <div
             ref={layer}
             aria-hidden
             data-journey-ground=""
-            className={cn(
-              "pointer-events-none absolute motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
-              shown !== null ? "opacity-55" : "opacity-100",
-            )}
+            className="absolute"
             style={{
               left: -room.x,
               top: -room.y,
@@ -447,15 +569,72 @@ function JourneyStage({
           <div
             ref={fog}
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0"
+            className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0"
           />
-          {/* The air of the moment, over the ground and under the marks: only in the Plus look, with the motion on. Smoke is in the air, so it stays when the ground steps back for a picture. */}
+          {/* The step's arrows, painted on the board under its pieces: each in the tone of the side that moves, with a dark edge so it reads on land and sea. */}
+          {board ? (
+            <svg aria-hidden viewBox={`0 0 ${stage.w} ${stage.h}`} className="absolute inset-0 block h-full w-full">
+              {board.steps.flatMap((s, si) =>
+                s.arrows.map((a, ai) => (
+                  <path
+                    key={`${si}:${ai}`}
+                    ref={(el) => {
+                      if (el) arrowEls.current.set(`${si}:${ai}`, el);
+                      else arrowEls.current.delete(`${si}:${ai}`);
+                    }}
+                    data-journey-arrow={a.side}
+                    style={{ visibility: "hidden", fill: ARROW_TONE[a.side], stroke: "rgb(16 16 19 / 0.72)" }}
+                    strokeWidth={2.5}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  />
+                )),
+              )}
+            </svg>
+          ) : null}
+          {/* The pieces, each standing on its place, the nearer in front. They stand on the map's own points, so they keep its direction in every language, as its names do. */}
+          {board ? (
+            <div aria-hidden dir="ltr" data-journey-pieces="" className="absolute inset-0 isolate">
+              {board.pieces.map((p) => {
+                const sprite = SPRITES[p.kind];
+                const w = sprite.w / 3;
+                const h = sprite.h / 3;
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element -- a small carved piece, placed and scaled by hand on the board.
+                  <img
+                    key={p.id}
+                    ref={(el) => {
+                      if (el) pieceEls.current.set(p.id, el);
+                      else pieceEls.current.delete(p.id);
+                    }}
+                    src={sprite.src}
+                    alt=""
+                    width={sprite.w}
+                    height={sprite.h}
+                    decoding="async"
+                    draggable={false}
+                    data-journey-piece={p.kind}
+                    className="absolute max-w-none select-none"
+                    style={{
+                      left: -sprite.foot[0] * w,
+                      top: -sprite.foot[1] * h,
+                      width: w,
+                      height: h,
+                      transformOrigin: `${sprite.foot[0] * 100}% ${sprite.foot[1] * 100}%`,
+                      visibility: "hidden",
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : null}
+          {/* The air of the moment and the board's life, over the pieces and under the marks: only in the Plus look, with the motion on. */}
           {lean ? (
             <canvas
               ref={air}
               aria-hidden
               data-journey-air=""
-              className="pointer-events-none absolute inset-0 block h-full w-full"
+              className="absolute inset-0 block h-full w-full"
             />
           ) : null}
           <svg
@@ -482,10 +661,10 @@ function JourneyStage({
                 </g>
               ))}
           </svg>
-        </>
+        </div>
       ) : null}
 
-      {/* The map's title, in its corner, as a map is titled: the city it is of. */}
+      {/* The board's title, in its corner, as a map is titled: the city it is of. */}
       <p
         ref={title}
         aria-hidden
@@ -521,7 +700,7 @@ function JourneyStage({
         </p>
       ))}
 
-      {/* The step's picture, on the stage over the place it shows. */}
+      {/* The step's picture, first, over the board. */}
       {areas
         ? journey.steps.map((s, i) => {
             const pic = pictureFor(pictures, s.date);
@@ -534,11 +713,45 @@ function JourneyStage({
                 on={shown === i}
                 step={i}
                 depth={lean ? pic.depth : undefined}
-                reading={reading}
+                reading={readingRef}
               />
             );
           })
         : null}
+
+      {/* The step's words, on the card's own ground at the board's foot. Every
+          step's card is here, one over another at the foot, each as tall as
+          its words; the step's own shows, and the board keeps the room of the
+          tallest, so it never moves for a card. A screen reader reads the
+          words from the steps' list, in order. */}
+      <div
+        ref={card}
+        aria-hidden
+        data-journey-card=""
+        className="pointer-events-none absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] grid lg:bottom-5 lg:start-5 lg:end-auto lg:w-[26rem]"
+      >
+        {journey.steps.map((s, i) => (
+          <div
+            key={i}
+            className={cn(
+              "col-start-1 row-start-1 self-end rounded-[14px] bg-night px-4 pb-3.5 pt-3 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.7)] ring-1 ring-paper/12 lg:px-5 lg:pb-4 lg:pt-3.5",
+              "motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-300 motion-safe:ease-[var(--ease-house)]",
+              i === current ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0",
+            )}
+          >
+            <p lang="en" dir="ltr" className="font-sans text-caption font-semibold tabular-nums text-paper/75">
+              {s.date}
+            </p>
+            <p
+              lang="en"
+              dir="ltr"
+              className={cn("mt-0.5 font-sans text-ui leading-[1.55] text-paper lg:text-lede lg:leading-[1.5]", s.pivotal && "font-medium")}
+            >
+              {s.text}
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -548,6 +761,66 @@ function roomFor(s: Stage, lean: boolean): { x: number; y: number } {
   if (!lean) return { x: 0, y: 0 };
   const r = tiltRoom(s, TILT.most);
   return { x: Math.ceil(r.x) + 2, y: Math.ceil(r.y) + 2 };
+}
+
+/**
+ * An arrow on the board along a way, as a campaign map draws one: a body that
+ * widens from its tail toward its head, and a broad head at the way's end (or
+ * where it has been drawn to). `width` is the body's width at its head.
+ */
+function arrowShape(points: readonly Pt[], width: number): string {
+  const pts = points.filter((p, i) => i === 0 || Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) > 0.5);
+  if (pts.length < 2) return "";
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+  const total = seg.reduce((a, b) => a + b, 0);
+  const head = Math.min(width * 2.4, total * 0.6);
+  const body = total - head;
+  // The body's points to where the head begins, and its half width at each.
+  const spine: Pt[] = [pts[0]];
+  let run = 0;
+  for (let i = 1; i < pts.length; i += 1) {
+    if (run + seg[i - 1] >= body) {
+      const t = seg[i - 1] > 0 ? (body - run) / seg[i - 1] : 0;
+      spine.push({ x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t });
+      break;
+    }
+    run += seg[i - 1];
+    spine.push(pts[i]);
+  }
+  const tip = pts[pts.length - 1];
+  const base = spine[spine.length - 1];
+  const half = (d: number) => (width / 2) * (0.4 + 0.6 * (body > 0 ? d / body : 1));
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  let d = 0;
+  spine.forEach((p, i) => {
+    if (i > 0) d += Math.hypot(p.x - spine[i - 1].x, p.y - spine[i - 1].y);
+    const a = spine[Math.max(0, i - 1)];
+    const b = spine[Math.min(spine.length - 1, i + 1)];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / len;
+    const ny = (b.x - a.x) / len;
+    const w = half(d);
+    left.push({ x: p.x + nx * w, y: p.y + ny * w });
+    right.push({ x: p.x - nx * w, y: p.y - ny * w });
+  });
+  // The head: across the way at its base, to the tip.
+  const hx = tip.x - base.x;
+  const hy = tip.y - base.y;
+  const hl = Math.hypot(hx, hy) || 1;
+  const nx = -hy / hl;
+  const ny = hx / hl;
+  const wing = width * 1.25;
+  const f = (p: Pt) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  return [
+    `M${f(left[0])}`,
+    ...left.slice(1).map((p) => `L${f(p)}`),
+    `L${f({ x: base.x + nx * wing, y: base.y + ny * wing })}`,
+    `L${f(tip)}`,
+    `L${f({ x: base.x - nx * wing, y: base.y - ny * wing })}`,
+    ...right.reverse().map((p) => `L${f(p)}`),
+    "Z",
+  ].join("");
 }
 
 /** A point's mark: its foot on the ground, standing `up` px on its stem, with a soft shadow where it stands. */
@@ -568,13 +841,15 @@ function placeMark(g: SVGGElement, x: number, y: number, up: number, k: number) 
   shadow.setAttribute("opacity", Math.min(0.5, up / 36).toFixed(2));
 }
 
-/** A place's name beside its mark (a point or a line) or on it (water), kept inside the stage. */
-/** Sets a place's name beside its mark, and says where it stands. */
+/** Sets a place's name beside its mark (a point or a line) or on it (water), kept inside the stage, and says where it stands. */
 function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: Stage): WordBox {
   const w = el.offsetWidth;
   const h = el.offsetHeight;
   const gap = p.kind === "line" ? 14 : 12;
-  let left = p.side === "over" ? x - w / 2 : p.side === "left" ? x - gap - w : x + gap;
+  // On its own side of the mark; on the other where its own would run off the board, so it is never pushed back over its mark.
+  const east = x + gap;
+  const west = x - gap - w;
+  let left = p.side === "over" ? x - w / 2 : p.side === "left" ? (west >= 10 ? west : east) : east + w <= s.w - 10 ? east : west;
   left = Math.max(10, Math.min(s.w - 10 - w, left));
   const top = Math.max(8, Math.min(s.h - 8 - h, y - h / 2));
   // Left to right on the map in every language: the map's left is the west.
@@ -588,7 +863,7 @@ const CREDIT = 40;
 const PLATE_LEAST = 248;
 
 /**
- * A step's picture on the stage, framed as a plate, with who made it and its
+ * A step's picture on the board, framed as a plate, with who made it and its
  * standing on the plate's own ground, whole (the full credit is on its plate
  * in the gallery). A tall, narrow picture stands in the middle of a plate wide
  * enough for its credit, as a print in its mount.
@@ -619,8 +894,8 @@ function StagePlate({
   const left = (area.x0 + area.x1) / 2 - width / 2;
   const top = Math.max(area.y0, (area.y0 + area.y1) / 2 - (size.h + CREDIT) / 2);
 
-  // The scene: one canvas while the picture is on the stage, drawn when the
-  // reader scrolls through its step, and given back when it leaves.
+  // The scene: one canvas while the picture is on the board, drawn as the
+  // reader scrolls through its part of the step, and given back when it leaves.
   useEffect(() => {
     const el = canvas.current;
     const pic = img.current;
@@ -635,7 +910,7 @@ function StagePlate({
     };
     const draw = () => {
       frame = 0;
-      scene?.draw(read.step === step ? read.at : read.step > step ? 1 : 0);
+      scene?.draw(read.step === step ? Math.min(1, read.at / ART_HOLDS) : read.step > step ? 1 : 0);
     };
     const map = new Image();
     map.decoding = "async";
@@ -648,13 +923,13 @@ function StagePlate({
       if (!scene) return;
       draw();
       setMoving(true);
-      read.follow = follow;
+      read.follows.add(follow);
     };
     map.src = depth;
     return () => {
       live = false;
       if (frame) cancelAnimationFrame(frame);
-      if (read.follow === follow) read.follow = null;
+      read.follows.delete(follow);
       scene?.dispose();
       setMoving(false);
     };

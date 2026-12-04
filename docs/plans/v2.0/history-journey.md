@@ -122,7 +122,7 @@ Read against what he saw: "the bottom design" is the steps' words on the page's 
 1. **The board is the whole screen:** on a phone from under the top bar to the bottom edge, on a computer the window's width and height. The page's own ground under the map goes.
 2. **Each step's words are a small card on the board:** the date and the sentence, on the card's own ground, so they read at 4.5:1 on every palette as the plan's rule asks. On a phone it lies at the foot of the screen, a fifth of its height at most; on a computer, in the lower corner. As the step changes the card turns to the next one, and the board frames the step's places in the room the card leaves.
 3. **The step's picture stands on the board by its place,** framed and credited as now, like a card stood up on the table.
-4. **Pieces stand on the board where the words put them, and only what the words say:** the walls and their towers, Hagia Sophia, the fortress on the Bosporus (1452), the chain (2 April), the Sultan's army before the walls (5 to 7 April), four ships (20 April, because the words say four), the Sultan's fleet and his ships in the Golden Horn (22 April). Carved pieces in two tones, as a fine set is carved: the city's in ivory, the Sultan's in dark bronze. No saint, no face, nothing taken from an icon.
+4. **Pieces stand on the board where the words put them, and only what the words say:** the walls and their towers, Hagia Sophia, the fortress on the Bosporus (1452), the chain (2 April), the Sultan's army before the walls (5 to 7 April), four ships (20 April, because the words say four), the Sultan's fleet and his ships in the Golden Horn (22 April). Carved pieces in two tones, as a fine set is carved: the city's in ivory, the Sultan's in ivory stained red, as the red and white ivory chess sets of the eighteenth and nineteenth centuries were. (Dark bronze was the first thought; drawn, it measured as amber on 73 to 91 percent of its pixels by the house's own measure, lib/ui/goldTone.ts, and his rule since 2026-10-28 is no gold, yellow or amber. The red measures at a hue of 28, none of it gold.) No saint, no face, nothing taken from an icon.
 
 ### The board alive (Plus)
 5. **The pieces make their moves with the reader's scroll,** and go back when the reader scrolls back: the fortress rises; the chain is drawn across the harbour's mouth; the army marches to the walls; four ships push through the fleet into the harbour; the Sultan's ships are hauled over the hill behind Galata into the Golden Horn; on 28 May a procession walks along the walls and the church holds its candlelight; on 29 May the army passes the walls and stands in the city. Each move at one steady speed, never a pop or a settle.
@@ -139,12 +139,12 @@ A reader without Plus has the same board, pieces and cards, standing still: at e
 
 ### The work
 1. One still of the board on a phone (12 April, the bombardment, which carries all four of his effects at once), drawn from the component itself and passed by checkMock, for his yes. *Size: medium. Difficulty: hard (the pieces are new). Risk: some.*
-2. The build, then a film for his yes. *Size: major. Difficulty: hard. Risk: some: a phone's speed (one canvas, the still board for slow phones) and a toy's look (held to carved pieces in two tones, steady moves and no fire).*
+2. The build, then a film for his yes. *Size: major. Difficulty: hard. Risk: some: a phone's speed (one canvas, the still board for slow phones) and a toy's look (held to carved pieces in two tones, steady moves, and fire small and real).*
 3. The website, at his yes.
 
 ### What he decides
 1. The board as above: the whole screen, the words in a small card on it, the pieces, and the moves for Plus?
-2. The pieces carved in two tones, ivory for the city and dark bronze for the Sultan?
+2. The pieces carved in two tones, ivory for the city and ivory stained red for the Sultan?
 3. The line for a reader without Plus: "With Purify Plus, the board comes alive."?
 
 ### His word on the effects, 2026-12-04
@@ -157,7 +157,21 @@ Taken as his yes to the board, with these four as the least the Plus board carri
 |---|---|---|
 | Fire | 12 April (the guns open on the walls), 29 May (the assault) | small and real: a flash at each gun's mouth now and then, and low fires on the walls where they are struck, each with its embers and its smoke. Never a cartoon's flame, never on a person. |
 | Smoke | 12 April and 29 May (built), and from every gun and fire | as built: rising and drifting at a steady speed, cleared from under every word. |
-| Horses running | 5 to 7 April (the army comes up to the walls), 12 April (behind the guns), 29 May (the assault) | the Sultan's horsemen at the gallop, small, in the bronze of his pieces. Their gait is Eadweard Muybridge's Horse in Motion of 1878, the first photographs of a horse running (Library of Congress, no known restrictions on publication), cut out frame by frame, so the horses run as a horse truly runs. |
-| Arrows | wherever something moves: the army's march (5 to 7 April), the guns' aim (12 April), the four ships' way in (20 April), the ships over the hill (22 April), the procession (28 May), the assault (29 May) | a broad arrow drawn on the board with the reader's scroll, ahead of what moves, so the eye knows where to look; in the tone of the side that moves (ivory for the city, bronze for the Sultan). It fades when its step is past. |
+| Horses running | 5 to 7 April (the army comes up to the walls), 12 April (behind the guns), 29 May (the assault) | the Sultan's horsemen at the gallop, small, in the red of his pieces. Their gait is Eadweard Muybridge's Horse in Motion of 1878, the first photographs of a horse running (Library of Congress, no known restrictions on publication), cut out frame by frame, so the horses run as a horse truly runs. |
+| Arrows | wherever something moves: the army's march (5 to 7 April), the guns' aim (12 April), the four ships' way in (20 April), the ships over the hill (22 April), the procession (28 May), the assault (29 May) | a broad arrow drawn on the board with the reader's scroll, ahead of what moves, so the eye knows where to look; in the tone of the side that moves (ivory for the city, red for the Sultan). It fades when its step is past. |
 
 Motion off: none of the four move; the board shows each step's end, still. The flashes are small and seldom, far under the three a second the website is held to.
+
+### The still, 2026-12-04 (for his yes)
+
+One phone still of the board at 12 April, the bombardment: drawn from the component itself on the website at a phone's size (390 by 844, at 2x), Plus on, the reader at 0.62 of the step's scroll, where the pieces stand at their places and the guns are firing. Of twenty-four frames taken a breath apart, the one sent (docs/plans/v2.0/history-journey/board-12-april-phone.jpg) has all four of his effects at once: a gun's blast at its mouth toward the walls, two horsemen at the gallop behind the lines, low fires on four towers with their smoke, and the three red arrows of the guns' aim. With the app's motion off the same board stands still: the pieces at their places, the arrows whole, no fire, smoke or horses, and no tilt.
+
+What making it changed:
+1. **The camera, for the leaning ground.** The tilt turns the ground about the board's foot, so a step's places, framed on the flat board, sat low under a third of bare hills. The camera now frames each step on the ground as it leans (`leanedViewFor`, lib/history/journeyCamera.ts): as wide as the board at the frame's foot, where the lean shows it widest, with as much room above it as below. A reader without Plus has the flat board and the flat framing, as before. When Plus's answer comes after the first drawing, the step is framed again where it stands, without a journey.
+2. **12 April nearer.** The frame is the middle of the walls, where the Sultan's guns stood thickest, with the camp at the board's edge behind them: the walls run the board's height and the pieces read larger.
+3. **The guns' fire and aim.** A gun's flash is a short blast out of its mouth, the way it points, at the walls; the three arrows of the aim run between the guns, each with its head on the walls.
+4. **Names beside their marks.** A place's name that would run off the board stands on the mark's other side, never pushed back over the mark (checkMock found "Hagia Sophia" over its own mark on 29 May, at 2.9 to 1).
+5. **Arabic.** On a computer the card stands in the start corner, so it moves to the right in Arabic; the pieces keep the map's direction in every language, as its names already did (the map's left is the west).
+6. **No amber in the candlelight.** The candles' pool of 28 May was amber by the house's measure (a hue of 72); it is now a deeper ember (a hue of 46, and no lighter than a tenth). The house's test (noGold.test.ts) reads colours written as hex or rgb(), not as arrays of numbers, which is how this canvas writes them, so the journey's own test (journeyBoard.test.ts) measures its colours and the pieces' pixels with lib/ui/goldTone.ts.
+
+Checks: checkMock on the board at a phone (12 April, the first step, 29 May) and a computer (12 April), all fifteen rules passed on every palette; `npm run typecheck` clean; eslint clean on the journey's files; the history tests, 338 of 338; the whole unit suite, 16,383 passed and 7 skipped, in 1,364 files.

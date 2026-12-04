@@ -1,5 +1,5 @@
 {
- "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else.",
+ "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else. The board (board): the pieces that stand on it from the step they come (the land walls' towers, the Sultan's camp, his army and his guns), and what each step adds while it is read: the arrows of what moves, fire at the guns and on the walls they strike, the horsemen at the gallop (lib/history/board.ts). Where the camp, the army and the guns stood is Edwin Pears, The Destruction of the Greek Empire (1903, public domain), chapter XI (the disposition of Mahomet's forces and cannon) and its note on the Gate of St Romanus: Caraja's European division from the Woodgate to the Adrianople (Charisian) Gate, Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara, the Sultan and his Janissaries before the Mesoteichion between them, and his tent and his largest gun opposite the Gate of St Romanus (after Phrantzes).",
  "slug": "fall-of-constantinople",
  "ground": "constantinople",
  "title": "Constantinople",
@@ -53,7 +53,7 @@
    "kind": "line",
    "lat": 41.0217,
    "lon": 28.9263,
-   "side": "left"
+   "side": "right"
   }
  },
  "steps": [
@@ -90,7 +90,13 @@
      "land-walls",
      "before the land walls"
     ]
-   ]
+   ],
+   "frame": {
+    "west": 28.8965,
+    "south": 40.9885,
+    "east": 28.9445,
+    "north": 41.0395
+   }
   },
   {
    "places": [
@@ -102,6 +108,12 @@
    "air": {
     "kind": "smoke",
     "at": "land-walls"
+   },
+   "frame": {
+    "west": 28.9075,
+    "south": 41.0005,
+    "east": 28.9395,
+    "north": 41.0335
    }
   },
   {
@@ -153,5 +165,338 @@
   {
    "places": []
   }
- ]
+ ],
+ "board": {
+  "pieces": [
+   {
+    "kind": "tower",
+    "along": "land-walls",
+    "count": 11,
+    "from": 0
+   },
+   {
+    "kind": "pavilion",
+    "at": [
+     [
+      41.0158,
+      28.905
+     ]
+    ],
+    "from": 4
+   },
+   {
+    "kind": "tent",
+    "at": [
+     [
+      41.0192,
+      28.9032
+     ],
+     [
+      41.0128,
+      28.9028
+     ],
+     [
+      41.0172,
+      28.8985
+     ],
+     [
+      41.0215,
+      28.9078
+     ],
+     [
+      41.0105,
+      28.908
+     ],
+     [
+      41.0242,
+      28.9012
+     ],
+     [
+      41.0086,
+      28.9016
+     ]
+    ],
+    "from": 4
+   },
+   {
+    "kind": "ranks",
+    "at": [
+     [
+      41.0172,
+      28.9112
+     ],
+     [
+      41.004,
+      28.9122
+     ],
+     [
+      41.029,
+      28.9205
+     ],
+     [
+      40.9962,
+      28.913
+     ],
+     [
+      41.0232,
+      28.915
+     ]
+    ],
+    "from": 4,
+    "came": {
+     "step": 4,
+     "by": [
+      0,
+      -0.022
+     ]
+    }
+   },
+   {
+    "kind": "gun",
+    "at": [
+     [
+      41.0163,
+      28.9166
+     ],
+     [
+      41.0218,
+      28.9208
+     ],
+     [
+      41.0283,
+      28.9278
+     ],
+     [
+      41.0062,
+      28.916
+     ],
+     [
+      40.9938,
+      28.917
+     ],
+     [
+      41.0342,
+      28.9338
+     ]
+    ],
+    "from": 5
+   }
+  ],
+  "steps": {
+   "4": {
+    "arrows": [
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.0176,
+        28.8962
+       ],
+       [
+        41.0173,
+        28.907
+       ]
+      ]
+     },
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.001,
+        28.8962
+       ],
+       [
+        41.0038,
+        28.9082
+       ]
+      ]
+     },
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.0336,
+        28.8985
+       ],
+       [
+        41.0296,
+        28.916
+       ]
+      ]
+     }
+    ],
+    "rides": [
+     {
+      "path": [
+       [
+        41.0146,
+        28.8952
+       ],
+       [
+        41.015,
+        28.91
+       ]
+      ],
+      "riders": 3
+     },
+     {
+      "path": [
+       [
+        41.0262,
+        28.8972
+       ],
+       [
+        41.0268,
+        28.912
+       ]
+      ],
+      "riders": 2
+     }
+    ]
+   },
+   "5": {
+    "arrows": [
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.0112,
+        28.9115
+       ],
+       [
+        41.0112,
+        28.9205
+       ]
+      ]
+     },
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.0192,
+        28.9138
+       ],
+       [
+        41.0192,
+        28.9228
+       ]
+      ]
+     },
+     {
+      "side": "sultan",
+      "path": [
+       [
+        41.0252,
+        28.9192
+       ],
+       [
+        41.0252,
+        28.9282
+       ]
+      ]
+     }
+    ],
+    "fire": [
+     {
+      "kind": "gun",
+      "at": [
+       41.0163,
+       28.9166
+      ]
+     },
+     {
+      "kind": "gun",
+      "at": [
+       41.0218,
+       28.9208
+      ]
+     },
+     {
+      "kind": "gun",
+      "at": [
+       41.0283,
+       28.9278
+      ]
+     },
+     {
+      "kind": "gun",
+      "at": [
+       41.0062,
+       28.916
+      ]
+     },
+     {
+      "kind": "gun",
+      "at": [
+       40.9938,
+       28.917
+      ]
+     },
+     {
+      "kind": "gun",
+      "at": [
+       41.0342,
+       28.9338
+      ]
+     },
+     {
+      "kind": "burn",
+      "at": [
+       41.0163,
+       28.9222
+      ]
+     },
+     {
+      "kind": "burn",
+      "at": [
+       41.0221,
+       28.9263
+      ]
+     },
+     {
+      "kind": "burn",
+      "at": [
+       41.0285,
+       28.9334
+      ]
+     },
+     {
+      "kind": "burn",
+      "at": [
+       41.0061,
+       28.9216
+      ]
+     }
+    ],
+    "rides": [
+     {
+      "path": [
+       [
+        41.0118,
+        28.8985
+       ],
+       [
+        41.0126,
+        28.9128
+       ]
+      ],
+      "riders": 2
+     },
+     {
+      "path": [
+       [
+        41.025,
+        28.9002
+       ],
+       [
+        41.0256,
+        28.9146
+       ]
+      ],
+      "riders": 2
+     }
+    ]
+   }
+  }
+ }
 }

@@ -21,7 +21,7 @@ import {
 import { MOVE } from "@/components/history/depthScene";
 import { HISTORY_EVENTS } from "@/lib/history/events";
 import { JOURNEYS, eventJourney, type JourneyData } from "@/lib/history/journey";
-import { TILT, leaned, standOf, tiltFor, tiltRoom, type Stage, type View } from "@/lib/history/journeyCamera";
+import { TILT, leaned, leanedViewFor, stageAreas, standOf, tiltFor, tiltRoom, toScreen, viewFor, type Box, type Stage, type View } from "@/lib/history/journeyCamera";
 import { loadEventBody } from "@/lib/history/load";
 import { DEPTH_MAPS, depthOf, eventGallery } from "@/lib/history/media";
 
@@ -102,8 +102,9 @@ describe("the land in its own colours", () => {
     expect((paper + 0.05) / (GROUND_LIGHTEST + 0.002 + 0.05)).toBeGreaterThanOrEqual(4.5);
     // The title takes the full paper on it, where four fifths would not read.
     expect(STAGE).toMatch(/relief \? "text-paper" : "text-paper\/80"/);
-    // On the Light palette the stage keeps the night's colours, as the house's set pieces do: the map is a picture.
-    expect(STAGE).toContain('relief && "dark-island"');
+    // On the Light palette the board keeps the night's colours for every reader, as the house's set pieces do: the board is a thing on the table.
+    expect(STAGE).toMatch(/"dark-island",\s*\)/);
+    expect(STAGE).not.toContain('relief && "dark-island"');
   });
 });
 
@@ -133,6 +134,42 @@ describe("the ground leaning back", () => {
     expect(tilts[0]).toBe(0);
     expect(tilts[1]).toBeLessThan(TILT.most);
     expect(tilts.at(-1)).toBeCloseTo(TILT.most, 6);
+  });
+
+  it("stands a step's frame in the board once leaned, not low with bare ground above it", async () => {
+    // A phone's whole board above its card, and the 12 April frame of the pilot, in the ground's units.
+    const stage: Stage = { w: 390, h: 793 };
+    const area = stageAreas(stage, false, 150).board;
+    const j = await journey();
+    const frames: Box[] = [j.steps[5].frame, j.steps[0].frame, [4, 3, 4.6, 3.4]];
+    for (const frame of frames) {
+      const v = leanedViewFor(frame, stage, area, size);
+      const deg = tiltFor(stage, v, size);
+      expect(deg, String(frame)).toBeGreaterThan(0);
+      const seen = (x: number, y: number) => leaned(stage, deg, toScreen(stage, v, { x, y }));
+      const [x0, y0, x1, y1] = frame;
+      const top = seen((x0 + x1) / 2, y0).y;
+      const foot = seen((x0 + x1) / 2, y1).y;
+      // Inside the board, with as much room above it as below.
+      expect(top, String(frame)).toBeGreaterThanOrEqual(area.y0 - 1e-6);
+      expect(foot, String(frame)).toBeLessThanOrEqual(area.y1 + 1e-6);
+      expect(Math.abs(top - area.y0 - (area.y1 - foot)), String(frame)).toBeLessThan(0.5);
+      // Its foot, where the lean shows it widest, within the board's sides; and it fills the board one way or the other.
+      const left = seen(x0, y1).x;
+      const right = seen(x1, y1).x;
+      expect(left, String(frame)).toBeGreaterThanOrEqual(area.x0 - 1e-6);
+      expect(right, String(frame)).toBeLessThanOrEqual(area.x1 + 1e-6);
+      expect(Math.min(left - area.x0 + (area.x1 - right), top - area.y0 + (area.y1 - foot)), String(frame)).toBeLessThan(1);
+      // The flat fit, leaned, sat lower: more bare ground above the frame than below it.
+      const flat = viewFor(frame, stage, area, size);
+      const flatDeg = tiltFor(stage, flat, size);
+      const flatTop = leaned(stage, flatDeg, toScreen(stage, flat, { x: (x0 + x1) / 2, y: y0 })).y;
+      const flatFoot = leaned(stage, flatDeg, toScreen(stage, flat, { x: (x0 + x1) / 2, y: y1 })).y;
+      expect(flatTop - area.y0, String(frame)).toBeGreaterThan(area.y1 - flatFoot + 20);
+    }
+    // Flat, it is the flat fit.
+    const wide: Box = [0, 0, size.w, size.h];
+    expect(leanedViewFor(wide, stage, area, size)).toEqual(viewFor(wide, stage, area, size));
   });
 
   it("is covered to the stage's top corners by the room it is given", () => {
@@ -275,10 +312,12 @@ describe("the air of the moment", () => {
     expect(AIR).toMatch(/const more = l \? made\.frame\(dt, l\) : made\.busy\(\);\s*if \(more\) frame = requestAnimationFrame\(tick\);/);
   });
 
-  it("is soft smoke and a pool of light: no beams, no sparkle, no fire", () => {
+  it("is soft smoke, a pool of light and small real fire: no beams, no sparkle", () => {
     expect(AIR).not.toMatch(/conic|createConicGradient/);
     expect(AIR).not.toMatch(/✦|✧|✨|Sparkle/);
-    expect(AIR).not.toMatch(/flame|fire\b|spark/i);
     expect(AIR).toContain("createRadialGradient");
+    // Fire only from the board's own step, while its board is read (his word of 2026-12-04): never from a step's air.
+    expect(AIR).toMatch(/life\(said\) \{\s*board = said && \(said\.fire\.length \|\| said\.rides\.length\) \? said : null;/);
+    expect(STAGE).toMatch(/life: lean && !art && board \? \(board\.steps\[current\] \?\? null\) : null,/);
   });
 });

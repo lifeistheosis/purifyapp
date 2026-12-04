@@ -3,6 +3,7 @@ import constantinople from "@/data/maps/constantinople.json";
 import fallOfConstantinople from "@/data/history/journeys/fall-of-constantinople.json";
 import { projectorFor } from "@/lib/councils/map";
 
+import { NO_STEP, type BoardData, type BoardPiece, type BoardStep, type PieceKind, type Side } from "./board";
 import { frameAround, unionOf, type Box, type Pt } from "./journeyCamera";
 import type { ChronologyEntry } from "./load";
 
@@ -39,7 +40,25 @@ export type JourneyFile = {
   title: string;
   home: Edges;
   places: Record<string, FilePlace>;
-  steps: { places: [id: string, words: string][]; frame?: "home"; air?: { kind: AirKind; at: string } }[];
+  steps: { places: [id: string, words: string][]; frame?: "home" | Edges; air?: { kind: AirKind; at: string } }[];
+  /** The board's pieces and what each step adds to it (lib/history/board.ts), in degrees. */
+  board?: BoardFile;
+};
+
+type LatLon = [lat: number, lon: number];
+type BoardFile = {
+  pieces: {
+    kind: PieceKind;
+    from: number;
+    until?: number;
+    /** Where each of them stands; or `count` of them spread along a line place. */
+    at?: LatLon[];
+    along?: string;
+    count?: number;
+    /** They came onto their places in this step, from this far off (degrees of latitude and longitude). */
+    came?: { step: number; by: LatLon };
+  }[];
+  steps: Record<string, { arrows?: { side: Side; path: LatLon[] }[]; fire?: { kind: "gun" | "burn"; at: LatLon }[]; rides?: { path: LatLon[]; riders: number }[] }>;
 };
 
 /** The air of a step's moment, for the Plus look: smoke over a place, or the candles in one. */
@@ -83,6 +102,8 @@ export type JourneyData = {
   title: string;
   places: JourneyPlace[];
   steps: JourneyStep[];
+  /** The board, where the journey has one. */
+  board?: BoardData;
 };
 
 const project = projectorFor(outline as Parameters<typeof projectorFor>[0]);
@@ -90,15 +111,11 @@ const project = projectorFor(outline as Parameters<typeof projectorFor>[0]);
 /** How much of the city a single place is shown in: about 2.7 km across. */
 export const POINT_FRAME_DEG = 0.032;
 
-/** Where a step's air rises: along a line at even steps (smoke over the walls), or at a point. */
-function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air"] {
-  if (!place) return undefined;
-  if (!place.line) return { kind, at: [place.at] };
-  const line = place.line;
+/** `n` points along a line at even steps, each in the middle of its own share of it. */
+function spread(line: readonly Pt[], n: number): Pt[] {
   const seg = line.slice(1).map((p, i) => Math.hypot(p.x - line[i].x, p.y - line[i].y));
   const total = seg.reduce((a, b) => a + b, 0);
   const at: Pt[] = [];
-  const n = 10;
   for (let k = 0; k < n; k += 1) {
     let d = ((k + 0.5) / n) * total;
     let i = 0;
@@ -106,7 +123,14 @@ function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air
     const t = seg[i] > 0 ? d / seg[i] : 0;
     at.push({ x: line[i].x + (line[i + 1].x - line[i].x) * t, y: line[i].y + (line[i + 1].y - line[i].y) * t });
   }
-  return { kind, at };
+  return at;
+}
+
+/** Where a step's air rises: along a line at even steps (smoke over the walls), or at a point. */
+function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air"] {
+  if (!place) return undefined;
+  if (!place.line) return { kind, at: [place.at] };
+  return { kind, at: spread(place.line, 10) };
 }
 
 export function eventJourney(slug: string, chronology: readonly ChronologyEntry[] | undefined): JourneyData | null {
@@ -144,10 +168,13 @@ export function eventJourney(slug: string, chronology: readonly ChronologyEntry[
   const steps = chronology.map((entry, i) => {
     const step = file.steps[i];
     const ids = step.places.map(([id]) => id);
-    const frame = step.frame === "home" || !ids.length ? home : unionOf(ids.map((id) => frames.get(id)!));
+    const frame =
+      typeof step.frame === "object" ? box(step.frame) : step.frame === "home" || !ids.length ? home : unionOf(ids.map((id) => frames.get(id)!));
     const air = step.air ? airAt(step.air.kind, places.find((p) => p.id === step.air?.at)) : undefined;
     return { date: entry.date, text: entry.text, pivotal: entry.pivotal, places: ids, frame, ...(air ? { air } : {}) };
   });
+
+  const board = file.board ? boardOf(file.board, chronology.length, local, places) : undefined;
 
   return {
     slug,
@@ -156,5 +183,38 @@ export function eventJourney(slug: string, chronology: readonly ChronologyEntry[
     title: file.title,
     places,
     steps,
+    ...(board ? { board } : {}),
   };
+}
+
+/** The board in the ground's units: each piece where it stands, and each step's arrows, fire and horsemen. */
+function boardOf(file: BoardFile, count: number, local: (lat: number, lon: number) => Pt, places: JourneyPlace[]): BoardData {
+  const pt = ([lat, lon]: LatLon) => local(lat, lon);
+  const pieces: BoardPiece[] = [];
+  for (const p of file.pieces) {
+    const line = p.along ? places.find((q) => q.id === p.along)?.line : undefined;
+    const spots = line && p.count ? spread(line, p.count) : (p.at ?? []).map(pt);
+    // Where they came from: as far off as `by` says, which at the city's size is the same shift everywhere on its ground.
+    const shift = p.came ? { x: local(41 + p.came.by[0], 29 + p.came.by[1]).x - local(41, 29).x, y: local(41 + p.came.by[0], 29 + p.came.by[1]).y - local(41, 29).y } : null;
+    for (const at of spots) {
+      pieces.push({
+        id: `${p.kind}-${p.from}-${pieces.length}`,
+        kind: p.kind,
+        from: p.from,
+        ...(p.until !== undefined ? { until: p.until } : {}),
+        at,
+        ...(p.came && shift ? { move: { step: p.came.step, from: { x: at.x + shift.x, y: at.y + shift.y } } } : {}),
+      });
+    }
+  }
+  const steps: BoardStep[] = Array.from({ length: count }, (_, i) => {
+    const s = file.steps[String(i)];
+    if (!s) return NO_STEP;
+    return {
+      arrows: (s.arrows ?? []).map((a) => ({ side: a.side, path: a.path.map(pt) })),
+      fire: (s.fire ?? []).map((f) => ({ kind: f.kind, at: pt(f.at) })),
+      rides: (s.rides ?? []).map((r) => ({ path: r.path.map(pt), riders: r.riders })),
+    };
+  });
+  return { pieces, steps };
 }

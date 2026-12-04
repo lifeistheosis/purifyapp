@@ -113,9 +113,11 @@ describe("the camera", () => {
   const stage = { w: 390, h: 422 };
   const size = { w: 11.4, h: 9.4 };
 
-  it("stands a frame inside the part of the stage it is given", () => {
+  it("stands a frame inside the part of the board it is given, above the step's card", () => {
     const frame: Box = [5, 4, 6, 5];
-    const area = stageAreas(stage, false).withPlate;
+    const card = 120;
+    const area = stageAreas(stage, false, card).board;
+    expect(area.y1).toBeLessThanOrEqual(stage.h - card);
     const v = viewFor(frame, stage, area, size);
     for (const p of [
       { x: frame[0], y: frame[1] },
@@ -130,11 +132,11 @@ describe("the camera", () => {
   });
 
   it("never shows past the ground's edge, where the drawn shore stops", () => {
-    const v = viewFor([0, 0, 0.2, 0.2], stage, stageAreas(stage, false).alone, size);
+    const v = viewFor([0, 0, 0.2, 0.2], stage, stageAreas(stage, false).board, size);
     const tl = toScreen(stage, v, { x: 0, y: 0 });
     expect(tl.x).toBeLessThanOrEqual(0.001);
     expect(tl.y).toBeLessThanOrEqual(0.001);
-    const wide = viewFor([0, 0, 100, 100], stage, stageAreas(stage, false).alone, size);
+    const wide = viewFor([0, 0, 100, 100], stage, stageAreas(stage, false).board, size);
     const br = toScreen(stage, wide, { x: size.w, y: size.h });
     expect(br.x).toBeGreaterThanOrEqual(stage.w - 0.001);
     expect(br.y).toBeGreaterThanOrEqual(stage.h - 0.001);
@@ -181,12 +183,29 @@ describe("the stage", () => {
     expect(stageCode).toMatch(/if \(!from \|\| reduced \|\| resized\) \{\s*draw\(stage, target\);/);
   });
 
-  it("keeps the words on their own ground, under the stage or beside it, never on the map", () => {
-    // The steps are their own list, after the stage; the stage holds only names of places.
-    expect(stageCode).toMatch(/<JourneyStage[^>]*\/>\s*<ol ref=\{list\}/);
-    const stageBody = stageCode.slice(stageCode.indexOf("function JourneyStage("), stageCode.indexOf("function placeName("));
+  it("keeps the words on their own ground, the card's, never on the map or a picture", () => {
+    // The board's own words are names of places and its title; the step's words stand only on its card.
+    const stageBody = stageCode.slice(stageCode.indexOf("function JourneyStage("), stageCode.indexOf("function roomFor("));
     expect(stageBody.length).toBeGreaterThan(100);
-    expect(stageBody).not.toMatch(/\.text\b/);
+    const cardAt = stageBody.indexOf('data-journey-card=""');
+    expect(cardAt).toBeGreaterThan(0);
+    expect(stageBody.slice(0, cardAt)).not.toMatch(/\.text\b/);
+    expect(stageBody.slice(cardAt)).toMatch(/\{s\.text\}/);
+    // The card's ground is solid, so its words read at 4.5:1 on every palette, over land, sea and fire alike.
+    const cardBlock = stageBody.slice(cardAt, stageBody.indexOf("{s.text}", cardAt));
+    expect(cardBlock).toMatch(/"col-start-1 row-start-1 self-end rounded-\[14px\] bg-night /);
+    expect(cardBlock).not.toMatch(/bg-night\/\d/);
+    // And a screen reader has every step's words in order, in the steps' own list.
+    expect(stageCode).toMatch(/<li[\s\S]*?data-step=\{i\}[\s\S]*?className="sr-only">\s*\{s\.date\}[\s\S]*?className="sr-only">\s*\{s\.text\}/);
+  });
+
+  it("is the whole screen, pinned while its steps are read, each step a screen of the scroll", () => {
+    expect(stageCode).toContain("[--board-h:calc(100svh-var(--history-sticky-top))]");
+    expect(stageCode).toMatch(/sticky top-\[var\(--history-sticky-top\)\] z-10 h-\[var\(--board-h\)\]/);
+    // The steps' list lies over the pinned board, a half board before the first and after the last, so the first step starts at the board's middle and the last ends there.
+    expect(stageCode).toContain("-mt-[var(--board-h)] py-[calc(var(--board-h)/2)]");
+    // The reading place is the board's middle.
+    expect(stageCode).toMatch(/return r\.top \+ r\.height \/ 2;/);
   });
 
 

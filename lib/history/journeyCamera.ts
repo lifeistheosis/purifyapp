@@ -136,17 +136,20 @@ export function flightBetween(a: View, b: View): Flight {
 /** The share of a travel after which a step's picture comes onto the stage. */
 export const PICTURE_ARRIVES = 0.45;
 
-/** Where a step's picture stands, and where its place stands with it, on a stage of this shape. */
-export function stageAreas(stage: Stage, wide: boolean): { plate: Area; withPlate: Area; alone: Area } {
+/**
+ * Where the board frames its step's places, and where the step's picture
+ * stands while it holds the screen: under the board's title in its top corner
+ * and above the step's card at its foot (`card`, how far up from the board's
+ * foot the card reaches, in CSS px). The picture comes first, over the board,
+ * then the board takes the room back (lib/history/board.ts, ART_HOLDS).
+ */
+export function stageAreas(stage: Stage, wide: boolean, card = 0): { plate: Area; board: Area } {
   const m = wide ? 28 : 20;
-  // Under the map's title in its top corner.
+  // Under the board's title in its top corner.
   const top = wide ? 56 : 44;
-  const split = stage.h * 0.58;
-  return {
-    plate: { x0: m, y0: top, x1: stage.w - m, y1: split },
-    withPlate: { x0: m, y0: split + 16, x1: stage.w - m, y1: stage.h - m },
-    alone: { x0: m, y0: top, x1: stage.w - m, y1: stage.h - m },
-  };
+  const foot = Math.max(top + 40, stage.h - Math.max(m, card + (wide ? 20 : 14)));
+  const board: Area = { x0: m, y0: top, x1: stage.w - m, y1: foot };
+  return { plate: board, board };
 }
 
 /** A picture's size inside an area, whole and at its own proportions. */
@@ -239,4 +242,80 @@ export function leaned(stage: Stage, deg: number, q: Pt): Pt & { k: number } {
 export function standOf(stage: Stage, deg: number, k: number): number {
   if (deg <= 0) return 0;
   return (Math.max(16, TILT.stand * stage.h) * Math.sin(radians(deg)) * k) / Math.sin(radians(TILT.most));
+}
+
+/** The flat row of the stage that the lean at `deg` shows at screen row `y`: leaned()'s y, undone. */
+function flatRow(stage: Stage, deg: number, y: number): number {
+  if (deg <= 0) return y;
+  const a = radians(deg);
+  const eye = eyeFor(stage);
+  const d = y - stage.h;
+  return stage.h + (d * eye) / (eye * Math.cos(a) + d * Math.sin(a));
+}
+
+/**
+ * The view that stands a frame in an area of the stage once the ground leans
+ * (the Plus look). The lean turns the ground about the stage's foot, so it
+ * pulls the ground down toward the foot and narrows it as it goes back: a
+ * frame fit to the flat stage (viewFor) would sit low, with bare ground above
+ * it. This fits the frame to the flat rows the lean shows in the area, as wide
+ * as the area at the frame's foot (where the lean shows it widest) or as tall
+ * as the area, with as much room above it as below once leaned. The lean is
+ * the one the view will have (tiltFor), and each depends on the other, so it
+ * is found in a few rounds.
+ */
+export function leanedViewFor(frame: Box, stage: Stage, area: Area, ground: { w: number; h: number }): View {
+  let v = viewFor(frame, stage, area, ground);
+  for (let round = 0; round < 8; round += 1) {
+    const deg = tiltFor(stage, v, ground);
+    if (deg <= 0) return v;
+    const next = standLeaned(frame, stage, area, ground, deg);
+    const settled = Math.abs(next.w - v.w) <= 1e-9 * v.w && Math.abs(next.cx - v.cx) <= 1e-9 && Math.abs(next.cy - v.cy) <= 1e-9;
+    v = next;
+    if (settled) break;
+  }
+  return v;
+}
+
+/** One round of leanedViewFor: the frame stood in the area at a given lean. */
+function standLeaned(frame: Box, stage: Stage, area: Area, ground: { w: number; h: number }, deg: number): View {
+  const [x0, y0, x1, y1] = frame;
+  const fw = Math.max(1e-6, x1 - x0);
+  const fh = Math.max(1e-6, y1 - y0);
+  const top = flatRow(stage, deg, area.y0);
+  const foot = flatRow(stage, deg, area.y1);
+  const ox = stage.w / 2;
+  const zFloor = Math.max(stage.w / ground.w, stage.h / ground.h);
+  const seen = (y: number) => leaned(stage, deg, { x: ox, y });
+  // As much room above it as below, as the leaning ground shows them: the flat row of its top, for a height.
+  const rowFor = (tall: number) => {
+    const uneven = (t: number) => seen(t).y - area.y0 - (area.y1 - seen(t + tall).y);
+    let lo = top;
+    let hi = Math.max(top, foot - tall);
+    for (let i = 0; i < 48; i += 1) {
+      const mid = (lo + hi) / 2;
+      if (uneven(mid) < 0) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  // The lean shows the frame widest at its own foot: there it may be as wide as the area. Where that
+  // foot falls depends on the size, so the two are found together, from the area's foot (the widest).
+  let k = seen(foot).k;
+  let z = zFloor;
+  let t = top;
+  for (let round = 0; round < 24; round += 1) {
+    z = Math.max(zFloor, Math.min((area.x1 - area.x0) / k / fw, (foot - top) / fh));
+    t = rowFor(fh * z);
+    const at = seen(t + fh * z).k;
+    if (Math.abs(at - k) <= 1e-12) break;
+    k = at;
+  }
+  // Its middle on the area's middle, which the lean draws toward the stage's own.
+  const ax = ox + ((area.x0 + area.x1) / 2 - ox) / k;
+  const halfW = stage.w / (2 * z);
+  const halfH = stage.h / (2 * z);
+  const cx = clamp((x0 + x1) / 2 - (ax - ox) / z, halfW, ground.w - halfW);
+  const cy = clamp(y0 - (t - stage.h / 2) / z, halfH, ground.h - halfH);
+  return { cx, cy, w: stage.w / z };
 }
