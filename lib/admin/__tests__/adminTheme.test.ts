@@ -145,7 +145,7 @@ const THEMES: [string, Record<string, string>][] = [
 const TEXT_MIN = 4.5;
 const GRAPHIC_MIN = 3;
 
-const SURFACES = ["--adm-bg", "--adm-panel", "--adm-panel-2", "--adm-rail"];
+const SURFACES = ["--adm-bg", "--adm-panel", "--adm-panel-2", "--adm-rail", "--adm-bar", "--adm-sheet"];
 const INKS = ["--adm-ink", "--adm-ink-2", "--adm-ink-3"];
 
 describe("admin theme contrast", () => {

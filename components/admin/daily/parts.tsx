@@ -517,7 +517,7 @@ export function TrendLine({
             key={`median:${drawKey}`}
             aria-hidden
             className={`absolute left-0 -translate-y-full rounded-[4px] px-1 pb-0.5 font-mono text-[10.5px]${reduced ? "" : " adm-trend-late"}`}
-            style={{ top: y(median.value), color: "var(--adm-ink-2)", background: "var(--adm-panel)" }}
+            style={{ top: y(median.value), color: "var(--adm-ink-2)", background: "var(--adm-sheet)" }}
           >
             {median.text}
           </span>
@@ -532,7 +532,7 @@ export function TrendLine({
             className={`block h-[8px] w-[8px] rounded-full${reduced ? "" : " adm-trend-arrive"}`}
             style={
               soFar
-                ? { background: "var(--adm-panel)", border: "1.6px solid var(--adm-ink)" }
+                ? { background: "var(--adm-sheet)", border: "1.6px solid var(--adm-ink)" }
                 : { background: "var(--adm-ink)", boxShadow: "var(--adm-lit-soft)" }
             }
           />
@@ -552,7 +552,7 @@ export function TrendLine({
                 left: `${at}%`,
                 // The label stays inside the card at either end.
                 transform: `translateX(${at < 15 ? "0" : at > 85 ? "-100%" : "-50%"})`,
-                background: "var(--adm-panel)",
+                background: "var(--adm-sheet)",
                 borderColor: "var(--adm-line-strong)",
                 color: "var(--adm-ink)",
                 boxShadow: "var(--adm-shadow-pop)",
@@ -804,7 +804,7 @@ export function StackedColumns({
               left: `${at}%`,
               // The label stays inside the card at either end.
               transform: `translateX(${at < 15 ? "0" : at > 85 ? "-100%" : "-50%"})`,
-              background: "var(--adm-panel)",
+              background: "var(--adm-sheet)",
               borderColor: "var(--adm-line-strong)",
               color: "var(--adm-ink)",
               boxShadow: "var(--adm-shadow-pop)",

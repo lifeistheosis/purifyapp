@@ -101,7 +101,6 @@ import { AdminThemeToggle } from "./AdminThemeToggle";
 import { AdminSoundToggle } from "./AdminSoundToggle";
 import { AdminMotionToggle } from "./AdminMotionToggle";
 import { AdminStreamerToggle } from "./AdminStreamerToggle";
-import { AdminLayoutSwitch } from "./AdminLayoutSwitch";
 import { ActivityFeed } from "./ActivityFeed";
 import { SENSITIVE, useStreamerOn } from "@/lib/admin/streamer";
 import { AdminMobileNav, type MobileNavGroup } from "./AdminMobileNav";
@@ -471,7 +470,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
           role="menu"
           aria-label="Panel"
           className="adm-panel-enter absolute left-0 right-0 top-full z-50 mt-1 grid gap-0.5 rounded-[14px] border p-1.5"
-          style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
+          style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
         >
           {(
             [
@@ -806,8 +805,6 @@ export function AdminShell({
           <AdminSoundToggle />
           <AdminMotionToggle />
         </div>
-        {/* His own A and B: which Home, and how the chart shows today. */}
-        <AdminLayoutSwitch />
         {/* The second sign-in step (A4): offered until it is added, then said. */}
         {signInCode === false ? (
           <a
