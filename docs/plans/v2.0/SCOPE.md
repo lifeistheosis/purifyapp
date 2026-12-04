@@ -15,6 +15,7 @@ His yes to every recommendation on the Priorities page (https://claude.ai/artifa
 - **The plans page:** ships as it is; the table that compares the plans line by line is 2.1.
 - **Silver Night art:** 2.1, when every picture is there.
 - **Cash App Pay at the gift's checkouts:** yes, once he turns it on in Stripe.
+- **The Didache, in 2.0 by his word** (2026-12-04: "add the english didache to v2.0"): asked after the freeze, and put into 2.0 by name, so it does not wait for 2.1. A new book on a new page (the Holy Twelve Apostles) and nothing else changed; the line is in `since-1.9.md`, Library.
 
 ## Why the date matters
 

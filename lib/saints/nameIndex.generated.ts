@@ -247,6 +247,7 @@ export const SAINT_NAME_FORMS: [string, string][] = [
   ["Sofian of Antim", "sofian-of-antim"],
   ["Stephen the New", "stephen-the-new"],
   ["Tatiana of Rome", "tatiana-of-rome"],
+  ["Twelve Apostles", "the-twelve-apostles"],
   ["Adrian of Rome", "adrian-of-rome"],
   ["Agatho of Rome", "agatho-of-rome"],
   ["Ammon of Egypt", "ammon-of-nitria"],

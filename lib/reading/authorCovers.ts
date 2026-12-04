@@ -592,4 +592,21 @@ export const WORK_COVERS: Readonly<Record<string, StreamedArt>> = {
     },
     "2026-11-10",
   ),
+  // 2.0 (the owner's word, 2026-12-04: "add the english didache to v2.0").
+  // Its writer is not known, so it wears the icon of the Twelve whose
+  // Teaching it is called, the icon of their page.
+  "the-twelve-apostles/the-didache": art(
+    "the-didache",
+    FULL,
+    30,
+    "File:Synaxis of the Twelve Apostles by Constantinople master (early 14th c., Pushkin museum).jpg",
+    "Public domain",
+    {
+      work: "The Synaxis of the Twelve Apostles, the Pushkin Museum, Moscow: the painted panel",
+      artist: "Anonymous (a master of Constantinople)",
+      workDate: "Early 14th century",
+      alt: "Twelve apostles stand together on a gold ground under a Greek inscription: eight behind, and four with halos in front, one holding a scroll and two holding red books.",
+    },
+    "2026-12-04",
+  ),
 };

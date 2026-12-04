@@ -63,9 +63,11 @@ describe("the reading room's entries", () => {
       for (const t of meta.traditions) expect(TRADITION_IDS, slug).toContain(t);
       if (meta.era) expect(ERA_IDS, slug).toContain(meta.era);
     }
-    // Every book has someone on its cover or is anonymous on purpose.
+    // Every book has someone on its cover or is anonymous on purpose: the Way
+    // of a Pilgrim, and the Didache, whose writer is not known (2.0, the
+    // owner's word of 2026-12-04). "About" the Twelve would be untrue of it.
     const plain = entries.filter(([, e]) => !coverSubject(e)).map(([k]) => k);
-    expect(plain).toEqual(["theophan-the-recluse/way-of-a-pilgrim"]);
+    expect(plain).toEqual(["theophan-the-recluse/way-of-a-pilgrim", "the-twelve-apostles/the-didache"]);
   });
 
   it("give every tag a reason, and tag only parts of works that exist", () => {

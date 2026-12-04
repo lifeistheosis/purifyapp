@@ -1519,7 +1519,8 @@
   "06-30": [
     {
       "name": "Synaxis of the Holy Twelve Apostles",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "the-twelve-apostles"
     },
     {
       "name": "St. Peter, Prince of the Horde",

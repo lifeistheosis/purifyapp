@@ -159,6 +159,15 @@ const COMMONS = [
     size: [3840, 4866],
     crop: { left: 600, top: 2550, width: 1500 },
   },
+  // 2.0 (the owner's word, 2026-12-04): the Didache's own cover, since its
+  // writer is not known: the Synaxis of the Twelve, whose Teaching it is
+  // called, inside the painted panel, the inscription and every head in it.
+  {
+    slug: "the-didache",
+    title: "File:Synaxis of the Twelve Apostles by Constantinople master (early 14th c., Pushkin museum).jpg",
+    size: [1159, 1345],
+    crop: { left: 116, top: 88, width: 920 },
+  },
 ];
 
 /**

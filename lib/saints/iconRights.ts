@@ -2128,6 +2128,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Triumph_orthodoxy.jpg",
   },
+  // The Twelve Apostles' page, which carries the Didache (2.0, the owner's
+  // word of 2026-12-04: "add the english didache to v2.0"). Cut inside the
+  // painted panel, with none of the cracked white border around it.
+  "the-twelve-apostles.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-04",
+    alt: "Twelve apostles stand together on a gold ground under a Greek inscription: eight behind, and four with halos in front, one holding a scroll and two holding red books.",
+    work: "The Synaxis of the Twelve Apostles, the Pushkin Museum, Moscow: the painted panel, without its border",
+    artist: "Anonymous (a master of Constantinople)",
+    workDate: "Early 14th century",
+    source: "Wikimedia Commons, Synaxis of the Twelve Apostles by Constantinople master (early 14th c., Pushkin museum).jpg (PD-Art, PD-old-100-expired)",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Synaxis_of_the_Twelve_Apostles_by_Constantinople_master_(early_14th_c.,_Pushkin_museum).jpg",
+  },
   "matrona-of-constantinople.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",

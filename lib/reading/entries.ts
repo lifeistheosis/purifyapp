@@ -192,6 +192,8 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "erastus-olympas-rodion-sosipater-quartus-and-tertius": { traditions: [], era: "apostolic" },
   "onesiphorus-and-porphyrius": { traditions: [], era: "apostolic" },
   "philemon-and-apphia": { traditions: [], era: "apostolic" },
+  // 2.0 (the owner's word, 2026-12-04): the Twelve, whose page carries the Didache.
+  "the-twelve-apostles": { traditions: [], era: "apostolic" },
   "clement-of-rome": { traditions: ["latin"], era: "apostolic" },
   "victorinus-of-pettau": { traditions: ["latin"], era: "early" },
   // The book of their lives, ascribed to St John of Damascus (d. 749).
@@ -1334,6 +1336,19 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "john-of-damascus/on-holy-images": { by: "john-of-damascus", form: "treatise", scope: "complete", themes: [], review: R },
   "john-of-damascus/sermons-on-the-dormition": { by: "john-of-damascus", form: "homilies", scope: "complete", themes: [], review: R },
   "john-of-damascus/disputation-between-a-saracen-and-a-christian": { by: "john-of-damascus", form: "treatise", scope: "complete", themes: [], review: R },
+  // Anonymous; carried on the page of the Twelve Apostles, whose name it bears
+  // (2.0, the owner's word of 2026-12-04: "add the english didache to v2.0").
+  "the-twelve-apostles/the-didache": {
+    by: null,
+    form: "treatise",
+    scope: "complete",
+    themes: [
+      t("prayer", "Chapters 8 to 10: the Lord's Prayer three times a day, and the thanksgivings over the cup and the bread"),
+      t("almsgiving", "Chapters 1 and 4: give to every one that asketh, and learn to whom to give"),
+    ],
+    era: "apostolic",
+    review: R,
+  },
   // St. Ambrose's works (December's push 2), whole, from NPNF II 10.
   "ambrose-of-milan/on-the-duties-of-the-clergy": { by: "ambrose-of-milan", form: "treatise", scope: "complete", themes: [], review: R },
   "ambrose-of-milan/on-the-holy-spirit": { by: "ambrose-of-milan", form: "treatise", scope: "complete", themes: [], review: R },
