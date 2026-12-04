@@ -6,6 +6,12 @@
 //
 // 1.7: rows with a drawn chevron, turned for the reading direction; the group
 // names come from the catalogs. No tinted boxes and no arrow characters.
+//
+// The names and dates are the history's own English, as the account is: each
+// says so and runs left to right under Arabic and Urdu, beside its row's
+// chevron (the rows' rule, scripts/rtl-walk.mjs). Under Arabic, Alaska's
+// page announced "Moscow Patriarchate" as Arabic, running right to left (the
+// 2.0 gate's export walk, section 60).
 
 import Link from "next/link";
 
@@ -53,8 +59,10 @@ function EventLink({ event, back = false }: { event: HistoryEventMeta; back?: bo
     <Link href={`/history/${event.slug}`} className={ROW}>
       {back ? <ChevronLeft size={15} className="shrink-0 text-paper/40 rtl:-scale-x-100" /> : null}
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-caption text-paper/55 tabular-nums">{event.displayDate}</span>
-        <span className="block truncate font-sans text-ui font-semibold text-paper/90">
+        <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/55 tabular-nums rtl:text-right">
+          {event.displayDate}
+        </span>
+        <span lang="en" dir="ltr" className="block truncate font-sans text-ui font-semibold text-paper/90 rtl:text-right">
           {event.shortTitle ?? event.title}
         </span>
       </span>
@@ -121,7 +129,7 @@ export function EventRelations({ meta }: { meta: HistoryEventMeta }) {
                   {g.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className="inline-flex min-h-11 items-center font-sans text-ui text-link underline-offset-4 hover:underline pointer-fine:min-h-0">
-                        <span>
+                        <span lang="en" dir="ltr">
                           {l.label}
                           {l.sublabel ? <span className="text-paper/55"> · {l.sublabel}</span> : null}
                         </span>
