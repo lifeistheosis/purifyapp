@@ -124,8 +124,38 @@ async function tap(locator, { timeout = 15000 } = {}) {
     return true;
   } catch (e) {
     must(false, `could not tap ${locator}: ${firstLine(e)}`);
+    // WALK_DEBUG=1: what Playwright saw while it waited (covered, moving, unseen).
+    if (process.env.WALK_DEBUG) console.log(String(e?.message ?? e).split("\n").filter((l) => /intercepts|not stable|not visible|outside of the viewport|resolved to|scroll/.test(l)).slice(-6).map((l) => `      ${l.trim().slice(0, 300)}`).join("\n"));
     return false;
   }
+}
+
+// Wait for the page to stop moving: its place the same for six frames, or
+// `most` ms. A glide's length grows with its distance (Nicaea's account to its
+// Sources is about 1.6s at 360px, measured 2026-12-04), so a fixed wait reads
+// a page still on its way.
+async function scrollStill(page, most = 5000) {
+  await page
+    .evaluate(
+      (most) =>
+        new Promise((done) => {
+          const t0 = performance.now();
+          let last = scrollY;
+          let same = 0;
+          const look = () => {
+            if (scrollY === last) same += 1;
+            else {
+              last = scrollY;
+              same = 0;
+            }
+            if (same >= 6 || performance.now() - t0 > most) return done();
+            requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+      most,
+    )
+    .catch(() => {});
 }
 
 // The export writes every address with a closing slash (next.config.ts,
@@ -952,12 +982,12 @@ await section(14, async () => {
   must(mode.length === 1 && mode[0].startsWith("Reading mode"), `a setting is found by the words a reader has for it (${mode.join("; ") || "nothing"})`);
 
   // And the rows go where they say.
-  await finds("old calendar", "Calendar reckoning");
-  await tap("Calendar reckoning");
-  await page.waitForFunction(() => location.pathname.startsWith("/settings") && document.body.innerText.includes("Calendar reckoning"), null, { timeout: 15000 }).catch(() => {});
+  await finds("old calendar", "Calendar you follow");
+  await tap("Calendar you follow");
+  await page.waitForFunction(() => location.pathname.startsWith("/settings") && document.body.innerText.includes("Calendar you follow"), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(900);
   const settings = await page.evaluate(() => {
-    const row = [...document.querySelectorAll("p")].find((p) => p.textContent.trim() === "Calendar reckoning");
+    const row = [...document.querySelectorAll("p")].find((p) => p.textContent.trim() === "Calendar you follow");
     const top = row ? Math.round(row.getBoundingClientRect().top) : null;
     return { at: location.pathname + location.hash, top, tall: innerHeight, open: !!document.querySelector('[role="dialog"] input') };
   });
@@ -1150,7 +1180,8 @@ await section(17, async () => {
     const d = document.querySelector('[role="dialog"]');
     return {
       tabs: [...(d?.querySelectorAll('[role="tab"]') ?? [])].map((b) => (b.textContent ?? "").trim()),
-      looks: d ? d.querySelectorAll('[role="tabpanel"] button[aria-pressed]').length : 0,
+      // The Look row (its first group); the tab's other rows press too.
+      looks: d?.querySelector('[role="tabpanel"] [role="group"]')?.querySelectorAll(':scope > button[aria-pressed]').length ?? 0,
     };
   });
   must(
@@ -2279,7 +2310,7 @@ await section(26, async () => {
     ["the FAQ's questions", "/faq/", ["faq.orthodox.q", "faq.bible.q", "faq.fasting.q", "faq.free.q", "faq.data.q"]],
     ["the saints' groups", "/saints/", ["saints.group.apostles", "saints.group.martyrs", "saints.group.hierarchs", "saints.group.wonderworkers", "saints.group.women"]],
     ["what each palette is, in Settings", "/settings/", ["settings.paletteDarkHint", "settings.paletteLightHint", "settings.paletteTrueBlackHint"]],
-    ["the support screen's two lines", "/support/", ["support.workBehindTheApp", "support.gladYouAreHere"]],
+    ["the support screen's two lines", "/support/", ["support.title", "support.gladYouAreHere"]],
     // The walk has no network, so the shop shows its line for no connection.
     ["the shop's line for no connection", "/shop/", ["shop.couldntReachTheShop"]],
     ["a feast that moves with Pascha, on St Mary of Egypt's page", "/saints/mary-of-egypt/", ["saints.movableFeast.fifthSundayOfLent"]],
@@ -2670,14 +2701,15 @@ await section(28, async () => {
     // the subscription's one door. Section 46 walks the rest of the tab.
     // 1.9, build 93 note 9: the journal and the Florilegium lead the list,
     // always there, written in or not (lib/journal/__tests__/waysIn.test.ts).
-    const want = ["/journal", "/florilegium", "/prayers/personal", "/campaigns/mine", "/settings"];
+    // 2.0: Your books leads (his yes, 2026-12-03); Your rule and campaigns left the list (his order, 2026-11-29, b8325151).
+    const want = ["/reading/books", "/journal", "/florilegium", "/settings"];
     must(
-      you.rows.length >= 4 && you.rows.length <= 5 && you.rows.every((r) => want.includes(bare(r.href))) && bare(you.rows.at(-1).href) === "/settings",
+      you.rows.length === 4 && you.rows.every((r) => want.includes(bare(r.href))) && bare(you.rows.at(-1).href) === "/settings",
       `the You tab's list is the reader's own rows and one door (${you.rows.map((r) => r.label).join(", ")})`,
     );
     must(
-      bare(you.rows[0].href) === "/journal" && you.rows[0].label === en["journal.title"] && bare(you.rows[1].href) === "/florilegium" && you.rows[1].label === en["community.yourFlorilegium"],
-      `it opens on the journal and the Florilegium, for a reader who has written and gathered nothing (${you.rows.slice(0, 2).map((r) => r.label).join(", ")})`,
+      bare(you.rows[0].href) === "/reading/books" && bare(you.rows[1].href) === "/journal" && you.rows[1].label === en["journal.title"] && bare(you.rows[2].href) === "/florilegium" && you.rows[2].label === en["community.yourFlorilegium"],
+      `it opens on Your books, then the journal and the Florilegium, for a reader who has written and gathered nothing (${you.rows.slice(0, 3).map((r) => r.label).join(", ")})`,
     );
     must(you.rows.at(-1).label === en["settings.title"] && !you.door, `the door is Settings, the list's last row, and the bar is the tabs' own with no second door (${you.door ? "a door in the bar" : "none in the bar"})`);
     must(you.onlyTheList, "with no heading over the list");
@@ -2766,12 +2798,13 @@ await section(28, async () => {
       const seen = (el) => !!el && el.getClientRects().length > 0;
       return {
         headings: [...document.querySelectorAll("h1")].filter(seen).map((h) => (h.textContent ?? "").trim()),
-        back: document.querySelector("[data-mobile-topbar] a[aria-label]")?.getAttribute("href") ?? "",
+        // A link to Settings, or (2.0, components/account/AccountTopBar.tsx) a back button for a reader who came from a page, falling back to it.
+        back: ((b) => (b ? (b.getAttribute("href") ?? "back") : ""))(document.querySelector("[data-mobile-topbar] a[aria-label], [data-mobile-topbar] button[aria-label]")),
         tabs: seen(document.querySelector("[data-account-dashboard]")),
         devices: seen(document.querySelector("[data-security-devices]")),
       };
     });
-    must(sec.headings.length === 1 && sec.headings[0] === en["account.tabs.security"] && bare(sec.back) === "/settings", `an account screen wears its own name and goes back to Settings (${sec.headings.join(" | ")}, back to ${sec.back})`);
+    must(sec.headings.length === 1 && sec.headings[0] === en["account.tabs.security"] && (bare(sec.back) === "/settings" || sec.back === "back"), `an account screen wears its own name and goes back to Settings (${sec.headings.join(" | ")}, back to ${sec.back})`);
     must(!sec.tabs && sec.devices, "with no row of tabs, and where the account is signed in under its passwords");
     await page.screenshot({ path: path.join(SHOTS, "account-security-phone.png") });
     await ctx.close();
@@ -2908,8 +2941,8 @@ await section(46, async () => {
     must(!m.red, "and no red and no flame anywhere on the tab");
     must(!m.premium && m.pill === en["nav.premium"] && en["nav.premium"] === "Plus", `one name for the subscription: the pill says Plus and nothing says Premium (pill "${m.pill}")`);
     must(
-      m.rows.every((h) => ["/journal", "/florilegium", "/prayers/personal", "/campaigns/mine", "/settings"].includes(bare(h))) && bare(m.rows[0]) === "/journal" && bare(m.rows[1]) === "/florilegium" && bare(m.rows.at(-1)) === "/settings",
-      `the rows: the journal, the Florilegium, Your rule and Settings (${m.rows.map(bare).join(", ")})`,
+      m.rows.every((h) => ["/reading/books", "/journal", "/florilegium", "/settings"].includes(bare(h))) && bare(m.rows[0]) === "/reading/books" && bare(m.rows[1]) === "/journal" && bare(m.rows[2]) === "/florilegium" && bare(m.rows.at(-1)) === "/settings",
+      `the rows: Your books, the journal, the Florilegium and Settings (${m.rows.map(bare).join(", ")})`,
     );
     must(m.empty === "", `nothing kept yet, and nothing empty is drawn under the invitation ("${m.empty}")`);
     must(m.img?.animation === "prayers-picture-in", `the picture fades in as the tab arrives (${m.img?.animation})`);
@@ -3331,7 +3364,8 @@ await section(32, async () => {
     page.evaluate(() => {
       const bar = document.querySelector("[data-route-content] [data-tab-topbar]");
       const h1 = bar?.querySelector("h1");
-      const cluster = h1?.nextElementSibling;
+      // The pill, search and the bell stand in data-tab-actions; a section's "i" (2.0) may stand between it and the name.
+      const cluster = bar?.querySelector("[data-tab-actions]") ?? h1?.nextElementSibling;
       if (!bar || !h1 || !cluster) return null;
       // Arabic's bar runs from the right: each box is read from that side.
       const rtl = getComputedStyle(bar).direction === "rtl";
@@ -4832,8 +4866,12 @@ await section(38, async () => {
       const placed = await page.locator("[data-walk-placed]").count();
       let moved = false;
       for (let i = 0; i < left && !moved; i++) {
+        // The order glides by transform since 2.0 (lib/ui/glide.ts): the choice is
+        // brought clear of the tab bar and tapped once the glide has come home.
+        await page.locator("[data-walk-choice]").nth(i).evaluate((e) => e.scrollIntoView({ block: "center" }));
+        await page.waitForTimeout(450);
         await tap(page.locator("[data-walk-choice]").nth(i));
-        await page.waitForTimeout(150);
+        await page.waitForTimeout(450);
         moved = (await page.locator("[data-walk-placed]").count()) > placed;
         if (!moved) {
           wrong++;
@@ -5978,7 +6016,8 @@ await section(41, async () => {
         carriedShown: carriedShown.length,
         carriedUnloaded: carriedShown.filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src")),
         featured: document.querySelector("[data-featured]")?.getAttribute("data-featured") ?? null,
-        h1: document.querySelector("[data-tab-topbar] h1")?.textContent?.trim() ?? null,
+        // The page's own h1 names it: the tab's bar, or the one top bar (2.0) over a page that names itself.
+        h1: (document.querySelector("[data-tab-topbar] h1") ?? [...document.querySelectorAll("h1")].find((h) => h.getClientRects().length > 0))?.textContent?.trim() ?? null,
         glyphs: glyphs.filter((g) => text.includes(g)),
       };
     }, { glyphs: GLYPHS, carried: CARRIED });
@@ -6005,7 +6044,7 @@ await section(41, async () => {
     const foreign = room.pictures.filter((src) => !settled(src));
     must(foreign.length === 0, `${size.width}px: every picture is a settled one${foreign.length ? ": " + foreign.slice(0, 3).join(", ") : ""}`);
     must(room.carriedShown > 0 && room.carriedUnloaded.length === 0, `${size.width}px: the covers the apps carry load from the bundle with no network (${room.carriedShown} drawn${room.carriedUnloaded.length ? "; not loaded: " + room.carriedUnloaded.slice(0, 3).join(", ") : ""})`);
-    must(room.h1 === en["nav.reading"] && room.glyphs.length === 0, `${size.width}px: the tab bar names the room, and no character is set as an icon${room.glyphs.length ? ": " + room.glyphs.join(" ") : ""}`);
+    must(room.h1 === en["nav.reading"] && room.glyphs.length === 0, `${size.width}px: the page names the room, and no character is set as an icon${room.glyphs.length ? ": " + room.glyphs.join(" ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, `reading-room-${size.width}.png`) });
     await page.screenshot({ path: path.join(SHOTS, `reading-room-${size.width}-full.png`), fullPage: true });
 
@@ -6249,7 +6288,8 @@ await section(42, async () => {
 
     // A pill goes to its part, under the row of parts, and back leaves the page.
     await tap(page.locator("[data-event-parts] a[href='#event-sources']"));
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(300);
+    await scrollStill(page);
     const jumped = await page.evaluate(() => {
       const row = document.querySelector("[data-event-parts]")?.getBoundingClientRect().bottom ?? 0;
       const top = document.getElementById("event-sources")?.getBoundingClientRect().top ?? -999;
@@ -6269,8 +6309,10 @@ await section(42, async () => {
   }
 
   // An event whose picture the apps do not carry, as every event's but the
-  // seven councils': with no signal it stands without its picture and shows
-  // no broken one.
+  // seven councils': with no signal its plate stays on the picture's own
+  // colours, drawn from the page (Gate 4, 2026-11-15: a plate that went moved
+  // the page under it; components/history/EventPlate.tsx), and no broken
+  // picture is seen.
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await go(page, "/");
@@ -6280,9 +6322,11 @@ await section(42, async () => {
     const ignatius = await page.evaluate(() => ({
       path: location.pathname,
       plates: document.querySelectorAll("[data-event-plate]").length,
-      broken: [...document.querySelectorAll("img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).length,
+      // Each plate shows its preview, the picture's own colours from a data address.
+      previews: [...document.querySelectorAll("[data-event-plate]")].filter((p) => [...p.querySelectorAll("img")].some((i) => i.src.startsWith("data:") && i.naturalWidth > 0 && getComputedStyle(i).opacity !== "0")).length,
+      broken: [...document.querySelectorAll("img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0 && getComputedStyle(i).opacity !== "0").length,
     }));
-    must(ignatius.path === "/history/martyrdom-of-ignatius/" && ignatius.plates === 0 && ignatius.broken === 0, `390px: an event whose picture the apps do not carry stands without it with no signal, nothing broken (${ignatius.path}: ${ignatius.plates} plates, ${ignatius.broken} broken)`);
+    must(ignatius.path === "/history/martyrdom-of-ignatius/" && ignatius.plates === 1 && ignatius.previews === 1 && ignatius.broken === 0, `390px: an event whose picture the apps do not carry keeps its plate on the picture's own colours with no signal, nothing broken (${ignatius.path}: ${ignatius.plates} plates, ${ignatius.previews} on their colours, ${ignatius.broken} broken)`);
     must(errors.length === 0, `390px, St Ignatius: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -6386,10 +6430,13 @@ await section(43, async () => {
     const middle = (got.left + got.right) / 2;
     must(Math.abs(middle - got.vw / 2) <= 12, `${where}: the words stand in the middle of the screen (${Math.round(got.left)}..${Math.round(got.right)}, middle ${Math.round(middle)} against ${got.vw / 2})`);
     must(Math.abs(got.left - cl) <= 2 && got.right >= cr - 24 && got.narrowest >= cr - cl - 1, `${where}: they fill the text's column, ${Math.round(cl)}..${Math.round(cr)}, every verse its whole width (the narrowest ${Math.round(got.narrowest)} of ${Math.round(cr - cl)})`);
-    must(got.perLine >= 45 && got.perLine <= 75 && cr - cl <= 681, `${where}: a reading measure, ${got.perLine} characters a line in a column ${Math.round(cr - cl)}px wide`);
+    // The column grows with the window from 2.0 (95e3b82f, his yes); the measure is its characters a line.
+    must(got.perLine >= 45 && got.perLine <= 75, `${where}: a reading measure, ${got.perLine} characters a line in a column ${Math.round(cr - cl)}px wide`);
     // Large is 19px under the md breakpoint (the iPad mini upright), 22px from it.
-    const large = width >= 768 ? "22px" : "19px";
-    must(got.size === large, `${where}: Large for a reader who has never chosen a size, ${large} (${got.size})`);
+    // From 2.0 it grows with the window from the md breakpoint (95e3b82f, his yes): 22px, and a little more on a wider screen.
+    const large = width >= 768 ? "22px, growing with the window" : "19px";
+    const sized = width >= 768 ? parseFloat(got.size) >= 22 && parseFloat(got.size) <= 26 : got.size === "19px";
+    must(sized, `${where}: Large for a reader who has never chosen a size, ${large} (${got.size})`);
     const apart = [["title", got.heading], ["pager", got.pager]].filter(([, e]) => !e || Math.abs(e[0] - cl) > 1 || Math.abs(e[1] - cr) > 1);
     must(apart.length === 0 && got.above === null, `${where}: the title opens the column and keeps its edges, as the pager does${apart.length ? ": " + apart.map(([n, e]) => `${n} ${e ? e.join("..") : "missing"}`).join(", ") : ""}${got.above ? `; a ${got.above} stands above the title` : ""}`);
     if (width === 820 || width === 1180) await page.screenshot({ path: path.join(SHOTS, `ipad-reader-${width}x${height}.png`) });
@@ -6413,7 +6460,8 @@ await section(43, async () => {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(200);
         if (!(await tap(page.locator(`[data-event-parts] a[href='#${id}']`)))) continue;
-        await page.waitForTimeout(450);
+        await page.waitForTimeout(300);
+        await scrollStill(page);
         landed.push(
           await page.evaluate((i) => {
             const row = document.querySelector("[data-event-parts]").getBoundingClientRect();
@@ -6474,7 +6522,8 @@ await section(43, async () => {
     await page.waitForTimeout(600);
     const gapNow = () => page.evaluate(() => Math.round(document.getElementById("event-matters").getBoundingClientRect().top - document.querySelector("[data-event-parts]").getBoundingClientRect().bottom));
     await tap(page.locator("[data-event-parts] a[href='#event-matters']"));
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(300);
+    await scrollStill(page);
     const before = await gapNow();
     letIn();
     const came = await page
@@ -7519,7 +7568,8 @@ await section(48, async () => {
   };
   const tiles = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll("[data-practices] a")].map((a) => {
+      // What the phone shows: the computer's own copy of the page (2.0, d12e7d75) stands hidden beside it.
+      [...document.querySelectorAll("[data-practices] a")].filter((a) => a.getClientRects().length > 0).map((a) => {
         const r = a.getBoundingClientRect();
         const img = a.querySelector("img");
         // How far past its own pixels the picture is drawn on a phone of three
@@ -7548,7 +7598,8 @@ await section(48, async () => {
   /** The chapters as they stand: which is open, what a shut one names, its page's height. */
   const chapters = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll("[data-prayer-book] [data-chapter]")].map((s) => {
+      // The book a reader sees: the page has a second for a computer, hidden on a phone (d12e7d75, 2026-11-29).
+      [...([...document.querySelectorAll("[data-prayer-book]")].find((b) => b.getClientRects().length > 0)?.querySelectorAll("[data-chapter]") ?? [])].map((s) => {
         const b = s.querySelector("button[data-chapter-at]");
         const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
         return {
@@ -7579,8 +7630,8 @@ await section(48, async () => {
     // walk measured 167.4 at 390 against the sheet's 169).
     const t = await tiles(page);
     const col = await page.evaluate(() => {
-      const grid = document.querySelector("[data-practices] a")?.parentElement;
-      const book = document.querySelector("[data-prayer-book]")?.getBoundingClientRect();
+      const grid = [...document.querySelectorAll("[data-practices] a")].find((a) => a.getClientRects().length > 0)?.parentElement;
+      const book = [...document.querySelectorAll("[data-prayer-book]")].find((b) => b.getClientRects().length > 0)?.getBoundingClientRect();
       const r = grid?.getBoundingClientRect();
       return grid && r && book ? { left: r.left, width: r.width, gap: parseFloat(getComputedStyle(grid).columnGap), book: [book.left, book.width] } : null;
     });
@@ -7646,26 +7697,33 @@ await section(48, async () => {
       () =>
         new Promise((done) => {
           const tops = [];
+          const at = [];
           const t0 = performance.now();
           const step = () => {
             const b = document.querySelector('[data-prayer-book] button[data-chapter-at="3"]');
-            if (b) tops.push(Math.round(b.getBoundingClientRect().top));
+            if (b) {
+              tops.push(Math.round(b.getBoundingClientRect().top));
+              at.push(performance.now());
+            }
             if (performance.now() - t0 < 900) requestAnimationFrame(step);
-            else done(tops);
+            else done({ tops, at });
           };
           requestAnimationFrame(step);
         }),
     );
-    await tap(page.locator('[data-prayer-book] button[data-chapter-at="3"]'));
-    const tops = await watching;
+    await tap(page.locator('[data-prayer-book]:visible button[data-chapter-at="3"]'));
+    const { tops, at: when } = await watching;
     await page.waitForTimeout(200);
     const c2 = await chapters(page);
     const iv = c2[3];
     must(c2.map((x) => x.open).join(" ") === "false false false true" && c2[0].height === 0 && c2[0].inert, `${w}: one chapter at a time: Devotional open, the daily rule shut (${c2.map((x) => `${x.id} ${x.open ? "open" : "shut"}`).join(", ")})`);
     // A glide, not a jump: the chapter only ever goes up, a frame at a time,
     // no faster than the fold it follows opens (its first frame, the fastest,
-    // grows 77px), where the jump build 87 found was 278px in one frame.
-    const steps = tops.slice(1).map((t, i) => t - tops[i]);
+    // grows 77px), where the jump build 87 found was 278px in one frame. Each
+    // step is weighed by its frame's length: a frame the walk's machine let
+    // slip to 33ms carried two frames' glide (91px at 360px in the gate's walk
+    // of 2026-12-04, 56px a frame at most when it kept time).
+    const steps = tops.slice(1).map((t, i) => Math.round((t - tops[i]) * Math.min(1, 16.7 / Math.max(1, when[i + 1] - when[i]))));
     must(
       Math.abs(tops[0] - was) <= 80 && steps.every((d) => d <= 2) && Math.max(0, ...steps.map((d) => -d)) <= 80,
       `${w}: the tapped chapter never jumps as the page above it shuts and its own opens: it glides up a frame at a time, the largest move ${Math.max(0, ...steps.map((d) => -d))}px (from ${was}px: ${tops.slice(0, 8).join(", ")} ... ${tops[tops.length - 1]}px)`,
@@ -7684,26 +7742,39 @@ await section(48, async () => {
     );
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-book-devotional-390.png") });
 
-    // Folded, not flicked: a page opening grows over a few frames on the house curve.
+    // Folded, not flicked. Since Gate 2.0 a chapter's fold is a change inside
+    // the page (lib/ui/inPageMove.ts, PrayerBookContents.tsx): the page is
+    // changed at once under a picture of it, and the picture is moved on the
+    // house curve, the page opening wiped to its length (in-page-grows-*), the
+    // chapters below gliding. The page's own height is whole from the first
+    // frame, so the walk reads the move (2026-12-04: the gate's walk read the
+    // height and found a jump the reader never sees).
     const frames = await page.evaluate(
       () =>
         new Promise((done) => {
           const b = document.querySelector('[data-prayer-book] button[data-chapter-at="1"]');
           const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
-          if (!b || !leaf) return done({ heights: [], duration: null });
-          const heights = [];
+          if (!b || !leaf) return done({ inPage: 0, grows: [], last: 0 });
+          let inPage = 0;
+          const grows = new Set();
           const t0 = performance.now();
           b.click();
           const step = () => {
-            heights.push(Math.round(leaf.getBoundingClientRect().height));
+            if (document.documentElement.hasAttribute("data-in-page")) inPage += 1;
+            for (const a of document.getAnimations()) {
+              const pe = a.effect?.pseudoElement ?? "";
+              if (pe.startsWith("::view-transition-group(in-page-grows")) grows.add(Math.round(Number(a.effect.getTiming().duration)));
+            }
             if (performance.now() - t0 < 500) requestAnimationFrame(step);
-            else done({ heights, duration: getComputedStyle(leaf).transitionDuration });
+            else done({ inPage, grows: [...grows], last: Math.round(leaf.getBoundingClientRect().height) });
           };
           requestAnimationFrame(step);
         }),
     );
-    const last = frames.heights.at(-1) ?? 0;
-    must(frames.duration === "0.24s" && last > 100 && frames.heights.some((h) => h > 0 && h < last - 4), `${w}: with motion on a chapter folds open over 240 ms (${frames.duration}; ${frames.heights.length} frames, ${frames.heights.slice(0, 6).join(", ")} ... ${last}px)`);
+    must(
+      frames.inPage >= 3 && frames.grows.length > 0 && frames.grows.every((ms) => ms >= 200 && ms <= 340) && frames.last > 100,
+      `${w}: with motion on a chapter folds open as a change inside the page, wiped to its length over a third of a second at the most (${frames.inPage} frames moving, ${frames.grows.join(", ") || "no"} ms, ${frames.last}px)`,
+    );
 
     // One search: no field on the page, and the bar's magnifier opens turned to Prayers.
     const fields = await page.evaluate(() => [...document.querySelectorAll("[data-search-door], input[type=search]")].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0).length);
@@ -9264,13 +9335,13 @@ await section(59, async () => {
     { to: "/about/", de: "Eine Wohnung für das orthodoxe Leben.", fr: "Un sanctuaire pour la vie orthodoxe", ar: "ملاذ للحياة الأرثوذكسية", note: false, english: false },
     { to: "/faq/", de: "Ehrliche Antworten auf häufige Fragen.", fr: "Questions fréquentes.", ar: "الأسئلة المتكررة.", note: false, english: true },
     { to: "/privacy/", de: "Was wir aufzeichnen und was", fr: "Ce que Purify garde", ar: "ما يحفظه Purify", note: true, english: true },
-    { to: "/support/", de: "Das Werk hinter der App.", fr: "L’œuvre derrière l’application.", ar: "العمل القائم خلف التطبيق.", note: false, english: false },
+    { to: "/support/", de: "Wohin das geht, was Purify verdient.", fr: "Où va ce que gagne Purify.", ar: "إلى أين يذهب ما تكسبه Purify.", note: false, english: false },
     { to: "/whats-new/", de: "Versionshinweise", fr: null, ar: null, note: true, english: true },
     // A saint's life: its English lines say so with note 4's marks, which its own walk holds.
     { to: "/saints/alexander-of-alexandria/", de: "Patriarch von Alexandrien, der den Presbyter Arius", fr: null, ar: null, note: true, english: null },
   ];
   const NOTE = /Traduction en cours|Translation in progress|Übersetzung in Arbeit|Übersetzung im Werden|الترجمة قيد العمل|الترجمة قيد الإعداد/;
-  const GERMAN = /Eine Wohnung für das orthodoxe Leben|Ehrliche Antworten auf häufige Fragen|Was wir aufzeichnen und was|Das Werk hinter der App|Versionshinweise|Patriarch von Alexandrien, der den Presbyter Arius/;
+  const GERMAN = /Eine Wohnung für das orthodoxe Leben|Ehrliche Antworten auf häufige Fragen|Was wir aufzeichnen und was|Wohin das geht, was Purify verdient|Versionshinweise|Patriarch von Alexandrien, der den Presbyter Arius/;
   for (const locale of ["de", "fr", "ar", "en"]) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": locale } });
     await go(page, "/");
@@ -9970,15 +10041,34 @@ await section(67, async () => {
     await stand(second.ctx, { "history/pentecost": timingsFor(paragraphs, 0.9) });
     await go(second.page, "/history/pentecost/");
     await second.page.waitForSelector("[data-listen-here]", { timeout: 20000 }).catch(() => {});
-    must((await second.page.locator('[data-listen-here="history/pentecost"]').count()) === 1, "an event's account with a recording offers Listen");
-    await second.page.locator("[data-listen-here]").first().tap();
+    must((await second.page.locator('[data-listen-pill="history/pentecost"]').count()) === 1, "an event's account with a recording offers Listen, in the foot pill on a phone (build 98 note 2)");
+    // On a phone Listen stands in the foot pill, beside the sound; the page's own button is a computer's.
+    const listenButton = second.page.locator('[data-listen-pill="history/pentecost"]');
+    await tap(listenButton, { timeout: 30000 });
     await second.page.waitForTimeout(1600);
     const first = await state(second.page);
     must(first.lit === "text|history|pentecost|-|1|0" && first.aloud, `the first paragraph is lit as it is read (${first.lit})`);
     must(first.dim === "0.4", `the other paragraphs step back (opacity ${first.dim})`);
     must(first.wash >= 1, `the sentence being read is washed, line by line (${first.wash} lines)`);
-    const label = await second.page.locator("[data-listen-here]").first().innerText();
-    must(/Pause/.test(label), `the button says Pause while it plays (${label.trim()})`);
+    // While it plays the pill is the reading dock (components/bible/ReaderDock.tsx,
+    // TextPill's docked), and Pause is the dock's own: the one on top where it is.
+    const catalog = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+    const dockToggle = () =>
+      second.page.evaluate((words) => {
+        for (const b of document.querySelectorAll("[data-reader-dock] button")) {
+          const label = b.getAttribute("aria-label");
+          if (label !== words.pause && label !== words.play) continue;
+          const r = b.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          const top = document.elementFromPoint(x, y);
+          if (top && (top === b || b.contains(top))) return { x, y, label };
+        }
+        return null;
+      }, { pause: catalog["prayers.pause"], play: catalog["prayers.play"] });
+    const playing = await dockToggle();
+    must(playing?.label === catalog["prayers.pause"], `while it plays the pill is the reading dock, and its button says Pause (${playing?.label ?? "no dock"})`);
     await second.page.screenshot({ path: path.join(SHOTS, "listen-history.png") });
     const lits = new Set([first.lit]);
     for (let i = 0; i < 8; i++) {
@@ -9987,7 +10077,9 @@ await section(67, async () => {
       if (now.lit) lits.add(now.lit);
     }
     must(lits.size >= 2, `the light moves on with the reading (${[...lits].map((k) => k.split("|").slice(-2).join(":")).join(", ")})`);
-    await second.page.locator("[data-listen-here]").first().tap();
+    const pause = await dockToggle();
+    if (pause) await second.page.touchscreen.tap(pause.x, pause.y);
+    else must(false, "the dock's Pause is there to tap");
     await second.page.waitForTimeout(700);
     const paused = await state(second.page);
     must(!paused.lit && !paused.aloud, "Pause puts the light out and every paragraph back");
@@ -10008,11 +10100,12 @@ await section(67, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await stand(ctx, { "council/first-nicaea/the-twenty-canons/2": timingsFor(of(2), 0.5), "council/first-nicaea/the-twenty-canons/3": timingsFor(of(3), 0.9) });
     await go(page, "/councils/first-nicaea/the-twenty-canons/#s2");
-    await page.waitForSelector("[data-listen-here]", { timeout: 20000 }).catch(() => {});
+    // On a phone Listen stands in the foot pill (build 98 note 2), and reads the canon open on the page.
+    await page.waitForSelector("[data-listen-pill]", { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
-    const shown = await page.evaluate(() => [...document.querySelectorAll("[data-listen-here]")].filter((b) => b.offsetParent).map((b) => b.dataset.listenHere));
+    const shown = await page.evaluate(() => [...document.querySelectorAll("[data-listen-pill], [data-listen-here]")].filter((b) => b.offsetParent).map((b) => b.dataset.listenPill ?? b.dataset.listenHere));
     must(shown.length === 1 && shown[0] === "council/first-nicaea/the-twenty-canons/2", `Canon I, open on the page, offers its own Listen and no other's (${shown.join(", ")})`);
-    await page.locator("[data-listen-here]:visible").first().tap();
+    await tap(page.locator("[data-listen-pill]:visible").first());
     let rolled = null;
     for (let i = 0; i < 14 && !rolled; i++) {
       await page.waitForTimeout(700);
@@ -10430,7 +10523,8 @@ await section(70, async () => {
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
-  // ...and with no signal, as the apps may be: no empty box is left.
+  // ...and with no signal, as the apps may be: no empty box is left. Each
+  // plate stays on its picture's own colours (Gate 4, EventPlate.tsx).
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await go(page, "/");
@@ -10441,8 +10535,13 @@ await section(70, async () => {
       await page.waitForTimeout(250);
     }
     await page.waitForTimeout(1500);
-    const left = await page.evaluate(() => document.querySelectorAll("[data-event-thread] [data-event-plate]").length);
-    must(left === 0, `with no signal the pictures are gone and leave no box (${left} left)`);
+    const left = await page.evaluate(() => {
+      const plates = [...document.querySelectorAll("[data-event-thread] [data-event-plate]")];
+      const coloured = plates.filter((p) => [...p.querySelectorAll("img")].some((i) => i.src.startsWith("data:") && i.naturalWidth > 0 && getComputedStyle(i).opacity !== "0"));
+      const broken = [...document.querySelectorAll("[data-event-thread] img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0 && getComputedStyle(i).opacity !== "0");
+      return { plates: plates.length, empty: plates.length - coloured.length, broken: broken.length };
+    });
+    must(left.plates > 0 && left.empty === 0 && left.broken === 0, `with no signal each picture stays on its own colours, no empty box and nothing broken (${left.plates} plates, ${left.empty} empty, ${left.broken} broken)`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -10994,7 +11093,8 @@ await section(77, async () => {
     const after = await line();
     const off = before.sum - after.sum;
     const part = Math.abs(off) / after.sum;
-    must(before.rows >= 30 && before.undrawn >= before.rows * 0.6 && after.undrawn === 0, `at ${width} wide the timeline is measured before its rows are drawn (${before.undrawn} of ${before.rows} not yet drawn) and again with every one drawn`);
+    // Every row is drawn at its own height since 1.9 (app/globals.css, .history-cv): the window that skipped the rows off screen moved a row the reader was taken to.
+    must(before.rows >= 30 && before.undrawn === 0 && after.undrawn === 0, `at ${width} wide every row of the timeline is drawn at its own height (${before.undrawn} of ${before.rows} not drawn)`);
     must(
       part <= 0.05,
       `at ${width} wide History's timeline is as long before its rows are drawn as after, within 5%: ${Math.round(before.sum)}px and ${Math.round(after.sum)}px, ${off >= 0 ? "+" : ""}${Math.round(off)}px (${(part * 100).toFixed(1)}%), each row not yet drawn given ${before.given}`,
