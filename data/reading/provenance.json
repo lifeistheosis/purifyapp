@@ -1,5 +1,5 @@
 {
- "comment": "Works checked word for word against the edition named (F-49). Written by the reading-room check (Homebase/tools/reading-room-check): CCEL's transcriptions measured by eight-word runs at 94% or more, and scans read by hand. A retelling is never listed. Checked 2026-10-24. Added 2026-11-10 (1.9, F-49): the Way of a Pilgrim, measured the same way against CCEL's transcription of the 1930 English (99.85%), and Isidora's Life, now Palladius's own chapter, read against the 1918 printing's scan and the tertullian.org transcription.",
+ "comment": "Works checked word for word against the edition named (F-49). Written by the reading-room check (Homebase/tools/reading-room-check): CCEL's transcriptions measured by eight-word runs at 94% or more, and scans read by hand. A retelling is never listed. Checked 2026-10-24. Added 2026-11-10 (1.9, F-49): the Way of a Pilgrim, measured the same way against CCEL's transcription of the 1930 English (99.85%), and Isidora's Life, now Palladius's own chapter, read against the 1918 printing's scan and the tertullian.org transcription. Added 2026-12-04 (2.0): the Didache, in J. B. Lightfoot's English, read against the page images of the 1891 printing, the scan's own text, the 1898 printing and a second transcription.",
  "works": {
   "agatho-of-rome/the-letter-to-the-emperors": {
    "edition": "Nicene and Post-Nicene Fathers, Series II, Vol. 14",
@@ -512,6 +512,9 @@
    "edition": "Nicene and Post-Nicene Fathers, Series II, Vol. 1",
    "share": 1.0,
    "withNotes": true
+  },
+  "the-twelve-apostles/the-didache": {
+   "edition": "J. B. Lightfoot's English (Macmillan, 1891)"
   },
   "theodosius-the-great/the-edict-and-the-penance": {
    "edition": "Nicene and Post-Nicene Fathers, Series II, Vol. 2 and Nicene and Post-Nicene Fathers, Series II, Vol. 3",

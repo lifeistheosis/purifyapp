@@ -148,6 +148,8 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "apostle-simon-zealot": ["apostles"],
   "apostle-matthias": ["apostles"],
   "apostle-paul": ["apostles"],
+  // The Twelve together, whose page carries the Didache (2.0, 2026-12-04).
+  "the-twelve-apostles": ["apostles"],
 
   // Equals-to-the-Apostles & enlighteners
   "mary-magdalene": ["equals-to-apostles", "women"],

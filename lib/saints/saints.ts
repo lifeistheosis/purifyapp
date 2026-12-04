@@ -6265,6 +6265,37 @@ export const SAINTS: Saint[] = [
     works: [],
   },
 
+  // 2.0, the owner's word of 2026-12-04: "add the english didache to v2.0".
+  // The Didache names no writer and comes down as the Teaching of the Twelve
+  // Apostles, so it stands on their page, kept on June 30, the Synaxis of the
+  // Twelve. Its sections carry no voice, so nothing claims a writer for it
+  // (lib/seo/jsonld.ts), and the reading room shows no "By" (by: null).
+  {
+    slug: "the-twelve-apostles",
+    iconUrl: "/saints/icons/the-twelve-apostles.jpg",
+    name: "The Holy Twelve Apostles",
+    epithet: "The Twelve chosen by the Lord",
+    reposed: "1st century",
+    feastDays: ["June 30"],
+    pronoun: "their",
+    shortBio:
+      "The twelve whom the Lord chose from among His disciples and named apostles: Simon, whom He named Peter, and Andrew his brother; James and John; Philip and Bartholomew; Matthew and Thomas; James the son of Alphaeus; Simon called Zelotes; and Judas the brother of James. In the place of Judas Iscariot, who betrayed Him, Matthias was chosen by lot and numbered with the eleven.",
+    entrySource:
+      "Luke 6:13 to 16 and Acts 1:26 (King James Version); the Church's calendar, June 30",
+    life: [],
+    works: [
+      {
+        slug: "the-didache",
+        title: "The Didache",
+        subtitle: "The Teaching of the Lord to the Gentiles by the Twelve Apostles",
+        year: "Late 1st or early 2nd century",
+        blurb:
+          "A short book of the early Church in sixteen chapters: the way of life and the way of death, baptism, fasting, prayer three times a day, the Eucharist, and how to receive apostles, prophets, bishops and deacons. Its writer is not known. Its one manuscript, dated 1056, was found at Constantinople and printed in 1883. In the English of J. B. Lightfoot (1891).",
+        topics: ["Baptism", "Eucharist", "Fasting", "Prayer", "Church"],
+      },
+    ],
+  },
+
   {
     slug: "matrona-of-constantinople",
     iconUrl: "/saints/icons/matrona-of-constantinople.jpg",
