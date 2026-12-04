@@ -20,9 +20,9 @@ import {
   riderAt,
 } from "@/components/history/journeyAir";
 import { HOUSE } from "@/lib/councils/atlas";
-import { ARROWS, ART_HOLDS, MOVES, artHolds, boardTurn, lengthOf, piecesAt, wayTo, within } from "@/lib/history/board";
+import { ARROWS, ART_HOLDS, MOVES, artHolds, boardTurn, lengthOf, pieceHeight, piecesAt, wayTo, within, type PieceKind } from "@/lib/history/board";
 import { eventJourney, type JourneyData } from "@/lib/history/journey";
-import type { Pt } from "@/lib/history/journeyCamera";
+import { leaned, leanedViewFor, stageAreas, tiltFor, toScreen, viewFor, type Pt, type Stage } from "@/lib/history/journeyCamera";
 import { loadEventBody } from "@/lib/history/load";
 import { isGoldTone, oklchOf, type Rgb } from "@/lib/ui/goldTone";
 
@@ -119,6 +119,238 @@ describe("the pieces stand where the histories put them", () => {
     }
     // The apps' export sets the folder aside (scripts/native-build.mjs).
     expect(read("scripts/native-build.mjs")).toContain('["public", "history", "media"]');
+  });
+});
+
+// His word, 2026-12-04: "also try and make it a 1:1 with its actual history and
+// area". The towers at their gates' own points in Wikidata (CC0); the camp, the
+// army and the guns where Edwin Pears, The Destruction of the Greek Empire
+// (1903), chapter XI and Appendix I, puts them; each place named in the file's
+// `where`, which the page never reads. Read in degrees from the files, with the
+// walls' own line (data/maps/constantinople-walls.json), in metres.
+type LL = [lat: number, lon: number];
+type RawBoard = {
+  pieces: { kind: string; at?: LL[]; where?: string[] }[];
+  steps: Record<string, { arrows?: { path: LL[] }[]; fire?: { kind: string; at: LL }[] }>;
+};
+const RAW = (JSON.parse(read("data/history/journeys/fall-of-constantinople.json")) as { board: RawBoard }).board;
+const WALLS = JSON.parse(read("data/maps/constantinople-walls.json")) as { line: { lat: number; lon: number }[]; toShore: { lat: number; lon: number } };
+
+/** Metres east and north about the city: flat at its size, to well under a metre. */
+const EAST = 111320 * Math.cos((41.015 * Math.PI) / 180);
+const NORTH = 110574;
+const inMetres = ([lat, lon]: LL): Pt => ({ x: lon * EAST, y: lat * NORTH });
+const WALL_LINE = [...WALLS.line, WALLS.toShore].map((p) => inMetres([p.lat, p.lon]));
+
+/** How far a place stands from the land walls, in metres, and the latitude of the walls' point nearest it. */
+function fromWalls(at: LL): { m: number; lat: number } {
+  const p = inMetres(at);
+  let best = { m: Infinity, lat: 0 };
+  for (let i = 1; i < WALL_LINE.length; i += 1) {
+    const a = WALL_LINE[i - 1];
+    const b = WALL_LINE[i];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const m = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    if (m < best.m) best = { m, lat: (a.y + t * dy) / NORTH };
+  }
+  return best;
+}
+
+/** A kind's places, with what each is. */
+const placed = (kind: string) => RAW.pieces.filter((p) => p.kind === kind).flatMap((p) => (p.at ?? []).map((at, i) => ({ at, where: p.where?.[i] ?? "" })));
+
+/** The gates the towers stand at, south to north, each at its own point in Wikidata (read 2026-12-04). */
+const GATES: { name: string; q: string; at: LL }[] = [
+  { name: "Marble Tower", q: "Q116046933", at: [40.988628, 28.920822] },
+  { name: "Golden Gate", q: "Q592270", at: [40.9928, 28.9225] },
+  { name: "Gate of Xylokerkos", q: "Q135429343", at: [40.999889, 28.920565] },
+  { name: "Third Military Gate", q: "Q135035334", at: [41.007969, 28.922209] },
+  { name: "Gate of Rhegium", q: "Q135429342", at: [41.014137, 28.921885] },
+  { name: "Top Capou", q: "Q134728643", at: [41.021606, 28.926355] },
+  { name: "Pempton", q: "Q134728644", at: [41.026878, 28.931862] },
+  { name: "Adrianople Gate", q: "Q135479137", at: [41.030178, 28.935419] },
+  { name: "Palace of the Porphyrogenitus", q: "Q1472490", at: [41.033889, 28.940278] },
+];
+const latOf = (name: string) => GATES.find((g) => g.name === name)!.at[0];
+
+describe("one to one with the city's ground and its histories", () => {
+  it("stands each tower at its own gate's point in Wikidata, south to north, named, and on the walls", async () => {
+    const towers = placed("tower");
+    expect(towers.map((t) => t.at)).toEqual(GATES.map((g) => g.at));
+    towers.forEach((t, i) => {
+      expect(t.where, GATES[i].name).toContain(GATES[i].q);
+      // A gate is in the walls' own line (their towers in Wikidata), a few metres off it at most.
+      expect(fromWalls(t.at).m, GATES[i].name).toBeLessThan(25);
+    });
+    // On the board, each stood on the walls' line where it is nearest, in the same order.
+    const j = await journey();
+    const ys = j.board!.pieces.filter((p) => p.kind === "tower").map((p) => p.at.y);
+    expect(ys).toHaveLength(GATES.length);
+    for (let i = 1; i < ys.length; i += 1) expect(ys[i], GATES[i].name).toBeLessThan(ys[i - 1]);
+  });
+
+  it("names what every place on the board is", () => {
+    for (const p of RAW.pieces) {
+      expect(p.where?.length ?? 0, p.kind).toBe(p.at?.length ?? 0);
+      for (const w of p.where ?? []) expect(w.trim().length, p.kind).toBeGreaterThan(10);
+    }
+  });
+
+  it("sets the guns at the three places Critobulus names, each due west of the wall it strikes, with its aim and its fire on that line", () => {
+    const guns = placed("gun");
+    const day = RAW.steps["5"];
+    const burns = (day.fire ?? []).filter((f) => f.kind === "burn").map((f) => f.at);
+    const flashes = (day.fire ?? []).filter((f) => f.kind === "gun").map((f) => f.at);
+    expect(guns).toHaveLength(3);
+    const struck = guns
+      .map((g) => {
+        const burn = burns.find((b) => b[0] === g.at[0]);
+        expect(burn, `${g.where}: its fire on the wall due east of it`).toBeDefined();
+        expect(fromWalls(burn!).m, g.where).toBeLessThan(5);
+        const run = (burn![1] - g.at[1]) * EAST;
+        expect(run, g.where).toBeGreaterThan(150);
+        expect(run, g.where).toBeLessThan(450);
+        expect(flashes, g.where).toContainEqual(g.at);
+        const aim = (day.arrows ?? []).find((a) => a.path.every((p) => p[0] === g.at[0]));
+        expect(aim, `${g.where}: its arrow on the same line`).toBeDefined();
+        const short = (burn![1] - aim!.path.at(-1)![1]) * EAST;
+        expect(short, g.where).toBeGreaterThan(20);
+        expect(short, g.where).toBeLessThan(120);
+        return burn![0];
+      })
+      .sort((a, b) => a - b);
+    // Pears, chapter XI: near the Third Military Gate; at the Pempton, in the valley of the Lycus; between Tekfour Serai and the Adrianople Gate.
+    expect(Math.abs(struck[0] - latOf("Third Military Gate")) * NORTH).toBeLessThan(60);
+    expect(Math.abs(struck[1] - latOf("Pempton")) * NORTH).toBeLessThan(60);
+    expect(struck[2]).toBeGreaterThan(latOf("Adrianople Gate"));
+    expect(struck[2]).toBeLessThan(latOf("Palace of the Porphyrogenitus"));
+  });
+
+  it("pitches the Sultan's tent opposite the Adrianople Gate and the Pempton, further out than his guns and his army", () => {
+    const [tent] = placed("pavilion");
+    const near = fromWalls(tent.at);
+    expect(near.lat).toBeGreaterThan(latOf("Pempton"));
+    expect(near.lat).toBeLessThan(latOf("Adrianople Gate"));
+    // A quarter of a mile out in Pears, about 400 metres; further on the board, whose pieces are larger than life.
+    expect(near.m).toBeGreaterThan(400);
+    expect(near.m).toBeLessThan(650);
+    for (const p of [...placed("gun"), ...placed("ranks")]) expect(fromWalls(p.at).m, p.where).toBeLessThan(near.m);
+  });
+
+  it("stands each division before its own stretch of the walls, and each camp behind its own", () => {
+    // Pears, chapter XI: Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara; the Sultan's
+    // guard and the Janissaries before the Mesoteichion (in Appendix I, to the Palace of the Porphyrogenitus);
+    // Caraja's European division from the Adrianople Gate to the Woodgate, on the Golden Horn.
+    const stretch = (where: string): [number, number] => {
+      if (where.includes("Asiatic division")) return [latOf("Marble Tower"), latOf("Top Capou")];
+      if (where.includes("European division")) return [latOf("Adrianople Gate"), Infinity];
+      if (where.includes("Janissaries")) return [latOf("Top Capou"), latOf("Palace of the Porphyrogenitus")];
+      throw new Error(`no division in: ${where}`);
+    };
+    // A rank faces and marches east, so it stands before the walls due east of it (and the first test holds that the walls reach there).
+    const ranks = placed("ranks");
+    expect(ranks.length).toBeGreaterThanOrEqual(5);
+    for (const r of ranks) {
+      const [south, north] = stretch(r.where);
+      expect(r.at[0], r.where).toBeGreaterThan(south);
+      expect(r.at[0], r.where).toBeLessThan(north);
+    }
+    // A camp stands back from the stretch nearest it, further out than any rank.
+    const furthest = Math.max(...ranks.map((r) => fromWalls(r.at).m));
+    for (const t of placed("tent")) {
+      const near = fromWalls(t.at);
+      const [south, north] = stretch(t.where);
+      expect(near.lat, t.where).toBeGreaterThan(south);
+      expect(near.lat, t.where).toBeLessThan(north);
+      expect(near.m, t.where).toBeGreaterThan(furthest);
+    }
+    // The Janissaries' tents about the Sultan's.
+    const sultan = inMetres(placed("pavilion")[0].at);
+    for (const t of placed("tent").filter((t) => t.where.includes("Janissaries"))) {
+      const p = inMetres(t.at);
+      expect(Math.hypot(p.x - sultan.x, p.y - sultan.y), t.where).toBeLessThan(800);
+    }
+  });
+});
+
+describe("the board reads clearly at every size", () => {
+  // Each size's stage and the room its step card takes, as the website shows them (measured 2026-12-04:
+  // a 390 by 844 phone's stage is 793 tall, and a 1280 by 720 window's is 614), and with the card 20 taller.
+  const SIZES: { stage: Stage; card: number }[] = [
+    { stage: { w: 390, h: 793 }, card: 104 },
+    { stage: { w: 360, h: 689 }, card: 126 },
+    { stage: { w: 412, h: 864 }, card: 104 },
+    { stage: { w: 1280, h: 614 }, card: 159 },
+    { stage: { w: 1440, h: 794 }, card: 159 },
+  ];
+  const sprites = pieceFiles.pieces as Record<string, { w: number; h: number; foot: number[] }>;
+
+  it("never stands one piece on another, nor draws an arrow under one it is not aimed at, on 5 to 7 April and 12 April, tilted or flat, nor on the whole city", async () => {
+    const j = await journey();
+    const board = j.board!;
+    const step = (date: string) => j.steps.findIndex((s) => s.date === date);
+    const fall = step("12 April 1453");
+    // The whole city as every reader sees it, flat. With the tilt it is drawn with 28 and 29 May's own board (docs/plans/v2.0/history-journey.md).
+    const views: [number, boolean][] = [
+      [step("5–7 April 1453"), true],
+      [step("5–7 April 1453"), false],
+      [fall, true],
+      [fall, false],
+      [step("28 May 1453"), false],
+    ];
+    const near = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+    const towers = board.pieces.filter((p) => p.kind === "tower");
+    const burns = board.steps[fall].fire.filter((f) => f.kind === "burn").map((f) => f.at);
+    const nearest = <T extends { at: Pt }>(list: T[], p: Pt) => list.reduce((a, b) => (near(b.at, p) < near(a.at, p) ? b : a));
+    // A gun may come right up to the tower of the wall it strikes; its aim may end under that tower.
+    const strikes = new Map(board.pieces.filter((p) => p.kind === "gun").map((g) => [g.id, nearest(towers, nearest(burns.map((at) => ({ at })), g.at).at).id]));
+    const bad: string[] = [];
+    for (const { stage, card } of SIZES) {
+      const wide = stage.w >= 1024;
+      for (const room of [card, card + 20]) {
+        const area = stageAreas(stage, wide, room).board;
+        for (const [n, lean] of views) {
+          const view = lean ? leanedViewFor(j.steps[n].frame, stage, area, j.size) : viewFor(j.steps[n].frame, stage, area, j.size);
+          const deg = lean ? tiltFor(stage, view, j.size) : 0;
+          const zoom = stage.w / view.w;
+          const seen = (p: Pt) => leaned(stage, deg, toScreen(stage, view, p));
+          const boxes = piecesAt(board, n, 1, true).map((q) => {
+            const s = seen(q.at);
+            const sprite = sprites[q.piece.kind];
+            const h = pieceHeight(q.piece.kind as PieceKind, zoom, s.k, stage.w, stage.h);
+            const w = (h * sprite.w) / sprite.h;
+            return { id: q.piece.id, kind: q.piece.kind, x0: s.x - sprite.foot[0] * w, x1: s.x + (1 - sprite.foot[0]) * w, y0: s.y - sprite.foot[1] * h, y1: s.y + (1 - sprite.foot[1]) * h };
+          });
+          const where = `${stage.w} by ${stage.h}, card ${room}, ${j.steps[n].date}${lean ? ", tilted" : ""}`;
+          for (let a = 0; a < boxes.length; a += 1) {
+            for (let b = a + 1; b < boxes.length; b += 1) {
+              const [A, B] = [boxes[a], boxes[b]];
+              if (A.kind === "tower" && B.kind === "tower") continue;
+              const ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0);
+              const oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+              const aimed = strikes.get(A.id) === B.id || strikes.get(B.id) === A.id;
+              if (ox > (aimed ? 3 : 1) && oy > 1) bad.push(`${where}: ${A.id} on ${B.id}, ${Math.round(ox)} by ${Math.round(oy)}`);
+            }
+          }
+          board.steps[n].arrows.forEach((arrow, i) => {
+            const pts = arrow.path.map(seen);
+            const end = arrow.path.at(-1)!;
+            const gun = n === fall ? board.pieces.filter((p) => p.kind === "gun").reduce((g, h) => (Math.abs(h.at.y - end.y) < Math.abs(g.at.y - end.y) ? h : g)) : undefined;
+            const own = new Set(gun ? [gun.id, strikes.get(gun.id)] : []);
+            for (let t = 0; t <= 60; t += 1) {
+              const f = (t / 60) * (pts.length - 1);
+              const k = Math.min(pts.length - 2, Math.floor(f));
+              const x = pts[k].x + (pts[k + 1].x - pts[k].x) * (f - k);
+              const y = pts[k].y + (pts[k + 1].y - pts[k].y) * (f - k);
+              for (const b of boxes) if (!own.has(b.id) && x > b.x0 + 1 && x < b.x1 - 1 && y > b.y0 + 1 && y < b.y1 - 1) bad.push(`${where}: arrow ${i} under ${b.id}`);
+            }
+          });
+        }
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
   });
 });
 

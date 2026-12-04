@@ -51,10 +51,16 @@ type BoardFile = {
     kind: PieceKind;
     from: number;
     until?: number;
-    /** Where each of them stands; or `count` of them spread along a line place. */
+    /**
+     * Where each of them stands; or `count` of them spread along a line place;
+     * or, with `along` and `at`, each stood on that line where it is nearest
+     * (a gate's own point, on the walls as they are drawn).
+     */
     at?: LatLon[];
     along?: string;
     count?: number;
+    /** What each place in `at` is, and its source, for the repository and its tests; never read for the page. */
+    where?: string[];
     /** They came onto their places in this step, from this far off (degrees of latitude and longitude). */
     came?: { step: number; by: LatLon };
   }[];
@@ -126,6 +132,26 @@ function spread(line: readonly Pt[], n: number): Pt[] {
   return at;
 }
 
+/** The point of a line nearest to `p`. */
+function onLine(line: readonly Pt[], p: Pt): Pt {
+  let best = line[0];
+  let least = Infinity;
+  for (let i = 1; i < line.length; i += 1) {
+    const a = line[i - 1];
+    const b = line[i];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const q = { x: a.x + t * dx, y: a.y + t * dy };
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    if (d < least) {
+      least = d;
+      best = q;
+    }
+  }
+  return best;
+}
+
 /** Where a step's air rises: along a line at even steps (smoke over the walls), or at a point. */
 function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air"] {
   if (!place) return undefined;
@@ -193,7 +219,7 @@ function boardOf(file: BoardFile, count: number, local: (lat: number, lon: numbe
   const pieces: BoardPiece[] = [];
   for (const p of file.pieces) {
     const line = p.along ? places.find((q) => q.id === p.along)?.line : undefined;
-    const spots = line && p.count ? spread(line, p.count) : (p.at ?? []).map(pt);
+    const spots = line && p.count ? spread(line, p.count) : (p.at ?? []).map((ll) => (line ? onLine(line, pt(ll)) : pt(ll)));
     // Where they came from: as far off as `by` says, which at the city's size is the same shift everywhere on its ground.
     const shift = p.came ? { x: local(41 + p.came.by[0], 29 + p.came.by[1]).x - local(41, 29).x, y: local(41 + p.came.by[0], 29 + p.came.by[1]).y - local(41, 29).y } : null;
     for (const at of spots) {

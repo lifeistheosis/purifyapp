@@ -175,3 +175,37 @@ What making it changed:
 6. **No amber in the candlelight.** The candles' pool of 28 May was amber by the house's measure (a hue of 72); it is now a deeper ember (a hue of 46, and no lighter than a tenth). The house's test (noGold.test.ts) reads colours written as hex or rgb(), not as arrays of numbers, which is how this canvas writes them, so the journey's own test (journeyBoard.test.ts) measures its colours and the pieces' pixels with lib/ui/goldTone.ts.
 
 Checks: checkMock on the board at a phone (12 April, the first step, 29 May) and a computer (12 April), all fifteen rules passed on every palette; `npm run typecheck` clean; eslint clean on the journey's files; the history tests, 338 of 338; the whole unit suite, 16,383 passed and 7 skipped, in 1,364 files.
+
+### His word on the board's truth, 2026-12-04
+
+> also try and make it a 1:1 with its actual history and area
+
+Taken as: every piece stands where the sources and the ground put it, and where a board game's size cannot be life size, the order from the walls and the places along them stay true. The pieces are in data/history/journeys/fall-of-constantinople.json; each place carries what it is and its source (`where`), for the file and its tests, never for the page.
+
+| Piece | Where it stands now | Source |
+|---|---|---|
+| The city's nine towers | each at its own gate: the Marble Tower, the Golden Gate, Xylokerkos, the Third Military Gate (the Triton), Rhegium, Top Capou, the Pempton, the Adrianople Gate and the Palace of the Porphyrogenitus, stood on the walls' line where it is nearest | Wikidata (CC0), read 2026-12-04; the walls' line is the walls' own towers in Wikidata (data/maps/constantinople-walls.json) |
+| The three batteries | where Critobulus has the Sultan say he opened three ways into the city, which Pears calls a safe guide: near the Third Military Gate; at the Pempton, in the valley of the Lycus, with the largest gun; between Tekfour Serai and the Adrianople Gate. Each gun stands due west of the wall it strikes, as its picture faces, with its arrow and its fire on that line | Pears, chapter XI, and page 308 (where the breaches were) |
+| The Sultan's tent | on its knoll opposite the Adrianople Gate and the Pempton, which Pears takes to be the Gate of St Romanus of the siege | Pears, chapter XI and Appendix I |
+| The Janissaries' tents | about the Sultan's, in the same valley | Pears, chapter XI |
+| The army | Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara (three ranks); the Sultan's guard and the Janissaries before the Mesoteichion; Caraja Pasha's European division before Blachernae, from the Adrianople Gate to the Golden Horn | Pears, chapter XI |
+| The camps | each behind its own division | Pears, chapter XI |
+
+What stays approximate, and why:
+1. **Distance from the walls.** The pieces are larger than life (a tower stands taller than a tower), so each stands further out than it truly stood, in the true order: the guns (on the very edge of the foss in Pears) and the ranks (behind their palisade near it) about 200 to 400 metres out on the board; the Sultan's tent about 510 (a quarter of a mile in Pears, about 400); the camps 700 to 1,070.
+2. **Which gate was St Romanus.** Pears reads the Gate of St Romanus of the siege as the Pempton, in the valley of the Lycus; others read it as Top Capou. The board follows Pears, its source, and a tower stands at each gate.
+3. **The shore** is the shore of NASA's survey of 2000, not of 1453.
+4. **Left for their own steps:** Zagan Pasha's army at Pera and Baltoglu's fleet come with the board of 20 and 22 April.
+
+What making it changed:
+1. **A piece can stand at a point on a line** (lib/history/journey.ts): a group gives each place with `at` and the line with `along`, and each is stood on the line where it is nearest. The towers no longer stand at even steps.
+2. **12 April nearer still:** the frame is the north half of the walls, from the Pege to Blachernae, where the three batteries are.
+3. **The European division moved south,** before the walls of Blachernae: it had stood north of where the walls reach the Golden Horn, which the board's own test caught.
+4. **Pieces on a laptop:** on a 1280 by 720 window (a stage 614 tall) the pieces were drawn too large, and the palace battery's gun stood on the Adrianople Gate's tower. A piece is now never taller than 6 in 100 of the stage's height, as well as its share of the width (lib/history/board.ts). Phones are unchanged.
+5. **The walls' name moved** from Top Capou, where the Top Capou tower and the white line of the walls now stand behind it (3.7 to 1, under the 4.5 the house holds), to the straight stretch between the Pege and the Rhegium, where the walls run due north and nothing stands behind it.
+
+Known, for the board of 28 and 29 May: the whole city with the tilt (Plus) is the far zoom, where each piece is drawn at its full board size, and there the palace battery's gun stands into the Adrianople Gate's tower (4 px on a phone, 9 on a large computer). The flat whole city, which every reader sees, is clear. That view gets its own board with 28 and 29 May.
+
+The stills, on the website at a phone's size (390 by 844, at 2x), Plus on: docs/plans/v2.0/history-journey/board-12-april-real.jpg (12 April, the guns firing, each arrow reaching its wall) and board-5-april-real.jpg (5 to 7 April, the army taking its places).
+
+Checks: journeyBoard.test.ts now holds each tower to its gate's point, the guns to Critobulus' three places, the tent and each division and camp to its stretch, and no piece on another and no arrow under one on 5 to 7 April and 12 April, at three phones and two computers, tilted and flat; that last test fails on the old piece size (four faults at 1280 by 614). checkMock, all fifteen rules on every palette, at a phone (12 April, the first step, 5 to 7 April, 28 and 29 May) and a computer (12 April, 5 to 7 April, 28 May). `npm run typecheck` clean; eslint clean on the journey's files; the history tests, 344 of 344; the whole unit suite, 16,389 passed and 7 skipped.

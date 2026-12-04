@@ -482,7 +482,7 @@ export function airScene(canvas: HTMLCanvasElement, seed = 1453): AirScene | nul
             const here = along(ride.path, at.f);
             const q = look.at(here.at);
             const ahead = look.at(along(ride.path, Math.min(1, at.f + 0.02)).at);
-            const tall = pieceHeight("horseman", look.zoom, q.k, look.w);
+            const tall = pieceHeight("horseman", look.zoom, q.k, look.w, look.h);
             const wide = tall * (HORSE.w / HORSE.h);
             // Beside the line, by turns to one side and the other, across the way it runs.
             const heading = Math.atan2(ahead.y - q.y, ahead.x - q.x);
@@ -535,7 +535,7 @@ export function airScene(canvas: HTMLCanvasElement, seed = 1453): AirScene | nul
         // The fires on the walls: a few tongues of flame, each swaying a little and flickering about its own brightness.
         burns.forEach((b, i) => {
           const q = look.at(b);
-          const tower = pieceHeight("tower", look.zoom, q.k, look.w);
+          const tower = pieceHeight("tower", look.zoom, q.k, look.w, look.h);
           for (let k = 0; k < FIRE.tongues; k += 1) {
             const s = i * 7.1 + k * 2.3;
             const tall = FIRE.tall * tower * (0.62 + 0.38 * ((k * 0.37) % 1)) * flickerAt(now, s);
@@ -559,7 +559,7 @@ export function airScene(canvas: HTMLCanvasElement, seed = 1453): AirScene | nul
           const age = now - e.born;
           const u = age / e.life;
           const q = look.at(e.from);
-          const tower = pieceHeight("tower", look.zoom, q.k, look.w);
+          const tower = pieceHeight("tower", look.zoom, q.k, look.w, look.h);
           const x = q.x + (e.dx + Math.sin(age * 2.2 + e.sway) * 0.12) * tower + PUFF.wind.x * age * side * 2;
           const y = q.y - FIRE.emberRise * tower * u;
           const dot = Math.max(0.8, e.size * (1 - u * 0.5));
@@ -574,7 +574,7 @@ export function airScene(canvas: HTMLCanvasElement, seed = 1453): AirScene | nul
           if (strength <= 0) continue;
           // The gun stands where its piece does; the flash is at its mouth.
           const q = look.at(s.at);
-          const gun = pieceHeight("gun", look.zoom, q.k, look.w);
+          const gun = pieceHeight("gun", look.zoom, q.k, look.w, look.h);
           const x = q.x + MOUTH.x * GUN_SHAPE * gun;
           const y = q.y + MOUTH.y * gun;
           // A short blast out of the mouth, the way the gun points (east, at the walls), its white heat at the mouth.

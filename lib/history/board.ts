@@ -165,8 +165,11 @@ export function wayTo(path: readonly Pt[], f: number): Pt[] {
 /**
  * How tall a piece stands on the board, in CSS px: its height in the ground's
  * units at the board's zoom, held between a least that still reads and a most
- * that never crowds the screen. A board game's scale, not the true one: a tower
- * stands taller than a tower would.
+ * that never crowds the screen. The most is a share of the stage's width, and
+ * of its height on a short, wide window: on a laptop's 1280 by 720 the pieces
+ * of 12 April, each at its true place, stand clear of each other only so
+ * (lib/history/__tests__/journeyBoard.test.ts). A board game's scale, not the
+ * true one: a tower stands taller than a tower would.
  */
 export const PIECE_HEIGHT: Record<PieceKind | "horseman", number> = {
   tower: 0.072,
@@ -177,7 +180,7 @@ export const PIECE_HEIGHT: Record<PieceKind | "horseman", number> = {
   horseman: 0.06,
 };
 
-export function pieceHeight(kind: PieceKind | "horseman", zoom: number, k: number, stageW: number): number {
-  const most = 30 + 0.012 * stageW;
+export function pieceHeight(kind: PieceKind | "horseman", zoom: number, k: number, stageW: number, stageH: number): number {
+  const most = Math.min(30 + 0.012 * stageW, 0.06 * stageH);
   return Math.max(9, Math.min(most, PIECE_HEIGHT[kind] * zoom)) * k;
 }

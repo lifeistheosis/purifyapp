@@ -1,5 +1,5 @@
 {
- "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else. The board (board): the pieces that stand on it from the step they come (the land walls' towers, the Sultan's camp, his army and his guns), and what each step adds while it is read: the arrows of what moves, fire at the guns and on the walls they strike, the horsemen at the gallop (lib/history/board.ts). Where the camp, the army and the guns stood is Edwin Pears, The Destruction of the Greek Empire (1903, public domain), chapter XI (the disposition of Mahomet's forces and cannon) and its note on the Gate of St Romanus: Caraja's European division from the Woodgate to the Adrianople (Charisian) Gate, Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara, the Sultan and his Janissaries before the Mesoteichion between them, and his tent and his largest gun opposite the Gate of St Romanus (after Phrantzes).",
+ "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else. The board (board): the pieces that stand on it from the step they come (the land walls' towers, the Sultan's camp, his army and his guns), and what each step adds while it is read: the arrows of what moves, fire at the guns and on the walls they strike, the horsemen at the gallop (lib/history/board.ts). The towers stand at the gates themselves, each at its own point in Wikidata (CC0, read 2026-12-04), stood on the walls' line where it is nearest; each piece group's where names each place and its source, for this repository and its tests (lib/history/__tests__/journeyBoard.test.ts), never for the page. Where the camp, the army and the guns stood is Edwin Pears, The Destruction of the Greek Empire (1903, public domain), chapter XI (the disposition of Mahomet's forces and cannon) and Appendix I (the Gate of St Romanus): Caraja's European division from the Woodgate to the Adrianople (Charisian) Gate, Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara, the Sultan's guard and the Janissaries before the Mesoteichion between them; the Sultan's tent on a small knoll opposite the Adrianople Gate and the Gate of St Romanus, which Pears takes to be the Pempton in the valley of the Lycus rather than Top Capou; and the guns at the three places Critobulus says they opened, which Pears calls a safe guide to them: between the Palace of the Porphyrogenitus and the Adrianople Gate, at the Pempton, and near the Third Military Gate. Each gun stands due west of the wall it strikes, as its picture faces, and its arrow and its fire are on that line. The pieces are a board game's size, larger than life, so each stands at its true place along the walls but further out than the true distance, in the true order from them: the guns, which Pears has planted on the very edge of the foss, and the ranks behind the palisade near it, about 200 to 400 metres out; the Sultan's tent, a quarter of a mile out in Pears, about 510; the camp about it and behind it, about 700 to 1,070. Each rank stands before its own division's stretch, and Caraja's before the walls of Blachernae, south of where they reach the Golden Horn. The shore is the shore of the SRTM survey (2000), not of 1453.",
  "slug": "fall-of-constantinople",
  "ground": "constantinople",
  "title": "Constantinople",
@@ -43,7 +43,7 @@
    "lon": 29.0439,
    "frame": {
     "west": 28.962,
-    "south": 41.0,
+    "south": 41,
     "east": 29.08,
     "north": 41.096
    }
@@ -51,8 +51,8 @@
   "land-walls": {
    "name": "Land walls",
    "kind": "line",
-   "lat": 41.0217,
-   "lon": 28.9263,
+   "lat": 41.0105,
+   "lon": 28.92242,
    "side": "right"
   }
  },
@@ -110,10 +110,10 @@
     "at": "land-walls"
    },
    "frame": {
-    "west": 28.9075,
-    "south": 41.0005,
-    "east": 28.9395,
-    "north": 41.0335
+    "west": 28.9118,
+    "south": 41.0055,
+    "east": 28.9418,
+    "north": 41.0395
    }
   },
   {
@@ -170,78 +170,111 @@
   "pieces": [
    {
     "kind": "tower",
+    "from": 0,
     "along": "land-walls",
-    "count": 11,
-    "from": 0
+    "at": [
+     [
+      40.988628,
+      28.920822
+     ],
+     [
+      40.9928,
+      28.9225
+     ],
+     [
+      40.999889,
+      28.920565
+     ],
+     [
+      41.007969,
+      28.922209
+     ],
+     [
+      41.014137,
+      28.921885
+     ],
+     [
+      41.021606,
+      28.926355
+     ],
+     [
+      41.026878,
+      28.931862
+     ],
+     [
+      41.030178,
+      28.935419
+     ],
+     [
+      41.033889,
+      28.940278
+     ]
+    ],
+    "where": [
+     "the Marble Tower, where the land walls meet the Sea of Marmara (Wikidata Q116046933)",
+     "the Golden Gate (Q592270)",
+     "the Gate of Xylokerkos, Belgrat Kapisi (Q135429343)",
+     "the Third Military Gate, the Triton, beside the Gate of the Pege (Q135035334)",
+     "the Gate of Rhegium, Mevlevihane Kapisi (Q135429342)",
+     "Top Capou, the Civil Gate of St Romanus (Q134728643)",
+     "the Pempton, the Fifth Military Gate, Sulukule Kapisi, which Pears takes to be the Gate of St Romanus of the siege (Q134728644)",
+     "the Charisian or Adrianople Gate, Edirne Kapisi (Q135479137)",
+     "the Palace of the Porphyrogenitus, Tekfur Sarayi (Q1472490)"
+    ]
    },
    {
     "kind": "pavilion",
+    "from": 4,
     "at": [
      [
-      41.0158,
-      28.905
+      41.03029,
+      28.92759
      ]
     ],
-    "from": 4
+    "where": [
+     "the Sultan's lofty tent of red and gold, on a small knoll opposite the Adrianople Gate and the Gate of St Romanus, a quarter of a mile from the walls in Pears (chapter XI and Appendix I, after Chalcondylas and Critobulus)"
+    ]
    },
    {
     "kind": "tent",
+    "from": 4,
     "at": [
      [
-      41.0192,
-      28.9032
+      41.02961,
+      28.92312
      ],
      [
-      41.0128,
-      28.9028
+      41.02769,
+      28.91989
      ],
      [
-      41.0172,
-      28.8985
+      41.03457,
+      28.92374
      ],
      [
-      41.0215,
-      28.9078
+      41.01499,
+      28.91255
      ],
      [
-      41.0105,
-      28.908
+      41.00332,
+      28.9115
      ],
      [
-      41.0242,
-      28.9012
-     ],
-     [
-      41.0086,
-      28.9016
+      41.03999,
+      28.93257
      ]
     ],
-    "from": 4
+    "where": [
+     "the tents of the Janissaries about the Sultan's, in the valley of the Lycus",
+     "the tents of the Janissaries about the Sultan's, before Top Capou",
+     "the tents of the Janissaries about the Sultan's, behind it",
+     "the camp of the Asiatic division, behind its line before the Gate of Rhegium",
+     "the camp of the Asiatic division, behind its line before the Gate of Xylokerkos",
+     "the camp of the European division, behind its line before Blachernae"
+    ]
    },
    {
     "kind": "ranks",
-    "at": [
-     [
-      41.0172,
-      28.9112
-     ],
-     [
-      41.004,
-      28.9122
-     ],
-     [
-      41.029,
-      28.9205
-     ],
-     [
-      40.9962,
-      28.913
-     ],
-     [
-      41.0232,
-      28.915
-     ]
-    ],
     "from": 4,
     "came": {
      "step": 4,
@@ -249,37 +282,59 @@
       0,
       -0.022
      ]
-    }
+    },
+    "at": [
+     [
+      40.99341,
+      28.91812
+     ],
+     [
+      41.00405,
+      28.91759
+     ],
+     [
+      41.01551,
+      28.91749
+     ],
+     [
+      41.023,
+      28.92195
+     ],
+     [
+      41.0396,
+      28.93891
+     ]
+    ],
+    "where": [
+     "Isaac Pasha's Asiatic division, from Top Capou to the Sea of Marmara: before the Golden Gate",
+     "Isaac Pasha's Asiatic division: before the walls between the Gate of Xylokerkos and the Gate of the Pege",
+     "Isaac Pasha's Asiatic division: before the Gate of Rhegium",
+     "the Sultan's guard with the Janissaries, before the Mesoteichion, from Top Capou to the Adrianople Gate",
+     "Caraja Pasha's European division, from the Adrianople Gate to the Woodgate: before Blachernae"
+    ]
    },
    {
     "kind": "gun",
+    "from": 5,
     "at": [
      [
-      41.0163,
-      28.9166
+      41.00797,
+      28.91789
      ],
      [
-      41.0218,
-      28.9208
+      41.0267,
+      28.92752
      ],
      [
-      41.0283,
-      28.9278
-     ],
-     [
-      41.0062,
-      28.916
-     ],
-     [
-      40.9938,
-      28.917
-     ],
-     [
-      41.0342,
-      28.9338
+      41.03365,
+      28.93573
      ]
     ],
-    "from": 5
+    "where": [
+     "Critobulus' third place, near the Third Military Gate between the Pege and the Rhegium (Barbaro's battery at the Pege)",
+     "Critobulus' second place, opposite the Pempton, the Gate of St Romanus in the valley of the Lycus, where the largest gun stood in front of the Sultan's tent",
+     "Critobulus' first place, between the Palace of the Porphyrogenitus and the Adrianople Gate (Barbaro's battery opposite the palace)"
+    ]
    }
   ],
   "steps": {
@@ -289,12 +344,12 @@
       "side": "sultan",
       "path": [
        [
-        41.0176,
-        28.8962
+        41.00185,
+        28.89709
        ],
        [
-        41.0173,
-        28.907
+        41.00185,
+        28.91459
        ]
       ]
      },
@@ -302,12 +357,12 @@
       "side": "sultan",
       "path": [
        [
-        41.001,
-        28.8962
+        41.0219,
+        28.90145
        ],
        [
-        41.0038,
-        28.9082
+        41.0219,
+        28.91895
        ]
       ]
      },
@@ -315,12 +370,12 @@
       "side": "sultan",
       "path": [
        [
-        41.0336,
-        28.8985
+        41.0385,
+        28.91841
        ],
        [
-        41.0296,
-        28.916
+        41.0385,
+        28.93591
        ]
       ]
      }
@@ -329,12 +384,12 @@
      {
       "path": [
        [
-        41.0146,
-        28.8952
+        41.0105,
+        28.8975
        ],
        [
-        41.015,
-        28.91
+        41.0105,
+        28.9105
        ]
       ],
       "riders": 3
@@ -342,12 +397,12 @@
      {
       "path": [
        [
-        41.0262,
-        28.8972
+        41.0365,
+        28.905
        ],
        [
-        41.0268,
-        28.912
+        41.0365,
+        28.919
        ]
       ],
       "riders": 2
@@ -360,12 +415,12 @@
       "side": "sultan",
       "path": [
        [
-        41.0112,
-        28.9115
+        41.00797,
+        28.91146
        ],
        [
-        41.0112,
-        28.9205
+        41.00797,
+        28.92146
        ]
       ]
      },
@@ -373,12 +428,12 @@
       "side": "sultan",
       "path": [
        [
-        41.0192,
-        28.9138
+        41.0267,
+        28.92086
        ],
        [
-        41.0192,
-        28.9228
+        41.0267,
+        28.93086
        ]
       ]
      },
@@ -386,12 +441,12 @@
       "side": "sultan",
       "path": [
        [
-        41.0252,
-        28.9192
+        41.03365,
+        28.92937
        ],
        [
-        41.0252,
-        28.9282
+        41.03365,
+        28.93937
        ]
       ]
      }
@@ -400,71 +455,43 @@
      {
       "kind": "gun",
       "at": [
-       41.0163,
-       28.9166
+       41.00797,
+       28.91789
       ]
      },
      {
       "kind": "gun",
       "at": [
-       41.0218,
-       28.9208
+       41.0267,
+       28.92752
       ]
      },
      {
       "kind": "gun",
       "at": [
-       41.0283,
-       28.9278
-      ]
-     },
-     {
-      "kind": "gun",
-      "at": [
-       41.0062,
-       28.916
-      ]
-     },
-     {
-      "kind": "gun",
-      "at": [
-       40.9938,
-       28.917
-      ]
-     },
-     {
-      "kind": "gun",
-      "at": [
-       41.0342,
-       28.9338
+       41.03365,
+       28.93573
       ]
      },
      {
       "kind": "burn",
       "at": [
-       41.0163,
-       28.9222
+       41.00797,
+       28.92217
       ]
      },
      {
       "kind": "burn",
       "at": [
-       41.0221,
-       28.9263
+       41.0267,
+       28.93157
       ]
      },
      {
       "kind": "burn",
       "at": [
-       41.0285,
-       28.9334
-      ]
-     },
-     {
-      "kind": "burn",
-      "at": [
-       41.0061,
-       28.9216
+       41.03365,
+       28.94008
       ]
      }
     ],
@@ -473,11 +500,11 @@
       "path": [
        [
         41.0118,
-        28.8985
+        28.8995
        ],
        [
-        41.0126,
-        28.9128
+        41.0122,
+        28.9095
        ]
       ],
       "riders": 2
@@ -485,12 +512,12 @@
      {
       "path": [
        [
-        41.025,
-        28.9002
+        41.0248,
+        28.9045
        ],
        [
-        41.0256,
-        28.9146
+        41.0252,
+        28.9145
        ]
       ],
       "riders": 2

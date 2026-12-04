@@ -330,7 +330,7 @@ function JourneyStage({
         if (!el) continue;
         on.add(piece.id);
         const q = leaned(s, deg, toScreen(s, v, at));
-        const tall = pieceHeight(piece.kind, zoom, q.k, s.w);
+        const tall = pieceHeight(piece.kind, zoom, q.k, s.w, s.h);
         el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) scale(${(tall / BASE(piece.kind)).toFixed(4)})`;
         el.style.opacity = shows.toFixed(3);
         el.style.zIndex = String(Math.round(q.y));
@@ -339,7 +339,7 @@ function JourneyStage({
       for (const [id, el] of pieceEls.current) if (!on.has(id)) el.style.visibility = "hidden";
       // The step's arrows: drawn with the scroll ahead of what moves, and whole on a board that stands still.
       const f = alive ? within(u, ARROWS) : 1;
-      const width = Math.max(4, Math.min(8, 0.3 * pieceHeight("gun", zoom, 1, s.w)));
+      const width = Math.max(4, Math.min(8, 0.3 * pieceHeight("gun", zoom, 1, s.w, s.h)));
       for (const [key, path] of arrowEls.current) {
         const [si, ai] = key.split(":").map(Number);
         const arrow = board.steps[si]?.arrows[ai];
