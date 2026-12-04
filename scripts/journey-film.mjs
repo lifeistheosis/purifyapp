@@ -1,0 +1,289 @@
+// A film of an event's journey (History, Step by step) as a reader uses it on a phone: the page a
+// little above the journey, then a finger's flick to each step and a pause to read it, while the map
+// travels to the step's places and its picture arrives on the stage.
+//
+// His ask, 2026-12-04: "Send me an MP4 video of it being utilized and high quality." A screen recorder
+// keeps whatever frames the machine manages to draw in time, so a slow machine films a stutter the
+// page does not have. This one renders the film the way an animation is rendered: the page runs on a
+// clock this script moves (timers, animation frames, performance.now and Date.now, and every CSS
+// transition and animation, paused and set to its age), one sixtieth of a second per frame, and each
+// frame is taken only once the page has finished drawing it (React's commit, the scroll events, a
+// picture's decode). Every frame is exact, at any machine's speed.
+//
+//   node scripts/journey-film.mjs [--slug fall-of-constantinople] [--base https://purifyapp.net]
+//                                 [--out journey.mp4] [--seconds 9]
+//
+// The film: a phone of 390 by 844 at 3x (1170 by 2532 pixels, an iPhone's sharpness), dark, 60 frames a
+// second, H.264 (high, CRF 17, BT.709), silent, about 46 seconds for eleven steps. --seconds stops it
+// early, for a look at the first steps before the whole render. It needs ffmpeg and Playwright's
+// Chromium; a 46-second film takes about six minutes on four cores. It only reads the site, and its
+// tracking calls never leave the browser: a film of the live site is not a visit.
+//
+// First used for the 1453 pilot (docs/plans/v2.0/history-journey.md); the Plus look and each event
+// the journey reaches are filmed the same way.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+};
+const slug = arg("slug", "fall-of-constantinople");
+const base = arg("base", "https://purifyapp.net").replace(/\/$/, "");
+const out = arg("out", `journey-${slug}.mp4`);
+const limit = Number(arg("seconds", "0"));
+
+const FPS = 60;
+const DT = 1000 / FPS;
+const W = 390;
+const H = 844;
+const DPR = 3;
+
+// The film's script: a still start, then for each step a finger's flick (it follows the finger for a
+// moment, is let go and slows to a stop, as a phone's scroll does) and a pause to read.
+const HOLD_START = 1300;
+const FLICK = 1300;
+const HOLD = 2700;
+const HOLD_END = 3400;
+const FLICK_RISE = 0.06; // seconds: the finger taking up speed
+const FLICK_FALL = 0.3; // seconds: the scroll slowing once let go
+
+// The page's own clock, off until the film starts (the page loads in real time).
+const shim = () => {
+  const realNow = performance.now.bind(performance);
+  const realDateNow = Date.now.bind(Date);
+  const realRAF = window.requestAnimationFrame.bind(window);
+  const realCAF = window.cancelAnimationFrame.bind(window);
+  const realST = window.setTimeout.bind(window);
+  const realCT = window.clearTimeout.bind(window);
+  const realSI = window.setInterval.bind(window);
+  const realCI = window.clearInterval.bind(window);
+  const V = { on: false, t: 0, t0: 0, dateBase: 0, seq: 1, gen: 0, timers: new Map(), rafs: new Map(), anims: new WeakMap() };
+  Object.defineProperty(window, "__film", { value: V });
+  performance.now = () => (V.on ? V.t : realNow());
+  Date.now = () => (V.on ? Math.round(V.dateBase + V.t) : realDateNow());
+  window.requestAnimationFrame = (cb) => {
+    if (!V.on) return realRAF(cb);
+    const id = 1e9 + V.seq++;
+    V.rafs.set(id, cb);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => (V.rafs.has(id) ? V.rafs.delete(id) : realCAF(id));
+  const timer = (fn, ms, args, repeat) => {
+    const id = 1e9 + V.seq++;
+    const delay = Math.max(0, Number(ms) || 0);
+    const every = repeat ? Math.max(4, delay) : 0;
+    V.timers.set(id, { at: V.t + (repeat ? every : delay), fn, args, every, order: V.seq, gen: V.gen, zero: delay === 0 });
+    return id;
+  };
+  window.setTimeout = (fn, ms, ...args) => (V.on ? timer(fn, ms, args, false) : realST(fn, ms, ...args));
+  window.clearTimeout = (id) => (V.timers.has(id) ? V.timers.delete(id) : realCT(id));
+  window.setInterval = (fn, ms, ...args) => (V.on ? timer(fn, ms, args, true) : realSI(fn, ms, ...args));
+  window.clearInterval = (id) => (V.timers.has(id) ? V.timers.delete(id) : realCI(id));
+
+  V.start = () => {
+    V.t = realNow();
+    V.t0 = V.t;
+    V.dateBase = realDateNow() - V.t;
+    V.on = true;
+  };
+  // Timers due by `to`, in order (a zero delay set inside this step waits for the next frame, so a
+  // chain of them cannot spin); then the animation frames queued before this one.
+  V.advanceTo = (to) => {
+    V.gen += 1;
+    for (let guard = 0; guard < 5000; guard += 1) {
+      let pick = null;
+      let pickId = 0;
+      for (const [id, tm] of V.timers) {
+        if (tm.at > to || (tm.zero && tm.gen === V.gen)) continue;
+        if (!pick || tm.at < pick.at || (tm.at === pick.at && tm.order < pick.order)) {
+          pick = tm;
+          pickId = id;
+        }
+      }
+      if (!pick) break;
+      V.t = Math.max(V.t, pick.at);
+      if (pick.every) {
+        pick.at += pick.every;
+        pick.order = V.seq++;
+      } else V.timers.delete(pickId);
+      try {
+        if (typeof pick.fn === "function") pick.fn(...pick.args);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    V.t = to;
+    const batch = [...V.rafs];
+    V.rafs.clear();
+    for (const [, cb] of batch) {
+      try {
+        cb(V.t);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+  // Every CSS transition and animation held on the same clock: paused, and set to its age.
+  V.sync = () => {
+    for (const a of document.getAnimations()) {
+      let born = V.anims.get(a);
+      if (born === undefined) {
+        born = V.t;
+        V.anims.set(a, born);
+        try {
+          a.pause();
+        } catch {}
+      }
+      try {
+        a.currentTime = V.t - born;
+      } catch {}
+    }
+  };
+  const tick = () => new Promise((r) => realST(r, 0));
+  const frame = () =>
+    new Promise((r) => {
+      const k = realST(r, 120);
+      realRAF(() => {
+        realCT(k);
+        r();
+      });
+    });
+  // One frame of the film: the scroll, the clock, then the page left to finish (React's commit, the
+  // scroll events, a picture's decode) before the transitions are caught at their first moment.
+  V.step = async (y, to) => {
+    window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    V.advanceTo(to);
+    V.sync();
+    await tick();
+    await frame();
+    await tick();
+    await frame();
+    await tick();
+    V.sync();
+  };
+};
+
+// A phone's scrollbars are hidden until a finger moves the page; here they are never drawn.
+const hideBars = () => {
+  const css = "html{scrollbar-width:none}::-webkit-scrollbar{display:none}";
+  const add = () => {
+    const s = document.createElement("style");
+    s.textContent = css;
+    document.head.appendChild(s);
+  };
+  if (document.head) add();
+  else document.addEventListener("DOMContentLoaded", add);
+};
+
+// The container's own Chromium where there is one (the repo's Playwright expects another build).
+const own = "/opt/pw-browsers/chromium";
+const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own } : {});
+const ctx = await browser.newContext({
+  viewport: { width: W, height: H },
+  deviceScaleFactor: DPR,
+  isMobile: true,
+  hasTouch: true,
+  colorScheme: "dark",
+  reducedMotion: "no-preference",
+});
+await ctx.addInitScript(hideBars);
+await ctx.addInitScript(shim);
+const page = await ctx.newPage();
+page.on("pageerror", (e) => console.log("page error:", e.message));
+await page.route("**/api/track**", (r) => r.abort());
+await page.goto(`${base}/history/${slug}`, { waitUntil: "load", timeout: 120000 });
+await page.waitForSelector("[data-journey-stage] svg path", { timeout: 60000 });
+await page.evaluate(() => document.fonts.ready);
+
+// Where the film stops: the subhead a little down the screen, then each step just under the stage
+// (40px above the line the journey reads it at), the first with the stage pinned exactly, so the
+// subhead is wholly under the top bar and never half cut.
+const marks = await page.evaluate(() => {
+  const stage = document.querySelector("[data-journey-stage]");
+  const journey = document.querySelector("[data-journey]");
+  const pin = parseFloat(getComputedStyle(stage).top) || 48;
+  const foot = pin + stage.getBoundingClientRect().height;
+  const line = foot + (window.innerHeight - foot) * 0.2;
+  const doc = (el) => window.scrollY + el.getBoundingClientRect().top;
+  const sub = journey.previousElementSibling ?? journey;
+  const steps = [...document.querySelectorAll("[data-step]")].map((el) => Math.round(doc(el) - (line - 40)));
+  steps[0] = Math.max(steps[0], Math.round(doc(stage) - pin));
+  return { start: Math.max(0, Math.round(doc(sub) - 230)), steps };
+});
+if (!marks.steps.length) throw new Error(`No journey on /history/${slug}.`);
+
+// Every picture fetched and decoded once, as a reader's phone would have them by the time they read.
+for (const y of marks.steps) {
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+  await page.waitForTimeout(1400);
+}
+await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), marks.start);
+await page.waitForTimeout(3500);
+
+const flickTable = (() => {
+  const n = 2000;
+  const ys = [0];
+  let s = 0;
+  for (let k = 1; k <= n; k += 1) {
+    const t = ((k - 0.5) / n) * (FLICK / 1000);
+    s += (1 - Math.exp(-t / FLICK_RISE)) * Math.exp(-t / FLICK_FALL);
+    ys.push(s);
+  }
+  return ys.map((v) => v / s);
+})();
+const flick = (k) => flickTable[Math.round(Math.min(1, Math.max(0, k)) * (flickTable.length - 1))];
+const segs = [];
+let at = 0;
+let from = marks.start;
+segs.push({ t0: at, t1: at + HOLD_START, a: from, b: from });
+at += HOLD_START;
+marks.steps.forEach((to, i) => {
+  segs.push({ t0: at, t1: at + FLICK, a: from, b: to, flick: true });
+  at += FLICK;
+  const hold = i === marks.steps.length - 1 ? HOLD_END : HOLD;
+  segs.push({ t0: at, t1: at + hold, a: to, b: to });
+  at += hold;
+  from = to;
+});
+const total = limit > 0 ? Math.min(at, limit * 1000) : at;
+const yAt = (t) => {
+  const s = segs.find((g) => t < g.t1) ?? segs[segs.length - 1];
+  return s.flick ? s.a + (s.b - s.a) * flick((t - s.t0) / (s.t1 - s.t0)) : s.b;
+};
+const frames = Math.round((total / 1000) * FPS);
+console.log(`${slug}: ${marks.steps.length} steps, ${(total / 1000).toFixed(1)} s, ${frames} frames`);
+
+const ff = spawn(
+  "ffmpeg",
+  [
+    "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-",
+    "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p",
+    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
+    "-x264-params", "aq-mode=3:deblock=-1,-1",
+    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+    "-r", String(FPS), "-movflags", "+faststart", out,
+  ],
+  { stdio: ["pipe", "inherit", "inherit"] },
+);
+const ffDone = new Promise((r) => ff.on("close", r));
+const write = (buf) => new Promise((r) => (ff.stdin.write(buf) ? r() : ff.stdin.once("drain", r)));
+
+await page.evaluate(() => window.__film.start());
+const began = Date.now();
+for (let k = 0; k < frames; k += 1) {
+  const t = k * DT;
+  await page.evaluate(([y, to]) => window.__film.step(y, window.__film.t0 + to), [yAt(t), t]);
+  // Playwright's own capture, which knows the phone's scale (a second DevTools session does not).
+  await write(await page.screenshot({ type: "png", caret: "initial", scale: "device", timeout: 60000 }));
+  if (k % 600 === 0) console.log(`frame ${k} of ${frames}, ${((Date.now() - began) / 1000).toFixed(0)} s`);
+}
+ff.stdin.end();
+const code = await ffDone;
+await browser.close();
+if (code !== 0) throw new Error(`ffmpeg ended with ${code}`);
+console.log(`${out}: ${((Date.now() - began) / 1000).toFixed(0)} s to render`);
