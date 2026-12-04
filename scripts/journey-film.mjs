@@ -24,7 +24,11 @@
 // tracking calls never leave the browser: a film of the live site is not a visit.
 //
 // First used for the 1453 pilot (docs/plans/v2.0/history-journey.md); the Plus look and each event
-// the journey reaches are filmed the same way.
+// the journey reaches are filmed the same way. Work not yet on the website (the Plus look before his
+// yes) is filmed from a local server, `--base http://localhost:3124`: on a dev server the page never
+// hears its live reload (which reloads it endlessly in a phone's emulation) and the dev overlay's
+// button is hidden, so the film is of the page alone. The Plus look's pictures move as scenes in
+// WebGL, and a headless browser has no GPU, so the browser draws them in software (SwiftShader).
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -207,7 +211,8 @@ const hideBars = () => {
 
 // The container's own Chromium where there is one (the repo's Playwright expects another build).
 const own = "/opt/pw-browsers/chromium";
-const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own } : {});
+const gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own, args: gl } : { args: gl });
 const ctx = await browser.newContext({
   viewport: { width: W, height: H },
   deviceScaleFactor: DPR,
@@ -218,6 +223,27 @@ const ctx = await browser.newContext({
 });
 await ctx.addInitScript(hideBars);
 await ctx.addInitScript(shim);
+const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
+if (local) {
+  await ctx.routeWebSocket(/hmr/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((m) => server.send(m));
+    server.onMessage((m) => {
+      const t = typeof m === "string" ? m : "";
+      if (/"(turbopack-message|building|built|serverComponentChanges|reloadPage|serverError)"/.test(t)) return;
+      ws.send(m);
+    });
+  });
+  await ctx.addInitScript(() => {
+    const add = () => {
+      const s = document.createElement("style");
+      s.textContent = "nextjs-portal{display:none!important}";
+      document.head.appendChild(s);
+    };
+    if (document.head) add();
+    else document.addEventListener("DOMContentLoaded", add);
+  });
+}
 const page = await ctx.newPage();
 page.on("pageerror", (e) => console.log("page error:", e.message));
 await page.route("**/api/track**", (r) => r.abort());
