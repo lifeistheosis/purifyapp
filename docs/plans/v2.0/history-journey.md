@@ -104,6 +104,7 @@ Work item 2, at his word of 2026-12-04 ("yes start"), on the website only, like 
 - checkMock with the Plus look on (land, tilt and air present), at 390 px and 1440 px, on steps 0, 5, 8, 9 and 10, the names measured on the pixels under them on every palette: all ten pass every check. No sideways scroll.
 - `npm run build:android` exports cleanly (214.7 MB on disk, 78.5 MB packed, under its ceiling). The export holds no relief route, no depth map and no grounds file. The journey's code is in one of its chunks (34 KB packed), as it has been since the pilot, and never runs there: the article shows the journey only on the website.
 - Filmed for him by `scripts/journey-film.mjs` from a local server (the Plus look is not on the website before his yes), which now draws the pictures' WebGL in software and keeps a dev server's live reload and overlay out of the film.
+- Sent to him on 2026-12-04: the stills of the five steps, the film of the whole journey at phone size (46 s, 60 frames a second), and a 6 s close-up of one step scrolled slowly (the Rumeli Hisarı photograph), since the pictures move only with the reader's scroll and the film's steady pace shows little of it. Nothing of the Plus look is on the website until his yes.
 
 ### What he decides
 1. Is the Plus look right as built: the land's colours, the tilt, the pictures as scenes, the smoke and the candlelight?
