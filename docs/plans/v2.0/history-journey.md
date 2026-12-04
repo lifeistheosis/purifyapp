@@ -132,13 +132,13 @@ Read against what he saw: "the bottom design" is the steps' words on the page's 
 A reader without Plus has the same board, pieces and cards, standing still: at each step the pieces are there, arriving with a fade. The line for them, in place of the one proposed above: "With Purify Plus, the board comes alive."
 
 ### What holds it
-- **Dignity.** The fall of the city is not a game's win: no fire, no blood, and no piece knocked over for the emperor's death. The union of Florence (12 December 1452) moves nothing; the church is shown.
+- **Dignity.** The fall of the city is not a game's win: no blood, and no piece knocked over for the emperor's death. Fire is small and real (his word below): at the guns and on the walls they strike, never on a person, never a cartoon's flame. The union of Florence (12 December 1452) moves nothing; the church is shown.
 - **Motion off:** a still board, the pieces in place, the card simply there.
 - **Phones:** one canvas, run only while seen and in front, stopped on battery saver; a phone too slow for it gets the still board.
 - **Website only,** as the pilot, and nothing in the apps. The pilot's stage stays on the website until his yes on the board's film; the Plus look as filmed on 2026-12-04 then goes to the Vault on the SSM board.
 
 ### The work
-1. One still of the board on a phone (22 April, the ships over the hill), drawn from the component itself and passed by checkMock, for his yes. *Size: medium. Difficulty: hard (the pieces are new). Risk: some.*
+1. One still of the board on a phone (12 April, the bombardment, which carries all four of his effects at once), drawn from the component itself and passed by checkMock, for his yes. *Size: medium. Difficulty: hard (the pieces are new). Risk: some.*
 2. The build, then a film for his yes. *Size: major. Difficulty: hard. Risk: some: a phone's speed (one canvas, the still board for slow phones) and a toy's look (held to carved pieces in two tones, steady moves and no fire).*
 3. The website, at his yes.
 
@@ -146,3 +146,18 @@ A reader without Plus has the same board, pieces and cards, standing still: at e
 1. The board as above: the whole screen, the words in a small card on it, the pieces, and the moves for Plus?
 2. The pieces carved in two tones, ivory for the city and dark bronze for the Sultan?
 3. The line for a reader without Plus: "With Purify Plus, the board comes alive."?
+
+### His word on the effects, 2026-12-04
+
+> at the bare minimum for plus add small effects (fire, smoke, horses running, and arrows guiding the users experience)
+
+Taken as his yes to the board, with these four as the least the Plus board carries. Each is set where the step's moment has it, never everywhere:
+
+| Effect | Where | How |
+|---|---|---|
+| Fire | 12 April (the guns open on the walls), 29 May (the assault) | small and real: a flash at each gun's mouth now and then, and low fires on the walls where they are struck, each with its embers and its smoke. Never a cartoon's flame, never on a person. |
+| Smoke | 12 April and 29 May (built), and from every gun and fire | as built: rising and drifting at a steady speed, cleared from under every word. |
+| Horses running | 5 to 7 April (the army comes up to the walls), 12 April (behind the guns), 29 May (the assault) | the Sultan's horsemen at the gallop, small, in the bronze of his pieces. Their gait is Eadweard Muybridge's Horse in Motion of 1878, the first photographs of a horse running (Library of Congress, no known restrictions on publication), cut out frame by frame, so the horses run as a horse truly runs. |
+| Arrows | wherever something moves: the army's march (5 to 7 April), the guns' aim (12 April), the four ships' way in (20 April), the ships over the hill (22 April), the procession (28 May), the assault (29 May) | a broad arrow drawn on the board with the reader's scroll, ahead of what moves, so the eye knows where to look; in the tone of the side that moves (ivory for the city, bronze for the Sultan). It fades when its step is past. |
+
+Motion off: none of the four move; the board shows each step's end, still. The flashes are small and seldom, far under the three a second the website is held to.
