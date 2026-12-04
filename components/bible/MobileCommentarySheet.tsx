@@ -17,7 +17,7 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { showOpened } from "@/lib/ui/showOpened";
 import { SHEET_RISE_MS, useDraggableSheet } from "@/lib/ui/useDraggableSheet";
-import { drawnCounts, firstCards } from "@/lib/bible/sheetCards";
+import { drawnCounts, firstCards, whenFree } from "@/lib/bible/sheetCards";
 
 /** Group a verse's notes by author, preserving first-appearance order. */
 function groupByAuthor(notes: CommentaryNote[]): { author: string; items: CommentaryNote[] }[] {
@@ -306,13 +306,19 @@ export function MobileCommentarySheet({
   if (verse !== null && heading !== lastHeading) setLastHeading(heading);
 
   // It rises with the cards a screen can show, and the rest are drawn once it
-  // has risen, as a transition (lib/bible/sheetCards.ts, build 102 note 4).
-  const [wholeFor, setWholeFor] = useState<number | null>(null);
+  // has risen, a screen's worth at a time, each a transition once the last is
+  // drawn and the phone is free (lib/bible/sheetCards.ts, build 102 note 4).
+  const total = verse !== null ? (commentary[String(verse)]?.length ?? 0) : 0;
+  const [grown, setGrown] = useState<{ verse: number; limit: number } | null>(null);
   useEffect(() => {
     if (verse === null) return;
-    const risen = window.setTimeout(() => startTransition(() => setWholeFor(verse)), SHEET_RISE_MS);
+    const risen = window.setTimeout(() => startTransition(() => setGrown({ verse, limit: 2 * firstCards(window.innerHeight) })), SHEET_RISE_MS);
     return () => window.clearTimeout(risen);
   }, [verse]);
+  useEffect(() => {
+    if (!grown || grown.verse !== verse || grown.limit >= total) return;
+    return whenFree(() => startTransition(() => setGrown({ verse: grown.verse, limit: grown.limit + firstCards(window.innerHeight) })));
+  }, [grown, verse, total]);
 
   // Lock body scroll while open, and flag the global overlay so other
   // floating UI (the PWA install banner) steps aside.
@@ -345,13 +351,13 @@ export function MobileCommentarySheet({
   useAndroidBack(mounted, onClose);
 
   // Gone: the next opening rises with its first cards again.
-  if (!mounted && wholeFor !== null) setWholeFor(null);
+  if (!mounted && grown !== null) setGrown(null);
 
   if (!mounted || typeof document === "undefined") return null;
 
   const notes = shownVerse !== null ? commentary[String(shownVerse)] ?? [] : [];
   const fathers = groupByAuthor(notes);
-  const drawn = drawnCounts(fathers, wholeFor !== null && wholeFor === shownVerse ? Infinity : firstCards(window.innerHeight));
+  const drawn = drawnCounts(fathers, grown !== null && grown.verse === shownVerse ? grown.limit : firstCards(window.innerHeight));
   const titleId = "commentary-sheet-title";
 
   return createPortal(

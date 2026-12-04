@@ -10,6 +10,14 @@
 // So the sheet rises with as many cards as its tallest can show, and the rest
 // are drawn once it has risen, below the screen, in a drawing React can pause
 // for each frame (components/bible/MobileCommentarySheet.tsx).
+//
+// The rest came in one drawing, and its last part, putting some forty cards on
+// the page and laying them out, cannot be paused: it held the sheet still for
+// 0.39s at a phone's speed just after it had risen, when the reader reaches to
+// scroll it (the sheet's body hears the finger first, to take a pull from its
+// top, so a scroll waits for the page). Now they come a screen's worth at a
+// time, each once the last is drawn and the phone is free: a scroll waits for
+// one screen's worth at the most.
 
 /** The shortest a card stands: our summary of two lines and Continue reading, or a teaser of three. */
 export const CARD_LEAST_PX = 110;
@@ -27,4 +35,21 @@ export function drawnCounts(groups: readonly { items: readonly unknown[] }[], li
     left -= n;
     return n;
   });
+}
+
+/** The longest the next screen's worth of cards waits for the phone to be free. */
+export const GROW_WITHIN_MS = 200;
+
+/**
+ * Do `work` when the phone is next free, and within `most` ms; where a browser
+ * cannot say when it is free (Safari), a frame from now. Returns the way to
+ * call it off.
+ */
+export function whenFree(work: () => void, most = GROW_WITHIN_MS): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(() => work(), { timeout: most });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(work, 16);
+  return () => window.clearTimeout(id);
 }
