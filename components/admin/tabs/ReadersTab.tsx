@@ -342,101 +342,120 @@ export function ReadersTab() {
     <div className="space-y-3">
       {/* On a phone an open card is a screen of its own. */}
       <div className={selected ? "hidden space-y-3 lg:block" : "space-y-3"}>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex min-h-[42px] min-w-0 flex-1 items-center gap-2.5 rounded-[7px] border px-3" style={{ borderColor: "var(--adm-line-strong)", background: "var(--adm-panel-2)" }}>
-            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden style={{ color: "var(--adm-ink-3)" }}>
-              <circle cx="9" cy="9" r="5.6" />
-              <path d="M13.2 13.2 17 17" />
-            </svg>
-            <input
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                reset();
-              }}
-              placeholder="Find a reader by email, @handle or name"
-              aria-label="Find a reader by email, handle or name"
-              className="min-w-0 flex-1 bg-transparent font-sans text-[14px] outline-none"
-              style={{ color: "var(--adm-ink)" }}
-            />
-            <span className="hidden shrink-0 font-mono text-[11.5px] sm:inline" style={{ color: "var(--adm-ink-3)" }}>
-              {data ? `${n(data.total)} readers` : ""}
-            </span>
-          </label>
-          <button
-            type="button"
-            onClick={() => void exportCsv()}
-            disabled={exporting}
-            className="adm-control inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border px-3 font-sans text-[12.5px]"
-            style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
-          >
-            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M10 3v9.5M6 9l4 4 4-4M4 16.5h12" />
-            </svg>
-            {exporting ? "Exporting" : "Export CSV"}
-          </button>
-        </div>
+        {/* On a phone the filters stand in one even grid (his word, 2026-12-04,
+            on his phone: "optimize this on mobile. its clear it's just randomly
+            splattered around the area. optimizes its fitting and it's
+            spacing"). Every row is a control across the screen or two of the
+            same width, each 44px high with 8px between: the search; when they
+            joined and how they sign in; their marks and the export; the plan's
+            switch; and what waits on him, its count never cut. The two rows
+            below give their controls to this grid (contents) and the order
+            sets them. From sm up the rows stand as before. */}
+        <div className="grid grid-cols-2 gap-2 sm:block sm:space-y-3">
+          <div className="max-sm:contents flex flex-wrap items-center gap-2.5">
+            <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[7px] border px-3 max-sm:order-1 max-sm:col-span-2" style={{ borderColor: "var(--adm-line-strong)", background: "var(--adm-panel-2)" }}>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden style={{ color: "var(--adm-ink-3)" }}>
+                <circle cx="9" cy="9" r="5.6" />
+                <path d="M13.2 13.2 17 17" />
+              </svg>
+              <input
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  reset();
+                }}
+                placeholder="Find by email, @handle or name"
+                aria-label="Find a reader by email, handle or name"
+                className="min-w-0 flex-1 bg-transparent font-sans text-[14px] outline-none"
+                style={{ color: "var(--adm-ink)" }}
+              />
+              <span className="hidden shrink-0 font-mono text-[11.5px] sm:inline" style={{ color: "var(--adm-ink-3)" }}>
+                {data ? `${n(data.total)} readers` : ""}
+              </span>
+            </label>
+            <button
+              type="button"
+              onClick={() => void exportCsv()}
+              disabled={exporting}
+              className="adm-control inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[6px] border px-3 font-sans text-[12.5px] max-sm:order-5"
+              style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
+            >
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M10 3v9.5M6 9l4 4 4-4M4 16.5h12" />
+              </svg>
+              {exporting ? "Exporting" : "Export CSV"}
+            </button>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-[150px]">
-            <Select<Joined>
-              size="sm"
-              ariaLabel="Joined"
-              value={joined}
-              onChange={(v) => {
-                setJoined(v);
-                reset();
-              }}
-              options={JOINED_OPTIONS.map(([value, label]) => ({ value, label: `Joined: ${label}` }))}
-            />
+          <div className="max-sm:contents flex flex-wrap items-center gap-2.5">
+            <div className="min-w-0 max-sm:order-2 sm:w-[150px]">
+              <Select<Joined>
+                size="sm"
+                ariaLabel="Joined"
+                value={joined}
+                onChange={(v) => {
+                  setJoined(v);
+                  reset();
+                }}
+                className="w-full sm:w-auto"
+                options={JOINED_OPTIONS.map(([value, label]) => ({ value, label: `Joined: ${label}` }))}
+              />
+            </div>
+            <div className="min-w-0 max-sm:order-3 sm:w-[170px]">
+              <Select<Provider | "all">
+                size="sm"
+                ariaLabel="Signs in with"
+                value={provider}
+                onChange={(v) => {
+                  setProvider(v);
+                  reset();
+                }}
+                className="w-full sm:w-auto"
+                options={PROVIDER_OPTIONS.map(([value, label]) => ({ value, label: `Signs in with: ${label}` }))}
+              />
+            </div>
+            <div className="max-sm:order-6 max-sm:col-span-2 max-sm:[&_.adm-seg]:w-full max-sm:[&_.adm-seg-btn]:flex-1">
+              <Segmented<PlanFilter>
+                label="Plan"
+                options={PLAN_OPTIONS}
+                value={plan}
+                onChange={(v) => {
+                  setPlan(v);
+                  reset();
+                }}
+              />
+            </div>
+            <div className="min-w-0 max-sm:order-4 sm:w-[190px]">
+              <Select<MarksFilter>
+                size="sm"
+                ariaLabel="Marks"
+                value={marks}
+                onChange={(v) => {
+                  setMarks(v);
+                  reset();
+                }}
+                className="w-full sm:w-auto"
+                options={MARK_OPTIONS.map(([value, label]) => ({ value, label: `Marks: ${label}` }))}
+              />
+            </div>
+            <label
+              className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2.5 font-sans text-[12.5px] max-sm:order-7 max-sm:col-span-2 max-sm:rounded-[var(--adm-radius-sm)] max-sm:border max-sm:px-3 sm:ml-auto"
+              style={{ color: "var(--adm-ink-2)", borderColor: "var(--adm-line-strong)" }}
+            >
+              <StatusDot tone="wait" className="shrink-0" />
+              <span className="min-w-0 flex-1 sm:flex-none">Waiting on you{data ? `, ${n(data.waiting)}` : ""}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={waiting}
+                onChange={(e) => {
+                  setWaiting(e.target.checked);
+                  reset();
+                }}
+                className="h-[18px] w-[18px] shrink-0"
+              />
+            </label>
           </div>
-          <div className="w-[170px]">
-            <Select<Provider | "all">
-              size="sm"
-              ariaLabel="Signs in with"
-              value={provider}
-              onChange={(v) => {
-                setProvider(v);
-                reset();
-              }}
-              options={PROVIDER_OPTIONS.map(([value, label]) => ({ value, label: `Signs in with: ${label}` }))}
-            />
-          </div>
-          <Segmented<PlanFilter>
-            label="Plan"
-            options={PLAN_OPTIONS}
-            value={plan}
-            onChange={(v) => {
-              setPlan(v);
-              reset();
-            }}
-          />
-          <div className="w-[190px]">
-            <Select<MarksFilter>
-              size="sm"
-              ariaLabel="Marks"
-              value={marks}
-              onChange={(v) => {
-                setMarks(v);
-                reset();
-              }}
-              options={MARK_OPTIONS.map(([value, label]) => ({ value, label: `Marks: ${label}` }))}
-            />
-          </div>
-          <label className="ml-auto flex min-h-11 cursor-pointer items-center gap-2.5 font-sans text-[12.5px]" style={{ color: "var(--adm-ink-2)" }}>
-            <StatusDot tone="wait" />
-            Waiting on you{data ? `, ${n(data.waiting)}` : ""}
-            <input
-              type="checkbox"
-              role="switch"
-              checked={waiting}
-              onChange={(e) => {
-                setWaiting(e.target.checked);
-                reset();
-              }}
-              className="h-[18px] w-[18px]"
-            />
-          </label>
         </div>
 
         {data && data.missing.length > 0 ? <Quiet>{`Not on this database yet: ${data.missing.join(", ")}.`}</Quiet> : null}
