@@ -217,7 +217,6 @@ const DIVIDERS: Divider[] = [
   { file: "components/admin/AdminShell.tsx", has: "flex-col border-r px-3", why: "the admin rail's edge, between it and the page" },
   { file: "components/admin/hero.tsx", has: "border-l px-3", why: "the lines between an admin control's choices" },
   { file: "components/admin/releases/notes.tsx", has: "md:border-r", why: "the line between a note's before and after columns in the admin" },
-  { file: "components/admin/tabs/DropTab.tsx", has: "top-[26px] border-l", why: "the line that joins the drop's steps in the admin" },
   { file: "components/admin/tabs/HomeTab.tsx", has: "lg:border-l", why: "the lines between the admin home's columns" },
   { file: "components/admin/tabs/TrafficViews.tsx", has: "border-l border-dashed", why: "the traffic chart's axis in the admin" },
   { file: "components/admin/needed/needed.module.css", has: ".holdFill", why: "the moving edge of the admin's hold-to-confirm fill" },

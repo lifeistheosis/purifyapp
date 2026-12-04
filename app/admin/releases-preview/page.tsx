@@ -1,0 +1,68 @@
+import { notFound } from "next/navigation";
+
+import { ReleasesPreview } from "@/components/admin/releases/ReleasesPreview";
+import boardJson from "@/data/changelog/board.json";
+import { getAdminUser } from "@/lib/admin/access";
+import { SAMPLE_TODAY, samplePlan, type ReleasesSample } from "@/lib/admin/releasesPreview";
+import { checkDrop, tally } from "@/lib/drop/check";
+import { wholeNote } from "@/lib/drop/compose";
+import { CURRENT_DROP } from "@/lib/drop/current";
+import { liveDrop } from "@/lib/drop/live";
+import { ENTRIES } from "@/lib/whatsNew/entries";
+import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
+
+// Releases on made-up marks, inside the real admin shell, openable on a dev machine: the drawing he says
+// yes or no to. Open it at #tab=drop. The posture of app/admin/shell-preview: always fresh, never
+// indexed, a 404 to anyone but an admin in production, and it sends and stores nothing: every write to
+// the site's routes is answered in the browser (lib/admin/releasesPreview.ts, held by its test). The check
+// and the whole note are worked out here, on the server, so the notes stay out of the browser's scripts.
+// scripts/native-build.mjs stashes the whole app/admin tree.
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Releases preview",
+  robots: { index: false, follow: false },
+};
+
+function sample(): ReleasesSample | null {
+  const drop = CURRENT_DROP;
+  if (!drop) return null;
+  const now = liveDrop(drop, samplePlan(), [drop.version]);
+  const at = (day: string) => `${day}T12:00:00Z`;
+  return {
+    findings: checkDrop(now, { entries: ENTRIES, email: RELEASE_EMAIL, today: SAMPLE_TODAY }),
+    counts: tally(now),
+    whole: wholeNote(drop, ENTRIES),
+    notes: ENTRIES.slice(0, 12).map((e, i) => ({
+      id: `n${i}`,
+      version: e.version,
+      name: "",
+      kind: "",
+      date: e.date,
+      title: "",
+      blurb: "",
+      items: e.items,
+      status: "published",
+      published_at: at(e.date),
+      updated_at: at(e.date),
+      updated_by_email: null,
+    })),
+    board: (boardJson as { week: string; date: string; eyebrow: string; headline: string; body: string[] }[]).slice(0, 3).map((b, i) => ({
+      id: `b${i}`,
+      ...b,
+      status: "published",
+      published_at: at(b.date),
+      updated_at: at(b.date),
+      updated_by_email: null,
+    })),
+  };
+}
+
+export default async function ReleasesPreviewPage() {
+  const isDev = process.env.NODE_ENV === "development";
+  const admin = await getAdminUser();
+  if (!isDev && !admin) notFound();
+  const s = sample();
+  if (!s) notFound();
+  return <ReleasesPreview sample={s} />;
+}

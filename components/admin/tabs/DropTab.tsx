@@ -1,54 +1,60 @@
 "use client";
 
-// Releases, his pick A on r3-17 (2026-10-30): one path.
+// Releases. Rebuilt at his word on 2026-12-04: "this page is so unoptimized. way too mcuh text, not
+// simplified, and the design is so off. give it the best design for its context and ui ux visual
+// experience". It was his pick A on r3-17 (2026-10-30), one path in the drop's order, and it still is:
+// the note, the stores' texts, the announcement, the day a store has it, a few days later, a week later.
 //
-// "A release has an order, and the email cannot go before the note. The path
-// shows the next thing and puts each tool where it is used, the way the drop
-// file already thinks." The release is one page, in the drop's order: the
-// note, the stores, the announcement, the day a store has it, a few days
-// later, a week later. The step that waits on him is open, lit, with its tool
-// inside it (Claude's proposed change to the note, before beside after, with
-// Accept); every other step is one line that opens on a tap.
+// What the rebuild changed, and why:
+//  - The six steps are a strip at the top, each with how much of it is done, and the one that waits on
+//    him lit. A tap shows that step; the step that waits on him is shown first. The page is one step
+//    long, not six.
+//  - A step is a checklist. Each piece is a box to tick (Mark sent, Mark done) and its name with one
+//    word of where it stands. Its words, what it waits on, where it is pasted and its tool (the note's
+//    review, the release email, the notification) open with a tap on it. Nothing long is on the page
+//    until it is asked for.
+//  - Each thing is said once: the stores and what installed apps are told, in one card beside the
+//    steps (they were in two steps and a card of their own); the check in the head; the note's state on
+//    its own row (it was on its row and again above it).
 //
-// The four tabs this was are folded into it, and each old link lands on its
-// place: Patch notes on the note (step 1, its proposals) with the notes under
-// Records; Email on the day a store has it (step 4, the release email) with
-// what is going out and who has been written to under Records; Push on a few
-// days later (step 5, the notification) with what was sent under Records.
-// The path's words and states are lib/admin/releasePath.ts.
+// The four tabs this page once was still land on their place: Patch notes on the note (step 1, its
+// proposals open on the note's row), Email on the release email (step 4, its row open), Push on the
+// notification (step 5, its row open); what each sent is under Records. The path's words and states
+// are lib/admin/releasePath.ts.
 //
-// TWO HALVES, as before. The words come from the bundle (lib/drop/current.ts
-// carries each release's drop.json), so every piece is drawn even when the
-// server says nothing. What is true this minute comes from /api/admin/drop:
-// the days he planned, what he marked as sent, which notes What's New is
-// really showing, and what the drop's own rules say. It sends nothing by
-// itself: the release email goes through its own card with its own confirm,
-// the notification through the composer's, and "Mark sent" only writes down
-// that he did. The server refuses a mark the drop's order does not allow yet.
+// TWO HALVES, as before. The words come from the bundle (lib/drop/current.ts carries each release's
+// drop.json), so every piece is drawn even when the server says nothing. What is true this minute
+// comes from /api/admin/drop: the days he planned, what he marked as sent, which notes What's New is
+// really showing, and what the drop's own rules say. It sends nothing by itself: the release email goes
+// through its own card with its own confirm, the notification through the composer's, and a tick only
+// writes down that he did. The server refuses a mark the drop's order does not allow yet.
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { AppReleasePayload } from "@/app/api/admin/app-release/route";
 import { adminJson } from "@/lib/admin/fetchJson";
-import { promptLine } from "@/lib/admin/updatePrompts";
-import { checkLine, openingStep, pathSteps, standing, stepRight, type Focus, type LiveState, type PathStep } from "@/lib/admin/releasePath";
+import { promptLine, type PromptVerdict } from "@/lib/admin/updatePrompts";
+import { openingStep, pathSteps, standing, type Focus, type LiveState, type PathStep } from "@/lib/admin/releasePath";
 import type { Finding } from "@/lib/drop/check";
 import { CURRENT_DROP, DROPS, DROP_RELEASE } from "@/lib/drop/current";
 import { countdown, dueDays, isDay, localDay, shortDay } from "@/lib/drop/days";
-import { CHANNELS, PHONE_WALK, hasOwnWords, measured, pasted, type Drop, type Moment, type Piece } from "@/lib/drop/kit";
-import { STORES, STORE_NAME, liveDrop, type Plan } from "@/lib/drop/live";
+import { CHANNELS, MOMENT_LABEL, hasOwnWords, measured, pasted, type ChannelId, type Drop, type Moment, type Piece } from "@/lib/drop/kit";
+import { STORES, liveDrop, type Plan, type Store } from "@/lib/drop/live";
 import { numbersSql } from "@/lib/drop/numbers";
 import { copyText } from "@/lib/ui/copyText";
+import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 
 import { useAdminFetch } from "../adminFetch";
+import { Chevron } from "../daily/parts";
 import { DROP_CARDS } from "../drop/cards.generated";
 import { CampaignCard } from "../email/CampaignCard";
 import { Mark, Pill, Select, StatusDot, ToolbarButton } from "../primitives";
 import { EmailRecord, useEmailOps } from "../releases/email";
 import { NoteReview, NotesRecord, usePatchNotes, type PatchNotes } from "../releases/notes";
 import { PushComposer, PushRecord, usePushCount } from "../releases/push";
-import { LIT, ink, ink2, ink3, line } from "../tools/look";
+import { BOX_STYLE, LIT, WARN_BOX, ink, ink2, ink3, line } from "../tools/look";
 import { BoardMessageCard } from "./BoardMessageCard";
 
 type Live = LiveState & {
@@ -78,20 +84,54 @@ const RECORD_TITLE: Record<RecordId, string> = {
 };
 
 const field = { borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" } as const;
-const FIELD = "min-h-9 rounded-[var(--adm-radius-sm)] border px-2.5 py-1.5 font-sans text-[12.5px]";
+const FIELD = "min-h-11 rounded-[var(--adm-radius-sm)] border px-2.5 py-1.5 font-sans text-[13px] pointer-fine:min-h-9";
 const SMALL = "font-sans text-[12.5px] leading-[1.6]";
+const TEXT = "font-sans text-[13.5px] leading-[1.6]";
 
-const WHO = { owner: "Yours", us: "Ours, on your word" } as const;
+/** Each step by one short name, for the strip. Its full title heads the step itself. */
+const STEP_NAME: Readonly<Record<Moment, string>> = {
+  ready: "The note",
+  submit: "Submit",
+  web: "Announce",
+  stores: "Store day",
+  after: "Follow-up",
+  numbers: "Numbers",
+};
 
-/** The mark of a step: a box, ticked once the step is done. */
-function StepBox({ done }: { done: boolean }) {
-  return (
-    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="mt-[4.5px] shrink-0" style={ink}>
-      <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="2.4" />
-      {done ? <path d="m6.6 10.3 2.4 2.4 4.4-5.1" /> : null}
-    </svg>
-  );
-}
+/** Where a piece goes, in a word or two, under its name. A step says whose it is instead. */
+const CHANNEL_WORD: Readonly<Record<ChannelId, string>> = {
+  step: "Step",
+  note: "Patch notes",
+  "notes-all": "The whole note",
+  board: "The board",
+  play: "Google Play",
+  appstore: "App Store",
+  "appstore-promo": "App Store",
+  "appstore-description": "App Store",
+  email: "Email",
+  letter: "Your own mail",
+  push: "Notification",
+  discord: "Discord",
+  community: "Community",
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  cards: "The cards",
+  video: "The video",
+  sql: "Supabase",
+};
+
+const STORE_WORD: Readonly<Record<Store, string>> = { android: "Google Play", ios: "App Store" };
+
+/** What installed apps are told, in a line. The whole sentence, with what to set on Render, opens under it. */
+const PROMPT_WORDS: Readonly<Record<PromptVerdict, string>> = {
+  off: "No update prompt until it is live",
+  check: "Nobody is prompted to update",
+  behind: "The update prompt is behind the store",
+  ahead: "The update prompt is ahead of the store",
+  matches: "The update prompt matches the store",
+  told: "Older apps are prompted to update",
+};
 
 export function DropTab() {
   return <ReleasesPage />;
@@ -105,6 +145,7 @@ type Ctx = {
   canSave: boolean;
   busy: string | null;
   copied: string | null;
+  focus: Focus | null;
   wordsOf: (piece: Piece) => string;
   change: (key: string, body: Record<string, unknown>) => Promise<void>;
   copy: (key: string, text: string) => void;
@@ -112,7 +153,33 @@ type Ctx = {
 };
 
 function CopyButton({ ctx, id, text, label }: { ctx: Ctx; id: string; text: string; label: string }) {
-  return <ToolbarButton onClick={() => ctx.copy(id, text)}>{ctx.copied === id ? "Copied" : label}</ToolbarButton>;
+  return (
+    <ToolbarButton touch onClick={() => ctx.copy(id, text)}>
+      {ctx.copied === id ? "Copied" : label}
+    </ToolbarButton>
+  );
+}
+
+function Turn({ open, size = 14 }: { open: boolean; size?: number }) {
+  return <ChevronDown size={size} className="shrink-0 transition-transform duration-150" style={{ transform: open ? "rotate(180deg)" : undefined }} />;
+}
+
+/** A line that something could not be done, in the panel's dashed caution box. */
+function Caution({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-[var(--adm-radius-sm)] px-3 py-2 font-sans text-[13px] leading-[1.5]" style={{ ...WARN_BOX, ...ink }}>
+      {children}
+    </p>
+  );
+}
+
+function Refusal({ said }: { said: string | null }) {
+  if (!said) return null;
+  return (
+    <p role="alert" className="font-sans text-[13px] leading-[1.5]" style={{ color: "var(--adm-critical)" }}>
+      {said}
+    </p>
+  );
 }
 
 export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
@@ -125,8 +192,10 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [record, setRecord] = useState<RecordId | null>(null);
-  const [opened, setOpened] = useState<Partial<Record<Moment, boolean>>>({});
+  // The step he tapped; until he taps one, the step that waits on him.
+  const [chosen, setChosen] = useState<Moment | null>(null);
   const [now, setNow] = useState(0);
+  const main = useRef<HTMLDivElement | null>(null);
   const notes = usePatchNotes();
   const pushCount = usePushCount();
   const email = useEmailOps();
@@ -148,14 +217,13 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
 
   if (!drop) {
     return (
-      <section className="rounded-[var(--adm-radius)] border px-4 py-3.5" style={line}>
-        <p className="font-sans text-[13.5px] font-semibold" style={ink}>
+      <section className="rounded-[var(--adm-radius)] border px-4 py-3.5" style={BOX_STYLE}>
+        <p className="font-sans text-[14px] font-semibold" style={ink}>
           No drop for {DROP_RELEASE} yet
         </p>
-        <p className={`${SMALL} mt-1`} style={ink2}>
-          A release is not finished until people have been told. A drop is one file that holds every piece that goes out:
-          the stores&apos; texts, the Discord posts, the board, the release email, the captions and the steps between them.
-          It is started from the release&apos;s note, in the repository, with <code>node scripts/drop.mjs new {DROP_RELEASE}</code>.
+        <p className={`${TEXT} mt-1`} style={ink2}>
+          A drop holds every text that goes out for a release, and the steps between them. A chat starts it from the release&apos;s
+          note with <code>node scripts/drop.mjs new {DROP_RELEASE}</code>.
         </p>
       </section>
     );
@@ -188,6 +256,16 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
     }
   }
 
+  /** A record opens where the step was; on a phone that is above the list, so the page goes to it. */
+  function openRecord(id: RecordId | null) {
+    setRecord(id);
+    if (!id) return;
+    window.requestAnimationFrame(() => {
+      const el = main.current;
+      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+    });
+  }
+
   // The whole note comes from the server, which reads the published notes.
   // The week's SQL is written out here, from the file with the marks laid
   // over it, so it starts on the day the announcement was marked as sent.
@@ -205,15 +283,17 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
     canSave: Boolean(here?.ready),
     busy,
     copied,
+    focus,
     wordsOf,
     change,
     copy: (key, text) => void copy(key, text),
-    openRecord: setRecord,
+    openRecord,
   };
 
-  const dropDay = drop.day && isDay(drop.day) ? drop.day : null;
   const steps = pathSteps(drop, here, notes.data?.revisions ?? [], now || Date.parse(`${localDay()}T12:00:00Z`));
-  const opening = openingStep(steps, focus);
+  // A release with every step done opens on its last, the week's numbers.
+  const opening = openingStep(steps, focus) ?? steps[steps.length - 1]?.moment ?? null;
+  const shown = steps.find((s) => s.moment === (chosen ?? opening)) ?? steps[0];
 
   // Every message, and so not the SQL: it is run, never sent.
   const everything = drop.pieces
@@ -235,312 +315,446 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   const releases = Object.values(DROPS).sort((a, b) => (a.release < b.release ? 1 : -1));
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="w-full md:w-[440px]">
-          <Select<string>
-            ariaLabel="Which release"
-            value={drop.release}
-            onChange={(v) => {
-              setRelease(v);
-              setRecord(null);
-              setOpened({});
-            }}
-            options={releases.map((d) => ({ value: d.release, label: `Purify ${d.release} · ${d.name}` }))}
-          />
-        </div>
-        <span className="font-sans text-[12.5px]" style={ink3}>
-          {dropDay ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}` : "No drop day set"}
-          {drop.occasion ? `, ${drop.occasion}` : ""}
-        </span>
-        <span className="hidden flex-1 md:block" />
-        <CopyButton ctx={ctx} id="everything" text={everything} label="Copy every message" />
-      </div>
-
-      {!current ? (
-        <p className={SMALL} style={ink3}>
-          A past release: what its drop file records. Days and marks are kept for {DROP_RELEASE}, the current release.
-        </p>
-      ) : failed ? (
-        <p className={SMALL} style={{ color: "var(--adm-warn)" }}>
-          The plan and the marks did not load, so days and marks cannot be saved right now. Every piece is still here to read and copy.
-        </p>
-      ) : here && !here.ready ? (
-        <p className={SMALL} style={{ color: "var(--adm-warn)" }}>
-          The Calendar&apos;s table could not be read, so days and marks cannot be saved{here.error ? ` (${here.error})` : ""}.
-        </p>
-      ) : null}
-      {said ? (
-        <p role="alert" className={SMALL} style={{ color: "var(--adm-critical)" }}>
-          {said}
-        </p>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start">
-        <div className="min-w-0">
+    <div className="space-y-5">
+      <Head
+        ctx={ctx}
+        failed={failed}
+        everything={everything}
+        releases={releases}
+        onPick={(v) => {
+          setRelease(v);
+          setRecord(null);
+          setChosen(null);
+          setSaid(null);
+        }}
+      />
+      <Strip
+        steps={steps}
+        shown={record ? null : shown.moment}
+        onPick={(m) => {
+          setChosen(m);
+          setRecord(null);
+        }}
+      />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div ref={main} className="min-w-0 scroll-mt-20">
           {record ? (
-            <section>
-              <button type="button" onClick={() => setRecord(null)} className="mb-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-[13px]" style={ink2}>
-                <span aria-hidden>‹</span> The release
+            <section key={`record-${record}`} className="adm-panel-enter" aria-labelledby="release-record">
+              <button type="button" onClick={() => setRecord(null)} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
+                <ChevronLeft size={16} /> Back to the steps
               </button>
-              <h2 className="mb-3 font-sans text-[16px] font-semibold" style={ink}>
+              <h3 id="release-record" className="mb-3 font-sans text-[18px] font-semibold tracking-[-0.01em]" style={ink}>
                 {RECORD_TITLE[record]}
-              </h2>
+              </h3>
+              <div className="mb-3">
+                <Refusal said={said} />
+              </div>
               <RecordView ctx={ctx} id={record} notes={notes} />
             </section>
           ) : (
-            <ol>
-              {steps.map((s, i) => (
-                <Step
-                  key={s.moment}
-                  ctx={ctx}
-                  step={s}
-                  last={i === steps.length - 1}
-                  open={opened[s.moment] ?? s.moment === opening}
-                  onToggle={(v) => setOpened((o) => ({ ...o, [s.moment]: v }))}
-                  notes={notes}
-                />
-              ))}
-            </ol>
+            <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} total={steps.length} notes={notes} said={said} />
           )}
         </div>
-        <aside className="space-y-3">
-          <Records record={record} figures={figures} onOpen={(id) => setRecord(record === id ? null : id)} here={here} current={current} failed={failed} />
-          <UpdatePrompts drop={drop} current={current} />
+        <aside className="space-y-4">
+          <Stores ctx={ctx} />
+          <Records record={record} figures={figures} onOpen={(id) => openRecord(record === id ? null : id)} />
         </aside>
       </div>
     </div>
   );
 }
 
-/** One step of the path: its node, its line, and when open its tool and pieces. */
-function Step({
+/** The release, its name, its day and the check: the head, said once. */
+function Head({
   ctx,
-  step: s,
-  last,
-  open,
-  onToggle,
-  notes,
+  failed,
+  everything,
+  releases,
+  onPick,
 }: {
   ctx: Ctx;
-  step: PathStep;
-  last: boolean;
-  open: boolean;
-  onToggle: (open: boolean) => void;
-  notes: PatchNotes;
+  failed: boolean;
+  everything: string;
+  releases: Drop[];
+  onPick: (release: string) => void;
 }) {
-  const right = stepRight(s);
+  const { drop, here, current } = ctx;
+  const [open, setOpen] = useState(false);
+  const dropDay = drop.day && isDay(drop.day) ? drop.day : null;
+  const findings = here ? [...here.findings].sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)) : [];
+  const refused = findings.filter((f) => f.level === "error").length;
+  const looks = findings.length - refused;
+  const check = refused
+    ? `The check refuses ${refused === 1 ? "one piece" : `${refused} pieces`}`
+    : looks
+      ? `The check passes, ${looks === 1 ? "one thing" : `${looks} things`} to look at`
+      : "The check passes";
   return (
-    <li className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-x-3.5 pb-4">
-      {last ? null : (
-        <span
-          aria-hidden
-          className="absolute bottom-0 left-[11.5px] top-[26px] border-l"
-          style={{ borderColor: s.state === "done" ? "var(--adm-ink-3)" : "var(--adm-line-strong)", borderStyle: s.state === "done" ? "solid" : "dashed" }}
+    <header className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="me-auto flex items-center gap-2.5 font-sans text-[22px] font-[650] leading-tight tracking-[-0.015em]" style={ink}>
+          Purify {drop.release}
+          {current ? null : <Pill>Past release</Pill>}
+        </h2>
+        <CopyButton ctx={ctx} id="everything" text={everything} label="Copy all" />
+        <Select<string>
+          ariaLabel="Open another release"
+          size="sm"
+          align="end"
+          menuMinWidth={300}
+          value=""
+          placeholder="Other releases"
+          onChange={onPick}
+          options={releases.map((d) => ({
+            value: d.release,
+            label: d.release === DROP_RELEASE ? `Purify ${d.release}, the current release` : `Purify ${d.release}`,
+            hint: d.name,
+          }))}
         />
-      )}
-      <span
-        aria-hidden
-        className="relative z-[1] grid size-6 place-items-center rounded-full border font-mono text-[11px]"
-        style={
-          s.state === "done"
-            ? { background: "var(--adm-ink)", borderColor: "var(--adm-ink)", color: "var(--adm-on-accent)" }
-            : s.state === "current"
-              ? { ...LIT, color: "var(--adm-ink)", background: "var(--adm-bg)" }
-              : { borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-3)", background: "var(--adm-bg)" }
-        }
-      >
-        {s.state === "done" ? (
-          <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-          </svg>
-        ) : (
-          s.n
-        )}
-      </span>
-      <div className="min-w-0">
-        <button type="button" onClick={() => onToggle(!open)} aria-expanded={open} className="flex w-full items-start gap-3 text-left">
-          <span className="min-w-0 flex-1">
-            <span className="block font-sans text-[11.5px]" style={ink3}>
-              {s.eyebrow}
-            </span>
-            <span className="mt-0.5 block font-sans text-[14px] font-semibold" style={s.state === "done" ? ink2 : ink}>
-              {s.title}
-            </span>
-            {s.meta ? (
-              <span className="mt-0.5 block font-sans text-[12.5px]" style={ink3}>
-                {s.meta}
-              </span>
-            ) : null}
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-2 pt-0.5 font-sans text-[12px]" style={s.waitsOnYou ? { ...ink, fontWeight: 600 } : ink3}>
-            {s.waitsOnYou ? (
-              <span
-                aria-hidden
-                className="inline-block size-[7px] rounded-full"
-                style={{ boxShadow: "inset 0 0 0 1.5px var(--adm-ink), 0 0 9px 1px color-mix(in oklab, var(--adm-ink), transparent 50%)" }}
-              />
-            ) : null}
-            {right}
-          </span>
-        </button>
-        {open ? <StepBody ctx={ctx} step={s} notes={notes} /> : null}
       </div>
-    </li>
+      <p className="max-w-[62ch] font-sans text-[15px] leading-[1.45]" style={ink2}>
+        {drop.name}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-3 font-sans text-[13px]" style={ink3}>
+        <span className="py-1">
+          {dropDay ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}${drop.occasion ? `, ${drop.occasion}` : ""}` : "No drop day yet"}
+        </span>
+        {current ? (
+          <>
+            <span aria-hidden>·</span>
+            {here && findings.length ? (
+              <button
+                type="button"
+                onClick={() => setOpen(!open)}
+                aria-expanded={open}
+                className="inline-flex min-h-11 items-center gap-2 pointer-fine:min-h-8"
+                style={refused ? { ...ink, fontWeight: 600 } : ink2}
+              >
+                <StatusDot tone={refused ? "bad" : "good"} />
+                {check}
+                <Turn open={open} />
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-2 py-1" style={ink2}>
+                {here ? <StatusDot tone="good" /> : null}
+                {here ? check : failed ? "The check did not load" : "Reading the check"}
+              </span>
+            )}
+          </>
+        ) : null}
+      </div>
+      {open && findings.length ? (
+        <ul className="space-y-2 rounded-[var(--adm-radius)] border px-3.5 py-3" style={BOX_STYLE}>
+          {findings.map((f) => (
+            <li key={`${f.rule}-${f.where}-${f.says}`} className={SMALL} style={ink2}>
+              <span className="font-semibold" style={ink}>
+                {f.level === "error" ? "Refused" : "Look"}, {f.where}:
+              </span>{" "}
+              {f.says}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {current && failed ? <Caution>The live state did not load, so nothing can be ticked or planned. Every text is still here to read and copy.</Caution> : null}
+      {current && here && !here.ready ? (
+        <Caution>The Calendar&apos;s table could not be read, so nothing can be ticked or planned{here.error ? ` (${here.error})` : ""}.</Caution>
+      ) : null}
+    </header>
   );
 }
 
-/** A step opened: its tool (the note's review, the notification), its pieces, and its day. */
-function StepBody({ ctx, step: s, notes }: { ctx: Ctx; step: PathStep; notes: PatchNotes }) {
-  const { drop, here, current } = ctx;
-  const pushPiece = s.pieces.find((p) => p.channel === "push");
-  const notePiece = s.pieces.find((p) => p.channel === "note");
-  const noteVersion = notePiece ? notePiece.id.replace(/^note-/, "") : drop.version;
-  const noteShowing = here?.notes.find((n) => n.version === noteVersion)?.published;
+/**
+ * The six steps in a strip: each says how much of it is done, the one that waits on him is lit (the
+ * panel's one glow), and the one on screen is filled. Three by two on a phone, one row from the tablet up.
+ */
+function Strip({ steps, shown, onPick }: { steps: PathStep[]; shown: Moment | null; onPick: (moment: Moment) => void }) {
   return (
-    <div className="mt-3 space-y-3">
-      {s.moment === "ready" && current ? (
-        <>
-          <NoteReview notes={notes} versions={drop.covers} />
-          <div className="flex flex-wrap gap-x-5 gap-y-1 font-sans text-[12.5px]" style={ink3}>
-            <span className="inline-flex items-center gap-2">
-              <StatusDot tone={noteShowing ? "good" : "wait"} />
-              {noteShowing ? `${noteVersion} is on What's New` : `Then publish ${noteVersion} on What's New`}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <StatusDot tone={here?.plan.done["step-pull-notes"] ? "good" : "wait"} />
-              Then bring the note into the apps (ours)
-            </span>
-          </div>
-        </>
-      ) : null}
-      {s.moment === "after" && current && pushPiece ? (
-        <div className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={{ ...line, background: "var(--adm-panel)" }}>
-          <PushComposer initial={{ title: pushPiece.subject, body: pushPiece.text }} />
+    <nav aria-label="The release's steps">
+      <ol className="grid grid-cols-3 gap-2 md:grid-cols-6">
+        {steps.map((s) => {
+          const total = s.pieces.length;
+          const done = total - s.open;
+          const on = s.moment === shown;
+          const lit = s.state === "current" && s.waitsOnYou;
+          const finished = s.state === "done";
+          return (
+            <li key={s.moment} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => onPick(s.moment)}
+                aria-current={on ? "step" : undefined}
+                aria-label={`Step ${s.n}, ${STEP_NAME[s.moment]}: ${finished ? "done" : `${done} of ${total} done${lit ? ", waits on you" : ""}`}`}
+                className="flex min-h-[60px] w-full flex-col justify-between gap-2 rounded-[var(--adm-radius)] border px-3 pb-2.5 pt-2 text-start transition-colors"
+                style={{
+                  borderColor: on ? "var(--adm-ink)" : "var(--adm-line)",
+                  background: on ? "var(--adm-panel-2)" : "var(--adm-panel)",
+                  ...(lit ? LIT : null),
+                }}
+              >
+                <span className="block truncate font-sans text-[13.5px] font-semibold" style={on || lit || finished ? ink : ink2}>
+                  {STEP_NAME[s.moment]}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className="block h-[3px] min-w-0 flex-1 overflow-hidden rounded-full" style={{ background: "var(--adm-line-strong)" }}>
+                    <span className="block h-full rounded-full" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%`, background: "var(--adm-ink)" }} />
+                  </span>
+                  {finished ? (
+                    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={ink}>
+                      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
+                    </svg>
+                  ) : (
+                    <span aria-hidden className="font-mono text-[11.5px] leading-none" style={ink3}>
+                      {done}/{total}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/** The step on screen: its title, its day, and its pieces as a checklist. */
+function StepView({ ctx, step: s, total, notes, said }: { ctx: Ctx; step: PathStep; total: number; notes: PatchNotes; said: string | null }) {
+  const done = s.pieces.length - s.open;
+  return (
+    <section className="adm-panel-enter space-y-4" aria-labelledby={`release-step-${s.moment}`}>
+      <div>
+        <p className="font-sans text-[12.5px]" style={ink3}>
+          Step {s.n} of {total} · {MOMENT_LABEL[s.moment].name}
+        </p>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h3 id={`release-step-${s.moment}`} className="me-auto font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em]" style={ink}>
+            {s.title}
+          </h3>
+          <span className="font-sans text-[13px]" style={s.state === "done" ? ink2 : ink3}>
+            {s.state === "done" ? "All done" : `${done} of ${s.pieces.length} done`}
+          </span>
         </div>
-      ) : null}
-      {s.moment === "numbers" ? (
-        <div className="space-y-1">
-          {drop.numbers?.length ? (
-            drop.numbers.map((read) => (
-              <p key={`${read.on}-${read.words}`} className={SMALL} style={ink2}>
-                Read out {shortDay(read.on)}: &ldquo;{read.words}&rdquo;
-              </p>
-            ))
-          ) : (
-            <p className={SMALL} style={ink3}>
-              Not read out yet. Run the SQL below once the first week is over, and read us the rows.
-            </p>
-          )}
-        </div>
-      ) : null}
-      <ul>
+        {s.meta ? (
+          <p className="mt-1 font-sans text-[13px]" style={ink2}>
+            {s.meta}
+          </p>
+        ) : null}
+      </div>
+      <DayControl ctx={ctx} moment={s.moment} />
+      <Refusal said={said} />
+      <ul className="rounded-[var(--adm-radius)] border" style={BOX_STYLE}>
         {s.pieces.map((p) => (
-          <PieceRow key={p.id} ctx={ctx} piece={p} />
+          <Task
+            key={p.id}
+            ctx={ctx}
+            piece={p}
+            notes={notes}
+            startOpen={
+              (p.channel === "note" && (ctx.focus === "note" || (ctx.current && Boolean(s.meta)))) ||
+              (p.channel === "email" && ctx.focus === "email") ||
+              (p.channel === "push" && ctx.focus === "push")
+            }
+          />
         ))}
       </ul>
-      {s.moment === "submit" || s.moment === "stores" ? <StoresControl ctx={ctx} /> : null}
-      <DayControl ctx={ctx} moment={s.moment} />
-    </div>
+    </section>
   );
 }
 
-/** One piece: its words to read and copy, its state, and its mark. */
-function PieceRow({ ctx, piece }: { ctx: Ctx; piece: Piece }) {
+/** The tick at the start of a row: a box, ticked once the piece is sent or done; dashed while it waits. */
+function Tick({ state, label, busy, onToggle }: { state: "done" | "waits" | "todo"; label: string; busy: boolean; onToggle?: () => void }) {
+  const box = (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+      <rect
+        x="1.75"
+        y="1.75"
+        width="16.5"
+        height="16.5"
+        rx="4.5"
+        fill={state === "done" ? "var(--adm-ink)" : "none"}
+        stroke={state === "done" ? "var(--adm-ink)" : state === "waits" ? "var(--adm-ink-3)" : "var(--adm-ink-2)"}
+        strokeWidth="1.5"
+        strokeDasharray={state === "waits" ? "3 2.4" : undefined}
+      />
+      {state === "done" ? <path d="m6 10.3 2.7 2.7 5.4-5.9" stroke="var(--adm-on-accent)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /> : null}
+    </svg>
+  );
+  if (!onToggle) {
+    return (
+      <span aria-hidden className="grid size-11 shrink-0 place-items-center">
+        {box}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={state === "done"}
+      aria-label={label}
+      aria-busy={busy || undefined}
+      disabled={busy}
+      onClick={onToggle}
+      className="grid size-11 shrink-0 place-items-center rounded-[var(--adm-radius-sm)] transition-opacity disabled:opacity-50"
+    >
+      {box}
+    </button>
+  );
+}
+
+/** One piece: a tick, its name and where it stands; a tap opens its words, what it waits on and its tool. */
+function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes: PatchNotes; startOpen: boolean }) {
   const { drop, here, canSave, busy, current } = ctx;
+  const [open, setOpen] = useState(startOpen);
   const channel = CHANNELS[piece.channel];
   const words = ctx.wordsOf(piece);
   // Google Play's notes are counted language by language: the longest is the one that has to fit.
   const size = measured(channel, words);
   const state = standing(drop, piece, here);
   const marked = Boolean(here?.plan.done[piece.id]);
+  const done = state.tone === "emerald";
   const canMark = canSave && piece.channel !== "note" && !piece.waits && !piece.sent;
+  const sends = (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video";
+  const pastes = channel.paste && Boolean(words);
+  const over = Boolean(channel.limit && hasOwnWords(piece) && size.count > channel.limit);
+  const whose = piece.channel === "step" ? (piece.who === "us" ? "Ours, on your word" : "Yours") : CHANNEL_WORD[piece.channel];
+  const where = piece.where ?? channel.where;
+  const detail = `release-piece-${piece.id}`;
   return (
-    <li className="space-y-2 border-t py-3 first:border-t-0 first:pt-0" style={line}>
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
-        {piece.channel === "step" ? <StepBox done={state.tone === "emerald"} /> : <Mark className="text-[15px] leading-6">{channel.icon}</Mark>}
-        <div className="min-w-[10rem] flex-1">
-          <p className="font-sans text-[13px] font-semibold" style={ink}>
-            {piece.title}
-          </p>
-          <p className="font-sans text-[11.5px]" style={ink3}>
-            {piece.where ?? channel.where}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {channel.limit && hasOwnWords(piece) ? (
-            <Pill tone={size.count > channel.limit ? "rose" : "neutral"}>
-              {size.languages > 1 ? `${size.languages} languages, longest ` : ""}
-              {size.count} / {channel.limit}
-            </Pill>
-          ) : null}
-          {piece.who ? <Pill>{WHO[piece.who]}</Pill> : null}
-          <Pill tone={state.tone}>{state.label}</Pill>
-        </div>
+    <li className="border-t first:border-t-0" style={line}>
+      <div className="flex items-start gap-1 py-1 pe-2.5 ps-1">
+        <Tick
+          state={done ? "done" : state.tone === "gold" ? "waits" : "todo"}
+          label={`${piece.title}: ${sends ? "sent" : "done"}`}
+          busy={busy === piece.id}
+          onToggle={current && (canMark || marked) ? () => void ctx.change(piece.id, { action: "mark", piece: piece.id, done: !marked }) : undefined}
+        />
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detail} className="flex min-h-11 min-w-0 flex-1 items-start gap-2 py-2 text-start">
+          <span className="min-w-0 flex-1">
+            <span className="block font-sans text-[14px] font-medium leading-snug" style={done ? ink2 : ink}>
+              {piece.title}
+            </span>
+            <span className="mt-0.5 block font-sans text-[12.5px]" style={ink3}>
+              {whose} ·{" "}
+              <span style={state.tone === "rose" ? { ...ink, fontWeight: 600 } : undefined}>{state.label}</span>
+              {over ? (
+                <span style={{ ...ink, fontWeight: 600 }}>
+                  {" "}
+                  · Too long, {size.count} of {channel.limit}
+                </span>
+              ) : null}
+            </span>
+          </span>
+          <span className="mt-0.5" style={ink3}>
+            <Turn open={open} size={16} />
+          </span>
+        </button>
+        {pastes && !done && !open ? (
+          <div className="shrink-0 py-1">
+            <CopyButton ctx={ctx} id={`t-${piece.id}`} text={words} label="Copy" />
+          </div>
+        ) : null}
       </div>
-      {piece.waits ? (
-        <p className={SMALL} style={{ color: "var(--adm-warn)" }}>
-          Waits on: {piece.waits}
-        </p>
-      ) : null}
-      {piece.note ? (
-        <p className={SMALL} style={ink3}>
-          {piece.note}
-        </p>
-      ) : null}
-      {channel.paste && words ? (
-        <details className="rounded-[var(--adm-radius-sm)] border" style={{ ...line, background: "var(--adm-panel-2)" }}>
-          <summary className="cursor-pointer px-3 py-2 font-sans text-[12px] font-medium" style={ink2}>
-            Read it
-          </summary>
-          <div className="space-y-2 px-3 pb-3">
-            {piece.subject ? (
-              <p className="font-sans text-[12.5px] font-semibold" style={ink}>
-                {piece.subject}
-              </p>
-            ) : null}
-            <p className="whitespace-pre-wrap break-words font-sans text-[12.5px] leading-[1.6]" style={ink2}>
+      {open ? (
+        <div id={detail} className="space-y-3 pb-4 pe-3.5 ps-12">
+          {piece.waits ? (
+            <p className={TEXT} style={ink2}>
+              <span className="font-semibold" style={ink}>
+                Waits on{" "}
+              </span>
+              {piece.waits}
+            </p>
+          ) : null}
+          {piece.channel === "sql" ? <Readouts drop={drop} /> : null}
+          {!channel.paste && words ? (
+            <p className={TEXT} style={ink2}>
               {words}
             </p>
-          </div>
-        </details>
-      ) : !channel.paste && words ? (
-        <p className={SMALL} style={ink2}>
-          {words}
-        </p>
+          ) : null}
+          {piece.note ? (
+            <p className={TEXT} style={ink3}>
+              {piece.note}
+            </p>
+          ) : null}
+          {piece.channel === "note" && current ? <NoteReview notes={notes} versions={drop.covers} /> : null}
+          {piece.channel === "push" && current ? (
+            <div className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={BOX_STYLE}>
+              <PushComposer initial={{ title: piece.subject, body: piece.text }} />
+            </div>
+          ) : pastes ? (
+            <div className="overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ ...line, background: "var(--adm-panel-2)" }}>
+              {piece.subject ? (
+                <p className="border-b px-3 py-2 font-sans text-[13.5px] font-semibold" style={{ ...line, ...ink }}>
+                  {piece.subject}
+                </p>
+              ) : null}
+              <p
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls is scrolled from the keyboard, so it takes focus
+                tabIndex={0}
+                className={`max-h-[320px] overflow-y-auto overscroll-contain whitespace-pre-wrap break-words px-3 py-2.5 text-[13px] leading-[1.6] ${channel.runs ? "font-mono" : "font-sans"}`}
+                style={ink2}
+              >
+                {words}
+              </p>
+            </div>
+          ) : null}
+          {piece.channel === "email" && current ? <CampaignCard only="release" /> : null}
+          {pastes || piece.channel === "note" || where ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
+              {pastes && !(piece.channel === "push" && current) ? (
+                <CopyButton ctx={ctx} id={`t-${piece.id}`} text={words} label={channel.runs ? "Copy the SQL" : piece.subject ? "Copy text" : "Copy"} />
+              ) : null}
+              {piece.channel === "note" ? (
+                <ToolbarButton touch onClick={() => ctx.openRecord("notes")}>
+                  Open the notes
+                </ToolbarButton>
+              ) : null}
+              {where ? (
+                <span className="font-sans text-[12.5px] leading-[1.5]" style={ink3}>
+                  {channel.runs ? "Run in" : "Goes in"} {where}
+                  {channel.limit && hasOwnWords(piece) && !over
+                    ? `. ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
+                    : ""}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2">
-        {channel.paste && piece.subject ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
-        {channel.paste && words ? <CopyButton ctx={ctx} id={`t-${piece.id}`} text={words} label={piece.subject ? "Copy text" : "Copy"} /> : null}
-        {canMark || marked ? (
-          <ToolbarButton loading={busy === piece.id} onClick={() => ctx.change(piece.id, { action: "mark", piece: piece.id, done: !marked })}>
-            {marked
-              ? "Take the mark back"
-              : (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video"
-                ? "Mark sent"
-                : "Mark done"}
-          </ToolbarButton>
-        ) : null}
-        {piece.channel === "note" ? (
-          <button type="button" onClick={() => ctx.openRecord("notes")} className="min-h-11 font-sans text-[12.5px] underline underline-offset-2" style={ink2}>
-            Open the notes
-          </button>
-        ) : null}
-      </div>
-      {piece.channel === "email" && current ? <CampaignCard only="release" /> : null}
     </li>
   );
 }
 
-/** The day a moment is planned for, kept on the Calendar. */
+/** What he read out of the week's SQL, in his words. */
+function Readouts({ drop }: { drop: Drop }) {
+  if (!drop.numbers?.length) {
+    return (
+      <p className={TEXT} style={ink3}>
+        Not read out yet. Run it once the first week is over, and read us the rows.
+      </p>
+    );
+  }
+  return (
+    <ul className="space-y-1">
+      {drop.numbers.map((read) => (
+        <li key={`${read.on}-${read.words}`} className={TEXT} style={ink2}>
+          Read out {shortDay(read.on)}: &ldquo;{read.words}&rdquo;
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The day a step is planned for, kept on the Calendar. */
 function DayControl({ ctx, moment }: { ctx: Ctx; moment: Moment }) {
   const { drop, here, canSave, busy, current } = ctx;
   if (!current) return null;
   const planned = here?.plan.moments[moment] ?? "";
   const due = drop.day && isDay(drop.day) ? dueDays(drop.day).find((d) => d.moment === moment) : undefined;
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t pt-3" style={line}>
-      <label className="flex items-center gap-2 font-sans text-[12px]" style={ink3}>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <label className="flex items-center gap-2 font-sans text-[13px]" style={ink3}>
         <span>Planned for</span>
         <input
           type="date"
@@ -552,182 +766,120 @@ function DayControl({ ctx, moment }: { ctx: Ctx; moment: Moment }) {
         />
       </label>
       {planned ? (
-        <ToolbarButton loading={busy === `plan-${moment}`} onClick={() => ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: null })}>
+        <ToolbarButton touch loading={busy === `plan-${moment}`} onClick={() => ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: null })}>
           Clear
         </ToolbarButton>
       ) : null}
-      <span className="font-sans text-[12px]" style={ink3}>
-        {due ? `${due.word} ${shortDay(due.on)}, counted from the drop day.` : "It shows on the Calendar once it has a day."}
-      </span>
+      {due ? (
+        <span className="font-sans text-[13px]" style={ink3}>
+          {due.word} {shortDay(due.on)} by the drop day
+        </span>
+      ) : null}
     </div>
-  );
-}
-
-/** The stores, marked live as each starts serving the build. */
-function StoresControl({ ctx }: { ctx: Ctx }) {
-  const { drop, here, canSave, busy } = ctx;
-  return (
-    <ul className="space-y-1.5 border-t pt-3" style={line}>
-      {STORES.map((store) => {
-        const build = drop.builds[store];
-        const day = build.served ?? here?.plan.stores[store];
-        const walk = drop.phone?.[store];
-        return (
-          <li key={store} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="min-w-[12rem] flex-1 font-sans text-[12.5px]" style={ink2}>
-              <span className="font-semibold" style={ink}>
-                {STORE_NAME[store].replace(/^the /, "The ")}, build {build.build}.
-              </span>{" "}
-              {walk ? `Walked on a phone ${shortDay(walk.on)}. ` : `Not walked on a phone yet (${PHONE_WALK}). `}
-              {day ? `Serving it since ${shortDay(day)}.` : "Not serving it yet."}
-            </span>
-            {canSave && !build.served ? (
-              <ToolbarButton loading={busy === `served-${store}`} onClick={() => ctx.change(`served-${store}`, { action: "served", store, done: !day })}>
-                {day ? "Take it back" : "It is live"}
-              </ToolbarButton>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** Records, beside the path: everything sent and kept, one tap each, and the check's line. */
-function Records({
-  record,
-  figures,
-  onOpen,
-  here,
-  current,
-  failed,
-}: {
-  record: RecordId | null;
-  figures: Record<RecordId, string>;
-  onOpen: (id: RecordId) => void;
-  here: Live | null;
-  current: boolean;
-  failed: boolean;
-}) {
-  const ids = Object.keys(RECORD_TITLE) as RecordId[];
-  return (
-    <div className="space-y-3">
-      <section className="rounded-[var(--adm-radius)] border" style={{ ...line, background: "var(--adm-panel)" }}>
-        <div className="px-3.5 pb-2 pt-3">
-          <p className="font-sans text-[13px] font-semibold" style={ink}>
-            Records
-          </p>
-          <p className="font-sans text-[12px]" style={ink3}>
-            Everything sent and kept, one tap away.
-          </p>
-        </div>
-        <ul>
-          {ids.map((id) => (
-            <li key={id} className="border-t" style={line}>
-              <button
-                type="button"
-                onClick={() => onOpen(id)}
-                aria-pressed={record === id}
-                className="flex min-h-11 w-full items-center gap-2 px-3.5 py-2 text-left font-sans text-[13px]"
-                style={record === id ? { background: "var(--adm-panel-2)", color: "var(--adm-ink)", fontWeight: 600 } : ink2}
-              >
-                <span className="flex-1">{RECORD_TITLE[id]}</span>
-                <span className="font-mono text-[12px]" style={ink3}>
-                  {figures[id]}
-                </span>
-                <span aria-hidden style={ink3}>
-                  ›
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <CheckCard here={here} current={current} failed={failed} />
-    </div>
-  );
-}
-
-function CheckCard({ here, current, failed }: { here: Live | null; current: boolean; failed: boolean }) {
-  const drop = CURRENT_DROP;
-  const check = here && drop ? checkLine(drop, here.findings) : null;
-  const findings = here ? [...here.findings].sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)) : [];
-  return (
-    <section className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={{ ...line, background: "var(--adm-panel)" }}>
-      {check ? (
-        <>
-          <p className="flex items-center gap-2 font-sans text-[12.5px] font-semibold" style={ink}>
-            <StatusDot tone={check.passes ? "good" : "bad"} />
-            {check.title}
-          </p>
-          <p className="mt-1 font-sans text-[12px] leading-[1.5]" style={ink3}>
-            {check.line}
-          </p>
-          {findings.length > 0 ? (
-            <details className="mt-1">
-              <summary className="min-h-11 cursor-pointer font-sans text-[12px]" style={ink2}>
-                What the check says
-              </summary>
-              <ul className="mt-1 space-y-1.5">
-                {findings.map((f) => (
-                  <li key={`${f.rule}-${f.where}-${f.says}`} className="font-sans text-[12px] leading-[1.5]" style={ink2}>
-                    <span className="font-semibold" style={ink}>
-                      {f.level === "error" ? "Refused" : "Look"}: {f.where}
-                    </span>{" "}
-                    {f.says}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-        </>
-      ) : (
-        <p className="font-sans text-[12px]" style={ink3}>
-          {current ? (failed ? "The check did not load." : "Reading the check.") : "The check runs on the current release."}
-        </p>
-      )}
-    </section>
   );
 }
 
 /**
- * What installed apps are told about updates (admin item A3,
- * lib/admin/updatePrompts.ts): a line a store, with what to change on Render
- * when the number is behind or ahead of the build the store serves.
+ * The two stores, said once: the build each carries, its walk on a phone, whether it is serving it,
+ * and what installed apps are told (admin item A3, lib/admin/updatePrompts.ts), read from this server
+ * now. The whole sentence, with what to change on Render, opens under the line; it stands open when
+ * the number is behind or ahead of the store.
  */
-function UpdatePrompts({ drop, current }: { drop: Ctx["drop"]; current: boolean }) {
+function Stores({ ctx }: { ctx: Ctx }) {
+  const { drop, here, canSave, busy, current } = ctx;
   const { data, error } = useAdminFetch<AppReleasePayload>("/api/admin/app-release");
   return (
-    <section className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={{ ...line, background: "var(--adm-panel)" }}>
-      <p className="font-sans text-[13px] font-semibold" style={ink}>
-        Update prompts
-      </p>
-      <p className="font-sans text-[12px]" style={ink3}>
-        What installed apps are told, read from this server now.
-      </p>
-      {error ? (
-        <p className="mt-2 font-sans text-[12px]" style={ink3}>
-          Not read: {error}
-        </p>
-      ) : !data ? (
-        <p className="mt-2 font-sans text-[12px]" style={ink3}>
-          Reading.
-        </p>
-      ) : (
-        <ul className="mt-2 space-y-2">
-          {STORES.map((store) => {
-            const p = promptLine(store, data[store].told, data[store].from, data.versionName, drop.builds[store] ?? null, current);
-            return (
-              <li key={store} className="flex gap-2 font-sans text-[12px] leading-[1.5]" style={ink2}>
-                <span className="mt-[5px]">
-                  <StatusDot tone={p.verdict === "behind" || p.verdict === "ahead" ? "bad" : p.verdict === "check" ? "wait" : "good"} />
+    <section className="rounded-[var(--adm-radius)] border" style={BOX_STYLE} aria-labelledby="release-stores">
+      <h3 id="release-stores" className="px-3.5 pb-1 pt-3 font-sans text-[13.5px] font-semibold" style={ink}>
+        Stores
+      </h3>
+      <ul>
+        {STORES.map((store) => {
+          const build = drop.builds[store];
+          const day = build.served ?? here?.plan.stores[store];
+          const walk = drop.phone?.[store];
+          const p = data ? promptLine(store, data[store].told, data[store].from, data.versionName, build ?? null, current) : null;
+          const wrong = p?.verdict === "behind" || p?.verdict === "ahead";
+          const canMark = current && canSave && !build.served;
+          return (
+            <li key={store} className="space-y-1 border-t px-3.5 py-2.5 first:border-t-0" style={line}>
+              <div className="flex min-h-11 items-center gap-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-sans text-[13.5px] font-semibold" style={ink}>
+                    {STORE_WORD[store]}
+                  </span>
+                  <span className="block font-sans text-[12.5px]" style={ink3}>
+                    {build.build ? `Build ${build.build}` : "No build yet"} · {walk ? `Phone walk ${shortDay(walk.on)}` : "No phone walk"}
+                  </span>
                 </span>
-                <span>{p.line}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                {day ? (
+                  <span className="font-sans text-[12.5px] font-semibold" style={ink}>
+                    Live since {shortDay(day)}
+                  </span>
+                ) : canMark ? null : (
+                  <span className="font-sans text-[12.5px]" style={ink3}>
+                    Not live
+                  </span>
+                )}
+                {canMark ? (
+                  <ToolbarButton touch loading={busy === `served-${store}`} onClick={() => ctx.change(`served-${store}`, { action: "served", store, done: !day })}>
+                    {day ? "Undo" : "It is live"}
+                  </ToolbarButton>
+                ) : null}
+              </div>
+              {p ? (
+                <details open={wrong} className="group">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-sans text-[12.5px] pointer-fine:min-h-8 [&::-webkit-details-marker]:hidden" style={wrong ? { ...ink, fontWeight: 600 } : ink2}>
+                    <StatusDot tone={wrong ? "bad" : p.verdict === "check" ? "wait" : "good"} />
+                    <span className="flex-1">{p.verdict === "told" ? `Older apps are told build ${p.told} is out` : PROMPT_WORDS[p.verdict]}</span>
+                    <ChevronDown size={14} className="shrink-0 transition-transform duration-150 group-open:rotate-180" />
+                  </summary>
+                  <p className={`${SMALL} pb-1 ps-5`} style={ink2}>
+                    {p.line}
+                  </p>
+                </details>
+              ) : (
+                <p className="font-sans text-[12.5px]" style={ink3}>
+                  {error ? `The update prompt was not read: ${error}` : "Reading the update prompt."}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Records, beside the steps: everything sent and kept, one tap each. */
+function Records({ record, figures, onOpen }: { record: RecordId | null; figures: Record<RecordId, string>; onOpen: (id: RecordId) => void }) {
+  const ids = Object.keys(RECORD_TITLE) as RecordId[];
+  return (
+    <section className="rounded-[var(--adm-radius)] border" style={BOX_STYLE} aria-labelledby="release-records">
+      <h3 id="release-records" className="px-3.5 pb-1 pt-3 font-sans text-[13.5px] font-semibold" style={ink}>
+        Records
+      </h3>
+      <ul>
+        {ids.map((id) => (
+          <li key={id} className="border-t first:border-t-0" style={line}>
+            <button
+              type="button"
+              onClick={() => onOpen(id)}
+              aria-pressed={record === id}
+              className="flex min-h-11 w-full items-center gap-2 px-3.5 py-2 text-start font-sans text-[13px]"
+              style={record === id ? { background: "var(--adm-panel-2)", color: "var(--adm-ink)", fontWeight: 600 } : ink2}
+            >
+              <span className="flex-1">{RECORD_TITLE[id]}</span>
+              <span className="font-mono text-[12px]" style={ink3}>
+                {figures[id]}
+              </span>
+              <span style={ink3}>
+                <Chevron />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -793,7 +945,7 @@ function ReleaseWords({ ctx }: { ctx: Ctx }) {
           ))}
         </ul>
         {drop.also.length ? (
-          <ul className={`mt-2 list-disc space-y-0.5 pl-5 ${SMALL}`} style={ink2}>
+          <ul className={`mt-2 list-disc space-y-0.5 ps-5 ${SMALL}`} style={ink2}>
             {drop.also.map((a) => (
               <li key={a.text}>{a.text}</li>
             ))}

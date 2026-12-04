@@ -374,7 +374,7 @@ export function Select<V extends string>({
         onKeyDown={(e) => onKeys(e)}
         data-empty={selected ? undefined : ""}
         className={
-          `adm-select inline-flex min-w-0 items-center gap-2 border text-left font-sans outline-none ` +
+          `adm-select inline-flex min-w-0 items-center gap-2 border text-start font-sans outline-none ` +
           `disabled:cursor-not-allowed disabled:opacity-50 ${shape} ${pad} ${reach} ` +
           (className || (size === "sm" ? "w-auto" : "w-full"))
         }
