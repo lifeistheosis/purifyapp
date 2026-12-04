@@ -14,7 +14,11 @@
 //                                 [--out journey.mp4] [--seconds 9]
 //
 // The film: a phone of 390 by 844 at 3x (1170 by 2532 pixels, an iPhone's sharpness), dark, 60 frames a
-// second, H.264 (high, CRF 17, BT.709), silent, about 46 seconds for eleven steps. --seconds stops it
+// second, H.264 (high, CRF 17, BT.709), silent, about 46 seconds for eleven steps. The browser scrolls in
+// whole CSS pixels and a 3x phone in its own, a third of one: each frame is drawn at the whole pixel and
+// the screen's scrolling part (under the top bar, the section tabs while they show, the stage once it is
+// pinned) moved by the rest, so the end of a flick slows as a phone's does instead of moving a pixel,
+// stopping and moving again. --seconds stops it
 // early, for a look at the first steps before the whole render. It needs ffmpeg and Playwright's
 // Chromium; a 46-second film takes about six minutes on four cores. It only reads the site, and its
 // tracking calls never leave the browser: a film of the live site is not a visit.
@@ -27,6 +31,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
+const sharp = require("sharp");
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -131,6 +136,8 @@ const shim = () => {
   // Every CSS transition and animation held on the same clock: paused, and set to its age.
   V.sync = () => {
     for (const a of document.getAnimations()) {
+      // A scroll-driven animation keeps its own timeline: the scroll.
+      if (a.timeline !== document.timeline) continue;
       let born = V.anims.get(a);
       if (born === undefined) {
         born = V.t;
@@ -165,6 +172,24 @@ const shim = () => {
     await frame();
     await tick();
     V.sync();
+    return V.region();
+  };
+  // Where the screen's scrolling part begins: under the fixed top bar, under the section tabs while
+  // they stand pinned and seen, under the stage once it is pinned.
+  V.region = () => {
+    let top = 0;
+    for (let el = document.elementFromPoint(window.innerWidth / 2, 8); el && el !== document.body; el = el.parentElement) {
+      if (getComputedStyle(el).position === "fixed") {
+        top = Math.max(top, el.getBoundingClientRect().bottom);
+        break;
+      }
+    }
+    const stuck = (el) => el && Math.abs(el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).top) || 0)) < 0.5;
+    const tabs = document.querySelector("[data-event-parts]");
+    if (stuck(tabs) && !tabs.hasAttribute("data-under-map")) top = Math.max(top, tabs.getBoundingClientRect().bottom);
+    const stage = document.querySelector("[data-journey-stage]");
+    if (stuck(stage)) top = Math.max(top, stage.getBoundingClientRect().bottom);
+    return { y: window.scrollY, top };
   };
 };
 
@@ -261,7 +286,7 @@ console.log(`${slug}: ${marks.steps.length} steps, ${(total / 1000).toFixed(1)} 
 const ff = spawn(
   "ffmpeg",
   [
-    "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-",
+    "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${W * DPR}x${H * DPR}`, "-framerate", String(FPS), "-i", "-",
     "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p",
     "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
     "-x264-params", "aq-mode=3:deblock=-1,-1",
@@ -271,15 +296,32 @@ const ff = spawn(
   { stdio: ["pipe", "inherit", "inherit"] },
 );
 const ffDone = new Promise((r) => ff.on("close", r));
+// The rows from `top` down moved by `s` screen pixels (down when positive), the edge row repeated into
+// the gap: one or two rows at most, at the edge of the stage or of the screen.
+const shiftRows = (buf, stride, top, h, s) => {
+  if (s > 0) {
+    buf.copyWithin((top + s) * stride, top * stride, (h - s) * stride);
+    for (let r = top; r < top + s; r += 1) buf.copyWithin(r * stride, (top + s) * stride, (top + s + 1) * stride);
+  } else {
+    const k = -s;
+    buf.copyWithin(top * stride, (top + k) * stride, h * stride);
+    for (let r = h - k; r < h; r += 1) buf.copyWithin(r * stride, (h - k - 1) * stride, (h - k) * stride);
+  }
+};
 const write = (buf) => new Promise((r) => (ff.stdin.write(buf) ? r() : ff.stdin.once("drain", r)));
 
 await page.evaluate(() => window.__film.start());
 const began = Date.now();
 for (let k = 0; k < frames; k += 1) {
   const t = k * DT;
-  await page.evaluate(([y, to]) => window.__film.step(y, window.__film.t0 + to), [yAt(t), t]);
+  const want = yAt(t);
+  const at = await page.evaluate(([y, to]) => window.__film.step(y, window.__film.t0 + to), [want, t]);
   // Playwright's own capture, which knows the phone's scale (a second DevTools session does not).
-  await write(await page.screenshot({ type: "png", caret: "initial", scale: "device", timeout: 60000 }));
+  const png = await page.screenshot({ type: "png", caret: "initial", scale: "device", timeout: 60000 });
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const s = Math.round((at.y - want) * DPR);
+  if (s !== 0) shiftRows(data, info.width * 3, Math.ceil(at.top * DPR), info.height, s);
+  await write(data);
   if (k % 600 === 0) console.log(`frame ${k} of ${frames}, ${((Date.now() - began) / 1000).toFixed(0)} s`);
 }
 ff.stdin.end();
