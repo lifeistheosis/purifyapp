@@ -168,3 +168,8 @@ public/audio/chants/**/*.mp3
 
 # What his PC reads aloud, written fresh by scripts/listen-batches.mjs
 /listen-batches/
+
+# Python's own cache, written whenever a script in scripts/ is run (the map
+# builders, the board's pieces). Never part of the repository.
+__pycache__/
+*.pyc
