@@ -1,6 +1,13 @@
 // A film of an event's journey (History, Step by step) as a reader uses it on a phone: the page a
-// little above the journey, then a finger's flick to each step and a pause to read it, while the map
-// travels to the step's places and its picture arrives on the stage.
+// little above the journey, then each step read on the board, while the board travels to the step's
+// places, its picture holds the screen and then gives it back, and the pieces make their moves.
+//
+// The board (2026-12-04) fills the screen and reads each step at its middle, the step a screen of
+// scroll (a step with a picture a little more), and its pieces and arrows follow the scroll through
+// the step (components/history/EventJourney.tsx). So in a step with a picture the film stops twice,
+// on the picture and then on the board once its moves are made, and in one without, once; between
+// the two it moves at a slow finger's pace, so the moves are seen being made, and its pause lets the
+// fire and the smoke play. `--to <step>` ends the film on that step (counted from 0).
 //
 // His ask, 2026-12-04: "Send me an MP4 video of it being utilized and high quality." A screen recorder
 // keeps whatever frames the machine manages to draw in time, so a slow machine films a stutter the
@@ -11,7 +18,7 @@
 // picture's decode). Every frame is exact, at any machine's speed.
 //
 //   node scripts/journey-film.mjs [--slug fall-of-constantinople] [--base https://purifyapp.net]
-//                                 [--out journey.mp4] [--seconds 9]
+//                                 [--out journey.mp4] [--seconds 9] [--to 5]
 //
 // The film: a phone of 390 by 844 at 3x (1170 by 2532 pixels, an iPhone's sharpness), dark, 60 frames a
 // second, H.264 (high, CRF 17, BT.709), silent, about 46 seconds for eleven steps. The browser scrolls in
@@ -45,6 +52,7 @@ const slug = arg("slug", "fall-of-constantinople");
 const base = arg("base", "https://purifyapp.net").replace(/\/$/, "");
 const out = arg("out", `journey-${slug}.mp4`);
 const limit = Number(arg("seconds", "0"));
+const last = Number(arg("to", "-1"));
 
 const FPS = 60;
 const DT = 1000 / FPS;
@@ -53,11 +61,15 @@ const H = 844;
 const DPR = 3;
 
 // The film's script: a still start, then for each step a finger's flick (it follows the finger for a
-// moment, is let go and slows to a stop, as a phone's scroll does) and a pause to read.
+// moment, is let go and slows to a stop, as a phone's scroll does) to its picture and a pause on it,
+// a slow, even drag through the board's moves, and a pause to read. The last pause is the longest,
+// for the fire and the smoke.
 const HOLD_START = 1300;
 const FLICK = 1300;
-const HOLD = 2700;
-const HOLD_END = 3400;
+const PICTURE_HOLD = 1500;
+const GLIDE = 2400;
+const HOLD = 2300;
+const HOLD_END = 5200;
 const FLICK_RISE = 0.06; // seconds: the finger taking up speed
 const FLICK_FALL = 0.3; // seconds: the scroll slowing once let go
 
@@ -251,27 +263,34 @@ await page.goto(`${base}/history/${slug}`, { waitUntil: "load", timeout: 120000 
 await page.waitForSelector("[data-journey-stage] svg path", { timeout: 60000 });
 await page.evaluate(() => document.fonts.ready);
 
-// Where the film stops: the subhead a little down the screen, then each step just under the stage
-// (40px above the line the journey reads it at), the first with the stage pinned exactly, so the
-// subhead is wholly under the top bar and never half cut.
-const marks = await page.evaluate(() => {
+// Where the film stops: the subhead a little down the screen, then in each step its picture (a sixth
+// of the way through the step, while the picture holds the screen) and the board once its moves are
+// made (0.86 of the way; lib/history/board.ts, ART_HOLDS and MOVES). The page reads a step where the
+// board's middle is, once the board is pinned; a step with a picture is a longer stretch of scroll.
+const marks = await page.evaluate((upTo) => {
   const stage = document.querySelector("[data-journey-stage]");
   const journey = document.querySelector("[data-journey]");
   const pin = parseFloat(getComputedStyle(stage).top) || 48;
-  const foot = pin + stage.getBoundingClientRect().height;
-  const line = foot + (window.innerHeight - foot) * 0.2;
+  const tall = stage.getBoundingClientRect().height;
+  const line = pin + tall / 2;
   const doc = (el) => window.scrollY + el.getBoundingClientRect().top;
   const sub = journey.previousElementSibling ?? journey;
-  const steps = [...document.querySelectorAll("[data-step]")].map((el) => Math.round(doc(el) - (line - 40)));
-  steps[0] = Math.max(steps[0], Math.round(doc(stage) - pin));
-  return { start: Math.max(0, Math.round(doc(sub) - 230)), steps };
-});
-if (!marks.steps.length) throw new Error(`No journey on /history/${slug}.`);
+  const items = [...document.querySelectorAll("[data-step]")];
+  const stops = items.slice(0, upTo < 0 ? items.length : upTo + 1).map((el) => {
+    const at = (f) => Math.round(doc(el) + f * el.offsetHeight - line);
+    return { picture: el.offsetHeight > tall * 1.2 ? at(0.16) : null, board: at(0.86) };
+  });
+  return { start: Math.max(0, Math.round(doc(sub) - 230)), stops };
+}, last);
+if (!marks.stops.length) throw new Error(`No journey on /history/${slug}.`);
 
 // Every picture fetched and decoded once, as a reader's phone would have them by the time they read.
-for (const y of marks.steps) {
-  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-  await page.waitForTimeout(1400);
+for (const s of marks.stops) {
+  for (const y of [s.picture, s.board]) {
+    if (y === null) continue;
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(1400);
+  }
 }
 await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), marks.start);
 await page.waitForTimeout(3500);
@@ -288,26 +307,38 @@ const flickTable = (() => {
   return ys.map((v) => v / s);
 })();
 const flick = (k) => flickTable[Math.round(Math.min(1, Math.max(0, k)) * (flickTable.length - 1))];
+// A slow drag through a step's moves: it gathers pace from rest and comes back to rest, and never
+// passes its mark.
+const drag = (k) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, k)));
 const segs = [];
 let at = 0;
 let from = marks.start;
-segs.push({ t0: at, t1: at + HOLD_START, a: from, b: from });
-at += HOLD_START;
-marks.steps.forEach((to, i) => {
-  segs.push({ t0: at, t1: at + FLICK, a: from, b: to, flick: true });
-  at += FLICK;
-  const hold = i === marks.steps.length - 1 ? HOLD_END : HOLD;
-  segs.push({ t0: at, t1: at + hold, a: to, b: to });
-  at += hold;
+const hold = (ms) => {
+  segs.push({ t0: at, t1: at + ms, a: from, b: from });
+  at += ms;
+};
+const go = (to, ms, ease) => {
+  segs.push({ t0: at, t1: at + ms, a: from, b: to, ease });
+  at += ms;
   from = to;
+};
+hold(HOLD_START);
+marks.stops.forEach((s, i) => {
+  if (s.picture !== null) {
+    go(s.picture, FLICK, flick);
+    hold(PICTURE_HOLD);
+    go(s.board, GLIDE, drag);
+  } else if (i === 0) go(s.board, FLICK, flick);
+  else go(s.board, GLIDE, drag);
+  hold(i === marks.stops.length - 1 ? HOLD_END : HOLD);
 });
 const total = limit > 0 ? Math.min(at, limit * 1000) : at;
 const yAt = (t) => {
   const s = segs.find((g) => t < g.t1) ?? segs[segs.length - 1];
-  return s.flick ? s.a + (s.b - s.a) * flick((t - s.t0) / (s.t1 - s.t0)) : s.b;
+  return s.ease ? s.a + (s.b - s.a) * s.ease((t - s.t0) / (s.t1 - s.t0)) : s.b;
 };
 const frames = Math.round((total / 1000) * FPS);
-console.log(`${slug}: ${marks.steps.length} steps, ${(total / 1000).toFixed(1)} s, ${frames} frames`);
+console.log(`${slug}: ${marks.stops.length} steps, ${(total / 1000).toFixed(1)} s (of ${(at / 1000).toFixed(1)}), ${frames} frames`);
 
 const ff = spawn(
   "ffmpeg",

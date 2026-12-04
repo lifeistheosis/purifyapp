@@ -250,3 +250,11 @@ The still, the same moment as the last one, so the two can be laid side by side:
 Checks: journeyBoard.test.ts holds the round pieces (every one of his marks as wide as it is deep, no path in a piece's drawing and one square, the tower's, and the sizes in their order), and fails on the triangles and bars; checkMock as before.
 
 What he decides: yes or no on the stones.
+
+#### His word on the line and the film, the same day
+
+> With Purify Plus, the board comes alive. Yes. I'm not sure what you mean by the stones, but yeah, show an animation on how this is gonna look like.
+
+- **The line for a reader without Plus: yes.** "With Purify Plus, the board comes alive." It is not built yet; it goes in with the board's build, in place of the line the pilot's Plus look proposed.
+- **The stones: not yet a yes.** "Stones" meant the Sultan's round pieces, the black pieces of Go; the word was the chat's, not the reader's, and is said plainly to him with the film.
+- **A film, for his look:** the journey on a phone with Plus, from the page above it to 12 April (the first six steps, the ones the board has moves for so far), rendered frame by frame by scripts/journey-film.mjs, which now reads the board: in a step with a picture it stops on the picture, then drags slowly through the step's moves to the board and stops there; a step without one, the drag alone; the last stop the longest, for the fire and the smoke. `--to 5` ends it on 12 April. The film is sent to him, not kept in the repository.
