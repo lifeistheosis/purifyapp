@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Close } from "@/components/ui/icons/Close";
 import type { ChapterCommentary, CommentaryNote } from "@/lib/bible/load";
@@ -16,7 +16,8 @@ import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overl
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { showOpened } from "@/lib/ui/showOpened";
-import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
+import { SHEET_RISE_MS, useDraggableSheet } from "@/lib/ui/useDraggableSheet";
+import { drawnCounts, firstCards } from "@/lib/bible/sheetCards";
 
 /** Group a verse's notes by author, preserving first-appearance order. */
 function groupByAuthor(notes: CommentaryNote[]): { author: string; items: CommentaryNote[] }[] {
@@ -225,10 +226,13 @@ function NoteCard({
 function FatherBlock({
   author,
   items,
+  drawn,
   onGrow,
 }: {
   author: string;
   items: CommentaryNote[];
+  /** How many of his cards are drawn yet (lib/bible/sheetCards.ts); his header counts them all. */
+  drawn: number;
   onGrow: () => void;
 }) {
   const { tn } = useTranslate();
@@ -248,7 +252,7 @@ function FatherBlock({
         </div>
       </div>
       <div className="space-y-2.5">
-        {items.map((n, i) => (
+        {items.slice(0, drawn).map((n, i) => (
           <NoteCard key={i} note={n} label={shared ? undefined : n.work} onGrow={onGrow} />
         ))}
       </div>
@@ -301,6 +305,15 @@ export function MobileCommentarySheet({
   const [lastHeading, setLastHeading] = useState<string | null>(heading);
   if (verse !== null && heading !== lastHeading) setLastHeading(heading);
 
+  // It rises with the cards a screen can show, and the rest are drawn once it
+  // has risen, as a transition (lib/bible/sheetCards.ts, build 102 note 4).
+  const [wholeFor, setWholeFor] = useState<number | null>(null);
+  useEffect(() => {
+    if (verse === null) return;
+    const risen = window.setTimeout(() => startTransition(() => setWholeFor(verse)), SHEET_RISE_MS);
+    return () => window.clearTimeout(risen);
+  }, [verse]);
+
   // Lock body scroll while open, and flag the global overlay so other
   // floating UI (the PWA install banner) steps aside.
   useEffect(() => {
@@ -331,9 +344,14 @@ export function MobileCommentarySheet({
   // whole close animation.
   useAndroidBack(mounted, onClose);
 
+  // Gone: the next opening rises with its first cards again.
+  if (!mounted && wholeFor !== null) setWholeFor(null);
+
   if (!mounted || typeof document === "undefined") return null;
 
   const notes = shownVerse !== null ? commentary[String(shownVerse)] ?? [] : [];
+  const fathers = groupByAuthor(notes);
+  const drawn = drawnCounts(fathers, wholeFor !== null && wholeFor === shownVerse ? Infinity : firstCards(window.innerHeight));
   const titleId = "commentary-sheet-title";
 
   return createPortal(
@@ -399,9 +417,9 @@ export function MobileCommentarySheet({
           {notes.length === 0 ? (
             <p className="py-10 text-center font-sans text-detail text-paper/55">{t("bible.noCommentaryVerse")}</p>
           ) : (
-            groupByAuthor(notes).map((g, i) => (
-              <FatherBlock key={i} author={g.author} items={g.items} onGrow={expand} />
-            ))
+            fathers.map((g, i) =>
+              drawn[i] > 0 ? <FatherBlock key={i} author={g.author} items={g.items} drawn={drawn[i]} onGrow={expand} /> : null,
+            )
           )}
         </div>
       </div>

@@ -53,6 +53,8 @@ type Snap = "full" | "half";
  *  480); closing gets out of the way faster. */
 const OPEN_MS = 440;
 const CLOSE_MS = 300;
+/** How long a sheet takes to rise: what waits for it to have risen waits this long. */
+export const SHEET_RISE_MS = OPEN_MS;
 const SNAP_MS = 380;
 const DISSOLVE_MS = 160;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"; // --ease-house
