@@ -47,7 +47,8 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 | Store build, then edit 3 | session_01VuYTwcTkdWjfVG9Mi39XAx | Idle since 2026-11-25; the Cradle's film sent |
 | Two-week goals review | session_01VuYTwaU1wvNXTzsfDMk1iv | Idle; its report given |
 | Cloudflare and keeping members | session_01VuYTwbGuypFaiAN1DaWnZQ | Idle; done and on main |
-| Company guide | session_01VuYTwcFgb1g1Py4mRbRNrD | Idle; waits on his two facts (no repository) |
+| Company guide | session_01VuYTwcFgb1g1Py4mRbRNrD | Archived; its role went to the LLC chat on 2026-12-04 |
+| LLC: books, receipts, taxes | session_01VuYTwcEEnLNpdfaaGUpN5p | Started 2026-12-04 at his word ("move this chat into a llc chat and lets continue working on purify"). No repository: his money stays out of this public repo. Waits on Temu's refunds; code it needs comes to this chat through him |
 
 An idle chat costs nothing. Each is archived at his word.
 

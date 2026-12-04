@@ -44,6 +44,8 @@ Pictures (made-up payments): `before-llc/4-phone-after-llc.jpg`, `5-phone-for-pu
 
 ## Temu receipts: paused until Temu's refunds land (his word, 2026-12-03)
 
+From 2026-12-04 the LLC chat (session_01VuYTwcEEnLNpdfaaGUpN5p) holds this, with the order list and the figures, outside the repo. A change to this page's code comes to the Purify chat through him.
+
 He sent two of his Temu orders as share links, then: "just pause on temu for now we will match them with the receipts AFTER we receive all the refunds from temu". Nothing of his orders is in the repo; this is how to pick it up.
 
 - **A share link is not a receipt.** Temu's "share your order" page gives the items, the order's total and the courier, but no date, order number, payment or quantities, and its prices are the store's prices on the day it is opened. What is needed is each order's details page in the Temu app (Your orders, then the order) and, for a refunded order, its refund details (amount, date, where the money went).

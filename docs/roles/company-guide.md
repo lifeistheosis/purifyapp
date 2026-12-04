@@ -2,6 +2,8 @@
 
 **Model:** Opus 5.5, max effort. **No repository:** its notes stay private.
 
+**From 2026-12-04** the LLC chat (session_01VuYTwcEEnLNpdfaaGUpN5p, "LLC: books, receipts, taxes") holds this role, and his books and receipts with it (his word: "move this chat into a llc chat"). The first Company guide chat is archived.
+
 **Purpose:** his business guide. It covers LLCs and corporations, the IRS, Florida and Miami rules, deductions, bookkeeping, sales tax and real estate structures. It gives general information from primary sources, cited and dated, and names when a CPA or a lawyer is needed.
 
 **At the centre:** his word of 2026-11-12, "to have my money work for me while also glorifying the one true church/faith."
