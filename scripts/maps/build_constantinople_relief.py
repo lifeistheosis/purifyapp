@@ -1,10 +1,12 @@
 # Builds the relief of Constantinople for the Plus look of the Step by step
 # journey (2.0, the website first; the plan is docs/plans/v2.0/history-journey.md,
-# "the Plus look"): the land in its own colours, green on the plains and brown
-# on the heights, shaded from the north-west, and the sea in blue, lighter on
-# the shallows and darker as it deepens. Two pictures, on the ground's own box
-# and in its units (data/maps/constantinople.json), so the stage lays them on
-# the ground with no sums of its own:
+# "the Plus look"): the land in greys, a little lighter on the heights, shaded
+# from the north-west, and the sea darker than the land, darker still as it
+# deepens. Black and white at his word (2026-12-04: "I still want it to be
+# black and white"); the colours it had before (green plains, brown heights, a
+# blue sea) are in the Vault, at commit e5f1c344. Two pictures, on the ground's
+# own box and in its units (data/maps/constantinople.json), so the stage lays
+# them on the ground with no sums of its own:
 #
 #   data/maps/constantinople-relief-land.webp  the land, clipped on the stage by
 #                                              the ground's drawn shore, so the
@@ -85,25 +87,28 @@ SHELF = 0.09
 LIGHTEST = 0.090
 DECODED = 0.100
 
-# Heights in metres, and the land's colour at each (deep: see above).
+# Heights in metres, and the land's grey at each (deep: see above). The plains
+# stand near the flat board's own land (white at 11% over the stage's night),
+# so the free look and the Plus look are one map; the heights a little lighter.
 LAND = (
-    (0, "#294c33"),
-    (40, "#2d5238"),
-    (110, "#3a5a39"),
-    (190, "#4d5838"),
-    (280, "#5a5437"),
-    (380, "#5c4a37"),
-    (540, "#574234"),
+    (0, "#2a2a2d"),
+    (40, "#2d2d30"),
+    (110, "#313134"),
+    (190, "#353538"),
+    (280, "#39393c"),
+    (380, "#3c3c3f"),
+    (540, "#404043"),
 )
-# Depths in metres, and the sea's colour at each.
+# Depths in metres, and the sea's grey at each: darker than any land, as the
+# flat board's sea is the stage's own night, so the shore reads without colour.
 SEA = (
-    (0, "#24546c"),
-    (6, "#1f4b66"),
-    (20, "#1a425e"),
-    (50, "#163a55"),
-    (110, "#13314b"),
-    (300, "#0f2840"),
-    (1200, "#0b1f34"),
+    (0, "#212124"),
+    (6, "#1f1f22"),
+    (20, "#1d1d20"),
+    (50, "#1b1b1e"),
+    (110, "#19191c"),
+    (300, "#17171a"),
+    (1200, "#151518"),
 )
 
 

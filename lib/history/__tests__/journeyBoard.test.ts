@@ -1,26 +1,26 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import pieceFiles from "@/data/history/board/pieces.json";
-import {
-  CANDLE,
-  EMBER,
-  FIRE,
-  FLAME,
-  FLAME_DEEP,
-  FLAME_HOT,
-  GALLOP,
-  SMOKE,
-  flashStrength,
-  flickerAt,
-  gunCrew,
-  riderAt,
-} from "@/components/history/journeyAir";
+import { CANDLE, FIRE, FLAME, FLAME_DEEP, FLAME_HOT, SMOKE, flashStrength, flickerAt, gunCrew } from "@/components/history/journeyAir";
 import { HOUSE } from "@/lib/councils/atlas";
-import { ARROWS, ART_HOLDS, MOVES, artHolds, boardTurn, lengthOf, pieceHeight, piecesAt, wayTo, within, type PieceKind } from "@/lib/history/board";
+import {
+  ARROWS,
+  ART_HOLDS,
+  BURNS,
+  MARK,
+  MOVES,
+  SIDE_OF,
+  artHolds,
+  boardTurn,
+  lengthOf,
+  pieceHeight,
+  piecesAt,
+  wayTo,
+  within,
+  type PieceKind,
+} from "@/lib/history/board";
 import { eventJourney, type JourneyData } from "@/lib/history/journey";
 import { leaned, leanedViewFor, stageAreas, tiltFor, toScreen, viewFor, type Pt, type Stage } from "@/lib/history/journeyCamera";
 import { loadEventBody } from "@/lib/history/load";
@@ -30,10 +30,13 @@ import { isGoldTone, oklchOf, type Rgb } from "@/lib/ui/goldTone";
 // "His word on the Plus look, and the board" and "His word on the effects").
 // His word, 2026-12-04: "it should feel like on of those board games that feel
 // alive", then "at the bare minimum for plus add small effects (fire, smoke,
-// horses running, and arrows guiding the users experience)". What a reader
-// would notice if these broke: a piece standing in the sea or inside the city
-// before the city fell, a move that jumps or overshoots, an arrow that lags
-// what it leads, a flashing board, a horse that skates, or a gold piece.
+// horses running, and arrows guiding the users experience)", and the same day:
+// "I still want it to be minimalist and clean. Like, I don't want you to draw
+// like figures like that. I still want it to be black and white. There can be
+// fire." What a reader would notice if these broke: a piece standing in the
+// sea or inside the city before the city fell, a move that jumps or
+// overshoots, an arrow that lags what it leads, a flashing board, a figure on
+// the board, or a colour on it other than its fire.
 
 const root = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -105,20 +108,66 @@ describe("the pieces stand where the histories put them", () => {
     expect(Math.max(...near("ranks"))).toBeLessThan(Math.min(...near("tent"), ...near("pavilion")));
   });
 
-  it("names its sources for the camp and the guns, and every piece's picture is there", async () => {
+  it("names its sources for the camp and the guns", () => {
     const file = read("data/history/journeys/fall-of-constantinople.json");
     expect(file).toMatch(/Edwin Pears, The Destruction of the Greek Empire \(1903, public domain\), chapter XI/);
     expect(file).toMatch(/Gate of St Romanus/);
-    for (const [kind, sprite] of Object.entries(pieceFiles.pieces)) {
-      expect(existsSync(join(root, "public", sprite.src)), kind).toBe(true);
-      expect(sprite.src.startsWith("/history/media/board/"), `${kind}: the website alone serves the pieces`).toBe(true);
-      const m = await sharp(join(root, "public", sprite.src)).metadata();
-      const frames = "frames" in sprite ? sprite.frames : 1;
-      expect(m.width, kind).toBe(sprite.w * frames);
-      expect(m.height, kind).toBe(sprite.h);
+  });
+});
+
+// His word, 2026-12-04, on the carved pieces and the horsemen: "I still want it
+// to be minimalist and clean. Like, I don't want you to draw like figures like
+// that. I still want it to be black and white."
+describe("marks, never figures, in black and white", () => {
+  it("draws every piece as a mark lying on its place: the city's solid, the Sultan's a line round the night", () => {
+    const kinds: PieceKind[] = ["tower", "ranks", "gun", "tent", "pavilion"];
+    expect(Object.keys(MARK).sort()).toEqual([...kinds].sort());
+    for (const k of kinds) {
+      // A mark is smaller than the piece's height each way: a token on the board, not a figure standing on it.
+      expect(MARK[k].w, k).toBeLessThanOrEqual(0.7);
+      expect(MARK[k].h, k).toBeLessThanOrEqual(0.75);
     }
-    // The apps' export sets the folder aside (scripts/native-build.mjs).
-    expect(read("scripts/native-build.mjs")).toContain('["public", "history", "media"]');
+    expect(kinds.filter((k) => SIDE_OF[k] === "city")).toEqual(["tower"]);
+    // A division's bar runs along its front, which faces the walls: longer north to south than across.
+    expect(MARK.ranks.h).toBeGreaterThan(2 * MARK.ranks.w);
+    // The stage draws them in its own lines, and lays them back with the ground.
+    expect(STAGE).toMatch(/<svg aria-hidden data-journey-pieces=""/);
+    expect(STAGE).toMatch(/const flat = Math\.cos\(\(deg \* Math\.PI\) \/ 180\);/);
+    expect(STAGE).toMatch(/scale\(\$\{tall\.toFixed\(3\)\} \$\{\(tall \* flat\)\.toFixed\(3\)\}\)/);
+    expect(STAGE).toContain('vectorEffect: "non-scaling-stroke"');
+  });
+
+  it("has no figure on it anywhere: no carved piece, no horseman", () => {
+    const air = code("components/history/journeyAir.ts");
+    for (const [name, src] of Object.entries({ stage: STAGE, air })) {
+      expect(src, name).not.toContain("board/pieces.json");
+      expect(src, name).not.toMatch(/horseman|Muybridge|drawImage/);
+    }
+    expect(STAGE).not.toMatch(/data-journey-piece=\{p\.kind\}[\s\S]{0,80}<img/);
+    expect(read("data/history/journeys/fall-of-constantinople.json")).not.toMatch(/"rides"|"riders"/);
+  });
+
+  it("is black and white: every ink is a grey, and the fire is the only colour", () => {
+    const inks = [...STAGE.matchAll(/(city|sultan): \{ fill: "rgb\((\d+) (\d+) (\d+)\)", stroke: "rgb\((\d+) (\d+) (\d+)(?: \/ [\d.]+)?\)" \}/g)];
+    expect(inks.map((m) => m[1])).toEqual(["city", "sultan"]);
+    for (const m of inks) {
+      for (const at of [2, 5]) {
+        const [r, g, b] = [+m[at], +m[at + 1], +m[at + 2]];
+        expect(Math.max(r, g, b) - Math.min(r, g, b), `${m[1]}: ${r} ${g} ${b}`).toBeLessThanOrEqual(4);
+      }
+    }
+    // The city white, the Sultan the night with a white line: one is the other turned over.
+    expect(+inks[0][2]).toBe(255);
+    expect(+inks[1][5]).toBe(255);
+    // The smoke is a grey as well; the fire alone has a hue.
+    expect(Math.max(...SMOKE) - Math.min(...SMOKE)).toBeLessThanOrEqual(4);
+    for (const c of [FLAME, FLAME_DEEP]) expect(Math.max(...c) - Math.min(...c)).toBeGreaterThan(100);
+    // The ground's pictures are greys (scripts/maps/build_constantinople_relief.py).
+    const script = read("scripts/maps/build_constantinople_relief.py");
+    for (const m of script.matchAll(/\(\d+, "#([0-9a-f]{6})"\)/g)) {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+      expect(Math.max(r, g, b) - Math.min(r, g, b), m[1]).toBeLessThanOrEqual(4);
+    }
   });
 });
 
@@ -285,19 +334,19 @@ describe("the board reads clearly at every size", () => {
     { stage: { w: 1280, h: 614 }, card: 159 },
     { stage: { w: 1440, h: 794 }, card: 159 },
   ];
-  const sprites = pieceFiles.pieces as Record<string, { w: number; h: number; foot: number[] }>;
 
   it("never stands one piece on another, nor draws an arrow under one it is not aimed at, on 5 to 7 April and 12 April, tilted or flat, nor on the whole city", async () => {
     const j = await journey();
     const board = j.board!;
     const step = (date: string) => j.steps.findIndex((s) => s.date === date);
     const fall = step("12 April 1453");
-    // The whole city as every reader sees it, flat. With the tilt it is drawn with 28 and 29 May's own board (docs/plans/v2.0/history-journey.md).
+    // The whole city too, tilted and flat: with the marks (2026-12-04) the far view is clear as well, which the carved pieces were not.
     const views: [number, boolean][] = [
       [step("5–7 April 1453"), true],
       [step("5–7 April 1453"), false],
       [fall, true],
       [fall, false],
+      [step("28 May 1453"), true],
       [step("28 May 1453"), false],
     ];
     const near = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -316,12 +365,14 @@ describe("the board reads clearly at every size", () => {
           const deg = lean ? tiltFor(stage, view, j.size) : 0;
           const zoom = stage.w / view.w;
           const seen = (p: Pt) => leaned(stage, deg, toScreen(stage, view, p));
+          // Each mark about its point, laid back with the ground, and its line's outer half round it.
+          const flat = Math.cos((deg * Math.PI) / 180);
           const boxes = piecesAt(board, n, 1, true).map((q) => {
             const s = seen(q.at);
-            const sprite = sprites[q.piece.kind];
-            const h = pieceHeight(q.piece.kind as PieceKind, zoom, s.k, stage.w, stage.h);
-            const w = (h * sprite.w) / sprite.h;
-            return { id: q.piece.id, kind: q.piece.kind, x0: s.x - sprite.foot[0] * w, x1: s.x + (1 - sprite.foot[0]) * w, y0: s.y - sprite.foot[1] * h, y1: s.y + (1 - sprite.foot[1]) * h };
+            const h = pieceHeight(q.piece.kind, zoom, s.k, stage.w, stage.h);
+            const w = MARK[q.piece.kind].w * h + 1.5;
+            const d = MARK[q.piece.kind].h * h * flat + 1.5;
+            return { id: q.piece.id, kind: q.piece.kind, x0: s.x - w / 2, x1: s.x + w / 2, y0: s.y - d / 2, y1: s.y + d / 2 };
           });
           const where = `${stage.w} by ${stage.h}, card ${room}, ${j.steps[n].date}${lean ? ", tilted" : ""}`;
           for (let a = 0; a < boxes.length; a += 1) {
@@ -459,9 +510,21 @@ describe("fire, small and real", () => {
       if (!s.fire.length) return;
       expect(["12 April 1453", "29 May 1453"]).toContain(j.steps[i].date);
       for (const f of s.fire) {
-        // A gun's fire is where the gun stands (its flash is drawn at the gun's mouth).
+        // A gun's fire is where the gun stands (its shots leave from its own ring).
         if (f.kind === "gun") expect(Math.min(...guns.map((g) => Math.hypot(g.at.x - f.at.x, g.at.y - f.at.y)))).toBeLessThan(1e-9);
-        else expect(offLine(walls, f.at)).toBeLessThan(0.02);
+        else {
+          expect(offLine(walls, f.at)).toBeLessThan(0.02);
+          // The stretch that burns is the walls' own line, BURNS metres either way of the fire.
+          const span = f.span!;
+          expect(span.length).toBeGreaterThanOrEqual(3);
+          for (const p of span) expect(offLine(walls, p)).toBeLessThan(1e-9);
+          // The ground's units to metres north, from two guns' own places (the walls run north and south).
+          const raw = RAW.pieces.find((q) => q.kind === "gun")!.at!;
+          const north = Math.abs(guns[2].at.y - guns[0].at.y) / (Math.abs(raw[2][0] - raw[0][0]) * NORTH);
+          const metres = lengthOf(span) / north;
+          expect(metres).toBeGreaterThan(1.6 * BURNS);
+          expect(metres).toBeLessThan(2.4 * BURNS);
+        }
       }
     });
   });
@@ -484,7 +547,19 @@ describe("fire, small and real", () => {
     expect(FIRE.gap).toBeGreaterThan(1 / 3);
   });
 
-  it("flashes up along one line and down along one, briefly, and flickers gently about its own brightness", () => {
+  it("flies every shot in the same time at one pace, so its strikes keep the shots' gaps", () => {
+    const air = code("components/history/journeyAir.ts");
+    // A shot's dash is as far along as its time in flight says: one pace, from the gun to the wall.
+    expect(air).toMatch(/const f = \(now - s\.born\) \/ FIRE\.flight;/);
+    // Its strike is its shot's time and the one flight after it, for every gun alike.
+    expect(air).toMatch(/burns\[s\.burn\]\.struck = s\.born \+ FIRE\.flight;/);
+    expect(FIRE.flight).toBeGreaterThan(0.2);
+    expect(FIRE.flight).toBeLessThan(1);
+    expect(FIRE.dash).toBeGreaterThan(0);
+    expect(FIRE.dash).toBeLessThan(0.5);
+  });
+
+  it("flares up along one line and down along one, briefly, and flickers gently about its own brightness", () => {
     expect(flashStrength(0)).toBe(0);
     expect(flashStrength(FIRE.rises)).toBeCloseTo(1, 9);
     expect(flashStrength(FIRE.rises + FIRE.falls)).toBe(0);
@@ -502,63 +577,16 @@ describe("fire, small and real", () => {
   });
 });
 
-describe("the horsemen at the gallop", () => {
-  it("run at one speed, come and go along straight lines, and rest between runs", () => {
-    const run = 2.4;
-    const seen: { t: number; f: number }[] = [];
-    for (let n = 0; n < 2000; n += 1) {
-      const t = n / 200;
-      const r = riderAt(t, run, 0, 0);
-      if (r) {
-        expect(r.shows).toBeGreaterThanOrEqual(0);
-        expect(r.shows).toBeLessThanOrEqual(1);
-        seen.push({ t, f: r.f });
-      }
-    }
-    // Within a run, as far along as the time says: one speed.
-    for (let i = 1; i < seen.length; i += 1) {
-      if (seen[i].f < seen[i - 1].f) continue;
-      expect((seen[i].f - seen[i - 1].f) / (seen[i].t - seen[i - 1].t)).toBeCloseTo(1 / run, 6);
-    }
-    // A rest after each run: off the board for a while.
-    expect(riderAt(run * 1.2, run, 0, 0)).toBeNull();
-    // A file of riders is home before it rides again.
-    const most = Math.max(...Object.values(JSON.parse(read("data/history/journeys/fall-of-constantinople.json")).board.steps).flatMap((s) => ((s as { rides?: { riders: number }[] }).rides ?? []).map((r) => r.riders)));
-    expect((most - 1) * GALLOP.file).toBeLessThanOrEqual(GALLOP.rest);
-  });
-
-  it("are Muybridge's own eleven frames of one stride, from the Library of Congress's plate", () => {
-    expect(pieceFiles.pieces.horseman.frames).toBe(11);
-    const script = read("scripts/history/board_pieces.py");
-    expect(script).toContain("LC-DIG-ppmsca-06607");
-    expect(script).toMatch(/No known\s+(#\s+)?restrictions on publication/);
-    expect(GALLOP.fps).toBeGreaterThan(8);
-  });
-});
-
 describe("no gold, yellow or amber on the board (his rule since 2026-10-28)", () => {
   const gold = (c: readonly number[]) => isGoldTone(oklchOf(c as unknown as Rgb));
 
-  it("draws its air, its fire and its arrows in no gold", () => {
-    for (const [name, c] of Object.entries({ SMOKE, CANDLE, FLAME_HOT, FLAME, FLAME_DEEP, EMBER })) expect(gold(c), name).toBe(false);
-    const tones = [...STAGE.matchAll(/(city|sultan): "rgb\((\d+) (\d+) (\d+)\)"/g)];
-    expect(tones.length).toBe(2);
-    for (const m of tones) expect(gold([+m[2], +m[3], +m[4]]), m[1]).toBe(false);
-  });
-
-  it("carves its pieces in ivory and in ivory stained red, with not one pixel of gold", async () => {
-    for (const [kind, sprite] of Object.entries(pieceFiles.pieces)) {
-      expect(["ivory", "red"], kind).toContain(sprite.tone);
-      const { data } = await sharp(join(root, "public", sprite.src)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      let opaque = 0;
-      let golden = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 200) continue;
-        opaque += 1;
-        if (gold([data[i], data[i + 1], data[i + 2]])) golden += 1;
-      }
-      expect(opaque, kind).toBeGreaterThan(1000);
-      expect(golden, kind).toBe(0);
+  it("draws its air, its fire, its marks and its arrows in no gold", () => {
+    for (const [name, c] of Object.entries({ SMOKE, CANDLE, FLAME_HOT, FLAME, FLAME_DEEP })) expect(gold(c), name).toBe(false);
+    const inks = [...STAGE.matchAll(/(city|sultan): \{ fill: "rgb\((\d+) (\d+) (\d+)\)", stroke: "rgb\((\d+) (\d+) (\d+)/g)];
+    expect(inks.length).toBe(2);
+    for (const m of inks) {
+      expect(gold([+m[2], +m[3], +m[4]]), `${m[1]} fill`).toBe(false);
+      expect(gold([+m[5], +m[6], +m[7]]), `${m[1]} line`).toBe(false);
     }
   });
 });

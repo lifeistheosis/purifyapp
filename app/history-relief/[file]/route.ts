@@ -3,8 +3,8 @@ import path from "node:path";
 
 /**
  * The cities' reliefs for the Plus look of the Step by step journey (2.0, the
- * website first; docs/plans/v2.0/history-journey.md): a city's land in its own
- * colours, shaded, and its sea's depth, as two pictures on the ground's own box
+ * website first; docs/plans/v2.0/history-journey.md): a city's land in greys,
+ * shaded, and its sea's depth darker, as two pictures on the ground's own box
  * (/history-relief/constantinople-relief-land.webp and -sea.webp). Made from
  * NASA's SRTM and NOAA's ETOPO 2022, both in the public domain, by
  * scripts/maps/build_constantinople_relief.py, which says how. The stage

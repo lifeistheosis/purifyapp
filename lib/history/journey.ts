@@ -3,7 +3,7 @@ import constantinople from "@/data/maps/constantinople.json";
 import fallOfConstantinople from "@/data/history/journeys/fall-of-constantinople.json";
 import { projectorFor } from "@/lib/councils/map";
 
-import { NO_STEP, type BoardData, type BoardPiece, type BoardStep, type PieceKind, type Side } from "./board";
+import { BURNS, NO_STEP, type BoardData, type BoardPiece, type BoardStep, type PieceKind, type Side } from "./board";
 import { frameAround, unionOf, type Box, type Pt } from "./journeyCamera";
 import type { ChronologyEntry } from "./load";
 
@@ -64,7 +64,7 @@ type BoardFile = {
     /** They came onto their places in this step, from this far off (degrees of latitude and longitude). */
     came?: { step: number; by: LatLon };
   }[];
-  steps: Record<string, { arrows?: { side: Side; path: LatLon[] }[]; fire?: { kind: "gun" | "burn"; at: LatLon }[]; rides?: { path: LatLon[]; riders: number }[] }>;
+  steps: Record<string, { arrows?: { side: Side; path: LatLon[] }[]; fire?: { kind: "gun" | "burn"; at: LatLon }[] }>;
 };
 
 /** The air of a step's moment, for the Plus look: smoke over a place, or the candles in one. */
@@ -152,6 +152,49 @@ function onLine(line: readonly Pt[], p: Pt): Pt {
   return best;
 }
 
+/**
+ * The stretch of a line either side of its point nearest to `p`, `reach` of the
+ * ground's units each way along it: the line's own bends kept.
+ */
+function stretchOf(line: readonly Pt[], p: Pt, reach: number): Pt[] {
+  let seg = 1;
+  let at = 0;
+  let least = Infinity;
+  for (let i = 1; i < line.length; i += 1) {
+    const a = line[i - 1];
+    const b = line[i];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    if (d < least) {
+      least = d;
+      seg = i;
+      at = t;
+    }
+  }
+  const mid = { x: line[seg - 1].x + (line[seg].x - line[seg - 1].x) * at, y: line[seg - 1].y + (line[seg].y - line[seg - 1].y) * at };
+  // Walk out from the point each way, through the line's corners, until `reach` is spent.
+  const walk = (step: -1 | 1): Pt[] => {
+    const out: Pt[] = [];
+    let from = mid;
+    let left = reach;
+    for (let i = step > 0 ? seg : seg - 1; i >= 0 && i < line.length; i += step) {
+      const to = line[i];
+      const d = Math.hypot(to.x - from.x, to.y - from.y);
+      if (d >= left) {
+        out.push({ x: from.x + ((to.x - from.x) * left) / (d || 1), y: from.y + ((to.y - from.y) * left) / (d || 1) });
+        return out;
+      }
+      out.push(to);
+      left -= d;
+      from = to;
+    }
+    return out;
+  };
+  return [...walk(-1).reverse(), mid, ...walk(1)];
+}
+
 /** Where a step's air rises: along a line at even steps (smoke over the walls), or at a point. */
 function airAt(kind: AirKind, place: JourneyPlace | undefined): JourneyStep["air"] {
   if (!place) return undefined;
@@ -213,7 +256,7 @@ export function eventJourney(slug: string, chronology: readonly ChronologyEntry[
   };
 }
 
-/** The board in the ground's units: each piece where it stands, and each step's arrows, fire and horsemen. */
+/** The board in the ground's units: each piece where it stands, and each step's arrows and fire. */
 function boardOf(file: BoardFile, count: number, local: (lat: number, lon: number) => Pt, places: JourneyPlace[]): BoardData {
   const pt = ([lat, lon]: LatLon) => local(lat, lon);
   const pieces: BoardPiece[] = [];
@@ -233,13 +276,18 @@ function boardOf(file: BoardFile, count: number, local: (lat: number, lon: numbe
       });
     }
   }
+  // The walls a fire burns on, and how far BURNS metres is along them (the walls run north and south, so a metre north).
+  const walls = places.find((q) => q.kind === "line" && q.line)?.line;
+  const metre = Math.abs(local(41.001, 28.93).y - local(41, 28.93).y) / 111.32;
   const steps: BoardStep[] = Array.from({ length: count }, (_, i) => {
     const s = file.steps[String(i)];
     if (!s) return NO_STEP;
     return {
       arrows: (s.arrows ?? []).map((a) => ({ side: a.side, path: a.path.map(pt) })),
-      fire: (s.fire ?? []).map((f) => ({ kind: f.kind, at: pt(f.at) })),
-      rides: (s.rides ?? []).map((r) => ({ path: r.path.map(pt), riders: r.riders })),
+      fire: (s.fire ?? []).map((f) => {
+        const at = pt(f.at);
+        return f.kind === "burn" && walls ? { kind: f.kind, at, span: stretchOf(walls, at, BURNS * metre) } : { kind: f.kind, at };
+      }),
     };
   });
   return { pieces, steps };

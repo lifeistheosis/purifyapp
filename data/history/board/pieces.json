@@ -1,5 +1,5 @@
 {
-  "_comment": "The board's pieces (scripts/history/board_pieces.py): each picture's size in px, and where on it the piece stands (foot, as fractions of its width and height). The horseman is a strip of frames of one stride, Muybridge's The Horse in Motion (1878, Library of Congress, no known restrictions).",
+  "_comment": "The board's pieces (scripts/history/board_pieces.py): each picture's size in px, and where on it the piece stands (foot, as fractions of its width and height). The horseman is a strip of frames of one stride, Muybridge's The Horse in Motion (1878, Library of Congress, no known restrictions). In the Vault since 2026-12-04: the board draws each piece as a mark now, never a figure, at his word (\"I don't want you to draw like figures like that\"; lib/history/board.ts, MARK), so nothing reads this file or its pictures; they are kept for later, as the Vault keeps what is not used (docs/plans/v2.0/history-journey.md, \"His word on the board's look\").",
   "pieces": {
     "tower": {
       "src": "/history/media/board/tower.webp",

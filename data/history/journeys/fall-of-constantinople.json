@@ -1,5 +1,5 @@
 {
- "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else. The board (board): the pieces that stand on it from the step they come (the land walls' towers, the Sultan's camp, his army and his guns), and what each step adds while it is read: the arrows of what moves, fire at the guns and on the walls they strike, the horsemen at the gallop (lib/history/board.ts). The towers stand at the gates themselves, each at its own point in Wikidata (CC0, read 2026-12-04), stood on the walls' line where it is nearest; each piece group's where names each place and its source, for this repository and its tests (lib/history/__tests__/journeyBoard.test.ts), never for the page. Where the camp, the army and the guns stood is Edwin Pears, The Destruction of the Greek Empire (1903, public domain), chapter XI (the disposition of Mahomet's forces and cannon) and Appendix I (the Gate of St Romanus): Caraja's European division from the Woodgate to the Adrianople (Charisian) Gate, Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara, the Sultan's guard and the Janissaries before the Mesoteichion between them; the Sultan's tent on a small knoll opposite the Adrianople Gate and the Gate of St Romanus, which Pears takes to be the Pempton in the valley of the Lycus rather than Top Capou; and the guns at the three places Critobulus says they opened, which Pears calls a safe guide to them: between the Palace of the Porphyrogenitus and the Adrianople Gate, at the Pempton, and near the Third Military Gate. Each gun stands due west of the wall it strikes, as its picture faces, and its arrow and its fire are on that line. The pieces are a board game's size, larger than life, so each stands at its true place along the walls but further out than the true distance, in the true order from them: the guns, which Pears has planted on the very edge of the foss, and the ranks behind the palisade near it, about 200 to 400 metres out; the Sultan's tent, a quarter of a mile out in Pears, about 510; the camp about it and behind it, about 700 to 1,070. Each rank stands before its own division's stretch, and Caraja's before the walls of Blachernae, south of where they reach the Golden Horn. The shore is the shore of the SRTM survey (2000), not of 1453.",
+ "_comment": "The Fall of Constantinople's Step by step as a journey (2.0, the website first; docs/plans/v2.0/history-journey.md). The map is the city's own ground (data/maps/constantinople.json). Each step names its places only where its own words name them, and carries those words (lib/history/__tests__/journey.test.ts refuses words the step does not say). A step that names none, or that is the whole city, stands at the city (home). Points are where the account's places are on data/maps/history-step-places.json; the Golden Horn and the Bosporus are water, named where each is widest near the steps; the land walls are the line of data/maps/constantinople-walls.json. A step may carry the air of its moment for the Plus look (air): smoke over the walls for the bombardment and the final assault, the candles of the last service in Hagia Sophia; nothing else. The board (board): the pieces that stand on it from the step they come (the land walls' towers, the Sultan's camp, his army and his guns), and what each step adds while it is read: the arrows of what moves, and fire at the guns and on the walls they strike (lib/history/board.ts). Each piece is a mark, as a campaign map draws one, never a figure (his word, 2026-12-04). The towers stand at the gates themselves, each at its own point in Wikidata (CC0, read 2026-12-04), stood on the walls' line where it is nearest; each piece group's where names each place and its source, for this repository and its tests (lib/history/__tests__/journeyBoard.test.ts), never for the page. Where the camp, the army and the guns stood is Edwin Pears, The Destruction of the Greek Empire (1903, public domain), chapter XI (the disposition of Mahomet's forces and cannon) and Appendix I (the Gate of St Romanus): Caraja's European division from the Woodgate to the Adrianople (Charisian) Gate, Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara, the Sultan's guard and the Janissaries before the Mesoteichion between them; the Sultan's tent on a small knoll opposite the Adrianople Gate and the Gate of St Romanus, which Pears takes to be the Pempton in the valley of the Lycus rather than Top Capou; and the guns at the three places Critobulus says they opened, which Pears calls a safe guide to them: between the Palace of the Porphyrogenitus and the Adrianople Gate, at the Pempton, and near the Third Military Gate. Each gun stands due west of the wall it strikes, and its arrow and its fire are on that line. The pieces' marks are a board game's size, larger than life, so each stands at its true place along the walls but further out than the true distance, in the true order from them: the guns, which Pears has planted on the very edge of the foss, and the ranks behind the palisade near it, about 200 to 400 metres out; the Sultan's tent, a quarter of a mile out in Pears, about 510; the camp about it and behind it, about 700 to 1,070. Each rank stands before its own division's stretch, and Caraja's before the walls of Blachernae, south of where they reach the Golden Horn. The shore is the shore of the SRTM survey (2000), not of 1453.",
  "slug": "fall-of-constantinople",
  "ground": "constantinople",
  "title": "Constantinople",
@@ -379,34 +379,6 @@
        ]
       ]
      }
-    ],
-    "rides": [
-     {
-      "path": [
-       [
-        41.0105,
-        28.8975
-       ],
-       [
-        41.0105,
-        28.9105
-       ]
-      ],
-      "riders": 3
-     },
-     {
-      "path": [
-       [
-        41.0365,
-        28.905
-       ],
-       [
-        41.0365,
-        28.919
-       ]
-      ],
-      "riders": 2
-     }
     ]
    },
    "5": {
@@ -493,34 +465,6 @@
        41.03365,
        28.94008
       ]
-     }
-    ],
-    "rides": [
-     {
-      "path": [
-       [
-        41.0118,
-        28.8995
-       ],
-       [
-        41.0122,
-        28.9095
-       ]
-      ],
-      "riders": 2
-     },
-     {
-      "path": [
-       [
-        41.0248,
-        28.9045
-       ],
-       [
-        41.0252,
-        28.9145
-       ]
-      ],
-      "riders": 2
      }
     ]
    }

@@ -7,7 +7,10 @@
 // history"; then, 2026-12-04: "the whole thing must be a full impressive not
 // just a small screen above that moves. it should feel like on of those board
 // games that feel alive", and "at the bare minimum for plus add small effects
-// (fire, smoke, horses running, and arrows guiding the users experience)". The
+// (fire, smoke, horses running, and arrows guiding the users experience)"; and
+// the same day, on the carved pieces: "I still want it to be minimalist and
+// clean. Like, I don't want you to draw like figures like that. I still want it
+// to be black and white. There can be fire." The
 // plan, and the reason for each choice, is docs/plans/v2.0/history-journey.md;
 // what the board shows for each step, and why, is lib/history/journey.ts and
 // lib/history/board.ts.
@@ -17,13 +20,15 @@
 // small card at its foot, on the card's own ground. As a step comes to the
 // board's middle, the board travels to the places its words name, lights them
 // and names them; where the step has a picture, the picture comes first, over
-// the board, then leaves it the room. The pieces stand where the step leaves
-// them: carved, ivory for the city and ivory stained red for the Sultan.
+// the board, then leaves it the room. The pieces lie where the step leaves
+// them, each a mark as a campaign map draws one: the city's solid white, the
+// Sultan's a white line round the night. The board is black and white, and its
+// one colour is its fire.
 //
 // With Purify Plus (and the app's motion on) the board is alive: the pieces
 // make the step's moves with the reader's scroll, and make them back when the
-// reader scrolls back; an arrow is drawn ahead of what moves; the horsemen
-// run, the guns fire and the walls burn where the step has them
+// reader scrolls back; an arrow is drawn ahead of what moves; the guns fire,
+// the walls burn and their smoke lies on the wind where the step has them
 // (./journeyAir.ts). Every move is at one steady speed or on the house's curve,
 // never a pop or a settle. With the motion off, or without Plus, the board
 // stands still at each step's end, the arrows whole. The click in the hand at
@@ -41,11 +46,10 @@ import {
 } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import pieceFiles from "@/data/history/board/pieces.json";
 import { cn } from "@/lib/cn";
 import { HOUSE } from "@/lib/councils/atlas";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
-import { ARROWS, ART_HOLDS, artHolds, boardTurn, pieceHeight, piecesAt, wayTo, within, type PieceKind } from "@/lib/history/board";
+import { ARROWS, ART_HOLDS, MARK, SIDE_OF, artHolds, boardTurn, pieceHeight, piecesAt, wayTo, within, type PieceKind, type Side } from "@/lib/history/board";
 import type { JourneyData, JourneyPlace } from "@/lib/history/journey";
 import {
   PICTURE_ARRIVES,
@@ -88,12 +92,17 @@ function pictureFor(pictures: readonly EventPicture[], date: string): EventPictu
 /** How a wide screen is told: the board in the window's room beside the account's column from here. */
 const WIDE = "(min-width: 1024px)";
 
-/** The pieces' pictures, each a third of its pixels across in CSS px (sharp on a phone's 3x screen), and where its foot is. */
-const SPRITES = pieceFiles.pieces;
-const BASE = (kind: PieceKind) => SPRITES[kind].h / 3;
-
-/** The arrows' tones: the side that moves (lib/history/board.ts). Never a gold (lib/ui/goldTone.ts). */
-const ARROW_TONE = { city: "rgb(238 233 222)", sultan: "rgb(226 98 80)" } as const;
+/**
+ * The board in black and white (his word, 2026-12-04: "I still want it to be
+ * black and white. There can be fire."): the city's marks and arrows solid
+ * white with a fine dark edge, the Sultan's a white line round the night. The
+ * only colour on the board is its fire (./journeyAir.ts). Never a gold
+ * (lib/ui/goldTone.ts).
+ */
+const INK: Record<Side, { fill: string; stroke: string }> = {
+  city: { fill: "rgb(255 255 255)", stroke: "rgb(16 16 19 / 0.8)" },
+  sultan: { fill: "rgb(16 16 19)", stroke: "rgb(255 255 255)" },
+};
 
 export function EventJourney({ journey, pictures = [] }: { journey: JourneyData; pictures?: EventPicture[] }) {
   const [current, setCurrent] = useState(0);
@@ -222,7 +231,7 @@ function JourneyStage({
   const [cardTall, setCardTall] = useState(0);
   const [land, setLand] = useState<string | null>(null);
   // The Plus look (docs/plans/v2.0/history-journey.md, "the Plus look"): the
-  // land in its own colours and the sea's depth, from NASA's and NOAA's
+  // land's relief and the sea's depth in greys, from NASA's and NOAA's
   // surveys (app/history-relief), laid under the drawn shore. Only once the
   // answer is yes: a reader without Plus never sees it come and go, and a
   // reader with it sees the plain map until both pictures are in, then the
@@ -247,7 +256,7 @@ function JourneyStage({
   const marks = useRef(new Map<string, SVGGElement>());
   const names = useRef(new Map<string, HTMLParagraphElement>());
   const spots = useRef(new Map<string, WordBox>());
-  const pieceEls = useRef(new Map<string, HTMLImageElement>());
+  const pieceEls = useRef(new Map<string, SVGGElement>());
   const arrowEls = useRef(new Map<string, SVGPathElement>());
   const title = useRef<HTMLParagraphElement>(null);
   const view = useRef<View | null>(null);
@@ -324,6 +333,8 @@ function JourneyStage({
       const r = readingRef.current;
       const u = alive ? boardTurn(r.at, framed[r.step] ?? false) : 1;
       const zoom = zoomOf(s, v);
+      // A mark lies on the ground, so it leans back with it.
+      const flat = Math.cos((deg * Math.PI) / 180);
       const on = new Set<string>();
       for (const { piece, at, shows } of piecesAt(board, r.step, u, alive)) {
         const el = pieceEls.current.get(piece.id);
@@ -331,9 +342,8 @@ function JourneyStage({
         on.add(piece.id);
         const q = leaned(s, deg, toScreen(s, v, at));
         const tall = pieceHeight(piece.kind, zoom, q.k, s.w, s.h);
-        el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) scale(${(tall / BASE(piece.kind)).toFixed(4)})`;
+        el.setAttribute("transform", `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${tall.toFixed(3)} ${(tall * flat).toFixed(3)})`);
         el.style.opacity = shows.toFixed(3);
-        el.style.zIndex = String(Math.round(q.y));
         el.style.visibility = shows > 0 ? "visible" : "hidden";
       }
       for (const [id, el] of pieceEls.current) if (!on.has(id)) el.style.visibility = "hidden";
@@ -347,7 +357,7 @@ function JourneyStage({
           path.style.visibility = "hidden";
           continue;
         }
-        path.setAttribute("d", arrowShape(wayTo(arrow.path, f).map((p) => leaned(s, deg, toScreen(s, v, p))), width));
+        path.setAttribute("d", arrowShape(wayTo(arrow.path, f).map((p) => leaned(s, deg, toScreen(s, v, p))), arrow.side === "city" ? width : width * 1.25, arrow.side === "city" ? 0.4 : 0.72));
         path.style.visibility = "visible";
       }
     },
@@ -450,8 +460,8 @@ function JourneyStage({
   }, [current, stage, draw, land, lean, fitFor]);
 
   // The air of the step's moment, and the board's life while it is read
-  // (./journeyAir.ts): smoke off the walls, the candles' pool, the guns' fire
-  // and the horsemen, where the step says so and only then.
+  // (./journeyAir.ts): smoke off the walls, the candles' pool, and the guns'
+  // fire and the walls burning, where the step says so and only then.
   useStageAir({
     canvas: air,
     box,
@@ -503,7 +513,7 @@ function JourneyStage({
             shown !== null ? "opacity-50" : "opacity-100",
           )}
         >
-          {/* The ground: the shore and the walls, and in the Plus look the land's own colours, leaning back. */}
+          {/* The ground: the shore and the walls, and in the Plus look the land's relief in greys, leaning back. */}
           <div
             ref={layer}
             aria-hidden
@@ -571,7 +581,7 @@ function JourneyStage({
             aria-hidden
             className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0"
           />
-          {/* The step's arrows, painted on the board under its pieces: each in the tone of the side that moves, with a dark edge so it reads on land and sea. */}
+          {/* The step's arrows, painted on the board under its pieces: the city's solid white with a dark edge, the Sultan's a white line round the night, so each reads on land and sea. */}
           {board ? (
             <svg aria-hidden viewBox={`0 0 ${stage.w} ${stage.h}`} className="absolute inset-0 block h-full w-full">
               {board.steps.flatMap((s, si) =>
@@ -583,52 +593,16 @@ function JourneyStage({
                       else arrowEls.current.delete(`${si}:${ai}`);
                     }}
                     data-journey-arrow={a.side}
-                    style={{ visibility: "hidden", fill: ARROW_TONE[a.side], stroke: "rgb(16 16 19 / 0.72)" }}
-                    strokeWidth={2.5}
+                    style={{ visibility: "hidden", fill: INK[a.side].fill, stroke: INK[a.side].stroke }}
+                    strokeWidth={a.side === "city" ? 2.5 : 1.5}
                     strokeLinejoin="round"
-                    paintOrder="stroke"
+                    paintOrder={a.side === "city" ? "stroke" : "normal"}
                   />
                 )),
               )}
             </svg>
           ) : null}
-          {/* The pieces, each standing on its place, the nearer in front. They stand on the map's own points, so they keep its direction in every language, as its names do. */}
-          {board ? (
-            <div aria-hidden dir="ltr" data-journey-pieces="" className="absolute inset-0 isolate">
-              {board.pieces.map((p) => {
-                const sprite = SPRITES[p.kind];
-                const w = sprite.w / 3;
-                const h = sprite.h / 3;
-                return (
-                  // eslint-disable-next-line @next/next/no-img-element -- a small carved piece, placed and scaled by hand on the board.
-                  <img
-                    key={p.id}
-                    ref={(el) => {
-                      if (el) pieceEls.current.set(p.id, el);
-                      else pieceEls.current.delete(p.id);
-                    }}
-                    src={sprite.src}
-                    alt=""
-                    width={sprite.w}
-                    height={sprite.h}
-                    decoding="async"
-                    draggable={false}
-                    data-journey-piece={p.kind}
-                    className="absolute max-w-none select-none"
-                    style={{
-                      left: -sprite.foot[0] * w,
-                      top: -sprite.foot[1] * h,
-                      width: w,
-                      height: h,
-                      transformOrigin: `${sprite.foot[0] * 100}% ${sprite.foot[1] * 100}%`,
-                      visibility: "hidden",
-                    }}
-                  />
-                );
-              })}
-            </div>
-          ) : null}
-          {/* The air of the moment and the board's life, over the pieces and under the marks: only in the Plus look, with the motion on. */}
+          {/* The air of the moment and the board's life, under the pieces, so every mark stays whole and sharp over it: only in the Plus look, with the motion on. */}
           {lean ? (
             <canvas
               ref={air}
@@ -636,6 +610,24 @@ function JourneyStage({
               data-journey-air=""
               className="absolute inset-0 block h-full w-full"
             />
+          ) : null}
+          {/* The pieces, each a mark lying on its place. They lie on the map's own points, so they keep its direction in every language, as its names do. */}
+          {board ? (
+            <svg aria-hidden data-journey-pieces="" viewBox={`0 0 ${stage.w} ${stage.h}`} className="absolute inset-0 block h-full w-full">
+              {board.pieces.map((p) => (
+                <g
+                  key={p.id}
+                  ref={(el) => {
+                    if (el) pieceEls.current.set(p.id, el);
+                    else pieceEls.current.delete(p.id);
+                  }}
+                  data-journey-piece={p.kind}
+                  style={{ visibility: "hidden" }}
+                >
+                  <PieceMark kind={p.kind} />
+                </g>
+              ))}
+            </svg>
           ) : null}
           <svg
             viewBox={`0 0 ${stage.w} ${stage.h}`}
@@ -766,9 +758,12 @@ function roomFor(s: Stage, lean: boolean): { x: number; y: number } {
 /**
  * An arrow on the board along a way, as a campaign map draws one: a body that
  * widens from its tail toward its head, and a broad head at the way's end (or
- * where it has been drawn to). `width` is the body's width at its head.
+ * where it has been drawn to). `width` is the body's width at its head, and
+ * `tail` its width at its tail as a part of that: a solid arrow tapers far, an
+ * arrow drawn as a line round the night only a little, so its line never
+ * closes on itself.
  */
-function arrowShape(points: readonly Pt[], width: number): string {
+function arrowShape(points: readonly Pt[], width: number, tail = 0.4): string {
   const pts = points.filter((p, i) => i === 0 || Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) > 0.5);
   if (pts.length < 2) return "";
   const seg = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
@@ -789,7 +784,7 @@ function arrowShape(points: readonly Pt[], width: number): string {
   }
   const tip = pts[pts.length - 1];
   const base = spine[spine.length - 1];
-  const half = (d: number) => (width / 2) * (0.4 + 0.6 * (body > 0 ? d / body : 1));
+  const half = (d: number) => (width / 2) * (tail + (1 - tail) * (body > 0 ? d / body : 1));
   const left: Pt[] = [];
   const right: Pt[] = [];
   let d = 0;
@@ -821,6 +816,40 @@ function arrowShape(points: readonly Pt[], width: number): string {
     ...right.reverse().map((p) => `L${f(p)}`),
     "Z",
   ].join("");
+}
+
+/**
+ * A piece's mark (lib/history/board.ts, MARK), in parts of its height about the
+ * point it stands on; the board scales it to the piece's height and lays it on
+ * the ground. Its line stays one width at every size.
+ */
+function PieceMark({ kind }: { kind: PieceKind }) {
+  const { w, h } = MARK[kind];
+  const ink = INK[SIDE_OF[kind]];
+  const line = { fill: ink.fill, stroke: ink.stroke, strokeWidth: 1.5, vectorEffect: "non-scaling-stroke" as const, strokeLinejoin: "round" as const };
+  const tent = `M${-w / 2},${h / 2}L0,${-h / 2}L${w / 2},${h / 2}Z`;
+  switch (kind) {
+    case "tower":
+      return <rect x={-w / 2} y={-h / 2} width={w} height={h} {...line} paintOrder="stroke" />;
+    case "ranks":
+      return <rect x={-w / 2} y={-h / 2} width={w} height={h} {...line} />;
+    case "gun":
+      return (
+        <>
+          <circle r={w / 2} {...line} />
+          <circle r={w * 0.15} fill={ink.stroke} />
+        </>
+      );
+    case "tent":
+      return <path d={tent} {...line} />;
+    case "pavilion":
+      return (
+        <>
+          <path d={tent} {...line} />
+          <circle cy={h * 0.16} r={w * 0.08} fill={ink.stroke} />
+        </>
+      );
+  }
 }
 
 /** A point's mark: its foot on the ground, standing `up` px on its stem, with a soft shadow where it stands. */

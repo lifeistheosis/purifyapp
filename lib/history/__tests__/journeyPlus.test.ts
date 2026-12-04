@@ -10,13 +10,13 @@ import {
   COMES,
   GOES,
   GROUND_LIGHTEST,
+  PLUME,
   POOL,
-  PUFF,
   SMOKE,
   WORD_ROOM,
   breathAt,
   luminance,
-  puffStrength,
+  plumeShape,
 } from "@/components/history/journeyAir";
 import { MOVE } from "@/components/history/depthScene";
 import { HISTORY_EVENTS } from "@/lib/history/events";
@@ -26,8 +26,9 @@ import { loadEventBody } from "@/lib/history/load";
 import { DEPTH_MAPS, depthOf, eventGallery } from "@/lib/history/media";
 
 // The journey's Plus look (2.0, the website first; docs/plans/v2.0/
-// history-journey.md, "the Plus look"), his yes of 2026-12-04: the land in its
-// own colours and the sea's depth, the ground leaning back with the marks
+// history-journey.md, "the Plus look"), his yes of 2026-12-04: the land's
+// relief and the sea's depth, in greys at his word the same day ("I still want
+// it to be black and white"), the ground leaning back with the marks
 // standing up off it, each step's picture moving as a scene with the scroll,
 // and the air only where the step says it. Motion off means none of the
 // moving parts; the apps stay small, so all of it is the website's.
@@ -66,7 +67,7 @@ describe("the Plus look is for Plus, on the website", () => {
   });
 });
 
-describe("the land in its own colours", () => {
+describe("the land's relief, in greys", () => {
   const files = readdirSync(join(root, "data/maps")).filter((f) => /-relief-(land|sea)\.webp$/.test(f));
 
   it("is served from the website, whole and only as itself", () => {
@@ -86,6 +87,24 @@ describe("the land in its own colours", () => {
     expect(script).toMatch(/SRTM/);
     expect(script).toMatch(/ETOPO 2022/);
     expect(script).toMatch(/public domain/i);
+  });
+
+  it("is black and white, the sea darker than the land so the shore reads without a colour", async () => {
+    const mean: Record<string, number> = {};
+    for (const f of files) {
+      const { data, info } = await sharp(join(root, "data/maps", f)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let most = 0;
+      let sum = 0;
+      for (let i = 0; i < data.length; i += info.channels) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+        most = Math.max(most, Math.max(r, g, b) - Math.min(r, g, b));
+        sum += luminance([r, g, b]);
+      }
+      // A grey, with the night's own cool cast at most, and WebP's rounding.
+      expect(most, f).toBeLessThanOrEqual(10);
+      mean[f] = sum / (data.length / info.channels);
+    }
+    expect(mean["constantinople-relief-sea.webp"]).toBeLessThan(0.8 * mean["constantinople-relief-land.webp"]);
   });
 
   it("keeps its lightest pixel dark enough that every word on it reads at 4.5:1 on all five palettes", async () => {
@@ -266,22 +285,50 @@ describe("the air of the moment", () => {
     expect(STAGE).toMatch(/for \(const id of lit\) \{\s*const b = spots\.current\.get\(id\);/);
   });
 
-  it("moves at a steady speed: a puff comes in and goes out along straight lines, with nothing past its full", () => {
-    expect(puffStrength(0)).toBe(0);
-    expect(puffStrength(1)).toBe(0);
-    expect(puffStrength(PUFF.comes)).toBeCloseTo(1, 9);
-    const at = (n: number) => puffStrength(n / 1000);
-    for (let n = 1; n < 1000; n += 1) {
-      expect(at(n)).toBeLessThanOrEqual(1);
-      expect(at(n)).toBeGreaterThanOrEqual(0);
+  it("lies on the wind as a map draws a plume: from its place, downwind, and growing out of its place as it comes", () => {
+    const at = { x: 1, y: 1 };
+    const along = (p: { x: number; y: number }) => (p.x - at.x) * PLUME.wind.x + (p.y - at.y) * PLUME.wind.y;
+    expect(Math.hypot(PLUME.wind.x, PLUME.wind.y)).toBeCloseTo(1, 5);
+    // East, into the city, and a little north (the ground's y runs south).
+    expect(PLUME.wind.x).toBeGreaterThan(0.9);
+    expect(PLUME.wind.y).toBeLessThan(0);
+    for (const level of PLUME.veils) {
+      // None while it is no stronger than its veil's edge.
+      expect(plumeShape(at, level, level, 0, 0)).toEqual([]);
+      let before = 0;
+      for (const strength of [0.6, 0.75, 0.9, 1]) {
+        if (strength <= level) continue;
+        const edge = plumeShape(at, strength, level, 0, 0);
+        expect(edge.length).toBeGreaterThan(20);
+        // Nothing upwind of its place but its small round cap.
+        expect(Math.min(...edge.map(along))).toBeGreaterThan(-PLUME.starts * 3);
+        // As it comes it reaches further out, and never past where its veil can reach.
+        const reach = Math.max(...edge.map(along));
+        expect(reach).toBeGreaterThan(before);
+        expect(reach).toBeLessThanOrEqual(PLUME.carries * Math.log(1 / level) * 1.0001);
+        before = reach;
+      }
     }
-    // Up to its full, then down from it, each along one straight line.
-    const peak = Math.round(PUFF.comes * 1000);
-    for (let n = 1; n < peak; n += 1) expect(at(n + 1) - at(n)).toBeCloseTo(at(1) - at(0), 9);
-    for (let n = peak; n < 999; n += 1) expect(at(n + 1) - at(n)).toBeCloseTo(at(999) - at(998), 9);
-    // The drift and the rise are written once, as so much a second and so much a life.
-    expect(AIR).toMatch(/PUFF\.wind\.x \* age/);
-    expect(AIR).toMatch(/PUFF\.rise \* u \* up/);
+    // The thick veil lies inside the thin one.
+    const thin = Math.max(...plumeShape(at, 1, PLUME.veils[0], 0, 0).map(along));
+    const thick = Math.max(...plumeShape(at, 1, PLUME.veils[1], 0, 0).map(along));
+    expect(thick).toBeLessThan(thin);
+    expect(PLUME.veils[1]).toBeGreaterThan(PLUME.veils[0]);
+  });
+
+  it("ripples at a steady pace: its edge comes round again once its sway, three ripples long, has passed, and is laid as flat veils", () => {
+    const at = { x: 0, y: 0 };
+    const now = plumeShape(at, 1, PLUME.veils[0], 2.1, 0.7);
+    const later = plumeShape(at, 1, PLUME.veils[0], 2.1 + 3 * PLUME.passes, 0.7);
+    now.forEach((p, i) => {
+      expect(later[i].x).toBeCloseTo(p.x, 9);
+      expect(later[i].y).toBeCloseTo(p.y, 9);
+    });
+    expect(PLUME.passes).toBeGreaterThanOrEqual(2);
+    expect(PLUME.thickens).toBeLessThanOrEqual(0.2);
+    // Flat, faint and laid once over all the plumes together.
+    for (const a of PLUME.laid) expect(a).toBeLessThanOrEqual(0.12);
+    expect(AIR).toMatch(/g\.fill\("nonzero"\);/);
     expect(COMES).toBeGreaterThanOrEqual(0.5);
     expect(GOES).toBeGreaterThanOrEqual(0.5);
   });
@@ -312,12 +359,15 @@ describe("the air of the moment", () => {
     expect(AIR).toMatch(/const more = l \? made\.frame\(dt, l\) : made\.busy\(\);\s*if \(more\) frame = requestAnimationFrame\(tick\);/);
   });
 
-  it("is soft smoke, a pool of light and small real fire: no beams, no sparkle", () => {
+  it("is flat veils, fine lines and a pool of candlelight: no soft spots, no particles, no beams, no sparkle", () => {
     expect(AIR).not.toMatch(/conic|createConicGradient/);
     expect(AIR).not.toMatch(/✦|✧|✨|Sparkle/);
-    expect(AIR).toContain("createRadialGradient");
+    // His word, 2026-12-04, on the soft puffs and the tongues of flame: "The fire looks vibe coded, and so does the smoke." The one soft light left is the candles' pool.
+    expect(AIR.match(/createRadialGradient/g)?.length).toBe(1);
+    expect(AIR).toMatch(/const light = g\.createRadialGradient/);
+    expect(AIR).not.toMatch(/embers?\b|puffPicture|tongues/i);
     // Fire only from the board's own step, while its board is read (his word of 2026-12-04): never from a step's air.
-    expect(AIR).toMatch(/life\(said\) \{\s*board = said && \(said\.fire\.length \|\| said\.rides\.length\) \? said : null;/);
+    expect(AIR).toMatch(/life\(said\) \{\s*board = said && said\.fire\.length \? said : null;/);
     expect(STAGE).toMatch(/life: lean && !art && board \? \(board\.steps\[current\] \?\? null\) : null,/);
   });
 });

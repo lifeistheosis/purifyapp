@@ -8,28 +8,29 @@ import type { Pt } from "./journeyCamera";
  * thing must be a full impressive not just a small screen above that moves. it
  * should feel like on of those board games that feel alive", then "at the bare
  * minimum for plus add small effects (fire, smoke, horses running, and arrows
- * guiding the users experience)".
+ * guiding the users experience)", and the same day, on the carved pieces: "I
+ * still want it to be minimalist and clean. Like, I don't want you to draw like
+ * figures like that. I still want it to be black and white. There can be fire."
  *
  * The board fills the screen, and the steps are read on it: each step's words in
  * a small card at its foot, its picture first, then the board itself, where the
- * pieces stand as the step's moment has them. For a reader with Plus (and the
- * app's motion on) the board is alive: the pieces make their moves with the
- * reader's scroll and go back when the reader scrolls back, the arrows draw ahead
- * of what moves, the horsemen run, and fire and smoke rise where there is
- * fighting. For every other reader the pieces stand still where each step leaves
- * them.
+ * pieces stand as the step's moment has them, each a mark as a campaign map
+ * draws one (MARK). For a reader with Plus (and the app's motion on) the board
+ * is alive: the pieces make their moves with the reader's scroll and go back
+ * when the reader scrolls back, the arrows draw ahead of what moves, and fire
+ * and smoke rise where there is fighting. For every other reader the pieces
+ * stand still where each step leaves them.
  *
  * This file is the board's sums, the same on the server and in the page: where
- * each piece stands at a step and at a point of it, and how far an arrow is
- * drawn. What stands where is the journey's file (data/history/journeys/<slug>.json,
- * "board"), read by lib/history/journey.ts; the pictures of the pieces are
- * scripts/history/board_pieces.py's.
+ * each piece stands at a step and at a point of it, how far an arrow is drawn,
+ * and how large each mark is. What stands where is the journey's file
+ * (data/history/journeys/<slug>.json, "board"), read by lib/history/journey.ts.
  */
 
-/** The pieces there are, each a carved figure in its side's tone (data/history/board/pieces.json). */
+/** The pieces there are: the city's towers, and the Sultan's guns, camps, pavilion and ranks. */
 export type PieceKind = "tower" | "gun" | "tent" | "pavilion" | "ranks";
 
-/** Whose a piece or an arrow is: ivory for the city, ivory stained red for the Sultan (never bronze or gold: lib/ui/goldTone.ts). */
+/** Whose a piece or an arrow is: solid white for the city, a white line round the night for the Sultan. */
 export type Side = "city" | "sultan";
 
 export type BoardPiece = {
@@ -47,18 +48,22 @@ export type BoardPiece = {
 /** An arrow drawn on the board with the reader's scroll, ahead of what moves. */
 export type BoardArrow = { side: Side; path: Pt[] };
 
-/** Fire: a gun's mouth that flashes now and then, or a low fire where a wall is struck. */
-export type BoardFire = { kind: "gun" | "burn"; at: Pt };
+/**
+ * Fire: a gun that fires now and then, or a stretch of the walls that burns
+ * where the guns strike it (`span`, the walls' own line either side of the
+ * fire, BURNS metres each way).
+ */
+export type BoardFire = { kind: "gun" | "burn"; at: Pt; span?: Pt[] };
 
-/** Horsemen at the gallop along a way, again and again while their step is read. */
-export type BoardRide = { path: Pt[]; riders: number };
-
-/** What a step adds to the board while it is read: its arrows, its fire, its horsemen. */
-export type BoardStep = { arrows: BoardArrow[]; fire: BoardFire[]; rides: BoardRide[] };
+/** What a step adds to the board while it is read: its arrows and its fire. */
+export type BoardStep = { arrows: BoardArrow[]; fire: BoardFire[] };
 
 export type BoardData = { pieces: BoardPiece[]; steps: BoardStep[] };
 
-export const NO_STEP: BoardStep = { arrows: [], fire: [], rides: [] };
+export const NO_STEP: BoardStep = { arrows: [], fire: [] };
+
+/** How far the walls burn either side of a fire, in metres along them: the guns struck a gate or a tower and the walls about it. */
+export const BURNS = 160;
 
 /** The part of a step its picture holds the screen, before the board takes it back. */
 export const ART_HOLDS = 0.34;
@@ -169,18 +174,37 @@ export function wayTo(path: readonly Pt[], f: number): Pt[] {
  * of its height on a short, wide window: on a laptop's 1280 by 720 the pieces
  * of 12 April, each at its true place, stand clear of each other only so
  * (lib/history/__tests__/journeyBoard.test.ts). A board game's scale, not the
- * true one: a tower stands taller than a tower would.
+ * true one: a tower's mark is larger than a tower would be.
  */
-export const PIECE_HEIGHT: Record<PieceKind | "horseman", number> = {
+export const PIECE_HEIGHT: Record<PieceKind, number> = {
   tower: 0.072,
   gun: 0.058,
   tent: 0.058,
   pavilion: 0.09,
   ranks: 0.066,
-  horseman: 0.06,
 };
 
-export function pieceHeight(kind: PieceKind | "horseman", zoom: number, k: number, stageW: number, stageH: number): number {
+export function pieceHeight(kind: PieceKind, zoom: number, k: number, stageW: number, stageH: number): number {
   const most = Math.min(30 + 0.012 * stageW, 0.06 * stageH);
   return Math.max(9, Math.min(most, PIECE_HEIGHT[kind] * zoom)) * k;
 }
+
+/**
+ * Each piece's mark, as a campaign map draws one, lying on the ground about the
+ * point it stands on: its width and its depth, in parts of the piece's height
+ * (pieceHeight), and its shape. The city's are solid white; the Sultan's are a
+ * white line round the night. A tower is a square on the walls; a division of
+ * the army a bar along its front, which faces the walls; a gun a ring round its
+ * mouth; a camp a tent's triangle; the Sultan's pavilion a larger one, with its
+ * seat in it. No figures (his word, 2026-12-04).
+ */
+export const MARK: Record<PieceKind, { w: number; h: number }> = {
+  tower: { w: 0.36, h: 0.36 },
+  ranks: { w: 0.24, h: 0.72 },
+  gun: { w: 0.42, h: 0.42 },
+  tent: { w: 0.42, h: 0.36 },
+  pavilion: { w: 0.62, h: 0.52 },
+};
+
+/** Which side a piece is: the towers are the city's, the rest the Sultan's. */
+export const SIDE_OF: Record<PieceKind, Side> = { tower: "city", ranks: "sultan", gun: "sultan", tent: "sultan", pavilion: "sultan" };

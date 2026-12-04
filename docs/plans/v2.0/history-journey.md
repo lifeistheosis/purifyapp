@@ -185,7 +185,7 @@ Taken as: every piece stands where the sources and the ground put it, and where 
 | Piece | Where it stands now | Source |
 |---|---|---|
 | The city's nine towers | each at its own gate: the Marble Tower, the Golden Gate, Xylokerkos, the Third Military Gate (the Triton), Rhegium, Top Capou, the Pempton, the Adrianople Gate and the Palace of the Porphyrogenitus, stood on the walls' line where it is nearest | Wikidata (CC0), read 2026-12-04; the walls' line is the walls' own towers in Wikidata (data/maps/constantinople-walls.json) |
-| The three batteries | where Critobulus has the Sultan say he opened three ways into the city, which Pears calls a safe guide: near the Third Military Gate; at the Pempton, in the valley of the Lycus, with the largest gun; between Tekfour Serai and the Adrianople Gate. Each gun stands due west of the wall it strikes, as its picture faces, with its arrow and its fire on that line | Pears, chapter XI, and page 308 (where the breaches were) |
+| The three batteries | where Critobulus has the Sultan say he opened three ways into the city, which Pears calls a safe guide: near the Third Military Gate; at the Pempton, in the valley of the Lycus, with the largest gun; between Tekfour Serai and the Adrianople Gate. Each gun stands due west of the wall it strikes, with its arrow and its fire on that line | Pears, chapter XI, and page 308 (where the breaches were) |
 | The Sultan's tent | on its knoll opposite the Adrianople Gate and the Pempton, which Pears takes to be the Gate of St Romanus of the siege | Pears, chapter XI and Appendix I |
 | The Janissaries' tents | about the Sultan's, in the same valley | Pears, chapter XI |
 | The army | Isaac Pasha's Asiatic division from Top Capou to the Sea of Marmara (three ranks); the Sultan's guard and the Janissaries before the Mesoteichion; Caraja Pasha's European division before Blachernae, from the Adrianople Gate to the Golden Horn | Pears, chapter XI |
@@ -204,8 +204,33 @@ What making it changed:
 4. **Pieces on a laptop:** on a 1280 by 720 window (a stage 614 tall) the pieces were drawn too large, and the palace battery's gun stood on the Adrianople Gate's tower. A piece is now never taller than 6 in 100 of the stage's height, as well as its share of the width (lib/history/board.ts). Phones are unchanged.
 5. **The walls' name moved** from Top Capou, where the Top Capou tower and the white line of the walls now stand behind it (3.7 to 1, under the 4.5 the house holds), to the straight stretch between the Pege and the Rhegium, where the walls run due north and nothing stands behind it.
 
-Known, for the board of 28 and 29 May: the whole city with the tilt (Plus) is the far zoom, where each piece is drawn at its full board size, and there the palace battery's gun stands into the Adrianople Gate's tower (4 px on a phone, 9 on a large computer). The flat whole city, which every reader sees, is clear. That view gets its own board with 28 and 29 May.
+Known, for the board of 28 and 29 May: the whole city with the tilt (Plus) is the far zoom, where each piece is drawn at its full board size, and there the palace battery's gun stood into the Adrianople Gate's tower (4 px on a phone, 9 on a large computer). The flat whole city, which every reader sees, was clear. (The marks of the next section, smaller than the carved pieces, are clear in both, and the test now holds the tilted whole city too.)
 
 The stills, on the website at a phone's size (390 by 844, at 2x), Plus on: docs/plans/v2.0/history-journey/board-12-april-real.jpg (12 April, the guns firing, each arrow reaching its wall) and board-5-april-real.jpg (5 to 7 April, the army taking its places).
 
 Checks: journeyBoard.test.ts now holds each tower to its gate's point, the guns to Critobulus' three places, the tent and each division and camp to its stretch, and no piece on another and no arrow under one on 5 to 7 April and 12 April, at three phones and two computers, tilted and flat; that last test fails on the old piece size (four faults at 1280 by 614). checkMock, all fifteen rules on every palette, at a phone (12 April, the first step, 5 to 7 April, 28 and 29 May) and a computer (12 April, 5 to 7 April, 28 May). `npm run typecheck` clean; eslint clean on the journey's files; the history tests, 344 of 344; the whole unit suite, 16,389 passed and 7 skipped.
+
+### His word on the board's look, 2026-12-04
+
+> even though it is like a visual on what actually happened, I still want it to be minimalist and clean. Like, I don't want you to draw like figures like that. I still want it to be black and white. There can be fire. The fire looks vibe coded, and so does the smoke. Both of them don't look that good. Find a new alternative. New variant design. Thank you.
+
+Taken as: one new variant of the board, with every piece where the 1:1 pass put it, drawn as a printed campaign map is drawn. Pieces become marks, the board is black and white with its fire the one colour, and the smoke and the fire are redrawn as flat shapes and fine lines. Built on the branch for his yes or no; nothing goes to the website without it.
+
+| Part | Before | Now | Why |
+|---|---|---|---|
+| Pieces | carved figures: towers, cannons, tents, soldiers | marks lying on the ground: the city's towers solid white squares on the walls; the Sultan's a white line round the night: a ring with a dot for a gun, a bar along its front for a division, a triangle for a camp, a larger one with a dot for his tent | no figures; a map's own signs, read at a glance; one side solid and the other outlined is how black-and-white campaign maps tell two sides apart |
+| Arrows | ivory for the city, red for the Sultan | the city's solid white, the Sultan's outlined | black and white; the same language as the marks |
+| Ground (Plus) | green land, blue sea | greys: the land lighter, its hills shaded, the sea darker | black and white; the shore still reads without a colour |
+| Horsemen | Muybridge's horses at the gallop | none | they are figures; the arrows tell the moves |
+| Fire | soft orange tongues of flame, rising embers, a flash at each gun's mouth | the struck stretch of wall in orange, in a band of its own light, flickering gently; each shot a short dash of fire from the gun to the wall at one pace; the stretch flaring white as the shot strikes | the wall itself burns; flat and sharp, no soft spots; still never more than three flares in a second |
+| Smoke | soft grey puffs | two flat veils lying on the wind from each burning stretch into the city, a faint one where it thins and a stronger one where it is thick, their edges rippling along at one pace; as it comes it grows out of the fire, and as it goes it draws back into it | flat as print; reads as smoke carried east on the wind |
+
+Two more changes came with it. The effects now lie under the marks, so every mark stays whole and sharp over the smoke and the fire. And on 12 April the smoke rises where the guns strike, not all along the walls: where the board burns, the step's smoke gives way to its fire's own.
+
+To the Vault, 2026-12-04, at his word (no figures, black and white): the carved pieces and the horsemen (public/history/media/board/, data/history/board/pieces.json and scripts/history/board_pieces.py, kept where they are, read by nothing); the relief in colour, and the soft fire and smoke (data/maps/constantinople-relief-land.webp and -sea.webp, and components/history/journeyAir.ts, as they were at commit e5f1c344).
+
+The still, on the website at a phone's size (390 by 844, at 2x), Plus on: docs/plans/v2.0/history-journey/board-12-april-mono.jpg (12 April: a shot in flight from the Pempton's battery, the three stretches burning, their smoke lying east).
+
+Checks: checkMock, all fifteen rules on every palette, at a phone (12 April, the first step, 5 to 7 April, 28 and 29 May) and a computer (12 April, 5 to 7 April, 28 May). journeyBoard.test.ts holds the marks (never a figure, the city's solid, the Sultan's outlined, laid back with the ground), black and white (every ink a grey, the ground's ramps greys, the fire alone with a hue), each burning stretch on the walls' own line, every shot's flight the same so the strikes keep the shots' gaps, and no mark on another at three phones and two computers, now with the tilted whole city as well. journeyPlus.test.ts holds the relief to greys with the sea darker than the land, and the smoke to the wind, to its place, to a steady ripple and to flat veils, with the candles' pool the one soft light left.
+
+What he decides: yes or no on this variant.
