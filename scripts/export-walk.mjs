@@ -1766,7 +1766,8 @@ await section(23, async () => {
     // the words"): his words whole beside his face, the readings as one card
     // with his two readings folded into one line and Read all and Listen at
     // its foot, the Nativity path at the fast's foot in the week before the
-    // fast, and Pascha's count on the date line. His face is his cover
+    // fast, the fast in words, and Pascha's count under his name in the day's
+    // lead (1.9's fifteen screens moved it off the date line). His face is his cover
     // portrait on the website; this walk has no network, so it must be the
     // picture the app carries for him, the Hosios Loukas mosaic (round 3
     // sheet r3-23), placed by its face on the side his cover would stand, and
@@ -1789,14 +1790,17 @@ await section(23, async () => {
         source: saint?.querySelector("[data-cite]")?.getAttribute("href") ?? "",
         page: saint?.querySelector("a.today-band-link")?.getAttribute("href") ?? "",
         broken: [...(rail?.querySelectorAll("img") ?? [])].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).map((i) => i.getAttribute("src")),
-        lit: [...(rail?.querySelectorAll("[data-fast-mark][data-allowed]") ?? [])].map((m) => m.getAttribute("data-fast-mark")),
-        struck: [...(rail?.querySelectorAll("[data-fast-mark]:not([data-allowed])") ?? [])].map((m) => m.getAttribute("data-fast-mark")),
+        // The fast in words, never in pills (1.9, the fifteen screens: ChurchTodayRail's fastBody).
+        pills: rail?.querySelectorAll("[data-fast-mark]").length ?? 0,
+        fastWords: (rail?.querySelector('[data-today-band="fast"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
         read: !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/1-thessalonians/5"]') && !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/luke/13"]'),
         path: rail?.querySelector('[data-today-band="fast"] [data-nativity-path]')?.getAttribute("href") ?? "",
         fold: fold ? { line: (fold.textContent ?? "").replace(/\s+/g, " ").trim(), open: fold.getAttribute("aria-expanded") } : null,
         all: all ? { words: (all.textContent ?? "").trim(), href: all.getAttribute("href") ?? "" } : null,
         listen: !!rail?.querySelector("[data-listen]"),
-        dateline: (document.querySelector("header.mb-5 > p")?.textContent ?? "").trim(),
+        // On a saint's day the count to Pascha stands under the saint's name in the day's lead, so no
+        // word is left alone on the date line (GreetingHeader.tsx, 1.9's fifteen screens).
+        under: (document.querySelector("header[data-day-lead] h2 + p")?.textContent ?? "").trim(),
       };
     });
     must(bands.order.join(",") === "saint,fast,readings", `The Church today is three bands, the saint, the fast and the readings (${bands.order.join(", ")})`);
@@ -1806,12 +1810,12 @@ await section(23, async () => {
       `with no signal his face is the mosaic the app carries, on his side of the band, and nothing is broken (${bands.shown?.src ?? "no picture"}, side ${bands.face}${bands.broken.length ? "; broken: " + bands.broken.join(", ") : ""})`,
     );
     must(bands.share && /^\/saints\/john-chrysostom\/paschal-homily\/?#p-1-4$/.test(bands.source) && /^\/saints\/john-chrysostom\/?$/.test(bands.page) && bands.tour === "quote-picture", `with Share as a picture, the source line at the homily (${bands.source || "none"}), his page from the band (${bands.page || "none"}), and the tour's mark on it`);
-    must(bands.lit.join(",") === "wine,oil" && bands.struck.join(",") === "fish,meat", `the Friday fast lights wine and oil and strikes fish and meat (${bands.lit.join(", ")} | ${bands.struck.join(", ")})`);
+    must(bands.pills === 0 && bands.fastWords.includes(en["calendar.fast.not.wineOil"]), `the Friday's fast is in words, never pills: wine and oil, and no fish or meat ("${bands.fastWords.slice(0, 120)}", ${bands.pills} pills)`);
     must(/^\/reading\/paths\/nativity\/?$/.test(bands.path), `the Nativity path stands at the foot of the fast in the week before it (${bands.path || "none"})`);
     must(bands.read, "the readings card opens 1 Thessalonians 5 and Luke 13");
     must(bands.fold?.line === `${en["bible.readForCommemoration"]} · 2 more` && bands.fold.open === "false", `his two readings are one line, shut ("${bands.fold?.line ?? "none"}")`);
     must(bands.all?.words === "Read all 4" && bands.all.href.includes("/bible/1-thessalonians/5") && bands.listen, `Read all 4 walks from the day's Epistle, and Listen is beside it (${bands.all?.words ?? "none"}, ${bands.all?.href ?? ""})`);
-    must(bands.dateline.endsWith("170 days until Pascha"), `Pascha's count is on the date line ("${bands.dateline}")`);
+    must(bands.under.endsWith("170 days until Pascha"), `Pascha's count is under the saint's name ("${bands.under}")`);
     // The readings band's start corners are as dark as its shade, with no
     // line of the manuscript round them: the shade lay over the page and was
     // clipped to the curve on its own (found with the owner's build 80 note
@@ -2237,11 +2241,12 @@ await section(25, async () => {
   try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page
-      .waitForFunction(() => [...document.querySelectorAll("[data-route-content] li > a[href] img")].slice(0, 4).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
+      .waitForFunction(() => [...document.querySelectorAll("[data-route-content] a.press-card[href] img")].slice(0, 4).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
       .catch(() => {});
     await page.waitForTimeout(300);
     const bands = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-route-content] li > a[href]")]
+      // The bands are GalleryBand's (.press-card), in a list in 1.8 and in Discover's door grid in 2.0.
+      [...document.querySelectorAll("[data-route-content] a.press-card[href]")]
         .map((a) => ({ href: a.getAttribute("href") ?? "", r: a.getBoundingClientRect(), radius: parseFloat(getComputedStyle(a).borderTopLeftRadius) || 0, img: !!a.querySelector("img") }))
         .filter((b) => b.img && b.radius > 0 && b.r.height > 80 && b.r.top >= 0 && b.r.bottom <= innerHeight - 120)
         .slice(0, 4)
@@ -2249,7 +2254,7 @@ await section(25, async () => {
     );
     const corners = [];
     for (const b of bands) {
-      const lift = await cornerLift(page, `[data-route-content] li > a[href="${b.href}"]`, ["top-start", "bottom-start"]);
+      const lift = await cornerLift(page, `[data-route-content] a.press-card[href="${b.href}"]`, ["top-start", "bottom-start"]);
       corners.push({ href: b.href, lift: lift.lift, most: lift.most });
     }
     must(
@@ -3159,17 +3164,21 @@ await section(29, async () => {
 // The app asks the website for packs a few seconds after it opens. Here the
 // website is played by the walk: one context gets nothing (no signal, as in
 // every other section) and shows the build's own verse; one gets a good pack
-// and shows the pack's verse on Today and its board message on What's New;
+// and shows the pack's verse on Today and its board message in the bell;
 // one gets a pack whose verse leads somewhere it must not and shows the
 // build's verse again. Nothing here reaches any real website.
 await section(30, async () => {
   console.log("\n30. Content packs: the website's verse, board message and covers reach the app");
   const release = fs.readFileSync("lib/whatsNew/version.ts", "utf8").match(/CURRENT_VERSION = "([^"]+)"/)?.[1] ?? "0";
   const DAY = "2026-11-13";
+  // Made now: the app trusts only a pack made after the build it runs (lib/packs/types.ts,
+  // packsTrusted), and a pack dated the 13th of November was older than 2.0's builds, so every
+  // pack here was set aside as stale (the 2.0 gate, 2026-12-04).
+  const MADE = new Date().toISOString();
   const pack = (verse) => ({
     format: 1,
     release,
-    made: `${DAY}T09:00:00.000Z`,
+    made: MADE,
     packs: {
       "verse-of-day": { schema: 1, days: { [DAY]: verse } },
       board: {
@@ -3223,10 +3232,12 @@ await section(30, async () => {
   must(good.asks.every((r) => !r.headers().authorization && !r.headers().cookie), "and sent no account with the ask");
   must(good.card.includes("The LORD is my shepherd") && good.card.includes("Psalm 23:1"), `with a pack, Today shows the pack's verse: "${good.card.slice(0, 90)}"`);
   await good.page.screenshot({ path: path.join(SHOTS, "packs-today.png") });
-  await go(good.page, "/whats-new/");
+  // The board message is in the bell from 2026-11-29 (it left the top of What's New).
+  await good.page.locator('button[aria-haspopup="dialog"][aria-label^="Notifications"]').first().tap().catch(() => {});
   await good.page.waitForFunction(() => document.body.innerText.includes("A message from the walk"), null, { timeout: 15000 }).catch(() => {});
   const news = await good.page.evaluate(() => document.body.innerText);
-  must(news.includes("A message from the walk"), "and What's New shows the board message published after the build");
+  must(news.includes("A message from the walk"), "and the bell shows the board message published after the build");
+  await good.page.keyboard.press("Escape").catch(() => {});
   await go(good.page, "/");
   await good.page.waitForTimeout(1500);
   must(good.asks.length === 1, `moving around the app does not ask again (${good.asks.length})`);
@@ -4211,7 +4222,7 @@ await section(35, async () => {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
 
-  // Listen with no signal: the cover is the bundled plate, and St John is named under the title.
+  // Listen with no signal: the cover is drawn from the bundle, and St John is named under the title.
   await page.getByRole("button", { name: en["readAloud.listen"] }).first().tap().catch(() => {});
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: new RegExp(`^${en["prayers.nowPlaying"]}`) }).first().tap().catch(() => {});
@@ -4225,7 +4236,15 @@ await section(35, async () => {
     });
     return { src: img ? img.currentSrc || img.src : null, ok: Boolean(img && img.complete && img.naturalWidth > 0), text: d.textContent ?? "" };
   }, en["prayers.nowPlaying"]);
-  must(Boolean(cover) && cover.ok && /\/sections\/bible\.jpg$/.test(cover.src ?? ""), `with no signal, Now Playing shows the plate in the cover's place (${cover ? cover.src : "no Now Playing"})`);
+  // St John's read-aloud cover is carried in the apps from 1.9 (F4, the Florilegium's starters wear it:
+  // lib/media/carriedCovers.json, jpegOnly), so with no signal it is drawn from the bundle; a cover the
+  // apps do not carry falls back to the plate. Either way, a picture, never a grey hole.
+  const johnCarried = carriedJson.jpegOnly.includes("/covers/john.v1.jpg");
+  const coverWanted = johnCarried ? /\/covers\/john\.v1\.jpg$/ : /\/sections\/bible\.jpg$/;
+  must(
+    Boolean(cover) && cover.ok && coverWanted.test(cover.src ?? ""),
+    `with no signal, Now Playing shows ${johnCarried ? "St John's cover, carried in the app" : "the plate in the cover's place"} (${cover ? cover.src : "no Now Playing"})`,
+  );
   must(Boolean(cover) && cover.text.includes(en["readAloud.cover.john"]), `and names ${en["readAloud.cover.john"]} under the title`);
   await page.screenshot({ path: path.join(SHOTS, "now-playing-cover-offline-390.png") });
 
@@ -9599,18 +9618,21 @@ await section(63, async () => {
   await ctx.close();
 });
 
-// 64. The verse's tools on the website (1.9): the toolbar beside each verse
-// and each paragraph of a Father's work is a mouse's (md:pointer-fine:flex),
-// and a finger at any width holds the verse or the paragraph for its window,
-// as on a phone and in the apps' tablets. Before it, a tablet's browser had
-// no way in: a hold dimmed the verse and opened nothing (the window was
-// md:hidden), and the circles stood unseen beside every verse, since a
-// hover never comes there. Served as the website, not the apps: an iPad's
-// Safari with a finger at 820, a computer with a mouse at 1280, a phone at
-// 390. lib/bible/__tests__/readerScreen.test.ts and
+// 64. The verse's tools on the website. In 1.9 a mouse's toolbar of circles
+// stood beside each verse and each paragraph of a Father's work, and a finger
+// at any width held the verse or the paragraph for its window. In 2.0, at his
+// word of 2026-11-29 ("redo the desktop editorial tools system to match
+// similar to mobile"), the circles are gone (even unseen they held the words
+// left of the column's middle): a computer's click opens the phone's own
+// window for a verse, once a double click has had its 300ms, and a
+// paragraph's menu where it was clicked; a double click highlights and opens
+// nothing; the keyboard's door is on every screen (92298434, fae2f9f5). A
+// finger still holds for the window. Served as the website, not the apps: an
+// iPad's Safari with a finger at 820, a computer with a mouse at 1280, a phone
+// at 390. lib/bible/__tests__/readerScreen.test.ts and
 // lib/ui/__tests__/touchTargets.test.ts hold the source.
 await section(64, async () => {
-  console.log("\n64. The verse's tools on the website: a mouse's toolbar, a finger's hold");
+  console.log("\n64. The verse's tools on the website: a mouse's click, a finger's hold");
   const SAFARI_IPAD = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
   const SAFARI_PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
   const hold = async (ctx, page, selector) => {
@@ -9682,7 +9704,7 @@ await section(64, async () => {
     await openJohn(page);
     const r = await rows(page);
     must(!r.native && !r.fine && !r.hover, `820, a tablet's browser: the website with a finger (native ${r.native}, pointer fine ${r.fine}, hover ${r.hover})`);
-    must(r.bars > 20 && r.laid === 0, `820: no verse's toolbar is laid out beside it (${r.laid} of ${r.bars})`);
+    must(r.bars === 0, `820: no circles beside any verse (${r.bars} toolbars)`);
     must(r.text >= r.row - 48, `820: John 1:3's words take their row, ${r.text}px of ${r.row}`);
     must(r.door !== null && r.door !== "none", `820: the verse's door is there for a keyboard (display ${r.door})`);
     await hold(ctx, page, "#v3 p");
@@ -9697,25 +9719,37 @@ await section(64, async () => {
     await ctx.close();
   }
 
-  // A computer, a mouse: the toolbar beside each verse, unseen until a hover, its circles a mouse's 28.
+  // A computer, a mouse: no circles, the words their whole row; a click opens the verse's window, the
+  // phone's own, and a paragraph's menu; a double click highlights and opens nothing.
   {
     const { ctx, page, errors } = await open({ width: 1280, height: 900 });
     await openJohn(page);
     const before = await rows(page);
     must(!before.native && before.fine && before.hover, `1280, a computer: the website with a mouse (native ${before.native}, pointer fine ${before.fine}, hover ${before.hover})`);
-    must(before.bars > 20 && before.laid === before.bars, `1280: every verse's toolbar is laid out beside it (${before.laid} of ${before.bars})`);
-    must(before.opacity === "0", `1280: unseen until a hover (opacity ${before.opacity})`);
-    must(before.door === "none", `1280: the verse's door stands aside for the toolbar (display ${before.door})`);
-    await page.locator("#v3 p").first().hover();
-    await page.waitForTimeout(400);
-    const after = await rows(page);
-    must(after.opacity === "1", `1280: a hover on John 1:3 shows its toolbar (opacity ${after.opacity})`);
-    must(after.circles.length >= 6 && after.circles.every((h) => h >= 24 && h <= 31), `1280: its circles are a mouse's, 24 to 31px, WCAG's pointer floor kept (${after.circles.join(", ")})`);
-    must(after.bar > 0 && after.bar <= 260, `1280: the toolbar keeps its narrow row, ${after.bar}px, and the words their ${after.text}px of ${after.row}`);
-    await page.screenshot({ path: path.join(SHOTS, "website-toolbar-1280.png") });
+    must(before.bars === 0, `1280: no circles beside any verse (${before.bars} toolbars)`);
+    must(before.text >= before.row - 48, `1280: John 1:3's words take their row, ${before.text}px of ${before.row}`);
+    must(before.door !== null && before.door !== "none", `1280: the verse's door is there for a keyboard (display ${before.door})`);
+    await page.locator("#v3 p").first().click();
+    await page.waitForTimeout(800);
+    must(await shown(page, VERSE_WINDOW), "1280: a click on John 1:3 opens the verse's window, the phone's own");
+    await page.screenshot({ path: path.join(SHOTS, "website-click-1280.png") });
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
+    await page.locator("#v4 p").first().dblclick();
+    await page.waitForTimeout(800);
+    const lit = await page.evaluate(() => document.querySelector("#v4")?.getAttribute("data-hl") ?? null);
+    const opened = await shown(page, VERSE_WINDOW);
+    must(lit === "true" && !opened, `1280: a double click on John 1:4 highlights it and opens nothing (highlighted ${lit}, window ${opened})`);
     await openWork(page);
     const w = await page.evaluate((toolbar) => [...document.querySelectorAll(toolbar)].filter((b) => getComputedStyle(b).display !== "none").length, TOOLBAR);
-    must(w > 0, `1280: a Father's work keeps its toolbar for a mouse (${w} laid out)`);
+    must(w === 0, `1280: no circles beside a Father's paragraph (${w})`);
+    await page.locator("#p-1-1 p").first().click();
+    await page.waitForTimeout(800);
+    const menu = await page.evaluate(() => {
+      const m = [...document.querySelectorAll('[role="menu"]')].find((x) => x.getBoundingClientRect().height > 0);
+      return m ? m.querySelectorAll("button").length : 0;
+    });
+    must(menu >= 4, `1280: a click on a paragraph of St John Chrysostom opens its menu (${menu} choices)`);
     must(errors.length === 0, `1280: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }

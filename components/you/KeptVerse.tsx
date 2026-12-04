@@ -133,7 +133,7 @@ export function KeptVerse({
     return (
       <section data-you-verse="empty" aria-labelledby="you-verse-title" className={className}>
         <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
-          <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[380px] -translate-x-1/2" />
+          <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
           <div className="relative">
             <div className="px-[22px] pb-1 pt-5">
               <span aria-hidden className="verse-cross-lit inline-flex text-paper">
@@ -191,7 +191,7 @@ export function KeptVerse({
     <section data-you-verse={item.kind} aria-labelledby="you-verse-title" className={className}>
       <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
         {/* The icon's light, behind the words. */}
-        <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[380px] -translate-x-1/2" />
+        <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
         <div className="relative">
           {href ? (
             <Link href={href} className="tap-press block px-[22px] pb-1 pt-5">

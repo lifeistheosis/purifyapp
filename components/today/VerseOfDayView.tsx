@@ -84,7 +84,7 @@ export function VerseOfDayView({
   return (
     <article className="relative px-1 pb-2 pt-4 text-center">
       {/* The icon's light, behind the words. */}
-      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[380px] -translate-x-1/2" />
+      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
       <div className="relative">
         <span aria-hidden className="verse-cross-lit inline-flex text-paper">
           <Cross size={24} />

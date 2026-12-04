@@ -293,7 +293,7 @@ export function RememberCardView({
       className={cn("lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep px-5 pb-[18px] pt-[22px] text-center", className)}
     >
       {/* The Verse of the Day's light, behind the words. */}
-      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[380px] -translate-x-1/2" />
+      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
       <div className="relative">
         {/* The head stands in the verse's light: on the four dark looks where
             it read under 4.5:1 there, its ink rises (.remember-head, app/globals.css). */}
