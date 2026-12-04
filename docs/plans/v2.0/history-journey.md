@@ -4,7 +4,7 @@ His word, 2026-12-02, with a picture of the Fall of Constantinople's Step by ste
 
 > also what can we do to make the step by step more immersive? maybe we can fully mix in the map with the details (i.e shows the map and premium users get a actuall better map design realistic rather than black and white, and also for both free and premium while they scroll the user is taken through the different aread and the art pops up and shows the user thats dedicated to that specific time in history for the context and a better visual (and maybe you can add the 3d map depth effect for plus users and maybe evben add effects for example like visual flames effects or maybe even rain or shadow etc smoke)
 
-His answer to the plan's three questions, 2026-12-02 about 19:25 UTC: "rec yes to all and just continue", so yes to what was recommended (the travelling map for every reader, the real map, the depth and the air for Plus, the air only where a step says it). Then, about 23:50 UTC: "now do the history journey pilot and everything rest". The pilot is built on the branch (below, "The pilot") and waits for his yes on its pictures and recording before it reaches the website.
+His answer to the plan's three questions, 2026-12-02 about 19:25 UTC: "rec yes to all and just continue", so yes to what was recommended (the travelling map for every reader, the real map, the depth and the air for Plus, the air only where a step says it). Then, about 23:50 UTC: "now do the history journey pilot and everything rest". The pilot (below, "The pilot") went to the website with the branch's push at his word on 2026-12-03. On 2026-12-04 he asked to see it ("show me the map update you did"): a recording of a phone reading its eleven steps and pictures at 2x, taken from the live site, went to him that day.
 
 ## What there is today
 
@@ -49,9 +49,9 @@ This is the move he asked for "for both free and premium". It moves the travelli
 2. Is the air held to what each step says (on 1453: smoke on two steps, candlelight on one), or wider?
 3. Does the pilot start now, before the swipe on the event's own pictures, or after it?
 
-## The pilot: the Fall of Constantinople (built 2026-12-03, for his yes)
+## The pilot: the Fall of Constantinople (built 2026-12-03, on the website since that day)
 
-Work item 1, on the branch and on the website only: the apps keep the Thread until 2.1 (`docs/plans/v2.0/SCOPE.md`). Nothing of the Plus look is in it (work item 2).
+Work item 1, on the website only: the apps keep the Thread until 2.1 (`docs/plans/v2.0/SCOPE.md`). Nothing of the Plus look is in it (work item 2).
 
 ### What was built
 - **The city's own ground,** `data/maps/constantinople.json`, made by `scripts/maps/build_constantinople.py`. The shore is NASA's Shuttle Radar Topography Mission at one second of arc (SRTM GL1), a work of the United States government and in the public domain, read from OpenTopography's public copy. The land walls are the 97 numbered towers of the Theodosian walls in Wikidata (CC0), from the Marble Tower on the Sea of Marmara past Eğrikapı and the Prison of Anemas to the Golden Horn (`data/maps/constantinople-walls.json`). The ground is in the history map's own units, so the city stands where the history map puts it. The website serves its shore from `app/history-grounds.json`, set aside from the apps' export.
