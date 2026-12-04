@@ -3299,19 +3299,23 @@ await section(31, async () => {
       const scale = fill ? Number((getComputedStyle(fill).transform.match(/matrix\(([^,]+)/) || [])[1]) : NaN;
       const want = window.scrollY / (document.documentElement.scrollHeight - innerHeight);
       const isName = (el) => el instanceof Element && el.matches("[data-running-line]");
+      // The fade under the pill rises with the line as it opens, on a transform (globals.css,
+      // .pill-fade; Gate 2.0, 2026-11-13): the same opening, not a movement of its own.
+      const isFade = (el) => el instanceof Element && el.matches(".pill-fade") && Boolean(el.parentElement?.querySelector(":scope > [data-running-line]"));
       const named = (r) => `${r.el.tagName?.toLowerCase() ?? "?"}.${String(r.el.className ?? "").split(" ")[0]} ${r.prop}`;
       return {
         found: Boolean(reading),
         inBar: runs.filter((r) => reading?.contains(r.el)).length,
         name: runs.filter((r) => isName(r.el)).length,
-        others: runs.filter((r) => !reading?.contains(r.el) && !isName(r.el)).map(named),
+        fade: runs.filter((r) => isFade(r.el)).length,
+        others: runs.filter((r) => !reading?.contains(r.el) && !isName(r.el) && !isFade(r.el)).map(named),
         scale,
         want,
       };
     });
     must(bar.found && bar.inBar === 0, `the reading bar starts no transition as the work scrolls (${bar.found ? bar.inBar : "no reading bar"})`);
     must(Math.abs(bar.scale - bar.want) < 0.01, `and its fill is where the reader is (${bar.scale.toFixed(3)} for ${bar.want.toFixed(3)})`);
-    must(bar.others.length === 0 && bar.name <= 2, `nothing else on the page starts one but the running line over the pill, opening once as the chapter's head goes (${bar.name} for the line${bar.others.length ? "; also " + [...new Set(bar.others)].slice(0, 3).join(", ") + `, ${bar.others.length} in all` : ""})`);
+    must(bar.others.length === 0 && bar.name <= 2 && bar.fade <= 1, `nothing else on the page starts one but the running line over the pill, opening once as the chapter's head goes, its fade rising with it (${bar.name} for the line, ${bar.fade} for the fade${bar.others.length ? "; also " + [...new Set(bar.others)].slice(0, 3).join(", ") + `, ${bar.others.length} in all` : ""})`);
     await ctx.close();
   }
   const HOMILIES = "/saints/john-chrysostom/homilies-on-1-corinthians/";
@@ -5095,10 +5099,18 @@ await section(39, async () => {
         on: on.length,
         bright: on[0] ? Number(getComputedStyle(on[0]).opacity) : 0,
         back: off[0] ? Number(getComputedStyle(off[0]).opacity) : 1,
+        // The step back is the palette's own (app/globals.css, "The rest dim"):
+        // as far as each word still holds 4.5:1 and no further, 0.7 on Dark.
+        // It was a fixed 0.55 in 1.7; one office (2.0, his word of 2026-11-30)
+        // holds every unlit line at the palette's --prayer-unlit.
+        unlit: Number(getComputedStyle(reader ?? document.documentElement).getPropertyValue("--prayer-unlit")) || 0,
         barTitle: document.querySelector("[data-mobile-topbar]")?.hasAttribute("data-revealed") ?? false,
       };
     });
-    must(lit.following && lit.on === 1 && lit.bright > 0.95 && lit.back < 0.6, `${size.width}px: the line being read is lit and the rest step back (${lit.on} lit, ${lit.bright} against ${lit.back})`);
+    must(
+      lit.following && lit.on === 1 && lit.bright > 0.95 && lit.unlit > 0 && lit.unlit < 0.95 && Math.abs(lit.back - lit.unlit) < 0.01,
+      `${size.width}px: the line being read is lit and the rest step back to the palette's own dim (${lit.on} lit, ${lit.bright} against ${lit.back}, the palette's ${lit.unlit || "none"})`,
+    );
     must(lit.barTitle, `${size.width}px: once the name has scrolled away the bar shows it`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-hour-lines-${size.width}.png`) });
     // Reaching the end keeps the Hour for today (build 93 note 14: no Amen
@@ -5257,28 +5269,31 @@ await section(39, async () => {
     must((await kept(page, "mine-morning")).includes(await today(page)), `${size.width}px: praying it through keeps the day under mine-morning, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-reader-${size.width}.png`) });
 
-    // Today's Pray leads with the reader's rule for the part the hour calls
-    // for: an evening part too, so either hour finds one. Since 1.8 (the
-    // owner's pick B of round 13, "The hour, large") that is the hour's card,
-    // the first of the list, and the day's rule is the first tile under it.
+    // Today leads with the reader's rule for the part the hour calls for: an
+    // evening part too, so either hour finds one. Since 1.9's fifteen screens
+    // the hour's prayer and its one white Begin are in the day's lead
+    // (components/today/GreetingHeader.tsx), and Pray under it lists the rest
+    // of the day's prayers, the day's rule for the hour first (it was the
+    // first card of Pray's own list in 1.8, the owner's pick B of round 13).
     await page.evaluate(() => {
       const rule = JSON.parse(localStorage.getItem("purify.prayers.mine") ?? "{}");
       rule.evening = [{ kind: "prayer", rule: "evening", prayer: "trisagion" }];
       localStorage.setItem("purify.prayers.mine", JSON.stringify(rule));
     });
     await go(page, "/");
-    await page.waitForFunction(() => !!document.querySelector('section[aria-labelledby="today-pray"] a[data-pray-hour]'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const first = await page.evaluate(() => {
-      const a = document.querySelector('section[aria-labelledby="today-pray"] ul > li a');
-      const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:nth-child(2) a');
-      return { hour: a?.hasAttribute("data-pray-hour") ?? false, href: a?.getAttribute("href") ?? "", text: a?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
+      const a = document.querySelector("header[data-day-lead] a[data-pray-hour]");
+      const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:first-child a');
+      // The hour's name stands over its Begin, in the same block.
+      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.parentElement?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
     });
     must(
       first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
-      `${size.width}px: Today's Pray leads with the reader's own rule as the hour's card (${first.href})`,
+      `${size.width}px: Today's lead offers the reader's own rule as the hour's prayer (${first.href || "no Begin"})`,
     );
-    must(/^\/prayers\/(morning|evening)\/?$/.test(first.tile), `${size.width}px: and the day's rule for the hour is the first tile under it (${first.tile || "none"})`);
+    must(/^\/prayers\/(morning|evening)\/?$/.test(first.tile), `${size.width}px: and the day's rule for the hour is the first of Pray's list under it (${first.tile || "none"})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-today-mine-${size.width}.png`) });
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -5848,41 +5863,68 @@ await section(40, async () => {
       Boolean(fromReading) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].some((k) => fromReading.text.includes(`${k} · `)) && /\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(fromReading.href),
       `${w}px: a reading's pen opens a page named for the reading, with the way back to it ("${fromReading?.text.slice(0, 60)}", ${fromReading?.href})`,
     );
-    await tap(page.locator("[role=dialog] button", { hasText: en["common.close"] }).first());
+    // Writing is a page of its own (1.9; build 97 note 2 and build 98 note 4,
+    // components/journal/JournalWritePage.tsx), no longer a sheet with Close
+    // and Done in its head: the way back at the head's start, ONE Done at its
+    // end, and the tab bar stepped aside while it is open.
+    const writingPage = () =>
+      page.evaluate(() => ({
+        path: location.pathname,
+        back: document.querySelectorAll("[data-journal-head] [data-journal-back]").length,
+        done: document.querySelectorAll("[data-journal-done]").length,
+        sheets: document.querySelectorAll("[role=dialog]").length,
+        tabs: [...document.querySelectorAll("[data-tab-label]")].some((t) => {
+          const r = t.getBoundingClientRect();
+          return r.width > 0 && r.top < innerHeight && getComputedStyle(t).visibility !== "hidden" && Number(getComputedStyle(t.closest("nav") ?? t).opacity) > 0.05;
+        }),
+      }));
+    const head = await writingPage();
+    must(
+      head.path.startsWith("/journal/write") && head.back === 1 && head.done === 1 && head.sheets === 0 && !head.tabs,
+      `${w}px: the page is written on a page of its own, its way back and one Done at its head, the tab bar stepped aside (${head.path}, ${head.back} back, ${head.done} Done, ${head.sheets} sheets${head.tabs ? ", the tab bar showing" : ""})`,
+    );
+    // Back leaves a page with nothing written on it, and the journal is as it was.
+    const toJournal = () => page.waitForFunction(() => /^\/journal\/?$/.test(location.pathname) && !document.querySelector("[data-journal-composer]"), null, { timeout: 10000 }).catch(() => {});
+    const toWriting = () => page.waitForFunction(() => location.pathname.startsWith("/journal/write") && !!document.querySelector("[data-journal-composer] [data-page-text] textarea"), null, { timeout: 10000 }).catch(() => {});
+    await tap(page.locator("[data-journal-back]"));
+    await toJournal();
     await page.waitForTimeout(700);
     const pill = await footOf(page, "[data-journal-write]");
     must(Boolean(pill) && pill.height >= 44 && (pill.tabs === null || pill.bottom <= pill.tabs + 1) && pill.text === en["journal.write"], `${w}px: one Write button in reach at the foot, over the tab bar (${pill ? `"${pill.text}", ends at ${pill.bottom}` : "none"})`);
     must(await page.evaluate(() => window.__standInKeyboard === true && window.visualViewport.height === innerHeight), `${w}px: the stand-in keyboard is in place, and down`);
     const write = page.locator("[data-journal-write]:visible").first();
+    const words = page.locator("[data-journal-composer] [data-page-text] textarea").first();
     await tap(write);
-    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer]"), null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(1100);
+    await toWriting();
+    await page.waitForTimeout(900);
+    // The words are a field with no box; a tap on them brings the keyboard.
+    await tap(words);
+    await page.waitForTimeout(700);
     const sheet = await page.evaluate(() => {
-      const c = document.querySelector("[data-journal-composer]");
-      const panel = c?.closest(".rounded-t-3xl");
-      const area = c?.querySelector("textarea");
+      const area = document.querySelector("[data-journal-composer] [data-page-text] textarea");
       const done = document.querySelector("[data-journal-done]");
-      if (!panel || !area || !done) return null;
-      const p = panel.getBoundingClientRect();
+      if (!area || !done) return null;
+      const d = done.getBoundingClientRect();
       return {
-        top: Math.round(p.top),
-        bottom: Math.round(p.bottom),
         visible: Math.round(window.visualViewport.height),
         inner: innerHeight,
-        done: Math.round(done.getBoundingClientRect().bottom),
+        flag: document.documentElement.getAttribute("data-keyboard") === "up",
+        doneTop: Math.round(d.top),
+        done: Math.round(d.bottom),
         area: Math.round(area.getBoundingClientRect().top),
         focused: document.activeElement === area,
       };
     });
-    must(Boolean(sheet) && sheet.focused, `${w}px: Write opens the writing sheet with the words ready to write`);
+    must(Boolean(sheet) && sheet.focused, `${w}px: Write opens the writing page, and a tap on the words is ready to write`);
     must(
-      Boolean(sheet) && sheet.visible <= sheet.inner - KEYBOARD + 1 && sheet.bottom <= sheet.visible + 1 && sheet.top <= 60 && sheet.done <= sheet.visible && sheet.area < sheet.visible - 40,
-      `${w}px: the sheet fills what the keyboard leaves, Done and the line being written above it (sheet ${sheet ? `${sheet.top}..${sheet.bottom}` : "none"}, the keyboard from ${sheet?.visible ?? "?"})`,
+      Boolean(sheet) && sheet.flag && sheet.visible <= sheet.inner - KEYBOARD + 1 && sheet.doneTop >= 0 && sheet.done <= sheet.visible && sheet.area < sheet.visible - 40,
+      `${w}px: with the keyboard up, Done and the line being written stay above it (Done ${sheet ? `${sheet.doneTop}..${sheet.done}` : "none"}, the words from ${sheet?.area ?? "?"}, the keyboard from ${sheet?.visible ?? "?"}${sheet && !sheet.flag ? ", no keyboard flag" : ""})`,
     );
     await page.screenshot({ path: path.join(SHOTS, `journal-writing-${w}.png`) });
     await page.keyboard.type("Lord, have mercy on the day just read.");
     await page.waitForTimeout(300);
     await tap(page.locator("[data-journal-done]"));
+    await toJournal();
     await page.waitForTimeout(900);
     const wrote = await page.evaluate(() => ({
       open: !!document.querySelector("[data-journal-composer]"),
@@ -5890,16 +5932,19 @@ await section(40, async () => {
     }));
     must(!wrote.open && wrote.entries.length === 2 && wrote.entries.some((t) => t.includes("Lord, have mercy on the day just read.")), `${w}px: Done keeps the entry in the list (${wrote.entries.length} entries)`);
 
-    // Close keeps what was written, and Write goes on with it.
+    // Back keeps what was written as the page that waits, and Write goes on with it.
     await tap(write);
-    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer]"), null, { timeout: 8000 }).catch(() => {});
+    await toWriting();
     await page.waitForTimeout(900);
+    await tap(words);
+    await page.waitForTimeout(300);
     await page.keyboard.type("Half a thought");
-    await tap(page.locator("[role=dialog] button", { hasText: en["common.close"] }).first());
+    await tap(page.locator("[data-journal-back]"));
+    await toJournal();
     await page.waitForTimeout(900);
     const draft = await page.evaluate(() => ({ open: !!document.querySelector("[data-journal-composer]"), text: localStorage.getItem("purify:journal.draft") ?? "" }));
     const again = await footOf(page, "[data-journal-write]");
-    must(!draft.open && draft.text.includes("Half a thought") && again?.text === en["journal.continueWriting"], `${w}px: Close keeps what was written, and the button goes on with it ("${again?.text ?? "none"}")`);
+    must(!draft.open && draft.text.includes("Half a thought") && again?.text === en["journal.continueWriting"], `${w}px: Back keeps what was written, and the button goes on with it ("${again?.text ?? "none"}")`);
 
     // A swipe takes an entry away; Undo stands where Write was, and brings it back.
     const before = await page.evaluate(() => document.querySelectorAll("[data-journal-entry]").length);
@@ -5937,36 +5982,47 @@ await section(40, async () => {
     );
     // A page (1.9, docs/1.9-build/JOURNAL.md): a title, a verse card found
     // with Verse, Plus's checklist from More, kept as text and opened again as
-    // it was. The walk's shell locks no Plus, so More adds its blocks here.
+    // it was. The tools are rows of the page's one sheet, opened by the round
+    // + at the foot (build 98 note 4, components/journal/WriteSheet.tsx). The
+    // walk's shell locks no Plus, so More adds its blocks here.
+    const sheetRow = (within, name) => page.locator(`${within} li > button`).filter({ has: page.getByText(name, { exact: true }) }).first();
     await tap(page.locator("[data-journal-write]:visible").first());
-    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer] [data-journal-title]"), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer] [data-journal-title]"), null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
     await page.locator("[data-journal-title]").fill("A page of the walk");
-    await tap(page.locator("[data-page-toolbar] button", { hasText: en["journal.page.addVerse"] }));
-    await page.waitForTimeout(400);
+    await tap(page.locator("[data-journal-add]"));
+    await page.waitForTimeout(700);
+    await tap(sheetRow("[data-page-toolbar]", en["journal.page.addVerse"]));
+    await page.waitForTimeout(500);
+    await tap(page.locator("[data-page-verse-finder] input").first());
     await page.keyboard.type("John 3:16");
     await page.waitForTimeout(500);
     await tap(page.locator("[data-page-verse-finder] li button").first());
+    await page.waitForTimeout(700);
+    await tap(page.locator("[data-journal-add]"));
+    await page.waitForTimeout(700);
+    await tap(sheetRow("[data-page-toolbar]", en["journal.page.more"]));
     await page.waitForTimeout(500);
-    await tap(page.locator("[data-page-toolbar] button", { hasText: en["journal.page.more"] }));
-    await tap(page.locator("[data-page-more] button", { hasText: en["journal.page.checklist"] }));
-    await page.waitForTimeout(300);
+    await tap(sheetRow("[data-page-more]", en["journal.page.checklist"]));
+    await page.waitForTimeout(700);
     await page.keyboard.type("First line");
     await page.keyboard.press("Enter");
     await page.keyboard.type("Second line");
     await page.waitForTimeout(300);
     const written = await page.evaluate(() => JSON.parse(localStorage.getItem("purify:journal.draft") ?? "{}").body ?? "");
     must(
-      // The kept draft's words first ("Half a thought", from Close above), then
+      // The kept draft's words first ("Half a thought", from Back above), then
       // the card where the caret was, after them.
       written.startsWith("# A page of the walk") && /Half a thought[\s\S]*\[\[verse john 3:16\]\]/.test(written) && written.includes("- [ ] First line\n- [ ] Second line"),
       `${w}px: a page is kept as text, its title, its verse card and its checklist, every letter on its line ("${written.replace(/\n/g, " | ").slice(0, 110)}")`,
     );
     await tap(page.locator("[data-journal-done]"));
+    await toJournal();
     await page.waitForTimeout(900);
     const titled = await page.evaluate(() => [...document.querySelectorAll("[data-journal-entry-title]")].map((e) => e.textContent ?? ""));
     must(titled.includes("A page of the walk"), `${w}px: the list shows the page by its title (${titled.join(", ")})`);
     await tap(page.locator("[data-journal-entry]", { hasText: "A page of the walk" }).first());
+    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer] [data-journal-title]"), null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(900);
     const reopened = await page.evaluate(() => ({
       title: document.querySelector("[data-journal-title]")?.value ?? "",
@@ -5977,7 +6033,8 @@ await section(40, async () => {
       reopened.title === "A page of the walk" && reopened.card === "John 3:16" && reopened.lines.join("|") === "First line|Second line",
       `${w}px: the page opens again as it was (${reopened.title}, ${reopened.card}, ${reopened.lines.join("|")})`,
     );
-    await tap(page.locator("[role=dialog] button", { hasText: en["common.close"] }).first());
+    await tap(page.locator("[data-journal-back]"));
+    await toJournal();
     await page.waitForTimeout(600);
 
     await page.screenshot({ path: path.join(SHOTS, `journal-${w}.png`), fullPage: true });
@@ -8492,7 +8549,9 @@ await section(51, async () => {
         sub: h?.querySelector("h1 > span + span")?.textContent?.trim() ?? null,
         caption: h?.querySelector("[data-work-caption]")?.textContent?.trim() ?? null,
         chapter: document.querySelector("[data-chapter]")?.getAttribute("data-chapter") ?? null,
-        pill: document.querySelector("[data-work-pill] [data-pill-name]")?.textContent?.trim() ?? null,
+        // The name shown, over the work's widest names held unseen in the same
+        // place so the arrows keep still as the parts turn (MobileWorkPill).
+        pill: document.querySelector("[data-work-pill] [data-pill-name] [data-pill-level] > span:not([data-pill-width])")?.textContent?.trim() ?? null,
         boxes: [...document.querySelectorAll("[data-work-reader] section")].filter((x) => getComputedStyle(x).borderTopWidth !== "0px").length,
         plates: document.querySelectorAll("[data-plates] button, [data-plates] a").length,
         paragraphs: document.querySelectorAll("[data-work-reader] [data-place]").length,
@@ -9605,7 +9664,16 @@ await section(63, async () => {
     await go(page, href);
     await page.waitForFunction((id) => !!document.getElementById(id), id, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(600);
-    return page.evaluate((id) => (document.getElementById(id)?.textContent ?? "").replace(/\s+/g, " "), id);
+    return page.evaluate((id) => {
+      const el = document.getElementById(id);
+      if (!el) return "";
+      // The print's words alone: each paragraph's door for a keyboard and a
+      // screen reader (2.0, components/saints/ParagraphRow.tsx) is a button
+      // out of sight between the paragraphs, named for the paragraph.
+      const copy = el.cloneNode(true);
+      copy.querySelectorAll("[data-paragraph-door], .verse-door").forEach((d) => d.remove());
+      return (copy.textContent ?? "").replace(/\s+/g, " ");
+    }, id);
   };
   const acts = await words("/saints/john-chrysostom/homilies-on-acts/#s7", "p-7-1");
   must(/and besides, because the Apostles had deigned to call them by this title\. And, say they/.test(acts), `Acts, Homily 7 has its dropped line again ("${acts.slice(acts.indexOf("and besides"), acts.indexOf("and besides") + 90)}")`);
