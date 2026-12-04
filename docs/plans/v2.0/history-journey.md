@@ -109,3 +109,40 @@ Work item 2, at his word of 2026-12-04 ("yes start"), on the website only, like 
 ### What he decides
 1. Is the Plus look right as built: the land's colours, the tilt, the pictures as scenes, the smoke and the candlelight?
 2. Does a reader without Plus get a line on the journey that says what Plus adds to it (one sentence with the Plus mark, under the map, in the 21 languages after his yes)? Proposed: "With Purify Plus, the map shows the land and moves with the moment."
+
+## His word on the Plus look, and the board (plan, for his yes)
+
+His word, 2026-12-04, on the film of the Plus look:
+
+> I don't like the bottom design the whole thing must be a full impressive not just a small screen above that moves. it should feel like on of those board games that feel alive
+
+Read against what he saw: "the bottom design" is the steps' words on the page's own ground under the map, and "a small screen above that moves" is the stage pinned over them, a little under half of a phone. He asks for the whole journey to be the board, and for the board to be alive, as a board game's is. Nothing below is built; it waits for his yes.
+
+### The board (every reader)
+1. **The board is the whole screen:** on a phone from under the top bar to the bottom edge, on a computer the window's width and height. The page's own ground under the map goes.
+2. **Each step's words are a small card on the board:** the date and the sentence, on the card's own ground, so they read at 4.5:1 on every palette as the plan's rule asks. On a phone it lies at the foot of the screen, a fifth of its height at most; on a computer, in the lower corner. As the step changes the card turns to the next one, and the board frames the step's places in the room the card leaves.
+3. **The step's picture stands on the board by its place,** framed and credited as now, like a card stood up on the table.
+4. **Pieces stand on the board where the words put them, and only what the words say:** the walls and their towers, Hagia Sophia, the fortress on the Bosporus (1452), the chain (2 April), the Sultan's army before the walls (5 to 7 April), four ships (20 April, because the words say four), the Sultan's fleet and his ships in the Golden Horn (22 April). Carved pieces in two tones, as a fine set is carved: the city's in ivory, the Sultan's in dark bronze. No saint, no face, nothing taken from an icon.
+
+### The board alive (Plus)
+5. **The pieces make their moves with the reader's scroll,** and go back when the reader scrolls back: the fortress rises; the chain is drawn across the harbour's mouth; the army marches to the walls; four ships push through the fleet into the harbour; the Sultan's ships are hauled over the hill behind Galata into the Golden Horn; on 28 May a procession walks along the walls and the church holds its candlelight; on 29 May the army passes the walls and stands in the city. Each move at one steady speed, never a pop or a settle.
+6. **The board breathes:** the land and sea in their own colours, the tilt, the pictures' depth, the smoke and the candlelight only where the step says (all built on 2026-12-04), with the water moving softly and the banners stirring. No light of an hour the words do not give.
+7. **A finish:** after the last step the camera rises over the whole city and the board comes to rest (his word of 2026-11-22, a finish is a moment of its own).
+
+A reader without Plus has the same board, pieces and cards, standing still: at each step the pieces are there, arriving with a fade. The line for them, in place of the one proposed above: "With Purify Plus, the board comes alive."
+
+### What holds it
+- **Dignity.** The fall of the city is not a game's win: no fire, no blood, and no piece knocked over for the emperor's death. The union of Florence (12 December 1452) moves nothing; the church is shown.
+- **Motion off:** a still board, the pieces in place, the card simply there.
+- **Phones:** one canvas, run only while seen and in front, stopped on battery saver; a phone too slow for it gets the still board.
+- **Website only,** as the pilot, and nothing in the apps. The pilot's stage stays on the website until his yes on the board's film; the Plus look as filmed on 2026-12-04 then goes to the Vault on the SSM board.
+
+### The work
+1. One still of the board on a phone (22 April, the ships over the hill), drawn from the component itself and passed by checkMock, for his yes. *Size: medium. Difficulty: hard (the pieces are new). Risk: some.*
+2. The build, then a film for his yes. *Size: major. Difficulty: hard. Risk: some: a phone's speed (one canvas, the still board for slow phones) and a toy's look (held to carved pieces in two tones, steady moves and no fire).*
+3. The website, at his yes.
+
+### What he decides
+1. The board as above: the whole screen, the words in a small card on it, the pieces, and the moves for Plus?
+2. The pieces carved in two tones, ivory for the city and dark bronze for the Sultan?
+3. The line for a reader without Plus: "With Purify Plus, the board comes alive."?
