@@ -37,7 +37,7 @@ import { KeepDay } from "@/components/streak/KeepDay";
 import type { BibleBook, NamedPassageId } from "@/lib/bible/books";
 import { openBooks } from "@/lib/bible/booksSheet";
 import { useDownloadedChapter } from "@/lib/bible/downloads/useShownBible";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { interlinearOffered, webGreekBook, webGreekChapter } from "@/lib/bible/webGreekIndex";
 import { hebrewLine } from "@/lib/bible/psalmNumbers";
 import { numberedApart } from "@/lib/bible/numberedApart";
@@ -175,7 +175,7 @@ export function ChapterScreen({
   // lib/bible/webGreekIndex.ts). The WEB says where the Greek beside it comes
   // from, and why a chapter of it has none.
   const greekOffered = interlinearOffered(showInterlinear, downloaded?.bible.id ?? null, slug);
-  const { on: interlinearOn } = useInterlinear();
+  const interlinearOn = useInterlinearDrawn();
   const webPage = downloaded?.bible.id === "en-web" && downloaded.text.state === "ready" ? downloaded.text.page : null;
   const webHasOwn = !!webPage?.sections.some((s) => s.chapter === chapter);
   const webGreekHere = webHasOwn && webGreekChapter(slug, chapter);

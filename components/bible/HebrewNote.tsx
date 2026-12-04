@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 
 /**
  * What the reader is told about the Hebrew beside the Old Testament (1.9,
@@ -15,7 +15,7 @@ import { useInterlinear } from "@/lib/bible/interlinear";
 /** Why the Hebrew does not stand beside this chapter. */
 export function HebrewChapterNote({ state }: { state: "book" | "chapter" | "apart" }) {
   const { t } = useTranslate();
-  const { on } = useInterlinear();
+  const on = useInterlinearDrawn();
   if (!on) return null;
   const key = state === "book" ? "bible.hebrew.notInBook" : state === "chapter" ? "bible.hebrew.notInChapter" : "bible.hebrew.apart";
   return (

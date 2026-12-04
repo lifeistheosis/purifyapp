@@ -33,6 +33,8 @@ import { useWordStudy } from "@/components/bible/useWordStudy";
 import { DownloadedVerse, MarkedWords, type FathersOnPage } from "@/components/bible/DownloadedVerse";
 import { MobileCommentarySheet } from "@/components/bible/MobileCommentarySheet";
 import { loadChapterCommentary } from "@/lib/bible/chapterData";
+import { warmCommentaryFacesWhenIdle } from "@/lib/bible/warmCommentary";
+import { isNativeClient } from "@/lib/platform/native";
 import type { ChapterCommentary } from "@/lib/bible/load";
 import { UndoBar } from "@/components/ui/UndoBar";
 import { useUndo } from "@/lib/ui/useUndo";
@@ -45,7 +47,7 @@ import type { BibleText } from "@/lib/bible/downloads/useShownBible";
 import { CandleVeil } from "@/components/reader/CandleVeil";
 import { useCandlelightWorn } from "@/components/theme/useWornPalette";
 import { getBook } from "@/lib/bible/books";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { webGreekChapter } from "@/lib/bible/webGreekIndex";
 import { cn } from "@/lib/cn";
 import { textDir } from "@/lib/i18n/textDir";
@@ -86,7 +88,7 @@ export function DownloadedChapter({
   const page = text.state === "ready" ? text.page : null;
   // The Greek beside the World English Bible (2.0, components/bible/WebVerse.tsx):
   // the chapters on the page that have it, read once Interlinear is on.
-  const { on: interlinear } = useInterlinear();
+  const interlinear = useInterlinearDrawn();
   const withGreek = bible.id === "en-web" && interlinear ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
   const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
   const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
@@ -108,11 +110,16 @@ export function DownloadedChapter({
   useEffect(() => {
     if (!fathersHere) return;
     let live = true;
+    let stopFaces = () => {};
     void loadChapterCommentary(book, chapter).then((data) => {
-      if (live && data) setReadNotes({ key: `${book}/${chapter}`, data });
+      if (!live || !data) return;
+      setReadNotes({ key: `${book}/${chapter}`, data });
+      // And the faces its sheet rises in, fetched once the chapter has settled (build 102 note 4, lib/ui/warmFaces.ts).
+      stopFaces = warmCommentaryFacesWhenIdle(data, isNativeClient());
     });
     return () => {
       live = false;
+      stopFaces();
     };
   }, [book, chapter, fathersHere]);
   const notes = readNotes?.key === notesKey ? readNotes.data : NO_NOTES;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 
 /**
  * Said only to a reader who has the Greek turned on, in an Old Testament
@@ -11,7 +11,7 @@ import { useInterlinear } from "@/lib/bible/interlinear";
  */
 export function GreekNumberingNote() {
   const { t } = useTranslate();
-  const { on } = useInterlinear();
+  const on = useInterlinearDrawn();
   if (!on) return null;
   return (
     <p className="mb-8 rounded-md border border-paper/10 bg-paper/[0.03] px-4 py-3 font-sans text-detail leading-[1.55] text-paper/65">

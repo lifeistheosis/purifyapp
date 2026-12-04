@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
 import { getBook } from "@/lib/bible/books";
 import { useInterlinear } from "@/lib/bible/interlinear";
+import { warmInterlinear } from "@/lib/bible/warmInterlinear";
 import { useBookmarks } from "@/lib/bookmarks";
+import { isNativeClient } from "@/lib/platform/native";
 import { softTick } from "@/lib/ui/softTick";
 
 import { BibleSearch } from "./BibleSearch";
@@ -69,6 +71,14 @@ export function ReaderMoreSheet({
   const [translations, setTranslations] = useState(false);
   const { testament, list, current, choose, shown, chooseBible, label } = useTranslationChoice(book, configuredLicensed);
   const { on: greek, toggle: toggleGreek } = useInterlinear();
+  // The Greek the switch below would draw, read once this sheet has risen, and
+  // its faces fetched, so a reader who turns it on finds them here (build 102
+  // note 7, lib/bible/warmInterlinear.ts). Already on, or no switch here: nothing.
+  const webGreek = shown?.id === "en-web";
+  useEffect(() => {
+    if (!open || !showInterlinear || greek) return;
+    return warmInterlinear(book, chapter, webGreek, isNativeClient());
+  }, [open, showInterlinear, greek, book, chapter, webGreek]);
   const bookmarks = useBookmarks();
   const saved = bookmarks.isBookmarked({ kind: "bible-chapter", book, chapter });
   const bibleBook = getBook(book);

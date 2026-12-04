@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import type { Verse, ChapterCommentary } from "@/lib/bible/load";
 import type { ChapterInterlinear } from "@/lib/bible/chapterExtras";
 import type { CrossRefItem } from "@/lib/bible/crossRefShape";
@@ -9,9 +9,10 @@ import {
   loadChapterCrossRefs,
   loadInterlinear,
   loadStrongs,
+  peekChapterGreek,
 } from "@/lib/bible/chapterData";
-import { warmCommentaryWhenIdle } from "@/lib/bible/warmCommentary";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { warmCommentaryFacesWhenIdle, warmCommentaryWhenIdle } from "@/lib/bible/warmCommentary";
+import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { HebrewHeadNote } from "@/components/bible/HebrewNote";
 import { isNativeClient } from "@/lib/platform/native";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
@@ -111,19 +112,31 @@ export function ChapterReader({
   // who has it on sees the English first and the Greek a moment later, as
   // they already did: the switch lives on the device and the page is drawn
   // before it is read.
-  const { on: interlinearOn } = useInterlinear();
+  //
+  // From 2.0 (build 102 note 7) the chapter turns a moment after the switch
+  // moves, in a transition (useInterlinearDrawn), and where the Greek is
+  // already read (the ••• sheet reads it ahead, lib/bible/warmInterlinear.ts)
+  // the chapter turns with it in that same turn: once, not English rows first
+  // and the Greek after them.
+  const interlinearOn = useInterlinearDrawn();
   const flowing = paragraphs && !interlinearOn && starts.size > 0;
   const [greek, setGreek] = useState<Read<{ lines: ChapterInterlinear; strongs: Record<string, StrongsEntry> }>>(null);
+  const greekWanted = hasInterlinear && interlinearOn;
+  if (greekWanted && greek?.key !== key) {
+    const ready = peekChapterGreek(book, chapter);
+    if (ready) setGreek({ key, data: ready });
+  }
   useEffect(() => {
-    if (!hasInterlinear || !interlinearOn) return;
+    if (!greekWanted) return;
     let live = true;
     void Promise.all([loadInterlinear(book, chapter), loadStrongs()]).then(([lines, strongs]) => {
-      if (live && lines) setGreek({ key: `${book}/${chapter}`, data: { lines, strongs: strongs ?? {} } });
+      const read = `${book}/${chapter}`;
+      if (live && lines) startTransition(() => setGreek((had) => (had?.key === read ? had : { key: read, data: { lines, strongs: strongs ?? {} } })));
     });
     return () => {
       live = false;
     };
-  }, [book, chapter, hasInterlinear, interlinearOn]);
+  }, [book, chapter, greekWanted]);
   // What was read for another chapter is never drawn beside this one.
   const g = greek?.key === key ? greek.data : null;
   // The Hebrew beside an Old Testament chapter (1.9, lib/bible/hebrewText.ts),
@@ -144,6 +157,12 @@ export function ChapterReader({
     if (!hasNotes) return;
     return warmCommentaryWhenIdle(book, chapter, isNativeClient());
   }, [book, chapter, hasNotes]);
+  // A page that brought its commentary (the website) still has its faces to
+  // fetch before the sheet rises in them (build 102 note 4, lib/ui/warmFaces.ts).
+  useEffect(() => {
+    if (!commentary) return;
+    return warmCommentaryFacesWhenIdle(commentary, isNativeClient());
+  }, [commentary]);
   const [readNotes, setReadNotes] = useState<Read<ChapterCommentary>>(null);
   const notes = commentary ?? (readNotes?.key === key ? readNotes.data : NO_NOTES);
   const openCommentary = (n: number) => {

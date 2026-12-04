@@ -27,6 +27,10 @@ import type { WebGreekBook } from "./webGreek";
 const KEEP = 8;
 const STRONGS = "/bible-data/strongs.json";
 const kept = new Map<string, Promise<unknown>>();
+// What each kept read came to, once it came (build 102 note 7): a chapter that
+// turns to its Greek when the Greek is already read draws it in the same turn,
+// not a moment after (peek, below).
+const came = new Map<string, unknown>();
 
 function read<T>(path: string, forever = false, decode?: (raw: unknown) => T): Promise<T | null> {
   const hit = kept.get(path);
@@ -46,21 +50,56 @@ function read<T>(path: string, forever = false, decode?: (raw: unknown) => T): P
   kept.set(path, asked);
   // A miss is not kept: a phone that had no signal for one ask may have it for the next.
   void asked.then((v) => {
-    if (v === null && kept.get(path) === asked) kept.delete(path);
+    if (kept.get(path) !== asked) return;
+    if (v === null) kept.delete(path);
+    else came.set(path, v);
   });
   if (!forever) {
     const chapters = [...kept.keys()].filter((k) => k !== STRONGS);
-    for (const old of chapters.slice(0, Math.max(0, chapters.length - KEEP))) kept.delete(old);
+    for (const old of chapters.slice(0, Math.max(0, chapters.length - KEEP))) {
+      kept.delete(old);
+      came.delete(old);
+    }
   }
   return asked;
 }
 
+/** What a read came to, if it has come and is still kept: never asks for anything. */
+function peek<T>(path: string): T | null {
+  return kept.has(path) ? ((came.get(path) as T | undefined) ?? null) : null;
+}
+
+const interlinearPath = (book: string, chapter: number) => `/bible-data/interlinear/${book}/${chapter}.json`;
+const webGreekPath = (book: string) => `/bible-data/web-greek/${book}.json`;
+
 /** The Greek beside a chapter, or null when it has none or could not be read. */
 export function loadInterlinear(book: string, chapter: number): Promise<ChapterInterlinear | null> {
   // The file packs each word as a short array (1.9, lib/bible/interlinearPack.ts).
-  return read<ChapterInterlinear>(`/bible-data/interlinear/${book}/${chapter}.json`, false, (raw) =>
+  return read<ChapterInterlinear>(interlinearPath(book, chapter), false, (raw) =>
     unpackInterlinear(raw as PackedInterlinear),
   );
+}
+
+/**
+ * The Greek beside a chapter and the lexicon, if both are already read (from
+ * the ••• sheet's reading ahead, lib/bible/warmInterlinear.ts, or an earlier
+ * visit to the chapter); null when either is still to be read.
+ */
+export function peekChapterGreek(book: string, chapter: number): { lines: ChapterInterlinear; strongs: Record<string, StrongsEntry> } | null {
+  const lines = peek<ChapterInterlinear>(interlinearPath(book, chapter));
+  const strongs = peek<Record<string, StrongsEntry>>(STRONGS);
+  return lines && strongs ? { lines, strongs } : null;
+}
+
+/** The same for the World English Bible: its book's places, each app chapter's Greek, and the lexicon. */
+export function peekWebGreek(book: string): WebGreekBook | null {
+  return peek<WebGreekBook>(webGreekPath(book));
+}
+export function peekInterlinear(book: string, chapter: number): ChapterInterlinear | null {
+  return peek<ChapterInterlinear>(interlinearPath(book, chapter));
+}
+export function peekStrongs(): Record<string, StrongsEntry> | null {
+  return peek<Record<string, StrongsEntry>>(STRONGS);
 }
 
 /**
@@ -69,7 +108,7 @@ export function loadInterlinear(book: string, chapter: number): Promise<ChapterI
  * the Greek itself from the app's own chapters (loadInterlinear).
  */
 export function loadWebGreek(book: string): Promise<WebGreekBook | null> {
-  return read<WebGreekBook>(`/bible-data/web-greek/${book}.json`);
+  return read<WebGreekBook>(webGreekPath(book));
 }
 
 /** Strong's lexicon, keyed by the bare number a token carries. One file for every chapter. */
@@ -163,4 +202,5 @@ async function withWords(stored: StoredCommentary): Promise<{ commentary: Chapte
 /** For tests: forget everything that was read. */
 export function forgetChapterData(): void {
   kept.clear();
+  came.clear();
 }

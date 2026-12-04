@@ -21,7 +21,7 @@ import {
 } from "@/lib/bible/highlightColors";
 import { copyText } from "@/lib/ui/copyText";
 import { softTick } from "@/lib/ui/softTick";
-import { useInterlinear } from "@/lib/bible/interlinear";
+import { toggleInterlinear, useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { useBookmarks } from "@/lib/bookmarks";
 import { shareLink } from "@/lib/site";
 import { GreekLine } from "./GreekLine";
@@ -263,7 +263,8 @@ export function VerseRow({
  else setGatherOpen(true);
  });
  };
- const { on: showInterlinear, toggle: toggleInterlinear } = useInterlinear();
+ // Drawn a moment after the switch moves (build 102 note 7, useInterlinearDrawn).
+ const showInterlinear = useInterlinearDrawn();
  const hasInterlinear =
  showInterlinear && (!!originalText || (originalTokens?.length ?? 0) > 0);
  // The Hebrew under the verse (1.9): under the Greek, across both columns,

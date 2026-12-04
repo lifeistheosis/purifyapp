@@ -41,3 +41,9 @@ He says "prayers" of what the sheet lists, which are chants. Two parts: the shee
 ## Note 7: Interlinear Greek turns on slowly (about 22:05 UTC)
 
 His word, on two screenshots of John 1's ••• sheet, Interlinear Greek off and then on, the chapter behind it gone to two columns: "Turning on the interlinear Greek is a little buggy and it's a little low FPS."
+
+## Note 8: the Greek word's sheet hides the chapter (about 22:08 UTC)
+
+His word, on a screenshot of θεός's sheet over John 1 in Interlinear Greek, the chapter blurred behind it: "A lot of times the user actually wants to see the word being clicked and the English word being highlighted. So this system that we have where it shows up the pop-up but it actually hides the background actually ruins the visual experience in the scenario. And also I think it's better if you allow the background to be seen and also be controlled, right? So you can move that and the bottom still shows. And yeah, while you're moving the back, just for the Greek interlinear, it doesn't close the bottom menu. unless a user actually holds like the specific part of the bottom, right, the top of the bottom menu, and then they pull it down. That's when, in the scenario that they want to close it, it closes."
+
+So, for the interlinear's word sheet alone: the chapter stays clear behind it (no blur, no dimming), with the word tapped and its English lit; the chapter moves under a finger while the sheet stays; and the sheet closes only when pulled down by its top (or its close button).

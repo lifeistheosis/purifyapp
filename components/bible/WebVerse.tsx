@@ -12,12 +12,13 @@
 // card with the English word over it, as a word tapped in the English does.
 // Words with no link are plain words: nothing is offered that does nothing.
 
-import { Fragment, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
+import { Fragment, startTransition, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
 
-import { loadInterlinear, loadStrongs, loadWebGreek } from "@/lib/bible/chapterData";
+import { loadInterlinear, loadStrongs, loadWebGreek, peekInterlinear, peekStrongs, peekWebGreek } from "@/lib/bible/chapterData";
+import type { ChapterInterlinear } from "@/lib/bible/chapterExtras";
 import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
-import { appChaptersOf, webWordParts } from "@/lib/bible/webGreek";
+import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
 import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
 
@@ -49,40 +50,30 @@ export type WebGreekPage = {
 export function useWebGreek(book: string, chapters: readonly number[], enabled: boolean): WebGreekPage | null {
   const key = enabled && chapters.length ? `${book}|${chapters.join(",")}` : null;
   const [read, setRead] = useState<{ key: string; page: WebGreekPage | null } | null>(null);
+  // Where every part is already read (the ••• sheet reads them ahead,
+  // lib/bible/warmInterlinear.ts), the page is drawn with its Greek in the
+  // same turn as the switch (build 102 note 7), not English rows first.
+  if (key && read?.key !== key) {
+    const [slug, list] = key.split("|");
+    const ready = webGreekReady(slug, list.split(",").map(Number));
+    if (ready) setRead({ key, page: ready.page });
+  }
   useEffect(() => {
     if (!key) return;
     const [slug, list] = key.split("|");
     const wantedChapters = list.split(",").map(Number);
     let live = true;
+    // Drawn as a transition React can pause for each frame, as the switch is (useInterlinearDrawn).
+    const done = (page: WebGreekPage | null) => {
+      if (live) startTransition(() => setRead((had) => (had?.key === key ? had : { key, page })));
+    };
     void (async () => {
       const file = await loadWebGreek(slug);
       const wanted = wantedChapters.filter((c) => file?.chapters[String(c)]);
-      if (!file || !wanted.length) {
-        if (live) setRead({ key, page: null });
-        return;
-      }
-      const appChapters = [...new Set(wanted.flatMap((c) => appChaptersOf(file.chapters[String(c)])))];
+      if (!file || !wanted.length) return done(null);
+      const appChapters = appChaptersFor(file, wanted);
       const [lines, strongs] = await Promise.all([Promise.all(appChapters.map((c) => loadInterlinear(slug, c))), loadStrongs()]);
-      const byApp = new Map(appChapters.map((c, i) => [c, lines[i]] as const));
-      const out = new Map<number, Map<number, WebGreekVerse>>();
-      for (const c of wanted) {
-        const chapter = file.chapters[String(c)];
-        const verses = new Map<number, WebGreekVerse>();
-        for (const [first, last, ac, af] of chapter.at) {
-          for (let v = first; v <= last; v += 1) {
-            const av = af + (v - first);
-            const greek = byApp.get(ac);
-            verses.set(v, {
-              label: ac === c && av === v ? v : `${ac}:${av}`,
-              text: greek?.text[av],
-              tokens: greek?.tokens[av],
-              links: chapter.links?.[String(v)],
-            });
-          }
-        }
-        out.set(c, verses);
-      }
-      if (live) setRead({ key, page: { strongs: strongs ?? {}, chapters: out } });
+      done(webGreekPage(file, wanted, new Map(appChapters.map((c, i) => [c, lines[i]] as const)), strongs));
     })();
     return () => {
       live = false;
@@ -90,6 +81,53 @@ export function useWebGreek(book: string, chapters: readonly number[], enabled: 
   }, [key]);
   if (!key) return null;
   return read?.key === key ? read.page : null;
+}
+
+const appChaptersFor = (file: WebGreekBook, wanted: readonly number[]) => [...new Set(wanted.flatMap((c) => appChaptersOf(file.chapters[String(c)])))];
+
+/** The page's Greek from what was read: each wanted WEB chapter's verses, at their places in the app's chapters. */
+function webGreekPage(
+  file: WebGreekBook,
+  wanted: readonly number[],
+  byApp: Map<number, ChapterInterlinear | null>,
+  strongs: Record<string, StrongsEntry> | null,
+): WebGreekPage {
+  const out = new Map<number, Map<number, WebGreekVerse>>();
+  for (const c of wanted) {
+    const chapter = file.chapters[String(c)];
+    const verses = new Map<number, WebGreekVerse>();
+    for (const [first, last, ac, af] of chapter.at) {
+      for (let v = first; v <= last; v += 1) {
+        const av = af + (v - first);
+        const greek = byApp.get(ac);
+        verses.set(v, {
+          label: ac === c && av === v ? v : `${ac}:${av}`,
+          text: greek?.text[av],
+          tokens: greek?.tokens[av],
+          links: chapter.links?.[String(v)],
+        });
+      }
+    }
+    out.set(c, verses);
+  }
+  return { strongs: strongs ?? {}, chapters: out };
+}
+
+/**
+ * The page's Greek if every part of it is already read: the book's places,
+ * each app chapter's Greek and the lexicon. Null when any is still to be read
+ * (a chapter that has no Greek is never kept, so it is read as before).
+ */
+function webGreekReady(slug: string, wantedChapters: readonly number[]): { page: WebGreekPage | null } | null {
+  const file = peekWebGreek(slug);
+  if (!file) return null;
+  const wanted = wantedChapters.filter((c) => file.chapters[String(c)]);
+  if (!wanted.length) return { page: null };
+  const appChapters = appChaptersFor(file, wanted);
+  const lines = appChapters.map((c) => peekInterlinear(slug, c));
+  const strongs = peekStrongs();
+  if (!strongs || lines.some((l) => !l)) return null;
+  return { page: webGreekPage(file, wanted, new Map(appChapters.map((c, i) => [c, lines[i]] as const)), strongs) };
 }
 
 const MATCHED = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
