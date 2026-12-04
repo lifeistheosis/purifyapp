@@ -26,12 +26,12 @@
 // the start of each line, on the right), in the Naskh the serif stack carries.
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useWordStudy } from "@/components/bible/useWordStudy";
 import { DownloadedVerse, MarkedWords, type FathersOnPage } from "@/components/bible/DownloadedVerse";
-import { MobileCommentarySheet } from "@/components/bible/MobileCommentarySheet";
+import { CommentarySheetHost, type CommentaryOpener } from "@/components/bible/CommentarySheetHost";
 import { loadChapterCommentary } from "@/lib/bible/chapterData";
 import { warmCommentaryFacesWhenIdle } from "@/lib/bible/warmCommentary";
 import { isNativeClient } from "@/lib/platform/native";
@@ -55,7 +55,6 @@ import { useReadingLine } from "@/lib/reader/useReadingLine";
 
 /** The Bibles beside which the Fathers stand (2.0): the English one. The rest are in other tongues, and the notes are English. */
 const FATHERS_BESIDE: ReadonlySet<string> = new Set(["en-web"]);
-const NO_NOTES: ChapterCommentary = {};
 
 export function DownloadedChapter({
   bible,
@@ -104,7 +103,9 @@ export function DownloadedChapter({
   const fathersSet = useMemo(() => new Set(fathersVerses), [fathersVerses]);
   const notesKey = `${book}/${chapter}`;
   const [readNotes, setReadNotes] = useState<{ key: string; data: ChapterCommentary } | null>(null);
-  const [fathersOpen, setFathersOpen] = useState<{ verse: number; heading: string } | null>(null);
+  // The sheet holds the verse open, so a tap draws the sheet and not this
+  // chapter's verses again (build 102 note 4, components/bible/CommentarySheetHost.tsx).
+  const sheet = useRef<CommentaryOpener>(null);
   // Read at once, not on the first tap: the English page carries its notes, and a sheet that opened
   // before they came said there were none (the walk of 2026-12-01). In the apps they are in the bundle.
   useEffect(() => {
@@ -122,18 +123,13 @@ export function DownloadedChapter({
       stopFaces();
     };
   }, [book, chapter, fathersHere]);
-  const notes = readNotes?.key === notesKey ? readNotes.data : NO_NOTES;
+  const notes = readNotes?.key === notesKey ? readNotes.data : null;
   const fathers: FathersOnPage | null = fathersHere
     ? {
         verses: fathersSet,
         rail: railShown,
-        open: (verse, heading) => {
-          setFathersOpen({ verse, heading });
-          if (readNotes?.key === notesKey) return;
-          void loadChapterCommentary(book, chapter).then((data) => {
-            if (data) setReadNotes({ key: `${book}/${chapter}`, data });
-          });
-        },
+        // Notes not read yet are read by the sheet as it opens.
+        open: (verse, heading) => sheet.current?.open(verse, heading),
       }
     : null;
 
@@ -220,16 +216,7 @@ export function DownloadedChapter({
         ))}
       </div>
       {withGreek.length ? studySheet : null}
-      {fathersHere ? (
-        <MobileCommentarySheet
-          bookName={bookName}
-          chapter={chapter}
-          verse={fathersOpen?.verse ?? null}
-          heading={fathersOpen?.heading ?? null}
-          commentary={notes}
-          onClose={() => setFathersOpen(null)}
-        />
-      ) : null}
+      {fathersHere ? <CommentarySheetHost opener={sheet} book={book} bookName={bookName} chapter={chapter} commentary={notes} /> : null}
       <UndoBar entry={quick.entry} onUndo={quick.undo} />
     </article>
   );

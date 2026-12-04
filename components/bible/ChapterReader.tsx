@@ -1,11 +1,10 @@
 "use client";
 
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import type { Verse, ChapterCommentary } from "@/lib/bible/load";
 import type { ChapterInterlinear } from "@/lib/bible/chapterExtras";
 import type { CrossRefItem } from "@/lib/bible/crossRefShape";
 import {
-  loadChapterCommentary,
   loadChapterCrossRefs,
   loadInterlinear,
   loadStrongs,
@@ -22,7 +21,7 @@ import { CrossRefSheet } from "./CrossRefSheet";
 import { useWordStudy } from "./useWordStudy";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { VerseRow } from "./VerseRow";
-import { MobileCommentarySheet } from "./MobileCommentarySheet";
+import { CommentarySheetHost, type CommentaryOpener } from "./CommentarySheetHost";
 import { HighlightLegend } from "./HighlightLegend";
 import {
   BIBLE_START_SIZE,
@@ -40,8 +39,6 @@ import { UndoBar } from "@/components/ui/UndoBar";
 
 /** What was read for one chapter, tagged with the chapter it belongs to. */
 type Read<T> = { key: string; data: T } | null;
-
-const NO_NOTES: ChapterCommentary = {};
 
 export function ChapterReader({
   book,
@@ -104,7 +101,6 @@ export function ChapterReader({
   const quick = useUndo();
   const has = useMemo(() => new Set(commentaryVerses ?? []), [commentaryVerses]);
   const hasRefs = useMemo(() => new Set(crossRefVerses ?? []), [crossRefVerses]);
-  const [openVerse, setOpenVerse] = useState<number | null>(null);
 
   // The Greek, read when it is switched on and not before. Until 1.5.1 every
   // chapter page carried it, the English tagged to pair with it and a cut of
@@ -163,15 +159,11 @@ export function ChapterReader({
     if (!commentary) return;
     return warmCommentaryFacesWhenIdle(commentary, isNativeClient());
   }, [commentary]);
-  const [readNotes, setReadNotes] = useState<Read<ChapterCommentary>>(null);
-  const notes = commentary ?? (readNotes?.key === key ? readNotes.data : NO_NOTES);
-  const openCommentary = (n: number) => {
-    setOpenVerse(n);
-    if (commentary || readNotes?.key === key) return;
-    void loadChapterCommentary(book, chapter).then((data) => {
-      if (data) setReadNotes({ key: `${book}/${chapter}`, data });
-    });
-  };
+  // The sheet holds the verse open and the notes it read, so a tap draws the
+  // sheet and not this chapter's verses again (build 102 note 4,
+  // components/bible/CommentarySheetHost.tsx).
+  const sheet = useRef<CommentaryOpener>(null);
+  const openCommentary = (n: number) => sheet.current?.open(n);
 
   // Cross-references are Plus: shown to everyone, opened for Plus, and the
   // upgrade sheet named for them for everyone else
@@ -253,13 +245,7 @@ export function ChapterReader({
         onClose={() => setRefsVerse(null)}
       />
       {has.size > 0 && (
-        <MobileCommentarySheet
-          bookName={bookName}
-          chapter={chapter}
-          verse={openVerse}
-          commentary={notes}
-          onClose={() => setOpenVerse(null)}
-        />
+        <CommentarySheetHost opener={sheet} book={book} bookName={bookName} chapter={chapter} commentary={commentary} />
       )}
       <UndoBar entry={quick.entry} onUndo={quick.undo} />
     </>
