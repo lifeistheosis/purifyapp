@@ -358,7 +358,7 @@ export function Modal({
           (wide ? "max-w-[1040px]" : "max-w-[760px]")
         }
         style={{
-          background: "var(--adm-panel)",
+          background: "var(--adm-sheet)",
           borderColor: "var(--adm-line-strong)",
           boxShadow: "var(--adm-shadow-pop)",
         }}

@@ -960,7 +960,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
         role="dialog"
         aria-label={`A reader in ${placeOf(s)}`}
         className="fixed inset-x-0 bottom-0 z-[70] max-h-[85vh] overflow-y-auto rounded-t-[18px] border px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
-        style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
+        style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
       >
         <div aria-hidden className="mx-auto mb-2.5 h-1 w-10 rounded-full lg:hidden" style={{ background: "var(--adm-line-strong)" }} />
         <div className="flex items-center gap-2.5">
@@ -1003,7 +1003,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
                   <span
                     aria-hidden
                     className="absolute -left-[18px] top-[11px] h-[7px] w-[7px] rounded-full"
-                    style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { background: "var(--adm-panel)", border: "1.5px solid var(--adm-ink-3)" }}
+                    style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { background: "var(--adm-sheet)", border: "1.5px solid var(--adm-ink-3)" }}
                   />
                   <span className="w-[62px] shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
                     {clock(t.at)}

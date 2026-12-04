@@ -2126,7 +2126,7 @@ function ProductEditor({
         // side, so the bar's rule stopped before the dialog's edges and a
         // strip of the form showed underneath it.
         className="sticky -bottom-5 -mx-5 mt-5 flex items-center gap-3 border-t px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:-mx-6 md:px-6"
-        style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line)" }}
+        style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line)" }}
       >
         <button
           type="button"

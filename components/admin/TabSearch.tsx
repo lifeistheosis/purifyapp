@@ -183,7 +183,7 @@ export function TabSearch({
             (rail ? "left-0" : "right-0")
           }
           style={{
-            background: "var(--adm-panel)",
+            background: "var(--adm-sheet)",
             borderColor: "var(--adm-line-strong)",
             boxShadow: "var(--adm-shadow-pop)",
           }}

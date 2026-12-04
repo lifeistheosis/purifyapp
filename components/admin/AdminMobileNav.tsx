@@ -207,7 +207,7 @@ export function AdminMobileNav({
             tabIndex={-1}
             className="relative mx-2 mb-2 max-h-[78dvh] overflow-y-auto overscroll-contain rounded-[22px] border px-4 pb-3 pt-1.5 outline-none will-change-transform"
             style={{
-              background: "var(--adm-rail)",
+              background: "var(--adm-sheet)",
               borderColor: "var(--adm-line-strong)",
               boxShadow: "var(--adm-shadow-pop)",
             }}
@@ -332,7 +332,7 @@ export function AdminMobileNav({
         aria-label="Admin sections, primary"
         className="adm lg:hidden fixed inset-x-0 bottom-0 z-50 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
         style={{
-          background: "var(--adm-rail)",
+          background: "var(--adm-bar)",
           borderTop: "1px solid var(--adm-line)",
         }}
       >

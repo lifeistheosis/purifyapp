@@ -102,11 +102,17 @@
   --adm-search: rgb(255 255 255 / 0.045);
   --adm-face: #1b1b1b;
   --adm-face-ring: rgb(255 255 255 / 0.08);
-  /* The board's glass: a hairline of light at a glass edge, the rail's foot nearly solid, a menu or a
-     list that opens over the page as smoked glass that blurs what is under it. */
+  /* The board's glass: a hairline of light at a glass edge, the rail's foot nearly solid. */
   --adm-glass-line: rgb(255 255 255 / 0.07);
   --adm-rail-foot: rgb(14 14 14 / 0.92);
-  --adm-pop: rgb(24 24 24 / 0.72);
+  /* What lies over the page is solid, never glass (his word, 2026-12-04, on his phone: "the bottom and
+     the notifications is see through fix those 2", then of the Calendar's dialog, "another thing see
+     through"). Glass is for what stands over the faded light; over the page it let the words under it
+     read through. The phone's bottom bar stands on --adm-bar, the shade of the rail's foot; everything
+     that opens (a sheet, a dialog, a menu, a list of results, a hover card, a label over a chart) on
+     --adm-sheet. lib/admin/__tests__/floatingSolid.test.ts holds every such layer to these two. */
+  --adm-bar: #0e0e0e;
+  --adm-sheet: #181818;
   /* The faded light behind the whole panel: the board's own, its posters blurred past recognition
      (ssm/board-ambient.mjs), Organic's behind Operations and HQ's behind Owner, as the board lights
      each side by its own. */
@@ -828,7 +834,8 @@
   --adm-control: rgb(255 255 255 / 0.6);
   --adm-glass-line: rgb(10 10 10 / 0.07);
   --adm-rail-foot: rgb(250 250 250 / 0.92);
-  --adm-pop: rgb(255 255 255 / 0.8);
+  --adm-bar: #fafafa;
+  --adm-sheet: #ffffff;
   --adm-hover: rgb(10 10 10 / 0.04);
   --adm-nav-on: rgb(10 10 10 / 0.06);
   --adm-search: rgb(10 10 10 / 0.035);
@@ -989,7 +996,7 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--adm-accent), transparent 80%);
 }
 .adm-select-menu {
-  background: var(--adm-panel);
+  background: var(--adm-sheet);
   border-color: var(--adm-line-strong);
   border-radius: calc(var(--adm-radius-sm) + 2px);
   box-shadow: var(--adm-shadow-pop);
@@ -1965,13 +1972,12 @@
 .adm-rail-foot {
   background: var(--adm-rail-foot);
 }
-/* What opens over the page (a menu, a list of results) is smoked glass that blurs what is under it,
-   with a hairline of light and the board's long soft shade. */
+/* What opens over the page (a menu, a list of results) stands on the sheet, solid, with a hairline of
+   light and the board's long soft shade. Smoked glass until 2026-12-04, when the page read through
+   what lay over it on his phone (the sheet's note above). */
 .adm :is([role="menu"], [role="listbox"]),
 .adm.adm-glass {
-  background: var(--adm-pop) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(1.2);
-  backdrop-filter: blur(28px) saturate(1.2);
+  background: var(--adm-sheet) !important;
   border-color: var(--adm-glass-line) !important;
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
 }

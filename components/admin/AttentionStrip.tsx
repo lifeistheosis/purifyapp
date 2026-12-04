@@ -55,6 +55,17 @@
 import { useEffect, useState } from "react";
 
 import { Skeleton, StatusDot, type StatusTone } from "./primitives";
+
+/**
+ * The quiet line's row, the same box checking or clear, one line that never
+ * wraps: what stands above a page's name must not move the page (his word,
+ * 2026-12-04, on his phone: "the checks passed notification moves the whole
+ * entire UI down"). At 390px the line's "checked 12 min ago" wrapped to a
+ * second line (41px, from 19), and the skeleton before it stood 26px high:
+ * the page moved each time the line came, and each time its clock grew.
+ * Now the clock is cut short before the line can wrap.
+ */
+const QUIET_ROW = "mb-4 flex h-5 min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap font-sans text-[12.5px]";
 import { headline, type AttentionItem, type AttentionLevel, type AttentionSummary } from "@/lib/admin/attention";
 
 // How each level is drawn. The panel is one ink, so the four levels are two
@@ -103,8 +114,8 @@ export function AttentionStrip({
   if (summary.state === "checking") {
     if (!isOverview) return null;
     return (
-      <div className="mb-4" aria-busy="true" aria-label="Checking the panel">
-        <Skeleton w={260} h={16} />
+      <div className={QUIET_ROW} aria-busy="true" aria-label="Checking the panel">
+        <Skeleton w={260} h={12} />
       </div>
     );
   }
@@ -112,16 +123,15 @@ export function AttentionStrip({
   if (summary.state === "clear") {
     if (!isOverview) return null;
     return (
-      <p
-        className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[12.5px]"
-        style={{ color: "var(--adm-ink-3)" }}
-      >
-        <StatusDot tone="good" />
+      <p className={QUIET_ROW} style={{ color: "var(--adm-ink-3)" }}>
+        <StatusDot tone="good" className="shrink-0" />
         {/* The live region is the sentence, not the clock beside it: a
             ticking "checked 4m ago" inside role=status re-announced the line
             once a minute for as long as the panel was open. */}
-        <span role="status">{h.text}</span>
-        {h.meta ? <span>{h.meta}</span> : null}
+        <span role="status" className="shrink-0">
+          {h.text}
+        </span>
+        {h.meta ? <span className="min-w-0 truncate">{h.meta}</span> : null}
       </p>
     );
   }

@@ -366,7 +366,7 @@ function MobileToast({
       <div
         className="flex max-w-[min(94vw,420px)] items-center gap-3 overflow-hidden rounded-[var(--adm-radius-sm)] border py-2.5 pl-2.5 pr-3.5"
         style={{
-          background: "var(--adm-panel)",
+          background: "var(--adm-sheet)",
           borderColor: "var(--adm-line)",
           boxShadow: `0 10px 28px -10px color-mix(in oklab, ${look.ring}, transparent 40%)`,
           opacity: leaving ? 0 : 1,
@@ -659,7 +659,7 @@ function ActivityBell({ reduced }: { reduced: boolean }) {
              * any change here has to move with that class. */
             className="fixed inset-x-3 top-[calc(var(--adm-topbar-h,69px)+8px)] z-[46] w-auto rounded-[var(--adm-radius)] border p-3 lg:absolute lg:inset-x-auto lg:right-0 lg:top-[calc(100%+8px)] lg:w-[min(92vw,560px)]"
             style={{
-              background: "var(--adm-panel)",
+              background: "var(--adm-sheet)",
               borderColor: "var(--adm-line)",
               boxShadow: "var(--adm-shadow-card)",
               animation: reduced ? undefined : "adm-activity-in 260ms cubic-bezier(0.16,1,0.3,1)",

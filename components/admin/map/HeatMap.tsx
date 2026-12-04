@@ -336,7 +336,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
       aria-label={word}
       title={word}
       className="hit-44 grid h-8 w-8 place-items-center rounded-[8px] border"
-      style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line-strong)", color: "var(--adm-ink)", boxShadow: "var(--adm-shadow-pop)" }}
+      style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", color: "var(--adm-ink)", boxShadow: "var(--adm-shadow-pop)" }}
     >
       <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
         <path d={path} />
@@ -577,7 +577,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
               style={{
                 left: hover.x + 274 > hover.w ? Math.max(0, hover.x - 274) : hover.x + 24,
                 top: Math.max(0, hover.y - 12),
-                background: "var(--adm-rail)",
+                background: "var(--adm-sheet)",
                 borderColor: "var(--adm-line-strong)",
                 boxShadow: "var(--adm-shadow-pop)",
               }}
@@ -604,7 +604,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
                 left: pinnedAt.left > 55 ? undefined : `calc(${pinnedAt.left.toFixed(2)}% + 18px)`,
                 right: pinnedAt.left > 55 ? `calc(${(100 - pinnedAt.left).toFixed(2)}% + 18px)` : undefined,
                 top: `min(${pinnedAt.top.toFixed(2)}%, calc(100% - 120px))`,
-                background: "var(--adm-rail)",
+                background: "var(--adm-sheet)",
                 borderColor: "var(--adm-line-strong)",
                 boxShadow: "var(--adm-shadow-pop)",
               }}
@@ -628,7 +628,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
           className="fixed inset-x-2 z-[55] rounded-[22px] border px-4 pb-3 pt-2 md:hidden"
           style={{
             bottom: "calc(74px + env(safe-area-inset-bottom, 0px) + 8px)",
-            background: "var(--adm-rail)",
+            background: "var(--adm-sheet)",
             borderColor: "var(--adm-line-strong)",
             boxShadow: "var(--adm-shadow-pop)",
           }}

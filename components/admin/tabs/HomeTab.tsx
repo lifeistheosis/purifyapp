@@ -343,7 +343,7 @@ export function HomeTab() {
   // owner, 2026-11-04: "self-updating in terms of its goals"). One shared
   // timer for the whole panel (lib/admin/liveStore.ts), paused when hidden.
   const goals = useLiveData<GoalsPayload>("/api/admin/hourly-goals", GOALS_POLL_MS);
-  // His own A and B for the top of Home, picked in Settings.
+  // His A and B for the top of Home: B, money leads (lib/admin/layoutPreference.ts).
   const layout = useLayout("home");
   // The clock, moved on each minute in a timer callback rather than read
   // during render, so the log's day headings stay true on a page left open.
@@ -471,8 +471,8 @@ export function HomeTab() {
         failed={!level.loading && !level.data}
         onOpen={layout === "b" ? undefined : () => open("overview")}
       />
-      {/* His own A and B (sheet r3-32), picked in Settings: B, money leads,
-          or A, the numbers first. */}
+      {/* His A and B (sheet r3-32): B, money leads, as his panel has it since the
+          switch left Settings (2026-12-04); A, the numbers first, stays below. */}
       {layout === "b" ? (
         <MoneyLead
           revenue={revenue}

@@ -52,6 +52,8 @@ describe("the admin in the SSM board's look", () => {
     expect(THEME).toMatch(/--adm-amb-ops: url\("data:image\/jpeg;base64,/);
     expect(SHELL).toMatch(/<div\s+className="adm adm-page min-h-\[100dvh\]"[^>]*data-adm-side=\{mode\}\s*>/);
     expect(THEME).toContain("--adm-panel: rgb(18 18 18 / 0.55);");
-    expect(THEME).toMatch(/\.adm :is\(\[role="menu"\], \[role="listbox"\]\),\s*\.adm\.adm-glass \{[^}]*backdrop-filter: blur\(28px\) saturate\(1\.2\);/);
+    // A menu or a list of results was smoked glass here until his word of 2026-12-04 ("another thing
+    // see through"): what opens over the page now stands on the solid sheet (floatingSolid.test.ts).
+    expect(THEME).toMatch(/\.adm :is\(\[role="menu"\], \[role="listbox"\]\),\s*\.adm\.adm-glass \{[^}]*background: var\(--adm-sheet\) !important;/);
   });
 });

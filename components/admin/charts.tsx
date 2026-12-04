@@ -322,7 +322,7 @@ export function Sparkline({
           // surface and a real shadow or it reads as part of the plot.
           className="absolute -top-7 px-1.5 py-0.5 rounded-[var(--adm-radius-sm)] border font-sans text-eyebrow whitespace-nowrap pointer-events-none tabular-nums"
           style={{
-            background: "var(--adm-panel)",
+            background: "var(--adm-sheet)",
             borderColor: "var(--adm-line-strong)",
             color: "var(--adm-ink)",
             boxShadow: "var(--adm-shadow-pop)",
@@ -1243,7 +1243,7 @@ export function CalendarHeatmap({
           className="absolute z-10 px-2 py-1 rounded-[var(--adm-radius-sm)] border font-sans text-eyebrow whitespace-nowrap pointer-events-none tabular-nums"
           style={
             {
-              background: "var(--adm-panel)",
+              background: "var(--adm-sheet)",
               borderColor: "var(--adm-line-strong)",
               color: "var(--adm-ink)",
               boxShadow: "var(--adm-shadow-pop)",
