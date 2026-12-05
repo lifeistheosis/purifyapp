@@ -169,6 +169,33 @@ export function cappedApi(
       lt: (c: string, v: string | number) => where((r) => r[c] != null && (r[c] as string | number) < v),
       lte: (c: string, v: string | number) => where((r) => r[c] != null && (r[c] as string | number) <= v),
       in: (c: string, vs: readonly unknown[]) => where((r) => vs.includes(r[c])),
+      // PostgREST's or=(...), in the shapes the code asks: "feast_day.is.null,feast_day.gte.2026-12-05".
+      or: (expr: string) =>
+        where((r) =>
+          expr.split(",").some((part) => {
+            const [c, op, ...rest] = part.split(".");
+            const v = rest.join(".");
+            const x = r[c];
+            switch (op) {
+              case "is":
+                return (x ?? null) === (v === "null" ? null : v === "true" ? true : v === "false" ? false : v);
+              case "eq":
+                return x != null && String(x) === v;
+              case "neq":
+                return x == null || String(x) !== v;
+              case "gte":
+                return x != null && String(x) >= v;
+              case "gt":
+                return x != null && String(x) > v;
+              case "lte":
+                return x != null && String(x) <= v;
+              case "lt":
+                return x != null && String(x) < v;
+              default:
+                throw new Error(`cappedApi does not model .or(${part})`);
+            }
+          }),
+        ),
       is: (c: string, v: null | boolean) => where((r) => (r[c] ?? null) === v),
       not: (c: string, op: string, v: unknown) => {
         if (op !== "is" || v !== null) throw new Error(`cappedApi does not model .not(${c}, ${op})`);

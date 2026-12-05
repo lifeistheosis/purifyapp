@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "Все още нищо от други читатели.",
   "notifications.signInForReaders": "Влезте, за да виждате отговори, споменавания и молитви от други читатели.",
   "notifications.fromPurify": "От Purify",
+  "notifications.pinned": "Закачено",
   "notifications.downloads": "Изтегляния",
   "downloads.downloaded": "Изтеглено",
   "downloads.savedToListen": "Запазено за слушане без мрежа",

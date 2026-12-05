@@ -477,11 +477,12 @@ describe("on the page", () => {
     // Found by the export's walk (scripts/mock-own-words.mjs): deleted here,
     // the card turned into the placeholder and still drew the post's title
     // and words until the feed's next read came back.
-    expect(src).toContain("{view.title && !editing && !removed ? (");
+    expect(src).toContain("{view.title && !editing && !removed && !feast ? (");
     expect(src).toContain("{post.quote_text && !removed ? (");
     expect(src).toContain(") : view.body && !removed ? (");
     expect(src).toContain("{(longBody || longQuote) && !editing && !removed ? (");
-    expect(src).toContain("{feast && post.feast_slug && !removed ? (");
+    // The saint of the day's plate (2.0), which holds the day's name and its link, only while the post stands.
+    expect(src).toContain("{feast && !removed ? <FeastPlate ");
   });
 
   it("a thread's reply box, its Reply button and a reply open to edit are 44px tall at every width", () => {

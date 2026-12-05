@@ -89,6 +89,13 @@ export type PostsResult =
  * moderation, same replies. Only the audience differs, and that is enforced
  * by the route and by the row policy, not by this argument.
  */
+/**
+ * The feed's saint of the day for both calendars (2.0): the app shows a reader the one for their
+ * calendar and staff both (lib/community/feastText.ts, feastShownTo). A build that does not ask
+ * is sent the New Calendar's alone (app/api/community/posts).
+ */
+const BOTH_CALENDARS = "feasts=both";
+
 export async function fetchCommunityPosts(
   groupId?: string | null,
   opts: { following?: boolean; chapter?: string; category?: "question"; day?: number } = {},
@@ -97,12 +104,12 @@ export async function fetchCommunityPosts(
     const qs = groupId
       ? `?group=${encodeURIComponent(groupId)}${opts.day ? `&day=${opts.day}` : ""}`
       : opts.following
-        ? "?following=1"
+        ? `?following=1&${BOTH_CALENDARS}`
         : opts.chapter
           ? `?chapter=${encodeURIComponent(opts.chapter)}`
           : opts.category
             ? `?category=${opts.category}`
-            : "";
+            : `?${BOTH_CALENDARS}`;
     let res: Response;
     try {
       res = await apiFetch(`/api/community/posts${qs}`);

@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "Még semmi más olvasóktól.",
   "notifications.signInForReaders": "Jelentkezz be, hogy lásd más olvasók válaszait, említéseit és imáit.",
   "notifications.fromPurify": "A Purifytól",
+  "notifications.pinned": "Kitűzve",
   "notifications.downloads": "Letöltések",
   "downloads.downloaded": "Letöltve",
   "downloads.savedToListen": "Mentve offline hallgatáshoz",

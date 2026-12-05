@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "अरू पाठकहरूबाट अहिलेसम्म केही छैन।",
   "notifications.signInForReaders": "अरू पाठकहरूका जवाफ, उल्लेख र प्रार्थनाहरू हेर्न साइन इन गर्नुहोस्।",
   "notifications.fromPurify": "Purify बाट",
+  "notifications.pinned": "पिन गरिएको",
   "notifications.downloads": "डाउनलोडहरू",
   "downloads.downloaded": "डाउनलोड भयो",
   "downloads.savedToListen": "अफलाइन सुन्न सुरक्षित गरियो",

@@ -56,9 +56,15 @@ export function feedMemoKey(asked: {
   blocked: number;
   chapter: string | null;
   category: string | null;
+  /**
+   * The feed with both calendars' saint of the day, which only the app from 2.0 asks for
+   * (`?feasts=both`). Held under its own name, so a build before 2.0 is never handed the Old
+   * Calendar's thread from it (his crucial rule of 2026-11-29).
+   */
+  bothCalendars?: boolean;
 }): string | null {
   if (asked.scopedGroup || asked.following || asked.onePost || asked.blocked > 0) return null;
-  return `feed|${asked.chapter ?? ""}|${asked.category ?? ""}`;
+  return `feed|${asked.chapter ?? ""}|${asked.category ?? ""}${asked.bothCalendars ? "|both" : ""}`;
 }
 
 /** The answer held under this name, if it is still fresh. */

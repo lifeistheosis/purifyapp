@@ -110,6 +110,11 @@ export type CommunityPost = {
   chapter_ref?: string | null;
   /** The saint the day's feast thread is about, for a link to their life. */
   feast_slug?: string | null;
+  /**
+   * The calendar a feast thread keeps (2.0): a reader is shown the one for their calendar, staff
+   * both (lib/community/feastText.ts, feastShownTo). Null on every other post.
+   */
+  feast_calendar?: "new" | "old" | null;
   /** Replies from verified clergy, so a question can show it was answered. */
   clergy_reply_count?: number;
   /**

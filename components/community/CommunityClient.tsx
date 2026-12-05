@@ -15,10 +15,13 @@ import { CommunityAvatar as Avatar } from "@/components/community/CommunityAvata
 import { CommunityBell } from "@/components/community/CommunityBell";
 import { CommunityHead } from "@/components/community/CommunityHead";
 import { ComposePage, type ComposeRequest } from "@/components/community/ComposePage";
+import { FeastPlate } from "@/components/community/FeastPlate";
 import { FeedTabs } from "@/components/community/FeedTabs";
 import { MyProfileCard, PlusProfileNudge } from "@/components/community/CommunitySide";
 import { PrayTogether } from "@/components/community/PrayTogether";
 import type { CommunityNotification } from "@/lib/community/inbox";
+import { feastShownTo } from "@/lib/community/feastText";
+import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { notificationTarget } from "@/lib/community/notificationTarget";
 import { ProfileHoverCard, type HoverTarget } from "@/components/community/profile/ProfileHoverCard";
 import { ProfileViewer } from "@/components/community/profile/ProfileViewer";
@@ -185,6 +188,14 @@ const POLL_MS = 20_000;
 
 /** The hash that selects the Conversations panel. */
 const CONVERSATIONS_HASH = "#conversations";
+
+/**
+ * Purify's own card in the feed (2.0, his word of 2026-12-05): the saint of the day, or a pinned
+ * announcement. It stands on its own edge, so no rule is drawn beside it.
+ */
+function purifyCard(post: { pinned_at?: string | null; category?: string | null; removed_by_author?: boolean | null }): boolean {
+  return (Boolean(post.pinned_at) || post.category === "feast") && post.removed_by_author !== true;
+}
 
 /** Anchor id for a post row, so a notification can link straight to it. */
 function postAnchorId(postId: string): string {
@@ -410,6 +421,8 @@ function CommunityScreen({
   const [myReplyResponses, setMyReplyResponses] = useState<Record<string, ResponseKind[]>>(() => ({}));
   // Readers who moderate see the queue's button, with how much waits.
   const [moderator, setModerator] = useState(false);
+  // The calendar the reader chose, the one Today reads (2.0: the saint of the day by calendar).
+  const [calendarStyle] = useCalendarStyleDefault();
   const [modWaiting, setModWaiting] = useState<number | null>(null);
   // The Bible chapter a reader came from to start a conversation about it
   // (/community?about=john/3, from "Discussed in Community").
@@ -820,8 +833,11 @@ function CommunityScreen({
               // locally, still cannot put an ordinary post above an announcement.
               sortPinnedFirst(feedPosts).filter((p) => filter === "all" || p.kind === filter)
             : []
-      ).filter((p) => !deletedIds.has(p.id)),
-    [feedPosts, followingPosts, questionPosts, filter, deletedIds],
+      )
+        .filter((p) => !deletedIds.has(p.id))
+        // The saint of the day for the reader's own calendar, staff both (2.0, his word of 2026-12-05).
+        .filter((p) => feastShownTo(p, calendarStyle, moderator)),
+    [feedPosts, followingPosts, questionPosts, filter, deletedIds, calendarStyle, moderator],
   );
 
   return (
@@ -967,6 +983,7 @@ function CommunityScreen({
             {linked && !feedPostIds.has(linked.id) && !deletedIds.has(linked.id) ? (
               <div className="relative mt-3 border-b border-paper/[0.08]">
                 <PostCard
+                  staff={moderator}
                   post={linked}
                   me={me}
                   myPostIds={myPostIds}
@@ -1078,8 +1095,9 @@ function CommunityScreen({
               ) : (
                 shownPosts.map((p, i) => (
                   <Fragment key={p.id}>
-                    {i > 0 ? <hr className="border-paper/[0.08]" /> : null}
+                    {i > 0 && !purifyCard(p) && !purifyCard(shownPosts[i - 1]) ? <hr className="border-paper/[0.08]" /> : null}
                     <PostCard
+                      staff={moderator}
                       post={p}
                       me={me}
                       myPostIds={myPostIds}
@@ -1362,6 +1380,7 @@ function PostCardInner({
   onDeleted,
   focus = null,
   whole = false,
+  staff = false,
 }: {
   post: CommunityPost;
   me: Me;
@@ -1391,6 +1410,11 @@ function PostCardInner({
    * rest may wait until they come near.
    */
   whole?: boolean;
+  /**
+   * Purify's staff (moderators and admins), who are shown both calendars' saint of the day: the
+   * card says which calendar each keeps (2.0).
+   */
+  staff?: boolean;
 }) {
   const { t, tn } = useTranslate();
   // What the reader's last edit saved (build 95 note 10): the card shows it at
@@ -1875,6 +1899,9 @@ function PostCardInner({
   const pinned = Boolean(post.pinned_at);
   const feast = post.category === "feast";
   const question = post.category === "question";
+  // Purify's own (2.0, his word of 2026-12-05): the saint of the day and an announcement stand on a
+  // card of their own, a soft surface with a fine edge all round, never a stripe down one side.
+  const announcement = pinned && !feast;
   // In a question, what verified clergy said comes first, then the rest in
   // the order it was said.
   const orderedReplies = useMemo(
@@ -1976,6 +2003,7 @@ function PostCardInner({
       // written since. The label over it says the position is deliberate.
       className={cn(
         "community-post -mx-3 scroll-mt-24 rounded-2xl px-3 py-4",
+        (feast || announcement) && !removed && "my-3 bg-paper/[0.045] px-4 ring-1 ring-inset ring-paper/10",
         // content-visibility: a card off screen is not laid out or painted
         // until it comes near, which is most of what scrolling a long feed
         // costs. The intrinsic size keeps the scrollbar honest meanwhile.
@@ -1997,8 +2025,10 @@ function PostCardInner({
         lit === "post" && "notify-lit",
       )}
     >
+      {/* The saint of the day: the icon, the day's name for it, the saint, and the life. */}
+      {feast && !removed ? <FeastPlate title={view.title} slug={post.feast_slug} calendar={post.feast_calendar} staff={staff} /> : null}
       {/* What the post is for, over it, in sentence case: no pills. */}
-      {feast || question || pinned ? (
+      {(feast || question || pinned) && !(feast && !removed) ? (
         <p className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption font-semibold leading-tight text-paper/65">
           {feast ? (
             <span className="inline-flex items-center gap-1.5 text-premium-ink">
@@ -2177,8 +2207,8 @@ function PostCardInner({
           {/* A placeholder draws none of its writer's words: not the server's,
               which has none, and not this card's own copy in the moment
               between deleting here and the feed's next read. */}
-          {view.title && !editing && !removed ? (
-            <h3 dir="auto" {...READERS_WORDS} className="mt-1.5 text-[19px] leading-[1.28] tracking-[-0.005em] text-paper">
+          {view.title && !editing && !removed && !feast ? (
+            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 tracking-[-0.005em] text-paper", announcement ? "font-heading text-[21px] font-bold leading-[1.22]" : "text-[19px] leading-[1.28]")}>
               <SymbolText text={view.title} />
             </h3>
           ) : null}
@@ -2281,14 +2311,6 @@ function PostCardInner({
           ) : null}
           {/* A campaign its writer attached (2.0), as the overview's card. */}
           {post.campaign && !editing && !removed ? <PostCampaignCard campaign={post.campaign} /> : null}
-          {feast && post.feast_slug && !removed ? (
-            <Link
-              href={`/saints/${post.feast_slug}`}
-              className="hit-44 mt-2 inline-flex font-sans text-detail font-semibold text-premium-ink hover:text-paper"
-            >
-              {t("community.feastReadLife")}
-            </Link>
-          ) : null}
 
           {/* One action row, bare words and marks on the page: the like and its
               opposite, the candle that opens Amen and the rest in a tray over

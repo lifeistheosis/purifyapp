@@ -81,7 +81,8 @@ describe("a finger's 44px", () => {
     const src = code("components/community/CommunityClient.tsx");
     // The writer's picture, the day's link, the replies' Try again, and a waiting reply's two buttons.
     expect(src).toContain('<AuthorButton seed={seed} decorative className="hit-44 shrink-0 rounded-full">');
-    expect(classNear(src, "href={`/saints/${post.feast_slug}`}")).toMatch(/^hit-44 /);
+    // The day's link stands in the saint of the day's plate from 2.0.
+    expect(classNear(code("components/community/FeastPlate.tsx"), "href={`/saints/${slug}`}")).toMatch(/^hit-44 /);
     expect(classNear(src, "onClick={() => void askRepliesAgain()}")).toMatch(/^hit-44 /);
     expect(classNear(src, "onClick={() => void sendReply(p.body, p.tempId)}")).toMatch(/^hit-44 /);
     expect(classNear(src, "onClick={() => discardPending(p.tempId)}")).toMatch(/^hit-44 /);

@@ -49,7 +49,8 @@ describe("Community's feed", () => {
 
   it("answers from what is held before it reads the fifty posts", () => {
     const held = get.indexOf("heldFeed(memoKey");
-    const listed = get.indexOf("await listPosts(POST_COLS_EDITED)");
+    // The first read, whatever columns it asks (2.0 added the calendar's).
+    const listed = get.indexOf("await listPosts(");
     expect(held).toBeGreaterThan(-1);
     expect(listed).toBeGreaterThan(-1);
     expect(held).toBeLessThan(listed);

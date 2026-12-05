@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "სხვა მკითხველებისგან ჯერ არაფერია.",
   "notifications.signInForReaders": "შედით სისტემაში, რომ ნახოთ სხვა მკითხველების პასუხები, მოხსენიებები და ლოცვები.",
   "notifications.fromPurify": "Purify-სგან",
+  "notifications.pinned": "მიმაგრებული",
   "notifications.downloads": "ჩამოტვირთვები",
   "downloads.downloaded": "ჩამოტვირთულია",
   "downloads.savedToListen": "შენახულია ხაზგარეშე მოსასმენად",

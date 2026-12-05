@@ -2763,6 +2763,7 @@
   "notifications.readersEmpty": "Na razie nic od innych czytelników.",
   "notifications.signInForReaders": "Zaloguj się, aby widzieć odpowiedzi, wzmianki i modlitwy innych czytelników.",
   "notifications.fromPurify": "Od Purify",
+  "notifications.pinned": "Przypięte",
   "notifications.downloads": "Pobrane",
   "downloads.downloaded": "Pobrano",
   "downloads.savedToListen": "Zapisano do słuchania offline",

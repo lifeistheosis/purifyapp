@@ -21,6 +21,16 @@ describe("which answers may be held", () => {
     expect(feedMemoKey({ ...PUBLIC, chapter: "john/4" })).not.toBe(chapter);
   });
 
+  it("holds the feed with both calendars' saint of the day apart from the one older builds read", () => {
+    // 2.0 asks for both calendars (?feasts=both); every build before it is sent the New
+    // Calendar's alone, and must never be handed the other from the memo.
+    const older = feedMemoKey(PUBLIC);
+    const both = feedMemoKey({ ...PUBLIC, bothCalendars: true });
+    expect(both).toBeTruthy();
+    expect(both).not.toBe(older);
+    expect(older).toBe("feed||");
+  });
+
   it("never holds one reader's own view", () => {
     expect(feedMemoKey({ ...PUBLIC, scopedGroup: "5b0c9f0e-1111-4222-8333-444444444444" })).toBeNull();
     expect(feedMemoKey({ ...PUBLIC, following: true })).toBeNull();

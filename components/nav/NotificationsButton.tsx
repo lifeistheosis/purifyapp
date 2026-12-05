@@ -119,6 +119,7 @@ export function NotificationsButton() {
         aria-label={lit ? t("nav.notificationsNew") : t("settings.notifications")}
         aria-haspopup="dialog"
         aria-expanded={open}
+        data-tour="bell"
         className={
           "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2 " +
           (lit ? "text-paper" : "text-paper/80")

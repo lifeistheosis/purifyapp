@@ -2721,6 +2721,7 @@
   "notifications.readersEmpty": "Rien d'autres lecteurs pour l'instant.",
   "notifications.signInForReaders": "Connectez-vous pour voir les réponses, les mentions et les prières d'autres lecteurs.",
   "notifications.fromPurify": "De la part de Purify",
+  "notifications.pinned": "Épinglé",
   "notifications.downloads": "Téléchargements",
   "downloads.downloaded": "Téléchargé",
   "downloads.savedToListen": "Enregistré pour l'écoute hors ligne",

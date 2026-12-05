@@ -8,11 +8,17 @@ import type { CommunityNotification, Inbox } from "@/lib/community/inbox";
  * The bell's sheet (components/nav/NotificationsSheet.tsx) has two headings:
  * "From other readers" and "From Purify". A notice Purify's moderators send
  * (a post approved, or something taken down with its reason) stands under
- * "From Purify", above What's new, and never under "From other readers"
- * (the arbiter, 2026-11-10, from the removal notice's still, his call 18).
+ * "From Purify", and never under "From other readers" (the arbiter,
+ * 2026-11-10, from the removal notice's still, his call 18).
+ *
+ * Above them all, the release stands pinned (2.0, his word of 2026-12-05:
+ * "One of the notifications that's going to be pinned at the top is going to
+ * be the new update, and everything else after"), and it is the only way to
+ * What's new in the sheet, so the update is said once. From Purify is drawn
+ * only when Purify sent something.
  *
  * What would go wrong if this broke: a reader reads that "other readers"
- * removed their post.
+ * removed their post; or the update sinks under the rest, or is said twice.
  */
 
 let inboxNow: Inbox = { notifications: [], unread: 0, loaded: true };
@@ -42,6 +48,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const READERS = esc(en["community.notifications"]);
 const PURIFY = esc(en["notifications.fromPurify"]);
 const WHATS_NEW = esc(en["nav.whatsNew"]);
+const PINNED = esc(en["notifications.pinned"]);
+const RELEASE = esc(en["whatsnew.highlights.eyebrow"]);
 
 function notice(id: string, kind: CommunityNotification["kind"], excerpt: string, more: Partial<CommunityNotification> = {}): CommunityNotification {
   return {
@@ -58,8 +66,8 @@ function notice(id: string, kind: CommunityNotification["kind"], excerpt: string
   };
 }
 
-/** The sheet as a string, cut at its second heading: what stands under each. */
-function draw(notifications: CommunityNotification[]): { readers: string; purify: string } {
+/** The sheet as a string, cut at its headings: the pinned release, then what stands under each. */
+function draw(notifications: CommunityNotification[]): { pinned: string; readers: string; purify: string } {
   inboxNow = { notifications, unread: notifications.length, loaded: true };
   const html = renderToStaticMarkup(
     createElement(
@@ -68,10 +76,23 @@ function draw(notifications: CommunityNotification[]): { readers: string; purify
       createElement(NotificationsSheet, { open: true, onClose: () => {}, signedIn: true, fresh: new Set<string>(), whatsNewFresh: false }),
     ),
   );
+  const pinnedAt = html.indexOf(`>${PINNED}<`);
+  const readersAt = html.indexOf(`>${READERS}<`);
   const at = html.indexOf(`>${PURIFY}<`);
-  expect(html.indexOf(`>${READERS}<`)).toBeGreaterThanOrEqual(0);
-  expect(at).toBeGreaterThan(html.indexOf(`>${READERS}<`));
-  return { readers: html.slice(0, at), purify: html.slice(at) };
+  // The release is pinned first, above everything else in the sheet.
+  expect(pinnedAt).toBeGreaterThan(0);
+  const before = html.slice(0, pinnedAt);
+  expect(before.match(/<section/g)?.length).toBe(1);
+  expect(before).toContain('data-bell="pinned"');
+  expect(readersAt).toBeGreaterThan(pinnedAt);
+  // Everything after the pinned release and before From Purify: praying together, then other readers.
+  const pinnedEnd = html.indexOf("<section", pinnedAt);
+  expect(pinnedEnd).toBeGreaterThan(pinnedAt);
+  return {
+    pinned: html.slice(pinnedAt, pinnedEnd),
+    readers: html.slice(pinnedEnd, at < 0 ? undefined : at),
+    purify: at < 0 ? "" : html.slice(at),
+  };
 }
 
 afterEach(() => {
@@ -79,8 +100,8 @@ afterEach(() => {
 });
 
 describe("the bell's sheet: what Purify sent stands under From Purify", () => {
-  it("puts a removal and an approval under From Purify, above What's new, and a reply under From other readers", () => {
-    const { readers, purify } = draw([
+  it("puts a removal and an approval under From Purify, and a reply under From other readers", () => {
+    const { pinned, readers, purify } = draw([
       notice("r1", "reply", "A reader's reply"),
       notice("x1", "removed", "A removed post", { target_kind: "post", reason: "spam" }),
       notice("a1", "approved", "An approved post"),
@@ -90,8 +111,11 @@ describe("the bell's sheet: what Purify sent stands under From Purify", () => {
     expect(readers).not.toContain("An approved post");
     expect(purify).toContain("A removed post");
     expect(purify).toContain("An approved post");
-    expect(purify.indexOf("A removed post")).toBeLessThan(purify.indexOf(WHATS_NEW));
-    expect(purify.indexOf("An approved post")).toBeLessThan(purify.indexOf(WHATS_NEW));
+    // What's new is the pinned release at the top, and nowhere else.
+    expect(pinned).toContain(RELEASE);
+    expect(pinned).toContain('href="/whats-new"');
+    expect(purify).not.toContain('href="/whats-new"');
+    expect(purify).not.toContain(`>${WHATS_NEW}<`);
     // The removal still says where to write.
     expect(purify).toContain("support@purifyapp.net");
   });
@@ -102,11 +126,12 @@ describe("the bell's sheet: what Purify sent stands under From Purify", () => {
     expect(purify).toContain("Only a removal");
   });
 
-  it("keeps What's new alone under From Purify when Purify sent nothing else", () => {
-    const { readers, purify } = draw([notice("r2", "mention", "A mention")]);
+  it("keeps the release pinned and draws no empty From Purify when Purify sent nothing", () => {
+    const { pinned, readers, purify } = draw([notice("r2", "mention", "A mention")]);
     expect(readers).toContain("A mention");
-    expect(purify).toContain(WHATS_NEW);
-    expect(purify).not.toContain("A mention");
+    expect(pinned).toContain(RELEASE);
+    expect(pinned).not.toContain("A mention");
+    expect(purify).toBe("");
   });
 });
 
@@ -236,7 +261,7 @@ describe("the care note (call 26), in both inboxes", () => {
       expect(readers).not.toContain(h);
     }
     expect(purify).toContain(SIGN);
-    expect(purify.indexOf(SIGN)).toBeLessThan(purify.indexOf(WHATS_NEW));
+    expect(purify).not.toContain('href="/whats-new"');
     // Never "replied to your post", and the row itself is not a link around the help:
     // from the row's start to the first number, the only link is that number's own.
     expect(purify).not.toContain(esc(en["community.repliedToYou"]));

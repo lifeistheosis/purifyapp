@@ -9,6 +9,7 @@ import { isClergyMark } from "@/lib/profile/clergy";
 import { hiddenAuthors } from "@/lib/community/blocks";
 import { chapterRefOf, findChapterRef, validChapterRef } from "@/lib/community/chapterRef";
 import { ensureFeastThread } from "@/lib/community/feast";
+import { communityDay } from "@/lib/community/feastText";
 import { dropHeldFeeds, feedMemoKey, heldFeed, holdFeed } from "@/lib/community/feedMemo";
 import { requestStanding } from "@/lib/community/adminStanding";
 import { guardWrite } from "@/lib/community/guard";
@@ -80,6 +81,10 @@ const POST_COLS_EDITED = `${POST_COLS_THREE}, edited_at`;
 // 20261129005240_post_attached_campaign.sql adds the campaign a writer attached
 // to their own post (2.0); POST_COLS_EDITED is the fallback while it is unapplied.
 const POST_COLS_ATTACHED = `${POST_COLS_EDITED}, attached_campaign`;
+// The calendar a feast thread keeps (20261205011818_feast_calendar.sql, 2.0): the Old Calendar's
+// thread is marked 'old'. POST_COLS_ATTACHED is the fallback while it is unapplied, when every
+// thread is the New Calendar's.
+const POST_COLS_CALENDAR = `${POST_COLS_ATTACHED}, feast_calendar`;
 
 /** A count off a row, or 0 when an older schema has none. */
 const count = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
@@ -148,6 +153,9 @@ function publicPost(
     category: row.category === "question" || row.category === "feast" ? row.category : null,
     chapter_ref: (row.chapter_ref as string | null | undefined) ?? null,
     feast_slug: (row.feast_slug as string | null | undefined) ?? null,
+    // The calendar a feast thread keeps (2.0), so a reader's app shows the one for their calendar;
+    // a thread from before there were two, or read before the column, is the New Calendar's.
+    feast_calendar: row.category === "feast" ? (row.feast_calendar === "old" ? "old" : "new") : null,
     amen_count: count(row.amen_count),
     praying_count: count(row.praying_count),
     glory_count: count(row.glory_count),
@@ -199,6 +207,12 @@ export async function GET(req: Request) {
     return withCors(NextResponse.json({ posts: [] }), req);
   }
   const category = params.get("category") === "question" ? "question" : null;
+
+  // `?feasts=both`: the app from 2.0 asks for both calendars' saint of the day and shows a reader
+  // the one for their calendar (staff both). Every build before it asks nothing and is sent the
+  // New Calendar's alone, as before (his crucial rule of 2026-11-29: nothing a live app reads may
+  // change under it).
+  const bothCalendars = params.get("feasts") === "both";
 
   // `?post=<uuid>`: one post by its id, for a notification about a post that
   // has left the newest fifty (a reply to something said last month). It is
@@ -324,6 +338,7 @@ export async function GET(req: Request) {
     blocked: blocked.length,
     chapter,
     category,
+    bothCalendars,
   });
   if (memoKey) {
     const held = heldFeed(memoKey, Date.now());
@@ -348,7 +363,13 @@ export async function GET(req: Request) {
     }
   }
 
-  const listPosts = (cols: string) => {
+  /**
+   * What a list keeps of the feast threads, by what the columns read can say: `day` from
+   * 20261005 (feast_day), `calendar` from 20261205011818 (feast_calendar).
+   */
+  type FeastRules = { day: boolean; calendar: boolean };
+  const today = communityDay(new Date());
+  const listPosts = (cols: string, feast: FeastRules) => {
     // A post its writer deleted after others replied stays in its place as a
     // placeholder, so their replies can still be read (build 95 note 10;
     // lib/community/withdrawn.ts). Not in Following: a placeholder carries
@@ -371,6 +392,15 @@ export async function GET(req: Request) {
     if (chapter) query = query.eq("chapter_ref", chapter);
     if (category) query = query.eq("category", category);
     if (onePost) query = query.eq("id", onePost);
+    // A list, not the one post a notice asks for (`?post=`), which still opens an old thread.
+    if (!onePost && !scopedGroup) {
+      // Yesterday's saint of the day leaves the feed when the day turns (his word of
+      // 2026-12-05: "yeah hide it off the feed"). It is not deleted: its replies stay.
+      if (feast.day) query = query.or(`feast_day.is.null,feast_day.gte.${today}`);
+      // The Old Calendar's thread only for a build that asks for both. Every other row is
+      // 'new' (the column's default, never null), so this hides that one thread alone.
+      if (feast.calendar && !bothCalendars) query = query.neq("feast_calendar", "old");
+    }
     return (
       query
         // ANNOUNCEMENTS FIRST, newest pin highest, then the feed proper.
@@ -389,30 +419,34 @@ export async function GET(req: Request) {
     );
   };
 
-  let { data, error } = await listPosts(POST_COLS_ATTACHED);
+  let { data, error } = await listPosts(POST_COLS_CALENDAR, { day: true, calendar: true });
+  if (error && isColumnAbsent(error)) {
+    // 20261205011818_feast_calendar.sql not applied yet: every feast thread is the New Calendar's.
+    ({ data, error } = await listPosts(POST_COLS_ATTACHED, { day: true, calendar: false }));
+  }
   if (error && isColumnAbsent(error)) {
     // 20261129005240_post_attached_campaign.sql not applied yet: no post carries a campaign.
-    ({ data, error } = await listPosts(POST_COLS_EDITED));
+    ({ data, error } = await listPosts(POST_COLS_EDITED, { day: true, calendar: false }));
   }
   if (error && isColumnAbsent(error)) {
     // 20261113075725_community_own_words.sql not applied yet: nothing has been
     // edited, so nothing says so.
-    ({ data, error } = await listPosts(POST_COLS_THREE));
+    ({ data, error } = await listPosts(POST_COLS_THREE, { day: true, calendar: false }));
   }
   if (error && isColumnAbsent(error) && !chapter && !category) {
     // 20261005000000_community_three.sql not applied yet: no categories, chapters,
-    // seals or responses. A chapter or question read has nothing to fall
-    // back to and answers empty below.
-    ({ data, error } = await listPosts(POST_COLS_WITH_PROFILE));
+    // seals or responses, and no feast threads. A chapter or question read has
+    // nothing to fall back to and answers empty below.
+    ({ data, error } = await listPosts(POST_COLS_WITH_PROFILE, { day: false, calendar: false }));
   }
   if (error && isColumnAbsent(error) && !chapter && !category) {
     // 20261001000000_profiles_badges.sql not applied yet: no handles, no frames.
-    ({ data, error } = await listPosts(POST_COLS));
+    ({ data, error } = await listPosts(POST_COLS, { day: false, calendar: false }));
   }
   if (error && isColumnAbsent(error) && !chapter && !category) {
     // 20260905000100_community_author_mark.sql not applied yet. Read the list the
     // table does have; publicPost() then derives no mark, which is the truth.
-    ({ data, error } = await listPosts(POST_COLS_BEFORE_MARK));
+    ({ data, error } = await listPosts(POST_COLS_BEFORE_MARK, { day: false, calendar: false }));
   }
   if (error) {
     console.warn("[community] list failed", error.message);

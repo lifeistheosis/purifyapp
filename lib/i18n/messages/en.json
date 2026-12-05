@@ -2726,6 +2726,7 @@
   "notifications.readersEmpty": "Nothing from other readers yet.",
   "notifications.signInForReaders": "Sign in to see replies, mentions and prayers from other readers.",
   "notifications.fromPurify": "From Purify",
+  "notifications.pinned": "Pinned",
   "notifications.downloads": "Downloads",
   "downloads.downloaded": "Downloaded",
   "downloads.savedToListen": "Saved to listen offline",

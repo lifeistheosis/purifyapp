@@ -2720,6 +2720,7 @@
   "notifications.readersEmpty": "Ancora niente da altri lettori.",
   "notifications.signInForReaders": "Accedi per vedere risposte, menzioni e preghiere di altri lettori.",
   "notifications.fromPurify": "Da Purify",
+  "notifications.pinned": "In evidenza",
   "notifications.downloads": "Download",
   "downloads.downloaded": "Scaricato",
   "downloads.savedToListen": "Salvato per l'ascolto offline",

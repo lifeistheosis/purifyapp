@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "Diğer okurlardan henüz bir şey yok.",
   "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları, bahsetmeleri ve duaları görmek için oturum açın.",
   "notifications.fromPurify": "Purify'dan",
+  "notifications.pinned": "Sabitlenmiş",
   "notifications.downloads": "İndirmeler",
   "downloads.downloaded": "İndirildi",
   "downloads.savedToListen": "Çevrimdışı dinlemek için kaydedildi",

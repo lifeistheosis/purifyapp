@@ -8,6 +8,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { DownloadsSection } from "@/components/nav/DownloadsSection";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { Cross } from "@/components/ui/icons/Cross";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -156,6 +157,28 @@ export function NotificationsSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1">
+      {/* The release, pinned first (2.0, his word 2026-12-05): "One of the notifications that's going to be
+          pinned at the top is going to be the new update, and everything else after". It opens What's new,
+          where the tour is, and stays until the next release takes its place. */}
+      <section className="mb-6" data-bell="pinned">
+        <Heading>{t("notifications.pinned")}</Heading>
+        <ul className={INDEX_LIST_LOOK}>
+          <li>
+            <Link href="/whats-new" onClick={onClose} className={cn(ROW, "min-h-11 transition-colors active:bg-paper/[0.04]")}>
+              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper/[0.07]">
+                <Cross size={18} className="text-paper/85" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block font-heading text-ui font-semibold leading-tight", whatsNewFresh ? "text-paper" : "text-paper/75")}>
+                  {t("whatsnew.highlights.eyebrow")}
+                </span>
+                <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("whatsnew.highlights.title")}</span>
+              </span>
+              <Forward />
+            </Link>
+          </li>
+        </ul>
+      </section>
       <DownloadsSection fresh={freshDownloads} />
       {shownOrders.length > 0 ? (
         <section className="mb-6" data-bell="orders">
@@ -223,6 +246,7 @@ export function NotificationsSheet({
         )}
       </section>
 
+      {board || purifySent.length > 0 ? (
       <section className="mt-6" data-bell="purify">
         <Heading>{t("notifications.fromPurify")}</Heading>
         <ul className={INDEX_LIST_LOOK}>
@@ -242,19 +266,9 @@ export function NotificationsSheet({
           {purifySent.map((n, i) => (
             <NoticeRow key={n.id} n={n} first={i === 0 && !board} fresh={fresh} locale={locale} onClose={onClose} />
           ))}
-          <li className={purifySent.length > 0 || board ? "border-t border-paper/[0.06]" : undefined}>
-            <Link href="/whats-new" onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
-              <span className="min-w-0 flex-1">
-                <span className={cn("block font-heading text-ui font-semibold leading-tight", whatsNewFresh ? "text-paper" : "text-paper/75")}>
-                  {t("nav.whatsNew")}
-                </span>
-                <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("whatsnew.highlights.title")}</span>
-              </span>
-              <Forward />
-            </Link>
-          </li>
         </ul>
       </section>
+      ) : null}
     </Sheet>
   );
 }

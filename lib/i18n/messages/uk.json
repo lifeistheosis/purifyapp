@@ -2760,6 +2760,7 @@
   "notifications.readersEmpty": "Поки нічого від інших читачів.",
   "notifications.signInForReaders": "Увійдіть, щоб бачити відповіді, згадки та молитви інших читачів.",
   "notifications.fromPurify": "Від Purify",
+  "notifications.pinned": "Закріплено",
   "notifications.downloads": "Завантаження",
   "downloads.downloaded": "Завантажено",
   "downloads.savedToListen": "Збережено для слухання без мережі",

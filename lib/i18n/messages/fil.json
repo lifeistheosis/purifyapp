@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "Wala pa mula sa ibang mambabasa.",
   "notifications.signInForReaders": "Mag-sign in para makita ang mga sagot, pagbanggit at panalangin mula sa ibang mambabasa.",
   "notifications.fromPurify": "Mula sa Purify",
+  "notifications.pinned": "Naka-pin",
   "notifications.downloads": "Mga download",
   "downloads.downloaded": "Na-download na",
   "downloads.savedToListen": "Naka-save para mapakinggan nang offline",

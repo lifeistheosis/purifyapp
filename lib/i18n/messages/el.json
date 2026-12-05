@@ -2718,6 +2718,7 @@
   "notifications.readersEmpty": "Τίποτα ακόμη από άλλους αναγνώστες.",
   "notifications.signInForReaders": "Συνδεθείτε για να βλέπετε απαντήσεις, αναφορές και προσευχές από άλλους αναγνώστες.",
   "notifications.fromPurify": "Από το Purify",
+  "notifications.pinned": "Καρφιτσωμένο",
   "notifications.downloads": "Λήψεις",
   "downloads.downloaded": "Η λήψη ολοκληρώθηκε",
   "downloads.savedToListen": "Έτοιμο για ακρόαση εκτός σύνδεσης",
