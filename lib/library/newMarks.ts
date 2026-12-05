@@ -101,10 +101,16 @@ export type NewMarks = {
   /** The marks are shown to this reader at all. */
   on: boolean;
   isNew: (href: string) => boolean;
-  count: (section: LibrarySection) => number;
+  /** How many of a section's new things are unopened; with `under`, only those whose address starts with it (a way within the section, build 105 note 2). */
+  count: (section: LibrarySection, under?: string) => number;
 };
 
 const OFF: NewMarks = { on: false, isNew: () => false, count: () => 0 };
+
+/** How many of a section's new things are not in `seen`; with `under`, only those along that way into it (build 105 note 2). */
+export function countUnseen(section: LibrarySection, seen: readonly string[], under?: string): number {
+  return manifest.sections[section].filter((href) => (!under || href.startsWith(under)) && !seen.includes(href)).length;
+}
 
 let cached: { version: number; marks: NewMarks } | null = null;
 
@@ -116,7 +122,7 @@ function snapshot(): NewMarks {
     marks = {
       on: true,
       isNew: (href) => unseen(href, kept),
-      count: (section) => manifest.sections[section].filter((href) => !kept.seen.includes(href)).length,
+      count: (section, under) => countUnseen(section, kept.seen, under),
     };
   }
   cached = { version, marks };

@@ -116,7 +116,7 @@ export function TopicReader({
             </Link>
           ) : null}
           {/* New in the library, until the reader has been here (build 102 note 5). */}
-          <NewOnPage className="mb-1.5" />
+          <NewOnPage className="mb-2 mt-1" />
           {/* The study is written in English; its labels are the reader's (build 90 note 4). */}
           <h1
             id="doctrine-title"

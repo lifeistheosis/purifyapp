@@ -13,11 +13,16 @@ import { NEW_RELEASE, inRelease, markAllSeen, markSeen, useNewMarks, type Librar
  * what needs the eye; still, never a pulse.
  */
 
-/** A Discover door's number: how many of its section's new things this reader has not opened. */
-export function NewCount({ section }: { section: LibrarySection }) {
+/**
+ * A door's number: how many of its section's new things this reader has not
+ * opened. With `under`, only those on one way within the section (Theology's
+ * Doctrine, Foundations, Heresies and Apologetics), so the number leads the
+ * reader from the Discover door all the way to the thing (build 105 note 2).
+ */
+export function NewCount({ section, under }: { section: LibrarySection; under?: string }) {
   const { tn } = useTranslate();
   const marks = useNewMarks();
-  const n = marks.count(section);
+  const n = marks.count(section, under);
   if (!marks.on || n < 1) return null;
   return (
     <span
@@ -55,14 +60,18 @@ export function NewPill({ href, className }: { href: string; className?: string 
   );
 }
 
-/** On the new thing's own page, under its name: "New in 2.0". Opening it is what clears its marks. */
+/**
+ * On the new thing's own page, over its name: "New in 2.0". Opening it is what
+ * clears its marks. A line of its own (build 105 note 3: inline, it ran on
+ * beside a study's step link, above the name and off its line).
+ */
 export function NewOnPage({ className }: { className?: string }) {
   const { t } = useTranslate();
   const pathname = usePathname() ?? "";
   const marks = useNewMarks();
   if (!marks.on || !inRelease(pathname)) return null;
   return (
-    <p data-new-page="" className={cn("inline-flex items-center gap-2 font-sans text-caption font-semibold text-paper/80", className)}>
+    <p data-new-page="" className={cn("flex w-fit items-center gap-2 font-sans text-caption font-semibold text-paper/80", className)}>
       <span aria-hidden className="lib-new-dot h-2 w-2 shrink-0 rounded-full bg-crimson" />
       {t("library.newIn", { version: NEW_RELEASE })}
     </p>

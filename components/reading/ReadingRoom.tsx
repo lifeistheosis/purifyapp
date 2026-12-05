@@ -3,6 +3,7 @@
 import { ArtHead } from "@/components/art/ArtHead";
 import Link from "next/link";
 import { NewSectionLine } from "@/components/library/NewMarks";
+import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
@@ -255,6 +256,9 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   const because = useMemo(() => (lastRead ? moreLikeThis(room, lastRead.key, 10) : []), [room, lastRead]);
 
   const begin = useMemo(() => beginRow(room), [room]);
+  // The works new since the update that this reader has not opened (lib/library/newMarks.ts).
+  const marks = useNewMarks();
+  const fresh = useMemo(() => (marks.on ? [...cards.values()].filter((c) => marks.isNew(cardHref(c))) : []), [cards, marks]);
   const passions = useMemo(() => themeRow(room, "passions"), [room]);
   const virtues = useMemo(() => themeRow(room, "virtues"), [room]);
   const life = useMemo(() => themeRow(room, "life"), [room]);
@@ -338,6 +342,16 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
           ) : (
             <div data-reading-home="">
               <FeaturedWork card={featuredCard} blurb={featuredInfo?.blurb ?? ""} first={featuredInfo?.first ?? 1} feast={featured?.reason === "feast"} />
+
+              {/* What is new since the update and not yet opened, first, so the room's number leads to it
+                  (build 105 note 2); each cover keeps its own edge and word, and the row goes once all are opened. */}
+              {fresh.length ? (
+                <CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>
+                  {fresh.map((c) => (
+                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
+                  ))}
+                </CoverRow>
+              ) : null}
 
               {beginner ? firstReads : null}
 

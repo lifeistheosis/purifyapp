@@ -94,6 +94,19 @@ describe("who sees the marks, and what clears them", () => {
     expect(all.seen).toHaveLength(41);
     expect(all.seen).toEqual(expect.arrayContaining(manifest.sections.theology));
   });
+
+  // Build 105 note 2, his word of 2026-12-05: "the red new item notifications stops guiding the user it
+  // should lead them all the way to the item. ie in the photo doctrine, foundations, heresies, and
+  // apologetics doesn't have a rew new item notification # tag". A section's count can be cut to one
+  // way into it, so each step on the way carries its own number. Build 105's count took no way.
+  it("counts what is new along one way into a section, so each step on the way has its own number", () => {
+    expect(marks.countUnseen("theology", [])).toBe(40);
+    for (const way of ["/theology/", "/topics/", "/heresies/", "/apologetics/"]) expect(marks.countUnseen("theology", [], way), way).toBe(10);
+    const opened = [manifest.sections.theology.find((h) => h.startsWith("/heresies/")) ?? ""];
+    expect(marks.countUnseen("theology", opened, "/heresies/")).toBe(9);
+    expect(marks.countUnseen("theology", opened, "/topics/")).toBe(10);
+    expect(marks.countUnseen("theology", opened)).toBe(39);
+  });
 });
 
 describe("where the marks stand", () => {
@@ -101,6 +114,24 @@ describe("where the marks stand", () => {
     const discover = read("components/mobile/DiscoverMobile.tsx");
     for (const section of Object.keys(manifest.sections)) expect(discover, section).toContain(`section: "${section}"`);
     expect(discover).toContain("count={e.section ? <NewCount section={e.section} /> : undefined}");
+  });
+
+  it("puts a number on each of Theology's ways in, the one way each new study is reached (build 105 note 2)", () => {
+    const ways = read("components/theology/TheologyLibrary.tsx");
+    // Each way names the part of the library it leads to; its number counts only that part.
+    expect(ways).toMatch(/WAY_NEW[^=]*= \{ doctrine: "\/theology\/", topics: "\/topics\/", heresies: "\/heresies\/", apologetics: "\/apologetics\/" \}/);
+    // Both forms of the ways (the phone's rows and the computer's tiles) carry it.
+    expect(ways.match(/<NewCount section="theology" under=\{WAY_NEW\[w\.key\]\} \/>/g)).toHaveLength(2);
+  });
+
+  it("opens the reading room on what is new, so its door's number leads somewhere (build 105 note 2)", () => {
+    const room = read("components/reading/ReadingRoom.tsx");
+    expect(room).toMatch(/const fresh = useMemo\(\(\) => \(marks\.on \? \[\.\.\.cards\.values\(\)\]\.filter\(\(c\) => marks\.isNew\(cardHref\(c\)\)\)/);
+    // First in the rows, before the reader's own and the room's others, and gone once all are opened.
+    const row = room.indexOf('<CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>');
+    expect(row).toBeGreaterThan(0);
+    expect(room.lastIndexOf("{fresh.length ? (", row)).toBeGreaterThan(room.indexOf("<FeaturedWork"));
+    expect(room.indexOf("<CoverRow", room.indexOf("<FeaturedWork"))).toBe(row);
   });
 
   it("edges and names each new thing in its list, until it is opened", () => {
@@ -123,6 +154,12 @@ describe("where the marks stand", () => {
     for (const f of ["components/saints/SaintHero.tsx", "components/saints/WorkHead.tsx", "components/theology/LeafPage.tsx", "components/theology/TopicReader.tsx", "components/chants/ChantPage.tsx"]) {
       expect(read(f), f).toContain("<NewOnPage");
     }
+    // On its own line above the title, never inline beside the link before it (build 105 note 3: "the
+    // notice isn't optimized here", where it sat beside the study's step link on Baptism and Chrismation).
+    const pieces = read("components/library/NewMarks.tsx");
+    const onPage = pieces.slice(pieces.indexOf("export function NewOnPage"));
+    expect(onPage).toMatch(/"flex w-fit items-center gap-2 /);
+    expect(onPage.slice(0, onPage.indexOf("\n}\n"))).not.toMatch(/inline-flex/);
     // Opening a page is what clears it: the root frame marks each page seen as it opens.
     expect(read("components/layout/RootFrame.tsx")).toContain("<NewSeen />");
   });

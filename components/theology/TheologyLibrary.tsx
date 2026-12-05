@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 
 import { T } from "@/components/i18n/T";
+import { NewCount } from "@/components/library/NewMarks";
 import { Book } from "@/components/ui/icons/Book";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Cross } from "@/components/ui/icons/Cross";
@@ -23,6 +24,9 @@ import { CouncilPicture } from "./CouncilPicture";
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
 /** The four ways into the study library, each the kind of writing it holds. */
+/** Where each way's new things live, for its number (data/library/new.json's addresses). */
+const WAY_NEW: Record<(typeof WAYS)[number]["key"], string> = { doctrine: "/theology/", topics: "/topics/", heresies: "/heresies/", apologetics: "/apologetics/" };
+
 export const WAYS: readonly { key: "doctrine" | "topics" | "heresies" | "apologetics"; label: string; kicker: string; href: string; Icon: Icon }[] = [
   { key: "doctrine", label: "study.doctrine", kicker: "study.theology.kicker.doctrine", href: "/theology/doctrine", Icon: Cross },
   { key: "topics", label: "discover.tile.topics", kicker: "study.theology.kicker.topics", href: "/topics", Icon: Book },
@@ -46,8 +50,12 @@ export function WaysRows({ counts }: { counts: WayCounts }) {
         <li key={w.key} className="theology-rule">
           <Link href={w.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
             <span className="min-w-0 flex-1">
-              <span className="block text-balance font-serif text-[17px] font-semibold leading-[1.3] text-paper">
-                <T k={w.label} />
+              {/* The way's own number of new things, beside its name (build 105 note 2). */}
+              <span className="flex items-center">
+                <span className="block text-balance font-serif text-[17px] font-semibold leading-[1.3] text-paper">
+                  <T k={w.label} />
+                </span>
+                <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
               <span className="mt-0.5 block truncate font-sans text-detail text-paper/65">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>
@@ -74,8 +82,11 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
               <w.Icon size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block truncate font-serif text-[15.5px] font-bold leading-tight text-paper">
-                <T k={w.label} />
+              <span className="flex items-center">
+                <span className="block truncate font-serif text-[15.5px] font-bold leading-tight text-paper">
+                  <T k={w.label} />
+                </span>
+                <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
               <span className="block truncate font-sans text-[11.5px] text-paper/50">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>

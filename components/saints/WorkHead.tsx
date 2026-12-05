@@ -43,7 +43,7 @@ export function WorkHead({ head }: { head: SectionHead }) {
   return (
     <header id={WORK_HEAD_ID} data-work-head="" className="mb-5 text-center">
       {/* New in the library, until the reader has been here (build 102 note 5). */}
-      <NewOnPage className="mb-2" />
+      <NewOnPage className="mx-auto mb-2" />
       <div className="relative">
         <h1 className="font-heading text-paper">
           <span
