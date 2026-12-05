@@ -56,6 +56,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { clientSurface } from "@/lib/entitlements/client";
 import { plusEnforcedFor } from "@/lib/entitlements/entitlements";
 import { isNativeClient } from "@/lib/platform/native";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { haptic, prefersReducedMotion } from "@/lib/ui/motion";
@@ -140,6 +141,15 @@ export function TourLayer() {
   // How the title page comes: over the intro TourHost held, or on its own.
   const [entrance] = useState<NightEntrance>(() => (introHeld() ? "intro" : "own"));
   const [crossSrc] = useState(() => document.querySelector<HTMLImageElement>(".launch-cross")?.src || CROSS_FILE);
+  // A "welcome" tour (2.0) greets the reader by the name on their account, read from the session
+  // the device keeps, with no network: "Welcome back, Maria", or "Welcome back" when there is no
+  // name or no one is signed in (his word of 2026-12-05). The plain greeting is the tour's own key,
+  // not ui.welcomeBack, which is written for a man in five languages; the tour's is for anyone.
+  const [greeting] = useState(() => {
+    const meta = (readLocalSessionUser()?.user_metadata ?? {}) as { display_name?: unknown };
+    const name = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
+    return name ? t("tour.welcomeBack", { name }) : t("tour.welcomeBackPlain");
+  });
 
   const rootRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
@@ -746,6 +756,7 @@ export function TourLayer() {
         <TourTitlePage
           brand={t(tour.name).replace(tour.version, "").trim() || "Purify"}
           version={tour.version}
+          greeting={tour.look === "welcome" ? greeting : undefined}
           line={t(tour.line)}
           highlights={highlightSteps(tour).map((s) => t(s.title))}
           words={words}
@@ -767,6 +778,7 @@ export function TourLayer() {
           titleId={`${ids}-end`}
           crossSrc={crossSrc}
           leaving={closing}
+          plain={tour.look === "welcome"}
           doneRef={doneRef}
           onDone={finish}
         />

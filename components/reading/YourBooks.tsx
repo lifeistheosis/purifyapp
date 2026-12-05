@@ -111,7 +111,7 @@ export function YourBooks() {
 
   if (books.begun.length === 0 && books.finished.length === 0) {
     return (
-      <div className="mt-6" data-your-books="empty">
+      <div className="mt-6" data-your-books="empty" data-tour="books">
         <p className="mt-10 flex items-center gap-2.5 font-sans text-ui text-paper/70">{t("reading.books.empty")}</p>
         <p className="mt-3">
           <Link href="/reading" className={WAY_ON}>
@@ -150,7 +150,8 @@ export function YourBooks() {
   };
 
   return (
-    <div className="mt-6" data-your-books="">
+    // data-tour: what 2.0's tour lights here, the books themselves (lib/whatsNew/tour.ts).
+    <div className="mt-6" data-your-books="" data-tour="books">
       {books.begun.length ? (
         <section aria-labelledby="books-reading">
           <h2 id="books-reading" className={HEAD}>

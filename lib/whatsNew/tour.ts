@@ -70,6 +70,14 @@ export type TourStep = {
 export type Tour = {
   /** The release it belongs to, "1.8". Its patches (1.8.1) share it. */
   version: string;
+  /**
+   * How its title page and close look. "night" (1.8, 1.9): the intro's night, its stars and
+   * horizon, and the release's number large. "welcome" (from 2.0): plain dark, the cross alone,
+   * and the reader greeted by the name on their account where the number stood (his word of
+   * 2026-12-05, "welcome back, whatever the name they put, or welcome back just in general",
+   * and his yes the same day to plain dark: the night goes). Left out, "night".
+   */
+  look?: "night" | "welcome";
   /** The pop-up's name and its one line, catalog keys. */
   name: string;
   line: string;
@@ -222,11 +230,53 @@ const TOUR_1_9: Tour = {
 };
 
 /**
+ * 2.0 (his word of 2026-12-05: "when you update the app, the first thing that they should see is
+ * the actual update guided visual ... welcome back, whatever the name they put ... it also guides
+ * the user to each section and also what was added. They can also easily skip"). Its title page
+ * greets the reader on plain dark ("welcome"), then four stops in the order of the note's lines
+ * that every returning reader can see: the bell that gathers everything, the Fathers' long notes
+ * opening on a summary (John 1:1, as 1.9's verse), Your books, and Learn by heart, the last, at
+ * the end of the Creed's page. Your first weeks, the note's first lines, has no stop: its days are
+ * drawn only for a reader in their first weeks, never for one who updates.
+ *
+ * Learn by heart is Purify Plus's, and its line says so in every language; where Plus is not
+ * enforced, its line names no Plus (`bodyFree`). The title page names the first three, every
+ * reader's. lib/whatsNew/__tests__/tour20.test.ts holds it.
+ */
+const TOUR_2_0: Tour = {
+  version: "2.0",
+  look: "welcome",
+  name: "whatsnew.highlights.eyebrow",
+  line: "whatsnew.highlights.title",
+  highlights: ["bell", "notes", "books"],
+  steps: [
+    { id: "bell", route: null, target: "bell", title: "tour.step.bell.title", body: "tour.story.bell" },
+    {
+      id: "notes",
+      route: "/bible/john/1",
+      target: "verse",
+      title: "tour.step.notes.title",
+      body: "tour.story.notes",
+    },
+    { id: "books", route: "/reading/books", target: "books", title: "reading.books.title", body: "tour.story.books" },
+    {
+      id: "learn",
+      route: "/theology/creed",
+      target: "learn",
+      title: "you.verse.learn",
+      body: "tour.story.learn",
+      bodyFree: "tour.story.learnFree",
+    },
+  ],
+};
+
+/**
  * Every release that has a tour, newest first. Only this build's own release
  * is ever shown (TourHost and Take the tour ask for CURRENT_VERSION's), so
- * 1.8's stays as the record of 1.8, and its markers are no longer held.
+ * 1.8's and 1.9's stay as their records, and only 2.0's markers are held
+ * (lib/whatsNew/__tests__/tour20.test.ts).
  */
-export const TOURS: readonly Tour[] = [TOUR_1_9, TOUR_1_8];
+export const TOURS: readonly Tour[] = [TOUR_2_0, TOUR_1_9, TOUR_1_8];
 
 /** The tour of the release `version` belongs to, or null when it has none. */
 export function tourFor(version: string): Tour | null {

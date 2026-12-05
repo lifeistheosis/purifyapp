@@ -4946,6 +4946,21 @@ html[data-tour-room] {
  text-wrap: balance;
  color: color-mix(in srgb, var(--color-paper) 94%, transparent);
 }
+/* 2.0's "welcome" look (his word and his yes of 2026-12-05): the reader greeted large where the
+   number stood, under Purify and the number small. A long name breaks rather than leaves the page. */
+.tour-greeting {
+ margin-top: 6px;
+ max-width: 330px;
+ font-family: var(--font-heading);
+ font-size: 34px;
+ font-weight: 700;
+ line-height: 40px;
+ letter-spacing: -0.02em;
+ text-wrap: balance;
+ overflow-wrap: anywhere;
+ color: var(--color-paper);
+ text-shadow: 0 0 22px rgb(255 255 255 / 0.25);
+}
 /* Three of what is new: quiet rows, a short rule between them. Never pills. */
 .tour-highlights {
  margin-top: 36px;
@@ -5032,6 +5047,12 @@ html[data-tour-room] {
    screen and as tall as the phone's logo draws it (LAUNCH_CROSS_PX). */
 .tour-night[data-entrance="intro"] .tour-cross {
  animation: tour-cross-up 760ms var(--ease-house) backwards;
+}
+/* Plain dark (2.0's "welcome" look; his yes of 2026-12-05: the night goes). Over the intro, its
+   stars and horizon, already on the screen, fade as the cross rises, so nothing is cut; on its own
+   entrance they are not drawn (TourLook.tsx, Night). */
+.tour-night[data-ground="plain"][data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
+ animation: tour-fade-out 700ms var(--ease-house) forwards;
 }
 /* The words: each rises in after the one before it (--at, its place). */
 .tour-night {
@@ -5236,13 +5257,16 @@ html[data-tour-room] {
  opacity: 0.4;
  transition: opacity var(--duration-fast) var(--ease-house);
 }
+/* Where the page stands and its title, and Skip below: 70% of the ink, so they read at 4.5:1 or
+   more on every palette (52% and 64% fell to 3.1:1 on Light and 4.2:1 on Candlelight, found on
+   the 2.0 stills; lib/whatsNew/__tests__/tour20.test.ts measures them). */
 .tour-page-k {
  font-size: 12px;
  font-weight: 600;
  line-height: 16px;
  letter-spacing: 0.01em;
  font-variant-numeric: tabular-nums;
- color: color-mix(in srgb, var(--color-paper) 52%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 .tour-page-s {
  margin-top: 9px;
@@ -5360,7 +5384,7 @@ html[data-tour-room] {
  padding: 0 14px;
  font-size: 14px;
  font-weight: 500;
- color: color-mix(in srgb, var(--color-paper) 64%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 .tour-primary:active:not(:disabled),
 .tour-secondary:active:not(:disabled),
@@ -5430,6 +5454,9 @@ html[data-reading-mode="parchment"] .tour-mark {
 :where([data-motion="reduce"]) .tour-night[data-leaving] {
  animation: none;
  opacity: 0;
+}
+:where([data-motion="reduce"]) .tour-night[data-ground="plain"] :is(.tour-stars, .tour-horizon) {
+ display: none;
 }
 :where([data-motion="reduce"]) .tour-primary:active:not(:disabled),
 :where([data-motion="reduce"]) .tour-secondary:active:not(:disabled),

@@ -23,6 +23,8 @@ export function LearnSetDoor({ set: id, className }: { set: string; className?: 
       <button
         type="button"
         data-learn-set-door={set.id}
+        // The Creed's door is the last stop of 2.0's tour (lib/whatsNew/tour.ts).
+        data-tour={set.id === "creed" ? "learn" : undefined}
         onClick={() => learn.offer(set.id)}
         className={cn(
           "tap-press flex min-h-[60px] w-full items-center gap-3 rounded-[14px] bg-paper/[0.05] ps-5 pe-4 py-3 text-start hover:bg-paper/[0.08] motion-safe:transition-colors",

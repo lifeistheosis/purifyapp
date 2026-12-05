@@ -2,7 +2,9 @@
 // every release): the steps as data, the order they are taken in, and how a
 // missing step is passed over. lib/whatsNew/tour.ts. Held to this build's
 // release, 1.9; 1.8's tour stays in TOURS as the record of 1.8, never shown
-// in a 1.9 build, so its markers are no longer held here.
+// in a 1.9 build, so its markers are no longer held here. 2.0's tour, the
+// welcome back (his word of 2026-12-05), is held by tour20.test.ts; the
+// reducer and the rules below hold every release's.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

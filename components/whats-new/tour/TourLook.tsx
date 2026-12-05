@@ -39,41 +39,55 @@ export type TourWords = { see: string; skip: string; next: string; back: string;
 /** How the night comes: over the apps' intro, which it continues, or as its own entrance. */
 export type NightEntrance = "intro" | "own";
 
-/** The night of the title page and the close: the stars, the horizon and the cross, as the intro draws them. */
+/**
+ * The night of the title page and the close: the stars, the horizon and the cross, as the intro
+ * draws them. Plain (2.0's "welcome" look, his yes of 2026-12-05: the night goes): the dark and
+ * the cross alone. Over the intro, whose stars and horizon are on the screen under it, they are
+ * drawn once more and fade as the cross rises, so nothing is cut; on its own entrance they are not
+ * drawn at all.
+ */
 function Night({
   entrance,
   crossSrc,
   leaving,
   kind,
+  plain = false,
   children,
 }: {
   entrance: NightEntrance;
   crossSrc: string;
   leaving: boolean;
   kind: "title" | "close";
+  plain?: boolean;
   children: ReactNode;
 }) {
+  const sky = !plain || entrance === "intro";
   return (
     <div
       className="tour-night dark-island"
       data-night={kind}
       data-entrance={entrance}
+      data-ground={plain ? "plain" : undefined}
       data-leaving={leaving ? "" : undefined}
     >
       <div aria-hidden className="tour-night-sky">
-        <div className="tour-stars">
-          {HORIZON_STARS.map((s) => (
-            <i
-              key={`${s.left}${s.top}`}
-              style={{ insetInlineStart: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity, ["--star-at" as string]: `${s.delay}ms` }}
-            />
-          ))}
-        </div>
-        <div className="tour-horizon">
-          <div className="tour-horizon-level">
-            <HorizonDrawing id={`tour-${kind}`} className="absolute start-1/2 top-0 h-[168vw] w-[168vw] -translate-x-1/2 overflow-visible rtl:translate-x-1/2" />
-          </div>
-        </div>
+        {sky ? (
+          <>
+            <div className="tour-stars">
+              {HORIZON_STARS.map((s) => (
+                <i
+                  key={`${s.left}${s.top}`}
+                  style={{ insetInlineStart: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity, ["--star-at" as string]: `${s.delay}ms` }}
+                />
+              ))}
+            </div>
+            <div className="tour-horizon">
+              <div className="tour-horizon-level">
+                <HorizonDrawing id={`tour-${kind}`} className="absolute start-1/2 top-0 h-[168vw] w-[168vw] -translate-x-1/2 overflow-visible rtl:translate-x-1/2" />
+              </div>
+            </div>
+          </>
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element -- the intro's own cross, as it is in the document */}
         <img src={crossSrc} alt="" decoding="sync" className="tour-cross" />
       </div>
@@ -86,10 +100,14 @@ function Night({
  * The title page: the release writes itself in under the cross. Purify, the
  * release's number large, its line, three of what it brings as quiet rows
  * with a short rule between them (never pills), See what's new and Skip.
+ * With a greeting (2.0's "welcome" look): Purify and the number small, the
+ * greeting large where the number stood (his 2026-11-30 "I don't like the
+ * number"), then the line, on plain dark.
  */
 export function TourTitlePage({
   brand,
   version,
+  greeting,
   line,
   highlights,
   words,
@@ -103,6 +121,8 @@ export function TourTitlePage({
 }: {
   brand: string;
   version: string;
+  /** "Welcome back, Maria", or "Welcome back": the headline, on plain dark. */
+  greeting?: string;
   line: string;
   highlights: readonly string[];
   words: Pick<TourWords, "see" | "skip">;
@@ -115,17 +135,33 @@ export function TourTitlePage({
   onSkip: () => void;
 }) {
   return (
-    <Night entrance={entrance} crossSrc={crossSrc} leaving={leaving} kind="title">
+    <Night entrance={entrance} crossSrc={crossSrc} leaving={leaving} kind="title" plain={Boolean(greeting)}>
       <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="tour-night-words" data-tour-offer="">
-        <p className="tour-brand" style={{ "--at": 0 } as CSSProperties}>
-          {brand}
-        </p>
-        <p className="tour-version" style={{ "--at": 1 } as CSSProperties}>
-          {version}
-        </p>
-        <h2 id={titleId} className="tour-release" style={{ "--at": 2 } as CSSProperties}>
-          {line}
-        </h2>
+        {greeting ? (
+          <>
+            <p className="tour-brand" style={{ "--at": 0 } as CSSProperties}>
+              {brand} {version}
+            </p>
+            <h2 id={titleId} className="tour-greeting" style={{ "--at": 1 } as CSSProperties}>
+              {greeting}
+            </h2>
+            <p className="tour-release" style={{ "--at": 2 } as CSSProperties}>
+              {line}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="tour-brand" style={{ "--at": 0 } as CSSProperties}>
+              {brand}
+            </p>
+            <p className="tour-version" style={{ "--at": 1 } as CSSProperties}>
+              {version}
+            </p>
+            <h2 id={titleId} className="tour-release" style={{ "--at": 2 } as CSSProperties}>
+              {line}
+            </h2>
+          </>
+        )}
         {highlights.length > 0 ? (
           <ul className="tour-highlights">
             {highlights.map((h, i) => (
@@ -265,6 +301,7 @@ export function TourClose({
   titleId,
   crossSrc,
   leaving = false,
+  plain = false,
   doneRef,
   onDone,
 }: {
@@ -276,12 +313,14 @@ export function TourClose({
   titleId: string;
   crossSrc: string;
   leaving?: boolean;
+  /** Plain dark, as the title page of a "welcome" tour. */
+  plain?: boolean;
   doneRef?: Ref<HTMLButtonElement>;
   onDone: () => void;
 }) {
   const [before, after] = splitBell(line);
   return (
-    <Night entrance="own" crossSrc={crossSrc} leaving={leaving} kind="close">
+    <Night entrance="own" crossSrc={crossSrc} leaving={leaving} kind="close" plain={plain}>
       <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="tour-night-words">
         <h2 id={titleId} className="tour-close-title" style={{ "--at": 0 } as CSSProperties}>
           {title}
