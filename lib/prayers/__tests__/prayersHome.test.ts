@@ -53,7 +53,9 @@ const CSS = "app/globals.css";
 describe("the head of Prayers", () => {
   it("is the section's own Pantocrator with the verse on it, the rule at its foot", () => {
     const page = code(PAGE);
-    expect(page).toMatch(/hero=\{\s*<PrayersHero>\s*<RuleToday hourPart=\{hourPart\} \/>\s*<\/PrayersHero>\s*\}/);
+    // The rule at its foot, and under the rule the names the reader carries (2.0, each thing once:
+    // Your rule's tile said them; his yes to the drawing, 2026-12-05).
+    expect(page).toMatch(/hero=\{\s*<PrayersHero>\s*<RuleToday hourPart=\{hourPart\} \/>[\s\S]*?href="\/prayers\/personal"[\s\S]*?<NamesYouCarry none=\{<T k="prayers\.mine\.youHint" \/>\} \/>[\s\S]*?<\/PrayersHero>\s*\}/);
     const hero = code(HERO);
     expect(hero).toContain('sectionMedia("prayers")');
     expect(sectionMedia("prayers")?.src).toBe("/sections/prayers.v4.jpg");
@@ -147,32 +149,25 @@ describe("your rule today", () => {
 });
 
 describe("the rest of the page", () => {
-  it("draws All prayers as small pieces, not a row of pills, with a tick as each passes (build 89 note 10)", () => {
-    // His words on build 89: "I'm kind of getting sick of the like floating
-    // pills". Each way in is a piece: its own picture, its name, and its length
-    // or its one line, in a row that gives a small click in the hand as each
-    // piece passes its middle (lib/ui/scrollTicks.ts, in the apps only).
-    const pieces = code("components/prayers/PrayerPieces.tsx");
-    expect(pieces).toMatch(/<ScrollRail[^>]*\bticks\b/);
-    expect(pieces).toContain("data-prayer-piece={p.href}");
-    expect(pieces).toContain("<ArrivingImage");
-    expect(pieces).toContain("{p.name}");
-    expect(pieces).toContain("{p.line ?");
-    expect(pieces).not.toContain("PILL");
-    expect(code("components/ui/ScrollRail.tsx")).toContain("useScrollTicks(track, { enabled: ticks })");
+  it("has no All prayers row: its five stand on the tiles and in the book (2.0, each thing once)", () => {
+    // Build 89 note 10 made its pills small pieces. His rule of 2026-11-22 and his yes to the drawing
+    // (2026-12-05, docs/plans/v2.0/prayers-phone/) took the row away, as on the computer.
     const page = code(PAGE);
-    expect(page).toContain("<PrayerPieces hourNow={hourNow} />");
-    // The pill row is gone from All prayers.
-    const all = page.slice(page.indexOf('aria-labelledby="prayers-all"'), page.indexOf("</section>", page.indexOf('aria-labelledby="prayers-all"')));
-    expect(all).not.toContain("PILL");
+    expect(page).not.toContain('aria-labelledby="prayers-all"');
+    expect(page).not.toContain("prayers.allPrayers");
+    expect(page).not.toContain("PrayerPieces");
+    expect(fs.existsSync(path.join(process.cwd(), "components/prayers/PrayerPieces.tsx"))).toBe(false);
+    // A rail of pieces elsewhere still gives its small click as each passes (lib/ui/scrollTicks.ts).
+    expect(code("components/ui/ScrollRail.tsx")).toContain("useScrollTicks(track, { enabled: ticks })");
   });
 
   it("keeps every door the 1.7 page had", () => {
     // Today's prayer went from a tile to a row of the daily rule (note 72),
-    // which the book's own file holds.
-    // All prayers' pieces (1.9, build 89 note 10) are their own file.
-    // The chants door (build 98 note 3) is its own file too.
-    const page = [code(PAGE), code(BOOK), code("lib/prayers/book.ts"), code("components/prayers/PrayerPieces.tsx"), code("components/chants/ChantsDoor.tsx")].join("\n");
+    // which the book's own file holds. The chants door (build 98 note 3) is
+    // its own file. All prayers' pieces left in 2.0: each of their five
+    // stands on a tile or in the book (Morning and Evening prayers in its
+    // chapter I, their addresses in the rules' own list).
+    const page = [code(PAGE), code(BOOK), code("lib/prayers/book.ts"), code("lib/prayers/rules.ts"), code("components/chants/ChantsDoor.tsx")].join("\n");
     for (const href of [
       "/prayers/morning",
       "/prayers/evening",
@@ -186,16 +181,16 @@ describe("the rest of the page", () => {
     ]) {
       expect(page, href).toContain(`"${href}"`);
     }
-    for (const part of ['<PrayNow variant="mobile" />', "<PrayerBookContents hourNow={hourNow} />", "<ChantsDoor"]) {
+    for (const part of ['<PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />', "<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />", "<ChantsDoor"]) {
       expect(code(PAGE), part).toContain(part);
     }
   });
 
-  it("names its sections as the design names All prayers, with no small labels", () => {
+  it("names its sections with headings of their own, with no small labels", () => {
     const page = code(PAGE);
-    expect(page).toContain('<T k="prayers.allPrayers" />');
+    for (const k of ["today.prayNow.eyebrow", "prayers.heart.eyebrow", "ui.practices", "prayers.bookTitle"]) expect(page, k).toContain(`<T k="${k}" />`);
     expect(page).not.toContain("<Eyebrow");
-    expect(page.match(/<h2 /g)?.length).toBeGreaterThanOrEqual(5);
+    expect(page.match(/<h2 /g)?.length).toBeGreaterThanOrEqual(4);
   });
 
   it("draws nothing new with the banned lamp", () => {
@@ -224,20 +219,24 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
   const page = code(PAGE);
   const practices = page.slice(page.indexOf("data-practices"), page.indexOf('aria-labelledby="prayers-book"'));
 
-  it("is four tiles in their icons, two across, Today's tile gone and Personal named Your rule", () => {
-    expect(practices.match(/<PictureTile\b/g)).toHaveLength(4);
+  it("is three tiles in their icons, the Hours two rows tall, Today's tile and Your rule's gone", () => {
+    expect(practices.match(/<PictureTile\b/g)).toHaveLength(3);
     expect(page).not.toMatch(/<SoftTile\b/);
-    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/akathists", "/prayers/learning", "/prayers/personal"]);
-    for (const k of ["ui.theHours", "prayers.akathists", "ui.hymnsOfPraise", "ui.learnToPray", "ui.aBeginnersPath", "prayers.mine.title", "prayers.mine.youHint"]) {
+    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/akathists", "/prayers/learning"]);
+    for (const k of ["ui.theHours", "prayers.akathists", "ui.hymnsOfPraise", "ui.learnToPray", "ui.aBeginnersPath"]) {
       expect(practices, k).toContain(`<T k="${k}" />`);
     }
+    // Your rule's tile left in 2.0 (each thing once): the rule stands at the head, its names line under it.
+    expect(practices).not.toContain("prayers.mine.title");
     // Today's tile, and Personal's old name and line, are gone from the phone.
     for (const gone of ['"/prayers/today"', "prayers.tabs.personal", "ui.yourOwnRule", "prayers.openToday"]) expect(page, gone).not.toContain(gone);
-    // Two across, as Discover's tiles were; four across on a tablet in the apps.
-    expect(practices).toContain('<SoftTileGrid className="mt-3 md:grid-cols-4">');
+    // Two across, as Discover's tiles were, the Hours two rows tall: no hole beside a third tile, the one tile
+    // that changes with the clock first. Three across on a tablet in the apps, each one row.
+    expect(practices).toContain('<SoftTileGrid className="mt-3 md:grid-cols-3">');
+    expect(practices).toMatch(/href="\/prayers\/hours"[\s\S]*?className="row-span-2 md:row-span-1"\s*\/>/);
     expect(code(TILES)).toContain('className={`grid grid-cols-2 gap-3 ${className}`}');
     // Under the section's own heading, each tile's name is a level below it.
-    expect(practices.match(/heading="h3"/g)).toHaveLength(4);
+    expect(practices.match(/heading="h3"/g)).toHaveLength(3);
   });
 
   it("wears the icon the app pairs with each, the Hours the icon of the Hour the clock is in, once the page knows it", () => {
@@ -266,36 +265,27 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
   // then the tile wore Christ Pantocrator at every hour, the page opened on the
   // Anastasis in the morning, and nothing travelled: a picture travels only
   // where the page shows the same picture (lib/ui/routeMotion.ts).
-  it("gives Your rule's tile the icon of the half its page will open on, chosen by the page's own rule", () => {
-    // One rule for both: the tile and the page read openingPart.
-    expect(page).toContain("const rulePart = hour === null ? null : openingPart(myRule, hourPart);");
+  it("leaves Your rule to the head: no tile on Prayers wears the rule's picture (2.0)", () => {
+    expect(practices).not.toContain("/prayers/personal");
+    expect(page).not.toContain("ruleTileArt");
+    expect(page).not.toContain("openingPart");
+    // The rule's own page still opens on the half its rule chooses.
     expect(code("components/prayers/mine/MyRuleBuilder.tsx")).toContain("setPart(openingPart(kept, hour, partInAddress(window.location.hash)));");
-    // The device's knowledge: no icon until the page wakes, as the Hours' tile, and never one that is then swapped.
-    expect(page).toContain("const ruleArt = rulePart ? ruleTileArt(rulePart) : null;");
-    expect(practices).toContain("picture={ruleArt?.src ?? null}");
-    expect(practices).toContain("crop={ruleArt ? tileCrop(ruleArt.slug) : undefined}");
-    expect(page).not.toContain('serviceArt("mine")');
-    // The tile's icon is the icon at that half's head, in the head's wide cut there.
+    // The icon of each half is the icon at its head, in the head's wide cut there.
     for (const part of ["morning", "evening"] as const) {
       const tile = ruleTileArt(part);
       expect(tile.src.startsWith("/icons/prayer/"), part).toBe(true);
       expect(WIDE_CUTS[tile.slug]?.src, part).toBe(ruleHeadArt(part).src);
-      expect(cropTables().tile[tile.slug], `${part}'s tile cut`).toBeDefined();
     }
-    expect(ruleTileArt("morning").slug).toBe("anastasis");
-    expect(ruleTileArt("evening").slug).toBe("christ-pantocrator");
-    // In the evening half the tile is as his sheet drew it.
-    expect(tileCrop(ruleTileArt("evening").slug)).toEqual({ zoom: 1.04, focus: "50% 21%" });
   });
 
-  it("and the tile's picture and the head's wear one name, so the one travels into the other and back", () => {
-    expect(practices).toContain("carry={rulePart ? ruleCarry(rulePart) : undefined}");
+  it("and the head of the rule's page keeps one name for a picture that comes into it", () => {
     expect(code(TILES)).toContain("<span data-carry={carry ?? picture}");
     const head = code("components/prayers/mine/RuleHead.tsx");
     // One box takes the name, the head's whole picture with its shade, as the half shown: two things under one name
     // stop the whole page switch.
     expect(head).toContain("data-carry-into={takes ? ruleCarry(takes) : undefined}");
-    // From the page's first drawing, when the page switch looks: the half the tile wore, until the part is known.
+    // From the page's first drawing, when the page switch looks: the half the page opens on, until the part is known.
     expect(code("components/prayers/mine/MyRuleBuilder.tsx")).toContain("takes={part ?? taking}");
     expect(head.match(/data-carry-into/g)).toHaveLength(1);
     // The head's words stand on the picture, and a picture in flight is drawn over the page: they are pictured

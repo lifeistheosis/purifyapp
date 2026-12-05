@@ -894,9 +894,6 @@ describe("a picture that leads to its own page", () => {
     // Out of a card.
     // Under the picture's own address, or a name the tile is given (Your rule's, below).
     has("components/mobile/SoftTiles.tsx", "data-carry={carry ?? picture}");
-    // All prayers' pieces wear the icons Practices' tiles do, and go where
-    // they go (build 89 note 10 made them pictures, the same night).
-    has("components/prayers/PrayerPieces.tsx", "data-carry={p.art?.src}");
     // A starter's tile on the Florilegium, into the head of its own page (notes 6 and 12).
     has("components/florilegium/FlorilegiaHub.tsx", "<span data-carry={picture.src}");
     has("components/florilegium/StarterPage.tsx", "data-carry-into={picture.src}");
@@ -909,9 +906,9 @@ describe("a picture that leads to its own page", () => {
     // the words until the change was over. Your rule's head was the same,
     // until its tile wore the half the page opens on (the arbiter's call of
     // 2026-11-11, P1): the head's picture, as the half shown, takes the tile's, by
-    // the half's own name (lib/prayers/serviceArt.ts, ruleCarry).
+    // the half's own name (lib/prayers/serviceArt.ts, ruleCarry). The tile left Prayers in 2.0 (each
+    // thing once: the rule stands at the head); the head keeps its name for a picture that comes in.
     has("components/prayers/mine/RuleHead.tsx", "data-carry-into={takes ? ruleCarry(takes) : undefined}");
-    has("components/mobile/PrayersMobile.tsx", "carry={rulePart ? ruleCarry(rulePart) : undefined}");
     // A saint whose page opens on a wide picture shows his own icon in the box until that picture has come: the
     // card's icon lands on that icon (P2, the arbiter's call of 2026-11-11: "where the saint's page shows his icon
     // anywhere, the card's icon flies to it"), never on the wide picture. So two takers in the file, one a page.

@@ -25,9 +25,11 @@ describe("the account's list on a computer", () => {
 
 describe("the names a reader carries, on Prayers", () => {
   it("are said on Prayers' own door to Your rule, on a phone and on a computer", () => {
-    expect(code("components/mobile/PrayersMobile.tsx")).toContain('sub={<NamesYouCarry none={<T k="prayers.mine.youHint" />} />}');
-    // On a computer, under the rule itself, where the tile's door stood (2.0, each thing once).
-    expect(code("components/prayers/PrayersDesktop.tsx")).toMatch(/href="\/prayers\/personal"[^>]*>\s*<NamesYouCarry none=\{<T k="prayers\.mine\.youHint" \/>\} \/>/);
+    // Under the rule itself, where Your rule's tile said them (2.0, each thing once): on a computer first,
+    // on a phone at his yes to its drawing (2026-12-05, docs/plans/v2.0/prayers-phone/).
+    for (const f of ["components/prayers/PrayersDesktop.tsx", "components/mobile/PrayersMobile.tsx"]) {
+      expect(code(f), f).toMatch(/href="\/prayers\/personal"[^>]*>\s*<NamesYouCarry none=\{<T k="prayers\.mine\.youHint" \/>\} \/>/);
+    }
     const island = code("components/prayers/NamesYouCarry.tsx");
     expect(island).toContain('readIntentions("living").length + readIntentions("departed").length');
     expect(island).toContain('tn("prayers.intentionCount", names)');

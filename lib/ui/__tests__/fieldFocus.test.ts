@@ -150,11 +150,16 @@ describe("a tapped field", () => {
       }
     }
     expect(loose).toEqual([]);
-    // The links' platform pill, where he saw it.
+    // The links' platform, where he saw it. From build 103 note 4 (his yes to the
+    // drawing, 2026-12-05) it is a button that opens the house's sheet: one box,
+    // with no field inside it to draw a second edge.
     const editor = read("components/community/profile/ProfileEditor.tsx");
-    const networks = editor.indexOf("{SOCIAL_NETWORKS.map(");
-    const pill = editor.slice(editor.lastIndexOf("<label", networks), networks);
-    expect(pill).toMatch(/<label className="[^"]*\bborder border-paper\/15[^"]*focus-within:border-paper\/40"/);
+    expect(editor).not.toMatch(/<select\b/);
+    const choosers = read("components/community/profile/ProfileChoosers.tsx");
+    const platform = choosers.slice(choosers.indexOf("export function PlatformChooser"));
+    const pill = platform.slice(platform.indexOf("<button"), platform.indexOf("</button>"));
+    expect(pill).toMatch(/className="[^"]*\bborder border-paper\/15\b/);
+    expect(fields(pill)).toEqual([]);
   });
 
   it("draws no ring of its own, and nothing gold or red, anywhere a reader types", () => {

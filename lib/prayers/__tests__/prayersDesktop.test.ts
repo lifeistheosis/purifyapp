@@ -52,17 +52,18 @@ describe("the computer's Prayers", () => {
     for (const key of ["hours", "akathists", "jesus-prayer"]) expect(keys, key).toContain(key);
   });
 
-  it("is held to it by the book and Pray now themselves, on the phone as before", () => {
+  it("is held to it by the book and Pray now themselves, and the phone leaves out the same", () => {
     const book = code("components/prayers/PrayerBookContents.tsx");
     expect(book).toContain('!leaveOut.includes(line.kind === "prayer" ? line.rule.id : line.kind)');
     expect(book).toContain("prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }))");
     const now = code("components/prayers/PrayNow.tsx");
     expect(now).toContain("exclude: new Set([...cards.map((c) => c.id), ...leaveOut]),");
     expect(now).toContain("const last = recents.find((r) => !leaveOut.includes(r.id));");
-    // The phone's page leaves nothing out yet: its own cut waits for his word.
+    // The phone's page makes the same cut, at his yes to its drawing (2026-12-05, docs/plans/v2.0/prayers-phone/).
     const phone = code("components/mobile/PrayersMobile.tsx");
-    expect(phone).toContain("<PrayerBookContents hourNow={hourNow} />");
-    expect(phone).toContain('<PrayNow variant="mobile" />');
+    expect(phone).toContain('const ABOVE_THE_BOOK = ["hours", "akathists", "jesus-prayer"] as const;');
+    expect(phone).toContain("<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />");
+    expect(phone).toContain('<PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />');
   });
 
   it("keeps its search field beside the book, as a computer's bar has no magnifier", () => {

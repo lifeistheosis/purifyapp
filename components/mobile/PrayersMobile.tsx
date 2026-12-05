@@ -4,9 +4,7 @@ import Link from "next/link";
 import { currentHourSlug } from "@/lib/prayers/hourNow";
 import { tileCrop } from "@/lib/prayers/iconCrops";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
-import { openingPart } from "@/lib/prayers/myRule";
-import { ruleCarry, ruleTileArt, serviceArt } from "@/lib/prayers/serviceArt";
-import { useMyRule } from "@/lib/prayers/useMyRule";
+import { serviceArt } from "@/lib/prayers/serviceArt";
 import { useMounted } from "@/lib/useMounted";
 import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
@@ -16,20 +14,22 @@ import { ChantsDoor } from "@/components/chants/ChantsDoor";
 import type { ShelfCover } from "@/lib/chants/shelf";
 import { PrayNow } from "@/components/prayers/PrayNow";
 import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
-import { PrayerPieces } from "@/components/prayers/PrayerPieces";
 import { RuleToday } from "@/components/prayers/RuleToday";
 import { CARD, CARD_BG, PILL } from "@/components/ui/Graphite";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { T } from "@/components/i18n/T";
 import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 
-/** The quick ways in, the same five the desktop hero carries. */
 /** A section's name, as the design sets "All prayers": Lora, no label over it. */
 const H2 = "text-lede leading-tight tracking-[-0.005em] text-paper";
 
 /** The icons Practices wear, the ones the app pairs with each (lib/prayers/serviceArt.ts). */
 const AKATHISTS = serviceArt("akathist-theotokos");
 const LEARNING = serviceArt("learning");
+
+/** What stands above the book, so the book leaves it out: as on the computer (PrayersDesktop.tsx). */
+const ABOVE_THE_BOOK = ["hours", "akathists", "jesus-prayer"] as const;
 
 /**
  * Prayers on a phone. Redrawn for 1.8 as the owner's merged pick of round 4
@@ -41,13 +41,14 @@ const LEARNING = serviceArt("learning");
  *                 under the bar, with "Pray without ceasing." on it, both
  *                 fading in (PrayersHero)
  *   your rule     the reader's own rule for today as a checklist, what is
- *                 done and what is next, or the way to make one (RuleToday)
- *   All prayers   the quick ways in, one row that scrolls sideways
+ *                 done and what is next, or the way to make one (RuleToday),
+ *                 and under it the names the reader carries
  *   Pray now      the prayer to continue, then what fits the hour, the
- *                 season and the fast
+ *                 season and the fast (the Jesus Prayer stands in the heart)
  *   the heart     the Jesus Prayer, then the chants door, its covers on a shelf
- *   Practices     four tiles in their icons, two across, the Hours lit
- *   the book      one prayer book, its chapters opening one at a time
+ *   Practices     three tiles in their icons, the Hours two rows tall, lit
+ *   the book      one prayer book, its chapters opening one at a time,
+ *                 without what stands above it
  *
  * Practices and the book are the owner's pick of r3-26 for this part (note
  * 72, 2026-10-31): "A, the icon tiles. C, one prayer book." (Homebase/
@@ -63,6 +64,13 @@ const LEARNING = serviceArt("learning");
  * line), the date over it, the small label over the verse, the hour's line
  * under it, and the small labels that were the sections' names (each is a
  * Lora heading now).
+ *
+ * 2.0, each thing once (his rule of 2026-11-22; his yes to the drawing,
+ * 2026-12-05, docs/plans/v2.0/prayers-phone/): the computer's cut on the
+ * phone. The All prayers row left (its five stand on the tiles and in the
+ * book), Your rule's tile left (the rule stands at the head, and its names
+ * line under it), Pray now leaves the Jesus Prayer to the heart, and the
+ * book leaves out the Hours, the Akathists and the Jesus Prayer.
  */
 export function PrayersMobile({ chantCovers }: { /** The covers on the chants door, read by the page on the server (lib/chants/shelf.ts). */ chantCovers: readonly ShelfCover[] }) {
   // The reader's own hour, resolved on the device: a server render bakes the
@@ -73,12 +81,6 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
   const hourPart = hour === null ? "morning" : ruleIdForHour(hour);
   const hourNow = hour === null ? null : currentHourSlug(hour);
   const hourArt = hourNow ? serviceArt(hourNow) : null;
-  // Your rule's tile wears the half its page will open on, chosen by the page's own rule (lib/prayers/myRule.ts,
-  // openingPart), so the tile's picture is the one at the page's head and travels into it (1.9). The rule and the hour
-  // are the device's: until the page wakes the tile wears no icon yet, as the Hours' does not.
-  const myRule = useMyRule();
-  const rulePart = hour === null ? null : openingPart(myRule, hourPart);
-  const ruleArt = rulePart ? ruleTileArt(rulePart) : null;
 
   return (
     <MobileShell
@@ -86,29 +88,24 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
       hero={
         <PrayersHero>
           <RuleToday hourPart={hourPart} />
+          {/* The names the reader carries, under the rule, as on the computer (2.0): Your rule's tile said them. */}
+          <Link
+            href="/prayers/personal"
+            className="mx-5 mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-detail text-paper/70 transition-colors hover:text-paper"
+          >
+            <NamesYouCarry none={<T k="prayers.mine.youHint" />} />
+            <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
+          </Link>
         </PrayersHero>
       }
     >
-      {/* All prayers: the quick ways in, one row scrolled sideways and
-          bleeding to the screen's edges, each a small piece with its icon
-          (components/prayers/PrayerPieces.tsx), in a ScrollRail like the
-          shop's rows, so the end that has more to show fades into the page. */}
-      <section aria-labelledby="prayers-all">
-        <h2 id="prayers-all" className={H2}>
-          <T k="prayers.allPrayers" />
-        </h2>
-        <nav aria-labelledby="prayers-all" className="-mx-5 mt-3">
-          {/* Small pieces, not pills (1.9, build 89 note 10). */}
-          <PrayerPieces hourNow={hourNow} />
-        </nav>
-      </section>
-
-      <section className="mt-10">
+      {/* Pray now, the first under the head: the one list of what to pray this minute. */}
+      <section>
         <h2 className={H2}>
           <T k="today.prayNow.eyebrow" />
         </h2>
         <div className="mt-3">
-          <PrayNow variant="mobile" />
+          <PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />
         </div>
       </section>
 
@@ -145,17 +142,19 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
         </div>
       </section>
 
-      {/* Practices: the four with a screen of their own, each in the icon
+      {/* Practices: the three with a screen of their own, each in the icon
           the app pairs with it (lib/prayers/serviceArt.ts), two across as
           Discover's tiles were (r3-26 A). The Hours wear the icon of the
-          Hour the clock is in, lit and named once the page knows the hour.
-          On a tablet in the apps, four across, each the size it is on a
-          phone, so no icon is drawn past its own pixels. */}
+          Hour the clock is in, lit and named once the page knows the hour,
+          and stand two rows tall (2.0): the one tile that changes with the
+          clock leads, and an icon painted taller than wide shows nearly
+          whole. On a tablet in the apps, three across, each the size it is
+          on a phone, so no icon is drawn past its own pixels. */}
       <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
         <h2 id="prayers-practices" className={H2}>
           <T k="ui.practices" />
         </h2>
-        <SoftTileGrid className="mt-3 md:grid-cols-4">
+        <SoftTileGrid className="mt-3 md:grid-cols-3">
           <PictureTile
             href="/prayers/hours"
             heading="h3"
@@ -173,6 +172,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
             picture={hourArt?.src ?? null}
             crop={hourArt ? tileCrop(hourArt.slug) : undefined}
             lit={hourNow !== null}
+            className="row-span-2 md:row-span-1"
           />
           <PictureTile
             href="/prayers/akathists"
@@ -190,29 +190,18 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
             picture={LEARNING.src}
             crop={tileCrop(LEARNING.slug)}
           />
-          {/* Personal is Your rule, its name on the You tab and on its own
-              page, with the You tab's line. */}
-          <PictureTile
-            href="/prayers/personal"
-            heading="h3"
-            label={<T k="prayers.mine.title" />}
-            sub={<NamesYouCarry none={<T k="prayers.mine.youHint" />} />}
-            picture={ruleArt?.src ?? null}
-            crop={ruleArt ? tileCrop(ruleArt.slug) : undefined}
-            carry={rulePart ? ruleCarry(rulePart) : undefined}
-          />
         </SoftTileGrid>
       </section>
 
       {/* The prayer book: one book, its chapters I to IV opening one at a
-          time (r3-26 C). No field of its own: the bar's magnifier opens the
-          one search on Prayers. */}
+          time (r3-26 C), without what stands above it (2.0). No field of its
+          own: the bar's magnifier opens the one search on Prayers. */}
       <section aria-labelledby="prayers-book" className="mt-10">
         <h2 id="prayers-book" className={H2}>
           <T k="prayers.bookTitle" />
         </h2>
         <div className="mt-3">
-          <PrayerBookContents hourNow={hourNow} />
+          <PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />
         </div>
       </section>
     </MobileShell>

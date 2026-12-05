@@ -14,7 +14,7 @@ import { ImageCropSheet, type CropShape } from "@/components/profile/ImageCropSh
 import { PatronChooser } from "@/components/profile/PatronChooser";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
-import { SearchSelect, type SearchSelectOption } from "@/components/ui/SearchSelect";
+import { BookChooser, PlatformChooser } from "@/components/community/profile/ProfileChoosers";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
 import { BOOKS, getBook } from "@/lib/bible/books";
@@ -250,10 +250,6 @@ export function ProfileEditor() {
 
   // The patron saint's chooser, as Settings and You draw it (build 95 note 17).
   const patronRows = useMemo(() => patronList(patrons), [patrons]);
-  const bookOptions = useMemo<SearchSelectOption[]>(
-    () => [{ value: "__none__", label: t("profile.verseNone") }, ...BOOKS.map((b) => ({ value: b.slug, label: b.name }))],
-    [t],
-  );
 
   if (state !== "ready" || !profile || !draft || !saved) {
     return (
@@ -626,14 +622,9 @@ export function ProfileEditor() {
             </Field>
             <Field label={t("profile.favoriteVerse")}>
               <div className="grid grid-cols-[minmax(0,1fr)_76px_76px] gap-2">
-                <SearchSelect
-                  value={draft.verseBook || "__none__"}
-                  onChange={(v) => set({ verseBook: v === "__none__" ? "" : v, ...(v === "__none__" ? { verseChapter: "", verseVerse: "" } : {}) })}
-                  options={bookOptions}
-                  placeholder={t("profile.verseBook")}
-                  ariaLabel={t("profile.verseBook")}
-                  searchPlaceholder={t("profile.verseSearch")}
-                  emptyLabel={t("profile.verseNoMatch")}
+                <BookChooser
+                  value={draft.verseBook}
+                  onChoose={(v) => set({ verseBook: v, ...(v ? {} : { verseChapter: "", verseVerse: "" }) })}
                 />
                 <input dir="auto"
                   inputMode="numeric"
@@ -664,23 +655,10 @@ export function ProfileEditor() {
                       (focus:border-paper/40), and the chooser inside it draws
                       nothing of its own: it drew a thin box inside the pill
                       after a choice (build 103 note 2). */}
-                  <label className="relative inline-flex h-11 items-center gap-1.5 rounded-lg border border-paper/15 bg-night pl-3 pr-2 text-paper/80 focus-within:border-paper/40">
-                    <SocialLinkIcon kind={l.k} size={15} />
-                    <span className="sr-only">{t("profile.linkNetwork")}</span>
-                    <select
-                      value={l.k}
-                      onChange={(e) =>
-                        set({ links: draft.links.map((x, j) => (j === i ? { ...x, k: e.target.value as SocialNetwork } : x)) })
-                      }
-                      className="appearance-none bg-transparent pr-1 font-sans text-detail text-paper focus:outline-none"
-                    >
-                      {SOCIAL_NETWORKS.map((n) => (
-                        <option key={n} value={n} className="bg-night text-paper">
-                          {n === "website" ? t("profile.linkWebsite") : networkName(n)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <PlatformChooser
+                    value={l.k}
+                    onChoose={(k) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, k } : x)) })}
+                  />
                   <input dir="auto"
                     value={l.v}
                     onChange={(e) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)) })}
@@ -1055,14 +1033,20 @@ export function ProfileEditor() {
         </div>
       </div>
 
-      {/* The save bar. It floats above the tab bar while there is something
-          to save, and says so, the way Discord's does. */}
+      {/* The save bar, while there is something to save, and it says so. It
+          stands on the tab bar, the whole width, solid as the tab bar is, the
+          shop's buy bar's form (components/shop/BuyBar.tsx); it floated over
+          the page as a box with a shadow (build 103 note 4: "it shouldn't
+          have floating unoptimized boxes or buttons"). It steps away with the
+          other bars at the foot while a field has the keyboard (data-foot-bar). */}
       {dirty || message ? (
         <div
           role="region"
           aria-label={t("profile.saveBar")}
-          className="fixed inset-x-4 z-40 mx-auto flex max-w-[640px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper/15 bg-night-soft px-4 py-3 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)] bottom-[calc(var(--tab-bar-h)+var(--now-playing-h)+env(safe-area-inset-bottom,0px)+12px)] md:bottom-6"
+          data-foot-bar
+          className="fixed inset-x-0 z-40 border-t border-paper/10 bg-night px-5 py-2 bottom-[calc(var(--tab-bar-h)+var(--now-playing-h)+env(safe-area-inset-bottom,0px))] md:bottom-0"
         >
+          <div className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-3">
           <p
             role="status"
             className={cn(
@@ -1100,6 +1084,7 @@ export function ProfileEditor() {
                 {saving ? t("profile.saving") : t("common.save")}
               </button>
             ) : null}
+          </div>
           </div>
         </div>
       ) : null}
