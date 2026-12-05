@@ -1,0 +1,55 @@
+{
+  "slug": "eunomianism",
+  "name": "Eunomianism",
+  "alsoCalled": [
+    "The Anomoeans",
+    "Radical Arianism"
+  ],
+  "era": "4th century",
+  "heresiarch": "Eunomius, bishop of Cyzicus, with Aetius",
+  "shortBio": "That the Son is unlike the Father in essence: the sharpest form of the Arian error.",
+  "definition": "Eunomius, with his teacher Aetius, carried the teaching of Arius to its end: the Son is not only a creature but unlike the Father in his very essence, for to be unbegotten is the essence of God and the Son is begotten. From the Greek for unlike his party were called Anomoeans. They also changed the rite of baptism, baptizing with a single immersion.",
+  "response": "The Church confesses the Son of one essence with the Father, begotten of him before all ages and therefore true God from true God. The Fathers of 382 wrote that the blasphemy of the Eunomians, dividing the one Godhead into natures of different substance, is nullified by the faith of Nicaea. The Second Ecumenical Council received Eunomians only by baptism, their single immersion not being the baptism of the Church.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedTopic": "the-holy-trinity",
+  "relatedHeresies": [
+    "arianism",
+    "macedonianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "cyril-of-alexandria",
+      "workSlug": "commentary-on-john",
+      "sectionN": 17,
+      "stance": "refutes",
+      "gloss": "On John 1:1: the misconceit of Eunomius' party, answered from the Gospel."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 110,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 2,
+      "label": "Canon I of Constantinople",
+      "words": "And every heresy shall be anathematized, particularly that of the Eunomians or [Anomoeans, the Arians or] Eudoxians"
+    },
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-synodical-letter",
+      "section": 5,
+      "label": "The Synodical Letter of 382",
+      "words": "thus the blasphemy of the Eunomians, of the Arians, and of the Pneumatomachi is nullified, which divides the substance, the nature, and the godhead"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

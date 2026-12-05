@@ -1,0 +1,44 @@
+{
+  "slug": "hydroparastatae",
+  "name": "The Hydroparastatae",
+  "alsoCalled": [
+    "Those who offered water"
+  ],
+  "era": "3rd century",
+  "heresiarch": "Ascetic sects of the early centuries",
+  "shortBio": "Water alone in the cup of the Eucharist, in place of wine: Canon XXXII of the Council in Trullo.",
+  "definition": "The Hydroparastatae, whose name means those who offer water, used water alone in the cup of the Eucharist and refused the wine, out of a rule of abstinence that held wine unclean. St Cyprian of Carthage wrote against the same practice in the third century, in his letter to Caecilius on the cup of the Lord (Letter 62 in the Ante-Nicene Fathers), where he holds that the cup must be offered as the Lord offered it, mingled with water and wine.",
+  "response": "The Church offers in the Divine Liturgy what the Lord gave at the Supper, bread and the fruit of the vine, and mingles water with the wine, showing forth the blood and water that flowed from the side of Christ. The Council in Trullo, in its thirty-second canon, calls the Hydroparastatae an ancient and wicked heresy, sets the teaching of St John Chrysostom against them, and commands that water be mixed with wine at the holy sacrifice.",
+  "condemnedBy": [],
+  "relatedTopic": "the-eucharist",
+  "relatedHeresies": [
+    "manichaeism",
+    "eustathianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-canons-of-trullo",
+      "section": 33,
+      "label": "Canon XXXII of the Council in Trullo",
+      "words": "For since there was an ancient and wicked heresy of the Hydroparastatæ (i.e., of those who offered water), who instead of wine used water in their sacrifice, this divine, confuting the detestable teaching of such a heresy, and showing that it is directly opposed to Apostolic tradition, asserted that which has just been quoted."
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "href": "/councils/third-constantinople/the-canons-of-trullo"
+    }
+  ],
+  "subject": "mysteries",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

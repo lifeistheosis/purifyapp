@@ -1,0 +1,55 @@
+{
+  "slug": "eustathianism",
+  "name": "Eustathianism",
+  "alsoCalled": [
+    "The followers of Eustathius"
+  ],
+  "era": "4th century",
+  "heresiarch": "Eustathius and his partisans, in Asia Minor",
+  "shortBio": "Marriage despised, meat forbidden and the married clergy shunned: the Synod of Gangra.",
+  "definition": "The bishops gathered at Gangra in the fourth century wrote to the Church in Armenia of the partisans of one Eustathius, who taught that no one living in marriage had any hope toward God. Married women left their husbands and husbands their wives; the followers of Eustathius abhorred the eating of flesh, refused prayers and the Oblation in the houses of married people, shunned married presbyters, despised the services in honour of the martyrs, and held that the rich who did not give up all their wealth had no hope from God. Each made a rule of his own, apart from the canon of the Church.",
+  "response": "The Church honours virginity and the monastic life as a calling freely taken for the love of Christ, and she honours marriage as blessed by God, holy and undefiled. Fasting is kept for the healing of the soul and not because any food is unclean. The Synod of Gangra set out twenty canons, each with its anathema, against those who condemn marriage, the eating of meat, married priests and the gatherings of the Church, and it closed by praising virginity kept in humility while honouring the holy companionship of marriage. St John of Damascus teaches the same balance: virginity is the higher, and marriage is honourable.",
+  "condemnedBy": [
+    "gangra"
+  ],
+  "relatedHeresies": [
+    "manichaeism",
+    "hydroparastatae"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 96,
+      "stance": "refutes",
+      "gloss": "Book IV, Chapter XXIV: virginity is the higher state, and marriage is honourable.",
+      "paragraphIndex": 4
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "gangra",
+      "document": "the-synodical-letter-and-canons",
+      "section": 2,
+      "label": "Canon I of Gangra",
+      "words": "If any one shall condemn marriage, or abominate and condemn a woman who is a believer and devout, and sleeps with her own husband, as though she could not enter the Kingdom [of heaven] let him be anathema."
+    },
+    {
+      "kind": "council",
+      "council": "gangra",
+      "document": "the-synodical-letter-and-canons",
+      "section": 1,
+      "label": "The Synodical Letter of Gangra",
+      "words": "Wherefore, the Holy Synod present in Gangra was compelled, on these accounts, to condemn them, and to set forth definitions declaring them to be cast out of the Church"
+    }
+  ],
+  "subject": "church",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

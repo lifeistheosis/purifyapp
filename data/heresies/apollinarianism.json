@@ -1,0 +1,55 @@
+{
+  "slug": "apollinarianism",
+  "name": "Apollinarianism",
+  "alsoCalled": [
+    "The Apollinarians"
+  ],
+  "era": "4th century",
+  "heresiarch": "Apollinaris, bishop of Laodicea",
+  "shortBio": "A Christ with a human body but no human mind: answered by the Second Council.",
+  "definition": "Apollinaris of Laodicea, a defender of Nicaea against the Arians, taught that in Christ the divine Word took the place of the human mind. Christ had a human body and the life that moves it, but not a rational human soul, for Apollinaris could not see how a full man and full God could be one.",
+  "response": "The Church confesses that the Word took the whole of our nature, body, soul and mind, for what he did not take he did not heal. The Fathers of 382 held the dispensation of the flesh to be neither soulless nor mindless nor imperfect, and St Augustine records how Alypius, once he saw that this was the error of the Apollinarians, turned from it to the Catholic faith.",
+  "condemnedBy": [
+    "first-constantinople",
+    "second-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "eutychianism",
+    "monothelitism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "augustine-of-hippo",
+      "workSlug": "confessions",
+      "sectionN": 107,
+      "stance": "refutes",
+      "gloss": "Book VII: Alypius learns that a Christ without a human soul is the error of the Apollinarian heretics."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 140,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 2,
+      "label": "Canon I of Constantinople",
+      "words": "and that of the Photinians, and that of the Apollinarians."
+    },
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-synodical-letter",
+      "section": 5,
+      "label": "The Synodical Letter of 382",
+      "words": "holding the tradition that the dispensation of the flesh is neither soulless nor mindless nor imperfect"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

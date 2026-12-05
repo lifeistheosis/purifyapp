@@ -1,0 +1,77 @@
+{
+  "slug": "arianism",
+  "name": "Arianism",
+  "alsoCalled": [
+    "The Arian heresy"
+  ],
+  "era": "4th century",
+  "heresiarch": "Arius, presbyter of Alexandria",
+  "shortBio": "That the Son is the highest of creatures, not true God: the error that called the First Council of Nicaea.",
+  "definition": "Arianism is the teaching that the Son of God is a creature. Arius, a presbyter of Alexandria in the early fourth century, reasoned that if the Father alone is unbegotten and without beginning, then the Son, who is begotten, must have had a beginning: \"there was when he was not.\" On this account the Son is the first and highest of all created things, the one through whom God made the rest, but a creature nonetheless, of a different essence from the Father, capable of change, and God only by title and not by nature.",
+  "response": "The Church answered at Nicaea in 325 with a single word the Arians could not evade: the Son is homoousios, of one essence with the Father, true God of true God, begotten not made. To make the Son a creature, the Fathers saw, is to make our salvation the work of a creature and to leave us unredeemed by God himself. The orthodox confession of the Holy Trinity rests on this: the Son shares the very being of the Father, not a being merely like it.",
+  "condemnedBy": [
+    "first-nicaea"
+  ],
+  "relatedTopic": "the-holy-trinity",
+  "relatedHeresies": [
+    "macedonianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "four-discourses-against-the-arians",
+      "sectionN": 1,
+      "paragraphIndex": 41,
+      "stance": "refutes",
+      "gloss": "Discourse I: there was no time when the Son was not; the Word is eternal with the Father."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-nicene-definition",
+      "sectionN": 1,
+      "paragraphIndex": 91,
+      "stance": "refutes",
+      "gloss": "The defence of the word 'of one essence' (homoousios) against the Arian objections."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-councils",
+      "sectionN": 2,
+      "paragraphIndex": 16,
+      "stance": "refutes",
+      "gloss": "The Arian opinions traced and answered from the heretics' own words."
+    },
+    {
+      "saintSlug": "alexander-of-alexandria",
+      "workSlug": "encyclical-against-arius",
+      "sectionN": 3,
+      "stance": "refutes",
+      "gloss": "Arius's own bishop sets out the teaching of the Church on the eternal, true-God Son."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 90,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-nicaea",
+      "document": "the-synodal-letter",
+      "section": 3,
+      "label": "The Synodal Letter of Nicaea",
+      "words": "it was unanimously decreed that he and his impious opinion should be anathematized, together with the blasphemous words and speculations in which he indulged, blaspheming the Son of God, and saying that he is from things that are not, and that before he was begotten he was not, and that there was a time when he was not"
+    }
+  ],
+  "quotes": [
+    {
+      "words": "there was when he was not",
+      "cite": {
+        "kind": "work",
+        "saint": "athanasius-the-great",
+        "work": "four-discourses-against-the-arians",
+        "section": 1,
+        "paragraph": 43
+      }
+    }
+  ]
+}

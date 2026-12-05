@@ -1,0 +1,43 @@
+{
+  "slug": "valentinianism",
+  "name": "Valentinianism",
+  "alsoCalled": [
+    "The Valentinians",
+    "The Gnosis of Valentinus"
+  ],
+  "era": "2nd century",
+  "heresiarch": "Valentinus, teaching at Rome",
+  "shortBio": "A hidden fullness of aeons, a fallen Wisdom and a lesser maker of the world: Canon XCV of the Council in Trullo.",
+  "definition": "Valentinus, who taught at Rome in the middle of the second century, set out the most elaborate of the Gnostic systems. Above the world, he taught, is a fullness of divine beings, the aeons, issuing in pairs from an unknowable Father; the last of them, Wisdom, fell through her longing, and from her fall came matter and a lesser god who made the world without knowing the Father. Men are of three kinds, the spiritual, the soulish and the earthly, and the spiritual are saved by the knowledge revealed to them rather than by faith and works.",
+  "response": "The Church confesses one God, the Father Almighty, who made heaven and earth through his Word, with no other god above him or beside him. The Son of God truly became man and saved the whole man, body and soul, and the faith the Apostles handed down in the churches they founded is open to all and keeps no secret knowledge for a few. St Irenaeus of Lyons wrote his five books Against Heresies chiefly against the followers of Valentinus. The Council in Trullo, in its ninety-fifth canon, names the Valentinians among the heretics who must renounce their heresy to be received.",
+  "condemnedBy": [],
+  "relatedHeresies": [
+    "marcionism",
+    "manichaeism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-23",
+  "order": 10,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-canons-of-trullo",
+      "section": 96,
+      "label": "Canon XCV of the Council in Trullo",
+      "words": "And the Manichæans, and Valentinians and Marcionites and all of similar heresies must give certificates and anathematize each his own heresy"
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "href": "/councils/third-constantinople/the-canons-of-trullo"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

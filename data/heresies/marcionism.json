@@ -1,0 +1,42 @@
+{
+  "slug": "marcionism",
+  "name": "Marcionism",
+  "alsoCalled": [
+    "The Marcionites"
+  ],
+  "era": "2nd century",
+  "heresiarch": "Marcion of Sinope, at Rome",
+  "shortBio": "Two gods, the just maker of the Law and the good Father of Jesus, and a Scripture cut to fit: Canon XCV of the Council in Trullo.",
+  "definition": "Marcion of Sinope, a shipowner of Pontus who came to Rome about the year 140, taught that the God of the Law and the Prophets, who made the world and judges it, is not the good God whom Jesus revealed as Father. Christ, he held, came from that unknown good God to free men from the maker of the world, and did not take real flesh from a woman. He set aside the Old Testament, kept as Scripture only a shortened Gospel of Luke and ten letters of St Paul cut of whatever spoke of the Creator, and gathered churches of his own that lasted for centuries.",
+  "response": "The Church confesses that the God who gave the Law and spoke by the Prophets is the Father of our Lord Jesus Christ, one and the same God, just and good, and that the Old Testament and the New are one Scripture of the one God. The Son truly took flesh of the Virgin, suffered in it and rose in it. St Irenaeus of Lyons answered Marcion in his books Against Heresies. The Council in Trullo, in its ninety-fifth canon, names the Marcionites among the heretics who must renounce their heresy to be received.",
+  "condemnedBy": [],
+  "relatedHeresies": [
+    "valentinianism",
+    "manichaeism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-23",
+  "order": 20,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-canons-of-trullo",
+      "section": 96,
+      "label": "Canon XCV of the Council in Trullo",
+      "words": "And the Manichæans, and Valentinians and Marcionites and all of similar heresies must give certificates and anathematize each his own heresy"
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "href": "/councils/third-constantinople/the-canons-of-trullo"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

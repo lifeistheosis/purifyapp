@@ -1,0 +1,38 @@
+{
+  "slug": "barlaamism",
+  "name": "The error of Barlaam and Akindynos",
+  "alsoCalled": [
+    "Anti-hesychasm"
+  ],
+  "era": "14th century",
+  "heresiarch": "Barlaam of Calabria, and Gregory Akindynos",
+  "shortBio": "That the light of Tabor was created, and God's grace no true sharing in God: the councils of 1341 to 1351.",
+  "definition": "Barlaam, a monk and scholar from Calabria, mocked the prayer of the hesychast monks of Athos and held that the light which shone from Christ at the Transfiguration was a created light, no different from the light of the senses. Gregory Akindynos, after him, denied that God's uncreated energies are distinct from his essence, so that the saints' union with God could be no real sharing in God himself.",
+  "response": "The Church, with St Gregory Palamas, confesses that the light of Tabor is the uncreated glory of God, that God is beyond all participation in his essence and truly shared in his grace and energies, and that this distinction leaves God's simplicity whole. The councils of Constantinople from 1341 to 1351 condemned Barlaam and Akindynos, and their condemnation is read each year on the first Sunday of Great Lent.",
+  "condemnedBy": [],
+  "relatedTopic": "theosis",
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 210,
+  "condemnations": [
+    {
+      "kind": "history",
+      "event": "hesychast-councils",
+      "label": "The Tome of 1351",
+      "source": "The Synodal Tome of 1351 (Migne, PG 151, cols. 718-719), tr. A. A. Vasiliev (1929)",
+      "words": "he has been cut off from intercourse with Christians as much for his numerous faults as for the fact that he called the light of the Transfiguration of the Lord, which appeared to His blessed disciples, who ascended the mountain with Him, created and describable and differing in nothing from the light perceived by the sense."
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The councils of Constantinople",
+      "year": "1341 to 1351",
+      "history": "hesychast-councils"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

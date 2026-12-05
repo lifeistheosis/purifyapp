@@ -1,0 +1,62 @@
+{
+  "slug": "sabellianism",
+  "name": "Sabellianism",
+  "alsoCalled": [
+    "Modalism"
+  ],
+  "era": "3rd century",
+  "heresiarch": "Sabellius",
+  "shortBio": "One God who appears in turn as Father, Son and Spirit: the error that confuses the Persons.",
+  "definition": "Sabellius taught that God is one Person who shows himself under three names: as Father in creation, as Son in the Incarnation, and as Spirit in sanctification. On this account the Father, the Son and the Holy Spirit are not three Persons but three faces or modes of the one, and it is the Father himself who was born and suffered.",
+  "response": "The Church confesses one God in three Persons, the Father, the Son and the Holy Spirit, one in essence and distinct in their hypostases. The Father begets, the Son is begotten, the Spirit proceeds from the Father: the Persons are never merged. The Fathers of 382 wrote that their faith leaves no room for the confusion of the hypostases, and St Basil showed from Scripture's own words that the Persons are distinct.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedTopic": "the-holy-trinity",
+  "relatedHeresies": [
+    "marcellianism",
+    "arianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "basil-the-great",
+      "workSlug": "on-the-holy-spirit",
+      "sectionN": 25,
+      "stance": "refutes",
+      "gloss": "The words of Scripture that confute the mischief of Sabellius and set forth the distinction of the hypostases."
+    },
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "homilies-on-hebrews",
+      "sectionN": 2,
+      "paragraphIndex": 6,
+      "stance": "refutes",
+      "gloss": "On Hebrews 1:3: the Apostle leads us away from Sabellius on the one side and from Arius on the other."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 50,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 8,
+      "label": "Canon VII of Constantinople",
+      "words": "and Sabellians, who teach the identity of Father and Son"
+    },
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-synodical-letter",
+      "section": 5,
+      "label": "The Synodical Letter of 382",
+      "words": "Thus there is no room for the heresy of Sabellius by the confusion of the hypostases, i.e. the destruction of the personalities"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

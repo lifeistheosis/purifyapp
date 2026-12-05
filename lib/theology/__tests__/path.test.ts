@@ -58,7 +58,9 @@ describe("the path's steps", () => {
       }
     }
     const salvation = steps.find((s) => s.id === "salvation")!;
-    expect(salvation.reads.map((r) => r.id)).toEqual([
+    // The reads of 1.8, in order; from 2.0 an entry that files itself under
+    // the subject stands after those of its kind (lib/theology/subjectsFilled.ts).
+    const of18 = [
       "q:theosis",
       "s:theosis",
       "s:essence-energies",
@@ -67,7 +69,8 @@ describe("the path's steps", () => {
       "h:pelagianism",
       "h:barlaamism",
       "h:valentinianism",
-    ]);
+    ];
+    expect(salvation.reads.map((r) => r.id).filter((id) => of18.includes(id))).toEqual(of18);
     // The question's short answer, its definition's first sentence; a study's length, parts and Father.
     expect(salvation.short).toMatch(/^Theosis is the goal of the Christian life/);
     expect(salvation.short?.endsWith(".")).toBe(true);

@@ -1,0 +1,38 @@
+{
+  "slug": "donatism",
+  "name": "Donatism",
+  "alsoCalled": [
+    "The Donatists",
+    "The party of Donatus"
+  ],
+  "era": "4th century",
+  "heresiarch": "Donatus and the bishops of his party, in North Africa",
+  "shortBio": "A Church of the pure, and sacraments held void at unworthy hands: the African Code.",
+  "definition": "The Donatists were a party in North Africa that broke from the Church early in the fourth century, after the persecution of Diocletian. They held that bishops who had handed over the Scriptures to the persecutors had lost the grace of their order, that the Church which stayed in communion with them had ceased to be the Church, and that the baptism given in her was no baptism, so that those who came over to them were baptized again. They kept a line of bishops of their own beside the Catholic bishops for more than a century.",
+  "response": "The Church confesses that the Mysteries are the work of Christ, who acts through his priests, and that their grace does not rest on the worthiness of the man who serves. She is one, holy because of her Head, and she does not leave her unity to keep herself pure. The bishops of Africa at Carthage, whose canons the Council in Trullo received, judged the Donatists in error and received their clergy and those baptized among them as children back into the Catholic Church. St Augustine answered them at length in his books On Baptism, against the Donatists.",
+  "condemnedBy": [
+    "carthage-419"
+  ],
+  "relatedHeresies": [
+    "novatianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1010,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "carthage-419",
+      "document": "the-african-code",
+      "section": 59,
+      "label": "Canon LVII of the African Code",
+      "words": "those who as children were baptized by the Donatists, and not yet being able to know the pernicious character of their error, and afterward when they had come to the use of reason, had received the knowledge of the truth, abhorred their former error"
+    }
+  ],
+  "subject": "church",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

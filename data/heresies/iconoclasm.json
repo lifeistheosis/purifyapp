@@ -1,0 +1,40 @@
+{
+  "slug": "iconoclasm",
+  "name": "Iconoclasm",
+  "alsoCalled": [
+    "The breaking of icons"
+  ],
+  "era": "8th–9th century",
+  "heresiarch": "The iconoclast emperors, beginning with Leo III the Isaurian",
+  "shortBio": "That the holy images are idols and must be destroyed: the error overturned by the Seventh Ecumenical Council.",
+  "definition": "Iconoclasm is the rejection and destruction of the holy icons as idolatry. Beginning under the Emperor Leo III around 730 and pressed fiercely by his son Constantine V, the iconoclasts styled the images of Christ and the saints by the same name as the idols of the heathen, stripped them from the churches, and persecuted the monks who defended them. Behind the charge of idolatry lay a deeper confusion about the Incarnation: a refusal to admit that the invisible God, having truly taken visible flesh, may be depicted.",
+  "response": "The Seventh Ecumenical Council at Nicaea in 787 restored the icons, defining that they are to be given honourable veneration (proskynesis), distinguished from the worship (latreia) due to God alone, because \"the honour which is paid to the image passes on to that which the image represents.\" St. John of Damascus had given the answer its classic form: because the Word became flesh and was seen, to deny his image is to deny his Incarnation. The final restoration of the icons in 843 is kept every year as the Triumph of Orthodoxy.",
+  "condemnedBy": [
+    "second-nicaea"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 200,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "second-nicaea",
+      "document": "the-decree-on-the-holy-icons",
+      "section": 2,
+      "label": "The Decree of Nicaea II",
+      "words": "if they be Bishops or Clerics, we command that they be deposed; if religious or laics, that they be cut off from communion."
+    }
+  ],
+  "quotes": [
+    {
+      "words": "the honour which is paid to the image passes on to that which the image represents.",
+      "cite": {
+        "kind": "council",
+        "council": "second-nicaea",
+        "document": "the-decree-on-the-holy-icons",
+        "section": 2
+      }
+    }
+  ]
+}

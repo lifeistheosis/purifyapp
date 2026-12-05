@@ -1,0 +1,37 @@
+{
+  "slug": "origenism",
+  "name": "Origenism",
+  "alsoCalled": [
+    "The Three Chapters controversy"
+  ],
+  "era": "6th century",
+  "heresiarch": "Speculations ascribed to Origen and developed by Evagrius",
+  "shortBio": "The pre-existence of souls and the final restoration of all: the speculation condemned at the Second Council of Constantinople.",
+  "definition": "Origenism is the name given to a body of speculative teaching that spread among the Palestinian monks in the sixth century, drawn from the more daring conjectures of Origen and systematized by Evagrius: that souls pre-existed their bodies and fell into them, that the material world is a consequence of that fall, and that in the end all rational beings, even the demons, will be restored to their first blessedness (the apokatastasis). At the same Council the \"Three Chapters\" (certain writings tainted with Nestorianism) were also condemned.",
+  "response": "The Fifth Ecumenical Council at Constantinople in 553, under St. Justinian, condemned the Origenist speculations and named Origen among the heretics, sealing Chalcedon in its Cyrilline reading. The Church holds the soul created with the body, the resurrection of the very flesh, and a judgement that is final, guarding both the goodness of God's material creation and the seriousness of human freedom against a system that made the world an accident of a pre-cosmic fall.",
+  "condemnedBy": [
+    "second-constantinople"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 180,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-capitula",
+      "section": 12,
+      "label": "Anathema XI of Constantinople II",
+      "words": "If anyone does not anathematize Arius, Eunomius, Macedonius, Apollinaris, Nestorius, Eutyches and Origen, as well as their impious writings"
+    },
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-fifteen-anathemas-against-origen",
+      "section": 2,
+      "label": "The first of the Fifteen Anathemas against Origen",
+      "words": "If anyone asserts the fabulous pre-existence of souls, and shall assert the monstrous restoration which follows from it: let him be anathema."
+    }
+  ]
+}

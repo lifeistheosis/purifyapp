@@ -38,7 +38,8 @@ function topicExists(slug: string): boolean {
 
 describe("Heresies registry", () => {
   it("ships the conciliar heresies (the seven, and from 1.8 every error a council names) with unique slugs", () => {
-    expect(HERESIES.length).toBe(21);
+    // 21 by 1.8; from 2.0 each heresy is a file in data/heresies, ten added on 2026-12-05.
+    expect(HERESIES.length).toBeGreaterThanOrEqual(31);
     expect(heresySlugs.size).toBe(HERESIES.length);
   });
 

@@ -1,0 +1,34 @@
+{
+  "slug": "quartodecimanism",
+  "name": "Quartodecimanism",
+  "alsoCalled": [
+    "The Quarto-decimans",
+    "Tetradites"
+  ],
+  "era": "2nd century",
+  "heresiarch": "A custom of some churches of Asia, later held apart from the Church",
+  "shortBio": "Keeping Pascha on the fourteenth day of the moon, apart from the whole Church: named in the canons of 381.",
+  "definition": "The Quarto-decimans, from the Latin for fourteenth, kept Pascha on the fourteenth day of the month of the Jewish Passover, on whatever day of the week it fell, rather than on the Sunday of the Resurrection with the rest of the Church. What began as the custom of some churches became, once the Church had agreed on one Pascha, a separation from the common feast.",
+  "response": "The question of the date of Pascha was among the causes for which the First Ecumenical Council met, and the Church came to keep the feast together on a Sunday. To hold apart from the whole Church on its greatest feast is to break its unity, and the Second Council received the Quarto-decimans by a written renunciation and chrismation, as those returning from heresy.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 40,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 8,
+      "label": "Canon VII of Constantinople",
+      "words": "Arians, and Macedonians, and Sabbatians, and Novatians, who call themselves Cathari or Aristeri, and Quarto-decimans or Tetradites, and Apollinarians"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

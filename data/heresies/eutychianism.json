@@ -1,0 +1,78 @@
+{
+  "slug": "eutychianism",
+  "name": "Eutychianism",
+  "alsoCalled": [
+    "Monophysitism (in the strict, Eutychian sense)"
+  ],
+  "era": "5th century",
+  "heresiarch": "Eutyches, archimandrite of Constantinople",
+  "shortBio": "That Christ's humanity was swallowed up into one divine nature: the error condemned at Chalcedon.",
+  "definition": "Eutychianism is the opposite excess to Nestorianism. Where Nestorius divided Christ into two persons, the aged archimandrite Eutyches of Constantinople so merged the natures that only one was left: after the union, he taught, there is but one nature in Christ, the human nature having been absorbed into the divine like a drop of honey in the sea. The result is a Christ who is not truly and fully man.",
+  "response": "The Fourth Ecumenical Council at Chalcedon in 451 confessed the one Lord Jesus Christ in two natures, divine and human, \"unconfusedly, immutably, indivisibly, inseparably,\" the properties of each nature preserved and concurring in one Person. The Tome of Pope St. Leo, read to the Council, set out the case: if Christ's humanity is not real and whole, then it is not our humanity that he has healed. (Purify names the post-Chalcedonian Oriental Orthodox separation honestly and does not adjudicate it; see the Chalcedon profile.)",
+  "condemnedBy": [
+    "chalcedon"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "nestorianism",
+    "monothelitism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "leo-the-great",
+      "workSlug": "the-tome-of-leo",
+      "sectionN": 2,
+      "stance": "refutes",
+      "gloss": "Eutyches driven into his error by presumption and ignorance of Scripture."
+    },
+    {
+      "saintSlug": "leo-the-great",
+      "workSlug": "the-tome-of-leo",
+      "sectionN": 7,
+      "stance": "refutes",
+      "gloss": "The wrong and mischievous concession of Eutyches, and the terms on which Christ's flesh is real."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 160,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "chalcedon",
+      "document": "the-definition-of-faith",
+      "section": 1,
+      "label": "The Definition of Chalcedon",
+      "words": "it resists those who imagine a mixture or confusion of the two natures of Christ"
+    },
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-capitula",
+      "section": 5,
+      "label": "Anathema IV of Constantinople II",
+      "words": "the partisans of Apollinaris and Eutyches have affirmed that these natures are confounded inter se, and have asserted a union produced by the mixture of both"
+    }
+  ],
+  "quotes": [
+    {
+      "words": "unconfusedly, immutably, indivisibly, inseparably,",
+      "cite": {
+        "kind": "text",
+        "author": "The Council of Chalcedon",
+        "work": "The Definition of Faith",
+        "place": "the confession of the two natures",
+        "edition": "tr. Percival, NPNF II 14"
+      }
+    }
+  ],
+  "hiddenQuotes": [
+    {
+      "words": "like a drop of honey in the sea.",
+      "cite": {
+        "kind": "untraced",
+        "searched": "An image of Eutyches's teaching in common use; not in the library, the councils' documents, or the commentary."
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "monothelitism",
+  "name": "Monothelitism",
+  "alsoCalled": [
+    "Monoenergism"
+  ],
+  "era": "7th century",
+  "heresiarch": "Patriarch Sergius of Constantinople and Cyrus of Alexandria",
+  "shortBio": "That Christ has only one will: the error answered by the Sixth Ecumenical Council and by St. Maximus the Confessor.",
+  "definition": "Monothelitism teaches that in Christ there is only one will (and, in its companion Monoenergism, one operation). Devised in the seventh century by Patriarch Sergius of Constantinople and Cyrus of Alexandria as a formula to win back the non-Chalcedonians, it granted the two natures of Chalcedon but held that they act through a single, divine will. The cost is hidden but fatal: a Christ with no human will has not assumed the very faculty in which Adam fell, and so has not healed it.",
+  "response": "The Sixth Ecumenical Council at Constantinople in 681 confessed two natural wills and two natural operations in the one Christ, the human will not abolished but freely submitting to the divine, as in Gethsemane, \"not my will, but thine, be done.\" The confession was won at great cost by St. Maximus the Confessor, who taught that will follows nature: as Christ is fully God and fully man, so he wills as God and as man, and our salvation is the free obedience of his human will.",
+  "condemnedBy": [
+    "third-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "eutychianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 190,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-definition-of-faith",
+      "section": 2,
+      "label": "The Definition of Faith of Constantinople III",
+      "words": "has actively employed them in raising up for the whole Church the stumbling-blocks of one will and one operation in the two natures of Christ our true God, one of the Holy Trinity"
+    }
+  ],
+  "quotes": [
+    {
+      "words": "not my will, but thine, be done.",
+      "cite": {
+        "kind": "scripture",
+        "book": "luke",
+        "chapter": 22,
+        "from": 42
+      }
+    }
+  ]
+}

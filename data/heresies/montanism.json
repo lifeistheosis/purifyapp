@@ -1,0 +1,37 @@
+{
+  "slug": "montanism",
+  "name": "Montanism",
+  "alsoCalled": [
+    "The Phrygians",
+    "The New Prophecy"
+  ],
+  "era": "2nd century",
+  "heresiarch": "Montanus, in Phrygia",
+  "shortBio": "A new prophecy claiming to complete the revelation of Christ: the Phrygians of the canons.",
+  "definition": "In Phrygia in the second century Montanus and the women who prophesied with him claimed that the Holy Spirit spoke through them in ecstasy, adding to the faith new commands and stricter fasts as a revelation beyond what the Apostles had handed down. The movement spread widely and was called after its homeland, the Phrygians.",
+  "response": "The Church holds that the faith was delivered once to the Apostles and is kept, not added to, by the Spirit who guides the whole Church. A prophecy that sets itself above that deposit is not received. The Second Ecumenical Council counted the Montanists among those whose baptism was not the Church's, receiving them as those coming from outside the faith.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedHeresies": [
+    "novatianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 30,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 8,
+      "label": "Canon VII of Constantinople",
+      "words": "But Eunomians, who are baptized with only one immersion, and Montanists, who are here called Phrygians, and Sabellians, who teach the identity of Father and Son"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

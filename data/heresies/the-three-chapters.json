@@ -1,0 +1,63 @@
+{
+  "slug": "the-three-chapters",
+  "name": "The Three Chapters",
+  "alsoCalled": [
+    "The writings of Theodore, Theodoret and Ibas"
+  ],
+  "era": "5th century",
+  "heresiarch": "Theodore of Mopsuestia, with writings of Theodoret of Cyrus and the letter of Ibas",
+  "shortBio": "Writings that divided the one Christ into two, condemned by the Fifth Ecumenical Council.",
+  "definition": "The Three Chapters were the person and writings of Theodore, bishop of Mopsuestia, the writings of Theodoret of Cyrus against St Cyril and the Council of Ephesus, and the letter that Ibas of Edessa is said to have written to Maris the Persian. The council found in them the teaching that the Word of God is one person and Christ another, a man who grew better by his works and was joined to the Word by grace and good will, as a man is joined to his wife, so that the Virgin bore a man and not God made man.",
+  "response": "The Church confesses one Christ, the Word of God himself made flesh, one hypostasis in two natures, so that the Virgin is truly the Mother of God. The Fifth Ecumenical Council at Constantinople in 553 anathematized Theodore and his writings, and the writings of Theodoret and the letter of Ibas that spoke against St Cyril and the Council of Ephesus, while it did not condemn the persons of Theodoret and Ibas, whom the Council of Chalcedon had received. St Cyril's third letter to Nestorius, which Ephesus received, is the measure the council judged them by.",
+  "condemnedBy": [
+    "second-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "nestorianism",
+    "origenism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "cyril-of-alexandria",
+      "workSlug": "three-epistles-to-nestorius",
+      "sectionN": 2,
+      "stance": "refutes",
+      "gloss": "The third letter to Nestorius: one Christ, the Word himself made flesh, and the Virgin the Mother of God."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-capitula",
+      "section": 13,
+      "label": "Anathema XII of Constantinople II",
+      "words": "If anyone defends the impious Theodore of Mopsuestia, who has said that the Word of God is one person, but that another person is Christ"
+    },
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-capitula",
+      "section": 14,
+      "label": "Anathema XIII of Constantinople II",
+      "words": "If anyone shall defend the impious writings of Theodoret, directed against the true faith and against the first holy Synod of Ephesus and against St. Cyril and his XII. Anathemas"
+    },
+    {
+      "kind": "council",
+      "council": "second-constantinople",
+      "document": "the-capitula",
+      "section": 15,
+      "label": "Anathema XIV of Constantinople II",
+      "words": "If anyone shall defend that letter which Ibas is said to have written to Maris the Persian, in which he denies that the Word of God incarnate of Mary, the Holy Mother of God and ever-virgin, was made man, but says that a mere man was born of her"
+    }
+  ],
+  "subject": "christ",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}
