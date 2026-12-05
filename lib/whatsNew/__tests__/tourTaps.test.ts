@@ -26,7 +26,9 @@ describe("a tap while the tour shows a stop", () => {
     expect(layer).toMatch(
       /state\.phase === "step" \? tapBlockers\(Boolean\(found && shownStep\?\.tryIt\)\) : state\.phase === "end" \? tapBlockers\(false\) : \[\]/,
     );
-    expect(layer).toContain('blockers.map((b) => <div key={b.name} aria-hidden className="tour-block"');
+    // Each blocker a div of its own, keyed by name, hidden from screen readers (allowed by the mirror
+    // check by reason since 2026-12-05: it stands where the lit thing was measured).
+    expect(layer).toMatch(/blockers\.map\(\(b\) => \([\s\S]*?<div\s+key=\{b\.name\}\s+aria-hidden\s+className="tour-block"/);
     // The blockers take the tap; the tour's root, which holds them and its words, takes none of its own.
     expect(css).toMatch(/\.tour-block \{\s*position: absolute;\s*pointer-events: auto;/);
     expect(css).toMatch(/\.tour-root \{\s*position: fixed;\s*inset: 0;[\s\S]*?pointer-events: none;/);
