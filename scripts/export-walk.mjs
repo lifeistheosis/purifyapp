@@ -2785,10 +2785,21 @@ await section(28, async () => {
     await page.waitForTimeout(900);
     const set = await groups(page);
     const account = set.groups.find((g) => g.id === "account");
+    // 2.0 (E), his word of 2026-12-05: the account switcher leads the account. The account in use
+    // with its tick (a row, not a link), then Add account, which in the apps is the sign-in page
+    // that returns to Settings (lib/accounts/switch.ts, signInHref), then the three screens.
     must(
-      !!account && account.rows.map((r) => bare(r.href)).join(" ") === "/account/profile /account/security /account/notifications" && account.rows.map((r) => r.label).join(" | ") === [en["account.tabs.profile"], en["account.tabs.security"], en["settings.notifications"]].join(" | "),
-      `signed in, the account is three screens, each named for what it holds (${account?.rows.map((r) => r.label).join(", ")})`,
+      !!account &&
+        account.rows.map((r) => bare(r.href)).join(" ") === "/signin?next=%2Fsettings /account/profile /account/security /account/notifications" &&
+        account.rows.map((r) => r.label).join(" | ") === [en["settings.addAccount"], en["account.tabs.profile"], en["account.tabs.security"], en["settings.notifications"]].join(" | "),
+      `signed in, the account is Add account, then three screens, each named for what it holds (${account?.rows.map((r) => `${r.label} ${bare(r.href)}`).join(", ")})`,
     );
+    const inUse = await page.evaluate((word) => {
+      const sec = document.querySelector("article section#account");
+      const tick = sec?.querySelector(`[role="img"][aria-label="${word}"]`);
+      return { tick: !!tick, inLink: !!tick?.closest("a"), email: (sec?.textContent ?? "").includes("reader@example.com") };
+    }, en["settings.accountInUse"]);
+    must(inUse.tick && !inUse.inLink && inUse.email, `and above them the account in use, its address shown, marked ${en["settings.accountInUse"]} (${inUse.tick ? (inUse.inLink ? "the mark inside a link" : "marked") : "no mark"}${inUse.email ? "" : ", no address"})`);
     const data = set.groups.find((g) => g.id === "data");
     must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export /account/data#danger", "Data gains Delete account, which opens the danger zone");
     const last = set.groups.at(-1);
@@ -7018,7 +7029,10 @@ await section(49, async () => {
       const url = new URL(req.url());
       if (url.origin === ORIGIN) return route.fallback();
       const json = (body) => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": ORIGIN, Vary: "Origin" }, body: JSON.stringify(body) });
-      if (url.pathname === "/api/community/posts" && req.method() === "GET" && !url.search) return json({ posts });
+      // The public feed. From 2.0 it asks for the saint of the day of both calendars
+      // (lib/community/client.ts, feasts=both); a group, a chapter or a category is another ask.
+      const feed = [...url.searchParams.keys()].every((k) => k === "feasts");
+      if (url.pathname === "/api/community/posts" && req.method() === "GET" && feed) return json({ posts });
       if (url.pathname === `/api/community/posts/${FIRST}/replies` && req.method() === "GET") return json({ replies: [reply] });
       if (url.pathname === "/api/community/mine") return json({ postIds: [], replyIds: [], reactions: { posts: {}, replies: {} }, responses: held, moderator: false });
       if (url.pathname === "/api/community/responses" && req.method() === "POST") {
@@ -8822,6 +8836,37 @@ await section(53, async () => {
   // never pulled back to the verse.
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify:interlinear": "1" } });
+    // Every move the page makes itself (lib/ui/readingPlace.ts goes by window.scrollTo), and the
+    // reader's first touch: a pull back is a move the page makes after the hand has come down.
+    await ctx.addInitScript(() => {
+      const moves = (window.__pageMoves = []);
+      const note = (how) => moves.push({ t: performance.now(), how });
+      const wrap = (owner, name) => {
+        const was = owner[name];
+        if (typeof was !== "function") return;
+        owner[name] = function (...a) {
+          note(name);
+          return was.apply(this, a);
+        };
+      };
+      wrap(window, "scrollTo");
+      wrap(window, "scrollBy");
+      wrap(Element.prototype, "scrollTo");
+      wrap(Element.prototype, "scrollBy");
+      wrap(Element.prototype, "scrollIntoView");
+      const top = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+      Object.defineProperty(Element.prototype, "scrollTop", {
+        get() {
+          return top.get.call(this);
+        },
+        set(v) {
+          if (this === document.scrollingElement || this === document.body) note("scrollTop");
+          top.set.call(this, v);
+        },
+        configurable: true,
+      });
+      window.addEventListener("touchstart", () => (window.__handAt ??= performance.now()), { capture: true, passive: true });
+    });
     const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await page.waitForTimeout(400);
@@ -8838,9 +8883,19 @@ await section(53, async () => {
     await page.waitForTimeout(3000);
     const laterY = await page.evaluate(() => Math.round(scrollY));
     const { at } = await standing(page);
-    // A hold that had not let go would stand 3:16 at the reading place; the
-    // last few pixels of the hand's own glide are the hand's.
-    must(at !== "v16" && Math.abs(laterY - handY) < 60, `a reader who scrolls while the Greek comes in stays where the hand left the page (${handY}px, then ${laterY}px, at ${at ?? "no verse"})`);
+    const pulled = await page.evaluate(() => {
+      const hand = window.__handAt;
+      return { hand: hand !== undefined, after: hand === undefined ? [] : window.__pageMoves.filter((m) => m.t > hand).map((m) => `${m.how} at ${Math.round(m.t - hand)}ms`) };
+    });
+    // Gate 2.0-2 (2026-12-05): read by the verse standing at the reading place, this failed where
+    // nothing pulled: with the Greek on each verse stands some 200px tall, the page's glide to 3:16
+    // still ran for a moment under the first touch, and the browser keeps the words in sight still
+    // as the Greek comes in above them (overflow-anchor), so 3:16 could stand there with no pull.
+    // A pull back is the page moving itself after the hand: read that, and that it stays put.
+    must(
+      pulled.hand && pulled.after.length === 0 && Math.abs(laterY - handY) < 60,
+      `a reader who scrolls while the Greek comes in is not pulled back, and stays where the hand left the page (${pulled.hand ? (pulled.after.length ? `the page moved itself: ${pulled.after.join(", ")}` : "the page made no move after the touch") : "no touch reached the page"}; ${handY}px, then ${laterY}px, at ${at ?? "no verse"})`,
+    );
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }

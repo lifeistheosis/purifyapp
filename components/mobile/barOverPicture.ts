@@ -34,42 +34,59 @@ export const BAR_SOLID = "data-bar-solid";
 export function useBarOverPicture(picture: RefObject<HTMLElement | null>, words?: RefObject<HTMLElement | null>) {
   // Before the paint, so a page come back to scrolled down never shows the
   // bar clear over its words for a frame.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const el = picture.current;
-    const first = words?.current ?? null;
-    const bar = document.querySelector<HTMLElement>("[data-tab-topbar]");
-    const solid = (on: boolean) => {
-      if (on) root.setAttribute(BAR_SOLID, "");
-      else root.removeAttribute(BAR_SOLID);
-    };
-    if (!el || !bar || typeof IntersectionObserver === "undefined") {
-      // With no way to know when the picture has gone, the bar stays solid.
-      solid(true);
-      return () => solid(false);
-    }
-    const top = Math.round(bar.getBoundingClientRect().height);
-    // Where the page is now, before the observer's first word a frame later.
-    let gone = el.getBoundingClientRect().bottom <= top;
-    let reached = first ? first.getBoundingClientRect().top < top : false;
-    solid(gone || reached);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target === el) gone = !entry.isIntersecting;
-          // The words stand whole under the bar's foot until their top goes up past it.
-          else reached = entry.boundingClientRect.top < (entry.rootBounds?.top ?? top);
-        }
-        solid(gone || reached);
-      },
-      // 0 for the picture leaving, 1 for the words no longer whole in sight.
-      { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
-    );
-    io.observe(el);
-    if (first) io.observe(first);
-    return () => {
-      io.disconnect();
-      solid(false);
-    };
-  }, [picture, words]);
+  useLayoutEffect(() => watchBarOverPicture(picture.current, words?.current ?? null), [picture, words]);
+}
+
+/**
+ * The hook's work, on the picture and the words as they stand: sets the bar
+ * from where they are now, then from the observer. Answers the way to stop.
+ *
+ * Only a picture the reader can see decides the bar (Gate 2.0-2, the export
+ * walk, 2026-12-05). Prayers draws the computer's page under the phone's,
+ * hidden by CSS (app/(app)/prayers/page.tsx, since 2026-11-29), and that page
+ * has the Pantocrator too: its hero has no box, so it read as a picture gone
+ * up under the bar, and whichever of the two heroes spoke last decided. One
+ * opening of Prayers in two stood with the bar solid over the picture, at the
+ * top of the page, until the reader's first scroll. A copy with no box says
+ * nothing until it has one; the copy that spoke takes its word back when the
+ * page goes.
+ */
+export function watchBarOverPicture(el: HTMLElement | null, first: HTMLElement | null): () => void {
+  const root = document.documentElement;
+  const bar = document.querySelector<HTMLElement>("[data-tab-topbar]");
+  let spoke = false;
+  const solid = (on: boolean) => {
+    if (!spoke && el && el.getClientRects().length === 0) return;
+    spoke = true;
+    if (on) root.setAttribute(BAR_SOLID, "");
+    else root.removeAttribute(BAR_SOLID);
+  };
+  if (!el || !bar || typeof IntersectionObserver === "undefined") {
+    // With no way to know when the picture has gone, the bar stays solid.
+    solid(true);
+    return () => solid(false);
+  }
+  const top = Math.round(bar.getBoundingClientRect().height);
+  // Where the page is now, before the observer's first word a frame later.
+  let gone = el.getBoundingClientRect().bottom <= top;
+  let reached = first ? first.getBoundingClientRect().top < top : false;
+  solid(gone || reached);
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.target === el) gone = !entry.isIntersecting;
+        // The words stand whole under the bar's foot until their top goes up past it.
+        else reached = entry.boundingClientRect.top < (entry.rootBounds?.top ?? top);
+      }
+      solid(gone || reached);
+    },
+    // 0 for the picture leaving, 1 for the words no longer whole in sight.
+    { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
+  );
+  io.observe(el);
+  if (first) io.observe(first);
+  return () => {
+    io.disconnect();
+    solid(false);
+  };
 }

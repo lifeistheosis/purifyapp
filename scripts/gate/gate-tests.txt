@@ -50,6 +50,7 @@ lib/sync/__tests__/learnedWordsTravel.test.ts
 lib/sync/__tests__/marks.test.ts
 lib/today/__tests__/saintFaces.test.ts
 lib/ui/__tests__/arrivingImage.test.ts
+lib/ui/__tests__/barCopies.test.ts
 lib/ui/__tests__/facePlate.test.ts
 lib/ui/__tests__/foldGlide.test.ts
 lib/ui/__tests__/gateTwentyMotion.test.ts

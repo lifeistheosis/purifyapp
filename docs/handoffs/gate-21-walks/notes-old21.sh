@@ -36,6 +36,7 @@ B102=(
   "G20-whats-new-44:lib/whatsNew/__tests__/releaseCard.test.ts"
   "G20-fold-glide:lib/ui/__tests__/foldGlide.test.ts"
   "G20-motion:lib/ui/__tests__/gateTwentyMotion.test.ts"
+  "G21-bar-copies:lib/ui/__tests__/barCopies.test.ts"
 )
 run_set() {
   local OLD=$1; shift
