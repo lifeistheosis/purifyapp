@@ -79,7 +79,7 @@ Eight chunks, 1,551 controls tapped, 14 findings: nine were faults in six places
 
 ## The light looks (390 by 844)
 
-English chunks 1 and 2, Arabic chunk 1: every screen clean.
+English chunks 1 and 2, Arabic chunks 1 and 2: every screen clean (Arabic 2 ended 06:21 UTC, 17 screens, nothing failed).
 
 ## Stopped, 2026-12-05 about 06:25 UTC
 
