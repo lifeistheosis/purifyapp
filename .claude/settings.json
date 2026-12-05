@@ -10,5 +10,6 @@
         ]
       }
     ]
-  }
+  },
+  "autoCompactWindow": 1000000
 }
