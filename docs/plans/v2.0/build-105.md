@@ -8,6 +8,12 @@ His word, on two screenshots of Settings, Notifications (the cards as they land,
 
 The loading is a fault and is mended as one. The design is a redesign: one still, justified, for his yes before it is built.
 
+What it was, filmed on build 105's export (a stand-in signed-in reader; the profile answered at 600ms, the email lists at 900ms, as a phone gets them): the page stood in four shapes in its first 1.2 seconds. The reminders card grew, Community's card arrived a beat late and pushed the email card down, and the email card grew from "Checking…" to its lists. The second visit was the same: nothing was remembered.
+
+The mend (2026-12-05): what each card last read is kept on the device for its account (`lib/notifications/kept.ts`), so the page opens as the reader left it, its controls waiting, dimmed as a switch is while it saves, until the answer is in; a switch is never changed on what was kept. With nothing kept, each card stands at once in its own shape, its words drawn and only its controls' room held (`components/profile/PushOptIn.tsx`, `CommunityPushSwitch.tsx`, `EmailPreferences.tsx`). Filmed the same way on the mend: one shape from the first frame to the last on the first visit (only the switches fill in), and the page whole and unchanged from the first frame on the second. The tests (`lib/notifications/__tests__/kept.test.ts`) fail on build 105's code.
+
+Found on the way, for the redesign: the email card's line says "Two optional lists. Both stay off until you turn them on", and there are five, one of which starts on. The redesign carries a true line.
+
 ## Note 2: the New marks stop on the way (about 18:52 UTC)
 
 His word, on a screenshot of Theology's Go deeper (Doctrine, Foundations, Heresies, Apologetics, no number on any): "the red new item notifications stops guiding the user it should lead them all the way to the item. ie in the photo doctrine, foundations, heresies, and apologetics doesn't have a rew new item notification # tag".
@@ -33,3 +39,7 @@ The mend: the mark is its own line (`flex w-fit`, `NewOnPage` in `components/lib
 ## Note 4: Back from a study to Doctrine (about 18:56 UTC)
 
 His word, on screenshots of Repentance and Confession and of the Doctrine list: "going back on the screen here is low fps".
+
+What it was, filmed frame by frame on build 105's export with the processor slowed four times: the slide itself ran at sixty frames a second, and before it nothing moved for a beat while the page behind was built, which then appeared a long way into its slide. In that wait the page was styled three times over, two of them for nothing: the tapped Back, taken away with its page while it still held the focus, made the browser style the page being left (318 elements); and the returning page was styled, then told it was returning, and styled again (666 elements). Doctrine's wrapper outlives a step to a study under it (both are Theology's), so it was never drawn anew.
+
+The mend (2026-12-05, `lib/ui/routeMotion.ts`): Back lets go of the focus before the page is pictured, and every route wrapper is told it is returning inside the transition, before the step, so the page behind is styled once (a wrapper drawn anew says so from its first draw, `components/nav/RouteFade.tsx`). Counted in the trace on the mend's export: one full restyle where there were three, and about 1,370 elements styled in the Back where there were about 1,990. The wait's length in milliseconds swings too much on this machine while the gate's walks run beside it to be quoted; the count does not. The slide is unchanged. What is left of the wait is building the Doctrine page itself; the step past that (keeping a list page alive while a study is open) is a larger change, held until he walks the next build. The tests (`lib/ui/__tests__/routeMotion.test.ts`, the two blocks marked build 105 note 4) fail on build 105's code.
