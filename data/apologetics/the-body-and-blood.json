@@ -1,0 +1,140 @@
+{
+  "slug": "the-body-and-blood",
+  "title": "On the Body and Blood of Christ",
+  "subtitle": "Is the Eucharist only a symbol?",
+  "group": "worship",
+  "summary": "Many Christians today hold the Lord's Supper a memorial in which bread and wine only stand for Christ's Body and Blood. The Orthodox Church confesses, with the Lord's words and the whole early Church, that the bread and wine become his true Body and Blood. St Ignatius, St Justin Martyr and St Cyril of Jerusalem speak with one voice.",
+  "estimatedMinutes": 5,
+  "order": 340,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "At the Last Supper the Lord took bread and said, This is my body, and the cup, This is my blood. In the sixth chapter of St John he says, My flesh is meat indeed, and my blood is drink indeed, and when many disciples left him over these words, he did not call them back to explain that he spoke only in a figure. St Paul warns that whoever eats and drinks unworthily is guilty of the Body and Blood of the Lord."
+    },
+    {
+      "kind": "heading",
+      "text": "The earliest witnesses",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Ignatius of Antioch, a disciple of the Apostles, warned the Christians of Smyrna about heretics who abstained from the Eucharist because they did not confess it to be the flesh of our Saviour Jesus Christ, which suffered for our sins and which the Father raised up. St Justin Martyr, explaining Christian worship to a Roman emperor about the year 150, writes that Christians do not receive these as common bread and common drink: as Christ was made flesh, so the food blessed by the prayer of his word is the flesh and blood of that Jesus who was made flesh."
+    },
+    {
+      "kind": "para",
+      "text": "St Cyril of Jerusalem, teaching the newly baptized in the fourth century, says that the Church prays God to send his Holy Spirit on the gifts to make the bread the Body of Christ and the wine his Blood, and tells them not to judge by the taste but to be fully assured by faith that they have received the Body and Blood of Christ."
+    },
+    {
+      "kind": "heading",
+      "text": "A mystery, not an explanation",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox Church confesses the change of the gifts by the descent of the Holy Spirit and does not try to explain how it happens. She calls it a Mystery. What she will not do is call it only a symbol, because the Lord did not, and because the Eucharist is how he gives himself, his own life, to those who believe."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Ignatius of Antioch",
+      "saintSlug": "ignatius-of-antioch",
+      "work": "Epistle to the Smyrnaeans",
+      "reference": "Chapter 7 (ANF vol. 1)",
+      "text": "They abstain from the Eucharist and from prayer, because they confess not the Eucharist to be the flesh of our Saviour Jesus Christ, which suffered for our sins, and which the Father, of His goodness, raised up again.",
+      "gloss": "The flesh of our Saviour: a disciple of the Apostles on the Eucharist.",
+      "cite": {
+        "kind": "work",
+        "saint": "ignatius-of-antioch",
+        "work": "epistle-to-the-smyrnaeans",
+        "section": 8,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.vii.vii.html"
+    },
+    {
+      "author": "St Justin Martyr",
+      "saintSlug": "justin-martyr",
+      "work": "The First Apology",
+      "reference": "Chapter 66 (ANF vol. 1)",
+      "text": "For not as common bread and common drink do we receive these; but in like manner as Jesus Christ our Saviour, having been made flesh by the Word of God, had both flesh and blood for our salvation, so likewise have we been taught that the food which is blessed by the prayer of His word, and from which our blood and flesh by transmutation are nourished, is the flesh and blood of that Jesus who was made flesh.",
+      "gloss": "Explained to a pagan emperor in the middle of the second century.",
+      "cite": {
+        "kind": "work",
+        "saint": "justin-martyr",
+        "work": "first-apology",
+        "section": 66,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.viii.ii.lxvi.html"
+    },
+    {
+      "author": "St Cyril of Jerusalem",
+      "saintSlug": "cyril-of-jerusalem",
+      "work": "Catechetical Lectures",
+      "reference": "Mystagogical Catechesis V (NPNF II 7)",
+      "text": "we beseech the merciful God to send forth His Holy Spirit upon the gifts lying before Him; that He may make the Bread the Body of Christ, and the Wine the Blood of Christ; for whatsoever the Holy Ghost has touched, is surely sanctified and changed.",
+      "gloss": "The prayer for the Spirit to change the gifts.",
+      "cite": {
+        "kind": "work",
+        "saint": "cyril-of-jerusalem",
+        "work": "the-catechist-of-jerusalem",
+        "section": 4,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.ii.iii.vii.html"
+    },
+    {
+      "author": "St Cyril of Jerusalem",
+      "saintSlug": "cyril-of-jerusalem",
+      "work": "Catechetical Lectures",
+      "reference": "Mystagogical Catechesis IV (NPNF II 7)",
+      "text": "Consider therefore the Bread and the Wine not as bare elements, for they are, according to the Lord’s declaration, the Body and Blood of Christ; for even though sense suggests this to thee, yet let faith establish thee. Judge not the matter from the taste, but from faith be fully assured without misgiving, that the Body and Blood of Christ have been vouchsafed to thee.",
+      "gloss": "Not bare elements: judge by faith, not by taste.",
+      "cite": {
+        "kind": "work",
+        "saint": "cyril-of-jerusalem",
+        "work": "the-catechist-of-jerusalem",
+        "section": 4,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.ii.xxvi.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Matthew 26:26-28",
+      "bibleRef": "Matthew 26:26",
+      "note": "This is my body. This is my blood of the new testament."
+    },
+    {
+      "ref": "John 6:53-56",
+      "bibleRef": "John 6:53",
+      "note": "My flesh is meat indeed, and my blood is drink indeed."
+    },
+    {
+      "ref": "John 6:66-68",
+      "bibleRef": "John 6:66",
+      "note": "Many disciples went back; Lord, to whom shall we go?"
+    },
+    {
+      "ref": "1 Corinthians 10:16",
+      "bibleRef": "1 Corinthians 10:16",
+      "note": "The cup of blessing, is it not the communion of the blood of Christ?"
+    },
+    {
+      "ref": "1 Corinthians 11:27",
+      "bibleRef": "1 Corinthians 11:27",
+      "note": "Guilty of the body and blood of the Lord."
+    }
+  ],
+  "related": [
+    "infant-baptism",
+    "sola-scriptura"
+  ]
+}

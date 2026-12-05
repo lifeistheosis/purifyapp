@@ -573,7 +573,8 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
     expect(kinds("theology")).toEqual({ work: 116, council: 9, untraced: 42, page: 64 });
     // 9 to 15 in the library on 2026-11-10: the three passages each on deism and on sola scriptura (call 19).
     // 5 to 7 from an edition's page on 2026-11-11: St Irenaeus and St Vincent of Lerins, works the library does not carry (call 25).
-    expect(kinds("apologetics")).toEqual({ work: 15, page: 7 });
+    // 2.0, 2026-12-05: the ten new answers, 34 in the library and St Irenaeus from his edition's page.
+    expect(kinds("apologetics")).toEqual({ work: 49, page: 8 });
     for (const { where, q } of entries("theology")) if (q.cite?.kind === "untraced") expect(q.cite.searched.length, where).toBeGreaterThan(40);
   });
 

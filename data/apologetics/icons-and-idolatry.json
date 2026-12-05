@@ -1,0 +1,151 @@
+{
+  "slug": "icons-and-idolatry",
+  "title": "On icons and idolatry",
+  "subtitle": "Doesn't the commandment forbid images?",
+  "group": "worship",
+  "summary": "The objection is that the Second Commandment forbids images and that bowing to them is idolatry. The Orthodox answer: the commandment forbids idols and the worship of creatures, which the Church also forbids; God himself commanded images of the cherubim; and since the invisible God became visible in Christ, his image may be made and honoured, the honour passing to the one shown.",
+  "estimatedMinutes": 5,
+  "order": 310,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Thou shalt not make unto thee any graven image. Read alone, the words seem to settle the matter. But the same God who spoke them commanded Moses, a few chapters later, to make two cherubim of gold over the mercy seat, and to weave cherubim into the curtains of the tabernacle. The commandment cannot mean that every image is forbidden. It forbids making idols and worshipping them in place of God."
+    },
+    {
+      "kind": "heading",
+      "text": "Worship and honour",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus draws the line the Church draws. The worship of adoration, latreia, belongs to God alone. The honour given to the image of Christ, of his Mother or of a saint is a different thing, a veneration that passes to the person shown, as a man who kisses a photograph of his mother is not worshipping paper. The Seventh Ecumenical Council used exactly these words: the icons receive salutation and honourable reverence, not the true worship which belongs to the divine nature alone."
+    },
+    {
+      "kind": "heading",
+      "text": "Why it was forbidden, and why it is no longer",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Damascene explains that God forbade images to Israel because it was impossible to make an image of the invisible God, who had shown no form, and because Israel was prone to idolatry. If we made an image of the invisible God, he says, we should do wrong; and if we made statues of men and worshipped them as gods, that would be most impious. But we do neither. We depict God who became incarnate and visible, a man among men."
+    },
+    {
+      "kind": "para",
+      "text": "For the same reason, the Church reads the Second Commandment as Christ's Body has always read it, and the Christians who first broke icons in the eighth century were judged by a council of the whole Church. To honour the icon of Christ is to confess that he truly came in the flesh."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part I, 8, tr. Allies (1898)",
+      "text": "You see that He forbids image-making on account of idolatry, and that it is impossible to make an image of the immeasurable, uncircumscribed, invisible God.",
+      "gloss": "The reason the commandment gives: idolatry, and an image of the invisible.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 1,
+        "paragraph": 7
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part I, 7, tr. Allies (1898)",
+      "text": "You see the one thing to be aimed at is not to adore a created thing more than the Creator, nor to give the worship of latreia except to Him alone.",
+      "gloss": "Latreia belongs to God alone.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 1,
+        "paragraph": 6
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part II, 5, tr. Allies (1898)",
+      "text": "If we made an image of the invisible God, we should in truth do wrong. For it is impossible to make a statue of one who is without body, invisible, boundless, and formless. Again, if we made statues of men, and held them to be gods, worshipping them as such, we should be most impious. But we do neither. For in making the image of God, who became incarnate and visible on earth, a man amongst men through His unspeakable goodness, taking upon Him shape and form and flesh, we are not misled.",
+      "gloss": "He grants the objection and shows the icon is not what it fears.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 2,
+        "paragraph": 3
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part I, 15, tr. Allies (1898)",
+      "text": "Answer me this question. Is there only one God? You answer, 'Yes, there is only one Law-giver.' Why, then, does He command contrary things? The cherubim are not outside of creation; why, then, does He allow cherubim carved by the hand of man to overshadow the mercy-seat?",
+      "gloss": "The cherubim God commanded.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 1,
+        "paragraph": 12
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Seventh Ecumenical Council, Nicaea II",
+      "year": "787",
+      "councilSlug": "second-nicaea",
+      "reference": "The Decree",
+      "text": "and to these should be given due salutation and honourable reverence (ἀσπασμὸν καὶ τιμητικὴν προσκύνησιν), not indeed that true worship of faith (λατρείαν) which pertains alone to the divine nature;",
+      "gloss": "Veneration distinguished from worship, in the council's words.",
+      "cite": {
+        "kind": "council",
+        "council": "second-nicaea",
+        "document": "the-decree-on-the-holy-icons",
+        "section": 2
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Exodus 20:4-5",
+      "bibleRef": "Exodus 20:4",
+      "note": "The commandment, which forbids idols and their worship."
+    },
+    {
+      "ref": "Exodus 25:18-20",
+      "bibleRef": "Exodus 25:18",
+      "note": "Two cherubim of gold over the mercy seat, by God's command."
+    },
+    {
+      "ref": "Numbers 21:8-9",
+      "bibleRef": "Numbers 21:8",
+      "note": "The brazen serpent: an image God commanded, through which he healed."
+    },
+    {
+      "ref": "Colossians 1:15",
+      "bibleRef": "Colossians 1:15",
+      "note": "Christ, the image of the invisible God."
+    }
+  ],
+  "related": [
+    "praying-to-the-saints",
+    "sola-scriptura"
+  ]
+}

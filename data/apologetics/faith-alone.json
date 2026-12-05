@@ -1,0 +1,140 @@
+{
+  "slug": "faith-alone",
+  "title": "On faith alone",
+  "subtitle": "Are we saved by faith alone?",
+  "group": "salvation",
+  "summary": "The Reformers of the sixteenth century taught that we are justified by faith alone, as the Augsburg Confession of 1530 sets out in its fourth article. The Orthodox Church answers that we are saved by grace through a living faith that works by love, as St James and St Paul together teach, and as the Synod of Jerusalem confessed in 1672.",
+  "estimatedMinutes": 5,
+  "order": 410,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Augsburg Confession, the Lutheran statement of 1530, teaches in its fourth article that men cannot be justified before God by their own strength, merits or works, but are freely justified for Christ's sake through faith. The Reformed churches teach the same. They were reacting against a real danger, the idea that salvation can be earned, and the Orthodox Church shares their rejection of it: no one earns salvation, and every good thing in us is the gift of God."
+    },
+    {
+      "kind": "heading",
+      "text": "Faith that works by love",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "But the one place in the New Testament that speaks of faith only is St James: ye see then how that by works a man is justified, and not by faith only. St Paul, who says we are saved by grace through faith and not of works, says in the same breath that we are created in Christ Jesus unto good works, and elsewhere that what avails is faith which worketh by love. The two Apostles are not at war. Paul denies that the works of the Law earn salvation; James denies that a faith without works can save."
+    },
+    {
+      "kind": "para",
+      "text": "St Clement of Rome, a disciple of the Apostles, says both in one letter: we are justified not by ourselves, nor by our own works, but by faith; and then, shall we become slothful in well-doing? God forbid. St John of Damascus says that faith apart from works is dead, and so likewise are works apart from faith, for the true faith is attested by works."
+    },
+    {
+      "kind": "heading",
+      "text": "The Synod of Jerusalem",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In 1672 the Synod of Jerusalem answered the Reformers' teaching directly. A man is justified, it says, not simply through faith alone, but through faith which worketh through love, that is, through faith and works. Salvation in the Orthodox understanding is not a verdict pronounced once, but a life of union with Christ, begun in baptism, kept by repentance, prayer and the Mysteries, and completed in the vision of God."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Clement of Rome",
+      "saintSlug": "clement-of-rome",
+      "work": "First Epistle to the Corinthians",
+      "reference": "Chapter 33 (ANF vol. 1)",
+      "text": "What shall we do, then, brethren? Shall we become slothful in well-doing, and cease from the practice of love? God forbid that any such course should be followed by us!",
+      "gloss": "Justified by faith, and therefore not slothful in good works.",
+      "cite": {
+        "kind": "work",
+        "saint": "clement-of-rome",
+        "work": "first-epistle-to-the-corinthians",
+        "section": 33,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ii.ii.xxxiii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter IX (NPNF II 9)",
+      "text": "For faith apart from works is dead, and so likewise are works apart from faith. For the true faith is attested by works.",
+      "gloss": "Faith and works, each dead without the other.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 81,
+        "paragraph": 3
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.ix.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter X (NPNF II 9)",
+      "text": "Moreover, faith is twofold. For faith cometh by hearing. For by hearing the divine Scriptures we believe in the teaching of the Holy Spirit. The same is perfected by all the things enjoined by Christ, believing in work, cultivating piety, and doing the commands of Him Who restored us.",
+      "gloss": "Faith perfected by keeping Christ's commands.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 82,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.x.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Synod of Jerusalem",
+      "year": "1672",
+      "councilSlug": "jerusalem-1672",
+      "reference": "Decree XIII",
+      "text": "We believe a man to be not simply justified through faith alone, but through faith which worketh through love, that is to say, through faith and works.",
+      "gloss": "The Orthodox answer to faith alone, in the Synod's words.",
+      "cite": {
+        "kind": "council",
+        "council": "jerusalem-1672",
+        "document": "the-confession-of-dositheus",
+        "section": 14
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "James 2:24",
+      "bibleRef": "James 2:24",
+      "note": "By works a man is justified, and not by faith only."
+    },
+    {
+      "ref": "Ephesians 2:8-10",
+      "bibleRef": "Ephesians 2:8",
+      "note": "By grace are ye saved through faith; created in Christ Jesus unto good works."
+    },
+    {
+      "ref": "Galatians 5:6",
+      "bibleRef": "Galatians 5:6",
+      "note": "Faith which worketh by love."
+    },
+    {
+      "ref": "Philippians 2:12-13",
+      "bibleRef": "Philippians 2:12",
+      "note": "Work out your own salvation; for it is God which worketh in you."
+    },
+    {
+      "ref": "Matthew 25:34-36",
+      "bibleRef": "Matthew 25:34",
+      "note": "I was an hungred, and ye gave me meat."
+    }
+  ],
+  "related": [
+    "infant-baptism",
+    "sola-scriptura"
+  ]
+}

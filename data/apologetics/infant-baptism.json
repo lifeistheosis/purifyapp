@@ -1,0 +1,133 @@
+{
+  "slug": "infant-baptism",
+  "title": "On infant baptism",
+  "subtitle": "Should babies be baptized?",
+  "group": "worship",
+  "summary": "Some Christians hold that only those who can profess faith themselves may be baptized. The Orthodox Church baptizes infants, as the Church did from the earliest centuries: whole households were baptized in Acts, baptism took the place of circumcision given on the eighth day, St Irenaeus speaks of infants born again to God, and St Gregory the Theologian urges that children be sanctified from their earliest age.",
+  "estimatedMinutes": 5,
+  "order": 330,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Baptist churches, as the Second London Baptist Confession of 1689 puts it, teach that only those who actually profess repentance and faith are the proper subjects of baptism. Their concern is serious: faith matters. The Orthodox Church agrees that faith matters, and for that very reason she baptizes the children of the faithful, who are raised in the faith of the Church that carries them, as a paralysed man was carried to Christ by the faith of his friends."
+    },
+    {
+      "kind": "heading",
+      "text": "Households and circumcision",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In Acts, Lydia was baptized with her household, and the jailer at Philippi with all his. St Paul calls baptism the circumcision made without hands, and circumcision was given to boys on the eighth day, before they could understand it. St Gregory the Theologian draws the same parallel: circumcision on the eighth day was a kind of seal conferred on children before they had the use of reason."
+    },
+    {
+      "kind": "heading",
+      "text": "The witness of the early Church",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Irenaeus of Lyons, in the second century, says that Christ came to save all who through him are born again to God, infants, children, boys, youths and old men, and that he passed through every age, sanctifying infants by becoming an infant. St Gregory the Theologian, preaching at Constantinople, tells a mother: have you an infant child? Let him be sanctified from his childhood, consecrated by the Spirit from his tenderest age. Where there is danger, he says, it is better that children be sanctified without knowing it than depart unsealed."
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox Church gives the baptized infant chrismation and Holy Communion at once. Grace does not wait for understanding; it is the beginning of a life in which understanding grows."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 17 (NPNF II 7)",
+      "text": "Have you an infant child? Do not let sin get any opportunity, but let him be sanctified from his childhood; from his very tenderest age let him be consecrated by the Spirit.",
+      "gloss": "Against delaying the baptism of children.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 17,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    },
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 28 (NPNF II 7)",
+      "text": "Are we to baptize them too? Certainly, if any danger presses. For it is better that they should be unconsciously sanctified than that they should depart unsealed and uninitiated.",
+      "gloss": "Better sanctified unknowing than departing unsealed.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 28,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    },
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 28 (NPNF II 7)",
+      "text": "A proof of this is found in the Circumcision on the eighth day, which was a sort of typical seal, and was conferred on children before they had the use of reason.",
+      "gloss": "Circumcision as the type of infant baptism.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 28,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    },
+    {
+      "author": "St Irenaeus of Lyons",
+      "saintSlug": "irenaeus-of-lyons",
+      "work": "Against Heresies",
+      "reference": "Book II.22.4 (ANF vol. 1)",
+      "text": "He therefore passed through every age, becoming an infant for infants, thus sanctifying infants; a child for children, thus sanctifying those who are of this age,",
+      "gloss": "Christ sanctified every age, the infant's first.",
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ix.iii.xxiii.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Acts 16:15",
+      "bibleRef": "Acts 16:15",
+      "note": "Lydia was baptized, and her household."
+    },
+    {
+      "ref": "Acts 16:33",
+      "bibleRef": "Acts 16:33",
+      "note": "The jailer was baptized, he and all his, straightway."
+    },
+    {
+      "ref": "Colossians 2:11-12",
+      "bibleRef": "Colossians 2:11",
+      "note": "The circumcision made without hands: buried with him in baptism."
+    },
+    {
+      "ref": "Mark 10:14",
+      "bibleRef": "Mark 10:14",
+      "note": "Suffer the little children to come unto me."
+    },
+    {
+      "ref": "Mark 2:3-5",
+      "bibleRef": "Mark 2:3",
+      "note": "Jesus saw the faith of those who carried the paralysed man."
+    }
+  ],
+  "related": [
+    "the-body-and-blood",
+    "faith-alone"
+  ]
+}

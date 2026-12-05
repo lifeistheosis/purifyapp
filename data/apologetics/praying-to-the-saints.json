@@ -1,0 +1,124 @@
+{
+  "slug": "praying-to-the-saints",
+  "title": "On praying to the saints",
+  "subtitle": "Isn't Christ the only mediator?",
+  "group": "worship",
+  "summary": "Christians ask one another to pray for them, and the Church asks the same of the saints, who are alive in God and closer to him than we are. This takes nothing from Christ, the one Mediator: it is the prayer of his one Body. The martyrs of Smyrna and St John of Damascus distinguish the worship given to Christ from the love and honour given to his friends.",
+  "estimatedMinutes": 5,
+  "order": 320,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "St Paul writes that there is one mediator between God and men, the man Christ Jesus. In the same letter he asks that supplications, prayers and intercessions be made for all men, and in nearly every letter he asks his readers to pray for him. Asking for another's prayers does not deny Christ's mediation; it is how members of his Body share in it."
+    },
+    {
+      "kind": "heading",
+      "text": "Alive in God",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The objection assumes the departed saints are absent. The Lord says God is not the God of the dead but of the living, for all live unto him. The Book of Revelation shows the elders before the throne holding golden vials full of odours, which are the prayers of saints, and an angel offering incense with the prayers of all saints. The prayer of a righteous man avails much, St James says, and the saints are righteous men made perfect."
+    },
+    {
+      "kind": "heading",
+      "text": "Worship and love",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Church of Smyrna, writing about the martyrdom of St Polycarp in the second century, answered the charge that Christians would now worship Polycarp instead of Christ: Christ we adore as the Son of God, but the martyrs we love as disciples and followers of the Lord. St John of Damascus asks how much trouble a man would take to find a patron to speak for him to an earthly king, and calls the saints patrons of the whole race who make intercession to God for us."
+    },
+    {
+      "kind": "para",
+      "text": "So the Orthodox faithful say to the Theotokos and the saints: pray to God for us. They say to Christ alone: have mercy on us. The difference is kept in every service of the Church."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "The Church of Smyrna",
+      "saintSlug": "polycarp-of-smyrna",
+      "work": "The Martyrdom of Polycarp",
+      "reference": "Chapter 17 (ANF vol. 1)",
+      "text": "For Him indeed, as being the Son of God, we adore; but the martyrs, as disciples and followers of the Lord, we worthily love on account of their extraordinary affection towards their own King and Master,",
+      "gloss": "Adoration for Christ, love for his martyrs: the distinction from the second century.",
+      "cite": {
+        "kind": "work",
+        "saint": "polycarp-of-smyrna",
+        "work": "the-martyrdom-of-polycarp",
+        "section": 18,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.iv.iv.xvii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "How much labour would you not undergo to find a patron to introduce you to a mortal king and speak to him on your behalf? Are not those, then, worthy of honour who are the patrons of the whole race, and make intercession to God for us?",
+      "gloss": "The saints as patrons who intercede.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "The divine Scripture likewise saith that the souls of the just are in God's hand and death cannot lay hold of them. For death is rather the sleep of the saints than their death. For they travailed in this life and shall to the end, and Precious in the sight of the Lord is the death of His saints.",
+      "gloss": "The souls of the righteous are in God's hand: alive, and near him.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "1 Timothy 2:1-5",
+      "bibleRef": "1 Timothy 2:1",
+      "note": "Intercessions for all men, and one mediator between God and men."
+    },
+    {
+      "ref": "James 5:16",
+      "bibleRef": "James 5:16",
+      "note": "The effectual fervent prayer of a righteous man availeth much."
+    },
+    {
+      "ref": "Revelation 5:8",
+      "bibleRef": "Revelation 5:8",
+      "note": "Golden vials full of odours, which are the prayers of saints."
+    },
+    {
+      "ref": "Revelation 8:3-4",
+      "bibleRef": "Revelation 8:3",
+      "note": "The smoke of the incense, with the prayers of the saints, ascended up before God."
+    },
+    {
+      "ref": "Luke 20:38",
+      "bibleRef": "Luke 20:38",
+      "note": "He is not a God of the dead, but of the living."
+    }
+  ],
+  "related": [
+    "icons-and-idolatry",
+    "the-brothers-of-the-lord"
+  ]
+}

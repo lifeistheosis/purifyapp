@@ -1,0 +1,140 @@
+{
+  "slug": "the-resurrection-as-history",
+  "title": "On the Resurrection as history",
+  "subtitle": "Did Jesus really rise from the dead?",
+  "group": "christ",
+  "summary": "The Christian faith stands or falls on a claim about history: that Jesus of Nazareth, crucified under Pontius Pilate, rose bodily on the third day. St Paul names the witnesses, the earliest Fathers insist on the flesh of the risen Lord, and St Athanasius points to what the Resurrection did in the world as evidence that only a living Christ explains.",
+  "estimatedMinutes": 5,
+  "order": 110,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "St Paul did not treat the Resurrection as a symbol. If Christ be not risen, he wrote, then is our preaching vain, and your faith is also vain. Writing to Corinth about twenty-five years after the Crucifixion, he hands on what he himself received: that Christ died for our sins, was buried, rose the third day, and was seen by Cephas, by the Twelve, by more than five hundred brethren at once, most of whom were still alive, by James, and last by Paul himself. These are named witnesses whom his readers could ask."
+    },
+    {
+      "kind": "heading",
+      "text": "Not a ghost, not a vision",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The objection is old that the disciples saw a vision or a spirit. The Gospels answer it themselves: the risen Lord invites Thomas to touch his wounds and eats fish before the disciples. St Ignatius of Antioch, writing early in the second century to Smyrna, insists that after his resurrection Christ was still in the flesh, and he repeats the Lord's words: handle me and see that I am not a bodiless spirit. The first Christians were not confused about the difference between a vision and a body."
+    },
+    {
+      "kind": "heading",
+      "text": "The evidence of what followed",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Athanasius, in On the Incarnation, argues from facts rather than from arguments alone. Men who had fled at the arrest became fearless preachers; Christians of every age and both sexes went to meet death as if it were nothing; idols fell silent wherever Christ was preached. A dead man, he says, can do nothing, yet Christ daily draws men to faith and virtue and gives them strength to face death. Those who disbelieve the Resurrection, he says, give the strongest proof against themselves when the gods they serve can do none of this."
+    },
+    {
+      "kind": "para",
+      "text": "The Church does not ask anyone to believe without reason, but she knows that the Resurrection is finally received by faith, as it was by the women at the tomb and the disciples on the road to Emmaus, in the breaking of bread. Every Sunday she gathers on the day of the Resurrection, as she has since the Apostles, to proclaim it."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Ignatius of Antioch",
+      "saintSlug": "ignatius-of-antioch",
+      "work": "Epistle to the Smyrnaeans",
+      "reference": "Chapter 3 (ANF vol. 1)",
+      "text": "For I know that after His resurrection also He was still possessed of flesh, and I believe that He is so now. When, for instance, He came to those who were with Peter, He said to them, “Lay hold, handle Me, and see that I am not an incorporeal spirit.”",
+      "gloss": "The risen Lord in the flesh, as the second century confessed him.",
+      "cite": {
+        "kind": "work",
+        "saint": "ignatius-of-antioch",
+        "work": "epistle-to-the-smyrnaeans",
+        "section": 4,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.vii.iii.html"
+    },
+    {
+      "author": "St Athanasius the Great",
+      "saintSlug": "athanasius-the-great",
+      "work": "On the Incarnation of the Word",
+      "reference": "§30 (NPNF II 4)",
+      "text": "But of the Resurrection of the body to immortality thereupon accomplished by Christ, the common Saviour and true Life of all, the demonstration by facts is clearer than arguments to those whose mental vision is sound.",
+      "gloss": "The proof from facts.",
+      "cite": {
+        "kind": "work",
+        "saint": "athanasius-the-great",
+        "work": "on-the-incarnation",
+        "section": 1,
+        "paragraph": 78
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf204/npnf204.vii.ii.xxx.html"
+    },
+    {
+      "author": "St Athanasius the Great",
+      "saintSlug": "athanasius-the-great",
+      "work": "On the Incarnation of the Word",
+      "reference": "§30 (NPNF II 4)",
+      "text": "But they who disbelieve in the Resurrection afford a strong proof against themselves, if instead of all the spirits and the gods worshipped by them casting out Christ, Who, they say, is dead, Christ on the contrary proves them all to be dead.",
+      "gloss": "A dead man does nothing: the living work of Christ in the world.",
+      "cite": {
+        "kind": "work",
+        "saint": "athanasius-the-great",
+        "work": "on-the-incarnation",
+        "section": 1,
+        "paragraph": 80
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf204/npnf204.vii.ii.xxxi.html"
+    },
+    {
+      "author": "St Clement of Rome",
+      "saintSlug": "clement-of-rome",
+      "work": "First Epistle to the Corinthians",
+      "reference": "Chapter 24 (ANF vol. 1)",
+      "text": "Let us consider, beloved, how the Lord continually proves to us that there shall be a future resurrection, of which He has rendered the Lord Jesus Christ the first-fruits by raising Him from the dead.",
+      "gloss": "Christ the first-fruits of the resurrection, in a letter of the first century.",
+      "cite": {
+        "kind": "work",
+        "saint": "clement-of-rome",
+        "work": "first-epistle-to-the-corinthians",
+        "section": 24,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ii.ii.xxiv.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "1 Corinthians 15:3-8",
+      "bibleRef": "1 Corinthians 15:3",
+      "note": "The witnesses St Paul names, most of them still alive when he wrote."
+    },
+    {
+      "ref": "1 Corinthians 15:14",
+      "bibleRef": "1 Corinthians 15:14",
+      "note": "If Christ be not risen, then is our preaching vain."
+    },
+    {
+      "ref": "Luke 24:39-43",
+      "bibleRef": "Luke 24:39",
+      "note": "Handle me, and see; for a spirit hath not flesh and bones, as ye see me have."
+    },
+    {
+      "ref": "John 20:27",
+      "bibleRef": "John 20:27",
+      "note": "Reach hither thy finger, and behold my hands."
+    },
+    {
+      "ref": "Acts 2:32",
+      "bibleRef": "Acts 2:32",
+      "note": "This Jesus hath God raised up, whereof we all are witnesses."
+    }
+  ],
+  "related": [
+    "the-gospels",
+    "atheism"
+  ]
+}

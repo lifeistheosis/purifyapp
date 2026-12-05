@@ -77,3 +77,28 @@ Everything new here is ours where it is not quoted: written as canonically as we
 Two heresies now point at their mirror among them: the worship of angels at Angels, predestination to condemnation at Free will.
 
 **Left out, and why.** The Jesus Prayer: the library's sources for it are an editorial page on St Gregory Palamas and the Way of a Pilgrim in R. M. French's English of 1930, whose public-domain standing in the United States was not checked here; the prayer of one verse that St John Cassian teaches stands under Prayer instead. Repentance, the Church, Holy Tradition, the saints, icons and fasting: each is a Doctrine study now, and a second page would say the same thing twice.
+
+## Apologetics (2026-12-05)
+
+**The system.** The answers were files, but their list was kept by hand in `lib/apologetics/topics.ts`. Each file now carries `estimatedMinutes` and `order` (inserted without reformatting), and the list is read from the folder (server only), checked for name, group and order; read from the files it matched the old list exactly. The groups stay in code, since a group is a heading of the page: three were added for the new answers, Christ and the Gospels, The Church at prayer, and How we are saved, each a plain English heading beside the two of 1.8 (the headings are content set in English, as the first two are, not interface words). `lib/apologetics/__tests__/data.test.ts` holds the folder.
+
+**Ten added.** Quoted as the Doctrine studies are: cut by script from the library's paragraph, opening there, with the page it was read on; St Irenaeus, whom the library does not carry at that place, from his page at CCEL (Against Heresies II.22.4, ANF 1). The audit passes all 35. Another confession is named by its own document and in our words, never quoted at length: the Augsburg Confession (1530), article IV; the Second London Baptist Confession (1689); Calvin's Institutes (in the heresy above).
+
+| Answer | Group | Its sources |
+| --- | --- | --- |
+| On suffering and evil | That God is | Exact Exposition II.30, IV.19; St Augustine, Confessions VII.18 (Pusey, read on Project Gutenberg); St John Chrysostom on First Corinthians 41; Jerusalem 1672, Decree V |
+| On the Resurrection as history | Christ and the Gospels | St Ignatius to the Smyrnaeans 3; St Athanasius, On the Incarnation 30; St Clement of Rome 24 |
+| On the Gospels | Christ and the Gospels | St Justin, First Apology 67; Papias in Eusebius, Church History III.39 (NPNF II 1); St Augustine, The Harmony of the Gospels II.12 (NPNF I 6) |
+| On the brothers of the Lord | Christ and the Gospels | Exact Exposition IV.14; St Jerome, Against Helvidius 12 (NPNF II 6); Trullo, canon I |
+| On the canon of Scripture | Scripture, Tradition, and the Church | Exact Exposition IV.17; First Apology 67; the African Code, canon XXIV |
+| On icons and idolatry | The Church at prayer | St John of Damascus, On Holy Images I and II (Allies); Nicaea II, the Decree |
+| On praying to the saints | The Church at prayer | the Martyrdom of Polycarp 17; Exact Exposition IV.15 |
+| On infant baptism | The Church at prayer | St Gregory the Theologian, Oration 40, 17 and 28; St Irenaeus, Against Heresies II.22.4 |
+| On the Body and Blood of Christ | The Church at prayer | St Ignatius to the Smyrnaeans 7; First Apology 66; St Cyril of Jerusalem, Mystagogical Catecheses IV and V |
+| On faith alone | How we are saved | St Clement of Rome 33; Exact Exposition IV.9, IV.10; Jerusalem 1672, Decree XIII |
+
+**Left out, and why.** Miracles: the library holds no Father's argument on them as an enquirer would put the question, so it waits. Islam, from St John of Damascus's Disputation between a Saracen and a Christian: a page answering another living faith is the owner's call on tone and reputation, so it was not written without his word. Why the Church and not me and my Bible: it is On sola scriptura already. The Laodicean list of the books: its own editor calls the canon of most questionable genuineness, so the African Code's list stands alone.
+
+**What a reviewer should press on first.** On the brothers of the Lord, which gives St Jerome's reading and the other without choosing; On faith alone, for its account of the Augsburg Confession; On infant baptism, which quotes St Gregory's advice in full, including that he would have children not in danger wait until about three; On the canon, for its account of how the Fathers counted the books.
+
+**Found on the way, not changed.** The fifteen library quotations of the three answers of 1.8 (atheism, deism, sola scriptura) carry no page address, so the florilegium audit cannot fetch them and lists them as unreachable. They are checked word for word against the library by `lib/citations/__tests__/quotes.test.ts`; giving them page addresses is outside this job.
