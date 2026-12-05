@@ -9,6 +9,7 @@ import { DownloadsSection } from "@/components/nav/DownloadsSection";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Cross } from "@/components/ui/icons/Cross";
+import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -16,6 +17,7 @@ import { aboutPrayer, fromPurify, useInbox, type CommunityNotification } from "@
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
 import { relativeTime } from "@/lib/community/relativeTime";
 import type { OrderNotice } from "@/lib/notifications/orders";
+import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 import type { BoardMessage } from "@/lib/whatsNew/board";
 
 /** Rows shown here; the whole inbox is in Chat. */
@@ -162,12 +164,21 @@ export function NotificationsSheet({
           where the tour is, and stays until the next release takes its place. */}
       <section className="mb-6" data-bell="pinned">
         <Heading>{t("notifications.pinned")}</Heading>
-        <ul className={INDEX_LIST_LOOK}>
+        <ul className={cn(INDEX_LIST_LOOK, RELEASE_BANNER && "overflow-hidden")}>
           <li>
+            {/* The release's own picture over its row (2.0, docs/plans/v2.0/update-images.md): it
+                travels into the head of What's new as the page opens. */}
+            {RELEASE_BANNER ? (
+              <Link href="/whats-new" onClick={onClose} tabIndex={-1} aria-hidden className="block dark-island">
+                <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />
+              </Link>
+            ) : null}
             <Link href="/whats-new" onClick={onClose} className={cn(ROW, "min-h-11 transition-colors active:bg-paper/[0.04]")}>
-              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper/[0.07]">
-                <Cross size={18} className="text-paper/85" />
-              </span>
+              {RELEASE_BANNER ? null : (
+                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper/[0.07]">
+                  <Cross size={18} className="text-paper/85" />
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className={cn("block font-heading text-ui font-semibold leading-tight", whatsNewFresh ? "text-paper" : "text-paper/75")}>
                   {t("whatsnew.highlights.eyebrow")}

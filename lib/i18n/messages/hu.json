@@ -2698,7 +2698,7 @@
   "settings.notifications": "Értesítések",
   "settings.notificationsHint": "Imaemlékeztetők és e-mail.",
   "email.prefs.title": "E-mail",
-  "email.prefs.hint": "Két választható lista. Mindkettő ki van kapcsolva, amíg be nem kapcsolod, és minden ilyen e-mailben egy kattintással leiratkozhatsz. A rendeléseidről, a tagságodról és a támogatásnak írt üzeneteidről szóló e-mailekre ez nem vonatkozik.",
+  "email.prefs.hintLists": "Válaszd ki, milyen e-maileket szeretnél. Mindegyikről egy kattintással leiratkozhatsz. A rendeléseidről, a tagságodról és a támogatásnak írt üzeneteidről szóló e-mailekre ez nem vonatkozik.",
   "email.prefs.productUpdates": "A vasárnapi levél",
   "email.prefs.productUpdatesHint": "Rövid levél minden vasárnap a hét ünnepeiről és szentjeiről.",
   "email.prefs.monthlyNote": "A havi levél",

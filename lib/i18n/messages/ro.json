@@ -2728,7 +2728,7 @@
   "settings.notifications": "Notificări",
   "settings.notificationsHint": "Mementouri pentru rugăciune și e-mail.",
   "email.prefs.title": "E-mail",
-  "email.prefs.hint": "Două liste opționale. Ambele rămân oprite până le pornești, iar fiecare astfel de e-mail are dezabonare dintr-un clic. E-mailurile despre comenzile, abonamentul și mesajele tale către asistență nu sunt afectate.",
+  "email.prefs.hintLists": "Alege e-mailurile pe care le vrei. Fiecare are dezabonare dintr-un clic. E-mailurile despre comenzile, abonamentul și mesajele tale către asistență nu sunt afectate.",
   "email.prefs.productUpdates": "Nota de duminică",
   "email.prefs.productUpdatesHint": "O notă scurtă în fiecare duminică despre praznicele și sfinții săptămânii.",
   "email.prefs.monthlyNote": "Nota lunară",

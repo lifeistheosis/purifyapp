@@ -2743,7 +2743,7 @@
   "settings.notifications": "Powiadomienia",
   "settings.notificationsHint": "Przypomnienia o modlitwie i e-mail.",
   "email.prefs.title": "E-mail",
-  "email.prefs.hint": "Dwie nieobowiązkowe listy. Obie są wyłączone, dopóki ich nie włączysz, a każdy taki e-mail ma wypisanie jednym kliknięciem. Nie dotyczy to e-maili o twoich zamówieniach, członkostwie i wiadomościach do pomocy.",
+  "email.prefs.hintLists": "Wybierz e-maile, które chcesz dostawać. Każdy ma wypisanie jednym kliknięciem. Nie dotyczy to e-maili o twoich zamówieniach, członkostwie i wiadomościach do pomocy.",
   "email.prefs.productUpdates": "Niedzielna notka",
   "email.prefs.productUpdatesHint": "Krótka notka w każdą niedzielę o świętach i świętych tygodnia.",
   "email.prefs.monthlyNote": "Comiesięczna notka",

@@ -2701,7 +2701,7 @@
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "Rappels de prière et e-mail.",
   "email.prefs.title": "E-mail",
-  "email.prefs.hint": "Deux listes facultatives. Elles restent désactivées tant que vous ne les activez pas, et chacun de ces e-mails comporte un lien de désinscription en un clic. Les e-mails concernant vos commandes, votre abonnement et vos messages au support ne sont pas concernés.",
+  "email.prefs.hintLists": "Choisissez les e-mails que vous voulez recevoir. Chacun comporte un lien de désinscription en un clic. Les e-mails concernant vos commandes, votre abonnement et vos messages au support ne sont pas concernés.",
   "email.prefs.productUpdates": "Le mot du dimanche",
   "email.prefs.productUpdatesHint": "Un court mot chaque dimanche sur les fêtes et les saints de la semaine.",
   "email.prefs.monthlyNote": "Le mot du mois",

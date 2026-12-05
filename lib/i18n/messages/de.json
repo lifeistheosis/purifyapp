@@ -2698,7 +2698,7 @@
   "settings.notifications": "Benachrichtigungen",
   "settings.notificationsHint": "Gebetserinnerungen und E-Mail.",
   "email.prefs.title": "E-Mail",
-  "email.prefs.hint": "Zwei freiwillige Listen. Beide bleiben aus, bis du sie einschaltest, und jede dieser E-Mails lässt sich mit einem Klick abbestellen. E-Mails zu deinen Bestellungen, deiner Mitgliedschaft und deinen Support-Nachrichten sind davon nicht betroffen.",
+  "email.prefs.hintLists": "Wähle die E-Mails, die du möchtest. Jede lässt sich mit einem Klick abbestellen. E-Mails zu deinen Bestellungen, deiner Mitgliedschaft und deinen Support-Nachrichten sind davon nicht betroffen.",
   "email.prefs.productUpdates": "Die Sonntagsnotiz",
   "email.prefs.productUpdatesHint": "Jeden Sonntag eine kurze Notiz zu den Festen und Heiligen der Woche.",
   "email.prefs.monthlyNote": "Die Monatsnotiz",

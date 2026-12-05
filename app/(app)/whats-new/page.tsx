@@ -10,6 +10,8 @@ import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
 import { getPatchNotes } from "@/lib/whatsNew/notes";
 import { releaseName } from "@/lib/whatsNew/releaseName";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
+import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 
 // The page's own English words, and their German in data/pages/whats-new.de.json (1.9).
 const CLOSING = "Thank you for walking this with us. Glory to God for all things.";
@@ -113,6 +115,13 @@ async function WhatsNewContent() {
  <section className={`${SECTION} bg-night`}>
  <article className="mx-auto max-w-[760px] w-full">
  <WhatsNewDisclaimer />
+ {/* The release's own picture as the page's head (2.0, docs/plans/v2.0/update-images.md):
+     the picture the bell's pinned update carries in. */}
+ {RELEASE_BANNER ? (
+   <figure data-release-banner="" className="dark-island relative mb-8 w-full overflow-hidden rounded-[22px] bg-night-soft">
+     <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ into: BANNER_CARRY }} label />
+   </figure>
+ ) : null}
  {/* Eyebrow + version */}
  <div className="flex items-baseline justify-between flex-wrap gap-3 mb-6">
  <p className="font-sans text-detail font-semibold text-paper/55">

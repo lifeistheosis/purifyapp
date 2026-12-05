@@ -2698,7 +2698,7 @@
   "settings.notifications": "Mga abiso",
   "settings.notificationsHint": "Mga paalala sa panalangin at email.",
   "email.prefs.title": "Email",
-  "email.prefs.hint": "Dalawang opsyonal na listahan. Parehong nakapatay hanggang buksan mo, at bawat ganoong email ay may pag-unsubscribe sa isang click. Hindi apektado ang email tungkol sa iyong mga order, membership at mensahe sa suporta.",
+  "email.prefs.hintLists": "Piliin ang mga email na gusto mo. Bawat isa ay may pag-unsubscribe sa isang click. Hindi apektado ang email tungkol sa iyong mga order, membership at mensahe sa suporta.",
   "email.prefs.productUpdates": "Ang tala tuwing Linggo",
   "email.prefs.productUpdatesHint": "Maikling tala tuwing Linggo tungkol sa mga kapistahan at mga banal ng linggo.",
   "email.prefs.monthlyNote": "Ang buwanang tala",

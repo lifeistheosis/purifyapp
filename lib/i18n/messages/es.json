@@ -2700,7 +2700,7 @@
   "settings.notifications": "Notificaciones",
   "settings.notificationsHint": "Recordatorios de oración y correo.",
   "email.prefs.title": "Correo",
-  "email.prefs.hint": "Dos listas opcionales. Ambas siguen desactivadas hasta que las actives, y cada uno de esos correos tiene baja con un clic. No afecta al correo sobre tus pedidos, tu membresía y tus mensajes al soporte.",
+  "email.prefs.hintLists": "Elige los correos que quieres. Cada uno tiene baja con un clic. No afecta al correo sobre tus pedidos, tu membresía y tus mensajes al soporte.",
   "email.prefs.productUpdates": "La nota del domingo",
   "email.prefs.productUpdatesHint": "Una nota breve cada domingo sobre las fiestas y los santos de la semana.",
   "email.prefs.monthlyNote": "La nota mensual",

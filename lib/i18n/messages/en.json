@@ -2706,7 +2706,7 @@
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "Prayer reminders and email.",
   "email.prefs.title": "Email",
-  "email.prefs.hint": "Two optional lists. Both stay off until you turn them on, and every one of those emails has a one-click unsubscribe. Email about your orders, your membership and your support messages is not affected.",
+  "email.prefs.hintLists": "Choose the emails you want. Each has a one-click unsubscribe. Email about your orders, your membership and your support messages is not affected.",
   "email.prefs.productUpdates": "The Sunday note",
   "email.prefs.productUpdatesHint": "A short note each Sunday on the week’s feasts and saints.",
   "email.prefs.monthlyNote": "The monthly note",

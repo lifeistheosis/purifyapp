@@ -2698,7 +2698,7 @@
   "settings.notifications": "Bildirimler",
   "settings.notificationsHint": "Dua hatırlatmaları ve e-posta.",
   "email.prefs.title": "E-posta",
-  "email.prefs.hint": "İki isteğe bağlı liste. Siz açana kadar ikisi de kapalı kalır ve bu e-postaların her birinde tek tıkla abonelikten çıkma vardır. Siparişleriniz, üyeliğiniz ve destek mesajlarınızla ilgili e-postalar bundan etkilenmez.",
+  "email.prefs.hintLists": "İstediğiniz e-postaları seçin. Her birinde tek tıkla abonelikten çıkma vardır. Siparişleriniz, üyeliğiniz ve destek mesajlarınızla ilgili e-postalar bundan etkilenmez.",
   "email.prefs.productUpdates": "Pazar notu",
   "email.prefs.productUpdatesHint": "Her pazar, haftanın bayramları ve azizleri üzerine kısa bir not.",
   "email.prefs.monthlyNote": "Aylık not",

@@ -22,9 +22,9 @@ export const metadata = { title: "Notifications" };
  */
 export default function NotificationsPage() {
   return (
-    <div className="flex flex-col gap-8">
+    <div>
       <PushOptIn />
-      <CommunityPushSwitch />
+      <CommunityPushSwitch className="mt-7 block" />
       <EmailPreferences />
     </div>
   );

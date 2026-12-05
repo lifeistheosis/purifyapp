@@ -88,10 +88,12 @@ describe("the account screen", () => {
   it("draws the fields at the saved times, read before they are shown, each down to its step", () => {
     expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};\s*if \(!alive\) return;\s*setState\(now\);/);
     // Drawn from what is so, or meanwhile from what was last read here, its fields waiting (build 105 note 1).
-    expect(src).toContain("defaultValue={stepTime(view.times.morning) ?? view.times.morning}");
-    expect(src).toContain("defaultValue={stepTime(view.times.evening) ?? view.times.evening}");
-    expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(2);
-    expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(2);
+    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign).
+    expect(src).toContain("defaultValue={stepTime(view.times[which]) ?? view.times[which]}");
+    expect(src).toContain('control={time("morning")}');
+    expect(src).toContain('control={time("evening")}');
+    expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(1);
+    expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(1);
   });
 
   it("never stands a default in for a saved time", () => {
@@ -100,8 +102,7 @@ describe("the account screen", () => {
   });
 
   it("saves from each field that field's time only", () => {
-    expect(src).toContain('onBlur={(e) => saveTime("morning", e.currentTarget)}');
-    expect(src).toContain('onBlur={(e) => saveTime("evening", e.currentTarget)}');
+    expect(src).toContain("onBlur={(e) => saveTime(which, e.currentTarget)}");
     expect(src).toMatch(/const change = timeChange\(state\.times, which, input\.value\);\s*if \(!change\) return;/);
     expect(src).toContain("await updateReminderTimes(change)");
   });

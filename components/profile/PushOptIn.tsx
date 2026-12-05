@@ -22,7 +22,11 @@ import { isTesting } from "@/lib/onboarding/testing";
 import { TIME_STEP_MINUTES, stepTime, timeChange } from "@/lib/push/times";
 import { useIsNative } from "@/lib/platform/native";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Row, Section, Switch } from "@/components/settings/LitPanel";
+import { Lampada } from "@/components/ui/icons/Lampada";
+import { Orans } from "@/components/ui/icons/Orans";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Sun } from "@/components/ui/icons/Sun";
 import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/lib/notifications/kept";
 
 /** The button that turns reminders on, and the same tap offered again. */
@@ -142,93 +146,61 @@ export function PushOptIn() {
   const view: State = state.kind === "loading" && kept ? kept : state;
   const waiting = state.kind === "loading";
 
+  const on = view.kind === "subscribed";
+  const control =
+    view.kind === "loading" ? (
+      // Read for the first time here: the switch's own room, until it is known.
+      <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
+    ) : view.kind === "subscribed" || view.kind === "not-subscribed" ? (
+      // Off after a failed try, the same switch is the tap again; the row's line says it did not take.
+      <Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())} label={t("prayers.push.label")} disabled={busy || waiting} />
+    ) : view.kind === "denied" ? (
+      // Never a dead end: back from the phone's settings, the same tap again (build 90, note 2).
+      <button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>
+        {busy ? t("prayers.push.turningOn") : t("error.tryAgain")}
+      </button>
+    ) : null;
+  // What the phone says when reminders cannot be turned on here, in the row's own line.
+  const note =
+    view.kind === "unsupported"
+      ? native
+        ? t("onboard.reminders.unsupported")
+        : t("ui.yourBrowserDoesNotSupport")
+      : view.kind === "denied"
+        ? native
+          ? t("onboard.reminders.blockedPhone")
+          : t("ui.notificationsAreBlockedAtThe")
+        : null;
+  const time = (which: keyof ReminderTimes) =>
+    view.kind === "subscribed" ? (
+      <input
+        type="time"
+        step={TIME_STEP_MINUTES * 60}
+        defaultValue={stepTime(view.times[which]) ?? view.times[which]}
+        disabled={waiting}
+        onBlur={(e) => saveTime(which, e.currentTarget)}
+        aria-label={t(`prayers.push.${which}`)}
+        className="set-time min-h-11 rounded-full bg-night-deep px-4 font-sans text-ui tabular-nums text-paper [color-scheme:dark] focus:outline-none"
+      />
+    ) : null;
+
   return (
-    <section className="rounded-md border border-paper/12 bg-paper/[0.03] p-5" aria-busy={waiting || undefined}>
-      <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
-        {t("prayers.push.label")}
-      </p>
-      <p className="font-serif text-body text-paper/85 leading-[1.6] mb-4">
-        {t("ui.oneNudgeInTheMorning")}
-      </p>
-      {view.kind === "loading" && (
-        // Read for the first time here: the room of the button that most often comes, until it is known.
-        <Skeleton weight="mid" rounded="rounded-pill" className="h-11 w-52" />
-      )}
-      {view.kind === "unsupported" && (
-        <p className="font-sans text-detail text-paper/55">
-          {native ? t("onboard.reminders.unsupported") : t("ui.yourBrowserDoesNotSupport")}
-        </p>
-      )}
-      {view.kind === "denied" && (
-        <>
-          <p className="font-sans text-detail text-paper/55">
-            {native ? t("onboard.reminders.blockedPhone") : t("ui.notificationsAreBlockedAtThe")}
-          </p>
-          {/* Never a dead end: back from the settings, the same tap again
-              (build 90, note 2). */}
-          <button type="button" onClick={subscribe} disabled={busy || waiting} className={`mt-3 ${TURN_ON}`}>
-            {busy ? t("prayers.push.turningOn") : t("error.tryAgain")}
-          </button>
-        </>
-      )}
-      {view.kind === "not-subscribed" && (
-        <>
-          <button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>
-            {busy ? t("prayers.push.turningOn") : failed ? t("error.tryAgain") : t("prayers.push.turnOn")}
-          </button>
-          {failed ? (
-            <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
-              {t("prayers.push.failed")}
-            </p>
-          ) : null}
-          {/* For a tester alone: which wait it was, in plain words. */}
-          {failed?.why && isTesting() ? (
-            <p data-testers-line className="mt-2 font-sans text-caption text-paper/65">
-              {t(`testers.reminders.${failed.why}`)}
-            </p>
-          ) : null}
-        </>
-      )}
-      {view.kind === "subscribed" && (
-        <div className="space-y-3">
-          <div className="flex gap-4 flex-wrap items-end">
-            <label className="flex flex-col gap-1">
-              <span className="font-sans text-caption text-paper/55">
-                {t("prayers.push.morning")}
-              </span>
-              <input
-                type="time"
-                step={TIME_STEP_MINUTES * 60}
-                defaultValue={stepTime(view.times.morning) ?? view.times.morning}
-                disabled={waiting}
-                onBlur={(e) => saveTime("morning", e.currentTarget)}
-                className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-sans text-caption text-paper/55">
-                {t("prayers.push.evening")}
-              </span>
-              <input
-                type="time"
-                step={TIME_STEP_MINUTES * 60}
-                defaultValue={stepTime(view.times.evening) ?? view.times.evening}
-                disabled={waiting}
-                onBlur={(e) => saveTime("evening", e.currentTarget)}
-                className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
-              />
-            </label>
-          </div>
-          <button
-            type="button"
-            onClick={unsubscribe}
-            disabled={busy || waiting}
-            className="font-sans text-caption text-paper/55 hover:text-paper transition-colors disabled:opacity-40"
-          >
-            {t("prayers.push.turnOff")}
-          </button>
-        </div>
-      )}
-    </section>
+    <div aria-busy={waiting || undefined}>
+      <Section id="reminders">
+        <Row
+          icon={<Orans size={18} />}
+          label={t("prayers.push.label")}
+          description={note ?? t("ui.oneNudgeInTheMorning")}
+          control={control}
+          sub={failed ? `${t("prayers.push.failed")}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : undefined}
+        />
+        {view.kind === "subscribed" ? (
+          <>
+            <Row icon={<Sun size={18} />} label={t("prayers.push.morning")} control={time("morning")} />
+            <Row icon={<Lampada size={18} />} label={t("prayers.push.evening")} control={time("evening")} />
+          </>
+        ) : null}
+      </Section>
+    </div>
   );
 }

@@ -99,7 +99,6 @@ describe("every switch in components/", () => {
       "components/player/PrayWithChant.tsx",
       "components/profile/CommunityPushSwitch.tsx",
       "components/community/profile/ProfileEditor.tsx",
-      "components/profile/EmailPreferences.tsx",
       "components/desktop/DiscordModes.tsx",
       "components/dev/DeveloperOptions.tsx",
       "components/settings/LitPanel.tsx",

@@ -17,6 +17,8 @@
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Row, Section, Switch as LitSwitch } from "@/components/settings/LitPanel";
+import { Bell } from "@/components/ui/icons/Bell";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { communityEnabled } from "@/lib/community/flags";
@@ -106,6 +108,14 @@ export function CommunityPushSwitch({
       </button>
     );
 
+  // Settings' card: the lit panel's own switch, or its room while the answer comes.
+  const card =
+    waiting && kept === undefined ? (
+      <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
+    ) : (
+      <LitSwitch on={on} onChange={() => void flip()} label={t("profile.pushToggle")} disabled={busy || waiting} />
+    );
+
   if (variant === "row") {
     return (
       <div className={cn("flex items-center justify-between gap-4", className)}>
@@ -119,14 +129,10 @@ export function CommunityPushSwitch({
   }
 
   return (
-    <section className={cn("rounded-md border border-paper/12 bg-paper/[0.03] p-5", className)} aria-busy={waiting || undefined}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-sans text-caption font-semibold text-paper/55 mb-2">{t("profile.pushToggle")}</p>
-          <p className="font-serif text-body text-paper/85 leading-[1.6]">{t("profile.pushToggleHint")}</p>
-        </div>
-        {toggle}
-      </div>
-    </section>
+    <div className={className} aria-busy={waiting || undefined}>
+      <Section id="community">
+        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />
+      </Section>
+    </div>
   );
 }

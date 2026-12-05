@@ -2696,7 +2696,7 @@
   "settings.notifications": "Notifikasi",
   "settings.notificationsHint": "Pengingat doa dan email.",
   "email.prefs.title": "Email",
-  "email.prefs.hint": "Dua daftar opsional. Keduanya tetap nonaktif sampai Anda mengaktifkannya, dan setiap email dari daftar itu dapat dihentikan dengan satu klik. Email tentang pesanan, keanggotaan, dan pesan dukungan Anda tidak terpengaruh.",
+  "email.prefs.hintLists": "Pilih email yang Anda inginkan. Setiap email dapat dihentikan dengan satu klik. Email tentang pesanan, keanggotaan, dan pesan dukungan Anda tidak terpengaruh.",
   "email.prefs.productUpdates": "Catatan hari Minggu",
   "email.prefs.productUpdatesHint": "Catatan singkat setiap hari Minggu tentang hari raya dan orang kudus minggu itu.",
   "email.prefs.monthlyNote": "Catatan bulanan",

@@ -7,6 +7,12 @@
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Row, Section, Switch } from "@/components/settings/LitPanel";
+import { Bells } from "@/components/ui/icons/Bells";
+import { Book } from "@/components/ui/icons/Book";
+import { Cart } from "@/components/ui/icons/Cart";
+import { ChatBubble } from "@/components/ui/icons/ChatBubble";
+import { Church } from "@/components/ui/icons/Church";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
 import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
@@ -23,6 +29,15 @@ type Prefs = { shopOffers: boolean; productUpdates: boolean; communityDigest?: b
  * time on this device: each row's words at once, only its switch waiting (build 105 note 1).
  */
 const EVERY_LIST: Prefs = { productUpdates: false, monthlyNote: false, shopOffers: false, communityDigest: false, releaseNews: false };
+
+/** Each list's glyph: what it is (Sunday's note, the library's month, the shop, Community's week, a new version). */
+const GLYPH: Record<keyof Prefs, React.ReactNode> = {
+  productUpdates: <Church size={18} />,
+  monthlyNote: <Book size={18} />,
+  shopOffers: <Cart size={18} />,
+  communityDigest: <ChatBubble size={18} />,
+  releaseNews: <Bells size={18} />,
+};
 
 type State =
   | { kind: "loading" }
@@ -102,58 +117,29 @@ export function EmailPreferences() {
   ];
 
   return (
-    <section id="email" className="rounded-md border border-paper/12 bg-paper/[0.03] p-5">
-      <p className="mb-2 font-sans text-caption font-semibold text-paper/55">
-        {t("email.prefs.title")}
-      </p>
-      <p className="mb-4 font-serif text-body leading-[1.6] text-paper/85">{t("email.prefs.hint")}</p>
-
-      {state.kind === "signed-out" && <p className="font-sans text-detail text-paper/55">{t("email.prefs.signIn")}</p>}
-      {state.kind === "unavailable" && (
-        <p className="font-sans text-detail text-paper/55">{t("email.prefs.unavailable")}</p>
-      )}
-
-      {shown && (
-        <ul className="divide-y divide-paper/8" aria-busy={waiting || undefined}>
-          {rows.map((row) => {
-            const on = shown[row.key] === true;
-            return (
-              <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                <div className="min-w-0">
-                  <p className="font-sans text-ui text-paper">{row.label}</p>
-                  <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{row.hint}</p>
-                </div>
-                {guessed ? (
+    <Section id="email" title={t("email.prefs.title")} hint={t("email.prefs.hintLists")}>
+      {state.kind === "signed-out" || state.kind === "unavailable" ? (
+        <Row label={t("email.prefs.title")} description={t(state.kind === "signed-out" ? "email.prefs.signIn" : "email.prefs.unavailable")} />
+      ) : null}
+      {shown
+        ? rows.map((row) => (
+            <Row
+              key={row.key}
+              icon={GLYPH[row.key]}
+              label={row.label}
+              description={row.hint}
+              control={
+                guessed ? (
                   // Read for the first time here: the switch's own room, until it is known.
-                  <Skeleton weight="mid" rounded="rounded-full" className="h-6 w-11 shrink-0" />
+                  <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
                 ) : (
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={on}
-                    aria-label={row.label}
-                    disabled={saving || waiting}
-                    onClick={() => void toggle(row.key)}
-                    className={
-                      "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-60 " +
-                      (on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10")
-                    }
-                  >
-                    <span
-                      aria-hidden
-                      className={
-                        "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] " +
-                        (on ? "start-[22px]" : "start-[3px]")
-                      }
-                    />
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {error ? <p className="mt-3 font-sans text-detail text-red-300">{error}</p> : null}
-    </section>
+                  <Switch on={shown[row.key] === true} onChange={() => void toggle(row.key)} label={row.label} disabled={saving || waiting} />
+                )
+              }
+            />
+          ))
+        : null}
+      {error ? <Row label={t("email.prefs.title")} description={<span className="text-crimson-soft">{error}</span>} /> : null}
+    </Section>
   );
 }

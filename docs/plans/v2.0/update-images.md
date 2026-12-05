@@ -35,3 +35,7 @@ One thing to weigh: the picture would then stand for two things, the parish door
 1. His yes to this plan and to the one still (the bell's card and What's new's head, at 390 wide).
 2. Built with tests, the 2.0 picture first; the letter and the drop kit take it from the same file.
 3. The board's own picture, with its SQL, at his word.
+
+## His yes, and what was built (2026-12-05)
+
+His word about 19:55 UTC, on this drawing and the Notifications redesign: "yes for all but let's talk about the streaks". Built from `update-images/draft.patch` as drawn: `lib/whatsNew/banner.ts` (the 2.0 picture, 1600 by 900, 8 KB as AVIF and 20 KB as WebP, in `public/whats-new/2.0/`), `components/whats-new/ReleaseBannerPicture.tsx`, the bell's pinned update and What's new's head. `lib/whatsNew/__tests__/banner.test.ts` holds it and fails on the code before it. The letter, the drop kit and the board's own picture are the next steps, each at his word.

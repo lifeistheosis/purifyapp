@@ -203,9 +203,12 @@ describe("the same handling on Today's account card and in Settings", () => {
   });
 
   it("offers the tap again in Settings, after a failure and after notifications were blocked", () => {
-    expect(settings).toContain('{busy ? t("prayers.push.turningOn") : failed ? t("error.tryAgain") : t("prayers.push.turnOn")}');
+    // In Settings' lit panel (build 105 note 1's redesign): off after a failed try, the switch is the tap
+    // again and the row's line says it did not take; blocked, Try again stands in the switch's place.
+    expect(settings).toContain("<Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())}");
+    expect(settings).toContain('sub={failed ? `${t("prayers.push.failed")}');
     expect(settings).toContain('{busy ? t("prayers.push.turningOn") : t("error.tryAgain")}');
-    expect(settings).toContain("{failed?.why && isTesting() ? (");
+    expect(settings).toContain("failed.why && isTesting() ?");
     // And its button is a full 44px target.
     expect(settings).toMatch(/const TURN_ON = "inline-flex min-h-11 /);
   });

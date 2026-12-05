@@ -7309,6 +7309,11 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
   inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7%, transparent);
  -webkit-tap-highlight-color: transparent;
 }
+/* A switch that waits (a save on its way, or the answer it shows not in yet) is dimmed, as the
+   house's other switches are: Settings, Notifications (build 105 note 1). */
+.set-switch:disabled {
+ opacity: 0.6;
+}
 .set-switch-knob {
  position: absolute;
  top: 3px;

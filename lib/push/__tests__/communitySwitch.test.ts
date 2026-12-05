@@ -58,7 +58,7 @@ describe("the one value every switch shows", () => {
 
   it("stands beside the reminders, on the phone's Notifications screen and the computer's Data tab", () => {
     const signed = join("app", "(app)", "account", "(signed)");
-    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch \/>/);
+    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch[^>]*\/>/);
     expect(source(signed, "data", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch \/>/);
   });
 
