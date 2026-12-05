@@ -1,0 +1,55 @@
+{
+  "slug": "creation",
+  "title": "Creation",
+  "definition": "God, who is good, created all things, visible and invisible, out of nothing, by his Word and in his Spirit, freely and out of his goodness, not from necessity or from any matter that existed beside him. All that he made is good. Man, made in his image, stands in creation as its priest and is called to share in God's life.",
+  "tradition": "St Athanasius begins his book On the Incarnation with creation, because the Word who made the world is the Word who came to renew it: God did not work on existing matter like a craftsman but brought all things out of nothing. St Basil the Great, preaching on the six days, and St John of Damascus teach the same against those who held matter evil or eternal.",
+  "citations": [
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-incarnation",
+      "sectionN": 1,
+      "paragraphIndex": 8,
+      "stance": "affirms",
+      "gloss": "Out of nothing, and without any previous existence: Athanasius against creation from pre-existing matter."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-incarnation",
+      "sectionN": 1,
+      "paragraphIndex": 5,
+      "stance": "refutes",
+      "gloss": "Otherwise God would be a mechanic only, and not a Creator."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 16,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "God, good and more than good, willed that things should come into being out of his goodness."
+    },
+    {
+      "saintSlug": "basil-the-great",
+      "workSlug": "hexaemeron",
+      "sectionN": 1,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "St Basil's first homily on the six days: In the beginning God created."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "on-holy-images",
+      "sectionN": 2,
+      "paragraphIndex": 12,
+      "stance": "refutes",
+      "gloss": "Matter is God's creation and a good thing: against those who despise it."
+    }
+  ],
+  "subject": "trinity",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

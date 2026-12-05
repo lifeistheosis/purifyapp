@@ -1,0 +1,55 @@
+{
+  "slug": "free-will",
+  "title": "Free will",
+  "definition": "God made man in his image, rational and free, the master of his own choices. Free will is not a weakness to be removed but part of the image of God in us: without it there would be no virtue, no love freely given, and no fault. The Orthodox Church teaches that God foreknows all things but does not compel them, and that our will, healed and strengthened by grace, freely turns toward him.",
+  "tradition": "St Justin Martyr argued in the second century that unless men had the power to choose good and avoid evil, neither praise nor blame would have any meaning. St Gregory of Nyssa calls self-mastery the most precious of the gifts God gave to man, and St John of Damascus treats free will as arising together with reason in every rational creature. The Synod of Jerusalem in 1672 set the same teaching against the doctrine of predestination to condemnation.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 39,
+      "paragraphIndex": 2,
+      "stance": "affirms",
+      "gloss": "If man is the author of no action, deliberation is superfluous: the Damascene's argument that something is in our power."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 41,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Free will comes with reason, in every rational creature."
+    },
+    {
+      "saintSlug": "justin-martyr",
+      "workSlug": "first-apology",
+      "sectionN": 43,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "St Justin: without the power to avoid evil and choose good, man could be neither praised nor blamed."
+    },
+    {
+      "saintSlug": "gregory-of-nyssa",
+      "workSlug": "the-great-catechism",
+      "sectionN": 7,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "St Gregory of Nyssa: being his own master is the most precious of the goods God gave to man."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 44,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "God knows beforehand what is in our power, but does not predetermine it."
+    }
+  ],
+  "subject": "salvation",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

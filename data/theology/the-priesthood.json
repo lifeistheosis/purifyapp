@@ -1,0 +1,162 @@
+{
+  "slug": "the-priesthood",
+  "title": "The Priesthood",
+  "subtitle": "Bishops, presbyters and deacons: an order the Apostles set in the Church, instituted by the Holy Spirit.",
+  "group": "ecclesiology",
+  "summary": "Christ is the one High Priest, and he serves in his Church through the bishops, presbyters and deacons whom the Apostles appointed and whose succession the Church keeps by the laying on of hands. St Clement of Rome, St Ignatius of Antioch and St John Chrysostom's On the Priesthood are the witnesses.",
+  "estimatedMinutes": 5,
+  "order": 190,
+  "subject": "church",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Epistle to the Hebrews calls Christ the one High Priest, who offered himself once and lives for ever to make intercession for us. The whole Church is a royal priesthood, offering spiritual sacrifices through him. And within that Church the Lord chose the Twelve, and the Apostles laid hands on others, so that the Church has always had ordained ministers through whom Christ himself baptizes, offers the Eucharist, forgives and teaches."
+    },
+    {
+      "kind": "heading",
+      "text": "Appointed by the Apostles",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Clement of Rome wrote to the Corinthians late in the first century, when some there had thrown out their presbyters. He reminds them of the order: the Apostles received the Gospel from Christ, and Christ from God, and the Apostles, preaching through countries and cities, appointed the first-fruits of their labours to be bishops and deacons. Order in the Church is not a human arrangement but follows the will of God."
+    },
+    {
+      "kind": "para",
+      "text": "St Ignatius of Antioch, a few years later, names the three orders as the Church still has them: the bishop presiding in the place of God, the presbyters in the place of the council of the Apostles, and the deacons entrusted with the ministry of Jesus Christ. The bishop is the visible centre of each local Church, the presbyters serve the Eucharist and the Mysteries with his blessing, and the deacons serve at the altar and among the people."
+    },
+    {
+      "kind": "heading",
+      "text": "A heavenly ministry on earth",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John Chrysostom, who fled ordination as a young man and then wrote six books to explain why, says that the priestly office is discharged on earth but ranks among heavenly ordinances, because it was instituted not by man or angel but by the Paraclete himself. When the priest stands at the altar he does not call down fire, as Elijah did, but the Holy Spirit, upon the offering. Chrysostom draws from this not pride but fear: the priest must be as pure as if he stood in heaven among the powers."
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox Church ordains men to these orders by the laying on of the bishop's hands with prayer, the bishop himself being consecrated by other bishops, as the fourth canon of the First Ecumenical Council requires. The grace of the priesthood does not depend on the priest's holiness, but it lays on him the heaviest of responsibilities, as Chrysostom never tires of saying."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Clement of Rome",
+      "saintSlug": "clement-of-rome",
+      "work": "First Epistle to the Corinthians",
+      "reference": "Chapter 42 (ANF vol. 1)",
+      "text": "The apostles have preached the gospel to us from the Lord Jesus Christ; Jesus Christ [has done so] from God. Christ therefore was sent forth by God, and the apostles by Christ. Both these appointments, then, were made in an orderly way, according to the will of God.",
+      "gloss": "The order of mission: from God to Christ, from Christ to the Apostles.",
+      "cite": {
+        "kind": "work",
+        "saint": "clement-of-rome",
+        "work": "first-epistle-to-the-corinthians",
+        "section": 42,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ii.ii.xlii.html"
+    },
+    {
+      "author": "St Ignatius of Antioch",
+      "saintSlug": "ignatius-of-antioch",
+      "work": "Epistle to the Magnesians",
+      "reference": "Chapter 6 (ANF vol. 1)",
+      "text": "I exhort you to study to do all things with a divine harmony, while your bishop presides in the place of God, and your presbyters in the place of the assembly of the apostles, along with your deacons, who are most dear to me, and are entrusted with the ministry of Jesus Christ,",
+      "gloss": "Bishop, presbyters and deacons, named together in the first years of the second century.",
+      "cite": {
+        "kind": "work",
+        "saint": "ignatius-of-antioch",
+        "work": "epistle-to-the-magnesians",
+        "section": 7,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.iii.vi.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "On the Priesthood",
+      "reference": "Book III, 4 (NPNF I 9)",
+      "text": "For the priestly office is indeed discharged on earth, but it ranks amongst heavenly ordinances; and very naturally so: for neither man, nor angel, nor archangel, nor any other created power, but the Paraclete Himself, instituted this vocation, and persuaded men while still abiding in the flesh to represent the ministry of angels.",
+      "gloss": "Instituted by the Paraclete himself, not by any created power.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "on-the-priesthood",
+        "section": 3,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf109/npnf109.iv.v.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "On the Priesthood",
+      "reference": "Book III, 4 (NPNF I 9)",
+      "text": "Wherefore the consecrated priest ought to be as pure as if he were standing in the heavens themselves in the midst of those powers.",
+      "gloss": "The consequence he draws is a demand for purity, not a claim to honour.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "on-the-priesthood",
+        "section": 3,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf109/npnf109.iv.v.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "On the Priesthood",
+      "reference": "Book III, 4 (NPNF I 9)",
+      "text": "There stands the priest, not bringing down fire from Heaven, but the Holy Spirit: and he makes prolonged supplication, not that some flame sent down from on high may consume the offerings, but that grace descending on the sacrifice may thereby enlighten the souls of all, and render them more refulgent than silver purified by fire.",
+      "gloss": "The priest at the Liturgy calls down the Spirit on the offering.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "on-the-priesthood",
+        "section": 3,
+        "paragraph": 5
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf109/npnf109.iv.v.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Hebrews 4:14",
+      "bibleRef": "Hebrews 4:14",
+      "note": "We have a great high priest, that is passed into the heavens, Jesus the Son of God."
+    },
+    {
+      "ref": "1 Peter 2:9",
+      "bibleRef": "1 Peter 2:9",
+      "note": "Ye are a chosen generation, a royal priesthood."
+    },
+    {
+      "ref": "Acts 6:6",
+      "bibleRef": "Acts 6:6",
+      "note": "The Apostles pray and lay their hands on the seven."
+    },
+    {
+      "ref": "Acts 14:23",
+      "bibleRef": "Acts 14:23",
+      "note": "They ordained them elders in every church."
+    },
+    {
+      "ref": "1 Timothy 4:14",
+      "bibleRef": "1 Timothy 4:14",
+      "note": "The gift that is in thee, given by the laying on of the hands of the presbytery."
+    }
+  ],
+  "related": [
+    "holy-church",
+    "repentance-and-confession",
+    "vestments"
+  ]
+}

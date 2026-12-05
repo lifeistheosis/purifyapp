@@ -1,0 +1,119 @@
+{
+  "slug": "the-brothers-of-the-lord",
+  "title": "On the brothers of the Lord",
+  "subtitle": "Did the Virgin Mary have other children?",
+  "group": "christ",
+  "summary": "The Orthodox Church calls the Theotokos Ever-Virgin, as the councils do. The Gospels' brothers of the Lord, the first-born Son and the word until are answered by the Fathers: St Jerome against Helvidius, and St John of Damascus, who explains that first-born does not imply later births and until does not mark a change afterward.",
+  "estimatedMinutes": 5,
+  "order": 130,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Gospels speak of the brothers and sisters of the Lord, call Jesus Mary's first-born son, and say that Joseph knew her not until she had brought forth her son. Many Christians today read these words to mean that Mary had other children by Joseph. The Orthodox Church, with the whole ancient Church, confesses her Ever-Virgin, as the Fifth Ecumenical Council and the Council in Trullo call her, and the Fathers answered these texts long ago."
+    },
+    {
+      "kind": "heading",
+      "text": "First-born and until",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus answers both words. The first-born, he says, is the one born first, even if he is the only one born; the word means that he was born first and does not suggest the birth of others. And until marks the limit of a time without excluding what follows: the Lord says, I am with you always, even unto the end of the world, and he does not mean that he will leave us after it. St Jerome, writing against Helvidius in the fourth century, makes the same point: every only son is a first-born son, but not every first-born is an only son, and the Law called a child first-born before any other was born."
+    },
+    {
+      "kind": "heading",
+      "text": "The brothers of the Lord",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In the Scriptures brother is used widely, of kinsmen and of the whole people. Lot is called Abraham's brother though he was his nephew. The Fathers gave two explanations of the Lord's brothers. St Jerome held that they were his cousins, the sons of another Mary named in the Gospels. Others held that they were sons of Joseph by an earlier marriage; the editor of St Jerome's treatise in the Nicene and Post-Nicene Fathers sets out both views. Both agree on what matters: they were not children of the Virgin."
+    },
+    {
+      "kind": "para",
+      "text": "A last sign is in the Gospel itself. From the Cross the Lord entrusted his mother to the beloved disciple, and from that hour he took her to his own home. Had she other sons living, it would be hard to see why. The Church confesses her a virgin before the birth, in it and after it, as St John of Damascus teaches."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XIV (NPNF II 9)",
+      "text": "For although it is written, And knew her not till she had brought forth her first-born Son, yet note that he who is first-begotten is first-born even if he is only-begotten. For the word “first-born” means that he was born first but does not at all suggest the birth of others. And the word “till” signifies the limit of the appointed time but does not exclude the time thereafter.",
+      "gloss": "First-born and until, read as Scripture uses them.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 86,
+        "paragraph": 8
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xiv.html"
+    },
+    {
+      "author": "St Jerome",
+      "saintSlug": "jerome-of-stridon",
+      "work": "Against Helvidius, On the Perpetual Virginity of Blessed Mary",
+      "reference": "12 (NPNF II 6)",
+      "text": "Our position is this: Every only begotten son is a first-born son, but not every first-born is an only begotten.",
+      "gloss": "Jerome's rule, against Helvidius.",
+      "cite": {
+        "kind": "work",
+        "saint": "jerome-of-stridon",
+        "work": "the-perpetual-virginity-of-blessed-mary",
+        "section": 13,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf206/npnf206.vi.v.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "councilSlug": "third-constantinople",
+      "reference": "Canon I",
+      "text": "declaring that she who bare him without human seed was the immaculate Ever-Virgin,",
+      "gloss": "The councils' own title for the Theotokos.",
+      "cite": {
+        "kind": "council",
+        "council": "third-constantinople",
+        "document": "the-canons-of-trullo",
+        "section": 2
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Matthew 1:25",
+      "bibleRef": "Matthew 1:25",
+      "note": "Knew her not till she had brought forth her firstborn son."
+    },
+    {
+      "ref": "Genesis 14:14",
+      "bibleRef": "Genesis 14:14",
+      "note": "Lot, Abraham's nephew, called his brother."
+    },
+    {
+      "ref": "Matthew 27:56",
+      "bibleRef": "Matthew 27:56",
+      "note": "Mary the mother of James and Joses, another Mary, at the Cross."
+    },
+    {
+      "ref": "John 19:26-27",
+      "bibleRef": "John 19:26",
+      "note": "Behold thy mother! And from that hour that disciple took her unto his own home."
+    }
+  ],
+  "related": [
+    "the-gospels",
+    "praying-to-the-saints"
+  ]
+}

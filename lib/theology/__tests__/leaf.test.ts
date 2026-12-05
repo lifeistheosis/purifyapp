@@ -25,7 +25,7 @@ import { CONDEMNATIONS, OTHER_COUNCILS } from "@/lib/heresies/conciliar";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { shouldShowBack } from "@/lib/nav/backBar";
 import { buildRelated } from "@/lib/theology/relations";
-import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import type { TopicCitation } from "@/lib/topics/topics";
 import { kindOf } from "@/lib/ui/routeMotion";
 
@@ -123,7 +123,8 @@ describe("each page the four lists open", () => {
 describe("the head is the row that was tapped, grown", () => {
   it("a question wears its subject's icon whole on its plate, and the card's own picture travels into it", () => {
     const page = code(TOPIC);
-    expect(page).toContain("const subject = THEOLOGY_SUBJECTS.find((s) => s.topics.includes(topic.slug));");
+    // From 2.0 a question may name its own subject in its file (lib/theology/subjectsFilled.ts).
+    expect(page).toContain('const subject = subjectOf("topics", topic.slug);');
     expect(page).toContain("mark={subject ? <LeafPicture src={subject.picture.src} carry={`topic:${topic.slug}`} /> : <LeafGlyph icon={Book} />}");
     // How many of the Fathers it cites, as its card and the path say it.
     expect(page).toContain('line={<T k="topics.citations" count={topic.citations.length} />}');
@@ -137,7 +138,7 @@ describe("the head is the row that was tapped, grown", () => {
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const slug = (JSON.parse(read(`data/topics/${file}`)) as { slug: string }).slug;
-      expect(THEOLOGY_SUBJECTS.some((s) => s.topics.includes(slug)), `${slug} belongs to no subject: its page wears the book`).toBe(true);
+      expect(subjectsFilled().some((s) => s.topics.includes(slug)), `${slug} belongs to no subject: its page wears the book`).toBe(true);
     }
   });
 

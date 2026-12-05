@@ -7,7 +7,7 @@ import { ReadingMarks } from "@/components/reading/SelectionToolsLazy";
 import { StudyCouncils, StudyCurated, StudyPartText } from "@/components/theology/StudyPartText";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { loadTopicBody } from "@/lib/theology/load";
-import { subjectOfStudy } from "@/lib/theology/page";
+import { subjectOf } from "@/lib/theology/subjectsFilled";
 import { readAfter, readIdOf } from "@/lib/theology/path";
 import { pathSteps } from "@/lib/theology/pathSteps";
 import { studyPassages } from "@/lib/theology/passages";
@@ -49,7 +49,7 @@ export default async function StudyReadPage({ params }: { params: Promise<{ topi
 
   const { passages, placed } = studyPassages(body);
   const last = placed.parts.length - 1;
-  const subject = subjectOfStudy(topic);
+  const subject = subjectOf("studies", topic);
 
   // What comes after the study on the path.
   const steps = await pathSteps(IS_STATIC_EXPORT);

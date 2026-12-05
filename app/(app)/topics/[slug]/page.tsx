@@ -10,7 +10,7 @@ import { LEAF_LEAD, LEAF_TEXT, LEAF_TITLE } from "@/components/theology/wayStyle
 import { Book } from "@/components/ui/icons/Book";
 import { resolveCitations } from "@/lib/citations/resolve";
 import { buildRelated } from "@/lib/theology/relations";
-import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { subjectOf } from "@/lib/theology/subjectsFilled";
 import { loadAllTopics, loadTopic, partitionCitations } from "@/lib/topics/topics";
 
 type Params = Promise<{ slug: string }>;
@@ -69,7 +69,7 @@ export default async function TopicPage({ params }: { params: Params }) {
   });
 
   // The subject the question belongs to, whose icon its card wears (app/(app)/topics/page.tsx).
-  const subject = THEOLOGY_SUBJECTS.find((s) => s.topics.includes(topic.slug));
+  const subject = subjectOf("topics", topic.slug);
 
   return (
     <>

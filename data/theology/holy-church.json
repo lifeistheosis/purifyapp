@@ -1,0 +1,157 @@
+{
+  "slug": "holy-church",
+  "title": "The One Church",
+  "subtitle": "One, holy, catholic and apostolic: the Body of Christ gathered around the bishop at the Eucharist.",
+  "group": "ecclesiology",
+  "summary": "The Orthodox Church confesses, in the words of the Creed, one holy catholic and apostolic Church. She is the Body of Christ, gathered in each place around the bishop at the Eucharist, and one in faith with the Church of the Apostles. St Ignatius, St Clement of Rome and St Cyprian of Carthage are her early witnesses.",
+  "estimatedMinutes": 5,
+  "order": 160,
+  "subject": "church",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "In the Creed the Church confesses her faith in one holy catholic and apostolic Church. She does not mean an invisible fellowship of everyone who believes in Christ, nor a federation of separate bodies. She means the one Church that Christ founded on the Apostles, which St Paul calls his Body, of which he is the Head, and which he calls the pillar and ground of the truth."
+    },
+    {
+      "kind": "heading",
+      "text": "Gathered around the bishop",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The earliest letters after the New Testament show how this one Church lives in each place. St Ignatius of Antioch, writing on his way to martyrdom early in the second century, tells the Christians of Smyrna that a Eucharist is to be held under the bishop or one he appoints, that wherever the bishop appears the people should be, as wherever Jesus Christ is there is the Catholic Church. To the Trallians he says that apart from the bishop, the presbyters and the deacons there is no Church. The local Church is not a part of the Church but the whole Church, present in that place, because Christ is wholly present at her altar."
+    },
+    {
+      "kind": "para",
+      "text": "St Clement of Rome, writing to the Corinthians late in the first century, explains where the bishops came from. The Apostles foresaw strife over the office, and so they appointed men and gave instruction that, when these fell asleep, other approved men should succeed them. The Church is apostolic because she keeps the faith of the Apostles and because her shepherds stand in that succession."
+    },
+    {
+      "kind": "heading",
+      "text": "One, and not divided",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Cyprian of Carthage, writing in the third century after a schism had torn his city, gave the Church's unity its classic form. The Church is one as the garment of Christ was not divided, and as there was no safety outside the ark of Noah. He can no longer have God for his Father, Cyprian writes, who has not the Church for his mother. The Orthodox Church reads this not as a boast but as a confession about Christ: he has one Body and one Bride."
+    },
+    {
+      "kind": "para",
+      "text": "The Church is holy because her Head is holy and the Holy Spirit dwells in her, not because her members are without sin. She is catholic because she holds the whole faith and is whole in every place where the Eucharist is celebrated in her communion. She is apostolic because she keeps what the Apostles taught and is shepherded by those they appointed and their successors."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Ignatius of Antioch",
+      "saintSlug": "ignatius-of-antioch",
+      "work": "Epistle to the Smyrnaeans",
+      "reference": "Chapter 8 (ANF vol. 1)",
+      "text": "Let that be deemed a proper Eucharist, which is [administered] either by the bishop, or by one to whom he has entrusted it. Wherever the bishop shall appear, there let the multitude [of the people] also be; even as, wherever Jesus Christ is, there is the Catholic Church.",
+      "gloss": "The first known use of the words Catholic Church: the Church is where Christ is, and the bishop's Eucharist is where the Church gathers.",
+      "cite": {
+        "kind": "work",
+        "saint": "ignatius-of-antioch",
+        "work": "epistle-to-the-smyrnaeans",
+        "section": 9,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.vii.viii.html"
+    },
+    {
+      "author": "St Ignatius of Antioch",
+      "saintSlug": "ignatius-of-antioch",
+      "work": "Epistle to the Trallians",
+      "reference": "Chapter 3 (ANF vol. 1)",
+      "text": "In like manner, let all reverence the deacons as an appointment of Jesus Christ, and the bishop as Jesus Christ, who is the Son of the Father, and the presbyters as the sanhedrim of God, and assembly of the apostles. Apart from these, there is no Church.",
+      "gloss": "Bishop, presbyters and deacons are not an ornament of the Church but part of what she is.",
+      "cite": {
+        "kind": "work",
+        "saint": "ignatius-of-antioch",
+        "work": "epistle-to-the-trallians",
+        "section": 4,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.iv.iii.html"
+    },
+    {
+      "author": "St Clement of Rome",
+      "saintSlug": "clement-of-rome",
+      "work": "First Epistle to the Corinthians",
+      "reference": "Chapter 44 (ANF vol. 1)",
+      "text": "For this reason, therefore, inasmuch as they had obtained a perfect fore-knowledge of this, they appointed those [ministers] already mentioned, and afterwards gave instructions, that when these should fall asleep, other approved men should succeed them in their ministry.",
+      "gloss": "Before the end of the first century, the succession of shepherds is traced to the Apostles' own foresight.",
+      "cite": {
+        "kind": "work",
+        "saint": "clement-of-rome",
+        "work": "first-epistle-to-the-corinthians",
+        "section": 44,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ii.ii.xliv.html"
+    },
+    {
+      "author": "St Cyprian of Carthage",
+      "saintSlug": "cyprian-of-carthage",
+      "work": "On the Unity of the Church",
+      "reference": "Chapter 6 (ANF vol. 5)",
+      "text": "He can no longer have God for his Father, who has not the Church for his mother. If any one could escape who was outside the ark of Noah, then he also may escape who shall be outside of the Church.",
+      "gloss": "The Church as mother and as ark: Cyprian's two images of a unity that saves.",
+      "cite": {
+        "kind": "work",
+        "saint": "cyprian-of-carthage",
+        "work": "on-the-unity-of-the-church",
+        "section": 6,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.v.i.html"
+    },
+    {
+      "author": "St Cyprian of Carthage",
+      "saintSlug": "cyprian-of-carthage",
+      "work": "On the Unity of the Church",
+      "reference": "Chapter 7 (ANF vol. 5)",
+      "text": "This sacrament of unity, this bond of a concord inseparably cohering, is set forth where in the Gospel the coat of the Lord Jesus Christ is not at all divided nor cut, but is received as an entire garment, and is possessed as an uninjured and undivided robe by those who cast lots concerning Christ’s garment, who should rather put on Christ.",
+      "gloss": "The seamless garment of the Lord, which even his executioners did not tear.",
+      "cite": {
+        "kind": "work",
+        "saint": "cyprian-of-carthage",
+        "work": "on-the-unity-of-the-church",
+        "section": 7,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.v.i.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Matthew 16:18",
+      "bibleRef": "Matthew 16:18",
+      "note": "Upon this rock I will build my church; and the gates of hell shall not prevail against it."
+    },
+    {
+      "ref": "Ephesians 1:22-23",
+      "bibleRef": "Ephesians 1:22",
+      "note": "The Church is his body, the fulness of him that filleth all in all."
+    },
+    {
+      "ref": "1 Timothy 3:15",
+      "bibleRef": "1 Timothy 3:15",
+      "note": "The church of the living God, the pillar and ground of the truth."
+    },
+    {
+      "ref": "Ephesians 4:4-6",
+      "bibleRef": "Ephesians 4:4",
+      "note": "One body, and one Spirit, one Lord, one faith, one baptism."
+    }
+  ],
+  "related": [
+    "holy-tradition",
+    "the-priesthood",
+    "papacy"
+  ]
+}

@@ -7,7 +7,7 @@ import { WholeIcon } from "@/components/theology/WholeIcon";
 import { WAY_TITLE } from "@/components/theology/wayStyle";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { firstSentence } from "@/lib/theology/path";
-import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { wayCounts } from "@/lib/theology/wayCounts";
 import { loadAllTopics } from "@/lib/topics/topics";
 
@@ -44,7 +44,9 @@ export const revalidate = 3600;
  */
 export default async function TopicsIndexPage() {
   const [topics, counts] = await Promise.all([loadAllTopics(), wayCounts()]);
-  const subjectOf = (slug: string) => THEOLOGY_SUBJECTS.findIndex((s) => s.topics.includes(slug));
+  // From 2.0 a question may name its own subject in its file.
+  const subjects = subjectsFilled();
+  const subjectOf = (slug: string) => subjects.findIndex((s) => s.topics.includes(slug));
   const cards = topics
     .map((topic) => {
       const at = subjectOf(topic.slug);
@@ -54,8 +56,8 @@ export default async function TopicsIndexPage() {
         short: firstSentence(topic.definition),
         citations: topic.citations.length,
         // In the order of the Creed; a question no subject names comes after.
-        order: at < 0 ? THEOLOGY_SUBJECTS.length : at,
-        picture: at < 0 ? null : THEOLOGY_SUBJECTS[at].picture.src,
+        order: at < 0 ? subjects.length : at,
+        picture: at < 0 ? null : subjects[at].picture.src,
       };
     })
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));

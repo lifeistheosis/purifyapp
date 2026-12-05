@@ -1,0 +1,55 @@
+{
+  "slug": "prayer",
+  "title": "Prayer",
+  "definition": "Prayer is the lifting of the mind and heart to God: praise, thanksgiving, confession and asking, offered in the Church's common services and in secret. The Lord taught his disciples the Our Father, and St Paul tells Christians to pray without ceasing. The Orthodox Church teaches that prayer is above all communion with God, which grows by attention, humility and perseverance.",
+  "tradition": "St Cyprian of Carthage, in the third century, notes that the Lord's Prayer is said in the plural, because a Christian never prays for himself alone but for the whole people. St John Cassian records the teaching of the Egyptian fathers on pure and unceasing prayer, and on keeping the mind on God with a short verse of Scripture repeated through the day, the root from which the Jesus Prayer grew.",
+  "citations": [
+    {
+      "saintSlug": "cyprian-of-carthage",
+      "workSlug": "on-the-lords-prayer",
+      "sectionN": 8,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Our Father, not my Father: Christian prayer is common prayer, for the whole people."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 198,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Abba Isaac's rules for pure prayer: cares put away before we pray, so that the Apostle's command to pray without ceasing may be kept."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 241,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "The method of continual prayer: the single verse, O God, make speed to save me, kept in the heart through the day."
+    },
+    {
+      "saintSlug": "the-twelve-apostles",
+      "workSlug": "the-didache",
+      "sectionN": 8,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "The Didache: pray as the Lord commanded in his Gospel, three times a day."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 242,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "The one verse the mind should cling to unceasingly, until it rests in the poverty of that single prayer."
+    }
+  ],
+  "subject": "mysteries",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

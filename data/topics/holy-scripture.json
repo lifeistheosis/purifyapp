@@ -1,0 +1,47 @@
+{
+  "slug": "holy-scripture",
+  "title": "Holy Scripture",
+  "definition": "Holy Scripture is the word of God written by the prophets and Apostles under the inspiration of the Holy Spirit: the Old Testament, which the Orthodox Church reads in the Greek of the Septuagint, and the New. Both proclaim the one God, the Father, the Son and the Holy Spirit, and both speak of Christ. The Church received, gathered and keeps the Scriptures, and reads them in her worship and in the light of the Fathers.",
+  "tradition": "St John of Damascus teaches that the same God is proclaimed by both Testaments, that all Scripture is inspired and profitable, and that searching the Scriptures is the fairest and most profitable work. St Cyril of Jerusalem told his catechumens that the Holy Spirit who spoke in the Law and the Prophets is the same Spirit who spoke in the New Testament.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 89,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "One and the same God proclaimed by the Old Testament and the New."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 89,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "All Scripture is inspired by God and profitable: to search it is a work most fair."
+    },
+    {
+      "saintSlug": "cyril-of-jerusalem",
+      "workSlug": "the-catechist-of-jerusalem",
+      "sectionN": 3,
+      "paragraphIndex": 2,
+      "stance": "affirms",
+      "gloss": "One Holy Spirit, who spoke in the Law and the Prophets, in the Old Testament and the New."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 89,
+      "paragraphIndex": 3,
+      "stance": "affirms",
+      "gloss": "The books of the New Testament, as the Damascene lists them."
+    }
+  ],
+  "subject": "scripture",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

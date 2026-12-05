@@ -1,0 +1,136 @@
+{
+  "slug": "the-gospels",
+  "title": "On the Gospels",
+  "subtitle": "Can we trust what the Gospels say about Jesus?",
+  "group": "christ",
+  "summary": "The four Gospels were received by the Church from the beginning as the memoirs of the Apostles and their companions, read every Sunday in her assemblies. The earliest witnesses tell us who wrote them and how, and the Fathers faced the differences between them openly and showed how four witnesses can tell one story in their own words.",
+  "estimatedMinutes": 5,
+  "order": 120,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Gospels are not anonymous legends that surfaced long after the events. The Church received them as the testimony of the Apostles and of men who followed them, and she has read them aloud at her assemblies from the start. St Justin Martyr, writing in Rome about the year 150, describes Christians gathering on Sunday to hear the memoirs of the Apostles and the writings of the prophets read for as long as time allows."
+    },
+    {
+      "kind": "heading",
+      "text": "Who wrote them",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Papias, bishop of Hierapolis early in the second century, collected what he could learn from those who had heard the Apostles. Eusebius keeps his words: Mark became the interpreter of Peter and wrote down accurately what he remembered of the things said and done by the Lord, though not in order, and Matthew wrote the oracles in the Hebrew language. The Church has always named the four by these names: Matthew and John, of the Twelve; Mark, the companion of Peter; and Luke, the companion of Paul."
+    },
+    {
+      "kind": "heading",
+      "text": "Four witnesses, one Gospel",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The objection that the Gospels contradict one another is not new. St Augustine wrote a whole book, The Harmony of the Gospels, to answer it. His principle is that witnesses telling the same event need not use the same words or the same order, and that a difference of wording or of what is included is not a contradiction of the fact. Four independent accounts that agree in substance and differ in detail are what honest witnesses produce."
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox Church honours the Gospel book above every other: it rests on the holy table, is carried in procession and kissed by the faithful. She reads the Gospels as the word of God, and as history, because she received them from those who saw and heard."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Justin Martyr",
+      "saintSlug": "justin-martyr",
+      "work": "The First Apology",
+      "reference": "Chapter 67 (ANF vol. 1)",
+      "text": "And on the day called Sunday, all who live in cities or in the country gather together to one place, and the memoirs of the apostles or the writings of the prophets are read, as long as time permits;",
+      "gloss": "The Gospels read at the Sunday assembly in the middle of the second century.",
+      "cite": {
+        "kind": "work",
+        "saint": "justin-martyr",
+        "work": "first-apology",
+        "section": 67,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.viii.ii.lxvii.html"
+    },
+    {
+      "author": "Papias of Hierapolis",
+      "saintSlug": "papias-of-hierapolis",
+      "work": "Expositions of the Oracles of the Lord",
+      "reference": "Fragment in Eusebius, Church History III.39 (NPNF II 1)",
+      "text": "Mark, having become the interpreter of Peter, wrote down accurately, though not in order, whatsoever he remembered of the things said or done by Christ.",
+      "gloss": "The earliest word on how a Gospel was written.",
+      "cite": {
+        "kind": "work",
+        "saint": "papias-of-hierapolis",
+        "work": "the-living-voice",
+        "section": 2,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf201/npnf201.iii.viii.xxxix.html"
+    },
+    {
+      "author": "Papias of Hierapolis",
+      "saintSlug": "papias-of-hierapolis",
+      "work": "Expositions of the Oracles of the Lord",
+      "reference": "Fragment in Eusebius, Church History III.39 (NPNF II 1)",
+      "text": "So then Matthew wrote the oracles in the Hebrew language, and every one interpreted them as he was able.",
+      "gloss": "Matthew, as Papias heard of him.",
+      "cite": {
+        "kind": "work",
+        "saint": "papias-of-hierapolis",
+        "work": "the-living-voice",
+        "section": 2,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf201/npnf201.iii.viii.xxxix.html"
+    },
+    {
+      "author": "St Augustine of Hippo",
+      "saintSlug": "augustine-of-hippo",
+      "work": "The Harmony of the Gospels",
+      "reference": "Book II, Chapter 12 (NPNF I 6)",
+      "text": "Neither should we indulge such a supposition, although the order of the words may be varied; or although some words may be substituted in place of others, which nevertheless have the same meaning;",
+      "gloss": "Different words, the same fact: Augustine's rule for reading four witnesses.",
+      "cite": {
+        "kind": "work",
+        "saint": "augustine-of-hippo",
+        "work": "harmony-of-the-gospels",
+        "section": 47,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf106/npnf106.vi.v.xiii.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Luke 1:1-4",
+      "bibleRef": "Luke 1:1",
+      "note": "St Luke writes from those who from the beginning were eyewitnesses."
+    },
+    {
+      "ref": "John 21:24",
+      "bibleRef": "John 21:24",
+      "note": "This is the disciple which testifieth of these things, and wrote these things."
+    },
+    {
+      "ref": "2 Peter 1:16",
+      "bibleRef": "2 Peter 1:16",
+      "note": "We have not followed cunningly devised fables, but were eyewitnesses of his majesty."
+    },
+    {
+      "ref": "1 John 1:1-3",
+      "bibleRef": "1 John 1:1",
+      "note": "That which we have seen and heard declare we unto you."
+    }
+  ],
+  "related": [
+    "the-resurrection-as-history",
+    "the-canon-of-scripture",
+    "sola-scriptura"
+  ]
+}

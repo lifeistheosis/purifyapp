@@ -1,0 +1,194 @@
+{
+  "slug": "the-saints-and-their-relics",
+  "title": "The Saints and Their Relics",
+  "subtitle": "The friends of Christ, alive in God, who pray for us, and whose bodies were temples of the Spirit.",
+  "group": "ecclesiology",
+  "summary": "The Orthodox Church honours the saints as friends of Christ who live in God and intercede for the world, and she honours their relics because their bodies were temples of the Holy Spirit and will rise. The Martyrdom of St Polycarp, St John of Damascus and the Seventh Ecumenical Council bear witness.",
+  "estimatedMinutes": 5,
+  "order": 210,
+  "subject": "icons",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "God is not the God of the dead but of the living, the Lord told the Sadducees, for all live unto him. Those who have died in Christ are not cut off from his Body. The Epistle to the Hebrews says that we are compassed about with so great a cloud of witnesses, and the Book of Revelation shows the souls of the martyrs under the altar and the prayers of the saints rising as incense before God."
+    },
+    {
+      "kind": "heading",
+      "text": "Friends of God who pray for us",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus teaches that honour is due to the saints as the friends of Christ and the sons and heirs of God. Their souls are in the hand of God, and death is for them rather a sleep. He asks the reader how much trouble he would take to find a patron who would speak for him to an earthly king, and answers that those who are patrons of the whole race and make intercession to God for us are surely worthy of honour. We honour them, he says, by building churches to God in their name, keeping their memory, singing to them, and above all by imitating their virtues, so becoming living images of them."
+    },
+    {
+      "kind": "para",
+      "text": "This honour is not the worship given to God. It is the love of members of one family, who ask one another's prayers. The Church asks the saints to pray for her as St Paul asked the Thessalonians to pray for him, because the prayer of a righteous man avails much, and the saints are the righteous made perfect."
+    },
+    {
+      "kind": "heading",
+      "text": "The relics of the saints",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Church of Smyrna, writing of the martyrdom of its bishop Polycarp about the year 155, says that they gathered his bones as more precious than jewels and laid them in a fitting place, to keep there the birthday of his martyrdom with joy. The honour of relics is as old as the martyrs. Scripture shows God working through them: a dead man thrown into the grave of Elisha revived when he touched the prophet's bones, and handkerchiefs from the body of St Paul healed the sick."
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus explains that the saints' bodies are not unclean dead things, as a corpse was under the Law, because Christ, who is Life, was numbered among the dead, and those who sleep in hope of the resurrection are not dead. God works miracles through them. The Seventh Ecumenical Council commanded that every church be consecrated with the relics of martyrs, and so the Orthodox Church does to this day."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "To the saints honour must be paid as friends of Christ, as sons and heirs of God:",
+      "gloss": "Honour to the saints rests on what Christ made them: friends and heirs.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "The divine Scripture likewise saith that the souls of the just are in God's hand and death cannot lay hold of them. For death is rather the sleep of the saints than their death. For they travailed in this life and shall to the end, and Precious in the sight of the Lord is the death of His saints.",
+      "gloss": "Death is the sleep of the saints, whose souls are in God's hand.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "How much labour would you not undergo to find a patron to introduce you to a mortal king and speak to him on your behalf? Are not those, then, worthy of honour who are the patrons of the whole race, and make intercession to God for us?",
+      "gloss": "The saints as patrons of the whole race, who intercede for us.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "Let us raise monuments to them and visible images, and let us ourselves become, through imitation of their virtues, living monuments and images of them.",
+      "gloss": "The honour that matters most is imitation.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    },
+    {
+      "author": "The Church of Smyrna",
+      "saintSlug": "polycarp-of-smyrna",
+      "work": "The Martyrdom of Polycarp",
+      "reference": "Chapter 18 (ANF vol. 1)",
+      "text": "Accordingly, we afterwards took up his bones, as being more precious than the most exquisite jewels, and more purified than gold, and deposited them in a fitting place,",
+      "gloss": "The earliest record of Christians honouring a martyr's relics.",
+      "cite": {
+        "kind": "work",
+        "saint": "polycarp-of-smyrna",
+        "work": "the-martyrdom-of-polycarp",
+        "section": 19,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.iv.iv.xviii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XV (NPNF II 9)",
+      "text": "The Master Christ made the remains of the saints to be fountains of salvation to us, pouring forth manifold blessings and abounding in oil of sweet fragrance: and let no one disbelieve this.",
+      "gloss": "Relics as fountains of blessing.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 87,
+        "paragraph": 3
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xv.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Seventh Ecumenical Council, Nicaea II",
+      "year": "787",
+      "councilSlug": "second-nicaea",
+      "reference": "Canon VII",
+      "text": "We decree therefore that relics shall be placed with the accustomed service in as many of the sacred temples as have been consecrated without the relics of the Martyrs.",
+      "gloss": "The council orders relics in every consecrated church.",
+      "cite": {
+        "kind": "council",
+        "council": "second-nicaea",
+        "document": "the-twenty-two-canons",
+        "section": 8
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Luke 20:38",
+      "bibleRef": "Luke 20:38",
+      "note": "He is not a God of the dead, but of the living: for all live unto him."
+    },
+    {
+      "ref": "Hebrews 12:1",
+      "bibleRef": "Hebrews 12:1",
+      "note": "We are compassed about with so great a cloud of witnesses."
+    },
+    {
+      "ref": "Revelation 5:8",
+      "bibleRef": "Revelation 5:8",
+      "note": "Golden vials full of odours, which are the prayers of saints."
+    },
+    {
+      "ref": "4 Kingdoms 13:21",
+      "bibleRef": "2 Kings 13:21",
+      "note": "The dead man touches the bones of Elisha and revives."
+    },
+    {
+      "ref": "Acts 19:11-12",
+      "bibleRef": "Acts 19:11",
+      "note": "Handkerchiefs from St Paul's body heal the sick."
+    }
+  ],
+  "related": [
+    "the-holy-icons",
+    "prayer-for-the-departed",
+    "the-theotokos"
+  ]
+}

@@ -569,10 +569,12 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
       for (const { q } of entries(dir)) out[q.cite?.kind ?? "page"] = (out[q.cite?.kind ?? "page"] ?? 0) + 1;
       return out;
     };
-    expect(kinds("theology")).toEqual({ work: 63, council: 9, untraced: 42, page: 64 });
+    // 63 to 116 in the library on 2026-12-05: the ten studies of 2.0 (docs/plans/v2.0/study-content.md).
+    expect(kinds("theology")).toEqual({ work: 116, council: 9, untraced: 42, page: 64 });
     // 9 to 15 in the library on 2026-11-10: the three passages each on deism and on sola scriptura (call 19).
     // 5 to 7 from an edition's page on 2026-11-11: St Irenaeus and St Vincent of Lerins, works the library does not carry (call 25).
-    expect(kinds("apologetics")).toEqual({ work: 15, page: 7 });
+    // 2.0, 2026-12-05: the ten new answers, 34 in the library and St Irenaeus from his edition's page.
+    expect(kinds("apologetics")).toEqual({ work: 49, page: 8 });
     for (const { where, q } of entries("theology")) if (q.cite?.kind === "untraced") expect(q.cite.searched.length, where).toBeGreaterThan(40);
   });
 
@@ -602,7 +604,8 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
 
   it("quotes a council from its own document where the app carries it, and opens the council that exists", () => {
     const councils = studies("theology").flatMap(({ f, j }) => (j.councils ?? []).map((c, i) => ({ where: `${f} council ${i}`, c })));
-    expect(councils.length).toBe(16);
+    // 16 to 23 on 2026-12-05: the councils the ten studies of 2.0 quote, each from its own document.
+    expect(councils.length).toBe(23);
     for (const { where, c } of councils) {
       expect(c.cite, where).toBeTruthy();
       expect(check(c.text, c.cite!), where).toBeNull();
@@ -614,7 +617,8 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
     // 1.8: the papacy study adds Constantinople I, Canon 3, from the council's own document; and
     // once the app carried them, the sentence against Nestorius and the Sixth Council's on Honorius;
     // and the Theotokos study adds Cyril's first Anathematism, the Formula of Reunion and Chalcedon.
-    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(10);
+    // 2.0, 2026-12-05: the ten new studies add seven, each from the council's own document.
+    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(17);
     expect(councils.filter(({ c }) => c.cite?.kind === "inexact").length).toBe(0);
     expect(councils.filter(({ c }) => c.cite?.kind === "untraced").length).toBe(6);
   });

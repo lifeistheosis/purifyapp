@@ -1,0 +1,189 @@
+{
+  "slug": "holy-tradition",
+  "title": "Holy Tradition",
+  "subtitle": "What the Apostles handed down, by word and by letter, kept by the Church as one inheritance.",
+  "group": "ecclesiology",
+  "summary": "The Orthodox Church receives the faith as one inheritance from the Apostles, handed down both in the written Scriptures and in the unwritten tradition of the Church's life and worship. St Paul commands the Thessalonians to hold both, St Basil says the two have the same force, and the Seventh Ecumenical Council keeps unchanged every tradition handed down in writing or by word.",
+  "estimatedMinutes": 5,
+  "order": 150,
+  "subject": "scripture",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Tradition means what is handed over. St Paul uses the word of his own preaching: he delivered to the Corinthians what he had also received, and he told the Thessalonians to stand fast and hold the traditions they had been taught, whether by word or by his letter. The Orthodox Church reads these words plainly. The faith came to her from the Apostles as one inheritance, and part of it was written down in the books of the New Testament while part of it was handed on in the way the Church prays, baptizes, keeps her feasts and confesses her faith."
+    },
+    {
+      "kind": "heading",
+      "text": "Written and unwritten",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St Basil the Great, writing On the Holy Spirit in the fourth century, was pressed by men who would accept nothing that could not be shown in so many words from Scripture. He answered that the Church holds some of her beliefs and practices from written teaching and others from the tradition of the Apostles, and that both have the same force. His examples are deliberately ordinary: signing with the Cross, turning to the East in prayer, the words of invocation over the Eucharist, the blessing of the water of baptism and of the oil of chrism, and the threefold immersion. No one, he says, keeps the faith without them, and none of them is written."
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus, gathering the teaching of the Fathers in the eighth century, gives the same rule. Worship toward the East, the veneration of the Cross and the honour given to the holy images are, he says, unwritten traditions of the Apostles, and he points to the same words of St Paul to the Thessalonians and the Corinthians."
+    },
+    {
+      "kind": "heading",
+      "text": "Not a second source beside Scripture",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Tradition in the Orthodox sense is not a second set of teachings added to the Bible. It is the one life of the Church in which the Scriptures were written, gathered and read, and by which they are understood. The Scriptures hold the first place in that life. But the Church that received them from the Apostles also received from them how to read them, how to worship, and how to confess the faith, and she does not separate what came to her together."
+    },
+    {
+      "kind": "para",
+      "text": "For this reason the Seventh Ecumenical Council, defending the holy icons in 787, did not argue from a single verse. It said that the Church keeps unchanged all the traditions handed down to her, whether in writing or by word, and that the making of icons is one of them. It placed under its sentence those who spurn the traditions of the Church or invent a novelty. The measure of what is Tradition is what the Church has always and everywhere received, kept and confessed, as the councils have recognised it."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Basil the Great",
+      "saintSlug": "basil-the-great",
+      "work": "On the Holy Spirit",
+      "reference": "Chapter XXVII, 66 (NPNF II 8)",
+      "text": "Of the beliefs and practices whether generally accepted or publicly enjoined which are preserved in the Church some we possess derived from written teaching; others we have received delivered to us “in a mystery” by the tradition of the apostles; and both of these in relation to true religion have the same force.",
+      "gloss": "St Basil states the principle in a single sentence: the written and the unwritten come from the same Apostles and bind in the same way.",
+      "cite": {
+        "kind": "work",
+        "saint": "basil-the-great",
+        "work": "on-the-holy-spirit",
+        "section": 27,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.vii.xxviii.html"
+    },
+    {
+      "author": "St Basil the Great",
+      "saintSlug": "basil-the-great",
+      "work": "On the Holy Spirit",
+      "reference": "Chapter XXVII, 66 (NPNF II 8)",
+      "text": "For were we to attempt to reject such customs as have no written authority, on the ground that the importance they possess is small, we should unintentionally injure the Gospel in its very vitals; or, rather, should make our public definition a mere phrase and nothing more.",
+      "gloss": "His argument from consequences. Without the unwritten customs, the Gospel itself would be cut down to a bare phrase.",
+      "cite": {
+        "kind": "work",
+        "saint": "basil-the-great",
+        "work": "on-the-holy-spirit",
+        "section": 27,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.vii.xxviii.html"
+    },
+    {
+      "author": "St Basil the Great",
+      "saintSlug": "basil-the-great",
+      "work": "On the Holy Spirit",
+      "reference": "Chapter XXVII, 66 (NPNF II 8)",
+      "text": "For instance, to take the first and most general example, who is thence who has taught us in writing to sign with the sign of the cross those who have trusted in the name of our Lord Jesus Christ? What writing has taught us to turn to the East at the prayer?",
+      "gloss": "The sign of the Cross and prayer toward the East: kept by every Christian, commanded in no verse.",
+      "cite": {
+        "kind": "work",
+        "saint": "basil-the-great",
+        "work": "on-the-holy-spirit",
+        "section": 27,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.vii.xxviii.html"
+    },
+    {
+      "author": "St Basil the Great",
+      "saintSlug": "basil-the-great",
+      "work": "On the Holy Spirit",
+      "reference": "Chapter XXVII, 67 (NPNF II 8)",
+      "text": "Time will fail me if I attempt to recount the unwritten mysteries of the Church. Of the rest I say nothing; but of the very confession of our faith in Father, Son, and Holy Ghost, what is the written source?",
+      "gloss": "Even the baptismal confession of the Trinity, he says, comes to us by tradition before it is a text.",
+      "cite": {
+        "kind": "work",
+        "saint": "basil-the-great",
+        "work": "on-the-holy-spirit",
+        "section": 27,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.vii.xxviii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XII (NPNF II 9)",
+      "text": "So, then, in expectation of His coming we worship towards the East. But this tradition of the apostles is unwritten. For much that has been handed down to us by tradition is unwritten.",
+      "gloss": "Turning East to pray is the Damascene's example of a practice every Christian keeps and no verse commands.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 84,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVI (NPNF II 9)",
+      "text": "Moreover that the Apostles handed down much that was unwritten, Paul, the Apostle of the Gentiles, tells us in these words: Therefore, brethren, stand fast and hold the traditions which ye have been taught of us, whether by word or by epistle. And to the Corinthians he writes, Now I praise you, brethren, that ye remember me in all things, and keep the traditions as I have delivered them to you.",
+      "gloss": "He grounds the unwritten tradition in St Paul's own words to two churches.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 88,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvi.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Seventh Ecumenical Council, Nicaea II",
+      "year": "787",
+      "councilSlug": "second-nicaea",
+      "reference": "The Decree",
+      "text": "we keep unchanged all the ecclesiastical traditions handed down to us, whether in writing or verbally,",
+      "gloss": "The council's own rule: the Church keeps both what was written and what was handed down by word.",
+      "cite": {
+        "kind": "council",
+        "council": "second-nicaea",
+        "document": "the-decree-on-the-holy-icons",
+        "section": 2
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "2 Thessalonians 2:15",
+      "bibleRef": "2 Thessalonians 2:15",
+      "note": "Hold the traditions which ye have been taught, whether by word, or our epistle: the verse the Fathers return to."
+    },
+    {
+      "ref": "1 Corinthians 11:2",
+      "bibleRef": "1 Corinthians 11:2",
+      "note": "St Paul praises the Corinthians for keeping the traditions as he delivered them."
+    },
+    {
+      "ref": "1 Corinthians 15:3",
+      "bibleRef": "1 Corinthians 15:3",
+      "note": "I delivered unto you first of all that which I also received: the Gospel itself as something handed on."
+    },
+    {
+      "ref": "2 Timothy 2:2",
+      "bibleRef": "2 Timothy 2:2",
+      "note": "What Timothy heard from Paul he is to commit to faithful men who will teach others also."
+    }
+  ],
+  "related": [
+    "holy-church",
+    "the-holy-icons",
+    "papacy"
+  ]
+}

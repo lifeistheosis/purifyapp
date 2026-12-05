@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 import { APOLOGETICS_TOPICS } from "@/lib/apologetics/topics";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { shouldShowBack } from "@/lib/nav/backBar";
-import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import { wayCounts } from "@/lib/theology/wayCounts";
 
@@ -128,7 +128,7 @@ describe("the numbers in the heads", () => {
 describe("Doctrine, the treatises by subject", () => {
   it("lists every study the library has: each stands under one subject of the path", () => {
     for (const study of THEOLOGY_TOPICS.filter((t) => !t.planned)) {
-      const under = THEOLOGY_SUBJECTS.filter((s) => s.studies.includes(study.slug)).map((s) => s.id);
+      const under = subjectsFilled().filter((s) => s.studies.includes(study.slug)).map((s) => s.id);
       expect(under, `${study.slug} is under ${under.join(", ") || "no subject"}: Doctrine's page lists a study once, under its subject`).toHaveLength(1);
     }
   });
@@ -169,7 +169,7 @@ describe("Topics, the questions answered", () => {
   });
 
   it("has an icon for every question the library holds today", () => {
-    const named = new Set(THEOLOGY_SUBJECTS.flatMap((s) => s.topics));
+    const named = new Set(subjectsFilled().flatMap((s) => s.topics));
     for (const file of fs.readdirSync(path.join(ROOT, "data/topics")).filter((f) => f.endsWith(".json") && !f.startsWith("_"))) {
       expect(named.has(file.replace(/\.json$/, "")), file).toBe(true);
     }

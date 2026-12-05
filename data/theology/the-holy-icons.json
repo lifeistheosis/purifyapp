@@ -1,0 +1,162 @@
+{
+  "slug": "the-holy-icons",
+  "title": "The Holy Icons",
+  "subtitle": "Because the Word became flesh and was seen, he may be depicted, and the honour passes to the one depicted.",
+  "group": "christology",
+  "summary": "The Orthodox Church venerates the holy icons of Christ, the Theotokos, the angels and the saints, giving them honour and not the worship due to God alone, because the invisible God became visible in the flesh. St John of Damascus gave the teaching its form, and the Seventh Ecumenical Council defined it in 787.",
+  "estimatedMinutes": 5,
+  "order": 200,
+  "subject": "icons",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Law forbade Israel to make a graven image of God, because God had shown no form at Sinai and no one can depict the invisible. The Orthodox Church keeps that commandment. She does not paint the Father's essence, nor make idols. But she confesses that the invisible God did something new: the Word became flesh and dwelt among us, and we beheld his glory. What was seen can be shown."
+    },
+    {
+      "kind": "heading",
+      "text": "Matter that God has honoured",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus, writing in the eighth century against the emperors who were destroying the icons, put the answer in one sentence: of old God was never depicted, but now that God has been seen clothed in flesh and conversing with men, I make an image of the God whom I see. He does not worship matter, he says, but the Maker of matter, who became matter for his sake and worked out his salvation through matter. To despise the icon as mere wood and paint is, in the end, to despise the Incarnation."
+    },
+    {
+      "kind": "para",
+      "text": "In his Exposition of the Orthodox Faith he adds the reason the Church uses them. Not everyone can read or has time for reading, and so the Fathers allowed the deeds of Christ and the saints to be painted, as a concise memorial. Seeing the image of the Crucifixion, we remember the saving Passion and bow down, not to the material, but to the One it shows, just as we honour the book of the Gospels and the Cross for what they bear."
+    },
+    {
+      "kind": "heading",
+      "text": "Honour, not worship",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Seventh Ecumenical Council at Nicaea in 787 distinguished the honourable veneration given to icons, kisses and bows and the offering of lights and incense, from the true worship which belongs to the divine nature alone. Its reason is the one St Basil had given about the image of an emperor: the honour paid to the image passes on to that which the image represents. Whoever venerates the icon venerates the person shown in it."
+    },
+    {
+      "kind": "para",
+      "text": "The Church keeps the restoration of the icons in 843 every year on the first Sunday of Lent, the Sunday of Orthodoxy. The icons in an Orthodox church are not decoration. They are a confession that Christ truly became man, and a window through which the faithful stand before him and before the saints who are alive in him."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part I, 16, tr. Allies (1898)",
+      "text": "Of old, God the incorporeal and uncircumscribed was never depicted. Now, however, when God is seen clothed in flesh, and conversing with men, I make an image of the God whom I see. I do not worship matter, I worship the God of matter, who became matter for my sake, and deigned to inhabit matter, who worked out my salvation through matter. I will not cease from honouring that matter which works my salvation.",
+      "gloss": "The classic statement: an image of the God who was seen, and honour for the matter through which he saved us.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 1,
+        "paragraph": 13
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part II, 5, tr. Allies (1898)",
+      "text": "If we made an image of the invisible God, we should in truth do wrong. For it is impossible to make a statue of one who is without body, invisible, boundless, and formless. Again, if we made statues of men, and held them to be gods, worshipping them as such, we should be most impious. But we do neither.",
+      "gloss": "He grants everything the iconoclast fears, and shows the icon is none of it.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 2,
+        "paragraph": 3
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVI (NPNF II 9)",
+      "text": "But seeing that not every one has a knowledge of letters nor time for reading, the Fathers gave their sanction to depicting these events on images as being acts of great heroism, in order that they should form a concise memorial of them. Often, doubtless, when we have not the Lord’s passion in mind and see the image of Christ’s crucifixion, His saving passion is brought back to remembrance, and we fall down and worship not the material but that which is imaged: just as we do not worship the material of which the Gospels are made, nor the material of the Cross, but that which these typify.",
+      "gloss": "Why the Fathers allowed images: a memorial for all, and a bow to what is shown, not to wood.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 88,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvi.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "On Holy Images",
+      "reference": "Part II, 21, tr. Allies (1898)",
+      "text": "If you despise the royal garment, do you not despise the king himself? Do you not see that if you despise the image of the king, you despise the original? Do you not know that if a man shows contempt for an image of wood or a statue of metal, he is not judged as if he had vented himself on lifeless matter, but as showing contempt for the king? Dishonour shown to an image of the king is dishonour shown to the king.",
+      "gloss": "The image of the emperor: the argument the councils took up.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "on-holy-images",
+        "section": 2,
+        "paragraph": 23
+      },
+      "source": "https://www.gutenberg.org/cache/epub/49917/pg49917.txt"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Seventh Ecumenical Council, Nicaea II",
+      "year": "787",
+      "councilSlug": "second-nicaea",
+      "reference": "The Decree",
+      "text": "For the honour which is paid to the image passes on to that which the image represents, and he who reveres the image reveres in it the subject represented.",
+      "gloss": "The definition's reason, in its own words.",
+      "cite": {
+        "kind": "council",
+        "council": "second-nicaea",
+        "document": "the-decree-on-the-holy-icons",
+        "section": 2
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Exodus 20:4-5",
+      "bibleRef": "Exodus 20:4",
+      "note": "The commandment against graven images, which the Church keeps."
+    },
+    {
+      "ref": "Exodus 25:18-22",
+      "bibleRef": "Exodus 25:18",
+      "note": "Yet God commands two cherubim of gold over the mercy seat."
+    },
+    {
+      "ref": "John 1:14",
+      "bibleRef": "John 1:14",
+      "note": "The Word was made flesh, and dwelt among us, and we beheld his glory."
+    },
+    {
+      "ref": "Colossians 1:15",
+      "bibleRef": "Colossians 1:15",
+      "note": "Who is the image of the invisible God."
+    },
+    {
+      "ref": "1 John 1:1",
+      "bibleRef": "1 John 1:1",
+      "note": "That which we have seen with our eyes, which we have looked upon, and our hands have handled."
+    }
+  ],
+  "related": [
+    "holy-tradition",
+    "the-saints-and-their-relics",
+    "the-theotokos"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "slug": "the-canon-of-scripture",
+  "title": "On the canon of Scripture",
+  "subtitle": "Who decided which books are in the Bible?",
+  "group": "authority",
+  "summary": "The Bible did not arrive as a single bound book. The Church received the books from the Apostles and the Jewish Scriptures, read them in her worship, and over time named them in lists, as the bishops of Africa did in the canon the Council in Trullo received. The Orthodox Church reads the Old Testament in the Septuagint, with the books some Western Christians call the Apocrypha.",
+  "estimatedMinutes": 5,
+  "order": 210,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "A common objection runs: the Bible is the only authority, so the Church has no say over it. But the Bible itself does not contain a table of its contents. Someone had to recognise which writings were Scripture, and the Christians who did so were the Church, guided by the Holy Spirit, reading these books in her assemblies and setting others aside."
+    },
+    {
+      "kind": "heading",
+      "text": "The Church's lists",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In the fourth and fifth centuries bishops wrote the books down. The bishops of Africa, in a canon kept in the African Code, list the books to be read in church under the name of divine Scripture, saying they received them from their fathers: the books of the Law, the histories, the Psalter, the books of Solomon, the Prophets, Tobit, Judith, Esther, Ezra, and two books of Maccabees, with the twenty-seven books of the New Testament. The Council in Trullo in 692 confirmed the canons of the African councils for the whole Church."
+    },
+    {
+      "kind": "para",
+      "text": "Not every Father counted the books the same way. St John of Damascus follows the ancient count of twenty-two books, after the Hebrew letters, and names the Wisdom of Solomon and the Wisdom of Sirach as virtuous and noble books that were not counted with them. The Orthodox Church reads all these books in her services. She keeps the twenty-seven books of the New Testament that the bishops of Africa list: four Gospels, Acts, fourteen letters of St Paul, seven catholic epistles and the Revelation."
+    },
+    {
+      "kind": "heading",
+      "text": "The Septuagint",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Apostles and the Fathers read the Old Testament mostly in the Greek of the Septuagint, which includes the books the Protestant Reformers set apart in the sixteenth century because they were not in the Hebrew canon of their day. The Orthodox Church has kept the Bible the early Church read. The point of all this is simple: the Scriptures are the Church's book. The Church that received and recognised them is the Church that reads them rightly."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVII (NPNF II 9)",
+      "text": "There are also the Panaretus, that is the Wisdom of Solomon, and the Wisdom of Jesus, which was published in Hebrew by the father of Sirach, and afterwards translated into Greek by his grandson, Jesus, the Son of Sirach. These are virtuous and noble, but are not counted nor were they placed in the ark.",
+      "gloss": "The Damascene's count, and the books he honours beside it.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 89,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVII (NPNF II 9)",
+      "text": "The New Testament contains four gospels, that according to Matthew, that according to Mark, that according to Luke, that according to John: the Acts of the Holy Apostles by Luke the Evangelist: seven catholic epistles, viz. one of James, two of Peter, three of John, one of Jude: fourteen letters of the Apostle Paul: the Revelation of John the Evangelist:",
+      "gloss": "The New Testament as the eighth century listed it.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 89,
+        "paragraph": 3
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvii.html"
+    },
+    {
+      "author": "St Justin Martyr",
+      "saintSlug": "justin-martyr",
+      "work": "The First Apology",
+      "reference": "Chapter 67 (ANF vol. 1)",
+      "text": "And on the day called Sunday, all who live in cities or in the country gather together to one place, and the memoirs of the apostles or the writings of the prophets are read, as long as time permits;",
+      "gloss": "The Scriptures as the Church read them in her assembly before any list was drawn up.",
+      "cite": {
+        "kind": "work",
+        "saint": "justin-martyr",
+        "work": "first-apology",
+        "section": 67,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.viii.ii.lxvii.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Council of Carthage, in the African Code",
+      "year": "419",
+      "councilSlug": "carthage-419",
+      "reference": "Canon XXIV",
+      "text": "Item, that besides the Canonical Scriptures nothing be read in church under the name of divine Scripture.",
+      "gloss": "The canon that lists the books.",
+      "cite": {
+        "kind": "council",
+        "council": "carthage-419",
+        "document": "the-african-code",
+        "section": 26
+      }
+    },
+    {
+      "name": "The Council of Carthage, in the African Code",
+      "year": "419",
+      "councilSlug": "carthage-419",
+      "reference": "Canon XXIV",
+      "text": "for these are the things which we have received from our fathers to be read in church.",
+      "gloss": "The bishops' reason: what the fathers handed down to be read.",
+      "cite": {
+        "kind": "council",
+        "council": "carthage-419",
+        "document": "the-african-code",
+        "section": 26
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "2 Timothy 3:16",
+      "bibleRef": "2 Timothy 3:16",
+      "note": "All scripture is given by inspiration of God."
+    },
+    {
+      "ref": "Luke 24:44",
+      "bibleRef": "Luke 24:44",
+      "note": "The law of Moses, the prophets, and the psalms: the Lord's own words on the Scriptures."
+    },
+    {
+      "ref": "2 Peter 3:15-16",
+      "bibleRef": "2 Peter 3:15",
+      "note": "St Peter counts St Paul's letters with the other Scriptures."
+    }
+  ],
+  "related": [
+    "sola-scriptura",
+    "the-gospels"
+  ]
+}

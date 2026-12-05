@@ -1,0 +1,160 @@
+{
+  "slug": "suffering-and-evil",
+  "title": "On suffering and evil",
+  "subtitle": "If God is good and almighty, why is there evil?",
+  "group": "existence",
+  "summary": "The oldest objection to God is the evil and suffering in the world. The Orthodox answer, from the Fathers, is that evil is not a thing God made but the turning of free creatures away from the good; that God permits what he does not will and brings good out of it; and that he did not stay distant from suffering but entered it himself on the Cross.",
+  "estimatedMinutes": 5,
+  "order": 40,
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Every serious person meets the question sooner or later, often at a hospital bed or a grave. If God is good, he would not want evil; if he is almighty, he could stop it; and yet evil is here. The Church does not answer with a formula that makes the pain smaller. But she does answer, and her answer begins by asking what evil is."
+    },
+    {
+      "kind": "heading",
+      "text": "Evil is not a second creation",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "God made all things, and all that he made is very good. Evil, then, is not a substance or a rival power beside him, as the Manichaeans taught. St Augustine, who had followed them for nine years, came to see that evil has no being of its own: it is the lack of a good that ought to be there, as blindness is the lack of sight. St John of Damascus says the same: wickedness is the withdrawal of goodness, as darkness is the withdrawal of light."
+    },
+    {
+      "kind": "para",
+      "text": "Where does that withdrawal come from? From free creatures. God made angels and men free, because love that is forced is not love. The Damascene teaches that God is not the cause of evils, and that Scripture's way of speaking of God's permission as his work must not mislead us. Even the evils we suffer without choosing are, he says, the offspring of evils freely chosen, the long consequence of a world that turned from its Maker."
+    },
+    {
+      "kind": "heading",
+      "text": "Permitted, and turned to good",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "God foreknows evil and permits it, but does not contrive it. The Synod of Jerusalem in 1672 put it in these terms: when evils come about, they may be overruled by the supreme Goodness for something beneficial, God not being their author but grafting something better onto them. The Scriptures are full of this: Joseph sold by his brothers says it was meant for evil but God meant it for good."
+    },
+    {
+      "kind": "heading",
+      "text": "God himself in the suffering",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Christian answer does not end in an argument. The Son of God became man and took on himself hunger, betrayal, torture and death, and by his death he destroyed death. The Church does not explain every sorrow, but she points to the Cross and the empty tomb and says that suffering does not have the last word. St John Chrysostom told a grieving mother that the death of a Christian child is a sleep and a removal from the worse to the better, and that God, who made the child, cares for it more than she can."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XIX (NPNF II 9)",
+      "text": "It is, moreover, to be observed that of these, too, we are the cause: for involuntary evils are the offspring of voluntary ones.",
+      "gloss": "Even involuntary evils come from evils freely chosen.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 91,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xix.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book II, Chapter XXX (NPNF II 9)",
+      "text": "For wickedness is nothing else than the withdrawal of goodness, just as darkness is nothing else than the withdrawal of light.",
+      "gloss": "Evil as absence, not as a thing God made.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 44,
+        "paragraph": 1
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.ii.xxx.html"
+    },
+    {
+      "author": "St Augustine of Hippo",
+      "saintSlug": "augustine-of-hippo",
+      "work": "Confessions",
+      "reference": "Book VII, 18 (NPNF I 1)",
+      "text": "So long therefore as they are, they are good: therefore whatsoever is, is good. That evil then which I sought, whence it is, is not any substance: for were it a substance, it should be good.",
+      "gloss": "Augustine, freed from the Manichaeans: evil is not a substance.",
+      "cite": {
+        "kind": "work",
+        "saint": "augustine-of-hippo",
+        "work": "confessions",
+        "section": 107,
+        "paragraph": 17
+      },
+      "source": "https://www.gutenberg.org/cache/epub/3296/pg3296.txt"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on First Corinthians",
+      "reference": "Homily 41 (NPNF I 12)",
+      "text": "This thing is sleep, not death; removal, not destruction; a journeying from the worse unto the better.",
+      "gloss": "A Christian death, as Chrysostom told the bereaved.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-1-corinthians",
+        "section": 41,
+        "paragraph": 48
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf112/npnf112.iv.xlii.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Synod of Jerusalem",
+      "year": "1672",
+      "councilSlug": "jerusalem-1672",
+      "reference": "Decree V",
+      "text": "although God foreknoweth evils, and permitteth them, yet in that they are evils, He is neither their contriver nor their author. But when such are come about, they may be over-ruled by the Supreme Goodness for something beneficial, not indeed as being their author, but as engrafting thereon something for the better.",
+      "gloss": "Providence permits evil, is not its author, and brings good from it.",
+      "cite": {
+        "kind": "council",
+        "council": "jerusalem-1672",
+        "document": "the-confession-of-dositheus",
+        "section": 6
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Genesis 1:31",
+      "bibleRef": "Genesis 1:31",
+      "note": "God saw every thing that he had made, and, behold, it was very good."
+    },
+    {
+      "ref": "Genesis 50:20",
+      "bibleRef": "Genesis 50:20",
+      "note": "Ye thought evil against me; but God meant it unto good."
+    },
+    {
+      "ref": "Romans 8:28",
+      "bibleRef": "Romans 8:28",
+      "note": "All things work together for good to them that love God."
+    },
+    {
+      "ref": "Revelation 21:4",
+      "bibleRef": "Revelation 21:4",
+      "note": "God shall wipe away all tears from their eyes."
+    }
+  ],
+  "related": [
+    "atheism",
+    "deism"
+  ]
+}

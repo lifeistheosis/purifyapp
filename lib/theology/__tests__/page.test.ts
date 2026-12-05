@@ -20,6 +20,7 @@ import {
   medallionName,
   subjectOfStudy,
 } from "@/lib/theology/page";
+import { subjectOf } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import type { TheologyBody } from "@/lib/theology/load";
 
@@ -33,9 +34,10 @@ const shown = (body: TheologyBody) => body.florilegium.filter((q) => q.cite?.kin
 
 describe("a doctrine's subject", () => {
   it("is the subject the study belongs to, for every study, its icon on disk", () => {
-    expect(studies.length).toBe(14);
+    // 14 in 1.8; from 2.0 a study names its own subject in its file (lib/theology/subjectsFilled.ts).
+    expect(studies.length).toBeGreaterThanOrEqual(24);
     for (const { slug } of studies) {
-      const subject = subjectOfStudy(slug);
+      const subject = subjectOf("studies", slug);
       expect(subject, slug).not.toBeNull();
       expect(fs.existsSync(path.join(process.cwd(), "public", subject!.picture.src)), subject!.picture.src).toBe(true);
     }

@@ -65,6 +65,10 @@ export type Topic = {
    */
   curatedBy?: string;
   curatedOn?: string;
+  /** The subject on Theology's map, for a question the 1.8 map does not list (lib/theology/subjectsFilled.ts). */
+  subject?: string;
+  /** Ours, written as canonically as we can and waiting for a priest (docs/editorial-standards.md, item 35). Never shown. */
+  review?: { status: "awaiting-clergy-review"; drafted: string };
 };
 
 const DATA_DIR = path.join(process.cwd(), "data", "topics");
