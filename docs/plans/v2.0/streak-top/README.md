@@ -27,5 +27,5 @@ His word about 21:42 UTC, on this drawing and the What's new board's (`../whats-
 
 `lib/streak/__tests__/topBarStreak.test.ts` holds it and fails on build 106's code (the flame first in the row, before the Plus pill; the tier's flame and the count as a 44px target that opens the streak's sheet; lit, waiting and out; nothing before a first day; the room held before the first paint; Today saying it once). `lib/nav/__tests__/oneTopBar.test.ts` now lists the streak in the bar.
 
-Seen on the export of `85570598` (2026-12-05 about 22:40 UTC): `draw.mjs` on it passes `checkMock` on the bar's row on Today, the Bible, Prayers and Today not yet kept, and the stills match `drawing.jpg`.
+Seen on the export of `85570598` (2026-12-05 about 22:00 UTC): `draw.mjs` on it passes `checkMock` on the bar's row on Today, the Bible, Prayers and Today not yet kept, and the stills match `drawing.jpg`.
 
