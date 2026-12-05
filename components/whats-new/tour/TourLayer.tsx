@@ -730,7 +730,18 @@ export function TourLayer() {
       {/* Drawn from the title page on, so the quiet comes in under it at See what's new. */}
       <TourHush shown={stepping || (state.phase === "end" && !closing)} />
       {stepping || state.phase === "end"
-        ? blockers.map((b) => <div key={b.name} aria-hidden className="tour-block" style={b.style as CSSProperties} />)
+        ? blockers.map((b) => (
+            // Placed from the light's measured box, which is already where the lit thing stands in a
+            // right-to-left page, so left and right here are the screen's own.
+            <div
+              key={b.name}
+              aria-hidden
+              className="tour-block"
+              style={b.style as CSSProperties}
+              data-mock-allow="mirror"
+              data-mock-why="takes a tap round the thing the tour lights, at the place measured on the screen (TourLayer's box), so it follows that thing in every language; it draws nothing"
+            />
+          ))
         : null}
       {stepping && shownStep && count ? (
         <TourStoryFoot

@@ -297,3 +297,22 @@ describe("the stops' words read on every palette", () => {
     });
   }
 });
+
+// Found on the first stop's still in Arabic (2026-12-05): checkMock's mirror rule, read over the
+// whole screen for the first time, flagged the tour's tap guards and the unread dot on Discover's tab.
+describe("the first stop in a right-to-left language", () => {
+  it("allows the tap guards by name and reason: they stand where the lit thing was measured", () => {
+    const layer = read("components/whats-new/tour/TourLayer.tsx");
+    const guard = layer.slice(layer.indexOf("blockers.map("), layer.indexOf('className="tour-block"') + 400);
+    expect(guard).toContain('data-mock-allow="mirror"');
+    expect(guard).toMatch(/data-mock-why="takes a tap round the thing the tour lights[^"]+"/);
+  });
+
+  it("puts the unread dots at the glyph's end, so they cross to its other side in Arabic", () => {
+    const inbox = read("components/community/NotificationsInbox.tsx");
+    const unread = inbox.slice(inbox.indexOf("export function UnreadDot"), inbox.indexOf("export const KIND_KEYS"));
+    expect(unread).toContain("absolute -end-0.5 -top-0.5");
+    expect(inbox).toContain("reader-lit absolute -end-0.5 -top-0.5");
+    expect(inbox).not.toMatch(/absolute -right-0\.5 -top-0\.5/);
+  });
+});
