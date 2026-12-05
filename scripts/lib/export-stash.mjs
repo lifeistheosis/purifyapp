@@ -72,10 +72,14 @@ export function killGroup(pid, signal = "SIGTERM") {
  * The stash of one checkout.
  *   root   the checkout
  *   dir    where the trees wait (.native-export-stash)
- *   paths  the trees, each as its path's parts; a tree's slot is its position
+ *   paths  the trees, each as its path's parts; a tree's slot is its position.
+ *          A null is a retired slot: a tree that no longer leaves the export
+ *          keeps its place, so every slot after it stays where it was, and
+ *          nothing is set aside there (a leftover found in it on recovery is
+ *          moved aside, never deleted).
  *   log    where it says what it did
  *
- * @param {{ root: string, dir: string, paths: string[][], log?: (line: string) => void }} options
+ * @param {{ root: string, dir: string, paths: (string[] | null)[], log?: (line: string) => void }} options
  */
 export function exportStash({ root, dir, paths, log = console.log }) {
   const slot = (i) => path.join(dir, String(i));
@@ -98,6 +102,7 @@ export function exportStash({ root, dir, paths, log = console.log }) {
   function stashAll() {
     writeOwner({ pid: process.pid, started: new Date().toISOString() });
     paths.forEach((parts, i) => {
+      if (!parts) return; // a retired slot
       const src = path.join(root, ...parts);
       if (fs.existsSync(src)) {
         fs.rmSync(slot(i), { recursive: true, force: true });
@@ -117,7 +122,7 @@ export function exportStash({ root, dir, paths, log = console.log }) {
     if (!fs.existsSync(dir)) return 0;
     let n = 0;
     paths.forEach((parts, i) => {
-      if (fs.existsSync(slot(i))) {
+      if (parts && fs.existsSync(slot(i))) {
         const dest = path.join(root, ...parts);
         fs.rmSync(dest, { recursive: true, force: true });
         fs.mkdirSync(path.dirname(dest), { recursive: true });

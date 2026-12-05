@@ -245,14 +245,13 @@ const STASH_PATHS = [
   // app stores do not allow inside the apps, and rendered per request for the
   // day's choices. Opening a gift (/gift/card) stays in the apps.
   ["app", "(app)", "give"],
-  // The line of Constantinople's bishops back to Christ (asked 2026-12-02,
-  // docs/plans/v2.0/apostolic-succession.md): on the website first, as every
-  // new ask after 2.0's scope froze (docs/plans/v2.0/SCOPE.md); the apps take
-  // it with 2.1, and it leaves this list then only as the slots allow (no
-  // entry after it may move: lib/build/__tests__/stashOrder.test.ts).
-  // History's door to it is the website's alone until then (IS_STATIC_EXPORT).
-  // Appended, for the slot-index reason above.
-  ["app", "(app)", "history", "apostolic-succession"],
+  // A retired slot. It held the line of Constantinople's bishops back to
+  // Christ (docs/plans/v2.0/apostolic-succession.md), the website's alone
+  // until the apps carried it: they do from 2.0, at his word of 2026-12-05
+  // ("yes this next build include everything and also include the lineage").
+  // The slot stays, empty, so every entry after it keeps its place
+  // (scripts/lib/export-stash.mjs; lib/build/__tests__/stashOrder.test.ts).
+  null,
   // The cities' own grounds for the Step by step journey on an event's page
   // (2.0, docs/plans/v2.0/history-journey.md): the website's until 2.1, as the
   // journey is (components/history/EventArticle.tsx, IS_STATIC_EXPORT); the

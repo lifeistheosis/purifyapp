@@ -91,8 +91,9 @@ describe("the head an app's page carries", () => {
     const build = code("scripts/native-build.mjs");
     const list = build.slice(build.indexOf("const STASH_PATHS = ["), build.indexOf("const stash = exportStash("));
     // One entry to a line: ["app", "(app)", "campaigns", "[id]"],
-    const entries = [...list.matchAll(/^\s*\[(".+")\],\s*$/gm)].map((m) =>
-      [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
+    // A null is a retired slot: kept in its place so every entry after it keeps its own (scripts/lib/export-stash.mjs).
+    const entries = [...list.matchAll(/^\s*(?:\[(".+")\]|(null)),\s*$/gm)].map((m) =>
+      m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
     );
     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
     expect(entries.slice(-22, -17)).toEqual([
@@ -126,8 +127,9 @@ describe("the head an app's page carries", () => {
     // and the timings of the other texts read aloud, with their list, which
     // the apps ask the website for (lib/listen/recordings.ts); and in 2.0 the
     // page that gives a year of Plus, paid on the web (lib/gifts/card.ts); and
-    // the line of Constantinople's bishops back to Christ, on the website
-    // until 2.1 (lib/history/succession.ts); and the cities' grounds for the
+    // the line of Constantinople's bishops back to Christ, the website's
+    // until the apps carried it with 2.0 (his word, 2026-12-05), so its slot
+    // stands retired (lib/history/succession.ts); and the cities' grounds for the
     // Step by step journey, the website's until 2.1 as the journey is
     // (lib/history/journey.ts), with their reliefs for its Plus look.
     expect(entries.slice(-10)).toEqual([
@@ -138,11 +140,11 @@ describe("the head an app's page carries", () => {
       "app/(app)/saints/icons",
       "public/audio/listen",
       "app/(app)/give",
-      "app/(app)/history/apostolic-succession",
+      "(retired)",
       "app/history-grounds.json",
       "app/history-relief",
     ]);
-    for (const entry of entries.slice(-22)) {
+    for (const entry of entries.slice(-22).filter((e) => e !== "(retired)")) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
     }
   });

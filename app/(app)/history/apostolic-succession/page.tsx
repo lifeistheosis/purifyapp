@@ -19,10 +19,11 @@ export const metadata: Metadata = {
 /**
  * The line of Constantinople's bishops, from Bartholomew back to Christ (his
  * word, 2026-12-02: "i want you to make a full entire lineage from one of our
- * patriarchs all the way back to jesus"). On the website first; the apps take
- * it with 2.1, the scope of 2.0 being frozen (docs/plans/v2.0/SCOPE.md), so
- * scripts/native-build.mjs leaves this page out of their export until then.
- * The plan and its reasons: docs/plans/v2.0/apostolic-succession.md.
+ * patriarchs all the way back to jesus"). On the website first, and in the
+ * apps from 2.0 at his word of 2026-12-05 ("yes this next build include
+ * everything and also include the lineage"), though asked after 2.0's scope
+ * froze (docs/plans/v2.0/SCOPE.md). The plan and its reasons:
+ * docs/plans/v2.0/apostolic-succession.md.
  */
 export default function ApostolicSuccessionPage() {
   // The page's one h1, as History's own lead is (lib/history/__tests__/calmHistory.test.ts).

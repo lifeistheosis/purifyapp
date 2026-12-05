@@ -8,7 +8,6 @@ import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
 import { historyMap } from "@/lib/history/map";
-import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata: Metadata = {
@@ -52,9 +51,9 @@ export default function HistoryPage() {
       <p className="mt-1 font-sans text-detail text-paper/55">
         <T k="study.theHistoryTheSourcesAnd" />
       </p>
-      {/* The line of Constantinople's bishops back to Christ (2026-12-02): the website's alone until 2.1,
-          when the apps carry its page (scripts/native-build.mjs). */}
-      {IS_STATIC_EXPORT ? null : <SuccessionDoor className="mt-5" />}
+      {/* The line of Constantinople's bishops back to Christ (2026-12-02); in the apps too from 2.0, at his
+          word of 2026-12-05 (scripts/native-build.mjs keeps its old slot empty). */}
+      <SuccessionDoor className="mt-5" />
     </header>
   );
 

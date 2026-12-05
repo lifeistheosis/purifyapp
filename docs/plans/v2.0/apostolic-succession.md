@@ -47,9 +47,9 @@ The Ecumenical Patriarch, because his Church publishes its own list of every bis
 
 `docs/plans/v2.0/apostolic-succession/`: History's door, the top, the fourth century's saints, the tradition note and the end on a phone (390 wide, at 2x), and the top and the end on a computer (1440).
 
-## With 2.1
+## In the apps with 2.0 (his word, 2026-12-05)
 
-The apps take the page and the door with 2.1. The page's entry leaves `STASH_PATHS` only as the slots allow: an entry after it may not move (`lib/build/__tests__/stashOrder.test.ts`). Then `rootFrame.test.ts` and the "website until 2.1" test in `succession.test.ts` change with it.
+Asked for the next build, "yes this next build include everything and also include the lineage of the patriarchs all the way down to the according apostles (but add all of the saints thats in their lineage)", and then, offered build 107 with Constantinople's line and the other patriarchates in 108, "107 now, 9 lines in 108". So the page and History's door are in the apps from build 107, though asked after 2.0's scope froze. The export no longer sets the page aside: its slot in `STASH_PATHS` stands retired (`null`), so every entry after it keeps its place (`scripts/lib/export-stash.mjs` skips a retired slot and sets aside anything found in it on recovery, never deleting it; `lib/build/__tests__/exportStash.test.ts`). `succession.test.ts` holds the page in the apps and fails on build 106's code. The other patriarchates and their saints: `patriarchs-lineages.md`.
 
 ## Risks
 

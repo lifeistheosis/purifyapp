@@ -1,5 +1,5 @@
 // The line of Constantinople's bishops, from Bartholomew today back to the
-// Apostle Andrew (2.0, the website first; the apps with 2.1).
+// Apostle Andrew (2.0; the website first, the apps from 2.0 at his word of 2026-12-05).
 //
 // His word, 2026-12-02: "i want you to make a full entire lineage from one of
 // our patriarchs all the way back to jesus".

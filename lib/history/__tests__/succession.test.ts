@@ -141,9 +141,16 @@ describe("the line of Constantinople's bishops, from the Patriarchate's own list
 describe("the line's page", () => {
   const view = read("components/history/SuccessionLine.tsx");
 
-  it("is on the website until 2.1, and History's door to it with it", () => {
-    expect(read("scripts/native-build.mjs")).toContain('["app", "(app)", "history", "apostolic-succession"],');
-    expect(read("app/(app)/history/page.tsx")).toContain('{IS_STATIC_EXPORT ? null : <SuccessionDoor className="mt-5" />}');
+  // The website's alone until the apps carried it with 2.0, at his word of 2026-12-05: "yes this next build
+  // include everything and also include the lineage". Fails on build 106's code.
+  it("is in the apps from 2.0, and History's door to it in both", () => {
+    const build = read("scripts/native-build.mjs");
+    expect(build).not.toContain('["app", "(app)", "history", "apostolic-succession"],');
+    // Its old slot stays, empty, so the entries after it keep their places.
+    expect(build).toMatch(/\("yes this next build include everything and also include the lineage"\)\.[\s\S]{0,300}\n  null,\n/);
+    const history = read("app/(app)/history/page.tsx");
+    expect(history).toContain('\n      <SuccessionDoor className="mt-5" />');
+    expect(history).not.toContain("IS_STATIC_EXPORT");
     expect(read("app/sitemap.ts")).toContain("`${SITE}/history/apostolic-succession`");
   });
 

@@ -51,6 +51,18 @@ describe("the native export's stash", () => {
     expect(stash.restoreAll()).toBe(0);
   });
 
+  it("keeps a retired slot in its place: nothing is set aside there, and the slots after it keep theirs", () => {
+    const { root, has, read } = checkout();
+    const dir = path.join(root, ".native-export-stash");
+    const stash = exportStash({ root, dir, paths: [["app", "api"], null, ["app", "robots.ts"]], log: () => {} });
+    stash.stashAll();
+    expect(fs.readdirSync(dir).filter((f) => /^\d+$/.test(f)).sort()).toEqual(["0", "2"]);
+    expect(has("app/api")).toBe(false);
+    expect(stash.restoreAll()).toBe(2);
+    expect(read("app/robots.ts")).toBe("robots");
+    expect(has(".native-export-stash")).toBe(false);
+  });
+
   it("finds nothing to recover in a clean checkout", () => {
     const { stash, said } = checkout();
     expect(stash.recover(dead)).toEqual({ state: "none" });
