@@ -20,6 +20,7 @@ import { useFastCheckins, dayKey, isFastingDay } from "@/lib/fasting/tracker";
 import { type CheckinStatus, localDayToUtcNoon } from "@/lib/fasting/streak";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+import { movePage } from "@/lib/ui/inPageMove";
 
 /**
  * Today's rule for a local calendar day, read in the frame fastingStatus
@@ -258,11 +259,23 @@ export function FastingTrackerClient() {
             const label = t(`calendar.fast.${r.ruleId}.label`);
             return (
               <li key={r.key} className="theology-rule relative">
+                {/* Where motion is on, the switch is let down as a change inside the page
+                    (lib/ui/inPageMove.ts) and the days under it glide: its own height
+                    transition began at the tap and was drawn first some way along the
+                    house curve's steep start on a busy phone, the days under Today 29px down
+                    in one frame (Gate 20; a probe at the walk's pace drew it at 40px of 67
+                    in its first frame). The picture holds until the switch is drawn, as
+                    Today's saints fold does (components/today/ChurchTodayRail.tsx). With
+                    motion reduced it opens at once, the day the reader opened (ruled,
+                    docs/handoffs/updates-85.md). */}
                 <button
                   type="button"
                   aria-expanded={open}
                   aria-controls={`${ids}-${r.key}`}
-                  onClick={() => toggle(r.key)}
+                  onClick={(e) => {
+                    const region = e.currentTarget.nextElementSibling;
+                    movePage(() => toggle(r.key), { grows: [region] });
+                  }}
                   data-fast-day={r.key}
                   className="theology-row flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-start"
                 >
@@ -282,11 +295,13 @@ export function FastingTrackerClient() {
                 </button>
                 {/* The switch opens under its day on the house curve, and is
                     out of reach of a finger, a keyboard and a screen reader
-                    while it is shut. */}
+                    while it is shut. Its height transition is for a change made
+                    at once (a tap while another move runs) and stands down while
+                    the move pictures it. */}
                 <div
                   id={`${ids}-${r.key}`}
                   inert={!open}
-                  className={cn("grid ease-[var(--ease-house)] motion-safe:transition-[grid-template-rows] motion-safe:duration-300", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
+                  className={cn("grid ease-[var(--ease-house)] motion-safe:transition-[grid-template-rows] motion-safe:duration-300 [:root[data-in-page]_&]:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
                 >
                   <div className={cn("min-h-0 overflow-hidden", !open && "invisible")}>
                     <div className="px-2.5 pb-3">

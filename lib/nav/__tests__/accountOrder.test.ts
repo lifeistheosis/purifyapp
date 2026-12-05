@@ -106,14 +106,12 @@ describe("a toast in the reader", () => {
 // His word, 2026-11-29: "opening the before you read and the about this book is buggy. and also
 // instead of red can you do white highlight".
 describe("a chapter on a computer", () => {
-  it("folds Before you read and About this book open where they stand, out of the in-page move", () => {
+  it("opens Before you read and About this book where they stand, never pictured", () => {
+    // Pictured, the two folds cross-faded and took 0.6s; from 2026-12-05 they glide where they stand
+    // (lib/ui/__tests__/foldGlide.test.ts), which Gate 20's motion walk asked of the fold the 11-29 fix had made.
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('<details className="page-open-after group/intro intro-fold mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-in-page-still="">');
-    expect(screen).toContain('<details className="group/about intro-fold border-t border-paper/[0.08]" data-in-page-still="">');
-    const css = code("app/globals.css");
-    expect(css).toContain(".intro-fold {\n interpolate-size: allow-keywords;\n}");
-    expect(css).toContain(".intro-fold[open]::details-content {\n block-size: auto;");
-    expect(css).toContain(':where([data-motion="reduce"]) .intro-fold::details-content {\n transition: none;');
+    expect(screen).toContain('<details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">');
+    expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
   });
 
   it("fills the top bar at once as the page leaves its top", () => {

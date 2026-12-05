@@ -300,6 +300,17 @@ function tileDiffs(a, b, w, h, T = 10) {
 // that glide is a cut). Never a pass on a step the recording cannot follow: where the frames fell
 // behind before the parts were seen in between three times, the step is unsure, and the walk
 // records it again.
+//
+// Where a move ends is looked for in the screen after, and a change made in two moves can carry
+// what the first one glided out of that screen in the second. Community's "2 replies" on the 1.9
+// post (Gate 20): the thread lets down its waiting rows and the post below glides 178px, then the
+// replies land and carry that post under the tab bar, so nothing it glided stood anywhere in the
+// screen after, and a glide drawn over five frames was failed as a cut. Where nothing is found in
+// the screen after, the parts are looked for in the screen where the step's own move comes to rest
+// (the first frame from it after which the screen holds: no frame for REST_GAP_MS, or three frames
+// that each change under REST_SHARE of it), and judged against that screen in every way they are
+// judged against the screen after: part of the way along in three frames before it, and nothing
+// in the step's frame already standing as it stands there without travelling.
 
 /** How the screen is cut into parts to follow: four across, 32px high, one every 16px down. */
 const GLIDE_COLS = 4;
@@ -320,6 +331,27 @@ const GLIDE_REACH = 0.45;
 const GLIDE_PARTS = 64;
 /** Frames followed after the step, at the most. */
 const GLIDE_SPAN = 24;
+/** A move has come to rest where no frame follows for this long... */
+const REST_GAP_MS = 120;
+/** ...or where each of the next REST_FRAMES frames changes under this share of the screen. */
+const REST_SHARE = 0.01;
+const REST_FRAMES = 3;
+
+/**
+ * Where the move a step began comes to rest: { at, gap }, the first frame from the step's own on
+ * after which the screen holds (see the rule above), or the last frame; `gap` when it held by
+ * drawing nothing, which is also what a recording that fell behind looks like. A step that lands
+ * in one frame and holds rests in that frame. `px` are the judge's small pictures.
+ */
+function restAfter(frames, px, mask, i, end) {
+  for (let k = i; k < end; k++) {
+    if (frames[k + 1].t - frames[k].t >= REST_GAP_MS) return { at: k, gap: true };
+    let quiet = k + REST_FRAMES <= end;
+    for (let j = k; quiet && j < k + REST_FRAMES; j++) if (changedShare(px[j], px[j + 1], mask) >= REST_SHARE) quiet = false;
+    if (quiet) return { at: k, gap: false };
+  }
+  return { at: end, gap: false };
+}
 
 /** A frame's lightness at the screen's full size, one value a pixel. */
 async function lumaOf(frame, W, H) {
@@ -335,7 +367,7 @@ async function lumaOf(frame, W, H) {
  * the judge's small pictures) is what moved on its own before the tap; `startAt` and `end` are the
  * screens before and after.
  */
-async function glideAt({ rec, mask, w, h, startAt, prev, i, end }) {
+async function glideAt({ rec, mask, w, h, startAt, prev, i, end, px }) {
   const frames = rec.frames;
   const W = rec.width;
   const H = rec.height;
@@ -344,7 +376,7 @@ async function glideAt({ rec, mask, w, h, startAt, prev, i, end }) {
     if (!lumas.has(k)) lumas.set(k, await lumaOf(frames[k], W, H));
     return lumas.get(k);
   };
-  const [L0, LE, Lp, Li] = [await luma(startAt), await luma(end), await luma(prev), await luma(i)];
+  const [L0, Lp, Li] = [await luma(startAt), await luma(prev), await luma(i)];
   const TW = Math.ceil(W / GLIDE_COLS);
   const masked = (x, y) => mask[Math.min(h - 1, Math.floor(y / SCALE)) * w + Math.min(w - 1, Math.floor(x / SCALE))];
   // The mean difference between a part of A and B moved by s (a quarter of a pixel at the finest,
@@ -389,73 +421,93 @@ async function glideAt({ rec, mask, w, h, startAt, prev, i, end }) {
   }
   // Where each part drawn in, that changes, ends: the move that finds it in the screen after.
   const reach = Math.round(H * GLIDE_REACH);
-  const moved = [];
-  for (const t of parts) {
-    if (t.hidden || t.drawn < GLIDE_DRAWN) continue;
-    const stays = differ(L0, LE, t, 0);
-    if (stays <= GLIDE_MATCH) continue;
-    const tried = [];
-    let best = Infinity;
-    let D = 0;
-    for (let s = -reach; s <= reach; s += 2) {
-      const v = differ(L0, LE, t, s);
-      tried.push([s, v]);
-      if (v < best) [best, D] = [v, s];
+  const endsIn = (LZ) => {
+    const found = [];
+    for (const t of parts) {
+      if (t.hidden || t.drawn < GLIDE_DRAWN) continue;
+      const stays = differ(L0, LZ, t, 0);
+      if (stays <= GLIDE_MATCH) continue;
+      const tried = [];
+      let best = Infinity;
+      let D = 0;
+      for (let s = -reach; s <= reach; s += 2) {
+        const v = differ(L0, LZ, t, s);
+        tried.push([s, v]);
+        if (v < best) [best, D] = [v, s];
+      }
+      for (const s of [D - 1, D + 1]) {
+        const v = differ(L0, LZ, t, s);
+        if (v < best) [best, D] = [v, s];
+      }
+      // Found in one place only: a part like many others (each post's own "0 replies", a row of
+      // avatars) matches somewhere else as well as where it went, and is not followed.
+      const elsewhere = tried.reduce((m, [s, v]) => (Math.abs(s - D) > GLIDE_MIN_PX ? Math.min(m, v) : m), Infinity);
+      if (best <= GLIDE_MATCH && Math.abs(D) >= GLIDE_MIN_PX && stays >= best + GLIDE_MATCH && elsewhere >= best + GLIDE_MATCH) found.push({ ...t, D });
     }
-    for (const s of [D - 1, D + 1]) {
-      const v = differ(L0, LE, t, s);
-      if (v < best) [best, D] = [v, s];
-    }
-    // Found in one place only: a part like many others (each post's own "0 replies", a row of
-    // avatars) matches somewhere else as well as where it went, and is not followed.
-    const elsewhere = tried.reduce((m, [s, v]) => (Math.abs(s - D) > GLIDE_MIN_PX ? Math.min(m, v) : m), Infinity);
-    if (best <= GLIDE_MATCH && Math.abs(D) >= GLIDE_MIN_PX && stays >= best + GLIDE_MATCH && elsewhere >= best + GLIDE_MATCH) moved.push({ ...t, D });
-  }
-  if (!moved.length) return { glide: false, unsure: false, said: "nothing on the screen travelled to where it ends" };
-  moved.sort((a, b) => b.drawn - a.drawn);
-  const followed = moved.slice(0, GLIDE_PARTS);
-  // Where a part stands in a frame: the move, between where it stood and where it ends, that finds it there.
-  const placeIn = (L, t) => {
-    let best = Infinity;
-    let s = null;
-    for (let m = Math.min(0, t.D) - 3; m <= Math.max(0, t.D) + 3; m += 0.25) {
-      const v = differ(L0, L, t, m);
-      if (v < best) [best, s] = [v, m];
-    }
-    return best <= GLIDE_MATCH ? s : null;
+    return found;
   };
-  const between = (t, s) => s !== null && Math.sign(s) === Math.sign(t.D) && Math.abs(s) >= GLIDE_EDGE_PX && Math.abs(t.D - s) >= GLIDE_EDGE_PX;
-  const placed = followed.map((t) => ({ t, s: placeIn(Li, t) }));
-  const gliding = placed.filter(({ t, s }) => between(t, s));
-  if (!gliding.length) return { glide: false, unsure: false, said: `${followed.length} part${followed.length === 1 ? "" : "s"} of the screen travelled, and none stood part of the way along in that frame: they landed in it` };
-  // Several frames: the frames from the step on in which most of the gliding parts stand in between.
-  let inBetween = 0;
-  let fellBehind = false;
-  for (let k = i; k <= end && k < i + GLIDE_SPAN && inBetween < GLIDE_FRAMES; k++) {
-    if (k > i && frames[k].t - frames[k - 1].t > 2.5 * NEXT_FRAME_MS) fellBehind = true;
-    const Lk = await luma(k);
-    const n = k === i ? gliding.length : gliding.filter(({ t }) => between(t, placeIn(Lk, t))).length;
-    if (n * 2 >= gliding.length) inBetween++;
-    else break;
-  }
-  const travel = gliding.map(({ t }) => t.D).sort((a, b) => a - b)[Math.floor(gliding.length / 2)];
-  const said = `${gliding.length} part${gliding.length === 1 ? "" : "s"} of the screen ${gliding.length === 1 ? "glides" : "glide"} ${Math.abs(travel)}px ${travel > 0 ? "down" : "up"}, part of the way along in ${inBetween} frame${inBetween === 1 ? "" : "s"}`;
-  if (inBetween < GLIDE_FRAMES) return fellBehind ? { glide: false, unsure: true, said: `${said}, and the frames fell behind before a third: recorded again` } : { glide: false, unsure: false, said: `${said}, fewer than ${GLIDE_FRAMES}: it landed` };
-  // Nothing else may land in that frame: each part of the step's frame that changed in it, that
-  // already stands as it ends and is not what stood before moved there by the glide, has appeared.
-  const moves = gliding.map(({ s }) => s);
-  const lo = Math.min(...moves) - 2;
-  const hi = Math.max(...moves) + 2;
-  let appeared = 0;
-  for (const t of parts) {
-    if (t.hidden || differ(Lp, Li, t, 0) <= GLIDE_MATCH || differ(Li, LE, t, 0) > GLIDE_MATCH) continue;
-    let carried = false;
-    for (let m = lo; m <= hi && !carried; m += 0.25) if (differ(Li, L0, t, -m) <= GLIDE_MATCH) carried = true;
-    if (!carried) appeared += (t.x1 - t.x0) * (GLIDE_TILE_H / 2);
-  }
-  const share = appeared / (W * H);
-  if (share >= CUT_AREA) return { glide: false, unsure: false, said: `${said}, but ${Math.round(share * 100)}% of the screen stood as it ends in that frame without travelling there: it appeared, with no travel` };
-  return { glide: true, unsure: false, said: `${said}${share ? `; ${Math.round(share * 100)}% of the screen landed in that frame without travelling` : ""}` };
+  // The step judged against LZ, the screen where its move ends (frame `last`). `strict` (where the
+  // step's own move rests): frames that fell behind as the parts moved make it unsure even after
+  // three, and `heldAfter` (that rest found where nothing was drawn, which a recording that fell
+  // behind looks like too) makes fewer than three unsure.
+  const judge = async (LZ, last, note, { strict = false, heldAfter = false } = {}) => {
+    const moved = endsIn(LZ);
+    if (!moved.length) return { glide: false, unsure: false, said: "nothing on the screen travelled to where it ends" };
+    moved.sort((a, b) => b.drawn - a.drawn);
+    const followed = moved.slice(0, GLIDE_PARTS);
+    // Where a part stands in a frame: the move, between where it stood and where it ends, that finds it there.
+    const placeIn = (L, t) => {
+      let best = Infinity;
+      let s = null;
+      for (let m = Math.min(0, t.D) - 3; m <= Math.max(0, t.D) + 3; m += 0.25) {
+        const v = differ(L0, L, t, m);
+        if (v < best) [best, s] = [v, m];
+      }
+      return best <= GLIDE_MATCH ? s : null;
+    };
+    const between = (t, s) => s !== null && Math.sign(s) === Math.sign(t.D) && Math.abs(s) >= GLIDE_EDGE_PX && Math.abs(t.D - s) >= GLIDE_EDGE_PX;
+    const placed = followed.map((t) => ({ t, s: placeIn(Li, t) }));
+    const gliding = placed.filter(({ t, s }) => between(t, s));
+    if (!gliding.length) return { glide: false, unsure: false, said: `${followed.length} part${followed.length === 1 ? "" : "s"} of the screen travelled, and none stood part of the way along in that frame: they landed in it${note}` };
+    // Several frames: the frames from the step on in which most of the gliding parts stand in between.
+    let inBetween = 0;
+    let fellBehind = false;
+    for (let k = i; k <= last && k < i + GLIDE_SPAN && inBetween < GLIDE_FRAMES; k++) {
+      if (k > i && frames[k].t - frames[k - 1].t > 2.5 * NEXT_FRAME_MS) fellBehind = true;
+      const Lk = await luma(k);
+      const n = k === i ? gliding.length : gliding.filter(({ t }) => between(t, placeIn(Lk, t))).length;
+      if (n * 2 >= gliding.length) inBetween++;
+      else break;
+    }
+    const travel = gliding.map(({ t }) => t.D).sort((a, b) => a - b)[Math.floor(gliding.length / 2)];
+    const said = `${gliding.length} part${gliding.length === 1 ? "" : "s"} of the screen ${gliding.length === 1 ? "glides" : "glide"} ${Math.abs(travel)}px ${travel > 0 ? "down" : "up"}, part of the way along in ${inBetween} frame${inBetween === 1 ? "" : "s"}${note}`;
+    if (inBetween < GLIDE_FRAMES) return fellBehind || heldAfter ? { glide: false, unsure: true, said: `${said}, and the frames fell behind before a third: recorded again` } : { glide: false, unsure: false, said: `${said}, fewer than ${GLIDE_FRAMES}: it landed` };
+    if (strict && fellBehind) return { glide: false, unsure: true, said: `${said}, and the frames fell behind as it moved: recorded again` };
+    // Nothing else may land in that frame: each part of the step's frame that changed in it, that
+    // already stands as it ends and is not what stood before moved there by the glide, has appeared.
+    const moves = gliding.map(({ s }) => s);
+    const lo = Math.min(...moves) - 2;
+    const hi = Math.max(...moves) + 2;
+    let appeared = 0;
+    for (const t of parts) {
+      if (t.hidden || differ(Lp, Li, t, 0) <= GLIDE_MATCH || differ(Li, LZ, t, 0) > GLIDE_MATCH) continue;
+      let carried = false;
+      for (let m = lo; m <= hi && !carried; m += 0.25) if (differ(Li, L0, t, -m) <= GLIDE_MATCH) carried = true;
+      if (!carried) appeared += (t.x1 - t.x0) * (GLIDE_TILE_H / 2);
+    }
+    const share = appeared / (W * H);
+    if (share >= CUT_AREA) return { glide: false, unsure: false, said: `${said}, but ${Math.round(share * 100)}% of the screen stood as it ends in that frame without travelling there: it appeared, with no travel` };
+    return { glide: true, unsure: false, said: `${said}${share ? `; ${Math.round(share * 100)}% of the screen landed in that frame without travelling` : ""}` };
+  };
+  const v = await judge(await luma(end), end, "");
+  if (v.glide || v.unsure || !px) return v;
+  // Not a glide to the screen after: judged again where the step's own move rests, if a change
+  // followed it there (the rule above, Community's "2 replies"). Only a glide or an unsure there is
+  // taken: what fails there leaves the first verdict.
+  const r = restAfter(frames, px, mask, i, end);
+  if (r.at >= end) return v;
+  const again = await judge(await luma(r.at), r.at, `, to where its move rests (${Math.round(frames[r.at].t - rec.tapped)}ms after the tap), before the change after it`, { strict: true, heldAfter: r.gap });
+  return again.glide || again.unsure ? again : v;
 }
 
 /** A frame's own ground where the screen changes: the middle value of each channel there. */
@@ -652,7 +704,7 @@ export async function judgeFrames(rec, { motion = "on" } = {}) {
       const gap = frames[i].t - frames[prev].t;
       if (step >= CUT_SHARE && stepS >= CUT_PATH && whole > 0) {
         if (stillBefore || gap <= NEXT_FRAME_MS) {
-          const g = await glideAt({ rec, mask, w, h, startAt, prev, i, end });
+          const g = await glideAt({ rec, mask, w, h, startAt, prev, i, end, px });
           if (g.glide) glides.push(`${Math.round(step * 100)}% of the change in its first frame (${at(i)}ms after the tap), and a glide: ${g.said}`);
           else if (g.unsure) unsure.push(`${Math.round(step * 100)}% of the change in one frame (${at(i)}ms after the tap): ${g.said}`);
           else fails.push({ kind: "cut", detail: `${Math.round(step * 100)}% of the change in one frame (${at(i)}ms after the tap), outside reduced motion: an instant cut, not a transition${g.said ? ` (${g.said})` : ""}`, frames: [prev, i, end] });
@@ -1151,6 +1203,34 @@ function plant(kind) {
           el.style.transition = `transform 320ms ${curve}`;
           el.style.transform = "translateY(160px)";
         }
+      } else if (kind === "feedtworest" || kind === "feedtworestland") {
+        // Community's "2 replies" on the 1.9 post (Gate 20): the thread lets down its waiting rows as
+        // the posts below glide, then its replies land in a second move that carries the post which
+        // glided first off the screen's foot (on the phone, under the tab bar), so where the first
+        // move ends stands on the screen only until the second. The first move is drawn a little way
+        // into its curve, as feedglide's is; feedtworestland makes it at once.
+        // Elena's thread: 200px of waiting rows carry Thomas from 556px to 756px, where his name and
+        // first lines still show; the replies make it 290px and carry him off the screen's foot.
+        const tapped = posts[2].querySelector(".thread");
+        const rows = (ws) => ws.map((w) => `<div style="height:12px;width:${w}%;margin-top:14px;border-radius:6px;background:#3a3a42"></div>`).join("");
+        const waiting = () => {
+          tapped.style.height = "200px";
+          tapped.style.borderTopWidth = "1px";
+          tapped.style.borderTopColor = "#3a3a42";
+          tapped.innerHTML = rows([72, 90, 54, 80, 66, 88, 60]);
+        };
+        const land = () => {
+          tapped.style.height = "290px";
+          tapped.innerHTML = rows([72, 90, 54, 80, 66, 88, 60, 76, 92, 58]);
+        };
+        document.head.insertAdjacentHTML("beforeend", "<style>:root[data-in-page]::view-transition-group(*),:root[data-in-page]::view-transition-old(*),:root[data-in-page]::view-transition-new(*){animation-delay:-30ms}</style>");
+        document.documentElement.setAttribute("data-in-page", "");
+        posts[2].style.viewTransitionName = "in-page-grows-1";
+        posts.slice(3).forEach((el, n) => (el.style.viewTransitionName = `in-page-glides-${n + 1}`));
+        if (kind === "feedtworest") await document.startViewTransition(waiting).finished.catch(() => {});
+        else waiting();
+        await new Promise((r) => setTimeout(r, 450));
+        await document.startViewTransition(land).finished.catch(() => {});
       }
     } else if (kind === "jump") {
       const grow = document.createElement("div");
@@ -1284,6 +1364,8 @@ const CASES = [
   ["the same 28px landing in one frame", "feedland", "on", ["cut", "jump"]],
   ["a block that appears whole with no travel", "feedappear", "on", ["cut"]],
   ["a block that appears whole where a thread opens, as the posts below glide 160px to make room", "feedappearglide", "on", ["cut"]],
+  ["a thread let down with its waiting rows as the posts below glide, then its replies landing in a second move that carries the post that glided off the screen (Community's \"2 replies\" on the 1.9 post, Gate 20)", "feedtworest", "on", [], { glide: true }],
+  ["the same two moves with the first made at once", "feedtworestland", "on", ["cut", "jump"]],
   ["with motion reduced, an instant change", "cut", "reduce", []],
   ["with motion reduced, a century's bar set at once by a filter, growing 43px from its foot with its count over it, both named on themselves as the change (said, not failed)", "barallowed", "reduce", [], { allowed: true }],
   ["with motion reduced, the same bar and count with no name on them", "bar", "reduce", ["jump"]],

@@ -1,0 +1,104 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+/**
+ * Gate 20, the motion walk at CPU 4x as a new reader with the app's motion on,
+ * 2026-12-05: the jumps it found after Before you read (whose case is
+ * lib/ui/__tests__/foldGlide.test.ts), and one finding that was the walk's own.
+ * The walk on the export measures them; this holds each mend in the code, so
+ * the next edit to one of these files cannot put its finding back before a walk
+ * is run. Each case fails on the code the gate walked (ee1823a2).
+ *
+ * What a reader would notice if this broke:
+ * - Chants: a tradition chosen (Greek, Serbian, Arabic, Contemporary) shoved
+ *   the rows under the chips 64 to 255px in one frame.
+ * - A chant's words: Both, on Agni Parthene, pushed the English under the line
+ *   being sung 33px down in one frame.
+ * - Fasting: a day opened (Today, the Nativity Fast) began its switch's slide
+ *   at the tap and was first drawn some way along it on a busy phone, the days
+ *   under it 29px down in one frame (a probe at the walk's pace: 40px of 67).
+ * - Community's "2 replies" on the 1.9 post was smooth (the waiting rows let
+ *   down over five frames, then the replies cross-fade in), and the walk failed
+ *   it as a cut: what the first move carried was under the tab bar once the
+ *   replies had landed, and the walk looked for it only in the last screen.
+ */
+
+const ROOT = process.cwd();
+/** The code without its comments, so a note is not read as the code. */
+const code = (rel: string) =>
+  fs
+    .readFileSync(path.join(ROOT, rel), "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+
+describe("a chant tradition chosen moves as a tab does (Gate 20, Chants)", () => {
+  const src = code("components/chants/ChantsHome.tsx");
+
+  it("sets the tradition inside an in-page move", () => {
+    expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
+    expect(src).toMatch(/movePage\(\(\) => setTradition\(next\)\)/);
+  });
+
+  it("leaves no chip setting it at once", () => {
+    expect(src).not.toMatch(/onClick=\{\(\) => setTradition\(/);
+    expect(src).toMatch(/onClick=\{\(\) => chooseTradition\(\(\) => null\)\}/);
+    expect(src).toMatch(/onClick=\{\(\) => chooseTradition\(\(cur\) => \(cur === tr \? null : tr\)\)\}/);
+  });
+});
+
+describe("a chant's words view chosen moves as a tab does (Gate 20, Agni Parthene's Both)", () => {
+  const src = code("components/chants/ChantWords.tsx");
+  const at = src.indexOf("export function WordsViewSwitch(");
+  // To the brace that closes the function at the start of a line (its props close with "}: {" and "}) {").
+  const view = src.slice(at, src.indexOf("\n}\n", at) + 2);
+
+  it("sets the view inside an in-page move, by a tap and by the arrow keys", () => {
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(view).toMatch(/const choose = \(next: WordsView\) => movePage\(\(\) => setWordsPrefs\(\{ view: next \}\)\);/);
+    expect(view).toContain("choose(WORDS_VIEWS[next]);");
+    expect(view).toContain("onClick={() => choose(id)}");
+  });
+
+  it("leaves no way of setting it at once", () => {
+    expect(view).not.toMatch(/onClick=\{\(\) => setWordsPrefs\(/);
+    expect(view.match(/setWordsPrefs\(/g)?.length).toBe(1);
+  });
+});
+
+describe("a fasting day's switch is let down as a change inside the page (Gate 20, Fasting)", () => {
+  const src = code("components/fasting/FastingTrackerClient.tsx");
+
+  it("opens and shuts it inside an in-page move, the switch named as what grows", () => {
+    expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
+    expect(src).toMatch(/const region = e\.currentTarget\.nextElementSibling;\s*movePage\(\(\) => toggle\(r\.key\), \{ grows: \[region\] \}\);/);
+    expect(src).not.toMatch(/onClick=\{\(\) => toggle\(/);
+  });
+
+  it("stands its own height transition down while the move pictures it", () => {
+    expect(src).toMatch(/id=\{`\$\{ids\}-\$\{r\.key\}`\}\s*inert=\{!open\}\s*className=\{cn\("grid [^"]*\[:root\[data-in-page\]_&\]:transition-none/);
+  });
+});
+
+describe("the motion walk follows a move to where it rests (Gate 20, Community's \"2 replies\")", () => {
+  const src = code("scripts/gate/frames.mjs");
+
+  it("finds where the move a step began comes to rest", () => {
+    expect(src).toMatch(/function restAfter\(frames, px, mask, i, end\) \{/);
+    expect(src).toContain("if (frames[k + 1].t - frames[k].t >= REST_GAP_MS) return { at: k, gap: true };");
+  });
+
+  it("judges a step there only when it is not a glide to the screen after, and strictly", () => {
+    expect(src).toContain("if (v.glide || v.unsure || !px) return v;");
+    expect(src).toMatch(/const again = await judge\(await luma\(r\.at\), r\.at, [^\n]*\{ strict: true, heldAfter: r\.gap \}\);/);
+    expect(src).toContain("return again.glide || again.unsure ? again : v;");
+  });
+
+  it("is proved by its self-test both ways: two moves glided pass, the first made at once fails", () => {
+    expect(src).toContain('"feedtworest", "on", [], { glide: true }]');
+    expect(src).toContain('"feedtworestland", "on", ["cut", "jump"]]');
+  });
+});

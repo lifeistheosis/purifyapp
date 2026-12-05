@@ -385,14 +385,16 @@ export function ChapterScreen({
                     between the rule and the first verse): a tap opens it in
                     place. Its earlier look, a shouted label and a second box
                     with a ▾ character, was cut as vibe coded on 2026-10-16. */}
-                {/* Each folds open on the house curve where it stands (app/globals.css, .intro-fold), and
-                    the page follows the fold as it opens (lib/ui/showOpened.ts). Kept out of the in-page
-                    move (data-in-page-still, lib/ui/inPageMove.ts): pictured and cross-faded, the two
-                    folds, one in the other, took 0.6s before the page could follow, and the top bar was
-                    drawn out of its place meanwhile (his word, 2026-11-29: "opening the before you read
-                    and the about this book is buggy"). */}
+                {/* Each glides open where it stands (data-fold-glide, lib/ui/inPageMove.ts): what it lets
+                    down is uncovered by its clip and the chapter glides down by its transform, so nothing
+                    is pictured and nothing jumps; shut, what it showed folds up into its title. The page
+                    has its height at once and follows it (lib/ui/showOpened.ts). Pictured, the two folds,
+                    one in the other, took 0.6s before the page could follow, with the top bar drawn out
+                    of its place (his word, 2026-11-29: "opening the before you read and the about this
+                    book is buggy"); folded by their own height, they pushed the chapter down 64px in one
+                    frame at a phone's speed (Gate 20's motion walk, 2026-12-05). */}
                 {intro && introFacts ? (
-                  <details className="page-open-after group/intro intro-fold mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-in-page-still="">
+                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">
                     <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/intro:text-paper/90 [&::-webkit-details-marker]:hidden">
                       <T k="bible.beforeYouRead" />
                       <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/intro:rotate-180 motion-reduce:transition-none">
@@ -413,7 +415,7 @@ export function ChapterScreen({
                         </div>
                       </dl>
                     </div>
-                    <details className="group/about intro-fold border-t border-paper/[0.08]" data-in-page-still="">
+                    <details className="group/about border-t border-paper/[0.08]" data-fold-glide="">
                       <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/about:text-paper/90 [&::-webkit-details-marker]:hidden">
                         <T k="bible.aboutThisBook" />
                         <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/about:rotate-180 motion-reduce:transition-none">

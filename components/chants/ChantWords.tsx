@@ -12,6 +12,7 @@ import type { ChantIndexVariant, ChantTiming, ChantVariant } from "@/lib/chants/
 import { setWordsPrefs, useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useSungLines } from "@/lib/player/clock";
 import { getAudioSnapshot, play, seek, setTrack } from "@/lib/prayers/persistentAudioStore";
+import { movePage } from "@/lib/ui/inPageMove";
 import { tabForKey } from "@/lib/ui/sectionTabs";
 import { textDir } from "@/lib/i18n/textDir";
 
@@ -180,13 +181,19 @@ export function WordsViewSwitch({
     both: t("chants.words.both"),
   };
 
+  // A view chosen moves as a tab does (lib/ui/inPageMove.ts): the words as they stood cross-fade into the
+  // words as they are now. Changed at once, the English under the line being sung jumped 33px in one frame
+  // as each word gained its sound over it (Gate 20's motion walk, 2026-12-05, Agni Parthene's Both).
+  // Reduced motion changes it at once, which is still.
+  const choose = (next: WordsView) => movePage(() => setWordsPrefs({ view: next }));
+
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (disabled) return;
     const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
     const next = tabForKey(e.key, Math.max(0, WORDS_VIEWS.indexOf(view)), WORDS_VIEWS.length, rtl);
     if (next === null) return;
     e.preventDefault();
-    setWordsPrefs({ view: WORDS_VIEWS[next] });
+    choose(WORDS_VIEWS[next]);
     rowRef.current?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
   }
 
@@ -206,7 +213,7 @@ export function WordsViewSwitch({
           aria-checked={view === id}
           tabIndex={view === id ? 0 : -1}
           disabled={disabled && id !== "original"}
-          onClick={() => setWordsPrefs({ view: id })}
+          onClick={() => choose(id)}
           onKeyDown={onKeyDown}
           lang={id === "original" ? variant.language : undefined} dir={textDir(id === "original" ? variant.language : undefined)}
           className="tap-press hit-44"

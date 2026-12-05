@@ -26,11 +26,15 @@ const code = (rel: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 
-/** The body of a function, from its signature to the brace that closes it at the start of a line. */
+/**
+ * The body of a function, from its signature to the brace that closes it on a line of its own. Its
+ * props, written over several lines, close at the start of a line too ("}: {"), and cut it there
+ * once ChantPicker took a third (build 102 note 6).
+ */
 function body(src: string, signature: RegExp): string {
   const at = src.search(signature);
   expect(at, String(signature)).toBeGreaterThanOrEqual(0);
-  const end = src.indexOf("\n}", at);
+  const end = src.indexOf("\n}\n", at);
   return src.slice(at, end + 2);
 }
 

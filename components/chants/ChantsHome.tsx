@@ -15,6 +15,7 @@ import { chantLineKey, chantTitleKey, traditionKey } from "@/lib/chants/names";
 import { warmTiming } from "@/lib/chants/play";
 import { chantsHome, inTradition, restingChant, traditionsIn, type HomeSection } from "@/lib/chants/select";
 import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
+import { movePage } from "@/lib/ui/inPageMove";
 
 import { ChantCover, languagesOf } from "./ChantCover";
 import { AvailabilityLine, PlayPill, useChantPlay } from "./ChantPlay";
@@ -56,6 +57,11 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
   const traditions = traditionsIn(index);
   const one = index.length === 1;
   const all = index.length >= 2 ? [...inTradition(index, tradition)].sort((a, b) => a.title.localeCompare(b.title)) : null;
+  // A tradition chosen moves as a tab does (lib/ui/inPageMove.ts), as the saints' filters do: the list as
+  // it stood cross-fades into the list it leaves. Changed at once, the rows under the chips jumped 64 to
+  // 255px in one frame (Gate 20's motion walk, 2026-12-05: Greek, Serbian, Arabic, Contemporary). Reduced
+  // motion changes it at once, which is still.
+  const chooseTradition = (next: (cur: ChantTradition | null) => ChantTradition | null) => movePage(() => setTradition(next));
 
   return (
     <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
@@ -80,11 +86,11 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
             </p>
             {traditions.length >= 2 ? (
               <ChipScroller label={t("chants.byTradition")} className="mt-3">
-                <Chip active={tradition == null} onClick={() => setTradition(null)}>
+                <Chip active={tradition == null} onClick={() => chooseTradition(() => null)}>
                   {t("common.all")}
                 </Chip>
                 {traditions.map((tr) => (
-                  <Chip key={tr} active={tradition === tr} onClick={() => setTradition((cur) => (cur === tr ? null : tr))}>
+                  <Chip key={tr} active={tradition === tr} onClick={() => chooseTradition((cur) => (cur === tr ? null : tr))}>
                     {t(traditionKey(tr))}
                   </Chip>
                 ))}

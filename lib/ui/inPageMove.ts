@@ -42,6 +42,7 @@
 
 import { flushSync } from "react-dom";
 
+import { canGlide, glide } from "./glide";
 import { canMove, isReturning, untilSettled } from "./routeMotion";
 
 /** On <html> for the length of a change inside a page; app/globals.css times the pictures by it. */
@@ -331,12 +332,42 @@ export function arrive(key: string): void {
 export const STILL_ATTR = "data-in-page-still";
 
 /**
+ * A question marked so opens and closes by glide (lib/ui/glide.ts), with no
+ * picture of the screen: what it lets down is uncovered by its clip, what
+ * follows it glides by its transform, and shut, a copy of what it showed folds
+ * up into its title. For a chapter's Before you read and About this book
+ * (components/bible/ChapterScreen.tsx): pictured, the two folds, one in the
+ * other, cross-faded and took 0.6s before the page could follow, with the top
+ * bar drawn out of its place (his word, 2026-11-29); folded open by their own
+ * height on the house curve, they pushed the chapter down 64px in one frame
+ * (Gate 20's motion walk, 2026-12-05: 63, 52, 39 and 27px in the first four
+ * frames, 1 Chronicles 1 at a phone's speed). A glide moves the chapter once,
+ * under its transform, so the page has its height at once and follows it
+ * (lib/ui/showOpened.ts), the bar is never pictured, and nothing jumps. At
+ * once with motion reduced, as every change is.
+ */
+export const FOLD_GLIDE_ATTR = "data-fold-glide";
+
+/** Open or shut a question that glides: itself and each gliding question it stands in are let down or fold up together. */
+export function foldGlide(d: HTMLDetailsElement): void {
+  const folds: HTMLElement[] = [];
+  for (let at: HTMLElement | null = d; at; at = at.parentElement?.closest<HTMLElement>(`[${FOLD_GLIDE_ATTR}]`) ?? null) folds.push(at);
+  glide(
+    () => {
+      d.open = !d.open;
+    },
+    { moves: partsAfter(d), opens: () => folds },
+  );
+}
+
+/**
  * Every question that opens in place (a <details> and its <summary>: the
- * FAQ's questions, a chapter's "Before you read", What's new's months) opens
- * and closes as a change inside the page, wherever it is: one listener for
- * the document, so a question added later needs nothing of its own. A click
- * a page has handled already, a modified click, a click on a link or a
- * button inside the summary, and a part marked STILL_ATTR are left alone.
+ * FAQ's questions, What's new's months) opens and closes as a change inside
+ * the page, wherever it is: one listener for the document, so a question
+ * added later needs nothing of its own. One marked FOLD_GLIDE_ATTR (a
+ * chapter's "Before you read") glides instead. A click a page has handled
+ * already, a modified click, a click on a link or a button inside the
+ * summary, and a part marked STILL_ATTR are left alone.
  * Returns the way to stop.
  */
 export function moveQuestions(doc: Document = document): () => void {
@@ -350,6 +381,13 @@ export function moveQuestions(doc: Document = document): () => void {
     if (inner && inner !== summary && summary.contains(inner)) return;
     const details = summary.parentElement;
     if (!details || details.tagName !== "DETAILS" || details.querySelector(":scope > summary") !== summary) return;
+    if (details.hasAttribute(FOLD_GLIDE_ATTR)) {
+      // At once, as the browser opens it, with motion reduced or while a change is pictured.
+      if (!canGlide() || moving) return;
+      m.preventDefault();
+      foldGlide(details as HTMLDetailsElement);
+      return;
+    }
     if (details.closest(`[${STILL_ATTR}]`)) return;
     if (!canMoveInPage()) return;
     m.preventDefault();
