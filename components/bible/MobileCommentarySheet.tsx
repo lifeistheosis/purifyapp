@@ -48,6 +48,7 @@ const FADE = "4.75rem";
 /** How long the words take to open or close, on the house's curve. */
 const GLIDE_MS = 360;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const FADE_GLIDE = `--teaser-fade ${GLIDE_MS}ms ${EASE}`;
 
 /**
  * A note only this much taller than its teaser is shown whole, in rem: about
@@ -60,7 +61,7 @@ const SHORT_REM = 6;
 function glide(el: HTMLElement, from: number, to: number, done?: () => void): () => void {
   el.style.height = `${from}px`;
   void el.offsetHeight;
-  el.style.transition = `height ${GLIDE_MS}ms ${EASE}, --teaser-fade ${GLIDE_MS}ms ${EASE}`;
+  el.style.transition = `height ${GLIDE_MS}ms ${EASE}, ${FADE_GLIDE}`;
   el.style.height = `${to}px`;
   let over = false;
   const stop = () => {
@@ -182,6 +183,9 @@ function NoteCard({
     if (deeper) {
       if (depth === 0 && el) restHeight.current = el.offsetHeight;
       fromHeight.current = el?.offsetHeight ?? null;
+      // The fade's glide is set before the card is drawn open, so the fade
+      // eases away from the first frame instead of vanishing in it.
+      if (el && !reduced) el.style.transition = FADE_GLIDE;
       // The sheet goes with the words as they open, both steps of them: the
       // second turns nothing to open, so nothing else would hear it.
       if (el) showOpened(el, { head: button, tapped: button.getBoundingClientRect().top });
