@@ -31,6 +31,15 @@ The 54 failures were in six sections. One is a real fault, now mended. One is hi
 - **A frame the browser dropped: section 50.** On the flicked profile card, the frames read 35, 0 and 36px. Walked again (beside the tap walk), it passes. It was not reproduced.
 - **A check that read a pull back by the wrong sign: section 53.** The check said "a reader who scrolls while the Greek comes in stays where the hand left the page", and it judged that by the verse standing at the reading place. It failed when nothing pulled. A probe of the export, logging every move the page made itself, found the page made one move: the glide to 3:16, before the touch. Nothing moved the page after the touch. When the Greek came in, the jump of about 1,540px was the browser holding the words in sight still (CSS scroll anchoring); with `overflow-anchor: none` forced, the page did not move at all. With the Greek on, each verse stands about 200px tall, so 3:16 could still stand at the reading place with no pull. The check now reads the pull directly: any move the page makes itself (`scrollTo`, `scrollBy`, `scrollIntoView`, the scroll element's `scrollTop`) after the reader's first touch, and that the page stays where the hand left it. It passes on this export, and with a pull injected after the hand (3:16 scrolled into view 100ms after the touch ends) it fails and names the move. One thing to watch on the phone walk: in the headless browser, the glide to 3:16 ran on for about 150ms under the first touch, and some of the hand's first moves were taken late while the chapter was being drawn. A phone's own scrolling usually stops a glide at the first drag, and the probe cannot show what a phone does.
 
+### Part 1, the tap walk in English (390 by 844, a new reader, online)
+
+- Chunk 1: 17 screens, 309 controls tapped, 0 failed; 15 sheets, menus and dialogs held to checkMock's rules, 0 failed.
+- Chunk 2: 17 screens, 437 controls tapped, 0 failed; 41 sheets, menus and dialogs, 0 failed.
+- Chunk 3: 17 screens, 330 controls tapped, 0 failed; 7 sheets, menus and dialogs, 0 failed.
+- Chunk 4: 17 screens, 354 controls tapped, 0 failed; 56 sheets, menus and dialogs, 0 failed. Prayers is in this chunk, on the code before its mend.
+
+Words over a picture that the pixels cannot answer (the councils' and History's maps, drawn on a canvas, and the Plus sheet's pictures) are left for the eye, as in every gate.
+
 ### The mends and this export
 
 A mend changes the app, but the chain keeps reading this export, and a new export would wipe out/ under it. So the chain runs to its end on this export, and every fault it finds is mended on the branch as it lands. The final export, with every mend in it, then gets the export's own walk, parts 3 and 5 in full, and the walks of every screen a mend reaches. Each one is named here before the build.
