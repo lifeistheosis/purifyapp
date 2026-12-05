@@ -52,8 +52,8 @@ const FADE_GLIDE = `--teaser-fade ${GLIDE_MS}ms ${EASE}`;
 
 /**
  * A note only this much taller than its teaser is shown whole, in rem: about
- * four lines of the serif. Continue reading was there to open two lines (John
- * 1:16, St John Chrysostom, in build 102), which reads as a fault, not a door.
+ * four lines of the serif. In build 102 Continue reading opened 92px on John
+ * 1:16 (St John Chrysostom), which reads as a fault, not a door.
  */
 const SHORT_REM = 6;
 
