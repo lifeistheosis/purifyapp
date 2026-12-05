@@ -276,6 +276,7 @@ const EXPECT = {
   "/sheet-small/": { verdict: "fail", why: /^sheet: dialog "Share": target: button "Close": 24 by 24px/ },
   "/sheet-fine/": { verdict: "pass", why: /^opened dialog "Keep", held to checkMock's rules: nothing failed/ },
   "/sheet-plays/": { verdict: "pass", why: /^dialog "Atlas" plays itself: paused by its own Pause/ },
+  "/sheet-plays-ar/": { verdict: "pass", why: /^dialog "Atlas" plays itself: paused by its own Pause/ },
   "/late-follow/": { verdict: "pass" },
   "/slow-reply/": { verdict: "pass" },
   "/not-followed/": { verdict: "fail", why: /^under: what it opened ends at/ },
@@ -505,8 +506,11 @@ if (at === "/sticky/") {
     document.body.append(sheet);
   });
   m.append(block(300), open, block(1200));
-} else if (at === "/sheet-plays/") {
+} else if (at === "/sheet-plays/" || at === "/sheet-plays-ar/") {
   // A sheet that plays itself, as the councils' atlas runs through the years, with its own Pause.
+  // In Arabic its Pause says so in Arabic and is known by its icon (Gate 2.0-2, 2026-12-05: the
+  // English word alone let the atlas run on, and its wheel was measured mid-turn).
+  const ar = at === "/sheet-plays-ar/";
   m.append(block(300), button("Atlas", () => {
     const sheet = document.createElement("div");
     sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Atlas");
@@ -514,7 +518,9 @@ if (at === "/sticky/") {
     const year = document.createElement("p"); year.style.margin = "0 16px"; year.textContent = "325";
     let y = 325;
     const run = setInterval(() => (year.textContent = String((y += 1))), 150);
-    sheet.append(year, button("Pause", () => clearInterval(run)));
+    const pause = button(ar ? "إيقاف مؤقت" : "Pause", () => clearInterval(run));
+    if (ar) { const icon = document.createElement("span"); icon.setAttribute("data-icon", "pause"); icon.textContent = "II"; pause.append(icon); }
+    sheet.append(year, pause);
     document.body.append(sheet);
   }), block(1200));
 } else if (at === "/late-follow/" || at === "/slow-reply/" || at === "/not-followed/") {
@@ -1019,7 +1025,10 @@ async function measureSheets(page, row, at, c) {
       paused = await page
         .evaluate((k) => {
           const el = document.querySelector(`[data-tapwalk-sheet="${k}"]`);
-          const pause = [...(el?.querySelectorAll("button, [role=button]") ?? [])].find((b) => /^pause\b/i.test((b.getAttribute("aria-label") || b.textContent || "").trim()));
+          // Its Pause by name in English, or in any language by the pause icon it shows while it
+          // plays (the councils' atlas, components/councils/MapAtlas.tsx).
+          const showsPause = (b) => [...b.querySelectorAll('[data-icon="pause"]')].some((i) => i.getClientRects().length > 0 && getComputedStyle(i).visibility !== "hidden");
+          const pause = [...(el?.querySelectorAll("button, [role=button]") ?? [])].find((b) => /^pause\b/i.test((b.getAttribute("aria-label") || b.textContent || "").trim()) || showsPause(b));
           if (!pause) return false;
           pause.click();
           return true;
