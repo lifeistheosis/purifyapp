@@ -2,6 +2,10 @@
 
 Gate 2.0-1 (`gate-1.md`) walked the export that test build 102 was cut from and was stopped after its light looks, so that nothing more of the gate would read code that had already been mended. This gate walks the whole chain again on one export of the branch's head.
 
+## His word: build 103 before the gate (2026-12-05, about 14:37 UTC)
+
+Told where the gate stood (the taps in English, checkMock in English and Arabic and the motion walk done, two faults mended, about 8 to 9 hours still to run) and offered the wait or the build now, he wrote: "send the apk and you check while I check also". So test build 103 reaches him **before this gate has passed**, by his word, against the standing rule ("No test build reaches him until it passes the pre-build gate", CLAUDE.md), as build 102 did. The gate runs on to its end, and what it finds is mended in the next test build and named to him.
+
 ## The export
 
 `node scripts/gate/export.mjs` from `c2d77f465`, 06:23 to 06:26 UTC on 2026-12-05, exit 0. The switches are the store workflow's, as in Gate 2.0-1. The main web's public anon key was read into the command's own environment, its role checked as anon, and it was not printed or saved. The release-day switches are as the tree holds them: CAMPAIGNS_OPENING "testers", PICTURES_IN_STORE_BUILDS false, CAMPAIGN_NOTICES true, JULY_GROUPS_GO true, CARE_NOTE_SEND true. The store's own NEXT_PUBLIC_EIKON_BOX_ENABLED cannot be read here, so the gate's export runs with it unset. 225.3 MB on disk in 7,613 files, 82.4 MB packed, under the ceiling of 240 MB on disk and 85 MB packed. The mends of Gate 2.0-1 are in it: for example, What's new's Expand all and Collapse all are read from the export's own script, set inside the in-page move (`8a79b292`).
