@@ -52,6 +52,7 @@ Every section on the gate's export with no network: 172 checks failed in 29 sect
 - Chunk 2: 17 screens, 438 controls tapped, 2 failed. (a) Agni Parthene's Next: Psalm 117: Back came back with the control 56px higher on the screen. Not a fault: the tap started the chant, the Now Playing plate rose, and the dock over the tab bar was lifted above it (`.now-playing-lift`); the reader's place on the page was kept. The walk now judges a docked control's return by the page's own scroll, and its self-test holds both cases, kept and lost (`debc83a0`). (b) The reader's links, above.
 - Chunk 3: 17 screens, 320 controls tapped, 0 failed.
 - Chunk 4: 17 screens, 355 controls tapped, 0 failed; 56 sheets, menus and dialogs held to checkMock's rules, 0 failed.
-- Chunk 5: running.
+- Chunk 5: 17 screens, 540 controls tapped, 0 failed; 11 sheets, menus and dialogs held to checkMock's rules, 0 failed.
+- Chunk 6: running.
 
 Words over a picture that the pixels cannot answer (the councils' map, drawn on a canvas) are left for the eye in every chunk, as in every gate.
