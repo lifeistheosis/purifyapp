@@ -27,19 +27,14 @@ export function useVerseTable(bundled: Record<string, VerseOfDayEntry>): Record<
 }
 
 /**
- * The board message to show: whichever is newer by its date, the pack's (the
- * message published in the admin panel) or the one the page was built with.
- *
- * Newer, not simply the pack's. A release writes its own message into the
+ * The newer by its date of a board message the build carries and the pack's.
+ * Newer, not simply the pack's: a release writes its own message into the
  * bundle before the store builds (`release.mjs board`), and the same words go
  * to the table only at the announcement, so for a while the website's table
- * holds an older message than the app carries. Taking the pack's then would
- * put last month's message back in front of readers.
+ * holds an older message than the app carries. The 2.0 apps show no board
+ * message (his word, 2026-12-05: "Throw away the weekly notes"); the store
+ * builds before them read it, and this is the rule they were built with.
  */
-export function useBoardMessage(bundled: BoardMessage | null): BoardMessage | null {
-  return newerBoard(bundled, usePacks()?.packs.board?.message ?? null);
-}
-
 export function newerBoard(bundled: BoardMessage | null, packed: BoardMessage | null): BoardMessage | null {
   if (!packed) return bundled;
   if (!bundled) return packed;

@@ -20,7 +20,7 @@ import { writeTourMark } from "@/lib/whatsNew/tourState";
 import { startTour } from "@/lib/whatsNew/tourStore";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 
-export function TakeTheTour() {
+export function TakeTheTour({ look = "row" }: { look?: "row" | "button" }) {
   const { t } = useTranslate();
   const pathname = usePathname() ?? "/whats-new";
   const tour = tourFor(CURRENT_VERSION);
@@ -30,6 +30,19 @@ export function TakeTheTour() {
   }, [tour]);
 
   if (!tour) return null;
+  if (look === "button") {
+    return (
+      <button
+        type="button"
+        data-tour-replay=""
+        onClick={() => startTour(tour.version, { route: pathname, via: "replay" })}
+        className="tap-press mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-on-paper transition-colors hover:bg-paper/90 sm:w-auto"
+      >
+        <Lampada size={17} />
+        {t("tour.replay")}
+      </button>
+    );
+  }
   return (
     <button
       type="button"

@@ -7,14 +7,11 @@ import { NotificationsSheet } from "@/components/nav/NotificationsSheet";
 import { Bell } from "@/components/ui/icons/Bell";
 import { getInbox, markInboxRead, refreshInbox, useInbox } from "@/lib/community/inbox";
 import { hasUnseenEnd, isEnded, markDownloadsSeen, readDownloads, useDownloads } from "@/lib/downloads/log";
-import { boardFresh, markBoardSeen, readBoardSeen, seedBoardSeen } from "@/lib/notifications/board";
 import { freshOrders, getOrdersBell, markOrdersSeen, readOrderNoticeRows, readOrdersSeen, refreshOrdersBell, useOrdersBell } from "@/lib/notifications/orders";
-import { useBoardMessage } from "@/lib/packs/usePacks";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { haptic } from "@/lib/ui/motion";
 import { useMounted } from "@/lib/useMounted";
-import { currentBoardMessage } from "@/lib/whatsNew/board";
 import { getSeenSnapshot, markWhatsNewSeen, subscribeSeen } from "@/lib/whatsNew/seenStore";
 import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
 
@@ -50,21 +47,19 @@ export function NotificationsButton() {
   const [whatsNewFresh, setWhatsNewFresh] = useState(false);
   const [freshDownloads, setFreshDownloads] = useState<ReadonlySet<string>>(() => new Set());
   const downloads = useDownloads();
-  // The rest of the universal bell (2.0, his word 2026-11-28): Purify's
-  // announcement and the reader's orders, each lighting it once when new
-  // (lib/notifications/board.ts, lib/notifications/orders.ts).
-  const board = useBoardMessage(currentBoardMessage() ?? null);
+  // The rest of the universal bell (2.0, his word 2026-11-28): the reader's
+  // orders, lighting it once when new (lib/notifications/orders.ts). Purify's
+  // announcement is the release's update pinned in the sheet, which lights it
+  // as a release this device has not seen; the weekly board message no longer
+  // stands in the bell (his word, 2026-12-05: "Throw away the weekly notes").
   const orders = useOrdersBell();
   const mounted = useMounted();
-  const [boardWasNew, setBoardWasNew] = useState(false);
   const [freshOrderIds, setFreshOrderIds] = useState<ReadonlySet<string>>(() => new Set());
-  useEffect(() => seedBoardSeen(board), [board]);
   useEffect(() => {
     const user = readLocalSessionUser();
     if (user) void refreshOrdersBell(user.id, () => readOrderNoticeRows(createClient()));
   }, []);
-  // Read from the device, after the first frame (the server knows neither).
-  const boardNew = mounted && boardFresh(board, readBoardSeen());
+  // Read from the device, after the first frame (the server knows none of it).
   // Only the signed-in reader's own: an account signed out on this device lights nothing.
   const ordersNew = mounted && orders.userId && readLocalSessionUser()?.id === orders.userId ? freshOrders(orders.notices, readOrdersSeen(orders.userId)) : NONE;
 
@@ -73,7 +68,7 @@ export function NotificationsButton() {
   }, []);
 
   // A download's end the reader has not seen lights it too (1.9, build 95 note 23).
-  const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || boardNew || ordersNew.size > 0;
+  const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;
 
   function openSheet() {
     haptic("light");
@@ -87,9 +82,7 @@ export function NotificationsButton() {
     setFresh(new Set(getInbox().notifications.filter((n) => !n.read_at).map((n) => n.id)));
     setFreshDownloads(new Set(readDownloads().filter((d) => isEnded(d) && !d.seen).map((d) => d.key)));
     markDownloadsSeen();
-    // The announcement and the orders: new as the sheet opens, then seen.
-    setBoardWasNew(boardNew);
-    if (board) markBoardSeen(board.date);
+    // The orders: new as the sheet opens, then seen.
     const bell = getOrdersBell();
     setFreshOrderIds(ordersNew);
     if (bell.userId) markOrdersSeen(bell.userId, bell.notices);
@@ -140,8 +133,6 @@ export function NotificationsButton() {
         freshDownloads={freshDownloads}
         orders={orders.notices}
         freshOrders={freshOrderIds}
-        board={board}
-        boardFresh={boardWasNew}
       />
     </>
   );

@@ -17,11 +17,8 @@ import { textDir } from "@/lib/i18n/textDir";
  * (lib/whatsNew/notes.ts).
  */
 export type WhatsNewWords = {
-  eyebrow: string;
-  closing: string;
   signature: string;
   releaseNotes: string;
-  grouped: string;
   update: string;
   updates: string;
 };
@@ -49,15 +46,6 @@ export function WhatsNewCount({ n }: { n: number }) {
   const { value, lang } = useWords();
   if (value) return <span lang={lang} dir={textDir(lang)}>{`${n} ${n === 1 ? value.update : value.updates}`}</span>;
   return <span lang="en" dir="ltr">{`${n} ${n === 1 ? "update" : "updates"}`}</span>;
-}
-
-/**
- * The welcome under the weekly note: the German page's own (`german`, written
- * in the catalogs' German keys) for a German reader, the English otherwise.
- */
-export function WhatsNewWelcome({ german, children }: { german: ReactNode; children: ReactNode }) {
-  const { value } = useWords();
-  return <>{value ? german : children}</>;
 }
 
 /** "The body of this page is in English": not for a reader whose own words have come, nor while they come. */

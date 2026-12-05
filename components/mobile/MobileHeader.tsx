@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
 import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
+import { TopBarStreak } from "@/components/streak/TopBarStreak";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SectionInfo } from "@/components/faq/SectionInfo";
@@ -27,8 +28,11 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
  * the streak at the top, like right next to plus") until 1.8, when he picked
  * the lighter bar, round 15 A, "Lighter, no streak" (Homebase/boards/
  * purify-master/r18/choose/15-top-bar.png): the flame and the count left the
- * bar on every tab, since it is the one bar, and the streak lives on Today as
- * the prayer rope (components/today/StreakRow.tsx). A name too long for the
+ * bar on every tab, since it is the one bar, and the streak lived on Today as
+ * the prayer rope (components/today/StreakRow.tsx). In 2.0 it is back at the
+ * top right (his word of 2026-12-05, "put it visually on the top right"),
+ * first in the row (components/streak/TopBarStreak.tsx), and the rope keeps
+ * the You tab. A name too long for the
  * room still steps down in size until it fits (lib/ui/titleFit.ts) rather
  * than being cut.
  *
@@ -135,6 +139,7 @@ export function MobileHeader({
             while the pill did not (the owner's build 80 note 5). Each keeps
             its own 44px box; the gap is between the boxes. */}
         <div data-tab-actions="" className="flex shrink-0 items-center gap-2">
+          <TopBarStreak />
           <span className="inline-flex">
             <MobilePremiumButton />
           </span>

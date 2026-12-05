@@ -31,7 +31,7 @@ const ITEMS = RELEASE_HIGHLIGHTS.items;
  * notes of its own, and the name is a word or two. With none, the eyebrow is
  * the catalog's line alone, as it was.
  */
-export function ReleaseHighlights({ name }: { name?: string }) {
+export function ReleaseHighlights({ name, bare = false }: { name?: string; bare?: boolean }) {
   const { t } = useTranslate();
   const releaseName = cleanName(name);
   const [open, setOpen] = useState<number | null>(null);
@@ -50,6 +50,42 @@ export function ReleaseHighlights({ name }: { name?: string }) {
     triggers.current[returnTo.current]?.focus();
     returnTo.current = null;
   }, [open]);
+
+  const pills =
+    ITEMS.length > 0 ? (
+      <>
+        <ul className="mt-6 flex flex-wrap gap-2.5">
+          {ITEMS.map((it, i) => (
+            <li key={it.id}>
+              <button
+                ref={(el) => {
+                  triggers.current[i] = el;
+                }}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => show(i)}
+                className={cn(PILL, "px-4 text-detail", it.accent && "border-premium/55 bg-premium/[0.12] text-premium-ink hover:border-premium hover:bg-premium/20")}
+              >
+                {t(it.label)}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <HighlightDialog index={open} onClose={close} onMove={setOpen} />
+      </>
+    ) : null;
+
+  // Inside What's new's one announcement (his word, 2026-12-05: "clean up the update board"): the page's
+  // own title names the release, so here only what it brings and the pills.
+  if (bare) {
+    return (
+      <div data-release-highlights="">
+        <p className="mt-4 text-title-sm font-semibold leading-[1.3] tracking-[-0.01em] text-paper/90">{t(RELEASE_HIGHLIGHTS.title)}</p>
+        <p className="mt-3 max-w-[56ch] font-sans text-ui leading-[1.6] text-paper/70">{t(RELEASE_HIGHLIGHTS.sub)}</p>
+        {pills}
+      </div>
+    );
+  }
 
   return (
     <section aria-labelledby="release-highlights-title" className={cn(CARD, "hover:translate-y-0")} style={CARD_BG}>

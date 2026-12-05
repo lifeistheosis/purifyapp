@@ -57,20 +57,21 @@ describe("the phone's tab bar", () => {
     expect(existsSync(join(root, "components/today/MobileTopTabs.tsx"))).toBe(false);
   });
 
-  it("holds the title, then the Premium pill, search and the bell, and nothing else", () => {
+  it("holds the title, then the streak, the Premium pill, search and the bell, and nothing else", () => {
     // The streak rode beside the pill from 1.7.1 (the owner, 2026-10-17: "can
     // you put the streak at the top, like right next to plus?") until his
     // pick A of round 15 in 1.8, "Lighter, no streak" (Homebase/boards/
-    // purify-master/r18/choose/15-top-bar.png). It left the one bar on every
-    // tab, so the pill still never moves between them, and it lives on Today
-    // as the prayer rope (components/today/StreakRow.tsx).
+    // purify-master/r18/choose/15-top-bar.png), and lived on Today as the
+    // prayer rope. In 2.0 it is back, first in the row (his word, 2026-12-05:
+    // "put it visually on the top right"), the same on every tab since it is
+    // the one bar, and drawn by its own part (components/streak/TopBarStreak.tsx).
     const bar = code(BAR);
     const drawn = [...bar.matchAll(/<([A-Z][A-Za-z]*)[\s/>]/g)].map((m) => m[1]);
     // The section's "i" stands with the title, on its left (2.0, his yes of 2026-11-30: Prayers and the Bible), never in the
     // right-hand row, so the pill, search and the bell are the same three on every tab and never move.
-    expect(drawn).toEqual(["SectionInfo", "MobilePremiumButton", "SearchTrigger", "NotificationsButton"]);
+    expect(drawn).toEqual(["SectionInfo", "TopBarStreak", "MobilePremiumButton", "SearchTrigger", "NotificationsButton"]);
     expect(bar.indexOf("<SectionInfo")).toBeLessThan(bar.indexOf("data-tab-actions"));
-    for (const gone of ["Streak", "useStreak", "Flame"]) expect(bar.includes(gone), gone).toBe(false);
+    for (const gone of ["useStreak", "Flame"]) expect(bar.includes(gone), gone).toBe(false);
     expect(bar).toMatch(/<h1\b/);
     // No slot through which one tab can put something else on the right, so
     // what follows the pill is the same width on every tab and it never moves.
@@ -244,8 +245,9 @@ describe("search and the bell", () => {
   it("says something is new one way only: the bell drawn filled, no dot, no count", () => {
     const bell = code(BELL);
     // A download's end the reader has not seen is one more reason to light it, the same one way (1.9, build 95 note 23).
-    // And from 2.0 (his word, 2026-11-28: one bell for everything), Purify's new announcement and an order's new word.
-    expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || boardNew || ordersNew.size > 0;");
+    // And from 2.0 (his word, 2026-11-28: one bell for everything), an order's new word. Purify's announcement is
+    // the release's update, lit as a release not yet seen; the weekly board message left the bell (2026-12-05).
+    expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;");
     expect(bell).not.toMatch(/\{inbox\.unread\}|crimson/);
     // No second poller: the tab bar's badge keeps the one store fresh.
     expect(bell.includes("setInterval")).toBe(false);

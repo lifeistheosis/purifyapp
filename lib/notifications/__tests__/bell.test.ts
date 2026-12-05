@@ -10,7 +10,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { aboutPrayer, type CommunityNotification } from "@/lib/community/inbox";
-import { boardFresh } from "@/lib/notifications/board";
 import { ORDER_NOTICE_COLS, ORDER_NOTICES_SHOWN, freshOrders, orderNotices, type OrderNoticeRow } from "@/lib/notifications/orders";
 import { STATUS_KEY } from "@/lib/shop/orderStory";
 
@@ -61,11 +60,16 @@ describe("the reader's orders in the bell", () => {
 });
 
 describe("Purify's announcement in the bell", () => {
-  it("is new once, when its date is past the one the device last saw", () => {
-    expect(boardFresh(null, "2026-11-10")).toBe(false);
-    expect(boardFresh({ date: "2026-11-10" }, null)).toBe(false);
-    expect(boardFresh({ date: "2026-11-10" }, "2026-11-10")).toBe(false);
-    expect(boardFresh({ date: "2026-11-24" }, "2026-11-10")).toBe(true);
+  // His word, 2026-12-05: "Throw away the weekly notes. We're just going to incorporate the release
+  // notes and the weekly notes into one." The release's update pinned in the sheet is the one
+  // announcement; the weekly board message stands in the bell no more, and lights nothing.
+  it("is the release's update alone: no weekly board message, and nothing lights the bell for one", () => {
+    const sheet = read("components/nav/NotificationsSheet.tsx");
+    expect(sheet).not.toMatch(/board\.headline|BoardMessage|boardFresh/);
+    expect(sheet).toContain("{purifySent.length > 0 ? (");
+    const button = read("components/nav/NotificationsButton.tsx");
+    expect(button).not.toMatch(/useBoardMessage|boardFresh|markBoardSeen|seedBoardSeen/);
+    expect(button).toContain("hasUnseenEnd(downloads) || ordersNew.size > 0;");
   });
 });
 
@@ -92,13 +96,14 @@ describe("the sheet", () => {
     for (const key of ["shop.yourOrders", "community.prayTogether", "community.notifications", "notifications.fromPurify"]) expect(sheet).toContain(`t("${key}")`);
     // Each row once: a prayer row is not also a row from other readers.
     expect(sheet).toContain("rows.filter((n) => !fromPurify(n) && !aboutPrayer(n))");
-    // The announcement opens What's new, where it stands in full.
-    expect(sheet).toMatch(/\{board \? \(\s*<li>\s*<Link href="\/whats-new"/);
+    // Purify's announcement is the release's update pinned above them all, which opens What's new
+    // (lib/whatsNew/__tests__/banner.test.ts); the weekly board message stands here no more.
+    expect(sheet).toContain("{purifySent.length > 0 ? (");
   });
 
-  it("lights the bell for a new announcement or an order's new word too", () => {
+  it("lights the bell for a release not yet seen or an order's new word too", () => {
     expect(read("components/nav/NotificationsButton.tsx")).toContain(
-      "const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || boardNew || ordersNew.size > 0;",
+      "const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;",
     );
   });
 });

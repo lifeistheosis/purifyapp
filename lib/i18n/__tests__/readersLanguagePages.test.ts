@@ -64,7 +64,7 @@ describe("the pages that had German in them", () => {
 
   it("keep What's New's German words in its file, every one the page asks for", () => {
     const words = JSON.parse(read("data/pages/whats-new.de.json")) as Record<string, string>;
-    expect(Object.keys(words).sort()).toEqual(["closing", "eyebrow", "grouped", "releaseNotes", "signature", "update", "updates"]);
+    expect(Object.keys(words).sort()).toEqual(["releaseNotes", "signature", "update", "updates"]);
     const page = read("app/(app)/whats-new/page.tsx");
     for (const k of [...page.matchAll(/<WhatsNewWord k="([a-zA-Z]+)">/g)].map((m) => m[1])) expect(words, k).toHaveProperty(k);
     expect(page).toContain("<WhatsNewCount n={y.count} />");

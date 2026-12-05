@@ -6,7 +6,6 @@ import { ChurchTodayRail } from "./ChurchTodayRail";
 import { RememberCard } from "./RememberCard";
 import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
 import { TodayGreeting } from "./TodayGreeting";
-import { StreakRow } from "./StreakRow";
 import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
 import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
 import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
@@ -72,11 +71,11 @@ export function TodayMobileV3() {
               owner's round 14, transitionary). */}
           <TodayGreeting />
 
-          {/* The streak, as the prayer rope (1.8, his pick B of round 5). From
-              6 pm, a streak going and today not kept, the rope's evening card
-              takes its place. Both wait while the Day 1 card shows (his pick B
-              of round 6, "Day 1 alone"). */}
-          <StreakRow className="mt-4" />
+          {/* The streak stands at the top right of the bar (2.0, his word of
+              2026-12-05), so its rope leaves Today (each thing once) and keeps
+              the You tab. From 6 pm, a streak going and today not kept, the
+              evening card still asks for the day. It waits while the Day 1
+              card shows (his pick B of round 6, "Day 1 alone"). */}
           <StreakAtRisk className="mt-4" waitsForDayOne />
 
           {/* The roads (1.9, off for readers: lib/onboarding/flags.ts). After

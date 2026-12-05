@@ -18,7 +18,6 @@ import { campaignNoticeHref, notificationTarget } from "@/lib/community/notifica
 import { relativeTime } from "@/lib/community/relativeTime";
 import type { OrderNotice } from "@/lib/notifications/orders";
 import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
-import type { BoardMessage } from "@/lib/whatsNew/board";
 
 /** Rows shown here; the whole inbox is in Chat. */
 const SHOWN = 20;
@@ -122,8 +121,6 @@ export function NotificationsSheet({
   freshDownloads = NO_KEYS,
   orders = [],
   freshOrders = NO_KEYS,
-  board = null,
-  boardFresh = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -139,10 +136,6 @@ export function NotificationsSheet({
   orders?: readonly OrderNotice[];
   /** The orders whose word was new as the sheet opened. */
   freshOrders?: ReadonlySet<string>;
-  /** Purify's announcement: the board message, which opens What's New. */
-  board?: BoardMessage | null;
-  /** Whether it was new as the sheet opened. */
-  boardFresh?: boolean;
 }) {
   const { t, tn, locale } = useTranslate();
   const pathname = usePathname() ?? "/";
@@ -257,25 +250,15 @@ export function NotificationsSheet({
         )}
       </section>
 
-      {board || purifySent.length > 0 ? (
+      {/* Purify's one announcement is the release's update pinned above (his word, 2026-12-05:
+          "Throw away the weekly notes"); the weekly board message no longer stands here. */}
+      {purifySent.length > 0 ? (
       <section className="mt-6" data-bell="purify">
         <Heading>{t("notifications.fromPurify")}</Heading>
         <ul className={INDEX_LIST_LOOK}>
-          {/* Purify's announcement: the board message, which opens What's New. */}
-          {board ? (
-            <li>
-              <Link href="/whats-new" onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block font-heading text-ui font-semibold leading-tight", boardFresh ? "text-paper" : "text-paper/75")}>{board.headline}</span>
-                  <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{board.eyebrow}</span>
-                </span>
-                <Forward />
-              </Link>
-            </li>
-          ) : null}
           {/* What Purify's moderators sent this reader, newest first, above What's new. */}
           {purifySent.map((n, i) => (
-            <NoticeRow key={n.id} n={n} first={i === 0 && !board} fresh={fresh} locale={locale} onClose={onClose} />
+            <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
           ))}
         </ul>
       </section>

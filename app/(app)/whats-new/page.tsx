@@ -1,6 +1,6 @@
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ChangelogControls } from "@/components/whats-new/ChangelogControls";
-import { WhatsNewCount, WhatsNewDisclaimer, WhatsNewWelcome, WhatsNewWord } from "@/components/whats-new/WhatsNewInReadersLanguage";
+import { WhatsNewCount, WhatsNewDisclaimer, WhatsNewWord } from "@/components/whats-new/WhatsNewInReadersLanguage";
 import { T } from "@/components/i18n/T";
 import { ReleaseDetails } from "@/components/whats-new/ReleaseDetails";
 import { ReleaseHighlights } from "@/components/whats-new/ReleaseHighlights";
@@ -14,10 +14,8 @@ import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPictur
 import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 
 // The page's own English words, and their German in data/pages/whats-new.de.json (1.9).
-const CLOSING = "Thank you for walking this with us. Glory to God for all things.";
 const SIGNATURE = "From Edgar, the Purify Team.";
 const RELEASE_NOTES = "Release notes";
-const GROUPED = "Newest first, by month. The latest month is open; tap any other to see its releases, and tap a release to read its full list.";
 
 export const metadata = {
  title: "What's new",
@@ -122,110 +120,34 @@ async function WhatsNewContent() {
      <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ into: BANNER_CARRY }} label />
    </figure>
  ) : null}
- {/* Eyebrow + version */}
- <div className="flex items-baseline justify-between flex-wrap gap-3 mb-6">
+ {/* One announcement (his word, 2026-12-05: "the first thing they see is like the most recent
+     update ... Throw away the weekly notes"): the release by its name, what it brings, its tour,
+     and who it is from. */}
  <p className="font-sans text-detail font-semibold text-paper/55">
- <WhatsNewWord k="eyebrow"><T k="whatsnew.eyebrow" /></WhatsNewWord>
+ <span lang="en" dir="ltr">{entries[0]?.date ?? ""}</span>
  </p>
- <p className="font-sans text-caption text-paper/55">
- <T k="whatsnew.chip" />
- </p>
- </div>
-
- <h1 id="whats-new-title" className="font-sans text-display-sm md:text-display-lg font-bold leading-[1.05] tracking-[-0.025em] text-paper">
- <T k="whatsnew.h1" />
+ <h1 id="whats-new-title" className="mt-2 font-sans text-display-sm md:text-display-lg font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+ <T k="whatsnew.isHere" replacements={{ name: "Purify " + RELEASE_HIGHLIGHTS.version }} />
  </h1>
- 
- {/* The current release, a pill per feature; a tap shows what it looks
- like. The same pills as its announcement image. Its name, when it has
- one, is read from the notes here and handed down. */}
- <div className="mt-10">
- <ReleaseHighlights name={releaseName(RELEASE_HIGHLIGHTS.version, entries)} />
- </div>
-
- {/* The release's guided tour, again or for the first time (1.8). The
- tour's end card names this row. Draws nothing for a release with no
- tour. */}
- <div className="mt-4">
- <TakeTheTour />
- </div>
-
- {/* No weekly note here: it said again what the release and the tour
- above say (his word, 2026-11-29: "the this week at purify is just
- another duplicate message for the updates which we already have 2
- sections at the top for"). It stands in the bell, which opens this page
- (components/nav/NotificationsSheet.tsx). */}
-
- <WhatsNewWelcome
- german={
- <>
- <p className="mt-8 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.wennDuNeuHierBist" />
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.derMitAbstandBesteOrt" />{" "}
- <a
- href="https://discord.gg/VzBYYUsNJ6"
- target="_blank"
- rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
- >
- <T k="ui.hier" />
- </a>{" "}
- <T k="ui.bei" />
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.dieArbeitDarunterBleibtDieselbe" />
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.dasVollstNdigeVersionsprotokollLebt" />
- </p>
- </>
- }
- >
- <>
- <p className="mt-8 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.ifYouAreNewHere" />
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.theSingleBestPlaceTo" />{" "}
- <a
- href="https://discord.gg/VzBYYUsNJ6"
- target="_blank"
- rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
- >
- <T k="ui.here" />
- </a>
- .
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.theWorkUnderneathStaysThe" />
- </p>
-
- <p className="mt-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <T k="ui.theFullReleaseByRelease" />
- </p>
- </>
- </WhatsNewWelcome>
-
- {/* Closing + signature */}
- <div className="mt-16 pt-10 border-t border-paper/10">
- <p className="font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
- <WhatsNewWord k="closing"><span lang="en" dir="ltr">{CLOSING}</span></WhatsNewWord>
- </p>
-
- <p
- className="mt-10 font-serif italic text-lede md:text-title-sm tracking-wide text-gold"
- >
+ <ReleaseHighlights bare name={releaseName(RELEASE_HIGHLIGHTS.version, entries)} />
+ <TakeTheTour look="button" />
+ <p className="mt-6 font-sans text-detail text-paper/55">
  <WhatsNewWord k="signature"><span lang="en" dir="ltr">{SIGNATURE}</span></WhatsNewWord>
  </p>
- </div>
+
+ {/* What Purify is, said once and briefly, as a small post of its own. */}
+ <aside data-about-purify="" className="mt-14 rounded-[22px] border border-paper/10 bg-paper/[0.03] p-5">
+ <p className="font-sans text-detail font-semibold text-paper/55"><T k="whatsnew.about.title" /></p>
+ <p className="mt-2 font-sans text-ui leading-[1.6] text-paper/80"><T k="whatsnew.about.body" /></p>
+ <a
+ href="https://discord.gg/VzBYYUsNJ6"
+ target="_blank"
+ rel="noopener noreferrer"
+ className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-paper/15 bg-paper/[0.04] px-5 font-sans text-detail font-semibold text-paper transition-colors hover:border-paper/30"
+ >
+ <T k="whatsnew.about.discord" />
+ </a>
+ </aside>
 
  {/* Changelog: a month opens to its releases, and a release to its list. */}
  <section className="mt-20 pt-10 border-t border-paper/10" data-changelog>
@@ -235,9 +157,6 @@ async function WhatsNewContent() {
  </p>
  <ChangelogControls />
  </div>
- <p className="font-sans text-detail text-paper/55 mb-8 leading-[1.65]">
- <WhatsNewWord k="grouped"><span lang="en" dir="ltr">{GROUPED}</span></WhatsNewWord>
- </p>
 
  <div>
           {/* One level: the year a heading, a month a row that opens (no box
