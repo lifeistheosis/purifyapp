@@ -53,6 +53,34 @@ Every section on the gate's export with no network: 172 checks failed in 29 sect
 - Chunk 3: 17 screens, 320 controls tapped, 0 failed.
 - Chunk 4: 17 screens, 355 controls tapped, 0 failed; 56 sheets, menus and dialogs held to checkMock's rules, 0 failed.
 - Chunk 5: 17 screens, 540 controls tapped, 0 failed; 11 sheets, menus and dialogs held to checkMock's rules, 0 failed.
-- Chunk 6: running.
+- Chunk 6: 17 screens, 656 controls tapped, 0 failed.
+- Chunk 7: 17 screens, 226 controls tapped, 0 failed.
+- Chunk 8: 13 screens, 267 controls tapped, 0 failed.
 
 Words over a picture that the pixels cannot answer (the councils' map, drawn on a canvas) are left for the eye in every chunk, as in every gate.
+
+## Part 2, checkMock with pixels on five palettes (390 by 844)
+
+- English, chunks 1 to 8, and Arabic, chunks 1 to 8: 132 screens each, every screen clean but one in each language: What's new's "All 6", "All 7", "All 8" and "All 9" were 42.2 to 43.3px wide, short of 44 by 44. Mended in `a08f0d75` (`lib/whatsNew/__tests__/releaseCard.test.ts` fails on the old code). Left for the eye in both: "Walking with Job" on /walkthroughs/ and /walkthroughs/job/, words on a dark island with a picture under them.
+
+## The motion walk, motion on (CPU 4x, 390 by 844)
+
+Eight chunks, 1,551 controls tapped, 14 findings: nine were faults in six places, all mended; one was the walk's own; four ran while the machine was loaded by other work and wait for the next gate:
+
+- Chunk 1, Before you read (1 Chronicles 1): the chapter pushed down 64px in one frame. Glides where it stands (`f397223c`, `lib/ui/__tests__/foldGlide.test.ts`).
+- Chunk 2, Chants: Greek, Serbian, Arabic and Contemporary shoved the rows under the chips 64 to 255px. Agni Parthene's Both pushed the English 33px. Both move as a tab does (`f397223c`).
+- Chunk 2, Community's "2 replies": smooth on the screen; the walk's own blind spot (it looked for the first move's parts only in the last screen, where the replies had pushed them under the tab bar). The walk now also judges a step where its move rests, strictly, and its self-test proves it both ways (`f397223c`).
+- Chunk 3, Fasting's day: its switch began its slide late on a busy phone, 29px in one frame. Let down in the house's move (`f397223c`).
+- Chunk 8, What's new's Collapse all: December shut and the months rose 140px in one frame. Expand all and Collapse all move as one month's tap does (`8a79b292`; proved in Chromium with the real move code: the change made inside the view transition, the shift under its picture).
+- Chunk 8, Job 1's Put it in order: the moments' own box, which paints nothing, set 79px down under moments held by their glides. It glides with them now (`8a79b292`; proved in Chromium: one layout shift, the box alone, before; none after).
+- For the next gate, run alone: chunk 4's arrival on Apollinarianism (5.6s), Prayers blank for 533ms and /plan/ blank for 433ms; chunk 6's piece link to itself in "Complete the prayer corner" (56% in one frame at 250ms). Chunk 4 and chunk 6 ran beside a typecheck and the unit tests. Probed alone at the walk's pace on the same export, the piece link passed three times in three.
+
+`lib/ui/__tests__/gateTwentyMotion.test.ts` holds every mend above and fails on the code the walk read.
+
+## The light looks (390 by 844)
+
+English chunks 1 and 2, Arabic chunk 1: every screen clean.
+
+## Stopped, 2026-12-05 about 06:25 UTC
+
+The chain was stopped after the light looks' Arabic chunk 2, to walk the head instead: the remaining walks of this export (the light looks 3 to 8, the motion walk reduced, the loaded walks, the tap walk in Arabic) would have read an export without any of the mends above, about seven hours to re-find them. Gate 2.0-2 runs the whole chain again on an export of the head: `docs/handoffs/gate-21-walks/chain21.sh`, its part 5 in `notes-old21.sh` (build 102's notes and this gate's mends on `14cff528`, the commit build 102 was cut from).
