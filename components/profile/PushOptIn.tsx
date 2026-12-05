@@ -22,6 +22,8 @@ import { isTesting } from "@/lib/onboarding/testing";
 import { TIME_STEP_MINUTES, stepTime, timeChange } from "@/lib/push/times";
 import { useIsNative } from "@/lib/platform/native";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/lib/notifications/kept";
 
 /** The button that turns reminders on, and the same tap offered again. */
 const TURN_ON =
@@ -50,17 +52,24 @@ export function PushOptIn() {
   // the button went back to "Turn on reminders" as if it had never been pressed.
   // With it, for a tester alone, which wait it was (build 90, note 2).
   const [failed, setFailed] = useState<{ why: EnableWhy | null } | null>(null);
+  // What was last read here (lib/notifications/kept.ts): the card opens as the reader left it,
+  // and its controls wait for the phone's answer before they can be used (build 105 note 1).
+  const kept = useKeptNotifications()?.reminders ?? null;
+
+  /** Says what is so now, and keeps it for the next visit. */
+  function settle(next: KeptReminders) {
+    setState(next);
+    keepNotifications({ reminders: next });
+  }
 
   useEffect(() => {
     let alive = true;
     (async () => {
       const status = await remindersStatus();
-      if (status !== "subscribed") {
-        if (alive) setState({ kind: status });
-        return;
-      }
-      const times = await reminderTimes();
-      if (alive) setState({ kind: "subscribed", times });
+      const now: KeptReminders = status !== "subscribed" ? { kind: status } : { kind: "subscribed", times: await reminderTimes() };
+      if (!alive) return;
+      setState(now);
+      keepNotifications({ reminders: now });
     })();
     return () => {
       alive = false;
@@ -73,14 +82,14 @@ export function PushOptIn() {
     try {
       const result = await enableReminders();
       if (!result.ok) {
-        if (result.reason === "denied") setState({ kind: "denied" });
+        if (result.reason === "denied") settle({ kind: "denied" });
         else if (result.reason === "unsupported")
-          setState({ kind: "unsupported" });
+          settle({ kind: "unsupported" });
         else setFailed({ why: result.why ?? null });
         return;
       }
       countReminders("on", "settings");
-      setState({
+      settle({
         kind: "subscribed",
         times: { morning: MORNING_DEFAULT, evening: EVENING_DEFAULT },
       });
@@ -96,7 +105,7 @@ export function PushOptIn() {
     try {
       await disableReminders();
       countReminders("off", "settings");
-      setState({ kind: "not-subscribed" });
+      settle({ kind: "not-subscribed" });
     } finally {
       setBusy(false);
     }
@@ -122,46 +131,49 @@ export function PushOptIn() {
       // "kept" is the reader's time too: held on this device and sent on by
       // itself, after a sign-in or at the next visit or launch.
       if ((await updateReminderTimes(change)) !== "failed") {
-        setState((s) =>
-          s.kind === "subscribed" ? { kind: "subscribed", times: { ...s.times, ...change } } : s,
-        );
+        settle({ kind: "subscribed", times: { ...state.times, ...change } });
       }
     } finally {
       setBusy(false);
     }
   }
 
+  // What the card shows: what is so, once read; meanwhile what was kept, its controls waiting.
+  const view: State = state.kind === "loading" && kept ? kept : state;
+  const waiting = state.kind === "loading";
+
   return (
-    <section className="rounded-md border border-paper/12 bg-paper/[0.03] p-5">
+    <section className="rounded-md border border-paper/12 bg-paper/[0.03] p-5" aria-busy={waiting || undefined}>
       <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
         {t("prayers.push.label")}
       </p>
       <p className="font-serif text-body text-paper/85 leading-[1.6] mb-4">
         {t("ui.oneNudgeInTheMorning")}
       </p>
-      {state.kind === "loading" && (
-        <p className="font-sans text-detail text-paper/55 italic">{t("ui.checking")}</p>
+      {view.kind === "loading" && (
+        // Read for the first time here: the room of the button that most often comes, until it is known.
+        <Skeleton weight="mid" rounded="rounded-pill" className="h-11 w-52" />
       )}
-      {state.kind === "unsupported" && (
+      {view.kind === "unsupported" && (
         <p className="font-sans text-detail text-paper/55">
           {native ? t("onboard.reminders.unsupported") : t("ui.yourBrowserDoesNotSupport")}
         </p>
       )}
-      {state.kind === "denied" && (
+      {view.kind === "denied" && (
         <>
           <p className="font-sans text-detail text-paper/55">
             {native ? t("onboard.reminders.blockedPhone") : t("ui.notificationsAreBlockedAtThe")}
           </p>
           {/* Never a dead end: back from the settings, the same tap again
               (build 90, note 2). */}
-          <button type="button" onClick={subscribe} disabled={busy} className={`mt-3 ${TURN_ON}`}>
+          <button type="button" onClick={subscribe} disabled={busy || waiting} className={`mt-3 ${TURN_ON}`}>
             {busy ? t("prayers.push.turningOn") : t("error.tryAgain")}
           </button>
         </>
       )}
-      {state.kind === "not-subscribed" && (
+      {view.kind === "not-subscribed" && (
         <>
-          <button type="button" onClick={subscribe} disabled={busy} className={TURN_ON}>
+          <button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>
             {busy ? t("prayers.push.turningOn") : failed ? t("error.tryAgain") : t("prayers.push.turnOn")}
           </button>
           {failed ? (
@@ -177,7 +189,7 @@ export function PushOptIn() {
           ) : null}
         </>
       )}
-      {state.kind === "subscribed" && (
+      {view.kind === "subscribed" && (
         <div className="space-y-3">
           <div className="flex gap-4 flex-wrap items-end">
             <label className="flex flex-col gap-1">
@@ -187,7 +199,8 @@ export function PushOptIn() {
               <input
                 type="time"
                 step={TIME_STEP_MINUTES * 60}
-                defaultValue={stepTime(state.times.morning) ?? state.times.morning}
+                defaultValue={stepTime(view.times.morning) ?? view.times.morning}
+                disabled={waiting}
                 onBlur={(e) => saveTime("morning", e.currentTarget)}
                 className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
               />
@@ -199,7 +212,8 @@ export function PushOptIn() {
               <input
                 type="time"
                 step={TIME_STEP_MINUTES * 60}
-                defaultValue={stepTime(state.times.evening) ?? state.times.evening}
+                defaultValue={stepTime(view.times.evening) ?? view.times.evening}
+                disabled={waiting}
                 onBlur={(e) => saveTime("evening", e.currentTarget)}
                 className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
               />
@@ -208,7 +222,7 @@ export function PushOptIn() {
           <button
             type="button"
             onClick={unsubscribe}
-            disabled={busy}
+            disabled={busy || waiting}
             className="font-sans text-caption text-paper/55 hover:text-paper transition-colors disabled:opacity-40"
           >
             {t("prayers.push.turnOff")}

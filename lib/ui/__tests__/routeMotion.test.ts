@@ -1285,3 +1285,70 @@ describe("a page addressed by its query", () => {
     expect(query).toMatch(/useEffect\(\(\) => \{\s*endNav\(\);\s*\}, \[page\]\);/);
   });
 });
+
+// Build 105 note 4, his word of 2026-12-05 on Back from a study (Repentance and Confession) to
+// Doctrine: "going back on the screen here is low fps". Filmed on build 105's export with the
+// processor slowed four times: the slide itself ran at sixty frames a second, and before it
+// nothing moved for half a second while the page behind was built. Two full restyles in that
+// half second were for nothing: the tapped Back, taken away with its page while it still held
+// the focus, made the browser style the page being left (318 elements, about 60ms); and the
+// returning page was styled, then told it was returning, and styled again (666 elements, about
+// 60ms). Each test here fails on build 105's code.
+describe("Back waits on nothing it does not need (build 105 note 4)", () => {
+  afterEach(() => {
+    delete (globalThis as { document?: unknown }).document;
+    resetRouteMotionForTests();
+  });
+
+  it("lets go of the focus before the page being left is pictured", () => {
+    stubDocument({ motion: "full" });
+    const doc = (globalThis as unknown as { document: Record<string, unknown> }).document;
+    const order: string[] = [];
+    const start = doc.startViewTransition as (update: () => unknown) => unknown;
+    doc.startViewTransition = (update: () => unknown) => {
+      order.push("pictured");
+      return start(update);
+    };
+    doc.body = { blur: () => order.push("body let go") };
+    doc.activeElement = { blur: () => order.push("let go") };
+    returnBy(() => {});
+    expect(order).toEqual(["let go", "pictured"]);
+    // Nothing held, or only the page itself: nothing to let go of.
+    resetRouteMotionForTests();
+    order.length = 0;
+    doc.activeElement = doc.body;
+    returnBy(() => {});
+    expect(order).toEqual(["pictured"]);
+  });
+
+  it("does not tell a page again what it already says, so it is not styled twice", () => {
+    const { fades } = stubDocument({ motion: "full" });
+    const writes: string[] = [];
+    let carried = "back";
+    fades.length = 0;
+    fades.push({
+      dataset: Object.defineProperty({} as Record<string, string>, "carried", {
+        get: () => carried,
+        set: (value: string) => {
+          writes.push(value);
+          carried = value;
+        },
+        enumerable: true,
+      }),
+    });
+    quietEntrance("back");
+    expect(writes).toEqual([]);
+    // A page that came another way is still told how it came.
+    quietEntrance("forward");
+    expect(writes).toEqual(["forward"]);
+  });
+
+  it("draws a returning page with its word from the first draw, and keeps it for its life", () => {
+    const template = read("app/(app)/template.tsx");
+    expect(template).toContain("return <RouteFade>{children}</RouteFade>;");
+    expect(template).not.toContain('<div className="route-fade">');
+    const fade = read("components/nav/RouteFade.tsx");
+    expect(fade).toContain('const [carried] = useState(() => (isReturning() ? "back" : undefined));');
+    expect(fade).toContain('<div className="route-fade" data-carried={carried}>');
+  });
+});

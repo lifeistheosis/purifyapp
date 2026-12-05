@@ -221,6 +221,15 @@ export function returnBy(step: () => void): void {
     taken = true;
     step();
   };
+  // The control that was tapped (the bar's Back) lets go of the focus before the
+  // page is pictured. Taken away with its page while it still held it, it made
+  // the browser style the page being left once more, at the moment that page
+  // went: 318 elements, about 60ms at a phone's speed, in the half second
+  // before Back moved at all (build 105 note 4, his word: "going back on the
+  // screen here is low fps"). Let go of here, it costs a few elements. The
+  // focus lands where it would have anyway: the page behind it, from its top.
+  const focused = document.activeElement as HTMLElement | null;
+  if (focused && focused !== document.body && typeof focused.blur === "function") focused.blur();
   // Before the page being left is pictured: the head of a page a picture was
   // carried into goes back into its card.
   const way = liftBack(typeof window === "undefined" ? "" : window.location.pathname);
@@ -369,7 +378,9 @@ export function endNav(): void {
 export function quietEntrance(kind: NavKind): void {
   if (typeof document === "undefined") return;
   for (const el of document.querySelectorAll<HTMLElement>(".route-fade")) {
-    el.dataset.carried = kind;
+    // A page that returns wears the word from its first draw (components/nav/RouteFade.tsx):
+    // written again, the browser would style the whole page a second time for it (build 105 note 4).
+    if (el.dataset.carried !== kind) el.dataset.carried = kind;
     if (kind === "back") settleWithin(el);
   }
 }

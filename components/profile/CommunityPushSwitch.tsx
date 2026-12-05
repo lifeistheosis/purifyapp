@@ -17,8 +17,10 @@
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { communityEnabled } from "@/lib/community/flags";
+import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
 import { communityPushOn, fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
 
 type State = { kind: "loading" } | { kind: "ready"; on: boolean } | { kind: "unavailable" };
@@ -34,23 +36,35 @@ export function CommunityPushSwitch({
   const { t } = useTranslate();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
+  // What was last read here (lib/notifications/kept.ts; build 105 note 1).
+  const kept = useKeptNotifications()?.community;
 
   useEffect(() => {
     if (!communityEnabled()) return;
     let alive = true;
     void fetchMyProfile().then((r) => {
       if (!alive) return;
-      setState(r.ok ? { kind: "ready", on: communityPushOn(r.profile) } : { kind: "unavailable" });
+      if (!r.ok) return setState({ kind: "unavailable" });
+      const on = communityPushOn(r.profile);
+      setState({ kind: "ready", on });
+      keepNotifications({ community: on });
     });
     return () => {
       alive = false;
     };
   }, []);
 
-  // Nothing to switch where Community is not open, and nothing said while
-  // the reader's own setting cannot be read: a switch drawn at a guess would
-  // be a promise about their phone.
-  if (state.kind !== "ready") return null;
+  // Nothing to switch where Community is not open, and nothing said once the
+  // reader's own setting cannot be read: a switch drawn at a guess would be a
+  // promise about their phone. While it is being read, Settings' card stands
+  // in its own shape at once (build 105 note 1: it used to come a beat after
+  // the page and push the email card down): with what was last read here,
+  // waiting to be changed until the answer is in, or with the switch's room
+  // held. The welcome's row comes only with its answer, as it did.
+  if (!communityEnabled() || state.kind === "unavailable") return null;
+  if (state.kind === "loading" && variant === "row") return null;
+  const waiting = state.kind === "loading";
+  const on = state.kind === "ready" ? state.on : kept === true;
 
   async function flip() {
     if (state.kind !== "ready" || busy) return;
@@ -60,32 +74,37 @@ export function CommunityPushSwitch({
     const saved = await saveMyProfile({ pushCommunity: next });
     // Not taken: the switch goes back to what is kept, never shows a choice
     // the server does not hold.
-    setState({ kind: "ready", on: saved.ok ? communityPushOn(saved.profile) : !next });
+    const now = saved.ok ? communityPushOn(saved.profile) : !next;
+    setState({ kind: "ready", on: now });
+    if (saved.ok) keepNotifications({ community: now });
     setBusy(false);
   }
 
-  const toggle = (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={state.on}
-      aria-label={t("profile.pushToggle")}
-      disabled={busy}
-      onClick={() => void flip()}
-      className={cn(
-        "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors motion-reduce:transition-none disabled:opacity-60",
-        state.on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10",
-      )}
-    >
-      <span
-        aria-hidden
+  const toggle =
+    waiting && kept === undefined ? (
+      <Skeleton weight="mid" rounded="rounded-full" className="h-6 w-11 shrink-0" />
+    ) : (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={t("profile.pushToggle")}
+        disabled={busy || waiting}
+        onClick={() => void flip()}
         className={cn(
-          "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] motion-reduce:transition-none",
-          state.on ? "start-[22px]" : "start-[3px]",
+          "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors motion-reduce:transition-none disabled:opacity-60",
+          on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10",
         )}
-      />
-    </button>
-  );
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] motion-reduce:transition-none",
+            on ? "start-[22px]" : "start-[3px]",
+          )}
+        />
+      </button>
+    );
 
   if (variant === "row") {
     return (
@@ -100,7 +119,7 @@ export function CommunityPushSwitch({
   }
 
   return (
-    <section className={cn("rounded-md border border-paper/12 bg-paper/[0.03] p-5", className)}>
+    <section className={cn("rounded-md border border-paper/12 bg-paper/[0.03] p-5", className)} aria-busy={waiting || undefined}>
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="font-sans text-caption font-semibold text-paper/55 mb-2">{t("profile.pushToggle")}</p>

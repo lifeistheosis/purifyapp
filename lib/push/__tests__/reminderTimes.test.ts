@@ -86,9 +86,11 @@ describe("the account screen", () => {
   const src = fs.readFileSync(path.join(ROOT, "components/profile/PushOptIn.tsx"), "utf8");
 
   it("draws the fields at the saved times, read before they are shown, each down to its step", () => {
-    expect(src).toMatch(/const times = await reminderTimes\(\);\s*if \(alive\) setState\(\{ kind: "subscribed", times \}\)/);
-    expect(src).toContain("defaultValue={stepTime(state.times.morning) ?? state.times.morning}");
-    expect(src).toContain("defaultValue={stepTime(state.times.evening) ?? state.times.evening}");
+    expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};\s*if \(!alive\) return;\s*setState\(now\);/);
+    // Drawn from what is so, or meanwhile from what was last read here, its fields waiting (build 105 note 1).
+    expect(src).toContain("defaultValue={stepTime(view.times.morning) ?? view.times.morning}");
+    expect(src).toContain("defaultValue={stepTime(view.times.evening) ?? view.times.evening}");
+    expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(2);
     expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(2);
   });
 

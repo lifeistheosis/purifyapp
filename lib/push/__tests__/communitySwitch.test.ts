@@ -65,6 +65,12 @@ describe("the one value every switch shows", () => {
   it("is drawn only where Community is open, and never at a guess", () => {
     const sw = source("components", "profile", "CommunityPushSwitch.tsx");
     expect(sw).toContain("if (!communityEnabled()) return;");
-    expect(sw).toContain('if (state.kind !== "ready") return null;');
+    expect(sw).toContain('if (!communityEnabled() || state.kind === "unavailable") return null;');
+    // Never at a guess (build 105 note 1): while the reader's own setting is read, Settings' card
+    // shows what was last read here, unchangeable until the answer is in, or the switch's room
+    // alone; the welcome's row waits for its answer.
+    expect(sw).toContain('if (state.kind === "loading" && variant === "row") return null;');
+    expect(sw).toMatch(/waiting && kept === undefined \? \(\s*<Skeleton /);
+    expect(sw).toContain("disabled={busy || waiting}");
   });
 });

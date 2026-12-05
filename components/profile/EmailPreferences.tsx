@@ -7,7 +7,9 @@
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
+import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
 
 /**
  * communityDigest is absent until the server has the Community list (20261005),
@@ -15,6 +17,12 @@ import { apiFetch } from "@/lib/api/client";
  * Purify, a few times a year, the one row that starts on.
  */
 type Prefs = { shopOffers: boolean; productUpdates: boolean; communityDigest?: boolean; releaseNews?: boolean; monthlyNote?: boolean };
+
+/**
+ * The lists as the main web has them all, drawn while the reader's own are read for the first
+ * time on this device: each row's words at once, only its switch waiting (build 105 note 1).
+ */
+const EVERY_LIST: Prefs = { productUpdates: false, monthlyNote: false, shopOffers: false, communityDigest: false, releaseNews: false };
 
 type State =
   | { kind: "loading" }
@@ -27,6 +35,9 @@ export function EmailPreferences() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // What was last read here (lib/notifications/kept.ts): the page opens as the reader left it,
+  // and its switches wait for the answer before they can be changed.
+  const kept = useKeptNotifications()?.email ?? null;
 
   useEffect(() => {
     let alive = true;
@@ -35,7 +46,10 @@ export function EmailPreferences() {
         if (!alive) return;
         if (res.status === 401) return setState({ kind: "signed-out" });
         if (!res.ok) return setState({ kind: "unavailable" });
-        setState({ kind: "ready", prefs: (await res.json()) as Prefs });
+        const prefs = (await res.json()) as Prefs;
+        if (!alive) return;
+        setState({ kind: "ready", prefs });
+        keepNotifications({ email: prefs });
       })
       .catch(() => alive && setState({ kind: "unavailable" }));
     return () => {
@@ -57,7 +71,9 @@ export function EmailPreferences() {
         body: JSON.stringify(next),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setState({ kind: "ready", prefs: (await res.json()) as Prefs });
+      const saved = (await res.json()) as Prefs;
+      setState({ kind: "ready", prefs: saved });
+      keepNotifications({ email: saved });
     } catch {
       setState({ kind: "ready", prefs: previous });
       setError(t("email.prefs.error"));
@@ -66,16 +82,21 @@ export function EmailPreferences() {
     }
   }
 
+  // What the rows say: the reader's own once read; meanwhile what was kept, or every list with
+  // its switch still to come (`waiting`), so the card stands in its own shape from the start.
+  const shown: Prefs | null = state.kind === "ready" ? state.prefs : state.kind === "loading" ? (kept ?? EVERY_LIST) : null;
+  const waiting = state.kind === "loading";
+  const guessed = waiting && !kept;
   const rows: { key: keyof Prefs; label: string; hint: string }[] = [
     { key: "productUpdates", label: t("email.prefs.productUpdates"), hint: t("email.prefs.productUpdatesHint") },
-    ...(state.kind === "ready" && typeof state.prefs.monthlyNote === "boolean"
+    ...(shown && typeof shown.monthlyNote === "boolean"
       ? [{ key: "monthlyNote" as const, label: t("email.prefs.monthlyNote"), hint: t("email.prefs.monthlyNoteHint") }]
       : []),
     { key: "shopOffers", label: t("email.prefs.shopOffers"), hint: t("email.prefs.shopOffersHint") },
-    ...(state.kind === "ready" && typeof state.prefs.communityDigest === "boolean"
+    ...(shown && typeof shown.communityDigest === "boolean"
       ? [{ key: "communityDigest" as const, label: t("email.prefs.communityDigest"), hint: t("email.prefs.communityDigestHint") }]
       : []),
-    ...(state.kind === "ready" && typeof state.prefs.releaseNews === "boolean"
+    ...(shown && typeof shown.releaseNews === "boolean"
       ? [{ key: "releaseNews" as const, label: t("email.prefs.releaseNews"), hint: t("email.prefs.releaseNewsHint") }]
       : []),
   ];
@@ -87,42 +108,46 @@ export function EmailPreferences() {
       </p>
       <p className="mb-4 font-serif text-body leading-[1.6] text-paper/85">{t("email.prefs.hint")}</p>
 
-      {state.kind === "loading" && <p className="font-sans text-detail italic text-paper/55">{t("ui.checking")}</p>}
       {state.kind === "signed-out" && <p className="font-sans text-detail text-paper/55">{t("email.prefs.signIn")}</p>}
       {state.kind === "unavailable" && (
         <p className="font-sans text-detail text-paper/55">{t("email.prefs.unavailable")}</p>
       )}
 
-      {state.kind === "ready" && (
-        <ul className="divide-y divide-paper/8">
+      {shown && (
+        <ul className="divide-y divide-paper/8" aria-busy={waiting || undefined}>
           {rows.map((row) => {
-            const on = state.prefs[row.key] === true;
+            const on = shown[row.key] === true;
             return (
               <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="font-sans text-ui text-paper">{row.label}</p>
                   <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{row.hint}</p>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-label={row.label}
-                  disabled={saving}
-                  onClick={() => void toggle(row.key)}
-                  className={
-                    "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-60 " +
-                    (on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10")
-                  }
-                >
-                  <span
-                    aria-hidden
+                {guessed ? (
+                  // Read for the first time here: the switch's own room, until it is known.
+                  <Skeleton weight="mid" rounded="rounded-full" className="h-6 w-11 shrink-0" />
+                ) : (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    aria-label={row.label}
+                    disabled={saving || waiting}
+                    onClick={() => void toggle(row.key)}
                     className={
-                      "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] " +
-                      (on ? "start-[22px]" : "start-[3px]")
+                      "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-60 " +
+                      (on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10")
                     }
-                  />
-                </button>
+                  >
+                    <span
+                      aria-hidden
+                      className={
+                        "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] " +
+                        (on ? "start-[22px]" : "start-[3px]")
+                      }
+                    />
+                  </button>
+                )}
               </li>
             );
           })}
