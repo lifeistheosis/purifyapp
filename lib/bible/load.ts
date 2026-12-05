@@ -221,6 +221,14 @@ export type CommentaryNote = {
   summary?: true;
   text: string;
   /**
+   * Where the note stops in the middle of his sentence, the words that end it,
+   * as his edition prints them after the next verse's heading (2.0, build 102
+   * note 3, lib/bible/noteEnds.ts): "What is this? That" runs on into "The law
+   * was given by Moses". Kept apart from `text`, which stays the library's
+   * words whole so the apps carry them once; read the two with noteWords.
+   */
+  runsOn?: string;
+  /**
    * An optional editorial digest: one or two sentences, third person, in
    * Purify's voice, saying what the Father is arguing here. Never a paraphrase
    * presented as his words, which docs/editorial-standards.md forbids

@@ -1356,6 +1356,15 @@ body[data-reader-away] [data-dock-title] {
  inherits: false;
  initial-value: 112px;
 }
+/* How far up a commentary card's teaser fades (components/bible/
+   MobileCommentarySheet.tsx): registered so it glides with the words as they
+   open and close, never at once (build 102 note 3). Not inherited: it is the
+   card's own. */
+@property --teaser-fade {
+ syntax: "<length>";
+ inherits: false;
+ initial-value: 0px;
+}
 html.has-reader-dock .safe-pb-reader,
 html.has-reader-dock.has-text-pill .safe-pb {
  --reader-dock-room: calc(var(--reader-dock-card-h, 112px) - 56px);

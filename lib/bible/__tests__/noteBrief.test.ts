@@ -137,7 +137,8 @@ describe("a note told briefly: the cards", () => {
   it("keeps the whole one tap away, its length by the button that opens it", () => {
     // On a phone the whole opens in one step, and the minutes leave the card's top for the button's row.
     expect(sheet).toContain("setDepth(!brief && depth === 0 && overflows.current ? 1 : 2);");
-    expect(sheet).toMatch(/\{brief && deeper \? \(\s*<span[^>]*>\{t\("bible\.minRead", \{ minutes \}\)\}<\/span>/);
+    // Build 102 note 3: and while Show less closes the card over its words, the button keeps what it said.
+    expect(sheet).toMatch(/\{brief && \(deeper \|\| closing\) \? \(\s*<span[^>]*>\{t\("bible\.minRead", \{ minutes \}\)\}<\/span>/);
     expect(rail).toMatch(/\{brief && !full \? \(\s*<span[^>]*>\{t\("bible\.minRead", \{ minutes \}\)\}<\/span>/);
   });
 });

@@ -120,6 +120,8 @@ const CUTS = [
   { note: ["acts", "10", "1", "St. John Chrysostom"], afterLast: "world without end. Amen.", why: "part of the recapitulation printed again after the Amen" },
   { note: ["matthew", "6", "10", "St. Augustine"], tail: "Greek.", why: "a footnote's word" },
   { note: ["mark", "9", "50", "St. Augustine"], tail: "His body.", why: "a footnote's words" },
+  // Build 102 note 3: the note stopped at "a narrative which is", the chapter's opening printed again and cut off.
+  { note: ["matthew", "16", "19", "St. Augustine"], afterLast: "at that specific time.", why: "the chapter's opening printed again, cut off" },
 ];
 
 /** A last paragraph that heads the part after the note, or is the editor's. */

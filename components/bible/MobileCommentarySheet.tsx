@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Close } from "@/components/ui/icons/Close";
 import type { ChapterCommentary, CommentaryNote } from "@/lib/bible/load";
+import { noteWords } from "@/lib/bible/noteEnds";
 import { paragraphsOf, previewParagraphs, readingMinutes } from "@/lib/bible/readability";
 import { SaintIcon } from "./SaintIcon";
 import { GlossedText } from "./GlossedText";
@@ -35,8 +36,56 @@ function groupByAuthor(notes: CommentaryNote[]): { author: string; items: Commen
 }
 
 /** The teaser fades out rather than stopping at a hard line. A mask, so it
- *  fades to whatever the card sits on, on every palette. */
-const TEASER_FADE = "linear-gradient(to bottom, black 62%, transparent)";
+ *  fades to whatever the card sits on, on every palette. How far up it fades
+ *  is --teaser-fade, registered in app/globals.css so it can glide: the
+ *  teaser's last 4.75rem, and nothing once the card is open. It eases away as
+ *  the words open and comes back as they close, never at once (build 102
+ *  note 3, the owner: "Clicking continue reading actually is very buggy in
+ *  terms of it revealing the text and unrevealing the text"). */
+const TEASER_FADE = "linear-gradient(to bottom, black calc(100% - var(--teaser-fade)), transparent)";
+const FADE = "4.75rem";
+
+/** How long the words take to open or close, on the house's curve. */
+const GLIDE_MS = 360;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/**
+ * A note only this much taller than its teaser is shown whole, in rem: about
+ * four lines of the serif. Continue reading was there to open two lines (John
+ * 1:16, St John Chrysostom, in build 102), which reads as a fault, not a door.
+ */
+const SHORT_REM = 6;
+
+/** The words' box from one height to another, its fade with it. `done` once it is there; without one the box is let go to its own height. */
+function glide(el: HTMLElement, from: number, to: number, done?: () => void): () => void {
+  el.style.height = `${from}px`;
+  void el.offsetHeight;
+  el.style.transition = `height ${GLIDE_MS}ms ${EASE}, --teaser-fade ${GLIDE_MS}ms ${EASE}`;
+  el.style.height = `${to}px`;
+  let over = false;
+  const stop = () => {
+    over = true;
+    el.removeEventListener("transitionend", onEnd);
+    clearTimeout(guard);
+  };
+  const end = () => {
+    if (over) return;
+    stop();
+    if (done) done();
+    else {
+      el.style.height = "";
+      el.style.transition = "";
+    }
+  };
+  const onEnd = (e: TransitionEvent) => {
+    if (e.target === el && e.propertyName === "height") end();
+  };
+  el.addEventListener("transitionend", onEnd);
+  const guard = setTimeout(end, GLIDE_MS + 60);
+  return () => {
+    if (!over) stop();
+  };
+}
 
 /** How tall the teaser stands, in rem: about seven lines of the serif. It
  *  spans paragraphs on purpose. St. Gregory's first paragraph is usually his
@@ -65,9 +114,11 @@ function NoteCard({
 }) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
-  const paragraphs = paragraphsOf(note.text);
+  // His words, and where his sentence runs on into the next verse, the words that end it.
+  const words = noteWords(note);
+  const paragraphs = paragraphsOf(words);
   const { shown, hidden } = previewParagraphs(paragraphs);
-  const minutes = readingMinutes(note.text);
+  const minutes = readingMinutes(words);
   // Told briefly (2.0, NoteBrief): our plain words and his own lines lead, and
   // Continue reading opens the whole of his text in one step.
   const brief = note.digest && note.passages?.length ? { digest: note.digest, passages: note.passages } : null;
@@ -84,58 +135,74 @@ function NoteCard({
   // Whether the budget itself overflows the teaser; when it does not, the
   // first tap can go straight to the whole note.
   const overflows = useRef(true);
+  // Closing: the words stay as they are while the box closes over them, and
+  // the card turns back to its teaser once it has. Its height as the card
+  // left it is where the box closes to.
+  const [closing, setClosing] = useState(false);
+  const restHeight = useRef(0);
+  const settle = useRef(false);
+  const stopClose = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopClose.current?.(), []);
 
   useLayoutEffect(() => {
     if (depth !== 0) return;
     const el = textRef.current;
     if (!el) return;
-    overflows.current = el.scrollHeight > el.clientHeight + 1;
-    setClipped(hidden > 0 || overflows.current);
+    const over = el.scrollHeight - el.clientHeight;
+    overflows.current = over > 1;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    setClipped(hidden > 0 || over > SHORT_REM * rem);
   }, [depth, hidden]);
 
-  // Animate the text box from its old height to its new one. The teaser's
-  // max-height is lifted for the ride, or a collapse would snap to it.
+  // Opening: the words are drawn at their new depth, and the box grows to
+  // them from where it stood, the teaser's fade easing away as it goes. A
+  // close that has run its course lets the box go to its own height here,
+  // once the teaser is drawn, so nothing moves.
   useLayoutEffect(() => {
     const el = textRef.current;
+    if (el && settle.current && !closing) {
+      settle.current = false;
+      el.style.height = "";
+      el.style.transition = "";
+      return;
+    }
     const from = fromHeight.current;
     fromHeight.current = null;
     if (!el || from === null || reduced) return;
-    const cap = el.style.maxHeight;
-    el.style.maxHeight = "none";
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const to = cap ? Math.min(el.scrollHeight, TEASER_REM * rem) : el.offsetHeight;
-    if (Math.abs(to - from) < 2) {
-      el.style.maxHeight = cap;
-      return;
-    }
-    el.style.height = `${from}px`;
-    void el.offsetHeight;
-    el.style.transition = "height 360ms cubic-bezier(0.22, 1, 0.36, 1)";
-    el.style.height = `${to}px`;
-    const done = () => {
-      el.style.height = "";
-      el.style.transition = "";
-      el.style.maxHeight = cap;
-      el.removeEventListener("transitionend", done);
-    };
-    el.addEventListener("transitionend", done);
-    const guard = setTimeout(done, 420);
-    return () => clearTimeout(guard);
-  }, [depth, reduced]);
+    const to = el.offsetHeight;
+    if (Math.abs(to - from) < 2) return;
+    return glide(el, from, to);
+  }, [depth, closing, reduced]);
 
   const deeper = brief ? depth === 0 : depth === 0 ? clipped : depth === 1 && hidden > 0;
   const toggle = (button: HTMLElement) => {
-    fromHeight.current = textRef.current?.offsetHeight ?? null;
+    // A close is a moment long, and runs to its end.
+    if (closing) return;
+    const el = textRef.current;
     if (deeper) {
+      if (depth === 0 && el) restHeight.current = el.offsetHeight;
+      fromHeight.current = el?.offsetHeight ?? null;
       // The sheet goes with the words as they open, both steps of them: the
       // second turns nothing to open, so nothing else would hear it.
-      if (textRef.current) showOpened(textRef.current, { head: button, tapped: button.getBoundingClientRect().top });
+      if (el) showOpened(el, { head: button, tapped: button.getBoundingClientRect().top });
       setDepth(!brief && depth === 0 && overflows.current ? 1 : 2);
       onGrow();
-    } else {
-      setDepth(0);
-      cardRef.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      return;
     }
+    cardRef.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    if (!el || reduced) {
+      setDepth(0);
+      return;
+    }
+    // His words stay on the page while the box closes over them, the fade
+    // coming back as it goes; the card turns back to its teaser at the end.
+    setClosing(true);
+    stopClose.current = glide(el, el.offsetHeight, brief ? 0 : restHeight.current, () => {
+      stopClose.current = null;
+      settle.current = true;
+      setClosing(false);
+      setDepth(0);
+    });
   };
 
   const visible = brief ? (depth === 2 ? paragraphs : []) : depth === 2 ? paragraphs : shown;
@@ -177,37 +244,45 @@ function NoteCard({
         // The edition's dashes stay in his words (checkMock allows them here by name; never in the app's own).
         data-mock-allow="emdash"
         data-mock-why="a Father's own words, as his edition prints them"
-        className={"space-y-2.5 overflow-hidden" + (brief && depth > 0 ? " pt-4" : "")}
+        className="overflow-hidden"
         style={
-          teaser
-            ? { maxHeight: `${TEASER_REM}rem`, maskImage: TEASER_FADE, WebkitMaskImage: TEASER_FADE }
-            : undefined
+          brief
+            ? undefined
+            : ({
+                maxHeight: teaser ? `${TEASER_REM}rem` : undefined,
+                "--teaser-fade": teaser || closing ? FADE : "0px",
+                maskImage: TEASER_FADE,
+                WebkitMaskImage: TEASER_FADE,
+              } as CSSProperties)
         }
       >
-        {visible.map((para, i) => (
-          <GlossedText key={i} text={para} className="font-serif text-ui leading-[1.62] text-paper/85" />
-        ))}
+        {/* The room above his words is inside the box, so it closes with them. */}
+        <div className={"space-y-2.5" + (brief && visible.length > 0 ? " pt-4" : "")}>
+          {visible.map((para, i) => (
+            <GlossedText key={i} text={para} className="font-serif text-ui leading-[1.62] text-paper/85" />
+          ))}
+        </div>
       </div>
       {brief || clipped || depth > 0 ? (
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={(e) => toggle(e.currentTarget)}
-            aria-expanded={depth > 0}
+            aria-expanded={depth > 0 && !closing}
             aria-controls={textId}
             // Pulled to the words' start (-ms-1), so in Arabic it sits under their right edge and its arrow mirrors.
             className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-1 font-sans text-caption font-semibold text-premium-ink transition-opacity hover:opacity-80"
           >
-            {deeper ? t("bible.continueReading") : t("bible.showLess")}
+            {deeper || closing ? t("bible.continueReading") : t("bible.showLess")}
             <svg
               aria-hidden
               viewBox="0 0 12 12"
-              className={"h-3 w-3 transition-transform duration-300 " + (deeper ? "" : "rotate-180")}
+              className={"h-3 w-3 transition-transform duration-300 " + (deeper || closing ? "" : "rotate-180")}
             >
               <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          {brief && deeper ? (
+          {brief && (deeper || closing) ? (
             <span className="shrink-0 font-sans text-eyebrow tabular-nums text-paper/55">{t("bible.minRead", { minutes })}</span>
           ) : null}
         </div>

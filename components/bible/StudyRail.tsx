@@ -15,6 +15,7 @@ import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { SourceLine } from "@/components/citations/SourceLine";
 import type { ShownCite } from "@/lib/citations/cite";
 import { noteCite, type CommentaryAt } from "@/lib/bible/commentaryWorks";
+import { noteWords } from "@/lib/bible/noteEnds";
 
 /** A single collapsible commentary card.
  * - Standalone (one note by an author): pass `iconAuthor` + `title`=author +
@@ -179,7 +180,7 @@ function FatherGroup({ author, items }: { author: string; items: Note[] }) {
  </div>
  <div className="ps-4 space-y-2">
  {items.map((it, i) => (
- <CommentaryCard key={i} title={it.work} text={it.text} digest={it.digest} passages={it.passages} cite={noteCite(it)} />
+ <CommentaryCard key={i} title={it.work} text={noteWords(it)} digest={it.digest} passages={it.passages} cite={noteCite(it)} />
  ))}
  </div>
  </div>
@@ -242,7 +243,7 @@ function VerseSection({
  iconAuthor={g.author}
  title={g.author}
  subtitle={g.items[0].work}
- text={g.items[0].text}
+ text={noteWords(g.items[0])}
  digest={g.items[0].digest}
  passages={g.items[0].passages}
  cite={noteCite(g.items[0])}
