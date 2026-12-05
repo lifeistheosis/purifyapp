@@ -48,6 +48,8 @@ His word, on a screenshot of Verified clergy on Your Community profile (Bishop, 
 
 A redesign of the profile's form: one still drawn from the app's own components, with notes 1 and 2's places, justified, for his yes before anything is built.
 
+**Drawn, waiting on his yes** (`docs/plans/v2.0/profile-form/`): Verified clergy as one row that opens the app's sheet (rank as rows, the three fields as one group, Send at the sheet's foot, no Cancel); the Favorite verse's book and a link's platform in the patron saint's chooser, the app's sheet in place of the generic list and Android's grey one; the save bar standing on the tab bar instead of floating over the page. `drawing.jpg` from an export of `draft.patch`; `checkMock` passes; each choice and its reason in the README. Sent to him the same evening.
+
 ## Note 5: no "New" marks on Discover (about 15:05 UTC)
 
 His word, on a screenshot of Discover in build 103: "in my new build I didn't get the notifiers I told you about".
