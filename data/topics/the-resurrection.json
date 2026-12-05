@@ -1,0 +1,47 @@
+{
+  "slug": "the-resurrection",
+  "title": "The Resurrection of Christ",
+  "definition": "On the third day Christ rose from the dead, truly and bodily, in the body that was crucified, and by his death trampled down death. His Resurrection is the centre of the Christian faith: if Christ is not risen, St Paul says, our preaching is vain. The Orthodox Church keeps Pascha as the Feast of feasts and every Sunday as a little Pascha.",
+  "tradition": "The Paschal homily of St John Chrysostom, read in every Orthodox church at the night service of Pascha, proclaims that Christ is risen and death is overthrown. St Athanasius points to the change the Resurrection worked in the world as its proof: those who once feared death now go out to meet it.",
+  "citations": [
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "paschal-homily",
+      "sectionN": 1,
+      "paragraphIndex": 5,
+      "stance": "affirms",
+      "gloss": "O Death, where is thy sting? Christ is risen, and life reigns: the sermon read at Pascha."
+    },
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "paschal-homily",
+      "sectionN": 1,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "The invitation to all, the first and the last, to enter into the joy of the feast."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-incarnation",
+      "sectionN": 1,
+      "paragraphIndex": 76,
+      "stance": "affirms",
+      "gloss": "If by the sign of the Cross and faith in Christ death is trampled down, then Christ is risen and death is dead."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 99,
+      "paragraphIndex": 8,
+      "stance": "affirms",
+      "gloss": "The Lord raised Lazarus in his very body, and himself rose in the body that suffered."
+    }
+  ],
+  "subject": "christ",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

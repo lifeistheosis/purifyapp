@@ -1,0 +1,55 @@
+{
+  "slug": "angels",
+  "title": "Angels",
+  "definition": "Angels are spiritual creatures, made by God out of nothing through the Word and perfected by the Holy Spirit: rational, free, without bodies, ministering to God and sent to serve those who will inherit salvation. The Orthodox Church honours them, keeps their feasts, and believes that God gives each Christian a guardian angel. Some fell by their own choice and became demons.",
+  "tradition": "St John of Damascus sets out the Church's teaching on angels: what they are, that they are created and changeable, immortal by grace and not by nature, and that they behold God according to their capacity and sing his praise. He follows St Dionysius in the nine orders of the heavenly powers, and warns against anyone who makes the angels creators of anything.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 17,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "God is the Maker of the angels, who brought them from nothing into being after his own image."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 17,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "What an angel is: an intelligent essence, free, without body, ministering to God, immortal by grace."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 17,
+      "paragraphIndex": 16,
+      "stance": "affirms",
+      "gloss": "Their dwelling is heaven, and their duty to sing God's praise and do his will."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 17,
+      "paragraphIndex": 19,
+      "stance": "refutes",
+      "gloss": "Angels are creatures, and make nothing: against those who call them creators."
+    },
+    {
+      "saintSlug": "basil-the-great",
+      "workSlug": "on-the-holy-spirit",
+      "sectionN": 16,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "The heavenly powers are perfected by the presence of the Holy Spirit."
+    }
+  ],
+  "subject": "trinity",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

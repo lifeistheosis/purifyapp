@@ -54,3 +54,26 @@ Everything new here is ours where it is not quoted: written as canonically as we
 **Left out, and why.** A study on the Cross: the penal substitution study already stands under Salvation, and the Cross goes to Foundations as a short question. The toll houses, in Prayer for the Departed: a question the Orthodox Churches are divided on, so the study says only that the Church prays for the departed and leaves the judgment to God. The days of the memorials (third, ninth, fortieth) and the four fasts of the year by name were cut from the drafts: no public-domain source in the library names them, and the rule is nothing from memory. A council of 1054 or any later local council: none is quoted.
 
 **What a reviewer should press on first.** Prayer for the Departed, for its line on what the Church does not say; Repentance and Confession, for its short account of how confession is heard; the Holy Icons, for the line between veneration and worship; the Priesthood, for its reading of St Clement on succession.
+
+## Foundations (2026-12-05)
+
+**The system.** The questions were already one file each in `data/topics`, read by `lib/topics/topics.ts`. What was missing: a test of the folder's shape (`lib/topics/__tests__/data.test.ts`: named by slug, every citation opens a real paragraph, a new question's citations name a paragraph in the author's own voice, the review mark, no em dash), a place for a new question's subject (`subject`, filed by `lib/theology/subjectsFilled.ts`, read by both Foundations pages), and the editorial process `_schema.md` still called open, now settled by the standing note (Clergy item 8) and written there.
+
+**Ten added.** A question holds no quotation of its own: each citation points at a paragraph of the library, which the page shows whole, so nothing here can drift from its text. Every pointer was printed beside its gloss and read before landing; three glosses were rewritten and one pointer moved where the paragraph did not say what the gloss did.
+
+| Question | Subject | Its citations |
+| --- | --- | --- |
+| The Holy Spirit | The Church and the Holy Spirit | St Basil, On the Holy Spirit 9 and 16; St Gregory the Theologian, Oration 31, 4; St Cyril of Jerusalem, Catechesis IV; Exact Exposition I.7 |
+| Grace | Salvation | Exact Exposition II.30; St John Cassian, Conference XIII, 3, 9, 12; St Clement of Rome 32 |
+| Faith | Salvation | Exact Exposition IV.9, IV.10; St Clement of Rome 32, 33 |
+| Free will | Salvation | Exact Exposition II.25, II.27, II.30; St Justin, First Apology 43; St Gregory of Nyssa, the Great Catechism 5 |
+| Prayer | The Mysteries and worship | St Cyprian, On the Lord's Prayer 8; Conference IX, 3 and X, 10 and 11; the Didache 8 |
+| Holy Scripture | Scripture and the Fathers | Exact Exposition IV.17; St Cyril of Jerusalem, Catechesis IV |
+| Angels | The Holy Trinity | Exact Exposition II.3; On the Holy Spirit 16 |
+| Creation | The Holy Trinity | St Athanasius, On the Incarnation 2 and 3; Exact Exposition II.2; St Basil, Hexaemeron I; St John of Damascus, On Holy Images II |
+| The Cross | Christ | Exact Exposition IV.11; On the Incarnation 25 and 27 |
+| The Resurrection of Christ | Christ | St John Chrysostom, the Paschal sermon; On the Incarnation 29; Exact Exposition IV.27 |
+
+Two heresies now point at their mirror among them: the worship of angels at Angels, predestination to condemnation at Free will.
+
+**Left out, and why.** The Jesus Prayer: the library's sources for it are an editorial page on St Gregory Palamas and the Way of a Pilgrim in R. M. French's English of 1930, whose public-domain standing in the United States was not checked here; the prayer of one verse that St John Cassian teaches stands under Prayer instead. Repentance, the Church, Holy Tradition, the saints, icons and fasting: each is a Doctrine study now, and a second page would say the same thing twice.

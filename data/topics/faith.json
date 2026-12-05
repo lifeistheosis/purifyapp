@@ -1,0 +1,55 @@
+{
+  "slug": "faith",
+  "title": "Faith",
+  "definition": "Faith is the substance of things hoped for and the evidence of things not seen: trust in God and assent to what he has revealed, received by hearing and kept in the Church. The Orthodox Church teaches that true faith is living, shown and completed in works of love, for faith without works is dead, and that it grows into the vision of God.",
+  "tradition": "St John of Damascus distinguishes two kinds of faith: the faith that comes by hearing and assents to the teaching of the Spirit in Scripture, and the faith that is hope in what God has promised. St Clement of Rome, in the first century, says both that we are justified through faith and not by our own works, and that we must not on that account grow slack in doing good.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 82,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Two kinds of faith: that which comes by hearing the Scriptures, and that which is fulfilled in works."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 82,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "Faith as St Paul defines it, the substance of things hoped for."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 81,
+      "paragraphIndex": 3,
+      "stance": "affirms",
+      "gloss": "Faith apart from works is dead, and so are works apart from faith."
+    },
+    {
+      "saintSlug": "clement-of-rome",
+      "workSlug": "first-epistle-to-the-corinthians",
+      "sectionN": 32,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Justified not by ourselves but by faith, through which God has justified all from the beginning."
+    },
+    {
+      "saintSlug": "clement-of-rome",
+      "workSlug": "first-epistle-to-the-corinthians",
+      "sectionN": 33,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "And so not slothful in well-doing: God himself is our example of good works."
+    }
+  ],
+  "subject": "salvation",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

@@ -39,6 +39,10 @@ See `lib/topics/topics.ts` for the typed shape. A minimal topic looks like:
   - `stance` is `"affirms"` (the citation confesses the topic) or `"refutes"` (the citation refutes the topic's opposite).
   - `gloss` is an optional one-line editorial note above the pull-quote.
 - `curatedBy` / `curatedOn`, editorial provenance. Encouraged for accountability.
+- `subject`, from 2.0, the id of the subject on Theology's map (`lib/theology/subjects.ts`) for a question the 1.8 map does not list; `lib/theology/subjectsFilled.ts` files it there.
+- `review`, from 2.0, `{ "status": "awaiting-clergy-review", "drafted": "<date>" }` on every question whose definition, tradition and glosses are ours (`docs/editorial-standards.md`, Clergy item 35). No reader sees it.
+
+Adding a question is adding one file here and nothing else: `lib/topics/topics.ts` reads the folder, and search, the counts, the sitemap and the apps' export follow. `lib/topics/__tests__/data.test.ts` holds the shape.
 
 ## Editorial workflow
 
@@ -53,6 +57,6 @@ See `lib/topics/topics.ts` for the typed shape. A minimal topic looks like:
 
 Per `docs/prd/v6.4-community-feedback.md` §1: no upvotes, no "popular topics," no streak / gamification surfaces on `/topics`. The page is a reference. Treat it like one.
 
-## Open question
+## Who writes, who reviews
 
-Editorial governance, who writes, who reviews. The scaffolding is in place; the editorial process needs to be settled before this folder fills out beyond the starter examples.
+Settled by the owner's standing note of 2026-10-16 (`docs/editorial-standards.md`, Clergy item 8): with no priest reviewing Purify at present, a question is written as canonically as possible, every claim resting on a named public-domain source, and marked `awaiting-clergy-review` so a future reviewer finds it. The ten added on 2026-12-05 are recorded in `docs/plans/v2.0/study-content.md`.

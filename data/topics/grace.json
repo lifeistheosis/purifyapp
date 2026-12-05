@@ -1,0 +1,55 @@
+{
+  "slug": "grace",
+  "title": "Grace",
+  "definition": "Grace is God's own life and power, freely given, by which he calls, heals, strengthens and deifies us. Every good thing in us begins and ends in his grace, and yet he does not save us without us: our free will, itself his gift, works together with his grace. The Orthodox Church calls this working together synergy, after St Paul's words that we are labourers together with God.",
+  "tradition": "The Eastern Fathers hold together what later Western debates set against each other: that nothing good is done without grace, and that grace does not force the will. St John Cassian, who carried the teaching of the Egyptian desert to the West, wrote his thirteenth Conference on exactly this, and St John of Damascus gives the same balance in his Exposition.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 44,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "Virtue is God's gift, and without his help we cannot will or do any good thing; yet it is in our power to abide in it or to stray."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 263,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "Abba Chaeremon: our labour is of no use unless the mercy of the Lord prospers it, and pride must never set itself level with grace."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 269,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "Scripture declares in the same breath the grace of God and the freedom of our will."
+    },
+    {
+      "saintSlug": "john-cassian",
+      "workSlug": "conferences",
+      "sectionN": 272,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "God did not make man such that he could never will what is good."
+    },
+    {
+      "saintSlug": "clement-of-rome",
+      "workSlug": "first-epistle-to-the-corinthians",
+      "sectionN": 32,
+      "paragraphIndex": 0,
+      "stance": "affirms",
+      "gloss": "St Clement of Rome: we are made righteous not by our own works but through the operation of God's will."
+    }
+  ],
+  "subject": "salvation",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

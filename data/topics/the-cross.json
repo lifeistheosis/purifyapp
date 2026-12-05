@@ -1,0 +1,55 @@
+{
+  "slug": "the-cross",
+  "title": "The Cross",
+  "definition": "The Cross is the instrument of Christ's death and of our salvation: on it the Son of God, in the flesh, freely suffered and died, and by his death destroyed death. The Orthodox Church venerates the Cross as the sign of his victory, makes its sign over herself, and keeps its feasts, because the tree of shame has become the tree of life.",
+  "tradition": "St Athanasius explains in On the Incarnation why the Lord chose the death of the Cross and how by it death was made powerless, so that even children mock it. St John of Damascus says that of all the marvels of Christ the most marvellous is his precious Cross, by which death was brought low and the gates of hell were broken, and that the faithful bear it as a sign on their foreheads.",
+  "citations": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 83,
+      "paragraphIndex": 1,
+      "stance": "affirms",
+      "gloss": "The most marvellous of all Christ's works is his precious Cross."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 83,
+      "paragraphIndex": 2,
+      "stance": "affirms",
+      "gloss": "The Cross given as a sign on our forehead, as circumcision was to Israel."
+    },
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 83,
+      "paragraphIndex": 5,
+      "stance": "affirms",
+      "gloss": "The tree of life in Paradise prefigured the Cross: as death came by a tree, so life and resurrection."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-incarnation",
+      "sectionN": 1,
+      "paragraphIndex": 64,
+      "stance": "affirms",
+      "gloss": "Athanasius begins to answer why the Lord suffered death on a cross rather than any other."
+    },
+    {
+      "saintSlug": "athanasius-the-great",
+      "workSlug": "on-the-incarnation",
+      "sectionN": 1,
+      "paragraphIndex": 71,
+      "stance": "affirms",
+      "gloss": "That death is destroyed and the Cross is its defeat: the proof is in the martyrs who despise it."
+    }
+  ],
+  "subject": "christ",
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

@@ -19,7 +19,6 @@ import { describe, expect, it } from "vitest";
 import { APOLOGETICS_TOPICS } from "@/lib/apologetics/topics";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { shouldShowBack } from "@/lib/nav/backBar";
-import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
 import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import { wayCounts } from "@/lib/theology/wayCounts";
@@ -170,7 +169,7 @@ describe("Topics, the questions answered", () => {
   });
 
   it("has an icon for every question the library holds today", () => {
-    const named = new Set(THEOLOGY_SUBJECTS.flatMap((s) => s.topics));
+    const named = new Set(subjectsFilled().flatMap((s) => s.topics));
     for (const file of fs.readdirSync(path.join(ROOT, "data/topics")).filter((f) => f.endsWith(".json") && !f.startsWith("_"))) {
       expect(named.has(file.replace(/\.json$/, "")), file).toBe(true);
     }

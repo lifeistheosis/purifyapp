@@ -76,10 +76,10 @@ describe("the path's steps", () => {
     expect(salvation.short?.endsWith(".")).toBe(true);
     const ee = salvation.reads.find((r) => r.id === "s:essence-energies")!;
     expect(ee).toMatchObject({ minutes: 30, parts: 5, father: { slug: "basil-the-great" } });
-    // A council wears its own picture; four subjects have no question to start on.
+    // A council wears its own picture; four subjects had no question to start on in 1.8, two from 2.0.
     const trinity = steps[0];
     expect(trinity.reads.find((r) => r.kind === "council")?.picture?.src).toMatch(/^\/history\/media\//);
-    expect(steps.filter((s) => !s.reads.some((r) => r.kind === "question")).map((s) => s.id)).toEqual(["church", "icons", "scripture", "last-things"]);
+    expect(steps.filter((s) => !s.reads.some((r) => r.kind === "question")).map((s) => s.id)).toEqual(["icons", "last-things"]);
   });
 });
 
