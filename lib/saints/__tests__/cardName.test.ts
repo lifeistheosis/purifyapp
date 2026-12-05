@@ -83,7 +83,8 @@ describe("a saint's card", () => {
   it("keeps the card's rows one height: it fills its cell and its foot stays at the bottom", () => {
     // The grid stretches each cell to the tallest card in its row; these make the card fill it,
     // so a card whose gold line takes two lines stands beside its neighbours foot to foot.
-    expect(src).toMatch(/className="press-card group flex h-full flex-col /);
+    // Positioned for its New edge (build 102 note 5, components/library/NewMarks.tsx).
+    expect(src).toMatch(/className="press-card group relative flex h-full flex-col /);
     expect(src).toContain('<div className="flex grow gap-5">');
   });
 

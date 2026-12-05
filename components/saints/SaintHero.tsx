@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import type { Saint } from "@/lib/saints/saints";
+import { NewOnPage } from "@/components/library/NewMarks";
 import { heroTitle } from "@/lib/saints/page";
 import { cn } from "@/lib/cn";
 import { T } from "@/components/i18n/T";
@@ -54,7 +55,12 @@ export function SaintHero({ saint, hero, bump }: Props) {
     >
       {picture ? <SaintHeroPicture name={saint.name} iconUrl={saint.iconUrl} hero={hero} /> : null}
       <div className={cn(hero ? "relative -mt-28 text-start md:mt-0" : "mt-6 text-center md:mt-0 md:text-start")}>
-        <div className="saint-head-in" style={{ "--i": 1 } as CSSProperties}>
+        <div className="saint-head-in relative" style={{ "--i": 1 } as CSSProperties}>
+          {/* New in the library (build 102 note 5): in the gap above the name, out of the flow,
+              so the page does not move when it comes. */}
+          <div className={cn("pointer-events-none absolute inset-x-0 bottom-full mb-1.5 flex", hero ? "justify-start" : "justify-center md:justify-start")}>
+            <NewOnPage />
+          </div>
           <h1 id="saint-name" lang="en" dir="ltr" className="text-title leading-[1.1] text-balance text-paper md:text-display">
             {saint.name}
           </h1>

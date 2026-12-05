@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -48,7 +49,12 @@ export function ChantCard({ row }: { row: ChantIndexRow }) {
   const title = t(chantTitleKey(row.key));
   return (
     <Link href={`/chants/${row.slug}`} className="press-card group block">
-      <ChantCover cover={row.cover} languages={languagesOf(row.variants)} size="card" className="w-full rounded-[12px]" />
+      {/* New in the library, until it is opened (build 102 note 5): the edge round the cover, the word under it. */}
+      <span className="relative block rounded-[12px]">
+        <ChantCover cover={row.cover} languages={languagesOf(row.variants)} size="card" className="w-full rounded-[12px]" />
+        <NewGlow href={`/chants/${row.slug}`} />
+      </span>
+      <NewPill href={`/chants/${row.slug}`} className="mt-2" />
       <span className="mt-2 block line-clamp-2 font-sans text-detail font-semibold leading-snug text-paper">{title}</span>
       <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">{metaOf(row, t).join(" · ")}</span>
     </Link>
@@ -65,10 +71,13 @@ export function ChantListItem({ row, tradition = null }: { row: ChantIndexRow; t
   return (
     <Link
       href={`/chants/${row.slug}`}
-      className="tap-press flex items-center gap-3 rounded-[12px] py-1.5 motion-safe:transition-colors hover:bg-paper/[0.04]"
+      className="tap-press relative flex items-center gap-3 rounded-[12px] py-1.5 motion-safe:transition-colors hover:bg-paper/[0.04]"
     >
+      {/* New in the library, until it is opened (build 102 note 5). */}
+      <NewGlow href={`/chants/${row.slug}`} />
       <ChantCover cover={row.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
       <span className="min-w-0 flex-1">
+        <NewPill href={`/chants/${row.slug}`} className="mb-0.5" />
         <span className="block truncate font-sans text-ui font-semibold text-paper">{title}</span>
         <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">{metaOf(row, t, tradition).join(" · ")}</span>
       </span>

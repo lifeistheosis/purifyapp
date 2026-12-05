@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import { WorkCover } from "@/components/covers/WorkCover";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ScrollRail } from "@/components/ui/ScrollRail";
@@ -231,6 +232,9 @@ export function CoverTile({
             {byTail}
           </span>
         )}
+        {/* New in the library, until it is opened (build 102 note 5): the edge round the cover, the word under it,
+            never laid over the picture. */}
+        <span className="relative block rounded-[6px]">
         <WorkCover
           title={card.title}
           author={author}
@@ -243,6 +247,9 @@ export function CoverTile({
           eager={near}
           hold="self"
         />
+          <NewGlow href={href ?? cardHref(card)} />
+        </span>
+        <NewPill href={href ?? cardHref(card)} className="mt-2" />
         {progress !== undefined ? (
           <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
             <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />

@@ -8,7 +8,9 @@ import { UpgradeModalProvider, useUpgradeModal } from "@/components/billing/Upgr
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { Slider } from "@/components/ui/Slider";
-import { AMBIENCE_TRACKS, getAmbienceTrack, type AmbienceId, type AmbienceTrack } from "@/lib/ambience/ambience";
+import { Timer } from "@/components/ui/icons/Timer";
+import { Volume } from "@/components/ui/icons/Volume";
+import { AMBIENCE_STAGE_SIZE, AMBIENCE_TRACKS, getAmbienceTrack, stageSrc, type AmbienceId, type AmbienceTrack } from "@/lib/ambience/ambience";
 import { DEFAULT_LEVEL, layerAmbience, setAmbienceBalance, setAmbienceLevel, setAmbienceVolume, useAmbience } from "@/lib/ambience/player";
 import { closeAmbience, markAmbienceDrawn, useAmbienceSheet } from "@/lib/ambience/sheet";
 import { warmAmbiencePhotosWhenIdle } from "@/lib/ambience/warmPhotos";
@@ -23,7 +25,6 @@ import { AmbiencePhoto } from "./AmbiencePhoto";
 /** The sleep timer's choices here: the ambience runs for an evening, not a track. */
 const SLEEPS = [15, 30, 60];
 
-const LABEL = "font-sans text-caption font-semibold text-paper/55";
 
 /**
  * The ambience sheet (1.7, the owner's note 25 of 2026-10-16 and his "Yeah,
@@ -131,21 +132,22 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
   // While nothing plays, the reader's last sound is marked, to find it again.
   const quiet = ambience.layers.length === 0 && !ambience.loading;
 
-  // What a playing sound adds: the volume, while two play each one's own, the
-  // balance against a voice, and the sleep timer. Not for a reader without
-  // Plus, whose sounds are a preview's (its own sheet has its own).
+  // What a playing sound adds: the stage, the volume, while two play each
+  // one's own (on its half of the stage), the balance against a voice, and
+  // the sleep timer. Not for a reader without Plus, whose sounds are a
+  // preview's (its own sheet has its own).
   const playing = ambience.layers.length > 0 && !locked;
   // The sounds as the reader chose them: those playing, and beside them one
   // still loading. A third sound takes the first's place at once and plays a
-  // breath later, once loaded; counted only when it played, the pair broke for
-  // that breath, both volumes folded away and opened again, and the sounds
-  // under the finger moved 7px (Updates 28's walk, 2026-11-13).
+  // breath later, once loaded (Updates 28's walk, 2026-11-13).
   const sounding =
     playing && ambience.loading && !ambience.layers.includes(ambience.loading) ? [...ambience.layers, ambience.loading] : ambience.layers;
-  const pair = playing && sounding.length > 1 ? sounding : null;
-  // The two kept while their own volumes glide away, so they leave as they came.
-  const [kept, setKept] = useState<readonly AmbienceId[]>([]);
-  if (pair && (pair[0] !== kept[0] || pair[1] !== kept[1])) setKept(pair);
+  // The stage's two places, kept while a sound leaves, so it leaves as it came.
+  const [slots, setSlots] = useState<readonly AmbienceId[]>([]);
+  if (playing && sounding.length > 0 && (sounding[0] !== slots[0] || (sounding[1] ?? slots[1]) !== slots[1])) {
+    setSlots(sounding.length > 1 ? sounding.slice(0, 2) : [sounding[0], ...(slots[1] && slots[1] !== sounding[0] ? [slots[1]] : [])]);
+  }
+  const two = playing && sounding.length > 1;
   const tilesRef = useHoldStill<HTMLDivElement>();
 
   // The sounds stand at the sheet's foot, where the thumb is, and what a
@@ -155,50 +157,28 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
   return (
     <>
       <Glide open={playing}>
-        {/* On a computer a grid of two columns: the volume and the sleep timer side by side, the
-            two sounds' own volumes side by side under them, then the balance. On a phone, one column. */}
-        <div className="mb-4 space-y-4 border-b border-paper/10 pb-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:space-y-0">
-          <div className="lg:col-start-1 lg:row-start-1">
-            <p className={LABEL}>{t("ambience.volume")}</p>
-            <Slider
-              value={ambience.volume}
-              max={1}
-              step={0.05}
-              onChange={setAmbienceVolume}
-              label={t("ambience.volume")}
-              valueText={pct.format(ambience.volume)}
-            />
-          </div>
+        <div className="mb-4 space-y-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:space-y-0">
+          {/* The place the sound is: its photograph, wide, drifting slowly while it plays. */}
+          <AmbienceStage slots={slots} two={two} ambience={ambience} pct={pct} />
 
-          {/* Two playing (1.9): each its own volume, under the one for both. */}
-          <Glide open={Boolean(pair)} className="lg:col-span-2 lg:row-start-2">
-            <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:space-y-0 lg:pt-4">
-              {kept.map((id) => {
-                const track = getAmbienceTrack(id);
-                if (!track) return null;
-                const level = ambience.levels[id] ?? DEFAULT_LEVEL;
-                return (
-                  <div key={id}>
-                    <p className={LABEL}>{t(track.labelKey)}</p>
-                    <Slider
-                      value={level}
-                      max={1}
-                      step={0.05}
-                      onChange={(v) => setAmbienceLevel(id, v)}
-                      label={t(track.labelKey)}
-                      valueText={pct.format(level)}
-                    />
-                  </div>
-                );
-              })}
+          <div className="space-y-3.5">
+            {/* The volume for all that plays. */}
+            <div className="flex items-center gap-3">
+              <Volume size={18} level={ambience.volume === 0 ? "off" : ambience.volume < 0.5 ? "low" : "high"} className="shrink-0 text-paper/60" aria-hidden />
+              <Slider
+                value={ambience.volume}
+                max={1}
+                step={0.05}
+                onChange={setAmbienceVolume}
+                label={t("ambience.volume")}
+                valueText={pct.format(ambience.volume)}
+                className="min-w-0 flex-1"
+              />
             </div>
-          </Glide>
 
-          {/* The balance, while the app's player holds a reading or a chant:
-              how far the sound steps back while the voice speaks. */}
-          {hasTrack ? (
-            <div className="lg:col-start-1 lg:row-start-3 lg:mt-4">
-              <p className={LABEL}>{t("ambience.balance")}</p>
+            {/* The balance, while the app's player holds a reading or a chant:
+                how far the sound steps back while the voice speaks. */}
+            {hasTrack ? (
               <div className="flex items-center gap-3">
                 <span className="shrink-0 font-sans text-caption text-paper/70">{t("ambience.balanceVoice")}</span>
                 <Slider
@@ -212,20 +192,20 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
                 />
                 <span className="shrink-0 font-sans text-caption text-paper/70">{t("ambience.balanceSound")}</span>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          <SleepChoices className="lg:col-start-2 lg:row-start-1" />
+            <SleepChoices />
+          </div>
         </div>
       </Glide>
 
       {/* One playing: a second tile plays beside it (1.9). */}
       <Glide open={playing && sounding.length === 1}>
-        <p className="pb-3 font-sans text-caption text-paper/50">{t("ambience.layerHint")}</p>
+        <p className="pb-3 font-sans text-caption text-paper/55">{t("ambience.layerHint")}</p>
       </Glide>
 
       {/* The six sounds: three by two on a phone, one row on a computer. */}
-      <div ref={tilesRef} className="grid grid-cols-3 gap-2.5 lg:grid-cols-6">
+      <div ref={tilesRef} className="grid grid-cols-3 gap-2 lg:grid-cols-6">
         {AMBIENCE_TRACKS.map((track) => {
           const lit = ambience.layers.includes(track.id);
           const loading = ambience.loading === track.id;
@@ -258,6 +238,84 @@ function AmbienceSheetContent({ overPlayer }: { overPlayer: boolean }) {
         })}
       </div>
     </>
+  );
+}
+
+/**
+ * The stage (2.0, build 102 note 1): the sound playing, as the place it is.
+ * Its photograph wide across the sheet, cut large from the same original as
+ * its tile's (lib/ambience/ambience.ts, stageSrc), drifting side to side at
+ * one slow, steady speed while it plays and still while it loads; it comes
+ * into focus as the sound begins. With two playing the stage is two halves,
+ * each its sound's picture and, at its foot, that sound's own volume: the
+ * picture says which, so its name is not said a second time over the tile's.
+ * The halves part and meet on the house curve. Reduced motion holds it still.
+ */
+function AmbienceStage({
+  slots,
+  two,
+  ambience,
+  pct,
+}: {
+  slots: readonly AmbienceId[];
+  two: boolean;
+  ambience: ReturnType<typeof useAmbience>;
+  pct: Intl.NumberFormat;
+}) {
+  const { t } = useTranslate();
+  return (
+    <div
+      data-amb-stage=""
+      data-two={two ? "" : undefined}
+      className="amb-stage relative grid h-[168px] overflow-hidden rounded-[16px] bg-night lg:h-[184px]"
+    >
+      {slots.map((id, i) => {
+        const track = getAmbienceTrack(id);
+        if (!track) return null;
+        const sounding = ambience.layers.includes(id);
+        const level = ambience.levels[id] ?? DEFAULT_LEVEL;
+        const shown = i === 0 || two;
+        return (
+          <div
+            key={i}
+            aria-hidden={shown ? undefined : true}
+            inert={!shown}
+            className={cn("amb-pane relative min-w-0 overflow-hidden", shown ? "opacity-100" : "opacity-0")}
+          >
+            <span
+              className="amb-pane-picture absolute inset-0"
+              style={{ backgroundColor: track.photo.ground }}
+              data-mock-allow="palette"
+              data-mock-why="the photograph's own colour, under it until it paints: a picture does not follow the palette"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves the bundled file as it is. */}
+              <img
+                key={track.id}
+                src={stageSrc(track)}
+                alt=""
+                width={AMBIENCE_STAGE_SIZE.width}
+                height={AMBIENCE_STAGE_SIZE.height}
+                decoding="async"
+                data-sounding={sounding ? "" : undefined}
+                className="amb-drift absolute inset-0 h-full w-full object-cover"
+                style={{ animationDelay: `${-i * 13}s` }}
+              />
+            </span>
+            {/* While two play: this sound's own volume, at its half's foot, on the ground the picture fades into. */}
+            <div className={cn("absolute inset-x-0 bottom-0 px-3 pb-2.5 motion-safe:transition-opacity motion-safe:duration-300", two ? "opacity-100" : "pointer-events-none opacity-0")}>
+              <Slider
+                value={level}
+                max={1}
+                step={0.05}
+                onChange={(v) => setAmbienceLevel(id, v)}
+                label={t(track.labelKey)}
+                valueText={pct.format(level)}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -318,16 +376,13 @@ function useHoldStill<T extends HTMLElement>() {
 
 /**
  * A sound's tile (build 95, note 22, his "I want each button to have a photo
- * of the corresponding aesthetic of the sound"): its photograph at the top,
- * melting into the tile's own ground by a mask (the plans' tiles, app/globals.css
- * .ambience-tile-picture), and its name and state on that ground below, so
- * the words read on every palette and no bright line shows at the round
- * corners (lib/ui/__tests__/pictureCorners.test.ts). The photograph is the
- * sound's own, bundled beside it (lib/ambience/ambience.ts, `photo`), and
- * arrives whole over its own colour (./AmbiencePhoto.tsx, which the Plus
- * preview's strip draws too); the tile's size never changes, so nothing moves
- * when it paints. Playing, the tile turns to the paper as before; the last
- * sound keeps its ring.
+ * of the corresponding aesthetic of the sound"; redrawn for 2.0, build 102
+ * note 1): its photograph fills the tile and melts into the tile's own ground
+ * at its foot by a mask (.amb-tile-picture), where its name and state stand,
+ * so the words read on every palette and no bright line shows at the round
+ * corners (lib/ui/__tests__/pictureCorners.test.ts). Playing, a ring of the
+ * page's ink draws round it and the photograph brightens a step; the last
+ * sound keeps a quieter ring. Its size never changes, so nothing moves.
  */
 function SoundTile({
   track,
@@ -352,31 +407,38 @@ function SoundTile({
       onClick={onTap}
       aria-pressed={lit}
       data-ambience-tile={track.id}
+      data-lit={lit ? "" : undefined}
       className={cn(
-        "tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[12px] p-3 text-start",
+        "amb-tile tap-press relative flex aspect-square flex-col justify-end overflow-hidden rounded-[14px] bg-paper/[0.05] p-2.5 text-start text-paper",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-        "motion-safe:transition-colors motion-safe:duration-200",
-        lit
-          ? "bg-paper text-night"
-          : cn("bg-paper/[0.04] text-paper ring-1 ring-inset hover:bg-paper/[0.08]", last ? "ring-paper/35" : "ring-paper/10"),
       )}
     >
-      <AmbiencePhoto track={track} className="-mx-3 -mt-3 mb-2" />
-      <span className="relative flex items-start justify-between gap-1.5">
-        <span className="block font-sans text-detail font-semibold leading-tight">{name}</span>
-        {locked ? <PlusLock size={13} className="mt-0.5 shrink-0 opacity-60" /> : null}
-      </span>
+      <AmbiencePhoto track={track} className="amb-tile-picture !absolute inset-0" />
+      {/* The ring: drawn over the picture, inside the tile's edge. */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 rounded-[inherit] ring-inset motion-safe:transition-[box-shadow] motion-safe:duration-300",
+          lit ? "ring-2 ring-paper" : last ? "ring-1 ring-paper/45" : "ring-1 ring-paper/10",
+        )}
+      />
+      {locked ? (
+        <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-night/70">
+          <PlusLock size={12} className="opacity-80" />
+        </span>
+      ) : null}
+      {/* The house's halo under the words, as on Discover's bands: a lit tile shows its picture whole,
+          and the words keep their 4.5:1 on it in every palette (the first stills of note 1). */}
+      <span className="words-halo relative block font-sans text-detail font-semibold leading-tight">{name}</span>
       {/* The state's line is always there, so the name never moves when a state comes or goes.
           It holds still: a pulse took "Loading" under 4.5:1 on 20 of the 21 palettes
           (lib/ambience/__tests__/loadingRatio.test.ts), so Loading is drawn as Playing is. */}
-      <span className="relative mt-1 block font-sans text-caption leading-tight opacity-70">
-        {state ?? " "}
-      </span>
+      <span className="words-halo words-halo-close relative mt-0.5 block font-sans text-caption leading-tight text-paper/90">{state ?? " "}</span>
     </button>
   );
 }
 
-/** Off, 15, 30 or 60 minutes: the one sleep timer, and how long it has left. */
+/** Off, 15, 30 or 60 minutes: the one sleep timer, and how long it has left, as one track of four. */
 function SleepChoices({ className }: { className?: string }) {
   const { t } = useTranslate();
   const sleep = useSleepTimer();
@@ -396,33 +458,35 @@ function SleepChoices({ className }: { className?: string }) {
 
   return (
     <div className={className}>
-      <p className={LABEL}>{t("player.sleep")}</p>
-      <div role="group" aria-label={t("player.sleep")} className="mt-2 grid grid-cols-4 gap-2">
-        {choices.map((c) => {
-          const on = isChosen(sleep, c.choice);
-          return (
-            <button
-              key={c.key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                setSleepTimer(c.choice);
-                setNow(Date.now());
-              }}
-              className={cn(
-                "tap-press inline-flex min-h-11 items-center justify-center rounded-pill px-2 font-sans text-detail font-semibold tabular-nums",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-                on ? "bg-paper text-night" : "text-paper/75 ring-1 ring-inset ring-paper/15 hover:bg-paper/[0.06] hover:text-paper",
-              )}
-            >
-              {c.label}
-            </button>
-          );
-        })}
+      <div className="flex items-center gap-3">
+        <Timer size={18} className="shrink-0 text-paper/60" aria-hidden />
+        <div role="group" aria-label={t("player.sleep")} className="grid min-w-0 flex-1 grid-cols-4 gap-1 rounded-pill bg-paper/[0.05] p-1 ring-1 ring-inset ring-paper/10">
+          {choices.map((c) => {
+            const on = isChosen(sleep, c.choice);
+            return (
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setSleepTimer(c.choice);
+                  setNow(Date.now());
+                }}
+                className={cn(
+                  "tap-press inline-flex min-h-11 items-center justify-center rounded-pill px-1 font-sans text-detail font-semibold tabular-nums motion-safe:transition-colors motion-safe:duration-200",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+                  on ? "bg-paper text-night" : "text-paper/70 hover:text-paper",
+                )}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {/* Its line keeps its place while the timer is off, so choosing a time moves nothing (build 95, note 22). */}
-      <p role="status" className={cn("mt-2 font-sans text-caption text-paper/60", sleep.kind !== "minutes" && sleep.kind !== "end" && "invisible")}>
-        {sleep.kind === "minutes" ? t("player.sleepIn", { count: minutesLeft(sleep, now) }) : sleep.kind === "end" ? t("player.sleepEnd") : "\u00a0"}
+      <p role="status" className={cn("mt-1.5 ps-[30px] font-sans text-caption text-paper/60", sleep.kind !== "minutes" && sleep.kind !== "end" && "invisible")}>
+        {sleep.kind === "minutes" ? t("player.sleepIn", { count: minutesLeft(sleep, now) }) : sleep.kind === "end" ? t("player.sleepEnd") : " "}
       </p>
     </div>
   );

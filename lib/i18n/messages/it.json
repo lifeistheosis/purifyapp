@@ -5636,5 +5636,10 @@
   "sectionFaq.shop.sellers.q": "Chi vende qui?",
   "sectionFaq.shop.sellers.a": "Artigiani e negozi ortodossi. Ogni venditore viene verificato a mano prima di poter vendere, e ogni inserzione deve descrivere onestamente come è fatta.",
   "sectionFaq.shop.help.q": "C'è un problema con il mio ordine. Cosa faccio?",
-  "sectionFaq.shop.help.a": "Scrivici dalla pagina di assistenza del negozio, con il tuo numero d'ordine. Le regole di spedizione e reso del negozio sono in «Condizioni»."
+  "sectionFaq.shop.help.a": "Scrivici dalla pagina di assistenza del negozio, con il tuo numero d'ordine. Le regole di spedizione e reso del negozio sono in «Condizioni».",
+  "library.new": "Nuovo",
+  "library.newIn": "Nuovo nella versione {version}",
+  "library.newCount.one": "{count} novità",
+  "library.newCount.other": "{count} novità",
+  "library.markAllSeen": "Segna tutto come visto"
 }

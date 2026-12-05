@@ -15950,3 +15950,84 @@ html[data-art] :is(
 ) {
  filter: grayscale(1);
 }
+
+/* New in the library (build 102 note 5, components/library/NewMarks.tsx): a new
+   thing's card has a fine red edge and a soft red light within it, still; the
+   page's own mark is a red dot with the same light. The Church's red, its token. */
+.lib-new-edge {
+  /* Inward, never outward: a list's cards are painted inside their own boxes
+     (.cv-card's content-visibility), so a light that reached past the card
+     would stop in a straight line (build 102 note 2's fault). */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent),
+    inset 0 0 30px -6px color-mix(in srgb, var(--color-crimson) 50%, transparent);
+}
+.lib-new-dot {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-crimson) 22%, transparent),
+    0 0 10px color-mix(in srgb, var(--color-crimson) 60%, transparent);
+}
+
+/* ── The ambience sheet, redrawn for 2.0 (build 102 note 1) ─────────────────
+   His word: "revamp the whole entire ambiance system in terms of how it looks
+   and the animations and yeah, the overall UI of the ambiance".
+   The stage (components/player/AmbienceSheet.tsx, AmbienceStage): the sound
+   playing as the place it is, its photograph wide across the sheet, faded at
+   its foot into the ground by a mask (never a wash laid over it, so its round
+   corners keep no bright line: lib/ui/__tests__/pictureCorners.test.ts). With
+   two sounds it parts into two halves on the house curve. While a sound
+   plays its picture drifts side to side at one slow, steady speed, and it
+   comes into focus as the sound begins; while it loads it rests, soft. No
+   pulse, no zoom that lands. Reduced motion holds every part still. */
+.amb-stage {
+  grid-template-columns: 1fr 0fr;
+}
+.amb-stage[data-two] {
+  grid-template-columns: 1fr 1fr;
+}
+.amb-pane-picture {
+  -webkit-mask-image: linear-gradient(to bottom, #000 46%, rgb(0 0 0 / 0.62) 72%, rgb(0 0 0 / 0.2) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 46%, rgb(0 0 0 / 0.62) 72%, rgb(0 0 0 / 0.2) 91%, transparent 100%);
+}
+@keyframes amb-drift {
+  from {
+    transform: scale(1.1) translate3d(-2.6%, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(2.6%, 0, 0);
+  }
+}
+.amb-drift {
+  transform: scale(1.1);
+  filter: blur(8px) brightness(0.8);
+}
+.amb-drift[data-sounding] {
+  filter: none;
+}
+:where([data-motion="full"]) .amb-stage {
+  transition: grid-template-columns 420ms var(--ease-house);
+}
+:where([data-motion="full"]) .amb-pane {
+  transition: opacity 320ms var(--ease-house);
+}
+:where([data-motion="full"]) .amb-drift {
+  transition: filter 700ms var(--ease-house);
+}
+:where([data-motion="full"]) .amb-drift[data-sounding] {
+  animation: amb-drift 38s linear infinite alternate;
+}
+/* A tile: its photograph fills it and melts into its ground at the foot,
+   where the name stands; playing, the photograph is lit a step. */
+.amb-tile-picture {
+  -webkit-mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.62) 58%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.62) 58%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
+}
+.amb-tile .amb-tile-picture img {
+  filter: brightness(0.86) saturate(0.9);
+}
+.amb-tile[data-lit] .amb-tile-picture img {
+  filter: none;
+}
+:where([data-motion="full"]) .amb-tile .amb-tile-picture img {
+  transition: filter 400ms var(--ease-house);
+}

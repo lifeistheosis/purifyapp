@@ -161,19 +161,22 @@ describe("on a computer, a wide deck (2.0)", () => {
 
   it("is 880px wide from lg up, the six sounds in one row, and a phone's three by two below it", () => {
     expect(src()).toContain('panelClassName="lg:max-w-[880px]"');
-    expect(src()).toContain('className="grid grid-cols-3 gap-2.5 lg:grid-cols-6"');
+    expect(src()).toContain('className="grid grid-cols-3 gap-2 lg:grid-cols-6"');
   });
 
-  it("sets the volume and the sleep timer side by side, the two sounds' volumes under them, the balance last", () => {
+  // 2.0, the ambience revamped (build 102 note 1, his yes to the drawing of 2026-12-05): what plays stands
+  // as its place, a wide photograph, each sound's own volume on its picture; under it on a phone, beside it
+  // on a computer, the volume for all that plays, the balance, and the sleep timer as one strip.
+  it("sets the place that plays beside its controls on a computer and over them on a phone, each sound's volume on its picture", () => {
     const s = src();
-    expect(s).toContain('className="mb-4 space-y-4 border-b border-paper/10 pb-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:space-y-0"');
-    expect(s).toContain('<div className="lg:col-start-1 lg:row-start-1">');
-    expect(s).toContain('<SleepChoices className="lg:col-start-2 lg:row-start-1" />');
-    expect(s).toContain('<Glide open={Boolean(pair)} className="lg:col-span-2 lg:row-start-2">');
-    expect(s).toContain('<div className="lg:col-start-1 lg:row-start-3 lg:mt-4">');
-    // On a phone the order is the reading order, one column: volume, the two sounds, the balance, the timer.
-    const order = ['t("ambience.volume")', "kept.map(", 't("ambience.balance")', "<SleepChoices "].map((k) => s.indexOf(k));
+    expect(s).toContain('className="mb-4 space-y-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:space-y-0"');
+    // On a phone the order is the reading order, one column: the place, the volume, the balance, the timer.
+    const order = ["<AmbienceStage ", 't("ambience.volume")', 't("ambience.balance")', "<SleepChoices />"].map((k) => s.indexOf(k));
+    expect(order.every((at) => at > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Each sound's own volume stands on its own picture, named by its sound.
+    const stage = s.slice(s.indexOf("function AmbienceStage"));
+    expect(stage).toMatch(/<Slider[\s\S]{0,240}onChange=\{\(v\) => setAmbienceLevel\(id, v\)\}[\s\S]{0,80}label=\{t\(track\.labelKey\)\}/);
   });
 
   it("keeps a slider's knob whole at either end: the glide's clip reaches past its sides", () => {

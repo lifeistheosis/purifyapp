@@ -5628,5 +5628,9 @@
   "sectionFaq.shop.sellers.q": "Siapa yang berjualan di sini?",
   "sectionFaq.shop.sellers.a": "Perajin dan toko Ortodoks. Setiap penjual diperiksa secara manual sebelum dapat berjualan, dan setiap daftar barang harus menjelaskan dengan jujur cara barang itu dibuat.",
   "sectionFaq.shop.help.q": "Ada yang salah dengan pesanan saya. Apa yang harus saya lakukan?",
-  "sectionFaq.shop.help.a": "Tulis kepada kami dari halaman bantuan toko, dengan nomor pesanan Anda. Kebijakan pengiriman dan pengembalian toko ada di «Kebijakan»."
+  "sectionFaq.shop.help.a": "Tulis kepada kami dari halaman bantuan toko, dengan nomor pesanan Anda. Kebijakan pengiriman dan pengembalian toko ada di «Kebijakan».",
+  "library.new": "Baru",
+  "library.newIn": "Baru di versi {version}",
+  "library.newCount.other": "{count} baru",
+  "library.markAllSeen": "Tandai semua sudah dilihat"
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -74,13 +75,16 @@ export default async function TopicsIndexPage() {
           <ul data-topic-cards="" className="mt-7 space-y-3">
             {cards.map((card, at) => (
               <li key={card.slug}>
-                <Link href={`/topics/${card.slug}`} data-topic-card={card.slug} className="theology-tray press-card flex min-h-11 items-start gap-3.5 rounded-[20px] p-3">
+                <Link href={`/topics/${card.slug}`} data-topic-card={card.slug} className="theology-tray press-card relative flex min-h-11 items-start gap-3.5 rounded-[20px] p-3">
+                  {/* New in the library, until it is opened (build 102 note 5). */}
+                  <NewGlow href={`/topics/${card.slug}`} />
                   {card.picture ? (
                     <span aria-hidden data-row-picture="" data-carry={`topic:${card.slug}`} className="path-plate w-[78px] shrink-0">
                       <WholeIcon src={card.picture} eager={at < 4} className="aspect-[4/5] w-full rounded-[3px]" />
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
+                    <NewPill href={`/topics/${card.slug}`} className="mb-1.5" />
                     <h2 lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>

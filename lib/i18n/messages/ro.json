@@ -5722,5 +5722,11 @@
   "sectionFaq.shop.sellers.q": "Cine vinde aici?",
   "sectionFaq.shop.sellers.a": "Meșteri și magazine ortodoxe. Fiecare vânzător este verificat manual înainte de a putea vinde, iar fiecare anunț trebuie să descrie cinstit cum e făcut.",
   "sectionFaq.shop.help.q": "Ceva nu e în regulă cu comanda mea. Ce fac?",
-  "sectionFaq.shop.help.a": "Scrie-ne de pe pagina de ajutor a magazinului, cu numărul comenzii. Regulile magazinului pentru livrare și retur sunt la „Politici”."
+  "sectionFaq.shop.help.a": "Scrie-ne de pe pagina de ajutor a magazinului, cu numărul comenzii. Regulile magazinului pentru livrare și retur sunt la „Politici”.",
+  "library.new": "Nou",
+  "library.newIn": "Nou în versiunea {version}",
+  "library.newCount.one": "{count} noutate",
+  "library.newCount.few": "{count} noutăți",
+  "library.newCount.other": "{count} de noutăți",
+  "library.markAllSeen": "Marchează tot ca văzut"
 }

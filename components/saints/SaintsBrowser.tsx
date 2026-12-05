@@ -15,6 +15,8 @@ import {
 import { SaintCard } from "./SaintCard";
 import { FeaturedSaintCard } from "./FeaturedSaintCard";
 import { FilterPill } from "./FilterPill";
+import { MarkAllSeen } from "@/components/library/NewMarks";
+import { useNewMarks } from "@/lib/library/newMarks";
 import { CenturyTimeline } from "./CenturyTimeline";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -58,11 +60,16 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   const { t, tn } = useTranslate();
   const [activeGroup, setActiveGroup] = useState<SaintGroupId | null>(null);
   const [activeCentury, setActiveCentury] = useState<number | null>(null);
+  // New in the library (build 102 note 5): the saints this reader has not opened since the update.
+  const marks = useNewMarks();
+  const newCount = marks.count("saints");
+  const [wantNew, setWantNew] = useState(false);
+  const onlyNew = wantNew && newCount > 0;
 
   const featured = useMemo(() => saints.filter((s) => s.featured), [saints]);
   const rest = useMemo(() => saints.filter((s) => !s.featured), [saints]);
 
-  const isFiltering = activeGroup != null || activeCentury != null;
+  const isFiltering = activeGroup != null || activeCentury != null || onlyNew;
 
   // Predicates for the two independent filter dimensions.
   const inGroup = (s: Saint) =>
@@ -101,9 +108,9 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   // we fold featured saints back into the grid so they appear where they match.
   const visible = useMemo(() => {
     const pool = isFiltering ? saints : rest;
-    return pool.filter((s) => inGroup(s) && inCentury(s));
+    return pool.filter((s) => inGroup(s) && inCentury(s) && (!onlyNew || marks.isNew(`/saints/${s.slug}`)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [saints, rest, isFiltering, activeGroup, activeCentury]);
+  }, [saints, rest, isFiltering, activeGroup, activeCentury, onlyNew, marks]);
 
   const totalAll = saints.length;
   const groupAllCount = saints.filter(inCentury).length;
@@ -140,6 +147,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
               movePage(() => {
                 setActiveGroup(null);
                 setActiveCentury(null);
+                setWantNew(false);
               })
             }
             className={cn(
@@ -154,9 +162,12 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           <FilterPill
             label={t("common.all")}
             count={activeCentury == null ? totalAll : groupAllCount}
-            active={activeGroup == null}
-            onClick={() => chooseGroup(() => null)}
+            active={activeGroup == null && !onlyNew}
+            onClick={() => movePage(() => { setActiveGroup(null); setWantNew(false); })}
           />
+          {newCount > 0 ? (
+            <FilterPill label={t("library.new")} count={newCount} active={onlyNew} onClick={() => movePage(() => setWantNew((on) => !on))} />
+          ) : null}
           {/* The group's name in the reader's language: the registry holds the
               catalog key beside the English (lib/saints/groups.ts). */}
           {groupPills.map((g) => (
@@ -216,6 +227,12 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           ))}
         </div>
       </div>
+
+      {onlyNew ? (
+        <div className="mt-6 flex justify-center">
+          <MarkAllSeen section="saints" />
+        </div>
+      ) : null}
 
       {visible.length === 0 && (
         <p className="mt-12 font-sans text-ui text-paper/55 text-center">

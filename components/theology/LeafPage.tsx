@@ -6,6 +6,7 @@ import { textDir } from "@/lib/i18n/textDir";
 
 import { WholeIcon } from "./WholeIcon";
 import { LEAF_TITLE, WAY_FACT, WAY_H2 } from "./wayStyle";
+import { NewOnPage } from "@/components/library/NewMarks";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
@@ -90,6 +91,8 @@ export function LeafPage({
           </Link>
         </p>
 
+        {/* New in the library, until the reader has been here (build 102 note 5). */}
+        <NewOnPage className="mb-2" />
         <header data-leaf-head="" className="flex items-center gap-3.5">
           {mark}
           <div className="min-w-0" lang={both} dir={textDir(both)}>

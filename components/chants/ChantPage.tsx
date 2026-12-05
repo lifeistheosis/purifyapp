@@ -27,6 +27,7 @@ import { ChantVersions } from "./ChantVersions";
 import { ChantWords, ChantWordsSource } from "./ChantWords";
 import { firstVersion } from "@/lib/chants/firstVersion";
 import { textDir } from "@/lib/i18n/textDir";
+import { NewOnPage } from "@/components/library/NewMarks";
 
 /**
  * One chant's page (1.7): the same page for every chant, the owner's note 15
@@ -188,6 +189,8 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent md:hidden" />
           </div>
           <div data-chant-control="name" className="absolute inset-x-0 bottom-[46px] md:static md:min-w-0 md:flex-1 md:pb-1">
+            {/* New in the library, until the reader has been here (build 102 note 5). */}
+            <NewOnPage className="doctrine-shadow mb-1.5" />
             <h1
               id="chant-name"
               className="doctrine-shadow font-serif text-[30px] font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper"

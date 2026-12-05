@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
@@ -73,15 +74,20 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                   <Link
                     href={study.href}
                     data-read-state={read ? "read" : undefined}
-                    className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"
+                    className="theology-row relative flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"
                   >
+                    {/* New in the library, until it is opened (build 102 note 5). */}
+                    <NewGlow href={study.href} />
                     {study.father ? (
                       <span data-row-picture="" className="shrink-0">
                         <FatherFace father={study.father} size={38} />
                       </span>
                     ) : null}
-                    <span lang="en" dir="ltr" className={`min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
-                      {study.title}
+                    <span className="min-w-0 flex-1">
+                      <NewPill href={study.href} className="mb-1" />
+                      <span lang="en" dir="ltr" className={`block font-serif text-[17px] font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
+                        {study.title}
+                      </span>
                     </span>
                     <span className={WAY_FACT}>
                       <ReadMeta read={study} progress={progress} />

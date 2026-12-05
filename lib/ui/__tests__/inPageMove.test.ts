@@ -222,12 +222,15 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     const browser = read("components/saints/SaintsBrowser.tsx");
     expect(browser).toContain("const chooseGroup = (next: (cur: SaintGroupId | null) => SaintGroupId | null) => movePage(() => setActiveGroup(next));");
     expect(browser).toContain("const chooseCentury = (century: number | null) => movePage(() => setActiveCentury(century));");
-    expect(browser).toContain("onClick={() => chooseGroup(() => null)}");
+    // All leaves the group and the New filter at once, in one move; New is a filter of its own (build 102 note 5).
+    expect(browser).toContain("onClick={() => movePage(() => { setActiveGroup(null); setWantNew(false); })}");
+    expect(browser).toContain("onClick={() => movePage(() => setWantNew((on) => !on))}");
     expect(browser).toContain("onClick={() => chooseGroup((cur) => (cur === g.id ? null : g.id))}");
     expect(browser).toContain("onSelect={chooseCentury}");
-    expect(browser).toMatch(/movePage\(\(\) => \{\s*setActiveGroup\(null\);\s*setActiveCentury\(null\);\s*\}\)/);
+    expect(browser).toMatch(/movePage\(\(\) => \{\s*setActiveGroup\(null\);\s*setActiveCentury\(null\);\s*setWantNew\(false\);\s*\}\)/);
     // No filter is changed outside a move.
-    expect(browser.match(/setActive(Group|Century)\(/g)).toHaveLength(4);
+    expect(browser.match(/setActive(Group|Century)\(/g)).toHaveLength(5);
+    expect(browser.match(/setWantNew\(/g)).toHaveLength(3);
   });
 
   it("Job's order: the order grows by its row and the moments left glide; a hint is let down (glided by transform from 2.0)", () => {

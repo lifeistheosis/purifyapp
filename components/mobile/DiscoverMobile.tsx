@@ -11,6 +11,8 @@ import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
 import { shopEnabled } from "@/lib/shop/flags";
 import { UnreadDot } from "@/components/community/NotificationsInbox";
 import { T } from "@/components/i18n/T";
+import { NewCount } from "@/components/library/NewMarks";
+import type { LibrarySection } from "@/lib/library/newMarks";
 
 /** One door of the library, as its band draws it. */
 export type DiscoverEntry = {
@@ -30,6 +32,8 @@ export type DiscoverEntry = {
   focus?: string;
   /** Set at the corner of the name: Chat's unread dot. */
   badge?: ReactNode;
+  /** The library section whose new things it counts (build 102 note 5). */
+  section?: LibrarySection;
 };
 
 /** The key of a door's name, from the <T> island that draws it: the arrange sheet says it in the reader's language. */
@@ -61,6 +65,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // People first, as the ordering note above says.
       label: <T k="discover.tile.saints" />,
       href: "/saints",
+      section: "saints",
       blurb: <T k="discover.tile.saintsBlurb" />,
       // The Three Hierarchs, a Novgorod icon before 1917, the prayer icon.
       // The slice is lifted to their faces.
@@ -74,6 +79,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // owner, 2026-10-15).
       label: <T k="discover.tile.reading" />,
       href: "/reading",
+      section: "reading",
       blurb: <T k="discover.tile.readingBlurb" />,
       picture: "/discover/tiles/reading.v2.webp",
     },
@@ -82,6 +88,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // so the screen named it twice: the Triumph of Orthodoxy icon.
       label: <T k="discover.tile.history" />,
       href: "/history",
+      section: "history",
       blurb: <T k="discover.tile.historyBlurb" />,
       picture: "/discover/tiles/history.v2.webp",
     },
@@ -92,6 +99,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // needs a credit line. The slice is lifted to their faces.
       label: <T k="discover.tile.councils" />,
       href: "/councils",
+      section: "councils",
       blurb: <T k="discover.tile.councilsBlurb" />,
       picture: "/discover/tiles/councils.v2.webp",
       focus: "50% 15%",
@@ -102,6 +110,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // Rublev's Holy Trinity.
       label: <T k="discover.tile.theology" />,
       href: "/theology",
+      section: "theology",
       blurb: <T k="discover.tile.theologyBlurb" />,
       picture: "/discover/tiles/theology.v2.webp",
     },
@@ -119,6 +128,7 @@ export function discoverEntries(): DiscoverEntry[] {
       // eight languages; that page keeps it.
       label: <T k="chants.title" />,
       href: "/chants",
+      section: "chants",
       blurb: <T k="discover.tile.chantsBlurb" />,
       picture: "/discover/tiles/chants.webp",
     },
@@ -279,6 +289,7 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
                 title={e.label}
                 line={e.blurb}
                 badge={e.badge}
+                count={e.section ? <NewCount section={e.section} /> : undefined}
                 picture={e.picture}
                 focus={e.focus}
                 // The tile's tiny preview, blurred, at once (1.8): the band is

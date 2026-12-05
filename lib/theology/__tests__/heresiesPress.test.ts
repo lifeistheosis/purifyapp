@@ -18,7 +18,7 @@ const RULE = ':where([data-motion="reduce"]) .theology-row.theology-row-leaves:a
 
 describe("the heresies' rows do not flash as they open a page with motion reduced", () => {
   it("the list's rows and the councils' rows on an error's page are rows that leave", () => {
-    expect(read("app/(app)/heresies/page.tsx")).toContain('className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"');
+    expect(read("app/(app)/heresies/page.tsx")).toContain('className="theology-row relative flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"');
     expect(read("app/(app)/heresies/[slug]/page.tsx")).toContain('const ROW = "theology-row flex min-h-[54px] items-center gap-3 rounded-[14px] px-2 py-2 theology-row-leaves";');
   });
 

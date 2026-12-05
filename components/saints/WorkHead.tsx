@@ -8,6 +8,7 @@ import { openWorkContents } from "@/lib/saints/workNow";
 
 import { usePartWords } from "./partWords";
 import { textDir } from "@/lib/i18n/textDir";
+import { NewOnPage } from "@/components/library/NewMarks";
 
 /** The id of a chapter's head: the running line over the pill opens once it has gone up. */
 export const WORK_HEAD_ID = "work-chapter-title";
@@ -41,6 +42,8 @@ export function WorkHead({ head }: { head: SectionHead }) {
   const subLang = head.sub && "text" in head.sub ? "en" : undefined;
   return (
     <header id={WORK_HEAD_ID} data-work-head="" className="mb-5 text-center">
+      {/* New in the library, until the reader has been here (build 102 note 5). */}
+      <NewOnPage className="mb-2" />
       <div className="relative">
         <h1 className="font-heading text-paper">
           <span

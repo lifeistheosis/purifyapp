@@ -1,0 +1,65 @@
+{
+  "release": "2.0",
+  "since": {
+    "version": "1.9",
+    "commit": "6700c2e6570dae62bb5b602a900fff7abfb613d7",
+    "date": "2026-11-17"
+  },
+  "sections": {
+    "saints": [
+      "/saints/theodora-the-empress",
+      "/saints/the-twelve-apostles"
+    ],
+    "reading": [
+      "/saints/the-twelve-apostles/the-didache",
+      "/saints/john-of-damascus/disputation-between-a-saracen-and-a-christian"
+    ],
+    "history": [],
+    "councils": [],
+    "theology": [
+      "/theology/baptism-and-chrismation",
+      "/theology/fasting",
+      "/theology/holy-church",
+      "/theology/holy-tradition",
+      "/theology/prayer-for-the-departed",
+      "/theology/repentance-and-confession",
+      "/theology/the-holy-icons",
+      "/theology/the-last-judgment",
+      "/theology/the-priesthood",
+      "/theology/the-saints-and-their-relics",
+      "/topics/angels",
+      "/topics/creation",
+      "/topics/faith",
+      "/topics/free-will",
+      "/topics/grace",
+      "/topics/holy-scripture",
+      "/topics/prayer",
+      "/topics/the-cross",
+      "/topics/the-holy-spirit",
+      "/topics/the-resurrection",
+      "/heresies/agnoetism",
+      "/heresies/angel-worship",
+      "/heresies/aphthartodocetism",
+      "/heresies/artemonism",
+      "/heresies/donatism",
+      "/heresies/double-predestination",
+      "/heresies/eustathianism",
+      "/heresies/hydroparastatae",
+      "/heresies/severianism",
+      "/heresies/the-three-chapters",
+      "/apologetics/faith-alone",
+      "/apologetics/icons-and-idolatry",
+      "/apologetics/infant-baptism",
+      "/apologetics/praying-to-the-saints",
+      "/apologetics/suffering-and-evil",
+      "/apologetics/the-body-and-blood",
+      "/apologetics/the-brothers-of-the-lord",
+      "/apologetics/the-canon-of-scripture",
+      "/apologetics/the-gospels",
+      "/apologetics/the-resurrection-as-history"
+    ],
+    "chants": [
+      "/chants/agni-parthene"
+    ]
+  }
+}

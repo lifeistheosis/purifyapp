@@ -2,6 +2,7 @@
 
 import { ArtHead } from "@/components/art/ArtHead";
 import Link from "next/link";
+import { NewSectionLine } from "@/components/library/NewMarks";
 import { useEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -71,6 +72,8 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
         <header>
           <h1 className="text-title font-bold leading-tight tracking-[-0.01em] text-paper md:text-heading">{t("chants.title")}</h1>
           <p className="mt-2 max-w-[52ch] font-sans text-ui leading-[1.55] text-paper/60">{t("chants.lead")}</p>
+          {/* What is new here since the update, and the way to clear it (build 102 note 5). */}
+          <NewSectionLine section="chants" className="mt-2" />
         </header>
 
         {featured ? <Featured row={featured} withVersions={one} /> : null}

@@ -179,3 +179,20 @@ export function getAmbienceTrack(id: string | null): AmbienceTrack | undefined {
   if (!id) return undefined;
   return AMBIENCE_TRACKS.find((t) => t.id === id);
 }
+
+/**
+ * The stage's picture (2.0, build 102 note 1, his word: "revamp the whole entire ambiance
+ * system in terms of how it looks and the animations"): the same photograph as the tile's,
+ * cut wide and large from the same Commons original, for the scene at the top of the sheet
+ * while the sound plays. Two to one, 1200 by 600: the stage at its widest on a phone, at
+ * three pixels to the point, with room for its slow drift.
+ */
+export const AMBIENCE_STAGE_SIZE = { width: 1200, height: 600 } as const;
+
+/** Sounds whose wide picture is cut: all six (the birds and the sea from the same Commons originals, 2026-12-05). */
+const STAGED: ReadonlySet<AmbienceId> = new Set(["rain", "bell", "peal", "wind", "birds", "sea"]);
+
+/** The stage's picture for a sound. */
+export function stageSrc(track: AmbienceTrack): string {
+  return STAGED.has(track.id) ? `/audio/ambience/stage/${track.id}.jpg` : track.photo.src;
+}

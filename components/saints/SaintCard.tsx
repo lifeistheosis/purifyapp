@@ -5,6 +5,7 @@ import { SaintIcon } from "./SaintIcon";
 import { FeastDays } from "./FeastDays";
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 export function SaintCard({ saint }: { saint: Saint }) {
   return (
@@ -27,11 +28,14 @@ export function SaintCard({ saint }: { saint: Saint }) {
       // wrapper to the tallest card in the row, and without these the card
       // stopped at its own content. A saint whose name fits on one line got a
       // shorter card, with its feast line riding higher than its neighbours'.
-      className="press-card group flex h-full flex-col rounded-lg bg-night border border-paper/8 p-5 hover:border-paper/25"
+      className="press-card group relative flex h-full flex-col rounded-lg bg-night border border-paper/8 p-5 hover:border-paper/25"
     >
+      {/* New in the library, until it is opened (build 102 note 5). */}
+      <NewGlow href={`/saints/${saint.slug}`} />
       <div className="flex grow gap-5">
         <SaintIcon saint={saint} size="md" />
         <div className="min-w-0 flex flex-col">
+          <NewPill href={`/saints/${saint.slug}`} className="mb-2" />
           {/* The gold line shows whole, on as many lines as it needs. It was cut
               at one, and it is the first thing a card says: for a card of several
               saints it is their names ("Daniel, Ananias, Azarias and Mi..."), and

@@ -5659,5 +5659,10 @@
   "sectionFaq.shop.sellers.q": "Qui vend ici ?",
   "sectionFaq.shop.sellers.a": "Des artisans et des boutiques orthodoxes. Chaque vendeur est vérifié à la main avant de pouvoir vendre, et chaque annonce doit décrire honnêtement comment l’objet est fait.",
   "sectionFaq.shop.help.q": "Il y a un problème avec ma commande. Que faire ?",
-  "sectionFaq.shop.help.a": "Écrivez-nous depuis la page d’aide de la boutique, avec votre numéro de commande. Les règles de livraison et de retour de la boutique sont sous « Conditions »."
+  "sectionFaq.shop.help.a": "Écrivez-nous depuis la page d’aide de la boutique, avec votre numéro de commande. Les règles de livraison et de retour de la boutique sont sous « Conditions ».",
+  "library.new": "Nouveau",
+  "library.newIn": "Nouveau dans la version {version}",
+  "library.newCount.one": "{count} nouveauté",
+  "library.newCount.other": "{count} nouveautés",
+  "library.markAllSeen": "Tout marquer comme vu"
 }

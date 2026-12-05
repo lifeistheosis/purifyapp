@@ -62,6 +62,7 @@ export function GalleryBand({
   line,
   kicker,
   badge,
+  count,
   mark,
   size = "short",
   heading = "h2",
@@ -85,6 +86,8 @@ export function GalleryBand({
   kicker?: ReactNode;
   /** Set at the top corner of the name (Chat's unread dot). */
   badge?: ReactNode;
+  /** Set after the name, in its line: how many new things the door holds (components/library/NewMarks.tsx). */
+  count?: ReactNode;
   /** Set in the band's far corner (Theology's open-and-close chevron). */
   mark?: ReactNode;
   size?: "tall" | "short";
@@ -96,6 +99,20 @@ export function GalleryBand({
 } & ({ href: string; summary?: never } | { summary: true; href?: never })) {
   const tall = size === "tall";
   const Heading = heading;
+
+  const head = (
+    <Heading className="text-lede leading-[1.15] text-paper">
+      {badge ? (
+        // Room on the right, where the dot is drawn in either direction.
+        <span className="relative inline-block pr-3">
+          {title}
+          {badge}
+        </span>
+      ) : (
+        title
+      )}
+    </Heading>
+  );
 
   const face = (
     <>
@@ -114,17 +131,16 @@ export function GalleryBand({
         )}
       >
         {tall && kicker ? <span className="mb-auto">{kicker}</span> : null}
-        <Heading className="text-lede leading-[1.15] text-paper">
-          {badge ? (
-            // Room on the right, where the dot is drawn in either direction.
-            <span className="relative inline-block pr-3">
-              {title}
-              {badge}
-            </span>
-          ) : (
-            title
-          )}
-        </Heading>
+        {count ? (
+          // The count stands beside the title, not in it: in it, the title's own words were
+          // measured on the count's red (2.65:1 on Light, the first still of note 5).
+          <span className="flex items-center">
+            {head}
+            {count}
+          </span>
+        ) : (
+          head
+        )}
         <span
           className={cn(
             "words-halo font-sans text-caption text-paper/80",

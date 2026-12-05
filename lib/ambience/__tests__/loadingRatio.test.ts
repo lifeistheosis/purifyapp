@@ -30,12 +30,22 @@
 //
 // What a reader would notice if this broke: "Loading" fading too faint to
 // read on most palettes while a sound starts.
+//
+// 2.0 (build 102 note 1, the ambience revamped at his yes of 2026-12-05): a
+// tile is its sound's photograph, faded at its foot into the tile's own ground
+// (.amb-tile-picture's mask), and its words stand there in the paper ink with
+// the house's halo under them. So the line is read here on the six real
+// photographs: every pixel under it, at the share the mask leaves there, over
+// the tile's ground, in every palette, at a phone's and a computer's tile
+// size, the halo not counted. At 75% of the ink it held 4.04:1 at its least
+// (rain, Jordan's look, a phone); at 90% its least is 4.70:1.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import jpeg from "jpeg-js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AmbienceSnapshot } from "@/lib/ambience/player";
@@ -186,7 +196,7 @@ function faintest(classes: string[]): { alpha: number; why: string[] } {
     }
     const t = /^text-([a-z]+(?:-[a-z]+)*)(?:\/(\d+|\[[^\]]+\]))?$/.exec(utility);
     if (t && token("@theme", `--color-${t[1]}`)) {
-      expect(t[1], `the state line's own ink (${c}); the arithmetic reads it as the lit tile's night`).toBe("night");
+      expect(t[1], `the state line's own ink (${c}); the arithmetic reads it as the paper, on the photograph's foot`).toBe("paper");
       if (t[2]) ink = Math.min(ink, share(t[2]));
       why.push(`${c}: ink at ${t[2] ? share(t[2]) : 1}`);
       continue;
@@ -217,12 +227,26 @@ async function loadingTile(): Promise<{ tile: string[]; line: string[] }> {
   return { tile: tile.split(/\s+/), line: (line ?? "").split(/\s+/) };
 }
 
+/** The mask's stops on a tile's photograph, as .amb-tile-picture draws them: [where, how much of the picture shows]. */
+function maskStops(): [number, number][] {
+  const rule = /\.amb-tile-picture\s*\{[^}]*?(?<!-webkit-)mask-image:\s*linear-gradient\(to bottom,([^;]+)\);/.exec(CSS);
+  expect(rule, ".amb-tile-picture's mask").not.toBeNull();
+  const stops: [number, number][] = [];
+  for (const m of (rule?.[1] ?? "").matchAll(/(#000|transparent|rgb\(0 0 0 \/ ([\d.]+)\))\s+([\d.]+)%/g)) {
+    stops.push([Number(m[3]) / 100, m[1] === "#000" ? 1 : m[1] === "transparent" ? 0 : Number(m[2])]);
+  }
+  return [[0, stops[0]?.[1] ?? 1], ...stops, [1, stops[stops.length - 1]?.[1] ?? 0]];
+}
+
 describe("an ambience tile whose sound is loading", () => {
-  it("is drawn as the arithmetic assumes: lit, the night ink on the paper, its state line in that ink", async () => {
+  it("is its photograph, its words in the paper ink on the picture's faded foot, with the halo and no ground of their own", async () => {
     const { tile, line } = await loadingTile();
-    expect(tile).toEqual(expect.arrayContaining(["bg-paper", "text-night"]));
-    // No ground of its own under the words: they stand on the tile's paper.
+    expect(tile).toEqual(expect.arrayContaining(["amb-tile", "text-paper", "bg-paper/[0.05]"]));
+    expect(line).toEqual(expect.arrayContaining(["words-halo", "words-halo-close"]));
     expect(line.filter((c) => /^(?:[\w-]+:)*bg-/.test(c))).toEqual([]);
+    // The picture is gone by the foot, where the words stand.
+    const stops = maskStops();
+    expect(stops[stops.length - 2]).toEqual([0.96, 0]);
   });
 
   it("holds Loading at 4.5:1 or more on every one of the 21 palettes in its faintest frame, motion on or off", async () => {
@@ -231,10 +255,38 @@ describe("an ambience tile whose sound is loading", () => {
     expect(alpha > 0 && alpha <= 1, `the line's faintest share (${why.join("; ")})`).toBe(true);
     const all = palettes();
     expect(all.length).toBe(21);
-    const under = all
-      .map(({ name, night, paper }) => ({ name, r: ratio(mix(night, paper, alpha), paper) }))
-      .filter(({ r }) => r < 4.5)
-      .map(({ name, r }) => `${name} ${r.toFixed(2)}:1`);
-    expect(under, `Loading at ${alpha} of the ink (${why.join("; ")})`).toEqual([]);
+    const stops = maskStops();
+    const shows = (y: number) => {
+      for (let i = 1; i < stops.length; i++) {
+        const [y0, a0] = stops[i - 1];
+        const [y1, a1] = stops[i];
+        if (y <= y1) return y1 === y0 ? a1 : a0 + ((a1 - a0) * (y - y0)) / (y1 - y0);
+      }
+      return 0;
+    };
+    const under: string[] = [];
+    for (const id of ["bell", "birds", "peal", "rain", "sea", "wind"]) {
+      const img = jpeg.decode(readFileSync(join(process.cwd(), `public/audio/ambience/${id}.jpg`)), { useTArray: true });
+      // object-cover in a square tile: the middle square of the photograph.
+      const side = Math.min(img.width, img.height);
+      const [ox, oy] = [(img.width - side) / 2, (img.height - side) / 2];
+      // A tile on a small phone, on a phone and on a computer; the line stands 10px over its foot, 15px tall,
+      // from its start padding across the width "Loading" takes.
+      for (const size of [100, 114, 134]) {
+        for (const { name, night, paper } of all) {
+          const ground = mix(paper, night, 0.05);
+          let least = Infinity;
+          for (let y = size - 25; y <= size - 10; y++) {
+            for (let x = 10; x <= 60; x++) {
+              const k = (Math.floor(oy + (y / size) * side) * img.width + Math.floor(ox + (x / size) * side)) * 4;
+              const under = mix([img.data[k], img.data[k + 1], img.data[k + 2]], ground, shows(y / size));
+              least = Math.min(least, ratio(mix(paper, under, alpha), under));
+            }
+          }
+          if (least < 4.5) under.push(`${id} at ${size}px, ${name} ${least.toFixed(2)}:1`);
+        }
+      }
+    }
+    expect(under, `Loading at ${alpha} of the ink (${why.join("; ")}), on the photographs, the halo not counted`).toEqual([]);
   });
 });

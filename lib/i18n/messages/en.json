@@ -5750,5 +5750,10 @@
   "sectionFaq.shop.sellers.q": "Who sells here?",
   "sectionFaq.shop.sellers.a": "Orthodox makers and stores. Every seller is reviewed by hand before they can sell, and every listing must describe honestly how it is made.",
   "sectionFaq.shop.help.q": "Something is wrong with my order. What do I do?",
-  "sectionFaq.shop.help.a": "Write to us from Support in the shop, with your order number. The shop's shipping and return policies are under Policies."
+  "sectionFaq.shop.help.a": "Write to us from Support in the shop, with your order number. The shop's shipping and return policies are under Policies.",
+  "library.new": "New",
+  "library.newIn": "New in {version}",
+  "library.newCount.one": "{count} new",
+  "library.newCount.other": "{count} new",
+  "library.markAllSeen": "Mark all as seen"
 }

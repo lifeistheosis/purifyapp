@@ -233,8 +233,9 @@ describe("the four pages' look", () => {
   });
 
   it("gives every row and card a target 44px tall or more", () => {
-    expect(code(SHELVES)).toContain('className="theology-row flex min-h-[60px] ');
-    expect(code(WAYS[2].page)).toContain('className="theology-row flex min-h-[60px] ');
+    // Positioned for a new essay's red edge (build 102 note 5, components/library/NewMarks.tsx).
+    expect(code(SHELVES)).toContain('className="theology-row relative flex min-h-[60px] ');
+    expect(code(WAYS[2].page)).toContain('className="theology-row relative flex min-h-[60px] ');
     // A card is its picture or its words, each taller than 44px; the note's link is in a sentence.
     expect(code(WAYS[2].page)).toContain('className="underline decoration-paper/30 underline-offset-4 hover:text-paper"');
   });

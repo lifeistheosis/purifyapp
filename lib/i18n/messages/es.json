@@ -5641,5 +5641,10 @@
   "sectionFaq.shop.sellers.q": "¿Quién vende aquí?",
   "sectionFaq.shop.sellers.a": "Artesanos y tiendas ortodoxos. Cada vendedor se revisa a mano antes de poder vender, y cada anuncio debe describir con honestidad cómo está hecho.",
   "sectionFaq.shop.help.q": "Algo va mal con mi pedido. ¿Qué hago?",
-  "sectionFaq.shop.help.a": "Escríbenos desde la página de ayuda de la tienda, con tu número de pedido. Las normas de envío y devolución de la tienda están en «Políticas»."
+  "sectionFaq.shop.help.a": "Escríbenos desde la página de ayuda de la tienda, con tu número de pedido. Las normas de envío y devolución de la tienda están en «Políticas».",
+  "library.new": "Nuevo",
+  "library.newIn": "Nuevo en la versión {version}",
+  "library.newCount.one": "{count} nuevo",
+  "library.newCount.other": "{count} nuevos",
+  "library.markAllSeen": "Marcar todo como visto"
 }

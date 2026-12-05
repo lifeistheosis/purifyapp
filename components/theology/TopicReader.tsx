@@ -27,6 +27,7 @@ const TOPIC_SETS: Readonly<Record<string, string>> = { "essence-energies": "ener
 import { StudyContents, type ContentsFather } from "./StudyContents";
 import { StudyCover } from "./StudyCover";
 import { scriptureHref } from "@/lib/bible/parseReferences";
+import { NewOnPage } from "@/components/library/NewMarks";
 
 /** The light behind a study that belongs to no subject: Rublev's Trinity, Theology's own tile. */
 const FALLBACK_COVER = { src: "/discover/tiles/theology.v2.webp" };
@@ -114,6 +115,8 @@ export function TopicReader({
               </span>
             </Link>
           ) : null}
+          {/* New in the library, until the reader has been here (build 102 note 5). */}
+          <NewOnPage className="mb-1.5" />
           {/* The study is written in English; its labels are the reader's (build 90 note 4). */}
           <h1
             id="doctrine-title"

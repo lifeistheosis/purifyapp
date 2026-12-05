@@ -22,6 +22,7 @@
 import type { ReactNode } from "react";
 
 import { AccountsGuard } from "@/components/accounts/AccountsGuard";
+import { NewSeen } from "@/components/library/NewMarks";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { useAskCampaignsAtFirstLaunch } from "@/lib/campaigns/useCampaignsOpen";
 import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
@@ -94,6 +95,8 @@ export function RootFrame({
             account's sign-in makes the device's things its own before any bridge below reads them,
             then the app starts again as it (the account switcher, 2.0). Renders nothing. */}
         <AccountsGuard />
+        {/* A new thing in the library leaves its marks once opened (build 102 note 5). */}
+        <NewSeen />
         <AppThemeController />
         <LocaleBootstrap />
         {/* Here, for the same reason as NowPlayingBar below: Today sits

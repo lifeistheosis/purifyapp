@@ -5793,5 +5793,12 @@
   "sectionFaq.shop.sellers.q": "Kto tu sprzedaje?",
   "sectionFaq.shop.sellers.a": "Prawosławni twórcy i sklepy. Każdy sprzedawca jest sprawdzany ręcznie, zanim zacznie sprzedawać, a każda oferta musi uczciwie opisywać, jak rzecz została zrobiona.",
   "sectionFaq.shop.help.q": "Coś jest nie tak z moim zamówieniem. Co robić?",
-  "sectionFaq.shop.help.a": "Napisz do nas ze strony pomocy w sklepie, podając numer zamówienia. Zasady wysyłki i zwrotów sklepu są w „Zasady”."
+  "sectionFaq.shop.help.a": "Napisz do nas ze strony pomocy w sklepie, podając numer zamówienia. Zasady wysyłki i zwrotów sklepu są w „Zasady”.",
+  "library.new": "Nowe",
+  "library.newIn": "Nowość w wersji {version}",
+  "library.newCount.one": "{count} nowość",
+  "library.newCount.few": "{count} nowości",
+  "library.newCount.many": "{count} nowości",
+  "library.newCount.other": "{count} nowości",
+  "library.markAllSeen": "Oznacz wszystko jako obejrzane"
 }

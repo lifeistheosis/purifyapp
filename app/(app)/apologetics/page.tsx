@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -56,7 +57,10 @@ export default async function ApologeticsIndexPage() {
             <ul className="mt-3 space-y-3">
               {answers.map((answer) => (
                 <li key={answer.slug}>
-                  <Link href={`/apologetics/${answer.slug}`} data-answer-card={answer.slug} className="theology-tray press-card block min-h-11 rounded-[20px] p-3.5">
+                  <Link href={`/apologetics/${answer.slug}`} data-answer-card={answer.slug} className="theology-tray press-card relative block min-h-11 rounded-[20px] p-3.5">
+                    {/* New in the library, until it is opened (build 102 note 5). */}
+                    <NewGlow href={`/apologetics/${answer.slug}`} />
+                    <NewPill href={`/apologetics/${answer.slug}`} className="mb-2" />
                     <div className="flex items-center gap-3">
                       <h3 lang="en" dir="ltr" className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
                         {answer.title}
