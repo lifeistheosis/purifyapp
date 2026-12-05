@@ -105,6 +105,11 @@ describe("the one search's list", () => {
     expect(finds("psalter")).toContain("plan-psalter");
     expect(finds("walking with job")).toContain("walkthrough-job");
     expect(finds("filioque")).toContain("theology-filioque");
+    // Theology's four ways, each from its own folder (2.0): a study, a question, an error, an answer.
+    expect(finds("holy tradition")).toContain("theology-holy-tradition");
+    expect(finds("free will")).toContain("topic-free-will");
+    expect(finds("donatism")).toContain("heresy-donatism");
+    expect(finds("infant baptism")).toContain("apologetics-infant-baptism");
 
     // Passages a reader knows by name and the Septuagint files inside Daniel.
     // Since December's saints (1.9), the prophet's whole book, which holds her

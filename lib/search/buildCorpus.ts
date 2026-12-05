@@ -16,6 +16,7 @@ import "server-only";
 
 import { SAINTS } from "@/lib/saints/saints";
 import { COUNCILS } from "@/lib/councils/councils";
+import { APOLOGETICS_TOPICS } from "@/lib/apologetics/topics";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { BOOKS, NAMED_PASSAGES, getBook } from "@/lib/bible/books";
 import { RULES } from "@/lib/prayers/rules";
@@ -352,6 +353,20 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       href: `/theology/${t.slug}`,
       group: "Topics",
       keywords: t.subtitle,
+    });
+  }
+
+  // Apologetics, the answers to an enquirer's questions (2.0): each file of
+  // data/apologetics, as lib/apologetics/topics.ts lists them.
+  for (const a of APOLOGETICS_TOPICS) {
+    if (a.planned) continue;
+    items.push({
+      id: `apologetics-${a.slug}`,
+      label: a.title,
+      sublabel: "Apologetics",
+      href: `/apologetics/${a.slug}`,
+      group: "Topics",
+      keywords: a.subtitle,
     });
   }
 
