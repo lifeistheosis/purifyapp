@@ -102,3 +102,17 @@ Two heresies now point at their mirror among them: the worship of angels at Ange
 **What a reviewer should press on first.** On the brothers of the Lord, which gives St Jerome's reading and the other without choosing; On faith alone, for its account of the Augsburg Confession; On infant baptism, which quotes St Gregory's advice in full, including that he would have children not in danger wait until about three; On the canon, for its account of how the Fathers counted the books.
 
 **Found on the way, not changed.** The fifteen library quotations of the three answers of 1.8 (atheism, deism, sola scriptura) carry no page address, so the florilegium audit cannot fetch them and lists them as unreachable. They are checked word for word against the library by `lib/citations/__tests__/quotes.test.ts`; giving them page addresses is outside this job.
+
+## Checks (2026-12-05)
+
+- `npm run typecheck`: exit 0. `npm run test:unit`: 1,381 files, 16,611 tests passed. `npm run lint` on everything touched: no errors (one warning in `app/(app)/u/[handle]/opengraph-image.tsx`, outside this job, left alone).
+- `node scripts/audit-florilegium.mjs`: all 53 new Doctrine quotations and all 35 new Apologetics quotations pass. The Heresies' council words are checked letter for letter against the app's documents by `conciliar.test.ts`. The Foundations questions quote nothing; they point at library paragraphs.
+- `npm run dev`: every new page answered 200 with its title, the reading view of each study too, and the four hubs.
+- `npm run build:android`, run once at the end with the public anon key read from purifyapp.net into that one command: exit 0, and all 40 new pages (plus a study's reading view) are in `out/` as route files.
+- Search: the app's corpus now holds the Apologetics answers as well (`lib/search/buildCorpus.ts`), and `corpus.test.ts` finds one new entry of each of the four ways.
+
+## For the owner's word
+
+- The Theology path now grows with the map: a new entry's file names its subject, and the entry becomes a read on that subject's step. A reader who had walked a step keeps it. If he wants the path held to its 1.8 reads, this is one line in `lib/theology/pathSteps.ts`.
+- A page answering Islam, from St John of Damascus's Disputation, was left unwritten for his word on tone.
+- Every new entry carries the review mark (item 35), waiting for a priest, under his standing note.
