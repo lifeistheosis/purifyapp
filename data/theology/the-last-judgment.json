@@ -1,0 +1,146 @@
+{
+  "slug": "the-last-judgment",
+  "title": "The Resurrection of the Dead and the Last Judgment",
+  "subtitle": "We look for the resurrection of the dead and the life of the age to come.",
+  "group": "soteriology",
+  "summary": "The Orthodox Church confesses in the Creed that Christ will come again in glory to judge the living and the dead, that the dead will rise in their own bodies made incorruptible, and that the righteous will live with him in the age to come. St John of Damascus sets out the teaching from the Scriptures; St Clement of Rome sees the resurrection foreshadowed in the order of the world.",
+  "estimatedMinutes": 5,
+  "order": 230,
+  "subject": "last-things",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Creed ends with two articles: he shall come again with glory to judge both the living and the dead, whose kingdom shall have no end; and I look for the resurrection of the dead, and the life of the age to come. The Christian hope is not an escape of the soul from the body. It is the raising of the whole person, soul and body together, by the One who rose first."
+    },
+    {
+      "kind": "heading",
+      "text": "The resurrection of the body",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus insists on the word body. Souls are immortal and do not need to rise; if death is the separation of soul and body, then resurrection is their reunion. He gathers the witness of Scripture: Isaiah's dead who shall rise, Ezekiel's bones that come together, Daniel's sleepers who awake, and the Lord's own word that all that are in the graves shall hear his voice and come forth. And the Lord showed it in deed, raising Lazarus in the very body that had begun to decay, and rising himself in the body that was crucified."
+    },
+    {
+      "kind": "para",
+      "text": "St Paul explains that the body is sown in corruption and raised in incorruption, sown a natural body and raised a spiritual body, like the Lord's own body after the Resurrection, which passed through closed doors and was yet touched and ate. St Clement of Rome, writing to Corinth before the end of the first century, points to the night and day, the seed sown and rising, as the resurrection God shows us continually in his creation."
+    },
+    {
+      "kind": "heading",
+      "text": "The Judgment and the age to come",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Christ will come again in glory, and all will stand before his judgment seat. The Lord's parable of the sheep and the goats shows its measure: what was done or not done to the least of his brethren was done or not done to him. St John of Damascus says that the wicked will be given over to everlasting fire, not material fire like ours but such fire as God knows, and that those who have done good will shine forth as the sun with the angels into life eternal, ever seeing Christ and rejoicing in him."
+    },
+    {
+      "kind": "para",
+      "text": "The Church does not try to say more than the Lord has said about the age to come. She prays for a Christian ending to our life, painless, blameless and peaceful, and a good defence before the dread judgment seat of Christ, and she sings at every Pascha that Christ is risen and life reigns. The Gospel of the Last Judgment is read a week before Great Lent begins, so that the faithful begin their fast with the end in view."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XXVII (NPNF II 9)",
+      "text": "We believe also in the resurrection of the dead. For there will be in truth, there will be, a resurrection of the dead, and by resurrection we mean resurrection of bodies.",
+      "gloss": "The Creed's article stated without softening: the body rises.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 99,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xxvii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XXVII (NPNF II 9)",
+      "text": "Moreover, even the Lord in the holy Gospels clearly allows that there is a resurrection of the bodies. For they that are in the graves, He says, shall hear His voice and shall come forth: they that have done good unto the resurrection of life, and they that have done evil unto the resurrection of damnation. Now no one in his senses would ever say that the souls are in the graves.",
+      "gloss": "The Lord's own words in John 5, read plainly.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 99,
+        "paragraph": 7
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xxvii.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XXVII (NPNF II 9)",
+      "text": "We shall therefore rise again, our souls being once more united with our bodies, now made incorruptible and having put off corruption, and we shall stand beside the awful judgment-seat of Christ: and the devil and his demons and the man that is his, that is the Antichrist and the impious and the sinful, will be given over to everlasting fire: not material fire like our fire, but such fire as God would know. But those who have done good will shine forth as the sun with the angels into life eternal, with our Lord Jesus Christ, ever seeing Him and being in His sight and deriving unceasing joy from Him, praising Him with the Father and the Holy Spirit throughout the limitless ages of ages. Amen.",
+      "gloss": "The Judgment and the age to come, as the Damascene closes his book.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 99,
+        "paragraph": 11
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xxvii.html"
+    },
+    {
+      "author": "St Clement of Rome",
+      "saintSlug": "clement-of-rome",
+      "work": "First Epistle to the Corinthians",
+      "reference": "Chapter 24 (ANF vol. 1)",
+      "text": "Let us consider, beloved, how the Lord continually proves to us that there shall be a future resurrection, of which He has rendered the Lord Jesus Christ the first-fruits by raising Him from the dead. Let us contemplate, beloved, the resurrection which is at all times taking place. Day and night declare to us a resurrection.",
+      "gloss": "The resurrection written into the order of creation.",
+      "cite": {
+        "kind": "work",
+        "saint": "clement-of-rome",
+        "work": "first-epistle-to-the-corinthians",
+        "section": 24,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ii.ii.xxiv.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "John 5:28-29",
+      "bibleRef": "John 5:28",
+      "note": "All that are in the graves shall hear his voice, and shall come forth."
+    },
+    {
+      "ref": "1 Corinthians 15:42-44",
+      "bibleRef": "1 Corinthians 15:42",
+      "note": "Sown in corruption; raised in incorruption."
+    },
+    {
+      "ref": "Matthew 25:31-46",
+      "bibleRef": "Matthew 25:31",
+      "note": "When the Son of man shall come in his glory: the sheep and the goats."
+    },
+    {
+      "ref": "Daniel 12:2",
+      "bibleRef": "Daniel 12:2",
+      "note": "Many of them that sleep in the dust of the earth shall awake."
+    },
+    {
+      "ref": "Revelation 21:3-4",
+      "bibleRef": "Revelation 21:3",
+      "note": "God shall wipe away all tears from their eyes; and there shall be no more death."
+    }
+  ],
+  "related": [
+    "prayer-for-the-departed",
+    "theosis",
+    "penal-substitution"
+  ]
+}

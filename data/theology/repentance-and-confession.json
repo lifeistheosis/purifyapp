@@ -1,0 +1,194 @@
+{
+  "slug": "repentance-and-confession",
+  "title": "Repentance and Confession",
+  "subtitle": "The return from what is against nature to what is natural, and the authority Christ gave to loose sins.",
+  "group": "soteriology",
+  "summary": "Repentance is the turning of the whole person back to God, and the Church has from the Apostles the authority Christ gave to bind and to loose. The Orthodox Church keeps the mystery of confession as a second baptism of tears, a place of healing and not of punishment. St Ambrose, St John Chrysostom and St John of Damascus teach it.",
+  "estimatedMinutes": 5,
+  "order": 180,
+  "subject": "mysteries",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The first word of the Lord's preaching was repent, for the Kingdom of heaven is at hand. Repentance in the Gospel is more than regret. It is a change of mind and of direction, a return. St John of Damascus defines it as the returning from what is against nature into what is natural, from the devil to God, through discipline and effort. Sin is a wound in our nature, and repentance is its healing."
+    },
+    {
+      "kind": "heading",
+      "text": "Baptism is once; repentance is all life long",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Baptism is not repeated. But the baptized still fall, and the Lord did not leave them without a remedy. After his Resurrection he breathed on the Apostles and said: Receive the Holy Ghost; whose soever sins ye remit, they are remitted unto them. The Church has never read this as a figure. St John Chrysostom, writing On the Priesthood, marvels that God gave to priests an authority he gave to neither angels nor archangels, a binding that reaches the soul and the heavens, so that what priests do below God ratifies above."
+    },
+    {
+      "kind": "para",
+      "text": "St Ambrose of Milan wrote his two books Concerning Repentance against the Novatians, who denied that the Church could forgive grave sins committed after baptism. His answer is that the Lord gave the power of binding and of loosing together, so that whoever has the one has the other, and that a Church which will not loose the penitent condemns itself. He pictures the Church as the inn of the Good Samaritan, where the wounded are brought to be healed."
+    },
+    {
+      "kind": "heading",
+      "text": "The mystery of confession",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In the Orthodox Church a penitent confesses before an icon of Christ, with the priest standing beside as a witness and physician, and the priest then reads over the penitent the prayer of forgiveness. What is given is not a sentence but healing: counsel, sometimes a rule of prayer or fasting for a time, and above all the forgiveness that Christ himself gives through his Church. St James tells the faithful to confess their faults one to another and pray one for another, that they may be healed."
+    },
+    {
+      "kind": "para",
+      "text": "St John of Damascus counts repentance and tears among the baptisms, a grievous one. It is never too late for it while a person lives. The parable of the prodigal son, read in the Church before Lent, shows the Father running to meet the one who returns before he has finished his confession."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book II, Chapter XXX (NPNF II 9)",
+      "text": "Repentance is the returning from the unnatural into the natural state, from the devil to God, through discipline and effort.",
+      "gloss": "The Damascene's definition: repentance restores nature, it does not merely settle a debt.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 44,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.ii.xxx.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "On the Priesthood",
+      "reference": "Book III, 5 (NPNF I 9)",
+      "text": "For they who inhabit the earth and make their abode there are entrusted with the administration of things which are in Heaven, and have received an authority which God has not given to angels or archangels. For it has not been said to them, \"Whatsoever ye shall bind on earth shall be bound in Heaven, and whatsoever ye shall loose on earth shall be loosed in Heaven.\" They who rule on earth have indeed authority to bind, but only the body: whereas this binding lays hold of the soul and penetrates the heavens; and what priests do here below God ratifies above, and the Master confirms the sentence of his servants.",
+      "gloss": "An authority given to neither angels nor archangels: Chrysostom on the priest's power to bind and loose.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "on-the-priesthood",
+        "section": 3,
+        "paragraph": 6
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf109/npnf109.iv.v.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "On the Priesthood",
+      "reference": "Book III, 5 (NPNF I 9)",
+      "text": "For indeed what is it but all manner of heavenly authority which He has given them when He says, \"Whose sins ye remit they are remitted, and whose sins ye retain they are retained?\" What authority could be greater than this?",
+      "gloss": "The words of the risen Lord in John 20 read as they stand.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "on-the-priesthood",
+        "section": 3,
+        "paragraph": 6
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf109/npnf109.iv.v.html"
+    },
+    {
+      "author": "St Ambrose of Milan",
+      "saintSlug": "ambrose-of-milan",
+      "work": "Concerning Repentance",
+      "reference": "Book I, Chapter II (NPNF II 10)",
+      "text": "For the Lord willed that the power of binding and of loosing should be alike, and sanctioned each by a similar condition. So he who has not the power to loose has not the power to bind.",
+      "gloss": "Against the Novatians: whoever may bind may also loose.",
+      "cite": {
+        "kind": "work",
+        "saint": "ambrose-of-milan",
+        "work": "concerning-repentance",
+        "section": 2,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf210/npnf210.iv.vi.ii.ii.html"
+    },
+    {
+      "author": "St Ambrose of Milan",
+      "saintSlug": "ambrose-of-milan",
+      "work": "Concerning Repentance",
+      "reference": "Book I, Chapter VI, 29 (NPNF II 10)",
+      "text": "When, then, you take away all the fruits of repentance, what do you say but this: Let no one who is wounded enter our inn, let no one be healed in our Church?",
+      "gloss": "The Church as the inn where the wounded are healed.",
+      "cite": {
+        "kind": "work",
+        "saint": "ambrose-of-milan",
+        "work": "concerning-repentance",
+        "section": 6,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf210/npnf210.iv.vi.ii.vi.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter IX (NPNF II 9)",
+      "text": "The sixth is that by repentance and tears, which baptism is truly grievous.",
+      "gloss": "Among the eight baptisms the Damascene counts, the baptism of tears.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 81,
+        "paragraph": 5
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.ix.html"
+    },
+    {
+      "author": "St Ambrose of Milan",
+      "saintSlug": "ambrose-of-milan",
+      "work": "Concerning Repentance",
+      "reference": "Book I, Chapter I (NPNF II 10)",
+      "text": "Now no one can repent to good purpose unless he hopes for mercy.",
+      "gloss": "Repentance lives by hope.",
+      "cite": {
+        "kind": "work",
+        "saint": "ambrose-of-milan",
+        "work": "concerning-repentance",
+        "section": 1,
+        "paragraph": 3
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf210/npnf210.iv.vi.ii.i.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Matthew 4:17",
+      "bibleRef": "Matthew 4:17",
+      "note": "Repent: for the kingdom of heaven is at hand."
+    },
+    {
+      "ref": "John 20:22-23",
+      "bibleRef": "John 20:22",
+      "note": "Receive ye the Holy Ghost: whose soever sins ye remit, they are remitted unto them."
+    },
+    {
+      "ref": "James 5:16",
+      "bibleRef": "James 5:16",
+      "note": "Confess your faults one to another, and pray one for another, that ye may be healed."
+    },
+    {
+      "ref": "1 John 1:9",
+      "bibleRef": "1 John 1:9",
+      "note": "If we confess our sins, he is faithful and just to forgive us our sins."
+    },
+    {
+      "ref": "Luke 15:20",
+      "bibleRef": "Luke 15:20",
+      "note": "When he was yet a great way off, his father saw him, and ran, and fell on his neck."
+    }
+  ],
+  "related": [
+    "baptism-and-chrismation",
+    "the-priesthood",
+    "original-sin"
+  ]
+}

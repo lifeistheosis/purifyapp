@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 
 import type { TheologyBody } from "@/lib/theology/load";
 import { getTopicMeta } from "@/lib/theology/topics";
-import { epigraphIndex, fatherGroups, subjectOfStudy, type DeckPassage } from "@/lib/theology/page";
+import { epigraphIndex, fatherGroups, type DeckPassage } from "@/lib/theology/page";
+import { subjectOf } from "@/lib/theology/subjectsFilled";
 import { stepNumeral } from "@/lib/theology/path";
 import { studyPassages } from "@/lib/theology/passages";
 import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
@@ -72,8 +73,8 @@ export function TopicReader({
 }) {
   const { passages, placed } = studyPassages(body);
   const epigraph = passages[epigraphIndex(passages, body.epigraph)] ?? null;
-  const subject = subjectOfStudy(body.slug);
-  const n = subject ? THEOLOGY_SUBJECTS.indexOf(subject) + 1 : 0;
+  const subject = subjectOf("studies", body.slug);
+  const n = subject ? THEOLOGY_SUBJECTS.findIndex((s) => s.id === subject.id) + 1 : 0;
   const minutes = getTopicMeta(body.slug)?.estimatedMinutes;
   const fathers = fatherGroups(passages.map((p) => ({ saintSlug: p.saintSlug, author: p.author })));
   const parts = placed.parts.map((part) => ({ heading: part.heading, fathers: facesOf(part.passages, passages), passages: part.passages.length }));

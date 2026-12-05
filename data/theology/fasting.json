@@ -1,0 +1,192 @@
+{
+  "slug": "fasting",
+  "title": "Fasting",
+  "subtitle": "A shield against the devil and a dying with Christ: the fasts the Church keeps and why.",
+  "group": "liturgics",
+  "summary": "The Orthodox Church keeps Wednesdays and Fridays and the great fasts of the year, above all Great Lent, as the Apostles' Church did. Fasting is not a rule about clean and unclean food but a discipline of the whole person, joined to prayer and almsgiving. The Didache, St John Chrysostom, St Gregory the Theologian and the canons of Gangra and Laodicea speak to it.",
+  "estimatedMinutes": 5,
+  "order": 240,
+  "subject": "mysteries",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Lord fasted forty days in the wilderness before his temptation, and he said of his disciples that when the Bridegroom was taken from them, then they would fast. He taught them to fast in secret, without a sad face, as one who fasts to the Father who sees in secret. The Church has fasted ever since."
+    },
+    {
+      "kind": "heading",
+      "text": "Wednesday and Friday, and the fasts of the year",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Didache, the oldest church order outside the New Testament, already tells Christians to keep their fasts on the fourth day and the day of preparation, Wednesday and Friday, and it orders a fast before baptism. St Peter of Alexandria, in a canon the Church received, gives the reason: Wednesday because on it the Lord was betrayed, and Friday because on it he suffered, while the Lord's day is kept as a day of joy. The Orthodox Church keeps these two days through most of the year, and with them the fasts of the year, the greatest of which is Great Lent before Pascha."
+    },
+    {
+      "kind": "para",
+      "text": "The canons speak of these fasts as part of the Church's common life. The Council of Laodicea orders that the whole of Lent be kept, with dry food, even on the Thursday of the last week. The Synod of Gangra, which defended marriage and meat against those who condemned them, placed under anathema the ascetic who in his pride despises the fasts the Church commonly observes. The rule is the Church's, and it is kept together."
+    },
+    {
+      "kind": "heading",
+      "text": "Why the Church fasts",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John Chrysostom, reading the temptation of Christ, says the Lord fasted not because he needed it but to teach us how great a good fasting is, and that it is a most powerful shield against the devil. Adam fell through the belly, and the newly baptized are therefore led not to feasting but to fasting. St Gregory the Theologian says that our fast before Pascha is a dying with Christ and a purification before the feast, and that each fasts according to his strength."
+    },
+    {
+      "kind": "para",
+      "text": "Fasting in the Orthodox Church is never only a matter of food. It is joined to prayer, to almsgiving and to the forgiveness of others, as the prophet Isaiah says of the fast God has chosen. No food is unclean, as St Paul says. The fast is kept with a priest's counsel and is relaxed for the sick, for children and for others in need, because it is a medicine for the soul and not a law that kills."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "The Teaching of the Twelve Apostles",
+      "saintSlug": "the-twelve-apostles",
+      "work": "The Didache",
+      "reference": "Chapter 8, tr. Lightfoot",
+      "text": "And let not your fastings be with the hypocrites, for they fast on the second and the fifth day of the week; but do ye keep your fast on the fourth and on the preparation (the sixth) day.",
+      "gloss": "Wednesday and Friday, kept from the first generations.",
+      "cite": {
+        "kind": "work",
+        "saint": "the-twelve-apostles",
+        "work": "the-didache",
+        "section": 8,
+        "paragraph": 0
+      },
+      "source": "https://archive.org/details/a590752000clemuoft"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on Matthew",
+      "reference": "Homily 13 (NPNF I 10)",
+      "text": "to instruct thee how great a good fasting is, and how it is a most powerful shield against the devil, and that after the font, men should give themselves up, not to luxury and drunkenness, and a full table, but to fasting.",
+      "gloss": "Christ fasted to teach us: fasting as a shield.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-matthew",
+        "section": 13,
+        "paragraph": 6
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf110/npnf110.iii.XIII.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on Matthew",
+      "reference": "Homily 13 (NPNF I 10)",
+      "text": "For indeed both Adam by the incontinence of the belly was cast out of paradise; and the flood in Noah's time, this produced; and this brought down the thunders on Sodom.",
+      "gloss": "Why the remedy is fasting: the first fall came through the belly.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-matthew",
+        "section": 13,
+        "paragraph": 6
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf110/npnf110.iii.XIII.html"
+    },
+    {
+      "author": "St Peter of Alexandria",
+      "saintSlug": "peter-of-alexandria",
+      "work": "The Canonical Epistle",
+      "reference": "Canon XV (ANF vol. 6)",
+      "text": "No one shall find fault with us for observing the fourth day of the week, and the preparation, on which it is reasonably enjoined us to fast according to the tradition. On the fourth day, indeed, because on it the Jews took counsel for the betrayal of the Lord; and on the sixth, because on it He himself suffered for us. But the Lord's day we celebrate as a day of joy, because on it He rose again, on which day we have received it for a custom not even to bow the knee.",
+      "gloss": "Why Wednesday and Friday, and why not the Lord's day.",
+      "cite": {
+        "kind": "work",
+        "saint": "peter-of-alexandria",
+        "work": "the-canonical-epistle",
+        "section": 15,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf06/anf06.ix.iv.xv.html"
+    },
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 30 (NPNF II 7)",
+      "text": "He armed Himself with them against temptation; but to us this fast is symbolical of dying with Christ, and it is a purification in preparation for the festival. And He fasted absolutely for forty days, for He was God; but we measure our fasting by our power, even though some are led by zeal to rush beyond their strength.",
+      "gloss": "The Lenten fast as dying with Christ, kept according to each one's strength.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 30,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Council of Laodicea",
+      "year": "about 364",
+      "councilSlug": "laodicea",
+      "reference": "Canon L",
+      "text": "it is necessary to fast during all the Lenten season by eating only dry meats.",
+      "gloss": "The whole of Lent kept, as the Church keeps it.",
+      "cite": {
+        "kind": "council",
+        "council": "laodicea",
+        "document": "the-sixty-canons",
+        "section": 51
+      }
+    },
+    {
+      "name": "The Synod of Gangra",
+      "year": "about 340",
+      "councilSlug": "gangra",
+      "reference": "Canon XIX",
+      "text": "If any of the ascetics, without bodily necessity, shall behave with insolence and disregard the fasts commonly prescribed and observed by the Church, because of his perfect understanding in the matter, let him be anathema.",
+      "gloss": "Against the ascetic who despises the Church's common fasts.",
+      "cite": {
+        "kind": "council",
+        "council": "gangra",
+        "document": "the-synodical-letter-and-canons",
+        "section": 20
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Matthew 4:1-2",
+      "bibleRef": "Matthew 4:1",
+      "note": "When he had fasted forty days and forty nights, he was afterward an hungred."
+    },
+    {
+      "ref": "Matthew 6:16-18",
+      "bibleRef": "Matthew 6:16",
+      "note": "When ye fast, be not, as the hypocrites, of a sad countenance."
+    },
+    {
+      "ref": "Mark 2:20",
+      "bibleRef": "Mark 2:20",
+      "note": "The bridegroom shall be taken away from them, and then shall they fast."
+    },
+    {
+      "ref": "Acts 13:2-3",
+      "bibleRef": "Acts 13:2",
+      "note": "As they ministered to the Lord, and fasted, the Holy Ghost said."
+    },
+    {
+      "ref": "Isaiah 58:6-7",
+      "bibleRef": "Isaiah 58:6",
+      "note": "Is not this the fast that I have chosen? to deal thy bread to the hungry."
+    }
+  ],
+  "related": [
+    "repentance-and-confession",
+    "baptism-and-chrismation",
+    "the-divine-liturgy"
+  ]
+}

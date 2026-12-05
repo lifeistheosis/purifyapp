@@ -1,0 +1,157 @@
+{
+  "slug": "prayer-for-the-departed",
+  "title": "Prayer for the Departed",
+  "subtitle": "Not in vain do we name the departed at the divine Mysteries: the Church's prayer for those who have fallen asleep.",
+  "group": "liturgics",
+  "summary": "The Orthodox Church prays for those who have fallen asleep in Christ, naming them at the Divine Liturgy, keeping memorial services and giving alms for them, because the Church is one Body in which love does not end at death. St John Chrysostom says that this was ordered by the Apostles and by the Spirit, and not in vain.",
+  "estimatedMinutes": 5,
+  "order": 220,
+  "subject": "last-things",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Love does not end at the grave, and neither does the prayer of the Church. At every Divine Liturgy the departed are remembered by name at the altar, and the Church keeps memorial services for them, in the days after a death, on its anniversaries and on the Saturdays she sets apart for the departed. She asks God to give rest to his servants where the righteous repose, and to forgive them every sin."
+    },
+    {
+      "kind": "heading",
+      "text": "Ordered by the Apostles",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "St John Chrysostom, preaching at Antioch and Constantinople in the fourth century, treats this as the settled practice of the whole Church. Not in vain, he says, did the Apostles order that remembrance be made of the dead in the dreadful Mysteries; they knew that great gain comes to them. Preaching on First Corinthians, he tells a grieving widow not to weep only, but to help the departed by prayers, supplications, alms and offerings, since the deacon at the altar cries out for all that have fallen asleep in Christ, and that would not be said if it did nothing."
+    },
+    {
+      "kind": "para",
+      "text": "He gives the reason too. God is accustomed to grant the petitions of those who ask for others, and we are all one body, though some members are more glorious than others. When the Lamb who takes away the sin of the world lies on the altar, the Church intercedes boldly for the whole world, and names the departed with the martyrs, the confessors and the priests."
+    },
+    {
+      "kind": "heading",
+      "text": "What the Church does and does not say",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox Church prays for the departed because she knows they live in God and that the Body of Christ is one. She does not set out a system of the soul's state after death beyond what the Scriptures and the Fathers say, and she leaves the judgment to God. She knows that the Lord is merciful, that the prayers of the Church help, and that the final judgment of all waits for the Day of the Lord."
+    },
+    {
+      "kind": "para",
+      "text": "Already in the Old Testament Judas Maccabaeus made an offering in Jerusalem for those who had fallen in battle, that they might be delivered from sin, a reading the Church keeps in her Septuagint. The custom of the Church is older than any argument about it, and it is the practice of every Orthodox parish at every Liturgy."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on Philippians",
+      "reference": "Homily 3 (NPNF I 13)",
+      "text": "Not in vain did the Apostles order that remembrance should be made of the dead in the dreadful Mysteries. They know that great gain resulteth to them, great benefit;",
+      "gloss": "The commemoration of the departed traced to the Apostles.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-philippians",
+        "section": 3,
+        "paragraph": 14
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf113/npnf113.iv.iii.iv.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on First Corinthians",
+      "reference": "Homily 41 (NPNF I 12)",
+      "text": "and help him as far as possible, not by tears, but by prayers and supplications and alms and offerings. For not unmeaningly have these things been devised, nor do we in vain make mention of the departed in the course of the divine mysteries, and approach God in their behalf, beseeching the Lamb Who is before us, Who taketh away the sin of the world;--not in vain, but that some refreshment may thereby ensue to them. Not in vain doth he that standeth by the altar cry out when the tremendous mysteries are celebrated, \"For all that have fallen asleep in Christ, and for those who perform commemorations in their behalf.\" For if there were no commemorations for them, these things would not have been spoken:",
+      "gloss": "The deacon's cry at the altar, and what it means.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-1-corinthians",
+        "section": 41,
+        "paragraph": 44
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf112/npnf112.iv.xlii.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on First Corinthians",
+      "reference": "Homily 41 (NPNF I 12)",
+      "text": "Let us then give them aid and perform commemoration for them. For if the children of Job were purged by the sacrifice of their father, why dost thou doubt that when we too offer for the departed, some consolation arises to them?",
+      "gloss": "Job's sacrifice for his children, and ours for the departed.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-1-corinthians",
+        "section": 41,
+        "paragraph": 45
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf112/npnf112.iv.xlii.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on First Corinthians",
+      "reference": "Homily 41 (NPNF I 12)",
+      "text": "For in truth one body are we all, though some members are more glorious than others; and it is possible from every source to gather pardon for them, from our prayers, from our gifts in their behalf, from those whose names are named with theirs.",
+      "gloss": "One body: the reason prayer reaches the departed.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-1-corinthians",
+        "section": 41,
+        "paragraph": 45
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf112/npnf112.iv.xlii.html"
+    },
+    {
+      "author": "St John Chrysostom",
+      "saintSlug": "john-chrysostom",
+      "work": "Homilies on Acts",
+      "reference": "Homily 21 (NPNF I 11)",
+      "text": "Not in vain are the oblations made for the departed, not in vain the prayers, not in vain the almsdeeds: all those things hath the Spirit ordered, wishing us to be benefited one by the other.",
+      "gloss": "Oblations, prayers and alms: all ordered by the Spirit.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-chrysostom",
+        "work": "homilies-on-acts",
+        "section": 21,
+        "paragraph": 4
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf111/npnf111.vi.xxi.html"
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "2 Maccabees 12:43-45",
+      "bibleRef": "2 Maccabees 12:43",
+      "note": "Judas Maccabaeus sends an offering to Jerusalem for the fallen, that they might be delivered from sin."
+    },
+    {
+      "ref": "2 Timothy 1:16-18",
+      "bibleRef": "2 Timothy 1:16",
+      "note": "St Paul prays for Onesiphorus, that he may find mercy of the Lord in that day."
+    },
+    {
+      "ref": "Job 1:5",
+      "bibleRef": "Job 1:5",
+      "note": "Job offers sacrifice for his children: the example St John Chrysostom gives."
+    },
+    {
+      "ref": "Romans 14:8",
+      "bibleRef": "Romans 14:8",
+      "note": "Whether we live therefore, or die, we are the Lord's."
+    }
+  ],
+  "related": [
+    "the-saints-and-their-relics",
+    "the-last-judgment",
+    "the-divine-liturgy"
+  ]
+}

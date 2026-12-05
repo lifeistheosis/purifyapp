@@ -1,0 +1,208 @@
+{
+  "slug": "baptism-and-chrismation",
+  "title": "Baptism and Chrismation",
+  "subtitle": "Buried with Christ in the water and sealed with the gift of the Holy Spirit.",
+  "group": "liturgics",
+  "summary": "In Holy Baptism a person dies and rises with Christ, is washed of sin and born again of water and the Spirit; in Chrismation, given at once after it, the newly baptized is anointed with holy chrism and sealed with the gift of the Holy Spirit. The Didache, St Gregory the Theologian, St Ambrose and St John of Damascus show the Church doing and teaching both from the beginning.",
+  "estimatedMinutes": 5,
+  "order": 170,
+  "subject": "mysteries",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-05",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  },
+  "essay": [
+    {
+      "kind": "para",
+      "text": "The Lord told Nicodemus that unless a man is born of water and of the Spirit he cannot enter the Kingdom of God, and he sent his Apostles to make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit. Baptism is therefore not a sign of a faith already complete, but the beginning of the life in Christ. St Paul says that all who were baptized into Christ were baptized into his death, buried with him, so that they might walk with him in newness of life."
+    },
+    {
+      "kind": "heading",
+      "text": "One baptism, in the name of the Trinity",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The Didache, a manual of the Church's practice from the first or second century, already prescribes baptism in the name of the Father, the Son and the Holy Spirit, in running water where it can be had, with a threefold pouring where it cannot, and a fast before it. The Orthodox Church keeps the threefold immersion to this day. St John of Damascus explains why baptism is given only once: as the Lord died once, so we are baptized once, into his death, and the Creed confesses one baptism for the remission of sins."
+    },
+    {
+      "kind": "para",
+      "text": "St Gregory the Theologian, preaching at Constantinople at the feast of the Theophany, gathers the names the Church gives this gift: the Gift, the Grace, Baptism, Unction, Illumination, the Clothing of Immortality, the Laver of Regeneration, the Seal. Each name says something it does. It is given freely, it buries sin in the water, it anoints as priests and kings were anointed, it gives light, it covers our shame and it keeps us as a seal keeps what is sealed. He urges parents not to delay it for their children, but to let them be consecrated by the Spirit from their earliest age."
+    },
+    {
+      "kind": "heading",
+      "text": "The seal of the gift of the Holy Spirit",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "At Pentecost the Apostles received the Spirit, and in Acts they laid hands on the baptized so that they too received him. In the Church this gift is given by anointing with the holy chrism, consecrated by the bishop, with the words: the seal of the gift of the Holy Spirit. The canon of the Council in Trullo that orders how converts are received names the anointing on the forehead, eyes, nostrils, mouth and ears and gives the same words, and St Ambrose, teaching the newly baptized of Milan, reminds them that they received the spiritual seal and the sevenfold gifts of the Spirit."
+    },
+    {
+      "kind": "para",
+      "text": "For the Orthodox Church baptism, chrismation and first Communion belong together, and an infant is given all three. The new Christian is born, sealed and fed at once, and begins a life that the whole Church then helps to keep, so that the white garment of baptism may be kept unstained or washed again in repentance."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "The Teaching of the Twelve Apostles",
+      "saintSlug": "the-twelve-apostles",
+      "work": "The Didache",
+      "reference": "Chapter 7, tr. Lightfoot",
+      "text": "But concerning baptism, thus shall ye baptize. Having first recited all these things, baptize in the name of the Father and of the Son and of the Holy Spirit in living (running) water. But if thou hast not living water, then baptize in other water; and if thou art not able in cold, then in warm. But if thou hast neither, then pour water on the head thrice in the name of the Father and of the Son and of the Holy Spirit.",
+      "gloss": "The oldest church order outside the New Testament: the threefold name, living water, and a fast before.",
+      "cite": {
+        "kind": "work",
+        "saint": "the-twelve-apostles",
+        "work": "the-didache",
+        "section": 7,
+        "paragraph": 0
+      },
+      "source": "https://archive.org/details/a590752000clemuoft"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter IX (NPNF II 9)",
+      "text": "We confess one baptism for the remission of sins and for life eternal. For baptism declares the Lord's death. We are indeed \"buried with the Lord through baptism,\" as saith the divine Apostle. So then, as our Lord died once for all, we also must be baptized once for all,",
+      "gloss": "Why baptism is never repeated: it is a share in the one death of Christ.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 81,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.ix.html"
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter IX (NPNF II 9)",
+      "text": "The remission of sins, therefore, is granted alike to all through baptism: but the grace of the Spirit is proportional to the faith and previous purification. Now, indeed, we receive the firstfruits of the Holy Spirit through baptism, and the second birth is for us the beginning and seal and security and illumination of another life.",
+      "gloss": "Remission is given to all alike; the Spirit's grace grows with faith.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 81,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.ix.html"
+    },
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 4 (NPNF II 7)",
+      "text": "We call it, the Gift, the Grace, Baptism, Unction, Illumination, the Clothing of Immortality, the Laver of Regeneration, the Seal, and everything that is honourable.",
+      "gloss": "Gregory's litany of names for one gift.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 4,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    },
+    {
+      "author": "St Gregory the Theologian",
+      "saintSlug": "gregory-theologian",
+      "work": "Oration XL, On Holy Baptism",
+      "reference": "Chapter 17 (NPNF II 7)",
+      "text": "Have you an infant child? Do not let sin get any opportunity, but let him be sanctified from his childhood; from his very tenderest age let him be consecrated by the Spirit.",
+      "gloss": "Against delay, and for the baptism of children.",
+      "cite": {
+        "kind": "work",
+        "saint": "gregory-theologian",
+        "work": "on-holy-baptism",
+        "section": 17,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.iii.xxiii.html"
+    },
+    {
+      "author": "St Ambrose of Milan",
+      "saintSlug": "ambrose-of-milan",
+      "work": "On the Mysteries",
+      "reference": "Chapter VII, 42 (NPNF II 10)",
+      "text": "And then remember that you received the seal of the Spirit; the spirit of wisdom and understanding, the spirit of counsel and strength, the spirit of knowledge and godliness, and the spirit of holy fear, and preserved what you received.",
+      "gloss": "St Ambrose to the newly baptized: the seal of the Spirit and its sevenfold gifts.",
+      "cite": {
+        "kind": "work",
+        "saint": "ambrose-of-milan",
+        "work": "on-the-mysteries",
+        "section": 7,
+        "paragraph": 8
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf210/npnf210.iv.v.viii.html"
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "councilSlug": "third-constantinople",
+      "reference": "Canon XCV",
+      "text": "then first of all we anoint them with the holy chrism on their foreheads, eyes, nostrils, mouth and ears;",
+      "gloss": "How those received into the Church are anointed with chrism.",
+      "cite": {
+        "kind": "council",
+        "council": "third-constantinople",
+        "document": "the-canons-of-trullo",
+        "section": 96
+      }
+    },
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "councilSlug": "third-constantinople",
+      "reference": "Canon XCV",
+      "text": "The seal of the gift of the Holy Ghost.",
+      "gloss": "The words said at the anointing, as the Church says them still.",
+      "cite": {
+        "kind": "council",
+        "council": "third-constantinople",
+        "document": "the-canons-of-trullo",
+        "section": 96
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "John 3:5",
+      "bibleRef": "John 3:5",
+      "note": "Except a man be born of water and of the Spirit, he cannot enter into the kingdom of God."
+    },
+    {
+      "ref": "Matthew 28:19",
+      "bibleRef": "Matthew 28:19",
+      "note": "Baptizing them in the name of the Father, and of the Son, and of the Holy Ghost."
+    },
+    {
+      "ref": "Romans 6:3-4",
+      "bibleRef": "Romans 6:3",
+      "note": "Buried with him by baptism into death, that we should walk in newness of life."
+    },
+    {
+      "ref": "Acts 8:14-17",
+      "bibleRef": "Acts 8:14",
+      "note": "The Apostles lay hands on the baptized of Samaria, and they receive the Holy Spirit."
+    },
+    {
+      "ref": "2 Corinthians 1:21-22",
+      "bibleRef": "2 Corinthians 1:21",
+      "note": "He which hath anointed us is God; who hath also sealed us, and given the earnest of the Spirit."
+    }
+  ],
+  "related": [
+    "repentance-and-confession",
+    "holy-church",
+    "the-divine-liturgy"
+  ]
+}

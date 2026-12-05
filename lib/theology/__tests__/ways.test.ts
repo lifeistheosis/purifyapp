@@ -20,6 +20,7 @@ import { APOLOGETICS_TOPICS } from "@/lib/apologetics/topics";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { shouldShowBack } from "@/lib/nav/backBar";
 import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import { wayCounts } from "@/lib/theology/wayCounts";
 
@@ -128,7 +129,7 @@ describe("the numbers in the heads", () => {
 describe("Doctrine, the treatises by subject", () => {
   it("lists every study the library has: each stands under one subject of the path", () => {
     for (const study of THEOLOGY_TOPICS.filter((t) => !t.planned)) {
-      const under = THEOLOGY_SUBJECTS.filter((s) => s.studies.includes(study.slug)).map((s) => s.id);
+      const under = subjectsFilled().filter((s) => s.studies.includes(study.slug)).map((s) => s.id);
       expect(under, `${study.slug} is under ${under.join(", ") || "no subject"}: Doctrine's page lists a study once, under its subject`).toHaveLength(1);
     }
   });

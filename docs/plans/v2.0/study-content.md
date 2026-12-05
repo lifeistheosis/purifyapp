@@ -31,3 +31,26 @@ Everything new here is ours where it is not quoted: written as canonically as we
 **Left out, and why.** The Messalians (Ephesus, 431), the Paulicians and Bogomils (the Synodikon), John Italos, Soterichos Panteugenos, Tritheism: no public-domain English of the council's words is hosted in the app, and the rule is the council's own words or nothing. The Sabbatians: the canon of 381 that names them is the one whose date Percival doubts, and Socrates places Sabbatius later. Monoenergism: it already stands within Monothelitism (its other name there), and a second page would say the same thing twice. The Calvinist confession under the name of Cyril Lucaris is named without naming him, since the Orthodox Churches do not speak of him with one voice.
 
 **What a reviewer should press on first.** Predestination to condemnation, as the one entry naming a living confession: it states Calvin's teaching from his own Institutes and the Synod's answer, and says nothing more of anyone. Severianism, for its line on Severus and one nature; the Three Chapters, for the line that the council condemned the writings of Theodoret and Ibas and not their persons; the worship of angels, for the line that the canon forbids forsaking Christ and his Church, not the Church's own honour of the angels.
+
+## Doctrine (2026-12-05)
+
+**The system.** The studies were files already, but the hub's list of them (title, blurb, group, minutes) was kept by hand in `lib/theology/topics.ts`. Each file now carries its own card: `indexSummary` where the hub's blurb is longer than the study's `summary`, `estimatedMinutes`, `order` (its place in the hub) and, for a new study, `subject`. `lib/theology/topics.ts` reads the folder (server only; no client imports it), checks each file's name, group and order, and lists them by `order`. The fields were inserted into the fourteen files without reformatting them, and the list read from the files was compared with the old hand-kept one and was the same. The two pages that find a study's subject (`components/theology/TopicReader.tsx`, `app/(app)/theology/[topic]/read/page.tsx`) read the filled map. `lib/theology/__tests__/data.test.ts` holds the folder.
+
+**Ten added.** Every quotation is cut by script from the library's own paragraph (`cite.kind: "work"`, so it opens where it stands and `lib/citations/__tests__/quotes.test.ts` checks it word for word) and carries the page it was read on, so `node scripts/audit-florilegium.mjs data/theology` checks it again: all 53 new quotations pass (90% of words in order and an anchor of eight words or more). The councils are quoted from the app's own documents (`cite.kind: "council"`).
+
+| Study | Subject | Its sources |
+| --- | --- | --- |
+| Holy Tradition | Scripture and the Fathers | St Basil, On the Holy Spirit 27 (NPNF II 8); St John of Damascus, Exact Exposition IV.12, IV.16 (NPNF II 9); Nicaea II, the Decree |
+| The One Church | The Church | St Ignatius to the Smyrnaeans 8 and the Trallians 3; St Clement of Rome 44 (ANF 1); St Cyprian, On the Unity of the Church 6, 7 (ANF 5) |
+| Baptism and Chrismation | The Mysteries | the Didache 7 (Lightfoot, 1891); Exact Exposition IV.9; St Gregory the Theologian, Oration 40, 4 and 17 (NPNF II 7); St Ambrose, On the Mysteries 42 (NPNF II 10); Trullo, canon XCV |
+| Repentance and Confession | The Mysteries | Exact Exposition II.30, IV.9; St John Chrysostom, On the Priesthood III.5 (NPNF I 9); St Ambrose, Concerning Repentance I.1, I.2, I.6 (NPNF II 10) |
+| The Priesthood | The Church | St Clement of Rome 42; St Ignatius to the Magnesians 6 (ANF 1); On the Priesthood III.4 |
+| The Holy Icons | The holy icons | St John of Damascus, On Holy Images I and II (Allies, 1898, read on Project Gutenberg's transcription); Exact Exposition IV.16; Nicaea II, the Decree |
+| The Saints and Their Relics | The holy icons | Exact Exposition IV.15; the Martyrdom of Polycarp 18 (ANF 1); Nicaea II, canon VII |
+| Prayer for the Departed | The last things | St John Chrysostom, Homilies on Philippians 3 (NPNF I 13), on First Corinthians 41 (NPNF I 12), on Acts 21 (NPNF I 11) |
+| The Resurrection of the Dead and the Last Judgment | The last things | Exact Exposition IV.27; St Clement of Rome 24 |
+| Fasting | The Mysteries | the Didache 8; St Peter of Alexandria, canon XV (ANF 6); St John Chrysostom, Homilies on Matthew 13 (NPNF I 10); Oration 40, 30; Laodicea, canon L; Gangra, canon XIX |
+
+**Left out, and why.** A study on the Cross: the penal substitution study already stands under Salvation, and the Cross goes to Foundations as a short question. The toll houses, in Prayer for the Departed: a question the Orthodox Churches are divided on, so the study says only that the Church prays for the departed and leaves the judgment to God. The days of the memorials (third, ninth, fortieth) and the four fasts of the year by name were cut from the drafts: no public-domain source in the library names them, and the rule is nothing from memory. A council of 1054 or any later local council: none is quoted.
+
+**What a reviewer should press on first.** Prayer for the Departed, for its line on what the Church does not say; Repentance and Confession, for its short account of how confession is heard; the Holy Icons, for the line between veneration and worship; the Priesthood, for its reading of St Clement on succession.
