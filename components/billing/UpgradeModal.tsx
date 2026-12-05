@@ -17,7 +17,8 @@ import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, bringRowBack, useTryRows } from "@/components/billing/PlusTry";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
-import { PLUS_ROWS, rowLeads } from "@/lib/premium/plusRows";
+import { PLUS_ROWS, rowLeads, rowsHere } from "@/lib/premium/plusRows";
+import { useSheetParts } from "@/lib/premium/sheetParts";
 import { beginTry, endTrySound } from "@/lib/premium/plusTrySound";
 import { countBought, countLock } from "@/lib/analytics/lockCount";
 import { countPlusStep } from "@/lib/analytics/moreCount";
@@ -495,6 +496,11 @@ function UpgradeSheet({
   // to Plus show the same.
   const desktopApp = useDesktopApp();
   const ledBy = rowLeads(feature, { desktopApp });
+  // The first screen's parts at the tap, the rest once the sheet has risen
+  // (build 103 note 3: the whole sheet drawn in the tap held it still).
+  const partsTotal = rowsHere(PLUS_ROWS, { desktopApp }).length;
+  const parts = useSheetParts(feature !== null && !done, partsTotal);
+  const allParts = parts >= partsTotal;
   const tryer = useTryRows(feature, done ? null : trying, onTry, () => {
     onLeaveTry();
     if (trying) bringRowBack(list, trying);
@@ -581,16 +587,18 @@ function UpgradeSheet({
                     first, lit, with what stays free beside it, each ending in
                     Try it (r3-07 A). With no lock leading, each part as it
                     looks, as the Plus page shows them (PlusParts). */}
-                <div ref={list}>
+                {/* Until every part stands, the list holds a screen's height,
+                    so the sheet rises at the height it keeps. */}
+                <div ref={list} className={allParts ? undefined : "min-h-[100dvh]"}>
                   {ledBy ? (
-                    <PlusFeatureRows lead={feature} onTry={tryer.start} className="mt-4 lg:mt-1" />
+                    <PlusFeatureRows lead={feature} upTo={parts} onTry={tryer.start} className="mt-4 lg:mt-1" />
                   ) : (
-                    <PlusParts onTry={tryer.start} className="mt-4 lg:mt-1" />
+                    <PlusParts upTo={parts} onTry={tryer.start} className="mt-4 lg:mt-1" />
                   )}
                 </div>
 
-                {/* What readers say: the stores' own reviews, word for word. */}
-                <PlusReviews className="mt-6" />
+                {/* What readers say: the stores' own reviews, word for word, after the last part. */}
+                {allParts ? <PlusReviews className="mt-6" /> : null}
               </>
             )}
           </div>

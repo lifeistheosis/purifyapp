@@ -163,8 +163,13 @@ describe("what steps away", () => {
     expect(rule).toContain("visibility: hidden !important;");
     // At once as the keyboard comes, so no bar is seen riding it.
     expect(rule).toContain("transition: none !important;");
-    // The player's card and the dock's faces say visible of themselves.
-    expect(css).toContain(`html[data-keyboard="up"] ${parts} * {\n visibility: hidden !important;\n}`);
+    // The player's card and the dock's faces say visible of themselves, so
+    // they are named, and go with the bar. Named, not `*`: a flag on <html>
+    // before a `*` restyled the whole page each time the keyboard came or went
+    // (build 103 note 1; lib/ui/__tests__/rootFlagRestyle.test.ts).
+    const faces = ".mini-player-card, .mini-player-pill, .reader-dock-card, .reader-dock-pill, .reader-dock-ground, [data-dock-title]";
+    expect(css).toContain(`html[data-keyboard="up"] ${parts} :is(${faces}) {\n visibility: hidden !important;\n}`);
+    expect(css).not.toContain(`html[data-keyboard="up"] ${parts} * {`);
   });
 
   it("covers every bar the app fixes at the foot, by one of the three marks", () => {

@@ -19,6 +19,7 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
 import { BOOKS, getBook } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
+import { holdStillAway } from "@/lib/ui/stillWhileAway";
 import { uploadAvatar } from "@/lib/community/client";
 import {
   fetchMyProfile,
@@ -513,7 +514,8 @@ export function ProfileEditor() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         {/* Phone and tablet: the card first, so every change is seen. */}
-        <div className="lg:order-2 lg:sticky lg:top-24">{previewCard}</div>
+        {/* Its effect holds still while it is off screen (lib/ui/stillWhileAway.ts, build 103 note 1). */}
+        <div ref={holdStillAway} className="lg:order-2 lg:sticky lg:top-24">{previewCard}</div>
 
         <div className="min-w-0 space-y-5 lg:order-1">
           <Section title={t("profile.sectionYou")}>
@@ -658,7 +660,11 @@ export function ProfileEditor() {
             <ul className="space-y-2">
               {draft.links.map((l, i) => (
                 <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-                  <label className="relative inline-flex h-11 items-center gap-1.5 rounded-lg border border-paper/15 bg-night pl-3 pr-2 text-paper/80">
+                  {/* The pill lights as a whole, as the field beside it does
+                      (focus:border-paper/40), and the chooser inside it draws
+                      nothing of its own: it drew a thin box inside the pill
+                      after a choice (build 103 note 2). */}
+                  <label className="relative inline-flex h-11 items-center gap-1.5 rounded-lg border border-paper/15 bg-night pl-3 pr-2 text-paper/80 focus-within:border-paper/40">
                     <SocialLinkIcon kind={l.k} size={15} />
                     <span className="sr-only">{t("profile.linkNetwork")}</span>
                     <select
@@ -829,7 +835,9 @@ export function ProfileEditor() {
             </Field>
           </Section>
 
-          <section className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-5" aria-labelledby="pe-plus">
+          {/* Every effect and moving banner shown as it moves: held still while
+              the part is off screen, which is most of the time (build 103 note 1). */}
+          <section ref={holdStillAway} className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-5" aria-labelledby="pe-plus">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p id="pe-plus" role="heading" aria-level={2} className="font-serif text-lede text-paper">

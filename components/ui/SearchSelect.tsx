@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useCallback,
   useEffect,
   useId,
@@ -18,6 +19,7 @@ import {
   filterItems,
   placeMenu,
   placeSheet,
+  samePlace,
   stepEnabled,
   typeahead,
   type Placement,
@@ -44,6 +46,22 @@ import {
  *
  * Keys stay on the trigger (or the filter box); rows are never focused, same
  * as the admin picker. Escape closes, Tab leaves, Home and End jump.
+ *
+ * ── Build 103 note 1 (the owner, 2026-12-05) ──────────────────────────────
+ *
+ * "this specific part is super unoptimized and laggy", on the Community
+ * profile's Favorite verse, its 78 books open on a phone. Measured on the
+ * export at a phone's speed: every scroll of the page and each step of the
+ * keyboard measured the sheet, which stood where it stood, and drew all its
+ * rows again; a finger moving on the list lit the row under it at each move,
+ * all the rows drawn again and the list asked to scroll to it, while the
+ * finger was scrolling it. And with the keyboard down the sheet was laid 8px
+ * off the page's foot, under the phone's gesture bar. Now a measure that moves
+ * nothing draws nothing (samePlace), a row is drawn again only when its own
+ * marks change (Row), only a mouse lights a row in passing, and the sheet
+ * stands above the gesture bar while the keyboard is down (data-list-sheet,
+ * app/globals.css). The page around it holds its moving previews still while
+ * they are off screen (lib/ui/stillWhileAway.ts).
  */
 
 export type SearchSelectOption<V extends string = string> = {
@@ -98,7 +116,6 @@ export function SearchSelect<V extends string>({
   const measure = useCallback(() => {
     const el = triggerRef.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
     const vv = window.visualViewport;
     const width = vv?.width ?? window.innerWidth;
     const height = window.innerHeight;
@@ -106,23 +123,27 @@ export function SearchSelect<V extends string>({
     // those pixels, the visual one does not.
     const keyboard = vv ? Math.max(0, height - vv.height - vv.offsetTop) : 0;
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    const asSheet = coarse && width < SHEET_UNDER;
-    if (!asSheet && (r.bottom < 0 || r.top > height)) {
-      setOpen(false);
-      return;
+    let next: Placement;
+    if (coarse && width < SHEET_UNDER) {
+      // The sheet leaves its trigger, so the trigger is not measured.
+      next = placeSheet({ viewport: { width, height }, keyboard });
+    } else {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > height) {
+        setOpen(false);
+        return;
+      }
+      next = placeMenu({
+        trigger: { top: r.top, bottom: r.bottom, left: r.left, width: r.width },
+        viewport: { width, height: height - keyboard },
+        want: MENU_WANT,
+        minWidth: 260,
+        maxWidth: 520,
+        align: "start",
+      });
     }
-    setPlace(
-      asSheet
-        ? placeSheet({ viewport: { width, height }, keyboard })
-        : placeMenu({
-            trigger: { top: r.top, bottom: r.bottom, left: r.left, width: r.width },
-            viewport: { width, height: height - keyboard },
-            want: MENU_WANT,
-            minWidth: 260,
-            maxWidth: 520,
-            align: "start",
-          }),
-    );
+    // Where it already stands, the list is not drawn again.
+    setPlace((prev) => (prev && samePlace(prev, next) ? prev : next));
   }, []);
 
   function openMenu() {
@@ -135,18 +156,22 @@ export function SearchSelect<V extends string>({
     setOpen(true);
   }
 
-  function close(refocus = true) {
+  const close = useCallback((refocus = true) => {
     setOpen(false);
     setQuery("");
     if (refocus) triggerRef.current?.focus();
-  }
+  }, []);
 
-  function choose(i: number) {
-    const opt = visible[i];
-    if (!opt || opt.disabled) return;
-    if (opt.value !== value) onChange(opt.value);
-    close();
-  }
+  // Kept from drawing to drawing while the list stands, so its rows are too (Row).
+  const choose = useCallback(
+    (i: number) => {
+      const opt = visible[i];
+      if (!opt || opt.disabled) return;
+      if (opt.value !== value) onChange(opt.value);
+      close();
+    },
+    [visible, value, onChange, close],
+  );
 
   // Stay on the trigger while anything scrolls or the keyboard moves.
   useLayoutEffect(() => {
@@ -306,6 +331,8 @@ export function SearchSelect<V extends string>({
         ? createPortal(
             <div
               ref={menuRef}
+              // A phone's sheet stands above the gesture bar while the keyboard is down (app/globals.css).
+              data-list-sheet={place.sheet ? "" : undefined}
               className="fixed z-[130] flex flex-col overflow-hidden rounded-xl border border-paper/15 bg-night-soft font-sans shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)]"
               style={menuStyle}
             >
@@ -337,41 +364,18 @@ export function SearchSelect<V extends string>({
                 {visible.length === 0 ? (
                   <li className="px-3 py-3 text-detail text-paper/55">{emptyLabel}</li>
                 ) : null}
-                {visible.map((o, i) => {
-                  const isSel = o.value === value;
-                  const isActive = i === active;
-                  return (
-                    // The row is the option; keys belong to the trigger or the
-                    // filter box, where focus stays.
-                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-                    <li
-                      key={o.value}
-                      id={optionId(i)}
-                      role="option"
-                      aria-selected={isSel}
-                      aria-disabled={o.disabled || undefined}
-                      onPointerMove={() => !o.disabled && setActive(i)}
-                      onClick={() => choose(i)}
-                      className={
-                        "flex cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2.5 text-detail leading-snug " +
-                        (isActive ? "bg-paper/10 text-paper" : isSel ? "text-paper" : "text-paper/80") +
-                        (o.disabled ? " cursor-not-allowed opacity-45" : "")
-                      }
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className={"block truncate " + (isSel ? "font-semibold" : "")}>{o.label}</span>
-                        {o.hint ? <span className="mt-0.5 block truncate text-caption text-paper/50">{o.hint}</span> : null}
-                      </span>
-                      <span aria-hidden className="inline-flex w-4 shrink-0 justify-end text-paper/80">
-                        {isSel ? (
-                          <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M20 6 9 17l-5-5" />
-                          </svg>
-                        ) : null}
-                      </span>
-                    </li>
-                  );
-                })}
+                {visible.map((o, i) => (
+                  <Row
+                    key={o.value}
+                    option={o}
+                    index={i}
+                    id={optionId(i)}
+                    selected={o.value === value}
+                    active={i === active}
+                    onPick={choose}
+                    onHover={setActive}
+                  />
+                ))}
               </ul>
             </div>,
             document.body,
@@ -380,3 +384,62 @@ export function SearchSelect<V extends string>({
     </>
   );
 }
+
+/**
+ * One row of the list. Drawn again only when its own marks change (chosen, or
+ * where the arrows stand), never because the list moved or another row lit
+ * (build 103 note 1).
+ */
+const Row = memo(function Row({
+  option: o,
+  index: i,
+  id,
+  selected: isSel,
+  active: isActive,
+  onPick,
+  onHover,
+}: {
+  option: SearchSelectOption;
+  index: number;
+  id: string;
+  selected: boolean;
+  active: boolean;
+  onPick: (i: number) => void;
+  onHover: (i: number) => void;
+}) {
+  return (
+    // The row is the option; keys belong to the trigger or the
+    // filter box, where focus stays.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+    <li
+      id={id}
+      role="option"
+      aria-selected={isSel}
+      aria-disabled={o.disabled || undefined}
+      // A mouse passing over a row lights it. A finger moving on the list is
+      // scrolling it: lighting each row it crosses drew the rows again and
+      // asked the list to scroll to the lit one, under the finger.
+      onPointerMove={(e) => {
+        if (e.pointerType === "mouse" && !o.disabled) onHover(i);
+      }}
+      onClick={() => onPick(i)}
+      className={
+        "flex cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2.5 text-detail leading-snug " +
+        (isActive ? "bg-paper/10 text-paper" : isSel ? "text-paper" : "text-paper/80") +
+        (o.disabled ? " cursor-not-allowed opacity-45" : "")
+      }
+    >
+      <span className="min-w-0 flex-1">
+        <span className={"block truncate " + (isSel ? "font-semibold" : "")}>{o.label}</span>
+        {o.hint ? <span className="mt-0.5 block truncate text-caption text-paper/50">{o.hint}</span> : null}
+      </span>
+      <span aria-hidden className="inline-flex w-4 shrink-0 justify-end text-paper/80">
+        {isSel ? (
+          <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        ) : null}
+      </span>
+    </li>
+  );
+});

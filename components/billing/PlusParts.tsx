@@ -96,18 +96,28 @@ const COVERS_AT = "/saints/icons/";
  * screen for a moment (components/billing/PlusTry.tsx), called from the tap.
  * The list rises in as one block, as the rows it replaces did.
  */
-export function PlusParts({ onTry, className }: { onTry?: (id: string) => void; className?: string }) {
+export function PlusParts({
+  onTry,
+  upTo,
+  className,
+}: {
+  onTry?: (id: string) => void;
+  /** Draw only the first `upTo` parts (the upgrade sheet as it rises, lib/premium/sheetParts.ts); the line under the list comes with the last. */
+  upTo?: number;
+  className?: string;
+}) {
   const { t } = useTranslate();
   const desktopApp = useDesktopApp();
   const rows = rowsHere(PLUS_ROWS, { desktopApp });
+  const all = upTo === undefined || upTo >= rows.length;
   return (
     <div className={className}>
       <ul className="paywall-in divide-y divide-paper/10" style={{ animationDelay: "280ms" }} aria-label={t("plus.sheet.title")} data-plus-parts="">
-        {rows.map((row) => (
+        {(all ? rows : rows.slice(0, upTo)).map((row) => (
           <PlusPart key={row.id} row={row} onTry={onTry ? () => onTry(row.id) : undefined} />
         ))}
       </ul>
-      <p className="mt-1 border-t border-paper/10 pt-4 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p>
+      {all ? <p className="mt-1 border-t border-paper/10 pt-4 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
     </div>
   );
 }

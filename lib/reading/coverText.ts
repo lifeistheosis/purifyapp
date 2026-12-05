@@ -381,7 +381,34 @@ export type CoverWords = {
  * of one with a picture, so nothing moves when it comes; `picture: false` is
  * a book that has none, whose title stands larger in the middle.
  */
-export function coverWords({ title, author, size, picture = true }: { title: string; author?: string | null; size: CoverSize; picture?: boolean }): CoverWords {
+/** What sets a cover's words, and nothing else. */
+type CoverAsk = { title: string; author?: string | null; size: CoverSize; picture?: boolean };
+
+/**
+ * The same cover's words, worked out once. The reading room draws hundreds of
+ * covers, and each was set afresh on every drawing of it: on Back to the
+ * library, about a quarter of a second at a phone's speed (build 103 note 6).
+ * The words are a reading of the title, the author, the size and whether a
+ * picture stands behind them, and of nothing else (no font is measured), so
+ * each setting is kept, frozen, and given again.
+ */
+const KEPT = new Map<string, CoverWords>();
+const KEEP_AT_MOST = 4000;
+
+export function coverWords(ask: CoverAsk): CoverWords {
+  const key = [ask.size, ask.picture === false ? 0 : 1, ask.author ?? "", ask.title].join("\u0001");
+  let words = KEPT.get(key);
+  if (!words) {
+    const set = setWords(ask);
+    words = Object.freeze({ ...set, titleLines: Object.freeze(set.titleLines) as string[], authorLines: Object.freeze(set.authorLines) as string[] });
+    // A room's covers are a few thousand settings at most; past that, the oldest goes.
+    if (KEPT.size >= KEEP_AT_MOST) KEPT.delete(KEPT.keys().next().value as string);
+    KEPT.set(key, words);
+  }
+  return words;
+}
+
+function setWords({ title, author, size, picture = true }: CoverAsk): CoverWords {
   const { scale, min } = SIZES[size];
   const g = GEOMETRY[scale];
   const unit = min / 100;

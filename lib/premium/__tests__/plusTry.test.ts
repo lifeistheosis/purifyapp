@@ -117,7 +117,7 @@ describe("the Plus page's rows", () => {
   });
 
   it("are tried in all three places the Plus page stands", () => {
-    expect(bare("components/billing/UpgradeModal.tsx")).toContain("<PlusFeatureRows lead={feature} onTry={tryer.start}");
+    expect(bare("components/billing/UpgradeModal.tsx")).toContain("<PlusFeatureRows lead={feature} upTo={parts} onTry={tryer.start}");
     const screen = bare("components/billing/PlusPaywall.tsx");
     // The apps' screen and the website's /pricing (TierScreen), and the apps' screen signed out.
     // From round 3 of the fifteen screens the page's rows are its parts, each

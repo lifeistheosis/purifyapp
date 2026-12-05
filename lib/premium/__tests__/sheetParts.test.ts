@@ -1,0 +1,84 @@
+// Build 103 note 3, the owner, 2026-12-05: "everytime the plus window comes up
+// its laggy". Tapping Plus drew the whole sheet inside the tap, all fourteen
+// parts, the reviews and the plans (about 700 pieces), and at a phone's speed
+// the tap held the phone 0.18 to 0.22s, 0.2 to 0.32s the first time. It
+// now rises with its first screen and draws the rest once it has risen
+// (lib/premium/sheetParts.ts). Each test here fails on the code of build 103.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { PLUS_ROWS, rowsHere } from "../plusRows";
+import { FIRST_PARTS, PARTS_A_STEP, nextParts } from "../sheetParts";
+
+const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+
+/** The source of one function, from its name to the next export. */
+function fn(file: string, name: string): string {
+  const text = read(file);
+  const at = text.indexOf(`function ${name}(`);
+  expect(at, `${name} in ${file}`).toBeGreaterThan(-1);
+  const end = text.indexOf("\nexport ", at + 1);
+  return text.slice(at, end === -1 ? undefined : end);
+}
+
+describe("the parts the Plus sheet rises with", () => {
+  it("are the first screen's two, never the whole list", () => {
+    for (const desktopApp of [false, true]) {
+      const total = rowsHere(PLUS_ROWS, { desktopApp }).length;
+      expect(total).toBeGreaterThan(FIRST_PARTS * 3);
+    }
+    expect(FIRST_PARTS).toBe(2);
+  });
+
+  it("grow a step at a time to all of them, and never past", () => {
+    const total = rowsHere(PLUS_ROWS, { desktopApp: false }).length;
+    const steps = [FIRST_PARTS];
+    while (steps.at(-1)! < total) steps.push(nextParts(steps.at(-1)!, total));
+    expect(steps.at(-1)).toBe(total);
+    expect(steps.length - 1).toBe(Math.ceil((total - FIRST_PARTS) / PARTS_A_STEP));
+    expect(nextParts(total, total)).toBe(total);
+  });
+
+  it("are counted from each opening, the first step once the sheet has risen, the rest when the phone is free", () => {
+    const hook = fn("lib/premium/sheetParts.ts", "useSheetParts");
+    // Reset in the drawing that opens it, not in an effect after it: the tap never draws more than the first screen.
+    expect(hook).toMatch(/if \(open !== wasOpen\) \{[\s\S]*?if \(open\) setShown\(FIRST_PARTS\)/);
+    expect(hook).toMatch(/setTimeout\(grow, SHEET_RISE_MS\)/);
+    expect(hook).toMatch(/return whenFree\(grow\)/);
+    expect(hook).toMatch(/startTransition\(/);
+  });
+});
+
+describe("the upgrade sheet", () => {
+  const sheet = fn("components/billing/UpgradeModal.tsx", "UpgradeSheet");
+
+  it("draws only the parts shown, in either list", () => {
+    expect(sheet).toMatch(/useSheetParts\(feature !== null && !done, partsTotal\)/);
+    expect(sheet).toMatch(/<PlusFeatureRows [^>]*upTo=\{parts\}/);
+    expect(sheet).toMatch(/<PlusParts [^>]*upTo=\{parts\}/);
+  });
+
+  it("draws the reviews after the last part, not in the tap", () => {
+    expect(sheet).toMatch(/\{allParts \? <PlusReviews className="mt-6" \/> : null\}/);
+    expect(sheet).not.toMatch(/^\s*<PlusReviews /m);
+  });
+
+  it("holds a screen's height until every part stands, so it rises at the height it keeps", () => {
+    expect(sheet).toMatch(/className=\{allParts \? undefined : "min-h-\[100dvh\]"\}/);
+  });
+
+  it("is held to the lists' own counts: both slice by upTo, and the line under them comes with the last", () => {
+    for (const [file, name] of [
+      ["components/billing/PlusParts.tsx", "PlusParts"],
+      ["components/billing/KeptPaywall.tsx", "PlusFeatureRows"],
+    ] as const) {
+      const list = fn(file, name);
+      expect(list, name).toMatch(/const all = upTo === undefined \|\| upTo >= rows\.length;/);
+      expect(list, name).toMatch(/\(all \? rows : rows\.slice\(0, upTo\)\)\.map\(/);
+      expect(list, name).toMatch(/all \? <p [^>]*>\{t\("plus\.general\.keep"\)\}<\/p> : null/);
+    }
+  });
+});

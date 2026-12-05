@@ -119,7 +119,9 @@ describe("no bar: round buttons over the page", () => {
   it("gives the plates the design's look in every palette: opaque, inside a hairline, never blurred", () => {
     const css = rules();
     const plate = /\[data-mobile-topbar\]\[data-plates\] :is\(a, button\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(plate).toContain("pointer-events: auto;");
+    // Each takes a touch, unless its row is stepping away (the bar's word,
+    // --bar-touch: lib/ui/__tests__/awayTakesNoTouch.test.ts).
+    expect(plate).toContain("pointer-events: var(--bar-touch, auto);");
     expect(plate).toContain("border-radius: 9999px;");
     expect(plate).toContain("background-color: color-mix(in srgb, var(--color-paper) 6%, var(--color-night));");
     expect(plate).toContain("border-color: color-mix(in srgb, var(--color-paper) 10%, transparent);");
@@ -501,9 +503,15 @@ describe("the tab bar steps away on the reading screens, and on no other", () =>
     const css = rules();
     // A rule that names the tab bar only to leave it out (":not([data-tab-bar])",
     // what steps aside for a toast, build 95 note 7) does not move it.
+    // Nor does the rule by which the bar's controls read its word on touch
+    // (build 103 note 6): it moves nothing, and the word turns to none only in
+    // the leave, which is keyed (lib/ui/__tests__/awayTakesNoTouch.test.ts).
+    const reads = "[data-tab-bar] .pointer-events-auto";
+    expect(css).toMatch(/\[data-reader-pill\] \.pointer-events-auto,\s*\[data-tab-bar\] \.pointer-events-auto \{\s*pointer-events: var\(--bar-touch, auto\);\s*\}/);
     const selectors = [...css.matchAll(/([^{}]+)\{/g)]
       .flatMap((m) => m[1].split(",").map((s) => s.trim()))
-      .filter((s) => s.replace(/:not\([^()]*\)/g, "").includes("[data-tab-bar]"));
+      .filter((s) => s.replace(/:not\([^()]*\)/g, "").includes("[data-tab-bar]"))
+      .filter((s) => s !== reads);
     expect(selectors.length).toBeGreaterThan(0);
     for (const s of selectors) expect(s, s).toMatch(/^(:where\(\[data-motion="reduce"\]\) )?body\[data-reader-screen\]/);
   });

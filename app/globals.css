@@ -914,7 +914,9 @@ html.is-native .below-topbar {
  background: linear-gradient(to bottom, var(--color-night) 20%, transparent);
 }
 [data-mobile-topbar][data-plates] :is(a, button) {
- pointer-events: auto;
+ /* Its bar's word: none while the bar steps away (below, "Leaving, they
+    take no touch"). */
+ pointer-events: var(--bar-touch, auto);
  border-radius: 9999px;
  border: 1px solid rgb(255 255 255 / 0.1);
  border-color: color-mix(in srgb, var(--color-paper) 10%, transparent);
@@ -1004,15 +1006,29 @@ body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row] {
    the length of its leave (visibility goes at its end), and a finger landing
    in that time met it: on a council document's last line the pill, fading
    down over "The council's page" (the pill at 680 to 752, the link at 736 to
-   757), took the tap and nothing happened (Gate 6c's tap walk, 2 of 2). Its
-   controls set their own pointer-events, so each is let go. */
+   757), took the tap and nothing happened (Gate 6c's tap walk, 2 of 2).
+   Its controls set their own pointer-events (the plates above, the pill's
+   and the tab bar's inner box by their class), so the bar says it once, in
+   --bar-touch, and each of them reads it.
+
+   Said to every part by `*`, as it once was, the word had the browser
+   restyle the whole page each time the bars came or went, on every turn of a
+   reader's scroll: Genesis 1 restyled 2,161 of its 2,414 elements, 74 to
+   157ms at a phone's speed, and the same each time a reading page was
+   opened or left (`data-reader-screen` is in this rule too), which was part
+   of Back to the library's lag (build 103 note 6). Said once, a turn
+   restyles the three bars and what is in them: about 90 elements, 9 to
+   19ms. lib/ui/__tests__/rootFlagRestyle.test.ts holds every flag on the
+   page's root to it. */
+[data-reader-pill] .pointer-events-auto,
+[data-tab-bar] .pointer-events-auto {
+ pointer-events: var(--bar-touch, auto);
+}
 body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row],
-body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row] *,
 body[data-reader-away] [data-reader-pill],
-body[data-reader-away] [data-reader-pill] *,
-body[data-reader-screen][data-reader-away] [data-tab-bar],
-body[data-reader-screen][data-reader-away] [data-tab-bar] * {
+body[data-reader-screen][data-reader-away] [data-tab-bar] {
  pointer-events: none;
+ --bar-touch: none;
 }
 body[data-reader-away] [data-reader-pill],
 body[data-reader-screen][data-reader-away] [data-tab-bar] {
@@ -1142,16 +1158,47 @@ body[data-toast-leaving]:not([data-toast-up]) [data-screen-edge="bottom"]:not([d
    keyboard is laid over the page and the bars showed through under it. They
    go at once as the keyboard comes, so none is seen riding it, and come back
    on their own transitions once it has gone. Hidden to the last part (the
-   player's card and the dock's faces say visible of themselves), so neither
-   a tap nor a screen reader meets one it cannot see. A bar that holds the
+   player's card and the dock's faces say visible of themselves; below), so
+   neither a tap nor a screen reader meets one it cannot see. A bar that holds the
    field being typed in stays (:focus-within): the keyboard is for it. */
 html[data-keyboard="up"] :is([data-screen-edge="bottom"], .now-playing-lift, [data-foot-bar]):not(:focus-within) {
  opacity: 0 !important;
  visibility: hidden !important;
  transition: none !important;
 }
-html[data-keyboard="up"] :is([data-screen-edge="bottom"], .now-playing-lift, [data-foot-bar]):not(:focus-within) * {
+/* Hidden to the last part: what says visible of itself inside a bar is named
+   here, and steps away with it (the player's card and pill; the dock's card,
+   pill, ground and title). Build 103 note 1: this rule once ended in `*`, and
+   a flag on <html> before a `*` has the browser restyle the whole page each
+   time the flag turns: 1,202 of the profile editor's 1,316 elements, 60 to
+   90ms at a phone's speed, each time the keyboard came or went, in every
+   field of the app. Named, a turn restyles the bars alone (about 6ms). What
+   comes to say visible of itself is named here, or shown to stand in no bar:
+   lib/ui/__tests__/rootFlagRestyle.test.ts. */
+html[data-keyboard="up"] :is([data-screen-edge="bottom"], .now-playing-lift, [data-foot-bar]):not(:focus-within) :is(.mini-player-card, .mini-player-pill, .reader-dock-card, .reader-dock-pill, .reader-dock-ground, [data-dock-title]) {
  visibility: hidden !important;
+}
+
+/* A list's sheet on a phone (components/ui/SearchSelect.tsx) stands above the
+   phone's own foot, its gesture bar, while the keyboard is down, and on the
+   keyboard while it is up. Build 103 note 1: it was laid 8px off the page's
+   foot, and on a phone whose page runs under the bar its last rows stood
+   under it. */
+[data-list-sheet] {
+ margin-bottom: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+html[data-keyboard="up"] [data-list-sheet] {
+ margin-bottom: 0;
+}
+
+/* A part that moves holds still while it is off screen (data-away, set by
+   lib/ui/stillWhileAway.ts). Build 103 note 1: the profile editor's 58
+   previews (falling snow, embers, the moving banners) ran unseen and cost
+   the page a frame in four at a phone's speed. */
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+ animation-play-state: paused !important;
 }
 
 /* The reader's dock (1.9, the owner's pick for Listening, "one bar while
@@ -8462,6 +8509,24 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 :where([data-motion="reduce"]) .plus-try-word-out {
  animation: none;
  display: none;
+}
+
+/* ── A rail's edges (components/ui/ScrollRail.tsx) ────────────────────
+   The fade at an edge, and its arrow on a computer, show while there is
+   more of the row that way (data-more-start, data-more-end, which the rail
+   writes on its frame as it is scrolled and as it first measures). Named
+   here, the edges are all a turn restyles. Read through a Tailwind group
+   variant, as they once were, a turn restyled the whole rail, every card
+   and its picture: Back to the Reading library restyled 2,337 elements as
+   its 15 rails first measured (build 103 note 6).
+   lib/ui/__tests__/railMeasure.test.ts. */
+[data-more-start] > [data-rail-edge="start"],
+[data-more-end] > [data-rail-edge="end"] {
+ opacity: 1;
+}
+[data-more-start] > [data-rail-edge="start"] > [data-rail-arrow],
+[data-more-end] > [data-rail-edge="end"] > [data-rail-arrow] {
+ pointer-events: auto;
 }
 
 /* ── Touch feedback ───────────────────────────────────────────────────

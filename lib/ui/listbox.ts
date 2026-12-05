@@ -137,6 +137,25 @@ export function placeSheet(input: {
 }
 
 /**
+ * Whether two placements put the list in the same place. A measure that moves
+ * nothing keeps the placement it had, so the list is not drawn again: on a
+ * phone the page's every scroll and each step of the keyboard measured the
+ * sheet, which stands where it stood, and drew all its rows each time
+ * (build 103 note 1).
+ */
+export function samePlace(a: Placement, b: Placement): boolean {
+  return (
+    a.side === b.side &&
+    a.top === b.top &&
+    a.bottom === b.bottom &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.maxHeight === b.maxHeight &&
+    a.sheet === b.sheet
+  );
+}
+
+/**
  * Where the menu opens, from the trigger's box and the viewport.
  *
  * Below by default. Above only when below cannot fit `want` px AND above has

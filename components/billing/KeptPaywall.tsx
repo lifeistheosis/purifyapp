@@ -272,21 +272,25 @@ export function FeatureRow({
 export function PlusFeatureRows({
   lead,
   onTry,
+  upTo,
   className,
 }: {
   lead?: string | null;
   /** Try a feature (components/billing/PlusTry.tsx): called from the tap itself. */
   onTry?: (id: string) => void;
+  /** Draw only the first `upTo` rows (the upgrade sheet as it rises, lib/premium/sheetParts.ts); the line under the list comes with the last. */
+  upTo?: number;
   className?: string;
 }) {
   const { t } = useTranslate();
   const desktopApp = useDesktopApp();
   const rows = rowsHere(plusRowsLedBy(lead), { desktopApp });
   const ledBy = rowLeads(lead, { desktopApp });
+  const all = upTo === undefined || upTo >= rows.length;
   return (
     <div className={className}>
       <ul className="paywall-in flex flex-col gap-2.5" style={{ animationDelay: "280ms" }} aria-label={t("plus.sheet.title")}>
-        {rows.map((row, i) => {
+        {(all ? rows : rows.slice(0, upTo)).map((row, i) => {
           const lit = ledBy && i === 0;
           const name = lit && row.title ? t(row.title) : t(row.name);
           return (
@@ -302,7 +306,7 @@ export function PlusFeatureRows({
           );
         })}
       </ul>
-      {!ledBy ? <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
+      {!ledBy && all ? <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
     </div>
   );
 }

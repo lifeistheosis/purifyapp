@@ -119,6 +119,44 @@ describe("a tapped field", () => {
     expect(css).toMatch(/html\[data-input="keyboard"\] \.search-field:focus-within,\s*html\[data-input="keyboard"\] \.search-door:focus-visible \{[^}]*outline: 2px solid color-mix\(in srgb, var\(--color-paper\) 70%, transparent\);/);
   });
 
+  it("lights a box round a field as a whole, never a second edge inside it", () => {
+    // Build 103 note 2, the owner, 2026-12-05, on a link's platform after a
+    // choice ("also unoptimized in UI"): "Instagram" stood in a thin white box
+    // inside its pill. The chooser drew the tapped field's fine edge round
+    // itself, inside the pill that held it. A box round a field lights as a
+    // whole (a focus-within: utility on the box), and the field inside it then
+    // draws nothing (the rule above). Held for every box with a full border
+    // round one field, in app/ and components/.
+    const loose: string[] = [];
+    for (const f of [...sources("app"), ...sources("components")]) {
+      const src = read(f);
+      for (const m of src.matchAll(/<(label|div|span)\b/g)) {
+        let depth = 0;
+        let j = m.index! + m[0].length;
+        for (; j < src.length; j++) {
+          const c = src[j];
+          if (c === "{") depth++;
+          else if (c === "}") depth--;
+          else if (c === ">" && depth === 0) break;
+        }
+        const attrs = src.slice(m.index!, j);
+        // A full border (not a one-sided divider), on a box that does not light as a whole.
+        if (attrs.endsWith("/") || !/className="(?:[^"]*\s)?border[\s"]/.test(attrs) || attrs.includes("focus-within:")) continue;
+        const close = src.indexOf(`</${m[1]}>`, j);
+        const body = src.slice(j + 1, close === -1 ? j + 1 : close);
+        // A box round one field is short; a whole form is not a box round a field.
+        if (body.length > 1500 || new RegExp(`<${m[1]}\\b`).test(body)) continue;
+        if (fields(body).length > 0) loose.push(`${f}:${src.slice(0, m.index).split("\n").length}`);
+      }
+    }
+    expect(loose).toEqual([]);
+    // The links' platform pill, where he saw it.
+    const editor = read("components/community/profile/ProfileEditor.tsx");
+    const networks = editor.indexOf("{SOCIAL_NETWORKS.map(");
+    const pill = editor.slice(editor.lastIndexOf("<label", networks), networks);
+    expect(pill).toMatch(/<label className="[^"]*\bborder border-paper\/15[^"]*focus-within:border-paper\/40"/);
+  });
+
   it("draws no ring of its own, and nothing gold or red, anywhere a reader types", () => {
     const files = [...sources("app"), ...sources("components")];
     const found = files.flatMap((f) => fields(read(f)).map((attrs) => ({ f, attrs })));

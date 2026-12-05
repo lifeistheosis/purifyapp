@@ -6,7 +6,7 @@
 // name on the next, a line holding only "on" or "and", an author's name
 // running into the title, or a title reworded on its cover.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { allShelves } from "@/lib/councils/books";
 import { buildRoom } from "@/lib/reading/cards";
@@ -105,5 +105,33 @@ describe("the posters' words", () => {
     const ignatius = coverWords({ title: "Epistle to the Romans", author: "St. Ignatius of Antioch", size: "row" });
     expect(ignatius.author).toContain(`St.${NBSP}Ignatius`);
     expect(ignatius.authorLines).toEqual([`St.${NBSP}Ignatius`, `of${NBSP}Antioch`]);
+  });
+
+  // Build 103 note 6: "going back from a book to the library has a lag
+  // delay". Each of the room's covers set its words afresh on every drawing,
+  // about a quarter of a second of Back at a phone's speed. Each cover's
+  // words are now set once and kept.
+  it("are set once for each cover, and given again whole", () => {
+    const ask = { title: "Homilies on the Gospel of John", author: "St. John Chrysostom", size: "row" as const, picture: true };
+    const kept = coverWords(ask);
+    expect(coverWords({ ...ask })).toBe(kept);
+    expect(Object.isFrozen(kept) && Object.isFrozen(kept.titleLines) && Object.isFrozen(kept.authorLines)).toBe(true);
+  });
+
+  it("kept, are the words each cover would be set afresh, whatever was set before it", async () => {
+    const mine = every();
+    // A fresh copy of the module, with nothing kept, sets every cover after its neighbours with
+    // another picture, another author and another size, so a key that missed one of them would
+    // give back the neighbour's words.
+    vi.resetModules();
+    const fresh = (await import("@/lib/reading/coverText")).coverWords;
+    const other: Record<CoverSize, CoverSize> = { row: "grid", grid: "hero", hero: "sm", sm: "row" } as Record<CoverSize, CoverSize>;
+    for (const { c, size, w } of [...mine].reverse()) {
+      const author = c.author ?? "Anonymous";
+      fresh({ title: c.title, author, size, picture: !c.cover });
+      fresh({ title: c.title, author: null, size, picture: Boolean(c.cover) });
+      fresh({ title: c.title, author, size: other[size], picture: Boolean(c.cover) });
+      expect(fresh({ title: c.title, author, size, picture: Boolean(c.cover) }), `${c.title}, ${size}`).toEqual(w);
+    }
   });
 });
