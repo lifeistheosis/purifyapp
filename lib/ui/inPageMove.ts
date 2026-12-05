@@ -238,9 +238,47 @@ function wear(parts: MoveParts): void {
   }
 }
 
+/**
+ * The page's own bars: pictured apart from the page in every transition, so they stand still while
+ * it changes (the tab bar by its own name, components/nav/MobileTabBar.tsx; the players at the foot,
+ * app/globals.css, foot-player).
+ */
+export const PAGE_BARS = "[data-tab-bar], .mini-player, .reader-dock";
+
+/** A layer that stands over the whole page while it is up: the full player, a sheet, a dialog. */
+export const OVER_THE_PAGE = '[aria-modal="true"]';
+
+let quieted: { el: HTMLElement; was: string }[] = [];
+
+/**
+ * While a layer stands over the page, the bars stay under it in the picture (build 106 note 1, his
+ * word of 2026-12-05 on Now Playing's words: "switching the transliterations flashes the bottom
+ * ui"). A part pictured apart is drawn over the whole picture of the page, and the full player is
+ * in that picture: so for the third of a second a change of the player's words took, the tab bar
+ * and the mini player behind it stood over the player's own controls. Under a layer they are
+ * covered and nothing of theirs moves, so for the length of the move they are pictured with the
+ * page, under the layer, as they are seen.
+ */
+function quietBarsUnderLayer(): void {
+  if (typeof document.querySelector !== "function" || !document.querySelector(OVER_THE_PAGE)) return;
+  for (const el of document.querySelectorAll<HTMLElement>(PAGE_BARS)) {
+    quieted.push({ el, was: el.style.getPropertyValue("view-transition-name") });
+    el.style.setProperty("view-transition-name", "none");
+  }
+}
+
+function restoreBars(): void {
+  for (const { el, was } of quieted) {
+    if (was) el.style.setProperty("view-transition-name", was);
+    else el.style.removeProperty("view-transition-name");
+  }
+  quieted = [];
+}
+
 function undress(): void {
   for (const el of worn) el.style.viewTransitionName = "";
   worn = [];
+  restoreBars();
   document.documentElement.removeAttribute(IN_PAGE_ATTR);
   moving = false;
 }
@@ -249,6 +287,7 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
   moving = true;
   document.documentElement.setAttribute(IN_PAGE_ATTR, "");
   wear(parts);
+  quietBarsUnderLayer();
   let transition: Transition;
   try {
     transition = (document as MovingDocument).startViewTransition!(update);
