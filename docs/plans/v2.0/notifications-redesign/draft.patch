@@ -1,0 +1,375 @@
+diff --git a/app/(app)/account/(signed)/notifications/page.tsx b/app/(app)/account/(signed)/notifications/page.tsx
+index 6c5e8f69..7cfecaf8 100644
+--- a/app/(app)/account/(signed)/notifications/page.tsx
++++ b/app/(app)/account/(signed)/notifications/page.tsx
+@@ -22,9 +22,9 @@ export const metadata = { title: "Notifications" };
+  */
+ export default function NotificationsPage() {
+   return (
+-    <div className="flex flex-col gap-8">
++    <div>
+       <PushOptIn />
+-      <CommunityPushSwitch />
++      <CommunityPushSwitch className="mt-7 block" />
+       <EmailPreferences />
+     </div>
+   );
+diff --git a/components/profile/CommunityPushSwitch.tsx b/components/profile/CommunityPushSwitch.tsx
+index 457388bc..5df0d657 100644
+--- a/components/profile/CommunityPushSwitch.tsx
++++ b/components/profile/CommunityPushSwitch.tsx
+@@ -17,6 +17,8 @@
+ import { useEffect, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Row, Section, Switch as LitSwitch } from "@/components/settings/LitPanel";
++import { Bell } from "@/components/ui/icons/Bell";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { cn } from "@/lib/cn";
+ import { communityEnabled } from "@/lib/community/flags";
+@@ -106,6 +108,14 @@ export function CommunityPushSwitch({
+       </button>
+     );
+ 
++  // Settings' card: the lit panel's own switch, or its room while the answer comes.
++  const card =
++    waiting && kept === undefined ? (
++      <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
++    ) : (
++      <LitSwitch on={on} onChange={() => void flip()} label={t("profile.pushToggle")} disabled={busy || waiting} />
++    );
++
+   if (variant === "row") {
+     return (
+       <div className={cn("flex items-center justify-between gap-4", className)}>
+@@ -119,14 +129,10 @@ export function CommunityPushSwitch({
+   }
+ 
+   return (
+-    <section className={cn("rounded-md border border-paper/12 bg-paper/[0.03] p-5", className)} aria-busy={waiting || undefined}>
+-      <div className="flex items-center justify-between gap-4">
+-        <div className="min-w-0">
+-          <p className="font-sans text-caption font-semibold text-paper/55 mb-2">{t("profile.pushToggle")}</p>
+-          <p className="font-serif text-body text-paper/85 leading-[1.6]">{t("profile.pushToggleHint")}</p>
+-        </div>
+-        {toggle}
+-      </div>
+-    </section>
++    <div className={className} aria-busy={waiting || undefined}>
++      <Section id="community">
++        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />
++      </Section>
++    </div>
+   );
+ }
+diff --git a/components/profile/EmailPreferences.tsx b/components/profile/EmailPreferences.tsx
+index e263eb89..142482eb 100644
+--- a/components/profile/EmailPreferences.tsx
++++ b/components/profile/EmailPreferences.tsx
+@@ -7,6 +7,12 @@
+ import { useEffect, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Row, Section, Switch } from "@/components/settings/LitPanel";
++import { Bells } from "@/components/ui/icons/Bells";
++import { Book } from "@/components/ui/icons/Book";
++import { Cart } from "@/components/ui/icons/Cart";
++import { ChatBubble } from "@/components/ui/icons/ChatBubble";
++import { Church } from "@/components/ui/icons/Church";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { apiFetch } from "@/lib/api/client";
+ import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
+@@ -24,6 +30,15 @@ type Prefs = { shopOffers: boolean; productUpdates: boolean; communityDigest?: b
+  */
+ const EVERY_LIST: Prefs = { productUpdates: false, monthlyNote: false, shopOffers: false, communityDigest: false, releaseNews: false };
+ 
++/** Each list's glyph: what it is (Sunday's note, the library's month, the shop, Community's week, a new version). */
++const GLYPH: Record<keyof Prefs, React.ReactNode> = {
++  productUpdates: <Church size={18} />,
++  monthlyNote: <Book size={18} />,
++  shopOffers: <Cart size={18} />,
++  communityDigest: <ChatBubble size={18} />,
++  releaseNews: <Bells size={18} />,
++};
++
+ type State =
+   | { kind: "loading" }
+   | { kind: "signed-out" }
+@@ -102,58 +117,29 @@ export function EmailPreferences() {
+   ];
+ 
+   return (
+-    <section id="email" className="rounded-md border border-paper/12 bg-paper/[0.03] p-5">
+-      <p className="mb-2 font-sans text-caption font-semibold text-paper/55">
+-        {t("email.prefs.title")}
+-      </p>
+-      <p className="mb-4 font-serif text-body leading-[1.6] text-paper/85">{t("email.prefs.hint")}</p>
+-
+-      {state.kind === "signed-out" && <p className="font-sans text-detail text-paper/55">{t("email.prefs.signIn")}</p>}
+-      {state.kind === "unavailable" && (
+-        <p className="font-sans text-detail text-paper/55">{t("email.prefs.unavailable")}</p>
+-      )}
+-
+-      {shown && (
+-        <ul className="divide-y divide-paper/8" aria-busy={waiting || undefined}>
+-          {rows.map((row) => {
+-            const on = shown[row.key] === true;
+-            return (
+-              <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+-                <div className="min-w-0">
+-                  <p className="font-sans text-ui text-paper">{row.label}</p>
+-                  <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{row.hint}</p>
+-                </div>
+-                {guessed ? (
++    <Section id="email" title={t("email.prefs.title")} hint={t("email.prefs.hintLists")}>
++      {state.kind === "signed-out" || state.kind === "unavailable" ? (
++        <Row label={t("email.prefs.title")} description={t(state.kind === "signed-out" ? "email.prefs.signIn" : "email.prefs.unavailable")} />
++      ) : null}
++      {shown
++        ? rows.map((row) => (
++            <Row
++              key={row.key}
++              icon={GLYPH[row.key]}
++              label={row.label}
++              description={row.hint}
++              control={
++                guessed ? (
+                   // Read for the first time here: the switch's own room, until it is known.
+-                  <Skeleton weight="mid" rounded="rounded-full" className="h-6 w-11 shrink-0" />
++                  <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
+                 ) : (
+-                  <button
+-                    type="button"
+-                    role="switch"
+-                    aria-checked={on}
+-                    aria-label={row.label}
+-                    disabled={saving || waiting}
+-                    onClick={() => void toggle(row.key)}
+-                    className={
+-                      "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-60 " +
+-                      (on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10")
+-                    }
+-                  >
+-                    <span
+-                      aria-hidden
+-                      className={
+-                        "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] " +
+-                        (on ? "start-[22px]" : "start-[3px]")
+-                      }
+-                    />
+-                  </button>
+-                )}
+-              </li>
+-            );
+-          })}
+-        </ul>
+-      )}
+-      {error ? <p className="mt-3 font-sans text-detail text-red-300">{error}</p> : null}
+-    </section>
++                  <Switch on={shown[row.key] === true} onChange={() => void toggle(row.key)} label={row.label} disabled={saving || waiting} />
++                )
++              }
++            />
++          ))
++        : null}
++      {error ? <Row label={t("email.prefs.title")} description={<span className="text-crimson-soft">{error}</span>} /> : null}
++    </Section>
+   );
+ }
+diff --git a/components/profile/PushOptIn.tsx b/components/profile/PushOptIn.tsx
+index 083b044e..badcf816 100644
+--- a/components/profile/PushOptIn.tsx
++++ b/components/profile/PushOptIn.tsx
+@@ -22,7 +22,11 @@ import { isTesting } from "@/lib/onboarding/testing";
+ import { TIME_STEP_MINUTES, stepTime, timeChange } from "@/lib/push/times";
+ import { useIsNative } from "@/lib/platform/native";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Row, Section, Switch } from "@/components/settings/LitPanel";
++import { Lampada } from "@/components/ui/icons/Lampada";
++import { Orans } from "@/components/ui/icons/Orans";
+ import { Skeleton } from "@/components/ui/Skeleton";
++import { Sun } from "@/components/ui/icons/Sun";
+ import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/lib/notifications/kept";
+ 
+ /** The button that turns reminders on, and the same tap offered again. */
+@@ -142,93 +146,58 @@ export function PushOptIn() {
+   const view: State = state.kind === "loading" && kept ? kept : state;
+   const waiting = state.kind === "loading";
+ 
++  const on = view.kind === "subscribed";
++  const control =
++    view.kind === "loading" ? (
++      // Read for the first time here: the switch's own room, until it is known.
++      <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
++    ) : view.kind === "subscribed" || view.kind === "not-subscribed" ? (
++      <Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())} label={t("prayers.push.label")} disabled={busy || waiting} />
++    ) : null;
++  // What the phone says when reminders cannot be turned on here, in the row's own line.
++  const note =
++    view.kind === "unsupported"
++      ? native
++        ? t("onboard.reminders.unsupported")
++        : t("ui.yourBrowserDoesNotSupport")
++      : view.kind === "denied"
++        ? native
++          ? t("onboard.reminders.blockedPhone")
++          : t("ui.notificationsAreBlockedAtThe")
++        : null;
++  const time = (which: keyof ReminderTimes) =>
++    view.kind === "subscribed" ? (
++      <input
++        type="time"
++        step={TIME_STEP_MINUTES * 60}
++        defaultValue={stepTime(view.times[which]) ?? view.times[which]}
++        disabled={waiting}
++        onBlur={(e) => saveTime(which, e.currentTarget)}
++        aria-label={t(`prayers.push.${which}`)}
++        className="set-time min-h-11 rounded-full bg-night-deep px-4 font-sans text-ui tabular-nums text-paper [color-scheme:dark] focus:outline-none"
++      />
++    ) : null;
++
+   return (
+-    <section className="rounded-md border border-paper/12 bg-paper/[0.03] p-5" aria-busy={waiting || undefined}>
+-      <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
+-        {t("prayers.push.label")}
+-      </p>
+-      <p className="font-serif text-body text-paper/85 leading-[1.6] mb-4">
+-        {t("ui.oneNudgeInTheMorning")}
+-      </p>
+-      {view.kind === "loading" && (
+-        // Read for the first time here: the room of the button that most often comes, until it is known.
+-        <Skeleton weight="mid" rounded="rounded-pill" className="h-11 w-52" />
+-      )}
+-      {view.kind === "unsupported" && (
+-        <p className="font-sans text-detail text-paper/55">
+-          {native ? t("onboard.reminders.unsupported") : t("ui.yourBrowserDoesNotSupport")}
+-        </p>
+-      )}
+-      {view.kind === "denied" && (
+-        <>
+-          <p className="font-sans text-detail text-paper/55">
+-            {native ? t("onboard.reminders.blockedPhone") : t("ui.notificationsAreBlockedAtThe")}
+-          </p>
+-          {/* Never a dead end: back from the settings, the same tap again
+-              (build 90, note 2). */}
+-          <button type="button" onClick={subscribe} disabled={busy || waiting} className={`mt-3 ${TURN_ON}`}>
+-            {busy ? t("prayers.push.turningOn") : t("error.tryAgain")}
+-          </button>
+-        </>
+-      )}
+-      {view.kind === "not-subscribed" && (
+-        <>
+-          <button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>
+-            {busy ? t("prayers.push.turningOn") : failed ? t("error.tryAgain") : t("prayers.push.turnOn")}
+-          </button>
+-          {failed ? (
+-            <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+-              {t("prayers.push.failed")}
+-            </p>
+-          ) : null}
+-          {/* For a tester alone: which wait it was, in plain words. */}
+-          {failed?.why && isTesting() ? (
+-            <p data-testers-line className="mt-2 font-sans text-caption text-paper/65">
+-              {t(`testers.reminders.${failed.why}`)}
+-            </p>
+-          ) : null}
+-        </>
+-      )}
+-      {view.kind === "subscribed" && (
+-        <div className="space-y-3">
+-          <div className="flex gap-4 flex-wrap items-end">
+-            <label className="flex flex-col gap-1">
+-              <span className="font-sans text-caption text-paper/55">
+-                {t("prayers.push.morning")}
+-              </span>
+-              <input
+-                type="time"
+-                step={TIME_STEP_MINUTES * 60}
+-                defaultValue={stepTime(view.times.morning) ?? view.times.morning}
+-                disabled={waiting}
+-                onBlur={(e) => saveTime("morning", e.currentTarget)}
+-                className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
+-              />
+-            </label>
+-            <label className="flex flex-col gap-1">
+-              <span className="font-sans text-caption text-paper/55">
+-                {t("prayers.push.evening")}
+-              </span>
+-              <input
+-                type="time"
+-                step={TIME_STEP_MINUTES * 60}
+-                defaultValue={stepTime(view.times.evening) ?? view.times.evening}
+-                disabled={waiting}
+-                onBlur={(e) => saveTime("evening", e.currentTarget)}
+-                className="rounded-md border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper [color-scheme:dark] focus:outline-none focus:border-paper/45 transition-colors"
+-              />
+-            </label>
+-          </div>
+-          <button
+-            type="button"
+-            onClick={unsubscribe}
+-            disabled={busy || waiting}
+-            className="font-sans text-caption text-paper/55 hover:text-paper transition-colors disabled:opacity-40"
+-          >
+-            {t("prayers.push.turnOff")}
+-          </button>
+-        </div>
+-      )}
+-    </section>
++    <div aria-busy={waiting || undefined}>
++      <Section id="reminders">
++        <Row
++          icon={<Orans size={18} />}
++          label={t("prayers.push.label")}
++          description={note ?? t("ui.oneNudgeInTheMorning")}
++          control={control}
++          sub={failed ? `${t("prayers.push.failed")}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : undefined}
++        />
++        {view.kind === "subscribed" ? (
++          <>
++            <Row icon={<Sun size={18} />} label={t("prayers.push.morning")} control={time("morning")} />
++            <Row icon={<Lampada size={18} />} label={t("prayers.push.evening")} control={time("evening")} />
++          </>
++        ) : null}
++        {view.kind === "denied" ? (
++          <Row label={t("error.tryAgain")} control={<button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>{t("error.tryAgain")}</button>} />
++        ) : null}
++      </Section>
++    </div>
+   );
+ }
+diff --git a/components/settings/LitPanel.tsx b/components/settings/LitPanel.tsx
+index 1e77196e..6a6e4262 100644
+--- a/components/settings/LitPanel.tsx
++++ b/components/settings/LitPanel.tsx
+@@ -223,15 +223,16 @@ export function Track<T extends string>({
+ }
+ 
+ /** On and off. Named by the row it sits in. */
+-export function Switch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
++export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean }) {
+   return (
+     <button
+       type="button"
+       role="switch"
+       aria-checked={on}
+       aria-label={label}
++      disabled={disabled}
+       onClick={() => onChange(!on)}
+-      className="set-switch hit-44"
++      className="set-switch hit-44 disabled:opacity-60"
+     >
+       <span aria-hidden className="set-switch-knob" />
+     </button>
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 002286a4..88b16921 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2707,6 +2707,7 @@
+   "settings.notificationsHint": "Prayer reminders and email.",
+   "email.prefs.title": "Email",
+   "email.prefs.hint": "Two optional lists. Both stay off until you turn them on, and every one of those emails has a one-click unsubscribe. Email about your orders, your membership and your support messages is not affected.",
++  "email.prefs.hintLists": "Choose the emails you want. Each has a one-click unsubscribe. Email about your orders, your membership and your support messages is not affected.",
+   "email.prefs.productUpdates": "The Sunday note",
+   "email.prefs.productUpdatesHint": "A short note each Sunday on the week’s feasts and saints.",
+   "email.prefs.monthlyNote": "The monthly note",
