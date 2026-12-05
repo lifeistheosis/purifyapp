@@ -10,7 +10,7 @@ import { loadTopicBody } from "./load";
 import { fatherGroups } from "./page";
 import { splitParts } from "./parts";
 import { firstSentence, readIdOf, type PathRead, type PathStep } from "./path";
-import { THEOLOGY_SUBJECTS } from "./subjects";
+import { subjectsFilled } from "./subjectsFilled";
 import { getTopicMeta } from "./topics";
 
 /**
@@ -28,7 +28,7 @@ import { getTopicMeta } from "./topics";
 export async function pathSteps(native: boolean): Promise<PathStep[]> {
   const topics = await loadAllTopics();
   return Promise.all(
-    THEOLOGY_SUBJECTS.map(async (s, i): Promise<PathStep> => {
+    subjectsFilled().map(async (s, i): Promise<PathStep> => {
       const reads: PathRead[] = [];
       let short: string | undefined;
 

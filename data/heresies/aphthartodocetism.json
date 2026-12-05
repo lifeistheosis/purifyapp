@@ -1,0 +1,49 @@
+{
+  "slug": "aphthartodocetism",
+  "name": "Aphthartodocetism",
+  "alsoCalled": [
+    "The Gaianites",
+    "The Julianists"
+  ],
+  "era": "6th century",
+  "heresiarch": "Julian and Gaianus",
+  "shortBio": "That the Lord's body was incorruptible and could not suffer before the Resurrection: the Gaianites, named in the Sixth Council's documents.",
+  "definition": "Julian and Gaianus, whose followers were called Gaianites, taught in the sixth century that the body of the Lord was incorruptible from the moment of the union, not subject by its nature to hunger, thirst, weariness, wounds or death, so that he suffered only because he willed each suffering in turn. St John of Damascus names them and answers that if his body was incorruptible in that sense it was only apparently of the same essence as ours.",
+  "response": "The Church confesses that the Word took a body truly like ours, which hungered, thirsted, was weary, was pierced with nails and died, all of which he accepted freely for our salvation. His body did not see corruption in the grave, and after the Resurrection it is incorruptible in every sense, the firstfruits of our own incorruption. St John of Damascus sets out the two meanings of corruption and calls the teaching of Julian and Gaianus impious. The letter of Pope Agatho, received by the Sixth Ecumenical Council, names the Gaianites among the heretics.",
+  "condemnedBy": [
+    "third-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "severianism",
+    "apollinarianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 71,
+      "paragraphIndex": 1,
+      "stance": "refutes",
+      "gloss": "Book III, Chapter XXVIII: to call his body incorruptible before the Resurrection, with Julian and Gaianus, is impious."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1020,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-letter-of-agatho",
+      "section": 1,
+      "label": "The Letter of Pope Agatho",
+      "words": "a thing which the Arians and the Apollinarists, the Eutychians, the Timotheans, the Acephali, the Theodosians and the Gaianitæ taught"
+    }
+  ],
+  "subject": "christ",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

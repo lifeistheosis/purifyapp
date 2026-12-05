@@ -322,10 +322,8 @@ describe("a copy of a place says what the section's title says", () => {
       const title = TITLE.get(sectionN) ?? "";
       if (!title.endsWith(`on John ${m[1]}`)) wrong.push(`${where}: "${gloss.slice(0, 40)}", section ${sectionN} is "${title}"`);
     };
-    const conciliar = fs.readFileSync(path.join(ROOT, "lib/heresies/conciliar.ts"), "utf8");
-    const entry = /saintSlug: "cyril-of-alexandria",\s*workSlug: "commentary-on-john",\s*sectionN: (\d+),[^}]*?gloss: "([^"]*)"/g;
-    for (const m of conciliar.matchAll(entry)) check("lib/heresies/conciliar.ts", Number(m[1]), m[2]);
-    for (const f of files("data/topics")) {
+    // The heresies stand in data/heresies from 2.0 (lib/heresies/load.ts).
+    for (const f of [...files("data/heresies"), ...files("data/topics")]) {
       for (const o of objects(read<unknown>(f))) {
         if (o.saintSlug === "cyril-of-alexandria" && o.workSlug === "commentary-on-john" && typeof o.gloss === "string") check(f, Number(o.sectionN), o.gloss);
       }

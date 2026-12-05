@@ -8,6 +8,7 @@ import { liveChants } from "@/lib/chants/registry.server";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { isTestWeb } from "@/lib/testWeb";
+import { studyPaths } from "@/lib/theology/studyPaths";
 
 // Static for the Android export (output:export); unchanged on the website.
 export const dynamic = "force-static";
@@ -122,6 +123,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     });
   }
+  // Theology's four ways and every entry of each (2.0), read from their folders.
+  for (const p of studyPaths()) {
+    entries.push({ url: `${SITE}${p}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+  }
+
   // The line of Constantinople's bishops back to Christ (2026-12-02).
   entries.push({ url: `${SITE}/history/apostolic-succession`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
 

@@ -1,0 +1,46 @@
+{
+  "slug": "angel-worship",
+  "name": "The worship of angels",
+  "alsoCalled": [
+    "Bringing men to God by angels"
+  ],
+  "era": "1st century",
+  "heresiarch": "Teachers at Colossae, and their heirs in Phrygia",
+  "shortBio": "That we draw near to God through angels, not through Christ: Canon XXXV of Laodicea.",
+  "definition": "St Paul warned the Colossians against those who would rob them of their prize by a voluntary humility and the worshipping of angels, not holding fast the Head. St John Chrysostom, explaining the passage, says there were some who held that we must be brought near to God by angels and not by Christ, as though access through Christ were too great a thing for us. The error lasted in Phrygia, where the Council of Laodicea in the fourth century found Christians leaving the Church to gather assemblies of their own and call upon angels apart from her.",
+  "response": "The Church confesses one Mediator between God and men, the man Christ Jesus, through whose Blood we have access to the Father. She honours the holy angels as fellow servants and ministers of God, keeps their feasts and asks their prayers within her worship, and gives worship to God alone. What the Council of Laodicea forbade was not the honour of the angels but the forsaking of Christ and of his Church for another way to God, which it calls a covert idolatry.",
+  "condemnedBy": [
+    "laodicea"
+  ],
+  "relatedHeresies": [
+    "iconoclasm"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "homilies-on-colossians",
+      "sectionN": 7,
+      "paragraphIndex": 1,
+      "stance": "refutes",
+      "gloss": "Homily 7 on Colossians 2:18: some said we must be brought near by angels, not by Christ."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "laodicea",
+      "document": "the-sixty-canons",
+      "section": 36,
+      "label": "Canon XXXV of Laodicea",
+      "words": "Christians must not forsake the Church of God, and go away and invoke angels and gather assemblies, which things are forbidden. If, therefore, any one shall be found engaged in this covert idolatry, let him be anathema; for he has forsaken our Lord Jesus Christ, the Son of God, and has gone over to idolatry."
+    }
+  ],
+  "subject": "church",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

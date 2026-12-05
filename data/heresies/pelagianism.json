@@ -1,0 +1,37 @@
+{
+  "slug": "pelagianism",
+  "name": "Pelagianism",
+  "alsoCalled": [
+    "The teaching of Celestius"
+  ],
+  "era": "5th century",
+  "heresiarch": "Pelagius, and his disciple Celestius",
+  "shortBio": "Salvation by human will without the grace of God: Canons I and IV of Ephesus.",
+  "definition": "Pelagius, a monk in Rome, and his disciple Celestius taught that a man can keep the commandments of God and live without sin by the strength of his own free will, so that grace is a help and an example from outside rather than the power of God working within. On this account a man may be saved by his own effort.",
+  "response": "The Church confesses that without Christ we can do nothing, and that salvation is the work of God's grace, to which our freedom answers and with which it works. The Third Ecumenical Council at Ephesus deposed any bishop or cleric who held the doctrines of Celestius, setting them beside those of Nestorius.",
+  "condemnedBy": [
+    "ephesus"
+  ],
+  "relatedTopic": "theosis",
+  "relatedHeresies": [
+    "nestorianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 170,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "ephesus",
+      "document": "the-eight-canons",
+      "section": 2,
+      "label": "Canon I of Ephesus",
+      "words": "or, if he has adopted, or shall hereafter adopt, the doctrines of Celestius, he has no power in any way to do anything in opposition to the bishops of the province, since he is already cast forth from all ecclesiastical communion"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

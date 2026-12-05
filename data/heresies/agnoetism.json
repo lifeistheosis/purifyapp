@@ -1,0 +1,49 @@
+{
+  "slug": "agnoetism",
+  "name": "Agnoetism",
+  "alsoCalled": [
+    "The Agnoetae",
+    "The Themistians"
+  ],
+  "era": "6th century",
+  "heresiarch": "Themistius, deacon of Alexandria",
+  "shortBio": "That Christ in his humanity did not know the day and the hour: named with Themistius by the Sixth Council.",
+  "definition": "Themistius, a deacon of Alexandria in the sixth century, taught that the human knowledge of Christ was limited as ours is, so that he did not know some things, reading so the Lord's words that of the day and the hour no one knows, not even the Son, and his question at the grave of Lazarus. His followers were called Agnoetae, those who say he did not know. St Gregory the Dialogist, writing to Eulogius of Alexandria, who had written against them, calls them the Agnoite heretics.",
+  "response": "The Church confesses that the Word himself became man, and that his human soul, united to the Word in one hypostasis, was enriched with the knowledge of all things, as St John of Damascus teaches. Christ is one, all knowing, and in him are hid all the treasures of wisdom and knowledge. St Gregory taught Eulogius that the Son, being God made man, knew the day and the hour in his humanity, though not from his humanity. The Sixth Ecumenical Council named Themistius with Apollinaris and Severus among the impious.",
+  "condemnedBy": [
+    "third-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "severianism",
+    "nestorianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 64,
+      "paragraphIndex": 0,
+      "stance": "refutes",
+      "gloss": "Book III, Chapter XXI: the Lord's soul, one with the Word, was enriched with the knowledge of the future."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1010,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-definition-of-faith",
+      "section": 2,
+      "label": "The Definition of Faith of Constantinople III",
+      "words": "an heresy similar to the mad and wicked doctrine of the impious Apollinaris, Severus, and Themistius"
+    }
+  ],
+  "subject": "christ",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

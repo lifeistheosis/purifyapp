@@ -1,0 +1,47 @@
+{
+  "slug": "marcellianism",
+  "name": "Marcellianism",
+  "alsoCalled": [
+    "The Marcellians"
+  ],
+  "era": "4th century",
+  "heresiarch": "Marcellus, bishop of Ancyra",
+  "shortBio": "In fighting Arius, a Word with no Person of his own: named in Canon I of Constantinople.",
+  "definition": "Marcellus of Ancyra stood against the Arians at Nicaea, but in guarding the oneness of God he taught that the Word is in God as his reason, put forth for creation and for the Incarnation, and not an eternal Person beside the Father. On this account the Son's distinct reign belongs to the work of salvation and will at the end be taken back into God.",
+  "response": "The Church confesses the Son a Person from all eternity, begotten of the Father before the ages, and of his kingdom there shall be no end, as the Creed of 381 says. St John Chrysostom, expounding Hebrews, warned against the disease of Marcellus and Photinus beside that of Sabellius, for each in its way confuses the Persons the Apostle distinguishes.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedTopic": "the-holy-trinity",
+  "relatedHeresies": [
+    "sabellianism",
+    "photinianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "homilies-on-hebrews",
+      "sectionN": 2,
+      "paragraphIndex": 3,
+      "stance": "refutes",
+      "gloss": "On Hebrews 1:3: the brightness of his glory, against the disease of Marcellus and Photinus."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 120,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 2,
+      "label": "Canon I of Constantinople",
+      "words": "and that of the Sabellians, and that of the Marcellians, and that of the Photinians"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

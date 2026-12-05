@@ -1,0 +1,47 @@
+{
+  "slug": "double-predestination",
+  "name": "Predestination to condemnation",
+  "alsoCalled": [
+    "Unconditional reprobation",
+    "Double predestination"
+  ],
+  "era": "16th century",
+  "heresiarch": "John Calvin, at Geneva, and those who followed him",
+  "shortBio": "That God condemns some without regard to their works: Decree III of the Synod of Jerusalem.",
+  "definition": "John Calvin taught in his Institutes of the Christian Religion (Book III, Chapter 21, in Beveridge's English of 1845) that predestination is the eternal decree of God by which some are preordained to eternal life and others to eternal damnation, and that this election and rejection rest on his will alone and not on any foreseen faith or works. The Synod of Jerusalem in 1672 answered the teaching as it had been set out in a confession published under the name of a Patriarch of Constantinople, and as it was held by the followers of Calvin.",
+  "response": "The Church confesses that God wills all men to be saved and to come to the knowledge of the truth, and that he is in no way the author of evil or of anyone's condemnation. He foreknows all things but does not compel them: his grace goes before every man, and those who freely obey it and work with it are saved, while those who refuse it are condemned by their own choice. The Synod of Jerusalem held that God predestined with regard to the use each would make of his free will, and placed under anathema those who make the divine will alone the cause of condemnation. St John of Damascus teaches the same: God foreknows all things but does not predetermine all.",
+  "condemnedBy": [
+    "jerusalem-1672"
+  ],
+  "relatedHeresies": [
+    "pelagianism",
+    "manichaeism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 44,
+      "stance": "refutes",
+      "gloss": "Book II, Chapter XXX: God foreknows all things, but does not predetermine all."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "jerusalem-1672",
+      "document": "the-confession-of-dositheus",
+      "section": 4,
+      "label": "Decree III of the Synod of Jerusalem",
+      "words": "and we do subject to an eternal anathema those who say and think such things, and esteem them to be worse than any infidels."
+    }
+  ],
+  "subject": "salvation",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

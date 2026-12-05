@@ -1,0 +1,40 @@
+{
+  "slug": "artemonism",
+  "name": "Artemonism",
+  "alsoCalled": [
+    "The heresy of Artemas",
+    "The Artemonites"
+  ],
+  "era": "3rd century",
+  "heresiarch": "Artemon (Artemas), at Rome, after Theodotus the cobbler",
+  "shortBio": "That the Saviour was a mere man: the heresy the Synod of Antioch traced to Artemas.",
+  "definition": "Artemon, whom the bishops at Antioch call Artemas, taught at Rome early in the third century that the Saviour was a mere man, following Theodotus the cobbler, whom Bishop Victor of Rome had cast out of communion for that teaching. Eusebius, in his Church History (Book V, Chapter 28), keeps the words of an early writer against them: they claimed that the Apostles and all the early teachers had taught as they did, and that the truth was kept until the time of Bishop Victor and corrupted under his successor Zephyrinus; and they altered the Scriptures to fit their opinion.",
+  "response": "The Church confesses that Jesus Christ is the eternal Son and Word of God, who was with the Father before the ages and became man, not a man raised to divine honour. The writer Eusebius quotes answered the claim of antiquity from the works of Irenaeus, Melito and others that teach Christ God and man, and from the psalms and hymns of the brethren from the beginning that sing of him as God. When the bishops gathered at Antioch condemned Paul of Samosata, they named his teaching the abominable heresy of Artemas.",
+  "condemnedBy": [
+    "antioch-268"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "paulianism",
+    "photinianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "antioch-268",
+      "document": "the-synodal-letter",
+      "section": 1,
+      "label": "The Synodal Letter of Antioch",
+      "words": "but as to one who has betrayed the mystery (of the faith), and who swaggers with the abominable heresy of Artemas,"
+    }
+  ],
+  "subject": "christ",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

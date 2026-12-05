@@ -1,0 +1,54 @@
+{
+  "slug": "photinianism",
+  "name": "Photinianism",
+  "alsoCalled": [
+    "The Photinians"
+  ],
+  "era": "4th century",
+  "heresiarch": "Photinus, bishop of Sirmium",
+  "shortBio": "Christ a man and no more, Son of God only from Mary: named in Canon I of Constantinople.",
+  "definition": "Photinus of Sirmium, a disciple of Marcellus, taught that Jesus Christ was a man and no more, who began to be when he was born of Mary, and was called Son of God for the excellence of his life and the Word dwelling in him. There was for him no Son before the ages, only the Word of God that the man Jesus received.",
+  "response": "The Church confesses that the one born of the Virgin is the eternal Son himself, God who became man without ceasing to be God. St Augustine tells in his Confessions how he once thought of Christ only as a man of excellent wisdom, and how he learned the difference between that error and the Catholic faith.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "marcellianism",
+    "paulianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "augustine-of-hippo",
+      "workSlug": "confessions",
+      "sectionN": 107,
+      "stance": "refutes",
+      "gloss": "Book VII: Christ thought of as a man of excellent wisdom only, and the Word made flesh learned afterwards."
+    },
+    {
+      "saintSlug": "john-chrysostom",
+      "workSlug": "homilies-on-hebrews",
+      "sectionN": 2,
+      "paragraphIndex": 3,
+      "stance": "refutes",
+      "gloss": "On Hebrews 1:3: against the disease of Marcellus and Photinus."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 130,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 2,
+      "label": "Canon I of Constantinople",
+      "words": "and that of the Marcellians, and that of the Photinians, and that of the Apollinarians."
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

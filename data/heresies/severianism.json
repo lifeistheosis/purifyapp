@@ -1,0 +1,63 @@
+{
+  "slug": "severianism",
+  "name": "Severianism",
+  "alsoCalled": [
+    "The teaching of Severus of Antioch"
+  ],
+  "era": "6th century",
+  "heresiarch": "Severus, patriarch of Antioch",
+  "shortBio": "One nature in Christ after the union, and Chalcedon refused: named by the Sixth Council and by Trullo.",
+  "definition": "Severus, who held the see of Antioch early in the sixth century, rejected the Council of Chalcedon and its confession of Christ in two natures. He taught one incarnate nature of God the Word after the union, and with it one will and one operation in Christ, while he refused the confusion of Eutyches. Those who followed him became the chief party among the opponents of Chalcedon in his century, and the councils after it named him among the authors of that division.",
+  "response": "The Church confesses with Chalcedon one and the same Christ in two natures, without confusion, without change, without division, without separation, the difference of the natures in no way taken away by the union. As he has two natures he has two natural wills and two operations, the human freely obeying the divine. The Sixth Ecumenical Council named Severus with Apollinaris and Themistius as those whose teaching the Monothelites renewed, and the Council in Trullo required those received from his party to anathematize him. St John of Damascus sets out the two natures against those who hold one.",
+  "condemnedBy": [
+    "third-constantinople"
+  ],
+  "relatedTopic": "the-incarnation",
+  "relatedHeresies": [
+    "eutychianism",
+    "monothelitism",
+    "agnoetism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "john-of-damascus",
+      "workSlug": "exact-exposition-of-the-orthodox-faith",
+      "sectionN": 46,
+      "stance": "refutes",
+      "gloss": "Book III, Chapter III: Christ's two natures, against those who hold a single nature."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-12-05",
+  "order": 1000,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-definition-of-faith",
+      "section": 2,
+      "label": "The Definition of Faith of Constantinople III",
+      "words": "an heresy similar to the mad and wicked doctrine of the impious Apollinaris, Severus, and Themistius"
+    },
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-canons-of-trullo",
+      "section": 96,
+      "label": "Canon XCV of the Council in Trullo",
+      "words": "and also Nestorius, Eutyches, Dioscorus, Severus, and the other chiefs of such heresies, and those who think with them"
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "href": "/councils/third-constantinople/the-canons-of-trullo"
+    }
+  ],
+  "subject": "christ",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-05"
+  }
+}

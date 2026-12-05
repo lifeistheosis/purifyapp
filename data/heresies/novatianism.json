@@ -1,0 +1,38 @@
+{
+  "slug": "novatianism",
+  "name": "Novatianism",
+  "alsoCalled": [
+    "The Cathari",
+    "The pure"
+  ],
+  "era": "3rd century",
+  "heresiarch": "Novatian, presbyter of Rome",
+  "shortBio": "A church of the pure that refused the lapsed and the twice married: Canon VIII of Nicaea.",
+  "definition": "After the persecution of Decius, Novatian, a presbyter of Rome, refused to receive back those who had lapsed, however they repented, and set himself up as bishop against the bishop of Rome. His followers called themselves the Cathari, the pure, and held themselves apart from a Church they judged too merciful, refusing communion also to those who had married a second time.",
+  "response": "The Church holds that repentance is open to every sinner and that the bishop and his council may restore the fallen after penance measured to the fault. The First Ecumenical Council required the Cathari who returned to promise in writing that they would be in communion with the twice married and with the lapsed who had done penance. A Church of the pure alone is not the Church of Christ, who came to call sinners.",
+  "condemnedBy": [
+    "first-nicaea",
+    "first-constantinople"
+  ],
+  "relatedHeresies": [
+    "montanism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-21",
+  "order": 60,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-nicaea",
+      "document": "the-twenty-canons",
+      "section": 9,
+      "label": "Canon VIII of Nicaea",
+      "words": "in particular that they will communicate with persons who have been twice married, and with those who having lapsed in persecution have had a period [of penance] laid upon them"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

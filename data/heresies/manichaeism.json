@@ -1,0 +1,51 @@
+{
+  "slug": "manichaeism",
+  "name": "Manichaeism",
+  "alsoCalled": [
+    "The Manichaeans",
+    "The religion of Mani"
+  ],
+  "era": "3rd century",
+  "heresiarch": "Mani, in Persia",
+  "shortBio": "Two eternal principles, light and darkness, and a world made of their mixture: Canon XCV of the Council in Trullo.",
+  "definition": "Mani, a Persian of the third century who called himself an apostle of Jesus Christ, taught that two eternal principles stand against each other, a kingdom of light and a kingdom of darkness, and that the visible world and the human body were made from their mingling, the soul a particle of light held captive in matter. Salvation was the freeing of that light. His followers were divided into the elect, who kept a strict rule, and the hearers who served them, and his teaching spread from Persia to Egypt, Rome and North Africa, where the young Augustine followed it for nine years.",
+  "response": "The Church confesses one God, the Father Almighty, who made all things, seen and unseen, and all that he made is good: evil is not a second god or a nature of its own but the turning of a free will away from God. The body is the work of God, which the Son of God took from the Virgin and raised from the dead. St Augustine, who had been one of the hearers for nine years, tells in his Confessions how he came to see that evil has no being of its own. The Council in Trullo, in its ninety-fifth canon, names the Manichaeans among the heretics who must renounce their heresy to be received.",
+  "condemnedBy": [],
+  "relatedHeresies": [
+    "valentinianism",
+    "marcionism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "augustine-of-hippo",
+      "workSlug": "confessions",
+      "sectionN": 107,
+      "stance": "refutes",
+      "gloss": "Book VII: how he came to see that evil is no substance, and that all God made is good."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-10-23",
+  "order": 80,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "third-constantinople",
+      "document": "the-canons-of-trullo",
+      "section": 96,
+      "label": "Canon XCV of the Council in Trullo",
+      "words": "And the Manichæans, and Valentinians and Marcionites and all of similar heresies must give certificates and anathematize each his own heresy"
+    }
+  ],
+  "otherCouncils": [
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "href": "/councils/third-constantinople/the-canons-of-trullo"
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-10-21"
+  }
+}

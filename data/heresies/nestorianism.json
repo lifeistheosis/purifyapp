@@ -1,0 +1,60 @@
+{
+  "slug": "nestorianism",
+  "name": "Nestorianism",
+  "era": "5th century",
+  "heresiarch": "Nestorius, Patriarch of Constantinople",
+  "shortBio": "That Christ is two persons loosely joined, so Mary bore only the man: the error condemned at Ephesus.",
+  "definition": "Nestorianism so divides the divine and human in Christ that it ends in two persons rather than one. Nestorius, made Patriarch of Constantinople in 428, preached that Mary should not be called Theotokos (God-bearer) but only Christotokos (Christ-bearer), since a creature cannot give birth to the divine nature. Behind the title lay the deeper error: that the Word and the man Jesus were joined in a conjunction of honour and grace, not united in one person, so that it was the man, and not God the Word made flesh, who was born, suffered, and died.",
+  "response": "The Third Ecumenical Council at Ephesus in 431, led by St. Cyril of Alexandria, deposed Nestorius and confessed that the one born of the Virgin is one and the same Son, the eternal Word made flesh without confusion and without division. Because the child she bore is God in person, Mary is truly Theotokos, a title that guards not her dignity first but her Son's identity. To divide Christ into two is to lose the one Saviour who is God and man at once.",
+  "condemnedBy": [
+    "ephesus"
+  ],
+  "relatedTopic": "the-theotokos",
+  "relatedHeresies": [
+    "eutychianism"
+  ],
+  "refutedBy": [
+    {
+      "saintSlug": "cyril-of-alexandria",
+      "workSlug": "three-epistles-to-nestorius",
+      "sectionN": 1,
+      "stance": "refutes",
+      "gloss": "The Second Letter to Nestorius: the one Christ may not be divided into two sons."
+    },
+    {
+      "saintSlug": "cyril-of-alexandria",
+      "workSlug": "three-epistles-to-nestorius",
+      "sectionN": 5,
+      "stance": "refutes",
+      "gloss": "The Twelfth Anathema, against any who refuse to confess that the Word suffered in the flesh."
+    },
+    {
+      "saintSlug": "cyril-of-alexandria",
+      "workSlug": "five-tomes-against-nestorius",
+      "sectionN": 2,
+      "stance": "refutes",
+      "gloss": "Book I: against the division of Christ into two sons, the root error of Nestorianism."
+    }
+  ],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 150,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "ephesus",
+      "document": "the-sentence-against-nestorius",
+      "section": 1,
+      "label": "The Sentence of Ephesus against Nestorius",
+      "words": "that our Lord Jesus Christ, whom he has blasphemed, decrees by the holy Synod that Nestorius be excluded from the episcopal dignity, and from all priestly communion."
+    },
+    {
+      "kind": "council",
+      "council": "ephesus",
+      "document": "the-eight-canons",
+      "section": 5,
+      "label": "Canon IV of Ephesus",
+      "words": "If any of the clergy should fall away, and publicly or privately presume to maintain the doctrines of Nestorius or Celestius, it is declared just by the holy Synod that these also should be deposed."
+    }
+  ]
+}

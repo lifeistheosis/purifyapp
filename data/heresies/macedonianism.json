@@ -1,0 +1,45 @@
+{
+  "slug": "macedonianism",
+  "name": "Macedonianism",
+  "alsoCalled": [
+    "Pneumatomachianism",
+    "The Spirit-fighters"
+  ],
+  "era": "4th century",
+  "heresiarch": "Named after Macedonius, deposed bishop of Constantinople",
+  "shortBio": "That the Holy Spirit is a creature, not God: the error answered by the Second Ecumenical Council.",
+  "definition": "Macedonianism extends the logic of Arianism from the Son to the Holy Spirit. Its adherents, called Pneumatomachi (the \"Spirit-fighters\") and named after Macedonius, a deposed bishop of Constantinople, allowed that the Son might be divine but held that the Holy Spirit is a creature: the highest of the ministering powers, but not God, not to be worshipped and glorified with the Father and the Son.",
+  "response": "The Second Ecumenical Council at Constantinople in 381 completed the Creed's confession of the Spirit as \"the Lord and Giver-of-Life, who proceedeth from the Father, who with the Father and the Son together is worshipped and glorified.\" The Cappadocian Fathers had already shown that a Spirit who sanctifies and deifies cannot himself be a creature; the Spirit who makes us partakers of God must be God. The doctrine of the Holy Trinity is whole only when all three Persons are confessed as one in essence.",
+  "condemnedBy": [
+    "first-constantinople"
+  ],
+  "relatedTopic": "the-holy-trinity",
+  "relatedHeresies": [
+    "arianism"
+  ],
+  "refutedBy": [],
+  "curatedBy": "Editorial",
+  "curatedOn": "2026-06-03",
+  "order": 100,
+  "condemnations": [
+    {
+      "kind": "council",
+      "council": "first-constantinople",
+      "document": "the-seven-canons",
+      "section": 2,
+      "label": "Canon I of Constantinople",
+      "words": "And every heresy shall be anathematized, particularly that of the Eunomians or [Anomoeans, the Arians or] Eudoxians, and that of the Semi-Arians or Pneumatomachi"
+    }
+  ],
+  "quotes": [
+    {
+      "words": "the Lord and Giver-of-Life, who proceedeth from the Father, who with the Father and the Son together is worshipped and glorified.",
+      "cite": {
+        "kind": "council",
+        "council": "first-constantinople",
+        "document": "the-niceno-constantinopolitan-creed",
+        "section": 2
+      }
+    }
+  ]
+}

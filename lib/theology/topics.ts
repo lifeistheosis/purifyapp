@@ -35,6 +35,8 @@ export type TheologyTopicMeta = {
   planned?: boolean;
   /** Approximate read time in minutes for the long-form study. */
   estimatedMinutes?: number;
+  /** The subject on Theology's map, for a study the 1.8 map does not list (lib/theology/subjectsFilled.ts). */
+  subject?: string;
 };
 
 export const THEOLOGY_TOPICS: TheologyTopicMeta[] = [
