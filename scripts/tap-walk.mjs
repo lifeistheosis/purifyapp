@@ -265,6 +265,7 @@ const EXPECT = {
   "/sr-only/": { verdict: "pass", why: /^went to \/other\// },
   "/read-more/": { verdict: "pass" },
   "/here/": { verdict: "pass", why: /^names the page it stands on/ },
+  "/step/": { verdict: "pass", why: /^names the page it stands on/ },
   "/chosen/": { verdict: "pass", why: /a choice already made/ },
   "/toggle-dead/": { verdict: "fail", why: /^nothing:/ },
   "/no-snap/": { verdict: "pass" },
@@ -584,6 +585,14 @@ if (at === "/sticky/") {
 } else if (at === "/here/") {
   const tab = document.createElement("a"); tab.href = "/here/"; tab.textContent = "You";
   m.append(block(300), tab, block(1200));
+} else if (at === "/step/") {
+  // As a study's parts (components/theology/StudyReader.tsx): the part in hand, marked as the
+  // current step, tapped again has nothing to do; the next part turns the page.
+  const parts = document.createElement("nav");
+  const here = document.createElement("button"); here.type = "button"; here.textContent = "Part 1 of 2"; here.setAttribute("aria-current", "step");
+  const next = button("Part 2 of 2", (x) => { here.removeAttribute("aria-current"); x.setAttribute("aria-current", "step"); });
+  parts.append(here, next);
+  m.append(block(300), parts, block(1200));
 } else if (at === "/redrawn/") {
   let b = button("Open", (x) => (x.textContent = "Opened"));
   m.append(block(1500), b, block(1500));
@@ -1172,7 +1181,9 @@ async function walkScreen(ctx, at, kept) {
           .evaluate((i) => {
             const el = document.querySelector(`[data-tapwalk="${i}"]`);
             if (!el) return false;
-            if (/^(page|true|location)$/.test(el.getAttribute("aria-current") || "")) return true;
+            // "step" is the part in hand in a row of a reading's parts (a study's segments,
+            // components/theology/StudyReader.tsx): Gate 2.0-2 failed it as a tap that changed nothing.
+            if (/^(page|true|location|step)$/.test(el.getAttribute("aria-current") || "")) return true;
             // A choice already made, tapped again: a tab or radio that is chosen, or a chosen chip
             // in a row of chips where only one is chosen (Chants' "All": Fable Themes,
             // 2026-11-11). A lone toggle that is on is not one: tapped, it must go off.

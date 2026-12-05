@@ -37,8 +37,16 @@ The 54 failures were in six sections. One is a real fault, now mended. One is hi
 - Chunk 2: 17 screens, 437 controls tapped, 0 failed; 41 sheets, menus and dialogs, 0 failed.
 - Chunk 3: 17 screens, 330 controls tapped, 0 failed; 7 sheets, menus and dialogs, 0 failed.
 - Chunk 4: 17 screens, 354 controls tapped, 0 failed; 56 sheets, menus and dialogs, 0 failed. Prayers is in this chunk, on the code before its mend.
+- Chunk 5: 17 screens, 540 controls tapped, 0 failed; 11 sheets, menus and dialogs, 0 failed.
+- Chunk 6: 17 screens, 656 controls tapped, 0 failed; 18 sheets, menus and dialogs, 0 failed.
+- Chunk 7: 17 screens, 226 controls tapped, 0 failed; 8 sheets, menus and dialogs, 0 failed.
+- Chunk 8: 13 screens, 306 controls tapped, 1 failed; 13 sheets, menus and dialogs, 0 failed. The one: on /theology/baptism-and-chrismation/read/, "Part 1 of 2" in the bar of parts, tapped while Part 1 is read, "changed nothing". It is the walk's gap, not a fault of the app. The segment of the part in hand is marked `aria-current="step"` and does nothing when tapped, by design, as the tab bar's own tab does nothing when the reader is on its page (`components/theology/StudyReader.tsx`, `components/nav/MobileTabBar.tsx`). The walk already lets the tab bar's tab through (`aria-current="page"`, `"true"` or `"location"`), but it did not know `"step"`. Gate 2.0-1 walked a different study, `/theology/comma-johanneum/read/`, where the same tap passed by luck: something else on the page changed in the same moment. The walk now knows `"step"` (`scripts/tap-walk.mjs`). Its self-test has a new case, `/step/`, a row of two parts with the first in hand. With the change, every case of the self-test is measured as it should be. Without it, the self-test fails on `/step/` alone ("nothing: the tap changed nothing"). The study's reading page was walked again on this export: 20 controls tapped, 0 failed, "Part 1 of 2" passing as "names the page it stands on, or a choice already made: nothing to do".
 
 Words over a picture that the pixels cannot answer (the councils' and History's maps, drawn on a canvas, and the Plus sheet's pictures) are left for the eye, as in every gate.
+
+### Part 2, checkMock with pixels on five palettes (390 by 844)
+
+- English, chunk 1: 17 screens measured, 17 with nothing failed; 23 words over a picture, all answered by their pixels.
 
 ### The mends and this export
 
