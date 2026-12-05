@@ -146,7 +146,8 @@ function Lines({ lines }: { lines: readonly ShownLine[] }) {
       </ul>
       {rest.length > 0 ? (
         <details className="group/more mt-1">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-sans text-caption font-semibold text-paper/70 hover:text-paper">
+          {/* 44 by 44 at the least: "All 6" alone measured 43.3px wide (gate 20, walk 8). */}
+          <summary className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center gap-1.5 font-sans text-caption font-semibold text-paper/70 hover:text-paper">
             <span className="group-open/more:hidden">All {lines.length}</span>
             <span className="hidden group-open/more:inline">Fewer</span>
             <ChevronDown size={12} className="group-open/more:rotate-180" />

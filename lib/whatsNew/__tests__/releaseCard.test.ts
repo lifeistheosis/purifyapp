@@ -55,6 +55,14 @@ describe("a release, open", () => {
     expect(html(entry(lines.slice(0, 5)))).not.toContain("All 5");
   });
 
+  it("gives All n a finger's room, 44 by 44 at the least (gate 20: 'All 6' was 43.3px wide)", () => {
+    const out = html(entry(lines));
+    const more = out.slice(out.indexOf('<details class="group/more'));
+    const toggle = more.slice(more.indexOf("<summary"), more.indexOf(">", more.indexOf("<summary")));
+    expect(toggle).toContain("min-h-11");
+    expect(toggle).toContain("min-w-11");
+  });
+
   it("draws a line's before and after in one frame, only when it has both", () => {
     const both = html(entry([{ category: "fixes", text: "A fix seen.", before: pic("before"), after: pic("after") }]));
     expect(both.match(/data-before-after=""/g)).toHaveLength(1);
