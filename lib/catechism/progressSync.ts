@@ -15,6 +15,7 @@
 import { apiFetch } from "@/lib/api/client";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { deviceMatchesAccount } from "@/lib/accounts/gate";
 
 import {
   mergeRemoteProgress,
@@ -30,7 +31,8 @@ export type ProgressEntry = { slug: string; question_ids: string[] };
  */
 export function postCollectionProgress(entries: readonly ProgressEntry[]): void {
   const send = entries.filter((e) => e.question_ids.length > 0);
-  if (send.length === 0 || !readLocalSessionUser()) return;
+  // Only to the account the device's things belong to (lib/accounts/gate.ts).
+  if (send.length === 0 || !readLocalSessionUser() || !deviceMatchesAccount()) return;
   void apiFetch("/api/catechism/progress", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

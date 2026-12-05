@@ -2695,6 +2695,8 @@
   "settings.calendarHint": "Le comput que suivent le saint du jour, le jeûne et les lectures.",
   "settings.language": "Langue",
   "settings.account": "Votre compte",
+  "settings.accountInUse": "En cours d'utilisation",
+  "settings.addAccount": "Ajouter un compte",
   "settings.accountHint": "Ces réglages demandent un compte, ils y sont donc rassemblés plutôt que repris ici.",
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "Rappels de prière et e-mail.",

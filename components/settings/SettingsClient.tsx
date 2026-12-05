@@ -28,8 +28,9 @@
 // reader's own rows and one door, and everything else is here, once, in this
 // order:
 //
-//   Your account   Profile, Security, Notifications, the supporter mark.
-//                  Signed out: Sign in.
+//   Your account   (2.0) the accounts on this device and Add account, then
+//                  Profile, Security, Notifications, the supporter mark.
+//                  Signed out: the accounts still kept here, and Sign in.
 //   Your space, Reading, The calendar, Language, Home screen
 //                  as they were: what is kept on this device.
 //   Testers mode   (1.8) under Your space, for admins alone: the server says
@@ -49,7 +50,8 @@
 // cards (./FirstFocus.tsx). The rest works as it did.
 //
 // No new words: every heading and row is a line the catalogs already held,
-// but for Testers mode, which is new in 1.8 and has its own.
+// but for Testers mode, which is new in 1.8 and has its own, and the account
+// switcher's two (2.0, "In use" and "Add account").
 // lib/nav/__tests__/oneSettings.test.ts holds this list and the You tab's;
 // lib/settings/__tests__/litPanels.test.ts holds how it is drawn.
 
@@ -60,6 +62,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { cn } from "@/lib/cn";
 
 import { PlusMark } from "@/components/billing/PlusMark";
+import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useThemeWorn } from "@/components/theme/useWornPalette";
@@ -71,6 +74,7 @@ import { Bell } from "@/components/ui/icons/Bell";
 import { Bolt } from "@/components/ui/icons/Bolt";
 import { Book } from "@/components/ui/icons/Book";
 import { Calendar } from "@/components/ui/icons/Calendar";
+import { Check } from "@/components/ui/icons/Check";
 import { Church } from "@/components/ui/icons/Church";
 import { Compass } from "@/components/ui/icons/Compass";
 import { Cross } from "@/components/ui/icons/Cross";
@@ -81,6 +85,7 @@ import { Info } from "@/components/ui/icons/Info";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Pen } from "@/components/ui/icons/Pen";
+import { Plus } from "@/components/ui/icons/Plus";
 import { Share } from "@/components/ui/icons/Share";
 import { Shield } from "@/components/ui/icons/Shield";
 import { Sliders } from "@/components/ui/icons/Sliders";
@@ -91,6 +96,8 @@ import { Vibrate } from "@/components/ui/icons/Vibrate";
 import { Wheat } from "@/components/ui/icons/Wheat";
 import { Wind } from "@/components/ui/icons/Wind";
 import { WidgetTipSheet, useWidgetPlatform } from "@/components/widget/WidgetTip";
+import { accountLabel, useSavedAccounts, type SavedAccount } from "@/lib/accounts/saved";
+import { addAccountHref, signInHref, switchTo, switchWay } from "@/lib/accounts/switch";
 import { useInterlinear } from "@/lib/bible/interlinear";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import type { CalendarStyleDefault } from "@/lib/calendar/styleDefault";
@@ -157,7 +164,10 @@ const FACES: readonly ReaderFont[] = ["serif", "display", "sans"];
  * shown as signed out too. A page that wakes from its HTML reads it as it
  * wakes, as before (the server has no device).
  */
-type Reader = { known: false } | { known: true; email: string | null };
+type Reader =
+  | { known: false }
+  | { known: true; email: null; id: null; name: "" }
+  | { known: true; email: string; id: string; name: string };
 
 const noSubscribe = () => () => {};
 
@@ -165,7 +175,8 @@ function useReader(): Reader {
   const client = useSyncExternalStore(noSubscribe, () => true, () => false);
   const local = useMemo(() => (client ? readLocalSessionUser() : null), [client]);
   if (!client) return { known: false };
-  return { known: true, email: local ? (local.email ?? "") : null };
+  if (!local) return { known: true, email: null, id: null, name: "" };
+  return { known: true, email: local.email ?? "", id: local.id, name: accountLabel(local).name };
 }
 
 /**
@@ -179,18 +190,15 @@ function AccountSection({ reader }: { reader: Reader }) {
   if (reader.email === null) {
     return (
       <Section id="account" title={t("settings.account")}>
+        <AccountRows current={null} />
         <LinkRow href="/signin?next=/settings" icon={<User size={18} strokeWidth={1.7} />} label={t("common.signIn")} />
       </Section>
     );
   }
   return (
     <Section id="account" title={t("settings.account")}>
-      <LinkRow
-        href="/account/profile"
-        icon={<User size={18} strokeWidth={1.7} />}
-        label={t("account.tabs.profile")}
-        description={reader.email || undefined}
-      />
+      <AccountRows current={{ id: reader.id, name: reader.name, email: reader.email }} />
+      <LinkRow href="/account/profile" icon={<User size={18} strokeWidth={1.7} />} label={t("account.tabs.profile")} />
       <LinkRow href="/account/security" icon={<Lock size={17} />} label={t("account.tabs.security")} />
       <LinkRow
         href="/account/notifications"
@@ -200,6 +208,62 @@ function AccountSection({ reader }: { reader: Reader }) {
       />
       <SupporterMarkRow />
     </Section>
+  );
+}
+
+/**
+ * The accounts signed in on this device (2.0, his word of 2026-12-05: "add a account switcher ...
+ * allow this account switcher to be smooth and seamless and without any bugs"), drawn as he said
+ * yes to: the one in use first, with its tick, the others under it, then Add account. In the apps
+ * another account is one tap; on the website it asks for its password (his yes the same day). The
+ * list and the switch are lib/accounts/. Signed out, the accounts still kept here stand over Sign
+ * in, and Add account is Sign in itself.
+ */
+function AccountRows({ current }: { current: SavedAccount | null }) {
+  const { t } = useTranslate();
+  const router = useRouter();
+  const saved = useSavedAccounts();
+  const [busy, setBusy] = useState(false);
+  const others = saved.filter((a) => a.id !== current?.id);
+  const open = async (target: SavedAccount) => {
+    if (busy) return;
+    const way = switchWay(target);
+    if (!way.tap) {
+      router.push(way.href);
+      return;
+    }
+    setBusy(true);
+    if (!(await switchTo(target))) {
+      setBusy(false);
+      router.push(signInHref(target.email));
+    }
+  };
+  return (
+    <>
+      {current ? (
+        <Row
+          icon={<CommunityAvatar name={current.name} url={null} size={30} />}
+          label={current.name}
+          description={current.email}
+          control={
+            <span role="img" aria-label={t("settings.accountInUse")} className="inline-flex">
+              <Check size={18} className="text-paper" />
+            </span>
+          }
+        />
+      ) : null}
+      {others.map((a) => (
+        <ButtonRow
+          key={a.id}
+          icon={<CommunityAvatar name={a.name} url={null} size={30} />}
+          label={a.name}
+          description={a.email}
+          disabled={busy}
+          onClick={() => void open(a)}
+        />
+      ))}
+      {current ? <LinkRow href={addAccountHref()} icon={<Plus size={17} />} label={t("settings.addAccount")} /> : null}
+    </>
   );
 }
 

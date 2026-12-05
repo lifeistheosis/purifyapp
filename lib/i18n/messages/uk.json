@@ -2734,6 +2734,8 @@
   "settings.calendarHint": "За яким численням подаються святий дня, піст і читання.",
   "settings.language": "Мова",
   "settings.account": "Ваш обліковий запис",
+  "settings.accountInUse": "Використовується",
+  "settings.addAccount": "Додати обліковий запис",
   "settings.accountHint": "Для цього потрібен обліковий запис, тож ці налаштування живуть разом з ним, а не повторюються тут.",
   "settings.notifications": "Сповіщення",
   "settings.notificationsHint": "Нагадування про молитву і пошта.",

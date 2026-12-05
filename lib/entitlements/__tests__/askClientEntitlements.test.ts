@@ -22,6 +22,8 @@ const world = vi.hoisted(() => ({
   row: null as Record<string, unknown> | null,
   rowError: null as unknown,
   asked: [] as string[],
+  // The account switcher's gate (lib/accounts/gate.ts): the device's things are the signed-in account's own.
+  ours: true,
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -46,6 +48,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => true, nativePlatform: () => "android" }));
 vi.mock("@/lib/dev/options", () => ({ devPlusCookiePresent: () => false }));
+vi.mock("@/lib/accounts/gate", () => ({ deviceMatchesAccount: () => world.ours }));
 vi.mock("@/lib/entitlements/entitlements", async (original) => ({
   ...(await original<typeof import("@/lib/entitlements/entitlements")>()),
   plusEnforcedFor: () => world.enforced,
@@ -63,6 +66,7 @@ afterEach(() => {
   world.row = null;
   world.rowError = null;
   world.asked = [];
+  world.ours = true;
 });
 
 describe("the entitlement lookup, and whether the server was reached", () => {
@@ -126,5 +130,14 @@ describe("the entitlement lookup, and whether the server was reached", () => {
     world.row = PLUS;
     expect((await getClientEntitlements()).plusFeatures).toBe(true);
     expect(await canSync()).toBe(true);
+  });
+
+  it("sync waits while the device's things are another account's (the account switcher), and asks nobody", async () => {
+    const { canSync } = await client();
+    world.user = { id: "u1" };
+    world.row = PLUS;
+    world.ours = false;
+    expect(await canSync()).toBe(false);
+    expect(world.asked).toEqual([]);
   });
 });

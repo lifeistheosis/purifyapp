@@ -29,6 +29,7 @@
 
 import { useEffect } from "react";
 
+import { deviceMatchesAccount } from "@/lib/accounts/gate";
 import { syncCollectionProgressOnSignIn } from "@/lib/catechism/progressSync";
 import { clearFaithAnswersFromAccount } from "@/lib/onboarding/accountSync";
 import { flushClergyRequest } from "@/lib/onboarding/clergyRequest";
@@ -47,9 +48,13 @@ export function ProfilePrefsBridge() {
           data: { user },
         } = await supa.auth.getUser();
         if (user && !cancelled) {
-          await syncProfilePrefsOnSignIn();
-          await syncCollectionProgressOnSignIn();
-          await flushClergyRequest();
+          // The device's answers, sets and request go only to the account they belong to
+          // (lib/accounts/gate.ts, the account switcher).
+          if (deviceMatchesAccount()) {
+            await syncProfilePrefsOnSignIn();
+            await syncCollectionProgressOnSignIn();
+            await flushClergyRequest();
+          }
           // An older build's copy of the faith answers comes off the account.
           await clearFaithAnswersFromAccount();
         }
@@ -66,12 +71,17 @@ export function ProfilePrefsBridge() {
     } = supa.auth.onAuthStateChange((event) => {
       if (cancelled) return;
       if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        void syncProfilePrefsOnSignIn();
-        void syncCollectionProgressOnSignIn();
+        // Another account's things on the device wait for the fresh start that moves them
+        // (components/accounts/AccountsGuard.tsx); nothing of them goes to this one.
+        const ours = deviceMatchesAccount();
+        if (ours) {
+          void syncProfilePrefsOnSignIn();
+          void syncCollectionProgressOnSignIn();
+        }
         // On a timer: it asks for the session, and the callback runs inside
         // the auth lock (lib/profile/myPicture.ts says why that must wait).
         window.setTimeout(() => {
-          void flushClergyRequest();
+          if (ours) void flushClergyRequest();
           void clearFaithAnswersFromAccount();
         }, 0);
       }

@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "По кой стил се следват светецът за деня, постът и четивата.",
   "settings.language": "Език",
   "settings.account": "Вашият профил",
+  "settings.accountInUse": "Използва се",
+  "settings.addAccount": "Добавяне на профил",
   "settings.accountHint": "Тези неща изискват профил, затова стоят при него, вместо да се повтарят тук.",
   "settings.notifications": "Известия",
   "settings.notificationsHint": "Напомняния за молитва и имейл.",

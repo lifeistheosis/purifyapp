@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "Ποιο ημερολόγιο ακολουθούν ο άγιος της ημέρας, η νηστεία και τα αναγνώσματα.",
   "settings.language": "Γλώσσα",
   "settings.account": "Ο λογαριασμός σας",
+  "settings.accountInUse": "Σε χρήση",
+  "settings.addAccount": "Προσθήκη λογαριασμού",
   "settings.accountHint": "Αυτά χρειάζονται λογαριασμό, γι' αυτό βρίσκονται εκεί και δεν επαναλαμβάνονται εδώ.",
   "settings.notifications": "Ειδοποιήσεις",
   "settings.notificationsHint": "Υπενθυμίσεις προσευχής και email.",

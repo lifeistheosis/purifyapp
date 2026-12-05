@@ -2735,6 +2735,8 @@
   "settings.calendarHint": "По какому стилю определяются святой дня, пост и чтения.",
   "settings.language": "Язык",
   "settings.account": "Ваша учётная запись",
+  "settings.accountInUse": "Используется",
+  "settings.addAccount": "Добавить учётную запись",
   "settings.accountHint": "Для этого нужна учётная запись, поэтому эти настройки живут там, а не повторяются здесь.",
   "settings.notifications": "Уведомления",
   "settings.notificationsHint": "Напоминания о молитве и почта.",

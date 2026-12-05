@@ -2694,6 +2694,8 @@
   "settings.calendarHint": "Qué cómputo siguen el santo del día, el ayuno y las lecturas.",
   "settings.language": "Idioma",
   "settings.account": "Tu cuenta",
+  "settings.accountInUse": "En uso",
+  "settings.addAccount": "Añadir cuenta",
   "settings.accountHint": "Esto necesita una cuenta, así que vive con ella en lugar de repetirse aquí.",
   "settings.notifications": "Notificaciones",
   "settings.notificationsHint": "Recordatorios de oración y correo.",

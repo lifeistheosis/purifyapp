@@ -2737,6 +2737,8 @@
   "settings.calendarHint": "Według której rachuby wyznaczane są święty dnia, post i czytania.",
   "settings.language": "Język",
   "settings.account": "Twoje konto",
+  "settings.accountInUse": "W użyciu",
+  "settings.addAccount": "Dodaj konto",
   "settings.accountHint": "Te ustawienia wymagają konta, więc są przy nim, a nie powtarzane tutaj.",
   "settings.notifications": "Powiadomienia",
   "settings.notificationsHint": "Przypomnienia o modlitwie i e-mail.",

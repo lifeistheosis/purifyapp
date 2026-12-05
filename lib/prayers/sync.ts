@@ -22,6 +22,7 @@ import {
 } from "./storage";
 import { readWallNames, writeWallNames } from "./useWallNames";
 import { WALL_EVENT, cleanWallNames, mergeWallNames, type WallName } from "./wallNames";
+import { deviceMatchesAccount } from "@/lib/accounts/gate";
 
 const SYNC_DEBOUNCE_MS = 800;
 
@@ -91,6 +92,8 @@ function gatherLocal(): SyncPayload {
  * (primary key / unique-locator constraints absorb duplicates).
  */
 export async function pushAllLocalPrayerState(): Promise<void> {
+  // Only to the account the device's things belong to (lib/accounts/gate.ts).
+  if (!deviceMatchesAccount()) return;
   try {
     const payload = gatherLocal();
     // apiFetch, not fetch: inside the native shell a relative path resolves to
@@ -113,6 +116,8 @@ export async function pushAllLocalPrayerState(): Promise<void> {
  * PostSignInBridge) and again on any forceSyncPrayers() invocation.
  */
 export async function syncPrayersFromServer(): Promise<void> {
+  // Never another account's prayers into this device's (lib/accounts/gate.ts).
+  if (!deviceMatchesAccount()) return;
   try {
     const r = await apiFetch("/api/prayer/sync", { cache: "no-store" });
     if (!r.ok) return;

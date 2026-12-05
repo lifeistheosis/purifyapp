@@ -2690,6 +2690,8 @@
   "settings.calendarHint": "Perhitungan yang diikuti oleh santo hari ini, puasa, dan bacaan.",
   "settings.language": "Bahasa",
   "settings.account": "Akun Anda",
+  "settings.accountInUse": "Sedang digunakan",
+  "settings.addAccount": "Tambah akun",
   "settings.accountHint": "Ini memerlukan akun, jadi tempatnya bersama akun itu, bukan diulang di sini.",
   "settings.notifications": "Notifikasi",
   "settings.notificationsHint": "Pengingat doa dan email.",

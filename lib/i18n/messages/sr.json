@@ -2716,6 +2716,8 @@
   "settings.calendarHint": "По ком рачунању се одређују светитељ дана, пост и читања.",
   "settings.language": "Језик",
   "settings.account": "Ваш налог",
+  "settings.accountInUse": "У употреби",
+  "settings.addAccount": "Додај налог",
   "settings.accountHint": "Ово захтева налог, па стоји уз њега уместо да се овде понавља.",
   "settings.notifications": "Обавештења",
   "settings.notificationsHint": "Подсетници на молитву и имејл.",

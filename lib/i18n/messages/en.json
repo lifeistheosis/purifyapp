@@ -2700,6 +2700,8 @@
   "settings.calendarHint": "Which reckoning the saint of the day, the fast, and the readings follow.",
   "settings.language": "Language",
   "settings.account": "Your account",
+  "settings.accountInUse": "In use",
+  "settings.addAccount": "Add account",
   "settings.accountHint": "These need an account, so they live with it rather than being repeated here.",
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "Prayer reminders and email.",

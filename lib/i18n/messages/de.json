@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "Nach welcher Zeitrechnung sich der Heilige des Tages, das Fasten und die Lesungen richten.",
   "settings.language": "Sprache",
   "settings.account": "Dein Konto",
+  "settings.accountInUse": "In Verwendung",
+  "settings.addAccount": "Konto hinzufügen",
   "settings.accountHint": "Dafür braucht es ein Konto, darum stehen sie dort und nicht noch einmal hier.",
   "settings.notifications": "Benachrichtigungen",
   "settings.notificationsHint": "Gebetserinnerungen und E-Mail.",

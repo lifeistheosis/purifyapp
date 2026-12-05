@@ -2722,6 +2722,8 @@
   "settings.calendarHint": "După ce stil se socotesc sfântul zilei, postul și citirile.",
   "settings.language": "Limbă",
   "settings.account": "Contul tău",
+  "settings.accountInUse": "În uz",
+  "settings.addAccount": "Adaugă un cont",
   "settings.accountHint": "Acestea au nevoie de un cont, așa că stau împreună cu el, nu sunt repetate aici.",
   "settings.notifications": "Notificări",
   "settings.notificationsHint": "Mementouri pentru rugăciune și e-mail.",

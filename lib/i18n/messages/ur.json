@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "دن کا مقدس، روزہ اور قراءتیں کس حساب کی پیروی کریں۔",
   "settings.language": "زبان",
   "settings.account": "آپ کا اکاؤنٹ",
+  "settings.accountInUse": "زیرِ استعمال",
+  "settings.addAccount": "اکاؤنٹ شامل کریں",
   "settings.accountHint": "ان کے لیے اکاؤنٹ درکار ہے، اس لیے یہ یہاں دہرانے کے بجائے اسی کے ساتھ رہتی ہیں۔",
   "settings.notifications": "اطلاعات",
   "settings.notificationsHint": "دعا کی یاد دہانیاں اور ای میل۔",

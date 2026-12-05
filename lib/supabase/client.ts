@@ -4,6 +4,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 
+import { noteStoreChange } from "@/lib/accounts/saved";
 import { isNativeClient } from "@/lib/platform/native";
 import {
   readNativeStore,
@@ -39,7 +40,8 @@ const nativeCookieStore = {
   setAll(
     toSet: { name: string; value: string; options?: { maxAge?: number } }[],
   ): void {
-    const merged = new Map(readNativeStore().map((c) => [c.name, c.value]));
+    const before = readNativeStore();
+    const merged = new Map(before.map((c) => [c.name, c.value]));
     for (const cookie of toSet) {
       // @supabase/ssr expresses a delete as maxAge 0, and sometimes as an
       // empty value. Treat both as a delete, or a signed-out reader keeps a
@@ -50,7 +52,16 @@ const nativeCookieStore = {
         merged.set(cookie.name, cookie.value);
       }
     }
-    writeNativeStore([...merged].map(([name, value]) => ({ name, value })));
+    const after = [...merged].map(([name, value]) => ({ name, value }));
+    // Another account's sign-in taking this one's place (Add account in Settings): this one is
+    // kept first, so the switcher can bring it back in one tap (lib/accounts/saved.ts). Never in
+    // the way of a sign-in.
+    try {
+      noteStoreChange(before, after);
+    } catch {
+      /* the switcher loses a row; the sign-in goes on */
+    }
+    writeNativeStore(after);
   },
 };
 

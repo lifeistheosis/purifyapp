@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "Kung aling pagbilang ang susundin ng santo ng araw, ng ayuno, at ng mga pagbasa.",
   "settings.language": "Wika",
   "settings.account": "Ang iyong account",
+  "settings.accountInUse": "Ginagamit",
+  "settings.addAccount": "Magdagdag ng account",
   "settings.accountHint": "Kailangan ng account ang mga ito, kaya doon sila nakalagay at hindi na inuulit dito.",
   "settings.notifications": "Mga abiso",
   "settings.notificationsHint": "Mga paalala sa panalangin at email.",

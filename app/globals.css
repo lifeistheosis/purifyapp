@@ -5693,6 +5693,34 @@ html.reader-focus [data-reader-exit] {
  animation: none !important;
 }
 
+/* A switch of account is a page switch too (2.0, lib/accounts/switch.ts): in
+   the apps the page dims to the night before the app starts again as the other
+   account, and the first paint after any switch comes in from the night
+   (ACCOUNTS_PREPAINT sets data-account-switched before it). Both grounds are
+   the night (html and body above), so nothing flashes between them. The
+   entrance fills backwards, never both: a filled opacity animation would leave
+   a stacking context on the page for good (the motion doctrine above
+   .cascade-rise). With reduced motion the page goes and comes at once. */
+html[data-account-leaving] body {
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity 240ms var(--ease-house);
+}
+html[data-account-switched] body {
+ animation: account-in 420ms var(--ease-house) backwards;
+}
+@keyframes account-in {
+ from {
+  opacity: 0;
+ }
+}
+html[data-motion="reduce"][data-account-leaving] body {
+ transition: none;
+}
+html[data-motion="reduce"][data-account-switched] body {
+ animation: none;
+}
+
 /* A palette lands whole (build 95 note 26, the owner: "make the theme
    switching smoother its buggy"; lib/reader/themeSwitch.ts). While a palette
    changes, AppThemeController says so on the root (data-theme-switch), and

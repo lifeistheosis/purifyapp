@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { isDeveloperEmail, DEV_PLUS_ENTITLEMENTS } from "@/lib/dev/developer";
 import { devPlusCookiePresent } from "@/lib/dev/options";
+import { deviceMatchesAccount } from "@/lib/accounts/gate";
 import {
   deriveEntitlements,
   plusEnforcedFor,
@@ -110,6 +111,8 @@ export async function getClientEntitlements(): Promise<Entitlements> {
  * the native app until its launch switch flips; once enforced, true only
  * for Plus subscribers or pre-launch supporters. */
 export async function canSync(): Promise<boolean> {
+  // Only the account the device's things belong to (lib/accounts/gate.ts, the account switcher).
+  if (!deviceMatchesAccount()) return false;
   return (await getClientEntitlements()).sync;
 }
 

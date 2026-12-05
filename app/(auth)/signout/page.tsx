@@ -22,17 +22,32 @@
 // (lib/push/native.ts unlinkNative), or it would go on showing that
 // account's notifications to whoever holds it next. It needs the session, so
 // it goes first, and it gives up well inside the fallback below.
+//
+// The account switcher (2.0, lib/accounts/): a sign-out takes the account off
+// this device's list of accounts, and with it any sign-in kept for it. A
+// switch on the website comes through here too (`?switch=1`), and that one
+// keeps the account on the list, then goes on to sign the other account in
+// (`?next=`, a path on this site only).
 
 import { useEffect } from "react";
+import { forgetAccount } from "@/lib/accounts/saved";
+import { signOutWay } from "@/lib/accounts/switch";
+import { isNativeClient } from "@/lib/platform/native";
 import { unlinkNative } from "@/lib/push/native";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 export default function SignOutPage() {
   const { t } = useTranslate();
   useEffect(() => {
-    const goHome = () => window.location.assign("/");
+    const { switching, landing } = signOutWay(window.location.search, isNativeClient());
+    const goHome = () => window.location.assign(landing);
     const fallback = window.setTimeout(goHome, 4000);
+    if (!switching) {
+      const leaving = readLocalSessionUser()?.id;
+      if (leaving) forgetAccount(leaving);
+    }
 
     void (async () => {
       // Nothing to do in a browser; in the apps, never longer than

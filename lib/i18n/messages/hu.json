@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "Melyik naptár szerint követi a nap szentjét, a böjtöt és az olvasmányokat.",
   "settings.language": "Nyelv",
   "settings.account": "A fiókod",
+  "settings.accountInUse": "Használatban",
+  "settings.addAccount": "Fiók hozzáadása",
   "settings.accountHint": "Ezekhez fiók kell, ezért ott találhatók, nem itt megismételve.",
   "settings.notifications": "Értesítések",
   "settings.notificationsHint": "Imaemlékeztetők és e-mail.",

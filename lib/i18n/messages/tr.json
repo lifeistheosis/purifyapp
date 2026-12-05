@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "Günün azizi, oruç ve okumalar hangi hesaba göre belirlenir.",
   "settings.language": "Dil",
   "settings.account": "Hesabınız",
+  "settings.accountInUse": "Kullanımda",
+  "settings.addAccount": "Hesap ekle",
   "settings.accountHint": "Bunlar bir hesap gerektirir, bu yüzden burada yinelenmek yerine hesabınızın yanında durur.",
   "settings.notifications": "Bildirimler",
   "settings.notificationsHint": "Dua hatırlatmaları ve e-posta.",

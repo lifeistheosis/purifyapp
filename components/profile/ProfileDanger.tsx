@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { releaseOwner } from "@/lib/accounts/ownership";
+import { forgetAccount } from "@/lib/accounts/saved";
 import { apiFetch } from "@/lib/api/client";
 import { NotConfirmedError, expectOk } from "@/lib/api/expectOk";
 import { createClient } from "@/lib/supabase/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 
@@ -29,12 +32,19 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
   async function deleteAccount() {
     setDeleting(true);
     setDeleteError(null);
+    const leaving = readLocalSessionUser()?.id ?? null;
     try {
       const res = await apiFetch("/api/auth/delete", { method: "POST" });
       // Only a JSON body saying ok:true counts. Anything else, including a
       // 200 carrying the shell's HTML fallback, is a deletion that did not
       // happen and must never be reported as one.
       await expectOk(res);
+      // Off this device's list of accounts (2.0, lib/accounts/), and the
+      // device's things are no one's again.
+      if (leaving) {
+        forgetAccount(leaving);
+        releaseOwner(leaving);
+      }
       // The account is gone; drop the local session before leaving so the app
       // does not spend a moment believing it is still signed in.
       try {

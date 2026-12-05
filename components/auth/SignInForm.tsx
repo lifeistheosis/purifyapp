@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { restartPending } from "@/lib/accounts/ownership";
 import { nextPath, withNext } from "@/lib/auth/nextPath";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -14,6 +15,16 @@ type Translate = ReturnType<typeof useTranslate>["t"];
 
 /** The address's query never changes while this form is up. */
 const noChanges = () => () => {};
+
+/** The email the address asks to fill in (`?email=`), or nothing. */
+export function emailAsked(search: string): string {
+  try {
+    const asked = new URLSearchParams(search).get("email") ?? "";
+    return asked.length <= 320 && !/[\r\n\0]/.test(asked) ? asked : "";
+  } catch {
+    return "";
+  }
+}
 
 /**
  * Email + password sign-in. On success, server middleware checks the
@@ -28,7 +39,11 @@ export function SignInForm({ next }: { next?: string }) {
   // read it (lib/auth/nextPath.ts). Google and Apple go there too.
   const search = useSyncExternalStore(noChanges, () => window.location.search, () => "");
   const target = nextPath(next, search);
-  const [email, setEmail] = useState("");
+  // A switch to an account kept on this device (lib/accounts/switch.ts) opens this page with its
+  // email filled in. Read from the address as `next` is, so the server's page and the first
+  // paint agree (an empty field), and the email is there as the page wakes.
+  const [typed, setEmail] = useState<string | null>(null);
+  const email = typed ?? emailAsked(search);
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +59,9 @@ export function SignInForm({ next }: { next?: string }) {
         password,
       });
       if (err) throw err;
+      // Another account's things are on this device: the app is starting again as this one
+      // (components/accounts/AccountsGuard.tsx), so this page does not go on as well.
+      if (restartPending()) return;
       router.push(target);
       router.refresh();
     } catch (e) {

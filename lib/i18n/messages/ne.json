@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "दिनका सन्त, उपवास र पाठहरूले कुन गणना पछ्याउँछन्।",
   "settings.language": "भाषा",
   "settings.account": "तपाईंको खाता",
+  "settings.accountInUse": "प्रयोगमा",
+  "settings.addAccount": "खाता थप्नुहोस्",
   "settings.accountHint": "यिनलाई खाता चाहिन्छ, त्यसैले यी यहाँ दोहोरिनुको साटो खातासँगै रहन्छन्।",
   "settings.notifications": "सूचनाहरू",
   "settings.notificationsHint": "प्रार्थनाको सम्झना र इमेल।",

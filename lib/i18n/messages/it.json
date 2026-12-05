@@ -2694,6 +2694,8 @@
   "settings.calendarHint": "Quale computo seguono il santo del giorno, il digiuno e le letture.",
   "settings.language": "Lingua",
   "settings.account": "Il tuo account",
+  "settings.accountInUse": "In uso",
+  "settings.addAccount": "Aggiungi account",
   "settings.accountHint": "Queste voci richiedono un account, quindi stanno insieme a esso invece di essere ripetute qui.",
   "settings.notifications": "Notifiche",
   "settings.notificationsHint": "Promemoria di preghiera ed email.",

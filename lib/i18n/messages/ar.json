@@ -2764,6 +2764,8 @@
   "settings.calendarHint": "التقويم الذي يتبعه قديس اليوم والصوم والقراءات.",
   "settings.language": "اللغة",
   "settings.account": "حسابك",
+  "settings.accountInUse": "قيد الاستخدام",
+  "settings.addAccount": "إضافة حساب",
   "settings.accountHint": "هذه تحتاج إلى حساب، لذلك تبقى معه بدل تكرارها هنا.",
   "settings.notifications": "الإشعارات",
   "settings.notificationsHint": "تذكيرات الصلاة والبريد الإلكتروني.",

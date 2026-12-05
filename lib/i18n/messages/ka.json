@@ -2692,6 +2692,8 @@
   "settings.calendarHint": "რომელ ანგარიშს მიჰყვება დღის წმინდანი, მარხვა და საკითხავები.",
   "settings.language": "ენა",
   "settings.account": "თქვენი ანგარიში",
+  "settings.accountInUse": "გამოიყენება",
+  "settings.addAccount": "ანგარიშის დამატება",
   "settings.accountHint": "ამათ ანგარიში სჭირდებათ, ამიტომ მასთან ერთად ინახება და აქ არ მეორდება.",
   "settings.notifications": "შეტყობინებები",
   "settings.notificationsHint": "სალოცავი შეხსენებები და ელფოსტა.",

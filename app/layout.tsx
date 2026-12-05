@@ -15,6 +15,7 @@ import {
 import { headers } from "next/headers";
 import "./globals.css";
 import { RootFrame } from "@/components/layout/RootFrame";
+import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { DESKTOP_HOME_PREPAINT } from "@/lib/desktop/homeRedirect";
 import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
@@ -262,6 +263,15 @@ export default async function RootLayout({
      nonce from the page once it has been checked, so React reads nonce=""
      where the server wrote the value and warns about a difference that is
      the browser doing its job. */}
+ {/* Whose things the device holds, before anything reads them: the
+     account signed in, if another account's things are here, gets its own
+     (lib/accounts/ownership.ts, the account switcher, 2.0). First, as the
+     palette and the streak below read what moves with an account. */}
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: ACCOUNTS_PREPAINT }}
+ />
  {/* Pre-paint. The palette lives in localStorage, which the server
      cannot read, so without this the first paint is always the default
      palette and a reader on Candlelight or Parchment gets a flash of
