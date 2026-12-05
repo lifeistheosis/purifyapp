@@ -1,5 +1,7 @@
 # Test build 107
 
+Test build 107 (GitHub Actions run 47581617872, `39583e28`, the walked code plus this record) reached him on 2026-12-05 about 23:30 UTC. The APK was read before it was sent: whole, version 2.0, 7,627 files in its export, the apostolic succession page inside it, each change's mark found in its files, and the weekly note's label and the line under Release notes in none.
+
 His word, 2026-12-05 about 22:10 UTC: "yes this next build include everything and also include the lineage of the patriarchs all the way down to the according apostles (but add all of the saints thats in their lineage)". Told that the other nine patriarchates need careful sourcing, he chose "107 now, 9 lines in 108" (`patriarchs-lineages.md`).
 
 ## What is in it, beyond build 106
