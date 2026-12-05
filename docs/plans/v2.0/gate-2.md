@@ -114,6 +114,7 @@ Records: `l-track-on`, `l-track-reduce`, `l-sound-on`, `l-sound-reduce`, `l-nowp
 - Chunk 5 (18:15 to 18:41 UTC): 17 screens, 540 controls tapped, 0 failed; 11 sheets, menus and dialogs, 0 failed.
 - Chunk 6 (18:41 to 19:17 UTC): 17 screens, 656 controls tapped, 0 failed; 18 sheets, menus and dialogs, 0 failed.
 - Chunk 7 (19:17 to 19:35 UTC): 17 screens, 224 controls tapped, 0 failed; 8 sheets, menus and dialogs, 0 failed.
+- Chunk 8 (19:35 to 19:47 UTC): 13 screens, 306 controls tapped, 0 failed; 13 sheets, menus and dialogs, 0 failed. The chain ended here (19:47 UTC): every step of Gate 2.0-2 has run on build 105's export, and the one fault it found in Arabic was the walk's own (chunk 2, mended and proven).
 
 ### The mends and this export
 
