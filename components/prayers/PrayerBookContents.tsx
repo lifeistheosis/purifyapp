@@ -333,7 +333,15 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
           lit ? "book-lit" : "hover:bg-paper/[0.04] active:bg-paper/[0.06]",
         )}
       >
-        <span aria-hidden className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft shadow-[0_6px_14px_-6px_rgba(0,0,0,0.8)]">
+        {/* The plate travels to the same icon on the page it opens, as the pieces' and the
+            Practices tiles' do (lib/ui/routeMotion.ts, 1.9): the Hours' row into the plate of
+            the Hour the clock is in, the akathists' into the Theotokos's. Gate 2.0-2's motion
+            walk found the row's icon on /prayers/hours/ with nothing carrying it. */}
+        <span
+          aria-hidden
+          data-carry={icon?.src}
+          className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft shadow-[0_6px_14px_-6px_rgba(0,0,0,0.8)]"
+        >
           {icon ? (
             <ArrivingImage
               src={icon.src}

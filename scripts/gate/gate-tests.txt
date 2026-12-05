@@ -26,6 +26,7 @@ lib/journal/__tests__/writingSheet.test.ts
 lib/marks/__tests__/pages.test.ts
 lib/marks/__tests__/saved.test.ts
 lib/nav/__tests__/oneSettings.test.ts
+lib/prayers/__tests__/bookCarry.test.ts
 lib/prayers/__tests__/bookFollow.test.ts
 lib/prayers/__tests__/prayerPages.test.ts
 lib/prayers/__tests__/prayersHome.test.ts
