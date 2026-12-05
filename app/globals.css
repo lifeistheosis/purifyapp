@@ -15973,6 +15973,36 @@ html[data-art] :is(
     0 0 10px color-mix(in srgb, var(--color-crimson) 60%, transparent);
 }
 
+/* New things in a list whose rows stand edge to edge: the study trays of Doctrine,
+   Foundations, Heresies and Apologetics (build 106 note 2, his word of 2026-12-05 on
+   Doctrine: "also noticed the u optimization on the borders (they touch) and ones
+   bigger"). Each new row's edge stood a pixel outside its row, so two new rows side by
+   side drew two boxes touching, of two heights. In a tray the edge stands inside the
+   row, a fine red line over a faint red ground, and a run of new rows is one box: where
+   two new rows meet, the line between them is cut away and the corners there are square,
+   so the run reads as one block with each row's own "New". */
+.theology-rule .lib-new-edge {
+  inset: 2px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent);
+  background: color-mix(in srgb, var(--color-crimson) 7%, transparent);
+}
+.theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge) .lib-new-edge {
+  top: -2px;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  clip-path: inset(2px 0 0 0);
+}
+.theology-rule:has(.lib-new-edge):has(+ .theology-rule .lib-new-edge) .lib-new-edge {
+  bottom: -2px;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  clip-path: inset(0 0 2px 0);
+}
+.theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge):has(+ .theology-rule .lib-new-edge) .lib-new-edge {
+  clip-path: inset(2px 0 2px 0);
+}
+
 /* ── The ambience sheet, redrawn for 2.0 (build 102 note 1) ─────────────────
    His word: "revamp the whole entire ambiance system in terms of how it looks
    and the animations and yeah, the overall UI of the ambiance".

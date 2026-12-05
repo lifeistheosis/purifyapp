@@ -11,3 +11,12 @@ What it was, filmed on build 106's export (the full player up on Words, a tap on
 The mend (2026-12-05, `lib/ui/inPageMove.ts`): while a layer stands over the page (anything `aria-modal`: the full player, a sheet, a dialog), the bars are pictured with the page for the length of the move, under the layer, as they are seen, and get their names back when it ends. `lib/ui/__tests__/barsUnderLayer.test.ts` fails on build 106's code.
 
 Filmed the same way on the mend's export (`6e43551e`), twice: the foot of the screen never moved more than 1.4 levels of grey from where it stood (the words' own fade reaching down), against 23.9 on build 106, and no frame showed the bars. The film is `docs/plans/v2.0/build-106-words-film.mjs`.
+
+## Note 2: the New edges on Doctrine touch, and are of two sizes (about 21:05 UTC)
+
+His word, on a screenshot of Doctrine with Holy Tradition, Prayer for the Departed and The Resurrection of the Dead and the Last Judgment marked new: "also noticed the u optimization on the borders (they touch) and ones bigger".
+
+What it was: a new row's red edge stood a pixel outside its row (`NewGlow`, `-inset-px`), and a study tray's rows stand edge to edge, so two new rows side by side drew two red boxes touching, one taller than the other where its name takes two lines.
+
+The mend (2026-12-05, `app/globals.css`, after `.lib-new-dot`): in a study tray the edge stands inside the row, a fine red line over a faint red ground, and a run of new rows is one box, the line between them cut away and the corners there square; each row keeps its own "New". The tiles and cards elsewhere (saints, covers, chants) stand apart and keep their edge as it was. The test (`lib/library/__tests__/newMarks.test.ts`, the one marked build 106 note 2) fails on build 106's code.
+

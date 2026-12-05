@@ -186,6 +186,28 @@ describe("where the marks stand", () => {
     expect(read("components/library/NewMarks.tsx").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")).not.toMatch(/animate-|pulse/);
   });
 
+  // Build 106 note 2, his word of 2026-12-05 on Doctrine: "also noticed the u optimization on the borders
+  // (they touch) and ones bigger". The edge stood a pixel outside each row, so two new rows side by side
+  // drew two boxes touching, of two heights.
+  it("draws a run of new rows in a study tray as one box inside the rows, never boxes that touch", () => {
+    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = (sel: string) => {
+      const at = css.indexOf(sel + " {");
+      expect(at, sel).toBeGreaterThan(0);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    expect(rule(".theology-rule .lib-new-edge")).toMatch(/inset: 2px;[\s\S]*border-radius: 12px;/);
+    // Where two new rows meet, the line between them is cut away and the corners there are square.
+    const joinsAbove = rule(".theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge) .lib-new-edge");
+    expect(joinsAbove).toMatch(/top: -2px;[\s\S]*border-start-start-radius: 0;[\s\S]*clip-path: inset\(2px 0 0 0\);/);
+    const joinsBelow = rule(".theology-rule:has(.lib-new-edge):has(+ .theology-rule .lib-new-edge) .lib-new-edge");
+    expect(joinsBelow).toMatch(/bottom: -2px;[\s\S]*border-end-start-radius: 0;[\s\S]*clip-path: inset\(0 0 2px 0\);/);
+    expect(rule(".theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge):has(+ .theology-rule .lib-new-edge) .lib-new-edge")).toContain("clip-path: inset(2px 0 2px 0);");
+    // Still the Church's red, still: nothing here moves.
+    expect(rule(".theology-rule .lib-new-edge")).toContain("var(--color-crimson)");
+    expect(rule(".theology-rule .lib-new-edge")).not.toMatch(/animation|transition/);
+  });
+
   it("speaks every language the app does", () => {
     for (const f of fs.readdirSync(path.join(process.cwd(), "lib/i18n/messages"))) {
       const words = JSON.parse(read(`lib/i18n/messages/${f}`)) as Record<string, string>;
