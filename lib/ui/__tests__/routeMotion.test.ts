@@ -1352,3 +1352,25 @@ describe("Back waits on nothing it does not need (build 105 note 4)", () => {
     expect(fade).toContain('<div className="route-fade" data-carried={carried}>');
   });
 });
+
+describe("Back marks the page behind before it is styled (build 105 note 4)", () => {
+  afterEach(() => {
+    delete (globalThis as { document?: unknown }).document;
+    resetRouteMotionForTests();
+  });
+
+  // Measured on the export after the first mend: Doctrine's wrapper was the same node before and
+  // after Back (a study is under Theology too, so the template was not drawn again), and its word
+  // went from "swap" to "back" only once the page behind had come: 666 elements styled again.
+  it("tells every route wrapper it is returning inside the transition, before the step is taken", () => {
+    const { started, fades } = stubDocument({ motion: "full" });
+    let atStep: (string | undefined)[] = [];
+    returnBy(() => {
+      atStep = fades.map((f) => f.dataset.carried);
+    });
+    // Not before the page being left is pictured.
+    expect(fades.map((f) => f.dataset.carried)).toEqual([undefined, "forward"]);
+    started[0].update();
+    expect(atStep).toEqual(["back", "back"]);
+  });
+});

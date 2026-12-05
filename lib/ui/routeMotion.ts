@@ -236,6 +236,7 @@ export function returnBy(step: () => void): void {
   let transition: Transition;
   try {
     transition = (document as MovingDocument).startViewTransition!(() => {
+      markReturning();
       take();
       return held;
     });
@@ -271,6 +272,24 @@ export function returnBy(step: () => void): void {
   };
   transition.finished.then(end, end);
   transition.ready.then(undefined, () => {});
+}
+
+/**
+ * Every route wrapper says the page is returning before the step is taken, so the
+ * page behind is styled once, as a page that returns (build 105 note 4). A wrapper
+ * outlives a step between two pages of one section (Doctrine and a study under
+ * it are both Theology's, so the template is not drawn again), and told so only
+ * once the page behind had come, the whole page was styled a second time while
+ * the reader waited on Back. Said here, after the page being left has been
+ * pictured and before anything is styled again, it costs nothing: what it marks
+ * on the page being left is gone before it is styled. A wrapper drawn anew says
+ * so from its first draw (components/nav/RouteFade.tsx).
+ */
+function markReturning(): void {
+  if (typeof document.querySelectorAll !== "function") return;
+  for (const el of document.querySelectorAll<HTMLElement>(".route-fade")) {
+    if (el.dataset.carried !== "back") el.dataset.carried = "back";
+  }
 }
 
 /**
