@@ -33,7 +33,7 @@ What left the computer's page with it: the row of five pills under the heading (
 ## After his yes
 
 - To the website with the next push; the apps keep their phone and tablet pages.
-- The same cut on the phone, put to him first (his pick said so): the All prayers row and Your rule's tile repeat what the book, the tiles and the rule hold.
+- The same cut on the phone, put to him first (his pick said so): the All prayers row and Your rule's tile repeat what the book, the tiles and the rule hold. Drawn 2026-12-05 for his yes: `prayers-phone/README.md`.
 - The computer's old pieces nothing draws now go: `PrayersDayCard`, `PrayerSearch`, `PrayerBookIndex`, with their tests.
 
 Tests: `lib/prayers/__tests__/prayersDesktop.test.ts`.
