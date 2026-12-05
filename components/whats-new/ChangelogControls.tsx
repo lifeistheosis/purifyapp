@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { movePage } from "@/lib/ui/inPageMove";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import { markWhatsNewSeen } from "@/lib/whatsNew/seenStore";
 
@@ -17,13 +18,24 @@ export function ChangelogControls() {
     markWhatsNewSeen(CURRENT_VERSION);
   }, []);
 
+  // Every month and release opened or shut together is a change inside the
+  // page, as one month's own tap is (lib/ui/inPageMove.ts, moveQuestions):
+  // set at once, Collapse all shut December and the months under it rose
+  // 140px in one frame (Gate 20's motion walk, 2026-12-05). The outermost of
+  // what opens or shuts is named as what grows, and what follows it glides.
+  // At once with motion reduced, as a summary may open (updates-98t, #10).
   function setAll(open: boolean) {
     const root = document.querySelector("[data-changelog]");
     if (!root) return;
-    root.querySelectorAll("details").forEach((d) => {
-      if (open) d.setAttribute("open", "");
-      else d.removeAttribute("open");
-    });
+    const changing = [...root.querySelectorAll("details")].filter((d) => d.open !== open);
+    if (!changing.length) return;
+    const outer = changing.filter((d) => !changing.some((o) => o !== d && o.contains(d)));
+    movePage(
+      () => {
+        for (const d of changing) d.open = open;
+      },
+      { grows: outer.slice(0, 2) },
+    );
   }
 
   return (

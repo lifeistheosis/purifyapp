@@ -23,6 +23,13 @@ import { describe, expect, it } from "vitest";
  *   down over five frames, then the replies cross-fade in), and the walk failed
  *   it as a cut: what the first move carried was under the tab bar once the
  *   replies had landed, and the walk looked for it only in the last screen.
+ * - What's new: Collapse all shut December, and the months under it rose 140px
+ *   in one frame (part 8 of the walk).
+ * - Job 1's Put it in order: the first moment placed set the moments' own box
+ *   79px down in one frame. The box paints nothing and the moments held still
+ *   by their glides, so a reader saw no jump; the browser counted one, and the
+ *   box now glides with them (Chromium, 2026-12-05: one layout shift, the box
+ *   alone, before; none after, the moments moving as they did).
  */
 
 const ROOT = process.cwd();
@@ -80,6 +87,30 @@ describe("a fasting day's switch is let down as a change inside the page (Gate 2
 
   it("stands its own height transition down while the move pictures it", () => {
     expect(src).toMatch(/id=\{`\$\{ids\}-\$\{r\.key\}`\}\s*inert=\{!open\}\s*className=\{cn\("grid [^"]*\[:root\[data-in-page\]_&\]:transition-none/);
+  });
+});
+
+describe("What's new's Expand all and Collapse all move as one month's tap does (Gate 20, part 8)", () => {
+  const src = code("components/whats-new/ChangelogControls.tsx");
+
+  it("opens or shuts every release inside an in-page move, the outermost named as what grows", () => {
+    expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
+    expect(src).toContain("const changing = [...root.querySelectorAll(\"details\")].filter((d) => d.open !== open);");
+    expect(src).toContain("const outer = changing.filter((d) => !changing.some((o) => o !== d && o.contains(d)));");
+    expect(src).toMatch(/movePage\(\s*\(\) => \{\s*for \(const d of changing\) d\.open = open;\s*\},\s*\{ grows: outer\.slice\(0, 2\) \},\s*\);/);
+  });
+
+  it("leaves no way of setting them at once", () => {
+    expect(src).not.toContain('setAttribute("open"');
+    expect(src).not.toContain('removeAttribute("open"');
+  });
+});
+
+describe("a chapter walk's moments glide with their own box (Gate 20, Job 1's Put it in order)", () => {
+  const src = code("components/walkthrough/Synthesis.tsx");
+
+  it("glides the moments' box first, then the moments left and what follows", () => {
+    expect(src).toContain("moves: [poolRef.current, ...left, ...partsAfter(poolRef.current)],");
   });
 });
 

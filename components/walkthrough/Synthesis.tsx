@@ -113,7 +113,12 @@ function Order({ beats, seed, verses, onDone }: { beats: Beat[]; seed: number; v
   // them the same way, and folds away when the right one is found. Glided by
   // transform (lib/ui/glide.ts, 2.0): pictured whole as a page switch is, each
   // tap dropped frames on a computer (his note of 2026-11-29: "a little bit
-  // laggy when the things move").
+  // laggy when the things move"). The moments' own box glides too: it paints
+  // nothing, but the first moment placed opens the order above it and set it
+  // 79px down in one frame under moments held still by their own glides, the
+  // jump Gate 20's motion walk measured on Job 1 (2026-12-05). Glided with
+  // them, it is no shift at all (Chromium, same day: one layout shift, the
+  // box alone, before; none after, and the moments move as they did).
   const tap = (b: Beat, pressed: HTMLElement) => {
     const expected = beats[placed.length];
     if (b.id === expected.id) {
@@ -128,7 +133,8 @@ function Order({ beats, seed, verses, onDone }: { beats: Beat[]; seed: number; v
           if (finished) onDone();
         },
         {
-          moves: [...left, ...partsAfter(poolRef.current)],
+          // The box first: each moment's glide is then read from where its box is set back to.
+          moves: [poolRef.current, ...left, ...partsAfter(poolRef.current)],
           opens: () => [listRef.current, hintRef.current, sectionRef.current?.nextElementSibling],
           leaves: pressed,
         },
