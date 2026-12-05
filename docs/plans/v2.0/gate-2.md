@@ -47,6 +47,7 @@ Words over a picture that the pixels cannot answer (the councils' and History's 
 ### Part 2, checkMock with pixels on five palettes (390 by 844)
 
 - English, chunks 1 to 8 (10:09 to 11:10 UTC): 132 screens measured, every one with nothing failed. Left for the eye, as in Gate 2.0-1: readers' pictures behind their initials on Community; the small pictures on the Plus cards of /plan/ and /pricing/; the palette previews of /settings/reading-mode/, which have no pixels to read under them; "Walking with Job" on /walkthroughs/ and /walkthroughs/job/, words on a dark island with a picture under them; and the palette previews on /settings/, which slide while the mirrored look is measured (55 lines, the same 55 as in Gate 2.0-1). The previews' own words, each in its palette's colours whatever palette is on, are allowed by name and reason, as before.
+- Arabic, chunks 1 to 8 (11:10 to 12:12 UTC): 132 screens measured, every one with nothing failed. What is left for the eye is the English list, line for line: 44 lines on /community/, 4 on /plan/, 4 on /pricing/, 55 on /settings/ (the same sliding previews, measured mirrored) and "Walking with Job" on its two screens. The mirroring passes that a reader could take for a fault are named by reason in the log, as in Gate 2.0-1: a play mark points right in every language, as media controls do; the slow light that drifts from side to side and back has no start and no end; the constellation's places are pairs round the middle saint, in no reading order.
 
 ### The mends and this export
 
