@@ -10,7 +10,7 @@ import type { StrongsEntry } from "@/lib/bible/strongs";
 import { StrongsDefinition } from "@/components/bible/StrongsDefinition";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
-import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+import { setOverlayOpen } from "@/lib/ui/overlay";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
 
 // Friendly long-form labels for Robinson-Pierpont parse codes.
@@ -165,10 +165,14 @@ const GREEK = { fontFamily: "var(--font-greek), serif" } as const;
 
 /**
  * A Greek word's card. On a phone it is a bottom sheet that follows the
- * finger like every pop-up card (lib/ui/useDraggableSheet): drag it, flick it
- * down to close it, and the backdrop dims and blurs in step. Wider screens
- * keep the small card beside the word, where it does not cover the verse.
- * Mounted on a tap, so reading the width here never meets a server render.
+ * finger like every pop-up card (lib/ui/useDraggableSheet). Unlike the rest it
+ * hides nothing (build 102 note 8, his word of 2026-12-04: "the user actually
+ * wants to see the word being clicked and the English word being highlighted
+ * ... allow the background to be seen and also be controlled"): no dimming and
+ * no blur behind it, the chapter scrolls under the finger while it stays, and
+ * it closes only when pulled down by its top, or by its close button. Wider
+ * screens keep the small card beside the word, where it does not cover the
+ * verse. Mounted on a tap, so reading the width here never meets a server render.
  */
 export function WordPopover(props: WordPopoverProps) {
  const phone = window.matchMedia("(max-width: 767.98px)").matches;
@@ -333,33 +337,54 @@ function WordDetails({
  );
 }
 
+/**
+ * The word sheet open now. A word tapped while one is up, in this verse or
+ * another, takes its place where it stands rather than rising over it: two
+ * sheets were never meant to stand at once, and with the chapter free under
+ * the card a second word is one tap away.
+ */
+let openSheet: { handOff: () => void } | null = null;
+
 /** The phone's word card: a bottom sheet. It slides away first and only then
  *  hands the close back to the verse, which unmounts it. */
 function WordSheet({ token, entry, onClose, onWordStudy, english }: WordPopoverProps) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
+  // Taking another's place: it dissolves in where that one stood, not rising from the foot again.
+  const [swapIn] = useState(() => openSheet !== null);
   const [open, setOpen] = useState(true);
   const dismiss = () => setOpen(false);
   // half: 1, because the card ends in its word study button.
-  const { mounted, panelRef, scrimRef, bodyRef, grab } = useDraggableSheet({
+  const { mounted, panelRef, bodyRef, grab } = useDraggableSheet({
     open,
     onClose: dismiss,
-    reduced,
+    reduced: reduced || swapIn,
     half: 1,
   });
+
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    const me = { handOff: () => closeRef.current() };
+    openSheet?.handOff();
+    openSheet = me;
+    return () => {
+      if (openSheet === me) openSheet = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open && !mounted) onClose();
   }, [open, mounted, onClose]);
 
+  // What stands at the foot of the screen (the tab bar, the players) steps
+  // aside as for any sheet; the page is not held still (lib/ui/overlay.ts).
   useEffect(() => {
     if (!mounted) return;
-    lockBodyScroll();
     setOverlayOpen(true);
-    return () => {
-      unlockBodyScroll();
-      setOverlayOpen(false);
-    };
+    return () => setOverlayOpen(false);
   }, [mounted]);
 
   useEffect(() => {
@@ -375,48 +400,41 @@ function WordSheet({ token, entry, onClose, onWordStudy, english }: WordPopoverP
 
   if (!mounted) return null;
 
+  // No layer over the page: the card alone, so a finger on the chapter moves the chapter.
   return createPortal(
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={t("bible.wordDetails", { word: token.w })}>
-      {/* Backdrop. Its opacity and blur are driven by the sheet's position. */}
-      <button
-        ref={scrimRef}
-        type="button"
-        tabIndex={-1}
-        aria-label={t("common.close")}
-        onClick={dismiss}
-        className="absolute inset-0 bg-night/60"
-        style={{ opacity: 0 }}
-      />
-      <div
-        ref={panelRef}
-        className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
-        {/* The handle and the word are one grab area. */}
-        <div className="cursor-grab touch-none select-none active:cursor-grabbing" {...grab}>
-          <div className="flex justify-center pb-1 pt-2.5">
-            <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
-          </div>
-          <div className="flex items-start justify-between gap-3 px-5 pb-1">
-            <div className="min-w-0 pt-1">
-              {english ? <p className="font-sans text-caption text-paper/55">{english}</p> : null}
-              <p lang="grc" dir="ltr" style={GREEK} className="text-title-sm font-semibold leading-tight text-paper">
-                {token.w}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={dismiss}
-              aria-label={t("common.close")}
-              className="-me-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper"
-            >
-              <Close size={14} />
-            </button>
-          </div>
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-label={t("bible.wordDetails", { word: token.w })}
+      data-word-sheet=""
+      className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+    >
+      {/* The handle and the word are one grab area, the one place a pull closes it. */}
+      <div className="cursor-grab touch-none select-none active:cursor-grabbing" data-word-sheet-grab="" {...grab}>
+        <div className="flex justify-center pb-1 pt-2.5">
+          <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
         </div>
-        <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
-          <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} />
+        <div className="flex items-start justify-between gap-3 px-5 pb-1">
+          <div className="min-w-0 pt-1">
+            {english ? <p className="font-sans text-caption text-paper/55">{english}</p> : null}
+            <p lang="grc" dir="ltr" style={GREEK} className="text-title-sm font-semibold leading-tight text-paper">
+              {token.w}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label={t("common.close")}
+            className="-me-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper"
+          >
+            <Close size={14} />
+          </button>
         </div>
+      </div>
+      {/* Its words scroll in their own place and never pull the card down (data-sheet-nodrag). */}
+      <div ref={bodyRef} data-sheet-nodrag="" className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
+        <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} />
       </div>
     </div>,
     document.body,

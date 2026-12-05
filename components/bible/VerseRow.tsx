@@ -8,7 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { loadInterlinear, loadStrongs } from "@/lib/bible/chapterData";
-import { englishOccurrences, greekFor, taggedIndex } from "@/lib/bible/wordAlign";
+import { englishOccurrences, greekFor, openWordHover, taggedIndex } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 import {
@@ -331,6 +331,10 @@ export function VerseRow({
  s: string;
  occ: number;
  } | null>(null);
+ // The word whose card is open stays lit, with the English it renders, while
+ // the chapter moves under its card (build 102 note 8); a pointer's own hover
+ // lights the rest of the time.
+ const linked = openWordHover(greekTokens, popoverIdx) ?? hoverStrong;
  // The verse's note, written on the journal's page (1.9, round 3's apply;
  // lib/journal/openVerseNote.ts). Back or Done returns here.
  const openNote = () => openVerseNote(router, { book, chapter, verse: verse.n, label: reference(), note: ann.note });
@@ -876,23 +880,23 @@ export function VerseRow({
  {hasEnglishTokens
  ? englishTokens!.map((tk, i) => {
  const matched =
- !!hoverStrong &&
+ !!linked &&
  !!tk.s &&
- tk.s === hoverStrong.s &&
- englishOccByIdx[i] === hoverStrong.occ;
+ tk.s === linked.s &&
+ englishOccByIdx[i] === linked.occ;
  const prevTk = i > 0 ? englishTokens![i - 1] : null;
  const nextTk =
  i < englishTokens!.length - 1 ? englishTokens![i + 1] : null;
  const matchedPrev =
- !!hoverStrong &&
+ !!linked &&
  !!prevTk?.s &&
- prevTk.s === hoverStrong.s &&
- englishOccByIdx[i - 1] === hoverStrong.occ;
+ prevTk.s === linked.s &&
+ englishOccByIdx[i - 1] === linked.occ;
  const matchedNext =
- !!hoverStrong &&
+ !!linked &&
  !!nextTk?.s &&
- nextTk.s === hoverStrong.s &&
- englishOccByIdx[i + 1] === hoverStrong.occ;
+ nextTk.s === linked.s &&
+ englishOccByIdx[i + 1] === linked.occ;
  const me = renderedHL.has(i);
  const mePrev = i > 0 && renderedHL.has(i - 1);
  const meNext =
@@ -1063,7 +1067,7 @@ export function VerseRow({
  label={verse.n}
  text={originalText}
  tokens={originalTokens}
- hover={hoverStrong}
+ hover={linked}
  onHover={setHoverStrong}
  onOpen={openPopover}
  />

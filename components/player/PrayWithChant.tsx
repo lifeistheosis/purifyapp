@@ -19,9 +19,10 @@
 //     player above the tabs. Since 2026-10-16 its chants are the Chants
 //     library's own (the owner: Pray with chant opens the same library).
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { PlusLock } from "@/components/billing/PlusMark";
+import { Chip } from "@/components/chants/Chip";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { CrossPlate } from "@/components/ui/CrossPlate";
 import { Sheet } from "@/components/ui/Sheet";
@@ -31,9 +32,10 @@ import { PreviewButton } from "@/components/player/PreviewButton";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Note } from "@/components/ui/icons/Note";
+import { Sound } from "@/components/ui/icons/Sound";
 import { cn } from "@/lib/cn";
 import { useChantAvailability } from "@/lib/chants/live";
-import { chantMediaUrl, sameRecording } from "@/lib/chants/media";
+import { chantMediaUrl, formatDuration, sameRecording } from "@/lib/chants/media";
 import { chantSrc } from "@/lib/chants/offline";
 import { chantTitleKey } from "@/lib/chants/names";
 import { playChant } from "@/lib/chants/play";
@@ -41,7 +43,7 @@ import type { ChantIndexRow } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOverlayOpen } from "@/lib/ui/overlay";
 import { chantAskLater, setAskBeforePrayers, useAskBeforePrayers } from "@/lib/player/chantAsk";
-import { choiceId, loadChantIndex, underPrayerChoices } from "@/lib/player/chants";
+import { choiceId, loadChantIndex, prayerChoices, prayerVersion } from "@/lib/player/chants";
 import { usePreview } from "@/lib/player/preview";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
@@ -50,14 +52,32 @@ const ASK_AFTER_MS = 1600;
 const ASK_FOR_MS = 15000;
 
 /**
- * The picker: the same library as Chants (the owner, 2026-10-16), each
- * chant with the versions that may play under a prayer, a preview of each,
- * and "Play while I pray". It reads the library's index as the prayer opens
- * (app/chants-index.json, in the apps' bundle), so it opens whole. A version that cannot
- * play now says why where its preview would be.
+ * The picker: the same library as Chants (the owner, 2026-10-16), every chant
+ * in it once, a preview of each, and "Play while I pray". It reads the
+ * library's index as the prayer opens (app/chants-index.json, in the apps'
+ * bundle), so it opens whole. A version that cannot play now says why where
+ * its preview would be.
+ *
+ * Build 102 note 6 (his word, 2026-12-04: "make sure you show all the prayers,
+ * not just the prayer rope anthem ... or even the ambiance or the bells ...
+ * when you click all chants, it sends you to the chant screen, which ... ruins
+ * the flow because you're supposed to still be on the actual prayer itself").
+ * So: each chant is one row, its versions small choices under its name (the
+ * Chants home's own), the one in the reader's language chosen first; the
+ * ambience and its bells are the last row, and open over the prayer; and
+ * nothing here leaves the prayer for the Chants page.
  */
-export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useTranslate();
+export function ChantPicker({
+  open,
+  onClose,
+  ambience,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Ambience beside the chants: its sheet, or the upgrade sheet named for it where there is no Plus (./PrayWith.tsx). */
+  ambience: { open: () => void; locked: boolean; lockPlace: boolean };
+}) {
+  const { t, locale } = useTranslate();
   const ask = useAskBeforePrayers();
   const audio = usePersistentAudio();
   const availabilityFor = useChantAvailability();
@@ -66,7 +86,9 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
   // A read of the index that came back with nothing: the sheet then opens
   // with what it has, so a tap is still answered.
   const [missed, setMissed] = useState(false);
+  // The chant chosen, by its slug, and the version picked for each chant.
   const [chosen, setChosen] = useState<string>("");
+  const [picked, setPicked] = useState<Record<string, string>>({});
   const { playingId, progress, start, stop } = usePreview();
 
   // Read as the prayer opens, not at the tap, and the sheet rises only once
@@ -86,12 +108,17 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
     };
   }, [open, index]);
 
-  const choices = index ? underPrayerChoices(index) : [];
-  const playable = choices.flatMap((c) =>
-    c.variants.filter((v) => availabilityFor(c.chant.slug, v) === "playable").map((v) => ({ chant: c.chant, v })),
-  );
+  const rows = (index ? prayerChoices(index) : []).map((c) => ({ ...c, v: prayerVersion(c, picked[c.chant.slug], locale) }));
+  const playable = rows.filter(({ chant, v }) => availabilityFor(chant.slug, v) === "playable");
   // The first that may play is chosen until the reader picks another.
-  const selected = playable.find(({ chant, v }) => choiceId(chant, v) === chosen) ?? playable[0] ?? null;
+  const selected = playable.find(({ chant }) => chant.slug === chosen) ?? playable[0] ?? null;
+
+  // A version picked is the chant chosen too; a preview of its other version stops.
+  const pick = (slug: string, id: string) => {
+    if (playingId?.startsWith(`${slug}/`) && playingId !== `${slug}/${id}`) stop();
+    setPicked((cur) => ({ ...cur, [slug]: id }));
+    setChosen(slug);
+  };
 
   const close = () => {
     stop();
@@ -119,32 +146,42 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
       <p className="font-sans text-detail leading-snug text-paper/65">{t("chant.sheet.body")}</p>
 
       <div role="radiogroup" aria-label={t("chant.button")} className="mt-4 space-y-2">
-        {choices.flatMap(({ chant, variants }) =>
-          variants.map((v) => {
-            const id = choiceId(chant, v);
-            const availability = availabilityFor(chant.slug, v);
-            const can = availability === "playable";
-            const why = availabilityKey(availability);
-            const isSelected = can && selected != null && choiceId(selected.chant, selected.v) === id;
-            const previewing = playingId === id;
-            // Its copy on the phone, when saved (1.9): a preview plays with no signal too.
-            const src = chantSrc(chant.slug, v);
-            const now = Boolean(sameRecording(audio.src, v.audio.src) && audio.playing);
-            const title = t(chantTitleKey(chant.key));
-            return (
-              <div
-                key={id}
-                className={cn(
-                  "flex items-center gap-3 rounded-[16px] border p-2.5 motion-safe:transition-colors",
-                  isSelected ? "border-paper/30 bg-paper/[0.07]" : "border-paper/10 bg-paper/[0.02]",
-                )}
-              >
+        {rows.map(({ chant, variants, v }) => {
+          const id = choiceId(chant, v);
+          const availability = availabilityFor(chant.slug, v);
+          const can = availability === "playable";
+          const why = availabilityKey(availability);
+          const isSelected = can && selected != null && selected.chant.slug === chant.slug;
+          const previewing = playingId === id;
+          // Its copy on the phone, when saved (1.9): a preview plays with no signal too.
+          const src = chantSrc(chant.slug, v);
+          const now = Boolean(sameRecording(audio.src, v.audio.src) && audio.playing);
+          const title = t(chantTitleKey(chant.key));
+          // Several versions: each is a choice under the name, so the line says only how long it is.
+          const many = variants.length > 1;
+          const lead = many ? (
+            <span className="tabular-nums">{formatDuration(v.audio.durationSec)}</span>
+          ) : (
+            <>
+              <span dir="auto">{v.label}</span> · <span className="tabular-nums">{formatDuration(v.audio.durationSec)}</span>
+            </>
+          );
+          return (
+            <div
+              key={chant.slug}
+              data-prayer-chant={chant.slug}
+              className={cn(
+                "rounded-[16px] border p-2.5 motion-safe:transition-colors",
+                isSelected ? "border-paper/30 bg-paper/[0.07]" : "border-paper/10 bg-paper/[0.02]",
+              )}
+            >
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
                   disabled={!can}
-                  onClick={() => setChosen(id)}
+                  onClick={() => setChosen(chant.slug)}
                   className="tap-press flex min-h-11 min-w-0 flex-1 items-center gap-3 text-start disabled:cursor-default"
                 >
                   {chant.cover ? (
@@ -159,23 +196,21 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
                         English and Arabic; Updates 2, walking the gate's third run,
                         2026-11-11). It is there from the first frame, so it moves nothing. */}
                     <span className="block font-sans text-ui font-semibold leading-snug text-paper text-balance break-words">{title}</span>
-                    {/* The version, then whether it plays now or why it cannot,
-                        whole, wrapping where a phone needs it (the arbiter,
-                        2026-11-11). Its room is kept from the first frame, so a
-                        word that arrives late moves nothing (1.7.1: a line that
-                        arrived late pushed the whole sheet down): under it,
-                        unseen in the same place, the line with each word that
-                        can follow the version, so the row stands as tall as the
-                        longest of them before any comes (three lines at 320 in
-                        eleven languages, two at 390). */}
+                    {/* The version (where there is one alone) and its length, then whether
+                        it plays now or why it cannot, whole, wrapping where a phone needs
+                        it (the arbiter, 2026-11-11). Its room is kept from the first
+                        frame, so a word that arrives late moves nothing (1.7.1: a line
+                        that arrived late pushed the whole sheet down): under it, unseen
+                        in the same place, the line with each word that can follow, so
+                        the row stands as tall as the longest of them before any comes. */}
                     <span className="mt-0.5 grid font-sans text-caption leading-snug text-paper/55">
                       {[t("chants.needsConnection"), t("chants.unavailable"), t("prayers.nowPlaying")].map((word, i) => (
                         <span key={i} aria-hidden data-line-room="" className="invisible col-start-1 row-start-1 break-words">
-                          <span dir="auto">{v.label}</span> · {word}
+                          {lead} · {word}
                         </span>
                       ))}
                       <span className="col-start-1 row-start-1 break-words">
-                        <span dir="auto">{v.label}</span>
+                        {lead}
                         {now ? <> · {t("prayers.nowPlaying")}</> : null}
                         {why ? <span className="text-paper/70"> · {t(why)}</span> : null}
                       </span>
@@ -198,9 +233,20 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
                   onToggle={() => (previewing ? stop() : start({ id, src, ...v.preview }))}
                 />
               </div>
-            );
-          }),
-        )}
+              {/* The versions, under the name, from the first frame: a choice of
+                  what this row plays, as on the Chants home. */}
+              {many ? (
+                <div role="group" aria-label={t("chants.tab.versions")} className="mt-1.5 flex flex-wrap gap-2 ps-14">
+                  {variants.map((x) => (
+                    <Chip key={x.id} active={x.id === v.id} onClick={() => pick(chant.slug, x.id)} dir="auto">
+                      {x.label}
+                    </Chip>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
 
       <button
@@ -238,15 +284,31 @@ export function ChantPicker({ open, onClose }: { open: boolean; onClose: () => v
         </span>
       </button>
 
-      {/* The whole library, one tap away. */}
-      <Link
-        href="/chants"
-        onClick={close}
-        className="tap-press mt-2 flex min-h-11 items-center justify-between gap-3 font-sans text-detail font-semibold text-paper/80 hover:text-paper"
+      {/* The ambience and its bells, beside the chants (build 102 note 6). It opens
+          over the prayer as the chants do; nothing here leaves the prayer. */}
+      <button
+        type="button"
+        data-prayer-ambience=""
+        aria-haspopup="dialog"
+        aria-label={ambience.locked ? t("prayers.prayWith.ambienceLocked") : undefined}
+        onClick={() => {
+          close();
+          ambience.open();
+        }}
+        className="tap-press mt-3 flex min-h-11 w-full items-center gap-3 rounded-[16px] border border-paper/10 bg-paper/[0.02] p-2.5 text-start"
       >
-        {t("chants.row.all")}
-        <ChevronRight size={15} className="text-paper/50 rtl:-scale-x-100" />
-      </Link>
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-paper/[0.06] text-paper">
+          <Sound size={20} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t("ambience.title")}</span>
+          <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55 break-words">
+            {t("ambience.peal")} · {t("ambience.bell")} · {t("ambience.rain")}
+          </span>
+        </span>
+        {ambience.lockPlace ? <PlusLock size={12} className={cn("shrink-0", ambience.locked ? "opacity-70" : "opacity-0")} /> : null}
+        <ChevronRight size={15} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
+      </button>
     </Sheet>
   );
 }

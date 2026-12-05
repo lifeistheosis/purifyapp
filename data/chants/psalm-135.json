@@ -291,8 +291,8 @@
       },
       "timing": "/chant-timing/psalm-135/en.json",
       "preview": {
-        "from": 0,
-        "to": 21
+        "from": 0.7,
+        "to": 18
       },
       "lines": [
         {
@@ -1168,8 +1168,8 @@
       },
       "timing": "/chant-timing/psalm-135/sr.json",
       "preview": {
-        "from": 0,
-        "to": 20
+        "from": 1.1,
+        "to": 20.7
       },
       "lines": [
         {

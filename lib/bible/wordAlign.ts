@@ -60,6 +60,19 @@ export function greekFor(tags: readonly Tagged[], greek: readonly Tagged[], k: n
 /** The word a reader is pointing at, by its number and which occurrence of it: the pair it lights. */
 export type WordHover = { s: string; occ: number } | null;
 
+/**
+ * The Greek word whose card is open, as a hover: it and the English it renders
+ * stay lit for as long as the card is up (build 102 note 8, his word: "the user
+ * actually wants to see the word being clicked and the English word being
+ * highlighted"). Null for no card, or a word with no number to match by.
+ */
+export function openWordHover(tokens: readonly Tagged[] | undefined, index: number | null | undefined): WordHover {
+  if (!tokens || index == null) return null;
+  const s = tokens[index]?.s;
+  if (!s) return null;
+  return { s, occ: greekOccurrences(tokens)[index] ?? 0 };
+}
+
 /** Which occurrence of its number each Greek word is in its verse; -1 for a word with no number. */
 export function greekOccurrences(tokens: readonly Tagged[]): number[] {
   const counts = new Map<string, number>();

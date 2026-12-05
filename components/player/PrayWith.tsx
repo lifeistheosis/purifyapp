@@ -138,7 +138,7 @@ export function PrayWith({ className }: { className?: string }) {
         </button>
       </span>
       {asking ? <AskCard onDismiss={dismiss} onChoose={openPicker} /> : null}
-      <ChantPicker open={picker} onClose={() => setPicker(false)} />
+      <ChantPicker open={picker} onClose={() => setPicker(false)} ambience={{ open: openSound, locked, lockPlace }} />
     </div>
   );
 }

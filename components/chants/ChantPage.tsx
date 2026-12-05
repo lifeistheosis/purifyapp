@@ -25,7 +25,7 @@ import { ChantDock, useChantPlay } from "./ChantPlay";
 import { ChantRow } from "./ChantRow";
 import { ChantVersions } from "./ChantVersions";
 import { ChantWords, ChantWordsSource } from "./ChantWords";
-import { firstVersion } from "./ChantsHome";
+import { firstVersion } from "@/lib/chants/firstVersion";
 import { textDir } from "@/lib/i18n/textDir";
 
 /**

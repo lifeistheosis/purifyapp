@@ -20,7 +20,7 @@ import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
-import { englishOccurrences, greekFor, type WordHover } from "@/lib/bible/wordAlign";
+import { englishOccurrences, greekFor, openWordHover, type WordHover } from "@/lib/bible/wordAlign";
 
 import { MarkedWords, VerseLabel, type FathersMark, type VerseLook } from "./DownloadedVerse";
 import { GreekLine } from "./GreekLine";
@@ -168,7 +168,9 @@ export function WebVerse({
       ? parts.map((p, k) => ({ w: p.word, s: greek.links![k] ? String(greek.links![k]) : undefined }))
       : null;
   const occurrences = tags ? englishOccurrences(tags) : [];
-  const matched = (k: number) => !!hover && !!tags?.[k]?.s && tags[k].s === hover.s && occurrences[k] === hover.occ;
+  // The word whose card is open stays lit, with its English, while the chapter moves under the card (build 102 note 8).
+  const linked = openWordHover(tokens, open?.index) ?? hover;
+  const matched = (k: number) => !!linked && !!tags?.[k]?.s && tags[k].s === linked.s && occurrences[k] === linked.occ;
 
   // The window's card opens a word's Greek here, at the word on the page (2.0): the
   // card's nth word is the verse's nth part that has a word (a quote before the
@@ -286,7 +288,7 @@ export function WebVerse({
         label={greek.label}
         text={greek.text}
         tokens={tokens}
-        hover={hover}
+        hover={linked}
         onHover={setHover}
         onOpen={(index, el) => setOpen({ index, rect: el.getBoundingClientRect() })}
       />

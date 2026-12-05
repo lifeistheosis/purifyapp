@@ -9,7 +9,7 @@ import { chantTitleKey } from "@/lib/chants/names";
 import { chantIndex } from "@/lib/chants/registry.server";
 import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
 import { chantAskLater, localDay, markAsked, setAskBeforePrayers, shouldAsk } from "@/lib/player/chantAsk";
-import { choiceId, readChantIndex, underPrayerChoices } from "@/lib/player/chants";
+import { choiceId, prayerChoices, prayerVersion, readChantIndex } from "@/lib/player/chants";
 import { previewSrc } from "@/lib/player/preview";
 
 const MESSAGES = en as Record<string, string>;
@@ -22,19 +22,19 @@ function lineTimes(v: ChantIndexVariant): number[] {
 
 describe("the chants a prayer can play under it", () => {
   // Pray with chant opens the same library as Chants (the owner, 2026-10-16):
-  // the library's index, narrowed to the recordings marked to play under a
-  // prayer.
-  const choices = underPrayerChoices(chantIndex());
+  // every chant in it, each once (build 102 note 6, his word of 2026-12-04:
+  // "make sure you show all the prayers, not just the prayer rope anthem").
+  const index = chantIndex();
+  const choices = prayerChoices(index);
   const all = choices.flatMap((c) => c.variants.map((v) => ({ chant: c.chant, v })));
 
-  it("are the library's own, each named in the catalog, once", () => {
-    expect(all.length).toBeGreaterThanOrEqual(1);
+  it("are every chant in the library, each once, named in the catalog", () => {
+    // Build 102 offered one chant, the Prayer Rope Anthem, three times over.
+    expect(choices.map((c) => c.chant.slug).sort()).toEqual(index.map((r) => r.slug).sort());
+    expect(new Set(choices.map((c) => c.chant.slug)).size).toBe(choices.length);
+    expect(choices.length).toBeGreaterThan(1);
     expect(new Set(all.map(({ chant, v }) => choiceId(chant, v))).size).toBe(all.length);
-    for (const { chant, v } of all) {
-      expect(MESSAGES[chantTitleKey(chant.key)], chant.slug).toBeTruthy();
-      expect(v.audio.src.startsWith("/audio/"), `${chant.slug}/${v.id}`).toBe(true);
-      expect(v.underPrayer).toBe(true);
-    }
+    for (const { chant } of all) expect(MESSAGES[chantTitleKey(chant.key)], chant.slug).toBeTruthy();
   });
 
   it("previews a stretch of 8 to 20 seconds that is sung, from a sung line", () => {
@@ -58,31 +58,63 @@ describe("the chants a prayer can play under it", () => {
     expect(previewSrc(v.audio.src, v.preview.from, v.preview.to)).toBe(`${v.audio.src}#t=${v.preview.from},${v.preview.to}`);
   });
 
+  const row = (slug: string, variants: Partial<ChantIndexVariant>[]): ChantIndexRow =>
+    ({
+      slug,
+      key: slug,
+      title: slug,
+      kind: "hymn",
+      when: { anytime: true },
+      addedOn: "2026-10-16",
+      traditions: ["greek"],
+      shortest: 60,
+      variants: variants.map((v, i) => ({
+        id: `v${i}`,
+        language: "el",
+        label: "Ελληνικά",
+        tradition: "greek",
+        performer: null,
+        audio: { src: `/audio/chants/${slug}/v${i}.mp3`, durationSec: 60 },
+        preview: { from: 0, to: 10 },
+        ...v,
+      })),
+    }) as ChantIndexRow;
+
   it("puts a chant that ships in the app first, since it plays with no signal", () => {
-    const row = (slug: string, src: string): ChantIndexRow =>
-      ({
-        slug,
-        key: slug,
-        title: slug,
-        kind: "hymn",
-        when: { anytime: true },
-        addedOn: "2026-10-16",
-        traditions: ["greek"],
-        shortest: 60,
-        variants: [{ id: "a", language: "el", label: "Ελληνικά", tradition: "greek", performer: null, audio: { src, durationSec: 60 }, preview: { from: 0, to: 10 }, underPrayer: true }],
-      }) as ChantIndexRow;
-    const order = underPrayerChoices([row("streamed", "/audio/chants/streamed/a.mp3"), row("bundled", "/audio/bundled.mp3")]);
+    const order = prayerChoices([row("streamed", [{ audio: { src: "/audio/chants/streamed/a.mp3", durationSec: 60 } }]), row("bundled", [{ audio: { src: "/audio/bundled.mp3", durationSec: 60 } }])]);
     expect(order.map((c) => c.chant.slug)).toEqual(["bundled", "streamed"]);
-    // And a chant with no recording for prayer is not offered at all.
-    const none = { ...row("quiet", "/audio/chants/quiet/a.mp3") };
-    none.variants = none.variants.map((v) => ({ ...v, underPrayer: false }));
-    expect(underPrayerChoices([none])).toEqual([]);
+    // A chant with no version marked for prayer is offered all the same (build 102 note 6).
+    expect(prayerChoices([row("quiet", [{ underPrayer: false }])]).map((c) => c.chant.slug)).toEqual(["quiet"]);
+  });
+
+  it("plays the version picked, else the reader's own language, else one marked for prayer, else the first", () => {
+    const anthem = prayerChoices([row("anthem", [{ id: "el", language: "el" }, { id: "en", language: "en", underPrayer: true }, { id: "fr", language: "fr-FR" }])])[0];
+    expect(prayerVersion(anthem, "el", "fr").id).toBe("el");
+    expect(prayerVersion(anthem, undefined, "fr").id).toBe("fr");
+    expect(prayerVersion(anthem, undefined, "ja").id).toBe("en");
+    expect(prayerVersion(anthem, "gone", "ja").id).toBe("en");
+    const plain = prayerChoices([row("plain", [{ id: "a", language: "ar" }, { id: "b", language: "sr" }])])[0];
+    expect(prayerVersion(plain, undefined, "ja").id).toBe("a");
   });
 
   it("reads the index file the export writes, and nothing else", () => {
     expect(readChantIndex(chantIndex())).not.toBeNull();
     expect(readChantIndex({ slug: "x" })).toBeNull();
     expect(readChantIndex([{ slug: 1 }])).toBeNull();
+  });
+
+  it("keeps the reader on the prayer: no way out to the Chants page, and the ambience beside the chants", () => {
+    // Build 102 note 6: "when you click all chants, it sends you to the chant screen, which ... ruins the flow".
+    const picker = fs.readFileSync(path.join("components", "player", "PrayWithChant.tsx"), "utf8");
+    const sheet = picker.slice(picker.indexOf("export function ChantPicker"), picker.indexOf("export function AskCard"));
+    expect(sheet).not.toMatch(/href=\{?["']\/chants/);
+    expect(sheet).not.toContain("next/link");
+    expect(picker).not.toContain('from "next/link"');
+    // One row a chant, its versions chosen under its name, and the ambience's own row.
+    expect(sheet).toContain("key={chant.slug}");
+    expect(sheet).toContain('aria-label={t("chants.tab.versions")}');
+    expect(sheet).toContain("data-prayer-ambience");
+    expect(sheet).toContain("ambience.open()");
   });
 });
 

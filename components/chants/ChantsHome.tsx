@@ -7,13 +7,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ChipScroller } from "@/components/ui/ChipScroller";
-import { cn } from "@/lib/cn";
+import { Chip } from "@/components/chants/Chip";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
+import { firstVersion } from "@/lib/chants/firstVersion";
 import { chantLineKey, chantTitleKey, traditionKey } from "@/lib/chants/names";
 import { warmTiming } from "@/lib/chants/play";
 import { chantsHome, inTradition, restingChant, traditionsIn, type HomeSection } from "@/lib/chants/select";
-import type { ChantIndexRow, ChantIndexVariant, ChantTradition } from "@/lib/chants/types";
+import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
 
 import { ChantCover, languagesOf } from "./ChantCover";
 import { AvailabilityLine, PlayPill, useChantPlay } from "./ChantPlay";
@@ -112,10 +113,6 @@ function sectionHeading(s: HomeSection, t: (k: string, v?: Record<string, string
   return t("chants.row.short");
 }
 
-/** The version a reader is offered first: one in their own language, else the first. */
-export function firstVersion<V extends Pick<ChantIndexVariant, "language">>(variants: V[], locale: string): V {
-  return variants.find((v) => v.language.split("-")[0] === locale.split("-")[0]) ?? variants[0];
-}
 
 /**
  * The chant at the top: its cover, its name, its one line, what it is, and
@@ -197,32 +194,5 @@ function Featured({ row, withVersions }: { row: ChantIndexRow; withVersions: boo
         </div>
       ) : null}
     </section>
-  );
-}
-
-function Chip({
-  active,
-  onClick,
-  children,
-  dir,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  dir?: "auto";
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      dir={dir}
-      className={cn(
-        "tap-press hit-44 inline-flex min-h-9 items-center rounded-pill border px-4 font-sans text-detail font-semibold motion-safe:transition-colors",
-        active ? "border-paper bg-paper text-night" : "border-paper/15 text-paper/70 hover:border-paper/35 hover:text-paper",
-      )}
-    >
-      {children}
-    </button>
   );
 }
