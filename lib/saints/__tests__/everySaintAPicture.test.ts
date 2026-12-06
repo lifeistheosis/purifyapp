@@ -88,7 +88,13 @@ const WAITING: Record<string, string> = {
   "paul-iii-of-constantinople": "search: no public-domain icon of him found yet",
   "callinicus-i-of-constantinople": "search: the one picture found on Commons is too small to show (120 pixels wide) and names no source",
   "cyrus-of-constantinople": "search: no public-domain icon of him found yet",
-  "ignatius-of-constantinople": "search: the Menologion of Basil II's page of his repose is on Commons only with the Vatican Library's watermark",
+  "antony-kauleas-of-constantinople": "search: the Menologion of Basil II's page of him is on Commons only with the Vatican Library's watermark",
+  "stephen-ii-of-constantinople": "search: the one picture found, from the Madrid Skylitzes, is too small and worn to show (120 pixels wide)",
+  "tryphon-of-constantinople": "search: the one picture found, from the Madrid Skylitzes, is too small to show (120 pixels wide)",
+  "nicholas-chrysoberges-of-constantinople": "search: no public-domain icon of him found yet",
+  "sergius-ii-of-constantinople": "search: no public-domain icon of him found yet",
+  "eustathius-of-constantinople": "search: no public-domain icon of him found yet",
+  "constantine-leichoudes-of-constantinople": "search: no public-domain icon of him found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

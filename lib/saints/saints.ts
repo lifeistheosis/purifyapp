@@ -8991,6 +8991,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "ignatius-of-constantinople",
+    iconUrl: "/saints/icons/ignatius-of-constantinople.jpg",
     name: "St. Ignatius of Constantinople",
     epithet: "Patriarch of Constantinople",
     born: "c. 799 (Constantinople)",
@@ -9019,6 +9020,164 @@ export const SAINTS: Saint[] = [
       "A younger brother of the emperor Leo VI, made patriarch of Constantinople in 886 when Photius was removed from the see, and patriarch until his death in 893.",
     entrySource:
       "The Catholic Encyclopedia XII (1911), under Photius of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "antony-kauleas-of-constantinople",
+    name: "St. Antony Kauleas of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "901 (Constantinople)",
+    feastDays: ["February 12"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 893 to 901, in the reign of the emperor Leo VI. Adrian Fortescue writes that in these years a reconciliation of the Churches of Constantinople and Rome was made by Pope John IX and the patriarch Antony.",
+    entrySource:
+      "Adrian Fortescue, The Orthodox Eastern Church (1907), chapter 3; the Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "nicholas-mystikos-of-constantinople",
+    iconUrl: "/saints/icons/nicholas-mystikos-of-constantinople.jpg",
+    name: "St. Nicholas Mystikos of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "925 (Constantinople)",
+    feastDays: ["May 16"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 901. He baptized the emperor Leo VI's son Constantine only on Leo's promise to part from the child's mother, and when Leo married her, a fourth marriage that the law forbade, Nicholas opposed it; Leo deposed him in 907 and set Euthymius in his place. Restored in 912, he sat on the council of regency for the young Constantine VII. The schism over the fourth marriage was healed in 920. He died in 925.",
+    entrySource:
+      "George Finlay, History of the Byzantine Empire from 716 to 1057 (1853); Smith, A Dictionary of Greek and Roman Biography and Mythology (1849), under Romanus I Lecapenus",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "euthymius-of-constantinople",
+    iconUrl: "/saints/icons/euthymius-of-constantinople.jpg",
+    name: "St. Euthymius of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "917",
+    feastDays: ["August 5"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Syncellus of the church of Constantinople, made patriarch by the emperor Leo VI in 907 in place of St. Nicholas Mystikos, who had opposed the emperor's fourth marriage; George Finlay calls him mild. When Nicholas was restored in 912, Euthymius left the see, and Nicholas in time consented to union with Euthymius's party.",
+    entrySource:
+      "George Finlay, History of the Byzantine Empire from 716 to 1057 (1853)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "stephen-ii-of-constantinople",
+    name: "St. Stephen II of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "928 (Constantinople)",
+    feastDays: ["July 18"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Archbishop of Amasia, made patriarch of Constantinople in 925 after St. Nicholas Mystikos. He died after a patriarchate of three years, in 928, and Tryphon followed him.",
+    entrySource:
+      "George Finlay, History of the Byzantine Empire from 716 to 1057 (1853)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "tryphon-of-constantinople",
+    name: "St. Tryphon of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["April 19"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Made patriarch of Constantinople in 928, to hold the see, George Finlay writes, until Theophylact, the son of the emperor Romanus I, was old enough to be ordained. He was put out of the see in 931, a year before Theophylact was installed.",
+    entrySource:
+      "George Finlay, History of the Byzantine Empire from 716 to 1057 (1853)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "polyeuctus-of-constantinople",
+    iconUrl: "/saints/icons/polyeuctus-of-constantinople.jpg",
+    name: "St. Polyeuctus of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "970 (Constantinople)",
+    feastDays: ["February 5"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 956. He crowned the emperor Nicephorus Phocas in St. Sophia on August 16, 963, and after Nicephorus was murdered he required of John Tzimiskes, before he would crown him, that he banish the empress Theophano. Polyeuctus died about three months after that coronation.",
+    entrySource:
+      "George Finlay, History of the Byzantine Empire from 716 to 1057 (1853); Smith, A Dictionary of Greek and Roman Biography and Mythology (1849), under Joannes I Zimisces",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "nicholas-chrysoberges-of-constantinople",
+    name: "St. Nicholas Chrysoberges of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["December 16"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 984 to 996, in the reign of the emperor Basil II. A poem on fasting is ascribed to him, written, it is thought, before he came to the patriarchal throne.",
+    entrySource:
+      "Smith, A Dictionary of Greek and Roman Biography and Mythology I (1844), under Chrysoberges; the Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "sergius-ii-of-constantinople",
+    name: "St. Sergius II of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["April 12"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 999 to 1019, in the reign of the emperor Basil II. The list of the see's bishops honours him as a saint and keeps his memory on April 12; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "eustathius-of-constantinople",
+    name: "St. Eustathius of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["May 31"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 1020 to 1025, in the last years of the emperor Basil II. The list of the see's bishops honours him as a saint and keeps his memory on May 31; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "constantine-leichoudes-of-constantinople",
+    name: "St. Constantine Leichoudes of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["July 29"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 1059 to 1063, after Michael Cerularius. The list of the see's bishops honours him as a saint and keeps his memory on July 29; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
     life: [],
     works: [],
   },
