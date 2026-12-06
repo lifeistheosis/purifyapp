@@ -17,7 +17,7 @@ His word, 2026-12-06, once the new chant, its note line and the update pop-up's 
 
 ## The checks, on the head it is cut from
 
-- The push guard on `0a738cbd` and `f051c595` (typecheck, eslint on the changed files, the apps' guard): every check passed.
+- The push guard on `0a738cbd` (typecheck, eslint on the changed files, the unit tests that import them, and the apps' guard on main): every check passed. `f051c595` and this record are docs alone, which the guard does not check, though `drop.json` is read by the Admin's Drop tab: the typecheck and the whole unit suite below are run on the head.
 - **The build's tests fail on build 110's code** (gate part 5; he gave no notes on build 110, so these are this build's own changes): `servedRelease.test.ts` and `tour20.test.ts`, run against `205434ea`, fail 8 of their 40 (the six on the pop-up's name, the chant stop's title, and its words naming both chants).
 - The export cut the store workflow's way (`scripts/gate/export.mjs`, Android, from `f051c595`): 84.9 MB packed against the 85.0 MB ceiling, 7,694 files, two more than build 110 (the chant's page and its timing); its cover, "Two new chants" and the chant's first line in its scripts, and the app reading its own store's name (`androidVersionName`).
 - The tap walk, the tour on the export and the unit suite: running as the build is cut; it is sent only once they pass.
