@@ -66,7 +66,6 @@ const WAITING: Record<string, string> = {
   // Commons carries came from a forum with no painter's leave.
   "nicholas-cabasilas": "permission: no icon of him with a named maker found yet (docs/1.9-build/ICON-PERMISSIONS.md)",
   "george-the-chozebite": "permission: the Orthodox Church in America (the unsigned icon on its page for him, with St Domnica and St Helladius: a detail of him alone)",
-  "apostle-stachys": "search: no public-domain icon of him found yet",
   "castinus-of-byzantium": "search: no public-domain icon of him found yet",
   "arsacius-of-constantinople": "search: no public-domain icon of him found yet",
   "atticus-of-constantinople": "search: the one picture of him found, a wall painting on Commons, is too small to show (120 pixels wide)",

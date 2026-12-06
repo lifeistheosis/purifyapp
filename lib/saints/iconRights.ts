@@ -3250,6 +3250,17 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // The saints of Constantinople's line (2.0, docs/plans/v2.0/lineage-saints.md),
   // each staged, opened and looked at.
+  "apostle-stachys.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A manuscript miniature, cut from head to waist: a dark-haired, dark-bearded man with a gold halo, in a white omophorion over a blue tunic, looking up and holding a gold cloth in both hands, against a blue-grey rock.",
+    work: "Sts Stachys, Amplias and Urban, the miniature for October 31 in the Menologion of Basil II (Vatican Library), cut to St Stachys: the one of the three who stands apart from the martyrdom and wears a bishop's omophorion",
+    artist: "The illuminators of the Menologion of Basil II, Constantinople",
+    workDate: "c. 985",
+    source: "Wikimedia Commons (from iconsv.ru)",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Stachys,_Amplias,_Urban_(Menologion_of_Basil_II).jpg",
+  },
   "apostle-onesimus.jpg": {
     status: "verified",
     inspectedOn: "2026-12-06",

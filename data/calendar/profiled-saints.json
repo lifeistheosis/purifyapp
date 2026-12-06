@@ -271,7 +271,7 @@
   {"slug":"xenia-of-rome","name":"St. Xenia of Rome","epithet":"Of the fifth century","feastDays":["January 24"],"iconUrl":"/saints/icons/xenia-of-rome.jpg","readMinutes":2},
   {"slug":"xenophon-and-mary","name":"Sts. Xenophon and Mary","epithet":"With their sons Arcadius and John · Of Constantinople","feastDays":["January 26"],"iconUrl":"/saints/icons/xenophon-and-mary.jpg","readMinutes":2},
   {"slug":"cyrus-and-john","name":"Sts. Cyrus and John","epithet":"Unmercenaries · Martyrs of Alexandria","feastDays":["January 31"],"iconUrl":"/saints/icons/cyrus-and-john.jpg","readMinutes":2},
-  {"slug":"apostle-stachys","name":"St. Stachys the Apostle","epithet":"Apostle of the Seventy · First Bishop of Byzantium, by tradition","feastDays":["October 31"],"readMinutes":2},
+  {"slug":"apostle-stachys","name":"St. Stachys the Apostle","epithet":"Apostle of the Seventy · First Bishop of Byzantium, by tradition","feastDays":["October 31"],"iconUrl":"/saints/icons/apostle-stachys.jpg","readMinutes":2},
   {"slug":"apostle-onesimus","name":"St. Onesimus the Apostle","epithet":"Apostle of the Seventy · Bishop of Byzantium, by tradition","feastDays":["February 15"],"iconUrl":"/saints/icons/apostle-onesimus.jpg","readMinutes":2},
   {"slug":"castinus-of-byzantium","name":"St. Castinus of Byzantium","epithet":"Bishop of Byzantium","feastDays":["January 25"],"readMinutes":2},
   {"slug":"metrophanes-of-constantinople","name":"St. Metrophanes of Constantinople","epithet":"Bishop of Byzantium","feastDays":["June 4"],"iconUrl":"/saints/icons/metrophanes-of-constantinople.jpg","readMinutes":2},

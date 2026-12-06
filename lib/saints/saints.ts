@@ -8537,6 +8537,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "apostle-stachys",
+    iconUrl: "/saints/icons/apostle-stachys.jpg",
     name: "St. Stachys the Apostle",
     epithet: "Apostle of the Seventy · First Bishop of Byzantium, by tradition",
     reposed: "1st century",
