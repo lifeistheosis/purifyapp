@@ -43,7 +43,8 @@ try {
   page.on("pageerror", (e) => console.log("pageerror", e.message.slice(0, 160)));
   for (const [name, at, scope] of [["today", "/", "main"], ["john", "/bible/john/1/", "main"], ["reading-mode", "/settings/reading-mode/", "[data-reading-modes]"]]) {
     await go(page, at, { timeout: 60000 });
-    await page.waitForFunction(() => document.documentElement.dataset.launch === "ready", null, { timeout: 20000 }).catch(() => {});
+    // The apps' launch cover lifts once the page says it is ready and the intro has played (app/globals.css).
+    await page.waitForFunction(() => document.documentElement.dataset.launch === "ready" && document.documentElement.dataset.intro === "played", null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     await page.evaluate(() => document.fonts.ready);
     const look = await page.evaluate(() => [document.documentElement.getAttribute("data-look"), document.documentElement.getAttribute("data-season")]);
