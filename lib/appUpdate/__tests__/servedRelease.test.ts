@@ -1,6 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CURRENT_RELEASE, servedRelease } from "../release";
+import LIVE_APPS from "@/data/release/live-apps.json";
+
+import { CURRENT_RELEASE, servedNames, servedRelease, storeVersions } from "../release";
 
 /**
  * The override that lets a store approval start prompting without a deploy.
@@ -27,8 +32,8 @@ afterEach(() => {
 });
 
 describe("servedRelease", () => {
-  it("serves the committed record when nothing is set", () => {
-    expect(servedRelease()).toEqual(CURRENT_RELEASE);
+  it("serves the committed record when nothing is set, named as the stores serve it", () => {
+    expect(servedRelease()).toEqual({ ...CURRENT_RELEASE, ...servedNames() });
   });
 
   it("honours a positive Android version code", () => {
@@ -39,7 +44,7 @@ describe("servedRelease", () => {
   it("leaves everything else alone when it overrides one field", () => {
     process.env.ANDROID_VERSION_CODE = "42";
     const r = servedRelease();
-    expect(r.versionName).toBe(CURRENT_RELEASE.versionName);
+    expect(r.versionName).toBe(servedNames().versionName);
     expect(r.androidStoreUrl).toBe(CURRENT_RELEASE.androidStoreUrl);
     expect(r.iosBuildNumber).toBe(CURRENT_RELEASE.iosBuildNumber);
   });
@@ -77,5 +82,48 @@ describe("servedRelease", () => {
     const r = servedRelease();
     expect(r.androidVersionCode).toBe(11);
     expect(r.iosBuildNumber).toBe(CURRENT_RELEASE.iosBuildNumber);
+  });
+});
+
+/**
+ * "Update the notifier" (his word, 2026-12-06): the website runs ahead of the stores (his word of
+ * 2026-11-28), and it named its own version to installed apps, so a reader on a build older than the
+ * store's was told "2.0 is available" and handed 1.9. The name now comes from the record of the builds
+ * each store serves (data/release/live-apps.json).
+ */
+describe("the version named to installed apps", () => {
+  it("is what the stores serve, never the website's own", () => {
+    const newest = [...LIVE_APPS.builds].map((b) => b.version).sort().at(-1)!;
+    const r = servedRelease();
+    expect(r.versionName).toBe(newest);
+    expect(r.androidVersionName).toBe(newest);
+    expect(r.iosVersionName).toBe(newest);
+    // While no store serves this release, the website's own version is named nowhere.
+    if (!LIVE_APPS.builds.some((b) => b.version === CURRENT_RELEASE.versionName)) {
+      expect(r.versionName).not.toBe(CURRENT_RELEASE.versionName);
+    }
+  });
+
+  it("names each store's own, and the older of the two for an app before 2.0", () => {
+    const builds = [
+      { version: "1.9", android: 101, ios: 39 },
+      { version: "2.0", android: 115, ios: null },
+    ];
+    expect(storeVersions(builds)).toEqual({ android: "2.0", ios: "1.9" });
+    expect(servedNames(builds)).toEqual({ versionName: "1.9", androidVersionName: "2.0", iosVersionName: "1.9" });
+    // Both stores on 2.0: 2.0 everywhere. "1.10" is newer than "1.9", by its numbers.
+    expect(servedNames([...builds, { version: "2.0", android: 115, ios: 44 }]).versionName).toBe("2.0");
+    expect(storeVersions([{ version: "1.9", android: 1 }, { version: "1.10", android: 2 }]).android).toBe("1.10");
+  });
+
+  it("names this release where the record has no build for a store", () => {
+    expect(servedNames([])).toEqual({ versionName: CURRENT_RELEASE.versionName, androidVersionName: CURRENT_RELEASE.versionName, iosVersionName: CURRENT_RELEASE.versionName });
+  });
+
+  it("is shown by the app as its own store's", () => {
+    const check = fs.readFileSync(path.join(process.cwd(), "lib/appUpdate/check.ts"), "utf8");
+    expect(check).toContain('(platform === "ios" ? latest.iosVersionName : latest.androidVersionName) ?? latest.versionName');
+    const bridge = fs.readFileSync(path.join(process.cwd(), "components/update/UpdateBridge.tsx"), "utf8");
+    expect(bridge).toContain("latest: status.latestName,");
   });
 });

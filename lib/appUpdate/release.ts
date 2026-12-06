@@ -18,6 +18,8 @@
  * So: bump this AFTER the AAB is live on the track, not before.
  */
 
+import LIVE_APPS from "@/data/release/live-apps.json";
+
 export type ReleaseInfo = {
   /** Play versionCode of the current release. 0 disables the prompt entirely. */
   androidVersionCode: number;
@@ -32,6 +34,12 @@ export type ReleaseInfo = {
   iosBuildNumber: number;
   /** Human version, shown to the reader. */
   versionName: string;
+  /**
+   * What each store serves, by name, as the website answers it (servedRelease): an app shows its
+   * own store's. Fields an app before 2.0 does not know of, so it reads `versionName` alone.
+   */
+  androidVersionName?: string;
+  iosVersionName?: string;
   /** Store listing. Android app links hand this to the Play app. */
   androidStoreUrl: string;
   /** Store listing. iOS opens this in the App Store app. */
@@ -98,6 +106,32 @@ function positiveIntFromEnv(name: string): number | null {
   return n;
 }
 
+/** A store build in readers' hands, as data/release/live-apps.json records it. */
+export type StoreBuild = { version: string; android?: number | null; ios?: number | null };
+
+/** "1.9" against "2.0", by their numbers: below 0 when `a` is the older. */
+function compareVersions(a: string, b: string): number {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/**
+ * The version each store serves, from the record of the builds in readers' hands, never from the
+ * website's own: the website runs ahead of the stores (his word, 2026-11-28), and while it named its
+ * own version, a reader on a build older than the store's was told "2.0" and given 1.9 (2026-12-06,
+ * "update the notifier"). A store with no build on the record answers null.
+ */
+export function storeVersions(builds: readonly StoreBuild[] = LIVE_APPS.builds): { android: string | null; ios: string | null } {
+  const newest = (has: (b: StoreBuild) => boolean) =>
+    builds.filter(has).reduce<string | null>((best, b) => (best === null || compareVersions(b.version, best) > 0 ? b.version : best), null);
+  return { android: newest((b) => (b.android ?? 0) > 0), ios: newest((b) => (b.ios ?? 0) > 0) };
+}
+
 export function servedRelease(): ReleaseInfo {
   const android = positiveIntFromEnv("ANDROID_VERSION_CODE");
   const ios = positiveIntFromEnv("IOS_BUILD_NUMBER");
@@ -112,5 +146,22 @@ export function servedRelease(): ReleaseInfo {
     androidVersionCode: android ?? CURRENT_RELEASE.androidVersionCode,
     iosBuildNumber:
       ios !== null && !iosPlaceholder ? ios : CURRENT_RELEASE.iosBuildNumber,
+    ...servedNames(),
+  };
+}
+
+/**
+ * The names the website answers: each store's own, and for an app before 2.0, which reads one name
+ * on either store, the older of the two, so it never names a version a store does not serve. A store
+ * with no build on the record is named as this release.
+ */
+export function servedNames(builds: readonly StoreBuild[] = LIVE_APPS.builds): Pick<ReleaseInfo, "versionName" | "androidVersionName" | "iosVersionName"> {
+  const stores = storeVersions(builds);
+  const androidVersionName = stores.android ?? CURRENT_RELEASE.versionName;
+  const iosVersionName = stores.ios ?? CURRENT_RELEASE.versionName;
+  return {
+    versionName: compareVersions(androidVersionName, iosVersionName) <= 0 ? androidVersionName : iosVersionName,
+    androidVersionName,
+    iosVersionName,
   };
 }

@@ -74,7 +74,7 @@ export function UpdateBridge() {
       <p className="font-sans text-caption text-paper/60">
         {t("update.versions", {
           installed: status.installed,
-          latest: status.latest.versionName,
+          latest: status.latestName,
         })}
       </p>
 

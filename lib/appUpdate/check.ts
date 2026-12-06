@@ -24,6 +24,11 @@ export type UpdateStatus = {
   /** The version the reader is running, for the copy. */
   installed: string;
   latest: ReleaseInfo;
+  /**
+   * The version this reader's own store serves, by name: the website names each store's apart
+   * (lib/appUpdate/release.ts, servedNames), and an answer from before that names one for both.
+   */
+  latestName: string;
 };
 
 /** The build the shell is running, or null if it will not say. */
@@ -79,7 +84,8 @@ export async function checkForUpdate(): Promise<UpdateStatus | null> {
   if (!Number.isFinite(declared) || declared <= 0) return null;
   if (declared <= installed.code) return null;
 
-  return { installed: installed.name, latest };
+  const latestName = (platform === "ios" ? latest.iosVersionName : latest.androidVersionName) ?? latest.versionName;
+  return { installed: installed.name, latest, latestName };
 }
 
 /** The listing to send THIS reader to. Android's on Android and web, Apple's
