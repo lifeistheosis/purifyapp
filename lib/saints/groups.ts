@@ -418,10 +418,9 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "cyriacus-of-constantinople": ["hierarchs"],
   "thomas-i-of-constantinople": ["hierarchs"],
   "thomas-ii-of-constantinople": ["hierarchs"],
-  "john-v-of-constantinople": ["hierarchs"],
   "constantine-i-of-constantinople": ["hierarchs"],
   "theodore-i-of-constantinople": ["hierarchs"],
-  "george-i-of-constantinople": ["hierarchs", "council-fathers"],
+  "patriarchs-john-and-george": ["hierarchs", "council-fathers"],
   "paul-iii-of-constantinople": ["hierarchs"],
   "callinicus-i-of-constantinople": ["hierarchs"],
   "cyrus-of-constantinople": ["hierarchs"],
@@ -440,6 +439,16 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "sergius-ii-of-constantinople": ["hierarchs"],
   "eustathius-of-constantinople": ["hierarchs"],
   "constantine-leichoudes-of-constantinople": ["hierarchs"],
+  "john-xiphilinos-of-constantinople": ["hierarchs"],
+  "cosmas-i-of-constantinople": ["hierarchs"],
+  "leo-styppes-of-constantinople": ["hierarchs"],
+  "arsenius-autoreianos-of-constantinople": ["hierarchs"],
+  "joseph-i-of-constantinople": ["hierarchs"],
+  "athanasius-i-of-constantinople": ["hierarchs"],
+  "callistus-i-of-constantinople": ["hierarchs"],
+  "philotheus-kokkinos-of-constantinople": ["hierarchs"],
+  "dionysius-i-of-constantinople": ["hierarchs"],
+  "niphon-ii-of-constantinople": ["hierarchs"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

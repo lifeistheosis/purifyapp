@@ -3250,6 +3250,17 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // The saints of Constantinople's line (2.0, docs/plans/v2.0/lineage-saints.md),
   // each staged, opened and looked at.
+  "apostle-stachys.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A manuscript miniature, cut from head to waist: a dark-haired, dark-bearded man with a gold halo, in a white omophorion over a blue tunic, looking up and holding a gold cloth in both hands, against a blue-grey rock.",
+    work: "Sts Stachys, Amplias and Urban, the miniature for October 31 in the Menologion of Basil II (Vatican Library), cut to St Stachys: the one of the three who stands apart from the martyrdom and wears a bishop's omophorion",
+    artist: "The illuminators of the Menologion of Basil II, Constantinople",
+    workDate: "c. 985",
+    source: "Wikimedia Commons (from iconsv.ru)",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Stachys,_Amplias,_Urban_(Menologion_of_Basil_II).jpg",
+  },
   "apostle-onesimus.jpg": {
     status: "verified",
     inspectedOn: "2026-12-06",
@@ -3297,8 +3308,8 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   "nicephorus-of-constantinople.jpg": {
     status: "verified",
     inspectedOn: "2026-12-06",
-    alt: "A psalter miniature on a worn parchment ground: a bishop with a grey beard and a gold halo, in white vestments with black crosses, holds up a round icon of Christ while he treads on a fallen man lying across the foot of the page; red and black Greek writing beside him names him and the man beneath.",
-    work: "St Nicephorus treading on the iconoclast patriarch John the Grammarian, a marginal miniature of the Chludov Psalter (State Historical Museum, Moscow), cut to the figure",
+    alt: "A psalter miniature on a worn parchment ground, cut from head to waist: a bishop with a grey beard and a gold halo, in a white omophorion with black crosses, holding up a round icon of Christ; red and black Greek letters beside him.",
+    work: "St Nicephorus holding an icon of Christ, a marginal miniature of the Chludov Psalter (State Historical Museum, Moscow), cut from head to waist (the iconoclast beneath his feet left out)",
     artist: "Unknown illuminator of the Chludov Psalter, Constantinople",
     workDate: "mid 9th century",
     source: "Wikimedia Commons",
@@ -3370,6 +3381,28 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Patriarch_Polyeuctus,_Madrid_Skylitzes_(cropped).jpg",
+  },
+  "callistus-i-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A worn manuscript miniature, cut close: a dark-bearded patriarch with a gold halo and a dark hood, in a white omophorion with large black crosses, seated among other bishops and courtiers whose heads crowd behind him.",
+    work: "Patriarch Callistus I at the council of 1351, a miniature in the theological works of John Cantacuzenus (Bibliothèque nationale de France), as reproduced in print and cut to his figure",
+    artist: "Unknown Byzantine illuminator",
+    workDate: "14th century",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Callistus_I_of_Constantinople_-_Detail_of_a_miniature_from_a_14th-century_manuscript,_National_Library_in_Paris_2.jpg",
+  },
+  "niphon-ii-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A painted icon, cut close: an old bishop with a long white beard and a gold halo, wearing a red and gold mitre with a small cross and a gold vestment, blessing with his right hand and holding a gilt crozier in his left; Greek letters beside his head, and the seam of the wooden panel running down the right side.",
+    work: "Icon of St Niphon, Patriarch of Constantinople, standing between two saints under the Mother of God, inscribed with his name (cut to his head and shoulders)",
+    artist: "Unknown painter",
+    workDate: "19th century",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Nephon_II_of_Constantinople_Icon.jpg",
   },
 };
 

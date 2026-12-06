@@ -66,7 +66,6 @@ const WAITING: Record<string, string> = {
   // Commons carries came from a forum with no painter's leave.
   "nicholas-cabasilas": "permission: no icon of him with a named maker found yet (docs/1.9-build/ICON-PERMISSIONS.md)",
   "george-the-chozebite": "permission: the Orthodox Church in America (the unsigned icon on its page for him, with St Domnica and St Helladius: a detail of him alone)",
-  "apostle-stachys": "search: no public-domain icon of him found yet",
   "castinus-of-byzantium": "search: no public-domain icon of him found yet",
   "arsacius-of-constantinople": "search: no public-domain icon of him found yet",
   "atticus-of-constantinople": "search: the one picture of him found, a wall painting on Commons, is too small to show (120 pixels wide)",
@@ -81,10 +80,9 @@ const WAITING: Record<string, string> = {
   "cyriacus-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
-  "john-v-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",
   "theodore-i-of-constantinople": "search: the one picture that may be his, a Menologion of Basil II page of a bishop named Theodore, is watermarked and does not say which Theodore",
-  "george-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "patriarchs-john-and-george": "search: no public-domain icon of them found yet",
   "paul-iii-of-constantinople": "search: no public-domain icon of him found yet",
   "callinicus-i-of-constantinople": "search: the one picture found on Commons is too small to show (120 pixels wide) and names no source",
   "cyrus-of-constantinople": "search: no public-domain icon of him found yet",
@@ -95,6 +93,14 @@ const WAITING: Record<string, string> = {
   "sergius-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "eustathius-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-leichoudes-of-constantinople": "search: no public-domain icon of him found yet",
+  "john-xiphilinos-of-constantinople": "search: no public-domain icon of him found yet (Commons holds only his lead seal)",
+  "cosmas-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "leo-styppes-of-constantinople": "search: no public-domain icon of him found yet",
+  "arsenius-autoreianos-of-constantinople": "search: no public-domain icon of him found yet",
+  "joseph-i-of-constantinople": "search: no public-domain icon of him found yet (Commons holds only his lead seal)",
+  "athanasius-i-of-constantinople": "search: no public-domain icon of him alone found yet (the Menaion icon of October is too small to cut)",
+  "philotheus-kokkinos-of-constantinople": "search: no public-domain icon of him found yet",
+  "dionysius-i-of-constantinople": "search: no public-domain icon of him found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */
