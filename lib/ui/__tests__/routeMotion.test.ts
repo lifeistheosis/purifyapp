@@ -45,6 +45,7 @@ import {
   setDown,
   standBeside,
   takeNav,
+  tourCarries,
   untilSettled,
 } from "../routeMotion";
 
@@ -166,6 +167,14 @@ describe("whether a page switch can be pictured", () => {
     expect(canMove()).toBe(false);
     stubDocument({ motion: "full" });
     expect(canMove()).toBe(true);
+  });
+
+  it("knows when the update tour carries page switches itself", () => {
+    expect(tourCarries()).toBe(false);
+    const { dataset } = stubDocument({ motion: "full" });
+    expect(tourCarries()).toBe(false);
+    dataset.tourOn = "";
+    expect(tourCarries()).toBe(true);
   });
 
   it("not while the update tour carries the switch itself (build 108 note 5)", () => {
@@ -1068,6 +1077,15 @@ describe("the wiring", () => {
     const order = ["if (samePage(from, pathname)) return;", "outlinesForgotten();", "takeNav(from, pathname)", "if (arrived())"].map((mark) => effect.indexOf(mark));
     expect(order.every((at) => at > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("a page the update tour switches to arrives whole, before anything else is decided (build 108 note 5)", () => {
+    // Its entrance played unseen under the tour's night, and the tour measured the page through every
+    // step of it while it waited for its stop: John 1's rows, 1.7 s of the move, profiled.
+    const effect = bridge.slice(bridge.indexOf("useIsoLayoutEffect(() => {"), bridge.indexOf("}, [pathname]);"));
+    const at = effect.indexOf('if (note !== "traverse" && tourCarries()) quietEntrance("back");');
+    expect(at).toBeGreaterThan(effect.indexOf("noteWayRoute(note);"));
+    expect(at).toBeLessThan(effect.indexOf('note === "traverse" || !canMove()'));
   });
 
   it("the layout effect lifts the dim, lets a step back go on, and leaves the browser's own Back alone", () => {

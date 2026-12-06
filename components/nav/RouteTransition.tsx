@@ -9,7 +9,7 @@ import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
-import { arrived, beginNav, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav } from "@/lib/ui/routeMotion";
+import { arrived, beginNav, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
 
 // On the server there is no layout to read and useLayoutEffect only warns
@@ -194,6 +194,11 @@ export function RouteTransition() {
       return;
     }
     noteWayRoute(note);
+    // The update tour carries this switch itself, under its night (lib/ui/routeMotion.ts,
+    // TOUR_ON_ATTR): the page arrives whole, as a page that returns does. Its entrance played
+    // unseen, and the tour, waiting for its stop, measured the page through every step of it (John
+    // 1's rows, 1.7 s of the move, profiled for build 108 note 5).
+    if (note !== "traverse" && tourCarries()) quietEntrance("back");
     if (note === "traverse" || !canMove()) return;
     // Whatever arrived is pictured as the page arriving: the page, or its
     // outline where the page was slow to come (see above).

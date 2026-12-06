@@ -198,6 +198,11 @@ export function takeNav(from: string, to: string): NavNote {
  */
 export const TOUR_ON_ATTR = "data-tour-on";
 
+/** Whether the update tour is carrying page switches itself (TOUR_ON_ATTR). */
+export function tourCarries(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dataset.tourOn !== undefined;
+}
+
 /**
  * Whether this screen can picture a page switch, and may: the browser has View Transitions, motion
  * is on, and the tour is not carrying the switch itself (TOUR_ON_ATTR).
