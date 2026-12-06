@@ -281,7 +281,7 @@ Tell us what you find, and what breaks. We read everything.
 `step-update-prompt` · A step · Ours, on your word · To do
 
 ~~~text
-When a store shows 2.0: its number goes into lib/appUpdate/release.ts (Android 0, iOS 0), committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build.
+When a store shows 2.0: its build goes into data/release/live-apps.json (version 2.0 with that store's number), which names 2.0 in the update pop-up for that store's readers, and its number goes into lib/appUpdate/release.ts (Android 0, iOS 0) or Render's ANDROID_VERSION_CODE and IOS_BUILD_NUMBER, committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build.
 ~~~
 
 ### In the stores
