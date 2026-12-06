@@ -39,7 +39,7 @@ import { openingStep, pathSteps, standing, type Focus, type LiveState, type Path
 import type { Finding } from "@/lib/drop/check";
 import { CURRENT_DROP, DROPS, DROP_RELEASE } from "@/lib/drop/current";
 import { countdown, dueDays, isDay, localDay, shortDay } from "@/lib/drop/days";
-import { CHANNELS, MOMENT_LABEL, hasOwnWords, measured, pasted, type ChannelId, type Drop, type Moment, type Piece } from "@/lib/drop/kit";
+import { CHANNELS, MOMENT_LABEL, hasOwnWords, inItsPlace, measured, pasted, type ChannelId, type Drop, type Moment, type Piece } from "@/lib/drop/kit";
 import { STORES, liveDrop, type Plan, type Store } from "@/lib/drop/live";
 import { numbersSql } from "@/lib/drop/numbers";
 import { copyText } from "@/lib/ui/copyText";
@@ -274,7 +274,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
       ? (here?.whole ?? "")
       : piece.channel === "sql"
         ? numbersSql(here ? liveDrop(drop, here.plan, null) : drop)
-        : (piece.text ?? "");
+        : inItsPlace(CHANNELS[piece.channel], piece.text ?? "");
 
   const ctx: Ctx = {
     drop,
@@ -713,6 +713,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               {where ? (
                 <span className="font-sans text-[12.5px] leading-[1.5]" style={ink3}>
                   {channel.runs ? "Run in" : "Goes in"} {where}
+                  {channel.languages ? ", in place of what the box holds, tags and all" : ""}
                   {channel.limit && hasOwnWords(piece) && !over
                     ? `. ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
                     : ""}

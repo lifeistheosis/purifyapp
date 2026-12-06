@@ -22,7 +22,7 @@ import type { Finding } from "./check";
 import { tally } from "./check";
 import { listOf, wholeNote } from "./compose";
 import { countdown, dueDays, isDay, longDay, shortDay, type Due } from "./days";
-import { CHANNELS, MOMENTS, MOMENT_LABEL, PHONE_WALK, hasOwnWords, measured, pieceState, type Drop, type Moment, type Piece } from "./kit";
+import { CHANNELS, MOMENTS, MOMENT_LABEL, PHONE_WALK, hasOwnWords, inItsPlace, measured, pieceState, type Drop, type Moment, type Piece } from "./kit";
 import { numbersSql } from "./numbers";
 
 type Notes = Pick<Entry, "version" | "items">[];
@@ -32,12 +32,13 @@ const esc = (text: string) =>
 
 /**
  * What is pasted for a piece. The whole note is set out from the notes and
- * the week's SQL from the drop; everything else is its own text.
+ * the week's SQL from the drop; everything else is its own text, as it goes
+ * in its place (Google Play's between its language's tags: ./kit.ts inItsPlace).
  */
 export function wordsOf(drop: Drop, piece: Piece, entries: Notes): string {
   if (piece.channel === "notes-all") return wholeNote(drop, entries);
   if (piece.channel === "sql") return numbersSql(drop);
-  return piece.text ?? "";
+  return inItsPlace(CHANNELS[piece.channel], piece.text ?? "");
 }
 
 /** The first week's numbers as they were read out, a line each, or a line that says none were yet. */

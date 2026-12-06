@@ -477,9 +477,27 @@ export function measured(channel: Channel, text: string): { count: number; langu
   return { count: Math.max(...each.map((l) => length(l.text))), languages: each.length };
 }
 
-/** What is pasted for a piece: its title line, a blank line, its text. */
+/** The language Play Console's notes are written in when a text names none: the listing's default. */
+export const PLAY_DEFAULT_LANGUAGE = "en-US";
+
+/**
+ * A text as it goes in its place (his word, 2026-12-06, with Play Console's box: "the submit section should
+ * also show what to put for this"). Google Play's release notes are written language by language, each
+ * between its own tags, and its box opens on an empty <en-US> pair, saying "Release notes provided for 0
+ * language" until one is filled. So a text written in one language, with no tags, is set between the
+ * default language's tags, and the whole box is shown and copied as it is pasted. Anywhere else, and a text
+ * that already carries its tags (1.7's 21 languages), is as written. Play counts each language's own words
+ * against its 500, never the tags: ./kit.ts `measured` reads the words between them.
+ */
+export function inItsPlace(channel: Channel, text: string): string {
+  if (!channel.languages || !text.trim() || languagesOf(text)) return text;
+  return `<${PLAY_DEFAULT_LANGUAGE}>\n${text.trim()}\n</${PLAY_DEFAULT_LANGUAGE}>`;
+}
+
+/** What is pasted for a piece: its title line, a blank line, its text as it goes in its place. */
 export function pasted(piece: Piece): string {
-  return [piece.subject, piece.text].filter((part): part is string => Boolean(part)).join("\n\n");
+  const text = piece.text ? inItsPlace(CHANNELS[piece.channel], piece.text) : piece.text;
+  return [piece.subject, text].filter((part): part is string => Boolean(part)).join("\n\n");
 }
 
 /**
