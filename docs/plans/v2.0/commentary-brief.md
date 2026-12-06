@@ -17,7 +17,7 @@ Picture: `commentary-brief.jpg` (a phone at 390: the sheet at half, then opened,
 | Choice | Why | What it does for the reader |
 | --- | --- | --- |
 | Our summary first, two or three plain sentences, at reading size | His "very quick and summarized interpretation" | The point in ten seconds, beside the verse |
-| "Our summary, not the Father's own words" under it | The line every summary of ours already carries (`cite.summary`); the editorial standards forbid our words passing as his | Nobody takes our words for St Basil's |
+| "A quick summary of his words" (his wording of 2026-12-06; until then "A quick summary of his words") under it | The line every summary of ours already carries (`cite.summary`); the editorial standards forbid our words passing as his | Nobody takes our words for St Basil's |
 | "In his own words": two or three of his lines that say it, in his serif | His "full reading with the exact quotes"; each a whole cut from the note, held word for word by a test | The teaching proven from the Father himself, not from us |
 | Continue reading, with the whole homily's length beside it | His "not the church fathers whole entire book": the whole stays, one tap away | Nothing is lost; the 28 minutes are chosen, never imposed |
 | Sans for our words, serif for his; no line or box beside either | The house's type (build 89 note 1: no side stripes) | The two voices are told apart by type alone |
@@ -44,7 +44,7 @@ On a note (`lib/bible/load.ts`): `digest`, our summary, and `passages`, his line
 
 ## His word, 2026-12-02, and what is built (2026-12-03)
 
-**"Ship it marked"** (his yes on the Priorities page: "it ships marked 'waiting for a priest's review'"). Marked as his standing note of 2026-11-06 marks (`docs/editorial-standards.md`, items 27 and 34): in our files and Admin's clergy review list, never on a reader's screen. A reader sees our summary with its line ("Our summary, not the Father's own words"), then his words in his own type, as drawn.
+**"Ship it marked"** (his yes on the Priorities page: "it ships marked 'waiting for a priest's review'"). Marked as his standing note of 2026-11-06 marks (`docs/editorial-standards.md`, items 27 and 34): in our files and Admin's clergy review list, never on a reader's screen. A reader sees our summary with its line ("A quick summary of his words"), then his words in his own type, as drawn.
 
 - **The mark:** each note told briefly carries `review: { status: "awaiting-clergy-review", drafted }` on the note itself; when a priest has read the summary and the lines chosen for it, `{ status: "reviewed", on }`. Every page and every app file takes its notes through `loadCommentary`, which drops the mark (`withoutReview`, `lib/bible/load.ts`), so it never leaves the data file.
 - **Admin, Content, review:** each waiting note by its verse, its Father and its work, with its edition (`noteItems`, `lib/admin/reviewQueue.ts`).
