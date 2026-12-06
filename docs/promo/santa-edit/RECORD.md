@@ -1,0 +1,65 @@
+# The Santa edit: the record
+
+What was measured on the reference, how ours follows it, and how that was checked. The brief, the shot map and the reasons: `BRIEF.md`. The pictures and their sources: `art.json`.
+
+## The reference
+
+A saved TikTok, 1080 square, 60 fps, 1387 frames (23.12 s), sound 23.01 s, 2 channels. No platform marks in the frame; the last 65 frames (1322 to 1386) are black while the sound runs on and fades, and are kept. Its spoken lines (faster-whisper, word times): "Stand down, Robin!" 1.40 to 2.84 s; "Don't call me that!" 3.72 to 5.20 s; "It's not who I am!" 5.98 to 7.20 s. Beat: 123.05 BPM; the drop is at 7.268 s. The footage inside it runs at 30 frames a second: its steps alternate.
+
+## The cut
+
+34 shots (ours 35: its first shot is cut in two on "do-"), 8 white flashes, 15 negative frames, a black shape (frames 666 to 673), a vertical smear (1131 to 1152) and a closing of black boxes (1274 to 1284), from the frame differences, colour histograms and edge structure, then frame by frame on grids. Every one is in `motion_ref.json` (`shots`, `flash`, `invert`, `dark_wipe`, `boxes`, `streak`). A white flash holds white for four or five frames and falls back over seven, its whiteness measured per frame against the shot under it; the last falls to black.
+
+## The words
+
+The caption's stages and their first frames, read frame by frame: "stand -" 93, "stand down -" 117, "Ro-" 137, "Robin." 149, the dots one by one 163 to 189, cleared 194, "do-" 200, "don't -" 216, "call -" 255, "me -" 273, "that-" 289, the dots 321 to 345, "it's-" 353, "not -" 368, "who -" 379, "I -" 395, "am." 404. On 20 frames a word smears up and down for a frame as it lands. Its letter: a condensed italic serif, capitals 49 px, the full line 686 px wide (198 to 884), baseline 1012, off-white, the "I" in red, on a dark box (950 to 1038) about 0.7 black. Ours: Tinos Italic (OFL), sized to the capitals and narrowed to the line's width.
+
+The end subtitle, 1288 to 1310: a bold condensed sans with a white glow, capitals 15 px, 378 px wide, baseline 962. Ours: Roboto Condensed Bold (OFL), held to the same size and width scale.
+
+## The camera
+
+Per shot, the move of the picture since its first clean frame (zoom, roll, drift) from dense optical flow (DIS) between neighbouring frames, the vectors that agree forwards and backwards, a similarity fitted with RANSAC; features (SIFT) or ECC where flow fails. Chained, a step no camera makes refused, smoothed 1-2-1, carried through flash and negative frames.
+
+Three things were learned the hard way:
+
+- Features alone drift on the reference's dark, blurred frames; chained frame to frame they drifted 15 degrees in the intro. Flow holds better.
+- A running-median filter, kept from the meek edit, took the 30 fps steps and the shake for errors and threw half the motion away: the opening's push measured 0.84 with it and 0.76 without, its drop 0.18 of the frame against 0.27.
+- The fast close-ups (J, K, K2, L) drift to 15 to 28 degrees of roll that the frames do not confirm when held still by it: their roll keeps its direction and timing, capped at 8 degrees.
+
+The end figure's own approach (three jumps closer, 1284, 1288, 1299) is its measured box on black, frame by frame: ours is placed by its head and scaled by its shoulders.
+
+Motion blur: each frame over the two frames before it (the footage's thirtieth of a second), one sample for each 4 px the corners travel, up to thirteen.
+
+## The look
+
+Per shot, `grade_ref.json`: L* as 1001 quantiles, a* and b* as mean and spread (the intro's words and the end's subtitle left out). Ours: the picture smoothed with an edge-keeping filter (the paint's cracks read as grit under this contrast), the cast matched in full, bloom on the highlights, then each frame's L* quantiles held to the shot's, the fine detail kept. The intro keeps its one colour as the reference keeps its red helmet (L* about 28, chroma up to 26, hue 13 degrees): Santa's suit at that red, St Nicholas's cheeks at a muted rose.
+
+## Checks, on the final film
+
+**The grade** (`grade_check.py`, one frame in each of 32 shots, ours against the reference shot's): the median L* within 1.4 on every shot but the end figure (18.6 against 16.2); the 25th and 75th percentiles within 1 to 5; a* and b* within 2.2 (the intro's a* is +0.6 against -0.9, Santa's red suit held at the helmet's red). The brightest 5% run darker than the reference's on a few shots (the intro's St Nicholas 63.8 against 81.2): the paint has no light as bright as the game's.
+
+**The camera** (`track_check.py`: our film tracked by the same tracker, against the reference's track):
+
+| Shot | Reference at its end (zoom, roll, drift) | Ours | Largest gap over the shot |
+|---|---|---|---|
+| intro, Santa | 0.887, +8.9, (+0.005, +0.151) | 0.870, +7.0, (+0.019, +0.148) | 0.037, 2.8 deg, 0.028 |
+| intro, St Nicholas | 1.326, +0.3, (+0.026, -0.076) | 1.161, +0.6, (+0.020, -0.056) | 0.165 (its last four frames, a fast push into the flash), 0.5 deg, 0.021 |
+| A | 1.043, -1.3, (+0.028, -0.196) | 1.037, -1.3, (+0.038, -0.204) | 0.010, 0.6 deg, 0.027 |
+| D | 0.915, +0.6, (-0.008, -0.012) | 0.918, +0.7, (-0.007, -0.012) | 0.003, 0.1 deg, 0.001 |
+| E | 0.873, +1.2, (+0.042, -0.105) | 0.884, +0.4, (+0.034, -0.086) | 0.011, 0.8 deg, 0.020 |
+| G | 0.814, +1.0, (-0.019, +0.019) | 0.836, +0.9, (-0.018, +0.018) | 0.050, 0.2 deg, 0.005 |
+| H | 1.552, +6.4, (+0.088, -0.463) | 1.465, +5.8, (+0.078, -0.405) | 0.090, 0.8 deg, 0.058 (the flash of light misleads the tracker on ours) |
+| N | 1.798, -0.3, (+0.234, +0.139) | 1.799, -0.4, (+0.236, +0.141) | 0.016, 0.1 deg, 0.004 |
+| R2 | 1.296, -1.0, (-0.092, +0.018) | 1.292, -0.8, (-0.093, +0.019) | 0.034, 0.2 deg, 0.012 |
+| U | 1.062, -4.6, (-0.180, +0.077) | 1.064, -4.1, (-0.176, +0.075) | 0.020, 0.8 deg, 0.012 |
+| X | 0.925, +1.4, (-0.013, -0.350) | 0.926, +1.2, (-0.013, -0.279) | 0.007, 0.4 deg, 0.071 (the smear misleads it) |
+| Z2 | 1.269, +1.1, (+0.008, -0.011) | 1.267, +1.1, (+0.008, -0.009) | 0.020, 0.3 deg, 0.004 |
+| AB | 1.043, +0.6, (-0.049, +0.017) | 1.044, +0.6, (-0.048, +0.018) | 0.001, 0.2 deg, 0.009 |
+
+Drift is in frame widths. On the calm shots (D, N, R2, U, Z2, AB) ours keeps to the reference within 3.4% in zoom, 0.8 degrees and 1.2% of the frame in place, over every frame; through the turbulent opening within 4%, 3 degrees and 3%.
+
+**The words** (WCAG contrast, measured on every frame of the encoded film, each word against the brightest 1% of the ground beside it): the caption's white words 10.2 to 1 at worst; the red "I" 4.7 to 1 at worst (the reference's own dark red measured 0.85 to 1 over the same ground); the end subtitle 8.2 to 1 at worst.
+
+**No picture reaches its edge**: every shot's frame, mapped back through its camera, stays inside its picture on every frame but two that fall under a white flash or into a cut (J at 718 by 16 px, K2 at its last frames by under 43 px before it was moved up 60 px).
+
+**The film**: 1080 square, 60 fps, 1387 frames, H.264 (CRF 16) with the reference's sound (AAC), 23.12 s. Rendered locally in about 6.5 minutes on four cores. Kept out of git (`.promo/santa-edit/purify-santa.mp4`), sent in the chat.

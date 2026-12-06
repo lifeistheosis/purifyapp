@@ -91,6 +91,21 @@ Never moves: light is a soft pool or discs, never rays; no four-point sparkle (f
 - The reference is often small (576 px here): measure at its size, render at 1080, compare at its size.
 - `.promo/` and the scratchpad belong to one container. The film is sent in the chat; the repository keeps the scripts, the measurements and the record, never the reference or a borrowed sound.
 
-## The example
+## Learned on the Santa edit (2026-12-06)
+
+A game edit, dark and cold, 60 fps, with icons and a Nast Santa in its place (`docs/promo/santa-edit/`).
+
+- **Game footage often runs at 30 frames a second inside 60.** Its camera steps alternate (a step, then almost none) and its shake jumps are real. A running-median filter takes them for errors and throws half the motion away (the opening's push measured 0.84 with it, 0.76 without). Smooth 1-2-1 only, refuse only a step no camera makes, and blur each frame over the two frames before it.
+- **Dense optical flow tracks blurred, dark frames where features fail** (DIS, forward and backward agreeing, a similarity fitted with RANSAC). Hold each track still on its own frames before trusting it: fast close-ups drifted to 15 to 28 degrees of roll that the frames did not confirm, and were capped at 8.
+- **Flat pictures under a dark grade:** match the cast in full (`sab=1.0`): keeping even 15% of an icon's gold turned the whole edit sepia. Then hold each frame's L* quantiles to the reference shot's (`tone_match`), or bloom and blur lift the middle tones: before it the intro's median ran 30.8 against 12.7, after it every shot's median is within 1.4 but the end figure's (2.4).
+- **A picture on paper loses its paper.** Graded to a dark reference, Nast's cream ground became a mottled grey: cut the figure out and stand it on a dark ground with a soft light.
+- **One colour, where the reference keeps one.** The reference's red helmet is Santa's red suit, held at the helmet's own red; on a saint's face the same red read as blood, so his cheeks keep only a muted rose.
+- **The reference's words can fail the contrast rule.** Its dark red "I" measured 0.85 to 1 over our bright omophorion: the "I" is lifted and the box darkened until every word holds 4.5 to 1, and the delivery says so. A subtitle that crosses a bright picture gets a soft dark backing under its glow.
+- **Sources:** Wikimedia refuses full-size files after a burst (429); a museum's own image server gives the full file with its licence (Oslo's Nasjonalmuseet, by IIIF). Read each photograph's licence: Oslo's is CC BY 4.0, a credit in the caption.
+- **The order held:** measure, stills, the grade numbers against the reference's, one full render, track and check, then the sheet.
+
+## The examples
 
 The meek edit: `docs/promo/meek-edit/` (`BRIEF.md`, `RECORD.md`, `render.py`, `look.py`, `motion_ref.json`, `grade_ref.json`, `art.json`, the trackers and the checks). Its earlier versions are in the Vault on the SSM board.
+
+The Santa edit: `docs/promo/santa-edit/` (`BRIEF.md`, `RECORD.md`, `measure.py`, `render.py`, `cutouts.py`, `compare.py`, `grade_check.py`, `motion_ref.json`, `grade_ref.json`, `art.json`).

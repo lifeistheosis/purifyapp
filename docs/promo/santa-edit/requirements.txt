@@ -1,0 +1,8 @@
+numpy==2.5.5
+scipy
+opencv-python-headless==5.1.0
+pillow==13.0.0
+soundfile
+fonttools
+brotli
+# measure.py also uses look.py from ../meek-edit (the grade functions)
