@@ -40,6 +40,7 @@ describe("a page that came under the night", () => {
 
 describe("the tour's own page switch", () => {
   it("tells the browser to picture none while the layer is up, and gives that back after", () => {
+    expect(layer).toContain('import { TOUR_ON_ATTR } from "@/lib/ui/routeMotion";');
     expect(layer).toContain('html.setAttribute(TOUR_ON_ATTR, "");');
     expect(layer).toContain("html.removeAttribute(TOUR_ON_ATTR);");
   });
@@ -53,17 +54,6 @@ describe("the tour's own page switch", () => {
     expect(effect.match(/go\(route, origin\)/g)).toHaveLength(2);
     expect(effect).toContain("window.clearTimeout(goTimer);");
     expect(DIP_MS).toBeLessThanOrEqual(240);
-  });
-
-  it("takes the page's own entrance to its end under the night, before it looks for its stop", () => {
-    // Profiled on the export: John 1's rows rose in, unseen under the night, and the tour measured the
-    // page through every step of them. A page that showed its outline first is put in after the address
-    // changed, so the tour asks of the page as it stands, not only as the address changes.
-    const effect = lookingEffect();
-    const settle = effect.indexOf('if (dipRef.current) quietEntrance("back");');
-    expect(settle).toBeGreaterThan(-1);
-    expect(settle).toBeLessThan(effect.indexOf("if (findTarget(step.target)) {"));
-    expect(layer).toContain('import { TOUR_ON_ATTR, quietEntrance } from "@/lib/ui/routeMotion";');
   });
 
   it("lights the new thing only once its page has gone still", () => {

@@ -61,7 +61,7 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { haptic, prefersReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
-import { TOUR_ON_ATTR, quietEntrance } from "@/lib/ui/routeMotion";
+import { TOUR_ON_ATTR } from "@/lib/ui/routeMotion";
 import { canGoBack, highlightSteps, lastShownStep, stepAfter, stepCount, storyKey, tourFor } from "@/lib/whatsNew/tour";
 import {
   DIP_MS,
@@ -443,12 +443,6 @@ export function TourLayer() {
       // the move, filmed; the plan measures it once more when the light comes up.
       if (onPage && foundAt === null && (dirty || coming)) {
         dirty = false;
-        // Under the night the page's own entrance is unseen: taken to its end before the stop is
-        // looked for, so the page is whole when the light comes up and nothing is measured through
-        // it. A page that showed its outline first is put in after the address changed, so this is
-        // asked here, of the page as it now stands, and not only as the address changes
-        // (components/nav/RouteTransition.tsx does that much).
-        if (dipRef.current) quietEntrance("back");
         if (findTarget(step.target)) {
           foundAt = now;
           coming = false;
