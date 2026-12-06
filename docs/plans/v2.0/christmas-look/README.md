@@ -35,3 +35,5 @@ His words, 2026-12-06, in order:
 ## Kept (the Vault)
 
 `kept/`: the first drawing (`drawing-1.jpg`, the holly cut in two), the second (`drawing-2.jpg`, before the name), the snowy night that was offered (`christmas-star.svg`, `christmas-firs.svg`), the first green look's holly (`christmas-green-holly.webp`) and the snow dots (`christmas-snow.svg`).
+
+The logo for Christmas (2026-12-06), scrapped at his word ("I don't like it just scrap the idea"): the logo's own cross, traced from `public/purify-cross.png`, with a hat in the look's red (`logo-hat.svg`), on a snowy ground (`logo-snow.svg`), and with snow-covered firs behind it (`logo-trees.svg`). Each opens in a browser at any size.
