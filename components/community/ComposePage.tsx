@@ -100,6 +100,15 @@ const INSET_TOP = "var(--inset-top, env(safe-area-inset-top, 0px))";
 /** The lines of a Florilegium drawn at once; the rest are counted. */
 const GATHERED_SHOWN = 40;
 
+/**
+ * The page going back down off the screen as it closes (app/globals.css, compose-out): as long as a
+ * sheet takes to close (lib/ui/useDraggableSheet.ts, 300ms). It came up as a sheet does, whole, and
+ * goes down the same way: it faded in over the feed, the feed's words read through it, and it was
+ * cut away at once on closing (build 108 note 8, his word of 2026-12-06: "it's very buggy and laggy
+ * when pulling the menu up and out").
+ */
+export const COMPOSE_OUT_MS = 300;
+
 export function ComposePage({
   open,
   request,
@@ -157,6 +166,18 @@ export function ComposePage({
   const [error, setError] = useState<string | null>(null);
   // The word filter's question, after a post it would mask.
   const [askFiltered, setAskFiltered] = useState(false);
+  // Drawn from the opening until it has gone back down off the screen (COMPOSE_OUT_MS). Adjusted
+  // while rendering, so the first frame of either way is right; with Purify's motion off it goes at once.
+  const [drawn, setDrawn] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  if (open && (!drawn || leaving)) {
+    setDrawn(true);
+    setLeaving(false);
+  } else if (!open && drawn && !leaving) {
+    if (prefersReducedMotion()) setDrawn(false);
+    else setLeaving(true);
+  }
+
   // The doors have gone up under the bar. Each opening starts at the head.
   const [folded, setFolded] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
@@ -179,6 +200,19 @@ export function ComposePage({
   const doorsRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wordsRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
+
+  // Going back down: drawn until it has left the screen.
+  useEffect(() => {
+    if (!leaving) return;
+    // The keyboard goes down with the page, not after it.
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && rootRef.current?.contains(focused)) focused.blur();
+    const timer = window.setTimeout(() => {
+      setDrawn(false);
+      setLeaving(false);
+    }, COMPOSE_OUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
 
   // The page holds the screen: the feed behind holds still, and the tab bar
   // and the floating pills step aside.
@@ -355,7 +389,7 @@ export function ComposePage({
     if (document.activeElement?.matches("input, textarea")) e.preventDefault();
   }
 
-  if (!open || typeof document === "undefined") return null;
+  if (!drawn || typeof document === "undefined") return null;
 
   const headTitle = t(head.titleKey);
   const aboutLabel = about ? t("community.aboutChapter", { chapter: chapterName(about, t) }) : null;
@@ -370,6 +404,7 @@ export function ComposePage({
       data-compose-page=""
       data-compose-kind={kind}
       data-folded={folded ? "" : undefined}
+      data-leaving={leaving ? "" : undefined}
       className="compose-page fixed inset-0 z-[80] bg-night"
     >
       {/* As tall as what the keyboard leaves: the foot stands on it. */}

@@ -10390,17 +10390,30 @@ html[data-reading-mode="parchment"] .community-head-shade {
    above (.community-head-img fading the kind's picture in, .community-head-
    shade melting it into the page), the doors a saint's page's
    (components/ui/doors.ts), and what is lit glows white; on Parchment it is
-   the plain ink. It comes up onto the screen, and with motion off it is
-   simply there. Opacity and a rise that fill backwards, so nothing keeps a
-   transform once it has arrived. */
+   the plain ink. It comes up from the foot of the screen whole, as a sheet
+   does (440ms on the house curve, lib/ui/useDraggableSheet.ts), and goes back
+   down the same way as it closes (300ms, a sheet's close): until build 108 it
+   faded in over the feed, whose words read through it, and was cut away at
+   once (build 108 note 8, his word of 2026-12-06: "it's very buggy and laggy
+   when pulling the menu up and out"). A transform alone, filling backwards, so
+   nothing keeps one once it has arrived; with motion off it is simply there
+   and simply gone. */
 @keyframes compose-in {
  from {
-  opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(100%);
+ }
+}
+@keyframes compose-out {
+ to {
+  transform: translateY(100%);
  }
 }
 .compose-page {
- animation: compose-in var(--duration-base) var(--ease-house) backwards;
+ animation: compose-in 440ms var(--ease-house) backwards;
+}
+.compose-page[data-leaving] {
+ pointer-events: none;
+ animation: compose-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 /* What is lit: the open door, the open kind in the slim row, Post, the line picked. */
 .compose-lit {
@@ -10453,7 +10466,8 @@ html[dir="rtl"] .compose-line[data-cut] {
  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(270deg, #000 45%, transparent 94%);
  mask-image: linear-gradient(#000, #000), linear-gradient(270deg, #000 45%, transparent 94%);
 }
-:where([data-motion="reduce"]) .compose-page {
+:where([data-motion="reduce"]) .compose-page,
+:where([data-motion="reduce"]) .compose-page[data-leaving] {
  animation: none;
 }
 :where([data-motion="reduce"]) .compose-fold,

@@ -178,7 +178,8 @@ describe("the page", () => {
     // Closing only puts the page away; the words are the page's own and stay.
     expect(client).toContain("const closePage = useCallback(() => setOpen(false), []);");
     expect(client).toContain("onClose={closePage}");
-    expect(page).toMatch(/if \(!open \|\| typeof document === "undefined"\) return null;/);
+    // Put away once it has gone back down (build 108 note 8); the words stay in its state.
+    expect(page).toMatch(/if \(!drawn \|\| typeof document === "undefined"\) return null;/);
     // Only a post sent clears them.
     expect(page).toMatch(/if \(res\.ok\) \{\s*setTitle\(""\);\s*setBody\(""\);/);
   });
@@ -226,8 +227,8 @@ describe("the page", () => {
   });
 
   it("moves only on Purify's motion switch", () => {
-    expect(css).toMatch(/\.compose-page \{\s*animation: compose-in var\(--duration-base\) var\(--ease-house\) backwards;/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.compose-page \{\s*animation: none;/);
+    expect(css).toMatch(/\.compose-page \{\s*animation: compose-in 440ms var\(--ease-house\) backwards;/);
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.compose-page,\s*:where\(\[data-motion="reduce"\]\) \.compose-page\[data-leaving\] \{\s*animation: none;/);
     expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.compose-fold,\s*:where\(\[data-motion="reduce"\]\) \[data-folded\] \.compose-fold \{\s*transition: none;/);
     // The fold's scroll, on the same switch. From 1.9 it goes a frame at a
     // time (lib/ui/glideScroll.ts): a smooth scrollBy was ended by the caret
@@ -322,5 +323,29 @@ describe("a shared line", () => {
     expect(shareLocator({ ...athanasius, href: undefined })).toBeNull();
     expect(shareSource(john)).toBe("John 3:16");
     expect(shareSource(athanasius)).toBe("St. Athanasius the Great, On the Incarnation");
+  });
+});
+
+describe("the page comes up and goes down whole (build 108 note 8)", () => {
+  // His word, 2026-12-06: "it's very buggy and laggy when pulling the menu up and out". Filmed on the
+  // export: it faded in over the feed, whose words read through it for a third of a second, and it was
+  // cut away at once on closing.
+  const css = read("app/globals.css");
+  const page = read("components/community/ComposePage.tsx");
+
+  it("rises from the foot of the screen, opaque all the way, as a sheet does", () => {
+    const rise = css.slice(css.indexOf("@keyframes compose-in {"), css.indexOf("@keyframes compose-out {"));
+    expect(rise).toContain("transform: translateY(100%);");
+    expect(rise).not.toContain("opacity");
+  });
+
+  it("goes back down the same way as it closes, at a sheet's close, and is drawn until it has gone", () => {
+    expect(css).toMatch(/@keyframes compose-out \{\s*to \{\s*transform: translateY\(100%\);/);
+    expect(css).toMatch(/\.compose-page\[data-leaving\] \{\s*pointer-events: none;\s*animation: compose-out 300ms cubic-bezier\(0\.4, 0, 1, 1\) forwards;/);
+    expect(page).toContain("export const COMPOSE_OUT_MS = 300;");
+    expect(page).toContain('data-leaving={leaving ? "" : undefined}');
+    expect(page).toContain("if (!drawn || typeof document === \"undefined\") return null;");
+    // With Purify's motion off it goes at once.
+    expect(page).toMatch(/if \(prefersReducedMotion\(\)\) setDrawn\(false\);\s*else setLeaving\(true\);/);
   });
 });
