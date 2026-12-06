@@ -27,4 +27,4 @@ The pre-build gate lets a saint with no picture through only where he waits on a
 
 ## The build
 
-The GitHub Actions run, its commit and the reading of the APK are added below when it is cut.
+GitHub Actions run 47627269126 (run 108), on `cb76cbc2` (the walked code, the walk's fix and this record), published to the android-release on 2026-12-06 at 08:26 UTC. The APK was read before it was sent: whole (unzip finds no errors), net.purifyapp.purify version 2.0, build 108, 7,693 files in its export; the garland (`themes/christmas-2026.webp`), St Stachys's icon and the pages of the new Patriarchs inside it (St Castinus's among them, on the plain plate); each change's mark in its scripts (the season's key, the bell's count, the share copies' list, the browser's best scaling, the saint of the day by calendar); and none of the share copies themselves, which the website keeps.
