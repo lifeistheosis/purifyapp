@@ -437,28 +437,31 @@ export function TourLayer() {
         frames = 0;
         dirty = true;
       }
-      if (onPage && (dirty || coming || foundAt !== null)) {
+      // Looked for only after the page changed (or while it is fading in): finding it measures it,
+      // and a page still laying itself out is laid out again by every measure. Asked every frame
+      // while the light waited for John 1 to go still, that was 1.7 s of the move, filmed.
+      if (onPage && (dirty || coming)) {
         dirty = false;
         if (findTarget(step.target)) {
           foundAt ??= now;
-          // Under the night, not until the page has gone still: a light that moves while its page
-          // is still laying itself out stops and starts (John 1, filmed for build 108 note 5).
-          if (!dipRef.current || pageStill({ framesSinceChange: frames, frameMs, sinceFound: now - foundAt })) {
-            pageRef.current = pathnameRef.current;
-            dispatchTour({ type: "found", index });
-            return;
+        } else {
+          foundAt = null;
+          coming = targetComing(step.target);
+          // Its page has come and the element is not on it yet: the light goes
+          // out where it stood, over a page it does not belong to.
+          if (away && !wentOut && lightRef.current.open > 0) {
+            wentOut = true;
+            glide({ box: closedAt(lightRef.current.box), open: 0 }, null, OUT_MS);
           }
-          raf = requestAnimationFrame(frame);
-          return;
         }
-        foundAt = null;
-        coming = targetComing(step.target);
-        // Its page has come and the element is not on it yet: the light goes
-        // out where it stood, over a page it does not belong to.
-        if (away && !wentOut && lightRef.current.open > 0) {
-          wentOut = true;
-          glide({ box: closedAt(lightRef.current.box), open: 0 }, null, OUT_MS);
-        }
+      }
+      // Under the night, not until the page has gone still: a light that moves while its page is
+      // still laying itself out stops and starts (John 1, filmed for build 108 note 5). Still is
+      // counted, never measured: frames since the page last changed, and how long the last one took.
+      if (foundAt !== null && (!dipRef.current || pageStill({ framesSinceChange: frames, frameMs, sinceFound: now - foundAt }))) {
+        pageRef.current = pathnameRef.current;
+        dispatchTour({ type: "found", index });
+        return;
       }
       const looking = {
         onPage,

@@ -59,7 +59,17 @@ describe("the tour's own page switch", () => {
   it("lights the new thing only once its page has gone still", () => {
     const effect = lookingEffect();
     expect(effect).toContain("pageStill({ framesSinceChange: frames, frameMs, sinceFound: now - foundAt })");
-    expect(effect).toMatch(/if \(!dipRef\.current \|\| pageStill\(/);
+    expect(effect).toMatch(/if \(foundAt !== null && \(!dipRef\.current \|\| pageStill\(/);
+  });
+
+  it("counts the page still, never measures it every frame while it waits", () => {
+    // Measured every frame while the light waited for John 1 to go still, each measure laid the
+    // chapter out again: 1.7 s of a 2.3 s move, profiled on the export. It is looked for only after
+    // the page changed, or while its element is fading in.
+    const effect = lookingEffect();
+    expect(effect).toContain("if (onPage && (dirty || coming)) {");
+    expect(effect).not.toMatch(/dirty \|\| coming \|\| foundAt/);
+    expect(effect.match(/findTarget\(step\.target\)/g)).toHaveLength(1);
   });
 
   it("puts the new page where the stop stands at once, unseen, and lifts the night as the light comes up", () => {
