@@ -56,12 +56,12 @@ describe("what is new since 1.9 (data/library/new.json)", () => {
     for (const href of manifest.sections.chants) expect(has("data/chants", href.split("/")[2]), href).toBe(true);
   });
 
-  it("holds what 2.0 added: two saints, two works, ten in each of the four studies, one chant", () => {
+  it("holds what 2.0 added: two saints, two works, ten in each of the four studies, two chants", () => {
     expect(manifest.sections.saints).toEqual(["/saints/theodora-the-empress", "/saints/the-twelve-apostles"]);
     expect(manifest.sections.reading).toHaveLength(2);
     const kinds = manifest.sections.theology.map((h) => h.split("/")[1]);
     for (const kind of ["theology", "topics", "heresies", "apologetics"]) expect(kinds.filter((k) => k === kind), kind).toHaveLength(10);
-    expect(manifest.sections.chants).toEqual(["/chants/agni-parthene"]);
+    expect(manifest.sections.chants).toEqual(["/chants/agni-parthene", "/chants/terrifying-judgement"]);
   });
 });
 

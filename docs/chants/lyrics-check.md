@@ -967,3 +967,57 @@ How the words were settled: each line's own stretch heard again by Whisper large
 | 85 | U nasleđe Izrailju, sluzi svojemu; | У нас свеће Израилју шлози својему, |
 | 89 | Koji nas se seti u poniženju našem; | Који на се сети у понише ту наше мање, |
 | 97 | Koji daje hranu svakomu telu; | Који даје грану свакому телу, |
+
+### The Terrifying Judgement, Српски (`terrifying-judgement/sr`) (2.0, 2026-12-06)
+
+His word, 2026-12-06: "add the terrifying judgement in the new update". No printing of this song has been found (two searches in Serbian, in both scripts, found only other hymns), so every line is the singing's own words as heard (CLAUDE.md, "Chant words as sung").
+
+**How it was heard.** Whisper large-v3 (int8, on this machine, nothing sent anywhere), unprompted, in Serbian: the whole recording word by word; each heard segment again on its own, at the model's best guess and at its sampling of five; the doubtful half-lines alone in Serbian, Croatian and Bosnian (one language, three spellings to the model; on stretches this short it wrote "Hvala što pratite kanal", its known slip on music, and those hearings were set aside); and the whole once more, told only what the song is ("a spiritual song of the Last Judgment"), never its words, each line heard with the one before. Then each line was checked against the song's own form: every line has ten syllables, the lines rhyme in pairs, and each line's second half opens the next (the next line's opening settles "тутњи и хучи"; "почине" settles "Сине").
+
+**Mended from the first hearing**, each by a later hearing or by the song's form: "Гле војске неба" (heard "Глебојске нема"), "застиде" ("zastine", then "застиде"), "горди цари" ("годих цари", then "гордитари"), "гле, иде Господ да се зацари" ("гле иде Господа се за цари", then "Gle, ide gospoda se za cari"), "Сва земља" ("Сла земља", then "Sva zemlja"), "тешко" ("дешко"), "Радост и ужас ко да опише" ("Радости ју жаст вода опише", then "радости и ужаско да опише"), "праведни кличу: Ево Господа" ("Браве дикли чу, ебо Господа"), "нека ишчезну" ("Нека ише зну", then "Нека исчезну"), "на што нам више" ("на што нам ише", then "на што нам више"), "Гле, сад се збива" ("Леса се збива", then "glesat se zbiva"), "Тутњи и хучи земља" ("Тут није хучи земта"), and "а Ти нам блистај, Божји Сине" ("хави нам листај Божи сине", then "хави на блистањ" and "a ti nam listaj, Boži").
+
+**Still the closest real words to what is sung, and they want a Serbian speaker's ear** (in the timing file each is an unheard word):
+
+- Line 6, "слежу" (the mountains sink down): heard "свежу" twice and "слежу" twice; "слежу" is the one that makes sense of the line.
+- Line 9, "Серафими пре, па Херувими": heard "пре па" every time; read as "the Seraphim first, then the Cherubim".
+- Lines 10 and 11, "свеценими": heard so every time; read as "with the saints", which is not certain.
+- Line 17, "за Богом": heard "за госпом", "за боском" and "за Којском"; "Богом" keeps the line's ten syllables.
+- Line 26, "ево Га иде": heard "ево да иде" every time; "да" does not make a sentence, "Га" (Him) does.
+- Line 28, "постоља света" (the foundations of the world): heard "posto pa sve bi" and "postopa svevi"; the least certain words of the song.
+
+The English is ours, line for line. Every line is shown.
+
+| # | Shown, as sung | Heard first (2026-12-06) |
+|---|---|---|
+| 1 | Ево Господа с војскама иде, | Evo gospoda s vojstama ide, |
+| 2 | душмани наши нек се застиде, | dušmani naši nek se zastine, |
+| 3 | нек се застиде, нек се покају. | nek se zastine, nek se pokaju. |
+| 4 | Гле војске неба како блистају, | Глебојске нема како блистају, |
+| 5 | како блистају, како се оре, | како блистају, како се оре, |
+| 6 | слежу стенима високе горе, | свежу стенима високе горе, |
+| 7 | високе горе и горди цари, | високе горе и годих цари, |
+| 8 | гле, иде Господ да се зацари. | гле иде Господа се за цари. |
+| 9 | Серафими пре, па Херувими, | Серафина пре па Херувими, |
+| 10 | сва земља гори са свеценими, | Сла земља гори сак свеценими, |
+| 11 | са свеценими тешко се дише, | Сак свеценими дешко се дише, |
+| 12 | радост и ужас ко да опише, | Радости ју жаст вода опише, |
+| 13 | ко да опише чудо чудеса, | Кода опише чудо чудеса, |
+| 14 | кад земљу грешну стегну небеса, | Кад земљу грешну стегну небеса, |
+| 15 | стегну небеса својом близином, | Стегну небеса својом близином, |
+| 16 | та земља плоду слична је гнилом. | Та земља плоду слична је гнилом, |
+| 17 | Војске за Богом из неба ничу, | Бојске за госпом из неба ничу, |
+| 18 | Ангели трубе, праведни кличу, | Ангели трубе праведни пличу, |
+| 19 | праведни кличу: Ево Господа, | Браве дикли чу, ебо Господа, |
+| 20 | нека ишчезну земља и вода. | Нека ише зну земља и вода. |
+| 21 | Земља и вода, на што нам више? | Земља и вода, на што нам ише, |
+| 22 | Гле, сад се збива што Писмо пише, | Леса се збива, што писмо пише, |
+| 23 | што Писмо пише, све се догађа, | Што писмо пише, све се догађа, |
+| 24 | ново се небо и земља рађа. | Ново се небо и земља рађа. |
+| 25 | Ево Господа, устајте људи, | Evo gospoda, ustajte ljudi, |
+| 26 | ево Га иде свету да суди, | evo da ide svetu da sudi, |
+| 27 | свету да суди, стадо да лучи, | svetu da sudi, stado da luči, |
+| 28 | постоља света тутњи и хучи, | posto pa sve bi tutnji kući. |
+| 29 | тутњи и хучи земља и небо, | Тут није хучи земта и небо, |
+| 30 | шта ће нам сада злато и сребро? | шта ће нам сада злато и сребро? |
+| 31 | Злато и сребро нека почине, | Злато и сребро, нека почине, |
+| 32 | а Ти нам блистај, Божји Сине. | хави нам листај Божи сине. |

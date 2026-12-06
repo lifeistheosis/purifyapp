@@ -155,7 +155,8 @@ describe("the 2.0 tour's words", () => {
     expect(title("section-info")).toBe("sectionFaq.title.bible");
     expect(title("listen")).toBe("readAloud.listen");
     expect(title("ways")).toBe("study.apologetics.goDeeper");
-    expect(title("chant")).toBe("chants.item.agniParthene.title");
+    // Two chants are new in 2.0 (his word, 2026-12-06), so the stop has a title of its own.
+    expect(title("chant")).toBe("tour.step.chants.title");
     expect(title("christmas")).toBe("settings.paletteChristmas");
   });
 
@@ -167,6 +168,10 @@ describe("the 2.0 tour's words", () => {
       for (const w of ways) {
         const stem = CATALOGS[lang][w].slice(0, Math.max(3, CATALOGS[lang][w].length - 2)).toLowerCase();
         expect(CATALOGS[lang]["tour.story.ways"].toLowerCase(), `${lang} ${w}`).toContain(stem);
+      }
+      // The chants' line names both chants new in 2.0, as the library names them.
+      for (const k of ["chants.item.agniParthene.title", "chants.item.terrifyingJudgement.title"]) {
+        expect(CATALOGS[lang]["tour.story.chant"], `${lang} ${k}`).toContain(CATALOGS[lang][k]);
       }
       // The season's line names the look as Reading mode does, and the page it is chosen on.
       const line = CATALOGS[lang]["tour.story.christmas"];

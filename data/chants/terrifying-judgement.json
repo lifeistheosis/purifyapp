@@ -1,0 +1,212 @@
+{
+  "slug": "terrifying-judgement",
+  "key": "terrifyingJudgement",
+  "title": "The Terrifying Judgement",
+  "cover": {
+    "src": "/audio/art/last-judgment.v1.jpg",
+    "alt": "The Last Judgment: Christ enthroned in glory among the angels",
+    "credit": "The Last Judgment, first half of the 16th century, Tretyakov Gallery. Public domain."
+  },
+  "kind": "hymn",
+  "when": {
+    "anytime": true
+  },
+  "about": {
+    "what": "A spiritual song of the Last Judgment, sung in Serbian: the Lord comes with His hosts, the Seraphim and the Cherubim; the earth and the waters pass away, a new heaven and a new earth are born, and the song ends in prayer to the Son of God.",
+    "history": "A Serbian spiritual song, a song of devotion rather than one of the hymns of the Church's services. Purify has not found who wrote it or where it was first printed.",
+    "when": "Outside the services, at any time. It belongs to no service of the Church. Its theme is the Last Judgment, which the Church keeps on the Sunday of the Last Judgment, a week before Great Lent."
+  },
+  "sources": [],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "since": "2026-12-06"
+  },
+  "related": [],
+  "status": "live",
+  "addedOn": "2026-12-06",
+  "variants": [
+    {
+      "id": "sr",
+      "language": "sr",
+      "label": "Српски",
+      "tradition": "contemporary",
+      "performer": null,
+      "audio": {
+        "src": "https://audio.purifyapp.net/chants/terrifying-judgement/sr.mp3",
+        "durationSec": 160.2
+      },
+      "timing": "/chant-timing/terrifying-judgement/sr.json",
+      "preview": {
+        "from": 0.0,
+        "to": 13.5
+      },
+      "lines": [
+        {
+          "text": "Ево Господа с војскама иде,",
+          "translit": "Evo Gospoda s vojskama ide,",
+          "en": "Behold, the Lord comes with His hosts,"
+        },
+        {
+          "text": "душмани наши нек се застиде,",
+          "translit": "dushmani nashi nek se zastide,",
+          "en": "let our enemies be put to shame,"
+        },
+        {
+          "text": "нек се застиде, нек се покају.",
+          "translit": "nek se zastide, nek se pokaju.",
+          "en": "let them be put to shame, let them repent."
+        },
+        {
+          "text": "Гле војске неба како блистају,",
+          "translit": "Gle vojske neba kako blistaju,",
+          "en": "Behold the hosts of heaven, how they shine,"
+        },
+        {
+          "text": "како блистају, како се оре,",
+          "translit": "kako blistaju, kako se ore,",
+          "en": "how they shine, how they resound,"
+        },
+        {
+          "text": "слежу стенима високе горе,",
+          "translit": "slezhu stenima visoke gore,",
+          "en": "the high mountains sink down with their rocks,"
+        },
+        {
+          "text": "високе горе и горди цари,",
+          "translit": "visoke gore i gordi cari,",
+          "en": "the high mountains and the proud kings,"
+        },
+        {
+          "text": "гле, иде Господ да се зацари.",
+          "translit": "gle, ide Gospod da se zacari.",
+          "en": "behold, the Lord comes to reign."
+        },
+        {
+          "text": "Серафими пре, па Херувими,",
+          "translit": "Serafimi pre, pa Heruvimi,",
+          "en": "The Seraphim first, then the Cherubim,"
+        },
+        {
+          "text": "сва земља гори са свеценими,",
+          "translit": "sva zemlja gori sa svecenimi,",
+          "en": "the whole earth burns with the saints,"
+        },
+        {
+          "text": "са свеценими тешко се дише,",
+          "translit": "sa svecenimi teshko se dishe,",
+          "en": "with the saints it is hard to breathe,"
+        },
+        {
+          "text": "радост и ужас ко да опише,",
+          "translit": "radost i uzhas ko da opishe,",
+          "en": "who could tell the joy and the dread,"
+        },
+        {
+          "text": "ко да опише чудо чудеса,",
+          "translit": "ko da opishe chudo chudesa,",
+          "en": "who could tell the wonder of wonders,"
+        },
+        {
+          "text": "кад земљу грешну стегну небеса,",
+          "translit": "kad zemlju greshnu stegnu nebesa,",
+          "en": "when the heavens grip the sinful earth,"
+        },
+        {
+          "text": "стегну небеса својом близином,",
+          "translit": "stegnu nebesa svojom blizinom,",
+          "en": "the heavens grip it with their nearness,"
+        },
+        {
+          "text": "та земља плоду слична је гнилом.",
+          "translit": "ta zemlja plodu slichna je gnilom.",
+          "en": "that earth is like a rotten fruit."
+        },
+        {
+          "text": "Војске за Богом из неба ничу,",
+          "translit": "Vojske za Bogom iz neba nichu,",
+          "en": "Hosts spring from heaven after God,"
+        },
+        {
+          "text": "Ангели трубе, праведни кличу,",
+          "translit": "Angeli trube, pravedni klichu,",
+          "en": "Angels sound their trumpets, the righteous cry out,"
+        },
+        {
+          "text": "праведни кличу: Ево Господа,",
+          "translit": "pravedni klichu: Evo Gospoda,",
+          "en": "the righteous cry out: Behold the Lord,"
+        },
+        {
+          "text": "нека ишчезну земља и вода.",
+          "translit": "neka ishcheznu zemlja i voda.",
+          "en": "let the earth and the water vanish."
+        },
+        {
+          "text": "Земља и вода, на што нам више?",
+          "translit": "Zemlja i voda, na shto nam vishe?",
+          "en": "Earth and water, what more are they to us?"
+        },
+        {
+          "text": "Гле, сад се збива што Писмо пише,",
+          "translit": "Gle, sad se zbiva shto Pismo pishe,",
+          "en": "Behold, now comes to pass what Scripture writes,"
+        },
+        {
+          "text": "што Писмо пише, све се догађа,",
+          "translit": "shto Pismo pishe, sve se dogadja,",
+          "en": "what Scripture writes, all comes to pass,"
+        },
+        {
+          "text": "ново се небо и земља рађа.",
+          "translit": "novo se nebo i zemlja radja.",
+          "en": "a new heaven and a new earth are born."
+        },
+        {
+          "text": "Ево Господа, устајте људи,",
+          "translit": "Evo Gospoda, ustajte ljudi,",
+          "en": "Behold the Lord, rise up, people,"
+        },
+        {
+          "text": "ево Га иде свету да суди,",
+          "translit": "evo Ga ide svetu da sudi,",
+          "en": "behold, He comes to judge the world,"
+        },
+        {
+          "text": "свету да суди, стадо да лучи,",
+          "translit": "svetu da sudi, stado da luchi,",
+          "en": "to judge the world, to divide the flock,"
+        },
+        {
+          "text": "постоља света тутњи и хучи,",
+          "translit": "postolja sveta tutnji i huchi,",
+          "en": "the foundations of the world rumble and roar,"
+        },
+        {
+          "text": "тутњи и хучи земља и небо,",
+          "translit": "tutnji i huchi zemlja i nebo,",
+          "en": "earth and heaven rumble and roar,"
+        },
+        {
+          "text": "шта ће нам сада злато и сребро?",
+          "translit": "shta che nam sada zlato i srebro?",
+          "en": "what use to us now are gold and silver?"
+        },
+        {
+          "text": "Злато и сребро нека почине,",
+          "translit": "Zlato i srebro neka pochine,",
+          "en": "Let the gold and the silver be laid to rest,"
+        },
+        {
+          "text": "а Ти нам блистај, Божји Сине.",
+          "translit": "a Ti nam blistaj, Bozhji Sine.",
+          "en": "and You, shine upon us, Son of God."
+        }
+      ],
+      "wordsSource": "The singing's own words: no printing of this song has been found, so each line is the recording as heard by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere) on 2026-12-06, whole and line by line, and checked line by line against the song's own ten-syllable lines and rhymes. A few words are the closest real words to what is sung where the model heard them unclearly; the record names each (docs/chants/lyrics-check.md). The transliteration and the English are ours.",
+      "translation": {
+        "kind": "ours",
+        "title": "Purify's English, line for line"
+      }
+    }
+  ]
+}

@@ -13,11 +13,16 @@ const code = (file: string) => read(file).replace(/\{\/\*[\s\S]*?\*\/\}/g, "").r
 const cover = (src: string) => ({ src, alt: "" });
 
 describe("the covers on the chants door (build 98 note 3)", () => {
-  it("leads with the Prayer Rope Anthem, and shows every chant of the library as it is today", () => {
+  it("leads with the Prayer Rope Anthem, and holds as many of the library's chants as it can, the newest among them", () => {
     const index = chantIndex();
     const shelf = chantShelf(index);
     expect(shelf[0]?.slug).toBe(SHELF_FIRST);
-    expect(shelf.map((c) => c.slug).sort()).toEqual(index.filter((r) => r.cover).map((r) => r.slug).sort().slice(0, SHELF_MOST));
+    const covered = index.filter((r) => r.cover).map((r) => r.slug);
+    expect(shelf).toHaveLength(Math.min(SHELF_MOST, covered.length));
+    expect(new Set(shelf.map((c) => c.slug)).size).toBe(shelf.length);
+    for (const c of shelf) expect(covered, c.slug).toContain(c.slug);
+    // Six chants and five places (2.0): the oldest steps off the door, and both chants new in 2.0 stand on it.
+    expect(shelf.map((c) => c.slug)).toEqual(expect.arrayContaining(["agni-parthene", "terrifying-judgement"]));
     // Each is the chant's own cover, the one its tile wears in the library.
     for (const c of shelf) expect(index.find((r) => r.slug === c.slug)?.cover?.src).toBe(c.src);
   });

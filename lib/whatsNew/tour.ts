@@ -297,7 +297,9 @@ const TOUR_2_0: Tour = {
       id: "chant",
       route: "/chants",
       target: "agni-parthene",
-      title: "chants.item.agniParthene.title",
+      // Both chants new in 2.0 by name (his word, 2026-12-06: "add the terrifying judgement ... and
+      // update the notifier"); the light stays on the first of them in the list, Agni Parthene's row.
+      title: "tour.step.chants.title",
       body: "tour.story.chant",
     },
     {

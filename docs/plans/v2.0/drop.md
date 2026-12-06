@@ -17,7 +17,7 @@ No drop day set yet. `node scripts/drop.mjs days` lists the next ones on the Chu
 - 📚 **Your books.** Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.
 - 🎧 **Listen, in Purify's own recording.** Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.
 - 📖 **Two whole books join the library.** The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.
-- 🎶 **A new chant: Agni Parthene.** Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.
+- 🎶 **Two new chants.** Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.
 - 📝 **Learn by heart, by topic.** In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
 - ℹ️ **The questions readers ask most.** Tap the i in a section's top bar to open them.
 - 👋 **Welcome back.** When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
@@ -46,7 +46,6 @@ Also:
 - "journey": the History journey on a real map (the Fall of Constantinople) is the website's until 2.1: the apps' export leaves it out (components/history/EventArticle.tsx, IS_STATIC_EXPORT; docs/plans/v2.0/history-journey.md)
 - "patriarchates": only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md), and the apostolic succession page is in no 2.0 note line yet
 - "Church's own day": section 5.4 of onboarding (the Church's own day after the first week) is chosen for 2.0 but not drawn or built (docs/plans/onboarding-2.0.md)
-- "Terrifying Judgement": the chant's recording is uploaded but its words as sung are not done; it is not in the library (docs/plans/v2.0/suggestions.md, 46)
 - "Plus for life": sold on the website only: the 2.0 apps carry no buying link (his yes of 2026-12-03 to the US buying-rules memo, docs/plans/v2.0/us-buying-rules.md)
 - "year of Plus": the Christmas gift of Plus is paid for on the website only, which the stores do not allow inside the apps; opening a gift stays in the apps (scripts/native-build.mjs)
 - "Studio Audio": moved out of every card until it ships, at his word of 2026-11-29 (SCOPE C2)
@@ -95,7 +94,7 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### What's new, for Google Play
 
-`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 470 of 500 characters
+`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 471 of 500 characters
 
 ~~~text
 Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
@@ -106,7 +105,7 @@ Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
 • Your books, where you left them
 • Purify's own recorded reading
 • The Didache, and a Disputation
-• Agni Parthene, every word timed
+• Two new chants, every word timed
 • Learn by heart, in Purify Plus
 • An i on every section
 • A welcome back, and a walk to what is new
@@ -116,7 +115,7 @@ The Scriptures, the saints, the prayers and the calendar stay free.
 
 ### What's New in This Version, for the App Store
 
-`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 3346 of 4000 characters
+`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 3396 of 4000 characters
 
 ~~~text
 Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
@@ -141,8 +140,8 @@ Purify's own recorded reading, wherever a text has one. The phone's built-in voi
 TWO WHOLE BOOKS JOIN THE LIBRARY
 The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.
 
-A NEW CHANT: AGNI PARTHENE
-Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.
+TWO NEW CHANTS
+Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.
 
 LEARN BY HEART, BY TOPIC
 In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
@@ -215,7 +214,7 @@ The full note is below.
 
 ### The announcement
 
-`discord-announcement` · Discord · Discord, #announcements · Ready · 1986 of 2000 characters
+`discord-announcement` · Discord · Discord, #announcements · Ready · 1950 of 2000 characters
 
 ~~~text
 Purify 2.0 is here 🕯️
@@ -223,12 +222,12 @@ Purify 2.0 is here 🕯️
 Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.
 
 🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.
-📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.
+📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words.
 🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.
 📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.
 🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.
 📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.
-🎶 A new chant: Agni Parthene. Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.
+🎶 Two new chants. Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.
 📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
 ℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.
 👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
@@ -250,7 +249,7 @@ Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers tol
 
 ### Purify's own post in Community
 
-`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 1853 of 4000 characters
+`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 1903 of 4000 characters
 
 ~~~text
 Purify 2.0 is here
@@ -263,7 +262,7 @@ Purify 2.0 walks with you through your first weeks a day at a time, closes your 
 📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.
 🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.
 📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.
-🎶 A new chant: Agni Parthene. Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.
+🎶 Two new chants. Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.
 📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
 ℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.
 👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
