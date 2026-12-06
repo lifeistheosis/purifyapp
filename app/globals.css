@@ -14229,6 +14229,20 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
  background-image: none;
 }
+
+/* Not a reader's room (2.0, his word of 2026-12-06 with a picture of the
+   admin's Traffic on his phone: "the Christmas theme is clashing with the
+   admin panel and also the front page on web. the front page on web should
+   have no artifacts on the bottom from the theme"). A look's picture is drawn
+   for the reader's pages; the admin and the website's front page carry
+   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and there the picture
+   behind the page and the foot over it stand down. The look's colours stay
+   the reader's. Placed after the foot's own rules, which it matches in
+   weight. lib/ui/__tests__/noRoomOutsideReading.test.ts holds it. */
+html:is([data-look], [data-candle-season]):has([data-no-room]) body::before,
+html[data-look]:has([data-no-room]) body::after {
+ display: none;
+}
 /* So the running line over the reader's pill stands clear of the words under
    it on a look too (fresh eyes L2): while it is open the whole foot rises,
    solid up to the line's top with 4px to spare and its own fade above, as

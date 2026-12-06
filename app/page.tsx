@@ -235,6 +235,10 @@ export default async function Home() {
     rendered. scripts/export-walk.mjs holds this. */}
  {IS_STATIC_EXPORT || !proof ? null : (
  <WebOnly>
+ {/* Not a reader's room: a look's picture and its foot stand down on the website's front page
+     (app/globals.css, [data-no-room]; his word of 2026-12-06, "the front page on web should have no
+     artifacts on the bottom from the theme"). The apps' Today, above, keeps its own. */}
+ <span hidden data-no-room="" />
  {/* The website's one bar, the same on every page (his word, 2026-12-02; components/nav/AppNav.tsx). */}
  <AppNav />
  <main className="flex-1">

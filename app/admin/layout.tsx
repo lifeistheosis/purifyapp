@@ -116,6 +116,9 @@ export default async function AdminLayout({
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: ADM_THEME_PREPAINT }}
       />
+      {/* Not a reader's room: a look's picture and its foot stand down here (app/globals.css,
+          [data-no-room]; his word of 2026-12-06, "the Christmas theme is clashing with the admin panel"). */}
+      <span hidden data-no-room="" />
       {children}
     </>
   );
