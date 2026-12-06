@@ -4,6 +4,19 @@ His word, 2026-12-06: "great! now start working on our next edit. reference is: 
 
 The reference is a 23.1 second TikTok edit (1080 square, 60 fps, 1387 frames): a game scene in which one figure tells another "Stand down, Robin!" and he answers "Don't call me that! It's not who I am!", then a montage of 33 shots on white flashes, negative frames, a black shape, a vertical smear and a closing of black boxes, ending on the figure on black with a subtitle. It is kept out of git. Its cuts fall on the beats and half-beats of its sound (about 120 a minute, `beats.json`).
 
+## Version 3 (his notes on the second)
+
+His word on the second version, the same day: "getting better but still a lot of issues with the edit itself. movement is too static. there isn't motion effects. there isn't good transitions. images are cropped are bugged in certain frames. there should be more overlay effects. and saint Nicholas should be revealed AFTER the "that's not who I am" line is finished".
+
+| His note | What changed |
+|---|---|
+| St Nicholas revealed after the line | The whole of "stand down Santa" and "don't call me that it's not who I am" plays over Santa. On the drop, the camera rushes into Santa's eyes, the reference's white flash takes the frame, and St Nicholas (Sinai, 13th century) comes out of the white at the same place, snow bursting outward from him |
+| Movement too static | Santa's intro is now five cuts on the beat (0, 95, 188, 281, 371), each closer; every shot punches in on its cut (an exponential ease over nine frames, from 1.3 times or 0.8 times its size, turning from up to 8 degrees), drifts, and is hit on every beat: a 5.5% push, a shake of about 12 px and a degree, falling away over a quarter of a second |
+| No motion effects | Real motion blur on every fast move (up to seven samples a frame), zoom blur through the punches and transitions, the near snow streaking past when the camera rushes, a 7 px split of the colours on every beat |
+| No good transitions | Every cut is a transition, three frames out and four in: a zoom through, a whip (left, right, up, down, with its smear), a spin, a glitch (bands shoved sideways, colours split), the reference's white flashes and negatives on their frames, a rush into St Nicholas and a dip to black for the end |
+| Crops bugged in certain frames | The black shape and the closing boxes, which read as faults over icons, are gone; a figure cut by its picture's edge (the Novgorod bust) fades out toward that edge; no ground's mirrored edge is ever seen; no face is enlarged past about twice its source (the Kholmogorets, Zaraysk and Russian Museum icons are shown whole, never as close-ups) |
+| More overlays | Two soft washes of light drift at the edges and brighten through each transition (pools, not rays); large soft bokeh; dust motes and light snow in depth; film's own specks; grain; bloom |
+
 ## Version 2 (his notes on the first)
 
 His word on the first version, the same day: "its ok but 5/10. make the background of the intro a winter Christmas background and snow particles falling. and then the "don't call me that that's not who I AM" part should be a quick transition from Santa to St Nicholas. also the icons of saint Nicholas are kinda low quality and invisible. a filter is fine but only if the subject is visible. and I like edits with depth map and layer of images that form kind of like a layer by layer effects (we create a layer of visual edit) rather than just one image. and the movement and transition is quick and smooth and accordance to the beat also".
@@ -18,27 +31,25 @@ His word on the first version, the same day: "its ok but 5/10. make the backgrou
 
 What stays from the reference: the cut, the sound, the captions and their timing, the white flashes, the negative frames, the black shape, the smear, the closing boxes, the end figure's approach and the subtitle.
 
-## The shots (version 2)
+## The shots (version 3)
 
 | Frames | Ours |
 |---|---|
-| 0 to 187 | Nast's Santa (1881) in the snowy Christmas market; "stand down Santa." |
-| 188 to 219 | the change: into Santa's face, out of St Nicholas's |
-| 220 to 434 | St Nicholas, Sinai, 13th century, over his icon's ground, the snow thinner; "don't call me that it's not who I am."; into his eyes on the drop |
-| A, T, J | the Russian Museum's St Nicholas (14th century), whole and close |
+| 0 to 434 | Nast's Santa (1881) in the snowy Christmas market, five cuts closer each time; "stand down Santa." then "don't call me that it's not who I am."; into his eyes on the drop |
+| A (435) | the reveal: St Nicholas, Sinai, 13th century, out of the white; K2 and AB are the same face, close |
 | B, K, V, W | Novgorod, about 1200: the face, the blessing hand and the Gospel |
 | C | Sinai, 11th century |
-| D, Z, Z2, AA, R, R2, X | the Oslo St Nicholas (16th century): whole, close, his hand raised; with his life's scenes floating behind (R, X) |
-| E, Q | Sanok, from Owczary (15th century) |
-| F, O | Kholmogorets (1685) |
-| G, S | Zaraysk (1513) |
+| D, Z, Z2, AA, R, R2, X | the Oslo St Nicholas (16th century): whole and close; his life's scenes floating behind him (R, X) |
+| E, J, Q | Sanok, from Owczary (15th century): whole and close |
+| F, O | Kholmogorets (1685), whole |
+| G, S | Zaraysk (1513), whole |
+| T | the Russian Museum's St Nicholas (14th century), whole |
 | H, U | he stops the executioner's sword (16th century), with the reference's flash as a soft swell of light |
 | I, L | he saves the ship in the storm (16th century) |
 | M, N, P | Kholmogorets: the ship brought to Myra, the sail, the dark water |
 | Y | Christ gives him the Gospel (the Oslo icon) |
-| AB | the Sinai face again: "it's not who I am"; this is who he is |
-| AC | St Nicholas, and behind him, out of focus, Santa; the black boxes close over it |
-| END | the Oslo St Nicholas on black, coming closer; "Troparion: thou didst by humility acquire greatness, and by poverty, riches." |
+| AC | St Nicholas, and behind him, out of focus, Santa; then a rush into St Nicholas and a dip to black |
+| END | the Oslo St Nicholas on black, coming closer in three jumps; "Troparion: thou didst by humility acquire greatness, and by poverty, riches." |
 
 ## The words
 

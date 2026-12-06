@@ -117,6 +117,14 @@ The first Santa edit copied the reference's look one to one (its dark game grade
 
 The reference still gives the cut (its beats), the sound and the words' timing.
 
+His notes on the second Santa edit, the same day: "movement is too static. there isn't motion effects. there isn't good transitions. images are cropped are bugged in certain frames. there should be more overlay effects. and saint Nicholas should be revealed AFTER the "that's not who I am" line is finished". So also:
+
+- **Motion everywhere**: each shot punches in on its cut (fast, with a turn) and is hit on every beat (a push, a shake, a split of its colours); real motion blur on every fast move; a long still shot becomes several cuts on the beat, closer each time.
+- **A transition on every cut**: zoom through, whip with its smear, spin, glitch, flash, negative; three frames out, four in, eased.
+- **Overlays**: soft light leaks that brighten through transitions, large bokeh, particles in depth, film dust, grain.
+- **No visible fault**: never an edge of a picture, never a mirrored edge, never a hard line where a figure's picture ends (fade it), never a shape that reads as a glitch over art, never a face blown up past about twice its source.
+- **A reveal waits for its line**: the line plays to its end over what it denies; the truth arrives on the drop.
+
 ## The examples
 
 The meek edit: `docs/promo/meek-edit/` (`BRIEF.md`, `RECORD.md`, `render.py`, `look.py`, `motion_ref.json`, `grade_ref.json`, `art.json`, the trackers and the checks). Its earlier versions are in the Vault on the SSM board.
