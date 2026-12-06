@@ -299,6 +299,16 @@
   {"slug":"germanus-of-constantinople","name":"St. Germanus of Constantinople","epithet":"Patriarch of Constantinople · Confessor of the Holy Icons","feastDays":["May 12"],"iconUrl":"/saints/icons/germanus-of-constantinople.jpg","readMinutes":2},
   {"slug":"nicephorus-of-constantinople","name":"St. Nicephorus of Constantinople","epithet":"Patriarch of Constantinople · Confessor of the Holy Icons","feastDays":["June 2"],"iconUrl":"/saints/icons/nicephorus-of-constantinople.jpg","readMinutes":2},
   {"slug":"methodius-of-constantinople","name":"St. Methodius of Constantinople","epithet":"Patriarch of Constantinople · Confessor of the Holy Icons","feastDays":["June 14"],"iconUrl":"/saints/icons/methodius-of-constantinople.jpg","readMinutes":2},
-  {"slug":"ignatius-of-constantinople","name":"St. Ignatius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["October 23"],"readMinutes":2},
-  {"slug":"stephen-i-of-constantinople","name":"St. Stephen I of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["May 18"],"iconUrl":"/saints/icons/stephen-i-of-constantinople.jpg","readMinutes":2}
+  {"slug":"ignatius-of-constantinople","name":"St. Ignatius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["October 23"],"iconUrl":"/saints/icons/ignatius-of-constantinople.jpg","readMinutes":2},
+  {"slug":"stephen-i-of-constantinople","name":"St. Stephen I of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["May 18"],"iconUrl":"/saints/icons/stephen-i-of-constantinople.jpg","readMinutes":2},
+  {"slug":"antony-kauleas-of-constantinople","name":"St. Antony Kauleas of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["February 12"],"readMinutes":2},
+  {"slug":"nicholas-mystikos-of-constantinople","name":"St. Nicholas Mystikos of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["May 16"],"iconUrl":"/saints/icons/nicholas-mystikos-of-constantinople.jpg","readMinutes":2},
+  {"slug":"euthymius-of-constantinople","name":"St. Euthymius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["August 5"],"iconUrl":"/saints/icons/euthymius-of-constantinople.jpg","readMinutes":2},
+  {"slug":"stephen-ii-of-constantinople","name":"St. Stephen II of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["July 18"],"readMinutes":2},
+  {"slug":"tryphon-of-constantinople","name":"St. Tryphon of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["April 19"],"readMinutes":2},
+  {"slug":"polyeuctus-of-constantinople","name":"St. Polyeuctus of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["February 5"],"iconUrl":"/saints/icons/polyeuctus-of-constantinople.jpg","readMinutes":2},
+  {"slug":"nicholas-chrysoberges-of-constantinople","name":"St. Nicholas Chrysoberges of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["December 16"],"readMinutes":2},
+  {"slug":"sergius-ii-of-constantinople","name":"St. Sergius II of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["April 12"],"readMinutes":2},
+  {"slug":"eustathius-of-constantinople","name":"St. Eustathius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["May 31"],"readMinutes":2},
+  {"slug":"constantine-leichoudes-of-constantinople","name":"St. Constantine Leichoudes of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["July 29"],"readMinutes":2}
 ]
