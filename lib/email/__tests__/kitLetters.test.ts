@@ -11,6 +11,7 @@ import { esc } from "../kit";
 import { KIT_ASSETS, NIGHTS_DRAWN } from "../kitLetters";
 import { renderMarketing } from "../marketing";
 import { saintCardOf } from "../saintCard";
+import { ENTRIES } from "@/lib/whatsNew/entries";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
 import { monthlyBody, nativityFastDay, releaseBody, weekRange, weeklyBody } from "../templates/contentBodies";
@@ -182,12 +183,15 @@ describe("every letter in the kit's look", () => {
  * keep, and its own: all sans, a card for each point, the app's screens.
  */
 describe("the release letter in look 3", () => {
-  const body = releaseBody({ version: RELEASE_EMAIL.version, kind: "Keep a journal by the Church's day", blurb: "" }, RELEASE_EMAIL);
+  // The letter of whichever release lib/whatsNew/releaseEmail.ts is written for (1.9's, then 2.0's),
+  // under that release's own name from its note.
+  const kind = ENTRIES.find((e) => e.version === RELEASE_EMAIL.version)?.kind ?? "";
+  const body = releaseBody({ version: RELEASE_EMAIL.version, kind, blurb: "" }, RELEASE_EMAIL);
   const l = renderMarketing(body, "release_news", TOKEN, ADDRESS);
 
   it("is all in the sans, with the release's name large and no rule down a side", () => {
     expect(l.html).not.toMatch(/Lora|Georgia|serif;font-style:italic/);
-    expect(l.html).toMatch(/<h1[^>]*font-size:44px[^>]*>Purify 1\.9<\/h1>/);
+    expect(l.html).toMatch(new RegExp(`<h1[^>]*font-size:44px[^>]*>Purify ${RELEASE_EMAIL.version.replace(/\./g, "\\.")}</h1>`));
     expect(l.html).not.toMatch(/border-(left|right|inline-start|inline-end)/);
   });
 
