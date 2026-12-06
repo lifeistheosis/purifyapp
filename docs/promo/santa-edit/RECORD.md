@@ -63,3 +63,19 @@ Drift is in frame widths. On the calm shots (D, N, R2, U, Z2, AB) ours keeps to 
 **No picture reaches its edge**: every shot's frame, mapped back through its camera, stays inside its picture on every frame but two that fall under a white flash or into a cut (J at 718 by 16 px, K2 at its last frames by under 43 px before it was moved up 60 px).
 
 **The film**: 1080 square, 60 fps, 1387 frames, H.264 (CRF 16) with the reference's sound (AAC), 23.12 s. Rendered locally in about 6.5 minutes on four cores. Kept out of git (`.promo/santa-edit/purify-santa.mp4`), sent in the chat.
+
+## Version 2
+
+His notes on the first version and what changed for each are in `BRIEF.md`. What was built, and how:
+
+**Sources.** Sharper pictures where they exist: Wikimedia refused its full-size originals (429) but served its 1920 px and 1280 px thumbnails; the Oslo icon came from the museum's own server at 3194 px. Thirteen pictures in all (`art.json`).
+
+**The figures.** Each St Nicholas cut from his icon by GrabCut from marked regions (`cutouts.py`), the icon's plain ground sampled by colour where its ground is close to his robe (the Novgorod, Sanok, Kholmogorets icons), a halo added as a disc where it belongs. Nine figures came out clean; the Sanok Długie icon kept its red ground and is not used.
+
+**The layers.** For each shot: the icon with its figure painted out (OpenCV inpainting), blurred and graded dark and cool (or warm, with the reference shot's colour, `grade_ref.json`); a soft shadow and a cool glow; the figure, graded by its face to L* 47 (CLAHE for local contrast, a light unsharp mask, the gold of halos and grounds halved in chroma); round snow or dust in three depths. The ground moves at 0.35 of the figure's camera, the far snow at 0.4, the near at 1.6.
+
+**The moves.** Each shot starts on the reference's cut with an eased push (cubic, ten frames) out of a zoom blur, drifts to its end, and gives a 2.8% push on each beat inside it, falling away over five frames. The beat grid: librosa's beat tracker on the reference's sound, about 120 a minute (`beats.json`); 16 of the reference's cuts sit within 3 frames of a beat, the rest on the half-beats.
+
+**The change from Santa to St Nicholas** (188 to 220): Santa's camera rushes 1.9 times into his face (cubic ease in), a zoom blur rising to 0.16 and the near snow drawn as streaks flying past; a soft white rises to 0.55 by 207; St Nicholas's face comes out of it at the size Santa's face had reached, at the same place, and settles (cubic ease out) on the beat at 220.
+
+**Checks on version 2.** The words, on every frame of the encoded film, against the brightest 1% of the ground beside them: the caption's white words 11.8 to 1 at worst, the red "I" 5.5 to 1, the end subtitle 5.4 to 1; no frame under 4.5. Every shot checked by eye on a sheet of 78 frames across every cut, flash and negative (St Nicholas readable in each), and the raised hand of AA reframed after it. The grade is no longer held to the reference's tone, at his word ("a filter is fine but only if the subject is visible"): the faces sit at L* 47, the grounds at about a third of that. Rendered locally in about 15 minutes on three or four cores; the film is `.promo/santa-edit/purify-santa-v2.mp4`, sent in the chat, kept out of git.

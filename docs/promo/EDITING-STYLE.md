@@ -104,6 +104,19 @@ A game edit, dark and cold, 60 fps, with icons and a Nast Santa in its place (`d
 - **Sources:** Wikimedia refuses full-size files after a burst (429); a museum's own image server gives the full file with its licence (Oslo's Nasjonalmuseet, by IIIF). Read each photograph's licence: Oslo's is CC BY 4.0, a credit in the caption.
 - **The order held:** measure, stills, the grade numbers against the reference's, one full render, track and check, then the sheet.
 
+## His taste, from his notes on the Santa edit (2026-12-06)
+
+The first Santa edit copied the reference's look one to one (its dark game grade, its shaking camera) and he rated it 5 out of 10: "the icons of saint Nicholas are kinda low quality and invisible. a filter is fine but only if the subject is visible. and I like edits with depth map and layer of images that form kind of like a layer by layer effects (we create a layer of visual edit) rather than just one image. and the movement and transition is quick and smooth and accordance to the beat also". So, unless he asks for a strict copy:
+
+- **The subject is always visible.** A dark or coloured filter goes on the ground, never over the face. Grade each figure by its face to a readable level.
+- **Layers, not one flat picture.** Cut the figure from its picture; put its own ground behind it, blurred and darker; a soft glow and shadow between; snow, dust or cards in front and behind at different depths; each layer moving at its own speed.
+- **Moves are quick, eased and on the beat**, never a borrowed shake: a quick push into each shot as it lands on its cut, a drift, a small push on each beat inside it.
+- **A transition carries meaning when it can**: Santa's face became St Nicholas's, matched in place and size.
+- **The scene sets the story**: Santa got a winter Christmas market and falling snow, not a plain dark ground.
+- **Sharp sources first**: the largest file there is; a museum's own server; Wikimedia's 1920 px thumbnails when its originals are refused.
+
+The reference still gives the cut (its beats), the sound and the words' timing.
+
 ## The examples
 
 The meek edit: `docs/promo/meek-edit/` (`BRIEF.md`, `RECORD.md`, `render.py`, `look.py`, `motion_ref.json`, `grade_ref.json`, `art.json`, the trackers and the checks). Its earlier versions are in the Vault on the SSM board.
