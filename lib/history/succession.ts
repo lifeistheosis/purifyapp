@@ -119,6 +119,16 @@ export const PAGES: Record<string, string> = {
   "Paul IV": "patriarchs-alexander-john-paul",
   Tarasios: "tarasius-of-constantinople",
   "Photios I": "photius-the-great",
+  "Stachys the Apostle": "apostle-stachys",
+  "Onesimos": "apostle-onesimus",
+  "Castinos": "castinus-of-byzantium",
+  "Metrophanes I": "metrophanes-of-constantinople",
+  "Arsacius": "arsacius-of-constantinople",
+  "Atticus": "atticus-of-constantinople",
+  "Sisinius I": "sisinnius-of-constantinople",
+  "Maximian": "maximian-of-constantinople",
+  "Flavian": "flavian-of-constantinople",
+  "Gennadios I": "gennadius-of-constantinople",
 };
 
 const GREEK_NOTES: [RegExp, string][] = [

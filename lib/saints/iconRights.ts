@@ -3248,6 +3248,30 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_06134_%D0%A1%D0%B8%D0%BC%D0%B5%D0%BE%D0%BD.png",
   },
+  // The saints of Constantinople's line (2.0, docs/plans/v2.0/lineage-saints.md),
+  // each staged, opened and looked at.
+  "apostle-onesimus.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A manuscript miniature on a gold ground: a haloed, dark-bearded man stripped to a white loincloth lies on a green hillside, bleeding, while two men in tunics raise clubs over him; rocky hills and small plants around them. A scene of his martyrdom, not a portrait.",
+    work: "The Apostle Onesimus of the Seventy, the miniature for February 15 in the Menologion of Basil II (Vatican Library): his martyrdom",
+    artist: "The illuminators of the Menologion of Basil II, Constantinople",
+    workDate: "c. 985",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Onesimus_of_Byzantium_(Menologion_of_Basil_II).jpg",
+  },
+  "metrophanes-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A wall painting of an old bishop, head and shoulders, with grey hair and a long grey beard, within an ochre halo on a dark ground, in a white omophorion with black crosses, holding open a white scroll written in black Greek capitals; his name in white letters beside the halo.",
+    work: "Wall painting of St Metrophanes of Constantinople, Dionysiou Monastery, Mount Athos, inscribed with his name (the head and shoulders cut from the standing figure)",
+    artist: "Tzortzis Phouka",
+    workDate: "1547",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Agios_Metrophanes_Konstantinoupoleos_Dionysiou.jpg",
+  },
 };
 
 /**

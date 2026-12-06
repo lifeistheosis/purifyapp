@@ -66,6 +66,14 @@ const WAITING: Record<string, string> = {
   // Commons carries came from a forum with no painter's leave.
   "nicholas-cabasilas": "permission: no icon of him with a named maker found yet (docs/1.9-build/ICON-PERMISSIONS.md)",
   "george-the-chozebite": "permission: the Orthodox Church in America (the unsigned icon on its page for him, with St Domnica and St Helladius: a detail of him alone)",
+  "apostle-stachys": "search: no public-domain icon of him found yet",
+  "castinus-of-byzantium": "search: no public-domain icon of him found yet",
+  "arsacius-of-constantinople": "search: no public-domain icon of him found yet",
+  "atticus-of-constantinople": "search: the one picture of him found, a wall painting on Commons, is too small to show (120 pixels wide)",
+  "sisinnius-of-constantinople": "search: no public-domain icon of him found yet",
+  "maximian-of-constantinople": "search: no public-domain icon of him found yet",
+  "flavian-of-constantinople": "search: the pictures of him found on Commons are too small to show, or a modern painting of unknown date",
+  "gennadius-of-constantinople": "search: the one picture found, a woodcut of 1493, is too small to show (120 pixels wide)",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

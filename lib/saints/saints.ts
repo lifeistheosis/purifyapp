@@ -8528,6 +8528,172 @@ export const SAINTS: Saint[] = [
       },
     ],
   },
+
+  // The saints of Constantinople's line (2.0; docs/plans/v2.0/lineage-saints.md,
+  // the owner's word of 2026-12-06). Pages of the new standard: no life of ours,
+  // a short entry of plain facts and `entrySource` naming where they are read.
+  // Each opens from its row in the apostolic succession (lib/history/succession.ts, PAGES).
+
+  {
+    slug: "apostle-stachys",
+    name: "St. Stachys the Apostle",
+    epithet: "Apostle of the Seventy · First Bishop of Byzantium, by tradition",
+    reposed: "1st century",
+    feastDays: ["October 31"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Greeted by St. Paul as \"Stachys my beloved\" (Romans 16:9), and kept among the Seventy on October 31 with Amplias, Urban and their companions. A tradition first written down in the fifth century, under the name of Dorotheus of Tyre, makes him the first bishop of Byzantium, ordained by the Apostle Andrew; the list of the see's bishops opens with him.",
+    entrySource:
+      "Romans 16:9 (King James Version); The Catholic Encyclopedia IV (1908), under Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "apostle-onesimus",
+    iconUrl: "/saints/icons/apostle-onesimus.jpg",
+    name: "St. Onesimus the Apostle",
+    epithet: "Apostle of the Seventy · Bishop of Byzantium, by tradition",
+    reposed: "1st century",
+    feastDays: ["February 15"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "The servant of Philemon at Colossae who fled to Rome, was converted there by St. Paul, and was sent back with the Epistle to Philemon, \"not now as a servant, but above a servant, a brother beloved\" (Philemon 16). St. Paul calls him \"a faithful and beloved brother\" (Colossians 4:9). The list of Constantinople's bishops, after the see's tradition, names him the second, after St. Stachys.",
+    entrySource:
+      "The Epistle to Philemon and Colossians 4:9 (King James Version); Easton's Bible Dictionary (1897), under Onesimus",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "castinus-of-byzantium",
+    name: "St. Castinus of Byzantium",
+    epithet: "Bishop of Byzantium",
+    feastDays: ["January 25"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Named in the list of the bishops of Byzantium as its bishop from 230 to 237, in the years before St. Metrophanes that the list keeps from the see's tradition. The list honours him as a saint and keeps his memory on January 25. The public-domain histories say nothing more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "metrophanes-of-constantinople",
+    iconUrl: "/saints/icons/metrophanes-of-constantinople.jpg",
+    name: "St. Metrophanes of Constantinople",
+    epithet: "Bishop of Byzantium",
+    feastDays: ["June 4"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "The first bishop of Byzantium whom history knows, in the years before the city became Constantinople; the list of its bishops sets his episcopate from 306 to 314. In his time the see stood under the metropolitan of Heraclea in Thrace. The Church's calendar keeps him on June 4 as the first Patriarch of Constantinople and dates his repose to 325.",
+    entrySource:
+      "The Catholic Encyclopedia IV (1908), under Constantinople; the Church's calendar, June 4",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "arsacius-of-constantinople",
+    name: "St. Arsacius of Constantinople",
+    epithet: "Archbishop of Constantinople · Brother of St. Nectarius",
+    reposed: "November 11, 405 (Constantinople)",
+    feastDays: ["October 11"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Brother of St. Nectarius and archpresbyter of Constantinople under St. John Chrysostom, against whom he witnessed at the Synod of the Oak. He was consecrated archbishop on June 27, 404, past his eightieth year, after Chrysostom had been driven out, and the people, holding to their exiled bishop, kept away from his churches. He died on November 11, 405.",
+    entrySource:
+      "Socrates, Ecclesiastical History VI.20 (NPNF II 2, 1890); A Dictionary of Christian Biography and Literature (1911), under Arsacius",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "atticus-of-constantinople",
+    name: "St. Atticus of Constantinople",
+    epithet: "Archbishop of Constantinople",
+    born: "Sebastia in Armenia",
+    reposed: "October 10, 425 (Constantinople)",
+    feastDays: ["January 8"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A native of Sebastia in Armenia who followed an ascetic life from his youth, made archbishop of Constantinople in 406. To heal the division left by St. John Chrysostom's exile, he had Chrysostom's name read again with the departed bishops in the prayers, and he gave alms to the poor of his own city and of the cities around it. He died on October 10, 425, in the twenty-first year of his episcopate.",
+    entrySource:
+      "Socrates, Ecclesiastical History VI.20 and VII.25 (NPNF II 2, 1890)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "sisinnius-of-constantinople",
+    name: "St. Sisinnius of Constantinople",
+    epithet: "Archbishop of Constantinople",
+    reposed: "December 24, 427 (Constantinople)",
+    feastDays: ["October 11"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A presbyter of Elaea, a village across the harbour from Constantinople, chosen archbishop at the people's wish for his piety and his care of the poor, and ordained on February 28, 426. Socrates remembers him for his temperance, his integrity of life and his kindness to the poor. He died on December 24, 427, not two full years after.",
+    entrySource:
+      "Socrates, Ecclesiastical History VII.26 and VII.28 (NPNF II 2, 1890)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "maximian-of-constantinople",
+    name: "St. Maximian of Constantinople",
+    epithet: "Archbishop of Constantinople",
+    reposed: "April 12, 434 (Constantinople)",
+    feastDays: ["April 21"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A presbyter who had lived an ascetic life, held holy because he had built tombs at his own cost for the burial of the devout. He was made archbishop of Constantinople about four months after the deposition of Nestorius in 431, governed the church in peace for two years and five months, and died on Holy Thursday, April 12, 434.",
+    entrySource:
+      "Socrates, Ecclesiastical History VII.35 and VII.40 (NPNF II 2, 1890)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "flavian-of-constantinople",
+    name: "St. Flavian of Constantinople",
+    epithet: "Archbishop of Constantinople · Confessor",
+    reposed: "August 11, 449 (Hypaepa in Lydia)",
+    feastDays: ["February 16"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Keeper of the sacred vessels of the great church, chosen archbishop of Constantinople after St. Proclus. At his synod of November 8, 448, the archimandrite Eutyches was accused of false teaching. At the council of Ephesus in 449 Flavian was set upon and cruelly used, and he died of it at Hypaepa in Lydia on August 11, 449. The empress Pulcheria later brought his body to Constantinople in great honour.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Flavianus (8)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "gennadius-of-constantinople",
+    name: "St. Gennadius of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "471 (Constantinople)",
+    feastDays: ["November 17"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Successor of St. Anatolius in 458. He held a council of eighty-one bishops whose letter against simony survives, and at the emperor Leo's wish ordained St. Daniel the Stylite priest at the foot of his pillar. He would make no one a cleric who had not learned the Psalter by heart, and he wrote on Scripture; fragments of his commentaries remain. He held the see until 471.",
+    entrySource:
+      "The Catholic Encyclopedia VI (1909), under St. Gennadius I",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

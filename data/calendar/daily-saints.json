@@ -374,6 +374,7 @@
   "02-15": [
     {
       "name": "Apostle Onesimus of the Seventy",
+      "slug": "apostle-onesimus",
       "note": "Paul's letter to Philemon, +109"
     }
   ],
@@ -1259,6 +1260,7 @@
   "06-04": [
     {
       "name": "St. Metrophanes, First Patriarch of Constantinople",
+      "slug": "metrophanes-of-constantinople",
       "note": "+325"
     },
     {

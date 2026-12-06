@@ -400,6 +400,16 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "xenia-of-rome": ["women"],
   "xenophon-and-mary": ["desert-monastics"],
   "cyrus-and-john": ["martyrs", "wonderworkers"],
+  "apostle-stachys": ["apostles", "hierarchs"],
+  "apostle-onesimus": ["apostles", "hierarchs"],
+  "castinus-of-byzantium": ["hierarchs"],
+  "metrophanes-of-constantinople": ["hierarchs"],
+  "arsacius-of-constantinople": ["hierarchs"],
+  "atticus-of-constantinople": ["hierarchs"],
+  "sisinnius-of-constantinople": ["hierarchs"],
+  "maximian-of-constantinople": ["hierarchs"],
+  "flavian-of-constantinople": ["hierarchs"],
+  "gennadius-of-constantinople": ["hierarchs"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {
