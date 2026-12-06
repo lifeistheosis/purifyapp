@@ -267,6 +267,7 @@ const EXPECT = {
   "/here/": { verdict: "pass", why: /^names the page it stands on/ },
   "/step/": { verdict: "pass", why: /^names the page it stands on/ },
   "/chosen/": { verdict: "pass", why: /a choice already made/ },
+  "/chosen-shelf/": { verdict: "pass", why: /a choice already made/ },
   "/toggle-dead/": { verdict: "fail", why: /^nothing:/ },
   "/no-snap/": { verdict: "pass" },
   "/aim-after/": { verdict: "pass" },
@@ -471,6 +472,15 @@ if (at === "/sticky/") {
   const row = document.createElement("div"); row.setAttribute("role", "group");
   for (const [w, on] of [["All", true], ["English", false]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = w; b.setAttribute("aria-pressed", String(on)); row.append(b); }
   m.append(block(300), row, block(1200));
+} else if (at === "/chosen-shelf/") {
+  // One choice over shelves, a shelf a group (Reading mode's looks): the chosen one alone on its own
+  // shelf, the others on the next, tapped again, has nothing to do.
+  const shelf = (names, on) => {
+    const row = document.createElement("div"); row.setAttribute("role", "group");
+    for (const w of names) { const b = document.createElement("button"); b.type = "button"; b.className = "pick"; b.textContent = w; b.setAttribute("aria-pressed", String(on)); row.append(b); }
+    return row;
+  };
+  m.append(block(300), shelf(["2026 Christmas"], true), shelf(["Dark", "Light"], false), block(1200));
 } else if (at === "/toggle-dead/") {
   // A lone toggle that is on, tapped, stays on: dead.
   const t = document.createElement("button"); t.type = "button"; t.textContent = "Keep"; t.setAttribute("aria-pressed", "true");
@@ -1203,6 +1213,12 @@ async function walkScreen(ctx, at, kept) {
             if (el.getAttribute("aria-pressed") === "true") {
               const group = el.parentElement?.closest("[role=group], [role=radiogroup], [role=toolbar]") ?? el.parentElement?.parentElement ?? el.parentElement;
               if (group && [...group.querySelectorAll("[aria-pressed]")].some((x) => x !== el && x.getAttribute("aria-pressed") === "false")) return true;
+              // One choice spread over shelves, a shelf a group: Reading mode's looks, where the
+              // season's look stands alone on its own shelf (build 108's walk, 2026-12-06). The chosen
+              // one is a choice already made where the page holds others of its own kind (its tag and
+              // class) not chosen. A lone toggle that is on, with none of its kind anywhere, still has
+              // to go off.
+              if (el.className && [...document.querySelectorAll(`${el.tagName}[aria-pressed="false"]`)].some((x) => x.className === el.className)) return true;
             }
             const href = el.getAttribute("href");
             if (!href) return false;
