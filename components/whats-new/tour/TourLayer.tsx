@@ -437,13 +437,15 @@ export function TourLayer() {
         frames = 0;
         dirty = true;
       }
-      // Looked for only after the page changed (or while it is fading in): finding it measures it,
-      // and a page still laying itself out is laid out again by every measure. Asked every frame
-      // while the light waited for John 1 to go still, that was 1.7 s of the move, filmed.
-      if (onPage && (dirty || coming)) {
+      // Looked for only after the page changed (or while it is fading in), and no longer once found:
+      // finding it measures it, and a page still laying itself out is laid out again by every
+      // measure. Asked every frame while the light waited for John 1 to go still, that was 1.7 s of
+      // the move, filmed; the plan measures it once more when the light comes up.
+      if (onPage && foundAt === null && (dirty || coming)) {
         dirty = false;
         if (findTarget(step.target)) {
-          foundAt ??= now;
+          foundAt = now;
+          coming = false;
         } else {
           foundAt = null;
           coming = targetComing(step.target);

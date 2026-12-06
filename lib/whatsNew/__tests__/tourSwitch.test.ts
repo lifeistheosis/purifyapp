@@ -67,8 +67,10 @@ describe("the tour's own page switch", () => {
     // chapter out again: 1.7 s of a 2.3 s move, profiled on the export. It is looked for only after
     // the page changed, or while its element is fading in.
     const effect = lookingEffect();
-    expect(effect).toContain("if (onPage && (dirty || coming)) {");
+    expect(effect).toContain("if (onPage && foundAt === null && (dirty || coming)) {");
     expect(effect).not.toMatch(/dirty \|\| coming \|\| foundAt/);
+    // Found, it is fading in no longer: nothing keeps it being looked for every frame.
+    expect(effect).toMatch(/foundAt = now;\s*coming = false;/);
     expect(effect.match(/findTarget\(step\.target\)/g)).toHaveLength(1);
   });
 
