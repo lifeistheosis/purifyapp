@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purify 2.0 at Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* The 2.0 release card, a new design for Christmas, drawn at 1080 x 1920 at
+   his word of 2026-12-06: "make the social media card (fully new design for
+   Christmas)". For Instagram and TikTok, in a story or a post.
+
+   The idea: the app itself at Christmas. The phone is the real 2.0 app on
+   Christmas Day in its own 2026 Christmas look (build 111's export, out/ of
+   f051c595, Today on 25 December 2026: the Nativity, Morning prayers and the
+   star of Matthew 2:2), set into the garland of holly and fir that look wears
+   at the foot of the app's screen (Redouté's holly and Forest's fir, public
+   domain; the copy cleared for a dark ground, christmas-2026-garland-on-dark.webp).
+   The ground is the deep fir green of that look's own dark (app/globals.css,
+   html[data-look="christmas2026"] .day-lead: --color-night #0f2c1d), so the
+   whole card is one Christmas palette and no colour is new. No interface is
+   drawn: the screen is the app's, its corners rounded as a phone's, shown down
+   to the top of its tab bar, which the garland would otherwise half hide.
+
+   The words are the drop's, letter for letter (docs/plans/v2.0/drop.json):
+   the caption's first sentence, the release's own name, and the caption's
+   last sentence. All DM Sans; no parchment, no light rays, no sparkle, no
+   em dash, no line down a side. Every word stands between 276 and 1660 px,
+   clear of what a story's own controls cover; the garland alone runs below,
+   as it runs under the app's tab bar. Sizes are in --u, a 1080th of the
+   width, so the card is the same picture at any width. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #0f2c1d;          /* the 2026 Christmas look's own dark, globals.css */
+  --k-ink-base: #ffffff;        /* --color-paper, globals.css 71 */
+  --k-ink-2-share: 80%;
+  --k-ink-3-share: 62%;
+  --k-line-share: 16%;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css 68 */
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 82%;
+  --k-line-share: 18%;
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+h1 {
+  position: absolute;
+  top: calc(296 * var(--u));
+  inset-inline: calc(60 * var(--u));
+  margin: 0;
+  font-size: calc(92 * var(--u));
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--k-ink);
+}
+.name {
+  position: absolute;
+  top: calc(414 * var(--u));
+  inset-inline: calc(120 * var(--u));
+  margin: 0;
+  font-size: calc(40 * var(--u));
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--k-ink-2);
+  text-wrap: balance;
+}
+.where {
+  position: absolute;
+  top: calc(544 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(27 * var(--u));
+  font-weight: 500;
+  color: var(--k-ink-3);
+}
+/* The screen: the app's own picture with a phone's corners and edge, down to the top of its tab bar;
+   its foot stands in the garland where the garland is thickest (about 1700 px). */
+.phone {
+  position: absolute;
+  top: calc(677 * var(--u));
+  inset-inline-start: calc(270 * var(--u));
+  width: calc(540 * var(--u));
+  height: calc(1038 * var(--u));
+  border-radius: calc(66 * var(--u));
+  overflow: hidden;
+  border: calc(3 * var(--u)) solid var(--k-line);
+  box-shadow: 0 calc(40 * var(--u)) calc(90 * var(--u)) calc(-30 * var(--u)) rgb(0 0 0 / 0.55);
+}
+.phone img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 0; }
+/* The look's own garland, the width of the card, the phone's foot set into it. */
+.garland {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(-60 * var(--u));
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Purify 2.0 is here.</h1>
+  <p class="name">Your first weeks, kept day by day, and many more of the Fathers</p>
+  <p class="where">Find Purify: Orthodox Hub on the App Store and on Google Play.</p>
+  <div class="phone"><img src="release-2.0-today-nativity.webp" alt="Purify's Today on Christmas Day in its 2026 Christmas look: the Nativity of Christ, Morning prayers, and the verse of the day, Matthew 2:2."></div>
+  <img class="garland" src="christmas-2026-garland-on-dark.webp" alt="">
+</div>
+</body>
+</html>
