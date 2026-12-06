@@ -3,7 +3,6 @@
 import { useRef, type CSSProperties } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import type { StoreRatings } from "@/lib/marketing/storeRatings";
 import { PhoneFrame, PhoneStoreAsk } from "../storeBits";
 import { useScrollProgress } from "./useScrollProgress";
 
@@ -26,7 +25,7 @@ function heroProgress(_top: number, viewport: number, scrollY: number): number {
  * Decorative to assistive technology: the closing section shows the same
  * screen again with its description.
  */
-export function PhoneHero({ ratings }: { ratings: StoreRatings }) {
+export function PhoneHero() {
   const { t } = useTranslate();
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -65,17 +64,17 @@ export function PhoneHero({ ratings }: { ratings: StoreRatings }) {
         <p className="mt-4 max-w-[34ch] text-pretty font-sans text-body leading-[1.55] text-paper/72">
           {t("home.heroSubtitle")}
         </p>
-        <PhoneStoreAsk className="mt-7" ratings={ratings} starTone="ink" />
+        {/* The rating stands once, beside the readers' own words (ReviewRow), its fuller place. */}
+        <PhoneStoreAsk className="mt-7" rating={false} />
       </div>
       <div
         ref={stageRef}
-        aria-hidden
-        className="relative mx-auto mt-11 w-[min(64vw,252px)]"
+        className="relative mx-auto mt-10 w-[min(68vw,270px)]"
         style={{ "--p": 0 } as CSSProperties}
       >
         <div className="pointer-events-none absolute left-1/2 top-[4%] aspect-square w-[160%] rounded-full" style={light} />
         <div className="relative will-change-transform" style={phone}>
-          <PhoneFrame src="/marketing/app-today.webp" alt="" priority />
+          <PhoneFrame src="/marketing/app-today.v2.webp" alt={t("home.apps.phoneAltToday")} priority />
         </div>
       </div>
     </section>

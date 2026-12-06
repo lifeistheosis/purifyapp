@@ -141,7 +141,7 @@ export function ReviewRow({ ratings, reviews }: { ratings: StoreRatings; reviews
                 return (
                   <li
                     key={id}
-                    className="inline-flex max-w-full items-center gap-2 rounded-pill border border-paper/12 bg-paper/[0.04] py-2 pl-3.5 pr-4"
+                    className="inline-flex max-w-full items-center gap-2 rounded-pill border border-paper/12 bg-paper/[0.04] py-2 ps-3.5 pe-4"
                   >
                     <Stars label={t("home.apps.outOfFive", { rating: shown })} count={1} size={14} tone="ink" />
                     <span aria-hidden className="font-sans text-ui font-semibold tabular-nums text-paper">

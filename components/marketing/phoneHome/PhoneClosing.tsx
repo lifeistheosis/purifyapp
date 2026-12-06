@@ -50,14 +50,17 @@ export function PhoneClosing() {
       <PhoneStoreAsk className="mt-7" rating={false} />
       <div
         ref={stageRef}
+        data-mock-allow="mirror"
+        data-mock-why="the two phones' rise and lean, the same picture in either direction"
         className="relative mx-auto mt-10 h-[min(112vw,440px)] w-full max-w-[400px] [-webkit-mask-image:linear-gradient(to_bottom,black_56%,transparent)] [mask-image:linear-gradient(to_bottom,black_56%,transparent)]"
         style={{ "--p": 1 } as CSSProperties}
       >
         <div className="absolute end-[3%] top-0 w-[54%] will-change-transform" style={back}>
-          <PhoneFrame android src="/marketing/app-bible.webp" alt={t("home.apps.phoneAltBible")} />
+          <PhoneFrame android src="/marketing/app-bible.v2.webp" alt={t("home.apps.phoneAltBible")} />
         </div>
         <div className="absolute start-[3%] top-12 w-[58%] will-change-transform" style={front}>
-          <PhoneFrame src="/marketing/app-today.webp" alt={t("home.apps.phoneAltToday")} />
+          {/* Not Today again: the hero shows it, and each thing stands once. */}
+          <PhoneFrame src="/marketing/app-saint.v2.webp" alt={t("home.apps.phoneAltSaint")} />
         </div>
       </div>
     </section>

@@ -33,3 +33,7 @@ Unchanged: the words (every line is an existing key but one, the new picture's d
 ## The checks
 
 checkMock on the draft at 412 wide, each section on all five palettes: the hero, the pillars, the reviews and the closing pass every rule (contrast, 44px, glyphs, palette, gold, stripes, mirroring, em dashes, rays, sparkle, pictures), with the drawn phones' two named exceptions listed. Before the build at his yes: the new description in the other 20 languages, the unit suite, the web build, and a look on a real phone.
+
+## Built at his yes
+
+His word, 2026-12-06: "yes and push live". `draft.patch` applied to the branch as drawn; the saint picture's description (`home.apps.phoneAltSaint`) written in the other 20 languages, each naming St Nicholas as that language's catalog already does (`shop.iconOfStNicholasGold`) and in the shape of its two sister lines. The typecheck, eslint on the changed files and the whole unit suite were run before the push, and the page was looked at on the main web after it. The two choices above (headings, the stores' badges) are still his, and nothing of either changed.

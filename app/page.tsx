@@ -180,7 +180,7 @@ export default async function Home() {
  { src: "/fathers_widget_v2.png", alt: "" },
  { src: "/saint_widget_v2.png", alt: "" },
  { src: "/calendar_widget_v2.png", alt: "" },
- { src: "/pray_widget_v2.png", alt: "" },
+ { src: "/pray_widget_v3.png", alt: "" },
  ];
  const homeCategories = isDe ? categoriesDe : categories;
  const homeChallenges = isDe ? challengesDe : challenges;

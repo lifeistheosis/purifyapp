@@ -39,7 +39,7 @@ export function PhonePillars() {
           body={<T k="home.pillars.calendar.body" />}
         />
         <Pillar
-          icon="/pray_widget_v2.png"
+          icon="/pray_widget_v3.png"
           title={<T k="home.pillars.prayer.title" />}
           body={<T k="home.pillars.prayer.body" />}
         />

@@ -66,8 +66,8 @@ export function StoreButton({
       )}
     >
       <PhoneGlyph android={store === "googlePlay"} className={solid ? "text-on-paper/80" : "text-paper/80"} />
-      <span className="flex min-w-0 flex-col text-left leading-tight">
-        <span className={cn("font-sans text-caption", solid ? "text-on-paper/65" : "text-paper/60")}>
+      <span className="flex min-w-0 flex-col text-start leading-tight">
+        <span className={cn("font-sans text-caption", solid ? "text-on-paper/90" : "text-paper/60")}>
           {t(store === "appStore" ? "home.apps.appStorePre" : "home.apps.playPre")}
         </span>
         <span className="font-sans text-ui font-semibold">{STORE_NAME[store]}</span>
@@ -197,6 +197,8 @@ export function PhoneFrame({
 }) {
   return (
     <div
+      data-mock-allow="palette mirror"
+      data-mock-why="a drawn phone around a picture of the app in English: dark as the phone is on every palette, and laid out as the picture inside it is in every language"
       className={cn(
         "relative overflow-hidden bg-[#0d0d0f] p-[9px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.65)] ring-1 ring-white/10",
         android ? "rounded-[34px]" : "rounded-[44px]",

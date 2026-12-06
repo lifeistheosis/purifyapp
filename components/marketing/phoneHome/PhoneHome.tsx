@@ -40,7 +40,7 @@ import { ReviewRow } from "./ReviewRow";
 export function PhoneHome({ ratings, reviews }: { ratings: StoreRatings; reviews: readonly AppReview[] }) {
   return (
     <div className="md:hidden">
-      <PhoneHero ratings={ratings} />
+      <PhoneHero />
       <PhonePillars />
       <ReviewRow ratings={ratings} reviews={reviews} />
       <PhoneClosing />
