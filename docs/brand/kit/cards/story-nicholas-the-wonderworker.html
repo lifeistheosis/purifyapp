@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>St Nicholas the Wonderworker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* A Christmas story card for St Nicholas, drawn at 1080 x 1920 from the story
+   card template (story-fall-of-constantinople.html, his yes of 2026-12-02), at
+   his word of 2026-12-06: "let's start making the Christmas saint Nicholas
+   story card". The template's order stands: the mark alone at the top, the
+   picture on its plate, its credit, the date, the name, and "Purify: Orthodox
+   Hub · Out now on iOS and Android" at the foot. Two things change, each for a
+   reason. The plate stands upright, at the icon's own 4:5, so the icon is shown
+   whole as it was painted and never cut to a strip. And the card wears the
+   sign of the app's own Christmas look (lib/reader/readingModes.ts,
+   christmas2026): the garland of Redouté's holly and Forest's fir from the foot
+   of the app's screen in December (public/themes/christmas-2026.webp, its row
+   in docs/licensing/THEME_PICTURES.md), at the foot of the card, as in the
+   app. The icon is his page's own large picture (lib/saints/heroes.ts): the
+   Deesis row of the Kirillo-Belozersky iconostasis, Russian icon painters,
+   1497, public domain. All DM Sans, the app's Dark ground and ink, no
+   parchment, nothing laid over the icon. Every word stands between 276 and
+   1660 px, clear of the strips a story's own controls cover; the garland
+   alone runs below, as the app's runs under its tab bar. Every size is in --u,
+   a 1080th of the width, so the card is the same picture at any width. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;          /* --color-night, globals.css 81 */
+  --k-ink-base: #ffffff;        /* --color-paper, globals.css 71 */
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css 68 */
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+.mark {
+  position: absolute;
+  top: calc(316 * var(--u));
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+.plate {
+  position: absolute;
+  top: calc(400 * var(--u));
+  inset-inline-start: calc(228 * var(--u));
+  width: calc(624 * var(--u));
+  height: calc(780 * var(--u));
+  border-radius: calc(32 * var(--u));
+  overflow: hidden;
+  border: 1px solid var(--k-line);
+}
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+.credit {
+  position: absolute;
+  top: calc(1200 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(19 * var(--u));
+  color: var(--k-ink-3);
+}
+.date {
+  position: absolute;
+  top: calc(1258 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(30 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--k-ink-2);
+}
+h1 {
+  position: absolute;
+  top: calc(1308 * var(--u));
+  inset-inline: calc(60 * var(--u));
+  margin: 0;
+  font-size: calc(72 * var(--u));
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--k-ink);
+}
+.site {
+  position: absolute;
+  top: calc(1412 * var(--u));
+  inset-inline: calc(84 * var(--u));
+  margin: 0;
+  font-size: calc(28 * var(--u));
+  font-weight: 500;
+  color: var(--k-ink-3);
+}
+.site b { font-weight: 600; color: var(--k-ink); }
+/* The app's own December garland, the width of the screen as in the app, on the foot. */
+.garland {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(-90 * var(--u));
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <div class="plate"><img src="../../../../public/covers/saints/nicholas-the-wonderworker.v1.jpg" alt="A bald, white-bearded bishop, his head bowed, in a white omophorion with red crosses over a robe of black crosses, holding a jewelled Gospel and one hand open, before an embossed silver ground and a silver halo."></div>
+  <p class="credit">Russian icon painters, 1497, the Kirillo-Belozersky monastery</p>
+  <p class="date">6 December</p>
+  <h1>St Nicholas the Wonderworker</h1>
+  <p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>
+  <img class="garland" src="christmas-2026-garland-on-dark.webp" alt="">
+</div>
+</body>
+</html>
