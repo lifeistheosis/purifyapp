@@ -28,9 +28,12 @@ const NONE: ReadonlySet<string> = new Set();
  * and a reply from another reader reached nobody outside Chat but as a dot on
  * the Discover tab. Now "something new" is either: an unread row in the
  * community inbox, or a release this device has not seen the notes of. It is
- * shown one way only, the bell drawn filled. No dot and no count on the bar
- * (CONTRIBUTING's bar on reminders: nothing here is drawn to make a reader
- * look).
+ * shown by the bell drawn filled, at the ink's full strength (white on the
+ * dark palettes), and from 2.0 by a red circle with how many things are new:
+ * his word, 2026-12-06, "make it fully white when there's a notification but
+ * add a red circle with a # on how many new notifications it has". Until then
+ * the bar drew no dot and no count (CONTRIBUTING's bar on reminders); his word
+ * is the rule now. Past nine it reads "9+", so the circle keeps its size.
  *
  * It asks the server nothing on a schedule. The tab bar's badge already keeps
  * the one inbox store fresh in the apps; this asks once, and only where that
@@ -69,6 +72,9 @@ export function NotificationsButton() {
 
   // A download's end the reader has not seen lights it too (1.9, build 95 note 23).
   const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;
+  // How many things are new, each counted once: the inbox's unread rows, this release's notes, each
+  // download's end not seen, and each order newly moved (2.0, the red circle).
+  const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;
 
   function openSheet() {
     haptic("light");
@@ -118,7 +124,18 @@ export function NotificationsButton() {
           (lit ? "text-paper" : "text-paper/80")
         }
       >
-        <Bell size={24} filled={lit} />
+        <span className="relative inline-flex">
+          <Bell size={24} filled={lit} />
+          {lit && count > 0 ? (
+            <span
+              aria-hidden
+              data-bell-count=""
+              className="absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-crimson px-1 font-sans text-[11px] font-bold leading-none tabular-nums text-white ring-2 ring-night"
+            >
+              {count > 9 ? "9+" : count}
+            </span>
+          ) : null}
+        </span>
       </button>
       <NotificationsSheet
         open={open}

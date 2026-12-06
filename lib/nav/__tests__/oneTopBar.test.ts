@@ -242,13 +242,20 @@ describe("search and the bell", () => {
     }
   });
 
-  it("says something is new one way only: the bell drawn filled, no dot, no count", () => {
+  it("says something is new by the bell drawn filled at full strength, and a red circle with how many", () => {
     const bell = code(BELL);
     // A download's end the reader has not seen is one more reason to light it, the same one way (1.9, build 95 note 23).
     // And from 2.0 (his word, 2026-11-28: one bell for everything), an order's new word. Purify's announcement is
     // the release's update, lit as a release not yet seen; the weekly board message left the bell (2026-12-05).
     expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;");
-    expect(bell).not.toMatch(/\{inbox\.unread\}|crimson/);
+    // No count until 2.0; his word, 2026-12-06: "make it fully white when there's a notification but add a red
+    // circle with a # on how many new notifications it has". Each new thing is counted once; past nine, "9+".
+    expect(bell).toContain('<Bell size={24} filled={lit} />');
+    expect(bell).toContain('(lit ? "text-paper" : "text-paper/80")');
+    expect(bell).toContain("const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;");
+    expect(bell).toMatch(/\{lit && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
+    expect(bell).toMatch(/data-bell-count=""\s+className="[^"]*\bbg-crimson\b[^"]*\btext-white\b[^"]*"/);
+    expect(bell).toContain('{count > 9 ? "9+" : count}');
     // No second poller: the tab bar's badge keeps the one store fresh.
     expect(bell.includes("setInterval")).toBe(false);
     const sheet = code("components/nav/NotificationsSheet.tsx");
