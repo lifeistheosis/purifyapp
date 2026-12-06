@@ -6,6 +6,7 @@ import { paintPicture, paintQuote, type LoadedImage, type PaintEnv } from "@/lib
 import {
   DEFAULT_STYLE,
   ICON,
+  MAX_ENLARGE,
   QUOTE_LOOKS,
   QUOTE_STYLE,
   planPicture,
@@ -16,6 +17,7 @@ import {
   type QuoteMeasure,
   type QuotePicture,
   type QuoteSubject,
+  type Shape,
 } from "@/lib/share/verseCard";
 
 /**
@@ -53,7 +55,8 @@ function standIn() {
 
 const faces = { serif: "Lora, serif", sans: "DM Sans, sans-serif" };
 const picture = (width: number, height: number): LoadedImage => ({ source: { tag: "picture" } as unknown as CanvasImageSource, width, height });
-const ICON_IMAGE = picture(619, 652);
+/** The Christ look's own file (/sections/prayers.v4.jpg), which has the pixels to fill its place in every shape. */
+const ICON_IMAGE = picture(1290, 1359);
 const MARK_IMAGE = picture(177, 311);
 
 const LUKE_11_13 = {
@@ -62,10 +65,10 @@ const LUKE_11_13 = {
   note: "King James Version",
 };
 
-function paint(style: Partial<PictureStyle>) {
+function paint(style: Partial<PictureStyle>, icon: LoadedImage = ICON_IMAGE) {
   const plan = planPicture(LUKE_11_13, { ...DEFAULT_STYLE, ...style }, { words: measure, reference: measure, note: measure })!;
   const { ctx, calls } = standIn();
-  paintPicture(ctx, plan, faces, { look: plan.look.kind === "icon" ? ICON_IMAGE : null, mark: MARK_IMAGE });
+  paintPicture(ctx, plan, faces, { look: plan.look.kind === "icon" ? icon : null, mark: MARK_IMAGE });
   const texts = calls.filter((c) => c.op === "fillText");
   const images = calls.filter((c) => c.op === "drawImage");
   return { plan, calls, texts, images };
@@ -90,6 +93,28 @@ describe("the picture as it is painted", () => {
         }
       }
     }
+  });
+
+  // 2.0 (his word, 2026-12-06: "ensure every single option and whole system pumps out high quality photos
+  // to share"): a look's picture too small for its place was stretched to fill it, the Trinity's 1114 by
+  // 870 tile 1.32 times on a story, a Father's 600 by 750 cover 1.8 times. Now it stands at the size it
+  // stays sharp, in the middle at the top, its sides and its foot fading into the ground.
+  it("never draws a look's picture past MAX_ENLARGE: one too small stands sharp in the middle, faded at its edges", () => {
+    for (const shape of ["story", "square", "post"] as const) {
+      for (const small of [picture(600, 750), picture(1114, 870)]) {
+        const { plan, images } = paint({ look: "trinity", shape }, small);
+        const [, , sw, sh, dx, dy, dw, dh] = images[0].args.slice(1) as number[];
+        expect(Math.max(dw / sw, dh / sh), `${shape} ${small.width}x${small.height}`).toBeLessThanOrEqual(MAX_ENLARGE + 1e-9);
+        expect(dy).toBe(0);
+        expect(dx + dw / 2).toBeCloseTo(plan.width / 2, 6);
+        expect(dy + dh).toBeLessThanOrEqual(Math.round(plan.height * ICON[shape].height));
+      }
+    }
+    // The Trinity's tile on a story, which used to be stretched: as wide as the picture and sharp, a little short of its place.
+    const { plan, images } = paint({ look: "trinity", shape: "story" }, picture(1114, 870));
+    const [, , , , , , , dw, dh] = images[0].args as number[];
+    expect(dw).toBe(plan.width);
+    expect(dh).toBeCloseTo(870 * MAX_ENLARGE, 6);
   });
 
   it("lights the cross over the words on every other look", () => {
@@ -190,7 +215,7 @@ const FACE: QuotePicture = { width: 600, height: 750, point: [0.3, 0.25], looks:
 const COVER_IMAGE = picture(600, 750);
 const FLOWER = picture(520, 642);
 
-function paintQuoteOn(layout: QuoteLayout, look: string, withFace = true) {
+function paintQuoteOn(layout: QuoteLayout, look: string, withFace = true, shape: Shape = QUOTE_STYLE.shape, face: QuotePicture = FACE, image: LoadedImage = COVER_IMAGE) {
   const events: Event[] = [];
   let layers = 0;
   const env: PaintEnv = {
@@ -199,10 +224,10 @@ function paintQuoteOn(layout: QuoteLayout, look: string, withFace = true) {
       return { canvas: { tag: `layer-${layers}`, w, h } as unknown as CanvasImageSource, ctx: recorder(`layer-${layers}`, events) };
     },
   };
-  const style = { ...QUOTE_STYLE, layout, look };
-  const plan = planQuote({ text: "Let no one fear death, for the Saviour's death hath set us free.", reference: "x", lang: "en" }, SUBJECT, style, quoteMeasure, withFace ? FACE : null)!;
+  const style = { ...QUOTE_STYLE, layout, look, shape };
+  const plan = planQuote({ text: "Let no one fear death, for the Saviour's death hath set us free.", reference: "x", lang: "en" }, SUBJECT, style, quoteMeasure, withFace ? face : null)!;
   const ctx = recorder("picture", events);
-  paintQuote(ctx, plan, faces, { face: withFace ? COVER_IMAGE : null, mark: MARK_IMAGE, flowers: { "rose-centifolia": FLOWER, "rose-regalis": FLOWER, lavender: FLOWER, olive: FLOWER } }, withFace ? FACE : null, 1, env);
+  paintQuote(ctx, plan, faces, { face: withFace ? image : null, mark: MARK_IMAGE, flowers: { "rose-centifolia": FLOWER, "rose-regalis": FLOWER, lavender: FLOWER, olive: FLOWER } }, withFace ? face : null, 1, env);
   return { plan, events, texts: events.filter((e) => e.on === "picture" && e.op === "fillText") };
 }
 
@@ -265,5 +290,61 @@ describe("a quote's picture as it is painted", () => {
         for (const e of foot) expect(e.args[2]).toBe(plan.foot.y);
       }
     }
+  });
+});
+
+/**
+ * 2.0 (his word, 2026-12-06, on shared pictures that looked about 720p: "make the fix and ensure every single
+ * option and whole system pumps out high quality photos to share"). His portrait was stretched to fill its
+ * column, up to 2.6 times a cover and 9.5 times a carried icon on a story. No picture is drawn past
+ * MAX_ENLARGE now, and the website's larger copies (lib/share/largePictures.ts) give a cover the pixels to
+ * fill the column again.
+ */
+describe("a quote's pictures, never stretched", () => {
+  /** A carried icon, a Father's cover, and that cover's larger copy (scripts/share-pictures.mjs). */
+  const SIZES = [
+    [315, 420],
+    [600, 750],
+    [1536, 1920],
+  ] as const;
+  const enlarged = (e: Event, w: number, h: number) => {
+    const a = e.args.slice(1) as number[];
+    return a.length === 8 ? Math.max(a[6] / a[2], a[7] / a[3]) : a.length === 4 ? Math.max(a[2] / w, a[3] / h) : 1;
+  };
+
+  it("draws his portrait, his plate and his seal at MAX_ENLARGE at most, in every layout and shape", () => {
+    // The limit itself: past about 1.15 a picture shows soft on a phone held close.
+    expect(MAX_ENLARGE).toBeLessThanOrEqual(1.15);
+    for (const [w, h] of SIZES) {
+      const image = picture(w, h);
+      const face: QuotePicture = { width: w, height: h, point: [0.5, 0.25], looks: "left", seal: [0.5, 0.25, 0.3] };
+      for (const layout of ["portrait", "page", "seal"] as const) {
+        for (const shape of ["story", "post", "square"] as const) {
+          const { events } = paintQuoteOn(layout, "night", true, shape, face, image);
+          for (const e of events.filter((x) => x.op === "drawImage" && x.args[0] === image.source)) {
+            expect(enlarged(e, w, h), `${w}x${h} ${layout} ${shape}`).toBeLessThanOrEqual(MAX_ENLARGE + 1e-9);
+          }
+        }
+      }
+    }
+  });
+
+  it("gives his larger copy the whole column, his cover as much as stays sharp, and a picture too small no portrait", () => {
+    const at = (w: number, h: number) => {
+      const image = picture(w, h);
+      const face: QuotePicture = { width: w, height: h, point: [0.5, 0.25], looks: "left" };
+      const { plan, events } = paintQuoteOn("portrait", "night", true, "story", face, image);
+      const drawn = events.find((x) => x.op === "drawImage" && x.args[0] === image.source);
+      return { plan, height: drawn ? (drawn.args.slice(1) as number[]).at(-1)! : 0 };
+    };
+    const large = at(1536, 1920);
+    expect(large.height).toBeCloseTo(large.plan.height, 6);
+    const cover = at(600, 750);
+    expect(cover.height).toBeCloseTo(750 * MAX_ENLARGE, 6);
+    expect(cover.height).toBeLessThan(cover.plan.height);
+    // A carried icon would stand a quarter of a story high: the words take the form with no portrait.
+    const icon = at(315, 420);
+    expect(icon.plan.portrait).toBeNull();
+    expect(icon.height).toBe(0);
   });
 });

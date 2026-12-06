@@ -25,6 +25,18 @@
 export const PICTURE_WIDTH = 1080;
 
 /**
+ * How far a picture drawn into a shared photo may be enlarged, at most (2.0;
+ * his word, 2026-12-06, on pictures that looked ~720p: "ensure every single
+ * option and whole system pumps out high quality photos to share"). Past it
+ * a portrait, an icon or a plate turns soft. A picture too small to fill its
+ * place at this is drawn smaller, never stretched: the Portrait's column
+ * holds it as large as it may be, the Page's plate narrows, the Seal takes
+ * more of the figure (lib/share/drawVerseCard.ts). scripts/share-quality-walk.mjs
+ * makes every option and holds them all to it.
+ */
+export const MAX_ENLARGE = 1.15;
+
+/**
  * The design was drawn 330 pixels wide (the mockup's `k`), so each size
  * below is the design's, times this.
  */
@@ -1073,10 +1085,22 @@ type PlanArgs = {
   scale: number;
 };
 
+/**
+ * Whether a picture can stand in the Portrait's column as a portrait (2.0): drawn no larger than
+ * MAX_ENLARGE, it must still reach two fifths of the picture's height. Smaller, it would be a small
+ * figure in an empty column, so the Portrait takes its form for no portrait, the cross over the words;
+ * the Page and the Seal still show him.
+ */
+export function portraitFits(picture: { width: number; height: number }, W: number, H: number): boolean {
+  const pw = W * (H / W > 1.5 ? 0.64 : 0.6);
+  const k = Math.min(Math.max(pw / picture.width, H / picture.height), MAX_ENLARGE);
+  return Math.min(H, picture.height * k) >= H * 0.4;
+}
+
 /** A: the portrait beside his words. */
 function planPortrait({ m, text, lang, subject, style, picture, look, W, H, scale }: PlanArgs): QuotePlan | null {
   const story = H / W > 1.5;
-  const side: "left" | "right" | null = picture ? (picture.looks === "left" ? "right" : "left") : null;
+  const side: "left" | "right" | null = picture && portraitFits(picture, W, H) ? (picture.looks === "left" ? "right" : "left") : null;
   const pw = W * (story ? 0.64 : 0.6);
   const portrait: QuotePlan["portrait"] = side ? { x: side === "left" ? 0 : W - pw, width: pw, faceX: side === "left" ? W * 0.26 : W * 0.74 - (W - pw), side } : null;
   const wordsSide = side === "left" ? "right" : side === "right" ? "left" : "both";
@@ -1272,7 +1296,10 @@ function planPage({ m, text, lang, subject, style, picture, look, W, H, scale }:
   if (picture) {
     const most = ratio < 1 ? W * 0.8 : W * (story ? 0.56 : 0.44);
     const least = ratio < 1 ? W * 0.6 : W * 0.24;
-    for (let p = most; p >= least - 0.5; p -= W * 0.02) widths.push(p);
+    // Never wider than the picture fills sharply (MAX_ENLARGE): a small picture makes a smaller plate.
+    const sharp = picture.width * MAX_ENLARGE;
+    for (let p = most; p >= least - 0.5; p -= W * 0.02) if (p <= sharp) widths.push(p);
+    if (!widths.length) widths.push(Math.min(most, sharp));
   } else widths.push(0);
   const comfortable = W * (story ? 0.045 : 0.039) * scale;
   let chosen: { pw: number; ph: number; gap: number; fit: PageFit } | null = null;

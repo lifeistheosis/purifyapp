@@ -24,6 +24,7 @@ import {
   GROUND,
   INK,
   LIGHT_GROUND,
+  MAX_ENLARGE,
   QUOTE_STYLE,
   YOURS,
   planPicture,
@@ -47,12 +48,24 @@ import {
   type QuoteSubject,
   type Tone,
 } from "./verseCard";
+import { largeOf } from "./largePictures";
 
 /** The name the callers have always used: any words with a line under them. */
 export type VerseCardInput = PictureWords;
 
 /** A picture ready to draw, with its own size. */
 export type LoadedImage = { source: CanvasImageSource; width: number; height: number };
+
+/**
+ * Every picture drawn at the browser's best (2.0): a picture made smaller for
+ * the sheet's preview, or larger by up to MAX_ENLARGE, is filtered with care
+ * rather than by the default's nearest four pixels, which leave a fine
+ * shimmer on an icon's gold and a soft edge on a face.
+ */
+function drawWell(ctx: CanvasRenderingContext2D): void {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+}
 
 /** The two families the picture is set in, as this page's own stacks. */
 export type Faces = { serif: string; sans: string };
@@ -170,13 +183,43 @@ export function paintGround(
   else if (look.kind === "horizon") paintHorizon(ctx, w, h, scale);
   else if (look.kind === "icon") {
     const bottom = icon?.bottom ?? h;
-    if (image) cover(ctx, image, 0, 0, w, bottom, look.focus);
+    let foot = bottom;
+    let fadeFrom = icon?.fadeFrom ?? bottom;
+    if (image && image.width && image.height) {
+      // As large as it stays sharp (MAX_ENLARGE, 2.0), never stretched: a
+      // picture too small to fill its place stands at the top in the middle
+      // at the size it stays sharp, its sides fading into the ground and its
+      // fade drawn up to its own foot. A picture with the pixels fills it, as
+      // it always did (./largePictures.ts gives most of them those pixels).
+      const k = Math.min(Math.max(w / image.width, bottom / image.height), MAX_ENLARGE);
+      const dw = Math.min(w, image.width * k);
+      const dh = Math.min(bottom, image.height * k);
+      const left = (w - dw) / 2;
+      cover(ctx, image, left, 0, dw, dh, look.focus);
+      if (dh < bottom) {
+        fadeFrom = fadeFrom * (dh / bottom);
+        foot = dh;
+      }
+      if (dw < w) {
+        const side = dw * 0.18;
+        for (const [from, to] of [
+          [left, left + side],
+          [left + dw, left + dw - side],
+        ] as const) {
+          const edge = ctx.createLinearGradient(from, 0, to, 0);
+          edge.addColorStop(0, GROUND);
+          edge.addColorStop(1, "rgba(10, 10, 10, 0)");
+          ctx.fillStyle = edge;
+          ctx.fillRect(Math.min(from, to), 0, side, dh);
+        }
+      }
+    }
     if (icon) {
-      const fade = ctx.createLinearGradient(0, icon.fadeFrom, 0, bottom);
+      const fade = ctx.createLinearGradient(0, fadeFrom, 0, foot);
       fade.addColorStop(0, "rgba(10, 10, 10, 0)");
       fade.addColorStop(1, GROUND);
       ctx.fillStyle = fade;
-      ctx.fillRect(0, icon.fadeFrom, w, bottom - icon.fadeFrom + 1);
+      ctx.fillRect(0, fadeFrom, w, foot - fadeFrom + 1);
     }
   } else if (look.kind === "picture") {
     if (image) cover(ctx, image, 0, 0, w, h, look.focus);
@@ -241,6 +284,7 @@ function spacedLine(ctx: CanvasRenderingContext2D, text: string, x: number, y: n
  */
 export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, faces: Faces, images: PictureImages, scale = 1): void {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawWell(ctx);
   paintGround(ctx, plan.look, plan.width, plan.height, images.look, scale, { icon: plan.icon });
   ctx.textBaseline = "alphabetic";
 
@@ -303,6 +347,7 @@ export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, f
  */
 export function paintTile(ctx: CanvasRenderingContext2D, look: Look, size: number, image: LoadedImage | null, scale: number): void {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawWell(ctx);
   if (look.kind === "icon") {
     ctx.globalAlpha = 1;
     ctx.fillStyle = GROUND;
@@ -389,6 +434,41 @@ export function loadPicture(src: string): Promise<LoadedImage | null> {
   return loading;
 }
 
+/** A picture asked of the website gets this long before the carried one is drawn in its place; it goes on loading for the next drawing. */
+const FACE_WAIT_MS = 4000;
+
+function within<T>(promise: Promise<T | null>, ms: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    void promise.then((value) => {
+      clearTimeout(timer);
+      resolve(value);
+    });
+  });
+}
+
+/**
+ * A picture at its sharpest (2.0): where the website keeps the same view at
+ * more of its pixels (./largePictures.ts), that is asked for beside it and
+ * drawn if it comes within `wait`; else the picture itself, as before: in
+ * what is left of the wait (a face asked of the website, which has the
+ * carried one behind it), or however long it takes where nothing stands
+ * behind it (`patient`: a look's picture, the bundle's own). The copy is the
+ * same view, so a face measured on the picture stands at the same point on
+ * it. One that comes late is kept for the next drawing, as every picture
+ * here is.
+ */
+export async function loadSharpest(src: string, { wait = FACE_WAIT_MS, patient = false }: { wait?: number; patient?: boolean } = {}): Promise<LoadedImage | null> {
+  const own = loadPicture(src);
+  const large = largeOf(src);
+  const started = Date.now();
+  if (large) {
+    const sharp = await within(loadPicture(large), wait);
+    if (sharp) return sharp;
+  }
+  return patient ? own : within(own, Math.max(0, wait - (Date.now() - started)));
+}
+
 /**
  * The reader's own photo, read on the phone (turned the way the camera held
  * it). It is never sent anywhere: it is drawn here, into the picture.
@@ -449,7 +529,7 @@ export async function preparePicture(
   if (!plan) return null;
   const src = lookSrc(plan.look);
   const [look, mark] = await Promise.all([
-    plan.look.id === YOURS.id ? Promise.resolve(photo) : src ? loadPicture(src) : Promise.resolve(null),
+    plan.look.id === YOURS.id ? Promise.resolve(photo) : src ? loadSharpest(src, { patient: true }) : Promise.resolve(null),
     plan.mark ? loadPicture(MARK_SRC) : Promise.resolve(null),
   ]);
   // The reader's own look with no photo is a picture of nothing.
@@ -518,6 +598,7 @@ const BROWSER: PaintEnv = {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    drawWell(ctx);
     return { canvas, ctx };
   },
 };
@@ -828,11 +909,35 @@ function portraitLayer(env: PaintEnv, image: LoadedImage, plan: QuotePlan, point
   if (!layer) return null;
   const x = layer.ctx;
   const look = plan.look;
-  drawAt(x, image, { x: 0, y: 0, w, h }, point, [p.faceX, h * point[1]]);
-  const fy = h * point[1];
+  // As large as the picture may be drawn (MAX_ENLARGE), never stretched: a picture too small to fill the
+  // column stands in it as large as it may, his face where the column's would be, at its outer side.
+  const k = Math.min(Math.max(w / image.width, h / image.height), MAX_ENLARGE);
+  const dw = Math.min(w, image.width * k);
+  const dh = Math.min(h, image.height * k);
+  const bx = dw < w ? (p.side === "left" ? 0 : w - dw) : 0;
+  const by = dh < h ? Math.max(0, Math.min(h - dh, h * point[1] - point[1] * dh)) : 0;
+  const fx = Math.max(bx, Math.min(bx + dw, p.faceX));
+  const fy = by + (dh < h ? point[1] * dh : h * point[1]);
+  drawAt(x, image, { x: bx, y: by, w: dw, h: dh }, point, [fx, fy]);
+  if (dh < h || dw < w) {
+    // Its own edges into the ground, where it stops short of the column's.
+    const v = x.createLinearGradient(0, by, 0, by + dh);
+    v.addColorStop(0, `rgba(0, 0, 0, ${by > 0 ? 0 : 1})`);
+    v.addColorStop(0.16, "rgba(0, 0, 0, 1)");
+    v.addColorStop(0.84, "rgba(0, 0, 0, 1)");
+    v.addColorStop(1, `rgba(0, 0, 0, ${by + dh < h ? 0 : 1})`);
+    mask(x, v, w, h);
+    if (dw < w) {
+      const inner = p.side === "left" ? bx + dw : bx;
+      const hz = x.createLinearGradient(inner, 0, p.side === "left" ? inner - dw * 0.2 : inner + dw * 0.2, 0);
+      hz.addColorStop(0, "rgba(0, 0, 0, 0)");
+      hz.addColorStop(1, "rgba(0, 0, 0, 1)");
+      mask(x, hz, w, h);
+    }
+  }
   if (look.dark) {
     // The rest of him going quiet round his face.
-    const vg = x.createRadialGradient(p.faceX, fy, w * 0.16, p.faceX, fy, w * 1.3);
+    const vg = x.createRadialGradient(fx, fy, w * 0.16, fx, fy, w * 1.3);
     vg.addColorStop(0, "rgba(0, 0, 0, 0)");
     vg.addColorStop(1, "rgba(0, 0, 0, 0.55)");
     x.fillStyle = vg;
@@ -840,7 +945,7 @@ function portraitLayer(env: PaintEnv, image: LoadedImage, plan: QuotePlan, point
   }
   x.save();
   x.globalCompositeOperation = "soft-light";
-  const light = x.createRadialGradient(p.faceX, fy, 0, p.faceX, fy, w * 0.5);
+  const light = x.createRadialGradient(fx, fy, 0, fx, fy, w * 0.5);
   light.addColorStop(0, "rgba(255, 255, 255, 0.4)");
   light.addColorStop(1, "rgba(255, 255, 255, 0)");
   x.fillStyle = light;
@@ -1081,10 +1186,13 @@ function paintSeal(ctx: CanvasRenderingContext2D, env: PaintEnv, plan: QuotePlan
     if (layer) {
       const x = layer.ctx;
       const [fx, fy, sideShare] = picture.seal ?? [picture.point[0], picture.point[1], 0.4];
-      const side = Math.min(face.width, face.height, sideShare * face.width);
+      // As much of the figure as fills the circle sharply (MAX_ENLARGE): more than his face alone where
+      // that would be enlarged, and, from a picture too small even so, drawn at its largest in the middle.
+      const side = Math.min(face.width, face.height, Math.max(sideShare * face.width, (2 * r) / MAX_ENLARGE));
       const sx = Math.max(0, Math.min(face.width - side, fx * face.width - side / 2));
       const sy = Math.max(0, Math.min(face.height - side, fy * face.height - side / 2));
-      x.drawImage(face.source, sx, sy, side, side, 0, 0, 2 * r, 2 * r);
+      const d = Math.min(2 * r, side * MAX_ENLARGE);
+      x.drawImage(face.source, sx, sy, side, side, r - d / 2, r - d / 2, d, d);
       if (kind === "wax") tone(x, 2 * r, 2 * r, { silver: true, grade: look.seal.wax, gradeAlpha: 0.75 });
       else if (kind === "ember") tone(x, 2 * r, 2 * r, { grade: "rgba(255,150,80,1)", gradeAlpha: 0.35, blend: "soft-light" });
       else tone(x, 2 * r, 2 * r, { silver: true });
@@ -1154,6 +1262,7 @@ export function paintQuote(
 ): void {
   const { width: W, height: H, look } = plan;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawWell(ctx);
   ctx.textBaseline = "alphabetic";
   paintQuoteGround(ctx, look, W, H, plan.layout, scale);
 
@@ -1270,23 +1379,10 @@ function quoteMeasureOn(ctx: CanvasRenderingContext2D, faces: Faces): QuoteMeasu
   };
 }
 
-/** A picture asked of the website gets this long before the carried one is drawn in its place; it goes on loading for the next drawing. */
-const FACE_WAIT_MS = 4000;
-
-function within<T>(promise: Promise<T | null>, ms: number): Promise<T | null> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(null), ms);
-    void promise.then((value) => {
-      clearTimeout(timer);
-      resolve(value);
-    });
-  });
-}
-
-/** His face: the cover, or with no signal the picture the app carries, with where the face is in whichever came. */
+/** His face: the cover at its sharpest (its larger copy where the website keeps one), or with no signal the picture the app carries, with where the face is in whichever came. */
 async function loadFace(face: QuoteFace | null | undefined): Promise<{ image: LoadedImage; picture: QuotePicture } | null> {
   if (!face) return null;
-  const cover = await within(loadPicture(face.src), FACE_WAIT_MS);
+  const cover = await loadSharpest(face.src);
   if (cover) return { image: cover, picture: { width: cover.width, height: cover.height, point: face.point, looks: face.looks, seal: face.seal } };
   if (face.fallback) {
     const carried = await loadPicture(face.fallback.src);
@@ -1368,6 +1464,7 @@ export function paintQuoteSwatch(ctx: CanvasRenderingContext2D, look: QuoteLook,
   const W = 1080;
   const scale = (size * pixels) / W;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawWell(ctx);
   paintQuoteGround(ctx, look, W, W, "seal", scale);
   if (look.flowers && flower) {
     const w = look.flowers === "lavender" ? W * 0.45 : W * 0.8;
