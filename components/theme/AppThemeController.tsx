@@ -19,6 +19,7 @@
 // has to work on every surface, including Today, which sits outside the
 // (app) group entirely.
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
 import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
@@ -30,6 +31,7 @@ import {
   themeWorn,
 } from "@/lib/reader/readingModes";
 import { CHRISTMAS, KEEPSAKES_ATTR, SEASON, SEASON_ATTR, christmasSeason, grantKeepsake, readKeepsake } from "@/lib/reader/christmas";
+import { wearsDefaultPalette } from "@/lib/reader/frontPage";
 import { HALF_IN_MS, SWITCH_ATTR } from "@/lib/reader/themeSwitch";
 import { clearPass, keepWindow, nightHolds, nightNow, passHolds, readWindow, vespersOn, vespersTheme } from "@/lib/reader/vespers";
 import { canMove } from "@/lib/ui/routeMotion";
@@ -70,6 +72,8 @@ export function AppThemeController() {
   // the app opened, and a reader who signed in afterwards tapped a look on a
   // page that said yes while this still said no (build 93 note 3).
   const { allows } = usePlusReadingModes();
+  // The page shown: the website's front page wears the default palette, every other page the reader's own.
+  const pathname = usePathname();
   // Candlelight at Vespers (1.9, lib/reader/vespers.ts): the night the
   // palette follows while the switch is on, and the clock to its next turn.
   const night = useRef<Night | null>(null);
@@ -141,8 +145,9 @@ export function AppThemeController() {
     else el.removeAttribute(KEEPSAKES_ATTR);
     // The reader's own where the gate lets them wear it, else Dark: the rule the pickers draw their check by.
     const theme = allows(wanted) ? wanted : themeWorn(stored, allows);
-    // A palette is its own mode; a look (1.9) is worn over Dark or over Light.
-    const { mode, look } = themeAttributes(theme);
+    // A palette is its own mode; a look (1.9) is worn over Dark or over Light. The website's front page wears
+    // its own default palette, whatever the reader chose (lib/reader/frontPage.ts; his word of 2026-12-06).
+    const { mode, look } = wearsDefaultPalette(window.location) ? { mode: null, look: null } : themeAttributes(theme);
     const wear = () => {
       if (mode) el.setAttribute("data-reading-mode", mode);
       else el.removeAttribute("data-reading-mode");
@@ -232,6 +237,11 @@ export function AppThemeController() {
       if (turn.current !== null) window.clearTimeout(turn.current);
     };
   }, [apply]);
+
+  // A page change: onto the website's front page the default palette, off it the reader's own again.
+  useEffect(() => {
+    latest.current();
+  }, [pathname]);
 
   return null;
 }

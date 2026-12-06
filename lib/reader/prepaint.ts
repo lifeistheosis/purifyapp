@@ -1,3 +1,5 @@
+import { DEFAULT_PALETTE_HERE } from "./frontPage";
+
 // The palette ids the pre-paint script in app/layout.tsx may apply before
 // React runs.
 //
@@ -72,6 +74,10 @@ export const THEME_PREPAINT = [
   "try{var c=new Date();if(c.getFullYear()===2026&&c.getMonth()===11){d.setAttribute('data-season','christmas');",
   `if(!localStorage.getItem('${KEEPSAKE_KEY}'))localStorage.setItem('${KEEPSAKE_KEY}','2026-12-'+('0'+c.getDate()).slice(-2));}`,
   `if(localStorage.getItem('${KEEPSAKE_KEY}'))d.setAttribute('data-keepsakes','${CHRISTMAS}');}catch(e){}`,
+  // The website's front page wears its own default palette, whatever the reader chose (his word of 2026-12-06,
+  // "ensure the web design default is on default color for when users go to see it"); the apps' Today keeps
+  // the reader's. The rule is lib/reader/frontPage.ts's, as an expression over location.
+  `if(${DEFAULT_PALETTE_HERE})t=null;`,
   `if(t&&${JSON.stringify(PREPAINT_THEME_IDS)}.indexOf(t)>-1){`,
   "d.setAttribute('data-reading-mode',t);}",
   // A look: itself over Dark, or over Light with Light's mode beside it.

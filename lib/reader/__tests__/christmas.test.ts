@@ -181,7 +181,8 @@ describe("how the app is wired to it", () => {
   it("dresses the reader's own palette in the season, and gives the keepsake while it lasts", () => {
     const dresser = code("components/theme/AppThemeController.tsx");
     expect(dresser).toContain("const theme = allows(wanted) ? wanted : themeWorn(stored, allows);");
-    expect(dresser).toContain("const { mode, look } = themeAttributes(theme);");
+    // The reader's own, everywhere but the website's front page, which wears its own default (lib/reader/frontPage.ts).
+    expect(dresser).toContain("const { mode, look } = wearsDefaultPalette(window.location) ? { mode: null, look: null } : themeAttributes(theme);");
     expect(dresser).not.toContain("? CHRISTMAS : theme");
     // The record of what was last put on the page stays the ref it was.
     expect(dresser).toContain("worn.current = { mode, look };");
