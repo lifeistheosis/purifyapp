@@ -1,4 +1,8 @@
-"""The two figures this edit lifts from their ground, as alpha mattes beside the pictures.
+"""Rough outlines of the figures, by GrabCut: the guides matte.py starts from (guides/<name>.png).
+
+Since the fourth version the outlines the film uses come from matte.py (a segmentation model); these rough
+ones guide it where the model would otherwise take a whole painted panel for the saint, and Novgorod's is
+kept as it is. Run before matte.py.
 
   python cutouts.py
 
@@ -141,7 +145,8 @@ def figure(name, spec, k=None):
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         big = np.maximum(big, np.clip((r - np.hypot(xx - cx, yy - cy)) / 2.5, 0, 1) * 255)
     big = cv2.GaussianBlur(big, (0, 0), max(1.2, 1.6 / k * 0.6))
-    cv2.imwrite(os.path.join(ROOT, f"cut_{name}.png"), np.clip(big, 0, 255).astype(np.uint8))
+    os.makedirs(os.path.join(ROOT, "guides"), exist_ok=True)
+    cv2.imwrite(os.path.join(ROOT, "guides", f"{name}.png"), np.clip(big, 0, 255).astype(np.uint8))
 
 
 if __name__ == "__main__":

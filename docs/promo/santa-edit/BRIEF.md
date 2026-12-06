@@ -4,6 +4,18 @@ His word, 2026-12-06: "great! now start working on our next edit. reference is: 
 
 The reference is a 23.1 second TikTok edit (1080 square, 60 fps, 1387 frames): a game scene in which one figure tells another "Stand down, Robin!" and he answers "Don't call me that! It's not who I am!", then a montage of 33 shots on white flashes, negative frames, a black shape, a vertical smear and a closing of black boxes, ending on the figure on black with a subtitle. It is kept out of git. Its cuts fall on the beats and half-beats of its sound (about 120 a minute, `beats.json`).
 
+## Version 4 (his notes on the third)
+
+His word on the third version, the same day: "the intro is still too static. we need shadow revealing. and the background for the clips after the beat drop need a background with depth and we need unique shadowing and effects". Then, while it was being made: "also he is cropped weirdly (he must have a clean figure", and "don't get me wrong the crop is good just small issues for example his neck here".
+
+| His note | What changed |
+|---|---|
+| The intro too static | Seven shots of Santa on the beat (wide, medium, a low crane from the doll to his face, closer and closer, the rush into his eyes). The market behind him moves through its own depth map as the camera trucks and pushes, so near and far slide past each other; Santa turns a little in depth; fir branches pass close before the camera as wipes |
+| Shadow revealing | The film opens on Santa as a black silhouette against the bright snow; a band of light crosses him on the first beat. On the drop St Nicholas rises as a black silhouette inside the white flash, stands dark in the church, and the band of light crosses his face. The same reveal returns after the flash at 523, on the whole Oslo figure at 1171, and on the last figure |
+| Backgrounds with depth after the drop | Three real Orthodox church interiors, colour photographs by Prokudin-Gorskii (Yaroslavl 1911, Yalutorovsk 1912, Rostov 1911, Library of Congress), each with a depth map from Depth Anything V2: the camera moves through them, near parts faster than far, the far haze deeper, the focus soft |
+| Unique shadowing and effects | Each shot has its own light: a sweep across him, a hard side light with a cool lit edge and half his face in shade, candlelight from below with embers rising, a backlight that strobes him to silhouette on the beat, a pulse with the beat, moonlight, a shadow passing over. The key light falls on his figure's shape and throws his shadow on the church behind him; incense drifts in front and behind; out-of-focus pillars pass before the camera as wipes |
+| A clean figure, his neck | Every figure re-cut by a segmentation model (BiRefNet), guided where it took a whole painted panel for the saint; the halo a whole disc; where the icon's neck is narrower than its beard and halo (Novgorod, the small Sinai icon, Kholmogorets), the notches beside it filled with the picture's own paint, so head, neck and shoulders read as one; the paint denoised and sharpened less, so it is clean rather than sandy; the Russian Museum's figure, which could not be cut cleanly, replaced by Kholmogorets |
+
 ## Version 3 (his notes on the second)
 
 His word on the second version, the same day: "getting better but still a lot of issues with the edit itself. movement is too static. there isn't motion effects. there isn't good transitions. images are cropped are bugged in certain frames. there should be more overlay effects. and saint Nicholas should be revealed AFTER the "that's not who I am" line is finished".
@@ -31,25 +43,25 @@ His word on the first version, the same day: "its ok but 5/10. make the backgrou
 
 What stays from the reference: the cut, the sound, the captions and their timing, the white flashes, the negative frames, the black shape, the smear, the closing boxes, the end figure's approach and the subtitle.
 
-## The shots (version 3)
+## The shots (version 4)
 
 | Frames | Ours |
 |---|---|
-| 0 to 434 | Nast's Santa (1881) in the snowy Christmas market, five cuts closer each time; "stand down Santa." then "don't call me that it's not who I am."; into his eyes on the drop |
-| A (435) | the reveal: St Nicholas, Sinai, 13th century, out of the white; K2 and AB are the same face, close |
-| B, K, V, W | Novgorod, about 1200: the face, the blessing hand and the Gospel |
-| C | Sinai, 11th century |
-| D, Z, Z2, AA, R, R2, X | the Oslo St Nicholas (16th century): whole and close; his life's scenes floating behind him (R, X) |
-| E, J, Q | Sanok, from Owczary (15th century): whole and close |
-| F, O | Kholmogorets (1685), whole |
-| G, S | Zaraysk (1513), whole |
-| T | the Russian Museum's St Nicholas (14th century), whole |
-| H, U | he stops the executioner's sword (16th century), with the reference's flash as a soft swell of light |
-| I, L | he saves the ship in the storm (16th century) |
+| 0 to 434 | Nast's Santa (1881) in Kustodiev's snowy Christmas tree market (1918): I1 wide, out of silhouette; I2 medium; I3 his hand and beard in a passing light; I4 closer, tilted; I5 a crane from the doll up to his face; I6 a shadow passing over him; I7 the rush into his eyes. "stand down Santa." then "don't call me that it's not who I am." |
+| A (435) | the reveal: St Nicholas (Sinai, 13th century) as a silhouette in the white, then lit, in the Yaroslavl church |
+| B, V, W | Novgorod, about 1200: his face, side light, candlelight; K his blessing hand and the Gospel by candlelight |
+| C | Sinai, 11th century, by candlelight |
+| D, R, R2, X, Z, Z2, AA | the Oslo St Nicholas (16th century): whole and close, revealed again after the flash; his life's scenes floating behind (R, X) |
+| E, J, Q | Sanok, from Owczary (15th century): whole in a sweep of light, close in a side light, close on the pulse |
+| F, O, T | Kholmogorets (1685), backlit; T strobes to silhouette on the beat |
+| G, S | Zaraysk (1513), by candlelight and in a sweep |
+| H, U | he stops the executioner's sword (16th century), a card turning in depth in the Rostov church |
+| I, L | he saves the ship in the storm, cards in the church |
 | M, N, P | Kholmogorets: the ship brought to Myra, the sail, the dark water |
 | Y | Christ gives him the Gospel (the Oslo icon) |
-| AC | St Nicholas, and behind him, out of focus, Santa; then a rush into St Nicholas and a dip to black |
-| END | the Oslo St Nicholas on black, coming closer in three jumps; "Troparion: thou didst by humility acquire greatness, and by poverty, riches." |
+| K2, AB | the Sinai face again, a shadow passing, then backlit: "it's not who I am"; this is who he is |
+| AC | St Nicholas lit in front; behind him, out of focus, Santa in the snowy market at night |
+| END | the Oslo St Nicholas on black, coming closer in three jumps, out of silhouette; "Troparion: thou didst by humility acquire greatness, and by poverty, riches." |
 
 ## The words
 
@@ -59,7 +71,7 @@ What stays from the reference: the cut, the sound, the captions and their timing
 
 ## Rules checked
 
-No rays (the flash of light and the glows are soft pools); no sparkle (snow and dust are round); no stripe down an edge; no parchment (the grounds are dark and cool, Santa's paper is gone); no em dash; nothing from the heritage list (Greece, Italy): the pictures are held in Egypt, Norway, Poland, Russia and the United States. No gold is added; the halos' and grounds' gold is tempered in the grade. Every word holds 4.5 to 1 (`RECORD.md`): the caption box is darker than the reference's and the red "I" lighter, and the end subtitle has a soft dark backing.
+No rays (the flash of light, the glows and the light pools are soft; the sweeps are bands of light crossing the figure, not beams); no sparkle (snow, dust and embers are round); no stripe down an edge; no parchment (the grounds are dark and cool, Santa's paper is gone); no em dash; nothing from the heritage list (Greece, Italy): the pictures are held in Egypt, Norway, Poland, Russia and the United States, the church photographs by the Library of Congress. No gold is added; the halos', grounds' and iconostases' gold is tempered in the grade to a muted metal. Every word holds 4.5 to 1 (`RECORD.md`): the caption box is darker than the reference's and the red "I" lighter, and the end subtitle has a soft dark backing.
 
 ## Posting
 

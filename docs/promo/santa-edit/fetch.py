@@ -50,6 +50,28 @@ def keep(rel, data, want):
 
 def main():
     for p in json.load(open(os.path.join(HERE, "art.json"))):
+        if p["key"].startswith("model_"):          # the two models: kept under models/
+            rel = os.path.join("models", os.path.basename(p["file"]))
+            path = os.path.join(ROOT, rel)
+            if not (os.path.exists(path) and sha(open(path, "rb").read()) == p["sha256"]):
+                keep(rel, get(p["source"]), p["sha256"])
+            continue
+        if "sha256_tif" in p:                      # the Library of Congress masters: TIFF, checked, then JPEG
+            import cv2  # noqa: E402
+            name = p["file"].split(" ")[0]
+            path = os.path.join(ROOT, "src", name)
+            if os.path.exists(path):
+                print("ok", name, "(already here)")
+                continue
+            data = get(p["source"])
+            if sha(data) != p["sha256_tif"]:
+                sys.exit(f"refused: {p['source']} is not the master the edit was made from")
+            tif = os.path.join(ROOT, "src", name + ".tif")
+            open(tif, "wb").write(data)
+            cv2.imwrite(path, cv2.imread(tif, cv2.IMREAD_COLOR), [cv2.IMWRITE_JPEG_QUALITY, 94])
+            os.remove(tif)
+            print("ok", name)
+            continue
         rel = f"src/{p['file']}"
         path = os.path.join(ROOT, rel)
         if os.path.exists(path) and sha(open(path, "rb").read()) == p["sha256"]:
@@ -73,7 +95,7 @@ def main():
             os.makedirs(os.path.join(ROOT, "fonts"), exist_ok=True)
             font.save(os.path.join(ROOT, "fonts", name))
             print("ok", "fonts/" + name)
-    print("then: python cutouts.py, and python render.py")
+    print("then: python cutouts.py && python matte.py && python depth.py && python render.py")
 
 
 if __name__ == "__main__":

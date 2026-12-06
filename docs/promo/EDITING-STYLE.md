@@ -125,8 +125,17 @@ His notes on the second Santa edit, the same day: "movement is too static. there
 - **No visible fault**: never an edge of a picture, never a mirrored edge, never a hard line where a figure's picture ends (fade it), never a shape that reads as a glitch over art, never a face blown up past about twice its source.
 - **A reveal waits for its line**: the line plays to its end over what it denies; the truth arrives on the drop.
 
+His notes on the third Santa edit, the same day: "the intro is still too static. we need shadow revealing. and the background for the clips after the beat drop need a background with depth and we need unique shadowing and effects", and on the figures, "he must have a clean figure ... for example his neck". So also:
+
+- **Shadow reveals**: the subject first as a black silhouette (against bright snow, inside a white flash), then a band of light crossing him. On the opening, on the drop, after a flash, at the end.
+- **A place with depth behind every figure**: a real photograph or painting of a place (Prokudin-Gorskii's church interiors, Library of Congress, public domain), its depth map from a local depth model (Depth Anything V2 Small, Apache 2.0), and the camera moving through it: near parts faster than far, haze deepening with distance. Not the figure's own blurred ground.
+- **Each shot its own light**: a sweep, a side light with half the face in shade and a lit edge, candlelight with embers, a backlight that strobes to silhouette on the beat, a pulse, moonlight, a passing shadow; the figure's shadow thrown on the place behind; incense in front and behind. The light keeps the face's exposure and works on the edges and the far side, or the face goes murky.
+- **Clean figures**: cut by a segmentation model (BiRefNet, MIT), guided where it takes a whole panel; the halo a whole disc; where an icon's neck is narrower than its beard and halo, the notches beside it filled with the picture's own paint, or the head looks pasted on; denoised, sharpened lightly. Check every head and neck on a flat colour before rendering.
+- **Shadow wipes**: something dark and out of focus passing close before the camera (a fir branch, a pillar), the cut under it.
+- **Models run locally and their licences are checked**: the Depth Anything V2 Small and BiRefNet weights are open for this use; the larger Depth Anything models and the RMBG background removers are not.
+
 ## The examples
 
 The meek edit: `docs/promo/meek-edit/` (`BRIEF.md`, `RECORD.md`, `render.py`, `look.py`, `motion_ref.json`, `grade_ref.json`, `art.json`, the trackers and the checks). Its earlier versions are in the Vault on the SSM board.
 
-The Santa edit: `docs/promo/santa-edit/` (`BRIEF.md`, `RECORD.md`, `measure.py`, `render.py`, `cutouts.py`, `compare.py`, `grade_check.py`, `motion_ref.json`, `grade_ref.json`, `art.json`).
+The Santa edit: `docs/promo/santa-edit/` (`BRIEF.md`, `RECORD.md`, `measure.py`, `render.py`, `cutouts.py`, `matte.py`, `depth.py`, `compare.py`, `grade_check.py`, `track_check.py`, `motion_ref.json`, `grade_ref.json`, `beats.json`, `art.json`).

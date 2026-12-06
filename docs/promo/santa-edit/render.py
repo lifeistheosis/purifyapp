@@ -1,25 +1,34 @@
-"""Purify: the Santa edit, third version. Santa in the snow says it is not who he is; then St Nicholas.
+"""Purify: the Santa edit, fourth version. Out of the shadow, in depth.
 
-His notes on the second version (2026-12-06): "getting better but still a lot of issues with the edit
-itself. movement is too static. there isn't motion effects. there isn't good transitions. images are
-cropped are bugged in certain frames. there should be more overlay effects. and saint Nicholas should be
-revealed AFTER the "that's not who I am" line is finished".
+His notes on the third version (2026-12-06): "the intro is still too static. we need shadow revealing.
+and the background for the clips after the beat drop need a background with depth and we need unique
+shadowing and effects".
 
-So: the whole line plays over Santa, in five cuts on the beat, closer each time; St Nicholas is revealed on
-the drop, out of the white. Every shot punches in on its cut (fast, with a turn), drifts, and is hit on
-every beat (a push, a shake, a split of its colours); fast moves carry real motion blur. Every cut is a
-transition: a zoom through, a whip, a spin, a glitch, a white flash or a negative (the reference's, on
-its frames). Over it all: light leaks, soft bokeh, snow or dust in depth, film dust and grain. The
-figures are cut from their icons and stand before their own blurred ground; no figure is enlarged past
-about twice its source, no edge of a picture is ever seen, and a figure cut by its picture's edge fades.
+So:
+  * Shadow reveals: the film opens on Santa as a black silhouette against the bright snow, and a band of
+    light sweeps across him on the beat. On the drop St Nicholas appears as a black silhouette inside the
+    white flash, and the light sweeps across him in the same way.
+  * The intro moves in depth: seven shots on the beat, the market behind Santa moving through its own
+    depth map (Depth Anything V2, depth.py) as the camera trucks and pushes, Santa turning a little in 3D,
+    fir branches passing in front.
+  * After the drop St Nicholas stands in three real Orthodox church interiors (Prokudin-Gorskii's colour
+    photographs, 1911 and 1912), each moved through in depth with its own depth map: near parts move
+    faster than far ones, the far haze deeper, the focus soft.
+  * Each shot has its own light: a sweep, a hard side light with a cool rim, candlelight with embers,
+    a backlight that strobes him to silhouette on the beat, a pulse with the beat, moonlight, a shadow
+    passing over; a key light shaped by his figure's depth, casting his shadow behind him; incense drifting
+    in front and behind.
+  * Wipes in shadow: an out-of-focus pillar passes before the camera on some cuts, a fir branch in the
+    intro; the zooms, whips, spins, glitches, the reference's white flashes and negatives remain.
 
-  python fetch.py && python cutouts.py
+  python fetch.py && python cutouts.py && python depth.py
   python render.py --stills 120,300,...  --out DIR
   python render.py --video OUT.mp4            silent master (sound is muxed after)
   Everything it reads and writes is under .promo/santa-edit/ (SANTA_WORK moves it).
 """
 import argparse, json, math, os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -33,9 +42,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 ROOT = os.environ.get("SANTA_WORK") or os.path.join(REPO, ".promo", "santa-edit")
 SRC = os.path.join(ROOT, "src")
 FONTS = os.path.join(ROOT, "fonts")
-CACHE = os.path.join(ROOT, "cache-v3-1")
+CACHE = os.path.join(ROOT, "cache-v4-2")
 MOTION = json.load(open(os.path.join(HERE, "motion_ref.json")))
-GRADE = json.load(open(os.path.join(HERE, "grade_ref.json")))
 BEATS = [t * 60 for t in json.load(open(os.path.join(HERE, "beats.json")))["beats_s"]]
 HALF = [(a + b) / 2 for a, b in zip(BEATS, BEATS[1:])]
 
@@ -44,97 +52,139 @@ FPS = 60
 N = 1387
 
 # ---------------------------------------------------------------- the timeline
-# The intro, Santa, in five cuts on the beat; then the reference's own cuts from the drop.
-INTRO = [("S1", 0, 94), ("S2", 95, 187), ("S3", 188, 280), ("S4", 281, 370), ("S5", 371, 434)]
+INTRO = [("I1", 0, 64), ("I2", 65, 124), ("I3", 125, 187), ("I4", 188, 250), ("I5", 251, 310), ("I6", 311, 370),
+         ("I7", 371, 434)]
 TIMELINE = INTRO + [(s["name"], s["from"], s["to"]) for s in MOTION["shots"]
                     if s["name"] not in ("intro_santa", "intro_nicholas")]
 SPAN = {n: (a, b) for n, a, b in TIMELINE}
 ORDER = [n for n, _, _ in TIMELINE]
-# the transition into each shot, at its first frame (the reference's white flashes and negatives are kept
-# on their own frames as well)
-TRANS = {95: "zoom", 188: "whip-l", 281: "spin", 371: "zoom",
-         435: "reveal", 481: "zoom", 508: "whip-l", 523: "flash", 554: "spin", 570: "whip-u", 575: "zoom",
-         627: "glitch", 679: "flash", 693: "zoom", 719: "flash", 763: "glitch", 823: "whip-r", 850: "zoom",
-         869: "flash", 913: "spin", 931: "whip-d", 937: "zoom", 959: "flash", 983: "zoom", 1004: "flash",
-         1028: "whip-l", 1044: "glitch", 1074: "zoom", 1101: "whip-u", 1121: "spin", 1147: "whip-d",
-         1169: "zoom", 1194: "whip-r", 1221: "glitch", 1240: "zoom", 1266: "whip-l", 1284: "dip"}
+# the transition into each shot at its first frame (the reference's white flashes and negatives stay too)
+TRANS = {65: "branch", 125: "zoom", 188: "whip-l", 251: "branch", 311: "spin", 371: "zoom",
+         435: "reveal", 481: "zoom", 508: "whip-l", 554: "pillar", 570: "whip-u", 575: "zoom", 627: "glitch",
+         693: "pillar", 763: "glitch", 823: "whip-r", 850: "zoom", 913: "spin", 931: "whip-d", 937: "pillar",
+         983: "zoom", 1028: "whip-l", 1044: "glitch", 1074: "zoom", 1101: "pillar", 1121: "spin", 1147: "whip-d",
+         1169: "zoom", 1194: "whip-r", 1221: "glitch", 1240: "zoom", 1266: "pillar", 1284: "dip"}
 
-# ---------------------------------------------------------------- the figures, cut from their icons
+# ---------------------------------------------------------------- the figures and the places
 # name: (picture, alpha file, the alpha's offset in the picture, face centre, face radius, halo or None)
-SUBJECTS = {
-    "nast": ("nast_1881.jpg", "cutout_nast_alpha.png", (0, 0), (740, 390), 175, None),
+SUBJECTS = {   # every outline from matte.py (BiRefNet, the necks and halos made whole)
+    "nast": ("nast_1881.jpg", "cut_nast.png", (0, 0), (740, 390), 175, None),
     "sinai13": ("wikiart_868807.jpg", "cut_sinai13.png", (0, 0), (440, 385), 150, None),
     "novg": ("wikiart_868823.jpg", "cut_novg.png", (0, 0), (600, 640), 150, None),
     "sinai11": ("wikiart_868812.jpg", "cut_sinai11.png", (0, 0), (305, 300), 72, None),
     "owczary": ("sanok_owczary.jpg", "cut_owczary.png", (0, 0), (900, 350), 85, None),
-    "rusmuseum": ("rusmuseum_14c.jpg", "cut_rusmuseum.png", (0, 0), (585, 455), 55, None),
     "zaraysk": ("zaraysk_1513.jpg", "cut_zaraysk.png", (0, 0), (622, 528), 45, None),
     "khol": ("kholmogorets_1685.jpg", "cut_khol.png", (0, 0), (1000, 705), 50, None),
-    "oslo": ("oslo_zaraysk.jpg", "cutout_oslo_alpha.png", (780, 780), (1610, 1090), 105, (1600, 1062, 212)),
+    "oslo": ("oslo_zaraysk.jpg", "cut_oslo.png", (0, 0), (1610, 1090), 105, None),
 }
 OSLO_SCENES = {
     "nativity": (100, 243, 571, 843), "sword": (2614, 2043, 3086, 2629), "storm": (100, 3243, 571, 3843),
     "tree": (100, 1443, 586, 2043), "bishop": (2614, 851, 3086, 1443), "relics": (2614, 3243, 3086, 3843),
 }
+ENVS = {  # the places, each with its depth map (depth.py)
+    "fedorov": "pg_fedorov.jpg", "yalutorovsk": "pg_yalutorovsk.jpg", "rostov": "pg_rostov.jpg",
+    "winter": "kustodiev_1918.jpg",
+}
+# the grade of each place, and the colour of its light. No gold: the gilding is quietened to a muted metal.
+TINTS = {
+    "cool": dict(dark=0.62, sat=0.30, a=-3.0, b=-13.0, haze=(0.035, 0.05, 0.085), fog=0.50, light=(0.80, 0.89, 1.00), fa=-1.0, fb=-3.0),
+    "warm": dict(dark=0.60, sat=0.32, a=9.0, b=3.0, haze=(0.09, 0.045, 0.04), fog=0.45, light=(1.00, 0.68, 0.55), fa=2.5, fb=1.0),
+    "violet": dict(dark=0.58, sat=0.30, a=9.0, b=-15.0, haze=(0.06, 0.04, 0.10), fog=0.50, light=(0.88, 0.80, 1.00), fa=2.0, fb=-3.0),
+    "teal": dict(dark=0.62, sat=0.30, a=-9.0, b=-7.0, haze=(0.025, 0.07, 0.08), fog=0.50, light=(0.72, 0.95, 0.98), fa=-2.0, fb=-2.0),
+    "snow": dict(dark=0.95, sat=0.55, a=-1.0, b=-8.0, haze=(0.74, 0.79, 0.88), fog=0.30, light=(0.90, 0.94, 1.00), fa=0.0, fb=0.0),
+    "night": dict(dark=0.42, sat=0.35, a=-2.0, b=-16.0, haze=(0.03, 0.045, 0.09), fog=0.45, light=(0.82, 0.89, 1.00), fa=-1.0, fb=-3.0),
+}
 
 # ---------------------------------------------------------------- the shots
-# kind santa: Santa in the market (r: his face's radius in px, at: where it is). kind layer: a figure over
-# its icon's ground, by its face (r) or whole (h px tall). kind card: a picture floating over its own blur.
-# The camera: zin, the scale it punches in from, settling over `entry` frames (expo); rin, the turn it
-# settles from; drift, the scale it reaches by its end; pan, how far it travels; every beat a hit.
+# kind fig: a figure in a place; frame by its face (r), whole (h px tall) or a point (pt, sc; pt2 to crane).
+# kind card: a scene floating in the place, turning in depth. Camera: zin (the punch it settles from over
+# `entry` frames), rin (the turn it settles from), drift (its scale by the end), pan, truck (the camera
+# moving sideways round him: the place moves through its depth), orbit (his own turn in depth, px).
+# light: the shot's light (light_params). env, env_at, env_zoom, tint: its place.
+I = dict(kind="fig", sub="nast", env="winter", tint="snow", ftint="none")
 SPEC = {
-    "S1": dict(kind="santa", r=92, at=(0.56, 0.44), zin=1.35, entry=34, drift=1.06, pan=(-0.02, 0)),
-    "S2": dict(kind="santa", r=140, at=(0.58, 0.40), zin=1.3, rin=-4, drift=1.08, pan=(0.015, 0)),
-    "S3": dict(kind="santa", r=215, at=(0.52, 0.42), zin=0.8, rin=3, drift=1.07, pan=(0, -0.01)),
-    "S4": dict(kind="santa", r=170, at=(0.42, 0.40), zin=1.3, rin=-6, roll=-3, drift=1.08, pan=(0.02, 0)),
-    "S5": dict(kind="santa", r=250, at=(0.5, 0.43), zin=1.25, rin=4, drift=1.75, drift_in=True, pan=(0, 0)),
-    "A": dict(kind="layer", sub="sinai13", frame="face", r=200, at=(0.5, 0.42), zin=1.9, entry=18, rin=-8,
-              drift=1.08, pan=(0, 0)),
-    "B": dict(kind="layer", sub="novg", frame="face", r=190, at=(0.5, 0.38), zin=1.35, rin=5, drift=1.08, pan=(0.02, 0)),
-    "C": dict(kind="layer", sub="sinai11", frame="face", r=120, at=(0.5, 0.40), zin=0.8, rin=-4, drift=1.06, pan=(0, 0)),
-    "D": dict(kind="layer", sub="oslo", frame="full", h=1000, at=(0.5, 0.53), zin=1.3, rin=4, drift=1.08, pan=(0, 0.01)),
-    "E": dict(kind="layer", sub="owczary", frame="full", h=1000, at=(0.5, 0.52), zin=1.3, rin=-6, drift=1.06, pan=(0, 0)),
-    "F": dict(kind="layer", sub="khol", frame="full", h=960, at=(0.5, 0.52), zin=1.25, rin=5, drift=1.03, pan=(0, 0)),
-    "G": dict(kind="layer", sub="zaraysk", frame="full", h=940, at=(0.5, 0.53), zin=0.8, rin=-5, drift=1.12, pan=(-0.03, 0)),
-    "H": dict(kind="card", pic="executioner.jpg", crop=(0, 0, 1920, 1846), rot=-2.0, w=0.92, at=(0.5, 0.5), zin=1.3,
-              rin=4, drift=1.12, pan=(0.02, -0.02)),
-    "I": dict(kind="card", pic="storm_16c.jpg", crop=(130, 150, 1150, 1250), rot=1.5, w=0.9, at=(0.5, 0.5), zin=1.3,
-              rin=-5, drift=1.08, pan=(0, 0)),
-    "J": dict(kind="layer", sub="owczary", frame="face", r=150, at=(0.5, 0.36), zin=1.3, rin=5, drift=1.07, pan=(0.01, 0)),
-    "K": dict(kind="layer", sub="novg", frame="face", r=140, at=(0.5, 0.17), zin=1.25, rin=-4, drift=1.1, pan=(-0.02, -0.02)),
-    "K2": dict(kind="layer", sub="sinai13", frame="face", r=260, at=(0.5, 0.47), zin=0.8, rin=4, drift=1.08, pan=(0, 0)),
-    "L": dict(kind="card", pic="storm_16c.jpg", crop=(380, 300, 980, 900), rot=-1.5, w=1.02, at=(0.5, 0.5), zin=1.3,
-              rin=5, drift=1.1, pan=(-0.03, 0)),
-    "M": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(1050, 1350, 2050, 2600), rot=2.0, w=1.0, at=(0.5, 0.5),
-              zin=1.3, rin=-5, drift=1.08, pan=(0, 0.02)),
-    "N": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(150, 300, 2700, 2950), rot=-1.0, w=1.0, at=(0.5, 0.5),
-              zin=0.85, drift=1.5, pan=(0.03, 0.02)),
-    "O": dict(kind="layer", sub="khol", frame="full", h=1020, at=(0.5, 0.54), zin=1.3, rin=5, drift=1.08, pan=(0, 0)),
-    "P": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(600, 2200, 1300, 2900), rot=1.0, w=1.0, at=(0.5, 0.5),
-              zin=1.2, drift=1.1, pan=(0.05, 0)),
-    "Q": dict(kind="layer", sub="owczary", frame="face", r=160, at=(0.5, 0.36), zin=0.8, rin=-5, drift=1.07, pan=(0, 0)),
-    "R": dict(kind="collage", sub="oslo", frame="full", h=980, at=(0.5, 0.53), zin=1.3, rin=4, drift=1.08, pan=(0, 0),
-              cards=["nativity", "sword", "storm"]),
-    "R2": dict(kind="layer", sub="oslo", frame="face", r=150, at=(0.5, 0.38), zin=1.3, rin=-5, drift=1.07, pan=(0, 0)),
-    "S": dict(kind="layer", sub="zaraysk", frame="full", h=980, at=(0.5, 0.53), zin=0.82, rin=4, drift=1.1, pan=(0.01, 0)),
-    "T": dict(kind="layer", sub="rusmuseum", frame="full", h=1000, at=(0.5, 0.52), zin=1.3, rin=-5, drift=1.06, pan=(0, 0)),
-    "U": dict(kind="card", pic="executioner.jpg", crop=(1150, 0, 1920, 1100), rot=-2.0, w=1.0, at=(0.5, 0.5), zin=1.3,
-              rin=5, drift=1.1, pan=(-0.03, 0.02)),
-    "V": dict(kind="layer", sub="novg", frame="face", r=280, at=(0.5, 0.52), zin=0.82, rin=-4, drift=1.08, pan=(-0.02, 0)),
-    "W": dict(kind="layer", sub="novg", frame="face", r=170, at=(0.5, 0.36), zin=1.3, rin=5, drift=1.06, pan=(0, 0)),
-    "X": dict(kind="collage", sub="oslo", frame="face", r=135, at=(0.5, 0.36), zin=1.3, rin=-5, drift=1.07, pan=(0, 0.02),
-              cards=["bishop", "tree", "relics"]),
-    "Y": dict(kind="card", pic="oslo_zaraysk.jpg", crop=(600, 857, 1157, 1428), rot=1.5, w=0.82, at=(0.5, 0.5), zin=1.3,
-              rin=4, drift=1.08, pan=(0, 0)),
-    "Z": dict(kind="layer", sub="oslo", frame="full", h=1000, at=(0.5, 0.53), zin=0.82, rin=-4, drift=1.08, pan=(0, 0)),
-    "Z2": dict(kind="layer", sub="oslo", frame="face", r=150, at=(0.5, 0.37), zin=1.3, rin=5, drift=1.07, pan=(0, 0)),
-    "AA": dict(kind="layer", sub="oslo", frame="face", r=85, at=(0.66, 0.28), zin=1.3, rin=-5, drift=1.08, pan=(0.02, 0)),
-    "AB": dict(kind="layer", sub="sinai13", frame="face", r=230, at=(0.45, 0.44), zin=1.35, rin=6, drift=1.07, pan=(0, 0)),
-    "AC": dict(kind="two", at=(0.33, 0.44), zin=1.3, rin=-4, drift=1.06, pan=(-0.02, 0)),
-    "END": dict(kind="end"),
+    "I1": dict(I, frame="face", r=74, at=(0.55, 0.36), env_at=(0.5, 0.56), env_zoom=1.5, light="reveal", rev=(16, 22),
+               zin=1.1, entry=46, drift=1.16, pan=(-0.025, 0.0), truck=-0.07, orbit=10),
+    "I2": dict(I, frame="face", r=138, at=(0.6, 0.40), env_at=(0.38, 0.52), env_zoom=1.5, light="moon",
+               zin=1.25, rin=-4, drift=1.08, truck=0.09, orbit=-16),
+    "I3": dict(I, frame="point", pt=(520, 500), sc=1.2, at=(0.5, 0.5), env_at=(0.62, 0.5), env_zoom=1.6, light="sweep",
+               zin=0.88, rin=3, drift=1.1, pan=(0.02, 0), truck=-0.08, orbit=12),
+    "I4": dict(I, frame="face", r=205, at=(0.5, 0.42), env_at=(0.5, 0.45), env_zoom=1.55, light="side",
+               zin=1.3, rin=-6, roll=-4, drift=1.08, truck=0.07, orbit=-12),
+    "I5": dict(I, frame="point", pt=(600, 980), pt2=(720, 420), sc=1.2, at=(0.5, 0.5), env_at=(0.5, 0.62), env_zoom=1.6,
+               light="moon", zin=1.15, drift=1.05, truck=-0.05, orbit=10),
+    "I6": dict(I, frame="face", r=232, at=(0.47, 0.43), env_at=(0.55, 0.5), env_zoom=1.55, light="pass",
+               zin=1.25, rin=4, drift=1.1, truck=0.08, orbit=-14),
+    "I7": dict(I, frame="face", r=250, at=(0.5, 0.43), env_at=(0.5, 0.5), env_zoom=1.55, light="pulse",
+               zin=1.2, rin=-3, drift=1.75, drift_in=True, truck=-0.04, orbit=8),
+    "A": dict(kind="fig", sub="sinai13", frame="face", r=200, at=(0.5, 0.42), env="fedorov", env_at=(0.5, 0.42), tint="cool",
+              light="reveal", rev=(446, 16), dark_in=(435, 470), zin=1.6, entry=22, rin=-6, drift=1.08, truck=0.06, orbit=-10),
+    "B": dict(kind="fig", sub="novg", frame="face", r=190, at=(0.5, 0.38), env="rostov", env_at=(0.42, 0.5), tint="warm",
+              light="side", zin=1.3, rin=5, drift=1.08, pan=(0.02, 0), truck=-0.07, orbit=10),
+    "C": dict(kind="fig", sub="sinai11", frame="face", r=150, at=(0.5, 0.40), env="yalutorovsk", env_at=(0.5, 0.55),
+              tint="violet", light="candle", zin=0.88, rin=-4, drift=1.06, truck=0.06),
+    "D": dict(kind="fig", sub="oslo", frame="full", h=1000, at=(0.5, 0.53), env="fedorov", env_at=(0.5, 0.5), tint="teal",
+              light="reveal", rev=(530, 14), zin=1.3, rin=4, drift=1.08, truck=-0.06, orbit=8),
+    "E": dict(kind="fig", sub="owczary", frame="full", h=1000, at=(0.5, 0.52), env="rostov", env_at=(0.55, 0.5),
+              tint="cool", light="sweep", zin=1.3, rin=-6, drift=1.06, truck=0.08),
+    "F": dict(kind="fig", sub="khol", frame="full", h=960, at=(0.5, 0.52), env="yalutorovsk", env_at=(0.5, 0.5),
+              tint="warm", light="back", zin=1.25, rin=5, drift=1.03),
+    "G": dict(kind="fig", sub="zaraysk", frame="full", h=940, at=(0.5, 0.53), env="fedorov", env_at=(0.45, 0.5),
+              tint="violet", light="candle", zin=0.88, rin=-5, drift=1.12, pan=(-0.03, 0), truck=0.07, orbit=-8),
+    "H": dict(kind="card", pic="executioner.jpg", crop=(0, 0, 1920, 1846), w=0.86, at=(0.5, 0.5), env="rostov",
+              env_at=(0.5, 0.5), tint="warm", light="sweep", turn=(-12, 8), zin=1.3, rin=4, drift=1.12, truck=-0.06),
+    "I": dict(kind="card", pic="storm_16c.jpg", crop=(130, 150, 1150, 1250), w=0.86, at=(0.5, 0.5), env="fedorov",
+              env_at=(0.5, 0.45), tint="cool", light="moon", turn=(10, -6), zin=1.3, rin=-5, drift=1.08, truck=0.06),
+    "J": dict(kind="fig", sub="owczary", frame="face", r=150, at=(0.5, 0.36), env="yalutorovsk", env_at=(0.5, 0.45),
+              tint="cool", light="side", zin=1.3, rin=5, drift=1.07, truck=-0.07, orbit=10),
+    "K": dict(kind="fig", sub="novg", frame="point", pt=(560, 1250), sc=1.22, at=(0.5, 0.5), env="fedorov", env_at=(0.5, 0.58), tint="warm",
+              light="candle", zin=1.25, rin=-4, drift=1.1, pan=(-0.02, -0.02), truck=0.07, orbit=-10),
+    "K2": dict(kind="fig", sub="sinai13", frame="face", r=260, at=(0.5, 0.47), env="rostov", env_at=(0.5, 0.45),
+               tint="violet", light="pass", zin=0.88, rin=4, drift=1.08, truck=-0.06, orbit=12),
+    "L": dict(kind="card", pic="storm_16c.jpg", crop=(380, 300, 980, 900), w=0.92, at=(0.5, 0.5), env="fedorov",
+              env_at=(0.55, 0.5), tint="teal", light="sweep", turn=(-10, 10), zin=1.3, rin=5, drift=1.1, truck=0.07),
+    "M": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(1050, 1350, 2050, 2600), w=0.86, at=(0.5, 0.5),
+              env="yalutorovsk", env_at=(0.5, 0.5), tint="cool", light="moon", turn=(12, -4), zin=1.3, rin=-5,
+              drift=1.08, truck=-0.06),
+    "N": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(150, 300, 2700, 2950), w=0.9, at=(0.5, 0.5), env="rostov",
+              env_at=(0.5, 0.5), tint="cool", light="sweep", turn=(-14, 14), zin=0.88, drift=1.4, truck=0.08),
+    "O": dict(kind="fig", sub="khol", frame="full", h=1020, at=(0.5, 0.54), env="fedorov", env_at=(0.5, 0.5), tint="warm",
+              light="back", zin=1.3, rin=5, drift=1.08, truck=-0.06),
+    "P": dict(kind="card", pic="kholmogorets_ship.jpg", crop=(600, 2200, 1300, 2900), w=0.9, at=(0.5, 0.5), env="rostov",
+              env_at=(0.5, 0.5), tint="teal", light="moon", turn=(8, -8), zin=1.2, drift=1.1, truck=0.06),
+    "Q": dict(kind="fig", sub="owczary", frame="face", r=160, at=(0.5, 0.36), env="yalutorovsk", env_at=(0.5, 0.5),
+              tint="violet", light="pulse", zin=0.88, rin=-5, drift=1.07, truck=0.07, orbit=-10),
+    "R": dict(kind="fig", sub="oslo", frame="full", h=980, at=(0.5, 0.53), env="fedorov", env_at=(0.5, 0.5), tint="cool",
+              light="side", cards=["nativity", "sword", "storm"], zin=1.3, rin=4, drift=1.08, truck=-0.07),
+    "R2": dict(kind="fig", sub="oslo", frame="face", r=150, at=(0.5, 0.38), env="rostov", env_at=(0.45, 0.5), tint="warm",
+               light="candle", zin=1.3, rin=-5, drift=1.07, truck=0.07, orbit=10),
+    "S": dict(kind="fig", sub="zaraysk", frame="full", h=980, at=(0.5, 0.53), env="yalutorovsk", env_at=(0.5, 0.5),
+              tint="teal", light="sweep", zin=0.88, rin=4, drift=1.1, pan=(0.01, 0), truck=-0.06),
+    "T": dict(kind="fig", sub="khol", frame="full", h=1000, at=(0.5, 0.52), env="fedorov", env_at=(0.5, 0.5),
+              tint="violet", light="back", zin=1.3, rin=-5, drift=1.06, truck=0.07),
+    "U": dict(kind="card", pic="executioner.jpg", crop=(1150, 0, 1920, 1100), w=0.9, at=(0.5, 0.5), env="rostov",
+              env_at=(0.5, 0.5), tint="warm", light="side", turn=(12, -10), zin=1.3, rin=5, drift=1.1, truck=-0.07),
+    "V": dict(kind="fig", sub="novg", frame="face", r=280, at=(0.5, 0.52), env="fedorov", env_at=(0.5, 0.45), tint="cool",
+              light="side", zin=0.88, rin=-4, drift=1.08, pan=(-0.02, 0), truck=0.06, orbit=-12),
+    "W": dict(kind="fig", sub="novg", frame="face", r=180, at=(0.5, 0.36), env="yalutorovsk", env_at=(0.5, 0.5),
+              tint="warm", light="candle", zin=1.3, rin=5, drift=1.06, truck=-0.07, orbit=10),
+    "X": dict(kind="fig", sub="oslo", frame="face", r=135, at=(0.5, 0.36), env="rostov", env_at=(0.5, 0.5), tint="violet",
+              light="pulse", cards=["bishop", "tree", "relics"], zin=1.3, rin=-5, drift=1.07, pan=(0, 0.02), truck=0.06),
+    "Y": dict(kind="card", pic="oslo_zaraysk.jpg", crop=(600, 857, 1157, 1428), w=0.8, at=(0.5, 0.5), env="fedorov",
+              env_at=(0.5, 0.45), tint="teal", light="sweep", turn=(-10, 8), zin=1.3, rin=4, drift=1.08, truck=-0.06),
+    "Z": dict(kind="fig", sub="oslo", frame="full", h=1000, at=(0.5, 0.53), env="yalutorovsk", env_at=(0.5, 0.5),
+              tint="cool", light="reveal", rev=(1171, 16), zin=0.88, rin=-4, drift=1.08, truck=0.07),
+    "Z2": dict(kind="fig", sub="oslo", frame="face", r=150, at=(0.5, 0.37), env="fedorov", env_at=(0.5, 0.5), tint="warm",
+               light="sweep", zin=1.3, rin=5, drift=1.07, truck=-0.07, orbit=10),
+    "AA": dict(kind="fig", sub="oslo", frame="face", r=85, at=(0.66, 0.28), env="rostov", env_at=(0.5, 0.5),
+               tint="violet", light="side", zin=1.3, rin=-5, drift=1.08, pan=(0.02, 0), truck=0.06),
+    "AB": dict(kind="fig", sub="sinai13", frame="face", r=230, at=(0.45, 0.44), env="fedorov", env_at=(0.5, 0.45),
+               tint="cool", light="back", zin=1.35, rin=6, drift=1.07, truck=-0.06, orbit=-12),
+    "AC": dict(kind="two", sub="sinai13", frame="face", r=165, at=(0.33, 0.44), env="winter", env_at=(0.6, 0.5),
+               env_zoom=1.6, tint="night", light="side", zin=1.3, rin=-4, drift=1.06, pan=(-0.02, 0), truck=0.06),
+    "END": dict(kind="end", light="reveal", rev=(1288, 14)),
     "OUT": dict(kind="out"),
 }
-WARM = {"Z", "Z2", "AA", "AB", "AC"}
 
 # ---------------------------------------------------------------- the words
 CAPTIONS = [  # first frame, words (the reference's own stages, "Santa" for its name; None clears)
@@ -191,6 +241,10 @@ def smooth(x):
     return x * x * (3 - 2 * x)
 
 
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
 def load(name):
     im = cv2.imread(os.path.join(SRC, name), cv2.IMREAD_COLOR)
     return cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
@@ -205,17 +259,7 @@ def shot_at(f):
 
 
 def neighbours(c):
-    """The shots either side of the cut at frame c."""
-    nxt = shot_at(c)
-    prev = shot_at(c - 1)
-    return prev, nxt
-
-
-def tint_of(shot):
-    """The shot's colour, from the reference shot it stands in for: its mean a* and b*."""
-    key = shot if shot in GRADE else ("intro_santa" if shot.startswith("S") and len(shot) == 2 else "A")
-    g = GRADE.get(key) or GRADE["A"]
-    return float(g["a"][0]), float(g["b"][0])
+    return shot_at(c - 1), shot_at(c)
 
 
 def warp(img, M, flags=cv2.INTER_LINEAR, border=cv2.BORDER_CONSTANT):
@@ -233,95 +277,17 @@ def about(img, scale=1.0, rot=0.0, dx=0.0, dy=0.0, centre=(0.5, 0.5), border=cv2
     return warp(img, affine(scale, cx + dx, cy + dy, rot, cx, cy), border=border)
 
 
-# ---------------------------------------------------------------- the camera: punches, drift, beat hits
-
-def hit(t, a, beats, amp, decay):
-    return sum(amp * math.exp(-(t - b) / decay) for b in beats if a + 2 < b <= t)
+_GRID = {}
 
 
-def shake(t, a):
-    """A shake on every beat: in at once, gone over a quarter of a second."""
-    sx = sy = sr = 0.0
-    for i, b in enumerate(BEATS):
-        if a + 2 < b <= t:
-            k = t - b
-            env = math.exp(-k / 4.5)
-            sx += 0.011 * env * math.sin(2 * math.pi * k / 6 + i * 1.7)
-            sy += 0.008 * env * math.sin(2 * math.pi * k / 5 + i * 2.3)
-            sr += 0.9 * env * math.sin(2 * math.pi * k / 7 + i * 0.9)
-    return sx, sy, sr
+def grid(scale=1):
+    if scale not in _GRID:
+        yy, xx = np.mgrid[0:H // scale, 0:W // scale].astype(np.float32)
+        _GRID[scale] = (xx * scale, yy * scale)
+    return _GRID[scale]
 
 
-def camera(shot, t):
-    """Scale, pan (frame widths) and roll of the shot's subject at time t (frames, fractional)."""
-    a, b = SPAN[shot]
-    sp = SPEC[shot]
-    u = clamp01((t - a) / max(1, b - a))
-    e = ease_out_expo((t - a) / sp.get("entry", 9))
-    zin = sp.get("zin", 1.3)
-    du = ease_in(u) if sp.get("drift_in") else smooth(u)
-    z = (zin + (1 - zin) * e) * (1 + (sp.get("drift", 1.08) - 1) * du)
-    z *= 1 + hit(t, a, BEATS, 0.055, 4.0) + hit(t, a, HALF, 0.02, 3.0)
-    roll = sp.get("rin", 0.0) * (1 - e) + sp.get("roll", 0.0)
-    px, py = sp.get("pan", (0, 0))
-    sx, sy, sr = shake(t, a)
-    return z, px * smooth(u) + sx, py * smooth(u) + sy, roll + sr
-
-
-def cam_matrix(shot, t, depth=1.0):
-    """The camera for a layer at this depth (1 the figure, under 1 the ground, over 1 the air)."""
-    z, px, py, r = camera(shot, t)
-    z = 1 + (z - 1) * depth
-    ax, ay = SPEC.get(shot, {}).get("at", (0.5, 0.5))
-    return affine(z, ax * W + px * depth * W, ay * H + py * depth * H, r * depth, ax * W, ay * H)
-
-
-# ---------------------------------------------------------------- the grade: the figure lit, its ground dark
-
-def grade_subject(rgb, alpha, shot, face=None):
-    """The figure made clear: its face lifted to a readable level (or its middle tones), local contrast,
-    the gold of halos and grounds tempered (no gold), its colour cooled or warmed with the shot."""
-    lab = cv2.cvtColor(np.clip(rgb, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
-    L = lab[..., 0]
-    m = alpha > 0.5
-    target = 52.0
-    if face is not None:
-        fx, fy, fr = face
-        yy, xx = np.mgrid[0:L.shape[0], 0:L.shape[1]]
-        fm = (np.hypot(xx - fx, yy - fy) < 0.7 * fr) & m
-        if fm.sum() > 50:
-            m, target = fm, 47.0
-    med = float(np.median(L[m])) if m.any() else 50.0
-    g = math.log(target / 100) / math.log(max(5.0, min(95.0, med)) / 100)
-    g = max(0.55, min(1.6, g))
-    L = 100 * np.clip(L / 100, 0, 1) ** g
-    u8 = np.clip(L * 2.55, 0, 255).astype(np.uint8)
-    cl = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8)).apply(u8).astype(np.float32) / 2.55
-    L = 0.5 * L + 0.5 * cl
-    a, bb = lab[..., 1], lab[..., 2]
-    C = np.hypot(a, bb)
-    hue = np.degrees(np.arctan2(bb, a))
-    gold = LK.smoothstep(18, 35, C) * (1 - LK.smoothstep(18, 38, np.abs(hue - 80)))
-    k = 0.88 * (1 - 0.5 * gold)
-    ta, tb = tint_of(shot)
-    a = a * k + 0.35 * ta
-    bb = bb * k + 0.35 * tb - 3.0 * (1 - LK.smoothstep(20, 60, L))
-    out = cv2.cvtColor(np.dstack([L, a, bb]).astype(np.float32), cv2.COLOR_LAB2RGB)
-    bl = cv2.GaussianBlur(out, (0, 0), 1.2)
-    return np.clip(out + 0.4 * (out - bl), 0, 1)
-
-
-def grade_ground(rgb, shot, dark=0.42, sat=0.16):
-    """The ground: dark, cool or warm with the shot, little colour of its own."""
-    lab = cv2.cvtColor(np.clip(rgb, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
-    ta, tb = tint_of(shot)
-    lab[..., 0] = 100 * (np.clip(lab[..., 0] / 100, 0, 1) ** 1.25) * dark
-    lab[..., 1] = lab[..., 1] * sat + 1.6 * ta
-    lab[..., 2] = lab[..., 2] * sat + 1.6 * tb - 4
-    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
-
-
-def cache(name, build):
+def disk_cache(name, build):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name + ".npz")
     if os.path.exists(path):
@@ -333,9 +299,162 @@ def cache(name, build):
     return d
 
 
+# ---------------------------------------------------------------- the camera: punches, drift, beat hits
+
+def hit(t, a, beats, amp, decay):
+    return sum(amp * math.exp(-(t - b) / decay) for b in beats if a + 2 < b <= t)
+
+
+def beat_env(t, a=-99):
+    """1 on each beat, gone over a sixth of a second."""
+    return min(1.0, sum(math.exp(-(t - b) / 4.0) for b in BEATS if a + 2 < b <= t))
+
+
+def shake(t, a):
+    sx = sy = sr = 0.0
+    for i, b in enumerate(BEATS):
+        if a + 2 < b <= t:
+            k = t - b
+            env = math.exp(-k / 4.5)
+            sx += 0.010 * env * math.sin(2 * math.pi * k / 6 + i * 1.7)
+            sy += 0.007 * env * math.sin(2 * math.pi * k / 5 + i * 2.3)
+            sr += 0.8 * env * math.sin(2 * math.pi * k / 7 + i * 0.9)
+    return sx, sy, sr
+
+
+def camera(shot, t):
+    """zoom, pan x, pan y (frame widths), roll (degrees), truck (frame widths), orbit (px) at time t."""
+    a, b = SPAN[shot]
+    sp = SPEC[shot]
+    u = clamp01((t - a) / max(1, b - a))
+    e = ease_out_expo((t - a) / sp.get("entry", 9))
+    zin = sp.get("zin", 1.3)
+    du = ease_in(u) if sp.get("drift_in") else smooth(u)
+    z = (zin + (1 - zin) * e) * (1 + (sp.get("drift", 1.08) - 1) * du)
+    z *= 1 + hit(t, a, BEATS, 0.05, 4.0) + hit(t, a, HALF, 0.018, 3.0)
+    roll = sp.get("rin", 0.0) * (1 - e) + sp.get("roll", 0.0)
+    px, py = sp.get("pan", (0, 0))
+    sx, sy, sr = shake(t, a)
+    tr = sp.get("truck", 0.0) * (smooth(u) - 0.5)
+    orb = sp.get("orbit", 0.0) * (smooth(u) - 0.5) * 2
+    return z, px * smooth(u) + sx, py * smooth(u) + sy, roll + sr, tr, orb
+
+
+def cam_matrix(shot, t, depth=1.0):
+    z, px, py, r, tr, orb = camera(shot, t)
+    z = 1 + (z - 1) * depth
+    ax, ay = SPEC.get(shot, {}).get("at", (0.5, 0.5))
+    return affine(z, ax * W + px * depth * W, ay * H + py * depth * H, r * depth, ax * W, ay * H)
+
+
+# ---------------------------------------------------------------- the places, moved through in depth
+
+def grade_env(img, tint):
+    T = TINTS[tint]
+    lab = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    C = np.hypot(a, b)
+    hue = np.degrees(np.arctan2(b, a))
+    gold = LK.smoothstep(10, 30, C) * (1 - LK.smoothstep(25, 45, np.abs(hue - 80)))
+    k = T["sat"] * (1 - 0.7 * gold)
+    lab[..., 0] = 100 * np.clip(L / 100, 0, 1) ** 1.12 * T["dark"]
+    lab[..., 1] = a * k + T["a"]
+    lab[..., 2] = b * k + T["b"]
+    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+
+
+@lru_cache(maxsize=3)
+def env_data(env, tint):
+    def build():
+        img = load(ENVS[env])
+        h, w = img.shape[:2]
+        k = min(1.0, 2000 / max(h, w))
+        if k < 1:
+            img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        stem = os.path.splitext(ENVS[env])[0]
+        d = cv2.imread(os.path.join(ROOT, f"depth_{stem}.png"), cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+        d = cv2.resize(d, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_AREA)
+        g = grade_env(img, tint)
+        sharp = cv2.GaussianBlur(g, (0, 0), 0.8)
+        blur = cv2.GaussianBlur(g, (0, 0), 8)
+        return {"sharp": (sharp * 255).astype(np.uint8), "blur": (blur * 255).astype(np.uint8), "depth": d}
+    d = disk_cache(f"env_{env}_{tint}", build)
+    return d["sharp"], d["blur"], d["depth"].astype(np.float32)
+
+
+def render_env(shot, t):
+    """The shot's place at time t: every pixel moved by the camera as its depth says (near parts more than
+    far), the far haze deeper, the focus soft except at the far plane."""
+    sp = SPEC[shot]
+    sharp, blur, depth = env_data(sp["env"], sp["tint"])
+    h, w = depth.shape
+    z, px, py, roll, tr, orb = camera(shot, t)
+    ex, ey = sp.get("env_at", (0.5, 0.5))
+    c = max(W / w, H / h) * sp.get("env_zoom", 1.45)
+    bx, by = W / 2 - c * ex * w, H / 2 - c * ey * h
+    X, Y = grid(1)
+    cx, cy = W / 2, H / 2
+    d = np.full((H, W), 0.5, np.float32)
+    ar = math.radians(roll)
+    for it in range(3):
+        s = 1 + (z - 1) * (0.25 + 0.75 * d)
+        aa = ar * (0.5 + 0.5 * d)
+        tx = (px * (0.25 + 0.75 * d) + tr * (d - 0.9)) * W
+        ty = (py * (0.25 + 0.75 * d)) * H
+        dx, dy = X - cx - tx, Y - cy - ty
+        ca, sa = np.cos(aa), np.sin(aa)
+        u = ((cx + (ca * dx + sa * dy) / s - bx) / c).astype(np.float32)
+        v = ((cy + (-sa * dx + ca * dy) / s - by) / c).astype(np.float32)
+        if it < 2:
+            d = cv2.remap(depth, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    S_ = cv2.remap(sharp, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
+    B_ = cv2.remap(blur, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
+    wd = np.clip(sp.get("dof", 0.45) + 0.9 * np.abs(d - sp.get("focus", 0.15)), 0, 1)[..., None]
+    img = S_ * (1 - wd) + B_ * wd
+    T = TINTS[sp["tint"]]
+    fog = (T["fog"] * (1 - d))[..., None]
+    return img * (1 - fog) + np.array(T["haze"], np.float32) * fog
+
+
+# ---------------------------------------------------------------- the figures: cut, graded, shaped in depth
+
+def grade_subject(rgb, alpha, tint, face=None):
+    """The figure made clear: its face lifted to a readable level, local contrast, the gold of halos and
+    grounds tempered (no gold), its colour leaning a little to its place's."""
+    u8 = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
+    u8 = cv2.fastNlMeansDenoisingColored(u8, None, 5, 5, 7, 21)   # the paint's grain and the scan's noise, calmed
+    lab = cv2.cvtColor(u8.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    L = lab[..., 0]
+    m = alpha > 0.5
+    target = 52.0
+    if face is not None:
+        fx, fy, fr = face
+        yy, xx = np.mgrid[0:L.shape[0], 0:L.shape[1]]
+        fm = (np.hypot(xx - fx, yy - fy) < 0.7 * fr) & m
+        if fm.sum() > 50:
+            m, target = fm, 49.0
+    med = float(np.median(L[m])) if m.any() else 50.0
+    g = math.log(target / 100) / math.log(max(5.0, min(95.0, med)) / 100)
+    g = max(0.55, min(1.6, g))
+    L = 100 * np.clip(L / 100, 0, 1) ** g
+    u8 = np.clip(L * 2.55, 0, 255).astype(np.uint8)
+    cl = cv2.createCLAHE(clipLimit=1.3, tileGridSize=(8, 8)).apply(u8).astype(np.float32) / 2.55
+    L = 0.65 * L + 0.35 * cl
+    a, bb = lab[..., 1], lab[..., 2]
+    C = np.hypot(a, bb)
+    hue = np.degrees(np.arctan2(bb, a))
+    gold = LK.smoothstep(18, 35, C) * (1 - LK.smoothstep(18, 38, np.abs(hue - 80)))
+    k = 0.88 * (1 - 0.5 * gold)
+    T = TINTS.get(tint, {"fa": 0, "fb": 0})
+    a = a * k + T["fa"]
+    bb = bb * k + T["fb"] - 2.5 * (1 - LK.smoothstep(20, 60, L))
+    out = cv2.cvtColor(np.dstack([L, a, bb]).astype(np.float32), cv2.COLOR_LAB2RGB)
+    bl = cv2.GaussianBlur(out, (0, 0), 1.2)
+    return np.clip(out + 0.15 * (out - bl), 0, 1)
+
+
 def feather_edges(alpha, frac=0.12):
-    """Where a figure runs off its picture (a bust cut at the panel's foot), fade it out towards that edge,
-    so the cut is never a hard line in the frame."""
+    """Where a figure runs off its picture, fade it toward that edge: never a hard line in the frame."""
     h, w = alpha.shape
     out = alpha.copy()
     ys, xs = np.where(alpha > 0.5)
@@ -354,9 +473,10 @@ def feather_edges(alpha, frac=0.12):
     return out
 
 
-def subject(name, shot):
-    """The figure cut from its icon (cropped to it, faded where its picture cuts it), graded for this shot,
-    and its ground: the icon with the figure painted out, blurred and darkened."""
+@lru_cache(maxsize=4)
+def fig_data(name, tint):
+    """The figure cut from its picture, graded, with its shape in depth: a height made of its outline (a soft
+    pillow) and the depth model's own reading of it; its normals for the light."""
     def build():
         pic, afile, (ox, oy), face, fr, halo = SUBJECTS[name]
         img = load(pic)
@@ -371,244 +491,255 @@ def subject(name, shot):
             lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)
             paper = (lab[..., 0] > 86) & (np.hypot(lab[..., 1], lab[..., 2]) < 9)
             patch = np.zeros_like(paper)
-            patch[240:360, 590:670] = True          # a scrap of the paper left by his hair
+            patch[240:360, 590:670] = True
             alpha[paper & patch] = 0
         alpha = feather_edges(alpha)
         ys, xs = np.where(alpha > 0.05)
         m = int(0.04 * max(h, w))
         x0, y0 = max(0, xs.min() - m), max(0, ys.min() - m)
         x1, y1 = min(w, xs.max() + m), min(h, ys.max() + m)
-        if name == "nast":
+        a = alpha[y0:y1, x0:x1]
+        if tint == "none":
             lab = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_RGB2LAB)
             lab[..., 0] = np.clip(lab[..., 0] * 0.95, 0, 100)
             lab[..., 2] = lab[..., 2] - 3
             rgb = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
-            return {"rgb": rgb, "a": alpha[y0:y1, x0:x1], "off": np.array([x0, y0]), "ground": rgb[:8, :8],
-                    "size": np.array([w, h])}
-        rgb = grade_subject(img[y0:y1, x0:x1], alpha[y0:y1, x0:x1], shot, (face[0] - x0, face[1] - y0, fr))
-        k = min(1.0, 900 / max(h, w))
-        sm = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-        hole = (cv2.resize(alpha, (sm.shape[1], sm.shape[0])) > 0.05).astype(np.uint8) * 255
-        hole = cv2.dilate(hole, np.ones((9, 9), np.uint8))
-        filled = cv2.inpaint((sm * 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
-        ground = grade_ground(cv2.GaussianBlur(filled, (0, 0), 9 * k * max(h, w) / 1000 + 4), shot)
-        return {"rgb": rgb, "a": alpha[y0:y1, x0:x1], "off": np.array([x0, y0]), "ground": ground,
-                "size": np.array([w, h])}
-    return cache(f"sub_{name}_{shot if name != 'nast' else 'all'}", build)
+        else:
+            rgb = grade_subject(img[y0:y1, x0:x1], a, tint, (face[0] - x0, face[1] - y0, fr))
+        dist = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+        md = float(dist.max()) + 1e-6
+        pillow = np.sqrt(dist / md)
+        dm = cv2.imread(os.path.join(ROOT, "depth_" + os.path.splitext(pic)[0] + ".png"), cv2.IMREAD_UNCHANGED)
+        dm = cv2.resize(dm.astype(np.float32) / 65535, (w, h))[y0:y1, x0:x1]
+        inside = dm[a > 0.5]
+        lo, hi = (np.percentile(inside, 5), np.percentile(inside, 95)) if inside.size else (0, 1)
+        dmn = np.clip((dm - lo) / max(hi - lo, 1e-3), 0, 1) * (a > 0.5)
+        hgt = cv2.GaussianBlur((0.65 * pillow + 0.35 * dmn).astype(np.float32), (0, 0), max(2.0, md * 0.03))
+        gx = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, ksize=3) / 8
+        gy = cv2.Sobel(hgt, cv2.CV_32F, 0, 1, ksize=3) / 8
+        k = md * 0.9
+        nx, ny = -gx * k, -gy * k
+        nn = np.sqrt(nx * nx + ny * ny + 1)
+        ys2, xs2 = np.where(a > 0.5)
+        return {"rgb": rgb, "a": a, "off": np.array([x0, y0]), "n": np.dstack([nx / nn, ny / nn]).astype(np.float32),
+                "hgt": hgt, "bbox": np.array([xs2.min() + x0, ys2.min() + y0, xs2.max() + x0, ys2.max() + y0])}
+    return disk_cache(f"fig_{name}_{tint}", build)
 
 
-def place(name, shot):
-    """Source pixels of the figure to frame pixels, before the camera: by its face or by its whole height."""
+def place(name, shot, t):
+    """Source pixels of the figure to frame pixels, before the camera: by its face, a point, or its height."""
     sp = SPEC[shot]
     pic, afile, off, (fx, fy), fr, halo = SUBJECTS[name]
     ax, ay = sp["at"]
-    if sp.get("frame", "face") == "face":
+    kind = sp.get("frame", "face")
+    if kind == "face":
         return affine(sp["r"] / fr, ax * W, ay * H, 0, fx, fy)
-    d = subject(name, shot)
-    a = d["a"]
-    ys, xs = np.where(a > 0.5)
-    ox, oy = d["off"]
-    cy = oy + (ys.min() + ys.max()) / 2
-    cx = ox + (xs.min() + xs.max()) / 2
-    return affine(sp["h"] / (ys.max() - ys.min()), ax * W, ay * H, 0, cx, cy)
+    if kind == "point":
+        a, b = SPAN[shot]
+        u = smooth((t - a) / max(1, b - a))
+        p = np.array(sp["pt"], float)
+        if "pt2" in sp:
+            p = p + (np.array(sp["pt2"], float) - p) * u
+        return affine(sp["sc"], ax * W, ay * H, 0, p[0], p[1])
+    d = fig_data(name, sp.get("ftint", sp.get("tint", "cool")))
+    x0, y0, x1, y1 = d["bbox"]
+    return affine(sp["h"] / (y1 - y0), ax * W, ay * H, 0, (x0 + x1) / 2, (y0 + y1) / 2)
 
 
-_HALF = {}
+# ---------------------------------------------------------------- the light of each shot
+
+def flicker(t, seed=0.0):
+    return 0.55 * math.sin(t * 0.9 + seed) + 0.3 * math.sin(t * 2.3 + 1.7 + seed) + 0.15 * math.sin(t * 5.1 + seed)
 
 
-def composite(ground, fig, al):
-    """A soft shadow under the figure, a cool glow round it, then the figure (the soft parts at half size)."""
-    small = cv2.resize(al, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
-    sh = cv2.resize(cv2.GaussianBlur(np.roll(small, 7, axis=0), (0, 0), 9), (W, H))
-    glow = cv2.resize(cv2.GaussianBlur(small, (0, 0), 11), (W, H)) * (1 - al)
-    ground = ground * (1 - 0.45 * sh[..., None])
-    ground = LK.screen(ground, np.clip(glow * 0.6, 0, 1)[..., None] * np.array([0.80, 0.88, 1.0], np.float32))
-    return ground * (1 - al[..., None]) + fig * al[..., None]
-
-
-# ---------------------------------------------------------------- the shots, drawn at a time t
-
-def santa_ground():
-    img = load("kustodiev_1918.jpg")
-    img = cv2.GaussianBlur(img, (0, 0), 2.5)
-    lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)
-    lab[..., 0] = lab[..., 0] * 0.66
-    lab[..., 1] = lab[..., 1] * 0.55
-    lab[..., 2] = lab[..., 2] * 0.45 - 9
-    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
-
-
-SNOW_FAR = None   # set after Flakes is defined
-
-
-def santa_shot(shot, t):
-    """Nast's Santa before Kustodiev's Christmas tree market (1918), the market soft behind him, the far
-    snow between them."""
+def light_params(shot, t):
+    """The shot's light at time t: key light direction (theta: from where in the frame, 0 the right, 90 the
+    foot, 180 the left, -90 the top; phi: how far in front), its strength, the ambient, the rim light, the
+    cast shadow, the glow behind, how much he is a silhouette, and its smoke and embers."""
     sp = SPEC[shot]
-    bg = cache("santa_bg", lambda: {"bg": santa_ground()})["bg"]
-    gh, gw = bg.shape[:2]
-    cover = max(W / gw, H / gh) * 1.35
-    out = warp(bg, cam_matrix(shot, t, 0.3) @ affine(cover, W / 2, H / 2, 0, gw / 2, gh / 2),
-               border=cv2.BORDER_REPLICATE)
-    out = add_flakes(out, SNOW_FAR, int(t), 1.0, camera(shot, t)[1:3])
-    d = subject("nast", shot)
-    ox, oy = d["off"]
-    M = cam_matrix(shot, t, 1.0) @ place("nast", shot) @ affine(1, ox, oy)
-    fig = warp(d["rgb"], M, flags=cv2.INTER_CUBIC)
-    al = np.clip(warp(d["a"], M), 0, 1)
-    return composite(out, fig, al)
+    a, b = SPAN[shot]
+    u = clamp01((t - a) / max(1, b - a))
+    T = TINTS.get(sp.get("tint", "cool"), TINTS["cool"])
+    col = T["light"]
+    P = dict(theta=-60.0, phi=35.0, I=0.6, amb=0.52, rim=0.45, rim_theta=120.0, col=col, rim_col=(0.82, 0.9, 1.0),
+             cast=0.0, cast_dist=70.0, glow=0.22, sil=0.0, smoke=0.0, embers=0.0, rev=None, rim_all=False,
+             expo=1.0, c=0.7, g=0.25)
+    L = sp.get("light", "moon")
+    if L == "moon":
+        P.update(theta=-120.0, phi=42.0, I=0.62, amb=0.56, rim=0.4, rim_theta=-50.0, cast=0.35, cast_dist=50.0,
+                 glow=0.18, smoke=0.25, expo=1.02, c=0.6, g=0.22)
+    elif L == "sweep":
+        P.update(theta=200.0 - 220.0 * smooth(u), phi=28.0, I=0.85, amb=0.42, rim=0.5, cast=0.6, cast_dist=80.0,
+                 glow=0.24, smoke=0.15, expo=1.03, c=0.8, g=0.38)
+        P["rim_theta"] = P["theta"] + 180.0
+    elif L == "side":
+        P.update(theta=-12.0, phi=20.0, I=1.0, amb=0.30, rim=0.75, rim_theta=190.0, rim_col=(0.72, 0.86, 1.0),
+                 cast=0.7, cast_dist=95.0, glow=0.16, smoke=0.35, expo=0.98, c=0.9, g=0.5)
+    elif L == "candle":
+        fl = flicker(t, a * 0.37)
+        P.update(theta=128.0, phi=26.0, I=0.82 + 0.16 * fl, amb=0.36, col=(1.0, 0.66, 0.48), rim=0.32,
+                 rim_theta=-50.0, cast=0.55, cast_dist=65.0 + 6 * fl, glow=0.2 + 0.05 * fl, smoke=0.3, embers=1.0,
+                 expo=0.97 + 0.06 * fl, c=0.8, g=0.42)
+    elif L == "back":
+        P.update(theta=-90.0, phi=12.0, I=0.36, amb=0.36, rim=1.15, rim_all=True, rim_col=(0.88, 0.94, 1.0),
+                 cast=0.0, glow=0.32, smoke=0.25, expo=0.68, c=0.3, g=0.0)
+        for bt in BEATS:   # a strobe: on each beat a silhouette for three frames, coming back over three
+            if a + 2 < bt <= t < bt + 6:
+                P["sil"] = 1.0 if t < bt + 3 else 1.0 - (t - bt - 3) / 3
+    elif L == "pulse":
+        e = beat_env(t, a)
+        P.update(theta=-55.0, phi=34.0, I=0.55 + 0.45 * e, amb=0.42, rim=0.45 + 0.5 * e, rim_theta=125.0, cast=0.5,
+                 cast_dist=70.0, glow=0.2 + 0.18 * e, smoke=0.2, expo=0.9 + 0.22 * e, c=0.7, g=0.3)
+    elif L == "pass":
+        P.update(theta=-30.0, phi=30.0, I=0.85, amb=0.45, rim=0.5, rim_theta=150.0, cast=0.5, cast_dist=80.0,
+                 glow=0.2, smoke=0.2, passing=True, expo=1.02, c=0.7, g=0.3)
+    elif L == "reveal":
+        r0, rl = sp["rev"]
+        p = (t - r0) / rl
+        P.update(theta=190.0 - 160.0 * smooth(p), phi=26.0, I=0.9, amb=0.44, rim=0.85, rim_theta=-40.0,
+                 rim_col=(0.85, 0.92, 1.0), cast=0.6, cast_dist=85.0, glow=0.26, smoke=0.25, rev=p, expo=1.03, c=0.75,
+                 g=0.35)
+    P["I"] *= 1 + 0.15 * beat_env(t, a)
+    P["expo"] *= 1 + 0.08 * beat_env(t, a)
+    return P
 
 
-def layer_shot(shot, t):
+def light_fig(F, A, Nn, P, shot, t):
+    """The figure under the shot's light: diffuse key light on its shape, ambient, a rim of light on its edges;
+    as a silhouette, black but for the rim; in a reveal, a band of light crossing him from the left."""
+    nx, ny = Nn[..., 0], Nn[..., 1]
+    nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
+    th, ph = math.radians(P["theta"]), math.radians(P["phi"])
+    Lx, Ly, Lz = math.cos(ph) * math.cos(th), math.cos(ph) * math.sin(th), math.sin(ph)
+    diff = np.clip(nx * Lx + ny * Ly + nz * Lz, 0, 1)
+    # the flat front keeps the figure's own exposure; the edges toward the light brighten, those away darken;
+    # a broad falloff across him along the light's direction puts his far side in shade
+    shade = P["expo"] * (1 + P["c"] * (diff - Lz))
+    if P.get("g", 0) > 0:
+        ys, xs = np.nonzero(A[::6, ::6] > 0.5)
+        if len(xs):
+            X, Y = grid(1)
+            cx, cy = xs.mean() * 6, ys.mean() * 6
+            R = max(40.0, 0.5 * max(xs.max() - xs.min(), ys.max() - ys.min()) * 6)
+            proj = np.clip(((X - cx) * math.cos(th) + (Y - cy) * math.sin(th)) / R, -1, 1)
+            shade = shade * (1 + P["g"] * proj)
+    col = np.array(P["col"], np.float32)
+    col = 0.45 + 0.55 * col / max(1e-3, float(0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]))
+    lit = F * np.clip(shade, 0.12, 1.7)[..., None] * col
+    edge = (1 - nz) ** 2
+    if P.get("rim_all"):
+        dirt = 1.0
+    else:
+        rt = math.radians(P["rim_theta"])
+        dirt = np.clip(nx * math.cos(rt) + ny * math.sin(rt), 0, 1)
+    rim = np.clip(P["rim"] * edge * dirt * A, 0, 1)[..., None] * np.array(P["rim_col"], np.float32)
+    lit = LK.screen(np.clip(lit, 0, 1), np.clip(rim, 0, 1))
+    sil = P.get("sil", 0.0)
+    if P.get("rev") is not None:   # the shadow reveal: dark until the band of light crosses him, left to right
+        p = P["rev"]
+        ys, xs = np.nonzero(A[::6, ::6] > 0.5)
+        if len(xs):
+            x0, x1 = xs.min() * 6, xs.max() * 6
+            X, Y = grid(1)
+            proj = ((X - x0) / max(1, x1 - x0)) * 0.85 + (Y / H) * 0.15
+            edge_pos = -0.25 + 1.5 * smooth(p)
+            sil = np.clip(1 - np.clip((edge_pos - proj) / 0.18 + 0.5, 0, 1), 0, 1)
+    if isinstance(sil, np.ndarray) or sil > 0:
+        dark = LK.screen(F * 0.03, np.clip(rim * 1.4, 0, 1))
+        s = sil[..., None] if isinstance(sil, np.ndarray) else sil
+        lit = lit * (1 - s) + dark * s
+    if P.get("passing"):   # a shadow passing over him, as if something crossed the light
+        a, b = SPAN[shot]
+        X, Y = grid(1)
+        pos = -0.4 + 1.8 * smooth((t - a) / max(1, b - a))
+        band = np.exp(-(((X / W) * 0.8 + (Y / H) * 0.6) - pos) ** 2 / (2 * 0.12 ** 2))
+        lit = lit * (1 - 0.6 * band[..., None] * A[..., None])
+    return lit
+
+
+def render_figure(shot, t, name=None, tint=None):
+    """The figure in frame: warped by its place and the camera, turned a little in depth."""
     sp = SPEC[shot]
-    name = sp["sub"]
-    d = subject(name, shot)
-    g = d["ground"]
-    gh, gw = g.shape[:2]
-    cover = max(W / gw, H / gh) * 1.35
-    out = warp(g, cam_matrix(shot, t, 0.3) @ affine(cover, W / 2, H / 2, 0, gw / 2, gh / 2),
-               border=cv2.BORDER_REPLICATE)
-    if sp["kind"] == "collage":
-        out = cards_behind(out, shot, t, sp["cards"])
+    name = name or sp["sub"]
+    d = fig_data(name, tint or sp.get("ftint", sp.get("tint", "cool")))
     ox, oy = d["off"]
-    M = cam_matrix(shot, t, 1.0) @ place(name, shot) @ affine(1, ox, oy)
-    fig = warp(d["rgb"], M, flags=cv2.INTER_CUBIC)
-    al = np.clip(warp(d["a"], M), 0, 1)
-    return composite(out, fig, al)
+    M = cam_matrix(shot, t, 1.0) @ place(name, shot, t) @ affine(1, ox, oy)
+    F = warp(d["rgb"], M, flags=cv2.INTER_CUBIC)
+    A = np.clip(warp(d["a"], M), 0, 1)
+    Nn = warp(d["n"], M)
+    orb = camera(shot, t)[5]
+    if abs(orb) > 0.5:   # his turn in depth: the nearer parts of him move further than his edges
+        Hg = warp(d["hgt"], M)
+        X, Y = grid(1)
+        mx = (X - orb * (Hg - 0.5)).astype(np.float32)
+        F = cv2.remap(F, mx, Y, cv2.INTER_LINEAR)
+        A = cv2.remap(A, mx, Y, cv2.INTER_LINEAR)
+        Nn = cv2.remap(Nn, mx, Y, cv2.INTER_LINEAR)
+    return F, A, Nn
 
 
-def card_image(pic, crop, shot):
+def glow_at(img, A, P, scale=1.0):
+    """A soft pool of light behind him, at his centre: a pool, not rays."""
+    ys, xs = np.nonzero(A[::8, ::8] > 0.5)
+    if not len(xs):
+        return img
+    cx, cy = xs.mean() * 8, ys.mean() * 8
+    X, Y = grid(4)
+    g = np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * (0.36 * W * scale) ** 2)).astype(np.float32)
+    g = cv2.resize(g, (W, H))
+    return LK.screen(img, np.clip(g * P["glow"], 0, 1)[..., None] * np.array(P["col"], np.float32))
+
+
+def warp_half(img, dx, dy):
+    M = np.float32([[1, 0, dx], [0, 1, dy]])
+    return cv2.warpAffine(img, M, (img.shape[1], img.shape[0]), borderMode=cv2.BORDER_CONSTANT)
+
+
+def cast_shadow(env, A, P):
+    """His shadow on the place behind him, thrown away from the key light, softer the further it falls."""
+    if P["cast"] <= 0:
+        return env
+    th = math.radians(P["theta"])
+    dx, dy = -math.cos(th) * P["cast_dist"], -math.sin(th) * P["cast_dist"]
+    sm = cv2.resize(A, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    sm = cv2.GaussianBlur(warp_half(sm, dx / 2, dy / 2), (0, 0), 7 + P["cast_dist"] * 0.06)
+    return env * (1 - P["cast"] * 0.6 * cv2.resize(sm, (W, H))[..., None])
+
+
+# ---------------------------------------------------------------- smoke, embers, snow, bokeh
+
+@lru_cache(maxsize=1)
+def smoke_field():
     def build():
-        img = load(pic)
-        x0, y0, x1, y1 = crop
-        c = img[y0:y1, x0:x1]
-        a = np.ones(c.shape[:2], np.float32)
-        return {"rgb": grade_subject(c, a, shot), "ground": grade_ground(cv2.GaussianBlur(
-            cv2.resize(c, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA), (0, 0), 14), shot, dark=0.38)}
-    return cache(f"card_{os.path.splitext(pic)[0]}_{crop[0]}_{crop[1]}_{shot}", build)
+        rng = np.random.default_rng(5)
+        S, acc, amp, tot = 1024, np.zeros((1024, 1024), np.float32), 1.0, 0.0
+        for oc in range(5):
+            n = 4 * 2 ** oc
+            acc += amp * cv2.resize(rng.random((n, n)).astype(np.float32), (S, S), interpolation=cv2.INTER_CUBIC)
+            tot += amp
+            amp *= 0.55
+        acc /= tot
+        return {"n": ((acc - acc.min()) / (acc.max() - acc.min())).astype(np.float32)}
+    return disk_cache("smoke_v1", build)["n"]
 
 
-def card_shot(shot, t):
-    """A picture as a card floating over its own blurred, darkened self: two layers, two speeds."""
-    sp = SPEC[shot]
-    d = card_image(sp["pic"], sp["crop"], shot)
-    c, g = d["rgb"], d["ground"]
-    ch, cw = c.shape[:2]
-    gh, gw = g.shape[:2]
-    cover = max(W / gw, H / gh) * 1.4
-    out = warp(g, cam_matrix(shot, t, 0.3) @ affine(cover, W / 2, H / 2, 0, gw / 2, gh / 2), border=cv2.BORDER_REPLICATE)
-    s = sp["w"] * 0.84 * W / max(cw, ch * 0.9)
-    M = cam_matrix(shot, t, 1.0) @ affine(s, sp["at"][0] * W, sp["at"][1] * H, sp.get("rot", 0.0), cw / 2, ch / 2)
-    fig = warp(c, M, flags=cv2.INTER_CUBIC)
-    al = np.clip(warp(np.ones((ch, cw), np.float32), M), 0, 1)
-    return composite(out, fig, al)
+def smoke(img, t, amount, col, front=False):
+    """Incense drifting: soft fractal haze, two depths moving at two speeds."""
+    if amount <= 0:
+        return img
+    n = smoke_field()
+    ox = int((t * (0.35 if front else 0.2)) % 300)
+    oy = int((t * (0.12 if front else 0.08) + (150 if front else 0)) % 300)
+    win = n[oy:oy + 700, ox:ox + 700]
+    if front:
+        win = win[::-1]
+    win = cv2.resize(np.ascontiguousarray(win), (W, H), interpolation=cv2.INTER_LINEAR)
+    m = np.clip((win - 0.5) * 2.6, 0, 1) ** 1.4 * amount * (0.45 if front else 1.0)
+    return LK.screen(img, m[..., None] * np.array(col, np.float32) * 0.55)
 
-
-def cards_behind(out, shot, t, names):
-    """Three of the Oslo icon's scenes floating behind him, at three depths, the far ones softer."""
-    for i, nm in enumerate(names):
-        d = card_image("oslo_zaraysk.jpg", OSLO_SCENES[nm], shot)
-        c = d["rgb"]
-        ch, cw = c.shape[:2]
-        depth = (0.5, 0.65, 0.8)[i]
-        px, py = ((0.2, 0.28), (0.8, 0.3), (0.5, 0.8))[i]
-        s = (0.33 + 0.05 * i) * W / cw
-        M = cam_matrix(shot, t, depth) @ affine(s, px * W, py * H, (-6, 5, -3)[i], cw / 2, ch / 2)
-        blur = (2.5, 1.6, 0.8)[i]
-        fig = cv2.GaussianBlur(warp(c * (0.55 + 0.15 * i), M), (0, 0), blur)
-        al = cv2.GaussianBlur(np.clip(warp(np.ones((ch, cw), np.float32), M), 0, 1), (0, 0), blur)
-        out = composite(out, fig, al)
-    return out
-
-
-def two_shot(t):
-    """St Nicholas in front, Santa behind him to the right, out of focus: the name that haunts him."""
-    d = subject("sinai13", "AC")
-    s = subject("nast", "AC")
-    z, px, py, r = camera("AC", t)
-    out = np.zeros((H, W, 3), np.float32) + np.array([0.03, 0.035, 0.05], np.float32)
-    sox, soy = s["off"]
-    Ms = affine(z * 0.95 * 300 / 350, 0.76 * W + px * 0.5 * W, 0.40 * H, r * 0.5, 740, 390) @ affine(1, sox, soy)
-    fig_s = cv2.GaussianBlur(warp(s["rgb"], Ms), (0, 0), 5) * 0.62
-    al_s = cv2.GaussianBlur(np.clip(warp(s["a"], Ms), 0, 1), (0, 0), 5)
-    out = out * (1 - al_s[..., None]) + fig_s * al_s[..., None]
-    ox, oy = d["off"]
-    M = affine(z * 330 / 300, 0.33 * W + px * W, 0.44 * H + py * H, r, 440, 385) @ affine(1, ox, oy)
-    fig = warp(d["rgb"], M, flags=cv2.INTER_CUBIC)
-    al = np.clip(warp(d["a"], M), 0, 1)
-    return composite(out, fig, al)
-
-
-_CUT = {}
-
-
-def end_figure(f):
-    """The end: St Nicholas standing on black (the Oslo figure, cut from his gold), placed and grown as
-    the reference's figure walks toward the camera, three jumps closer."""
-    if "fig" not in _CUT:
-        d = subject("oslo", "END")
-        a = d["a"]
-        ys, xs = np.where(a > 0.5)
-        _CUT["fig"] = (d["rgb"], a, (xs.min(), ys.min(), xs.max(), ys.max()), d["off"])
-    rgb, a, (bx0, by0, bx1, by1), (ox, oy) = _CUT["fig"]
-    keys = sorted(int(k) for k in MOTION["end"])
-    fk = min(keys, key=lambda k: abs(k - f))
-    x0, y0, x1, y1 = MOTION["end"][str(fk)]
-    s = ((x1 - x0) * W / 1.3) / 700.0
-    # each jump lands with a small push that settles
-    jump = max([j for j in (1284, 1288, 1299) if j <= f] or [1284])
-    s *= 1 + 0.06 * (1 - ease_out_expo((f - jump) / 8))
-    tx = (x0 + x1) / 2 * W - s * (1600 - ox)
-    ty = y0 * H - s * by0
-    M = np.float32([[s, 0, tx], [0, s, ty]])
-    fg = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
-    al = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
-    glow = cv2.GaussianBlur(al, (0, 0), 26) * (1 - al)
-    ground = np.clip(glow * 0.35, 0, 1)[..., None] * np.array([0.7, 0.8, 1.0], np.float32)
-    return ground * (1 - al[..., None]) + fg * al[..., None]
-
-
-def render_shot(shot, t):
-    kind = SPEC[shot]["kind"]
-    if kind == "santa":
-        return santa_shot(shot, t)
-    if kind in ("layer", "collage"):
-        return layer_shot(shot, t)
-    if kind == "card":
-        return card_shot(shot, t)
-    if kind == "two":
-        return two_shot(t)
-    if kind == "end":
-        return end_figure(int(round(min(t, 1310))))
-    return np.zeros((H, W, 3), np.float32)
-
-
-def travel(shot, t0, t1):
-    if SPEC[shot]["kind"] in ("end", "out"):
-        return 0.0
-    corners = np.array([[0, 0, 1], [W, 0, 1], [0, H, 1], [W, H, 1], [W / 2, H / 2, 1]], float).T
-    a, b = cam_matrix(shot, t0), cam_matrix(shot, t1)
-    q = np.linalg.inv(b) @ corners
-    return float(np.abs((a @ q - corners)[:2]).max())
-
-
-def render_mb(shot, f):
-    """The shot at frame f with motion blur: one sample for each 6 px its corners travel in the frame
-    before, up to seven."""
-    tr = travel(shot, f - 1, f)
-    n = int(min(7, max(1, math.ceil(tr / 6))))
-    if n == 1:
-        return render_shot(shot, f), tr
-    acc = np.zeros((H, W, 3), np.float32)
-    for i in range(n):
-        acc += render_shot(shot, f - 1 + (i + 1) / n)
-    return acc / n, tr
-
-
-# ---------------------------------------------------------------- snow, dust, bokeh: round, soft, in depth
 
 class Flakes:
-    """Round flakes in three depths; the near ones large, fast and out of focus. Never a star."""
+    """Round particles in three depths; the near ones large, fast and out of focus. Never a star."""
 
     def __init__(self, seed, counts=(220, 90, 26), sizes=(1.3, 2.6, 7.5), ops=(0.7, 0.9, 0.85),
                  blurs=(0.6, 1.0, 3.2), speeds=(0.0022, 0.0045, 0.0095)):
@@ -631,7 +762,7 @@ class Flakes:
             x = (L["x"][:n] + L["sw"][:n] * np.sin(f * 0.04 + L["ph"][:n]) - pan[0] * L["depth"]) % 1.2 - 0.1
             for xi, yi, ri in zip(x, y, L["r"][:n]):
                 p = (int(xi * W), int(yi * H))
-                if streak > 0:   # flying past the camera: short lines outward from the centre
+                if streak > 0:
                     dx, dy = xi - centre[0], yi - centre[1]
                     q = (int((xi + dx * streak * L["depth"]) * W), int((yi + dy * streak * L["depth"]) * H))
                     cv2.line(canvas, p, q, 1.0, max(1, int(ri)), cv2.LINE_AA)
@@ -646,6 +777,8 @@ SNOW_NEAR = Flakes(5, counts=(0, 170, 42))
 SNOW_LIGHT = Flakes(7, counts=(120, 60, 14))
 DUST = Flakes(11, counts=(70, 28, 0), ops=(0.55, 0.6, 0), speeds=(0.0012, 0.002, 0))
 BOKEH = Flakes(13, counts=(0, 0, 7), sizes=(0, 0, 46), ops=(0, 0, 0.16), blurs=(0, 0, 14), speeds=(0, 0, 0.0016))
+EMBERS = Flakes(17, counts=(0, 46, 12), sizes=(0, 2.0, 4.2), ops=(0, 0.9, 0.75), blurs=(0, 0.8, 2.2),
+                speeds=(0, 0.0045, 0.0075))
 
 
 def add_flakes(img, flakes, f, density=1.0, pan=(0, 0), speed=1.0, streak=0.0, colour=(0.94, 0.96, 1.0),
@@ -654,10 +787,212 @@ def add_flakes(img, flakes, f, density=1.0, pan=(0, 0), speed=1.0, streak=0.0, c
     return img * (1 - a[..., None]) + np.array(colour, np.float32) * a[..., None]
 
 
+# ---------------------------------------------------------------- the shots, drawn at a time t
+
+def render_fig_shot(shot, t):
+    sp = SPEC[shot]
+    P = light_params(shot, t)
+    env = render_env(shot, t)
+    if sp.get("dark_in"):   # the place comes up out of the dark after the reveal
+        a0, a1 = sp["dark_in"]
+        env = env * (0.12 + 0.88 * smooth((t - a0) / (a1 - a0)))
+    F, A, Nn = render_figure(shot, t)
+    env = glow_at(env, A, P)
+    env = smoke(env, t, P["smoke"], P["col"])
+    if sp.get("cards"):
+        env = cards_behind(env, shot, t, sp["cards"])
+    env = cast_shadow(env, A, P)
+    lit = light_fig(F, A, Nn, P, shot, t)
+    out = env * (1 - A[..., None]) + lit * A[..., None]
+    out = smoke(out, t, P["smoke"], P["col"], front=True)
+    if P["embers"] > 0:
+        out = add_flakes(out, EMBERS, int(t), 1.0, (0, 0), speed=-1.0, colour=(1.0, 0.6, 0.38))
+    return out, A
+
+
+@lru_cache(maxsize=4)
+def card_data(pic, crop, tint):
+    def build():
+        img = load(pic)
+        x0, y0, x1, y1 = crop
+        c = img[y0:y1, x0:x1]
+        return {"rgb": grade_subject(c, np.ones(c.shape[:2], np.float32), tint)}
+    return disk_cache(f"card_{os.path.splitext(pic)[0]}_{crop[0]}_{crop[1]}_{tint}", build)["rgb"]
+
+
+def card_quad(shot, t, cw, ch):
+    """The card's corners in the frame: turned in depth about its upright axis, then placed and moved."""
+    sp = SPEC[shot]
+    a, b = SPAN[shot]
+    u = smooth((t - a) / max(1, b - a))
+    t0, t1 = sp.get("turn", (8, -8))
+    ang = math.radians(lerp(t0, t1, u))
+    s = sp["w"] * W / max(cw, ch * 0.9)
+    f = 2.4 * cw
+    M = cam_matrix(shot, t, 1.0)
+    ax, ay = sp["at"]
+    out = []
+    for x, y in ((-cw / 2, -ch / 2), (cw / 2, -ch / 2), (cw / 2, ch / 2), (-cw / 2, ch / 2)):
+        X, Z = x * math.cos(ang), x * math.sin(ang)
+        k = f / (f + Z)
+        p = M @ np.array([ax * W + X * k * s, ay * H + y * k * s, 1.0])
+        out.append((p[0], p[1]))
+    return np.float32(out), math.degrees(ang)
+
+
+def render_card_shot(shot, t):
+    """A scene floating in the place, turning in depth: the side turned away darker, a sheen of light
+    gliding over it, its shadow on the place behind."""
+    sp = SPEC[shot]
+    P = light_params(shot, t)
+    env = render_env(shot, t)
+    c = card_data(sp["pic"], tuple(sp["crop"]), sp["tint"])
+    ch, cw = c.shape[:2]
+    quad, ang = card_quad(shot, t, cw, ch)
+    Hm = cv2.getPerspectiveTransform(np.float32([[0, 0], [cw, 0], [cw, ch], [0, ch]]), quad)
+    xs = np.linspace(-1, 1, cw, dtype=np.float32)[None, :, None]
+    shade = 1 - 0.28 * math.sin(math.radians(ang)) * xs
+    a, b = SPAN[shot]
+    u = clamp01((t - a) / max(1, b - a))
+    yy = np.linspace(0, 1, ch, dtype=np.float32)[:, None, None]
+    pos = -0.3 + 1.6 * u
+    sheen = np.exp(-(((xs + 1) / 2) * 0.75 + yy * 0.25 - pos) ** 2 / (2 * 0.07 ** 2))
+    cc = np.clip(c * shade * (P["amb"] + 0.6 * P["I"]), 0, 1)
+    cc = LK.screen(cc, np.clip(sheen * 0.32, 0, 1) * np.array(P["col"], np.float32))
+    F = cv2.warpPerspective(cc, Hm, (W, H), flags=cv2.INTER_CUBIC)
+    A = np.clip(cv2.warpPerspective(np.ones((ch, cw), np.float32), Hm, (W, H)), 0, 1)
+    A = cv2.GaussianBlur(A, (0, 0), 0.8)
+    env = glow_at(env, A, P, 1.2)
+    env = smoke(env, t, P["smoke"], P["col"])
+    P2 = dict(P)
+    P2["cast"] = max(P["cast"], 0.5)
+    env = cast_shadow(env, A, P2)
+    out = env * (1 - A[..., None]) + F * A[..., None]
+    out = smoke(out, t, P["smoke"], P["col"], front=True)
+    return out, A * 0
+
+
+def cards_behind(out, shot, t, names):
+    """Three of the Oslo icon's scenes floating behind him at three depths, the far ones softer."""
+    for i, nm in enumerate(names):
+        c = card_data("oslo_zaraysk.jpg", OSLO_SCENES[nm], SPEC[shot]["tint"])
+        ch, cw = c.shape[:2]
+        depth = (0.5, 0.65, 0.8)[i]
+        px, py = ((0.2, 0.28), (0.8, 0.3), (0.5, 0.8))[i]
+        s = (0.33 + 0.05 * i) * W / cw
+        M = cam_matrix(shot, t, depth) @ affine(s, px * W, py * H, (-6, 5, -3)[i], cw / 2, ch / 2)
+        blur = (2.5, 1.6, 0.8)[i]
+        fig = cv2.GaussianBlur(warp(c * (0.5 + 0.15 * i), M), (0, 0), blur)
+        al = cv2.GaussianBlur(np.clip(warp(np.ones((ch, cw), np.float32), M), 0, 1), (0, 0), blur)
+        out = out * (1 - al[..., None]) + fig * al[..., None]
+    return out
+
+
+def render_santa_shot(shot, t):
+    """Santa before Kustodiev's Christmas tree market, the market moving through its depth, far snow behind
+    him, his light."""
+    P = light_params(shot, t)
+    env = render_env(shot, t)
+    z, px, py, roll, tr, orb = camera(shot, t)
+    env = add_flakes(env, SNOW_FAR, int(t), 1.0, (px + tr * 0.4, py))
+    F, A, Nn = render_figure(shot, t)
+    env = glow_at(env, A, P, 1.1)
+    env = cast_shadow(env, A, P)
+    lit = light_fig(F, A, Nn, P, shot, t)
+    return env * (1 - A[..., None]) + lit * A[..., None], A
+
+
+def render_two(t):
+    """St Nicholas in front, lit; Santa behind him in the snowy market at night, out of focus."""
+    shot = "AC"
+    P = light_params(shot, t)
+    env = render_env(shot, t)
+    z, px, py, roll, tr, orb = camera(shot, t)
+    s = fig_data("nast", "none")
+    sox, soy = s["off"]
+    Ms = affine(z * 0.95 * 300 / 350, 0.76 * W + px * 0.5 * W - tr * 0.3 * W, 0.40 * H, roll * 0.5, 740, 390) @ \
+        affine(1, sox, soy)
+    fs = cv2.GaussianBlur(warp(s["rgb"], Ms), (0, 0), 10) * 0.48
+    als = cv2.GaussianBlur(np.clip(warp(s["a"], Ms), 0, 1), (0, 0), 10)
+    env = env * (1 - als[..., None]) + fs * als[..., None]
+    env = add_flakes(env, SNOW_FAR, int(t), 0.8, (px, py))
+    F, A, Nn = render_figure(shot, t)
+    env = glow_at(env, A, P)
+    env = cast_shadow(env, A, P)
+    lit = light_fig(F, A, Nn, P, shot, t)
+    out = env * (1 - A[..., None]) + lit * A[..., None]
+    return add_flakes(out, SNOW_NEAR, int(t), 0.6, (px, py)), A
+
+
+def render_end(f):
+    """The end: St Nicholas standing on black (the Oslo figure), placed and grown as the reference's figure
+    walks toward the camera in three jumps; the light sweeps across him at the first."""
+    d = fig_data("oslo", "cool")
+    x0b, y0b, x1b, y1b = d["bbox"]
+    keys = sorted(int(k) for k in MOTION["end"])
+    fk = min(keys, key=lambda k: abs(k - f))
+    x0, y0, x1, y1 = MOTION["end"][str(fk)]
+    s = ((x1 - x0) * W / 1.3) / 700.0
+    jump = max([j for j in (1284, 1288, 1299) if j <= f] or [1284])
+    s *= 1 + 0.06 * (1 - ease_out_expo((f - jump) / 8))
+    ox, oy = d["off"]
+    M = np.array([[s, 0, (x0 + x1) / 2 * W - s * 1600], [0, s, y0 * H - s * y0b], [0, 0, 1.0]]) @ affine(1, ox, oy)
+    F = warp(d["rgb"], M, flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    A = np.clip(warp(d["a"], M), 0, 1)
+    Nn = warp(d["n"], M)
+    P = light_params("END", f)
+    lit = light_fig(F, A, Nn, P, "END", f)
+    small = cv2.resize(A, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    glow = cv2.resize(cv2.GaussianBlur(small, (0, 0), 13), (W, H)) * (1 - A)
+    ground = np.clip(glow * 0.35, 0, 1)[..., None] * np.array([0.7, 0.8, 1.0], np.float32)
+    return ground * (1 - A[..., None]) + lit * A[..., None], A
+
+
+def render_shot(shot, t):
+    kind = SPEC[shot]["kind"]
+    if kind == "fig":
+        if SPEC[shot].get("sub") == "nast":
+            return render_santa_shot(shot, t)
+        return render_fig_shot(shot, t)
+    if kind == "card":
+        return render_card_shot(shot, t)
+    if kind == "two":
+        return render_two(t)
+    if kind == "end":
+        return render_end(int(round(min(t, 1310))))
+    return np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
+
+
+def travel(shot, t0, t1):
+    if SPEC[shot]["kind"] in ("end", "out"):
+        return 0.0
+    corners = np.array([[0, 0, 1], [W, 0, 1], [0, H, 1], [W, H, 1], [W / 2, H / 2, 1]], float).T
+    a, b = cam_matrix(shot, t0), cam_matrix(shot, t1)
+    q = np.linalg.inv(b) @ corners
+    tr = abs(camera(shot, t1)[4] - camera(shot, t0)[4]) * W
+    return float(np.abs((a @ q - corners)[:2]).max()) + tr
+
+
+def render_mb(shot, f):
+    """The shot at frame f with motion blur: one sample for each 7 px its corners travel in the frame
+    before, up to five."""
+    tr = travel(shot, f - 1, f)
+    n = int(min(5, max(1, math.ceil(tr / 7))))
+    if n == 1:
+        img, A = render_shot(shot, f)
+        return img, A, tr
+    acc = np.zeros((H, W, 3), np.float32)
+    accA = np.zeros((H, W), np.float32)
+    for i in range(n):
+        img, A = render_shot(shot, f - 1 + (i + 1) / n)
+        acc += img
+        accA += A
+    return acc / n, accA / n, tr
+
+
 # ---------------------------------------------------------------- effects
 
 def radial_blur(img, strength, centre=(0.5, 0.5), n=8):
-    """A zoom blur: the frame averaged over n slightly larger copies of itself about the centre."""
     if strength <= 0.002:
         return img
     acc = np.zeros_like(img)
@@ -667,7 +1002,6 @@ def radial_blur(img, strength, centre=(0.5, 0.5), n=8):
 
 
 def dir_blur(img, dx, dy):
-    """A blur along a line (dx, dy) px: the whip's smear."""
     L = int(max(abs(dx), abs(dy)))
     if L < 2:
         return img
@@ -694,21 +1028,18 @@ def rgb_split(img, d, dy=0.0):
 
 
 def glitch(img, f, strength):
-    """Bands of the frame shoved sideways and its colours split: a two-frame glitch on a cut."""
     rng = np.random.default_rng(f * 7 + 3)
     out = rgb_split(img, 18 * strength, 3 * strength)
     y = 0
     while y < H:
         h = int(rng.integers(12, 90))
         if rng.random() < 0.5:
-            s = int(rng.integers(-60, 60) * strength)
-            out[y:y + h] = np.roll(out[y:y + h], s, axis=1)
+            out[y:y + h] = np.roll(out[y:y + h], int(rng.integers(-60, 60) * strength), axis=1)
         y += h
     return out
 
 
 def beat_split(f):
-    """The colour split of a beat hit: 7 px at the beat, gone in a tenth of a second."""
     d = 0.0
     for b in BEATS:
         if b <= f < b + 12:
@@ -716,16 +1047,74 @@ def beat_split(f):
     return d
 
 
+@lru_cache(maxsize=1)
+def fir_branch():
+    """An out-of-focus fir branch with snow on it, for the intro's wipes: drawn, then blurred."""
+    def build():
+        rng = np.random.default_rng(21)
+        S = 1400
+        m = np.zeros((S, S), np.float32)
+        pts = [(-100 + i * 16, S + 50 - i * 13 - 30 * math.sin(i * 0.05)) for i in range(110)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            cv2.line(m, (int(x0), int(y0)), (int(x1), int(y1)), 1.0, 26, cv2.LINE_AA)
+        for i in range(0, len(pts) - 5, 5):
+            x0, y0 = pts[i]
+            ang = math.atan2(pts[i + 1][1] - y0, pts[i + 1][0] - x0)
+            for side in (-1, 1):
+                a2 = ang + side * math.radians(rng.uniform(40, 65))
+                L = rng.uniform(220, 420)
+                tw = [(x0 + j / 20 * L * math.cos(a2), y0 + j / 20 * L * math.sin(a2)) for j in range(21)]
+                for (xa, ya), (xb, yb) in zip(tw, tw[1:]):
+                    cv2.line(m, (int(xa), int(ya)), (int(xb), int(yb)), 1.0, 9, cv2.LINE_AA)
+                for j in range(2, 21):
+                    xa, ya = tw[j]
+                    for s2 in (-1, 1):
+                        a3 = a2 + s2 * math.radians(rng.uniform(50, 75))
+                        ln = rng.uniform(40, 75)
+                        cv2.line(m, (int(xa), int(ya)), (int(xa + ln * math.cos(a3)), int(ya + ln * math.sin(a3))),
+                                 1.0, 5, cv2.LINE_AA)
+        snow = np.zeros_like(m)
+        for _ in range(420):
+            x, y = (int(v) for v in rng.integers(0, S, 2))
+            if m[y, x] > 0.5:
+                cv2.circle(snow, (x, max(0, y - 8)), int(rng.integers(10, 26)), 1.0, -1, cv2.LINE_AA)
+        return {"m": cv2.GaussianBlur(m, (0, 0), 16), "snow": cv2.GaussianBlur(snow * m.clip(0, 1), (0, 0), 12)}
+    d = disk_cache("fir_v1", build)
+    return d["m"], d["snow"]
+
+
+def occluder(kind, k):
+    """What passes before the camera in a shadow wipe at offset k (-5 to 5) from the cut: its cover and colour."""
+    if kind == "pillar":   # an out-of-focus column, dark, a faint light on its leading edge
+        X, _ = grid(1)
+        pos = (-0.45 + 1.9 * (k + 5) / 10) * W
+        half = 0.42 * W
+        cover = (LK.smoothstep(pos - half - 0.12 * W, pos - half + 0.04 * W, X) *
+                 (1 - LK.smoothstep(pos + half - 0.04 * W, pos + half + 0.12 * W, X)))
+        col = np.zeros((H, W, 3), np.float32) + np.array([0.018, 0.018, 0.024], np.float32)
+        lip = np.exp(-((X - (pos + half - 0.02 * W)) / (0.025 * W)) ** 2) * 0.22
+        col = col + lip[..., None] * np.array([0.8, 0.85, 1.0], np.float32)
+        return cover.astype(np.float32), col
+    m, snow = fir_branch()
+    S = m.shape[0]
+    p = (k + 5) / 10
+    cx = lerp(-0.9, 1.9, p) * W
+    cy = lerp(1.7, -0.7, p) * H
+    M = affine(2.0, cx, cy, -25, S / 2, S / 2)
+    cover = np.clip(warp(m, M) * 1.6, 0, 1)
+    sn = np.clip(warp(snow, M), 0, 1)
+    cover = np.maximum(cover, 0.9 * (1 - min(1, abs(k) / 1.5)))   # fully over the frame at the cut itself
+    col = np.zeros((H, W, 3), np.float32) + np.array([0.02, 0.035, 0.04], np.float32)
+    col = col * (1 - sn[..., None] * 0.8) + np.array([0.8, 0.85, 0.92], np.float32) * sn[..., None] * 0.8
+    return cover.astype(np.float32), col
+
+
 # ---------------------------------------------------------------- transitions
 
 def transition(f):
-    """If f lies in a transition (from three frames before a cut to three after), its kind and offset."""
     for c, kind in TRANS.items():
-        if kind in ("flash",):
-            continue
         k = f - c
-        lo = -10 if kind == "reveal" else -3
-        hi = 18 if kind == "reveal" else 3
+        lo, hi = {"reveal": (-10, -1), "pillar": (-5, 5), "branch": (-5, 5)}.get(kind, (-3, 3))
         if lo <= k <= hi:
             return c, kind, k
     return None
@@ -733,24 +1122,23 @@ def transition(f):
 
 def compose_transition(c, kind, k, f):
     prev, nxt = neighbours(c)
-    if kind == "reveal":
-        if k < 0:   # into Santa's eyes, faster and faster, the snow streaking past
-            q = ease_in((k + 11) / 11)
-            img, _ = render_mb(prev, f)
-            img = radial_blur(about(img, 1 + 0.35 * q, centre=SPEC[prev]["at"]), 0.22 * q, SPEC[prev]["at"])
-            img = add_flakes(img, SNOW_NEAR, f, streak=0.9 * q, centre=SPEC[prev]["at"])
-            return img
-        img, _ = render_mb(nxt, f)   # St Nicholas out of the white, snow bursting out from him
-        q = 1 - ease_out((k + 1) / 16)
-        img = radial_blur(img, 0.18 * q, SPEC[nxt]["at"])
-        return add_flakes(img, SNOW_LIGHT, f, density=1.0, streak=1.2 * q, centre=SPEC[nxt]["at"])
+    if kind == "reveal":   # into Santa's eyes, faster and faster, the snow streaking past
+        q = ease_in((k + 11) / 11)
+        img, A, _ = render_mb(prev, f)
+        cen = SPEC[prev]["at"]
+        img = radial_blur(about(img, 1 + 0.35 * q, centre=cen), 0.22 * q, cen)
+        img = add_flakes(img, SNOW_NEAR, f, streak=0.9 * q, centre=cen)
+        return img, A * 0
+    if kind in ("pillar", "branch"):
+        img, A, _ = render_mb(prev if k < 0 else nxt, f)
+        cover, col = occluder(kind, k)
+        return img * (1 - cover[..., None]) + col * cover[..., None], A * (1 - cover)
     if k < 0:
         q = ease_in((k + 4) / 4)
-        img, tr = render_mb(prev, f)
+        img, A, _ = render_mb(prev, f)
     else:
         q = 1 - ease_out((k + 1) / 4)
-        img, tr = render_mb(nxt, f)
-    sign = -1 if k < 0 else 1
+        img, A, _ = render_mb(nxt, f)
     if kind == "zoom":
         c0 = SPEC.get(prev if k < 0 else nxt, {}).get("at", (0.5, 0.5))
         img = radial_blur(about(img, 1 + 0.55 * q, centre=c0), 0.28 * q, c0)
@@ -760,22 +1148,19 @@ def compose_transition(c, kind, k, f):
         img = about(img, dx=d[0] * off * W, dy=d[1] * off * H)
         img = dir_blur(img, d[0] * 140 * q, d[1] * 140 * q)
     elif kind == "spin":
-        ang = 75 * q * (1 if k < 0 else -1)
-        img = spin_blur(img, ang, 18 * q)
+        img = spin_blur(img, 75 * q * (1 if k < 0 else -1), 18 * q)
     elif kind == "glitch":
         if -2 <= k <= 1:
             img = glitch(img, f, 1.0 if k in (-1, 0) else 0.55)
     elif kind == "dip":
-        if k < 0:   # St Nicholas rushed into, then black
+        if k < 0:
             img = radial_blur(about(img, 1 + 0.4 * q, centre=(0.33, 0.44)), 0.2 * q, (0.33, 0.44)) * (1 - 0.95 * q)
-    return img
+    return img, A
 
 
-# ---------------------------------------------------------------- the overlays
+# ---------------------------------------------------------------- the overlays and the finish
 
-def light_leak(img, f, shot, boost=0.0):
-    """Two soft washes of coloured light drifting at the edges, brighter through a transition. Pools, not rays."""
-    warm = shot in WARM
+def light_leak(img, f, warm, boost=0.0):
     cols = ((1.0, 0.45, 0.38), (0.62, 0.52, 0.86)) if warm else ((0.42, 0.68, 1.0), (0.56, 0.58, 0.95))
     yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
     acc = np.zeros((H // 4, W // 4, 3), np.float32)
@@ -783,14 +1168,12 @@ def light_leak(img, f, shot, boost=0.0):
         cx = (0.12 + 0.76 * (0.5 + 0.5 * math.sin(f * 0.011 + i * 2.4))) * W / 4
         cy = (0.1 + 0.8 * (0.5 + 0.5 * math.sin(f * 0.008 + i * 1.3))) * H / 4
         r = 0.42 * W / 4
-        g = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r))
-        acc += g[..., None] * np.array(col, np.float32)
+        acc += np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r))[..., None] * np.array(col, np.float32)
     acc = cv2.resize(acc, (W, H), interpolation=cv2.INTER_LINEAR)
-    return LK.screen(img, np.clip(acc * (0.10 + boost), 0, 1))
+    return LK.screen(img, np.clip(acc * (0.09 + boost), 0, 1))
 
 
 def film_dust(img, f):
-    """Film's own specks and a stray hair, changing every two frames, faint."""
     rng = np.random.default_rng(f // 2 * 31 + 5)
     m = np.zeros((H, W), np.float32)
     for _ in range(14):
@@ -810,7 +1193,7 @@ def finish(img, f):
     if "v" not in _VIG:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         r = np.hypot(xx / W - 0.5, yy / H - 0.5) / 0.7071
-        _VIG["v"] = (1 - 0.34 * LK.smoothstep(0.45, 1.0, r))[..., None]
+        _VIG["v"] = (1 - 0.36 * LK.smoothstep(0.42, 1.0, r))[..., None]
     img = img * _VIG["v"]
     L = LK.lum(img)
     hl = img * LK.smoothstep(0.62, 0.98, L)[..., None]
@@ -824,12 +1207,11 @@ def finish(img, f):
 
 # ---------------------------------------------------------------- the reference's own, on its frames
 
-def flash(img, f):
+def flash_alpha(f):
     for fl in MOTION["flash"]:
         if fl["from"] <= f <= fl["to"]:
-            al = fl["alpha"][f - fl["from"]]
-            return img * (1 - al) + al
-    return img
+            return fl["alpha"][f - fl["from"]]
+    return 0.0
 
 
 def invert(img, f):
@@ -843,7 +1225,6 @@ def invert(img, f):
 
 
 def streak(img, f):
-    """The vertical smear that carries X into Y, as a share of its own sharp frames'."""
     t = MOTION["streak"].get(str(f))
     if t is None:
         return img
@@ -855,7 +1236,6 @@ def streak(img, f):
 
 
 def burst(img, f):
-    """The muzzle flash of shot H, as a soft swell of white light where the reference's is."""
     b = MOTION["burst"].get(str(f))
     if not b:
         return img
@@ -936,7 +1316,7 @@ def draw_caption(img, f):
     if not text:
         return img
     ink, ina, box = caption_layer(text)
-    if f in CAPTION_SMEAR:   # the reference's caption smears up and down for a frame as a word lands
+    if f in CAPTION_SMEAR:
         k = np.ones((15, 1), np.float32) / 15
         ink = cv2.filter2D(ink, -1, k)
         ina = cv2.filter2D(ina[..., 0], -1, k)[..., None]
@@ -960,8 +1340,8 @@ def draw_subtitle(img, f):
     x0 = int(round(541 - tw / 2))
     y0 = SUB_BASE - fnt.getmetrics()[0]
     al[y0:y0 + px * 2, x0:x0 + tw] = np.asarray(tile).astype(np.float32) / 255
-    back = cv2.GaussianBlur(cv2.dilate(al, np.ones((7, 7), np.uint8)), (0, 0), 4.0)
-    img = img * (1 - np.clip(back * 1.6, 0, 0.92)[..., None])
+    back = cv2.GaussianBlur(cv2.dilate(al, np.ones((9, 9), np.uint8)), (0, 0), 4.5)
+    img = img * (1 - np.clip(back * 2.6, 0, 0.95)[..., None])   # holds 4.5 to 1 where the words cross his lit robe
     glow = cv2.GaussianBlur(al, (0, 0), 3.0) * 0.85
     img = LK.screen(img, np.clip(glow, 0, 1)[..., None] * 0.55)
     return img * (1 - al[..., None]) + 0.94 * al[..., None]
@@ -969,39 +1349,53 @@ def draw_subtitle(img, f):
 
 # ---------------------------------------------------------------- the frame
 
+SILHOUETTE_IN_WHITE = {"A": (436, 440), "D": (522, 525)}   # his black shape rises inside the white: from, full
+
+
 def frame(f):
     shot = shot_at(f)
     tr = transition(f)
     boost = 0.0
     if tr:
         c, kind, k = tr
-        img = compose_transition(c, kind, k, f)
-        boost = 0.22 * (1 - abs(k) / (18 if kind == "reveal" else 4))
+        img, A = compose_transition(c, kind, k, f)
+        boost = 0.2 * (1 - abs(k) / 6)
         speed = 1.0
     elif shot == "OUT":
-        img, speed = np.zeros((H, W, 3), np.float32), 0.0
+        img, A, speed = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), 0.0
     else:
-        img, speed = render_mb(shot, f)
+        img, A, speed = render_mb(shot, f)
     if shot != "OUT":
-        if shot.startswith("S") and len(shot) == 2:      # Santa's snow, near, streaking when the camera rushes
-            img = add_flakes(img, SNOW_NEAR, f, 1.0, camera(shot, f)[1:3] if not tr else (0, 0),
-                             streak=clamp01((speed - 30) / 150.0) * 0.5, centre=SPEC[shot]["at"])
-        elif shot not in ("END",):
+        sp = SPEC[shot]
+        if sp.get("sub") == "nast":     # Santa's near snow, streaking when the camera rushes
+            z, px, py, roll, trk, orb = camera(shot, f)
+            img = add_flakes(img, SNOW_NEAR, f, 1.0, (px + trk, py) if not tr else (0, 0),
+                             streak=clamp01((speed - 30) / 150.0) * 0.5, centre=sp["at"])
+        elif shot != "END":
             img = add_flakes(img, DUST, f, 0.8, camera(shot, f)[1:3] if not tr else (0, 0), speed=0.5)
-            img = add_flakes(img, SNOW_LIGHT, f, 0.35, (0, 0), speed=0.5)
+            img = add_flakes(img, SNOW_LIGHT, f, 0.3, (0, 0), speed=0.5)
             if shot == "H":
                 img = burst(img, f)
             if shot in ("X", "Y"):
                 img = streak(img, f)
         img = add_flakes(img, BOKEH, f, 1.0, (0, 0), colour=(0.85, 0.9, 1.0))
-        img = light_leak(img, f, shot, boost)
+        warm = sp.get("tint") in ("warm", "violet")
+        img = light_leak(img, f, warm, boost)
         img = film_dust(img, f)
         img = finish(img, f)
         img = rgb_split(img, beat_split(f))
+    if shot == "I1" and f < 8:          # the film opens out of black
+        img = img * (f / 8)
     img = draw_caption(img, f)
     img = draw_subtitle(img, f)
     img = invert(img, f)
-    img = flash(img, f)
+    fa = flash_alpha(f)
+    if fa > 0:
+        img = img * (1 - fa) + fa
+        if shot in SILHOUETTE_IN_WHITE:   # the shadow reveal: his black shape inside the white
+            s0, s1 = SILHOUETTE_IN_WHITE[shot]
+            k = smooth((f - s0) / max(1, s1 - s0))
+            img = img * (1 - 0.94 * k * A[..., None])
     return np.clip(img, 0, 1)
 
 
@@ -1014,20 +1408,26 @@ def render_one(f):
 
 
 def warm():
-    """Build every shot's layers once, before the frames are shared out."""
-    cache("santa_bg", lambda: {"bg": santa_ground()})
-    subject("nast", "S1")
-    for n in ORDER:
+    """Build every place, figure and card once, before the frames are shared out."""
+    smoke_field()
+    fir_branch()
+    seen = set()
+    for n in ORDER + ["END"]:
         sp = SPEC.get(n, {})
-        if sp.get("kind") in ("layer", "collage"):
-            subject(sp["sub"], n)
-            if sp["kind"] == "collage":
-                for c in sp["cards"]:
-                    card_image("oslo_zaraysk.jpg", OSLO_SCENES[c], n)
-        elif sp.get("kind") == "card":
-            card_image(sp["pic"], sp["crop"], n)
-    subject("sinai13", "AC")
-    subject("oslo", "END")
+        if "env" in sp and (sp["env"], sp["tint"]) not in seen:
+            env_data(sp["env"], sp["tint"])
+            seen.add((sp["env"], sp["tint"]))
+        if sp.get("kind") in ("fig", "two"):
+            fig_data(sp["sub"], sp.get("ftint", sp.get("tint", "cool")))
+        if sp.get("kind") == "card":
+            card_data(sp["pic"], tuple(sp["crop"]), sp["tint"])
+        for c in sp.get("cards", []):
+            card_data("oslo_zaraysk.jpg", OSLO_SCENES[c], sp["tint"])
+    fig_data("nast", "none")
+    fig_data("oslo", "cool")
+    env_data.cache_clear()
+    fig_data.cache_clear()
+    card_data.cache_clear()
 
 
 def main():
