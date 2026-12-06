@@ -4,6 +4,17 @@ His word, 2026-12-06: "great! now start working on our next edit. reference is: 
 
 The reference is a 23.1 second TikTok edit (1080 square, 60 fps, 1387 frames): a game scene in which one figure tells another "Stand down, Robin!" and he answers "Don't call me that! It's not who I am!", then a montage of 33 shots on white flashes, negative frames, a black shape, a vertical smear and a closing of black boxes, ending on the figure on black with a subtitle. It is kept out of git. Its cuts fall on the beats and half-beats of its sound (about 120 a minute, `beats.json`).
 
+## Version 5 (his notes on the fourth)
+
+His word on the fourth version, the same day: "the 360 spin effect at 0:05 is trash and keep the intro slow and the revealing slow. only make the crazy edits at the drop".
+
+| His note | What changed |
+|---|---|
+| The spin is trash | Gone: the one at 0:05 and the two in the montage (913, 1121), now a whip and a zoom; its code removed |
+| The intro slow | Three long shots of Santa instead of seven, cut on the beats at 188 and 311: a snowy fir branch drifting slowly across, then a slow dissolve. No beat hits, no shake, no colour split; long eased pushes through the market's depth; the film opens out of black over half a second; the push into his eyes before the drop gentle |
+| The reveal slow | Santa's opening reveal: the band of light takes about two seconds to cross him (30 to 140). St Nicholas's on the drop: his black shape rises in the white over ten frames and holds, he stands dark while the church comes up out of the dark (444 to 500), and the band crosses him from 456 to 504; his shot runs on to 507 (the reference's next cut but one) |
+| The fast edits only at the drop | From 508 on: the punches, beat hits, shakes, colour splits, whips, zooms, glitches and pillar wipes, as in version 4 |
+
 ## Version 4 (his notes on the third)
 
 His word on the third version, the same day: "the intro is still too static. we need shadow revealing. and the background for the clips after the beat drop need a background with depth and we need unique shadowing and effects". Then, while it was being made: "also he is cropped weirdly (he must have a clean figure", and "don't get me wrong the crop is good just small issues for example his neck here".
@@ -43,25 +54,15 @@ His word on the first version, the same day: "its ok but 5/10. make the backgrou
 
 What stays from the reference: the cut, the sound, the captions and their timing, the white flashes, the negative frames, the black shape, the smear, the closing boxes, the end figure's approach and the subtitle.
 
-## The shots (version 4)
+## The shots (version 5)
 
 | Frames | Ours |
 |---|---|
-| 0 to 434 | Nast's Santa (1881) in Kustodiev's snowy Christmas tree market (1918): I1 wide, out of silhouette; I2 medium; I3 his hand and beard in a passing light; I4 closer, tilted; I5 a crane from the doll up to his face; I6 a shadow passing over him; I7 the rush into his eyes. "stand down Santa." then "don't call me that it's not who I am." |
-| A (435) | the reveal: St Nicholas (Sinai, 13th century) as a silhouette in the white, then lit, in the Yaroslavl church |
-| B, V, W | Novgorod, about 1200: his face, side light, candlelight; K his blessing hand and the Gospel by candlelight |
-| C | Sinai, 11th century, by candlelight |
-| D, R, R2, X, Z, Z2, AA | the Oslo St Nicholas (16th century): whole and close, revealed again after the flash; his life's scenes floating behind (R, X) |
-| E, J, Q | Sanok, from Owczary (15th century): whole in a sweep of light, close in a side light, close on the pulse |
-| F, O, T | Kholmogorets (1685), backlit; T strobes to silhouette on the beat |
-| G, S | Zaraysk (1513), by candlelight and in a sweep |
-| H, U | he stops the executioner's sword (16th century), a card turning in depth in the Rostov church |
-| I, L | he saves the ship in the storm, cards in the church |
-| M, N, P | Kholmogorets: the ship brought to Myra, the sail, the dark water |
-| Y | Christ gives him the Gospel (the Oslo icon) |
-| K2, AB | the Sinai face again, a shadow passing, then backlit: "it's not who I am"; this is who he is |
-| AC | St Nicholas lit in front; behind him, out of focus, Santa in the snowy market at night |
-| END | the Oslo St Nicholas on black, coming closer in three jumps, out of silhouette; "Troparion: thou didst by humility acquire greatness, and by poverty, riches." |
+| 0 to 187 | Nast's Santa (1881) in Kustodiev's snowy Christmas tree market (1918), wide, a slow push: a black silhouette, the light crossing him slowly; "stand down Santa." |
+| 188 to 310 | closer, a soft shadow passing over him, after a fir branch drifts across; "do-", "don't call me that" |
+| 311 to 434 | closer still, after a slow dissolve, the push slowly gathering into his eyes; "it's not who I am." |
+| A (435 to 507) | the reveal, slow: St Nicholas (Sinai, 13th century) as a silhouette in the white, dark in the Yaroslavl church, the light crossing his face |
+| C to END | the fast edits, as in version 4 (C Sinai 11th century; D, R, R2, X, Z, Z2, AA Oslo; E, J, Q Owczary; F, O, T Kholmogorets; G, S Zaraysk; K, V, W Novgorod; the cards H, I, L, M, N, P, U, Y; K2, AB Sinai; AC the two-shot; END the troparion) |
 
 ## The words
 

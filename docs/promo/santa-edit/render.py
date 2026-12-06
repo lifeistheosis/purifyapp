@@ -42,7 +42,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 ROOT = os.environ.get("SANTA_WORK") or os.path.join(REPO, ".promo", "santa-edit")
 SRC = os.path.join(ROOT, "src")
 FONTS = os.path.join(ROOT, "fonts")
-CACHE = os.path.join(ROOT, "cache-v4-2")
+CACHE = os.path.join(ROOT, "cache-v4-2")   # (the caches hold places, figures and cards; unchanged)
 MOTION = json.load(open(os.path.join(HERE, "motion_ref.json")))
 BEATS = [t * 60 for t in json.load(open(os.path.join(HERE, "beats.json")))["beats_s"]]
 HALF = [(a + b) / 2 for a, b in zip(BEATS, BEATS[1:])]
@@ -52,17 +52,22 @@ FPS = 60
 N = 1387
 
 # ---------------------------------------------------------------- the timeline
-INTRO = [("I1", 0, 64), ("I2", 65, 124), ("I3", 125, 187), ("I4", 188, 250), ("I5", 251, 310), ("I6", 311, 370),
-         ("I7", 371, 434)]
-TIMELINE = INTRO + [(s["name"], s["from"], s["to"]) for s in MOTION["shots"]
-                    if s["name"] not in ("intro_santa", "intro_nicholas")]
+# His word on the fourth version (2026-12-06): "the 360 spin effect at 0:05 is trash and keep the intro slow and
+# the revealing slow. only make the crazy edits at the drop". So the intro is three long, slow shots of Santa
+# (cuts on the beats at 188 and 311, a fir branch drifting across, a slow dissolve), no beat hits, no shake;
+# the reveal on the drop takes its time (A runs on to 507, the reference's next cut but one); the fast edits
+# begin at 508. No spin anywhere.
+INTRO = [("I1", 0, 187), ("I2", 188, 310), ("I3", 311, 434)]
+CRAZY_FROM = 508
+TIMELINE = INTRO + [(s["name"], s["from"], 507 if s["name"] == "A" else s["to"]) for s in MOTION["shots"]
+                    if s["name"] not in ("intro_santa", "intro_nicholas", "B")]
 SPAN = {n: (a, b) for n, a, b in TIMELINE}
 ORDER = [n for n, _, _ in TIMELINE]
 # the transition into each shot at its first frame (the reference's white flashes and negatives stay too)
-TRANS = {65: "branch", 125: "zoom", 188: "whip-l", 251: "branch", 311: "spin", 371: "zoom",
-         435: "reveal", 481: "zoom", 508: "whip-l", 554: "pillar", 570: "whip-u", 575: "zoom", 627: "glitch",
-         693: "pillar", 763: "glitch", 823: "whip-r", 850: "zoom", 913: "spin", 931: "whip-d", 937: "pillar",
-         983: "zoom", 1028: "whip-l", 1044: "glitch", 1074: "zoom", 1101: "pillar", 1121: "spin", 1147: "whip-d",
+TRANS = {188: "branch-slow", 311: "dissolve",
+         435: "reveal", 508: "whip-l", 554: "pillar", 570: "whip-u", 575: "zoom", 627: "glitch",
+         693: "pillar", 763: "glitch", 823: "whip-r", 850: "zoom", 913: "whip-r", 931: "whip-d", 937: "pillar",
+         983: "zoom", 1028: "whip-l", 1044: "glitch", 1074: "zoom", 1101: "pillar", 1121: "zoom", 1147: "whip-d",
          1169: "zoom", 1194: "whip-r", 1221: "glitch", 1240: "zoom", 1266: "pillar", 1284: "dip"}
 
 # ---------------------------------------------------------------- the figures and the places
@@ -103,24 +108,18 @@ TINTS = {
 # light: the shot's light (light_params). env, env_at, env_zoom, tint: its place.
 I = dict(kind="fig", sub="nast", env="winter", tint="snow", ftint="none")
 SPEC = {
-    "I1": dict(I, frame="face", r=74, at=(0.55, 0.36), env_at=(0.5, 0.56), env_zoom=1.5, light="reveal", rev=(16, 22),
-               zin=1.1, entry=46, drift=1.16, pan=(-0.025, 0.0), truck=-0.07, orbit=10),
-    "I2": dict(I, frame="face", r=138, at=(0.6, 0.40), env_at=(0.38, 0.52), env_zoom=1.5, light="moon",
-               zin=1.25, rin=-4, drift=1.08, truck=0.09, orbit=-16),
-    "I3": dict(I, frame="point", pt=(520, 500), sc=1.2, at=(0.5, 0.5), env_at=(0.62, 0.5), env_zoom=1.6, light="sweep",
-               zin=0.88, rin=3, drift=1.1, pan=(0.02, 0), truck=-0.08, orbit=12),
-    "I4": dict(I, frame="face", r=205, at=(0.5, 0.42), env_at=(0.5, 0.45), env_zoom=1.55, light="side",
-               zin=1.3, rin=-6, roll=-4, drift=1.08, truck=0.07, orbit=-12),
-    "I5": dict(I, frame="point", pt=(600, 980), pt2=(720, 420), sc=1.2, at=(0.5, 0.5), env_at=(0.5, 0.62), env_zoom=1.6,
-               light="moon", zin=1.15, drift=1.05, truck=-0.05, orbit=10),
-    "I6": dict(I, frame="face", r=232, at=(0.47, 0.43), env_at=(0.55, 0.5), env_zoom=1.55, light="pass",
-               zin=1.25, rin=4, drift=1.1, truck=0.08, orbit=-14),
-    "I7": dict(I, frame="face", r=250, at=(0.5, 0.43), env_at=(0.5, 0.5), env_zoom=1.55, light="pulse",
-               zin=1.2, rin=-3, drift=1.75, drift_in=True, truck=-0.04, orbit=8),
+    # the intro: slow. calm: no beat hits, no shake; long eased pushes; the market sliding through its depth.
+    "I1": dict(I, frame="face", r=80, at=(0.55, 0.37), env_at=(0.5, 0.56), env_zoom=1.6, light="reveal", rev=(30, 110),
+               calm=True, zin=1.0, drift=1.5, pan=(-0.02, 0.0), truck=-0.09, orbit=12),
+    "I2": dict(I, frame="face", r=150, at=(0.58, 0.40), env_at=(0.42, 0.52), env_zoom=1.6, light="pass",
+               calm=True, zin=1.0, drift=1.18, truck=0.09, orbit=-14),
+    "I3": dict(I, frame="face", r=205, at=(0.5, 0.42), env_at=(0.55, 0.5), env_zoom=1.6, light="moon",
+               calm=True, zin=1.0, drift=1.6, drift_in=True, truck=-0.06, orbit=10),
+    # the reveal on the drop: slow. His black shape rises in the white and holds, the church comes up out of the
+    # dark, the band of light takes most of a second to cross him.
     "A": dict(kind="fig", sub="sinai13", frame="face", r=200, at=(0.5, 0.42), env="fedorov", env_at=(0.5, 0.42), tint="cool",
-              light="reveal", rev=(446, 16), dark_in=(435, 470), zin=1.6, entry=22, rin=-6, drift=1.08, truck=0.06, orbit=-10),
-    "B": dict(kind="fig", sub="novg", frame="face", r=190, at=(0.5, 0.38), env="rostov", env_at=(0.42, 0.5), tint="warm",
-              light="side", zin=1.3, rin=5, drift=1.08, pan=(0.02, 0), truck=-0.07, orbit=10),
+              light="reveal", rev=(456, 48), dark_in=(444, 500), calm=True, zin=1.06, entry=70, drift=1.07, truck=0.05,
+              orbit=-10),
     "C": dict(kind="fig", sub="sinai11", frame="face", r=150, at=(0.5, 0.40), env="yalutorovsk", env_at=(0.5, 0.55),
               tint="violet", light="candle", zin=0.88, rin=-4, drift=1.06, truck=0.06),
     "D": dict(kind="fig", sub="oslo", frame="full", h=1000, at=(0.5, 0.53), env="fedorov", env_at=(0.5, 0.5), tint="teal",
@@ -331,10 +330,12 @@ def camera(shot, t):
     zin = sp.get("zin", 1.3)
     du = ease_in(u) if sp.get("drift_in") else smooth(u)
     z = (zin + (1 - zin) * e) * (1 + (sp.get("drift", 1.08) - 1) * du)
-    z *= 1 + hit(t, a, BEATS, 0.05, 4.0) + hit(t, a, HALF, 0.018, 3.0)
+    calm = sp.get("calm", False)
+    if not calm:
+        z *= 1 + hit(t, a, BEATS, 0.05, 4.0) + hit(t, a, HALF, 0.018, 3.0)
     roll = sp.get("rin", 0.0) * (1 - e) + sp.get("roll", 0.0)
     px, py = sp.get("pan", (0, 0))
-    sx, sy, sr = shake(t, a)
+    sx, sy, sr = (0.0, 0.0, 0.0) if calm else shake(t, a)
     tr = sp.get("truck", 0.0) * (smooth(u) - 0.5)
     orb = sp.get("orbit", 0.0) * (smooth(u) - 0.5) * 2
     return z, px * smooth(u) + sx, py * smooth(u) + sy, roll + sr, tr, orb
@@ -599,8 +600,9 @@ def light_params(shot, t):
         P.update(theta=190.0 - 160.0 * smooth(p), phi=26.0, I=0.9, amb=0.44, rim=0.85, rim_theta=-40.0,
                  rim_col=(0.85, 0.92, 1.0), cast=0.6, cast_dist=85.0, glow=0.26, smoke=0.25, rev=p, expo=1.03, c=0.75,
                  g=0.35)
-    P["I"] *= 1 + 0.15 * beat_env(t, a)
-    P["expo"] *= 1 + 0.08 * beat_env(t, a)
+    if not sp.get("calm"):
+        P["I"] *= 1 + 0.15 * beat_env(t, a)
+        P["expo"] *= 1 + 0.08 * beat_env(t, a)
     return P
 
 
@@ -1011,13 +1013,6 @@ def dir_blur(img, dx, dy):
     return cv2.filter2D(img, -1, k, borderType=cv2.BORDER_REPLICATE)
 
 
-def spin_blur(img, angle, spread, n=6):
-    acc = np.zeros_like(img)
-    for i in range(n):
-        acc += about(img, 1.0 + abs(angle) / 300, angle + spread * (i / (n - 1) - 0.5))
-    return acc / n
-
-
 def rgb_split(img, d, dy=0.0):
     if d < 0.6:
         return img
@@ -1114,7 +1109,8 @@ def occluder(kind, k):
 def transition(f):
     for c, kind in TRANS.items():
         k = f - c
-        lo, hi = {"reveal": (-10, -1), "pillar": (-5, 5), "branch": (-5, 5)}.get(kind, (-3, 3))
+        lo, hi = {"reveal": (-12, -1), "pillar": (-5, 5), "branch": (-5, 5), "branch-slow": (-13, 13),
+                  "dissolve": (-10, 10)}.get(kind, (-3, 3))
         if lo <= k <= hi:
             return c, kind, k
     return None
@@ -1122,13 +1118,22 @@ def transition(f):
 
 def compose_transition(c, kind, k, f):
     prev, nxt = neighbours(c)
-    if kind == "reveal":   # into Santa's eyes, faster and faster, the snow streaking past
-        q = ease_in((k + 11) / 11)
+    if kind == "reveal":   # into Santa's eyes as the drop comes, gently, a little snow drawn past
+        q = ease_in((k + 13) / 13)
         img, A, _ = render_mb(prev, f)
         cen = SPEC[prev]["at"]
-        img = radial_blur(about(img, 1 + 0.35 * q, centre=cen), 0.22 * q, cen)
-        img = add_flakes(img, SNOW_NEAR, f, streak=0.9 * q, centre=cen)
+        img = radial_blur(about(img, 1 + 0.16 * q, centre=cen), 0.08 * q, cen)
+        img = add_flakes(img, SNOW_NEAR, f, streak=0.3 * q, centre=cen)
         return img, A * 0
+    if kind == "dissolve":   # slow: the one shot melting into the next over a third of a second
+        w = smooth((k + 10) / 20)
+        a_img, a_A, _ = render_mb(prev, f)
+        b_img, b_A, _ = render_mb(nxt, f)
+        return a_img * (1 - w) + b_img * w, a_A * (1 - w) + b_A * w
+    if kind == "branch-slow":   # a snowy fir branch drifting slowly across close to the camera
+        img, A, _ = render_mb(prev if k < 0 else nxt, f)
+        cover, col = occluder("branch", k * 5 / 13)
+        return img * (1 - cover[..., None]) + col * cover[..., None], A * (1 - cover)
     if kind in ("pillar", "branch"):
         img, A, _ = render_mb(prev if k < 0 else nxt, f)
         cover, col = occluder(kind, k)
@@ -1147,8 +1152,6 @@ def compose_transition(c, kind, k, f):
         off = 0.6 * q * (1 if k < 0 else -1)
         img = about(img, dx=d[0] * off * W, dy=d[1] * off * H)
         img = dir_blur(img, d[0] * 140 * q, d[1] * 140 * q)
-    elif kind == "spin":
-        img = spin_blur(img, 75 * q * (1 if k < 0 else -1), 18 * q)
     elif kind == "glitch":
         if -2 <= k <= 1:
             img = glitch(img, f, 1.0 if k in (-1, 0) else 0.55)
@@ -1349,7 +1352,7 @@ def draw_subtitle(img, f):
 
 # ---------------------------------------------------------------- the frame
 
-SILHOUETTE_IN_WHITE = {"A": (436, 440), "D": (522, 525)}   # his black shape rises inside the white: from, full
+SILHOUETTE_IN_WHITE = {"A": (436, 446), "D": (522, 525)}   # his black shape rises inside the white: from, full
 
 
 def frame(f):
@@ -1359,7 +1362,7 @@ def frame(f):
     if tr:
         c, kind, k = tr
         img, A = compose_transition(c, kind, k, f)
-        boost = 0.2 * (1 - abs(k) / 6)
+        boost = 0.2 * (1 - abs(k) / 6) if f >= CRAZY_FROM else 0.0
         speed = 1.0
     elif shot == "OUT":
         img, A, speed = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), 0.0
@@ -1383,9 +1386,10 @@ def frame(f):
         img = light_leak(img, f, warm, boost)
         img = film_dust(img, f)
         img = finish(img, f)
-        img = rgb_split(img, beat_split(f))
-    if shot == "I1" and f < 8:          # the film opens out of black
-        img = img * (f / 8)
+        if f >= CRAZY_FROM:
+            img = rgb_split(img, beat_split(f))
+    if shot == "I1" and f < 30:         # the film opens slowly out of black
+        img = img * smooth(f / 30)
     img = draw_caption(img, f)
     img = draw_subtitle(img, f)
     img = invert(img, f)
