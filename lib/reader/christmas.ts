@@ -6,14 +6,17 @@
 // Christmas version", and asked what that should mean, "Theirs for good" and, for a
 // reader with no account, "Kept on the phone".
 //
+// Then, on build 108 (2026-12-06), with Today in the look on his phone: "keep the theme
+// the user was already using ... And keep the onboard the same default color ... keep
+// the default color when it drops but just ensure the users knows the new theme was
+// added". So it is no longer worn by itself.
+//
 // Two things, kept apart:
 //
-//   The season. Through December 2026, by the phone's own calendar, the look is worn
-//   over the reader's own palette for every reader, Plus or not, unless they put it
-//   down this season by choosing any other palette. Worn by the season, it is never
-//   stored as their palette, so on the first of January every reader is back on the
-//   palette they had, on a phone that never updates as surely as on one that does.
-//   Chosen by a tap on its page, it is stored like any palette, and stays.
+//   The season. Through December 2026, by the phone's own calendar, the look is free
+//   for every reader, Plus or not, on its own shelf in Settings. It is worn only once
+//   chosen, by a tap on its page, and stored like any palette: the reader's own stays
+//   until then, and a new reader's onboarding is in the default colours.
 //
 //   The keepsake. Opening v2.0 in the season keeps the look for good: on the device at
 //   once (the pre-paint script writes it, before anything is drawn), and with the
@@ -32,9 +35,6 @@ export const CHRISTMAS = "christmas2026" as const;
 export const SEASON_ATTR = "data-season";
 export const SEASON = "christmas";
 
-/** The device's own choice for the season: "off" once put down; nothing means on. */
-export const CHRISTMAS_KEY = "purify.season.christmas.2026";
-
 /** The keepsake on the device: the day it was kept (YYYY-MM-DD). */
 export const KEEPSAKE_KEY = "purify.keepsake.christmas2026";
 /** The keepsake with the account: the same day, under this name in the account's own record (user_metadata). */
@@ -47,31 +47,6 @@ const DAY = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
 /** Is it the season? December 2026, by the phone's own calendar. */
 export function christmasSeason(at: Date): boolean {
   return at.getFullYear() === 2026 && at.getMonth() === 11;
-}
-
-/** The reader's choice this season, as kept on the device. */
-export function readChristmas(): "off" | null {
-  try {
-    return window.localStorage.getItem(CHRISTMAS_KEY) === "off" ? "off" : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Is the look worn by the season now? Through December 2026, unless put down. */
-export function christmasWorn(at: Date = new Date(), choice: "off" | null = readChristmas()): boolean {
-  return christmasSeason(at) && choice !== "off";
-}
-
-/** Put it on (its page tapped) or down (another palette chosen), for the season only. Outside it, nothing. */
-export function setChristmas(on: boolean, at: Date = new Date()): void {
-  if (!christmasSeason(at)) return;
-  try {
-    if (on) window.localStorage.removeItem(CHRISTMAS_KEY);
-    else window.localStorage.setItem(CHRISTMAS_KEY, "off");
-  } catch {
-    /* storage blocked: the season holds as it was */
-  }
 }
 
 /** The day, as the keepsake keeps it. */

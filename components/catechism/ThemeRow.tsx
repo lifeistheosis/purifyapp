@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
 import { apiFetch } from "@/lib/api/client";
-import { CHRISTMAS, setChristmas } from "@/lib/reader/christmas";
 import { READING_THEME_KEY, coerceReadingTheme, themeLabel, type ReadingTheme } from "@/lib/reader/readingModes";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
@@ -43,8 +42,6 @@ function readStored(): ReadingTheme {
 
 function writeStored(theme: ReadingTheme): void {
   try {
-    // Any other palette chosen here puts the season's look down for the season (lib/reader/christmas.ts).
-    setChristmas(theme === CHRISTMAS);
     window.localStorage.setItem(READING_THEME_KEY, theme);
     window.dispatchEvent(new CustomEvent(PREFS_EVENT));
   } catch {

@@ -14655,8 +14655,12 @@ html[data-look="christmas2026"] {
  --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0) 55%),
   linear-gradient(150deg, #eaf2ec 0%, #e4ede7 100%);
  --room: var(--scene-christmas) center bottom / 100% auto no-repeat, #f8fafc;
- --foot-solid: 130px;
- --foot-clear: 270px;
+ /* The garland stands 194px tall at a phone's 390, its leaves to 181px and dense to 166px: solid over
+    them, and its fade gone a little above their tips, so the page's words come clear just over the
+    holly (build 108 note 2, his word of 2026-12-06: "the fade on the bottom of the theme is a little
+    too high"; it was solid to 130px, the holly's tips half faded, and gone at 270px). */
+ --foot-solid: 170px;
+ --foot-clear: 220px;
 }
 
 html[data-look="christmas2026"] .lm-card {

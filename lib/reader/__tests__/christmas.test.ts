@@ -3,7 +3,9 @@
 // (also allow them to turn it on in settings if they want)"; "Christmas themed is snowy White, Green, Red";
 // on the first drawing, "its cropped here. but make it even more christmasy"; and on the second, "call it
 // 2026 Christmas and make it saved with every persons account that uses v2.0 Christmas version", with
-// "Theirs for good" and "Kept on the phone". The record: docs/plans/v2.0/christmas-look/README.md.
+// "Theirs for good" and "Kept on the phone". Then on build 108 (note 1): "keep the theme the user was already
+// using ... And keep the onboard the same default color ... keep the default color when it drops but just
+// ensure the users knows the new theme was added". The record: docs/plans/v2.0/christmas-look/README.md.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -11,20 +13,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  CHRISTMAS,
-  CHRISTMAS_KEY,
-  KEEPSAKE_KEY,
-  KEEPSAKE_META,
-  christmasSeason,
-  christmasWorn,
-  cleanKeepsake,
-  grantKeepsake,
-  joinKeepsake,
-  keepKeepsake,
-  readKeepsake,
-  setChristmas,
-} from "@/lib/reader/christmas";
+import { CHRISTMAS, KEEPSAKE_KEY, KEEPSAKE_META, christmasSeason, cleanKeepsake, grantKeepsake, joinKeepsake, keepKeepsake, readKeepsake } from "@/lib/reader/christmas";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { FREE_THEMES, READING_THEMES } from "@/lib/reader/readingModes";
 
@@ -85,21 +74,16 @@ describe("the season", () => {
     expect(christmasSeason(new Date(2027, 11, 15))).toBe(false);
   });
 
-  it("wears the look by itself for every reader, until they put it down by choosing another palette, and its page puts it back", () => {
-    const at = new Date(2026, 11, 12);
-    device();
-    expect(christmasWorn(at)).toBe(true);
-    setChristmas(false, at);
-    expect(christmasWorn(at)).toBe(false);
-    setChristmas(true, at);
-    expect(christmasWorn(at)).toBe(true);
-  });
-
-  it("changes nothing outside the season", () => {
-    const { store } = device();
-    setChristmas(false, new Date(2027, 0, 2));
-    expect(store.has(CHRISTMAS_KEY)).toBe(false);
-    expect(christmasWorn(new Date(2027, 0, 2))).toBe(false);
+  // Build 108 note 1: it was worn by itself for every reader through December, over their own palette.
+  it("is never worn by itself: a reader keeps their own palette until they choose it", () => {
+    const lib = code("lib/reader/christmas.ts");
+    expect(lib).not.toMatch(/export function christmasWorn|export function setChristmas|export const CHRISTMAS_KEY/);
+    for (const file of ["components/reader/ReaderPrefs.tsx", "components/catechism/ThemeRow.tsx", "components/theme/AppThemeController.tsx"]) {
+      expect(code(file), file).not.toMatch(/christmasWorn|setChristmas/);
+    }
+    // Its shelf says it is free, never that it comes on by itself.
+    const line = JSON.parse(read("lib/i18n/messages/en.json"))["settings.seasonShelfLine"];
+    expect(line).toBe("Free for every reader through December, and yours to keep.");
   });
 
   it("is free to every reader, named 2026 Christmas, and shelved on its own", () => {
@@ -156,15 +140,21 @@ describe("the keepsake: theirs for good", () => {
 });
 
 describe("the pre-paint script", () => {
-  it("in the season wears the look over a reader's own palette, keeps the keepsake, and marks the root", () => {
+  it("in the season paints a reader's own palette, keeps the keepsake, and marks the root", () => {
     const { attrs, store } = prepaint({ "purify.reader.theme": "black" }, "2026-12-12T15:00:00");
-    expect(attrs).toEqual({ "data-season": "christmas", "data-keepsakes": CHRISTMAS, "data-reading-mode": "parchment", "data-look": CHRISTMAS });
+    expect(attrs).toEqual({ "data-season": "christmas", "data-keepsakes": CHRISTMAS, "data-reading-mode": "black" });
     expect(store.get(KEEPSAKE_KEY)).toBe("2026-12-12");
   });
 
-  it("leaves a reader who put it down in their own palette, still in the season and still keeping it", () => {
-    const { attrs } = prepaint({ "purify.reader.theme": "black", [CHRISTMAS_KEY]: "off" }, "2026-12-12T15:00:00");
-    expect(attrs).toEqual({ "data-season": "christmas", "data-keepsakes": CHRISTMAS, "data-reading-mode": "black" });
+  it("gives a new reader the default colours in the season, onboarding and all", () => {
+    const { attrs } = prepaint({}, "2026-12-12T15:00:00");
+    expect(attrs["data-look"]).toBeUndefined();
+    expect(attrs["data-season"]).toBe("christmas");
+  });
+
+  it("paints the look for a reader who chose it", () => {
+    const { attrs } = prepaint({ "purify.reader.theme": CHRISTMAS }, "2026-12-12T15:00:00");
+    expect(attrs).toEqual({ "data-season": "christmas", "data-keepsakes": CHRISTMAS, "data-reading-mode": "parchment", "data-look": CHRISTMAS });
   });
 
   it("keeps a night's Candlelight for a reader who keeps Vespers", () => {
@@ -175,7 +165,7 @@ describe("the pre-paint script", () => {
   });
 
   it("still paints when the phone's storage refuses the keepsake's write", () => {
-    const { attrs } = prepaint({}, "2026-12-12T15:00:00", { refuseWrites: true });
+    const { attrs } = prepaint({ "purify.reader.theme": CHRISTMAS }, "2026-12-12T15:00:00", { refuseWrites: true });
     expect(attrs["data-look"]).toBe(CHRISTMAS);
   });
 
@@ -188,11 +178,11 @@ describe("the pre-paint script", () => {
 });
 
 describe("how the app is wired to it", () => {
-  it("dresses the season over the reader's own palette, and gives the keepsake while it lasts", () => {
+  it("dresses the reader's own palette in the season, and gives the keepsake while it lasts", () => {
     const dresser = code("components/theme/AppThemeController.tsx");
     expect(dresser).toContain("const theme = allows(wanted) ? wanted : themeWorn(stored, allows);");
-    expect(dresser).toContain("const wearing = christmasWorn(at) && !(held && !passHolds(now)) ? CHRISTMAS : theme;");
-    expect(dresser).toContain("const { mode, look } = themeAttributes(wearing);");
+    expect(dresser).toContain("const { mode, look } = themeAttributes(theme);");
+    expect(dresser).not.toContain("? CHRISTMAS : theme");
     // The record of what was last put on the page stays the ref it was.
     expect(dresser).toContain("worn.current = { mode, look };");
     expect(dresser).toContain("grantKeepsake(at);");
@@ -200,7 +190,7 @@ describe("how the app is wired to it", () => {
 
   it("stores the look when its page is tapped, as any palette, so it stays the reader's after December", () => {
     const prefs = code("components/reader/ReaderPrefs.tsx");
-    expect(prefs).toContain("setChristmas(t === CHRISTMAS);");
+    expect(prefs).toContain("write(READING_THEME_KEY, t);");
     expect(prefs).not.toMatch(/if \(t === CHRISTMAS\) \{[\s\S]{0,200}return;/);
   });
 
@@ -226,6 +216,28 @@ describe("the look", () => {
     expect(CSS).toContain('html[data-look="christmas2026"] .day-lead,\nhtml[data-look="christmas2026"] .day-lead .dark-island {\n --color-night: #0f2c1d;');
     expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {\n color: var(--color-festal);');
     expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link=""');
+  });
+
+  // Build 108 note 2 (his word of 2026-12-06: "the fade on the bottom of the theme is a little too high"):
+  // solid to 130px, the holly's tips half faded, and the page's veil on to 270px, over Today's Begin.
+  it("holds its foot to the garland: solid over the holly, and its fade gone just above the leaves' tips", async () => {
+    const block = /html\[data-look="christmas2026"\] \{([^}]*)\}/.exec(CSS)![1];
+    const px = (name: string) => Number(new RegExp(`${name}:\\s*(\\d+)px`).exec(block)![1]);
+    const { data, info } = await sharp(path.join(process.cwd(), "public/themes/christmas-2026.webp")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const row = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 40) n++;
+      return n;
+    };
+    let tip = 0;
+    while (tip < info.height && row(tip) === 0) tip++;
+    let dense = tip;
+    while (dense < info.height && row(dense) <= info.width * 0.08) dense++;
+    // At a phone's width, 390, from the screen's foot.
+    const at = (y: number) => ((info.height - y) * 390) / info.width;
+    expect(px("--foot-solid")).toBeGreaterThanOrEqual(at(dense));
+    expect(px("--foot-clear")).toBeGreaterThan(at(tip));
+    expect(px("--foot-clear")).toBeLessThanOrEqual(at(tip) + 45);
   });
 
   it("lays its garland whole: nothing of a leaf reaches the picture's top edge, where it would be cut straight across", async () => {
