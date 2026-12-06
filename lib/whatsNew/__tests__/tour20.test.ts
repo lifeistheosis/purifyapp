@@ -57,9 +57,14 @@ describe("the 2.0 tour as data", () => {
     expect(TOUR.steps.some((s) => s.awaiting || s.tryIt)).toBe(false);
   });
 
-  it("goes to pages this build carries; the bell is on every page", () => {
+  it("goes to pages this build carries, the bell's on Today", () => {
     const at = (id: string) => TOUR.steps.find((s) => s.id === id)!;
-    expect(at("bell").route).toBeNull();
+    // The bell stands only in the five tabs' own bar (lib/nav/__tests__/tabHeader.test.ts): with no page
+    // of its own, a tour taken from What's new found none and passed it over, "1 of 3" on his phone
+    // (build 108 note 4). Today carries it, and Today's screen wears the tab bar.
+    expect(at("bell").route).toBe("/");
+    expect(read("components/today/TodayMobileV3.tsx")).toMatch(/<MobileHeader\b/);
+    expect(read("components/mobile/MobileHeader.tsx")).toContain("<NotificationsButton />");
     expect(at("notes").route).toBe("/bible/john/1");
     expect(fs.existsSync(path.join(ROOT, "data/bible/john/1.json"))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, "app/(app)/reading/books"))).toBe(true);

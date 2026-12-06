@@ -250,7 +250,10 @@ const TOUR_2_0: Tour = {
   line: "whatsnew.highlights.title",
   highlights: ["bell", "notes", "books"],
   steps: [
-    { id: "bell", route: null, target: "bell", title: "tour.step.bell.title", body: "tour.story.bell" },
+    // Today, not "wherever the tour began": the bell stands only in the five tabs' own bar
+    // (lib/nav/__tests__/tabHeader.test.ts), so a tour taken from What's new, which has none, waited,
+    // found no bell and passed its stop over ("1 of 3" on his phone, build 108 note 4).
+    { id: "bell", route: "/", target: "bell", title: "tour.step.bell.title", body: "tour.story.bell" },
     {
       id: "notes",
       route: "/bible/john/1",
