@@ -168,9 +168,16 @@ describe("the 2.0 tour's words", () => {
         const stem = CATALOGS[lang][w].slice(0, Math.max(3, CATALOGS[lang][w].length - 2)).toLowerCase();
         expect(CATALOGS[lang]["tour.story.ways"].toLowerCase(), `${lang} ${w}`).toContain(stem);
       }
-      // The season's line names the look as Reading mode does.
-      expect(CATALOGS[lang]["tour.story.christmas"], lang).toContain(CATALOGS[lang]["settings.paletteChristmas"]);
+      // The season's line names the look as Reading mode does, and the page it is chosen on.
+      const line = CATALOGS[lang]["tour.story.christmas"];
+      expect(line, lang).toContain(CATALOGS[lang]["settings.paletteChristmas"]);
+      const page = CATALOGS[lang]["ui.readingMode"].split(" ")[0];
+      expect(line.toLowerCase(), lang).toContain(page.slice(0, Math.max(3, page.length - 2)).toLowerCase());
     }
+    // Each thing once (his word, 2026-11-22): the shelf it lights already says what the look costs and
+    // that it stays, so the line says what it is and where, never that again.
+    expect(CATALOGS.en["settings.seasonShelfLine"]).toMatch(/free/i);
+    expect(CATALOGS.en["tour.story.christmas"]).not.toMatch(/free|keep/i);
   });
 
   it("are short: a title and one line for each stop", () => {
