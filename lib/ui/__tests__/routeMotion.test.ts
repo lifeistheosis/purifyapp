@@ -25,6 +25,7 @@ import {
   NOTE_MS,
   RETURN_HOLD_MS,
   SETTLE_MS,
+  TOUR_ON_ATTR,
   arrived,
   beginNav,
   canMove,
@@ -164,6 +165,17 @@ describe("whether a page switch can be pictured", () => {
     stubDocument({ motion: "reduce" });
     expect(canMove()).toBe(false);
     stubDocument({ motion: "full" });
+    expect(canMove()).toBe(true);
+  });
+
+  it("not while the update tour carries the switch itself (build 108 note 5)", () => {
+    // The browser's picture held the tour's quiet and words inside the page's: the quiet blinked to the
+    // page's ground at every stop, and the tab bar, pictured apart, stood over Skip, Back and Next.
+    expect(TOUR_ON_ATTR).toBe("data-tour-on");
+    const { dataset } = stubDocument({ motion: "full" });
+    dataset.tourOn = "";
+    expect(canMove()).toBe(false);
+    delete dataset.tourOn;
     expect(canMove()).toBe(true);
   });
 });

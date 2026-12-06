@@ -349,6 +349,15 @@ export function stepCount(index: number, count: number, missing: readonly number
   return { at: index - passed + 1, of: Math.max(1, count - missing.length) };
 }
 
+/**
+ * At the close, the last page of the story that was shown: the last step not passed over, or null
+ * when every one was. Its words stay under the close's night as the night comes in, so the foot is
+ * covered, never cut away first with the page showing in its place (build 108 note 5).
+ */
+export function lastShownStep(count: number, missing: readonly number[]): number | null {
+  return stepAfter(count, -1, count, missing);
+}
+
 /** Where the tour was started from, and how: the pop-up, or Take the tour. */
 export type TourOrigin = { route: string; via: "offer" | "replay" };
 

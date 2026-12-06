@@ -188,11 +188,25 @@ export function takeNav(from: string, to: string): NavNote {
   return standBeside(from, to) ? "swap" : "forward";
 }
 
-/** Whether this screen can picture a page switch, and may: the browser has View Transitions and motion is on. */
+/**
+ * Set on <html> while the update tour is on the screen (components/whats-new/tour/TourLayer.tsx).
+ * The tour carries its own page switches: the screen goes to the night between two of its pages and
+ * the page changes unseen. A picture of the page taken by the browser would hold the tour's quiet and
+ * words inside it: the quiet blinked to the page's own ground at every stop, and the tab bar, pictured
+ * apart, stood over Skip, Back and Next for the length of the switch (build 108 note 5, his word of
+ * 2026-12-06: "the tour is buggy overrall and laggy").
+ */
+export const TOUR_ON_ATTR = "data-tour-on";
+
+/**
+ * Whether this screen can picture a page switch, and may: the browser has View Transitions, motion
+ * is on, and the tour is not carrying the switch itself (TOUR_ON_ATTR).
+ */
 export function canMove(): boolean {
   if (typeof document === "undefined") return false;
   if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
-  return document.documentElement.dataset.motion !== "reduce";
+  const { dataset } = document.documentElement;
+  return dataset.motion !== "reduce" && dataset.tourOn === undefined;
 }
 
 /** True while a step back is held as a picture. */

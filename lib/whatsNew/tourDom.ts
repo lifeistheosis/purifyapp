@@ -241,6 +241,53 @@ export function lookVerdict(l: Looking): "wait" | "missing" {
 }
 
 // ---------------------------------------------------------------------------
+// Between two pages of the story (build 108 note 5, his word of 2026-12-06:
+// "the tour is buggy overrall and laggy").
+//
+// Filmed on the export at a phone's size, slowed four times: at every stop on
+// a page of its own the quiet blinked white (the browser's picture of the page
+// switch held the tour inside the page's, and the page passes through its own
+// ground), the tab bar stood over Skip, Back and Next for about 0.4 s, and the
+// light was moving while the new page did its first, heaviest work (John 1:
+// its whole chapter laid out at once, 0.23 s and again 0.13 s, the light
+// stopping and starting over it). So the tour carries its own switch: the
+// light goes out and the screen goes to the night (DIP_MS), the page changes
+// unseen under it, and the light comes up on the new thing once the page has
+// gone still (pageStill), the night lifting as it does (DIP_LIFT_MS). The
+// browser pictures nothing while the tour is on (lib/ui/routeMotion.ts,
+// TOUR_ON_ATTR).
+
+/** The screen going to the night before the page changes under it, the light going out with it. */
+export const DIP_MS = 200;
+/** The night lifting off the new page as the light comes up on its new thing. */
+export const DIP_LIFT_MS = 320;
+/** Frames drawn with no change to the page, in a row, before it is still. */
+export const STILL_FRAMES = 3;
+/** The longest a frame may take and the page still be counted still: two frames of a phone's 60. */
+export const STILL_FRAME_MS = 34;
+/** Found this long ago, the light comes up whether or not the page has gone still. */
+export const STILL_CAP_MS = 700;
+
+export type Stillness = {
+  /** Frames drawn since the page last changed. */
+  framesSinceChange: number;
+  /** How long the frame just drawn took. */
+  frameMs: number;
+  /** Since the stop's element was first found on the page. */
+  sinceFound: number;
+};
+
+/**
+ * Whether a page that came under the night has gone still enough for the light to come up on it: no
+ * change for a few frames and the last frame drawn in time, or found long enough ago that it should
+ * come up anyway. A light that moves while its page is still laying itself out stops and starts.
+ */
+export function pageStill(s: Stillness): boolean {
+  if (s.sinceFound >= STILL_CAP_MS) return true;
+  return s.framesSinceChange >= STILL_FRAMES && s.frameMs <= STILL_FRAME_MS;
+}
+
+// ---------------------------------------------------------------------------
 // The glide: the light and the page together, on the house curve.
 
 /** The light's move to the next stop and the page's under it, as long as the story's pages take to turn. */

@@ -67,6 +67,8 @@ describe("a tapped palette cross-fades", () => {
     expect(CSS).toMatch(/::view-transition-old\(root\),\s*::view-transition-new\(root\) \{\s*animation-duration: 420ms;\s*animation-timing-function: var\(--ease-house\);\s*\}/);
     expect(CSS).toMatch(/:root:where\(\[data-motion="reduce"\]\)::view-transition-old\(root\),\s*:root:where\(\[data-motion="reduce"\]\)::view-transition-new\(root\) \{\s*animation: none !important;\s*\}/);
     const motion = read("lib/ui/routeMotion.ts");
-    expect(motion).toMatch(/export function canMove\(\): boolean \{[\s\S]*?startViewTransition !== "function"\) return false;\s*return document\.documentElement\.dataset\.motion !== "reduce";\s*\}/);
+    // Still for a reader who asked for stillness; and none while the update tour carries a page switch
+    // itself (build 108 note 5, lib/ui/routeMotion.ts TOUR_ON_ATTR).
+    expect(motion).toMatch(/export function canMove\(\): boolean \{[\s\S]*?startViewTransition !== "function"\) return false;\s*const \{ dataset \} = document\.documentElement;\s*return dataset\.motion !== "reduce" && dataset\.tourOn === undefined;\s*\}/);
   });
 });

@@ -61,8 +61,10 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { haptic, prefersReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
-import { canGoBack, highlightSteps, stepAfter, stepCount, storyKey, tourFor } from "@/lib/whatsNew/tour";
+import { TOUR_ON_ATTR } from "@/lib/ui/routeMotion";
+import { canGoBack, highlightSteps, lastShownStep, stepAfter, stepCount, storyKey, tourFor } from "@/lib/whatsNew/tour";
 import {
+  DIP_MS,
   GLIDE_MS,
   REPLAN_PX,
   bandFor,
@@ -78,6 +80,7 @@ import {
   mixBox,
   mixNumber,
   pageArriving,
+  pageStill,
   phoneEdges,
   planStop,
   releaseIntro,
@@ -172,6 +175,8 @@ export function TourLayer() {
   const roomRef = useRef<number | null>(null);
   /** Whether a stop has been lit yet: the first light comes up in place. */
   const litOnceRef = useRef(false);
+  /** Whether the screen is in the night between two pages of the story (setDip). */
+  const dipRef = useRef(false);
 
   const tour = state.phase === "idle" ? null : tourFor(state.version);
 
@@ -197,6 +202,19 @@ export function TourLayer() {
   const stopGlide = useCallback(() => {
     if (glideRef.current) cancelAnimationFrame(glideRef.current);
     glideRef.current = 0;
+  }, []);
+
+  /**
+   * The screen to the night between two pages of the story, or the night lifting off the new one
+   * (lib/whatsNew/tourDom.ts, "Between two pages of the story"): written on the root, as the light
+   * is, so React draws nothing for it, and drawn by app/globals.css (.tour-dip), opacity alone.
+   */
+  const setDip = useCallback((on: boolean) => {
+    dipRef.current = on;
+    const root = rootRef.current;
+    if (!root) return;
+    if (on) root.setAttribute("data-dip", "");
+    else root.removeAttribute("data-dip");
   }, []);
 
   /**
@@ -270,6 +288,10 @@ export function TourLayer() {
   useEffect(() => {
     returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = rootRef.current;
+    const html = document.documentElement;
+    // While the layer is up the tour carries every page switch itself, and the browser pictures none
+    // (lib/ui/routeMotion.ts, TOUR_ON_ATTR): its picture held the quiet and the words inside the page's.
+    html.setAttribute(TOUR_ON_ATTR, "");
     lockBodyScroll();
     const onResize = () => {
       if (roomRef.current !== null) ensureRoom();
@@ -278,6 +300,7 @@ export function TourLayer() {
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("resize", onResize);
+      html.removeAttribute(TOUR_ON_ATTR);
       unlockBodyScroll();
       stopGlide();
       giveRoom(null);
@@ -352,7 +375,22 @@ export function TourLayer() {
     pageRef.current = null;
     ensureRoom();
     const away = Boolean(step.route && !samePage(pathnameRef.current, step.route));
-    if (away && step.route) go(step.route, state.origin.route);
+    // To a page of its own: the light goes out and the screen goes to the night, and only then does
+    // the page change, unseen under it (tourDom.ts, "Between two pages of the story"). With Purify's
+    // motion off, at once, as before.
+    const dip = away && !prefersReducedMotion();
+    let goTimer = 0;
+    if (away && step.route) {
+      const route = step.route;
+      const origin = state.origin.route;
+      if (dip) {
+        setDip(true);
+        if (lightRef.current.open > 0) glide({ box: closedAt(lightRef.current.box), open: 0 }, null, DIP_MS);
+        goTimer = window.setTimeout(() => go(route, origin), DIP_MS);
+      } else {
+        go(route, origin);
+      }
+    }
 
     const root = rootRef.current;
     const began = performance.now();
@@ -364,7 +402,11 @@ export function TourLayer() {
     let coming = false;
     let alive = true;
     let raf = 0;
-    let wentOut = false;
+    // Gone out already with the night, when the move went through it.
+    let wentOut = dip;
+    /** When its element was first found; under the night, the light waits for the page to go still. */
+    let foundAt: number | null = null;
+    let lastFrameAt = began;
 
     const watch = new MutationObserver((records) => {
       for (const r of records) {
@@ -386,6 +428,8 @@ export function TourLayer() {
       if (!alive) return;
       frames += 1;
       const now = performance.now();
+      const frameMs = now - lastFrameAt;
+      lastFrameAt = now;
       const onPage = !step.route || samePage(pathnameRef.current, step.route);
       if (onPage && arrivedAt === null) {
         arrivedAt = now;
@@ -393,13 +437,21 @@ export function TourLayer() {
         frames = 0;
         dirty = true;
       }
-      if (onPage && (dirty || coming)) {
+      if (onPage && (dirty || coming || foundAt !== null)) {
         dirty = false;
         if (findTarget(step.target)) {
-          pageRef.current = pathnameRef.current;
-          dispatchTour({ type: "found", index });
+          foundAt ??= now;
+          // Under the night, not until the page has gone still: a light that moves while its page
+          // is still laying itself out stops and starts (John 1, filmed for build 108 note 5).
+          if (!dipRef.current || pageStill({ framesSinceChange: frames, frameMs, sinceFound: now - foundAt })) {
+            pageRef.current = pathnameRef.current;
+            dispatchTour({ type: "found", index });
+            return;
+          }
+          raf = requestAnimationFrame(frame);
           return;
         }
+        foundAt = null;
         coming = targetComing(step.target);
         // Its page has come and the element is not on it yet: the light goes
         // out where it stood, over a page it does not belong to.
@@ -427,10 +479,11 @@ export function TourLayer() {
     raf = requestAnimationFrame(frame);
     return () => {
       alive = false;
+      window.clearTimeout(goTimer);
       cancelAnimationFrame(raf);
       watch.disconnect();
     };
-  }, [state, go, glide, ensureRoom]);
+  }, [state, go, glide, ensureRoom, setDip]);
 
   // ---------------------------------------------------------------------------
   // A stop found: plan it, move the light and the page together, then follow
@@ -471,6 +524,20 @@ export function TourLayer() {
         setPlace(plan.place);
       }
       const to: Light = plan.lit ? { box: plan.lit, open: 1 } : { box: closedAt(boxOf(el)), open: 0 };
+      if (first && dipRef.current) {
+        // Come under the night: the page goes where the stop stands at once, unseen, and the light
+        // comes up there as the night lifts, so nothing sweeps across lines it is not lighting.
+        window.scrollTo({ top: plan.scrollTo, behavior: "auto" });
+        writeLight({ box: plan.lit ? closedAt(plan.lit) : to.box, open: 0 });
+        if (plan.lit) litOnceRef.current = true;
+        setDip(false);
+        settled = false;
+        glide(to, null, GLIDE_MS, () => {
+          settled = true;
+          queue();
+        });
+        return true;
+      }
       // The first light of the tour comes up where it shines; after that it
       // moves across from where the stop before left it.
       if (first && !litOnceRef.current && plan.lit) writeLight({ box: closedAt(plan.lit), open: 0 });
@@ -561,7 +628,7 @@ export function TourLayer() {
       document.removeEventListener("animationend", queue, true);
       document.removeEventListener("transitionend", queue, true);
     };
-  }, [state, router, glide, writeLight, ensureRoom, footHeight]);
+  }, [state, router, glide, writeLight, ensureRoom, footHeight, setDip]);
 
   // The reader left the lit stop's page (a link in a stop that asks for a
   // try, the system's back): the tour ends where they went.
@@ -577,9 +644,17 @@ export function TourLayer() {
   // The close: the room after the page's end goes once the night is over it.
   useEffect(() => {
     if (state.phase !== "end") return;
-    const timer = window.setTimeout(() => giveRoom(null), prefersReducedMotion() ? 0 : 340);
+    // And the night between two pages, where the tour came to its close from one (the last stop
+    // passed over): the close's own night is over it by then.
+    const timer = window.setTimeout(
+      () => {
+        giveRoom(null);
+        setDip(false);
+      },
+      prefersReducedMotion() ? 0 : 340,
+    );
     return () => window.clearTimeout(timer);
-  }, [state.phase, giveRoom]);
+  }, [state.phase, giveRoom, setDip]);
 
   // ---------------------------------------------------------------------------
   // The reader's moves.
@@ -684,7 +759,10 @@ export function TourLayer() {
 
   const steps = tour?.steps ?? [];
   const missing = state.phase === "step" || state.phase === "end" ? state.missing : [];
-  const shown = state.phase === "step" ? state.shown : null;
+  // At the close, the last page shown stays under the night as it comes in (lastShownStep), and goes
+  // only once the night is over it, at Done.
+  const covered = state.phase === "end" && !closing;
+  const shown = state.phase === "step" ? state.shown : covered ? lastShownStep(steps.length, missing) : null;
   const shownStep = shown !== null ? steps[shown] : undefined;
   const found = state.phase === "step" && state.found;
   const moving = state.phase === "step" && !state.found;
@@ -729,6 +807,8 @@ export function TourLayer() {
     >
       {/* Drawn from the title page on, so the quiet comes in under it at See what's new. */}
       <TourHush shown={stepping || (state.phase === "end" && !closing)} />
+      {/* The night between two pages of the story (setDip): opacity alone, never in the way of a tap. */}
+      <div aria-hidden className="tour-dip" />
       {stepping || state.phase === "end"
         ? blockers.map((b) => (
             // Placed from the light's measured box, which is already where the lit thing stands in a
@@ -743,7 +823,7 @@ export function TourLayer() {
             />
           ))
         : null}
-      {stepping && shownStep && count ? (
+      {(stepping || covered) && shownStep && count ? (
         <TourStoryFoot
           title={t(shownStep.title)}
           story={t(storyKey(shownStep, plusSold))}
@@ -751,13 +831,14 @@ export function TourLayer() {
           progress={count}
           place={place}
           canBack={canGoBack(state)}
-          moving={moving}
+          moving={moving || covered}
           words={words}
           stepKey={shownStep.id}
           titleId={`${ids}-title`}
           storyId={`${ids}-story`}
-          nextRef={nextRef}
-          footRef={footRef}
+          nextRef={covered ? undefined : nextRef}
+          footRef={covered ? undefined : footRef}
+          covered={covered}
           onNext={next}
           onBack={back}
           onSkip={skip}

@@ -4850,8 +4850,9 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
    Its look is his pick B of sheet r3-14, "The story of 1.8" (2026-10-31: "the
    story of 1.8 B."): the title page on the intro's own night, the cross with
    the horizon under it and the release written in beneath them; a page of
-   the story for each new thing, the screen quiet, grey and low, the new
-   thing alone in its colour with a bloom of white behind it, and at the foot
+   the story for each new thing, the screen quiet, dark and low (grey until
+   build 108 note 5, below), the new thing alone in its full light with a
+   bloom of white behind it, and at the foot
    a line of the story in Lora with the pages as a strip, Skip, Back and Next;
    the close on the night again. TourLook.tsx draws these classes from what
    it is handed and decides nothing. Where the lit thing stands, the engine
@@ -5093,14 +5094,19 @@ html[data-tour-room] {
 .tour-highlights {
  animation: none;
 }
-/* The night lifts away as the intro does: the stage up and blurred, the
-   night fading over the page that has come under it. */
+/* The night lifts away as the intro does, its words first: they rise away in
+   the first half of the lift, and the night fades after them over the page
+   that has come under it, so no word of the title page ever stands over the
+   page (build 108 note 5: filmed on the export, Welcome back and See what's
+   new stood over Today for a third of a second as the night went first).
+   Opacity and transform alone, on every screen: no blur, which is drawn again
+   over the whole screen on every frame it moves. */
 .tour-night[data-leaving] {
  pointer-events: none;
  animation: tour-fade-out 600ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 .tour-night[data-leaving] > * {
- animation: tour-lift 600ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+ animation: tour-lift-clear 280ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
 }
 @keyframes tour-fade-in {
  from {
@@ -5116,13 +5122,6 @@ html[data-tour-room] {
  from {
   opacity: 0;
   transform: translateY(12px);
- }
-}
-@keyframes tour-lift {
- to {
-  opacity: 0;
-  transform: translateY(-14px);
-  filter: blur(6px);
  }
 }
 @keyframes tour-horizon-rise {
@@ -5148,12 +5147,19 @@ html[data-tour-room] {
 }
 
 /* ── A page of the story ── */
-/* The quiet: the page grey and low, the lit thing clear in its colour. One
-   layer that greys what is behind it, with a soft hole where the lit thing
-   is; where a web view cannot grey what is behind (Android before 76), it
-   only darkens it. It comes and goes by its own filter, never by the
-   opacity of a box around it: a box fading round it would hide from it the
-   page it greys, and the grey would arrive all at once at the end. */
+/* The quiet: the page dark and low, the lit thing clear in its own light.
+   One layer that darkens what is behind it, with a soft hole where the lit
+   thing is. It greyed the page, with a filter on what was behind it, until
+   that was found to be the tour's lag: such a layer is drawn again over the
+   whole screen on every frame the page or the light moves. On a computer at
+   his word of 2026-11-29 ("the take the tour system is laggy on pc"; through
+   the seven stops of 1.9 at 1402 by 886, 135 frames over 25ms with the grey,
+   47 with the dark), and on a phone at build 108's note 5 (his word of
+   2026-12-06: "the tour is buggy overrall and laggy"), where the Android web
+   view drops frames under such a filter as it does under the gift box's and
+   the verse card's (their own notes in this file). It comes and goes by its
+   own colour, never by the opacity of a box around it.
+   lib/whatsNew/__tests__/tourCalm.test.ts holds it. */
 .tour-hush {
  position: absolute;
  inset: 0;
@@ -5173,21 +5179,12 @@ html[data-tour-room] {
 /* It comes in as a page of the story is first shown, from See what's new or
    from Take the tour alike, and goes at Skip (below). */
 .tour-hush[data-shown] .tour-hush-veil {
- background: rgb(0 0 0 / 0.55);
- animation: tour-hush-in 560ms var(--ease-house) 200ms backwards;
+ background: rgb(0 0 0 / 0.6);
+ animation: tour-hush-dark 560ms var(--ease-house) 200ms backwards;
 }
-@keyframes tour-hush-in {
+@keyframes tour-hush-dark {
  from {
   background-color: rgb(0 0 0 / 0);
-  -webkit-backdrop-filter: grayscale(0) brightness(1);
-  backdrop-filter: grayscale(0) brightness(1);
- }
-}
-@supports (backdrop-filter: grayscale(1)) or (-webkit-backdrop-filter: grayscale(1)) {
- .tour-hush[data-shown] .tour-hush-veil {
-  background: color-mix(in srgb, var(--color-night) 16%, transparent);
-  -webkit-backdrop-filter: grayscale(1) brightness(0.42);
-  backdrop-filter: grayscale(1) brightness(0.42);
  }
 }
 /* The bloom of white behind the lit thing. Plain white on the quiet, with no
@@ -5204,6 +5201,27 @@ html[data-tour-room] {
  border-radius: 50%;
  opacity: var(--tour-open, 0);
  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 55%, rgb(255 255 255 / 0));
+}
+/* The night between two pages of the story (build 108 note 5, his word of
+   2026-12-06: "the tour is buggy overrall and laggy"). Where a stop stands on
+   a page of its own, the light goes out and the screen goes to the night, the
+   page changes unseen under it, and the night lifts as the light comes up on
+   the new thing once the page has gone still (lib/whatsNew/tourDom.ts, DIP_MS
+   and DIP_LIFT_MS; the engine writes data-dip on the root). The browser's
+   picture of the page switch held the tour inside the page's: the quiet blinked
+   to the page's ground at every stop, and the tab bar stood over Skip, Back and
+   Next. Opacity alone, under the story's foot, which stays. */
+.tour-dip {
+ position: absolute;
+ inset: 0;
+ pointer-events: none;
+ background: var(--color-night);
+ opacity: 0;
+ transition: opacity 320ms var(--ease-house);
+}
+.tour-root[data-dip] .tour-dip {
+ opacity: 1;
+ transition-duration: 200ms;
 }
 /* What takes a tap round the lit thing and does nothing with it (TourLayer). */
 .tour-block {
@@ -5309,50 +5327,16 @@ html[data-tour-room] {
  display: flex;
  gap: 8px;
 }
-/* The tour leaving at Skip: the quiet, the bloom and the foot go together. */
+/* The tour leaving at Skip: the quiet, the bloom, the night between pages and the foot go together. */
 .tour-root[data-exiting] .tour-hush-veil {
  background: transparent;
- -webkit-backdrop-filter: grayscale(0) brightness(1);
- backdrop-filter: grayscale(0) brightness(1);
- transition:
-  background-color 240ms var(--ease-house),
-  -webkit-backdrop-filter 240ms var(--ease-house),
-  backdrop-filter 240ms var(--ease-house);
+ transition: background-color 240ms var(--ease-house);
 }
 .tour-root[data-exiting] .tour-bloom,
+.tour-root[data-exiting] .tour-dip,
 .tour-root[data-exiting] .tour-foot {
  opacity: 0;
  transition: opacity 240ms var(--ease-house);
-}
-/* On a computer the quiet only darkens, as it does where a web view cannot
-   grey (above), and the night lifts away without a blur. A layer that greys
-   what is behind it is drawn again on every frame the page or the light
-   moves, over the whole of a large screen; on a computer that was the tour's
-   lag (his word, 2026-11-29: "the take the tour system is laggy on pc").
-   Timed through the seven stops of 1.9 at 1402 by 886: 135 frames over 25ms
-   with the grey, 47 with the dark (scratchpad tour-lag2.mjs, 2026-11-29).
-   Phones keep the grey. lib/whatsNew/__tests__/tourCalm.test.ts holds it. */
-@media (hover: hover) and (pointer: fine) {
- .tour-hush[data-shown] .tour-hush-veil {
-  background: rgb(0 0 0 / 0.6);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  animation-name: tour-hush-dark;
- }
- .tour-root[data-exiting] .tour-hush-veil {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  transition: background-color 240ms var(--ease-house);
- }
- .tour-night[data-leaving] > * {
-  animation-name: tour-lift-clear;
- }
-}
-@keyframes tour-hush-dark {
- from {
-  background-color: rgb(0 0 0 / 0);
- }
 }
 @keyframes tour-lift-clear {
  to {
@@ -5452,6 +5436,8 @@ html[data-reading-mode="parchment"] .tour-mark {
 :where([data-motion="reduce"]) .tour-foot-body[data-moving] .tour-page,
 :where([data-motion="reduce"]) .tour-root[data-exiting] .tour-hush-veil,
 :where([data-motion="reduce"]) .tour-root[data-exiting] .tour-bloom,
+:where([data-motion="reduce"]) .tour-dip,
+:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-dip,
 :where([data-motion="reduce"]) .tour-root[data-exiting] .tour-foot,
 :where([data-motion="reduce"]) .tour-primary,
 :where([data-motion="reduce"]) .tour-secondary,

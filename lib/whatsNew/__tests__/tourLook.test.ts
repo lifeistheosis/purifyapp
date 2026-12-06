@@ -154,6 +154,19 @@ describe("a page of the story", () => {
   it("stands at the top over a thing held low on the screen", () => {
     expect(draw(createElement(TourStoryFoot, { ...props, place: "top" }))).toContain('data-place="top"');
   });
+
+  it("stays under the close's night as it comes in, out of reach (build 108 note 5)", () => {
+    // Filmed on the export: the foot went first, and the page's foot (the tab bar, the garland) showed
+    // for the length of the night's entrance before the night covered it.
+    const html = draw(createElement(TourStoryFoot, { ...props, moving: true, covered: true }));
+    expect(html).toMatch(/^<div class="tour-foot" data-place="bottom" inert="" aria-hidden="true">/);
+    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain("aria-modal");
+    expect(html).toContain("Community now has two rooms");
+    const open = draw(createElement(TourStoryFoot, props));
+    expect(open).not.toContain("inert");
+    expect(open).toContain('role="dialog"');
+  });
 });
 
 describe("the quiet", () => {
@@ -206,8 +219,11 @@ describe("the look's rules", () => {
     expect(fs.readFileSync(path.join(ROOT, "components/native/LaunchFrame.tsx"), "utf8")).toContain("z-[200]");
   });
 
-  it("grey and lower the page around the lit thing, a soft hole drawn from the engine's variables", () => {
-    expect(BLOCK).toMatch(/backdrop-filter: grayscale\(1\) brightness\(0\.42\);/);
+  it("darken and lower the page around the lit thing, a soft hole drawn from the engine's variables", () => {
+    // Grey until build 108 note 5: a filter on what is behind is drawn again on every frame the page or
+    // the light moves (lib/whatsNew/__tests__/tourCalm.test.ts).
+    expect(BLOCK).toMatch(/\.tour-hush\[data-shown\] \.tour-hush-veil \{\s*background: rgb\(0 0 0 \/ 0\.6\);/);
+    expect(BLOCK).not.toMatch(/backdrop-filter/);
     expect(BLOCK).toMatch(/mask-image: radial-gradient\(var\(--tour-rx\) var\(--tour-ry\) at var\(--tour-cx\) var\(--tour-cy\), transparent 58%, #000 100%\);/);
     expect(BLOCK).toMatch(/--tour-rx: calc\(\(var\(--tour-w, 0px\) \/ 2 \+ 16px\) \* var\(--tour-open, 0\) \+ 0\.5px\);/);
   });
@@ -218,9 +234,10 @@ describe("the look's rules", () => {
     expect(BLOCK).not.toMatch(/gold|premium|#d4af37|#c9a25a|yellow/i);
   });
 
-  it("blend nothing inside the tour's layer, so the quiet has the page behind it to grey", () => {
-    // A blend mode makes the layer a group of its own, and the quiet inside
-    // it then greys nothing: the page stayed in full colour on the export.
+  it("blend nothing inside the tour's layer", () => {
+    // A blend mode makes the layer a group of its own, drawn apart on every
+    // frame; when the quiet greyed, it greyed nothing inside such a group (the
+    // page stayed in full colour on the export).
     expect(BLOCK).not.toMatch(/mix-blend-mode/);
     expect(BLOCK).not.toMatch(/isolation: isolate/);
   });

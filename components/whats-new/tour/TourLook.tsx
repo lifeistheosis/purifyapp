@@ -9,10 +9,12 @@
 //     its line, three of what is new, See what's new and Skip. On the website,
 //     with no intro before it, the night and the horizon arrive as their own
 //     entrance.
-//   - A page of the story for each new thing. The screen goes quiet, grey and
-//     low; only the new thing keeps its colour, with a bloom of white behind
-//     it. At the foot, a line of the story in Lora, the pages as a strip,
-//     Skip, Back and Next.
+//   - A page of the story for each new thing. The screen goes quiet, dark and
+//     low (grey until build 108 note 5: app/globals.css says why); only the
+//     new thing keeps its full light, with a bloom of white behind it. At the
+//     foot, a line of the story in Lora, the pages as a strip, Skip, Back and
+//     Next. Between two pages of the story on pages of their own, the screen
+//     goes to the night while the page changes under it (the engine's dip).
 //   - The close: the night again, where the story stays (What's new, under
 //     the bell), and the signature.
 //
@@ -185,8 +187,8 @@ export function TourTitlePage({
 }
 
 /**
- * The quiet over the page: grey and low everywhere but the lit thing, which
- * keeps its colour, with a bloom of white behind it. Where the lit thing is
+ * The quiet over the page: dark and low everywhere but the lit thing, which
+ * keeps its full light, with a bloom of white behind it. Where the lit thing is
  * comes from the engine's --tour-* on the root. Decoration: it takes no tap.
  */
 export function TourHush({ shown }: { shown: boolean }) {
@@ -223,6 +225,7 @@ export function TourStoryFoot({
   storyId,
   nextRef,
   footRef,
+  covered = false,
   onNext,
   onBack,
   onSkip,
@@ -244,17 +247,22 @@ export function TourStoryFoot({
   nextRef?: Ref<HTMLButtonElement>;
   /** The whole foot, which the engine keeps the light clear of. */
   footRef?: Ref<HTMLDivElement>;
+  /**
+   * Under the close's night as it comes in (build 108 note 5): the last page stays where it stood
+   * until the night is over it, out of reach of a tap, the keyboard and a screen reader.
+   */
+  covered?: boolean;
   onNext: () => void;
   onBack: () => void;
   onSkip: () => void;
 }) {
   return (
-    <div ref={footRef} className="tour-foot" data-place={place}>
+    <div ref={footRef} className="tour-foot" data-place={place} inert={covered} aria-hidden={covered || undefined}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={storyId}
+        role={covered ? undefined : "dialog"}
+        aria-modal={covered ? undefined : "true"}
+        aria-labelledby={covered ? undefined : titleId}
+        aria-describedby={covered ? undefined : storyId}
         className="tour-foot-body"
         data-moving={moving ? "" : undefined}
       >
