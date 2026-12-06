@@ -8533,6 +8533,7 @@ export const SAINTS: Saint[] = [
   // the owner's word of 2026-12-06). Pages of the new standard: no life of ours,
   // a short entry of plain facts and `entrySource` naming where they are read.
   // Each opens from its row in the apostolic succession (lib/history/succession.ts, PAGES).
+  // Marked for the clergy review: docs/editorial-standards.md, item 36.
 
   {
     slug: "apostle-stachys",
@@ -8825,21 +8826,6 @@ export const SAINTS: Saint[] = [
     works: [],
   },
 
-  {
-    slug: "john-v-of-constantinople",
-    name: "St. John V of Constantinople",
-    epithet: "Patriarch",
-    reposed: "673 or 675 (Constantinople)",
-    feastDays: ["August 18"],
-    see: "Constantinople",
-    pronoun: "his",
-    shortBio:
-      "Patriarch of Constantinople from 669 to 673 or 675. A letter of his to Macarius was read at the Sixth Ecumenical Council, where he is named \"of blessed memory\". The Church keeps him on August 18 with St. George I.",
-    entrySource:
-      "A Dictionary of Christian Biography III (1882), under Joannes (127); the Church's calendar, August 18",
-    life: [],
-    works: [],
-  },
 
   {
     slug: "constantine-i-of-constantinople",
@@ -8873,22 +8859,22 @@ export const SAINTS: Saint[] = [
     works: [],
   },
 
+
   {
-    slug: "george-i-of-constantinople",
-    name: "St. George I of Constantinople",
-    epithet: "Patriarch",
-    reposed: "c. 683 (Constantinople)",
+    slug: "patriarchs-john-and-george",
+    name: "Sts. John V and George I",
+    epithet: "Patriarchs of Constantinople · Commemorated together",
+    reposed: "John 673 or 675; George c. 683",
     feastDays: ["August 18"],
     see: "Constantinople",
-    pronoun: "his",
+    pronoun: "their",
     shortBio:
-      "Chancellor and treasurer of the church of the Theotokos in the Sphoracium quarter, made patriarch of Constantinople in 678. The Sixth Ecumenical Council met in the city in his time, in 680 and 681; at its eighth session, on March 7, 681, he accepted the faith set out in the letters of Pope Agatho, and his own notary read out its definition of faith. He died about 683.",
+      "Two patriarchs of Constantinople kept together on August 18. John V held the see from 669 to 673 or 675; a letter of his was read at the Sixth Ecumenical Council, which names him \"of blessed memory\". George I, chancellor of the church of the Theotokos in the Sphoracium, was patriarch from 678 to about 683, and at the council's eighth session, on March 7, 681, he accepted the faith set out in Pope Agatho's letters.",
     entrySource:
-      "A Dictionary of Christian Biography II (1880), under Georgius (19)",
+      "A Dictionary of Christian Biography III (1882), under Joannes (127), and II (1880), under Georgius (19); the Church's calendar, August 18",
     life: [],
     works: [],
   },
-
   {
     slug: "paul-iii-of-constantinople",
     name: "St. Paul III of Constantinople",

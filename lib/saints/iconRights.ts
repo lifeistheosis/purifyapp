@@ -3297,8 +3297,8 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   "nicephorus-of-constantinople.jpg": {
     status: "verified",
     inspectedOn: "2026-12-06",
-    alt: "A psalter miniature on a worn parchment ground: a bishop with a grey beard and a gold halo, in white vestments with black crosses, holds up a round icon of Christ while he treads on a fallen man lying across the foot of the page; red and black Greek writing beside him names him and the man beneath.",
-    work: "St Nicephorus treading on the iconoclast patriarch John the Grammarian, a marginal miniature of the Chludov Psalter (State Historical Museum, Moscow), cut to the figure",
+    alt: "A psalter miniature on a worn parchment ground, cut from head to waist: a bishop with a grey beard and a gold halo, in a white omophorion with black crosses, holding up a round icon of Christ; red and black Greek letters beside him.",
+    work: "St Nicephorus holding an icon of Christ, a marginal miniature of the Chludov Psalter (State Historical Museum, Moscow), cut from head to waist (the iconoclast beneath his feet left out)",
     artist: "Unknown illuminator of the Chludov Psalter, Constantinople",
     workDate: "mid 9th century",
     source: "Wikimedia Commons",
