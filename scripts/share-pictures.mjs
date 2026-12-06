@@ -16,9 +16,10 @@
 //  - The councils, the Trinity look and the carried icons from Commons (MORE, below). A cut nobody wrote
 //    down is measured once by scripts/lib/find-cut.py and then written into MORE.
 //
-// Every copy is held to its small picture before it is written: brought down to the small one's size, its
-// light and dark must follow the small one's (a correlation of at least SAME), or the cut has moved and the
-// face points the renderer uses (lib/today/saintFaces.ts, lib/councils/lines.ts) would miss the face.
+// Every copy is held to its small picture before it is written: brought down to the small one's size and
+// softened a little, its light and dark must follow the small one's (a correlation of at least SAME), or the
+// cut has moved and the face points the renderer uses (lib/today/saintFaces.ts, lib/councils/lines.ts) would
+// miss the face.
 //
 // Writes lib/share/largePictures.generated.ts, the list the renderer reads (lib/share/largePictures.ts), so it
 // never asks for a copy the website does not have. Then run node scripts/covers-avif.mjs: every JPEG under
@@ -30,12 +31,14 @@
 //   --cache    Where the originals are kept, one folder each; a file already there is used as it is.
 //   --offline  Use what the cache holds, and read no licence again.
 //   --list     Fetch and cut nothing: write the renderer's list again from the copies already made.
+//   --fetch    Read each licence and fetch each original into the cache, and nothing more: safe while a
+//              native build has public/covers set aside, so the slow part can run beside it.
 //   (NODE_USE_ENV_PROXY=1 only behind a proxy: Node's fetch then takes HTTPS_PROXY.)
 //
 // The originals are only ever read as pixels, by sharp and OpenCV. The licences were read when each picture
 // was chosen (docs/licensing/COVER_ICONS.md, HISTORY_MEDIA.md, SECTION_MEDIA.md, lib/saints/iconRights.ts) and
 // are read again here: a file whose page no longer states public domain or CC0 is not cut.
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -50,8 +53,12 @@ const LIST = path.join(ROOT, "lib", "share", "largePictures.generated.ts");
 const UA = process.env.SHARE_PICTURES_UA || "image-batch/1.0 (low-rate fetch of public-domain images)";
 /** The longer side of a copy, at most: a story is 1920 tall. */
 const FIT = 1920;
-/** How closely a copy, brought down to its small picture's size, must follow it. */
-const SAME = 0.9;
+/**
+ * How closely a copy, brought down to its small picture's size and softened a little (so another
+ * photograph's grain and dust do not count), must follow it: a true cut scores 0.97 or more, one moved by
+ * 2% of the picture's width about 0.1 (measured 2026-12-06 on the Trinity, St Athanasius, St John).
+ */
+const SAME = 0.95;
 /** A copy must be at least this much larger than its small picture to be worth asking for. */
 const GAIN = 1.25;
 const ALLOWED = /^(public domain|pd-art|pd|pd-old.*|pd-us|cc0( 1\.0)?)$/i;
@@ -60,32 +67,49 @@ const REJECT = /(cc[ -]by|by-sa|by-nc|by-nd|-nd\b|gfdl|non-?commercial|no deriva
 /**
  * The rest, each with its small picture (`small`, as the app draws it), where its copy goes under
  * public/covers/share/ (`out`), its Commons file, and its cut in the pixels of a picture `size` big (the
- * original's own, where the cut was measured on it); `whole` for a picture shown whole.
+ * copy of the file the cut was measured on); `whole` for a picture shown whole.
  *
- * Not here, since their originals hold no more than the app shows: the Third Council (Surikov, 963 by
- * 1000), the Fourth (706 by 778 of an 800 by 915 file), the Sixth (727 by 790 of 800 by 1013) and the
- * Seventh (974 by 638 of 1097 by 764). The renderer draws them as large as they stay sharp.
+ * Not here, since Commons gives a script nothing larger than the app has (its standard copies are 960,
+ * 1280, 1920 and 3840 wide, always narrower than the file, and it refuses the file itself): the Third
+ * Council (963 wide), the Fourth (800), the Fifth (800), the Sixth (800) and the Seventh (1097, cut 974);
+ * the carried icons of the Fathers of Sinai (720), St Job of Pochaev (587), the Maccabean martyrs (700)
+ * and St Pachomius (cut from a file wider than its largest copy, which holds him smaller than the app
+ * does). Not St Alexander of Alexandria either: his file's page states CC BY-SA 3.0 (read 2026-12-06),
+ * where lib/saints/iconRights.ts records public domain; that is for the owner (the record of this work,
+ * docs/plans/v2.0/share-pictures/README.md). The renderer draws all of these as large as they stay sharp.
  */
 const MORE = [
   // The councils a quote can stand beside (lib/councils/lines.ts, COUNCIL_FACES), as History shows them
   // (scripts/fetch-history-media.mjs; docs/licensing/HISTORY_MEDIA.md).
   { name: "first-council-of-nicaea", small: "/history/media/first-council-of-nicaea.v1.jpg", out: "councils/first-council-of-nicaea.v1.jpg", title: "File:First Council of Nicaea Michael Damaskinos.png", whole: true },
   { name: "first-council-of-constantinople", small: "/history/media/first-council-of-constantinople.v1.jpg", out: "councils/first-council-of-constantinople.v1.jpg", title: "File:CouncilOfConstantinople381BnFMSGr510.jpg", size: [1888, 2416], cut: { left: 40, top: 75, width: 1848, height: 2341 } },
-  { name: "second-council-of-constantinople", small: "/history/media/second-council-of-constantinople.v1.jpg", out: "councils/second-council-of-constantinople.v1.jpg", title: "File:Пятый Вселенский Собор.jpg" },
   // The Trinity look (lib/share/verseCard.ts, LOOKS). Its tile was cut from a photograph 1300 wide
-  // (docs/licensing/SECTION_MEDIA.md); this is the same view in the Google Art Project's, 3231 by 4000.
-  { name: "trinity", small: "/discover/tiles/theology.v2.webp", out: "looks/trinity.v1.jpg", title: "File:Andrey Rublev - Св. Троица - Google Art Project.jpg" },
-  // The carried icons from Commons a quote can stand beside (lib/today/saintFaces.ts, SHAREABLE_ICONS).
-  { name: "alexander-of-alexandria", small: "/saints/icons/alexander-of-alexandria.jpg", out: "icons/alexander-of-alexandria.jpg", title: "File:Alexander-Alexandria.JPG" },
-  { name: "ammon-of-nitria", small: "/saints/icons/ammon-of-nitria.jpg", out: "icons/ammon-of-nitria.jpg", title: null },
-  { name: "arsenius-the-great", small: "/saints/icons/arsenius-the-great.jpg", out: "icons/arsenius-the-great.jpg", title: null },
-  { name: "fathers-of-sinai", small: "/saints/icons/fathers-of-sinai.jpg", out: "icons/fathers-of-sinai.jpg", title: "File:Saints of Sinai.jpg" },
-  { name: "hilarion-the-great", small: "/saints/icons/hilarion-the-great.jpg", out: "icons/hilarion-the-great.jpg", title: null },
-  { name: "job-of-pochaev", small: "/saints/icons/job-of-pochaev.jpg", out: "icons/job-of-pochaev.jpg", title: null },
-  { name: "macarius-the-great", small: "/saints/icons/macarius-the-great.jpg", out: "icons/macarius-the-great.jpg", title: "File:Spas na Ilyine - Saint Macarius the Great.jpg" },
-  { name: "maccabean-martyrs", small: "/saints/icons/maccabean-martyrs.jpg", out: "icons/maccabean-martyrs.jpg", title: "File:Saints Maccabees.jpg" },
-  { name: "pachomius-the-great", small: "/saints/icons/pachomius-the-great.jpg", out: "icons/pachomius-the-great.jpg", title: null },
-  { name: "seven-sleepers-of-ephesus", small: "/saints/icons/seven-sleepers-of-ephesus.jpg", out: "icons/seven-sleepers-of-ephesus.jpg", title: null },
+  // (docs/licensing/SECTION_MEDIA.md); this is the same view in the Google Art Project's, 3231 by 4000,
+  // measured by scripts/lib/find-cut.py on Commons' 1920 copy (684 of 715 points agreeing, turned 0.07
+  // degrees). That photograph is warmer and darker than the tile's, so its colours are brought to the
+  // tile's (`tone`): the look a reader chose, at more of its pixels.
+  {
+    name: "trinity",
+    small: "/discover/tiles/theology.v2.webp",
+    out: "looks/trinity.v1.jpg",
+    title: "File:Andrey Rublev - Св. Троица - Google Art Project.jpg",
+    size: [1920, 2377],
+    cut: { left: 141, top: 416, width: 1634, height: 1277 },
+    tone: true,
+  },
+  // The carried icons from Commons a quote can stand beside (lib/today/saintFaces.ts, SHAREABLE_ICONS),
+  // each found in its file by scripts/lib/find-cut.py (2026-12-06; points agreeing in brackets), on the
+  // copy `size` big. Their files are named in lib/saints/iconRights.ts.
+  // (469 of 479)
+  { name: "ammon-of-nitria", small: "/saints/icons/ammon-of-nitria.jpg", out: "icons/ammon-of-nitria.jpg", title: null, size: [960, 1494], cut: { left: 187, top: 163, width: 403, height: 537 } },
+  // (1003 of 1013: the icon is the whole file)
+  { name: "arsenius-the-great", small: "/saints/icons/arsenius-the-great.jpg", out: "icons/arsenius-the-great.jpg", title: null, whole: true },
+  // (1671 of 1730)
+  { name: "hilarion-the-great", small: "/saints/icons/hilarion-the-great.jpg", out: "icons/hilarion-the-great.jpg", title: null, size: [1920, 2925], cut: { left: 48, top: 158, width: 1662, height: 2216 } },
+  // (358 of 376: the whole file)
+  { name: "macarius-the-great", small: "/saints/icons/macarius-the-great.jpg", out: "icons/macarius-the-great.jpg", title: "File:Spas na Ilyine - Saint Macarius the Great.jpg", whole: true },
+  // (779 of 803)
+  { name: "seven-sleepers-of-ephesus", small: "/saints/icons/seven-sleepers-of-ephesus.jpg", out: "icons/seven-sleepers-of-ephesus.jpg", title: null, size: [1280, 1690], cut: { left: 101, top: 81, width: 1080, height: 1586 } },
 ];
 
 const argv = process.argv.slice(2);
@@ -94,9 +118,10 @@ const cache = opt("--cache");
 const only = (opt("--only") ?? "").split(",").filter(Boolean);
 const offline = argv.includes("--offline");
 const listOnly = argv.includes("--list");
+const fetchOnly = argv.includes("--fetch");
 // A native build sets public/covers aside while it runs (scripts/lib/export-stash.mjs); a copy written then
 // would land in a folder the build puts back over.
-if (fs.existsSync(path.join(ROOT, ".native-export-stash"))) {
+if (!fetchOnly && fs.existsSync(path.join(ROOT, ".native-export-stash"))) {
   console.error("A native build is running (.native-export-stash/ is there): run this when it has finished.");
   process.exit(1);
 }
@@ -161,6 +186,28 @@ async function patiently(url, as = "json") {
   }
   throw new Error(`gave up on ${url}`);
 }
+/**
+ * A file, fetched by curl into `file`. Commons answered Node's own fetch for its files with 429 while it
+ * served curl, both giving the name above (2026-12-06); curl takes the proxy from HTTPS_PROXY where there
+ * is one. A 429 or a 5xx is waited out as Commons asks (Retry-After).
+ */
+async function download(url, file) {
+  for (let attempt = 0; attempt < 7; attempt++) {
+    const out = await new Promise((resolve, reject) =>
+      execFile("curl", ["-sS", "-L", "-A", UA, "-o", file, "-D", "-", "-w", "\n%{http_code}", url], { encoding: "utf8", maxBuffer: 1 << 20 }, (error, stdout) =>
+        error ? reject(error) : resolve(stdout),
+      ),
+    );
+    const code = Number(out.trim().split("\n").pop());
+    if (code === 200) return;
+    fs.rmSync(file, { force: true });
+    if (code !== 429 && code < 500) throw new Error(`${code} for ${url}`);
+    const wait = Number(/retry-after:\s*(\d+)/i.exec(out)?.[1]) || 20 * (attempt + 1);
+    console.log(`  (Commons asks to wait: ${code}, ${wait} s)`);
+    await sleep(wait * 1000);
+  }
+  throw new Error(`gave up on ${url}`);
+}
 const strip = (s) => (s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 /** The file's own size and address, and an error where its page no longer states public domain or CC0. */
 async function fileInfo(title) {
@@ -175,26 +222,32 @@ async function fileInfo(title) {
   if (bad) return { error: `category "${bad}"` };
   return { width: info.width, height: info.height, bytes: info.size, url: info.url.split("?")[0], licence: short };
 }
-/** The original, from the cache or from Commons: the file itself, or Commons' own smaller copy where that holds enough. */
+/**
+ * The picture, from the cache or from Commons. Commons gives a script its own smaller copies, at its
+ * standard widths alone (www.mediawiki.org/wiki/Common_thumbnail_sizes), and refuses it the original
+ * file (a 429 asking for ten minutes, 2026-12-06): so the narrowest standard copy that holds all this
+ * needs, or the widest there is, always narrower than the file. A file too narrow for any is left as the
+ * app has it.
+ */
+const STEPS = [960, 1280, 1920, 3840];
 async function original(entry, info, wantWidth) {
-  const dir = path.join(cache, entry.name);
+  // A folder for each copy, by where it goes: a cover and an icon of one saint are two.
+  const dir = path.join(cache, entry.out.replace(/\.[a-z]+$/, "").replace(/\//g, "-"));
   fs.mkdirSync(dir, { recursive: true });
   const kept = fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|tiff?|webp)$/i.test(f));
   if (kept.length) return path.join(dir, kept[0]);
-  if (!info) throw new Error(`${entry.name}: nothing in ${dir}, and --offline`);
-  let url = info.url;
-  // The file itself unless it is large and a smaller copy holds all this needs, at a width Commons keeps.
-  const step = info.bytes > 12e6 ? [1920, 2560, 3840].find((w) => w >= wantWidth && w < info.width * 0.8) : undefined;
-  if (step) {
-    const q = new URL("https://commons.wikimedia.org/w/api.php");
-    for (const [k, v] of Object.entries({ action: "query", format: "json", titles: entry.title, prop: "imageinfo", iiprop: "url", iiurlwidth: String(step) })) q.searchParams.set(k, v);
-    await sleep(3000);
-    url = Object.values((await patiently(q)).query?.pages ?? {})[0]?.imageinfo?.[0]?.thumburl?.split("?")[0] ?? info.url;
-  }
+  if (!info) throw new Error(`nothing in ${dir}, and --offline`);
+  const under = STEPS.filter((w) => w < info.width);
+  if (!under.length) return null;
+  const step = under.find((w) => w >= wantWidth) ?? under[under.length - 1];
+  const q = new URL("https://commons.wikimedia.org/w/api.php");
+  for (const [k, v] of Object.entries({ action: "query", format: "json", titles: entry.title, prop: "imageinfo", iiprop: "url", iiurlwidth: String(step) })) q.searchParams.set(k, v);
+  await sleep(3000);
+  const url = Object.values((await patiently(q)).query?.pages ?? {})[0]?.imageinfo?.[0]?.thumburl?.split("?")[0];
+  if (!url) throw new Error(`Commons gave no ${step}px copy`);
   await sleep(4000);
-  const body = await patiently(url, "buffer");
   const file = path.join(dir, decodeURIComponent(path.basename(new URL(url).pathname)));
-  fs.writeFileSync(file, body);
+  await download(url, file);
   return file;
 }
 
@@ -211,11 +264,25 @@ function follows(a, b) {
   return cov / Math.sqrt((saa - (sa * sa) / n) * (sbb - (sb * sb) / n));
 }
 async function grey(input, width, height) {
-  const { data, info } = await sharp(input).removeAlpha().resize(width, height, { fit: "fill" }).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(input).removeAlpha().resize(width, height, { fit: "fill" }).greyscale().blur(1.5).raw().toBuffer({ resolveWithObject: true });
   if (info.channels === 1) return data;
   const one = Buffer.alloc(width * height);
   for (let i = 0; i < one.length; i++) one[i] = data[i * info.channels];
   return one;
+}
+/** Each colour channel's mean and spread, at the given size. */
+async function toneOf(input, width, height) {
+  const { data, info } = await sharp(input).removeAlpha().resize(width, height, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
+  return [0, 1, 2].map((c) => {
+    let sum = 0, sq = 0;
+    const n = info.width * info.height;
+    for (let i = c; i < data.length; i += info.channels) {
+      sum += data[i];
+      sq += data[i] * data[i];
+    }
+    const mean = sum / n;
+    return { mean, sd: Math.sqrt(Math.max(1e-6, sq / n - mean * mean)) };
+  });
 }
 /** The cut, measured where nobody wrote it down. */
 function measure(smallFile, originalFile) {
@@ -232,20 +299,28 @@ for (const entry of listOnly ? [] : [...COVERS, ...MORE]) {
   const target = path.join(OUT, entry.out);
   try {
     if (!entry.title) throw new Error("no Commons file on record");
-    const small = await sharp(smallFile).metadata();
     let info = null;
     if (!offline) {
       await sleep(3000);
       info = await fileInfo(entry.title);
       if (info.error) throw new Error(`${entry.title}: ${info.error}`);
     }
-    // The width of original this needs: the cut at FIT on its longer side, in the original's own pixels.
-    // A cut not yet measured is measured on the file itself, which has every pixel it might need.
+    // The width of picture this needs: the cut at FIT on its longer side. A cut not yet measured is measured
+    // on the widest copy Commons gives.
     const size = entry.size ?? (info ? [info.width, info.height] : null);
     const longCut = entry.cut ? Math.max(entry.cut.width, entry.cut.height) : entry.whole && size ? Math.max(...size) : 0;
-    const want = size && longCut ? Math.ceil((FIT * size[0]) / longCut) : (info?.bytes ?? 0) > 40e6 ? 3840 : Infinity;
+    const want = size && longCut ? Math.ceil((FIT * size[0]) / longCut) : Infinity;
     const file = await original(entry, info, want);
+    if (!file) {
+      kept.push(`${entry.name}: its file is ${info.width} wide, and Commons gives a script no copy between that and 960`);
+      continue;
+    }
     const meta = await sharp(file).metadata();
+    if (fetchOnly) {
+      made.push(`${entry.name}: fetched ${meta.width}x${meta.height} (${info?.licence ?? "cache"})`);
+      continue;
+    }
+    const small = await sharp(smallFile).metadata();
     let cut = entry.cut;
     let base = entry.size ?? [meta.width, meta.height];
     if (entry.whole) cut = { left: 0, top: 0, width: base[0], height: base[1] };
@@ -269,7 +344,14 @@ for (const entry of listOnly ? [] : [...COVERS, ...MORE]) {
       kept.push(`${entry.name}: ${w}x${h} at most, against ${small.width}x${small.height}: not enough more to be worth it`);
       continue;
     }
-    const jpg = await sharp(file).rotate().extract({ left, top, width, height }).resize(w, h, { fit: "fill" }).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+    let cutOut = sharp(file).rotate().extract({ left, top, width, height }).resize(w, h, { fit: "fill" });
+    if (entry.tone) {
+      // Each channel's mean and spread brought to the small picture's, measured at its size.
+      const [a, b] = await Promise.all([toneOf(smallFile, small.width, small.height), toneOf(await cutOut.clone().png().toBuffer(), small.width, small.height)]);
+      const gain = a.map((t, c) => t.sd / b[c].sd);
+      cutOut = sharp(await cutOut.png().toBuffer()).linear(gain, a.map((t, c) => t.mean - b[c].mean * gain[c]));
+    }
+    const jpg = await cutOut.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
     const r = follows(await grey(smallFile, small.width, small.height), await grey(jpg, small.width, small.height));
     if (!(r >= SAME)) throw new Error(`the copy follows the small picture at r = ${r.toFixed(3)}, under ${SAME}: the cut has moved`);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -283,6 +365,11 @@ for (const entry of listOnly ? [] : [...COVERS, ...MORE]) {
 
 // ---- The list the renderer reads: every copy the website has ----
 
+if (fetchOnly) {
+  for (const line of made) console.log(line);
+  for (const line of refused) console.log(`REFUSED  ${line}`);
+  process.exit(process.exitCode ?? 0);
+}
 const pairs = [];
 for (const entry of [...COVERS, ...MORE]) if (fs.existsSync(path.join(OUT, entry.out))) pairs.push([entry.small, `/covers/share/${entry.out}`]);
 for (const slug of HEROES) {

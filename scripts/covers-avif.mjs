@@ -19,9 +19,14 @@ import sharp from "sharp";
 
 const ROOT = path.join(process.cwd(), "public", "covers");
 
+// Not covers/share/: the larger copies a shared picture draws on a canvas, as JPEG, never offered in a
+// <picture> (lib/share/largePictures.ts; lib/media/streamed.ts, avifFor).
+const SHARE = path.join(ROOT, "share");
+
 function jpegs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
+    if (p === SHARE) return [];
     if (e.isDirectory()) return jpegs(p);
     return e.name.endsWith(".jpg") ? [p] : [];
   });

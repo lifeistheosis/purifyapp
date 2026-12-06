@@ -245,3 +245,11 @@ Made with Google's Gemini by the owner from the prompts in `docs/brand/art/PLAN.
 | `public/art/walkthroughs.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
 | `public/art/chat.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |
 | `public/art/plus.{webp,avif}` | Purify Plus | `mist/picked/plus-library.jpg` |
+
+## The pictures readers share, at more of their pixels (2.0)
+
+A shared picture draws its artwork as large as it stays sharp, and where Commons holds more of a picture, the website keeps a larger copy of it under `public/covers/share/` for the renderer to ask for first (`scripts/share-pictures.mjs`; the record is `docs/plans/v2.0/share-pictures/README.md`). Each copy is cut from the file its picture was cut from, with the same cut, at more of that file's pixels, so its licence is the one already recorded: the Fathers' covers in `docs/licensing/COVER_ICONS.md`, the councils in `HISTORY_MEDIA.md`, the carried icons in `lib/saints/iconRights.ts`. The script reads each licence again on its file page before it cuts, and cuts nothing whose page no longer states public domain or CC0. One copy comes from another file:
+
+| File | For | Work | Artist, as the page gives it | Date of the work | Licence, read 2026-12-06 | Source | The cut |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `covers/share/looks/trinity.v1.jpg` | The Trinity look of a shared verse, whose tile is `theology.v2.webp` above | The Holy Trinity, Tretyakov Gallery | Andrei Rublev | early 15th century | Public domain, as its page states | [Commons](https://commons.wikimedia.org/wiki/File:Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg), 3231 by 4000; Commons' 1920 copy | 1634 by 1277 at 141,416 of the 1920 copy: the tile's own view, measured on 684 matching points by `scripts/lib/find-cut.py`; each colour's mean and spread brought to the tile's, so the look is the one chosen; 701 KB |

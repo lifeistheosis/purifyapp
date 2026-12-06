@@ -20,11 +20,15 @@ import { SITE_URL } from "@/lib/site";
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const file = (p: string) => path.join(ROOT, "public", p);
 
-/** How closely the copy, brought down to the picture's size, follows the picture's light and dark (Pearson's r). */
+/**
+ * How closely the copy, brought down to the picture's size and softened a little (another photograph's grain
+ * and dust aside), follows the picture's light and dark (Pearson's r). A true cut scores 0.97 or more; one
+ * moved by 2% of the picture's width, about 0.1.
+ */
 async function follows(small: string, large: string): Promise<number> {
   const { width, height } = await sharp(small).metadata();
   const grey = async (input: string) =>
-    (await sharp(input).removeAlpha().resize(width, height, { fit: "fill" }).greyscale().raw().toBuffer({ resolveWithObject: true })).data;
+    (await sharp(input).removeAlpha().resize(width, height, { fit: "fill" }).greyscale().blur(1.5).raw().toBuffer({ resolveWithObject: true })).data;
   const [a, b] = await Promise.all([grey(small), grey(large)]);
   let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
   for (let i = 0; i < a.length; i++) {
@@ -63,7 +67,7 @@ describe("the larger copies a shared picture asks for", () => {
       const [a, b] = await Promise.all([sharp(file(small)).metadata(), sharp(file(large)).metadata()]);
       expect(b.width!, large).toBeGreaterThanOrEqual(a.width! * 1.25);
       expect(Math.abs(b.width! / b.height! - a.width! / a.height!), large).toBeLessThan(0.005);
-      expect(await follows(file(small), file(large)), `${large} against ${small}`).toBeGreaterThanOrEqual(0.9);
+      expect(await follows(file(small), file(large)), `${large} against ${small}`).toBeGreaterThanOrEqual(0.95);
     }
   });
 

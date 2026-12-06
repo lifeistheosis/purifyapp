@@ -82,6 +82,9 @@ export function avifFor(src: string | null | undefined, native: boolean = IS_STA
   if (path.startsWith("/history/") && isCarried(avif)) return avif;
   if (!native && src.startsWith("/history/media/")) return avif;
   if (!path.startsWith("/covers/")) return null;
+  // The larger copies a shared picture draws (lib/share/largePictures.ts) are drawn on a canvas as JPEG
+  // and have no AVIF (scripts/covers-avif.mjs leaves them out).
+  if (path.startsWith("/covers/share/")) return null;
   return src.replace(/\.jpg$/, ".avif");
 }
 

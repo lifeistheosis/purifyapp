@@ -49,9 +49,14 @@ describe("a cover's lighter copy", () => {
   });
 
   it("exists for every cover, so a cover never asks for one the website lacks", () => {
+    // Not covers/share/: a shared picture's larger copies are drawn on a canvas as JPEG, and avifFor
+    // offers them none (lib/share/largePictures.ts).
+    const share = path.join("public", "covers", "share");
+    expect(avifFor("/covers/share/authors/athanasius-the-great.v1.jpg")).toBeNull();
     const jpegs = (dir: string): string[] =>
       fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const p = path.join(dir, e.name);
+        if (p === share) return [];
         return e.isDirectory() ? jpegs(p) : e.name.endsWith(".jpg") ? [p] : [];
       });
     const covers = jpegs(path.join("public", "covers"));
