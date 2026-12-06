@@ -32,6 +32,12 @@ function checkout() {
   return { root, stash, said, has, read, write };
 }
 const dead = { alive: () => false, describe: () => "", kill: () => true };
+/**
+ * The number of a build that owns the stash, never this test's own: recover() takes an owner with the
+ * running process's number for itself, and a container's process numbers wrap, so a test worker can be
+ * handed 4242 (the push guard's run of 2026-12-06 was, and this test failed on it).
+ */
+const OWNER = process.pid === 4242 ? 4243 : 4242;
 
 afterEach(() => {
   for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
@@ -96,9 +102,9 @@ describe("the native export's stash", () => {
   it("touches nothing while the build that owns the stash is still running", () => {
     const { stash, root, has } = checkout();
     stash.stashAll();
-    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: 4242 }));
-    const left = stash.recover({ alive: (pid: number) => pid === 4242, describe: () => "node scripts/native-build.mjs --platform ios", kill: () => true });
-    expect(left).toEqual({ state: "running", pid: 4242 });
+    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: OWNER }));
+    const left = stash.recover({ alive: (pid: number) => pid === OWNER, describe: () => "node scripts/native-build.mjs --platform ios", kill: () => true });
+    expect(left).toEqual({ state: "running", pid: OWNER });
     expect(has("app/api")).toBe(false);
     expect(has(".native-export-stash/0")).toBe(true);
   });
@@ -106,7 +112,7 @@ describe("the native export's stash", () => {
   it("does not take another program that was handed the dead build's number for the build", () => {
     const { stash, root, read } = checkout();
     stash.stashAll();
-    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: 4242 }));
+    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: OWNER }));
     const left = stash.recover({ alive: () => true, describe: () => "/usr/bin/python3 server.py", kill: () => true });
     expect(left.state).toBe("restored");
     expect(read("app/api/health/route.ts")).toBe("api");
@@ -115,7 +121,7 @@ describe("the native export's stash", () => {
   it("stops the dead build's workers, which still hold .next/lock, before putting the files back", () => {
     const { stash, root, said } = checkout();
     stash.stashAll();
-    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: 4242, build: 4300 }));
+    fs.writeFileSync(path.join(root, ".native-export-stash", "owner.json"), JSON.stringify({ pid: OWNER, build: 4300 }));
     const killed: [number, string][] = [];
     const left = stash.recover({
       alive: (pid: number) => pid === 4300,
