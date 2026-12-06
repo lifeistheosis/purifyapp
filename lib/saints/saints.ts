@@ -8694,6 +8694,168 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+
+  {
+    slug: "macedonius-ii-of-constantinople",
+    name: "St. Macedonius II of Constantinople",
+    epithet: "Patriarch of Constantinople · Confessor",
+    reposed: "c. 517 (Gangra, in exile)",
+    feastDays: ["April 25"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Made patriarch of Constantinople in 495, he confirmed the Council of Chalcedon in writing at a council of his own and held to it against every effort of the emperor Anastasius; when an assassin was hired against him, he had the man given food each month. In 511 Anastasius had him carried off by night into exile at Euchaita in Pontus. He died in exile about 517, at Gangra.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Macedonius II",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "john-ii-of-constantinople",
+    name: "St. John II of Constantinople",
+    epithet: "Patriarch of Constantinople · The Cappadocian",
+    reposed: "January 19, 520 (Constantinople)",
+    feastDays: ["August 25"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Presbyter and chancellor of the church of Constantinople, made patriarch in 517. When the orthodox Justin came to the throne in 518, the people in the cathedral cried out for hours for the Council of Chalcedon; the four councils were put in the diptychs, and in 519 John made peace with Pope Hormisdas, ending a schism of thirty-four years between East and West. He died on January 19, 520.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Joannes II, Cappadox",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "epiphanius-of-constantinople",
+    name: "St. Epiphanius of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "June 5, 535 (Constantinople)",
+    feastDays: ["August 25"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "In charge of the catechumens of Constantinople, he was elected patriarch on February 25, 520, and his synod wrote of him to Pope Hormisdas as holding the right faith and caring as a father for orphans. He kept the peace with Rome that his predecessor John had made, and accepted the decrees of Chalcedon. He died on June 5, 535, after fourteen years and three months as patriarch.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Epiphanius, patriarch of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "menas-of-constantinople",
+    iconUrl: "/saints/icons/menas-of-constantinople.jpg",
+    name: "St. Menas of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "August 5, 552 (Constantinople)",
+    feastDays: ["August 25"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Superior of the great house of St. Samson at Constantinople, elected to the see in 536 on the deposition of Anthimus and consecrated by Pope Agapetus, then in the city. Known for his learning and integrity, he presided on May 2, 536, over the council that condemned Anthimus and Severus of Antioch. He died on August 5, 552, just before the Fifth Ecumenical Council.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Mennas",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "john-scholasticus-of-constantinople",
+    name: "St. John Scholasticus of Constantinople",
+    epithet: "Patriarch of Constantinople · The Lawyer",
+    born: "Sirimis, near Antioch",
+    reposed: "August 31, 577 (Constantinople)",
+    feastDays: ["February 21"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Born at Sirimis near Antioch, a lawyer of Antioch who was ordained there and became known for his collection of the canons of the councils, arranged by their matter under fifty heads. He was made patriarch of Constantinople on April 12, 565, crowned the emperor Justin II that November, and died on August 31, 577.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Joannes III, Scholasticus",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "cyriacus-of-constantinople",
+    name: "St. Cyriacus of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "606 (Constantinople)",
+    feastDays: ["October 27"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Presbyter and steward of the great church of Constantinople, made patriarch in 595. Pope Gregory the Great held him in personal regard, though he pressed him in vain to give up the title of ecumenical patriarch. Cyriacus withstood the emperor Phocas when he tried to drag the empress Constantia and her daughters from their sanctuary in a church. He died in 606 and was buried in the church of the Holy Apostles.",
+    entrySource:
+      "A Dictionary of Christian Biography and Literature (1911), under Cyriacus (19)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "thomas-i-of-constantinople",
+    name: "St. Thomas I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "March 20, 610 (Constantinople)",
+    feastDays: ["March 21"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A deacon and treasurer to the patriarch, consecrated patriarch of Constantinople on January 23, 607. He died on March 20, 610.",
+    entrySource:
+      "A Dictionary of Christian Biography IV (1887), under Thomas (15)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "thomas-ii-of-constantinople",
+    name: "St. Thomas II of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "669 (Constantinople)",
+    feastDays: ["November 15"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A deacon and keeper of the records of the church of Constantinople, he succeeded Peter as patriarch and died in 669, after an episcopate of two years and seven months.",
+    entrySource:
+      "A Dictionary of Christian Biography IV (1887), under Thomas (16)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "john-v-of-constantinople",
+    name: "St. John V of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "673 or 675 (Constantinople)",
+    feastDays: ["August 18"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 669 to 673 or 675. A letter of his to Macarius was read at the Sixth Ecumenical Council, where he is named \"of blessed memory\". The Church keeps him on August 18 with St. George I.",
+    entrySource:
+      "A Dictionary of Christian Biography III (1882), under Joannes (127); the Church's calendar, August 18",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "constantine-i-of-constantinople",
+    name: "St. Constantine I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "677 (Constantinople)",
+    feastDays: ["August 9"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "He succeeded John V as patriarch of Constantinople in 674 and held the see until his death in 677, when Theodore I followed him.",
+    entrySource:
+      "A Dictionary of Christian Biography I (1877), under Constantinus I",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

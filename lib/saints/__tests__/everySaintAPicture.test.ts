@@ -74,6 +74,15 @@ const WAITING: Record<string, string> = {
   "maximian-of-constantinople": "search: no public-domain icon of him found yet",
   "flavian-of-constantinople": "search: the pictures of him found on Commons are too small to show, or a modern painting of unknown date",
   "gennadius-of-constantinople": "search: the one picture found, a woodcut of 1493, is too small to show (120 pixels wide)",
+  "macedonius-ii-of-constantinople": "search: no public-domain icon of him found yet",
+  "john-ii-of-constantinople": "search: no public-domain icon of him found yet",
+  "epiphanius-of-constantinople": "search: no public-domain icon of him found yet",
+  "john-scholasticus-of-constantinople": "search: no public-domain icon of him found yet",
+  "cyriacus-of-constantinople": "search: no public-domain icon of him found yet",
+  "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
+  "john-v-of-constantinople": "search: no public-domain icon of him found yet",
+  "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

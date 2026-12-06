@@ -280,5 +280,15 @@
   {"slug":"sisinnius-of-constantinople","name":"St. Sisinnius of Constantinople","epithet":"Archbishop of Constantinople","feastDays":["October 11"],"readMinutes":2},
   {"slug":"maximian-of-constantinople","name":"St. Maximian of Constantinople","epithet":"Archbishop of Constantinople","feastDays":["April 21"],"readMinutes":2},
   {"slug":"flavian-of-constantinople","name":"St. Flavian of Constantinople","epithet":"Archbishop of Constantinople · Confessor","feastDays":["February 16"],"readMinutes":2},
-  {"slug":"gennadius-of-constantinople","name":"St. Gennadius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["November 17"],"readMinutes":2}
+  {"slug":"gennadius-of-constantinople","name":"St. Gennadius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["November 17"],"readMinutes":2},
+  {"slug":"macedonius-ii-of-constantinople","name":"St. Macedonius II of Constantinople","epithet":"Patriarch of Constantinople · Confessor","feastDays":["April 25"],"readMinutes":2},
+  {"slug":"john-ii-of-constantinople","name":"St. John II of Constantinople","epithet":"Patriarch of Constantinople · The Cappadocian","feastDays":["August 25"],"readMinutes":2},
+  {"slug":"epiphanius-of-constantinople","name":"St. Epiphanius of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["August 25"],"readMinutes":2},
+  {"slug":"menas-of-constantinople","name":"St. Menas of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["August 25"],"iconUrl":"/saints/icons/menas-of-constantinople.jpg","readMinutes":2},
+  {"slug":"john-scholasticus-of-constantinople","name":"St. John Scholasticus of Constantinople","epithet":"Patriarch of Constantinople · The Lawyer","feastDays":["February 21"],"readMinutes":2},
+  {"slug":"cyriacus-of-constantinople","name":"St. Cyriacus of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["October 27"],"readMinutes":2},
+  {"slug":"thomas-i-of-constantinople","name":"St. Thomas I of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["March 21"],"readMinutes":2},
+  {"slug":"thomas-ii-of-constantinople","name":"St. Thomas II of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["November 15"],"readMinutes":2},
+  {"slug":"john-v-of-constantinople","name":"St. John V of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["August 18"],"readMinutes":2},
+  {"slug":"constantine-i-of-constantinople","name":"St. Constantine I of Constantinople","epithet":"Patriarch of Constantinople","feastDays":["August 9"],"readMinutes":2}
 ]

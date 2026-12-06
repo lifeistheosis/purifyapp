@@ -3272,6 +3272,17 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Agios_Metrophanes_Konstantinoupoleos_Dionysiou.jpg",
   },
+  "menas-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A worn wall painting of a bishop with a long grey beard within a gold halo on a dark blue-grey ground, in white vestments, holding a closed book with a jewelled cover before his chest; his name in white letters above. Plaster flaked across the face and robes.",
+    work: "Wall painting of St Menas, Patriarch of Constantinople, Gračanica Monastery, Serbia, north arm, north wall, inscribed with his name (the upper part cut from the figure)",
+    artist: "Unrecorded painters of Gračanica",
+    workDate: "14th century",
+    source: "Wikimedia Commons (from ruicon.ru)",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D1%82%D1%80%D0%B8%D0%B0%D1%80%D1%85_%D0%9C%D0%B8%D0%BD%D0%B0.jpg",
+  },
 };
 
 /**
