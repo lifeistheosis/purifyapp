@@ -83,6 +83,12 @@ const WAITING: Record<string, string> = {
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "john-v-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "theodore-i-of-constantinople": "search: the one picture that may be his, a Menologion of Basil II page of a bishop named Theodore, is watermarked and does not say which Theodore",
+  "george-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "paul-iii-of-constantinople": "search: no public-domain icon of him found yet",
+  "callinicus-i-of-constantinople": "search: the one picture found on Commons is too small to show (120 pixels wide) and names no source",
+  "cyrus-of-constantinople": "search: no public-domain icon of him found yet",
+  "ignatius-of-constantinople": "search: the Menologion of Basil II's page of his repose is on Commons only with the Vatican Library's watermark",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

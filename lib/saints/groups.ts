@@ -420,6 +420,16 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "thomas-ii-of-constantinople": ["hierarchs"],
   "john-v-of-constantinople": ["hierarchs"],
   "constantine-i-of-constantinople": ["hierarchs"],
+  "theodore-i-of-constantinople": ["hierarchs"],
+  "george-i-of-constantinople": ["hierarchs", "council-fathers"],
+  "paul-iii-of-constantinople": ["hierarchs"],
+  "callinicus-i-of-constantinople": ["hierarchs"],
+  "cyrus-of-constantinople": ["hierarchs"],
+  "germanus-of-constantinople": ["hierarchs"],
+  "nicephorus-of-constantinople": ["hierarchs", "council-fathers"],
+  "methodius-of-constantinople": ["hierarchs"],
+  "ignatius-of-constantinople": ["hierarchs"],
+  "stephen-i-of-constantinople": ["hierarchs"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

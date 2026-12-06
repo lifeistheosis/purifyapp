@@ -8856,6 +8856,172 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+
+  {
+    slug: "theodore-i-of-constantinople",
+    name: "St. Theodore I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "687 (Constantinople)",
+    feastDays: ["December 27"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Syncellus and keeper of the ornaments of the cathedral, he succeeded Constantine I as patriarch of Constantinople in 676 or 677. Soon after 678 he was deposed or resigned, for a cause unknown, and George I held the see through the Sixth Ecumenical Council. On George's death Theodore was restored, and he held the see until his death in 687.",
+    entrySource:
+      "A Dictionary of Christian Biography IV (1887), under Theodorus (12)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "george-i-of-constantinople",
+    name: "St. George I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "c. 683 (Constantinople)",
+    feastDays: ["August 18"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Chancellor and treasurer of the church of the Theotokos in the Sphoracium quarter, made patriarch of Constantinople in 678. The Sixth Ecumenical Council met in the city in his time, in 680 and 681; at its eighth session, on March 7, 681, he accepted the faith set out in the letters of Pope Agatho, and his own notary read out its definition of faith. He died about 683.",
+    entrySource:
+      "A Dictionary of Christian Biography II (1880), under Georgius (19)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "paul-iii-of-constantinople",
+    name: "St. Paul III of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "693 (Constantinople)",
+    feastDays: ["September 2"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A layman who had been one of the secretaries of the Sixth Ecumenical Council, elected patriarch of Constantinople on the death of Theodore I in 686. He presided at the council in the Trullo of the palace, summoned by the emperor Justinian II, most probably in 692, which passed a hundred and two canons on the Church's practice. He died in 693, after six years and eight months.",
+    entrySource:
+      "A Dictionary of Christian Biography IV (1887), under Paulus (20)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "callinicus-i-of-constantinople",
+    name: "St. Callinicus I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["August 23"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Presbyter and treasurer of the church of Blachernae, patriarch of Constantinople from 692 or 693. When the emperor Justinian II asked him for a prayer for pulling down a church of the Theotokos to make room for a fountain, he answered that he had prayers for laying a church's foundations but none for pulling one down. On Justinian's return to the throne in 705 he was blinded and banished to Rome.",
+    entrySource:
+      "A Dictionary of Christian Biography I (1877), under Callinicus (2)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "cyrus-of-constantinople",
+    name: "St. Cyrus of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    feastDays: ["January 8"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A recluse at Amastris who had foretold to Justinian II his return to the throne, made patriarch of Constantinople in 705. He took part in receiving Pope Constantine on his visit to the city. When the monothelite emperor Philippicus Bardanes came to the throne in 711, he deposed Cyrus and confined him in the monastery of Chora, which Cyrus had founded.",
+    entrySource:
+      "A Dictionary of Christian Biography I (1877), under Cyrus (5)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "germanus-of-constantinople",
+    iconUrl: "/saints/icons/germanus-of-constantinople.jpg",
+    name: "St. Germanus of Constantinople",
+    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    born: "Constantinople",
+    reposed: "733 or 740",
+    feastDays: ["May 12"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Son of the patrician Justinian, a cleric of the cathedral of Constantinople and then bishop of Cyzicus, raised to the patriarchal see in 715. In 730 the emperor summoned him before a council to sign a decree forbidding the holy images; he refused, and was forced to resign. He withdrew to his family's house, where he died some years later at a great age. Some of his writings survive.",
+    entrySource:
+      "The Catholic Encyclopedia VI (1909), under St. Germanus I",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "nicephorus-of-constantinople",
+    iconUrl: "/saints/icons/nicephorus-of-constantinople.jpg",
+    name: "St. Nicephorus of Constantinople",
+    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    born: "c. 758 (Constantinople)",
+    reposed: "June 2, 829 (the Bosporus, in exile)",
+    feastDays: ["June 2"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Son of an imperial secretary banished for honouring the holy images, he was himself an imperial secretary, and represented the empress Irene at the Seventh Ecumenical Council in 787. Made patriarch while still a layman, he was consecrated on Easter Sunday, April 12, 806. When Leo V renewed the war on the images he would not yield; in March 815 he was exiled to his monastery on the Bosporus, and died there on June 2, 829.",
+    entrySource:
+      "The Catholic Encyclopedia XI (1911), under St. Nicephorus",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "methodius-of-constantinople",
+    iconUrl: "/saints/icons/methodius-of-constantinople.jpg",
+    name: "St. Methodius of Constantinople",
+    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    born: "Syracuse, Sicily",
+    reposed: "June 14, 846 (Constantinople)",
+    feastDays: ["June 14"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Born at Syracuse, he became a monk at Constantinople and stood with the defenders of the holy images. On his return from Rome in 821 he was scourged and shut up for seven years in a tomb on the island of Antigoni. Made patriarch in 842, after the death of the emperor Theophilus, he brought the images back to the churches in solemn procession: the first Feast of Orthodoxy, kept since on the first Sunday of Lent.",
+    entrySource:
+      "The Catholic Encyclopedia X (1911), under Methodius I",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "ignatius-of-constantinople",
+    name: "St. Ignatius of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    born: "c. 799 (Constantinople)",
+    reposed: "October 23, 877 (Constantinople)",
+    feastDays: ["October 23"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A son of the emperor Michael I, named Nicetas, he was shut in a monastery when his father was deposed in 813, embraced the monastic life there and became an abbot. He was made patriarch on the death of St. Methodius. For rebuking the Caesar Bardas he was exiled in 858, and Photius was made patriarch; the emperor Basil I recalled him on November 23, 867, and he held the see until his death on October 23, 877.",
+    entrySource:
+      "The Catholic Encyclopedia VII (1910), under St. Ignatius of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "stephen-i-of-constantinople",
+    iconUrl: "/saints/icons/stephen-i-of-constantinople.jpg",
+    name: "St. Stephen I of Constantinople",
+    epithet: "Patriarch of Constantinople",
+    reposed: "893 (Constantinople)",
+    feastDays: ["May 18"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A younger brother of the emperor Leo VI, made patriarch of Constantinople in 886 when Photius was removed from the see, and patriarch until his death in 893.",
+    entrySource:
+      "The Catholic Encyclopedia XII (1911), under Photius of Constantinople",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

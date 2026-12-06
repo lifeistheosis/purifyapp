@@ -999,6 +999,7 @@
     },
     {
       "name": "St. Germanus, Patriarch of Constantinople",
+      "slug": "germanus-of-constantinople",
       "note": "defender of the icons, +740"
     }
   ],
@@ -1240,6 +1241,7 @@
   "06-02": [
     {
       "name": "St. Nicephorus the Confessor, Patriarch of Constantinople",
+      "slug": "nicephorus-of-constantinople",
       "note": "+828"
     },
     {
@@ -1367,6 +1369,7 @@
     },
     {
       "name": "St. Methodius the Confessor, Patriarch of Constantinople",
+      "slug": "methodius-of-constantinople",
       "note": "+847"
     }
   ],
@@ -2784,6 +2787,7 @@
     },
     {
       "name": "St. Ignatius, Patriarch of Constantinople",
+      "slug": "ignatius-of-constantinople",
       "note": "+877"
     }
   ],
