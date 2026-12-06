@@ -349,3 +349,23 @@ describe("the page comes up and goes down whole (build 108 note 8)", () => {
     expect(page).toMatch(/if \(prefersReducedMotion\(\)\) setDrawn\(false\);\s*else setLeaving\(true\);/);
   });
 });
+
+describe("the page holds still as the keyboard comes and goes (build 108 note 8)", () => {
+  // His screenshots of 2026-12-06: with the keyboard up the head was folded; with it down, the head popped
+  // back open and the words jumped 36px. The words' box was a share of the window's height (36svh), which
+  // grows back as the keyboard goes, and the page was then not tall enough to stay where it was.
+  const page = read("components/community/ComposePage.tsx");
+
+  it("keeps the words' box one height, keyboard up or down", () => {
+    // A discussion's or a question's words (a shared line's note is a box of its own, the one before).
+    const box = /data-compose-words="" className="mt-4">[\s\S]*?as="textarea"[\s\S]*?className="([^"]+)"/.exec(page)![1];
+    expect(box).toContain("min-h-[12rem]");
+    expect(box).not.toMatch(/[sdl]?vh/);
+  });
+
+  it("keeps room after the page's end once the first words have folded the head, until it opens again", () => {
+    expect(page).toContain("if (by > 0) setFoldRoom(Math.ceil(by));");
+    expect(page).toMatch(/if \(open\) \{\s*setFolded\(false\);\s*setFoldRoom\(0\);\s*\}/);
+    expect(page).toContain('style={foldRoom ? { minHeight: `calc(100% + ${foldRoom}px)` } : undefined}');
+  });
+});

@@ -180,10 +180,18 @@ export function ComposePage({
 
   // The doors have gone up under the bar. Each opening starts at the head.
   const [folded, setFolded] = useState(false);
+  // How far the first words took the page to fold its head: kept as room after the page's end for
+  // as long as it is open, so the head stays folded when the keyboard goes down and the window grows
+  // back (build 108 note 8, his screenshots of 2026-12-06: the keyboard down, the head popped back
+  // open and the words jumped 36px, the page no longer tall enough to stay where it was).
+  const [foldRoom, setFoldRoom] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setFolded(false);
+    if (open) {
+      setFolded(false);
+      setFoldRoom(0);
+    }
   }
   const { florilegia } = useFlorilegia();
   const gathered = florilegia.flatMap((f) => f.items);
@@ -301,6 +309,7 @@ export function ComposePage({
     const strip = stripRef.current;
     if (!open || !writing || was || folded || !root || !doors || !bar || !strip) return;
     const by = doors.getBoundingClientRect().bottom - (root.getBoundingClientRect().top + bar.offsetHeight + strip.offsetHeight) + 2;
+    if (by > 0) setFoldRoom(Math.ceil(by));
     // Not stopped when the head folds on the way: the fold is the glide arriving.
     if (by > 0) glide.current = glideScroll(root, by, { smooth: !prefersReducedMotion() });
   }, [open, writing, folded]);
@@ -473,6 +482,9 @@ export function ComposePage({
         </div>
 
         <div ref={scrollRef} data-compose-scroll="" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {/* At least the page's own height and the fold's room (foldRoom), so a page folded by the
+              first words stays folded whatever the keyboard does to the window. */}
+          <div data-compose-room="" style={foldRoom ? { minHeight: `calc(100% + ${foldRoom}px)` } : undefined}>
           {/* The head: the kind's picture fading in under Community's own
               shade, the title over its foot, and the reader with their frame. */}
           <div className="community-on-picture relative">
@@ -644,7 +656,7 @@ export function ComposePage({
                     rows={4}
                     maxLength={4000}
                     placeholder={kind === "question" ? t("community.questionPlaceholder") : t("community.bodyPlaceholder")}
-                    className="block min-h-[max(12rem,36svh)] w-full resize-none bg-transparent font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:outline-none"
+                    className="block min-h-[12rem] w-full resize-none bg-transparent font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:outline-none"
                   />
                 </div>
               </div>
@@ -656,6 +668,7 @@ export function ComposePage({
             {campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}
 
             <p className="mt-8 font-sans text-[11.5px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
+          </div>
           </div>
         </div>
 
