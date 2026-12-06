@@ -95,6 +95,14 @@ const WAITING: Record<string, string> = {
   "sergius-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "eustathius-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-leichoudes-of-constantinople": "search: no public-domain icon of him found yet",
+  "john-xiphilinos-of-constantinople": "search: no public-domain icon of him found yet (Commons holds only his lead seal)",
+  "cosmas-i-of-constantinople": "search: no public-domain icon of him found yet",
+  "leo-styppes-of-constantinople": "search: no public-domain icon of him found yet",
+  "arsenius-autoreianos-of-constantinople": "search: no public-domain icon of him found yet",
+  "joseph-i-of-constantinople": "search: no public-domain icon of him found yet (Commons holds only his lead seal)",
+  "athanasius-i-of-constantinople": "search: no public-domain icon of him alone found yet (the Menaion icon of October is too small to cut)",
+  "philotheus-kokkinos-of-constantinople": "search: no public-domain icon of him found yet",
+  "dionysius-i-of-constantinople": "search: no public-domain icon of him found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

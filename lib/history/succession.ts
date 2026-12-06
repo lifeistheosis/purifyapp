@@ -159,6 +159,16 @@ export const PAGES: Record<string, string> = {
   "Sergius II": "sergius-ii-of-constantinople",
   "Efstathius": "eustathius-of-constantinople",
   "Constantine III Leichoudis": "constantine-leichoudes-of-constantinople",
+  "John VIII Xifilinos": "john-xiphilinos-of-constantinople",
+  "Kosmas I of Jerusalem": "cosmas-i-of-constantinople",
+  "Leo Styppis": "leo-styppes-of-constantinople",
+  "Arsenios Autoreianos": "arsenius-autoreianos-of-constantinople",
+  "Joseph I": "joseph-i-of-constantinople",
+  "Athanasius I": "athanasius-i-of-constantinople",
+  "Kallistos I": "callistus-i-of-constantinople",
+  "Philotheos Kokkinos": "philotheus-kokkinos-of-constantinople",
+  "Dionysios I": "dionysius-i-of-constantinople",
+  "Nifon II": "niphon-ii-of-constantinople",
 };
 
 const GREEK_NOTES: [RegExp, string][] = [

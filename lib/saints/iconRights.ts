@@ -3371,6 +3371,28 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Patriarch_Polyeuctus,_Madrid_Skylitzes_(cropped).jpg",
   },
+  "callistus-i-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A worn manuscript miniature, cut close: a dark-bearded patriarch with a gold halo and a dark hood, in a white omophorion with large black crosses, seated among other bishops and courtiers whose heads crowd behind him.",
+    work: "Patriarch Callistus I at the council of 1351, a miniature in the theological works of John Cantacuzenus (Bibliothèque nationale de France), as reproduced in print and cut to his figure",
+    artist: "Unknown Byzantine illuminator",
+    workDate: "14th century",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Callistus_I_of_Constantinople_-_Detail_of_a_miniature_from_a_14th-century_manuscript,_National_Library_in_Paris_2.jpg",
+  },
+  "niphon-ii-of-constantinople.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-06",
+    alt: "A painted icon, cut close: an old bishop with a long white beard and a gold halo, wearing a red and gold mitre with a small cross and a gold vestment, blessing with his right hand and holding a gilt crozier in his left; Greek letters beside his head, and the seam of the wooden panel running down the right side.",
+    work: "Icon of St Niphon, Patriarch of Constantinople, standing between two saints under the Mother of God, inscribed with his name (cut to his head and shoulders)",
+    artist: "Unknown painter",
+    workDate: "19th century",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Nephon_II_of_Constantinople_Icon.jpg",
+  },
 };
 
 /**

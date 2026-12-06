@@ -8601,7 +8601,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "arsacius-of-constantinople",
     name: "St. Arsacius of Constantinople",
-    epithet: "Archbishop of Constantinople · Brother of St. Nectarius",
+    epithet: "Archbishop · Brother of St. Nectarius",
     reposed: "November 11, 405 (Constantinople)",
     feastDays: ["October 11"],
     see: "Constantinople",
@@ -8617,7 +8617,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "atticus-of-constantinople",
     name: "St. Atticus of Constantinople",
-    epithet: "Archbishop of Constantinople",
+    epithet: "Archbishop",
     born: "Sebastia in Armenia",
     reposed: "October 10, 425 (Constantinople)",
     feastDays: ["January 8"],
@@ -8634,7 +8634,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "sisinnius-of-constantinople",
     name: "St. Sisinnius of Constantinople",
-    epithet: "Archbishop of Constantinople",
+    epithet: "Archbishop",
     reposed: "December 24, 427 (Constantinople)",
     feastDays: ["October 11"],
     see: "Constantinople",
@@ -8650,7 +8650,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "maximian-of-constantinople",
     name: "St. Maximian of Constantinople",
-    epithet: "Archbishop of Constantinople",
+    epithet: "Archbishop",
     reposed: "April 12, 434 (Constantinople)",
     feastDays: ["April 21"],
     see: "Constantinople",
@@ -8666,7 +8666,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "flavian-of-constantinople",
     name: "St. Flavian of Constantinople",
-    epithet: "Archbishop of Constantinople · Confessor",
+    epithet: "Archbishop · Confessor",
     reposed: "August 11, 449 (Hypaepa in Lydia)",
     feastDays: ["February 16"],
     see: "Constantinople",
@@ -8682,7 +8682,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "gennadius-of-constantinople",
     name: "St. Gennadius of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "471 (Constantinople)",
     feastDays: ["November 17"],
     see: "Constantinople",
@@ -8698,7 +8698,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "macedonius-ii-of-constantinople",
     name: "St. Macedonius II of Constantinople",
-    epithet: "Patriarch of Constantinople · Confessor",
+    epithet: "Patriarch · Confessor",
     reposed: "c. 517 (Gangra, in exile)",
     feastDays: ["April 25"],
     see: "Constantinople",
@@ -8714,7 +8714,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "john-ii-of-constantinople",
     name: "St. John II of Constantinople",
-    epithet: "Patriarch of Constantinople · The Cappadocian",
+    epithet: "Patriarch · The Cappadocian",
     reposed: "January 19, 520 (Constantinople)",
     feastDays: ["August 25"],
     see: "Constantinople",
@@ -8730,7 +8730,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "epiphanius-of-constantinople",
     name: "St. Epiphanius of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "June 5, 535 (Constantinople)",
     feastDays: ["August 25"],
     see: "Constantinople",
@@ -8747,7 +8747,7 @@ export const SAINTS: Saint[] = [
     slug: "menas-of-constantinople",
     iconUrl: "/saints/icons/menas-of-constantinople.jpg",
     name: "St. Menas of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "August 5, 552 (Constantinople)",
     feastDays: ["August 25"],
     see: "Constantinople",
@@ -8763,7 +8763,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "john-scholasticus-of-constantinople",
     name: "St. John Scholasticus of Constantinople",
-    epithet: "Patriarch of Constantinople · The Lawyer",
+    epithet: "Patriarch · The Lawyer",
     born: "Sirimis, near Antioch",
     reposed: "August 31, 577 (Constantinople)",
     feastDays: ["February 21"],
@@ -8780,7 +8780,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "cyriacus-of-constantinople",
     name: "St. Cyriacus of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "606 (Constantinople)",
     feastDays: ["October 27"],
     see: "Constantinople",
@@ -8796,7 +8796,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "thomas-i-of-constantinople",
     name: "St. Thomas I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "March 20, 610 (Constantinople)",
     feastDays: ["March 21"],
     see: "Constantinople",
@@ -8812,7 +8812,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "thomas-ii-of-constantinople",
     name: "St. Thomas II of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "669 (Constantinople)",
     feastDays: ["November 15"],
     see: "Constantinople",
@@ -8828,7 +8828,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "john-v-of-constantinople",
     name: "St. John V of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "673 or 675 (Constantinople)",
     feastDays: ["August 18"],
     see: "Constantinople",
@@ -8844,7 +8844,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "constantine-i-of-constantinople",
     name: "St. Constantine I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "677 (Constantinople)",
     feastDays: ["August 9"],
     see: "Constantinople",
@@ -8860,7 +8860,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "theodore-i-of-constantinople",
     name: "St. Theodore I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "687 (Constantinople)",
     feastDays: ["December 27"],
     see: "Constantinople",
@@ -8876,7 +8876,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "george-i-of-constantinople",
     name: "St. George I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "c. 683 (Constantinople)",
     feastDays: ["August 18"],
     see: "Constantinople",
@@ -8892,7 +8892,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "paul-iii-of-constantinople",
     name: "St. Paul III of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "693 (Constantinople)",
     feastDays: ["September 2"],
     see: "Constantinople",
@@ -8908,7 +8908,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "callinicus-i-of-constantinople",
     name: "St. Callinicus I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["August 23"],
     see: "Constantinople",
     pronoun: "his",
@@ -8923,7 +8923,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "cyrus-of-constantinople",
     name: "St. Cyrus of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["January 8"],
     see: "Constantinople",
     pronoun: "his",
@@ -8939,7 +8939,7 @@ export const SAINTS: Saint[] = [
     slug: "germanus-of-constantinople",
     iconUrl: "/saints/icons/germanus-of-constantinople.jpg",
     name: "St. Germanus of Constantinople",
-    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    epithet: "Patriarch · Confessor of the Holy Icons",
     born: "Constantinople",
     reposed: "733 or 740",
     feastDays: ["May 12"],
@@ -8957,7 +8957,7 @@ export const SAINTS: Saint[] = [
     slug: "nicephorus-of-constantinople",
     iconUrl: "/saints/icons/nicephorus-of-constantinople.jpg",
     name: "St. Nicephorus of Constantinople",
-    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    epithet: "Patriarch · Confessor of the Holy Icons",
     born: "c. 758 (Constantinople)",
     reposed: "June 2, 829 (the Bosporus, in exile)",
     feastDays: ["June 2"],
@@ -8975,7 +8975,7 @@ export const SAINTS: Saint[] = [
     slug: "methodius-of-constantinople",
     iconUrl: "/saints/icons/methodius-of-constantinople.jpg",
     name: "St. Methodius of Constantinople",
-    epithet: "Patriarch of Constantinople · Confessor of the Holy Icons",
+    epithet: "Patriarch · Confessor of the Holy Icons",
     born: "Syracuse, Sicily",
     reposed: "June 14, 846 (Constantinople)",
     feastDays: ["June 14"],
@@ -8993,7 +8993,7 @@ export const SAINTS: Saint[] = [
     slug: "ignatius-of-constantinople",
     iconUrl: "/saints/icons/ignatius-of-constantinople.jpg",
     name: "St. Ignatius of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     born: "c. 799 (Constantinople)",
     reposed: "October 23, 877 (Constantinople)",
     feastDays: ["October 23"],
@@ -9011,7 +9011,7 @@ export const SAINTS: Saint[] = [
     slug: "stephen-i-of-constantinople",
     iconUrl: "/saints/icons/stephen-i-of-constantinople.jpg",
     name: "St. Stephen I of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "893 (Constantinople)",
     feastDays: ["May 18"],
     see: "Constantinople",
@@ -9027,8 +9027,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "antony-kauleas-of-constantinople",
     name: "St. Antony Kauleas of Constantinople",
-    epithet: "Patriarch of Constantinople",
-    reposed: "901 (Constantinople)",
+    epithet: "Patriarch",
     feastDays: ["February 12"],
     see: "Constantinople",
     pronoun: "his",
@@ -9044,7 +9043,7 @@ export const SAINTS: Saint[] = [
     slug: "nicholas-mystikos-of-constantinople",
     iconUrl: "/saints/icons/nicholas-mystikos-of-constantinople.jpg",
     name: "St. Nicholas Mystikos of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "925 (Constantinople)",
     feastDays: ["May 16"],
     see: "Constantinople",
@@ -9061,8 +9060,7 @@ export const SAINTS: Saint[] = [
     slug: "euthymius-of-constantinople",
     iconUrl: "/saints/icons/euthymius-of-constantinople.jpg",
     name: "St. Euthymius of Constantinople",
-    epithet: "Patriarch of Constantinople",
-    reposed: "917",
+    epithet: "Patriarch",
     feastDays: ["August 5"],
     see: "Constantinople",
     pronoun: "his",
@@ -9077,7 +9075,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "stephen-ii-of-constantinople",
     name: "St. Stephen II of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "928 (Constantinople)",
     feastDays: ["July 18"],
     see: "Constantinople",
@@ -9093,7 +9091,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "tryphon-of-constantinople",
     name: "St. Tryphon of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["April 19"],
     see: "Constantinople",
     pronoun: "his",
@@ -9109,7 +9107,7 @@ export const SAINTS: Saint[] = [
     slug: "polyeuctus-of-constantinople",
     iconUrl: "/saints/icons/polyeuctus-of-constantinople.jpg",
     name: "St. Polyeuctus of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     reposed: "970 (Constantinople)",
     feastDays: ["February 5"],
     see: "Constantinople",
@@ -9125,7 +9123,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "nicholas-chrysoberges-of-constantinople",
     name: "St. Nicholas Chrysoberges of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["December 16"],
     see: "Constantinople",
     pronoun: "his",
@@ -9140,7 +9138,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "sergius-ii-of-constantinople",
     name: "St. Sergius II of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["April 12"],
     see: "Constantinople",
     pronoun: "his",
@@ -9155,7 +9153,7 @@ export const SAINTS: Saint[] = [
   {
     slug: "eustathius-of-constantinople",
     name: "St. Eustathius of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["May 31"],
     see: "Constantinople",
     pronoun: "his",
@@ -9170,12 +9168,168 @@ export const SAINTS: Saint[] = [
   {
     slug: "constantine-leichoudes-of-constantinople",
     name: "St. Constantine Leichoudes of Constantinople",
-    epithet: "Patriarch of Constantinople",
+    epithet: "Patriarch",
     feastDays: ["July 29"],
     see: "Constantinople",
     pronoun: "his",
     shortBio:
       "Patriarch of Constantinople from 1059 to 1063, after Michael Cerularius. The list of the see's bishops honours him as a saint and keeps his memory on July 29; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "john-xiphilinos-of-constantinople",
+    name: "St. John Xiphilinos of Constantinople",
+    epithet: "Patriarch",
+    reposed: "1075 (Constantinople)",
+    feastDays: ["August 30"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A teacher of law at Constantinople, under whom Michael Psellus learned jurisprudence, he withdrew in 1054 to the monastery of Olympus in Bithynia, where Psellus followed him. He was patriarch of Constantinople from 1064 to 1075 and was known as a preacher; Psellus preached his panegyric in 1075.",
+    entrySource:
+      "The Catholic Encyclopedia XII (1911), under Michael Psellus; The Encyclopaedia Britannica XXVIII (1911), under Xiphilinus, Joannes",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "cosmas-i-of-constantinople",
+    name: "St. Cosmas I of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["January 2"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 1075 to 1081, named Cosmas of Jerusalem in the list of the see's bishops. The list honours him as a saint and keeps his memory on January 2; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "leo-styppes-of-constantinople",
+    name: "St. Leo Styppes of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["November 12"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 1134 to 1143, in the reign of the emperor John II Comnenus. The list of the see's bishops honours him as a saint and keeps his memory on November 12; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "arsenius-autoreianos-of-constantinople",
+    name: "St. Arsenius Autoreianos of Constantinople",
+    epithet: "Patriarch · Confessor",
+    reposed: "1273 (Proconnesus, in exile)",
+    feastDays: ["October 28"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A monk of Nicaea, abbot of his monastery without holy orders, called from a monastery on Lake Apollonias in Bithynia to be patriarch in 1255. After the recovery of Constantinople in 1261, when Michael Palaeologus blinded the boy emperor John IV, Arsenius excommunicated him. Michael deposed him in May 1264 and exiled him to the monastery of St. Nicholas on Proconnesus, where he died in 1273.",
+    entrySource:
+      "The Catholic Encyclopedia I (1907), under Arsenius Autorianos",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "joseph-i-of-constantinople",
+    name: "St. Joseph I of Constantinople",
+    epithet: "Patriarch",
+    reposed: "1283 (Constantinople)",
+    feastDays: ["October 30"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Made patriarch after St. Arsenius, he absolved the emperor Michael VIII in 1267 from Arsenius's excommunication. He opposed the union with Rome that Michael pursued and was deposed, John Bekkos being named in his place. Restored in 1282, he had, George Finlay writes, a short period of triumph, and died in 1283.",
+    entrySource:
+      "George Finlay, History of the Byzantine and Greek Empires from 1057 to 1453 (1854); The Catholic Encyclopedia I (1907), under Arsenius Autorianos",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "athanasius-i-of-constantinople",
+    name: "St. Athanasius I of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["October 28"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A hermit of the strictest rule, raised to the patriarchal throne in 1289, George Finlay writes, that he might reform the Church. Bishops and nobles, monks and ladies of the court rose against his reforms, and he was forced to resign after four years. He was patriarch a second time from 1304 to 1310.",
+    entrySource:
+      "George Finlay, History of the Byzantine and Greek Empires from 1057 to 1453 (1854); the Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "callistus-i-of-constantinople",
+    iconUrl: "/saints/icons/callistus-i-of-constantinople.jpg",
+    name: "St. Callistus I of Constantinople",
+    epithet: "Patriarch",
+    reposed: "1363",
+    feastDays: ["June 20"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A monk of Mount Athos, made patriarch of Constantinople by the emperor John Cantacuzenus. When the emperor asked him to crown his son Matthew, he refused and withdrew to a monastery, and Philotheus was put in his place. Restored when John Palaeologus gained the throne, he died soon after, on an embassy to the Serbian court.",
+    entrySource:
+      "Smith, A Dictionary of Greek and Roman Biography and Mythology I (1844), under Callistus (3); George Finlay, History of the Byzantine and Greek Empires from 1057 to 1453 (1854)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "philotheus-kokkinos-of-constantinople",
+    name: "St. Philotheus Kokkinos of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["October 11"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "A monk who became archbishop of Heraclea, made patriarch of Constantinople when St. Callistus would not crown Matthew Cantacuzenus, and patriarch again from Callistus's death into the 1370s. Among his many writings are a defence of his friend St. Gregory Palamas, an encomium of the Three Hierarchs, and an order of the Liturgy and of the ordination of a deacon.",
+    entrySource:
+      "Smith, A Dictionary of Greek and Roman Biography and Mythology III (1849), under Philotheus (2)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "dionysius-i-of-constantinople",
+    name: "St. Dionysius I of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["November 23"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople from 1467 to 1471 and again from 1488 to 1490, in the first years of the see under Ottoman rule. The list of the see's bishops honours him as a saint and keeps his memory on November 23; the public-domain histories say little more of him.",
+    entrySource:
+      "The Ecumenical Patriarchate's list of the bishops of Constantinople",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "niphon-ii-of-constantinople",
+    iconUrl: "/saints/icons/niphon-ii-of-constantinople.jpg",
+    name: "St. Niphon II of Constantinople",
+    epithet: "Patriarch",
+    feastDays: ["August 11"],
+    see: "Constantinople",
+    pronoun: "his",
+    shortBio:
+      "Patriarch of Constantinople three times, from 1486 to 1488, from 1497 to 1498, and in 1502. The list of the see's bishops honours him as a saint and keeps his memory on August 11; the public-domain histories in English say little more of him.",
     entrySource:
       "The Ecumenical Patriarchate's list of the bishops of Constantinople",
     life: [],
