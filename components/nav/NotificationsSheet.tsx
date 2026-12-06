@@ -13,7 +13,7 @@ import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPictur
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
-import { aboutPrayer, fromPurify, useInbox, type CommunityNotification } from "@/lib/community/inbox";
+import { aboutPrayer, fromPurify, inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
 import { relativeTime } from "@/lib/community/relativeTime";
 import type { OrderNotice } from "@/lib/notifications/orders";
@@ -116,6 +116,7 @@ export function NotificationsSheet({
   open,
   onClose,
   signedIn,
+  account = null,
   fresh,
   whatsNewFresh,
   freshDownloads = NO_KEYS,
@@ -126,6 +127,12 @@ export function NotificationsSheet({
   onClose: () => void;
   /** Read from the device as the sheet opened (there is no inbox without an account). */
   signedIn: boolean;
+  /**
+   * The account signed in as the sheet opened. The inbox is shown only once it has been read for
+   * this account (lib/community/inbox.ts, inboxReadFor); until then its rows stand as the skeleton,
+   * never as "Nothing from other readers yet" (build 108 note 6).
+   */
+  account?: string | null;
   /** The rows that were unread as the sheet opened. Opening marks them read. */
   fresh: ReadonlySet<string>;
   /** Whether this release's notes were new to the device as the sheet opened. */
@@ -140,14 +147,16 @@ export function NotificationsSheet({
   const { t, tn, locale } = useTranslate();
   const pathname = usePathname() ?? "/";
   const inbox = useInbox();
-  const rows = inbox.notifications.slice(0, SHOWN);
+  // Read for the reader now signed in, or still the skeleton (inboxReadFor).
+  const ready = signedIn && inboxReadFor(inbox, account);
+  const rows = ready ? inbox.notifications.slice(0, SHOWN) : [];
   // What Purify's moderators sent stands under "From Purify" (lib/community/inbox.ts, fromPurify).
   // One bell for everything (2.0, his word 2026-11-28): the reader's orders,
   // prayer (Pray together), other readers, and Purify, each under its own
   // name, each thing once.
   const prayer = rows.filter(aboutPrayer);
   const fromReaders = rows.filter((n) => !fromPurify(n) && !aboutPrayer(n));
-  const purifySent = signedIn && inbox.loaded ? rows.filter(fromPurify) : [];
+  const purifySent = ready ? rows.filter(fromPurify) : [];
   const shownOrders = signedIn ? orders : [];
 
   return (
@@ -207,7 +216,7 @@ export function NotificationsSheet({
           </ul>
         </section>
       ) : null}
-      {signedIn && inbox.loaded && prayer.length > 0 ? (
+      {ready && prayer.length > 0 ? (
         <section className="mb-6" data-bell="prayer">
           <Heading>{t("community.prayTogether")}</Heading>
           <ul className={INDEX_LIST_LOOK}>
@@ -230,7 +239,7 @@ export function NotificationsSheet({
               {t("common.signIn")}
             </Link>
           </div>
-        ) : !inbox.loaded ? (
+        ) : !ready ? (
           <ul aria-hidden className={INDEX_LIST_LOOK}>
             {[0, 1].map((i) => (
               <li key={i} className={cn("px-4 py-3", i > 0 && "border-t border-paper/[0.06]")}>

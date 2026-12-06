@@ -22,6 +22,7 @@
 import { useSyncExternalStore } from "react";
 
 import { apiFetch } from "@/lib/api/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 export type CommunityNotification = {
   id: string;
@@ -71,14 +72,29 @@ export type Inbox = {
   /** False until the first fetch settles, so the list can stay hidden
    *  rather than flashing an empty state it has not confirmed. */
   loaded: boolean;
+  /**
+   * Whose inbox this is: the account signed in on the device when it was read, or null when it was
+   * read signed out (an empty inbox, the server's 401). The bell's sheet shows it only for the account
+   * now signed in (inboxReadFor): read signed out at launch, it said "Nothing from other readers yet"
+   * on the first open after signing in, then jumped taller as the real rows came (build 108 note 6,
+   * his word of 2026-12-06: "opening the notifications for the first time after logging in is laggy").
+   */
+  owner: string | null;
 };
 
 const EVENT = "purify:community-inbox";
 
-const EMPTY: Inbox = { notifications: [], unread: 0, loaded: false };
+const EMPTY: Inbox = { notifications: [], unread: 0, loaded: false, owner: null };
+
+/** Whether this inbox was read for `account` (the signed-in reader's id, or null when signed out). */
+export function inboxReadFor(inbox: Pick<Inbox, "loaded" | "owner">, account: string | null): boolean {
+  return inbox.loaded && inbox.owner === account;
+}
 
 let snapshot: Inbox = EMPTY;
 let inFlight: Promise<void> | null = null;
+/** Whose inbox the request on its way was asked for. */
+let inFlightFor: string | null = null;
 
 const subscribers = new Set<() => void>();
 
@@ -100,14 +116,14 @@ function set(next: Inbox): void {
   emit();
 }
 
-async function fetchInbox(): Promise<Inbox> {
+async function fetchInbox(owner: string | null): Promise<Inbox> {
   try {
     // "inbox=2": this inbox can draw the notices 1.9 added, a prayer
     // campaign's (lib/community/notificationTarget.ts, campaignNoticeHref)
     // and the care note (./careNote.ts). A build from before it asks
     // without it and is never handed one it would misname.
     const res = await apiFetch("/api/community/notifications?inbox=2");
-    if (!res.ok) return { notifications: [], unread: 0, loaded: true };
+    if (!res.ok) return { notifications: [], unread: 0, loaded: true, owner };
     const json = (await res.json()) as {
       notifications?: CommunityNotification[];
       unread?: number;
@@ -116,11 +132,12 @@ async function fetchInbox(): Promise<Inbox> {
       notifications: Array.isArray(json.notifications) ? json.notifications : [],
       unread: typeof json.unread === "number" ? json.unread : 0,
       loaded: true,
+      owner,
     };
   } catch {
     // Signed out, offline, or the table is not there yet. All the same
     // thing to a reader: nothing to show.
-    return { notifications: [], unread: 0, loaded: true };
+    return { notifications: [], unread: 0, loaded: true, owner };
   }
 }
 
@@ -129,15 +146,27 @@ async function fetchInbox(): Promise<Inbox> {
  * mounting at the same moment as the panel does not fire two.
  */
 export function refreshInbox(): Promise<void> {
-  if (inFlight) return inFlight;
-  inFlight = fetchInbox()
+  // Whose it is: the session as the device holds it when it is asked for (read with no network).
+  const owner = readLocalSessionUser()?.id ?? null;
+  // Concurrent callers for the same reader share one request. One asked for another reader (a
+  // sign-in while the signed-out read was still on its way) waits for it, then asks for its own, so
+  // the last word is always the account now signed in.
+  if (inFlight && inFlightFor === owner) return inFlight;
+  const after = inFlight ?? Promise.resolve();
+  const run: Promise<void> = after
+    .then(() => fetchInbox(owner))
     .then((next) => {
       set(next);
     })
     .finally(() => {
-      inFlight = null;
+      if (inFlight === run) {
+        inFlight = null;
+        inFlightFor = null;
+      }
     });
-  return inFlight;
+  inFlight = run;
+  inFlightFor = owner;
+  return run;
 }
 
 /**
@@ -205,5 +234,6 @@ export function getInbox(): Inbox {
 export function resetInboxForTests(): void {
   snapshot = EMPTY;
   inFlight = null;
+  inFlightFor = null;
   subscribers.clear();
 }

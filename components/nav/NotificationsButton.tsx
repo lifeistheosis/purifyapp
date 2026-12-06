@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NotificationsSheet } from "@/components/nav/NotificationsSheet";
 import { Bell } from "@/components/ui/icons/Bell";
-import { getInbox, markInboxRead, refreshInbox, useInbox } from "@/lib/community/inbox";
+import { getInbox, inboxReadFor, markInboxRead, refreshInbox, useInbox } from "@/lib/community/inbox";
 import { hasUnseenEnd, isEnded, markDownloadsSeen, readDownloads, useDownloads } from "@/lib/downloads/log";
 import { freshOrders, getOrdersBell, markOrdersSeen, readOrderNoticeRows, readOrdersSeen, refreshOrdersBell, useOrdersBell } from "@/lib/notifications/orders";
 import { createClient } from "@/lib/supabase/client";
@@ -46,6 +46,8 @@ export function NotificationsButton() {
   const seen = useSyncExternalStore(subscribeSeen, getSeenSnapshot, seenOnServer);
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  // Whose inbox the sheet may show: the account signed in as it opened (inboxReadFor).
+  const [account, setAccount] = useState<string | null>(null);
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const [whatsNewFresh, setWhatsNewFresh] = useState(false);
   const [freshDownloads, setFreshDownloads] = useState<ReadonlySet<string>>(() => new Set());
@@ -58,16 +60,35 @@ export function NotificationsButton() {
   const orders = useOrdersBell();
   const mounted = useMounted();
   const [freshOrderIds, setFreshOrderIds] = useState<ReadonlySet<string>>(() => new Set());
-  useEffect(() => {
-    const user = readLocalSessionUser();
-    if (user) void refreshOrdersBell(user.id, () => readOrderNoticeRows(createClient()));
-  }, []);
+  // The orders are read with the inbox, below: at launch and again at a sign-in.
   // Read from the device, after the first frame (the server knows none of it).
   // Only the signed-in reader's own: an account signed out on this device lights nothing.
   const ordersNew = mounted && orders.userId && readLocalSessionUser()?.id === orders.userId ? freshOrders(orders.notices, readOrdersSeen(orders.userId)) : NONE;
 
+  // The inbox, read for whoever is signed in: at launch, and again the moment someone signs in, so the
+  // first open after signing in finds their rows already there. Read at launch while signed out, the
+  // sheet opened on "Nothing from other readers yet" and jumped taller as their rows came (build 108
+  // note 6, his word of 2026-12-06: "opening the notifications for the first time after logging in
+  // is laggy"). Asked from a timer, never inside the auth callback: an auth call made inside one
+  // never returns (components/onboarding/OnboardingFlow.tsx), and the read asks for the session.
   useEffect(() => {
-    if (!getInbox().loaded && readLocalSessionUser()) void refreshInbox();
+    const readFor = () => {
+      const user = readLocalSessionUser();
+      if (!user) return;
+      if (!inboxReadFor(getInbox(), user.id)) void refreshInbox();
+      void refreshOrdersBell(user.id, () => readOrderNoticeRows(createClient()));
+    };
+    readFor();
+    let timer = 0;
+    const { data } = createClient().auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "USER_UPDATED") return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(readFor, 0);
+    });
+    return () => {
+      window.clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   // A download's end the reader has not seen lights it too (1.9, build 95 note 23).
@@ -78,8 +99,10 @@ export function NotificationsButton() {
 
   function openSheet() {
     haptic("light");
-    const account = Boolean(readLocalSessionUser());
+    const reader = readLocalSessionUser()?.id ?? null;
+    const account = reader !== null;
     setSignedIn(account);
+    setAccount(reader);
     // What was new is decided as the sheet opens, and opening it is reading
     // it: the inbox is marked read and this release's notes as seen, so the
     // bell goes out. The rows keep their brighter words while the sheet is up.
@@ -145,6 +168,7 @@ export function NotificationsButton() {
           setOpen(false);
         }}
         signedIn={signedIn}
+        account={account}
         fresh={fresh}
         whatsNewFresh={whatsNewFresh}
         freshDownloads={freshDownloads}
