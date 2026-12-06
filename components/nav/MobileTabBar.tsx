@@ -421,6 +421,9 @@ export function MobileTabBar() {
                 <Link
                   href={open ?? href}
                   aria-current={active ? "page" : undefined}
+                  // What a look colours the lit tab by (2026 Christmas, app/globals.css): the bar's own
+                  // marker is kept for the rules that move it (lib/bible/__tests__/readerScreen.test.ts).
+                  data-tab-link=""
                   // A tick on selection, and only on a real change of tab.
                   // Firing it when you re-tap the tab you are already on makes
                   // the bar feel noisy rather than responsive. Best-effort by

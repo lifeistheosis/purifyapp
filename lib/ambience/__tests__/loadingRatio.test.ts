@@ -249,12 +249,13 @@ describe("an ambience tile whose sound is loading", () => {
     expect(stops[stops.length - 2]).toEqual([0.96, 0]);
   });
 
-  it("holds Loading at 4.5:1 or more on every one of the 21 palettes in its faintest frame, motion on or off", async () => {
+  it("holds Loading at 4.5:1 or more on every one of the 22 palettes in its faintest frame, motion on or off", async () => {
     const { line } = await loadingTile();
     const { alpha, why } = faintest(line);
     expect(alpha > 0 && alpha <= 1, `the line's faintest share (${why.join("; ")})`).toBe(true);
     const all = palettes();
-    expect(all.length).toBe(21);
+    // Twenty-one until the season's look, 2026 Christmas (2.0).
+    expect(all.length).toBe(22);
     const stops = maskStops();
     const shows = (y: number) => {
       for (let i = 1; i < stops.length; i++) {

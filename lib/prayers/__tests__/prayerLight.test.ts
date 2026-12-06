@@ -175,9 +175,10 @@ const STEPPING = [
 ] as const;
 
 describe("the prayer page's reading light", () => {
-  it("holds every palette a reader can wear, the fourteen looks among them", () => {
-    expect(PALETTES).toHaveLength(21);
-    expect(PALETTES.filter((p) => p.look)).toHaveLength(14);
+  it("holds every palette a reader can wear, the fifteen looks among them", () => {
+    // Twenty-one until the season's look, 2026 Christmas (2.0).
+    expect(PALETTES).toHaveLength(22);
+    expect(PALETTES.filter((p) => p.look)).toHaveLength(15);
     for (const p of PALETTES) {
       const c = colours(p);
       expect(c.night.every(Number.isFinite) && c.paper.every(Number.isFinite), p.id).toBe(true);

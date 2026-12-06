@@ -132,7 +132,8 @@ describe("the reading modes in Settings, one row", () => {
     }
     // Every shelf of the page is a Shelf, which holds its own row and its click.
     expect(gallery).not.toMatch(/<div role="group"[^>]*className="set-shelf"/);
-    expect(gallery.match(/<Shelf label=/g)).toHaveLength(3);
+    // Four: the free row, the season's (2.0, 2026 Christmas), each family's, and the two earned by reading.
+    expect(gallery.match(/<Shelf label=/g)).toHaveLength(4);
     expect(gallery).toMatch(/function Shelf\([\s\S]*?const row = useRef<HTMLDivElement>\(null\);\s*useScrollTicks\(row\);[\s\S]*?ref=\{row\} role="group" aria-label=\{label\} data-sweep=\{label\} className="set-shelf"/);
     // The sheet's shelf, on the ref it already scrolls by.
     expect(sheet).toContain("useScrollTicks(shelf);");

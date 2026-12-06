@@ -14688,7 +14688,7 @@ html[data-look="christmas2026"] .day-lead :is(.text-paper\/65, .text-paper\/75) 
 
 /* The tab bar's lit tab in Christmas red; its other two signs (the heavier
    label and stroke) stand as on every look. */
-html[data-look="christmas2026"] [data-tab-bar] a[aria-current="page"] {
+html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {
  color: var(--color-festal);
 }
 

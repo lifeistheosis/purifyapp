@@ -106,11 +106,12 @@ describe("the picture sheet's Size tab", () => {
     expect(CSS).not.toContain(`.text-night\\/${chip?.[1]}`);
   });
 
-  it("holds the chosen shape's ratio at 4.5:1 or more on every one of the 21 palettes", () => {
+  it("holds the chosen shape's ratio at 4.5:1 or more on every one of the 22 palettes", () => {
     const share = Number(chip?.[1]) / 100;
     expect(share > 0 && share <= 1, "the chosen chip's share, read from the sheet").toBe(true);
     const all = palettes();
-    expect(all.length).toBe(21);
+    // Twenty-one until the season's look, 2026 Christmas (2.0).
+    expect(all.length).toBe(22);
     const under = all
       .map(({ name, night, paper }) => ({ name, r: ratio(mix(night, paper, share), paper) }))
       .filter(({ r }) => r < 4.5)

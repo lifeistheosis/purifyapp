@@ -224,7 +224,8 @@ describe("the look", () => {
 
   it("makes Today's lead an evergreen night, the Nativity star's too, and the tab bar's lit tab red, in this look alone", () => {
     expect(CSS).toContain('html[data-look="christmas2026"] .day-lead,\nhtml[data-look="christmas2026"] .day-lead .dark-island {\n --color-night: #0f2c1d;');
-    expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-bar] a[aria-current="page"] {\n color: var(--color-festal);');
+    expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {\n color: var(--color-festal);');
+    expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link=""');
   });
 
   it("lays its garland whole: nothing of a leaf reaches the picture's top edge, where it would be cut straight across", async () => {
