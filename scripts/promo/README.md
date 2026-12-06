@@ -20,6 +20,11 @@ the main subject in the middle of the screen, no phone, words on the screen
 as if zoomed in, and what catches the eye is the icons, the photography, the
 map and the animations (the saint web, the music player, history on the map).
 
+**A trend edit he sends to be copied 1:1** follows `docs/promo/EDITING-STYLE.md`
+(learned on the meek edit, 2026-11-26): its cut, its look, its camera moves,
+its transitions and its sound, measured on it and kept; our public-domain
+pictures and Scripture's words in place of its own.
+
 Everything it makes goes in `.promo/` (out of git; `PROMO_DIR` moves it):
 the screens, the house fonts, the art, the pages each look is drawn in, the
 stills, the clips and the reels.

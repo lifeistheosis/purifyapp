@@ -2,6 +2,14 @@
 
 Written at the end of the round Arbiter 5 sent at 05:51 UTC (one round, one push, one report). Read this, `docs/NOW.md` and `docs/roles/ssm-board.md`.
 
+## Added 2026-12-06: the meek edit, logged
+
+A cloud chat, at his word: "log everything you learned from this edit into the SSM board and editing style".
+
+- **The piece.** The meek edit (`docs/promo/meek-edit/`): a TikTok edit he sent, copied 1:1 for Purify with nine public-domain works of Christ, made in four rounds on 2026-11-26. Waiting on his yes to post. TikTok only and never promoted, since its sound is borrowed; a cleared sound for an ad is `sound.py`, on his word.
+- **The editing style.** `docs/promo/EDITING-STYLE.md`: what 1:1 means (the cut, the look, the moves and the sound, all from the reference), the order of work, how each part is measured, the look, the motion, the sound, the pictures and words, the gotchas. Linked from both role cards and the promo maker's README.
+- **On the board, by hand** (port into `ssm/` at the next sync, with the hand edits of Nov 9 to 14): In the works, With you: the piece (`p-meek-edit`; its Approve and Changes buttons are left out until it is in the books; the With you count is 3 in its group and in the funnel). Styles: `EDIT-TREND`, the trend copy. Training, What I picked up: eight lessons from the meek edit. Inspiration: IN-002, the reference's pattern. Asset shelf: the nine pictures (34 on the shelf). The Vault: the meek edit's three earlier versions.
+
 ## Role and scope
 
 The 1.9 drop's words (`docs/plans/v1.9/drop.json`, the note's lines the drop leans on, the release email's points), the Vault on the SSM board, and the promo maker (`scripts/promo/`). Not ours: the store pictures and the release cards (Fable), the drop day and every send (his), store builds and the release.
@@ -60,4 +68,4 @@ All of it is one commit, with this baton; its hash is in the report to the arbit
 - The cards: `docs/plans/v1.9/store/cards/` (`cards.mjs`, `stills/`, README); small copies in `docs/plans/v1.9/cards/`.
 - Promo: `scripts/promo/` (its README holds the rules), `lib/marketing/__tests__/`, `scripts/lib/four-point-star.mjs`. The 1.9 film: `docs/plans/v1.9/video/`.
 - Posts: `docs/plans/v1.8/nativity-fast.md` and its folder. The 1.9 promo plan: `docs/1.9-build/PROMO.md`.
-- The SSM board: https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd (shared by link, v66). Its Vault, newest first: the 1.8 kit page, Desert, the land looks' first pictures, the fifteen screens' round 2, the documentary's first film, the 1.9 film's first cut, the Kokoro voice parts, the sea looks, the kit's first email template, AD 1's source, the 1.9 store variants, the Nativity posts' first pictures, the Fire look, the prayer wall, the 1.8 edit frames and reels, frame 14, the 1.8 cards, the edit's captions, the clips at full quality, the seven PR looks. Marked: the 1.8 kit page, frame 14 and the 1.8 cards carry the sparkle star; look 3 and frames 1 and 9 carry heritage pictures.
+- The SSM board: https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd (shared by link; hand-edited again on Dec 6). Its Vault, newest first: the meek edit's three earlier versions, the 1.8 kit page, Desert, the land looks' first pictures, the fifteen screens' round 2, the documentary's first film, the 1.9 film's first cut, the Kokoro voice parts, the sea looks, the kit's first email template, AD 1's source, the 1.9 store variants, the Nativity posts' first pictures, the Fire look, the prayer wall, the 1.8 edit frames and reels, frame 14, the 1.8 cards, the edit's captions, the clips at full quality, the seven PR looks. Marked: the 1.8 kit page, frame 14 and the 1.8 cards carry the sparkle star; look 3 and frames 1 and 9 carry heritage pictures.

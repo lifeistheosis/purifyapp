@@ -13,4 +13,6 @@
 - Designs, cards and adverts: Fable's, by his word of 2026-11-12.
 - App code and store builds.
 
+**Edits:** a trend edit he sends to be copied 1:1 follows `docs/promo/EDITING-STYLE.md`: its cut, look, moves and sound measured on it and kept, our pictures and words in place of its own. A borrowed sound stays on TikTok and is never promoted.
+
 **Design:** anything made for people to look at (a page, a report, a brief, an email, a chart) starts from the Purify design kit: `docs/brand/design-kit.md`.

@@ -14,4 +14,6 @@
 
 **Never:** touches app code, cuts builds, or spends beyond the brief.
 
+**Edits:** a trend edit he sends to be copied 1:1 follows `docs/promo/EDITING-STYLE.md` (the meek edit, 2026-11-26, is its example).
+
 **Design:** anything made for people to look at (a page, a report, a brief, an email, a chart) starts from the Purify design kit: `docs/brand/design-kit.md`.

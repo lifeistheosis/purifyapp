@@ -2,6 +2,8 @@
 
 What was made for `BRIEF.md`, how, from what, and how it was checked. Made 2026-11-26, made again the same day at his second word ("ensure the effects, visuals, and design is 1:1"), given the reference's own sound at his third ("put the original audio"), and put on the reference's measured camera and transitions at his fourth ("the tracking and movement and transition animation could definitely be better"). Earlier versions are in the Vault (below).
 
+What it taught is written down for the next edit in `docs/promo/EDITING-STYLE.md`, and on the SSM board (2026-12-06: In the works, Styles `EDIT-TREND`, Training, Inspiration IN-002, the Asset shelf and the Vault).
+
 ## The file
 
 | | |
