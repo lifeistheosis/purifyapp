@@ -68,7 +68,7 @@ describe("the foot's own lengths", () => {
 });
 
 describe("the room under a page on a look with a foot", () => {
-  const phone = css.slice(css.indexOf(`@media (max-width: 767.98px) {\n html.is-native[data-look]:not(${NO_FOOT}) .safe-pb:not([data-foot-bar]) {`));
+  const phone = css.slice(css.indexOf(`@media (max-width: 599.98px) {\n html.is-native[data-look]:not(${NO_FOOT}) .safe-pb:not([data-foot-bar]) {`));
 
   it("is the frame's own room or the foot's height, whichever is taller", () => {
     const frame = /padding-bottom:\s*([^;]+);/.exec(body("html.is-native .safe-pb"))?.[1];
@@ -93,7 +93,7 @@ describe("the room under a page on a look with a foot", () => {
   });
 
   it("stands only at the widths the foot is drawn at", () => {
-    expect(phone.startsWith("@media (max-width: 767.98px) {")).toBe(true);
+    expect(phone.startsWith("@media (max-width: 599.98px) {")).toBe(true);
     // The phone's block, to its own closing brace.
     let depth = 0;
     let end = 0;
@@ -107,10 +107,11 @@ describe("the room under a page on a look with a foot", () => {
     const block = phone.slice(0, end);
     // Four since build 98 note 2: a text's own pill keeps its room there too (components/reading/TextPill.tsx).
     expect(block.match(/padding-bottom:[^;]*var\(--foot-clear\)/g)).toHaveLength(4);
-    // Nothing outside it gives a page room for a foot: from 768px the foot stands down, and so does the room.
+    // Nothing outside it gives a page room for a foot: from 600px (wider than a phone; 768 until 2.0, when an
+    // iPad mini upright showed every look's picture behind the words) the foot stands down, and so does the room.
     expect(css.replace(block, "")).not.toMatch(/padding-bottom:[^;]*var\(--foot-clear\)/);
-    const wide = css.slice(css.indexOf("@media (min-width: 768px) {\n html[data-look]:not([data-look=\"nightsky\"]) body::before,"));
-    expect(wide).toMatch(/^@media \(min-width: 768px\) \{\s*html\[data-look\]:not\(\[data-look="nightsky"\]\) body::before,\s*html\[data-look\] body::after \{\s*display: none;/);
+    const wide = css.slice(css.indexOf("@media (min-width: 600px) {\n html[data-look]:not([data-look=\"nightsky\"]) body::before,"));
+    expect(wide).toMatch(/^@media \(min-width: 600px\) \{\s*html\[data-look\]:not\(\[data-look="nightsky"\]\) body::before,\s*html\[data-look\] body::after \{\s*display: none;/);
   });
 });
 
@@ -119,7 +120,7 @@ describe("a bar fixed at the screen's foot, on a look with a foot", () => {
   // buttons, not the bars' 86: on 12 of the 14 looks it stood about 380px tall at 390 wide (465 to 844 on Jordan),
   // and with the ask line shown it covered "Carved wood" in the middle of the wall cross's page (Gate 2,
   // 2026-11-14). The cart's bar is the same bar. A bar is not a page: its own ground covers the foot.
-  const phone = css.slice(css.indexOf("@media (max-width: 767.98px) {\n html.is-native[data-look]"));
+  const phone = css.slice(css.indexOf("@media (max-width: 599.98px) {\n html.is-native[data-look]"));
   const block = phone.slice(0, phone.indexOf("\n}\n") + 3);
   const z = (rule: string) => Number(/z-index:\s*(\d+);/.exec(rule)?.[1]);
 

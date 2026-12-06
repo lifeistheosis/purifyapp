@@ -14264,8 +14264,8 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
    under its buttons, the bars alone.
    scripts/last-words-walk.mjs walks every screen of the export to hold it;
    lib/ui/__tests__/lookFootRoom.test.ts holds the rule to the foot's own
-   lengths. */
-@media (max-width: 767.98px) {
+   lengths. Up to a phone's width, where the foot is drawn (600px, below). */
+@media (max-width: 599.98px) {
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
   padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-clear)));
  }
@@ -14283,11 +14283,16 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
  }
 }
 
-/* On a wide screen (a tablet on its side, the website on a computer) a look
-   keeps its colours and the sign at a chapter's head, and its picture at the
-   foot stands down: the pictures are drawn for a phone's width, and stretched
-   they would be another picture. Night sky's stars fill any screen. */
-@media (min-width: 768px) {
+/* On a screen wider than a phone (from 600px: a small tablet upright, a
+   tablet on its side, the website on a computer) a look keeps its colours and
+   the sign at a chapter's head, and its picture at the foot stands down: the
+   pictures are drawn for a phone's width, and stretched they would be another
+   picture. Night sky's stars fill any screen. Until 2.0 it stood down from
+   768px, and between a phone and that (an iPad mini upright, 744px) every
+   look's picture grew past its foot and stood behind the words; found on 2026
+   Christmas's garland (2026-12-06). The room the foot gives a page ends at the
+   same width (above). */
+@media (min-width: 600px) {
  html[data-look]:not([data-look="nightsky"]) body::before,
  html[data-look] body::after {
   display: none;

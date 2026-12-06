@@ -668,7 +668,8 @@ async function christmasGarland() {
   // The picture's top edge is in the middle of the screen: a leaf that reached it would be cut straight across there.
   const { data } = await sharp(picture).raw().toBuffer({ resolveWithObject: true });
   for (let x = 0; x < W * 4; x++) if (data[x * 4 + 3] > 0) throw new Error("christmas-2026.webp: a piece reaches the picture's top edge");
-  return sharp(picture).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
+  // Encoded light enough to keep the apps under their packed ceiling (lib/build/exportSize.ts), no lighter.
+  return sharp(picture).webp({ quality: 76, alphaQuality: 84, effort: 6 }).toBuffer();
 }
 
 async function writeEngraved() {
