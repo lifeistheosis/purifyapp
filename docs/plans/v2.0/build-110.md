@@ -20,3 +20,7 @@ His word, 2026-12-06, once the tour's nine stops were built and walked: "now sen
 - **The tap walk** (`scripts/tap-walk.mjs`, as a new reader with no Plus in the Android shell, the app's motion on, reading the main web) on the five screens the build changes: the Bible, Theology, Chants, Reading mode and What's new. 134 controls tapped, none failed; 12 sheets and dialogs opened, each held to checkMock's rules, none failed, among them the Bible's i (the tour's second stop), Chants' and Theology's. The Bible has 91 controls and Theology 42; the first 30 of each were walked.
   - **Left for the eye, and looked at:** the same four verse numbers as in builds 108 and 109, in the miniature of a reading page in the Plus window.
 - Android build run 110 was started while the walk ran, at his "send this new apk", and sent only once the walk and the suite had passed.
+
+## The build
+
+GitHub Actions run 47675516788 (run 110), on `f264cc12` (the code of `ac7fa874` and this record begun), published to the android-release on 2026-12-06 at 17:00 UTC. The APK was read before it was sent: whole (unzip finds no errors), net.purifyapp.purify version 2.0, build 110, 7,693 files in its export; the new stops' lines in its scripts (the i, the four ways, the chant, and the season's last line as rewritten, the first in none) and the stops' markers.
