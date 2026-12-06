@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PREPAINT_LOOKS_DARK, PREPAINT_LOOKS_LIGHT, PREPAINT_RETIRED, PREPAINT_THEME_IDS, THEME_PREPAINT } from "@/lib/reader/prepaint";
 import {
@@ -51,6 +51,15 @@ const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 const KEPT_FIRE = "docs/1.9-build/kept/fire-look";
 const CSS = read("app/globals.css");
 const BARE_CSS = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+
+// The season's look (lib/reader/christmas.ts) is worn through December 2026, by the device's own
+// calendar; these are the palettes' own rules, so the clock stands outside the season. The season's
+// rules have their own tests (christmas.test.ts).
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-20T12:00:00"));
+});
+afterAll(() => vi.useRealTimers());
 
 /** The pre-paint script, run against a device that stored `stored`: what it leaves on <html>. */
 function prepaint(stored: string | null): Record<string, string> {

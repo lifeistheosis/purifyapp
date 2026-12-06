@@ -123,11 +123,12 @@ describe("the looks' pictures", () => {
     }
   });
 
-  it("the eight painted ones and the engraved one are WebP, and the folder stays under a megabyte", () => {
+  it("the eight painted ones and the ones made from plates are WebP, and the folder stays under a megabyte", () => {
     const painted = FILES.filter((f) => f.endsWith(".webp"));
     // Nine painted until Fire came out of the looks: its room is kept in docs/1.9-build/kept/fire-look/, not here.
-    // The two others are made from a plate of a book each (2026-11-13): the Holy Mountain's and Forest's.
-    const fromPlates = ["athos.webp", "forest.webp"];
+    // The others are made from a plate of a book each (2026-11-13): the Holy Mountain's and Forest's; and 2026
+    // Christmas's garland (2.0) from two, Redouté's holly and Forest's fir.
+    const fromPlates = ["athos.webp", "forest.webp", "christmas-2026.webp"];
     expect(painted.filter((f) => !fromPlates.includes(f))).toHaveLength(8);
     for (const f of fromPlates) expect(painted).toContain(f);
     for (const file of painted) {

@@ -79,7 +79,8 @@ describe("today's date on the calendar's month", () => {
   });
 
   it("reads 4.5:1 or more on every palette and look, on each ground and under the glow of each tone", () => {
-    expect(PALETTES).toHaveLength(19);
+    // Nineteen until the season's look, 2026 Christmas (2.0).
+    expect(PALETTES).toHaveLength(20);
     for (const [name, mode, look] of PALETTES) {
       const selectors = [look && `html[data-look="${look}"]`, mode && `html[data-reading-mode="${mode}"]`, ":root", "@theme"].filter(Boolean) as string[];
       const ink = rgbOf(token(selectors, "color-paper"));

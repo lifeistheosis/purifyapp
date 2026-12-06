@@ -82,6 +82,7 @@ foot. Desert, the fourth land look, came out of the app the same day (see
 | --- | --- | --- | --- | --- |
 | `athos.webp` | Holy Mountain | The monastery of St Paul under the mountain, as a night scene: the ridge, one soft light behind it, the walls lit | The plate "Monastery of St. Paul" in Athelstan Riley, Athos, or the Mountain of the Monks (London: Longmans, Green, and Co., 1887) | Public domain |
 | `forest.webp` | Forest | A bough of silver fir at one corner of the foot and its cone at the other, in the look's own greens | Plate 54, Abies alba Miller, in Köhler's Medizinal-Pflanzen, volume 1 (Gera-Untermhaus: Fr. Eugen Köhler, 1883 to 1887) | Public domain |
+| `christmas-2026.webp` | 2026 Christmas | A garland across the foot: the whole bough of holly with its berries, twice, in the plate's own green and red, over two boughs of silver fir redrawn in two greens taken from the holly's leaves | Pierre-Joseph Redouté, Ilex aquifolium (Houx commun), plate for the Traité des arbres et arbustes que l'on cultive en France (the Nouveau Duhamel, Paris, 1800 to 1819); the copy on Wikimedia Commons, "01 Ilex aquifolium par Pierre-Joseph Redouté.jpeg", kept as docs/licensing/plates/redoute-ilex-aquifolium.jpg. The fir: Forest's, plate 54, Abies alba Miller, in Köhler's Medizinal-Pflanzen, volume 1 (Gera-Untermhaus: Fr. Eugen Köhler, 1883 to 1887) | Public domain |
 
 ### The Holy Mountain's plate
 

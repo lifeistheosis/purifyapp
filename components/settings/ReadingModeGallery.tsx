@@ -91,12 +91,29 @@ export function GalleryShelves({
   const tile = (mode: (typeof READING_THEMES)[number]) => (
     <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} book={book} chapter={chapter} onPick={onPick} mark={false} />
   );
-  const free = READING_THEMES.filter((m) => FREE_THEMES.includes(m.id));
+  // The season's look stands on its own shelf, under the page's own first row (which has no heading:
+  // the page's title is its heading): through December 2026 for every reader, with the season's words,
+  // and after it for a reader who keeps the look, with the keepsake's. The root's two attributes, set
+  // before the first paint, show the shelf and its words (app/globals.css), so the page never moves for
+  // it (lib/reader/christmas.ts).
+  const season = READING_THEMES.filter((m) => m.season);
+  const free = READING_THEMES.filter((m) => FREE_THEMES.includes(m.id) && !m.season);
   const kept = READING_THEMES.filter((m) => isCollectionTheme(m.id));
   return (
     <>
       <section className="set-fam mt-7 scroll-mt-24 first:mt-0">
         <Shelf label={t("ui.readingMode")}>{free.map(tile)}</Shelf>
+      </section>
+      <section className="set-fam mt-7 scroll-mt-24 first:mt-0" data-season-shelf="">
+        <div data-season-words="">
+          <h2 className="set-h">{t("settings.seasonShelf")}</h2>
+          <p className="set-hint">{t("settings.seasonShelfLine")}</p>
+        </div>
+        <div data-kept-words="">
+          <h2 className="set-h">{t("settings.keptShelf")}</h2>
+          <p className="set-hint">{t("settings.keptShelfLine")}</p>
+        </div>
+        <Shelf label={t("settings.paletteChristmas")}>{season.map(tile)}</Shelf>
       </section>
       {THEME_FAMILIES.map((family) => (
         <section key={family.id} className="set-fam mt-7 scroll-mt-24 first:mt-0" data-family={family.id}>

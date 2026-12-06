@@ -10,12 +10,21 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PREPAINT_LOOKS_DARK, PREPAINT_LOOKS_LIGHT, PREPAINT_THEME_IDS, THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { READING_THEMES, READING_THEME_KEY, themeAttributes, type ReadingTheme } from "@/lib/reader/readingModes";
 
 const css = fs.readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+
+// The season's look (lib/reader/christmas.ts) is worn through December 2026, by the device's own
+// calendar; these are the palettes' own rules, so the clock stands outside the season. The season's
+// rules have their own tests (christmas.test.ts).
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-20T12:00:00"));
+});
+afterAll(() => vi.useRealTimers());
 
 /** Does globals.css carry a token block for this palette id? A look's is under its own attribute. */
 export function hasTokenBlock(id: string): boolean {

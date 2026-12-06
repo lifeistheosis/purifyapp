@@ -154,10 +154,12 @@ describe("the free palettes", () => {
     expect(isCollectionTheme("black")).toBe(false);
   });
 
-  it("lists exactly the three free palettes", () => {
+  it("lists exactly the free palettes: the three, and the season's look", () => {
     // Two until 2026-10-10. The third is True black, added on purpose (see
-    // the test above). A fourth is a pricing decision and wants the same.
-    expect([...FREE_THEMES].sort()).toEqual(["black", "default", "parchment"]);
+    // the test above). A fourth is a pricing decision and wants the same:
+    // the season's look is the fourth, by his word of 2026-12-06 ("allow
+    // everyone (doesn't need plus) to have it on"; lib/reader/christmas.ts).
+    expect([...FREE_THEMES].sort()).toEqual(["black", "christmas2026", "default", "parchment"]);
   });
 
   it("gives every reader somewhere to cycle to", () => {
@@ -185,8 +187,21 @@ describe("the free palettes", () => {
 // and Patmos, the two of the sea, on 2026-11-13 ("remove the sea theme from
 // the app", "Both"); retiredThemes.test.ts beside this one holds what became
 // of each.
+// The season's look (2.0; his word, 2026-12-06, "call it 2026 Christmas"): one
+// look, free, over Light, in no family, shelved on its own (lib/reader/christmas.ts).
+describe("the season's look", () => {
+  it("is 2026 Christmas, the one season look, free, worn over Light, in no family", () => {
+    const season = READING_THEMES.filter((t) => t.season);
+    expect(season.map((t) => [t.id, t.label, t.look, t.family ?? null])).toEqual([["christmas2026", "2026 Christmas", "light", null]]);
+    expect(isFreeTheme("christmas2026")).toBe(true);
+    expect(isCollectionTheme("christmas2026")).toBe(false);
+    expect(themeAttributes("christmas2026")).toEqual({ mode: "parchment", look: "christmas2026" });
+  });
+});
+
 describe("the looks", () => {
-  const looks = READING_THEMES.filter((t) => t.look);
+  // The fourteen of the families; the season's look stands on its own (below).
+  const looks = READING_THEMES.filter((t) => t.look && !t.season);
 
   it("are the fourteen, in the order the picker shelves them, with ids that must not move", () => {
     expect(looks.map((t) => t.id)).toEqual([

@@ -42,7 +42,11 @@ export type ReadingTheme =
   | "mosaic"
   | "stone"
   | "damask"
-  | "linen";
+  | "linen"
+  // The season's look (2.0, lib/reader/christmas.ts): 2026 Christmas, free to
+  // every reader, worn over their own palette through December 2026, and kept for
+  // good by every reader who opened the app then.
+  | "christmas2026";
 
 /** The four families the looks are shelved in (the picker, components/settings/ReadingModeGallery.tsx). */
 export type ThemeFamily = "night" | "land" | "garden" | "sanctuary";
@@ -97,6 +101,13 @@ export const READING_THEMES: {
   family?: ThemeFamily;
   /** A look, and what it is worn over: Dark, or Light (whose rules it then keeps). */
   look?: "dark" | "light";
+  /**
+   * The season's look (2.0, lib/reader/christmas.ts): shelved on its own,
+   * through December 2026 for every reader and after it for the readers who
+   * keep it; free; worn over the reader's palette by the season, and stored
+   * only when the reader chooses it.
+   */
+  season?: true;
 }[] = [
   {
     id: "default",
@@ -124,6 +135,19 @@ export const READING_THEMES: {
     blurb: "Pure black for OLED screens",
     labelKey: "settings.paletteTrueBlack",
     blurbKey: "settings.paletteTrueBlackHint",
+  },
+  // The season's look (2.0; his word, 2026-12-06): "2026 Christmas", through
+  // December 2026 for every reader, and theirs for good. Its sign is a garland of
+  // Redouté's holly and Forest's fir at the foot of the screen (its row in
+  // docs/licensing/THEME_PICTURES.md).
+  {
+    id: "christmas2026",
+    label: "2026 Christmas",
+    blurb: "White as snow, with a garland of holly and fir",
+    labelKey: "settings.paletteChristmas",
+    blurbKey: "settings.paletteChristmasHint",
+    look: "light",
+    season: true,
   },
   {
     id: "candlelight",
@@ -321,7 +345,7 @@ export const READING_THEMES: {
  * lib/reader/__tests__/readingModes.test.ts is what holds that promise in
  * place. Move a theme out of this list and it fails, on purpose.
  */
-export const FREE_THEMES: readonly ReadingTheme[] = ["default", "parchment", "black"];
+export const FREE_THEMES: readonly ReadingTheme[] = ["default", "parchment", "black", "christmas2026"];
 
 /** Is this palette available to every reader? */
 export function isFreeTheme(theme: ReadingTheme): boolean {

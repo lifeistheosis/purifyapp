@@ -29,6 +29,7 @@ import {
   themeAttributes,
   themeWorn,
 } from "@/lib/reader/readingModes";
+import { CHRISTMAS, KEEPSAKES_ATTR, SEASON, SEASON_ATTR, christmasSeason, christmasWorn, grantKeepsake, readKeepsake } from "@/lib/reader/christmas";
 import { HALF_IN_MS, SWITCH_ATTR } from "@/lib/reader/themeSwitch";
 import { clearPass, keepWindow, nightHolds, nightNow, passHolds, readWindow, vespersOn, vespersTheme } from "@/lib/reader/vespers";
 import { canMove } from "@/lib/ui/routeMotion";
@@ -128,10 +129,23 @@ export function AppThemeController() {
     // (lib/reader/vespers.ts, passTonight); the clock below still runs on the
     // night itself, so Candlelight is back at the next sunset.
     const wanted = vespersTheme(stored, on, held && !passHolds(now) ? held : null);
+    // Through December 2026 the season's look, free, over the reader's own palette, unless they put it down
+    // this season (lib/reader/christmas.ts); a night's Candlelight still holds for a reader who keeps it. The
+    // root says it is the season, so the picker's shelf stands (app/globals.css), as the pre-paint script says
+    // it, and opening the app in it keeps the look for good; a reader who keeps it has its page after December.
+    const at = new Date(now);
+    if (christmasSeason(at)) {
+      el.setAttribute(SEASON_ATTR, SEASON);
+      grantKeepsake(at);
+    } else el.removeAttribute(SEASON_ATTR);
+    if (readKeepsake()) el.setAttribute(KEEPSAKES_ATTR, CHRISTMAS);
+    else el.removeAttribute(KEEPSAKES_ATTR);
     // The reader's own where the gate lets them wear it, else Dark: the rule the pickers draw their check by.
     const theme = allows(wanted) ? wanted : themeWorn(stored, allows);
+    // The season's look over it, but never over a night's Candlelight.
+    const wearing = christmasWorn(at) && !(held && !passHolds(now)) ? CHRISTMAS : theme;
     // A palette is its own mode; a look (1.9) is worn over Dark or over Light.
-    const { mode, look } = themeAttributes(theme);
+    const { mode, look } = themeAttributes(wearing);
     const wear = () => {
       if (mode) el.setAttribute("data-reading-mode", mode);
       else el.removeAttribute("data-reading-mode");

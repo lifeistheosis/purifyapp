@@ -14,6 +14,8 @@
 //                                              and Patmos's drawings, and
 //                                              Fire's room), each into the
 //                                              folder it is kept in
+//   node scripts/theme-pictures.mjs --christmas 2026 Christmas's garland: Redouté's
+//                                              holly and Forest's fir (2.0)
 //
 // The drawings need nothing but Node. Each is a few kilobytes: 390 wide, the
 // width of a phone, laid at the foot of the screen at the page's width. No
@@ -576,6 +578,99 @@ async function plated() {
     .toBuffer();
 }
 
+const HOLLY_PLATE = path.join(ROOT, "docs", "licensing", "plates", "redoute-ilex-aquifolium.jpg");
+/**
+ * The whole bough on the plate as kept (500 wide), from its top leaf's tip to its stem's cut end; the
+ * plate's small details and its words below are left out. Nothing of a leaf is cut: the first look cut
+ * the bough in two by straight lines, and he saw the leaves sliced flat ("its cropped here", 2026-12-06).
+ */
+const HOLLY_BOUGH = [[70, 84], [428, 84], [428, 557], [70, 557]];
+/** The plate's paper (a pale blue-white), taken out pixel by pixel; the holly keeps its own colours. */
+const HOLLY_PAPER = [231, 237, 235];
+/** Forest's fir bough, under the holly, in two greens drawn from the holly's own leaves (no brown, no pollen's yellow). */
+const CHRISTMAS_FIR_GREENS = [[24, 50, 44], [150, 182, 168]];
+/**
+ * Where each piece lies on the picture (900 by 448), as the turned piece's centre: the two fir boughs
+ * along the foot, their cut ends off the screen's sides, and over them the two holly boughs, the
+ * berries clear of the tab bar. Nothing reaches the picture's top edge (checked below).
+ */
+const CHRISTMAS_LAYOUT = [
+  { piece: "fir", scale: 0.43, rotate: -52, cx: 115, cy: 262 },
+  { piece: "fir", scale: 0.43, rotate: 52, flop: true, cx: 785, cy: 262 },
+  { piece: "holly", scale: 0.92, rotate: 108, cx: 250, cy: 236 },
+  { piece: "holly", scale: 0.9, rotate: -104, flop: true, cx: 655, cy: 236 },
+];
+
+/**
+ * Christmas (2.0, the season's look; his word, 2026-12-06, "Christmas themed is snowy White, Green,
+ * Red", and on its first drawing "make it even more christmasy"): a garland of holly and fir across the
+ * foot. The holly is Pierre-Joseph Redouté's plate of Ilex aquifolium (Houx commun) for the Traité des
+ * arbres et arbustes (the Nouveau Duhamel, Paris, 1800 to 1819), the whole bough twice, in the plate's
+ * own green and red; the fir is Forest's bough from Köhler's Medizinal-Pflanzen (plate 54, 1883 to
+ * 1887), redrawn in two greens taken from the holly's leaves so the two plates sit together. Each piece
+ * is cut by its outline and its paper taken out pixel by pixel, as Forest's are (plated(), above).
+ *
+ * 448 high, 194px on a phone: under the look's --foot-clear of 270px at 72 percent, where the faintest
+ * words are still read whole (scripts/scene-check.mjs). The tab bar stands over its lowest 84px, so the
+ * berries lie above that.
+ */
+async function christmasGarland() {
+  const sharp = (await import("sharp")).default;
+  const cut = async (file, base, outline, paper, threshold, colour) => {
+    const meta = await sharp(file).metadata();
+    const k = meta.width / base;
+    const pts = outline.map(([x, y]) => [x * k, y * k]);
+    const xs = pts.map((q) => q[0]);
+    const ys = pts.map((q) => q[1]);
+    const box = { left: Math.floor(Math.min(...xs)), top: Math.floor(Math.min(...ys)) };
+    box.width = Math.ceil(Math.max(...xs)) - box.left;
+    box.height = Math.ceil(Math.max(...ys)) - box.top;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}" height="${box.height}"><polygon points="${pts.map(([x, y]) => `${n1(x - box.left)},${n1(y - box.top)}`).join(" ")}" fill="#fff"/></svg>`;
+    const mask = await sharp(Buffer.from(svg)).blur(1.5).greyscale().raw().toBuffer();
+    const data = await sharp(file).extract(box).removeAlpha().raw().toBuffer();
+    const out = Buffer.alloc(box.width * box.height * 4);
+    for (let i = 0; i < box.width * box.height; i++) {
+      const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
+      const kept = Math.max(0, 1 - r / paper[0], 1 - g / paper[1], 1 - b / paper[2]);
+      const a = Math.min(1, Math.max(0, (kept - threshold) / 0.3)) * (mask[i] / 255);
+      const c = colour(r, g, b);
+      for (let ch = 0; ch < 3; ch++) out[i * 4 + ch] = c[ch];
+      out[i * 4 + 3] = Math.round(255 * a);
+    }
+    return sharp(out, { raw: { width: box.width, height: box.height, channels: 4 } }).png().toBuffer();
+  };
+  // The holly in the plate's own colours, a little deepened for a white page.
+  const holly = await cut(HOLLY_PLATE, 500, HOLLY_BOUGH, HOLLY_PAPER, 0.14, (r, g, b) => [Math.round(r * 0.92), Math.round(g * 0.94), Math.round(b * 0.92)]);
+  const [dark, light] = CHRISTMAS_FIR_GREENS;
+  const fir = await cut(FIR_PLATE, 900, FIR_CUTS.bough, FIR_PAPER, 0.1, (r, g, b) => {
+    const t = Math.min(1, Math.max(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 - 0.12) / 0.62)) ** 0.9;
+    return dark.map((d, ch) => Math.round(d + t * (light[ch] - d)));
+  });
+  const W = 900;
+  const H = 448;
+  const pieces = { holly, fir };
+  const layers = [];
+  for (const it of CHRISTMAS_LAYOUT) {
+    const m = await sharp(pieces[it.piece]).metadata();
+    let img = await sharp(pieces[it.piece]).resize({ width: Math.round(m.width * it.scale) }).png().toBuffer();
+    if (it.flop) img = await sharp(img).flop().png().toBuffer();
+    const turned = await sharp(img).rotate(it.rotate, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer({ resolveWithObject: true });
+    const left = Math.round(it.cx - turned.info.width / 2);
+    const top = Math.round(it.cy - turned.info.height / 2);
+    // Only what falls on the picture is laid (the sides and the foot run off the screen).
+    const x0 = Math.max(0, -left);
+    const y0 = Math.max(0, -top);
+    const width = Math.min(turned.info.width, W - left) - x0;
+    const height = Math.min(turned.info.height, H - top) - y0;
+    layers.push({ input: await sharp(turned.data).extract({ left: x0, top: y0, width, height }).png().toBuffer(), left: left + x0, top: top + y0 });
+  }
+  const picture = await sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(layers).png().toBuffer();
+  // The picture's top edge is in the middle of the screen: a leaf that reached it would be cut straight across there.
+  const { data } = await sharp(picture).raw().toBuffer({ resolveWithObject: true });
+  for (let x = 0; x < W * 4; x++) if (data[x * 4 + 3] > 0) throw new Error("christmas-2026.webp: a piece reaches the picture's top edge");
+  return sharp(picture).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
+}
+
 async function writeEngraved() {
   for (const [name, make] of [["athos.webp", engraved], ["forest.webp", plated]]) {
     const file = path.join(OUT, name);
@@ -854,6 +949,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (process.argv.includes("--engraved")) {
     console.log("the two made from a plate:");
     await writeEngraved();
+  }
+  if (process.argv.includes("--christmas")) {
+    console.log("the season's look:");
+    const file = path.join(OUT, "christmas-2026.webp");
+    fs.writeFileSync(file, await christmasGarland());
+    console.log(`  christmas-2026.webp ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
   }
   if (process.argv.includes("--kept")) {
     console.log("kept, not shipped:");

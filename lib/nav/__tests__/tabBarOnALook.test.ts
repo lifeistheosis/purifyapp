@@ -176,8 +176,9 @@ describe("the Plus pill's word on the bar's ground", () => {
     grounds.push([theme.id, own("--color-paper"), own("--color-night"), theme.look === "light"]);
   }
 
-  it("reads seven palettes and fourteen looks", () => {
-    expect(grounds.length).toBe(21);
+  it("reads seven palettes and fifteen looks", () => {
+    // Fourteen looks until the season's, 2026 Christmas (2.0).
+    expect(grounds.length).toBe(22);
   });
 
   it("holds 4.5:1 on every one of them", () => {

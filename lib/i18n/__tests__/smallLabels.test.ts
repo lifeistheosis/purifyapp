@@ -165,14 +165,15 @@ describe("the small labels", () => {
 });
 
 describe("the looks' words (1.9)", () => {
-  it("are thirty-six, each with a key of its own", () => {
+  it("are thirty-eight, each with a key of its own", () => {
     // Forty-four until 2026-11-10: Fire's name and its one line left with the look (his "remove fire").
     // Forty-two until 2026-11-13: Galilee's and Patmos's names and lines left with them ("remove the sea theme from the app", "Both").
     // Thirty-eight until later that day: Desert's name and line left with it (his "all recs").
-    expect(looks.length).toBe(28);
+    // Thirty-six until 2026-12-06: the season's look, 2026 Christmas, brought its name and its line (2.0).
+    expect(looks.length).toBe(30);
     expect(families.length).toBe(8);
     for (const { key, from } of LOOKS) expect(key, from).toMatch(/^[a-z]+(\.[A-Za-z]+)+$/);
-    expect(new Set(LOOKS.map((pair) => pair.key)).size).toBe(36);
+    expect(new Set(LOOKS.map((pair) => pair.key)).size).toBe(38);
     // No look borrows a word from the five, and none of the five from a look.
     const everyday = new Set(palettes.map((pair) => pair.key));
     for (const { key, from } of LOOKS) expect(everyday.has(key), from).toBe(false);

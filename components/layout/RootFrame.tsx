@@ -54,6 +54,7 @@ import { PushHealBridge } from "@/components/push/PushHealBridge";
 import { CommandPaletteMount } from "@/components/search/CommandPaletteMount";
 import { StreakSavedHost } from "@/components/streak/StreakSavedHost";
 import { AppThemeController } from "@/components/theme/AppThemeController";
+import { KeepsakeSync } from "@/components/theme/KeepsakeSync";
 import { InputModality } from "@/components/ui/InputModality";
 import { ArtRoot } from "@/components/art/ArtRoot";
 import { MotionRoot } from "@/components/ui/MotionRoot";
@@ -98,6 +99,8 @@ export function RootFrame({
         {/* A new thing in the library leaves its marks once opened (build 102 note 5). */}
         <NewSeen />
         <AppThemeController />
+        {/* 2026 Christmas, kept with the reader's account as well as on the device (2.0). Renders nothing. */}
+        <KeepsakeSync />
         <LocaleBootstrap />
         {/* Here, for the same reason as NowPlayingBar below: Today sits
             outside the (app) group, so a bridge mounted in (app)/template.tsx

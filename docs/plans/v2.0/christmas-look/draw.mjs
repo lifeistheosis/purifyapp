@@ -4,8 +4,9 @@
 //
 // Drawn from the app's own export built from the draft, never by hand, at 390 by 844, by a new reader
 // with no Plus and nothing chosen, on a day in December: Today as the app opens (the look on by itself),
-// a chapter of John (reading over the holly at the foot), and Settings' Reading mode page (the season's
-// shelf first, its page checked). checkMock runs on each.
+// a chapter of John (reading over the garland at the foot), and Settings' Reading mode page (the season's
+// shelf, its page checked); then Settings on 5 January 2027 for a reader who kept it (kept.png). checkMock
+// runs on each.
 //
 //   node docs/plans/v2.0/christmas-look/draw.mjs <folder> <export built from the draft>
 import { createRequire } from "node:module";
@@ -54,6 +55,33 @@ try {
     if (!printMockCheck(await checkMock(page, target, { pixels: true }), `390: ${name}`)) ok = false;
   }
   await ctx.close();
+  // After the season, a reader who kept it (2.0, "Theirs for good"): Settings on 5 January 2027, the look
+  // put away by the season's end, its page on the shelf under "Kept".
+  {
+    const kept = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: NATIVE_UA, reducedMotion: "reduce" });
+    await kept.addInitScript(() => {
+      try {
+        localStorage.setItem("purify:onboarded", "99");
+        localStorage.setItem("purify:whatsNewSeen", "99");
+        localStorage.setItem("purify:tour", JSON.stringify({ "2.0": "finished" }));
+        localStorage.setItem("purify.keepsake.christmas2026", "2026-12-12");
+      } catch {}
+    });
+    await serveLikeTheShell(kept, EXPORT, {});
+    for (const at of ["https://purifyapp.net/**", "https://purifyapp.onrender.com/**", "https://*.supabase.co/**"]) {
+      await kept.route(at, (route) => (route.request().method() === "OPTIONS" ? route.fulfill({ status: 204, headers: cors }) : route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: "[]" })));
+    }
+    const after = await kept.newPage();
+    await after.clock.setFixedTime(new Date("2027-01-05T15:00:00Z"));
+    await go(after, "/settings/reading-mode/", { timeout: 60000 });
+    await after.waitForFunction(() => document.documentElement.dataset.launch === "ready" && document.documentElement.dataset.intro === "played", null, { timeout: 20000 }).catch(() => {});
+    await after.waitForTimeout(1500);
+    await after.evaluate(() => document.fonts.ready);
+    console.log("kept wears", await after.evaluate(() => [document.documentElement.getAttribute("data-look"), document.documentElement.getAttribute("data-season"), document.documentElement.getAttribute("data-keepsakes")]));
+    await after.screenshot({ path: path.join(OUT, "kept.png") });
+    if (!printMockCheck(await checkMock(after, "[data-reading-modes]", { pixels: true }), "390: Reading mode after the season, kept")) ok = false;
+    await kept.close();
+  }
   const shots = await Promise.all(["today", "john", "reading-mode"].map((n) => sharp(path.join(OUT, `${n}.png`)).resize(390).png().toBuffer()));
   await sharp({ create: { width: 1210, height: 844, channels: 3, background: "#0b0b0d" } })
     .composite(shots.map((input, i) => ({ input, left: i * 410, top: 0 })))

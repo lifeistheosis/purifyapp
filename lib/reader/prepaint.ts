@@ -30,7 +30,7 @@ export const PREPAINT_THEME_IDS: readonly string[] = [
 // and over Light with Light's own mode beside it (themeAttributes in
 // lib/reader/readingModes.ts, which the test holds these two lists to).
 export const PREPAINT_LOOKS_DARK: readonly string[] = ["nightsky", "dawn", "incense", "athos", "forest", "mosaic", "damask"];
-export const PREPAINT_LOOKS_LIGHT: readonly string[] = ["jordan", "blush", "rose", "lavender", "olive", "stone", "linen"];
+export const PREPAINT_LOOKS_LIGHT: readonly string[] = ["jordan", "blush", "rose", "lavender", "olive", "stone", "linen", "christmas2026"];
 
 // A palette the app no longer offers, and what stands in for it, mirrored
 // from RETIRED_THEMES in lib/reader/readingModes.ts as a literal: a device
@@ -47,6 +47,10 @@ const VESPERS = "purify.reader.vespers";
 const VESPERS_WINDOW = "purify.reader.vespers.window";
 /** The sunrise a reader's own pick is worn until (lib/reader/vespers.ts, passTonight): through it, their palette and not Candlelight. */
 const VESPERS_PASS = "purify.reader.vespers.pass";
+/** The season's look (2.0), mirrored from lib/reader/christmas.ts as literals: the look, the device's choice for the season, the keepsake. */
+const CHRISTMAS = "christmas2026";
+const CHRISTMAS_KEY = "purify.season.christmas.2026";
+const KEEPSAKE_KEY = "purify.keepsake.christmas2026";
 
 export const THEME_PREPAINT = [
   "(function(){try{",
@@ -58,8 +62,18 @@ export const THEME_PREPAINT = [
   `if(localStorage.getItem('${VESPERS}')==='1'){`,
   `var w=(localStorage.getItem('${VESPERS_WINDOW}')||'').split(','),n=Date.now();`,
   // Not on a night the reader picked a palette of their own in: that pick is worn until its sunrise.
-  `if(w.length===2&&n>=+w[0]&&n<+w[1]&&!(n<+localStorage.getItem('${VESPERS_PASS}')))t='candlelight';}`,
+  `if(w.length===2&&n>=+w[0]&&n<+w[1]&&!(n<+localStorage.getItem('${VESPERS_PASS}'))){t='candlelight';var night=1;}}`,
   "var d=document.documentElement;",
+  // Through December 2026 the season's look, over the reader's own palette, unless put down this season; the
+  // night's Candlelight still holds for a reader who keeps it. The root says it is the season, for the picker,
+  // and opening the app in it keeps the look for good, on the device before anything is drawn (the keepsake);
+  // a reader who keeps it has its page in Settings after the season. In a guard of its own, the look chosen
+  // before the keepsake is written: a storage that refuses the write, or anything else here, leaves the
+  // reader's own palette painted below as it always was.
+  "try{var c=new Date();if(c.getFullYear()===2026&&c.getMonth()===11){d.setAttribute('data-season','christmas');",
+  `if(!night&&localStorage.getItem('${CHRISTMAS_KEY}')!=='off')t='${CHRISTMAS}';`,
+  `if(!localStorage.getItem('${KEEPSAKE_KEY}'))localStorage.setItem('${KEEPSAKE_KEY}','2026-12-'+('0'+c.getDate()).slice(-2));}`,
+  `if(localStorage.getItem('${KEEPSAKE_KEY}'))d.setAttribute('data-keepsakes','${CHRISTMAS}');}catch(e){}`,
   `if(t&&${JSON.stringify(PREPAINT_THEME_IDS)}.indexOf(t)>-1){`,
   "d.setAttribute('data-reading-mode',t);}",
   // A look: itself over Dark, or over Light with Light's mode beside it.

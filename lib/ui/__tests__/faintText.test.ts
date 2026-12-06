@@ -312,9 +312,10 @@ function lookColours(id: string): { night: Rgb; soft: Rgb; deep: Rgb; paper: Rgb
 }
 
 describe("faint text on every look", () => {
-  it("reads the fourteen looks from the registry, seven dark and seven light, each as the stylesheet draws it", () => {
-    expect(LOOKS.length).toBe(14);
-    expect(LOOKS.filter((look) => look.light).length).toBe(7);
+  it("reads the fifteen looks from the registry, seven dark and eight light, each as the stylesheet draws it", () => {
+    // The fourteen of the families, and the season's look, 2026 Christmas (2.0), over Light.
+    expect(LOOKS.length).toBe(15);
+    expect(LOOKS.filter((look) => look.light).length).toBe(8);
     expect(LOOKS.filter((look) => !look.light).length).toBe(7);
     for (const look of LOOKS) {
       const c = lookColours(look.id);

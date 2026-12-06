@@ -14141,6 +14141,7 @@ html[data-reading-mode="parchment"] .chant-version-dot {
  --scene-incense: url("/themes/incense.svg");
  --scene-athos: url("/themes/athos.webp");
  --scene-forest: url("/themes/forest.webp");
+ --scene-christmas: url("/themes/christmas-2026.webp");
  --room-blush: url("/themes/blush-room.webp");
  --room-rose: url("/themes/rose-room.webp");
  --head-rose: url("/themes/rose-head.webp");
@@ -14612,6 +14613,113 @@ html[data-look="forest"] {
  --room: var(--scene-forest) center bottom / 100% auto no-repeat, #0b1711;
  --foot-solid: 104px;
  --foot-clear: 240px;
+}
+
+/* The season's look (2.0, lib/reader/christmas.ts): 2026 Christmas, through
+   December 2026 for every reader and theirs for good after it (his word,
+   "call it 2026 Christmas and make it saved with every persons account"),
+   in the three colours of the season (his word,
+   2026-12-06: "Christmas themed is snowy White, Green, Red"): a snow-white
+   page, evergreen words and buttons, Christmas red for what the house writes
+   in red, and a garland at the foot, Redouté's holly in its own green and red
+   over Forest's fir (scripts/theme-pictures.mjs). The page is the snow: no
+   scattered flakes or particles, which read as made by a machine (his word,
+   the same evening: "ensure the design doesn't look vibe coded"). On its
+   first drawing he asked for more ("make it even more christmasy"): the
+   garland whole and across the foot, the ink a green that reads as green,
+   Today's lead an evergreen night, and the tab bar's lit tab in red (below).
+   Worn over Light, as Linen is, so every rule written for Light answers it.
+   No gold (noGold.test.ts), no rays, no sparkle.
+
+   The foot is taller than most looks' (as the Holy Mountain's is), so the
+   garland's berries stand clear of the tab bar: the picture is 194px on a
+   phone, under 72 percent of 270 (scripts/scene-check.mjs). */
+html[data-look="christmas2026"] {
+ --color-night: #f8fafc;
+ --color-night-soft: #f1f6f2;
+ --color-night-deep: #e2ebe5;
+ --color-paper: #143a26;
+ --color-gold: #b01d2b;
+ --color-gold-soft: #9a2731;
+ --color-gold-pale: #9e1623;
+ --color-festal: #b01d2b;
+ --ink-rubric: 176 29 43;
+ --color-on-paper: #f8fafc;
+ --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.8) 0%, rgb(255 255 255 / 0) 55%),
+  linear-gradient(155deg, #ffffff 0%, #f8fbf9 60%, #f3f7f4 100%);
+ --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0) 55%),
+  linear-gradient(150deg, #eaf2ec 0%, #e4ede7 100%);
+ --room: var(--scene-christmas) center bottom / 100% auto no-repeat, #f8fafc;
+ --foot-solid: 130px;
+ --foot-clear: 270px;
+}
+
+html[data-look="christmas2026"] .lm-card {
+ --tw-shadow: 0 12px 28px -18px rgb(20 58 38 / 0.35);
+}
+
+html[data-look="christmas2026"] .lit-surface {
+ --lit-on-fast: #143a26;
+ --lit-muted: rgb(20 58 38 / 0.72);
+ --lit-line: rgb(20 58 38 / 0.55);
+}
+
+/* Today's lead is a night on every look (the day's lead, above); in this
+   look its night is evergreen, the Nativity star's too (that card is a dark
+   island, which Light would draw near black), so the first thing on Today
+   reads as a Christmas card: white words and the star on deep green. */
+html[data-look="christmas2026"] .day-lead,
+html[data-look="christmas2026"] .day-lead .dark-island {
+ --color-night: #0f2c1d;
+ --color-night-soft: #163a27;
+ --color-night-deep: #0b2316;
+}
+html[data-look="christmas2026"] .day-lead {
+ background:
+  var(--sky-stars) center top / cover no-repeat,
+  linear-gradient(180deg, #0a2115 0%, #0f2c1d 45%, #133524 100%);
+}
+html[data-look="christmas2026"] .day-lead:has(.day-lead-star) {
+ background: var(--color-night-deep);
+}
+html[data-look="christmas2026"] .day-lead :is(.text-paper\/65, .text-paper\/75) {
+ text-shadow: 0 0 1px rgb(11 35 22 / 0.95), 0 0 3px rgb(11 35 22 / 0.9), 0 0 6px rgb(11 35 22 / 0.8);
+}
+
+/* The tab bar's lit tab in Christmas red; its other two signs (the heavier
+   label and stroke) stand as on every look. */
+html[data-look="christmas2026"] [data-tab-bar] a[aria-current="page"] {
+ color: var(--color-festal);
+}
+
+/* The look's quiet words at 76 percent: its green ink is a little lighter than
+   Light's near black, so the shares Light leaves as they are (68 among them)
+   would stand under 4.5:1 on its soft grounds (faintText.test.ts). */
+@layer utilities {
+ :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/68) {
+  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
+ }
+ :where(html[data-look="christmas2026"]) .placeholder\:text-paper\/55::placeholder {
+  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
+ }
+}
+@layer base {
+ :where(html[data-look="christmas2026"]) ::placeholder {
+  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
+ }
+}
+
+/* The season's shelf in the picker (components/settings/ReadingModeGallery.tsx):
+   through December 2026 it stands for every reader, with the season's words;
+   after it, for a reader who keeps the look, with the keepsake's. The root's
+   two attributes say which (the pre-paint script and the theme controller set
+   them, lib/reader/christmas.ts). */
+html:not([data-season="christmas"]):not([data-keepsakes~="christmas2026"]) [data-season-shelf] {
+ display: none;
+}
+html[data-season="christmas"] [data-season-shelf] [data-kept-words],
+html:not([data-season="christmas"]) [data-season-shelf] [data-season-words] {
+ display: none;
 }
 
 html[data-look="forest"] .lit-surface {
@@ -15414,6 +15522,13 @@ a.set-lab.set-link {
  --mp-ink: #edf5ef;
  --mp-accent: #f5faf6;
  --mp-back: var(--scene-forest) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
+}
+.set-mode-page[data-palette="christmas2026"] {
+ --mp-ground: #f8fafc;
+ --mp-ink: #143a26;
+ --mp-accent: #b01d2b;
+ --mp-sheen: 0.5;
+ --mp-back: var(--scene-christmas) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="jordan"] {
  --mp-ground: #e4efed;

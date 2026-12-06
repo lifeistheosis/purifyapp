@@ -214,7 +214,8 @@ describe("placeholders, on every look", () => {
   };
 
   it("each look draws a field's hint at one share, with or without a colour of its own, at 4.5:1 or more on every ground a field sits on", () => {
-    expect(LOOKS.length).toBe(14);
+    // The fourteen of the families, and the season's look, 2026 Christmas (2.0).
+    expect(LOOKS.length).toBe(15);
     const short: string[] = [];
     for (const look of LOOKS) {
       const classed = shareOf(look, "\\.placeholder\\\\:text-paper\\\\\\/55::placeholder");
