@@ -10441,6 +10441,15 @@ html[data-reading-mode="parchment"] .community-head-shade {
  visibility: visible;
  transition: opacity var(--duration-fast) var(--ease-house), visibility 0s;
 }
+/* A post's words show they are being written by the caret alone (build 108
+   note 7, his choice of 2026-12-06: "No box at all"). The house's fine edge
+   round a tapped field (above, "A field a finger or a mouse has reached"),
+   drawn round words with no padding of their own, set the first letters in
+   its corner: his screenshot of "dsjn". The words stand in the page's own
+   column, lined up with the title. A keyboard keeps its ring. */
+:where(html[data-input="pointer"]) [data-compose-words] textarea:focus-visible {
+ outline: none;
+}
 /* Who reads it and Post, at the thumb, over the words. */
 .compose-foot {
  box-shadow: 0 -12px 24px -12px rgb(0 0 0 / 0.7);

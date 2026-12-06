@@ -369,3 +369,15 @@ describe("the page holds still as the keyboard comes and goes (build 108 note 8)
     expect(page).toContain('style={foldRoom ? { minHeight: `calc(100% + ${foldRoom}px)` } : undefined}');
   });
 });
+
+describe("a post's words, tapped (build 108 note 7)", () => {
+  // His screenshot of "dsjn": the house's fine edge round a tapped field, drawn round words with no padding,
+  // set the first letters in its corner. His choice of 2026-12-06: "No box at all".
+  const css = read("app/globals.css");
+
+  it("show they are being written by the caret alone, and a keyboard keeps its ring", () => {
+    expect(css).toMatch(/:where\(html\[data-input="pointer"\]\) \[data-compose-words\] textarea:focus-visible \{\s*outline: none;\s*\}/);
+    // Scoped to a finger or a mouse: nothing here touches html[data-input="keyboard"].
+    expect(css).not.toMatch(/html\[data-input="keyboard"\][^{]*\[data-compose-words\]/);
+  });
+});
