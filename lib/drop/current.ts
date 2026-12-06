@@ -16,6 +16,7 @@ import drop16 from "@/docs/plans/v1.6/drop.json";
 import drop17 from "@/docs/plans/v1.7/drop.json";
 import drop18 from "@/docs/plans/v1.8/drop.json";
 import drop19 from "@/docs/plans/v1.9/drop.json";
+import drop20 from "@/docs/plans/v2.0/drop.json";
 import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
 
 import type { Drop } from "./kit";
@@ -26,6 +27,7 @@ export const DROPS: Readonly<Record<string, Drop>> = {
   "1.7": drop17 as unknown as Drop,
   "1.8": drop18 as unknown as Drop,
   "1.9": drop19 as unknown as Drop,
+  "2.0": drop20 as unknown as Drop,
 };
 
 /** The release this build is: a patch belongs to its release, and so does its drop. */

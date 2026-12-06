@@ -1,0 +1,538 @@
+{
+  "release": "2.0",
+  "version": "2.0",
+  "covers": [
+    "2.0"
+  ],
+  "name": "Your first weeks, kept day by day, and many more of the Fathers",
+  "line": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.",
+  "closing": "The Scriptures, the saints, the prayers and the calendar stay free.",
+  "day": null,
+  "occasion": null,
+  "links": {
+    "whatsNew": "https://purifyapp.net/whats-new",
+    "appStore": "https://apps.apple.com/app/id6798897857",
+    "play": "https://play.google.com/store/apps/details?id=net.purifyapp.purify"
+  },
+  "hashtags": [
+    "#orthodox",
+    "#orthodoxchristian",
+    "#bible",
+    "#saints",
+    "#prayer"
+  ],
+  "notes": [
+    {
+      "version": "2.0",
+      "state": "written"
+    }
+  ],
+  "builds": {
+    "android": {
+      "build": 0,
+      "served": null
+    },
+    "ios": {
+      "build": 0,
+      "served": null
+    }
+  },
+  "phone": {
+    "android": null,
+    "ios": null
+  },
+  "never": [
+    {
+      "word": "journey",
+      "why": "the History journey on a real map (the Fall of Constantinople) is the website's until 2.1: the apps' export leaves it out (components/history/EventArticle.tsx, IS_STATIC_EXPORT; docs/plans/v2.0/history-journey.md)"
+    },
+    {
+      "word": "patriarchates",
+      "why": "only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md), and the apostolic succession page is in no 2.0 note line yet"
+    },
+    {
+      "word": "Church's own day",
+      "why": "section 5.4 of onboarding (the Church's own day after the first week) is chosen for 2.0 but not drawn or built (docs/plans/onboarding-2.0.md)"
+    },
+    {
+      "word": "Terrifying Judgement",
+      "why": "the chant's recording is uploaded but its words as sung are not done; it is not in the library (docs/plans/v2.0/suggestions.md, 46)"
+    },
+    {
+      "word": "Plus for life",
+      "why": "sold on the website only: the 2.0 apps carry no buying link (his yes of 2026-12-03 to the US buying-rules memo, docs/plans/v2.0/us-buying-rules.md)"
+    },
+    {
+      "word": "year of Plus",
+      "why": "the Christmas gift of Plus is paid for on the website only, which the stores do not allow inside the apps; opening a gift stays in the apps (scripts/native-build.mjs)"
+    },
+    {
+      "word": "Studio Audio",
+      "why": "moved out of every card until it ships, at his word of 2026-11-29 (SCOPE C2)"
+    },
+    {
+      "word": "Silver Night",
+      "why": "the art comes with 2.1, when every picture is there (SCOPE)"
+    },
+    {
+      "word": "jurisdiction",
+      "why": "the Church's calendars by jurisdiction, with their fasting rules, are 2.1 at his word of 2026-11-30 (SCOPE D7)"
+    },
+    {
+      "word": "phone voice",
+      "why": "the phone's own voices are gone from the app: Heart's recording is the only voice (the 2.0 note's own line)"
+    }
+  ],
+  "figures": [
+    {
+      "figure": "2.0",
+      "source": "the release's own name"
+    },
+    {
+      "figure": "1891",
+      "source": "the Didache's English, the 2.0 note's line"
+    },
+    {
+      "figure": "1935",
+      "source": "the Disputation's English, the 2.0 note's line"
+    }
+  ],
+  "points": [
+    {
+      "id": "first-weeks",
+      "emoji": "🗓️",
+      "name": "Your first weeks, a day at a time",
+      "text": "Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.",
+      "short": "Your first weeks, a day at a time",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Your first weeks, a day at a time: each day of the guided weeks ends with Done for today."
+        },
+        {
+          "version": "2.0",
+          "has": "When your first week is kept, it closes with a moment of its own and a next step on the road you chose."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "fathers-short",
+      "emoji": "📜",
+      "name": "The Fathers, told briefly",
+      "text": "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.",
+      "short": "The Fathers, told briefly",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words."
+        },
+        {
+          "version": "2.0",
+          "has": "More Fathers beside the Scriptures"
+        },
+        {
+          "version": "2.0",
+          "has": "St Bede on the whole Apocalypse"
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "bell",
+      "emoji": "🔔",
+      "name": "One bell for everything",
+      "text": "Your orders, praying together, word from other readers, and news from Purify, all in one place.",
+      "short": "One bell for everything",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "One bell for everything meant for you: your orders, praying together, word from other readers, and news from Purify."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "books",
+      "emoji": "📚",
+      "name": "Your books",
+      "text": "Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.",
+      "short": "Your books, where you left them",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Your books: every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "listen",
+      "emoji": "🎧",
+      "name": "Listen, in Purify's own recording",
+      "text": "Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.",
+      "short": "Purify's own recorded reading",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Listen is Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "books-new",
+      "emoji": "📖",
+      "name": "Two whole books join the library",
+      "text": "The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.",
+      "short": "The Didache, and a Disputation",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Two whole books join the library: the Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "chant",
+      "emoji": "🎶",
+      "name": "A new chant: Agni Parthene",
+      "text": "Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.",
+      "short": "Agni Parthene, every word timed",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "A new chant: Agni Parthene, sung in Greek by Magdalena Wyszyńska, every word timed as it is sung."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "learn",
+      "emoji": "📝",
+      "name": "Learn by heart, by topic",
+      "text": "In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.",
+      "short": "Learn by heart, in Purify Plus",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Learn by heart, by topic, in Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words"
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "questions",
+      "emoji": "ℹ️",
+      "name": "The questions readers ask most",
+      "text": "Tap the i in a section's top bar to open them.",
+      "short": "An i on every section",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "An i in a section's top bar opens the questions readers ask most about it."
+        }
+      ],
+      "email": false
+    },
+    {
+      "id": "welcome",
+      "emoji": "👋",
+      "name": "Welcome back",
+      "text": "When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.",
+      "short": "A welcome back, and a walk to what is new",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "When you update, Purify welcomes you back, by your name when your profile has one, and walks you to what is new. Skip it whenever you like."
+        }
+      ],
+      "email": false
+    }
+  ],
+  "also": [
+    {
+      "text": "After the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap.",
+      "from": {
+        "version": "2.0",
+        "has": "After the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap."
+      }
+    },
+    {
+      "text": "The Golden Chain beside Luke and John: the Fathers' words, gathered verse by verse.",
+      "from": {
+        "version": "2.0",
+        "has": "The Golden Chain beside Luke and John: the Fathers' words, gathered verse by verse."
+      }
+    },
+    {
+      "text": "The Fathers stand beside the World English Bible too.",
+      "from": {
+        "version": "2.0",
+        "has": "The Fathers stand beside the World English Bible too."
+      }
+    },
+    {
+      "text": "The seven Bibles you download have the verse's own tools: highlight, note, copy, share and picture.",
+      "from": {
+        "version": "2.0",
+        "has": "The seven Bibles you download have the verse's own tools: highlight, note, copy, share and picture."
+      }
+    },
+    {
+      "text": "In the Greek Old Testament, thousands more words open their card, and \"most high\" lights as one.",
+      "from": {
+        "version": "2.0",
+        "has": "In the Greek Old Testament, thousands more words open their card, and \"most high\" lights as one."
+      }
+    },
+    {
+      "text": "Change how a chant's words show right on the player's Words screen.",
+      "from": {
+        "version": "2.0",
+        "has": "Change how a chant's words show right on the player's Words screen."
+      }
+    },
+    {
+      "text": "If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days. The fasts stay in the app to learn about.",
+      "from": {
+        "version": "2.0",
+        "has": "If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days. The fasts stay in the app to learn about."
+      }
+    },
+    {
+      "text": "Find a parish opens with the guide's card and your own region first.",
+      "from": {
+        "version": "2.0",
+        "has": "Find a parish opens with the guide's card and your own region first."
+      }
+    },
+    {
+      "text": "Switch accounts in Settings: each account signed in on this device stays a tap away in the app.",
+      "from": {
+        "version": "2.0",
+        "has": "Switch accounts in Settings: each account signed in on this device stays a tap away in the app."
+      }
+    },
+    {
+      "text": "Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started.",
+      "from": {
+        "version": "2.0",
+        "has": "Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started."
+      }
+    },
+    {
+      "text": "Add one of your prayer campaigns to your post, and readers open it from the feed.",
+      "from": {
+        "version": "2.0",
+        "has": "Add one of your prayer campaigns to your post, and readers open it from the feed."
+      }
+    },
+    {
+      "text": "In Community, the saint of the day follows the calendar you keep, the New or the Old, and leaves the feed when the day turns.",
+      "from": {
+        "version": "2.0",
+        "has": "In Community, the saint of the day follows the calendar you keep, the New or the Old, and leaves the feed when the day turns."
+      }
+    },
+    {
+      "text": "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
+      "from": {
+        "version": "2.0",
+        "has": "Doctrine, Foundations, Heresies and Apologetics each hold ten more."
+      }
+    },
+    {
+      "text": "The Holy Twelve Apostles have their page, kept on June 30.",
+      "from": {
+        "version": "2.0",
+        "has": "The Holy Twelve Apostles have their page, kept on June 30."
+      }
+    },
+    {
+      "text": "St Theodora the Empress has her page, kept on February 11.",
+      "from": {
+        "version": "2.0",
+        "has": "St Theodora the Empress has her page, kept on February 11."
+      }
+    },
+    {
+      "text": "With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim.",
+      "from": {
+        "version": "2.0",
+        "has": "With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim."
+      }
+    }
+  ],
+  "pieces": [
+    {
+      "id": "note-2.0",
+      "channel": "note",
+      "moment": "ready",
+      "title": "The 2.0 note",
+      "who": "owner",
+      "text": "Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send."
+    },
+    {
+      "id": "step-pull-notes",
+      "channel": "step",
+      "moment": "ready",
+      "title": "Bring the accepted notes back into the app",
+      "who": "us",
+      "text": "After the notes are accepted, or edited in Admin: node scripts/patch-notes.mjs pull --apply, then commit. The apps carry the files and never the tables, so an edit that is only in Admin is not in a build."
+    },
+    {
+      "id": "notes-all",
+      "channel": "notes-all",
+      "moment": "ready",
+      "title": "Everything in 2.0, in one note",
+      "note": "Written out from the notes themselves each time the kit is made."
+    },
+    {
+      "id": "play-whats-new",
+      "channel": "play",
+      "moment": "submit",
+      "title": "What's new, for Google Play",
+      "text": "Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.\n\n• Your first weeks, a day at a time\n• The Fathers, told briefly\n• One bell for everything\n• Your books, where you left them\n• Purify's own recorded reading\n• The Didache, and a Disputation\n• Agni Parthene, every word timed\n• Learn by heart, in Purify Plus\n• An i on every section\n• A welcome back, and a walk to what is new\n\nThe Scriptures, the saints, the prayers and the calendar stay free."
+    },
+    {
+      "id": "appstore-whats-new",
+      "channel": "appstore",
+      "moment": "submit",
+      "title": "What's New in This Version, for the App Store",
+      "text": "Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.\n\nPurify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\nYOUR FIRST WEEKS, A DAY AT A TIME\nEach day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n\nTHE FATHERS, TOLD BRIEFLY\nThe Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n\nONE BELL FOR EVERYTHING\nYour orders, praying together, word from other readers, and news from Purify, all in one place.\n\nYOUR BOOKS\nEvery book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n\nLISTEN, IN PURIFY'S OWN RECORDING\nPurify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n\nTWO WHOLE BOOKS JOIN THE LIBRARY\nThe Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n\nA NEW CHANT: AGNI PARTHENE\nSung in Greek by Magdalena Wyszyńska, every word timed as it is sung.\n\nLEARN BY HEART, BY TOPIC\nIn Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\n\nTHE QUESTIONS READERS ASK MOST\nTap the i in a section's top bar to open them.\n\nWELCOME BACK\nWhen you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nALSO\n• After the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap.\n• The Golden Chain beside Luke and John: the Fathers' words, gathered verse by verse.\n• The Fathers stand beside the World English Bible too.\n• The seven Bibles you download have the verse's own tools: highlight, note, copy, share and picture.\n• In the Greek Old Testament, thousands more words open their card, and \"most high\" lights as one.\n• Change how a chant's words show right on the player's Words screen.\n• If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days. The fasts stay in the app to learn about.\n• Find a parish opens with the guide's card and your own region first.\n• Switch accounts in Settings: each account signed in on this device stays a tap away in the app.\n• Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started.\n• Add one of your prayer campaigns to your post, and readers open it from the feed.\n• In Community, the saint of the day follows the calendar you keep, the New or the Old, and leaves the feed when the day turns.\n• Doctrine, Foundations, Heresies and Apologetics each hold ten more.\n• The Holy Twelve Apostles have their page, kept on June 30.\n• St Theodora the Empress has her page, kept on February 11.\n• With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim.\n\nThe Scriptures, the saints, the prayers and the calendar stay free."
+    },
+    {
+      "id": "appstore-promo",
+      "channel": "appstore-promo",
+      "moment": "submit",
+      "title": "Promotional text, for the App Store",
+      "text": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.",
+      "note": "This one can be changed at any time without a new review."
+    },
+    {
+      "id": "step-submit",
+      "channel": "step",
+      "moment": "submit",
+      "title": "Submit both builds for review",
+      "who": "owner",
+      "stores": [
+        "android",
+        "ios"
+      ],
+      "text": "Android build 0 in Play Console, iOS build 0 in App Store Connect, each once it has been walked on a phone (docs/PHONE-WALK.md)."
+    },
+    {
+      "id": "board",
+      "channel": "board",
+      "moment": "web",
+      "title": "The board message in the bell",
+      "subject": "2.0 is here",
+      "text": "Purify 2.0 is here.\nYour first weeks, a day at a time.\nThe Fathers, told briefly.\nOne bell for everything.\nYour books, where you left them.\nThe full note is below.",
+      "note": "Eyebrow: This week at Purify. The first line is the headline, the rest is the body."
+    },
+    {
+      "id": "discord-announcement",
+      "channel": "discord",
+      "moment": "web",
+      "title": "The announcement",
+      "text": "Purify 2.0 is here 🕯️\n\nPurify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\n🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n🎶 A new chant: Agni Parthene. Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.\n📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\nℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.\n👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nRead the whole note: https://purifyapp.net/whats-new\n\nThe iPhone, iPad and Android apps get 2.0 once the stores approve the new builds. We will say so here when they do."
+    },
+    {
+      "id": "discord-short",
+      "channel": "discord",
+      "moment": "web",
+      "title": "The short one",
+      "where": "Discord, #general or a ping",
+      "text": "Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers told briefly, one bell for everything, and your books where you left them. The apps follow once the stores approve. https://purifyapp.net/whats-new"
+    },
+    {
+      "id": "community-post",
+      "channel": "community",
+      "moment": "web",
+      "title": "Purify's own post in Community",
+      "subject": "Purify 2.0 is here",
+      "text": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\n🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n🎶 A new chant: Agni Parthene. Sung in Greek by Magdalena Wyszyńska, every word timed as it is sung.\n📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\nℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.\n👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nTell us what you find, and what breaks. We read everything."
+    },
+    {
+      "id": "step-update-prompt",
+      "channel": "step",
+      "moment": "stores",
+      "title": "Tell installed apps there is a newer build",
+      "who": "us",
+      "text": "When a store shows 2.0: its number goes into lib/appUpdate/release.ts (Android 0, iOS 0), committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build."
+    },
+    {
+      "id": "discord-stores",
+      "channel": "discord",
+      "moment": "stores",
+      "title": "In the stores",
+      "text": "Purify 2.0 is in the App Store and on Google Play 📱\n\nUpdate Purify to get it inside the app:\n• Your first weeks, a day at a time\n• The Fathers, told briefly\n• One bell for everything\n• Your books, where you left them\n\nApp Store: https://apps.apple.com/app/id6798897857\nGoogle Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify",
+      "note": "If one store approves first, post for that store alone and name it."
+    },
+    {
+      "id": "email-release",
+      "channel": "email",
+      "moment": "stores",
+      "title": "The release email",
+      "text": "Its words are in lib/whatsNew/releaseEmail.ts, so the email that is read is the email that is sent. Read it first: node scripts/release.mjs email. Send it from Admin, Email, in place of that week's Sunday email.",
+      "note": "It needs the release's note accepted. Before a store has the build it describes things a reader in the app cannot open yet."
+    },
+    {
+      "id": "letter",
+      "channel": "letter",
+      "moment": "stores",
+      "title": "A letter to people who should hear it from you",
+      "subject": "Purify 2.0 is out",
+      "text": "[Name],\n\nPurify 2.0 is out, on purifyapp.net and in the stores. Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\nWhat is new, briefly:\n- Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n- The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n- One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n- Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nIf anything in Purify is wrong, or could serve you better, tell us. We read everything.\n\nEdgar, the Purify Team\npurifyapp.net"
+    },
+    {
+      "id": "cards",
+      "channel": "cards",
+      "moment": "stores",
+      "title": "The release cards",
+      "waits": "the card set has not been made yet (purify-ads, the social team)"
+    },
+    {
+      "id": "instagram-caption",
+      "channel": "instagram",
+      "moment": "stores",
+      "title": "The caption for the cards, on Instagram",
+      "text": "Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer"
+    },
+    {
+      "id": "tiktok-caption",
+      "channel": "tiktok",
+      "moment": "stores",
+      "title": "The caption for the cards, on TikTok",
+      "text": "Purify 2.0 is here: your first weeks a day at a time, the Fathers told briefly, and one bell for everything. Find Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer"
+    },
+    {
+      "id": "push",
+      "channel": "push",
+      "moment": "after",
+      "title": "A notification to every reader",
+      "subject": "A word from Purify",
+      "text": "There is something new to read.",
+      "note": "Opens /whats-new. A notification may carry no digits, so it cannot name the version. Send yourself one first."
+    },
+    {
+      "id": "discord-try",
+      "channel": "discord",
+      "moment": "after",
+      "title": "Try this first",
+      "where": "Discord, a thread under the announcement",
+      "text": "Three things to try in 2.0:\n\n1. Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n2. The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n3. One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n\nTell us what you find, and what breaks. We read everything."
+    },
+    {
+      "id": "numbers",
+      "channel": "sql",
+      "moment": "numbers",
+      "title": "The first week's numbers",
+      "who": "owner",
+      "note": "Run it in Supabase and read us the rows: we keep them in your words with node scripts/drop.mjs numbers 2.0 --words \"...\". It only reads. Written out from lib/drop/numbers.ts each time the kit is made, so it counts this drop's own week. Which version an app is on is not in the database: Play Console and App Store Connect show that."
+    }
+  ],
+  "numbers": []
+}
