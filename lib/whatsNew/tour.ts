@@ -25,6 +25,8 @@
 // No React and no DOM here, so all of it is tested in node
 // (lib/whatsNew/__tests__/tour.test.ts).
 
+import { christmasSeason } from "@/lib/reader/christmas";
+
 import { featureRelease } from "./version";
 
 /** The attribute that marks what a step lights: data-tour="<target>". */
@@ -65,6 +67,13 @@ export type TourStep = {
    * whose data-tour is placed must lose it in the same commit.
    */
   awaiting?: true;
+  /**
+   * The stop is the season's: shown only through it (December 2026, by the phone's own calendar,
+   * lib/reader/christmas.ts), when its look's shelf stands in Reading mode and its line is true. Out
+   * of it the step is passed over from the start and never counted, as an awaiting one is, so the
+   * tour never waits on a page with nothing to light (build 108 note 3).
+   */
+  season?: true;
 };
 
 export type Tour = {
@@ -233,11 +242,15 @@ const TOUR_1_9: Tour = {
  * 2.0 (his word of 2026-12-05: "when you update the app, the first thing that they should see is
  * the actual update guided visual ... welcome back, whatever the name they put ... it also guides
  * the user to each section and also what was added. They can also easily skip"). Its title page
- * greets the reader on plain dark ("welcome"), then four stops in the order of the note's lines
- * that every returning reader can see: the bell that gathers everything, the Fathers' long notes
- * opening on a summary (John 1:1, as 1.9's verse), Your books, and Learn by heart, the last, at
- * the end of the Creed's page. Your first weeks, the note's first lines, has no stop: its days are
- * drawn only for a reader in their first weeks, never for one who updates.
+ * greets the reader on plain dark ("welcome"), then nine stops in walking order (his "Yes, all 9"
+ * of 2026-12-06, build 108 notes 3 and 4: "I'm sure there has definitely more than just 3 things you
+ * can show them on the tour", and "ensure the users knows the new theme was added"): the bell that
+ * gathers everything, the i in the Bible's top bar, the Fathers' long notes opening on a summary
+ * (John 1:1, as 1.9's verse), Listen on the same page, Your books, Theology's four ways under Go
+ * deeper, Learn by heart at the end of the Creed's page, the new chant Agni Parthene, and, last,
+ * 2026 Christmas in Reading mode, the season's alone (`season`). Each line is the 2.0 note's own,
+ * and each title the app's own where it has one. Your first weeks, the note's first lines, has no
+ * stop: its days are drawn only for a reader in their first weeks, never for one who updates.
  *
  * Learn by heart is Purify Plus's, and its line says so in every language; where Plus is not
  * enforced, its line names no Plus (`bodyFree`). The title page names the first three, every
@@ -254,6 +267,14 @@ const TOUR_2_0: Tour = {
     // (lib/nav/__tests__/tabHeader.test.ts), so a tour taken from What's new, which has none, waited,
     // found no bell and passed its stop over ("1 of 3" on his phone, build 108 note 4).
     { id: "bell", route: "/", target: "bell", title: "tour.step.bell.title", body: "tour.story.bell" },
+    // The Bible's own i, named as its sheet is; the line tells of every section's.
+    {
+      id: "section-info",
+      route: "/bible",
+      target: "section-info",
+      title: "sectionFaq.title.bible",
+      body: "tour.story.sectionInfo",
+    },
     {
       id: "notes",
       route: "/bible/john/1",
@@ -261,7 +282,9 @@ const TOUR_2_0: Tour = {
       title: "tour.step.notes.title",
       body: "tour.story.notes",
     },
+    { id: "listen", route: "/bible/john/1", target: "listen", title: "readAloud.listen", body: "tour.story.recorded" },
     { id: "books", route: "/reading/books", target: "books", title: "reading.books.title", body: "tour.story.books" },
+    { id: "ways", route: "/theology", target: "ways", title: "study.apologetics.goDeeper", body: "tour.story.ways" },
     {
       id: "learn",
       route: "/theology/creed",
@@ -269,6 +292,21 @@ const TOUR_2_0: Tour = {
       title: "you.verse.learn",
       body: "tour.story.learn",
       bodyFree: "tour.story.learnFree",
+    },
+    {
+      id: "chant",
+      route: "/chants",
+      target: "agni-parthene",
+      title: "chants.item.agniParthene.title",
+      body: "tour.story.chant",
+    },
+    {
+      id: "christmas",
+      route: "/settings/reading-mode",
+      target: "season",
+      title: "settings.paletteChristmas",
+      body: "tour.story.christmas",
+      season: true,
     },
   ],
 };
@@ -322,9 +360,12 @@ export function highlightSteps(tour: Tour): TourStep[] {
   return named;
 }
 
-/** The steps passed over from the start: those still awaiting their screens. */
-export function awaitingSteps(tour: Tour): number[] {
-  return tour.steps.flatMap((s, i) => (s.awaiting ? [i] : []));
+/**
+ * The steps passed over from the start: those still awaiting their screens, and a season's own
+ * out of its season (`at`, the moment the tour begins).
+ */
+export function awaitingSteps(tour: Tour, at: Date = new Date()): number[] {
+  return tour.steps.flatMap((s, i) => (s.awaiting || (s.season && !christmasSeason(at)) ? [i] : []));
 }
 
 // ---------------------------------------------------------------------------
@@ -389,7 +430,8 @@ export type TourState =
 
 export type TourAction =
   | { type: "offer"; version: string }
-  | { type: "start"; version: string; origin: TourOrigin }
+  /** `at`: when it begins (Date.now()), for a season's stop; left out, now. */
+  | { type: "start"; version: string; origin: TourOrigin; at?: number }
   /** The element of step `index` is on screen. */
   | { type: "found"; index: number }
   /** The element of step `index` did not come, or went: pass over it. */
@@ -429,9 +471,9 @@ export function reduceTour(state: TourState, action: TourAction): TourState {
       if (state.phase !== "idle" && state.phase !== "offer") return state;
       const tour = tourFor(action.version);
       if (!tour) return IDLE;
-      // A step still awaiting its screen is passed over from the start, and
-      // never counted.
-      const missing = awaitingSteps(tour);
+      // A step still awaiting its screen, or a season's out of its season, is
+      // passed over from the start, and never counted.
+      const missing = awaitingSteps(tour, action.at === undefined ? undefined : new Date(action.at));
       const first = stepAfter(-1, 1, tour.steps.length, missing);
       if (first === null) return { phase: "end", version: action.version, missing, origin: action.origin };
       return at(action.version, first, 1, missing, action.origin, null);

@@ -104,7 +104,9 @@ export function GalleryShelves({
       <section className="set-fam mt-7 scroll-mt-24 first:mt-0">
         <Shelf label={t("ui.readingMode")}>{free.map(tile)}</Shelf>
       </section>
-      <section className="set-fam mt-7 scroll-mt-24 first:mt-0" data-season-shelf="">
+      {/* The 2.0 tour's last stop through December (lib/whatsNew/tour.ts, `season`): how every reader
+          who updates learns the look was added (build 108 note 3). */}
+      <section className="set-fam mt-7 scroll-mt-24 first:mt-0" data-season-shelf="" data-tour="season">
         <div data-season-words="">
           <h2 className="set-h">{t("settings.seasonShelf")}</h2>
           <p className="set-hint">{t("settings.seasonShelfLine")}</p>

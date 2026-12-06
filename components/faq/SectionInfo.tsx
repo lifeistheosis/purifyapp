@@ -39,6 +39,8 @@ export function SectionInfo({ section, className }: { section: SectionId; classN
       <button
         type="button"
         data-section-info={section}
+        // The 2.0 tour's stop on the Bible's (lib/whatsNew/tour.ts): every section's i carries it.
+        data-tour="section-info"
         aria-label={title}
         // Named on hover on a computer, where the glyph stands among the bar's words.
         title={title}

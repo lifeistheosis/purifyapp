@@ -13,6 +13,9 @@ import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
 
 import { ChantCover, languagesOf } from "./ChantCover";
 
+/** The chant the 2.0 tour stops on: Agni Parthene, new in 2.0. */
+const TOUR_CHANT = "agni-parthene";
+
 /**
  * A row of chants under a name (1.7): this week's tone, the feast, the
  * Psalms, short chants, related chants. Several chants make a rail of
@@ -71,6 +74,9 @@ export function ChantListItem({ row, tradition = null }: { row: ChantIndexRow; t
   return (
     <Link
       href={`/chants/${row.slug}`}
+      // The 2.0 tour's stop on the new chant (lib/whatsNew/tour.ts): its row in a list that runs down the
+      // page, never a cover in a rail, which can stand past the screen's side.
+      data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}
       className="tap-press relative flex items-center gap-3 rounded-[12px] py-1.5 motion-safe:transition-colors hover:bg-paper/[0.04]"
     >
       {/* New in the library, until it is opened (build 102 note 5). */}

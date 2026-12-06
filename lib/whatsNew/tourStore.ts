@@ -135,7 +135,7 @@ export function offerTour(version: string): void {
 /** See what's new, or Take the tour: the first step. */
 export function startTour(version: string, origin: TourOrigin): void {
   const tour = tourFor(version);
-  if (tour) dispatchTour({ type: "start", version: tour.version, origin });
+  if (tour) dispatchTour({ type: "start", version: tour.version, origin, at: Date.now() });
 }
 
 export function skipTour(): void {

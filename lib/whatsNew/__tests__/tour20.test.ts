@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 
 import { TourClose, TourTitlePage } from "@/components/whats-new/tour/TourLook";
 
-import { TOURS, highlightSteps, storyKey, tourFor } from "../tour";
+import { IDLE, TOURS, awaitingSteps, highlightSteps, reduceTour, stepCount, storyKey, tourFor } from "../tour";
 import { CURRENT_VERSION, featureRelease } from "../version";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -45,9 +45,21 @@ describe("the 2.0 tour as data", () => {
     expect(tourFor("1.8")?.look ?? "night").toBe("night");
   });
 
-  it("goes to the bell, the Fathers' notes, Your books and Learn by heart, in the order of the note", () => {
-    expect(TOUR.steps.map((s) => s.id)).toEqual(["bell", "notes", "books", "learn"]);
-    // The title page names the first three, every reader's.
+  it("goes to nine stops in walking order, his yes to all nine (build 108 notes 3 and 4)", () => {
+    // "I'm sure there has definitely more than just 3 things you can show them on the tour": the
+    // four of build 108, and the i, Listen, the four ways, the new chant and 2026 Christmas.
+    expect(TOUR.steps.map((s) => s.id)).toEqual([
+      "bell",
+      "section-info",
+      "notes",
+      "listen",
+      "books",
+      "ways",
+      "learn",
+      "chant",
+      "christmas",
+    ]);
+    // The title page names the first three that every reader has.
     expect(TOUR.highlights).toEqual(["bell", "notes", "books"]);
     expect(highlightSteps(TOUR).map((s) => s.id)).toEqual(["bell", "notes", "books"]);
     const ids = TOUR.steps.map((s) => s.id);
@@ -55,6 +67,25 @@ describe("the 2.0 tour as data", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(targets).size).toBe(targets.length);
     expect(TOUR.steps.some((s) => s.awaiting || s.tryIt)).toBe(false);
+  });
+
+  it("stops on 2026 Christmas only through December 2026, and never waits on it after", () => {
+    // "ensure the users knows the new theme was added" (build 108 note 3): the last stop, the season's.
+    const christmas = TOUR.steps.findIndex((s) => s.id === "christmas");
+    expect(christmas).toBe(TOUR.steps.length - 1);
+    expect(TOUR.steps.filter((s) => s.season).map((s) => s.id)).toEqual(["christmas"]);
+    const december = new Date(2026, 11, 6, 9);
+    const january = new Date(2027, 0, 6, 9);
+    expect(awaitingSteps(TOUR, december)).toEqual([]);
+    expect(awaitingSteps(TOUR, january)).toEqual([christmas]);
+    // Out of season it is passed over from the start, never visited and never counted.
+    const begun = (at: Date) => reduceTour(IDLE, { type: "start", version: "2.0", origin: { route: "/", via: "offer" }, at: at.getTime() });
+    const inSeason = begun(december);
+    const after = begun(january);
+    expect(inSeason.phase === "step" && stepCount(inSeason.index, TOUR.steps.length, inSeason.missing)).toEqual({ at: 1, of: 9 });
+    expect(after.phase === "step" && stepCount(after.index, TOUR.steps.length, after.missing)).toEqual({ at: 1, of: 8 });
+    // The tour as the screens begin it says when.
+    expect(read("lib/whatsNew/tourStore.ts")).toContain('dispatchTour({ type: "start", version: tour.version, origin, at: Date.now() });');
   });
 
   it("goes to pages this build carries, the bell's on Today", () => {
@@ -71,6 +102,18 @@ describe("the 2.0 tour as data", () => {
     expect(fs.existsSync(path.join(ROOT, "app/(app)/theology/creed/page.tsx"))).toBe(true);
     // The Creed's page ends on Learn by heart's door to its own set.
     expect(read("app/(app)/theology/creed/page.tsx")).toContain('<LearnSetDoor set="creed"');
+    // The Bible's own top bar carries its i; John 1 has Listen; Theology draws the four ways once;
+    // the chant is in this build's library; Reading mode is where the season's look is chosen.
+    expect(at("section-info").route).toBe("/bible");
+    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" />');
+    expect(at("listen").route).toBe("/bible/john/1");
+    expect(at("ways").route).toBe("/theology");
+    expect(read("app/(app)/theology/page.tsx")).toContain("<WaysRows counts={counts} />");
+    expect(at("chant").route).toBe("/chants");
+    expect(fs.existsSync(path.join(ROOT, "data/chants/agni-parthene.json"))).toBe(true);
+    expect(read("data/chants-live.json")).toContain('"agni-parthene/el"');
+    expect(at("christmas").route).toBe("/settings/reading-mode");
+    expect(fs.existsSync(path.join(ROOT, "app/(app)/settings/reading-mode/page.tsx"))).toBe(true);
   });
 
   it("names Purify Plus on Learn by heart alone, in every language, and nothing Plus where it is not sold", () => {
@@ -105,8 +148,29 @@ describe("the 2.0 tour's words", () => {
   });
 
   it("reuse the app's own titles where it has them", () => {
-    expect(TOUR.steps.find((s) => s.id === "books")!.title).toBe("reading.books.title");
-    expect(TOUR.steps.find((s) => s.id === "learn")!.title).toBe("you.verse.learn");
+    const title = (id: string) => TOUR.steps.find((s) => s.id === id)!.title;
+    expect(title("books")).toBe("reading.books.title");
+    expect(title("learn")).toBe("you.verse.learn");
+    // The i's sheet, the button, the heading over the four ways, the chant and the look, by their own names.
+    expect(title("section-info")).toBe("sectionFaq.title.bible");
+    expect(title("listen")).toBe("readAloud.listen");
+    expect(title("ways")).toBe("study.apologetics.goDeeper");
+    expect(title("chant")).toBe("chants.item.agniParthene.title");
+    expect(title("christmas")).toBe("settings.paletteChristmas");
+  });
+
+  it("tell each new stop as the 2.0 note does, naming each of the four ways by its own name", () => {
+    expect(CATALOGS.en["tour.story.ways"]).toBe("Doctrine, Foundations, Heresies and Apologetics each hold ten more.");
+    const ways = ["study.doctrine", "discover.tile.topics", "discover.tile.heresies", "discover.tile.apologetics"];
+    for (const lang of LANGS) {
+      // Every language's line names the ways as its Theology page does (a case ending may follow).
+      for (const w of ways) {
+        const stem = CATALOGS[lang][w].slice(0, Math.max(3, CATALOGS[lang][w].length - 2)).toLowerCase();
+        expect(CATALOGS[lang]["tour.story.ways"].toLowerCase(), `${lang} ${w}`).toContain(stem);
+      }
+      // The season's line names the look as Reading mode does.
+      expect(CATALOGS[lang]["tour.story.christmas"], lang).toContain(CATALOGS[lang]["settings.paletteChristmas"]);
+    }
   });
 
   it("are short: a title and one line for each stop", () => {
@@ -118,10 +182,12 @@ describe("the 2.0 tour's words", () => {
       expect(CATALOGS.en[k].length, k).toBeLessThanOrEqual(80);
       for (const lang of LANGS) expect(CATALOGS[lang][k].length, `${lang} ${k}`).toBeLessThanOrEqual(110);
     }
-    // The story begins and ends as 1.8's and 1.9's did.
+    // The story begins and ends as 1.8's and 1.9's did: "Last" on the last stop alone.
     expect(CATALOGS.en[TOUR.steps[0].body]).toMatch(/^It begins with /);
-    expect(CATALOGS.en["tour.story.learn"]).toMatch(/^Last, /);
-    expect(CATALOGS.en["tour.story.learnFree"]).toMatch(/^Last, /);
+    expect(CATALOGS.en[TOUR.steps[TOUR.steps.length - 1].body]).toMatch(/^Last, /);
+    for (const k of lines.slice(0, -1)) expect(CATALOGS.en[k], k).not.toMatch(/^Last\b/);
+    expect(CATALOGS.en["tour.story.learn"]).toBe("Learn the Creed by heart in Purify Plus, a line at a time.");
+    expect(CATALOGS.en["tour.story.learnFree"]).toBe("Learn the Creed by heart, a line at a time.");
   });
 
   it("greet by name in every language, or plainly, never as a man or a woman", () => {
@@ -163,6 +229,21 @@ describe("where each stop's element is marked", () => {
     expect(marked("verse")).toContain("components/bible/VerseRow.tsx");
     expect(marked("books")).toContain("components/reading/YourBooks.tsx");
     expect(marked("learn")).toContain("components/learn/LearnSetDoor.tsx");
+    expect(marked("section-info")).toContain("components/faq/SectionInfo.tsx");
+    expect(marked("listen")).toContain("components/bible/ReadAloud.tsx");
+    expect(marked("ways")).toContain("components/theology/TheologyLibrary.tsx");
+    expect(marked("agni-parthene")).toContain("components/chants/ChantRow.tsx");
+    expect(marked("season")).toContain("components/settings/ReadingModeGallery.tsx");
+  });
+
+  it("lights the four ways together, the chant's row in the list, and the season's shelf", () => {
+    expect(read("components/theology/TheologyLibrary.tsx")).toContain('<ul data-theology-ways="rows" data-tour="ways"');
+    // A row that runs down the page, never a cover in a rail that can stand past the screen's side.
+    const chants = read("components/chants/ChantRow.tsx");
+    expect(chants).toContain('data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}');
+    expect(chants.match(/data-tour=/g)).toHaveLength(1);
+    expect(chants.indexOf("data-tour=")).toBeGreaterThan(chants.indexOf("export function ChantListItem"));
+    expect(read("components/settings/ReadingModeGallery.tsx")).toContain('data-season-shelf="" data-tour="season"');
   });
 
   it("lights Your books with or without books, and the Creed's door alone", () => {
