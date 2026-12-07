@@ -50,11 +50,11 @@ He sent the reference (a documentary cold open) and an NBC report, and set the w
 ## The steps
 
 1. ~~His reference~~ Sent and measured (`RECORD.md`).
-2. **The storyboard of the intro:** seventeen stills on three boards, each with its reason. Sent to him 2026-12-07. His yes or his changes.
-3. **The first cut of the intro:** one render, asked of the arbiter first because a full render runs compute. Its sound is built in the reference's manner until his song comes.
-4. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it. Sent to him as a file; the master stays out of git.
+2. ~~The storyboard of the intro~~ Seventeen stills on three boards. His yes, 2026-12-07: "they look good for the intro make it grery rather than greren though".
+3. ~~The first cut of the intro~~ Rendered once at the arbiter's yes and sent to him 2026-12-07: 47.9 s, wide, grey, with a stand-in sound in the reference's manner (`RECORD.md`, "The master").
+4. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it, asked of the arbiter first. Sent to him as a file; the master stays out of git.
 5. **The next parts of the trailer,** one at a time, each planned with him first.
 
 ## What waits on him now
 
-The storyboard: yes or changes. And one choice: wide as the reference, or tall for phones.
+His eye on the first cut, and his song.

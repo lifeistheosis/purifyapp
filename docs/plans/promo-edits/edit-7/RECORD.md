@@ -100,6 +100,22 @@ Built in the reference's manner as a stand-in for his song (`sound` in `edit.py`
 
 The words were found with a local speech model (faster-whisper, small.en, on this container's processor; `.promo/edit-7/work/heard.json`), each to its hundredth of a second, so that every cut falls between words or, at the last, in the middle of one. The finished mix was given back to the same model, which heard: "The alleged sexual abuse within the Assemblies of God ... church membership among U.S. adults is now below 50 percent. It's Gen Z that's the loneliest generation ... nation divided. More anger on the street. Deadly chaos in Charlottesville, Virginia ... A stain on the church and a scar on people's lives ... has dropped below 50 percent, according to Gallup. It's the first time".
 
+### The master (2026-12-07, about 03:41 UTC)
+
+- `.promo/edit-7/out/edit-7-intro.mp4`: 47.90 s, 1,437 frames, 1920x1080 at 30 a second, H.264 (CRF 15) with AAC sound at 48 kHz, 393 MB, sha256 `7d048ce1cebf6b56...`. Outside git.
+- The copy sent to him: `.promo/edit-7/out/send/purify-2.0-trailer-intro.mp4`, the same film at CRF 22, 43 MB, sha256 `9809e35f9756b2f3...`.
+- Rendered once, in seven parts side by side on this container's processor (about fourteen minutes), then the search and Google part once more (see below). No paid tool, no generated picture, no credits.
+
+Measured on it:
+
+- All 22 cuts on the monitor fall on their own frames (measured inside the glass); the three frames of tearing follow beats 14, 22, 27 and 32, as set.
+- The parts change on frames 604, 718, 819, 934, 1063, 1150, 1221, 1265, 1336 and 1380, as set. The title's eight whole frames of light are on frames 4, 9, 17, 18, 25, 31, 36 and 39 of its interference, and one opens the credit.
+- Colour: the room, the search field, Google's page and the title measure blue = green = red on every frame. The articles keep their own colours (the page, its photographs, the blue of the highlight), as the reference's do.
+- Sound: mean -17.6 dB, peak -1.1 dB.
+- First frame and last frame black.
+
+One thing was put right after the first join: the search field's letters carried a faint red and blue edge (the lens's colour parting, 1.4 px), which is colour in a shot his word makes grey. That part (frames 604 to 819) was rendered again without it and the master joined again.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -156,7 +172,8 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 
 ## What waits on him
 
-1. Yes or changes to the storyboard (`.promo/edit-7/out/board-1.jpg` to `board-3.jpg`, sent to him).
-2. Wide or tall.
-3. After his yes: the first cut, one render, asked of the arbiter first.
-4. Then his song, and the cuts moved onto its beats.
+1. His eye on the first cut: yes, or what to change.
+2. His song (its name or a link). The cuts then move onto its beats and the master is rendered once more with the song in it, asked of the arbiter first.
+3. Wide or tall, if he wants a tall cut for phones as well.
+4. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
+5. The next part of the trailer, planned with him before anything is drawn.
