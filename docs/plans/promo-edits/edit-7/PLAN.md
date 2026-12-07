@@ -43,14 +43,18 @@ So the order is: he sends a reference edit; its full style is copied (its cuts, 
 
 The other three questions were not answered, so the defaults stand until he says otherwise: words on screen for the explanation, about 35 s in all, upright only.
 
+## His reference, and the new shape (2026-12-07)
+
+He sent the reference (a documentary cold open) and an NBC report, and set the work: this chat makes the trailer piece by piece, and the first piece is its intro, 40 to 50 s, in the reference's style. What is above (the edit on the church under the moon, then the explanation) becomes the parts after the intro. His words, the reference's measurements, the hook, the sources and the storyboard are in `RECORD.md`.
+
 ## The steps
 
-1. **His reference:** a link to the edit to copy. Measured here before anything is drawn.
-2. **The storyboard:** one still for each beat of the edit and one for each point, each with its reason. Stills only. His yes or his changes.
-3. **The first cut:** one render on the reference's timing, asked of the arbiter first because a full render runs compute.
+1. ~~His reference~~ Sent and measured (`RECORD.md`).
+2. **The storyboard of the intro:** seventeen stills on three boards, each with its reason. Sent to him 2026-12-07. His yes or his changes.
+3. **The first cut of the intro:** one render, asked of the arbiter first because a full render runs compute. Its sound is built in the reference's manner until his song comes.
 4. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it. Sent to him as a file; the master stays out of git.
-5. **The record:** `RECORD.md` here, with what was made, what was measured on the master, and the caption.
+5. **The next parts of the trailer,** one at a time, each planned with him first.
 
 ## What waits on him now
 
-The reference edit's link.
+The storyboard: yes or changes. And one choice: wide as the reference, or tall for phones.

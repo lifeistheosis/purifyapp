@@ -1,0 +1,116 @@
+# Promo edit 7, the 2.0 drop trailer: the record
+
+Begun 2026-12-07 in the trailer chat (session_01VuYTwaMCRN3cBUq4rWKShZ), from the baton `docs/handoffs/trailer-2.0.md`. The plan is `PLAN.md`. This file is what was measured, chosen and made. Nothing is rendered as film yet: the storyboard's stills wait for his yes.
+
+## His words (verbatim, 2026-12-07)
+
+On the order of work: "i send the reference and the song gets put in after and we tweak it to match the song after".
+
+With two clips attached:
+
+- "our reference is in the first clip attached. It's a documentary styled introductory video. It's the first scene starts off with this very smoky, very depth type of intro, and it starts off with this monitor showing multiple different scenes of multiple different things. And then it cuts off abruptly from each clip. I want this part to really showcase a lot of news coverage and we can really start off with a good hook here."
+- "So we could put a church that's had scandals, right? Churches that have issues, Gen Z is lost, or things about the world that make it seem like the world is falling apart ... You could put riots ... the left and the right, you know, coming at each other, Christianity is falling apart, you know, that type of rhetoric in the intro. And then you can pivot into like the redemption, pretty much."
+- "And then in the scene where it's typing in the key bar, in the search bar, and then you can see the different graphics where it shows the frame of the screen, highlighting certain things, that we have to copy that design 1-to-1, right? With our own articles, whatever, we could put Christianity in America or something like, we need a good hook. Like, this is what I'm going to talk to you about. What is the hook going to be, right? And how it should be structured."
+- "And don't even worry about offending any particular, bro, just throw that all away, because we're not actually offending anyone. We're just trying to show, have a good hook in regards to capturing the emotion ... there's a bunch of evil in the world, or, there's issues going on, right? But Purify is going to be the sanctuary for that to clear your mind, right? And version 2.0 is pretty much going to be the introductory, right? To everyone to come in."
+- "this is just the intro, right? This is just going to be an intro to the actual, trailer ... this trailer might be 1 minute long, 2 minutes long, whatever. But we're just going to work it piece by piece, section by section."
+- "It could be 40 seconds long, 50 seconds long. I'd say use their audio as a base, right? Obviously, they have a different audio, but use that video as a reference for the intro."
+
+## The reference, measured
+
+Onyx Lumora, "The Philippines Corruption Crisis" (his file `ssstik.io_1796609177672.mp4`, sha256 `0738fec4...`): 36.48 s, 1920x1080, 29.97 fps, 1093 frames. The picture sits between black bars (rows 108 to 972 of 1080, 2.22 to 1). The maker's mark is small at the top left throughout. Every frame was read (contact sheets at 3 a second, the change between each pair of frames, key frames at full size).
+
+| Frames | Seconds | What |
+|---|---|---|
+| 0 to 111 | 0.00 to 3.70 | Black, then a room fades up in a straight line over 3.3 s: a window with a lit blind, a monitor before it, smoke lying low, a dark oval round the picture. "LATEST REPORT" is typed on the dark glass a letter at a time from 0.67 s. The camera draws back at one speed the whole shot (the monitor 777 px wide at 0 s, 600 px at 13.2 s). |
+| 112 to 242 | 3.74 to 8.07 | A broadcast on the glass (a man in glasses), without colour, lifted, a cold green in its light. The glass lights the room. |
+| 243 to 245 | 8.11 to 8.17 | The picture tears into bands for three frames, and the next broadcast is on. |
+| 246 to 386 | 8.2 to 12.9 | A second broadcast (a younger man). |
+| 387 to 394 | 12.91 to 13.15 | A third, dark, for eight frames. |
+| 395 to 498 | 13.18 to 16.62 | Cut. The search field filmed close and at a slant, coming up from dark: "Latest corruption in the Philippines" typed a letter at a time, the lens tracking along the words, the near and far parts soft, the screen's rows of pixels showing. |
+| 499 to 597 | 16.65 to 19.92 | Google's dark page, the words in its field, a glow on the logo, a slow closing in. |
+| 598 to 707 | 19.95 to 23.59 | Cut to white: an article filmed close at the same slant while a blue highlight is drawn across "Seventy-eight years of corruption", the text cursor at its end, colour parting at the letters' edges. |
+| 708 | 23.62 | One black frame. |
+| 709 to 877 | 23.66 to 29.26 | A quick run of the article's pages, a new framing every one to three frames, some with a highlight. |
+| 878 to 980 | 29.30 to 32.70 | The title, "THE PHILIPPINES CORRUPTION CRISIS" (small, large, small on one line), green on black, arriving through interference, with whole frames of green light at frames 882, 887, 895, 903, 909, 914, 917 and 923. |
+| 981 to 1010 | 32.73 to 33.7 | "DIRECTED BY / ONYX LUMORA STUDIO", through the same interference. |
+| 1010 to 1092 | 33.7 to 36.45 | The mark alone, small, then black. |
+
+Its sound: near silence for 2.0 s; from 2.01 s a low tone (67 Hz) that pulses every 0.2395 s, which is 125 beats a minute in eighths; broadcast voices from 3.7 s to about 31 s, over the search and the article as well; a rise from 26 s; silence from 31.5 s. Its cuts sit on the pulse (3.74, 16.65, 19.95, 23.62 and 29.30 s are each within a frame or two of it). The voices are its own broadcasts, about the Philippines, and cannot be separated from the tone here, so its track cannot be used whole under our pictures. Until his song arrives, ours is built in its manner: the same pulse and tempo, our broadcasts' own voices, keys under the typing, a rise through the pages, silence at the title.
+
+## The second clip
+
+NBC News, "Assemblies of God leaders address sexual abuse scandal" (his file `videoplayback_2.mp4`, sha256 `36756d29...`, 181.6 s, 640x360; on YouTube as `OsPzggkZ7TA`). Used on the monitor: the anchor, with NBC's own headline under her. Not used, and never to be: the man who was abused as a student, the offender's photographs, and the photographs of the boys. A person's abuse is not a hook for an app.
+
+## The hook, and how it is built
+
+The hook in a line: the world is loud and the faith looks as though it is dying; then the newest reports say otherwise; then the name.
+
+About 45 s, on the reference's pulse (a beat is 0.479 s), in four parts. The numbers are the storyboard's stills.
+
+1. **The noise, 0:00 to 0:19.** The reference's room. "LATEST REPORT" is typed (1). Then the news, each broadcast cut off by the next: a church in scandal (2, his clip), Gallup's "U.S. church membership falls below majority for first time" read on air (3), "Loneliness hits Gen Z" (4), "A Nation Divided" over the fires of 2020 (5), "Charlottesville Chaos" (6). Held two bars at first, then a cut on every beat. At 0:19 it cuts to black in the middle of a word, as the reference does.
+2. **The question, 0:19 to 0:26.** The search field filmed close and at a slant while "Is Christianity dying in America" is typed (7), then Google's page with the question in its field (8). Copied one to one.
+3. **The answer, 0:26 to 0:38.** A real article filmed close while the highlight is drawn across its headline: Pew Research, 2019, "Decline of Christianity Continues at Rapid Pace" (9). Then the quick run of pages: Pew 2019 (10), Gallup 2021, "Falls Below Majority for First Time" (11). Then the turn: the cuts stop, and one held shot reads Pew, 2025, "Decline of Christianity in the U.S. Has Slowed, May Have Leveled Off" (12), and one more, Barna, 2025, "Young Adults Lead a Resurgence in Church Attendance" (13).
+4. **The name, 0:38 to 0:45.** Interference, as the reference's title (14); then "INTRODUCING PURIFY 2.0", still, on black (15); "FROM / EDGAR, THE PURIFY TEAM" where the reference says who directed it (16); the cross alone (17). The trailer's next part begins there.
+
+Why the pivot sits in the articles: his word is that the intro shows a world falling apart and then turns to redemption. The same search that confirms the fear also holds the turn, in the publishers' own words and with their dates, so the turn is true and not a slogan.
+
+## What is on screen, and where it is from
+
+Nothing on a page is drawn, and no headline is ours.
+
+Broadcasts on the monitor (the Internet Archive's TV News Archive, found by caption search; seconds are within the 45 s window fetched from each):
+
+| Still | Broadcast | Archive item | Window |
+|---|---|---|---|
+| 2 | NBC News, the Assemblies of God report | his file | 3 to 12 s |
+| 3 | Fox News @ Night, 30 March 2021: Gallup's "U.S. Church Membership Falls Below Majority for First Time" | `FOXNEWSW_20210330_070000_Fox_News_at_Night_With_Shannon_Bream` from 2718 s | 13.5 to 18 s |
+| 4 | ABC7 News (KGO), 21 June 2024: "Loneliness hits Gen Z" | `KGO_20240621_010000_ABC7_News_600PM` from 2515 s | 27 to 30.5 s (library pictures of actors, not of the people interviewed) |
+| 5 | ABC World News Now, 1 June 2020: "A Nation Divided" | `KGO_20200601_093000_ABC_World_News_Now` from 0 s | 13.5 to 17 s and 21 to 25 s (not the photographs of George Floyd between them) |
+| 6 | CBS Weekend News, 13 August 2017: "Charlottesville Chaos" | `KPIX_20170813_003000_CBS_Weekend_News` from 8 s | 7.5 to 12 s (not the car, at 16 s) |
+
+Fetched and looked at, not used: BBC News at Ten of 15 July 2024 (it shows the face of the man who shot at a candidate), ABC This Week of 25 December 2023, Fox and Friends of 15 November 2020 (too dark to read), MSNBC Morning Joe of 11 March 2021.
+
+Pages, opened as any visitor opens them (`screens.mjs`):
+
+- Google's own page, switched to its dark theme with its own Settings menu, the question put in its own field.
+- Pew Research Center, 17 October 2019, "In U.S., Decline of Christianity Continues at Rapid Pace": pewresearch.org/religion/2019/10/17/in-u-s-decline-of-christianity-continues-at-rapid-pace/
+- Gallup, 29 March 2021, "U.S. Church Membership Falls Below Majority for First Time": news.gallup.com/poll/341963/church-membership-falls-below-majority-first-time.aspx
+- Pew Research Center, 26 February 2025, "Decline of Christianity in the U.S. Has Slowed, May Have Leveled Off": pewresearch.org/religion/2025/02/26/decline-of-christianity-in-the-us-has-slowed-may-have-leveled-off/
+- Barna, 2 September 2025, "New Barna Data: Young Adults Lead a Resurgence in Church Attendance": barna.com/research/young-adults-lead-resurgence-in-church-attendance/
+
+One thing to know about the last: Barna's figure is how often people who already go to church attend, not how many people go. The film shows Barna's headline as Barna wrote it and says nothing more.
+
+Not found in a form that could be filmed: a report of the converts coming to Orthodox parishes (the New York Times of November 2025 is behind its wall, the Associated Press refuses this address). It can be added if he sends a page or names one.
+
+## How it is made
+
+- `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
+- `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
+- `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
+- Type: DM Sans throughout, from Google Fonts.
+
+## Where ours is not the reference's, and why
+
+- Wide, as the reference is (his word: one to one), though his rule is phone first. On a phone held upright the monitor is small in a wide film; a tall cut is possible from the same code. His to choose.
+- The title is silver on black, Silver Night's colour, where the reference's is green. The interference is the reference's.
+- The cross is never torn by the interference: it arrives clean and still.
+- Every move runs at one steady speed, the blind's light is a soft pool with no beams, and nothing pops (CLAUDE.md, "No bounce", "No light rays"). The reference's own moves here are steady already.
+- More broadcasts than the reference's three, and faster toward the end, by his word ("a lot of news coverage") and his rule that every beat carries a cut.
+
+## The risks, named to him
+
+- A holder can ask for a post to be taken down or muted: the broadcasts and their marks (NBC, Fox, ABC, CBS), Google's page, the publishers' pages. The risk he has accepted for edits.
+- Real people are on the monitor (news readers, crowds). No private person is shown close, and the abused man is not shown at all.
+- One church is named on screen, in NBC's own headline. His word is not to weigh offence; it is named here so that it is his choice and not an accident.
+- The two street scenes are one from each side (2020, 2017), so the film takes no side.
+
+## The rules, checked
+
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide.
+
+## What waits on him
+
+1. Yes or changes to the storyboard (`.promo/edit-7/out/board-1.jpg` to `board-3.jpg`, sent to him).
+2. Wide or tall.
+3. After his yes: the first cut, one render, asked of the arbiter first.
+4. Then his song, and the cuts moved onto its beats.
