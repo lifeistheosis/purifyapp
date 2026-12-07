@@ -151,9 +151,26 @@ export function servedRelease(): ReleaseInfo {
 }
 
 /**
+ * The one name an app before 2.0 reads, for the store it came from (2026-12-07). Such an app reads
+ * `versionName` alone, on either store, and shows it only in its update pop-up, which opens only when
+ * its own store's build number is ahead of it. On the day Google Play served 2.0 while the App Store
+ * still served 1.9, the older of the two put "You have 1.9. The current version is 1.9." before every
+ * reader on Android's 1.9. A request from an Android phone is answered with Google Play's name, one
+ * from an iPhone or an iPad with the App Store's, and anything else with the older of the two, as
+ * before. The apps ask from their web view, whose user agent names the phone.
+ */
+export function forAgent(release: ReleaseInfo, userAgent: string | null): ReleaseInfo {
+  const agent = userAgent ?? "";
+  if (/Android/i.test(agent)) return { ...release, versionName: release.androidVersionName ?? release.versionName };
+  if (/iPhone|iPad|iPod/i.test(agent)) return { ...release, versionName: release.iosVersionName ?? release.versionName };
+  return release;
+}
+
+/**
  * The names the website answers: each store's own, and for an app before 2.0, which reads one name
  * on either store, the older of the two, so it never names a version a store does not serve. A store
- * with no build on the record is named as this release.
+ * with no build on the record is named as this release. The route answers a phone with its own store's
+ * (forAgent).
  */
 export function servedNames(builds: readonly StoreBuild[] = LIVE_APPS.builds): Pick<ReleaseInfo, "versionName" | "androidVersionName" | "iosVersionName"> {
   const stores = storeVersions(builds);

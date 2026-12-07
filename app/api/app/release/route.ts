@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
-import { servedRelease } from "@/lib/appUpdate/release";
+import { forAgent, servedRelease } from "@/lib/appUpdate/release";
 
 /**
  * What the store is currently serving, for the installed app to compare
@@ -24,10 +24,13 @@ import { servedRelease } from "@/lib/appUpdate/release";
  * that this cache also delays an env change by up to an hour.
  */
 export async function GET(req: Request) {
+  // An app before 2.0 reads one name: its own store's, by the phone its web view names (forAgent). The
+  // answer therefore varies with the user agent, and a shared cache must keep them apart.
   return withCors(
-    NextResponse.json(servedRelease(), {
+    NextResponse.json(forAgent(servedRelease(), req.headers.get("user-agent")), {
       headers: {
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        Vary: "User-Agent",
       },
     }),
     req,
