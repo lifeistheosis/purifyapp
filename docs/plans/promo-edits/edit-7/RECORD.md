@@ -116,6 +116,20 @@ Measured on it:
 
 One thing was put right after the first join: the search field's letters carried a faint red and blue edge (the lens's colour parting, 1.4 px), which is colour in a shot his word makes grey. That part (frames 604 to 819) was rendered again without it and the master joined again.
 
+## His word on the first cut (2026-12-07)
+
+Verbatim: "Just the sound effects needs work. The sound effects is vibe coded. I'll try and find a sound effects video. It looks really nice though ... I guess things you could fix is at 16 seconds in, it does like it gets quicker. Or I guess like around 15 seconds, it does like a flash of like a next couple of frames. Make sure each frame is unique, so don't reuse frames. So like each time it skips a new scene, it like a new clip. And 30 seconds. That's it, it's fine. Around 30 seconds, there's like a sound effect there that could also use work. I guess I'm gonna give you all the scenes for like the cinematic effect, also the typing. Yeah, overall, pretty good. We're gonna work on 16 after, but we're just gonna apply sound effects for this. Yeah, this is like a 9 out of 10."
+
+Read as three things, in his order:
+
+1. **The sound effects are to be real recordings, not made in code.** The keys, the static, the rise through the pages (the sound "around 30 seconds") and the title's interference were all synthesised here, and he hears it. He will send a sound effects video for the cinematic effects and the typing; the sounds are cut from it. Offered to him as another way: the Epidemic Sound library connected to this chat, which is licensed and draws on the account's download allowance, so it waits for his word and the arbiter's.
+2. **No shot is seen twice** ("each time it skips a new scene, it like a new clip"). The first cut came back to the news reader, to Gallup's card and to the street, and its last five beats were all shots already seen. The monitor's cut list is now twenty-one cuts and twenty-one shots, none overlapping another in its broadcast (checked by their seconds, and the first, middle and last frame of each looked at). Seven are new, all from the same reports or the same story: the church's own conference hall (NBC), the Fox studio, gas in an empty street and the police line (the same CBS broadcast, its report), NBC's card "NEW TRAINING FOR SEX ABUSE PREVENTION", MSNBC's Morning Joe of 11 March 2021 under "AMERICA WITHOUT GOD" (its guest's Atlantic essay; the one broadcast he had not seen on the boards), and a street fire (the same ABC broadcast, its report). Shown to him as a strip, `.promo/edit-7/out/unique-clips.jpg`.
+3. **The three frames of tearing use only the picture that is coming on.** The first cut slid the picture before it back in among the bands, which is a frame seen twice.
+
+Looked at and left out of the new shots: in the CBS report, the car and the people it struck, the man with a flame, the flags and shields of the rally, the statue, two young men interviewed, the president; in the ABC report, the police vehicles driven at a crowd, the painted wall of George Floyd, faces close to the lens; in the NBC report, everything but the reader, the two cards and the conference hall.
+
+Not rendered yet: the picture changes wait for his yes to the strip, and the sound for his sound effects. Then one more render of the room's two parts, asked of the arbiter first.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -172,8 +186,9 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 
 ## What waits on him
 
-1. His eye on the first cut: yes, or what to change.
-2. His song (its name or a link). The cuts then move onto its beats and the master is rendered once more with the song in it, asked of the arbiter first.
-3. Wide or tall, if he wants a tall cut for phones as well.
-4. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
-5. The next part of the trailer, planned with him before anything is drawn.
+1. His sound effects video (or his word to use the connected library), for the keys, the static between broadcasts, the rise through the pages, the turn and the title.
+2. Yes or changes to the strip of twenty-one clips.
+3. His song, after that: the cuts then move onto its beats.
+4. Wide or tall, if he wants a tall cut for phones as well.
+5. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
+6. The next part of the trailer, planned with him before anything is drawn.

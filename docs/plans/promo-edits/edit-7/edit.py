@@ -701,18 +701,23 @@ SOURCES = {
     "genz": os.path.join(CLIPS, "tv", "genz-abc7.mp4"),
     "wnn": os.path.join(CLIPS, "tv", "riots-wnn.mp4"),
     "cbs": os.path.join(CLIPS, "tv", "clash-cbs.mp4"),
+    "cbsr": os.path.join(CLIPS, "tv", "clash-cbs-report.mp4"),     # the same CBS broadcast, its report (55 to 175 s)
+    "wnnr": os.path.join(CLIPS, "tv", "riots-wnn-report.mp4"),     # the same ABC broadcast, its report (45 to 165 s)
+    "msnbc": os.path.join(CLIPS, "tv", "church50-msnbc.mp4"),      # MSNBC, Morning Joe, 11 March 2021
 }
 
 # What plays on the glass: (from beat, to beat, broadcast, its second, a tear as it comes on).
 # Each story opens on its own words, heard as spoken (VOICES below), and is cut off by the next.
+# His word on the first cut, 2026-12-07: "Make sure each frame is unique, so don't reuse frames. So like each
+# time it skips a new scene, it like a new clip." So no shot is seen twice: twenty-one cuts, twenty-one shots.
 MONITOR = [
     (8, 10, "nbc", 5.40, False),     # the news reader, in step with her words: "alleged sexual abuse within the Assemblies of God"
     (10, 12, "nbc", 16.00, False),   # NBC's card: "...a stain on the church and a scar on people's lives..."
-    (12, 14, "nbc", 7.316, False),   # the reader again, still in step (5.40 s and four beats)
+    (12, 14, "nbc", 55.20, False),   # the church's own conference: OUR CHURCH, OUR FAMILY
     (14, 17, "fox", 13.74, True),    # Gallup's card, in step: U.S. CHURCH MEMBERSHIP FALLS BELOW MAJORITY FOR FIRST TIME
     (17, 18, "fox", 9.00, False),    # the reader, a cross on the screen behind her
     (18, 20, "fox", 34.60, False),   # the Washington Post's line of the same report
-    (20, 22, "fox", 16.614, False),  # Gallup's card again (13.74 s and six beats)
+    (20, 22, "fox", 21.00, False),   # the studio: THE STATE OF FAITH
     (22, 24, "genz", 26.45, True),   # LONELINESS HITS GEN Z: a phone in the dark (library pictures, not the people interviewed)
     (24, 26, "genz", 28.75, False),  # a head in a hand
     (26, 27, "genz", 24.30, False),  # hands on a phone
@@ -721,12 +726,12 @@ MONITOR = [
     (31, 32, "wnn", 22.00, False),   # a building burning
     (32, 34, "cbs", 7.60, True),     # CHARLOTTESVILLE CHAOS: the street
     (34, 36, "cbs", 9.30, False),    # the crowd. Never the flag held up to the lens (10.4 s on), never the car (13.6 s on)
-    (36, 37, "cbs", 8.56, False),    # the street
-    (37, 38, "nbc", 20.00, False),   # then a cut on every beat: NBC's card
-    (38, 39, "fox", 37.00, False),   # the Post's line
+    (36, 37, "cbsr", 93.30, False),  # gas in an empty street
+    (37, 38, "nbc", 72.00, False),   # then a cut on every beat. NBC's card: NEW TRAINING FOR SEX ABUSE PREVENTION
+    (38, 39, "msnbc", 6.00, False),  # MSNBC: "AMERICA WITHOUT GOD"
     (39, 40, "genz", 40.90, False),  # a head on folded arms
-    (40, 41, "wnn", 23.60, False),   # the fire
-    (41, 42, "cbs", 9.60, False),    # the crowd, and black in the middle of a word
+    (40, 41, "wnnr", 7.00, False),   # a fire in the street, figures before it
+    (41, 42, "cbsr", 101.00, False), # the police line, and black in the middle of a word
 ]
 
 # What is heard: (at beat, plus seconds, broadcast, its second, how long in seconds, gain). The words are the
@@ -797,19 +802,19 @@ def stretch(key, start, frames):
     return _STRETCH[tag]
 
 
-def torn_screen(a, b, seed):
-    """The reference's three frames between two broadcasts: the glass in bands, the old picture sliding out of the new."""
+def torn_screen(pic, seed):
+    """The reference's three frames as one broadcast comes on: the glass in bands that slide apart.
+
+    Only the picture coming on is torn. The first cut slid the picture before it back in among the bands; his
+    word on that cut is that no frame is used twice."""
     rng = np.random.default_rng(seed)
-    out = b.copy()
+    out = pic.copy()
     y = 0
     while y < out.shape[0]:
         h = int(rng.integers(6, 40))
-        r = rng.random()
-        if r < 0.45:
-            out[y:y + h] = np.roll(a[y:y + h], int(rng.integers(-90, 90)), axis=1)
-        elif r < 0.70:
-            out[y:y + h] = np.roll(b[y:y + h], int(rng.integers(-60, 60)), axis=1)
-        out[y:y + h] *= rng.uniform(0.75, 1.15)
+        if rng.random() < 0.7:
+            out[y:y + h] = np.roll(pic[y:y + h], int(rng.integers(-90, 90)), axis=1)
+        out[y:y + h] *= rng.uniform(0.55, 1.15)
         y += h
     return np.clip(out, 0, 1)
 
@@ -828,8 +833,7 @@ class Film:
         a, b, key, src, tear = MONITOR[i]
         pic = stretch(key, src, fr(b) - fr(a))[n - fr(a)]
         if tear and n - fr(a) < 3:
-            pa, pb, pkey, psrc, _ = MONITOR[i - 1]
-            pic = torn_screen(stretch(pkey, psrc, fr(pb) - fr(pa))[-1], pic, n)
+            pic = torn_screen(pic, n)
         return pic
 
     def room_part(self, n):
