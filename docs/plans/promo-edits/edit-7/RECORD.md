@@ -195,6 +195,18 @@ Checked on the zip as he gets it: the eight tracks are each exactly the film's l
 
 Not made: a ready timeline file. Premiere and DaVinci Resolve open a Final Cut XML with each sound as its own clip already placed, and CapCut does not; it waits on which editor he uses, since it could not be tried in the editor here.
 
+### The pack on the board (about 04:56 UTC)
+
+His words, verbatim, after the pack was sent in the chat: "send the link in the ssm board".
+
+Read as: the pack is to be had from the board, where he keeps things, and not only from this chat. That reading too is mine, and he was given the board's own link with it. The board is now version 69 (id `1796619340-26bc`), made from version 68 by `board/editor.py`, again by additions at places found by their own words:
+
+- Under the sound desk, a block "For your video editor": one button, Download the editor pack, its size, its state, and the timeline's picture under a fold (asset `7725e097048996f504b451d98bda8e03`). A line was added to the piece's history.
+- The zip itself. The board's asset store takes no zip and nothing over 20 MiB, so `editor.py --split` cuts the zip into four parts of 12 MB, each wrapped as JSON in base64 as the board's idea files are (assets `e567f31f6ff8dc8a4ee9f0bd7df47220`, `3ad53abeb9c2487f2bd18013edfcbabe`, `ee34d944f693e1672fac18da98d2109c`, `155124291db778985a6bb33585a241e4`; 64 MB of the board's store in all). `board/pack.js` fetches them, puts them together, checks the length and the checksum (sha256 `6e468f8a16e54019...`), and hands the zip to the viewer.
+- **The board now declares one more capability, downloads**, which is how a page hands a file to its viewer: the viewer is asked before anything is saved. Its other two, assets and the store with its one rule (read by viewers, written by its owner and editors), were restated as they were and the publish confirms them unchanged. A later publish of the board that declares its capabilities without downloads leaves the button saying that this view cannot save a file; nothing else depends on it.
+
+Tried before publishing, on the exact page, with a stand-in for the save prompt, at a desktop's size and a phone's: the zip handed over is the pack to the byte (47,823,702 bytes, the same checksum); a no is answered with "Not saved. Press again when you want it." and the second press hands it over without fetching again; where no file can be saved the button is off and says so; the picture loads; no sideways scroll; the desk beside it passes its own checks as before. After publishing, the store's `desk` collection still reads. Not tried: the save prompt of the real app, which only he can answer.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
