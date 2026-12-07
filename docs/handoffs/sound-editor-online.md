@@ -36,6 +36,17 @@ The online board, https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd (version `17
    - Write the plan as one short file in purify-ads, with each part's size (small or major), difficulty and risk (no money or token figures), and stills of the editor online at phone width (390) and on a computer. No build before his yes.
 3. **Build at his yes**, one part at a time, each checked on this PC and online.
 
+## What the arbiter changed on the online editor (2026-12-07, at his word)
+
+RC put the computer editor online as its own page, https://claude.ai/artifact/JMfexNgpSMWnBVpwFt1kEk. With RC off, he asked the arbiter to add the phone editor there ("you add it"). The live page is now Version 11 (`1796683745-47ff`). **Before any publish from your copy, read the live `index.html` and `shim.js` with the Artifact tool (action `read`, `paths`) and build on them:** a publish from the older copy drops the phone editor and the fixes below. The other seven files are unchanged; `editor-m.js` and `editor-m.css` are purify-ads master's, as they are.
+
+1. **`index.html`: the phone editor.** A phone (the server's own rule: iPhone, iPod, Android with Mobile, Windows Phone), or `?m=1`, gets the October phone editor, written into the same page by a script at its top so it keeps this page's store; the computer editor's markup after it stays inert inside a `<template>` closed at the foot of the page. `?m=0` gives the computer one. The phone's "The desktop editor" opens it with `?m=0&from=m`, and its back arrow then returns to the phone view. Opened directly, the computer view's back arrow is hidden: its address, `/`, is a "not found" page inside the viewer, because the board is not on this page. On the phone, the back arrow and the link to the list of videos are hidden for the same reason.
+2. **`shim.js`: four fixes.** Three of them kept the computer view from loading too ("The board did not answer"): `marks` gained `points: []` (both editors read it: `m.points is not iterable`); `presets` is an array, not an object (`presets(...).filter is not a function`); `size` is `[1280, 720]`, not `"1280x720"` (both editors read width and height from it). The fourth: `/_edit/list` answers with this one video, for the phone editor's list.
+
+Checked in the real viewer at phone size (the frame given a phone's identity) and in a local browser: the phone editor loads with its video and timeline; the Effects sheet lists his keys; adding one shows "Saved" in the page's store; "The desktop editor" opens the computer view with the store still there, and its back arrow returns to the phone view; no errors. Not yet seen on his own phone.
+
+Left for you: carry both files into purify-ads with the rest of the online editor; the online trailer edit's seeded effects still use the stand-in key sounds (`SEED_ROWS`), while the pack also holds "His key 1" to "His key 7"; on the PC, the trailer opens in the editor only once its piece has a Purify prefix.
+
 ## His rules that bind it
 
 Plain words; no em dashes; phone first; no side stripes, sparkle stars or light rays in anything drawn; nothing made is deleted (the Vault); no video render without asking the arbiter first; one version. Stop and report if you pass 250,000 tokens.
