@@ -35,13 +35,22 @@ Learn by heart is Purify Plus: if it is shown, its screen says "In Purify Plus" 
 
 Every beat a cut, each chosen for what it shows. The master carries its audio. Depth on the stills. No bounce, no ghost trail, no light rays, no sparkle, nothing in an icon redrawn. All DM Sans, no parchment, no galaxy band. Real screens only, never interface drawn by hand. Nothing said that the 2.0 note does not say. The renderer goes in this folder as `edit.py`, where `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` read it.
 
+## His answer on the sound (verbatim, 2026-12-07)
+
+"i send the reference and the song gets put in after and we tweak it to match the song after".
+
+So the order is: he sends a reference edit; its full style is copied (its cuts, moves, words and effects, measured frame by frame as edit 6's was); the first cut is made to the reference's own timing; he names the song; the cuts are then moved onto the song's beats and the master carries that song.
+
+The other three questions were not answered, so the defaults stand until he says otherwise: words on screen for the explanation, about 35 s in all, upright only.
+
 ## The steps
 
-1. **His answers** to four questions: the song or a reference edit to copy; words on screen or a voice; the length; the shapes.
+1. **His reference:** a link to the edit to copy. Measured here before anything is drawn.
 2. **The storyboard:** one still for each beat of the edit and one for each point, each with its reason. Stills only. His yes or his changes.
-3. **The master:** one render, with its sound, asked of the arbiter first because a full render costs compute. Sent to him as a file; the master stays out of git.
-4. **The record:** `RECORD.md` here, with what was made, what was measured on the master, and the caption.
+3. **The first cut:** one render on the reference's timing, asked of the arbiter first because a full render runs compute.
+4. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it. Sent to him as a file; the master stays out of git.
+5. **The record:** `RECORD.md` here, with what was made, what was measured on the master, and the caption.
 
 ## What waits on him now
 
-The four questions of step 1.
+The reference edit's link.
