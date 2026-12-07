@@ -27,6 +27,7 @@ light is a soft pool with no beams, and the type is DM Sans.
 
 The film's entry on the SSM board, with the desk where he changes the music and each sound effect, is board/
 (entry.py, desk.js, desk.css; RECORD.md, "On the SSM board").
+The same for his own video editor is pack.py: the film with the voices, and each sound as its own track.
 """
 import json
 import math
@@ -1058,7 +1059,9 @@ def sound(folder):
     """Every part of the sound as its own file, and the mix of them all.
 
     voices.wav, music.wav and effects.wav each run the film's whole length and add up to mix.wav exactly, so any one
-    can be left out or replaced. Each effect is also there alone (fx-<key>.wav), and cues.json says where it falls."""
+    can be left out or replaced. Each effect is also there alone (fx-<key>.wav), and cues.json says where it falls.
+    For an editor, each effect is there once more as a track of the film's whole length with the sound already at
+    its places and its level (track-<key>.wav): the tracks add up to effects.wav."""
     os.makedirs(folder, exist_ok=True)
     total = int(fr(B_END) / FPS * SR)
     vox = voices()
@@ -1066,13 +1069,16 @@ def sound(folder):
     m = music()
     mus[:len(m)] = m
     fx = np.zeros(total + SR, np.float32)
-    cues = []
+    cues, tracks = [], {}
     for key, name, what, shot, places in effects():
         peak = float(np.abs(shot).max()) or 1.0
+        one = np.zeros(total + SR, np.float32)
         for at, gain in places:
             i = int(at * SR)
-            x = shot[:max(0, len(fx) - i)]
-            fx[i:i + len(x)] += x * gain
+            x = shot[:max(0, len(one) - i)]
+            one[i:i + len(x)] += x * gain
+        fx += one
+        tracks[key] = one[:total]
         cues.append({"key": key, "name": name, "what": what, "file": "fx-%s.wav" % key, "seconds": round(len(shot) / SR, 3),
                      "peak": peak, "at": [[round(at, 4), round(gain, 4)] for at, gain in places]})
     fx = fx[:total]
@@ -1081,6 +1087,8 @@ def sound(folder):
     write_wav(os.path.join(folder, "music.wav"), mus * level)
     write_wav(os.path.join(folder, "effects.wav"), fx * level)
     write_wav(os.path.join(folder, "mix.wav"), (vox + mus + fx) * level)
+    for key, one in tracks.items():
+        write_wav(os.path.join(folder, "track-%s.wav" % key), one * level)
     for (key, name, what, shot, places), c in zip(effects(), cues):
         write_wav(os.path.join(folder, c["file"]), shot / c["peak"] * 0.9)   # each effect alone, at a full level
         c["gain"] = round(c["peak"] / 0.9 * level, 5)                        # what to multiply its file by, with its own gain, in the mix

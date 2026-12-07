@@ -178,6 +178,23 @@ Found on the board while testing, and not mine to mend: under 900 px the board m
 
 The board's page is made from `ssm/` at its sync, so the piece, the sounds, the desk and the counts are hand edits to port there, as the page's own comments say beside each.
 
+### For his editor (about 04:50 UTC)
+
+His words, verbatim, after the board: "allow me to open it on the editor".
+
+Read as: he wants the intro in his own video editor, the sounds apart, so that he changes them there. That reading is mine and he was told so. Nothing in the board, in this repo's notes or in his words names the editor, and which one he uses is not known here (two of the references he has sent were CapCut exports, which says what their makers use, not what he does); the copy with the voices alone had just been sent to him "in case you want to lay sounds in your own editor". The other editor in reach, Higgsfield's Editing Room, relights and reframes a picture and has no sound tracks, and its tools spend his credits, so it was not used.
+
+`pack.py` writes `.promo/edit-7/out/send/purify-2.0-trailer-intro-editor-pack.zip` (47.8 MB, sent to him with its picture), which opens in any editor:
+
+- `Film (news voices only).mp4`: the picture at 1920x1080 with the voices in it.
+- `Tracks/1 Background music.wav` to `8 Flash before the credit.wav`: the music and each effect as a track of the film's whole length (47.900 s, 48 kHz, 16 bits), the sound already at its places and its level. Every file goes at the very start of the timeline and all of it is in step; to change a sound he mutes its track and lays his own where its marks are. They are WAV because an MP3 or an AAC starts late. `edit.py --sound` writes them (`track-<key>.wav`) beside the parts it wrote before, none of which changed.
+- `Timeline.png`: how it sits in an editor, drawn from the files themselves (the film's own frames, each track's own sound), in the kit's dark ground and DM Sans, each track named beside its strip.
+- `READ ME.txt`: how to open it and when each sound falls.
+
+Checked on the zip as he gets it: the eight tracks are each exactly the film's length; the seven effect tracks add up to `effects.wav` to the sample; the film's voices sit on the rendered voices with no shift (0 samples); and the film played with the eight tracks is the mix (the difference is 40.9 dB under it, the film's voices being AAC; the peak is 0.89, so nothing clips). No picture was rendered for this.
+
+Not made: a ready timeline file. Premiere and DaVinci Resolve open a Final Cut XML with each sound as its own clip already placed, and CapCut does not; it waits on which editor he uses, since it could not be tried in the editor here.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -234,7 +251,8 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 
 ## What waits on him
 
-1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or his word to use the connected library. Then one render of the master with them, asked of the arbiter first.
+1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
+   Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
 3. His song, after that: the cuts then move onto its beats.
 4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.

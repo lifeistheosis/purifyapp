@@ -54,7 +54,7 @@ He sent the reference (a documentary cold open) and an NBC report, and set the w
 3. ~~The first cut of the intro~~ Rendered once at the arbiter's yes and sent to him 2026-12-07: 47.9 s, wide, grey, with a stand-in sound in the reference's manner (`RECORD.md`, "The master").
 4. ~~His eye on the first cut~~ "this is like a 9 out of 10": the sound effects to be real ones, and no shot twice. The second cut, 2026-12-07: twenty-one cuts, twenty-one shots ("this is perfect"), the sound in parts.
 5. ~~On the SSM board~~ At his word the same day, the intro is in In the works with a sound desk: the news voices stay, and the music and each sound effect can be changed there, from the Studio's sounds or a file of his own (`RECORD.md`, "On the SSM board").
-6. **His sounds:** when he has chosen them on the desk (or sends a sound effects video, or says to use the connected library), one render of the master with them, asked of the arbiter first.
+6. **His sounds:** when he has chosen them on the desk (or sends a sound effects video, or says to use the connected library), one render of the master with them, asked of the arbiter first. At his word ("allow me to open it on the editor") he also has the intro as a pack for his own editor: the film with the voices, and the music and each effect as its own track (`pack.py`; `RECORD.md`, "For his editor").
 7. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it, asked of the arbiter first. Sent to him as a file; the master stays out of git.
 8. **The next parts of the trailer,** one at a time, each planned with him first.
 
