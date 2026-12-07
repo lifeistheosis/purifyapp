@@ -307,3 +307,62 @@ Read as: every reader gets the full guided session, each step explained part by 
 3. While the voice plays, the board moves itself step by step and a touch pauses it (recommended), or the reader scrolls and the voice follows?
 4. Behind the voice: the ambience, with a chant at the finish (recommended: two sets of words at once are hard to follow), or a chant softly all the way?
 5. Website first and the apps with 2.1, as the frozen scope has it (recommended), or into the 2.0 apps, which moves the test build past Dec 8?
+
+## The board on a computer and on a phone (mended 2026-12-07)
+
+His word, 2026-12-07, with a picture of the board on his computer: "ensure this is placed in the middle and optimized for desktop (and mobile is also buggy and laggy)". A chat of its own at his word (baton: `docs/handoffs/journey-board.md`).
+
+### On a computer: in the middle
+- **What was wrong, measured on the main web.** The board kept the account's left edge and ran to 3rem from the window's right (`lg:ms-0 lg:me-[calc((100%-100vw)/2+3rem)]`). At 1,280 px it stood from 253 to 1,222 (105 px right of the middle), at 1,440 from 318 to 1,382, at 1,680 from 415 to 1,622 (186 px right of the middle, a band of 415 px empty on its left), and the page's back-to-top button stood over its foot's right corner at every width.
+- **What changed.** It stands in the middle of the window, over the account's column (which is in the middle), reaching out alike on both sides (`lg:mx-[calc((100%-100vw)/4+1.5rem)]`): the same width as before, so nothing else on it moves. Measured on the website's build: 148 px each side at 1,280, 181 and 180 at 1,440, 229 each side at 1,680; the back-to-top button 72, 104 and 153 px clear of it. `lib/history/__tests__/journeyDesk.test.ts` holds it from 1,024 to 2,560 px: in the middle, the width it had, the button clear.
+- **The rest of a computer's layout, checked:** the step card in the board's foot, the map's scale for each step, and the board a screen tall under the bar. Nothing else changes without his yes.
+
+### On a phone: the stutter
+- **The walk.** The board's eleven steps walked with a finger's drag (real touch events, about 1,400 px a second, a pause of 1.1 s on each step) at 390 and 412 px, free and Plus, the app's motion on and off, with the phone's pace (the processor slowed 4x). The frames counted while the finger moved; the long frames (over 50 ms) with the scripts in them; the page's layouts and style passes. No GPU here, so the screen is drawn in software: the counts are for comparing, before and after on the same machine. Plus was a stand-in session in the test browser alone, its calls to the account answered there: no account and no server saw it.
+- **What was wrong (the main web, before):**
+
+  | Setup | Frames late while scrolling | Over 50 ms | Long frames | Of which the page laid out again inside a script |
+  |---|---|---|---|---|
+  | 390, free, motion on | 19% | 12 | 15 | 323 ms |
+  | 390, free, motion off | 7% | 0 | 1 | 0 |
+  | 390, Plus, motion on | 30% | 51 | 32 | 698 ms |
+  | 390, Plus, motion off | 7% | 2 | 2 | 26 ms |
+  | 412, free, motion on | 23% | 8 | 8 | 172 ms |
+  | 412, free, motion off | 3% | 2 | 1 | 33 ms |
+  | 412, Plus, motion on | 34% | 76 | 44 | 1,056 ms |
+  | 412, Plus, motion off | 8% | 4 | 4 | 57 ms |
+
+  With the motion off the frames kept time; with it on they did not, free and Plus. The cause, by the long frames' own scripts: each frame of the board's travel to a step set a place's name, then read the next name's size, so the browser laid the page out again once a name in every frame; the air of the Plus look read the board's title the same way; and each step picture's scene stalled 50 to 95 ms as it started, a third of it decoding its depth map in that frame. Stills of the eleven steps at 390 px showed nothing out of place (no name off the board or under the card, no picture over the card, no shift of the page), so the fault a reader feels is the stutter.
+- **What changed** (`components/history/EventJourney.tsx`, nothing that is seen): a frame of the board only writes. The names' sizes and the title's box are read where the page is already laid out (the board's ResizeObserver, at the start and when one changes, so a name whose face comes late is placed again); where the reader is is read as the page scrolls, before the frame's work, and what it moves is set in the frame; a picture's depth map is decoded before its scene takes it. `lib/history/__tests__/journeyFrames.test.ts` holds each.
+- **After (the website's build with the mend, the same walk):**
+
+  | Setup | Frames late while scrolling | Over 50 ms | Long frames | Of which the page laid out again inside a script |
+  |---|---|---|---|---|
+  | 390, free, motion on | 22% | 5 | 5 | 70 ms |
+  | 390, free, motion off | 9% | 2 | 2 | 18 ms |
+  | 390, Plus, motion on | 30% | 31 | 6 | 6 ms |
+  | 390, Plus, motion off | 8% | 0 | 0 | 0 |
+  | 412, free, motion on | 20% | 6 | 3 | 33 ms |
+  | 412, free, motion off | 10% | 3 | 4 | 38 ms |
+  | 412, Plus, motion on | 34% | 41 | 9 | 36 ms |
+  | 412, Plus, motion off | 8% | 1 | 2 | 14 ms |
+
+  The main thread's own work in each frame, without its wait on the compositor, with the motion on (before, then after):
+
+  | Setup | 90th / 99th of frames | Scripts in the walk | Style and layout in the walk |
+  |---|---|---|---|
+  | 390, free | 16.2 / 38.3 ms, then 14.0 / 26.4 | 4,641 ms, then 2,890 | 3,657 ms, then 2,689 |
+  | 390, Plus | 14.8 / 44.2 ms, then 13.5 / 30.3 | 5,561 ms, then 3,402 | 3,711 ms, then 2,507 |
+  | 412, free | 16.2 / 34.3 ms, then 12.9 / 27.9 | 5,066 ms, then 3,236 | 3,701 ms, then 2,790 |
+  | 412, Plus | 17.0 / 49.1 ms, then 14.8 / 30.2 | 6,651 ms, then 4,112 | 4,205 ms, then 2,813 |
+
+  The stalls are gone: long frames down by 62 to 81% with the motion on, the layouts inside scripts by 78 to 99%, no picture's scene among the long frames, and the slowest frames of the main thread's own work from 34 to 49 ms to 26 to 30. Nothing else moved: no script error, no shift of the page, the same step under the finger at every swipe, the card at every step.
+- **What is left.** With the motion on, the share of late frames while scrolling stays at 20 to 34% on this machine. The rest is the drawing itself: the ground (the shore, and with Plus the relief cut to the shore) is painted again in every frame of a step's travel (3.1 to 4.3 s a walk, unchanged), and with Plus the leaning ground, the air and the picture's scene are put together by the compositor, which here, with no GPU, draws in software (the main thread waited 8 to 12 s a walk on it, against 1 to 1.4 s for free). A phone does that on its GPU, so this machine cannot say how much of it a phone feels: his walk on his phone says, and a phone's own browser bar (which hides as the page scrolls) cannot be tried here either. If the travel is still felt on a phone, the next mend is to move the ground as one picture while it travels (its own layer, moved by the compositor) and draw it sharp again when it lands, so no frame of the travel paints it. It would show as a slight softness of the ground while it moves, so it is a design for his yes. *Size: medium. Difficulty: medium. Risk: some (the leaning ground and the marks standing on it must stay together).*
+- **Left as it is:** the parts row's check under the map (`components/history/EventPartsNav.tsx`, shared with the apps' Thread) still reads two boxes in a frame after the board has moved; that brings the frame's layout forward rather than doing it twice (about 1 ms a frame at the phone's pace), so it was not worth a change to a part the apps share.
+
+### Checks, 2026-12-07
+- `lib/history/__tests__/journeyDesk.test.ts` (the board in the middle from 1,024 to 2,560 px, the width it had, the back-to-top button clear) and `lib/history/__tests__/journeyFrames.test.ts` (a frame of the board only writes) fail on the old code, 22 of their 30 checks (the 8 that pass on both hold the width, which did not change), and pass on the new. `journeyPlus.test.ts`'s line for the air's words follows the title as last laid out.
+- The unit suite: 1,414 files and 17,030 tests passed (8 skipped). Lint clean on the changed files. The website's production build passed, its TypeScript step with it. The Android export (`node scripts/gate/export.mjs --platform android`) compiles and writes its 6,737 pages, then its size guard refuses it: 85.3 MB packed, over the 85.0 MB ceiling. The same export cut from the commit before this change (`15bc139f`) is 85.3 MB too, so the excess was the branch's before this change (whose board is the website's alone), and it is named to the arbiter.
+- checkMock with pixels on the board (`[data-journey-stage]`), on the website's build, at every step (its picture's part and the board after it), at 390, 800 and 1,032 px, on every palette and look (the five, the two earned by reading, the fourteen looks), each step held on the board while the checker scrolls: 66 of 66 pass in English. In Arabic, right to left, the same: 66 of 66 pass. In both, while a step's picture stands on the board, the place its words name lies under the picture's plate, so its name has no ground to read there (23 such in each language, the same ones): by eye it is under the picture, and it is measured, and passes, in the board's part after.
+- The control the change moved beside: the back-to-top button at 1,280 and 1,680 px stands clear of the board, is on top where it stands, and a click takes the page to its top.
+- Stills, at a screen's 2x: `history-journey/board-desk-1680-before.jpg` (the main web, as his picture), and `board-desk-1280-after.jpg`, `board-desk-1440-after.jpg`, `board-desk-1680-after.jpg` (the website's build with the mend). Nothing on a phone looks different, so no phone still: the record of the phone is the walk's numbers above.
