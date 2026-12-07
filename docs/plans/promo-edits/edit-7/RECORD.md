@@ -263,8 +263,79 @@ Measured on it:
 
 - The second cut is kept whole: its master, its two copies and its room's parts are in `.promo/edit-7/out/cut2/` (master sha256 `8bbefc124ba6bb0e...`).
 - The four stills are on the SSM board as assets, for the arbiter to look at, since stills with broadcasts in them do not go in this repository, which is public: `77bfb62934c9b626700ed00cda73b33d` (the first framing, light up), `2a4791e349a747685281a6d84e6258fb` (frame 100), `491992386fc9630cc87927039f202e6b` (frame 302) and `51bc83cb58435699000a61ea03300c02` (frame 603). Nothing on the board's page points at them.
-- Not done, by the arbiter's word: the final mix and the delivery. He sent the arbiter his own key sounds for the typing; the arbiter is getting them here, and the master is joined then.
+- ~~Not done, by the arbiter's word: the final mix and the delivery.~~ Done the same day: "The third cut's master, with his own key sounds", below.
 - Named to the arbiter: the first 3.3 s still fade in from black, as in the first two cuts, so the monitor is dim in the film's very first second though it fills the shot. Lifting that is a change of its own and was not asked.
+
+## The third cut's master, with his own key sounds (2026-12-07, about 16:25 to 17:05 UTC)
+
+His word to the arbiter on the typing: "better typing sound effect". He sent the arbiter his own key sounds, and on where the film goes he said "send here", the arbiter's chat. The arbiter's word to this chat: its two typing passages go in place of this chat's two key tracks and "nothing else in the mix changes"; the picture as rendered, no frame drawn again; one file, 1920x1080 at 30, H.264 "at a delivery size that keeps the grain (CRF about 18)", AAC 256 kbps, faststart; delivered through the SSM board's file storage in parts, and "Do not send it in yours".
+
+### His keys
+
+- The arbiter's file is one asset on the board, `07448ea8fdcf01f44872ad21977d6c54` (1,367,526 bytes, sha256 `19b81029f99400d536c64baa32bb1ff61d0ad86e4703fee2298d6c91436b1bb6`): the two passages as FLAC (48 kHz, 24 bits, two channels), his eight key sounds and his backspace as he sent them, and how the passages were made. One of his keys on every letter at the stand-ins' own times; the keys in a random order, never the same twice running; the question's four spaces his deepest key; each key varied by 1.5 dB either way; each passage set to the stand-ins' loudness by ITU-R BS.1770. His backspace and his 25 s take of typing are not used.
+- Read here as data. Both passages match their checksums: 146,728 samples from 0.500 s (the monitor's 12 letters) and 159,373 from 20.467 s (the question's 32 characters).
+- Loudness measured here with ffmpeg's BS.1770 meter, his against the stand-ins: on the monitor -32.5 against -32.6 LUFS, in the search field -26.3 against -26.3. His are real keys, so their peaks stand higher at the same loudness: a true peak of -5.7 and -3.5 dBFS in the two passages, where the stand-ins' were -14.3 and -11.8.
+- **What his sounds are.** Measured on his files as the arbiter cut them (from 1.5 ms before the press), they are 0.13 to 0.26 s long, and seven of the eight hold two strokes 0.1 to 0.17 s apart: a key going down and, by its shape, coming up again (his fifth holds three strokes, his sixth one). On the monitor the letters are 0.23 s apart or more, so each key is heard whole. In the search field a letter comes every 0.1 s, so a key's second stroke falls among the next letters, as it does when someone types fast: about two strokes are heard for each letter. Every press is on its letter.
+- **Named to the arbiter, and not changed here.** In his first and second files the second stroke is the loud one: it comes 0.13 s and 0.10 s after the press (three to four frames), and the press itself is about half as loud. Ten of the 44 letters have one of those two keys (four of the monitor's twelve, six of the question's 32), so on those the loudest click comes a moment after the letter. If he hears the typing as late there, the cure is to cut those two sounds to their first stroke, or to leave those two keys out; that is the arbiter's track to change, and one more join.
+
+### The mix
+
+`final.py --mix`. The voices, the music and the five other effects are the second cut's own files, untouched (the third cut moved no sound). His two passages are laid at their starts, and all of it is added as whole numbers in 24 bits, so nothing is rounded twice. Written to `.promo/edit-7/out/cut3/sound/`: `mix.wav` and his two passages at the film's whole length.
+
+- The mix's peak is 0.8900 at 40.862 s, as it was. In his two passages the mix reaches 0.518 (it was 0.359) and 0.772 (it was 0.471). No sample clips.
+- Outside his two passages the mix is the old parts' sum, sample for sample, but for one sample at the head of each: the stand-ins began one sample before his do.
+- His keys are in true stereo, so the mix is too in those two passages. Everywhere else both channels are the same, as before.
+- Loudness of the whole: -16.2 LUFS (it was -16.1).
+
+### The master (about 17:00 UTC)
+
+`.promo/edit-7/out/cut3/purify-2.0-trailer-intro.mp4`, outside git. 254,461,478 bytes (254.5 MB), sha256 `73de63d5d7114c6354d5304f31fab736003d34dfc45489f1e1983de31fd52d69`. 47.900 s, 1,437 frames, 1920x1080 at 30 a second. H.264 High, CRF 18 with x264's film tuning, 42.3 Mbit/s. AAC, 48 kHz, two channels, set to 256 kbit/s (it used 216 on average: the quiet stretches need less). The index is at the front, so it plays at once. Joined by `final.py --master` from the nine parts kept without loss; no frame was drawn again. About three and a half minutes on this container's processor; no paid tool.
+
+Two things in the join were this chat's own choices, and both are named to the arbiter:
+
+1. **The colour is written as BT.709, and the file says so.** The parts were made from the renderer's colours by the matrix a small picture takes (BT.601), and carried no word of it. A player takes a film of this size as BT.709, so the first two cuts' files and the board's two films show the one colour in the film, the highlight's blue, a little lighter than it was drawn: (27, 74, 186) where (32, 71, 181) was drawn. Every grey is the same either way, and the film is grey but for the pages from 27.3 to 40.7 s. The master takes the parts back to the renderer's colours and writes them out as BT.709 with its tags, so the blue is the blue that was drawn. `edit.py`'s own `--join` and `--picture` still write files with no word of their colour: before the next join they take `final.py`'s way.
+2. **The size.** The grain is most of the file. Tried on six two-second stretches before the whole was made: plain CRF 18 kept 73 to 95 in a hundred of the grain where it is strong, the film tuning a little more for about a twentieth more size, and the grain tuning the most at the CRF 15 master's size. A first whole join with the film tuning and x264's third way of sharing bits (more to dark, flat places) came to 288.9 MB, which is at the size some phone apps are reported to refuse (287.6 MB on an iPhone; third-party guides, not the app's own pages), so it was set aside in `.promo/edit-7/out/cut3/tried/` and the master is the film tuning alone. The cost of the choice: the title's faint grain on black keeps 60 to 65 in a hundred of its strength, where the first join kept about 80.
+
+### Measured on it (`final.py --check`)
+
+- **The sound against the mix.** Read back from the file as a player reads it, the sound fits the mix 0 samples apart. What the AAC coding changed is 32.9 dB under the mix. The peak read back is 0.882 at 40.862 s; no sample is at full scale. Both streams start at 0.
+- **The letters, found in the film's own frames.** On the monitor, where the words stand still and grow to the right, a letter comes on frames 15, 22, 29, 36, 44, 51, 65, 72, 80, 87, 94 and 101: the cue sheet's twelve. In the search field a letter comes on each third frame from 614 to 707, 28 of them: the cue sheet's, less the four spaces (620, 659, 677, 686), which show nothing new, as a space does.
+- **The 44 keys against their letters.** Each of his keys was looked for by its own sound, to the sample. In the mix, and again in the film's own sound less its other parts, every one of the 44 starts within one sample (a fiftieth of a millisecond) of the instant its letter's frame begins, and its press is 1.5 ms after that.
+- **The picture, every frame.** Each of the 1,437 frames against its own frame of the parts, in the renderer's colours: PSNR 39.4 dB on the mean and 34.9 dB at the least (frame 1148, a page of fine print). By part, the least is 39.5 in the typing, 37.1 in the broadcasts, 38.5 in the search field, 39.0 on Google's page, 36.6 and 35.7 in the pages, 34.9 at the turn and 39.3 in the title. No frame is dropped, doubled or moved: a frame paired with its neighbour measures about 33.5 dB in the room, and none does.
+- **The grain.** On flat places of twelve frames, 69 to 99 in a hundred of the parts' grain is kept, at 96 to 101 in a hundred of its strength. The title's faint grain (1.7 levels on black) is the exception named above. Five dark places were looked at with the parts beside the master, brightened two to eight times (the first letter at frame 20, frames 45 and 90, the title, the cross): no blocks and no bands.
+- **The colour.** The highlight's blue at frame 1000: drawn (32, 71, 181), in the master (32, 71, 181).
+- A fault in the measuring, found and put right: the parts keep time in whole milliseconds, a third of one off on two frames of three, and paired by the clock every third frame was measured against the frame before it (33.5 dB where its neighbours gave 41). Frames are now paired by their number.
+
+### Delivered to the arbiter (about 17:04 UTC)
+
+The master is on the SSM board's file storage in 22 parts, each a JSON file `{"data": base64}` of 12,000,000 bytes of the film (16,000,011 bytes as a file; the last holds 2,461,478). To make the film again: take each part's `data` out of base64, in order, and join them: 254,461,478 bytes, sha256 as above. Each part's checksum as the board stored it is the local file's, and the last part was read back from the board and is the same. Nothing on the board's page points at them, and the page was not published again. Not sent in this chat, by the arbiter's word.
+
+The parts' ids, in order:
+
+1. `6c91c6e132099b4223581e1c2560f083`
+2. `bb0d62abb9155cfda96b5ba35b123cd5`
+3. `8660501ac3c1233f14309021a1b27b05`
+4. `7ad442e9e8b2c35838d2d2abcc013cdb`
+5. `644cf3dd7fe4e491b2e51d336b23cb95`
+6. `18b2de16fda340f3f4327902163d7573`
+7. `6c901c8b8f5af14b539e68afd183cc43`
+8. `8f98cfbf5c93b739741513d5b0c6b8dd`
+9. `6648fe89ea90780d4d32229e710d1c93`
+10. `b04ea94944b6e592f07f2db593b1f91a`
+11. `9a495c8b9867bba2fc652d0c3aef7644`
+12. `bfff682430b8b9c03832178f59d1f5f3`
+13. `85e0a569fc27cdcad703d21e5d6c9727`
+14. `457aa365b3b9f7df57ab61b57d8e0978`
+15. `b523c7ece1472420b898ecbaa5ae1d8e`
+16. `83fef428f4a3c099cc926b2b9dd33e19`
+17. `01f5d47a64213d94a2009ee51821bc36`
+18. `fc995de6bf8a0e33f877d36057d1e32c`
+19. `d3335425aae5afeb58d46e4c04087f9b`
+20. `7e475bb055b42ab2fcd4090ce8fc48e9`
+21. `0bdd52c8508c1d6918d7a8fac6c44301`
+22. `1826b10e56537f47458348f4f2aa0838`
+
+Kept, all of it: the second cut (`cut2/`), the third cut's picture file, the first join (`cut3/tried/`), his files as the arbiter sent them (`.promo/edit-7/his/`), and every asset on the board, the four stills among them. `.promo/edit-7/out/edit-7-intro.mp4` is still the second cut's master; the third cut's is the file named above.
 
 ## What is on screen, and where it is from
 
@@ -297,6 +368,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 ## How it is made
 
 - `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. From the third cut the room is drawn at three finenesses and the camera starts inside the monitor's frame ("The third cut", above). The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
+- `final.py`: the third cut's master. It lays his own key sounds into the mix (`--mix`), joins the picture's parts with it in BT.709 (`--master`), measures the file (`--check`: the sound against the mix, each key against the frame its letter comes on, every frame against its part, the grain, the colour) and cuts it into parts for the board (`--split`).
 - `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
 - `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
 - Type: DM Sans throughout, from Google Fonts.
@@ -319,11 +391,11 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing.
 
 ## What waits on him
 
-0. The third cut's sound: his own key sounds for the typing, which the arbiter is getting here; then the master is joined and sent, at the arbiter's word.
+0. ~~The third cut's sound.~~ Done 2026-12-07: the master with his own key sounds went to the arbiter through the board, and the arbiter gives it to him. His eye and ear on it.
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
