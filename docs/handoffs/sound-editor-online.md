@@ -47,6 +47,19 @@ Checked in the real viewer at phone size (the frame given a phone's identity) an
 
 Left for you: carry both files into purify-ads with the rest of the online editor; the online trailer edit's seeded effects still use the stand-in key sounds (`SEED_ROWS`), while the pack also holds "His key 1" to "His key 7"; on the PC, the trailer opens in the editor only once its piece has a Purify prefix.
 
+## Planned 2026-12-07: groups, every layer, a mute on each channel (waits for his yes)
+
+His word: "make it really easy for me to switch out certain audios and plug and play ... the times where it clicks individually in the intro ... easy to replace in like 2 buttons ... they're all assigned together, and I choose the sound I want, and it automatically switches it out in the whole pack ... incorporate a grouping system", "also include the original audio ... add the vocals ... I want every audio layered", and "Make sure there's a mute button on each channel."
+
+What is there today: the film plays muted and the Voice row holds silence, so the news voices are not heard; the music is the trailer's own stand-in; the effects are single clips at the trailer's own times, the typing still on the stand-in key. Swap changes one clip. Mix has one mute and one volume for each of four rows (Voice, Instrumental, Effects, Gameplay sound). The editor has no grouping of clips (its "groups" are sound packs).
+
+1. **Every layer in.** The news voices, taken from the film's own sound (it holds the voices alone: speech from about 0:03 to 0:18 and 0:25 to 0:33, silence elsewhere), become the Voice row. The music stays the trailer's own. The typing goes onto his keys, each click the key the approved cut has there (the kit, board asset `07448ea8...`).
+2. **Groups.** The trailer's seven sets of effects are each a group: typing on the monitor (12), the monitor changing story (4), typing in the search bar (32), the pointer on the highlights (6), the build under the fast pages, the title's interference, the flash before the credit. Tap any clip of a group, Swap, then a sound: every clip of the group takes it, each at its own time, its level matched to the sound it replaces. "Just this one" stays. For typing, "His keys, in turn" lays his eight keys across the clicks.
+3. **A mute on each channel.** Mix lists the Voice, the music and each group on its own line, each with a mute and a volume.
+4. **Nothing lost.** An edit already saved keeps everything; the groups are added to it.
+
+Size: major (both views of his editor, the adapter, one new sound file). Difficulty: medium. Risk: some, because his October editor's code changes here, so the PC's copy differs until RC carries it over, and the PC's export must leave out a muted group (RC's part). It needs no render.
+
 ## His rules that bind it
 
 Plain words; no em dashes; phone first; no side stripes, sparkle stars or light rays in anything drawn; nothing made is deleted (the Vault); no video render without asking the arbiter first; one version. Stop and report if you pass 250,000 tokens.
