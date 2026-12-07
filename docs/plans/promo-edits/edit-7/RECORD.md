@@ -294,7 +294,7 @@ His word to the arbiter on the typing: "better typing sound effect". He sent the
 Two things in the join were this chat's own choices, and both are named to the arbiter:
 
 1. **The colour is written as BT.709, and the file says so.** The parts were made from the renderer's colours by the matrix a small picture takes (BT.601), and carried no word of it. A player takes a film of this size as BT.709, so the first two cuts' files and the board's two films show the one colour in the film, the highlight's blue, a little lighter than it was drawn: (27, 74, 186) where (32, 71, 181) was drawn. Every grey is the same either way, and the film is grey but for the pages from 27.3 to 40.7 s. The master takes the parts back to the renderer's colours and writes them out as BT.709 with its tags, so the blue is the blue that was drawn. `edit.py`'s own `--join` and `--picture` still write files with no word of their colour: before the next join they take `final.py`'s way.
-2. **The size.** The grain is most of the file. Tried on six two-second stretches before the whole was made: plain CRF 18 kept 73 to 95 in a hundred of the grain where it is strong, the film tuning a little more for about a twentieth more size, and the grain tuning the most at the CRF 15 master's size. A first whole join with the film tuning and x264's third way of sharing bits (more to dark, flat places) came to 288.9 MB, which is at the size some phone apps are reported to refuse (287.6 MB on an iPhone; third-party guides, not the app's own pages), so it was set aside in `.promo/edit-7/out/cut3/tried/` and the master is the film tuning alone. The cost of the choice: the title's faint grain on black keeps 60 to 65 in a hundred of its strength, where the first join kept about 80.
+2. **The size.** The grain is most of the file. Tried on six two-second stretches before the whole was made: plain CRF 18 kept 73 to 95 in a hundred of the grain where it is strong, the film tuning a little more for about a twentieth more size, and the grain tuning the most at the CRF 15 master's size. A first whole join with the film tuning and x264's third way of sharing bits (more to dark, flat places) came to 288.9 MB, which is at the size some phone apps are reported to refuse (287.6 MB on an iPhone; third-party guides, not the app's own pages), so it was set aside in `.promo/edit-7/out/cut3/tried/` and the master is the film tuning alone. The arbiter's word then settled the size from the other side: 254 MB is too big to send and to watch on a phone, so he is given a copy at about 10 Mbit/s and this one is kept as the high-quality copy ("The copy to send", below). The cost of the choice: the title's faint grain on black keeps 60 to 65 in a hundred of its strength, where the first join kept about 80.
 
 ### Measured on it (`final.py --check`)
 
@@ -308,7 +308,7 @@ Two things in the join were this chat's own choices, and both are named to the a
 
 ### Delivered to the arbiter (about 17:04 UTC)
 
-The master is on the SSM board's file storage in 22 parts, each a JSON file `{"data": base64}` of 12,000,000 bytes of the film (16,000,011 bytes as a file; the last holds 2,461,478). To make the film again: take each part's `data` out of base64, in order, and join them: 254,461,478 bytes, sha256 as above. Each part's checksum as the board stored it is the local file's, and the last part was read back from the board and is the same. Nothing on the board's page points at them, and the page was not published again. Not sent in this chat, by the arbiter's word.
+The master, the high-quality copy, is on the SSM board's file storage in 22 parts (the file he is given is the lighter one, "The copy to send", below), each a JSON file `{"data": base64}` of 12,000,000 bytes of the film (16,000,011 bytes as a file; the last holds 2,461,478). To make the film again: take each part's `data` out of base64, in order, and join them: 254,461,478 bytes, sha256 as above. Each part's checksum as the board stored it is the local file's, and the last part was read back from the board and is the same. Nothing on the board's page points at them, and the page was not published again. Not sent in this chat, by the arbiter's word.
 
 The parts' ids, in order:
 
@@ -334,6 +334,34 @@ The parts' ids, in order:
 20. `7e475bb055b42ab2fcd4090ce8fc48e9`
 21. `0bdd52c8508c1d6918d7a8fac6c44301`
 22. `1826b10e56537f47458348f4f2aa0838`
+
+### The copy to send (about 17:05 to 17:15 UTC)
+
+The arbiter's correction, sent two minutes before the 22 parts' report reached it, so the two crossed: "he is waiting for the film now, and 254 MB is too big to pass through the board and to watch on a phone (the 1080p he watched before was 43 MB, 7 Mbps). My "CRF about 18" was wrong for this much grain. Encode it once more from your master at about 10 Mbps for the picture (libx264, preset slow, CRF 18 capped with maxrate 10M and bufsize 20M, or two passes at 10M), AAC 256 kbps, faststart: about 60 MB. Keep the 254 MB file in your folder as the high-quality copy. Then upload the parts and message me as before."
+
+`final.py --send`: `.promo/edit-7/out/cut3/send/purify-2.0-trailer-intro.mp4`, outside git. 58,686,023 bytes (58.7 MB), sha256 `6ebf19ee5b5a092a0c88676f4aa2fc76e56b410e5c6c3c2a02488458cac948a6`. 47.900 s, 1,437 frames, 1920x1080 at 30. H.264 High, level 4.1, 9.58 Mbit/s for the picture: preset slow, CRF 18 capped with maxrate 10M and bufsize 20M. AAC as the master's. The index at the front. BT.709, tagged. About two minutes on this container's processor. This is the file the arbiter gives him.
+
+Two things done that the arbiter did not spell out, both named to it:
+
+- It is made from the parts kept without loss, as the master is, and not from the 254 MB file: one coding between the frames and the film, not two. The same picture and the same mix.
+- Four reference frames and level 4.1, which every phone and television plays. The 43 MB copy of the second cut that he watched says level 5.0.
+
+Measured on it, by the same check:
+
+- The sound fits the mix 0 samples apart; the peak read back is 0.882 at 40.862 s; no sample at full scale.
+- The letters come on the same frames in this file's own picture, and all 44 keys start within one sample of the instant their letter's frame begins.
+- Each of the 1,437 frames against its own frame of the parts: PSNR 36.8 dB on the mean, 31.4 dB at the least, so no frame is dropped, doubled or moved. Six frames and the five dark places were looked at: the right shots, sharp type, no bands. The highlight's blue reads (33, 71, 181).
+- What 10 Mbit/s costs: the grain is thinner and coarser. On flat places it has 43 to 65 in a hundred of its strength and is no longer the drawn grain, grain for grain (5 to 23 in a hundred kept, where the master keeps 69 to 99). At normal brightness it reads as the 43 MB copy he watched did.
+
+On the board, 5 parts, each a JSON file `{"data": base64}` of 12,000,000 bytes of the film (the last 10,686,023), each stored checksum the local file's, nothing on the page pointing at them:
+
+1. `c9caff300aef497ce482fdad9abb5eb4`
+2. `ff782dd7f04302787bc26ce3c5c9380c`
+3. `cccedfe47597b4be42ddb2af648f0160`
+4. `1442bf2ac8d73a036c3ff87cc6f02f6f`
+5. `f32ba8a4026bbea4ae72dd7eac6c62d9`
+
+The 22 parts of the 254 MB master had gone up before the correction arrived, and stay on the board: this container does not last, so they are the only lasting copy of the high-quality file. They take 339 MB of the board's storage, which stands at about 568 MB of 1,024 MB. They are removed only at his word or the arbiter's.
 
 Kept, all of it: the second cut (`cut2/`), the third cut's picture file, the first join (`cut3/tried/`), his files as the arbiter sent them (`.promo/edit-7/his/`), and every asset on the board, the four stills among them. `.promo/edit-7/out/edit-7-intro.mp4` is still the second cut's master; the third cut's is the file named above.
 
@@ -368,7 +396,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 ## How it is made
 
 - `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. From the third cut the room is drawn at three finenesses and the camera starts inside the monitor's frame ("The third cut", above). The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
-- `final.py`: the third cut's master. It lays his own key sounds into the mix (`--mix`), joins the picture's parts with it in BT.709 (`--master`), measures the file (`--check`: the sound against the mix, each key against the frame its letter comes on, every frame against its part, the grain, the colour) and cuts it into parts for the board (`--split`).
+- `final.py`: the third cut's master. It lays his own key sounds into the mix (`--mix`), joins the picture's parts with it in BT.709 (`--master`, the high-quality copy; `--send`, the copy for a phone at about 10 Mbit/s), measures the file (`--check`: the sound against the mix, each key against the frame its letter comes on, every frame against its part, the grain, the colour) and cuts it into parts for the board (`--split`).
 - `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
 - `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
 - Type: DM Sans throughout, from Google Fonts.
@@ -395,7 +423,7 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 
 ## What waits on him
 
-0. ~~The third cut's sound.~~ Done 2026-12-07: the master with his own key sounds went to the arbiter through the board, and the arbiter gives it to him. His eye and ear on it.
+0. ~~The third cut's sound.~~ Done 2026-12-07: the film with his own key sounds went to the arbiter through the board (a 58.7 MB copy to watch, and the 254 MB master kept as the high-quality copy), and the arbiter gives it to him. His eye and ear on it.
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.

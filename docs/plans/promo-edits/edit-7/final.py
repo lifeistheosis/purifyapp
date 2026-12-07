@@ -13,12 +13,17 @@ each at its start in place of your keys-monitor and keys-search tracks; nothing 
       joins the third cut's picture (the parts without loss in .promo/edit-7/out/parts, no frame drawn again) with
       that mix into .promo/edit-7/out/cut3/purify-2.0-trailer-intro.mp4.
 
-  python3 docs/plans/promo-edits/edit-7/final.py --check
-      reads the master back as a player does and measures it: its facts, the sound against the mix sample by sample,
-      each of the 44 keys against the frame its letter comes on, the peak, the grain, the colour.
+  python3 docs/plans/promo-edits/edit-7/final.py --send
+      the same film for a phone, at about 10 Mbit/s: .promo/edit-7/out/cut3/send/purify-2.0-trailer-intro.mp4. The
+      master is kept as the high-quality copy.
 
-  python3 docs/plans/promo-edits/edit-7/final.py --split
-      cuts the master into parts for the board's file storage, each wrapped as JSON, and puts them together again.
+  python3 docs/plans/promo-edits/edit-7/final.py --check [send]
+      reads the master (or the copy to send) back as a player does and measures it: its facts, the sound against the
+      mix sample by sample, each of the 44 keys against the frame its letter comes on, the peak, the grain, the colour.
+
+  python3 docs/plans/promo-edits/edit-7/final.py --split [send]
+      cuts the master (or the copy to send) into parts for the board's file storage, each wrapped as JSON, and puts
+      them together again.
 
 The colour. The parts were made from the renderer's own colours by the matrix a small picture takes (BT.601), and
 carry no word of it; a player takes a film of this size as BT.709, and shows the highlight's blue lighter than it
@@ -42,6 +47,7 @@ SOUND = os.path.join(OUT, "sound")                 # the second cut's parts: the
 CUT3 = os.path.join(OUT, "cut3")
 MIX = os.path.join(CUT3, "sound", "mix.wav")
 MASTER = os.path.join(CUT3, "purify-2.0-trailer-intro.mp4")
+SEND = os.path.join(CUT3, "send", "purify-2.0-trailer-intro.mp4")
 BOARD_FILE = os.path.join(ROOT, ".promo", "edit-7", "his", "board", "07448ea8fdcf01f44872ad21977d6c54.json")
 SR, FPS, FRAMES = 48000, 30, 1437
 TOTAL = FRAMES * SR // FPS                          # 2,299,200 samples, 47.9 s
@@ -148,12 +154,13 @@ def mix(path):
     print("clipped samples:", int((np.abs(new) >= FULL - 1).sum()))
 
 
-def master():
+def join(out, rate):
+    """The picture's parts and the mix into one film. `rate` is how x264 is told to spend: the master's way or the send copy's."""
     listing = os.path.join(OUT, "parts", "list.txt")
     paths = [line.split("'")[1] for line in open(listing)]
     if len(paths) != 9 or not all(os.path.exists(p) for p in paths):
         raise SystemExit("the picture's parts are not all there")
-    os.makedirs(CUT3, exist_ok=True)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     # The parts hold the renderer's colours by the BT.601 matrix. Back to those colours at 16 bits, then out by BT.709,
     # which is what a player takes a 1080p film to be, and the file says so.
     # The grain: tried on six stretches of the film before the whole was made, then on the whole. Plain CRF 18 kept 73
@@ -165,10 +172,24 @@ def master():
     look = ("scale=in_color_matrix=bt601:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=gbrp16le,"
             "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp+lanczos,format=yuv420p")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", MIX, "-map", "0:v", "-map", "1:a",
-                    "-vf", look, "-c:v", "libx264", "-preset", "slow", "-crf", str(CRF), "-tune", "film", "-pix_fmt", "yuv420p", "-r", str(FPS),
+                    "-vf", look, "-c:v", "libx264", "-preset", "slow"] + rate + ["-pix_fmt", "yuv420p", "-r", str(FPS),
                     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-                    "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", MASTER], check=True)
-    print(MASTER, "%.1f MB" % (os.path.getsize(MASTER) / 1e6))
+                    "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", out], check=True)
+    print(out, "%.1f MB" % (os.path.getsize(out) / 1e6))
+
+
+def master():
+    """The high-quality copy: CRF 18 with the film tuning, as large as the grain makes it (254 MB)."""
+    join(MASTER, ["-crf", str(CRF), "-tune", "film"])
+
+
+def send():
+    """The copy to send and to watch on a phone. The arbiter's word, 2026-12-07: "254 MB is too big to pass through
+    the board and to watch on a phone ... about 10 Mbps for the picture (libx264, preset slow, CRF 18 capped with
+    maxrate 10M and bufsize 20M ...), AAC 256 kbps, faststart: about 60 MB." Made from the parts kept without loss,
+    as the master is, not from the master: one coding between the frames and the film, not two. Four reference
+    frames and level 4.1, which every phone and television plays (the copy he watched before said 5.0)."""
+    join(SEND, ["-crf", str(CRF), "-maxrate", "10M", "-bufsize", "20M", "-refs", "4", "-level:v", "4.1"])
 
 
 def his_key(n):
@@ -251,7 +272,7 @@ def atoms(path):
     return out
 
 
-def check():
+def check(MASTER=MASTER):
     import cv2
     work = os.path.join(CUT3, "check")
     os.makedirs(work, exist_ok=True)
@@ -368,16 +389,13 @@ def check():
     print("    " + " | ".join("%d: %.0f%%, %.0f%%, %.1f" % k for k in kept))
 
 
-def part_path(i, n):
-    return os.path.join(CUT3, "board", "final-part-%02d-of-%02d.json" % (i + 1, n))
-
-
-def split():
-    raw = open(MASTER, "rb").read()
+def split(film=MASTER, folder="board", name="final"):
+    part_path = lambda i, n: os.path.join(CUT3, folder, "%s-part-%02d-of-%02d.json" % (name, i + 1, n))
+    raw = open(film, "rb").read()
     n = (len(raw) + PART - 1) // PART
-    os.makedirs(os.path.join(CUT3, "board"), exist_ok=True)
-    for name in os.listdir(os.path.join(CUT3, "board")):
-        os.remove(os.path.join(CUT3, "board", name))
+    os.makedirs(os.path.join(CUT3, folder), exist_ok=True)
+    for old in os.listdir(os.path.join(CUT3, folder)):
+        os.remove(os.path.join(CUT3, folder, old))
     for i in range(n):
         piece = raw[i * PART:(i + 1) * PART]
         with open(part_path(i, n), "w", encoding="utf8") as f:
@@ -393,9 +411,11 @@ if __name__ == "__main__":
         mix(sys.argv[2] if len(sys.argv) > 2 else BOARD_FILE)
     elif sys.argv[1:2] == ["--master"]:
         master()
+    elif sys.argv[1:2] == ["--send"]:
+        send()
     elif sys.argv[1:2] == ["--check"]:
-        check()
+        check(SEND if sys.argv[2:3] == ["send"] else MASTER)
     elif sys.argv[1:2] == ["--split"]:
-        split()
+        split(SEND, "board-send", "send") if sys.argv[2:3] == ["send"] else split()
     else:
         raise SystemExit(__doc__)
