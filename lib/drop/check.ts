@@ -20,7 +20,7 @@ import type { Entry } from "@/lib/whatsNew/entries";
 import type { ReleaseEmail } from "@/lib/whatsNew/releaseEmail";
 
 import { isDay, longDay } from "./days";
-import { CHANNELS, MOMENTS, PHONE_NAME, PHONE_WALK, hasOwnWords, languagesOf, length, pasted, pieceState, releaseOf, storesOf, wentOut, type Drop, type Piece } from "./kit";
+import { CHANNELS, EVERY_LANGUAGE_FROM, MOMENTS, PHONE_NAME, PHONE_WALK, PLAY_LANGUAGES, hasOwnWords, languagesOf, length, pasted, pieceState, releaseOf, storesOf, wentOut, type Drop, type Piece } from "./kit";
 
 export type Finding = {
   level: "error" | "warn";
@@ -175,6 +175,14 @@ function checkPiece(drop: Drop, piece: Piece, add: (f: Finding) => void) {
         const which = part.tag ? `${part.tag} is ` : "";
         add({ level: "error", rule: "D2.1", where, says: `${which}${length(part.text)} characters, and ${channel.name} holds ${channel.limit}${part.tag ? " in each language" : ""}` });
       }
+    }
+  }
+  // D2.5: from 2.0, Google Play's notes speak every language Purify does, each in its own block.
+  if (piece.channel === "play" && text.trim() && Number(drop.release.split(".")[0]) >= EVERY_LANGUAGE_FROM) {
+    const have = new Set((languagesOf(text) ?? []).map((l) => l.tag));
+    const missing = Object.values(PLAY_LANGUAGES).filter((tag) => !have.has(tag));
+    if (missing.length) {
+      add({ level: "error", rule: "D2.5", where, says: `has no ${missing.join(", ")}: Google Play's notes carry every language Purify speaks, each between its own tags` });
     }
   }
   if (channel.subjectLimit && piece.subject && length(piece.subject) > channel.subjectLimit) {

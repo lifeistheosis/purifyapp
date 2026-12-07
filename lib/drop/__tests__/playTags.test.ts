@@ -3,10 +3,13 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { LOCALES } from "@/lib/i18n/locales";
+import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 
+import { checkDrop } from "../check";
 import { DROPS } from "../current";
-import { CHANNELS, PLAY_DEFAULT_LANGUAGE, inItsPlace, measured, pasted, type Piece } from "../kit";
+import { CHANNELS, PLAY_DEFAULT_LANGUAGE, PLAY_LANGUAGES, inItsPlace, languagesOf, measured, pasted, type Piece } from "../kit";
 import { pasteFiles, wordsOf } from "../page";
 
 /**
@@ -43,18 +46,43 @@ describe("Google Play's text, as it goes in its box", () => {
     expect(measured(play, inItsPlace(play, words))).toEqual({ count: 471, languages: 1 });
   });
 
-  it("shows, copies and writes out 2.0's Play text with its tags", () => {
+  it("shows, copies and writes out 2.0's Play text as it is pasted, every language in its tags", () => {
     const drop = DROPS["2.0"];
     expect(drop, "the 2.0 drop").toBeTruthy();
     const piece = drop!.pieces.find((p: Piece) => p.channel === "play");
     expect(piece?.text, "2.0's Play text").toBeTruthy();
-    const box = `<en-US>\n${piece!.text!.trim()}\n</en-US>`;
+    // Written in its tags already, so it goes in as it is written.
+    const box = piece!.text!;
+    expect(inItsPlace(play, box)).toBe(box);
     // Copy all and the drop's own check read pasted(); the kit and its text files read wordsOf().
     expect(pasted(piece!)).toBe(box);
     expect(wordsOf(drop!, piece!, ENTRIES)).toBe(box);
     const file = pasteFiles(drop!, ENTRIES).find((f) => f.file.endsWith(`--${piece!.id}.txt`));
     expect(file?.text).toBe(`${box}\n`);
     expect(measured(play, box).count).toBeLessThanOrEqual(play.limit!);
+  });
+
+  it("speaks every language Purify does (his word, 2026-12-07: \"it has to be in every available language not just english\")", () => {
+    // Each of the app's languages has Play's tag for it, and no tag is two languages'.
+    expect(Object.keys(PLAY_LANGUAGES).sort()).toEqual(LOCALES.map((l) => l.code).sort());
+    expect(new Set(Object.values(PLAY_LANGUAGES)).size).toBe(LOCALES.length);
+    const text = DROPS["2.0"]!.pieces.find((p: Piece) => p.channel === "play")!.text!;
+    const blocks = languagesOf(text) ?? [];
+    expect(blocks.map((b) => b.tag).sort()).toEqual(Object.values(PLAY_LANGUAGES).sort());
+    for (const b of blocks) {
+      expect([...b.text].length, b.tag).toBeLessThanOrEqual(500);
+      expect(b.text.startsWith("Purify 2.0"), b.tag).toBe(true);
+    }
+  });
+
+  it("refuses a drop from 2.0 on whose Play text leaves a language out (D2.5)", () => {
+    const drop = DROPS["2.0"]!;
+    const english = drop.pieces.map((p) => (p.channel === "play" ? { ...p, text: "Purify 2.0: one language only." } : p));
+    const found = checkDrop({ ...drop, pieces: english }, { entries: ENTRIES, email: RELEASE_EMAIL, today: "2026-12-07" });
+    const refusal = found.find((f) => f.rule === "D2.5");
+    expect(refusal?.level).toBe("error");
+    expect(refusal?.says).toContain("el-GR");
+    expect(checkDrop(drop, { entries: ENTRIES, email: RELEASE_EMAIL, today: "2026-12-07" }).filter((f) => f.rule === "D2.5")).toEqual([]);
   });
 
   it("is what the admin's Releases page shows, copies and measures", () => {

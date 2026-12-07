@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { checkDrop, tally, type DropContext } from "../check";
 import { fillDrafts, listOf, standardPieces, wholeNote } from "../compose";
-import { CHANNELS, MOMENTS, languagesOf, length, measured, pasted, pieceState, releaseOf, storesOf, type Drop, type PhoneWalk, type Piece } from "../kit";
+import { CHANNELS, MOMENTS, PLAY_LANGUAGES, languagesOf, length, measured, pasted, pieceState, releaseOf, storesOf, type Drop, type PhoneWalk, type Piece } from "../kit";
 import { pasteFiles, renderKit, renderMarkdown, renderStatus, writtenOn } from "../page";
 
 /**
@@ -61,7 +61,18 @@ function clean(): Drop {
     also: [{ text: "The door opens.", from: { version: "9.1", has: "The door opens." } }],
     pieces: [],
   };
-  return fillDrafts(drop).drop;
+  const drafted = fillDrafts(drop).drop;
+  // From 2.0 Google Play's notes carry every language Purify speaks (D2.5): the draft's words in each tag.
+  const play = drafted.pieces.find((p) => p.id === "play-whats-new");
+  if (play?.text) play.text = everyLanguage(play.text);
+  return drafted;
+}
+
+/** A Play text in every language Purify speaks, each between its own tags, as D2.5 asks from 2.0 on. */
+function everyLanguage(words: string): string {
+  return Object.values(PLAY_LANGUAGES)
+    .map((tag) => `<${tag}>\n${words}\n</${tag}>`)
+    .join("\n");
 }
 
 const EMAIL: NonNullable<DropContext["email"]> = {
@@ -105,7 +116,7 @@ describe("a clean drop", () => {
     for (const id of ["play-whats-new", "appstore-whats-new", "appstore-promo", "discord-announcement", "discord-stores", "community-post", "instagram-caption", "tiktok-caption", "push", "letter", "board"]) {
       expect(piece(drop, id).text, id).toBeTruthy();
     }
-    expect(length(piece(drop, "play-whats-new").text ?? "")).toBeLessThanOrEqual(500);
+    expect(measured(CHANNELS.play, piece(drop, "play-whats-new").text ?? "").count).toBeLessThanOrEqual(500);
     // What only a store build has is said as the apps', after the line about the stores.
     const announcement = piece(drop, "discord-announcement").text ?? "";
     expect(announcement.indexOf("Lighter")).toBeGreaterThan(announcement.indexOf("once the stores approve"));
@@ -213,18 +224,20 @@ describe("the numbers, a week later", () => {
 });
 
 describe("Google Play's notes, every language at once", () => {
-  // Each language between its own tags, as Play Console takes a paste: five
-  // of 402 characters each, 2,000 and more in all.
-  const PLAY = ["en-US", "el-GR", "ro", "fil", "ru-RU"].map((tag) => `<${tag}>\n🕯️ ${"word ".repeat(80).trim()}\n</${tag}>`).join("\n");
+  // Each language between its own tags, as Play Console takes a paste: every
+  // one Purify speaks (D2.5), of 402 characters each, 8,000 and more in all.
+  const PLAY = Object.values(PLAY_LANGUAGES)
+    .map((tag) => `<${tag}>\n🕯️ ${"word ".repeat(80).trim()}\n</${tag}>`)
+    .join("\n");
 
   it("holds each language to the limit, not the whole paste, and may lead a line with an emoji", () => {
     const drop = clean();
     piece(drop, "play-whats-new").text = PLAY;
     expect(run(drop).filter((f) => f.where === "play-whats-new")).toEqual([]);
-    expect(languagesOf(PLAY)?.map((l) => l.tag)).toEqual(["en-US", "el-GR", "ro", "fil", "ru-RU"]);
-    expect(measured(CHANNELS.play, PLAY)).toEqual({ count: 402, languages: 5 });
-    expect(renderMarkdown(drop)).toContain("5 languages, the longest 402 of 500 characters");
-    expect(renderKit({ drop, findings: [], entries: NOTES, made: TODAY })).toContain("5 languages, longest 402 / 500");
+    expect(languagesOf(PLAY)?.map((l) => l.tag)).toEqual(Object.values(PLAY_LANGUAGES));
+    expect(measured(CHANNELS.play, PLAY)).toEqual({ count: 402, languages: 21 });
+    expect(renderMarkdown(drop)).toContain("21 languages, the longest 402 of 500 characters");
+    expect(renderKit({ drop, findings: [], entries: NOTES, made: TODAY })).toContain("21 languages, longest 402 / 500");
   });
 
   it("counts a text with no tags as one language, as before", () => {

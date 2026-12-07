@@ -203,6 +203,13 @@ An error refuses the drop. A warning is for a person to read.
   `lib/whatsNew/releaseEmail.ts`, where the send route reads them. The drop
   does not copy them: it holds every point marked `email` to that file, word
   for word and in order.
+- **D2.5 Every language on Google Play.** From 2.0 the notes on Google Play
+  carry a block for every language Purify speaks, each between Play Console's
+  own tag for it (`lib/drop/kit.ts` `PLAY_LANGUAGES`, the 21 tags Play took
+  for 1.7), held to 500 characters each by D2.1. His word, 2026-12-07: "it
+  has to be in every available language not just english". The words a
+  block shares with the app (the release's headline, the tour's names) are
+  the app's own translations.
 
 **The order**
 

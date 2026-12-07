@@ -94,9 +94,10 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### What's new, for Google Play
 
-`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 471 of 500 characters
+`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 21 languages, the longest 497 of 500 characters
 
 ~~~text
+<en-US>
 Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
 
 • Your first weeks, a day at a time
@@ -111,6 +112,327 @@ Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
 • A welcome back, and a walk to what is new
 
 The Scriptures, the saints, the prayers and the calendar stay free.
+</en-US>
+<el-GR>
+Purify 2.0: Οι πρώτες σας εβδομάδες, φυλαγμένες μέρα με τη μέρα, και πολλοί ακόμη Πατέρες.
+
+• Οι πρώτες σας εβδομάδες, μία μέρα τη φορά
+• Οι Πατέρες με λίγα λόγια
+• Ένα καμπανάκι για όλα
+• Τα βιβλία σας, εκεί που τα αφήσατε
+• Η ηχογραφημένη ανάγνωση του Purify
+• Η Διδαχή, και μια Διάλεξη
+• Δύο νέες ψαλμωδίες, λέξη προς λέξη
+• Αποστήθιση, στο Purify Plus
+• Ένα i σε κάθε ενότητα
+• Ένα καλωσόρισμα, και μια περιήγηση στα νέα
+
+Οι Γραφές, οι άγιοι, οι προσευχές και το ημερολόγιο μένουν δωρεάν.
+</el-GR>
+<ro>
+Purify 2.0: Primele tale săptămâni, păstrate zi de zi, și mulți alți Părinți.
+
+• Primele tale săptămâni, câte o zi
+• Sfinții Părinți, pe scurt
+• Un clopoțel pentru toate
+• Cărțile tale, unde le-ai lăsat
+• Lectura înregistrată chiar de Purify
+• Didahia și o Dispută
+• Două cântări noi, fiecare cuvânt sincronizat
+• Învățare pe de rost, în Purify Plus
+• Un i pe fiecare secțiune
+• Un bun venit înapoi și un tur al noutăților
+
+Scripturile, sfinții, rugăciunile și calendarul rămân gratuite.
+</ro>
+<fil>
+Purify 2.0: Mga unang linggo, araw-araw, at marami pang mga Ama.
+
+• Mga unang linggo, isa-isang araw
+• Ang mga Ama, sa madaling salita
+• Iisang kampana para sa lahat
+• Iyong mga aklat, kung saan ka tumigil
+• Pagbasang ni-record ng Purify
+• Ang Didache at isang Pagtatalo
+• Dalawang bagong awit, sabay ang bawat salita
+• Pagsasaulo, sa Purify Plus
+• Isang i sa bawat seksiyon
+• Maligayang pagbabalik, at gabay sa bago
+
+Libre pa rin ang Kasulatan, mga banal, panalangin at kalendaryo.
+</fil>
+<ru-RU>
+Purify 2.0: Ваши первые недели, день за днём, и ещё больше Отцов Церкви.
+
+• Ваши первые недели, по одному дню
+• Святые отцы вкратце
+• Один колокольчик для всего
+• Ваши книги, там, где вы остановились
+• Собственная запись чтения от Purify
+• Дидахе и «Спор» святого Иоанна Дамаскина
+• Два новых песнопения, каждое слово в такт
+• Учить наизусть, в Purify Plus
+• Кнопка i в каждом разделе
+• С возвращением, и обзор нового
+
+Писание, святые, молитвы и календарь остаются бесплатными.
+</ru-RU>
+<es-ES>
+Purify 2.0: Tus primeras semanas, día a día, y muchos más Padres.
+
+• Tus primeras semanas, un día a la vez
+• Los Padres, en breve
+• Una campana para todo
+• Tus libros, donde los dejaste
+• La lectura grabada por el propio Purify
+• La Didaché y una Disputa
+• Dos cantos nuevos, cada palabra sincronizada
+• Aprender de memoria, en Purify Plus
+• Una i en cada sección
+• Una bienvenida y un recorrido por lo nuevo
+
+Las Escrituras, los santos, las oraciones y el calendario siguen siendo gratis.
+</es-ES>
+<fr-FR>
+Purify 2.0 : Vos premières semaines, gardées jour après jour, et bien d'autres Pères.
+
+• Vos premières semaines, un jour à la fois
+• Les Pères, en bref
+• Une cloche pour tout
+• Vos livres, là où vous en étiez
+• La lecture enregistrée par Purify
+• La Didachè et une Controverse
+• Deux nouveaux chants, mot à mot
+• Apprendre par cœur, dans Purify Plus
+• Un i sur chaque section
+• Un bon retour, et un tour des nouveautés
+
+Les Écritures, les saints, les prières et le calendrier restent gratuits.
+</fr-FR>
+<de-DE>
+Purify 2.0: Deine ersten Wochen, Tag für Tag bewahrt, und viele weitere Väter.
+
+• Deine ersten Wochen, Tag um Tag
+• Die Väter, kurz gefasst
+• Eine Glocke für alles
+• Deine Bücher, wo du aufgehört hast
+• Lesungen, von Purify aufgenommen
+• Die Didache und eine Disputation
+• Zwei neue Gesänge, jedes Wort im Takt
+• Auswendig lernen, in Purify Plus
+• Ein i in jedem Bereich
+• Willkommen zurück, mit einer Tour durchs Neue
+
+Schrift, Heilige, Gebete und Kalender bleiben kostenlos.
+</de-DE>
+<sr>
+Purify 2.0: Ваше прве недеље, дан по дан, и још много светих Отаца.
+
+• Ваше прве недеље, један по један дан
+• Свети оци укратко
+• Једно звонце за све
+• Ваше књиге, тамо где сте стали
+• Читање које је снимио сам Purify
+• Дидахи и једна Расправа
+• Два нова појања, свака реч усклађена
+• Учење напамет, у Purify Plus
+• Дугме i у сваком одељку
+• Добродошлица поново, и обилазак новог
+
+Свето писмо, свети, молитве и календар остају бесплатни.
+</sr>
+<uk>
+Purify 2.0: Ваші перші тижні, день за днем, і ще більше Отців Церкви.
+
+• Ваші перші тижні, по одному дню
+• Святі отці коротко
+• Один дзвіночок для всього
+• Ваші книги, там, де ви зупинилися
+• Власний запис читання від Purify
+• Дідахе й «Суперечка» святого Іоанна Дамаскина
+• Два нові співи, кожне слово в такт
+• Вивчити напам'ять, у Purify Plus
+• Кнопка i в кожному розділі
+• З поверненням, і огляд нового
+
+Писання, святі, молитви й календар залишаються безкоштовними.
+</uk>
+<it-IT>
+Purify 2.0: Le tue prime settimane, custodite giorno per giorno, e molti altri Padri.
+
+• Le tue prime settimane, un giorno alla volta
+• I Padri, in breve
+• Una campanella per tutto
+• I tuoi libri, dove li hai lasciati
+• La lettura registrata da Purify
+• La Didaché e una Disputa
+• Due nuovi canti, ogni parola sincronizzata
+• Imparare a memoria, in Purify Plus
+• Una i in ogni sezione
+• Un bentornato, e una visita alle novità
+
+Le Scritture, i santi, le preghiere e il calendario restano gratuiti.
+</it-IT>
+<pt-BR>
+Purify 2.0: Suas primeiras semanas, guardadas dia a dia, e muitos outros Padres.
+
+• Suas primeiras semanas, um dia de cada vez
+• Os Padres, em resumo
+• Um sino para tudo
+• Seus livros, onde você parou
+• A leitura gravada pelo próprio Purify
+• A Didaquê e uma Disputa
+• Dois novos cânticos, cada palavra sincronizada
+• Decorar, no Purify Plus
+• Um i em cada seção
+• Boas-vindas de volta, e um passeio pelas novidades
+
+As Escrituras, os santos, as orações e o calendário continuam gratuitos.
+</pt-BR>
+<bg>
+Purify 2.0: Първите ви седмици, опазени ден след ден, и още много от Отците.
+
+• Първите ви седмици, ден по ден
+• Светите отци накратко
+• Едно звънче за всичко
+• Вашите книги, там, където сте спрели
+• Четене, записано от самия Purify
+• Дидахе и един Диспут
+• Две нови песнопения, всяка дума в такт
+• Научете наизуст, в Purify Plus
+• Бутон i във всеки раздел
+• Добре дошли отново, и обиколка на новото
+
+Писанието, светиите, молитвите и календарът остават безплатни.
+</bg>
+<ar>
+Purify 2.0: أسابيعك الأولى، محفوظة يومًا بيوم، وكثير من الآباء.
+
+• أسابيعك الأولى، يومًا بعد يوم
+• الآباء باختصار
+• جرس واحد لكل شيء
+• كتبك، حيث توقفت
+• قراءة سجّلها Purify بنفسه
+• الديداخي ومناظرة
+• ترتيلان جديدان، كل كلمة في وقتها
+• الحفظ عن ظهر قلب، في Purify Plus
+• زر i في كل قسم
+• ترحيب بعودتك، وجولة في الجديد
+
+الكتاب المقدس والقديسون والصلوات والتقويم تبقى مجانية.
+</ar>
+<tr-TR>
+Purify 2.0: İlk haftalarınız, gün gün korunur, ve çok daha fazla Kilise Babası.
+
+• İlk haftalarınız, her gün bir adım
+• Kısaca Kilise Babaları
+• Her şey için tek zil
+• Kitaplarınız, kaldığınız yerde
+• Purify'ın kendi kaydettiği okuma
+• Didakhe ve bir Münazara
+• İki yeni ilahi, her kelime zamanında
+• Ezberleme, Purify Plus'ta
+• Her bölümde bir i düğmesi
+• Tekrar hoş geldiniz, ve yeniliklerde bir gezinti
+
+Kutsal Yazılar, azizler, dualar ve takvim ücretsiz kalıyor.
+</tr-TR>
+<ka-GE>
+Purify 2.0: თქვენი პირველი კვირები, დღითი დღე შენახული, და კიდევ ბევრი წმიდა მამა.
+
+• თქვენი პირველი კვირები, დღე დღეზე
+• წმინდა მამები მოკლედ
+• ერთი ზარი ყველაფრისთვის
+• თქვენი წიგნები, იქ, სადაც გაჩერდით
+• Purify-ის საკუთარი ჩანაწერი კითხვისა
+• დიდახე და ერთი პაექრობა
+• ორი ახალი გალობა, ყოველი სიტყვა თავის დროზე
+• ზეპირად სწავლა, Purify Plus-ში
+• i ღილაკი ყველა განყოფილებაში
+• კვლავ მოგესალმებით, და სიახლეების დათვალიერება
+
+წმინდა წერილი, წმინდანები, ლოცვები და კალენდარი უფასო რჩება.
+</ka-GE>
+<hu-HU>
+Purify 2.0: Az első heteid, napról napra megőrizve, és még sok egyházatya.
+
+• Az első heteid, napról napra
+• Az atyák röviden
+• Egy csengő mindenhez
+• Könyveid, ott, ahol abbahagytad
+• A Purify saját felvett felolvasása
+• A Didakhé és egy Vita
+• Két új ének, minden szó időzítve
+• Kívülről tanulás, a Purify Plusban
+• Egy i gomb minden részben
+• Üdv újra itt, és egy séta az újdonságok között
+
+A Szentírás, a szentek, az imák és a naptár ingyenes marad.
+</hu-HU>
+<id>
+Purify 2.0: Minggu-minggu pertama Anda, terjaga hari demi hari, dan lebih banyak lagi Bapa Gereja.
+
+• Minggu pertama Anda, hari demi hari
+• Para Bapa, secara singkat
+• Satu lonceng untuk semuanya
+• Buku Anda, di tempat Anda berhenti
+• Bacaan yang direkam Purify
+• Didakhe dan sebuah Perdebatan
+• Dua kidung baru, setiap kata tepat waktu
+• Menghafal, di Purify Plus
+• Tombol i di setiap bagian
+• Sambutan kembali, dan tur hal baru
+
+Kitab Suci, para kudus, doa, dan kalender tetap gratis.
+</id>
+<ne-NP>
+Purify 2.0: तपाईंका पहिला हप्ताहरू, दिनदिनै सुरक्षित, र अझ धेरै चर्चका पिताहरू।
+
+• तपाईंका पहिला हप्ताहरू, एक पटकमा एक दिन
+• पिताहरू, छोटकरीमा
+• सबैका लागि एउटै घण्टी
+• तपाईंका पुस्तकहरू, जहाँ छोड्नुभएको थियो
+• Purify को आफ्नै रेकर्ड गरिएको पाठ
+• डिडाके र एउटा विवाद
+• दुई नयाँ भजन, हरेक शब्द समयमै
+• कण्ठ गर्नुहोस्, Purify Plus मा
+• हरेक खण्डमा i बटन
+• पुनः स्वागत छ, र नयाँ कुराहरूको भ्रमण
+
+धर्मशास्त्र, सन्तहरू, प्रार्थनाहरू र पात्रो निःशुल्क नै रहन्छन्।
+</ne-NP>
+<pl-PL>
+Purify 2.0: Twoje pierwsze tygodnie, dzień po dniu, i wielu kolejnych Ojców.
+
+• Twoje pierwsze tygodnie, dzień za dniem
+• Ojcowie w skrócie
+• Jeden dzwonek na wszystko
+• Twoje książki, tam, gdzie je zostawiono
+• Czytanie nagrane przez samo Purify
+• Didache i Dysputa
+• Dwa nowe śpiewy, każde słowo zsynchronizowane
+• Nauka na pamięć, w Purify Plus
+• Przycisk i w każdej sekcji
+• Powitanie po powrocie, i przegląd nowości
+
+Pismo Święte, święci, modlitwy i kalendarz pozostają bezpłatne.
+</pl-PL>
+<ur>
+Purify 2.0: آپ کے پہلے ہفتے، دن بہ دن محفوظ، اور بہت سے مزید آبائے کلیسیا۔
+
+• آپ کے پہلے ہفتے، ایک وقت میں ایک دن
+• آبائے کلیسیا، مختصراً
+• ہر چیز کے لیے ایک گھنٹی
+• آپ کی کتابیں، جہاں آپ نے چھوڑی تھیں
+• Purify کی اپنی ریکارڈ شدہ قرأت
+• دیداخے اور ایک مناظرہ
+• دو نئی ترتیلیں، ہر لفظ اپنے وقت پر
+• زبانی یاد کرنا، Purify Plus میں
+• ہر حصے پر ایک i بٹن
+• دوبارہ خوش آمدید، اور نئی چیزوں کی سیر
+
+کلامِ مقدس، مقدسین، دعائیں اور کیلنڈر مفت رہیں گے۔
+</ur>
 ~~~
 
 ### What's New in This Version, for the App Store

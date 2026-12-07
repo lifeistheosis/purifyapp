@@ -481,6 +481,39 @@ export function measured(channel: Channel, text: string): { count: number; langu
 export const PLAY_DEFAULT_LANGUAGE = "en-US";
 
 /**
+ * Google Play's tag for each language Purify speaks (lib/i18n/locales.ts), as Play Console took them for
+ * 1.7's notes. From 2.0 a release's notes on Google Play carry every one of them (his word, 2026-12-07,
+ * with a picture of the English block alone: "it has to be in every available language not just
+ * english"): ./check.ts refuses a drop whose text leaves one out (D2.5).
+ */
+export const PLAY_LANGUAGES: Readonly<Record<string, string>> = {
+  en: "en-US",
+  el: "el-GR",
+  ro: "ro",
+  fil: "fil",
+  ru: "ru-RU",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  sr: "sr",
+  uk: "uk",
+  it: "it-IT",
+  pt: "pt-BR",
+  bg: "bg",
+  ar: "ar",
+  tr: "tr-TR",
+  ka: "ka-GE",
+  hu: "hu-HU",
+  id: "id",
+  ne: "ne-NP",
+  pl: "pl-PL",
+  ur: "ur",
+};
+
+/** The first release whose Google Play notes speak every language Purify does. */
+export const EVERY_LANGUAGE_FROM = 2;
+
+/**
  * A text as it goes in its place (his word, 2026-12-06, with Play Console's box: "the submit section should
  * also show what to put for this"). Google Play's release notes are written language by language, each
  * between its own tags, and its box opens on an empty <en-US> pair, saying "Release notes provided for 0
