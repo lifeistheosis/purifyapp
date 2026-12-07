@@ -49,6 +49,7 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 | Cloudflare and keeping members | session_01VuYTwbGuypFaiAN1DaWnZQ | Idle; done and on main |
 | Company guide | session_01VuYTwcFgb1g1Py4mRbRNrD | Archived; its role went to the LLC chat on 2026-12-04 |
 | LLC: books, receipts, taxes | session_01VuYTwcEEnLNpdfaaGUpN5p | Started 2026-12-04 at his word ("move this chat into a llc chat and lets continue working on purify"). No repository: his money stays out of this public repo. Waits on Temu's refunds; code it needs comes to this chat through him |
+| The 1453 journey board | (starting) | Started 2026-12-07 at his word ("a new a chat for this one while we work on other stuff"): the board centred and laid out for a computer, and a phone's faults and lag found and mended. Baton: `docs/handoffs/journey-board.md` |
 
 An idle chat costs nothing. Each is archived at his word.
 
