@@ -55,7 +55,7 @@ Also:
 
 ## The notes
 
-- 2.0: written
+- 2.0: accepted, 2026-12-06
 
 ## Before anything goes out
 
@@ -63,7 +63,7 @@ Also:
 
 ### The 2.0 note
 
-`note-2.0` · The note in the app · Admin, Patch notes · Yours · Not filed yet
+`note-2.0` · The note in the app · Admin, Patch notes · Yours · Accepted
 
 ~~~text
 Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send.
@@ -94,7 +94,9 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### What's new, for Google Play
 
-`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 21 languages, the longest 497 of 500 characters
+`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Sent 2026-12-07 · 21 languages, the longest 497 of 500 characters
+
+Sent 2026-12-07 by owner: "iphone is being waited on to be accepted (already submitted) and android is live (i just updated the 111 # on render)".
 
 ~~~text
 <en-US>
@@ -437,7 +439,9 @@ Purify 2.0: آپ کے پہلے ہفتے، دن بہ دن محفوظ، اور ب�
 
 ### What's New in This Version, for the App Store
 
-`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 3396 of 4000 characters
+`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Sent 2026-12-07 · 3396 of 4000 characters
+
+Sent 2026-12-07 by owner: "iphone is being waited on to be accepted (already submitted) and android is live (i just updated the 111 # on render)".
 
 ~~~text
 Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.
@@ -507,7 +511,9 @@ Purify 2.0 walks with you through your first weeks a day at a time, closes your 
 
 ### Submit both builds for review
 
-`step-submit` · A step · Yours · To do
+`step-submit` · A step · Yours · Done 2026-12-07
+
+Sent 2026-12-07 by owner: "iphone is being waited on to be accepted (already submitted) and android is live (i just updated the 111 # on render)".
 
 ~~~text
 Android build 0 in Play Console, iOS build 0 in App Store Connect, each once it has been walked on a phone (docs/PHONE-WALK.md).

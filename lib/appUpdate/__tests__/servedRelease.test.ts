@@ -93,11 +93,21 @@ describe("servedRelease", () => {
  */
 describe("the version named to installed apps", () => {
   it("is what the stores serve, never the website's own", () => {
-    const newest = [...LIVE_APPS.builds].map((b) => b.version).sort().at(-1)!;
+    // Each store's own newest build on the record; a store whose number is 0 does not serve that build
+    // yet (2.0: Google Play from 2026-12-07, the App Store still in review). An app before 2.0 reads one
+    // name, the older of the two, so it is never told of a version its store does not serve.
+    const newestFor = (store: "android" | "ios") =>
+      LIVE_APPS.builds
+        .filter((b) => (b[store] ?? 0) > 0)
+        .map((b) => b.version)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .at(-1)!;
+    const android = newestFor("android");
+    const ios = newestFor("ios");
     const r = servedRelease();
-    expect(r.versionName).toBe(newest);
-    expect(r.androidVersionName).toBe(newest);
-    expect(r.iosVersionName).toBe(newest);
+    expect(r.androidVersionName).toBe(android);
+    expect(r.iosVersionName).toBe(ios);
+    expect(r.versionName).toBe([android, ios].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))[0]);
     // While no store serves this release, the website's own version is named nowhere.
     if (!LIVE_APPS.builds.some((b) => b.version === CURRENT_RELEASE.versionName)) {
       expect(r.versionName).not.toBe(CURRENT_RELEASE.versionName);
