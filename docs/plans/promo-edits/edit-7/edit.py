@@ -16,13 +16,17 @@ Ours keeps each of those, with our own matter: real broadcasts on the monitor (.
 page and the publishers' own pages (screens.mjs), and Purify's name at the end. Nothing on a page is drawn.
 
 Where it is not the reference's, by his rules: every move runs at one steady speed (CLAUDE.md, "No bounce"), the
-light is a soft pool with no beams, and the type is DM Sans.
+light is a soft pool with no beams, and the type is DM Sans. And by his word of 2026-12-07 on the opening ("make it
+start in the frame of the computer, and then as it keeps switching, it zooms out slowly"): the camera starts with
+the monitor's face filling the shot and draws back at one rate to the reference's wide framing, the room and the
+glass drawn at each framing's own size (DRAWINGS, the camera, on_glass).
 
   python3 docs/plans/promo-edits/edit-7/edit.py --stills     # the storyboard's stills, and nothing else
   python3 docs/plans/promo-edits/edit-7/edit.py --frames 0 300 900   # single frames of the film, to check
   python3 docs/plans/promo-edits/edit-7/edit.py --sound      # the sound alone, in parts: the voices, the music, each effect, and their cue sheet
   python3 docs/plans/promo-edits/edit-7/edit.py --part 0 316 part.mkv   # one part of the film again (asked of the arbiter first)
   python3 docs/plans/promo-edits/edit-7/edit.py --join       # the parts and the sound into the master and its copies
+  python3 docs/plans/promo-edits/edit-7/edit.py --picture    # the parts into the picture alone, while its sound is still to be mixed
   python3 docs/plans/promo-edits/edit-7/edit.py --render     # the master, with its sound (asked of the arbiter first)
 
 The film's entry on the SSM board, with the desk where he changes the music and each sound effect, is board/
@@ -126,34 +130,68 @@ OX, OY = (WW - W) // 2, (WH - H) // 2
 SCREEN = (629, 403, 1301, 800)        # the glass, in view coordinates
 BEZEL = (613, 387, 1317, 822)
 K_FAR, K_MID, K_NEAR = 0.90, 1.00, 1.14   # how much each depth answers the camera: near things move more
+HELD = (965.0, 600.0)                 # the point the reference's camera holds: the middle of the glass
+
+# The room is drawn three times: (dots to a point of the view, the part of the view drawn as x0, y0, x1, y1). A
+# framing takes the drawing that has at least a dot for each of its own, so no framing is a smaller drawing made
+# bigger (the arbiter's reading of his word of 2026-12-07 on the opening: "Sharp at every framing: draw the room and
+# the screen at each framing's own size, never a 1080p frame scaled up").
+DRAWINGS = [
+    (1.0, (-OX, -OY, W + OX, H + OY)),    # the whole ground, for the wide framings: as the first two cuts drew it
+    (2.0, (-40, -40, W + 40, H + 50)),    # all that a framing up to twice as close can see
+    (4.0, (430, 240, 1500, 900)),         # all that a framing closer than that can see
+]
+_PLASTER = []
 
 
-def _box(img, x0, y0, x1, y1, v, r=0):
-    x0, y0, x1, y1 = [int(round(q)) for q in (x0 + OX, y0 + OY, x1 + OX, y1 + OY)]
-    if r <= 0:
-        cv2.rectangle(img, (x0, y0), (x1, y1), float(v), -1, cv2.LINE_AA)
-        return
-    cv2.rectangle(img, (x0 + r, y0), (x1 - r, y1), float(v), -1, cv2.LINE_AA)
-    cv2.rectangle(img, (x0, y0 + r), (x1, y1 - r), float(v), -1, cv2.LINE_AA)
-    for cx, cy in ((x0 + r, y0 + r), (x1 - r, y0 + r), (x0 + r, y1 - r), (x1 - r, y1 - r)):
-        cv2.circle(img, (cx, cy), r, float(v), -1, cv2.LINE_AA)
+def build_room(q=1.0, region=None):
+    """The room's layers, at q dots to a point of the view, over `region` of it (the whole ground when none is given).
 
+    Each layer is (own light, what the monitor's light adds, cover). Every place and size is given in the view's own
+    points and every softening in them too, so the three drawings are one room at three finenesses."""
+    x0, y0, x1, y1 = region or (-OX, -OY, W + OX, H + OY)
+    cw, ch = int(round((x1 - x0) * q)), int(round((y1 - y0) * q))
+    yy, xx = np.mgrid[0:ch, 0:cw].astype(np.float32)
+    vx, vy = xx / q + x0, yy / q + y0               # view coordinates
+    # The first drawing took its hard edges (the window's opening, the gap under each slat, the keys) at whole points
+    # of the view, and filled a shape through the dots at its corners. A finer drawing keeps both: an edge is asked
+    # of the whole point a dot lies in (px, py), and a shape reaches half a point past its corners (more).
+    px, py = np.floor(vx + 0.5), np.floor(vy + 0.5)
+    more = 0.5 - 0.5 / q
 
-def build_room():
-    """The room's layers. Each is (own light, what the monitor's light adds, cover)."""
-    yy, xx = np.mgrid[0:WH, 0:WW].astype(np.float32)
-    vx, vy = xx - OX, yy - OY                       # view coordinates
+    def at(x, y):                                   # a point of the view as cv2 takes it with shift=4: sixteenths of a dot
+        return (int(round((x - x0) * q * 16)), int(round((y - y0) * q * 16)))
+
+    def box(img, ax, ay, bx, by, v, r=0):
+        ax, ay, bx, by = ax - more, ay - more, bx + more, by + more
+        if r <= 0:
+            cv2.rectangle(img, at(ax, ay), at(bx, by), float(v), -1, cv2.LINE_AA, 4)
+            return
+        r += more
+        cv2.rectangle(img, at(ax + r, ay), at(bx - r, by), float(v), -1, cv2.LINE_AA, 4)
+        cv2.rectangle(img, at(ax, ay + r), at(bx, by - r), float(v), -1, cv2.LINE_AA, 4)
+        for cx, cy in ((ax + r, ay + r), (bx - r, ay + r), (ax + r, by - r), (bx - r, by - r)):
+            cv2.circle(img, at(cx, cy), int(round(r * q * 16)), float(v), -1, cv2.LINE_AA, 4)
+
+    def shape(img, points, v=1.0):
+        cv2.fillConvexPoly(img, np.array([at(x, y) for x, y in points], np.int32), float(v), cv2.LINE_AA, 4)
 
     # ---- far: the wall, the window and its blind
     far = 0.045 + 0.05 * np.exp(-(((vx - 965) / 900) ** 2) - ((vy - 420) / 620) ** 2)
     far = far.astype(np.float32)
-    far += 0.02 * cloud(WW, WH, 1.6, 11)            # plaster, never flat
+    if not _PLASTER:
+        _PLASTER.append(cloud(WW, WH, 1.6, 11))
+    plaster = _PLASTER[0]                           # plaster, never flat: one field, read at each drawing's fineness
+    if (q, x0, y0, cw, ch) != (1.0, -OX, -OY, WW, WH):
+        back = np.array([[1 / q, 0, x0 + OX], [0, 1 / q, y0 + OY]], np.float32)
+        plaster = cv2.warpAffine(plaster, back, (cw, ch), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT)
+    far += 0.02 * plaster
     wx0, wx1, wy0, wy1 = 532, 1402, -70, 705
-    inside = ((vx > wx0) & (vx < wx1) & (vy > wy0) & (vy < wy1)).astype(np.float32)
+    inside = ((px > wx0) & (px < wx1) & (py > wy0) & (py < wy1)).astype(np.float32)
     pitch = 18.0
     ph = (vy - wy0) % pitch / pitch
     slat = 0.62 + 0.38 * np.cos((ph - 0.42) * math.pi) ** 2      # each slat turns from light to its shadowed lip
-    slat *= np.where(ph > 0.9, 0.35, 1.0)                        # the gap under it
+    slat *= np.where((py - wy0) % pitch / pitch > 0.9, 0.35, 1.0)   # the gap under it
     # daylight behind the blind: strongest high in the middle, falling away down and to the sides. A pool, no beams.
     pool = np.exp(-(((vx - 967) / 560) ** 2) - ((vy - 150) / 700) ** 2)
     blind = (0.16 + 0.62 * pool) * slat
@@ -163,22 +201,22 @@ def build_room():
         blind += 0.05 * np.exp(-((vx - cx - 5) / 1.8) ** 2) * pool
     far = far * (1 - inside) + blind * inside
     frame = np.zeros_like(far)
-    _box(frame, wx0 - 14, wy0, wx0, wy1, 1)
-    _box(frame, wx1, wy0, wx1 + 14, wy1, 1)
-    _box(frame, wx0 - 30, wy1, wx1 + 30, wy1 + 16, 1)           # the sill
+    box(frame, wx0 - 14, wy0, wx0, wy1, 1)
+    box(frame, wx1, wy0, wx1 + 14, wy1, 1)
+    box(frame, wx0 - 30, wy1, wx1 + 30, wy1 + 16, 1)            # the sill
     far = far * (1 - frame) + (0.10 + 0.16 * pool) * frame
     far_lit = (0.05 + 0.04 * inside) * np.exp(-(((vx - 965) / 700) ** 2) - ((vy - 600) / 520) ** 2)
     # a shelf on the right wall, barely there
     shelf = np.zeros_like(far)
-    _box(shelf, 1490, 318, 1590, 326, 1)
-    _box(shelf, 1505, 258, 1532, 318, 0.8)
-    _box(shelf, 1545, 280, 1575, 318, 0.6)
+    box(shelf, 1490, 318, 1590, 326, 1)
+    box(shelf, 1505, 258, 1532, 318, 0.8)
+    box(shelf, 1545, 280, 1575, 318, 0.6)
     far += 0.035 * shelf
     far_lit += 0.03 * shelf
-    far = gauss(far, 2.2)
+    far = gauss(far, 2.2 * q)
 
     # ---- mid: the desk, what stands on it, the monitor's body
-    mid = np.zeros((WH, WW), np.float32)
+    mid = np.zeros((ch, cw), np.float32)
     mid_lit = np.zeros_like(mid)
     cover = np.zeros_like(mid)
     desk = ramp(868, 884, vy)
@@ -191,87 +229,202 @@ def build_room():
     for _ in range(46):
         a = prng.uniform(-2.6, -0.5)
         r = prng.uniform(30, 130)
-        cx, cy = 372 + OX + r * math.cos(a), 800 + OY + r * math.sin(a) * 1.25
-        cv2.ellipse(leaf, (int(cx), int(cy)), (int(prng.uniform(16, 34)), int(prng.uniform(5, 10))),
-                    math.degrees(a) + prng.uniform(-25, 25), 0, 360, 1.0, -1, cv2.LINE_AA)
+        cx, cy = int(372 + OX + r * math.cos(a)) - OX, int(800 + OY + r * math.sin(a) * 1.25) - OY   # on the whole dot, as first drawn
+        rx, ry = int(prng.uniform(16, 34)), int(prng.uniform(5, 10))
+        cv2.ellipse(leaf, at(cx, cy), (int(round((rx + more) * q * 16)), int(round((ry + more) * q * 16))),
+                    math.degrees(a) + prng.uniform(-25, 25), 0, 360, 1.0, -1, cv2.LINE_AA, 4)
     pot = np.zeros_like(mid)
-    cv2.fillConvexPoly(pot, np.array([[330 + OX, 800 + OY], [416 + OX, 800 + OY], [404 + OX, 892 + OY], [342 + OX, 892 + OY]], np.int32), 1.0, cv2.LINE_AA)
-    for shape, own, lit in ((leaf, 0.10, 0.060), (pot, 0.13, 0.095)):
-        cover = np.maximum(cover, shape)
-        mid = mid * (1 - shape) + own * shape
-        mid_lit = mid_lit * (1 - shape) + lit * shape * np.exp(-((vx - 420) / 260) ** 2)
+    shape(pot, [(330, 800), (416, 800), (404, 892), (342, 892)])
+    for part, own, lit in ((leaf, 0.10, 0.060), (pot, 0.13, 0.095)):
+        cover = np.maximum(cover, part)
+        mid = mid * (1 - part) + own * part
+        mid_lit = mid_lit * (1 - part) + lit * part * np.exp(-((vx - 420) / 260) ** 2)
     # the cup
     cup = np.zeros_like(mid)
-    _box(cup, 1444, 826, 1552, 956, 1, r=10)
-    cv2.ellipse(cup, (1566 + OX, 884 + OY), (24, 34), 0, -80, 80, 1.0, 9, cv2.LINE_AA)
+    box(cup, 1444, 826, 1552, 956, 1, r=10)
+    cv2.ellipse(cup, at(1566, 884), (int(round(24 * q * 16)), int(round(34 * q * 16))), 0, -80, 80, 1.0, int(round(9 * q)), cv2.LINE_AA, 4)
     cover = np.maximum(cover, cup)
     shade = 0.55 + 0.45 * ramp(1552, 1444, vx)                  # lit from the monitor's side
     mid = mid * (1 - cup) + 0.26 * cup * shade
     mid_lit = mid_lit * (1 - cup) + 0.22 * cup * shade
     # a notebook and a pen, left of the keyboard
     note = np.zeros_like(mid)
-    cv2.fillConvexPoly(note, np.array([[352 + OX, 934 + OY], [522 + OX, 928 + OY], [540 + OX, 972 + OY], [338 + OX, 980 + OY]], np.int32), 1.0, cv2.LINE_AA)
+    shape(note, [(352, 934), (522, 928), (540, 972), (338, 980)])
     cover = np.maximum(cover, note)
     mid = mid * (1 - note) + 0.17 * note
     mid_lit = mid_lit * (1 - note) + 0.16 * note
-    cv2.line(mid_lit, (410 + OX, 962 + OY), (500 + OX, 940 + OY), 0.03, 4, cv2.LINE_AA)
+    cv2.line(mid_lit, at(410, 962), at(500, 940), 0.03, int(round(4 * q)), cv2.LINE_AA, 4)
     # the monitor: its neck and foot, then its bezel (the glass is put in each frame)
     neck = np.zeros_like(mid)
-    _box(neck, 925, 815, 1005, 930, 1)
+    box(neck, 925, 815, 1005, 930, 1)
     foot = np.zeros_like(mid)
-    cv2.fillConvexPoly(foot, np.array([[880 + OX, 912 + OY], [1050 + OX, 912 + OY], [1078 + OX, 958 + OY], [852 + OX, 958 + OY]], np.int32), 1.0, cv2.LINE_AA)
-    for shape, own, lit in ((neck, 0.07, 0.10), (foot, 0.40, 0.36)):
-        cover = np.maximum(cover, shape)
-        mid = mid * (1 - shape) + own * shape
-        mid_lit = mid_lit * (1 - shape) + lit * shape * (0.7 + 0.3 * ramp(958, 912, vy))
+    shape(foot, [(880, 912), (1050, 912), (1078, 958), (852, 958)])
+    for part, own, lit in ((neck, 0.07, 0.10), (foot, 0.40, 0.36)):
+        cover = np.maximum(cover, part)
+        mid = mid * (1 - part) + own * part
+        mid_lit = mid_lit * (1 - part) + lit * part * (0.7 + 0.3 * ramp(958, 912, vy))
     bez = np.zeros_like(mid)
-    _box(bez, *BEZEL, 1, r=14)
+    box(bez, *BEZEL, 1, r=14)
     cover = np.maximum(cover, bez)
-    rim = bez - cv2.erode(bez, np.ones((5, 5), np.uint8))
+    edge = int(round(4 * q)) + 1
+    rim = bez - cv2.erode(bez, np.ones((edge, edge), np.uint8))
     mid = mid * (1 - bez) + (0.15 + 0.10 * rim) * bez
     mid_lit = mid_lit * (1 - bez) + (0.06 + 0.16 * rim) * bez
-    mid, mid_lit = gauss(mid, 1.6), gauss(mid_lit, 1.6)
-    cover = gauss(cover, 1.2)
+    mid, mid_lit = gauss(mid, 1.6 * q), gauss(mid_lit, 1.6 * q)
+    cover = gauss(cover, 1.2 * q)
 
     # ---- near: the keyboard and the mouse, at the camera's feet
-    near = np.zeros((WH, WW), np.float32)
+    near = np.zeros((ch, cw), np.float32)
     near_lit = np.zeros_like(near)
     ncover = np.zeros_like(near)
     kb = np.zeros_like(near)
-    cv2.fillConvexPoly(kb, np.array([[792 + OX, 976 + OY], [1140 + OX, 976 + OY], [1166 + OX, 1022 + OY], [766 + OX, 1022 + OY]], np.int32), 1.0, cv2.LINE_AA)
-    keys = ((((vx - 766) % 25) > 4) & (((vy - 976) % 11.5) > 3)).astype(np.float32)
+    shape(kb, [(792, 976), (1140, 976), (1166, 1022), (766, 1022)])
+    keys = ((((px - 766) % 25) > 4) & (((py - 976) % 11.5) > 3)).astype(np.float32)
     ncover = np.maximum(ncover, kb)
     near_lit += kb * (0.26 + 0.22 * keys)
     near += kb * (0.20 + 0.14 * keys)
     mouse = np.zeros_like(near)
-    cv2.ellipse(mouse, (1246 + OX, 1002 + OY), (32, 16), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
+    cv2.ellipse(mouse, at(1246, 1002), (int(round((32 + more) * q * 16)), int(round((16 + more) * q * 16))), 0, 0, 360, 1.0, -1, cv2.LINE_AA, 4)
     ncover = np.maximum(ncover, mouse)
     near_lit += mouse * 0.30
     near += mouse * 0.30
-    near, near_lit, ncover = gauss(near, 2.4), gauss(near_lit, 2.4), gauss(ncover, 2.0)
+    near, near_lit, ncover = gauss(near, 2.4 * q), gauss(near_lit, 2.4 * q), gauss(ncover, 2.0 * q)
 
-    return {
-        "far": (far, far_lit, None),
-        "mid": (mid, mid_lit, cover),
-        "near": (near, near_lit, ncover),
-        "smoke": [cloud(1536, 864, 1.9, 21), cloud(1536, 864, 1.7, 22), cloud(1536, 864, 2.1, 23)],
-    }
+    return {"q": q, "region": (x0, y0, x1, y1), "far": (far, far_lit, None), "mid": (mid, mid_lit, cover), "near": (near, near_lit, ncover)}
 
 
-def view(img, s, k, cx=0.0, cy=0.0):
-    """A layer as the camera sees it: scale s about the monitor, each depth answering by its own k."""
-    sl = 1.0 + (s - 1.0) * k
-    px, py = OX + 965 + cx * k, OY + 600 + cy * k          # the point the camera holds: the middle of the glass
-    m = np.array([[sl, 0, W / 2 - sl * px + (965 - W / 2)], [0, sl, H / 2 - sl * py + (600 - H / 2)]], np.float32)
-    return cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0), m
+def which(sl):
+    """The drawing a scale takes, and how far it is into the next one: 0 to 1 across a short band, so that the change
+    from one drawing to the next is never a step."""
+    if sl <= 1.0:
+        return 0, 0.0
+    if sl < 1.06:
+        return 0, (sl - 1.0) / 0.06
+    if sl <= 2.0:
+        return 1, 0.0
+    if sl < 2.12:
+        return 1, (sl - 2.0) / 0.12
+    return 2, 0.0
+
+
+class Room:
+    """The room's drawings, each made when a framing first needs it, and the smoke that lies in it."""
+
+    def __init__(self):
+        self.made = {}
+        self.smoke = [cloud(1536, 864, 1.9, 21), cloud(1536, 864, 1.7, 22), cloud(1536, 864, 2.1, 23)]
+
+    def drawing(self, i):
+        if i not in self.made:
+            self.made[i] = build_room(*DRAWINGS[i])
+        return self.made[i]
+
+    def _seen(self, d, name, sl, held, point):
+        q, (x0, y0, _, _) = d["q"], d["region"]
+        m = np.array([[sl / q, 0, held[0] + (x0 - point[0]) * sl], [0, sl / q, held[1] + (y0 - point[1]) * sl]], np.float32)
+        return [None if a is None else cv2.warpAffine(a, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0) for a in d[name]]
+
+    def seen(self, name, sl, held, point):
+        """A layer as the camera sees it: scale sl, the layer's `point` of the view staying at `held` of the frame."""
+        i, into = which(sl)
+        out = self._seen(self.drawing(i), name, sl, held, point)
+        if into > 0:
+            finer = self._seen(self.drawing(i + 1), name, sl, held, point)
+            out = [None if a is None else a * (1 - into) + b * into for a, b in zip(out, finer)]
+        return out
+
+
+# ---- the camera
+# His word, 2026-12-07, through the arbiter: "So for the intro, can you make it start in the frame of the computer,
+# and then as it keeps switching, it zooms out slowly?" The first two cuts drew back as far as the reference does
+# (the monitor 777 px wide to 600). This one starts with the monitor's face filling the shot and draws back to the
+# same wide framing, at one rate the whole way: every second the picture is the same fraction smaller than the second
+# before, with no ease at either end and nothing that lands (CLAUDE.md, "No bounce").
+S_WIDE = 0.852       # where it ends: the reference's wide framing, the monitor 600 px across
+S_CLOSE = 2.486      # where it starts: the monitor 1,750 px across
+
+
+def _move():
+    """The one point of the frame that stays still through the move, and the point of each depth that stays on it.
+
+    Chosen so that the first frame has the middle of the glass in the middle of the picture (between the black
+    bars), and the last has every depth exactly where the first two cuts' last frame has it."""
+    held0 = np.array(HELD)
+    glass = np.array([(SCREEN[0] + SCREEN[2]) / 2, (SCREEN[1] + SCREEN[3]) / 2])
+    middle = np.array([W / 2, (TOP + BOT) / 2])
+    held = (middle - S_CLOSE * (glass + held0 * (1 - S_WIDE) / S_WIDE)) / (1 - S_CLOSE / S_WIDE)
+    points = {}
+    for name, k in (("far", K_FAR), ("mid", K_MID), ("near", K_NEAR)):
+        sl = 1 + (S_WIDE - 1) * k
+        points[name] = (held - held0 * (1 - sl)) / sl
+    return held, points
+
+
+def scale_at(n):
+    """The camera's scale at frame n of the room: from S_CLOSE to S_WIDE over the room's beats, at one rate."""
+    return S_CLOSE * (S_WIDE / S_CLOSE) ** (n / fr(B_SEARCH))
+
+
+def draw_back(n):
+    held, points = _move()
+    return scale_at(n), held, points
+
+
+OVAL = 0.6          # how much of the camera's closeness the oval takes: less than all, so the edges of the frame still fall off
+
+
+def dark_oval(cam):
+    """The dark oval around the picture, for a framing: (how many times the reference's size, its middle in the frame).
+
+    At the wide framing it is the reference's own. It is the dark of the room around the monitor's light, so it
+    belongs to the room: closer, it is that much larger and its middle is still the same point of the room."""
+    s, held, _ = cam
+    k = s / S_WIDE
+    return (k ** OVAL, held[0] + (965.0 - held[0]) * k, held[1] + (560.0 - held[1]) * k)
+
+
+def soft(img, sigma):
+    """A wide softening. Past 64 it is done on a smaller copy, which a softening that wide cannot tell apart."""
+    if sigma <= 64:
+        return gauss(img, sigma)
+    k = 2 ** int(math.ceil(math.log2(sigma / 40.0)))
+    small = cv2.resize(img, (W // k, H // k), interpolation=cv2.INTER_AREA)
+    return cv2.resize(gauss(small, sigma / k), (W, H), interpolation=cv2.INTER_LINEAR)
+
+
+def on_glass(pictures, s, held, point):
+    """The glass's picture and the glass's own shape in the frame. Each picture is drawn straight to its size
+    there, from all the dots it has, and the edge of the glass is as sharp close as it is far."""
+    gw = SCREEN[2] - SCREEN[0]
+    ex0, ex1 = [held[0] + (v - 0.5 - point[0]) * s for v in (SCREEN[0], SCREEN[2])]
+    ey0, ey1 = [held[1] + (v - 0.5 - point[1]) * s for v in (SCREEN[1], SCREEN[3])]
+    xs, ys = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+    mask = (np.clip(ys - ey0 + 0.5, 0, 1) * np.clip(ey1 - ys + 0.5, 0, 1))[:, None] * (np.clip(xs - ex0 + 0.5, 0, 1) * np.clip(ex1 - xs + 0.5, 0, 1))[None, :]
+    out = np.zeros((H, W), np.float32)
+    for img, weight in pictures:
+        if weight <= 0:
+            continue
+        q = img.shape[1] / gw
+        m = np.array([[s / q, 0, held[0] + (SCREEN[0] - 0.5 + 0.5 / q - point[0]) * s], [0, s / q, held[1] + (SCREEN[1] - 0.5 + 0.5 / q - point[1]) * s]], np.float32)
+        out += weight * cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_LINEAR if q == 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    return np.clip(out, 0, 1), mask.astype(np.float32)
+
+
+def lifted(grey):
+    """A broadcast's picture without colour and lifted, as the reference's monitor shows one."""
+    return np.clip(0.035 + 0.86 * (grey.astype(np.float32) / 255.0) ** 1.08, 0, 1)
+
+
+def hold_down(g):
+    """How far a picture is held down: a white card is, so its words stay on it."""
+    m, hi = float(g.mean()), float(np.percentile(g, 92))
+    return min(1.0, 0.40 / max(m, 1e-3), 0.80 / max(hi, 1e-3))
 
 
 def grade_screen(bgr):
     """A broadcast as the reference's monitor shows one: without colour and lifted. Grey, by his word."""
-    g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
-    g = np.clip(0.035 + 0.86 * g ** 1.08, 0, 1)
-    m, hi = float(g.mean()), float(np.percentile(g, 92))
-    return g * min(1.0, 0.40 / max(m, 1e-3), 0.80 / max(hi, 1e-3))   # a white card is held down, so its words stay on it
+    g = lifted(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY))
+    return g * hold_down(g)
 
 
 # His word on the storyboard, 2026-12-07: "make it grery rather than greren though". The reference's glass gives
@@ -279,54 +432,52 @@ def grade_screen(bgr):
 TINT = np.array([1.0, 1.0, 1.0], np.float32)       # b, g, r of the monitor's light
 
 
-def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0):
-    """One frame of the room. `screen` is the glass's picture (a float grey image) or None for dark glass."""
-    if s is None:
-        s = 1.10 - 0.0145 * t                      # the camera draws back at one speed
-    far, far_lit, _ = room["far"]
-    mid, mid_lit, cover = room["mid"]
-    near, near_lit, ncover = room["near"]
+def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0, cam=None, close=None, oval=(1.0, 965.0, 560.0)):
+    """One frame of the room. `screen` is the glass's picture (a float grey image) or None for dark glass; `close` is
+    the same picture with twice the dots, for a framing near enough to see them. `cam` is (scale, the point of the
+    frame that stays still, the point of each depth that stays on it); with none it is the reference's own draw back
+    about the middle of the glass, as the storyboard and the first two cuts had it."""
+    if cam is None:
+        if s is None:
+            s = 1.10 - 0.0145 * t                  # the camera draws back at one speed
+        held0 = np.array(HELD)
+        cam = (s, held0, {"far": held0, "mid": held0, "near": held0})
+    s, held, points = cam
     glass_w, glass_h = SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]
     if screen is None:
         screen = np.full((glass_h, glass_w), 0.02, np.float32)
-    screen = cv2.resize(screen, (glass_w, glass_h), interpolation=cv2.INTER_AREA)
-    level = float(screen.mean())                   # how much light the glass gives the room
+    level = float(cv2.resize(screen, (glass_w, glass_h), interpolation=cv2.INTER_AREA).mean())   # how much light the glass gives the room
+    nearer = float(ramp(1.0, 1.5, s)) if close is not None else 0.0
+    pictures = [(screen, 1.0 - nearer), (close, nearer)] if close is not None else [(screen, 1.0)]
+    wide = max(1.0, s / 1.104)                     # what the first two cuts set in dots (a glow, a softening) grows with a closer framing
 
-    f, _ = view(far, s, K_FAR)
-    fl, _ = view(far_lit, s, K_FAR)
+    f, fl, _ = room.seen("far", 1.0 + (s - 1.0) * K_FAR, held, points["far"])
     pic = f + fl * level * 2.2
-    m, mm = view(mid, s, K_MID)
-    ml, _ = view(mid_lit, s, K_MID)
-    c, _ = view(cover, s, K_MID)
+    m, ml, c = room.seen("mid", 1.0 + (s - 1.0) * K_MID, held, points["mid"])
     pic = pic * (1 - c) + (m + ml * level * 2.2) * c
     # the glass
-    glass = np.zeros((WH, WW), np.float32)
-    glass[OY + SCREEN[1]:OY + SCREEN[3], OX + SCREEN[0]:OX + SCREEN[2]] = screen
-    gmask = np.zeros((WH, WW), np.float32)
-    gmask[OY + SCREEN[1]:OY + SCREEN[3], OX + SCREEN[0]:OX + SCREEN[2]] = 1.0
-    g, _ = view(glass, s, K_MID)
-    gm, _ = view(gmask, s, K_MID)
-    pic = pic * (1 - gm) + g * gm
-    mirror = gauss(cv2.flip(g * gm, 0), 22)
-    shift = int(2 * (BEZEL[3] + 70) * (1.0 + (s - 1.0) * K_MID) + 2 * (H / 2 - (1.0 + (s - 1.0) * K_MID) * 600) - H)
-    mirror = np.roll(mirror, shift, axis=0) if abs(shift) < H else mirror * 0
-    pic = pic + mirror * 0.10 * c * ramp(0.0, 1.0, c)
-    n, _ = view(near, s, K_NEAR)
-    nl, _ = view(near_lit, s, K_NEAR)
-    nc, _ = view(ncover, s, K_NEAR)
+    g, gm = on_glass(pictures, 1.0 + (s - 1.0) * K_MID, held, points["mid"])
+    lit = g * gm
+    pic = pic * (1 - gm) + lit
+    # the desk gives the glass back, softly: the glass's light turned over about a line of the desk
+    line = held[1] + (892 - 60 / s - points["mid"][1]) * s
+    rows = int(2 * line - H) + H - 1 - np.arange(H)
+    mirror = np.where(((rows >= 0) & (rows < H))[:, None], lit[np.clip(rows, 0, H - 1)], 0.0).astype(np.float32)
+    pic = pic + gauss(mirror, 22 * wide) * 0.10 * c * ramp(0.0, 1.0, c)
+    n, nl, nc = room.seen("near", 1.0 + (s - 1.0) * K_NEAR, held, points["near"])
     pic = pic * (1 - nc) + (n + nl * level * 2.2) * nc
 
     # the glass's light in the air: a soft pool around it
-    halo = gauss(g * gm, 60) * 0.42 + gauss(g * gm, 16) * 0.12
+    halo = soft(lit, 60 * wide) * 0.42 + soft(lit, 16 * wide) * 0.12
     pic = pic + halo
     # smoke, three depths drifting at their own steady speeds, lit by whatever light is behind it
     small = cv2.resize(pic, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
     light = np.minimum(cv2.resize(gauss(small, 22), (W, H), interpolation=cv2.INTER_LINEAR) * 2.1 + gauss(pic, 30) * 0.5 + 0.05, 0.42)
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     low = 0.22 + 0.78 * ramp(0.30, 0.86, yy) ** 1.5       # it lies low, as in the reference
-    curl = drift(room["smoke"][2], 3.0 * t, 40.0, W, H) - 0.5
+    curl = drift(room.smoke[2], 3.0 * t, 40.0, W, H) - 0.5
     for i, (vx_, vy_, gain) in enumerate(((9.0, -2.2, 1.00), (-6.0, -1.4, 0.80), (14.0, -3.0, 0.60))):
-        d = drift(room["smoke"][i], vx_ * t * (1 + 0.3 * i), vy_ * t + 200 * i, W, H)
+        d = drift(room.smoke[i], vx_ * t * (1 + 0.3 * i), vy_ * t + 200 * i, W, H)
         mx = np.arange(W, dtype=np.float32)[None, :] + curl * 220
         my = np.arange(H, dtype=np.float32)[:, None] + curl * 120
         d = cv2.remap(d, mx.astype(np.float32), np.broadcast_to(my, (H, W)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -334,12 +485,12 @@ def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0):
         pic = pic * (1 - 0.42 * d) + d * light
     pic = gauss(pic, 0.9) + gauss(np.clip(pic - 0.62, 0, 1), 10) * 0.5    # softness and bloom
     # the vignette: the reference's dark oval
-    xx = (np.arange(W, dtype=np.float32) - 965) / (0.415 * W)
-    yv = (np.arange(H, dtype=np.float32) - 560) / (0.52 * H)
+    xx = (np.arange(W, dtype=np.float32) - oval[1]) / (0.415 * W * oval[0])
+    yv = (np.arange(H, dtype=np.float32) - oval[2]) / (0.52 * H * oval[0])
     r = np.sqrt(xx[None, :] ** 2 + yv[:, None] ** 2)
     pic = pic * (1 - ramp(0.56, 1.06, r)) ** 1.5
     # colour: grey throughout (the reference turns green where the glass lights the room; his word is grey)
-    glow = np.clip(gauss(g * gm, 60) * 2.2 + g * gm, 0, 1)[..., None]
+    glow = np.clip(soft(lit, 60 * wide) * 2.2 + lit, 0, 1)[..., None]
     rgb = pic[..., None] * (1 - glow + glow * TINT[None, None, :])
     return finish(rgb * fade, t)
 
@@ -397,20 +548,20 @@ def clip_frame(path, sec):
     return f
 
 
-def typed_screen(text, n):
-    """The glass before the news: the words typed on it, a letter at a time."""
-    gw, gh = SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]
+def typed_screen(text, n, scale=1):
+    """The glass before the news: the words typed on it, a letter at a time. `scale` sets them with that many dots
+    to each of the glass's own, for a camera that is close."""
+    gw, gh = (SCREEN[2] - SCREEN[0]) * scale, (SCREEN[3] - SCREEN[1]) * scale
     scr = np.full((gh, gw), 0.03, np.float32)
-    full = words(text, 500, 30, tracking=7)
-    part = words(text[:n], 500, 30, tracking=7) if n > 0 else None
+    full = words(text, 500, 30 * scale, tracking=7 * scale)
+    part = words(text[:n], 500, 30 * scale, tracking=7 * scale) if n > 0 else None
     if part is not None:
         x0 = gw / 2 - full.shape[1] / 2
         put(scr, part, x0 + part.shape[1] / 2, gh / 2, 0.78)
-        scr += gauss(scr, 5) * 0.6
+        scr += gauss(scr, 5 * scale) * 0.6
     return scr
 
 
-# ------------------------------------------------------------------ the camera that sits on a screen
 def lens(tex, at, px_per, yaw, pitch, roll, focus_blur=0.0, depth_blur=9.0, lines=0.05, fringe=2.2, ground=0.0):
     """Film a flat screen from close by, at a slant, as the reference films its search field and its article.
 
@@ -788,38 +939,49 @@ def barna_count(n):
 _STRETCH = {}
 
 
-def stretch(key, start, frames):
-    """A stretch of a broadcast at the film's 30 frames a second, exactly from `start`: grey, trimmed to the glass.
+def stretch(key, start, frames, q=1):
+    """A stretch of a broadcast at the film's 30 frames a second, exactly from `start`: grey, trimmed to the glass,
+    with q dots to each of the glass's own (2 for a close framing: four of the broadcasts hold more than the glass
+    does at its own size).
 
     Read by ffmpeg, which decodes to the very frame asked for; a player's seek can land seconds away, and what
     lies seconds away in these reports is what this film must never show."""
     import subprocess
-    tag = (key, round(start, 3), frames)
+    tag = (key, round(start, 3), frames, q)
     if tag not in _STRETCH:
+        for stale in [k for k in _STRETCH if k[:3] != tag[:3]]:      # one shot at a time is kept
+            del _STRETCH[stale]
         gw, gh = SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]
-        vf = "fps=%d,crop='min(iw,ih*%d/%d)':'min(ih,iw*%d/%d)',scale=%d:%d:flags=area,format=gray" % (FPS, gw, gh, gh, gw, gw, gh)
+        vf = "fps=%d,crop='min(iw,ih*%d/%d)':'min(ih,iw*%d/%d)',scale=%d:%d:flags=%s,format=gray" % (FPS, gw, gh, gh, gw, gw * q, gh * q, "area" if q == 1 else "lanczos")
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SOURCES[key], "-ss", "%.3f" % start, "-frames:v", str(frames),
                               "-vf", vf, "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
-        got = len(raw) // (gw * gh)
+        got = len(raw) // (gw * q * gh * q)
         if got < frames:
             raise SystemExit("%s from %.2f s: %d frames of %d" % (key, start, got, frames))
-        arr = np.frombuffer(raw, np.uint8)[:frames * gw * gh].reshape(frames, gh, gw)
-        _STRETCH[tag] = [grade_screen(cv2.cvtColor(f, cv2.COLOR_GRAY2BGR)) for f in arr]
+        arr = np.frombuffer(raw, np.uint8)[:frames * gw * q * gh * q].reshape(frames, gh * q, gw * q)
+        if q == 1:
+            _STRETCH[tag] = [grade_screen(cv2.cvtColor(f, cv2.COLOR_GRAY2BGR)) for f in arr]
+        else:                                                        # held down by the measure of the glass-size picture, so both are lit alike
+            ones = [hold_down(lifted(f)) for f in np.frombuffer(subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", SOURCES[key], "-ss", "%.3f" % start, "-frames:v", str(frames), "-vf", vf.replace("scale=%d:%d:flags=lanczos" % (gw * q, gh * q), "scale=%d:%d:flags=area" % (gw, gh)),
+                 "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout, np.uint8)[:frames * gw * gh].reshape(frames, gh, gw)]
+            _STRETCH[tag] = [lifted(f) * k for f, k in zip(arr, ones)]
     return _STRETCH[tag]
 
 
-def torn_screen(pic, seed):
+def torn_screen(pic, seed, q=1):
     """The reference's three frames as one broadcast comes on: the glass in bands that slide apart.
 
     Only the picture coming on is torn. The first cut slid the picture before it back in among the bands; his
-    word on that cut is that no frame is used twice."""
+    word on that cut is that no frame is used twice. `q` is the picture's dots to each of the glass's own, so the
+    same bands are torn in both sizes of a picture."""
     rng = np.random.default_rng(seed)
     out = pic.copy()
     y = 0
     while y < out.shape[0]:
-        h = int(rng.integers(6, 40))
+        h = int(rng.integers(6, 40)) * q
         if rng.random() < 0.7:
-            out[y:y + h] = np.roll(pic[y:y + h], int(rng.integers(-90, 90)), axis=1)
+            out[y:y + h] = np.roll(pic[y:y + h], int(rng.integers(-90, 90)) * q, axis=1)
         out[y:y + h] *= rng.uniform(0.55, 1.15)
         y += h
     return np.clip(out, 0, 1)
@@ -830,27 +992,34 @@ class Film:
         self.room = None
         self.plan = None
         self.kept = (None, None)
+        self.typed = (None, None)
 
     # ---- the room
     def glass(self, n):
+        """The glass's picture at frame n, and the same with twice the dots while the camera is near enough to see them."""
         if n < fr(B_NEWS):
-            return cv2.resize(typed_screen(TYPED, typed_count(n)), (SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]))
+            k = typed_count(n)
+            if self.typed[0] != k:
+                self.typed = (k, typed_screen(TYPED, k, 3))
+            return self.typed[1], None
         i = max(j for j, m in enumerate(MONITOR) if fr(m[0]) <= n)
         a, b, key, src, tear = MONITOR[i]
         pic = stretch(key, src, fr(b) - fr(a))[n - fr(a)]
+        big = stretch(key, src, fr(b) - fr(a), 2)[n - fr(a)] if scale_at(fr(a)) > 1.0 else None
         if tear and n - fr(a) < 3:
             pic = torn_screen(pic, n)
-        return pic
+            big = None if big is None else torn_screen(big, n, 2)
+        return pic, big
 
     def room_part(self, n):
         if self.room is None:
-            self.room = build_room()
+            self.room = Room()
         t = n / FPS
-        end = fr(B_SEARCH) / FPS
-        s = 1.104 - (1.104 - 0.852) * t / end              # the camera draws back at one speed, as far as the reference's
         smoke = 1.0 - 0.45 * float(ramp(3.0, 5.5, t)) - 0.15 * float(ramp(5.5, 12.0, t))
         fade = float(ramp(0.2, 3.3, t))
-        return room_frame(self.room, t, self.glass(n), smoke_amount=smoke, s=s, fade=fade)
+        pic, big = self.glass(n)
+        cam = draw_back(n)
+        return room_frame(self.room, t, pic, smoke_amount=smoke, fade=fade, cam=cam, close=big, oval=dark_oval(cam))
 
     # ---- the quick run of pages
     def run_plan(self):
@@ -1136,8 +1305,8 @@ def render(workers=4):
 
 def parts():
     total = fr(B_END)
-    # parts begin where a shot begins, so no part needs another's state
-    marks = sorted({0, fr(22), fr(B_SEARCH), fr(B_SWEEP), fr(B_RUN), fr(B_TURN), fr(B_STATIC), total})
+    # parts begin where a shot begins, so no part needs another's state; the room is four, to be made side by side
+    marks = sorted({0, fr(12), fr(22), fr(32), fr(B_SEARCH), fr(B_SWEEP), fr(B_RUN), fr(B_TURN), fr(B_STATIC), total})
     return [(a, b, os.path.join(OUT, "parts", "part-%04d.mkv" % a)) for a, b in zip(marks, marks[1:])]
 
 
@@ -1170,6 +1339,19 @@ def join():
     print(master, send, alone)
 
 
+def picture():
+    """The parts joined into the picture alone, with no sound: for a cut whose sound is still to be mixed."""
+    import subprocess
+    listing = os.path.join(OUT, "parts", "list.txt")
+    with open(listing, "w") as f:
+        for _, _, path in parts():
+            f.write("file '%s'\n" % path)
+    out = os.path.join(OUT, "edit-7-intro-picture.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-an",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p", "-r", str(FPS), "-movflags", "+faststart", out], check=True)
+    print(out)
+
+
 def check_frames(numbers):
     """Single frames of the film, to look at before anything is rendered whole."""
     os.makedirs(os.path.join(OUT, "check"), exist_ok=True)
@@ -1196,7 +1378,7 @@ def stills(only=None):
     def rm(t, screen, smoke):
         nonlocal room
         if room is None:
-            room = build_room()
+            room = Room()
         return room_frame(room, t, screen, smoke_amount=smoke)
 
     shots = {
@@ -1237,6 +1419,8 @@ if __name__ == "__main__":
         render_part(int(args[i + 1]), int(args[i + 2]), args[i + 3])
     elif "--join" in args:
         join()
+    elif "--picture" in args:
+        picture()
     elif "--render" in args:
         render()
     else:
