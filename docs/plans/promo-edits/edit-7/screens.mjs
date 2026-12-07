@@ -27,12 +27,15 @@ export const QUERY = "Is Christianity dying in America";
 
 // The articles, in the order the film reads them: the fall first, then the turn.
 // `phrases` are the words the highlight is drawn across, each the publisher's own, found on the page as written.
+// `sweeps` names the phrases the film watches being highlighted a letter at a time, and from how close:
+// [phrase number, "close" or "wide"]. With --full those get every step; the rest keep four states.
 export const ARTICLES = [
   {
     id: "pew2019",
     source: "Pew Research Center, 17 October 2019",
     url: "https://www.pewresearch.org/religion/2019/10/17/in-u-s-decline-of-christianity-continues-at-rapid-pace/",
     phrases: ["Decline of Christianity Continues at Rapid Pace", "down 12 percentage points over the past decade"],
+    sweeps: [[0, "close"]],
   },
   {
     id: "gallup2021",
@@ -45,12 +48,14 @@ export const ARTICLES = [
     source: "Pew Research Center, 26 February 2025",
     url: "https://www.pewresearch.org/religion/2025/02/26/decline-of-christianity-in-the-us-has-slowed-may-have-leveled-off/",
     phrases: ["Has Slowed, May Have Leveled Off", "shows signs of leveling off"],
+    sweeps: [[0, "close"]],
   },
   {
     id: "barna2025",
     source: "Barna, September 2025",
     url: "https://www.barna.com/research/young-adults-lead-resurgence-in-church-attendance/",
     phrases: ["Young Adults Lead a Resurgence in Church Attendance"],
+    sweeps: [[0, "wide"]],
   },
 ];
 
@@ -216,7 +221,8 @@ for (const a of ARTICLES) {
         await page.waitForTimeout(600);
         await page.evaluate(CLEAR);
         const where = await page.evaluate(WHERE);
-        const steps = FULL ? Array.from({ length: found.len + 1 }, (_, k) => k) : [0, Math.round(found.len * 0.3), Math.round(found.len * 0.55), found.len];
+        const swept = FULL && (a.sweeps ?? []).some(([n, how]) => n === i && how === kind);
+        const steps = swept ? Array.from({ length: found.len + 1 }, (_, k) => k) : [0, Math.round(found.len * 0.3), Math.round(found.len * 0.55), found.len];
         const rec = { phrase, where, steps: [] };
         // Close: the lines around the phrase, six device pixels to each CSS pixel, for the camera that sits on the words.
         const cx = Math.max(0, where.phrase.x - 380);
@@ -227,7 +233,7 @@ for (const a of ARTICLES) {
           const end = await page.evaluate(SELECT, k);
           const name = `${a.id}-${i}-${kind}-${String(k).padStart(3, "0")}.png`;
           if (kind === "wide") {
-            if (k === 0 || k === found.len || FULL) await page.screenshot({ path: path.join(OUT, name) });
+            await page.screenshot({ path: path.join(OUT, name) });
           } else {
             await page.screenshot({ path: path.join(OUT, name), clip });
           }

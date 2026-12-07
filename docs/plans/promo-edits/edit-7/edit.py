@@ -19,6 +19,9 @@ Where it is not the reference's, by his rules: every move runs at one steady spe
 light is a soft pool with no beams, and the type is DM Sans.
 
   python3 docs/plans/promo-edits/edit-7/edit.py --stills     # the storyboard's stills, and nothing else
+  python3 docs/plans/promo-edits/edit-7/edit.py --frames 0 300 900   # single frames of the film, to check
+  python3 docs/plans/promo-edits/edit-7/edit.py --sound      # the sound alone
+  python3 docs/plans/promo-edits/edit-7/edit.py --render     # the master, with its sound (asked of the arbiter first)
 """
 import json
 import math
@@ -258,14 +261,16 @@ def view(img, s, k, cx=0.0, cy=0.0):
 
 
 def grade_screen(bgr):
-    """A broadcast as the reference's monitor shows one: without colour, lifted, a cold green in its light."""
+    """A broadcast as the reference's monitor shows one: without colour and lifted. Grey, by his word."""
     g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
     g = np.clip(0.035 + 0.86 * g ** 1.08, 0, 1)
-    m = float(g.mean())
-    return g * min(1.0, 0.40 / m) if m > 0 else g      # a white card is held down, so its words stay on it
+    m, hi = float(g.mean()), float(np.percentile(g, 92))
+    return g * min(1.0, 0.40 / max(m, 1e-3), 0.80 / max(hi, 1e-3))   # a white card is held down, so its words stay on it
 
 
-TINT = np.array([0.86, 1.0, 0.90], np.float32)     # b, g, r of the monitor's light
+# His word on the storyboard, 2026-12-07: "make it grery rather than greren though". The reference's glass gives
+# a cold green light; ours gives grey. The same grey as the title's.
+TINT = np.array([1.0, 1.0, 1.0], np.float32)       # b, g, r of the monitor's light
 
 
 def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0):
@@ -310,7 +315,7 @@ def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0):
     pic = pic + halo
     # smoke, three depths drifting at their own steady speeds, lit by whatever light is behind it
     small = cv2.resize(pic, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
-    light = cv2.resize(gauss(small, 22), (W, H), interpolation=cv2.INTER_LINEAR) * 2.1 + gauss(pic, 30) * 0.5 + 0.05
+    light = np.minimum(cv2.resize(gauss(small, 22), (W, H), interpolation=cv2.INTER_LINEAR) * 2.1 + gauss(pic, 30) * 0.5 + 0.05, 0.42)
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     low = 0.22 + 0.78 * ramp(0.30, 0.86, yy) ** 1.5       # it lies low, as in the reference
     curl = drift(room["smoke"][2], 3.0 * t, 40.0, W, H) - 0.5
@@ -327,7 +332,7 @@ def room_frame(room, t, screen, smoke_amount=1.0, s=None, fade=1.0):
     yv = (np.arange(H, dtype=np.float32) - 560) / (0.52 * H)
     r = np.sqrt(xx[None, :] ** 2 + yv[:, None] ** 2)
     pic = pic * (1 - ramp(0.56, 1.06, r)) ** 1.5
-    # colour: grey, with the glass's cold green where the glass lights it
+    # colour: grey throughout (the reference turns green where the glass lights the room; his word is grey)
     glow = np.clip(gauss(g * gm, 60) * 2.2 + g * gm, 0, 1)[..., None]
     rgb = pic[..., None] * (1 - glow + glow * TINT[None, None, :])
     return finish(rgb * fade, t)
@@ -403,15 +408,14 @@ def typed_screen(text, n):
 def lens(tex, at, px_per, yaw, pitch, roll, focus_blur=0.0, depth_blur=9.0, lines=0.05, fringe=2.2, ground=0.0):
     """Film a flat screen from close by, at a slant, as the reference films its search field and its article.
 
-    tex      the screen, a float BGR picture (the capture itself)
+    tex      the screen: the capture itself, 8 bits a channel, b g r
     at       the point of it the lens holds in the middle of the frame, in its pixels
     px_per   how many frame pixels one of its pixels covers where the lens is sharp
     yaw, pitch, roll   the slant, in degrees: yaw turns the screen about its upright, roll tilts the horizon
     What is nearer or farther than the held point goes soft in proportion (depth_blur, in frame pixels for a
-    step of one screen-width in depth); the screen's own lines of pixels beat against the frame's as they do
+    step of one screen-width in depth); the screen's own rows of pixels beat against the frame's as they do
     under a macro lens (lines); the colours part a little at edges (fringe, in frame pixels).
     """
-    th, tw = tex.shape[:2]
     f = 2.2 * W                                              # a long lens: little perspective, as in the reference
     cy_, sy_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
@@ -427,49 +431,53 @@ def lens(tex, at, px_per, yaw, pitch, roll, focus_blur=0.0, depth_blur=9.0, line
     hmat = np.array([[f * a[0] + W / 2 * a[2], f * b[0] + W / 2 * b[2], f * c[0] + W / 2 * c[2]],
                      [f * a[1] + H / 2 * a[2], f * b[1] + H / 2 * b[2], f * c[1] + H / 2 * c[2]],
                      [a[2], b[2], c[2]]])
-    src = tex
-    if lines > 0:                                            # the screen's rows of pixels
-        row = 1.0 - lines * (0.5 + 0.5 * np.cos(np.arange(th, dtype=np.float32) * (2 * math.pi / max(2.0, 3.0 / px_per * 2))))
-        src = tex * row[:, None, None]
-    # a smaller copy first when the lens is far, so fine detail does not shimmer
-    sharp = cv2.warpPerspective(src, hmat, (W, H), flags=cv2.INTER_LINEAR if px_per > 0.6 else cv2.INTER_AREA,
-                                borderMode=cv2.BORDER_CONSTANT, borderValue=(ground, ground, ground))
-    # how far each frame pixel's screen point lies from the plane of focus
+    g8 = int(round(ground * 255))
+    sharp = cv2.warpPerspective(tex, hmat, (W, H), flags=cv2.INTER_LINEAR if px_per > 0.6 else cv2.INTER_AREA,
+                                borderMode=cv2.BORDER_CONSTANT, borderValue=(g8, g8, g8)).astype(np.float32) / 255.0
+    # which point of the screen each frame pixel sees, and how far that point lies from the plane of focus
     inv = np.linalg.inv(hmat)
     xs, ys = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
     den = inv[2, 0] * xs + inv[2, 1] * ys + inv[2, 2]
     u = (inv[0, 0] * xs + inv[0, 1] * ys + inv[0, 2]) / den
     v = (inv[1, 0] * xs + inv[1, 1] * ys + inv[1, 2]) / den
+    if lines > 0:                                            # the screen's rows of pixels
+        sharp *= (1.0 - lines * (0.5 + 0.5 * np.cos(v * (px_per * 2 * math.pi / 6.0))))[..., None]
     z = (a[2] * (u - at[0]) + b[2] * (v - at[1])) / (px_per * 1920.0)     # depth, in screen-widths
     radius = np.abs(z) * depth_blur * 12.0 + focus_blur
     levels = [0.0, 2.0, 5.0, 10.0, 18.0, 30.0]
-    stack = [sharp] + [gauss(sharp, sg) for sg in levels[1:]]
-    out = np.zeros_like(sharp)
+    top = float(radius.max())
+    out = sharp
     for i in range(len(levels) - 1):
         lo, hi = levels[i], levels[i + 1]
-        wgt = np.clip((radius - lo) / (hi - lo), 0, 1)
-        if i == 0:
-            out = stack[0] * (1 - wgt)[..., None] + stack[1] * wgt[..., None]
-        else:
-            out = out * (1 - wgt)[..., None] + stack[i + 1] * wgt[..., None]
+        if top <= lo:
+            break
+        wgt = np.clip((radius - lo) / (hi - lo), 0, 1)[..., None]
+        out = out * (1 - wgt) + gauss(sharp, hi) * wgt
     if fringe > 0:                                           # the colours part: red one way, blue the other
         m1 = np.float32([[1, 0, fringe], [0, 1, 0]])
         m2 = np.float32([[1, 0, -fringe], [0, 1, 0]])
+        out = np.ascontiguousarray(out)
         out[..., 2] = cv2.warpAffine(out[..., 2], m1, (W, H), borderMode=cv2.BORDER_REPLICATE)
         out[..., 0] = cv2.warpAffine(out[..., 0], m2, (W, H), borderMode=cv2.BORDER_REPLICATE)
     return out
 
 
-def load(name):
-    im = cv2.imread(os.path.join(WEB, name), cv2.IMREAD_COLOR)
-    if im is None:
-        raise SystemExit("missing capture: " + name)
-    return im.astype(np.float32) / 255.0
+_TEX = {}
 
 
-def grey(bgr, keep=0.0):
-    g = bgr @ np.array([0.114, 0.587, 0.299], np.float32)
-    return g[..., None] * (1 - keep) + bgr * keep
+def load(name, mono=False):
+    """A capture, as taken. Kept for the next frame that needs it; only a few at a time, for they are large."""
+    key = (name, mono)
+    if key not in _TEX:
+        while len(_TEX) > 3:
+            _TEX.pop(next(iter(_TEX)))
+        im = cv2.imread(os.path.join(WEB, name), cv2.IMREAD_COLOR)
+        if im is None:
+            raise SystemExit("missing capture: " + name)
+        if mono:
+            im = cv2.cvtColor(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        _TEX[key] = im
+    return _TEX[key]
 
 
 def oval(pic, strength=1.0, cx=0.5, cy=0.5, rx=0.62, ry=0.78):
@@ -489,20 +497,26 @@ def screens():
     return SCREENS
 
 
+def step_for(rec, k):
+    """The capture with k letters of the phrase selected (the nearest one taken, where not every step was)."""
+    return min(rec["steps"], key=lambda st: abs(st["k"] - k))
+
+
 def search_close(k, p, t):
     """The search field, filmed close and at a slant while the question is typed (the reference's 13.2 to 16.6 s).
 
     k: letters typed so far. p: 0 to 1 through the shot; the lens tracks along the words at one speed."""
     g = screens()["google"]
     sc = g["strip"]["scale"]
-    tex = load("google-strip-%02d.png" % k)
+    have = sorted(int(n[13:15]) for n in os.listdir(WEB) if n.startswith("google-strip-"))
+    tex = load("google-strip-%02d.png" % min(have, key=lambda h: abs(h - k)), mono=True)
     fx, fy, fw, fh = g["field"]
     cx0, cy0 = g["strip"]["clip"]["x"], g["strip"]["clip"]["y"]
     left = (fx - cx0) * sc                                   # where the typed words begin, in the capture
     mid_y = (fy - cy0 + fh / 2) * sc
     full = font(400, 16 * sc).getlength(screens()["query"]) * 1.0
     at = (left + 40 + (full * 0.80) * p, mid_y + 26)
-    pic = lens(grey(tex), at, 5.4 / sc * 2.25, yaw=-36, pitch=3, roll=11.5, depth_blur=6.0, lines=0.12, fringe=1.4, ground=0.03)
+    pic = lens(tex, at, 5.4 / sc * 2.25, yaw=-36, pitch=3, roll=11.5, depth_blur=6.0, lines=0.12, fringe=1.4, ground=0.03)
     pic = np.clip((pic - 0.085) * 1.55, 0, 1)                         # the page's dark ground taken down to black
     pic = pic + gauss(np.clip(pic - 0.35, 0, 1), 12) * 0.45           # the letters glow on the dark bar
     pic = oval(pic, 0.9)
@@ -511,12 +525,12 @@ def search_close(k, p, t):
 
 def google_wide(p, t):
     """Google's page with the question in its field (the reference's 16.6 to 20.0 s), the lens closing in slowly."""
-    tex = grey(load("google-wide-%02d.png" % len(screens()["query"])))
+    tex = load("google-wide-%02d.png" % len(screens()["query"]), mono=True)
     g = screens()["google"]
     bx, by, bw, bh = g["bar"]
     sc = tex.shape[1] / 1920.0
     at = ((bx + bw / 2) * sc, (by - 22) * sc)
-    pic = lens(tex, at, (2.10 + 0.12 * p) / sc, yaw=0, pitch=0, roll=0, focus_blur=0.8, depth_blur=0, lines=0, fringe=0.8, ground=0.13)
+    pic = lens(tex, at, (2.10 + 0.12 * p) / sc, yaw=0, pitch=0, roll=0, focus_blur=0.8, depth_blur=0, lines=0, fringe=0.0, ground=0.13)
     pic = np.clip((pic - 0.095) * 1.45, 0, 1)
     edge = gauss(pic, 7)                                     # the reference's page goes soft toward its edges
     xx = (np.arange(W, dtype=np.float32) / W - 0.5) / 0.5
@@ -534,31 +548,42 @@ def cursor(tex, x, y, h, sc):
     t = max(2, int(round(1.3 * sc)))
     arm = int(round(3.6 * sc))
     y0, y1 = y - int(0.08 * h), y + int(1.08 * h)
-    cv2.rectangle(tex, (x - t // 2, y0), (x + t // 2, y1), (0.08, 0.08, 0.08), -1)
+    cv2.rectangle(tex, (x - t // 2, y0), (x + t // 2, y1), (20, 20, 20), -1)
     for yy in (y0, y1):
-        cv2.rectangle(tex, (x - arm, yy - t // 2), (x + arm, yy + t // 2), (0.08, 0.08, 0.08), -1)
+        cv2.rectangle(tex, (x - arm, yy - t // 2), (x + arm, yy + t // 2), (20, 20, 20), -1)
 
 
-def article_close(aid, i, step, p, t, zoom=1.0, yaw=-33, roll=8.5, blur=3.4, hold=False):
-    """An article filmed close while the highlight is drawn across a sentence (the reference's 20.0 to 23.6 s)."""
+def article_close(aid, i, k, t, zoom=1.0, yaw=-33, roll=8.5, blur=3.4, hold=False, glide=None, nudge=(0.0, 0.0)):
+    """An article filmed close while the highlight is drawn across a sentence (the reference's 20.0 to 23.6 s).
+
+    k: letters of the phrase highlighted. The lens rides just behind the cursor; with `glide` (from k, to k, p)
+    it travels from one cursor place to another at one speed while the highlight steps a letter at a time;
+    with `hold` it rests on the phrase's last line, to be read."""
     rec = screens()["articles"][aid]["close"][i]
-    st = rec["steps"][step]
-    tex = load(st["file"])
     sc = 6.0
     clip = rec["clip"]
     ph = rec["where"]["phrase"]
     lines_ = rec["where"]["lines"]
     line_h = min(q[3] for q in lines_)
-    if st["end"]:
-        ex, ey, eh = (st["end"]["x"] - clip["x"]) * sc, (st["end"]["y"] - clip["y"]) * sc, st["end"]["h"] * sc
-        cursor(tex, ex + 2, ey, eh, sc)
-    else:
-        ex, ey, eh = (ph["x"] - clip["x"]) * sc, (ph["y"] - clip["y"]) * sc, line_h * sc
-        cursor(tex, ex - 2, ey, eh, sc)
+
+    def place(kk):
+        st = step_for(rec, kk)
+        if kk > 0 and st["end"]:
+            return (st["end"]["x"] - clip["x"]) * sc, (st["end"]["y"] - clip["y"]) * sc, st["end"]["h"] * sc
+        return (lines_[0][0] - clip["x"]) * sc, (lines_[0][1] - clip["y"]) * sc, lines_[0][3] * sc
+
+    st = step_for(rec, k)
+    tex = load(st["file"]).copy()
+    ex, ey, eh = place(st["k"])
+    cursor(tex, ex + (2 if st["k"] > 0 else -2), ey, eh, sc)
     at = (ex - 0.9 * eh, ey + eh * 0.62)                     # the lens rides just behind the cursor
+    if glide:
+        (x0, y0, h0), (x1, y1, h1) = place(glide[0]), place(glide[1])
+        at = (x0 + (x1 - x0) * glide[2] - 0.9 * h0, y0 + (y1 - y0) * glide[2] + h0 * 0.62)
     if hold:                                                 # or rests on the phrase's last line, to be read
         lx, ly, lw, lh = lines_[-1]
         at = ((lx + lw / 2 - clip["x"]) * sc, (ly - clip["y"] - lh * 0.15) * sc)
+    at = (at[0] + nudge[0], at[1] + nudge[1])
     px_per = 330.0 / (line_h * sc) * zoom                    # a line of words about 330 frame pixels tall, as the reference's
     pic = lens(tex, at, px_per, yaw=yaw, pitch=5, roll=roll, depth_blur=blur, lines=0.09, fringe=4.2, ground=0.85)
     pic = pic * 0.86
@@ -566,15 +591,17 @@ def article_close(aid, i, step, p, t, zoom=1.0, yaw=-33, roll=8.5, blur=3.4, hol
     return finish(pic, t, grain=0.02)
 
 
-def article_wide(aid, i, selected, t, at=None, scale=1.05, roll=0.0, yaw=0.0):
+def article_wide(aid, i, k, t, scale=1.05, roll=0.0, yaw=0.0, nudge=(0.0, 0.0)):
     """A page of the article, whole enough to read its head (the reference's quick run, 23.7 to 29.3 s)."""
     rec = screens()["articles"][aid]["wide"][i]
-    st = rec["steps"][-1 if selected else 0]
+    st = step_for(rec, k)
     tex = load(st["file"])
     sc = 2.0
+    if st["k"] > 0 and st["end"]:
+        tex = tex.copy()
+        cursor(tex, st["end"]["x"] * sc + 1, st["end"]["y"] * sc, st["end"]["h"] * sc, sc)
     ph = rec["where"]["phrase"]
-    if at is None:
-        at = ((ph["x"] + ph["w"] / 2) * sc, (ph["y"] + ph["h"] / 2 + 60) * sc)
+    at = ((ph["x"] + ph["w"] / 2) * sc + nudge[0], (ph["y"] + ph["h"] / 2 + 60) * sc + nudge[1])
     pic = lens(tex, at, scale / sc * 1.6, yaw=yaw, pitch=3 if yaw else 0, roll=roll, focus_blur=0.5, depth_blur=5.0 if yaw else 0, lines=0.05, fringe=1.4, ground=0.85)
     pic = pic * 0.88
     pic = oval(pic, 0.5, rx=0.8, ry=1.0)
@@ -582,7 +609,7 @@ def article_wide(aid, i, selected, t, at=None, scale=1.05, roll=0.0, yaw=0.0):
 
 
 # ------------------------------------------------------------------ the title
-SILVER = np.array([0.94, 0.93, 0.90], np.float32)      # b, g, r: Silver Night's cold white, where the reference is green
+SILVER = np.array([0.93, 0.93, 0.93], np.float32)      # b, g, r: a clean grey-white, where the reference is green
 
 
 def title_line(parts):
@@ -618,16 +645,16 @@ def title_frame(kind, t, seed=0):
 
     kind: "torn" (the line in interference), "flash" (a frame of light with the line dark in it), "still",
     "from", "mark"."""
-    name = title_line([("INTRODUCING", 500, 26, 9), ("PURIFY", 600, 96, 18), ("2.0", 500, 34, 6)])
     pic = np.zeros((H, W, 3), np.float32)
+    if kind == "black":
+        return finish(pic, t, grain=0.012, mark=False)
+    name = title_line([("INTRODUCING", 500, 26, 9), ("PURIFY", 600, 96, 18), ("2.0", 500, 34, 6)])
     if kind == "still":
         pic += (name + gauss(name, 16) * 0.55)[..., None] * SILVER
     elif kind == "torn":
         torn = interference(name, seed, 0.55)
         glow = gauss(torn, 18) * 0.6
         pic += (torn + glow)[..., None] * SILVER
-        pic[..., 0] += 0.4 * np.clip(np.roll(torn, 5, axis=1) - torn, 0, 1)      # the colours part a little, cold
-        pic[..., 2] += 0.3 * np.clip(np.roll(torn, -5, axis=1) - torn, 0, 1)
         rng = np.random.default_rng(seed + 5)                    # the torn edge down the left of the frame
         xs = 40 + np.cumsum(rng.normal(0, 3.0, H)).astype(np.int32) % 46
         for yy in range(TOP, BOT):
@@ -659,6 +686,419 @@ def title_frame(kind, t, seed=0):
     return finish(pic, t, grain=0.012, mark=False)
 
 
+# ------------------------------------------------------------------ the film: what is on, beat by beat
+def fr(beat):
+    """The frame a beat falls on."""
+    return int(round(beat * BEAT * FPS))
+
+
+# The parts, in beats of the reference's pulse (0.479 s). 100 beats, 47.9 s.
+B_NEWS, B_SEARCH, B_GOOGLE, B_SWEEP, B_RUN, B_TURN, B_BARNA, B_STATIC, B_TITLE, B_FROM, B_CROSS, B_END = 8, 42, 50, 57, 65, 74, 80, 85, 88, 93, 96, 100
+
+SOURCES = {
+    "nbc": os.path.join(WORK, "ref", "second.mp4"),
+    "fox": os.path.join(CLIPS, "tv", "church50-fox.mp4"),
+    "genz": os.path.join(CLIPS, "tv", "genz-abc7.mp4"),
+    "wnn": os.path.join(CLIPS, "tv", "riots-wnn.mp4"),
+    "cbs": os.path.join(CLIPS, "tv", "clash-cbs.mp4"),
+}
+
+# What plays on the glass: (from beat, to beat, broadcast, its second, a tear as it comes on).
+# Each story opens on its own words, heard as spoken (VOICES below), and is cut off by the next.
+MONITOR = [
+    (8, 10, "nbc", 5.40, False),     # the news reader, in step with her words: "alleged sexual abuse within the Assemblies of God"
+    (10, 12, "nbc", 16.00, False),   # NBC's card: "...a stain on the church and a scar on people's lives..."
+    (12, 14, "nbc", 7.316, False),   # the reader again, still in step (5.40 s and four beats)
+    (14, 17, "fox", 13.74, True),    # Gallup's card, in step: U.S. CHURCH MEMBERSHIP FALLS BELOW MAJORITY FOR FIRST TIME
+    (17, 18, "fox", 9.00, False),    # the reader, a cross on the screen behind her
+    (18, 20, "fox", 34.60, False),   # the Washington Post's line of the same report
+    (20, 22, "fox", 16.614, False),  # Gallup's card again (13.74 s and six beats)
+    (22, 24, "genz", 26.45, True),   # LONELINESS HITS GEN Z: a phone in the dark (library pictures, not the people interviewed)
+    (24, 26, "genz", 28.75, False),  # a head in a hand
+    (26, 27, "genz", 24.30, False),  # hands on a phone
+    (27, 29, "wnn", 14.15, True),    # a street at night, a fire
+    (29, 31, "wnn", 15.35, False),   # A NATION DIVIDED, a crowd before flames
+    (31, 32, "wnn", 22.00, False),   # a building burning
+    (32, 34, "cbs", 7.60, True),     # CHARLOTTESVILLE CHAOS: the street
+    (34, 36, "cbs", 9.30, False),    # the crowd. Never the flag held up to the lens (10.4 s on), never the car (13.6 s on)
+    (36, 37, "cbs", 8.56, False),    # the street
+    (37, 38, "nbc", 20.00, False),   # then a cut on every beat: NBC's card
+    (38, 39, "fox", 37.00, False),   # the Post's line
+    (39, 40, "genz", 40.90, False),  # a head on folded arms
+    (40, 41, "wnn", 23.60, False),   # the fire
+    (41, 42, "cbs", 9.60, False),    # the crowd, and black in the middle of a word
+]
+
+# What is heard: (at beat, plus seconds, broadcast, its second, how long in seconds, gain). The words are the
+# broadcasts' own, found with a local speech model (work/heard.json) and cut on the beat.
+VOICES = [
+    (8, 0.0, "nbc", 5.40, 6 * BEAT, 1.0),      # "alleged sexual abuse within the Assemblies of God."
+    (14, 0.0, "fox", 13.74, 8 * BEAT, 1.0),    # "church membership among U.S. adults is now below 50%"
+    (22, 0.0, "genz", 9.85, 5 * BEAT, 1.0),    # "Actually, it's Gen Z that's the loneliest generation."
+    (27, 0.0, "wnn", 13.93, 5 * BEAT, 1.0),    # "a nation divided, more anger on the streets"
+    (32, 0.0, "cbs", 4.70, 5 * BEAT, 1.0),     # "deadly chaos in Charlottesville, Virginia."
+    (37, 0.0, "nbc", 6.24, BEAT, 1.0),         # "abuse"
+    (38, 0.0, "fox", 15.74, BEAT, 1.0),        # "below"
+    (39, 0.0, "genz", 11.36, BEAT, 1.0),       # "loneliest"
+    (40, 0.0, "wnn", 14.28, BEAT, 1.0),        # "divided"
+    (41, 0.0, "cbs", 4.86, BEAT, 1.0),         # "chaos", cut short
+    (57, 0.35, "nbc", 22.94, 3.40, 0.55),      # under the highlight: "a stain on the church and a scar on people's lives."
+    (65, 0.0, "fox", 37.16, 9 * BEAT, 0.7),    # under the pages: "has dropped below 50%, according to Gallup. It's the first time"
+]
+
+TYPED = "LATEST REPORT"
+
+
+def typed_count(n):
+    """Letters of LATEST REPORT on the glass at frame n: one to each half beat, from the first beat."""
+    return int(np.clip(math.floor((n / FPS - BEAT) / (BEAT / 2)) + 1, 0, len(TYPED)))
+
+
+def search_count(n):
+    """Letters of the question typed at frame n of the film: one every three frames, from the eleventh frame of the shot."""
+    return int(np.clip((n - fr(B_SEARCH) - 10) // 3 + 1, 0, len(screens()["query"])))
+
+
+SWEEP_LETTERS = 23      # "Decline of Christianity", the headline's first line
+
+
+def sweep_count(n):
+    return int(np.clip((n - fr(B_SWEEP) - 12) // 4 + 1, 0, SWEEP_LETTERS))
+
+
+def turn_count(n):
+    return int(np.clip((n - fr(B_TURN) - 9) // 2 + 1, 0, 99))
+
+
+def barna_count(n):
+    return int(np.clip(n - fr(B_BARNA) - 6 + 1, 0, 99))
+
+
+_STRETCH = {}
+
+
+def stretch(key, start, frames):
+    """A stretch of a broadcast at the film's 30 frames a second, exactly from `start`: grey, trimmed to the glass.
+
+    Read by ffmpeg, which decodes to the very frame asked for; a player's seek can land seconds away, and what
+    lies seconds away in these reports is what this film must never show."""
+    import subprocess
+    tag = (key, round(start, 3), frames)
+    if tag not in _STRETCH:
+        gw, gh = SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]
+        vf = "fps=%d,crop='min(iw,ih*%d/%d)':'min(ih,iw*%d/%d)',scale=%d:%d:flags=area,format=gray" % (FPS, gw, gh, gh, gw, gw, gh)
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SOURCES[key], "-ss", "%.3f" % start, "-frames:v", str(frames),
+                              "-vf", vf, "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+        got = len(raw) // (gw * gh)
+        if got < frames:
+            raise SystemExit("%s from %.2f s: %d frames of %d" % (key, start, got, frames))
+        arr = np.frombuffer(raw, np.uint8)[:frames * gw * gh].reshape(frames, gh, gw)
+        _STRETCH[tag] = [grade_screen(cv2.cvtColor(f, cv2.COLOR_GRAY2BGR)) for f in arr]
+    return _STRETCH[tag]
+
+
+def torn_screen(a, b, seed):
+    """The reference's three frames between two broadcasts: the glass in bands, the old picture sliding out of the new."""
+    rng = np.random.default_rng(seed)
+    out = b.copy()
+    y = 0
+    while y < out.shape[0]:
+        h = int(rng.integers(6, 40))
+        r = rng.random()
+        if r < 0.45:
+            out[y:y + h] = np.roll(a[y:y + h], int(rng.integers(-90, 90)), axis=1)
+        elif r < 0.70:
+            out[y:y + h] = np.roll(b[y:y + h], int(rng.integers(-60, 60)), axis=1)
+        out[y:y + h] *= rng.uniform(0.75, 1.15)
+        y += h
+    return np.clip(out, 0, 1)
+
+
+class Film:
+    def __init__(self):
+        self.room = None
+        self.plan = None
+        self.kept = (None, None)
+
+    # ---- the room
+    def glass(self, n):
+        if n < fr(B_NEWS):
+            return cv2.resize(typed_screen(TYPED, typed_count(n)), (SCREEN[2] - SCREEN[0], SCREEN[3] - SCREEN[1]))
+        i = max(j for j, m in enumerate(MONITOR) if fr(m[0]) <= n)
+        a, b, key, src, tear = MONITOR[i]
+        pic = stretch(key, src, fr(b) - fr(a))[n - fr(a)]
+        if tear and n - fr(a) < 3:
+            pa, pb, pkey, psrc, _ = MONITOR[i - 1]
+            pic = torn_screen(stretch(pkey, psrc, fr(pb) - fr(pa))[-1], pic, n)
+        return pic
+
+    def room_part(self, n):
+        if self.room is None:
+            self.room = build_room()
+        t = n / FPS
+        end = fr(B_SEARCH) / FPS
+        s = 1.104 - (1.104 - 0.852) * t / end              # the camera draws back at one speed, as far as the reference's
+        smoke = 1.0 - 0.45 * float(ramp(3.0, 5.5, t)) - 0.15 * float(ramp(5.5, 12.0, t))
+        fade = float(ramp(0.2, 3.3, t))
+        return room_frame(self.room, t, self.glass(n), smoke_amount=smoke, s=s, fade=fade)
+
+    # ---- the quick run of pages
+    def run_plan(self):
+        if self.plan is None:
+            rng = np.random.default_rng(71)
+            f0, f1 = fr(B_RUN), fr(B_TURN)
+            pew = [("pew2019", 0, "wide", 99), ("pew2019", 1, "close", 99), ("pew2019", 0, "close", 99), ("pew2019", 1, "wide", 99),
+                   ("pew2019", 0, "wide", 0), ("pew2019", 1, "close", 25), ("pew2019", 0, "close", 14)]
+            gal = [("gallup2021", 0, "wide", 99), ("gallup2021", 1, "close", 99), ("gallup2021", 0, "close", 99), ("gallup2021", 1, "wide", 99),
+                   ("gallup2021", 0, "wide", 0), ("gallup2021", 1, "close", 20), ("gallup2021", 0, "close", 19)]
+            plan, n, i = [], f0, 0
+            while n < f1:
+                hold = int(rng.integers(2, 5))
+                pool = pew if (n - f0) / (f1 - f0) < 0.46 else gal
+                v = pool[i % len(pool)]
+                j = dict(dx=float(rng.uniform(-150, 150)), dy=float(rng.uniform(-70, 70)), scale=float(rng.uniform(0.85, 1.3)),
+                         roll=float(rng.uniform(-4, 4)), yaw=float(rng.uniform(-10, 10)), zoom=float(rng.uniform(0.34, 0.6)))
+                plan.append((n, min(f1, n + hold), v, j))
+                n += hold
+                i += 1
+            self.plan = plan
+        return self.plan
+
+    def run_part(self, n):
+        start, _, (aid, i, kind, k), j = next(q for q in self.run_plan() if q[0] <= n < q[1])
+        if self.kept[0] != start:                            # a framing is held for its two to four frames
+            if kind == "wide":
+                pic = article_wide(aid, i, k, 0.0, scale=j["scale"], roll=j["roll"], yaw=j["yaw"], nudge=(j["dx"], j["dy"]))
+            else:
+                pic = article_close(aid, i, k, 0.0, zoom=j["zoom"], yaw=-18 + j["yaw"], roll=4 + j["roll"], blur=2.2, hold=True, nudge=(j["dx"] * 3, j["dy"] * 3))
+            self.kept = (start, pic)
+        return self.kept[1]
+
+    # ---- every frame
+    def frame(self, n):
+        t = n / FPS
+        if n < fr(B_SEARCH):
+            return self.room_part(n)
+        if n < fr(B_GOOGLE):
+            f0, f1 = fr(B_SEARCH), fr(B_GOOGLE)
+            return search_close(search_count(n), (n - f0) / (f1 - f0 - 1), t)
+        if n < fr(B_SWEEP):
+            f0, f1 = fr(B_GOOGLE), fr(B_SWEEP)
+            return google_wide((n - f0) / (f1 - f0 - 1), t)
+        if n < fr(B_RUN):
+            f0, f1 = fr(B_SWEEP), fr(B_RUN)
+            if n == f1 - 1:                                  # the reference's one black frame before the run
+                return finish(np.zeros((H, W, 3), np.float32), t, grain=0.0, mark=False)
+            return article_close("pew2019", 0, sweep_count(n), t, zoom=0.62, glide=(0, SWEEP_LETTERS, (n - f0) / (f1 - f0 - 2)))
+        if n < fr(B_TURN):
+            return self.run_part(n)
+        if n < fr(B_BARNA):
+            f0, f1 = fr(B_TURN), fr(B_BARNA)
+            return article_close("pew2025", 0, turn_count(n), t, zoom=0.40 + 0.03 * (n - f0) / (f1 - f0 - 1), yaw=-18, roll=4.0, blur=1.4, hold=True)
+        if n < fr(B_STATIC):
+            f0, f1 = fr(B_BARNA), fr(B_STATIC)
+            return article_wide("barna2025", 0, barna_count(n), t, scale=0.74 + 0.04 * (n - f0) / (f1 - f0 - 1), roll=1.5, yaw=6)
+        if n < fr(B_TITLE):
+            j = n - fr(B_STATIC)
+            if j in STATIC_FLASH:
+                return title_frame("flash", t, seed=j)
+            if j in STATIC_BLACK:
+                return title_frame("black", t)
+            return title_frame("torn", t, seed=j // 2)
+        if n < fr(B_FROM):
+            return title_frame("still", t)
+        if n < fr(B_CROSS):
+            j = n - fr(B_FROM)
+            return title_frame("flash" if j == 0 else "black" if j == 1 else "from", t, seed=90 + j)
+        j = n - fr(B_CROSS)
+        if j < 2 or n >= fr(B_END) - 8:
+            return title_frame("black", t)
+        return title_frame("mark", t)
+
+
+# The title's interference, frame by frame, after the reference's own (its frames 878 to 924).
+STATIC_FLASH = {4, 9, 17, 18, 25, 31, 36, 39}
+STATIC_BLACK = {0, 1, 5, 10, 19, 26, 32, 40}
+
+
+# ------------------------------------------------------------------ the sound, until his song comes
+SR = 48000
+
+
+def heard(key, start, dur):
+    """A stretch of a broadcast's own sound, as a small speaker gives it."""
+    import subprocess
+    from scipy import signal
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "%.3f" % start, "-t", "%.3f" % dur, "-i", SOURCES[key],
+                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    x = x[:int(dur * SR)]
+    sos = signal.butter(3, [260, 3900], btype="band", fs=SR, output="sos")
+    x = signal.sosfilt(sos, x)
+    peak = np.percentile(np.abs(x), 99.5) + 1e-6
+    x = np.tanh(x / peak * 1.4) * 0.5
+    edge = int(0.003 * SR)
+    x[:edge] *= np.linspace(0, 1, edge)
+    x[-edge:] *= np.linspace(1, 0, edge)                     # three thousandths of a second, so a cut does not click
+    return x.astype(np.float32)
+
+
+def sound(path):
+    """The track in the reference's manner: its low tone on every half beat, the broadcasts' own voices,
+    keys under the typing, a rise through the pages, and quiet from the turn on. A stand-in for his song."""
+    import wave
+    from scipy import signal
+    rng = np.random.default_rng(12)
+    total = int(fr(B_END) / FPS * SR)
+    out = np.zeros(total + SR, np.float32)
+    tt = np.arange(total + SR, dtype=np.float32) / SR
+
+    def add(at, x, gain=1.0):
+        i = int(at * SR)
+        x = x[:max(0, len(out) - i)]
+        out[i:i + len(x)] += x * gain
+
+    # the low tone (67.3 Hz in the reference), struck on every half beat from the fourth beat to the turn
+    half = BEAT / 2
+    hit_t = np.arange(int(0.5 * SR), dtype=np.float32) / SR
+    hit = (np.sin(2 * np.pi * 67.3 * hit_t) + 0.45 * np.sin(2 * np.pi * 134.6 * hit_t) + 0.2 * np.sin(2 * np.pi * 201.9 * hit_t))
+    hit *= np.exp(-hit_t / 0.11) * np.clip(hit_t / 0.006, 0, 1)
+    k = 0
+    while 4 * BEAT + k * half < B_TURN * BEAT - 0.01:
+        at = 4 * BEAT + k * half
+        gain = 0.30 * min(1.0, 0.25 + k / 8.0) * (1.0 if k % 2 == 0 else 0.72)
+        gain *= 1.0 + 0.5 * float(ramp(B_RUN * BEAT, B_TURN * BEAT, at))
+        add(at, hit, gain)
+        k += 1
+    bed = (np.sin(2 * np.pi * 67.3 * tt) * 0.05 + np.sin(2 * np.pi * 100.9 * tt) * 0.02) * (1 + 0.3 * np.sin(2 * np.pi * 0.31 * tt))
+    out += bed * ramp(1.5, 4.0, tt) * (tt < B_TURN * BEAT)
+    # the rise through the quick run of pages, cut dead at the turn
+    a, b = int(B_RUN * BEAT * SR), int(B_TURN * BEAT * SR)
+    span = np.arange(b - a, dtype=np.float32) / (b - a)
+    sweep = np.sin(2 * np.pi * np.cumsum(180 + 900 * span ** 2) / SR) * 0.07 * span ** 1.5
+    hiss = signal.sosfilt(signal.butter(2, [1800, 7000], btype="band", fs=SR, output="sos"), rng.normal(0, 1, b - a)) * 0.05 * span ** 2
+    out[a:b] += (sweep + hiss).astype(np.float32)
+    # a quiet chord under the two held headlines: the noise has stopped
+    a, b = int(B_TURN * BEAT * SR), int(B_STATIC * BEAT * SR)
+    span = np.arange(b - a, dtype=np.float32) / SR
+    chord = (np.sin(2 * np.pi * 67.3 * span) + 0.6 * np.sin(2 * np.pi * 100.9 * span) + 0.35 * np.sin(2 * np.pi * 134.6 * span)) * 0.05
+    out[a:b] += (chord * np.clip(span / 0.5, 0, 1) * np.clip((span[-1] - span) / 0.05, 0, 1)).astype(np.float32)
+
+    # keys: one for each letter typed, on the glass and in the search field
+    def key():
+        n = int(0.09 * SR)
+        x = np.arange(n, dtype=np.float32) / SR
+        click = signal.sosfilt(signal.butter(2, [1500, 6500], btype="band", fs=SR, output="sos"), rng.normal(0, 1, n)) * np.exp(-x / 0.010)
+        thock = np.sin(2 * np.pi * rng.uniform(150, 210) * x) * np.exp(-x / 0.028)
+        return ((click * 0.5 + thock * 0.7) * rng.uniform(0.75, 1.1)).astype(np.float32)
+
+    last = 0
+    for n in range(fr(B_NEWS)):
+        if typed_count(n) > last and TYPED[typed_count(n) - 1] != " ":
+            add(n / FPS, key(), 0.16)
+        last = typed_count(n)
+    last = 0
+    for n in range(fr(B_SEARCH), fr(B_GOOGLE)):
+        if search_count(n) > last:
+            add(n / FPS, key(), 0.20)
+        last = search_count(n)
+    # the pointer pressed and let go at each highlight
+    for first, count, top in ((B_SWEEP, sweep_count, SWEEP_LETTERS), (B_TURN, turn_count, 32), (B_BARNA, barna_count, 51)):
+        frames = [n for n in range(fr(first), fr(first) + 200) if count(n) >= 1]
+        add(frames[0] / FPS, key(), 0.10)
+        done = [n for n in range(fr(first), fr(first) + 300) if count(n) >= top]
+        add(done[0] / FPS, key(), 0.07)
+    # the broadcasts' own voices
+    for beat, plus, src, start, dur, gain in VOICES:
+        add(beat * BEAT + plus, heard(src, start, dur), 0.62 * gain)
+    # static: three frames where the glass tears between broadcasts, and through the title's interference
+    def static(dur, lo=500, hi=9000):
+        n = int(dur * SR)
+        return signal.sosfilt(signal.butter(2, [lo, hi], btype="band", fs=SR, output="sos"), rng.normal(0, 1, n)).astype(np.float32)
+
+    for m in MONITOR:
+        if m[4]:
+            add(fr(m[0]) / FPS, static(0.1), 0.10)
+    for j in range(fr(B_TITLE) - fr(B_STATIC)):
+        at = (fr(B_STATIC) + j) / FPS
+        if j in STATIC_FLASH:
+            add(at, static(1 / FPS, 200, 12000), 0.30)
+        elif j not in STATIC_BLACK:
+            add(at, static(1 / FPS, 900, 5000), 0.06)
+    add(fr(B_FROM) / FPS, static(1 / FPS, 200, 12000), 0.22)
+    out = out[:total]
+    out = out / max(1e-6, float(np.abs(out).max())) * 0.89
+    pcm = (np.stack([out, out], axis=1) * 32767).astype(np.int16)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+    return path
+
+
+# ------------------------------------------------------------------ rendering
+def render_part(first, last, path):
+    """Frames first to last (not last itself) into one file without loss, for the master to be joined from."""
+    import subprocess
+    film = Film()
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "%dx%d" % (W, H), "-r", str(FPS),
+                            "-i", "-", "-c:v", "libx264", "-preset", "ultrafast", "-qp", "0", "-pix_fmt", "yuv444p", path], stdin=subprocess.PIPE)
+    for n in range(first, last):
+        enc.stdin.write(np.ascontiguousarray(film.frame(n)).tobytes())
+        if (n - first) % 60 == 0:
+            print("part %d: frame %d of %d to %d" % (first, n, first, last), flush=True)
+    enc.stdin.close()
+    if enc.wait() != 0:
+        raise SystemExit("the encoder failed on part %d" % first)
+
+
+def render(workers=4):
+    """The master: every frame, in parts side by side, joined, with the sound."""
+    import subprocess
+    os.makedirs(os.path.join(OUT, "parts"), exist_ok=True)
+    total = fr(B_END)
+    # parts begin where a shot begins, so no part needs another's state
+    marks = sorted({0, fr(22), fr(B_SEARCH), fr(B_SWEEP), fr(B_RUN), fr(B_TURN), fr(B_STATIC), total})
+    jobs = [(a, b, os.path.join(OUT, "parts", "part-%04d.mkv" % a)) for a, b in zip(marks, marks[1:])]
+    running, todo = [], list(jobs)
+    while todo or running:
+        while todo and len(running) < workers:
+            a, b, path = todo.pop(0)
+            running.append(subprocess.Popen([sys.executable, os.path.abspath(__file__), "--part", str(a), str(b), path]))
+        done = [p for p in running if p.poll() is not None]
+        for p in done:
+            if p.returncode != 0:
+                raise SystemExit("a part failed")
+            running.remove(p)
+        if not done:
+            import time
+            time.sleep(1.0)
+    listing = os.path.join(OUT, "parts", "list.txt")
+    with open(listing, "w") as f:
+        for _, _, path in jobs:
+            f.write("file '%s'\n" % path)
+    wav = sound(os.path.join(OUT, "edit-7-intro.wav"))
+    master = os.path.join(OUT, "edit-7-intro.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", wav,
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p", "-r", str(FPS),
+                    "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", master], check=True)
+    os.makedirs(os.path.join(OUT, "send"), exist_ok=True)
+    send = os.path.join(OUT, "send", "purify-2.0-trailer-intro.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", send], check=True)
+    print(master, send)
+
+
+def check_frames(numbers):
+    """Single frames of the film, to look at before anything is rendered whole."""
+    os.makedirs(os.path.join(OUT, "check"), exist_ok=True)
+    film = Film()
+    for n in numbers:
+        cv2.imwrite(os.path.join(OUT, "check", "f%04d.jpg" % n), film.frame(n), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        print("frame", n, "%.2f s" % (n / FPS), flush=True)
+
+
 # ------------------------------------------------------------------ the storyboard's stills
 def save(name, frame):
     os.makedirs(os.path.join(OUT, "stills"), exist_ok=True)
@@ -688,11 +1128,11 @@ def stills(only=None):
         "06-street-clash": lambda: rm(15.6, grade_screen(clip_frame(tv("clash-cbs.mp4"), 9.4)), 0.4),
         "07-search-close": lambda: search_close(18, 0.52, 20.5),
         "08-google": lambda: google_wide(0.5, 24.0),
-        "09-article-close": lambda: article_close("pew2019", 0, 1, 0.5, 27.5, zoom=0.62),
-        "10-article-head": lambda: article_wide("pew2019", 0, True, 30.0, roll=-2.0, yaw=-8),
-        "11-gallup": lambda: article_wide("gallup2021", 0, True, 31.0, roll=1.5, yaw=6),
-        "12-the-turn": lambda: article_close("pew2025", 0, 3, 0.9, 34.0, zoom=0.40, yaw=-18, roll=4.0, blur=1.4, hold=True),
-        "13-resurgence": lambda: article_wide("barna2025", 0, True, 36.0, scale=0.74, roll=1.5, yaw=6),
+        "09-article-close": lambda: article_close("pew2019", 0, 14, 27.5, zoom=0.62),
+        "10-article-head": lambda: article_wide("pew2019", 0, 99, 30.0, roll=-2.0, yaw=-8),
+        "11-gallup": lambda: article_wide("gallup2021", 0, 99, 31.0, roll=1.5, yaw=6),
+        "12-the-turn": lambda: article_close("pew2025", 0, 99, 34.0, zoom=0.40, yaw=-18, roll=4.0, blur=1.4, hold=True),
+        "13-resurgence": lambda: article_wide("barna2025", 0, 99, 36.0, scale=0.74, roll=1.5, yaw=6),
         "14-title-torn": lambda: title_frame("torn", 38.0, seed=4),
         "15-title": lambda: title_frame("still", 39.5),
         "16-from": lambda: title_frame("from", 41.5),
@@ -705,7 +1145,18 @@ def stills(only=None):
 
 
 if __name__ == "__main__":
-    if "--stills" in sys.argv:
-        stills([a for a in sys.argv[1:] if not a.startswith("--")])
+    args = sys.argv[1:]
+    if "--stills" in args:
+        stills([a for a in args if not a.startswith("--")])
+    elif "--frames" in args:
+        check_frames([int(a) for a in args if a.isdigit()])
+    elif "--sound" in args:
+        os.makedirs(OUT, exist_ok=True)
+        print(sound(os.path.join(OUT, "edit-7-intro.wav")))
+    elif "--part" in args:
+        i = args.index("--part")
+        render_part(int(args[i + 1]), int(args[i + 2]), args[i + 3])
+    elif "--render" in args:
+        render()
     else:
         print(__doc__)

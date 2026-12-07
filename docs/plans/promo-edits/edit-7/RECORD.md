@@ -54,6 +54,52 @@ About 45 s, on the reference's pulse (a beat is 0.479 s), in four parts. The num
 
 Why the pivot sits in the articles: his word is that the intro shows a world falling apart and then turns to redemption. The same search that confirms the fear also holds the turn, in the publishers' own words and with their dates, so the turn is true and not a slogan.
 
+## His answer to the storyboard, and the first cut (2026-12-07)
+
+His words, verbatim, after the three boards (and after he was asked whether to keep or swap the NBC and Charlottesville clips, as the arbiter had suggested, and whether wide or tall): "they look good for the intro make it grery rather than greren though".
+
+Read as: yes to the storyboard as drawn, with one change. Done:
+
+- **Grey, not green.** The reference's glass gives a cold green light; ours gives grey. The monitor shots measure blue = green = red, and the title's interference is grey too.
+- He named no swap and no shape, so the broadcasts stand as he saw them and the film is wide, as the reference is. He was told that this is how he was read.
+- The arbiter's yes to the one full render came the same hour ("one version, about 47 s, 1920 by 1080 at 30 fps, local processor, no paid tool, master out of git and sent to him with its sound in it").
+
+### The cut list, in beats of the reference's pulse (0.479 s; 100 beats, 47.9 s)
+
+| Beats | Seconds | What |
+|---|---|---|
+| 0 to 8 | 0.0 to 3.8 | The room fades up in a straight line; LATEST REPORT is typed, a letter to each half beat from the first beat. The camera draws back at one speed from here to beat 42 (the monitor 777 px wide to 600, the reference's own range). |
+| 8 to 14 | 3.8 to 6.7 | NBC: the reader, NBC's card, the reader. Heard: "alleged sexual abuse within the Assemblies of God." |
+| 14 to 22 | 6.7 to 10.5 | Fox: Gallup's card, the reader, the Washington Post's line, Gallup's card. Heard: "church membership among U.S. adults is now below 50%". |
+| 22 to 27 | 10.5 to 12.9 | ABC7: a phone in the dark, a head in a hand, hands on a phone, under LONELINESS HITS GEN Z. Heard: "Actually, it's Gen Z that's the loneliest generation." |
+| 27 to 32 | 12.9 to 15.3 | ABC: a street at night, a crowd before flames under A NATION DIVIDED, a building burning. Heard: "a nation divided, more anger on the streets". |
+| 32 to 37 | 15.3 to 17.7 | CBS: the street and the crowd under CHARLOTTESVILLE CHAOS. Heard: "deadly chaos in Charlottesville, Virginia." |
+| 37 to 42 | 17.7 to 20.1 | A cut on every beat, one word to each: "abuse", "below", "loneliest", "divided", "chaos", the last cut short as the film cuts to black. |
+| 42 to 50 | 20.1 to 24.0 | The search field, close and at a slant, up from dark: "Is Christianity dying in America", a letter every three frames, the lens tracking along the words at one speed. |
+| 50 to 57 | 24.0 to 27.3 | Google's page, the question in its field, the lens closing in slowly. |
+| 57 to 65 | 27.3 to 31.1 | Pew, 2019, close: the highlight drawn across "Decline of Christianity", a letter every four frames, the lens travelling with it at one speed. Heard, low: "a stain on the church and a scar on people's lives." One black frame at its end, as the reference's frame 708. |
+| 65 to 74 | 31.1 to 35.4 | The quick run: 43 framings of Pew's and Gallup's pages, two to four frames each. Heard: "has dropped below 50%, according to Gallup. It's the first time". The sound rises and is cut dead. |
+| 74 to 80 | 35.4 to 38.3 | The turn. Pew, 2025, held: the highlight drawn across "Has Slowed, May Have Leveled Off", a letter every two frames. A quiet chord. |
+| 80 to 85 | 38.3 to 40.7 | Barna, 2025, held: the highlight across "Young Adults Lead a Resurgence in Church Attendance", a letter a frame. |
+| 85 to 88 | 40.7 to 42.1 | Interference: the title torn into bands, eight whole frames of light and eight of black, set where the reference sets its own. |
+| 88 to 93 | 42.1 to 44.5 | INTRODUCING PURIFY 2.0, still, in silence. |
+| 93 to 96 | 44.5 to 46.0 | FROM / EDGAR, THE PURIFY TEAM. |
+| 96 to 100 | 46.0 to 47.9 | The cross, clean and still; black for the last eight frames. |
+
+On the monitor a cut falls on 22 of the 34 beats (every beat from 37), and no shot is held more than three beats: more broadcasts and faster than the reference's three, by his word and his rule for edits, with holds long enough to read a card. The search, Google and article shots are single shots, as the reference's are; what moves on each beat there is the typing and the highlight. When his song comes, the cuts move onto its beats.
+
+### What changed between the storyboard and the cut
+
+- **Charlottesville is the street fight and the crowd only.** Read at close intervals, the broadcast's own pictures hold a Confederate flag up to the lens from 10.4 s, and the car driven into the crowd from 13.6 s (not 16 s, as first noted). Neither is used, nor the news reader, who stands before a wall of those flags. Her words are heard over the street.
+- **NBC is the reader and the card and nothing else.** A check frame showed a player's seek landing seconds from where it was sent, on a part of the report this film must never show. Every stretch of every broadcast is now read by ffmpeg to the exact frame (`stretch` in `edit.py`), and the first, middle and last frame of all 21 stretches were looked at before the render.
+- **The first seconds of news were washed out** by smoke lit too brightly in front of the glass; the smoke's light is capped and it thins sooner. White cards are held down so their words stay on them.
+
+### The sound
+
+Built in the reference's manner as a stand-in for his song (`sound` in `edit.py`): its 67 Hz tone struck on every half beat from the fourth beat to the turn; the broadcasts' own voices through a small speaker's band; a key for each letter typed; three frames of static where the glass tears between broadcasts; a rise through the quick run, cut dead; a quiet chord under the two held headlines; static through the title's interference; silence under the name and the cross.
+
+The words were found with a local speech model (faster-whisper, small.en, on this container's processor; `.promo/edit-7/work/heard.json`), each to its hundredth of a second, so that every cut falls between words or, at the last, in the middle of one. The finished mix was given back to the same model, which heard: "The alleged sexual abuse within the Assemblies of God ... church membership among U.S. adults is now below 50 percent. It's Gen Z that's the loneliest generation ... nation divided. More anger on the street. Deadly chaos in Charlottesville, Virginia ... A stain on the church and a scar on people's lives ... has dropped below 50 percent, according to Gallup. It's the first time".
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
