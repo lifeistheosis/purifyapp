@@ -516,7 +516,7 @@ def search_close(k, p, t):
     mid_y = (fy - cy0 + fh / 2) * sc
     full = font(400, 16 * sc).getlength(screens()["query"]) * 1.0
     at = (left + 40 + (full * 0.80) * p, mid_y + 26)
-    pic = lens(tex, at, 5.4 / sc * 2.25, yaw=-36, pitch=3, roll=11.5, depth_blur=6.0, lines=0.12, fringe=1.4, ground=0.03)
+    pic = lens(tex, at, 5.4 / sc * 2.25, yaw=-36, pitch=3, roll=11.5, depth_blur=6.0, lines=0.12, fringe=0.0, ground=0.03)   # no colour at the letters' edges: grey, by his word
     pic = np.clip((pic - 0.085) * 1.55, 0, 1)                         # the page's dark ground taken down to black
     pic = pic + gauss(np.clip(pic - 0.35, 0, 1), 12) * 0.45           # the letters glow on the dark bar
     pic = oval(pic, 0.9)
@@ -1057,10 +1057,7 @@ def render(workers=4):
     """The master: every frame, in parts side by side, joined, with the sound."""
     import subprocess
     os.makedirs(os.path.join(OUT, "parts"), exist_ok=True)
-    total = fr(B_END)
-    # parts begin where a shot begins, so no part needs another's state
-    marks = sorted({0, fr(22), fr(B_SEARCH), fr(B_SWEEP), fr(B_RUN), fr(B_TURN), fr(B_STATIC), total})
-    jobs = [(a, b, os.path.join(OUT, "parts", "part-%04d.mkv" % a)) for a, b in zip(marks, marks[1:])]
+    jobs = parts()
     running, todo = [], list(jobs)
     while todo or running:
         while todo and len(running) < workers:
@@ -1074,9 +1071,22 @@ def render(workers=4):
         if not done:
             import time
             time.sleep(1.0)
+    join()
+
+
+def parts():
+    total = fr(B_END)
+    # parts begin where a shot begins, so no part needs another's state
+    marks = sorted({0, fr(22), fr(B_SEARCH), fr(B_SWEEP), fr(B_RUN), fr(B_TURN), fr(B_STATIC), total})
+    return [(a, b, os.path.join(OUT, "parts", "part-%04d.mkv" % a)) for a, b in zip(marks, marks[1:])]
+
+
+def join():
+    """The parts joined into the master with the sound, and a lighter copy to send."""
+    import subprocess
     listing = os.path.join(OUT, "parts", "list.txt")
     with open(listing, "w") as f:
-        for _, _, path in jobs:
+        for _, _, path in parts():
             f.write("file '%s'\n" % path)
     wav = sound(os.path.join(OUT, "edit-7-intro.wav"))
     master = os.path.join(OUT, "edit-7-intro.mp4")
@@ -1085,8 +1095,8 @@ def render(workers=4):
                     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", master], check=True)
     os.makedirs(os.path.join(OUT, "send"), exist_ok=True)
     send = os.path.join(OUT, "send", "purify-2.0-trailer-intro.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", send], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-maxrate", "12M", "-bufsize", "24M",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", send], check=True)
     print(master, send)
 
 
@@ -1156,6 +1166,8 @@ if __name__ == "__main__":
     elif "--part" in args:
         i = args.index("--part")
         render_part(int(args[i + 1]), int(args[i + 2]), args[i + 3])
+    elif "--join" in args:
+        join()
     elif "--render" in args:
         render()
     else:
