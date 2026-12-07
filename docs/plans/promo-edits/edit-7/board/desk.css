@@ -2,9 +2,10 @@
    ... Leave the Vox in ... Just allow me to change the sound effects and the background music."). In the board's own
    black and gray: hairlines between rows, the board's fields and buttons. A wide film, so its stage is wide. Each row:
    what the sound is and when it falls, the sound chosen, a file of his own, and a slider for how loud. */
+.sd-head { font-size: 15px; font-weight: 600; scroll-margin-top: 84px; }
 .sd-stage { max-width: 640px; }
 .sd-stage video { aspect-ratio: 16 / 9; }
-.sd { display: grid; max-width: 640px; border-top: 1px solid var(--line); }
+.sd { display: grid; max-width: 640px; border-top: 1px solid var(--line); container-type: inline-size; }
 .sd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px) auto; gap: 6px 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--line); }
 .sd-t { display: grid; gap: 1px; min-width: 0; grid-row: 1 / span 2; align-self: start; }
 .sd-t b { font-size: 14px; font-weight: 600; }
@@ -23,7 +24,11 @@
 .sd-state { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; min-height: 1.4em; }
 /* Under 900px the board means a piece's detail to be one column (.vq-cols), but its two-column rule for .wq-cols comes
    later and wins, so the first column, the one with the film, is squeezed to nothing on a phone. This piece is put
-   in one column there. The same fault is on the board's other pieces; that is the board's own chat's to mend. */
-@media (max-width: 900px) { #wq-trailer-2-0-intro .wq-cols { grid-template-columns: minmax(0, 1fr); } }
+   in one column there. The same fault is on the board's other pieces; that is the board's own chat's to mend.
+   From 1100 to about 1330px the board's sidebar is beside the page and that first column is under 480px, too narrow
+   for a film and its rows, so this piece keeps to one column up to there and the editor takes the width. */
+@media (max-width: 1330px) { #wq-trailer-2-0-intro .wq-cols { grid-template-columns: minmax(0, 1fr); } }
+/* The rows stack by the room the editor itself has, not by the window's. */
+@container (max-width: 470px) { .sd-row { grid-template-columns: minmax(0, 1fr) auto; } .sd-t, .sd-kept, .sd-lv { grid-column: 1 / -1; grid-row: auto; } }
 @media (max-width: 560px) { .sd-row { grid-template-columns: minmax(0, 1fr) auto; } .sd-t, .sd-kept, .sd-lv { grid-column: 1 / -1; grid-row: auto; } }
 @media (pointer: coarse) { .sd-row select, .sd-own, .sd-lv input, .sd-bar .btn { min-height: 44px; } }

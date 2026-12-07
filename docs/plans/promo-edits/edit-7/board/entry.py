@@ -177,6 +177,7 @@ def build(voices_blob, mix_blob):
         + '        <div class="wq-a">\n'
         + '          <div class="gates" role="img" aria-label="The six gates"><span class="g done">✓ Brief</span><span class="g done">✓ Build</span><span class="g done">✓ Check</span><span class="g now">You</span><span class="g todo">Post</span><span class="g todo">Numbers</span></div>\n'
         + '          <div class="row"><span class="pill warn">With you</span></div>\n'
+        + '          <b class="sd-head" id="sd-head">Sound editor</b>\n'
         + '          <div class="stage sd-stage"><video id="sd-video" controls playsinline preload="metadata" src="%s" poster="%s"></video></div>\n' % (voices_blob, poster)
         + '          <p class="dim small">This film carries the news voices only. The sounds listed under it play over it, so what you hear is the whole mix. Change one and play again.</p>\n'
         + '          <div class="sd" id="sd-trailer" data-desk="%s" data-video="sd-video">\n' % KEY
@@ -190,7 +191,7 @@ def build(voices_blob, mix_blob):
         + '        </div>\n'
         + '        <div class="wq-b">\n'
         + '          <p class="dim small">%s</p>\n' % q("The first 48 seconds of the 2.0 drop trailer, in the manner of a documentary's cold open he sent (Onyx Lumora's, measured frame by frame). A monitor in a dark room plays real broadcasts, each cut off by the next: NBC, Fox reading Gallup, ABC7, ABC, CBS, MSNBC; 21 cuts and no shot twice. The question is typed into Google's own page: Is Christianity dying in America. Real articles answer, first the fall (Pew 2019, Gallup 2021), then the turn (Pew 2025, \"Has Slowed, May Have Leveled Off\"; Barna 2025, \"Young Adults Lead a Resurgence in Church Attendance\"). Then: INTRODUCING PURIFY 2.0. Grey, by his word. Every headline is its publisher's own.")
-        + '          <p class="dim small">%s</p>\n' % q("The sound is in parts. The news voices stay. The background music and the seven sound effects are stand-ins made in code, and each can be changed on the desk.")
+        + '          <p class="dim small">%s</p>\n' % q("The sound is in parts. The news voices stay. The background music and the seven sound effects are stand-ins made in code, and each can be changed in the sound editor, under the film.")
         + '          <p class="dim small">%s <a href="%s">Its record, scripts and measurements</a>.</p>\n' % (q("To post: his to decide, and never promoted, since the broadcasts, their marks and the pages are borrowed (a holder can ask for a takedown). The rest of the trailer is still to make. The film at full size was sent to him in the chat."), RECORD)
         + '          <details><summary>History</summary><ul class="look">'
         + '<li><span class="dim">Dec 7</span> %s</li>' % q("Asked: \"we need to work on a v2.0 update video. one thats a edit then a explanation\"")

@@ -207,6 +207,20 @@ Read as: the pack is to be had from the board, where he keeps things, and not on
 
 Tried before publishing, on the exact page, with a stand-in for the save prompt, at a desktop's size and a phone's: the zip handed over is the pack to the byte (47,823,702 bytes, the same checksum); a no is answered with "Not saved. Press again when you want it." and the second press hands it over without fetching again; where no file can be saved the button is off and says so; the picture loads; no sideways scroll; the desk beside it passes its own checks as before. After publishing, the store's `desk` collection still reads. Not tried: the save prompt of the real app, which only he can answer.
 
+### The link to the editor (about 05:12 UTC)
+
+His words, verbatim: "Own editor. Send me the link to the editor of the video. Like, no, it's not for my video editor. Some board has a built-in editor." ("Some board" is the SSM board, as his dictation wrote it.)
+
+So both readings above were wrong, and they are left as they were written: by "the editor" he meant the one on the board, where he changes the sounds, and what he wanted was a link that opens it. The pack for a video editor was not asked for. It stays on the board and in the chat until he says to take it away; nothing of his was lost by it.
+
+The link is the board's own, ending in the piece's id: https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd#p-trailer-2-0-intro. The board already brought a piece into view when its link was opened; version 70 (id `1796620083-f308`) adds what makes it a link to the editor:
+
+- `board/desk.js`: opened by that link, the piece unfolds and the page stops at the editor, the film and its first rows in view. Opened any other way, nothing is unfolded.
+- The editor has its name on the page, "Sound editor", above the film, and the piece's words say "in the sound editor, under the film" where they said "on the desk".
+- `board/desk.css`: the rows stack by the room the editor itself has (a container query), and the piece keeps to one column up to a window of 1330 px. Looked at in the real viewer at 1200 px, the board's own two columns left the editor 343 px, the names of its rows broken over three lines; it is now 640 px there, and from 350 px on a phone to 640 px at every width tried (390 to 1600), with every name on one line.
+
+Checked: on the exact page, from this container, the link lands on In the works with the piece open and "Sound editor" 84 px from the top, at a desktop's size and a phone's; the eighteen checks of the editor and the pack's own pass again at both sizes. And in the real viewer (the artifact viewer run in this session, which has neither the board's uploaded films nor its store): the page starts, the viewer hands `#p-trailer-2-0-intro` to the page, and it lands the same way. The one error there is the film's own address, which that check does not hold. Not tried: the link inside the Claude phone app, which may drop what follows the `#`; the way by hand is In the works, the piece, Details.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.

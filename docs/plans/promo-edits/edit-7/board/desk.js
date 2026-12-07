@@ -220,6 +220,23 @@
   fill();
   for (const row of rows) { const sel = pick(row), d = row.getAttribute("data-default") || ""; if ([...sel.options].some((o) => o.value === d)) sel.value = d; showLevel(row); }
   label();
+  // The link to this editor is the board's link ending in the piece's own id (his word, 2026-12-07: "Send me the link
+  // to the editor of the video"). The board already brings a piece into view when its link is opened; this opens the
+  // piece as well and stops at the editor, so the link lands on the film and its sounds.
+  const piece = desk.closest(".piece"), head = document.getElementById("sd-head");
+  const arrive = () => {
+    if (!piece || !piece.id || location.hash !== "#" + piece.id) return;
+    let tries = 0;
+    const go = () => {
+      if (piece.offsetParent === null) { if (++tries < 50) setTimeout(go, 200); return; }
+      const more = piece.querySelector(".vq-more");
+      if (more && more.getAttribute("aria-expanded") === "false") more.click();
+      setTimeout(() => { (head || video).scrollIntoView({ block: "start" }); }, 600);
+    };
+    go();
+  };
+  arrive();
+  window.addEventListener("hashchange", arrive);
   if (window.claude && window.claude.use) {
     window.claude.use("db").then((d) => { if (!d) return; db = d; return d.doc("desk/" + key).get().then((snap) => { if (snap && snap.exists) apply((snap.data() || {}).cues); }); }).catch(() => {});
     window.claude.use("assets").then((a) => { assets = a || null; }, () => {});
