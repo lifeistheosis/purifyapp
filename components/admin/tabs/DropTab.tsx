@@ -192,6 +192,8 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [record, setRecord] = useState<RecordId | null>(null);
+  // True while a release note is open under Records: it heads the page itself.
+  const [noteOpen, setNoteOpen] = useState(false);
   // The step he tapped; until he taps one, the step that waits on him.
   const [chosen, setChosen] = useState<Moment | null>(null);
   const [now, setNow] = useState(0);
@@ -340,16 +342,21 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
         <div ref={main} className="min-w-0 scroll-mt-20">
           {record ? (
             <section key={`record-${record}`} className="adm-panel-enter" aria-labelledby="release-record">
-              <button type="button" onClick={() => setRecord(null)} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
-                <ChevronLeft size={16} /> Back to the steps
-              </button>
-              <h3 id="release-record" className="mb-3 font-sans text-[18px] font-semibold tracking-[-0.01em]" style={ink}>
-                {RECORD_TITLE[record]}
-              </h3>
+              {/* An open release note carries its own head and its way back to the list (components/admin/releases/notes.tsx). */}
+              {record === "notes" && noteOpen ? null : (
+                <>
+                  <button type="button" onClick={() => setRecord(null)} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
+                    <ChevronLeft size={16} /> Back to the steps
+                  </button>
+                  <h3 id="release-record" className="mb-3 font-sans text-[18px] font-semibold tracking-[-0.01em]" style={ink}>
+                    {RECORD_TITLE[record]}
+                  </h3>
+                </>
+              )}
               <div className="mb-3">
                 <Refusal said={said} />
               </div>
-              <RecordView ctx={ctx} id={record} notes={notes} />
+              <RecordView ctx={ctx} id={record} notes={notes} onNoteOpen={setNoteOpen} />
             </section>
           ) : (
             <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} total={steps.length} notes={notes} said={said} />
@@ -886,10 +893,10 @@ function Records({ record, figures, onOpen }: { record: RecordId | null; figures
 }
 
 /** One record, in place of the path. */
-function RecordView({ ctx, id, notes }: { ctx: Ctx; id: RecordId; notes: PatchNotes }) {
+function RecordView({ ctx, id, notes, onNoteOpen }: { ctx: Ctx; id: RecordId; notes: PatchNotes; onNoteOpen: (open: boolean) => void }) {
   switch (id) {
     case "notes":
-      return <NotesRecord notes={notes} />;
+      return <NotesRecord notes={notes} onOpenChange={onNoteOpen} />;
     case "board":
       return notes.data ? (
         <BoardMessageCard

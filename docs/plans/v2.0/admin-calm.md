@@ -41,11 +41,17 @@ The look stays the admin's own (the SSM board's black and white, Inter, its toke
 
 `admin-calm/draft.patch`, on `15bc139f`: `components/admin/releases/notes.tsx` (the list, the note page, the editor), `components/admin/tabs/DropTab.tsx` (an open note heads the page itself), `app/admin/admin-theme.css` (the quiet tapped field, for fields that light their own way), `app/admin/releases-preview/page.tsx` (the preview's notes with their real words).
 
-## At his yes
+## Built (2026-12-07)
 
-1. Build Release notes from the draft, with tests that fail on the old code: rows that open with no buttons on them, tools on the line being written alone, Save only when something changed, the quiet tapped field, each thing once on the open note.
-2. Walk it in the preview at phone and computer size, Suggest a rewrite included, then the website.
-3. The same rules for the admin on a phone (`docs/plans/v2.0/admin-phone.md`), Traffic first: one slim top bar, quiet section tabs, the range as the one strong control, numbers' second lines whole, a bigger map.
+His yes, 2026-12-07: "sure build i guess update the admin panel". Release notes is built from the draft, with `components/admin/releases/notes.tsx`'s editor exported for its test.
+
+- `lib/admin/__tests__/releaseNotesCalm.test.ts`, 9 tests, every one failing on the old code (with its editor exported so the old one could be drawn): rows of words that open, the newest eight and the rest a tap away, no button on a row, Draft said only where it is one, no email and no table words; no line tools and no Save before a tap and a change; the version, name and day said once; the lines in What's new's order, five each; a new note with its fields out and its Save up; the quiet tapped field; the open note heading the page.
+- A walk at 390 with real touch in the preview, 33 checks, all pass: the list, Show older (102), a note open with the page's head stepping aside, the three fields behind their link, a line tapped (its tools alone, above the tab bar), Move down and Move up, typing and Discard, All 31, See it as readers do, Delete asking first, back to the list, New note and Cancel, and step 1's Suggest a rewrite in its sheet (its bar, its fields out, Send back waiting for the note to Claude); no sideways scroll, no page errors.
+- Typecheck, lint, the whole unit suite (1,413 files, 17,011 tests).
+
+## Next, at his yes
+
+- The same rules for the admin on a phone (`docs/plans/v2.0/admin-phone.md`), Traffic first: one slim top bar, quiet section tabs, the range as the one strong control, numbers' second lines whole, a bigger map.
 
 ## Size
 

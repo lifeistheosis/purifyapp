@@ -8,6 +8,7 @@ import { checkDrop, tally } from "@/lib/drop/check";
 import { wholeNote } from "@/lib/drop/compose";
 import { CURRENT_DROP } from "@/lib/drop/current";
 import { liveDrop } from "@/lib/drop/live";
+import { displayDateToIso } from "@/lib/whatsNew/dates";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
@@ -33,14 +34,15 @@ function sample(): ReleasesSample | null {
     findings: checkDrop(now, { entries: ENTRIES, email: RELEASE_EMAIL, today: SAMPLE_TODAY }),
     counts: tally(now),
     whole: wholeNote(drop, ENTRIES),
-    notes: ENTRIES.slice(0, 12).map((e, i) => ({
+    // Every note with its own words, as the table holds them; 2.0's name is the one he gave it in Admin.
+    notes: ENTRIES.map((e, i) => ({
       id: `n${i}`,
       version: e.version,
-      name: "",
-      kind: "",
-      date: e.date,
+      name: e.version === "2.0" ? "A New Chapter" : "",
+      kind: e.kind ?? "",
+      date: displayDateToIso(e.date) ?? e.date,
       title: "",
-      blurb: "",
+      blurb: e.blurb ?? "",
       items: e.items,
       status: "published",
       published_at: at(e.date),

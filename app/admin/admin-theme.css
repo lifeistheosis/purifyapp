@@ -1541,6 +1541,15 @@
   outline-offset: 2px;
 }
 
+/* A field with a quiet focus of its own (its own fill or its own edge as it is
+   reached: focus:bg-, focus:border-) keeps only that when a finger or a mouse
+   reached it, as the site's own fields do (app/globals.css, his word of
+   2026-11-10: no box round a tapped field). The ring above stays for a
+   keyboard. First for the release notes' editor (components/admin/releases/notes.tsx). */
+html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:bg-"], [class*="focus:border-"]):focus-visible {
+  outline: none;
+}
+
 /* ── Headings ───────────────────────────────────────────────────────────
  * app/globals.css sets Lora, the verse-of-the-day serif, on h1..h6 sitewide
  * in an UNLAYERED rule, deliberately so it beats per-element font-sans
