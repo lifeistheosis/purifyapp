@@ -1,0 +1,47 @@
+# Promo edit 7, the 2.0 drop trailer: the plan
+
+Started 2026-12-07 by the trailer chat, from the baton `docs/handoffs/trailer-2.0.md`. Nothing here is rendered yet. Each step waits for his yes.
+
+## His word (verbatim, 2026-12-07)
+
+"we need to work on a v2.0 update video. one thats a edit then a explanation. we need high quality and premium editing. make a new chat solely dedicated on making this new drop trailer video".
+
+## What it is
+
+One video, two parts, upright (1080 by 1920) for TikTok, Reels and Shorts.
+
+1. **The edit** (about 12 s). Purify's own kind of edit, cut to its song, a cut on every beat. It opens on 2.0's own picture, the church under the moon (`docs/plans/v2.0/update-images/banner-2.0-original.jpg`), moved as a scene with depth: the moon far, the church near, the fog between. Then the art of what 2.0 holds, one picture a beat: the Fathers (St Bede, St John of Damascus), the Didache, the Mother of God for Agni Parthene, the Last Judgment for The Terrifying Judgement. It ends on the name, "Purify 2.0", in DM Sans at a quiet size (no big lone figure, his word of 2026-11-30).
+2. **The explanation** (about 22 s). What 2.0 brings, one point a screen, on the app's real screens taken from purifyapp.net at a phone's size. A short line of words stands with each screen, taken from the 2.0 note. The song goes on underneath, quieter.
+
+## The points it shows (from `docs/plans/v2.0/drop.json`, `points`)
+
+In this order, the strongest to see first:
+
+1. Your first weeks, a day at a time (Done for today, and the week's close).
+2. The Fathers, told briefly (the short summary, then the Father's own words).
+3. Two new chants, every word timed.
+4. Two whole books join the library (the Didache, the Disputation).
+5. Your books, where you left them.
+6. One bell for everything.
+7. Listen, in Purify's own recording.
+
+Learn by heart is Purify Plus: if it is shown, its screen says "In Purify Plus" in the same line, so Plus is never promised to everyone. The i of the questions and Welcome back are left for the note unless he wants them.
+
+## The end card
+
+"Purify 2.0" and "purifyapp.net". The website runs 2.0 today, so the line is true on any day he posts. A store is named only if that store serves 2.0 on the day he posts (Google Play does since 2026-12-07; the App Store has it in review).
+
+## The rules it is held to
+
+Every beat a cut, each chosen for what it shows. The master carries its audio. Depth on the stills. No bounce, no ghost trail, no light rays, no sparkle, nothing in an icon redrawn. All DM Sans, no parchment, no galaxy band. Real screens only, never interface drawn by hand. Nothing said that the 2.0 note does not say. The renderer goes in this folder as `edit.py`, where `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` read it.
+
+## The steps
+
+1. **His answers** to four questions: the song or a reference edit to copy; words on screen or a voice; the length; the shapes.
+2. **The storyboard:** one still for each beat of the edit and one for each point, each with its reason. Stills only. His yes or his changes.
+3. **The master:** one render, with its sound, asked of the arbiter first because a full render costs compute. Sent to him as a file; the master stays out of git.
+4. **The record:** `RECORD.md` here, with what was made, what was measured on the master, and the caption.
+
+## What waits on him now
+
+The four questions of step 1.
