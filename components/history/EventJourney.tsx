@@ -133,8 +133,14 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
 
   useEffect(() => {
     let frame = 0;
+    let seen: { step: number; at: number } | null = null;
+    // Where the reader is, read as the page scrolls: a scroll is told before
+    // the frame's own work, while the page is still laid out from the last
+    // frame, so the read never makes the browser lay the page out again after
+    // the board's travel has moved its marks and names in that frame (the
+    // phone's stutter, 2026-12-07: docs/plans/v2.0/history-journey.md, "The
+    // board on a computer and on a phone").
     const read = () => {
-      frame = 0;
       const items = list.current?.querySelectorAll<HTMLElement>("[data-step]");
       if (!items?.length) return;
       const at = line();
@@ -142,7 +148,13 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       // How far through the step the board's middle is: the board's moves follow it.
       const top = items[i].getBoundingClientRect().top;
       const next = i + 1 < items.length ? items[i + 1].getBoundingClientRect().top : top + items[i].offsetHeight;
-      const through = Math.max(0, Math.min(1, (at - top) / Math.max(1, next - top)));
+      seen = { step: i, at: Math.max(0, Math.min(1, (at - top) / Math.max(1, next - top))) };
+    };
+    // What it moves, in the frame.
+    const show = () => {
+      frame = 0;
+      if (!seen) return;
+      const { step: i, at: through } = seen;
       setCurrent(i);
       setArt(artHolds(through, framed[i]));
       const r = reading.current;
@@ -151,9 +163,11 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
       for (const follow of r.follows) follow();
     };
     const onMove = () => {
-      if (!frame) frame = requestAnimationFrame(read);
+      read();
+      if (!frame) frame = requestAnimationFrame(show);
     };
     read();
+    show();
     window.addEventListener("scroll", onMove, { passive: true });
     window.addEventListener("resize", onMove);
     return () => {
@@ -166,11 +180,17 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
   return (
     // The board is a screen tall (under the bar; on a computer with a margin
     // round it), and each step a screen of the page's scroll; a step with a
-    // picture a little more, for its picture's part. On a computer it keeps
-    // the account's left edge and takes the window's room to 3rem from its edge.
+    // picture a little more, for its picture's part. On a computer it stands
+    // in the middle of the window, over the account's column (which is in the
+    // middle), reaching out alike on both sides: on each, a quarter of the
+    // window's room beside the column, less 1.5rem. That is the width it had
+    // when it kept the column's left edge and ran to 3rem from the window's
+    // right (his word, 2026-12-07: "ensure this is placed in the middle"), and
+    // it leaves the page's back-to-top button (components/nav/ScrollToTop.tsx)
+    // in the room beside it at every computer's width.
     <div
       data-journey=""
-      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top))] md:-mx-8 lg:ms-0 lg:me-[calc((100%-100vw)/2+3rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem)]"
+      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top))] md:-mx-8 lg:mx-[calc((100%-100vw)/4+1.5rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem)]"
     >
       <JourneyStage
         journey={journey}
@@ -262,6 +282,13 @@ function JourneyStage({
   const view = useRef<View | null>(null);
   const stageNow = useRef<Stage | null>(null);
   const size = useRef<string>("");
+  // The names' sizes and the title's box, read where the page is laid out
+  // (below, and when one of them changes its size), never in a frame of the
+  // travel or the air: there a read after a write makes the browser lay the
+  // page out again, on a phone once a name in each frame (2026-12-07).
+  const wordSizes = useRef(new Map<string, { w: number; h: number }>());
+  const titleBox = useRef<WordBox | null>(null);
+  const placeAgain = useRef<() => void>(() => {});
 
   useEffect(() => {
     let live = true;
@@ -288,11 +315,26 @@ function JourneyStage({
       // And how far up the card reaches, which its words and the width set.
       const c = card.current;
       if (h > 0) setCardTall(c ? Math.max(0, Math.round(h - c.offsetTop)) : 0);
+      // And the words on the board, for the travel to place and the air to keep clear.
+      let grown = false;
+      for (const [id, n] of names.current) {
+        const was = wordSizes.current.get(id);
+        const now = { w: n.offsetWidth, h: n.offsetHeight };
+        if (was && was.w === now.w && was.h === now.h) continue;
+        wordSizes.current.set(id, now);
+        grown ||= Boolean(was);
+      }
+      const t = title.current;
+      if (t) titleBox.current = { x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight };
+      // A name whose size changed after it was placed (its face came late) is placed again where it stands.
+      if (grown) placeAgain.current();
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     if (card.current) observer.observe(card.current);
+    if (title.current) observer.observe(title.current);
+    for (const n of names.current.values()) observer.observe(n);
     return () => observer.disconnect();
   }, [box]);
 
@@ -386,12 +428,26 @@ function JourneyStage({
         const mark = marks.current.get(p.id);
         if (mark) placeMark(mark, q.x, q.y, up, q.k);
         const name = names.current.get(p.id);
-        if (name) spots.current.set(p.id, placeName(name, p, q.x, q.y - up, s));
+        if (!name) continue;
+        // Its size as the page's layout gave it; read here only for a name never measured.
+        let k = wordSizes.current.get(p.id);
+        if (!k) {
+          k = { w: name.offsetWidth, h: name.offsetHeight };
+          wordSizes.current.set(p.id, k);
+        }
+        spots.current.set(p.id, placeName(name, p, q.x, q.y - up, s, k));
       }
       drawBoard(s, v, deg);
     },
     [journey.places, journey.size, drawBoard],
   );
+
+  useLayoutEffect(() => {
+    placeAgain.current = () => {
+      const s = stageNow.current;
+      if (s && view.current) draw(s, view.current);
+    };
+  }, [draw]);
 
   // The board follows the reader's scroll through a step: the pieces' moves and the arrows.
   useEffect(() => {
@@ -472,10 +528,9 @@ function JourneyStage({
       const v = view.current;
       if (!stage || !v) return null;
       const deg = tiltNow.current;
-      // The words on the board: its title, and the names of the step's places.
+      // The words on the board: its title, and the names of the step's places (both as last laid out).
       const words: WordBox[] = [];
-      const t = title.current;
-      if (t) words.push({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight });
+      if (titleBox.current) words.push(titleBox.current);
       for (const id of lit) {
         const b = spots.current.get(id);
         if (b) words.push(b);
@@ -868,10 +923,8 @@ function placeMark(g: SVGGElement, x: number, y: number, up: number, k: number) 
   shadow.setAttribute("opacity", Math.min(0.5, up / 36).toFixed(2));
 }
 
-/** Sets a place's name beside its mark (a point or a line) or on it (water), kept inside the stage, and says where it stands. */
-function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: Stage): WordBox {
-  const w = el.offsetWidth;
-  const h = el.offsetHeight;
+/** Sets a place's name (of its size, as laid out) beside its mark (a point or a line) or on it (water), kept inside the stage, and says where it stands. */
+function placeName(el: HTMLElement, p: JourneyPlace, x: number, y: number, s: Stage, { w, h }: { w: number; h: number }): WordBox {
   const gap = p.kind === "line" ? 14 : 12;
   // On its own side of the mark; on the other where its own would run off the board, so it is never pushed back over its mark.
   const east = x + gap;
@@ -941,8 +994,8 @@ function StagePlate({
     };
     const map = new Image();
     map.decoding = "async";
-    map.onload = () => {
-      if (!live) return;
+    const build = () => {
+      if (!live || scene) return;
       const k = Math.min(2, window.devicePixelRatio || 1);
       el.width = Math.round(size.w * k);
       el.height = Math.round(size.h * k);
@@ -953,6 +1006,12 @@ function StagePlate({
       read.follows.add(follow);
     };
     map.src = depth;
+    // The depth map decoded before WebGL takes it, away from the page's work:
+    // taken as it loaded, its decode ran in the frame the picture came in, a
+    // third of that frame's stall at a phone's pace (2026-12-07).
+    map.decode().then(build, () => {
+      if (map.complete && map.naturalWidth > 0) build();
+    });
     return () => {
       live = false;
       if (frame) cancelAnimationFrame(frame);

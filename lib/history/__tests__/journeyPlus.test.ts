@@ -280,8 +280,9 @@ describe("the air of the moment", () => {
     expect(luminance(SMOKE)).toBeGreaterThan(GROUND_LIGHTEST);
     expect(WORD_ROOM).toBeGreaterThanOrEqual(2);
     expect(AIR).toMatch(/globalCompositeOperation = "destination-out";\s*for \(const b of look\.words\) clearAround\(g, b\);/);
-    // The stage hands over its title and the names of the step's places.
-    expect(STAGE).toMatch(/const t = title\.current;\s*if \(t\) words\.push/);
+    // The stage hands over its title and the names of the step's places (the title as last laid out:
+    // lib/history/__tests__/journeyFrames.test.ts).
+    expect(STAGE).toMatch(/if \(titleBox\.current\) words\.push\(titleBox\.current\);/);
     expect(STAGE).toMatch(/for \(const id of lit\) \{\s*const b = spots\.current\.get\(id\);/);
   });
 
