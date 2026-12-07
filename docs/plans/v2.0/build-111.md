@@ -28,3 +28,11 @@ His word, 2026-12-06, once the new chant, its note line and the update pop-up's 
 ## The build
 
 GitHub Actions run 47685746884 (run 111), on `39cdaf15` (the code of `f051c595` and this record begun), published to the android-release on 2026-12-06 at 18:39 UTC. The APK was read before it was sent: whole (unzip finds no errors), net.purifyapp.purify version 2.0, build 111, 7,695 files in its export; the chant's page, its timing and its cover, "Two new chants", the chant's first line, and the app reading its own store's name (`androidVersionName`). The recording streams, as the live list on the main web names it (`terrifying-judgement/sr`, checked 2026-12-06), from audio.purifyapp.net, which answers the app's origin.
+
+## iOS build 40, for the App Store (2026-12-07)
+
+His word, 2026-12-07 about 01:15 UTC: "push out the lartest ios build". Cut from build 111's own code, `39cdaf15`, the head the pre-build gate passed, so both stores carry the same 2.0: the branch's head had moved on to website-only work (the front page, the admin, the drop's texts, History's board) and its export stood 0.3 MB over the 85.0 MB ceiling. A workflow starts from a branch, so the session's own branch `ccr-43ac8b9f-o1w72h` was pointed at `39cdaf15`, with no commit of its own.
+
+GitHub Actions "iOS build (signed)" run 47728249549 (run 40), local-first, upload on: archived, signed, entitlements checked before and after export, uploaded to App Store Connect (Delivery UUID f3d4694c-8764-435d-b550-788276ef849b) and published to the ios-release release, in 23 minutes. The IPA read after: net.purifyapp.purify 2.0 (40), 112 MB. Apple's one warning: built with the iOS 26.5 SDK, and from April 2027 the iOS 27 SDK is required.
+
+His steps: pick build 40 on the 2.0 version page once Apple has processed it, its What's New from Admin, Releases, step 2, and submit for review. `iosBuildNumber` in `lib/appUpdate/release.ts` stays where it is until the App Store serves 40.
