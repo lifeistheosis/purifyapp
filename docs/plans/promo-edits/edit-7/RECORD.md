@@ -128,7 +128,55 @@ Read as three things, in his order:
 
 Looked at and left out of the new shots: in the CBS report, the car and the people it struck, the man with a flame, the flags and shields of the rally, the statue, two young men interviewed, the president; in the ABC report, the police vehicles driven at a crowd, the painted wall of George Floyd, faces close to the lens; in the NBC report, everything but the reader, the two cards and the conference hall.
 
-Not rendered yet: the picture changes wait for his yes to the strip, and the sound for his sound effects. Then one more render of the room's two parts, asked of the arbiter first.
+Rendered since: his answer to the strip was "this is perfect" (the next part).
+
+## The second cut, the sound in parts, and the board (2026-12-07)
+
+His words, verbatim, on the strip of twenty-one clips and what to do with the film: "Okay, this is perfect. I'd say put it in the SSM board. Once it's done re-rendering. And allow me to switch out the sound effects with ease. So just place all your sound effects there. And same thing with the audio. Leave the Vox in. So the Vox of the news report, that's fine. Just allow me to change the sound effects and the background music."
+
+The arbiter's answers (session_01VuYTwc1qekL8Gg5GoJmqaf, the same day): the render of the monitor's two parts (frames 0 to 604) and the join with the new sound, yes, once, "ask again for anything beyond it". The Epidemic Sound library is his to choose; if he does, about eight sounds, each named to him before it is downloaded, the licence's terms kept (a fresh download for each version delivered) and noted here. He has not chosen it, and nothing was downloaded.
+
+### The master (about 04:06 UTC)
+
+- `.promo/edit-7/out/edit-7-intro.mp4`: 47.90 s, 1,437 frames, 1920x1080 at 30 a second, H.264 (CRF 15) with AAC sound at 48 kHz, 393.7 MB, sha256 `8bbefc124ba6bb0e...`. Outside git.
+- Sent to him: `out/send/purify-2.0-trailer-intro.mp4` (the same film at CRF 22, 43.3 MB, sha256 `e22b60e8ea3bfb0d...`) and `out/send/purify-2.0-trailer-intro-voices-only.mp4` (the same picture with the news voices alone, 42.9 MB, sha256 `727fd1b5fc6d06e9...`).
+- Rendered: the monitor's two parts again (frames 0 to 316 and 316 to 604) with the twenty-one shots; the other five parts are the first cut's, frame for frame. No paid tool, no generated picture.
+
+Measured on it (`verify2.py` in this chat's scratchpad; the method is the first cut's):
+
+- All 22 cuts on the monitor fall on their own frames, measured inside the glass, and nothing else changes sharply inside the glass between them.
+- Twenty-one shots and no two alike: the middle frame of each was compared with every other inside the glass, and the two most alike (CBS's street and ABC's fire at night) measure 0.65 where 1.0 is the same picture. The twenty-one were looked at on one sheet: the reader, the two cards and the hall from NBC; Gallup's and the Post's headlines and the two studios from Fox; three of ABC7's young people; the street, the crowd before the fire and the fire from ABC; the fight, the crowd, the gas and the police line from CBS; MSNBC's two guests. None of the things this film never shows is among them.
+- The parts change on frames 604, 718, 819, 934, 1063, 1150, 1221, 1265, 1336 and 1380, as before.
+- Colour: the room, the search field, Google's page and the title measure 0.00 between their channels on every frame.
+- Sound: mean -19.1 dB, peak -1.0 dB. The mix is not sample for sample the first cut's: each effect is now one sound placed at its times, where the first cut made each key and each burst of static afresh.
+
+### The sound in parts
+
+`edit.py --sound` writes the sound as parts that add up to the mix exactly (measured: the greatest difference between the sum of the parts and the mix is 2 steps of 32,767):
+
+- `voices.wav`: the broadcasts' own words. They stay, by his word.
+- `music.wav`: the stand-in music, a low tone struck on every half beat from 0:02, then a quiet chord, ending at 0:41.
+- `effects.wav`, and each effect alone at a full level (`fx-keys-monitor.wav`, `fx-tear.wav`, `fx-keys-search.wav`, `fx-click.wav`, `fx-rise.wav`, `fx-interference.wav`, `fx-burst.wav`): seven, all stand-ins made in code. The two typing sounds are one sound.
+- `cues.json`: for each effect, every second it falls on and how loud (12 keys on the monitor, 4 changes of story, 32 keys in the search bar, 6 clicks of the pointer, the rise at 0:31, the title's interference at 0:40, one frame of static at 0:44), and the gain that brings its file back to its level in the mix.
+
+### On the SSM board
+
+The board is https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd; this is its version 68 (id `1796617841-e2cf`), made from the version before it (`1796536908-b958`) as the Artifact tool read it, by `board/entry.py`, which adds at places found by their own words and refuses if a place is not there exactly once. Nothing else on the page was touched, and its stored permissions were carried forward unchanged. What was added:
+
+1. **The piece**, first under With you in In the works (`id="p-trailer-2-0-intro"`; that group's count and the funnel's go from 3 to 4). It names no platform and no style code: where the trailer is posted is his to decide, and the board has no style card for a reference copied from a documentary.
+2. **Its film with the news voices alone**, and under a fold the whole mix as one film: two assets of the board at 1280x720 (`7590ebb14c071a8596bfca130319b9d5`, 14.4 MB, and `4d582edf560b7501077493399f57b79c`, 14.7 MB; the asset store takes 20 MiB a file).
+3. **The seven stand-in sounds**, first in Studio, Sounds (ids `trailer-music`, `trailer-key`, `trailer-static`, `trailer-click`, `trailer-rise`, `trailer-interference`, `trailer-burst`; a chip, 2.0 trailer, finds them). They are inlined as the house sounds are. The five short ones are WAV, sample for sample: measured in the browser, an MP3 of them starts 25 ms late (the codec's own delay, 1,105 samples at 44.1 kHz) and softens a click. The music and the rise are MP3, where 25 ms is under one frame.
+4. **The sound desk** (`board/desk.js`, `board/desk.css`; on the page `id="sd-trailer"`). A row for the music and for each effect: what it is, when it falls, which sound plays there (any sound of the Studio, a file of his own, or none) and a slider for its level. The sounds are played over the film in step with it: play, pause, move the picture or change its speed and they follow; its volume and mute hold them too. A typing recording longer than 0.6 s plays once from the first key and not on every key.
+
+How loud a sound he puts in plays: it is set to the level of the stand-in it replaces. A sound is measured once (its peak, and for the music its loudness over the film's length); an effect is matched by its peak, the music by its loudness and never above the stand-in's peak, and nothing is turned up more than eight times. The slider then goes from 0 to 200% of that. The next render follows the same rule.
+
+What he chooses is kept in the board's store as one document, `desk/trailer-2-0-intro`: `{ kind: "desk", key, at, cues: { <row>: { use: "sound", id } | { use: "own", name, asset } | { use: "none" }, each with level } }`, the rows being `music`, `keys-monitor`, `tear`, `keys-search`, `click`, `rise`, `interference` and `burst`. A file of his own (up to 14 MB) is kept as an asset of the board, wrapped as JSON as the board's own idea files are (`{ v: 1, name, type, bytes, data }`, the data in base64), because the asset store takes no audio type. The store lets only the board's owner and editors write, so a viewer's choice plays and is not kept, and the desk says so. The next render reads that document with ArtifactData and those files with the Artifact tool.
+
+How it was tried before it was published: the exact page was served from this container with a stand-in for the board's store and its asset store, and walked by a browser at a desktop's size and a phone's (an iPhone 13, with touch). Nineteen things were checked at each size and all held: no error in the console; the counts; nine rows and every sound of the Studio in each list; no sideways scroll; pressing play starts the picture and schedules all 58 sounds (the music, 12 and 32 keys, 4 changes, 6 clicks, the rise, the interference, the burst), each at its level in the mix; a sound changed while it plays is heard and saved; a level moved is shown and saved; the sounds follow a move of the picture and stop on pause; none is saved; two files of his own are kept and still play after the board is opened again; a long typing recording plays once; back to the stand-ins; the whole mix film plays; the seven sounds are listed, found by their chip and played by the Studio's own player. On a phone every control is at least 44 px. After publishing, the store's `desk` collection read back empty, as it should until he chooses.
+
+Found on the board while testing, and not mine to mend: under 900 px the board means a piece's detail to be one column, but its two-column rule for `.wq-cols` comes later in the stylesheet and wins, so on a phone the first column of every piece in In the works, the one with the gates and the words, is squeezed to nothing and the two columns lie over each other (measured on the trend edit's piece as on this one: the first column 0 px wide). This piece is put in one column there by a rule of its own (`#wq-trailer-2-0-intro .wq-cols`); the rest is told to the arbiter for the board's own chat.
+
+The board's page is made from `ssm/` at its sync, so the piece, the sounds, the desk and the counts are hand edits to port there, as the page's own comments say beside each.
 
 ## What is on screen, and where it is from
 
@@ -182,13 +230,14 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own.
 
 ## What waits on him
 
-1. His sound effects video (or his word to use the connected library), for the keys, the static between broadcasts, the rise through the pages, the turn and the title.
-2. Yes or changes to the strip of twenty-one clips.
+1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or his word to use the connected library. Then one render of the master with them, asked of the arbiter first.
+2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
 3. His song, after that: the cuts then move onto its beats.
-4. Wide or tall, if he wants a tall cut for phones as well.
-5. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
-6. The next part of the trailer, planned with him before anything is drawn.
+4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.
+5. Wide or tall, if he wants a tall cut for phones as well.
+6. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
+7. The next part of the trailer, planned with him before anything is drawn.

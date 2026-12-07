@@ -52,9 +52,12 @@ He sent the reference (a documentary cold open) and an NBC report, and set the w
 1. ~~His reference~~ Sent and measured (`RECORD.md`).
 2. ~~The storyboard of the intro~~ Seventeen stills on three boards. His yes, 2026-12-07: "they look good for the intro make it grery rather than greren though".
 3. ~~The first cut of the intro~~ Rendered once at the arbiter's yes and sent to him 2026-12-07: 47.9 s, wide, grey, with a stand-in sound in the reference's manner (`RECORD.md`, "The master").
-4. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it, asked of the arbiter first. Sent to him as a file; the master stays out of git.
-5. **The next parts of the trailer,** one at a time, each planned with him first.
+4. ~~His eye on the first cut~~ "this is like a 9 out of 10": the sound effects to be real ones, and no shot twice. The second cut, 2026-12-07: twenty-one cuts, twenty-one shots ("this is perfect"), the sound in parts.
+5. ~~On the SSM board~~ At his word the same day, the intro is in In the works with a sound desk: the news voices stay, and the music and each sound effect can be changed there, from the Studio's sounds or a file of his own (`RECORD.md`, "On the SSM board").
+6. **His sounds:** when he has chosen them on the desk (or sends a sound effects video, or says to use the connected library), one render of the master with them, asked of the arbiter first.
+7. **The song:** he names it; the cuts are moved onto its beats; one more render with the song in it, asked of the arbiter first. Sent to him as a file; the master stays out of git.
+8. **The next parts of the trailer,** one at a time, each planned with him first.
 
 ## What waits on him now
 
-His eye on the first cut, and his song.
+His sounds on the board's desk, and his song.

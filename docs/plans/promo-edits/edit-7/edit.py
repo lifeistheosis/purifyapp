@@ -20,8 +20,13 @@ light is a soft pool with no beams, and the type is DM Sans.
 
   python3 docs/plans/promo-edits/edit-7/edit.py --stills     # the storyboard's stills, and nothing else
   python3 docs/plans/promo-edits/edit-7/edit.py --frames 0 300 900   # single frames of the film, to check
-  python3 docs/plans/promo-edits/edit-7/edit.py --sound      # the sound alone
+  python3 docs/plans/promo-edits/edit-7/edit.py --sound      # the sound alone, in parts: the voices, the music, each effect, and their cue sheet
+  python3 docs/plans/promo-edits/edit-7/edit.py --part 0 316 part.mkv   # one part of the film again (asked of the arbiter first)
+  python3 docs/plans/promo-edits/edit-7/edit.py --join       # the parts and the sound into the master and its copies
   python3 docs/plans/promo-edits/edit-7/edit.py --render     # the master, with its sound (asked of the arbiter first)
+
+The film's entry on the SSM board, with the desk where he changes the music and each sound effect, is board/
+(entry.py, desk.js, desk.css; RECORD.md, "On the SSM board").
 """
 import json
 import math
@@ -925,7 +930,11 @@ STATIC_FLASH = {4, 9, 17, 18, 25, 31, 36, 39}
 STATIC_BLACK = {0, 1, 5, 10, 19, 26, 32, 40}
 
 
-# ------------------------------------------------------------------ the sound, until his song comes
+# ------------------------------------------------------------------ the sound, in parts he can change
+# His word, 2026-12-07: "allow me to switch out the sound effects with ease ... And same thing with the audio.
+# Leave the Vox in ... Just allow me to change the sound effects and the background music." So the sound is
+# kept in three kinds of part: the news voices (they stay), the background music (a stand-in, to be changed),
+# and each effect as one short sound with the seconds it falls on (to be changed, one by one).
 SR = 48000
 
 
@@ -947,22 +956,60 @@ def heard(key, start, dur):
     return x.astype(np.float32)
 
 
-def sound(path):
-    """The track in the reference's manner: its low tone on every half beat, the broadcasts' own voices,
-    keys under the typing, a rise through the pages, and quiet from the turn on. A stand-in for his song."""
-    import wave
+def effects():
+    """Each effect as one sound, with where it falls: (key, name, what it is, the sound, [(second, gain), ...]).
+
+    Made in code, as stand-ins. One sound to a kind, so that changing the kind's sound changes every place it falls."""
     from scipy import signal
     rng = np.random.default_rng(12)
-    total = int(fr(B_END) / FPS * SR)
+    band = lambda lo, hi, x: signal.sosfilt(signal.butter(2, [lo, hi], btype="band", fs=SR, output="sos"), x)
+
+    def shot(dur):
+        return np.arange(int(dur * SR), dtype=np.float32) / SR
+
+    x = shot(0.09)
+    key = (band(1500, 6500, rng.normal(0, 1, len(x))) * np.exp(-x / 0.010) * 0.5 + np.sin(2 * np.pi * 180 * x) * np.exp(-x / 0.028) * 0.7)
+    x = shot(0.06)
+    click = (band(2200, 7000, rng.normal(0, 1, len(x))) * np.exp(-x / 0.006) * 0.6 + np.sin(2 * np.pi * 240 * x) * np.exp(-x / 0.015) * 0.4)
+    static = band(500, 9000, rng.normal(0, 1, int(0.1 * SR)))
+    a, b = int(B_RUN * BEAT * SR), int(B_TURN * BEAT * SR)
+    span = np.arange(b - a, dtype=np.float32) / (b - a)
+    rise = np.sin(2 * np.pi * np.cumsum(180 + 900 * span ** 2) / SR) * 0.07 * span ** 1.5 + band(1800, 7000, rng.normal(0, 1, b - a)) * 0.05 * span ** 2
+    frames = fr(B_TITLE) - fr(B_STATIC)
+    interference = np.zeros(int(frames / FPS * SR) + SR // 10, np.float32)
+    for j in range(frames):
+        i = int(j / FPS * SR)
+        n = int(SR / FPS)
+        if j in STATIC_FLASH:
+            interference[i:i + n] += band(200, 12000, rng.normal(0, 1, n)) * 0.30
+        elif j not in STATIC_BLACK:
+            interference[i:i + n] += band(900, 5000, rng.normal(0, 1, n)) * 0.06
+    burst = band(200, 12000, rng.normal(0, 1, int(SR / FPS)))
+
+    typed = [n for n in range(1, fr(B_NEWS)) if typed_count(n) > typed_count(n - 1) and TYPED[typed_count(n) - 1] != " "]
+    searched = [n for n in range(fr(B_SEARCH), fr(B_GOOGLE)) if search_count(n) > search_count(n - 1)]
+    vary = lambda frames_, g: [(n / FPS, g * float(rng.uniform(0.8, 1.1))) for n in frames_]
+    clicks = []
+    for first, count, top in ((B_SWEEP, sweep_count, SWEEP_LETTERS), (B_TURN, turn_count, 32), (B_BARNA, barna_count, 51)):
+        clicks.append((next(n for n in range(fr(first), fr(first) + 200) if count(n) >= 1) / FPS, 0.10))
+        clicks.append((next(n for n in range(fr(first), fr(first) + 300) if count(n) >= top) / FPS, 0.07))
+    return [
+        ("keys-monitor", "Typing on the monitor", "A key for each letter of LATEST REPORT", key, vary(typed, 0.16)),
+        ("tear", "The monitor changing story", "Static for three frames as a new broadcast comes on", static, [(fr(m[0]) / FPS, 0.10) for m in MONITOR if m[4]]),
+        ("keys-search", "Typing in the search bar", "A key for each letter of the question", key, vary(searched, 0.20)),
+        ("click", "The pointer on the highlights", "A press where each highlight starts and a release where it ends", click, clicks),
+        ("rise", "The build under the fast pages", "A rise through the quick run of pages, cut dead at the turn", rise, [(B_RUN * BEAT, 1.0)]),
+        ("interference", "The title's interference", "Static with the title's torn frames and frames of light", interference, [(fr(B_STATIC) / FPS, 1.0)]),
+        ("burst", "The flash before the credit", "One frame of static", burst, [(fr(B_FROM) / FPS, 0.22)]),
+    ]
+
+
+def music():
+    """The stand-in for his background music: the reference's low tone struck on every half beat from the fourth
+    beat to the turn, a bed under it, and a quiet chord under the two held headlines."""
+    total = int(B_STATIC * BEAT * SR)
     out = np.zeros(total + SR, np.float32)
     tt = np.arange(total + SR, dtype=np.float32) / SR
-
-    def add(at, x, gain=1.0):
-        i = int(at * SR)
-        x = x[:max(0, len(out) - i)]
-        out[i:i + len(x)] += x * gain
-
-    # the low tone (67.3 Hz in the reference), struck on every half beat from the fourth beat to the turn
     half = BEAT / 2
     hit_t = np.arange(int(0.5 * SR), dtype=np.float32) / SR
     hit = (np.sin(2 * np.pi * 67.3 * hit_t) + 0.45 * np.sin(2 * np.pi * 134.6 * hit_t) + 0.2 * np.sin(2 * np.pi * 201.9 * hit_t))
@@ -972,73 +1019,74 @@ def sound(path):
         at = 4 * BEAT + k * half
         gain = 0.30 * min(1.0, 0.25 + k / 8.0) * (1.0 if k % 2 == 0 else 0.72)
         gain *= 1.0 + 0.5 * float(ramp(B_RUN * BEAT, B_TURN * BEAT, at))
-        add(at, hit, gain)
+        i = int(at * SR)
+        x = hit[:max(0, int(B_TURN * BEAT * SR) - i)]          # nothing rings past the turn: the sound is cut dead there
+        out[i:i + len(x)] += x * gain
         k += 1
     bed = (np.sin(2 * np.pi * 67.3 * tt) * 0.05 + np.sin(2 * np.pi * 100.9 * tt) * 0.02) * (1 + 0.3 * np.sin(2 * np.pi * 0.31 * tt))
     out += bed * ramp(1.5, 4.0, tt) * (tt < B_TURN * BEAT)
-    # the rise through the quick run of pages, cut dead at the turn
-    a, b = int(B_RUN * BEAT * SR), int(B_TURN * BEAT * SR)
-    span = np.arange(b - a, dtype=np.float32) / (b - a)
-    sweep = np.sin(2 * np.pi * np.cumsum(180 + 900 * span ** 2) / SR) * 0.07 * span ** 1.5
-    hiss = signal.sosfilt(signal.butter(2, [1800, 7000], btype="band", fs=SR, output="sos"), rng.normal(0, 1, b - a)) * 0.05 * span ** 2
-    out[a:b] += (sweep + hiss).astype(np.float32)
-    # a quiet chord under the two held headlines: the noise has stopped
     a, b = int(B_TURN * BEAT * SR), int(B_STATIC * BEAT * SR)
     span = np.arange(b - a, dtype=np.float32) / SR
     chord = (np.sin(2 * np.pi * 67.3 * span) + 0.6 * np.sin(2 * np.pi * 100.9 * span) + 0.35 * np.sin(2 * np.pi * 134.6 * span)) * 0.05
-    out[a:b] += (chord * np.clip(span / 0.5, 0, 1) * np.clip((span[-1] - span) / 0.05, 0, 1)).astype(np.float32)
+    out[a:b] += chord * np.clip(span / 0.5, 0, 1) * np.clip((span[-1] - span) / 0.05, 0, 1)
+    return out[:total]
 
-    # keys: one for each letter typed, on the glass and in the search field
-    def key():
-        n = int(0.09 * SR)
-        x = np.arange(n, dtype=np.float32) / SR
-        click = signal.sosfilt(signal.butter(2, [1500, 6500], btype="band", fs=SR, output="sos"), rng.normal(0, 1, n)) * np.exp(-x / 0.010)
-        thock = np.sin(2 * np.pi * rng.uniform(150, 210) * x) * np.exp(-x / 0.028)
-        return ((click * 0.5 + thock * 0.7) * rng.uniform(0.75, 1.1)).astype(np.float32)
 
-    last = 0
-    for n in range(fr(B_NEWS)):
-        if typed_count(n) > last and TYPED[typed_count(n) - 1] != " ":
-            add(n / FPS, key(), 0.16)
-        last = typed_count(n)
-    last = 0
-    for n in range(fr(B_SEARCH), fr(B_GOOGLE)):
-        if search_count(n) > last:
-            add(n / FPS, key(), 0.20)
-        last = search_count(n)
-    # the pointer pressed and let go at each highlight
-    for first, count, top in ((B_SWEEP, sweep_count, SWEEP_LETTERS), (B_TURN, turn_count, 32), (B_BARNA, barna_count, 51)):
-        frames = [n for n in range(fr(first), fr(first) + 200) if count(n) >= 1]
-        add(frames[0] / FPS, key(), 0.10)
-        done = [n for n in range(fr(first), fr(first) + 300) if count(n) >= top]
-        add(done[0] / FPS, key(), 0.07)
-    # the broadcasts' own voices
+def voices():
+    """The broadcasts' own voices, laid where each is heard. These stay."""
+    total = int(fr(B_END) / FPS * SR)
+    out = np.zeros(total + SR, np.float32)
     for beat, plus, src, start, dur, gain in VOICES:
-        add(beat * BEAT + plus, heard(src, start, dur), 0.62 * gain)
-    # static: three frames where the glass tears between broadcasts, and through the title's interference
-    def static(dur, lo=500, hi=9000):
-        n = int(dur * SR)
-        return signal.sosfilt(signal.butter(2, [lo, hi], btype="band", fs=SR, output="sos"), rng.normal(0, 1, n)).astype(np.float32)
+        x = heard(src, start, dur)
+        i = int((beat * BEAT + plus) * SR)
+        out[i:i + len(x)] += x * 0.62 * gain
+    return out[:total]
 
-    for m in MONITOR:
-        if m[4]:
-            add(fr(m[0]) / FPS, static(0.1), 0.10)
-    for j in range(fr(B_TITLE) - fr(B_STATIC)):
-        at = (fr(B_STATIC) + j) / FPS
-        if j in STATIC_FLASH:
-            add(at, static(1 / FPS, 200, 12000), 0.30)
-        elif j not in STATIC_BLACK:
-            add(at, static(1 / FPS, 900, 5000), 0.06)
-    add(fr(B_FROM) / FPS, static(1 / FPS, 200, 12000), 0.22)
-    out = out[:total]
-    out = out / max(1e-6, float(np.abs(out).max())) * 0.89
-    pcm = (np.stack([out, out], axis=1) * 32767).astype(np.int16)
+
+def write_wav(path, x):
+    import wave
+    pcm = (np.clip(np.stack([x, x], axis=1), -1, 1) * 32767).astype(np.int16)
     with wave.open(path, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
     return path
+
+
+def sound(folder):
+    """Every part of the sound as its own file, and the mix of them all.
+
+    voices.wav, music.wav and effects.wav each run the film's whole length and add up to mix.wav exactly, so any one
+    can be left out or replaced. Each effect is also there alone (fx-<key>.wav), and cues.json says where it falls."""
+    os.makedirs(folder, exist_ok=True)
+    total = int(fr(B_END) / FPS * SR)
+    vox = voices()
+    mus = np.zeros(total, np.float32)
+    m = music()
+    mus[:len(m)] = m
+    fx = np.zeros(total + SR, np.float32)
+    cues = []
+    for key, name, what, shot, places in effects():
+        peak = float(np.abs(shot).max()) or 1.0
+        for at, gain in places:
+            i = int(at * SR)
+            x = shot[:max(0, len(fx) - i)]
+            fx[i:i + len(x)] += x * gain
+        cues.append({"key": key, "name": name, "what": what, "file": "fx-%s.wav" % key, "seconds": round(len(shot) / SR, 3),
+                     "peak": peak, "at": [[round(at, 4), round(gain, 4)] for at, gain in places]})
+    fx = fx[:total]
+    level = 0.89 / max(1e-6, float(np.abs(vox + mus + fx).max()))       # one level for all, so the parts add up to the mix
+    write_wav(os.path.join(folder, "voices.wav"), vox * level)
+    write_wav(os.path.join(folder, "music.wav"), mus * level)
+    write_wav(os.path.join(folder, "effects.wav"), fx * level)
+    write_wav(os.path.join(folder, "mix.wav"), (vox + mus + fx) * level)
+    for (key, name, what, shot, places), c in zip(effects(), cues):
+        write_wav(os.path.join(folder, c["file"]), shot / c["peak"] * 0.9)   # each effect alone, at a full level
+        c["gain"] = round(c["peak"] / 0.9 * level, 5)                        # what to multiply its file by, with its own gain, in the mix
+    json.dump({"length": round(total / SR, 3), "level": round(level, 5), "music": {"file": "music.wav", "from": 0.0},
+               "voices": {"file": "voices.wav", "from": 0.0}, "effects": cues}, open(os.path.join(folder, "cues.json"), "w"), indent=1)
+    return os.path.join(folder, "mix.wav")
 
 
 # ------------------------------------------------------------------ rendering
@@ -1086,22 +1134,32 @@ def parts():
 
 
 def join():
-    """The parts joined into the master with the sound, and a lighter copy to send."""
+    """The parts joined into the master with the sound; a lighter copy to send; the same film with the news voices
+    alone, for the effects and the music to be laid over it elsewhere; and two copies small enough for the board."""
     import subprocess
     listing = os.path.join(OUT, "parts", "list.txt")
     with open(listing, "w") as f:
         for _, _, path in parts():
             f.write("file '%s'\n" % path)
-    wav = sound(os.path.join(OUT, "edit-7-intro.wav"))
+    folder = os.path.join(OUT, "sound")
+    mix = sound(folder)
     master = os.path.join(OUT, "edit-7-intro.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", wav,
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", mix,
                     "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p", "-r", str(FPS),
                     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", master], check=True)
     os.makedirs(os.path.join(OUT, "send"), exist_ok=True)
     send = os.path.join(OUT, "send", "purify-2.0-trailer-intro.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-maxrate", "12M", "-bufsize", "24M",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", send], check=True)
-    print(master, send)
+    alone = os.path.join(OUT, "send", "purify-2.0-trailer-intro-voices-only.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", send, "-i", os.path.join(folder, "voices.wav"), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", alone], check=True)
+    os.makedirs(os.path.join(OUT, "board"), exist_ok=True)
+    for name, track in (("trailer-intro-mix.mp4", mix), ("trailer-intro-voices.mp4", os.path.join(folder, "voices.wav"))):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-i", track, "-map", "0:v", "-map", "1:a", "-vf", "scale=1280:720:flags=lanczos",
+                        "-c:v", "libx264", "-preset", "slow", "-b:v", "2500k", "-maxrate", "3200k", "-bufsize", "6400k", "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", os.path.join(OUT, "board", name)], check=True)
+    print(master, send, alone)
 
 
 def check_frames(numbers):
@@ -1165,8 +1223,7 @@ if __name__ == "__main__":
     elif "--frames" in args:
         check_frames([int(a) for a in args if a.isdigit()])
     elif "--sound" in args:
-        os.makedirs(OUT, exist_ok=True)
-        print(sound(os.path.join(OUT, "edit-7-intro.wav")))
+        print(sound(os.path.join(OUT, "sound")))
     elif "--part" in args:
         i = args.index("--part")
         render_part(int(args[i + 1]), int(args[i + 2]), args[i + 3])
