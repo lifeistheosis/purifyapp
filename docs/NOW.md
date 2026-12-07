@@ -50,7 +50,7 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 | Company guide | session_01VuYTwcFgb1g1Py4mRbRNrD | Archived; its role went to the LLC chat on 2026-12-04 |
 | LLC: books, receipts, taxes | session_01VuYTwcEEnLNpdfaaGUpN5p | Started 2026-12-04 at his word ("move this chat into a llc chat and lets continue working on purify"). No repository: his money stays out of this public repo. Waits on Temu's refunds; code it needs comes to this chat through him |
 | The 1453 journey board | session_01VuYTwe8mv9JDj8JN88Mbvx | Done 2026-12-07 and on the website (`e98500ac`, `2dbf45c3`): the board centred on a computer, its phone stutter measured and mended. Archived. Left: the ground redrawn in each frame of a travel, his phone walk to say if it is felt (`docs/plans/v2.0/history-journey.md`) |
-| The 2.0 drop trailer | (starting) | Started 2026-12-07 at his word ("make a new chat solely dedicated on making this new drop trailer video"): an edit, then an explanation of 2.0, premium. The Fable designer's card. Baton: `docs/handoffs/trailer-2.0.md` |
+| The 2.0 drop trailer | session_01VuYTwaMCRN3cBUq4rWKShZ | Started 2026-12-07 at his word ("make a new chat solely dedicated on making this new drop trailer video"): an edit, then an explanation of 2.0, premium. The Fable designer's card. Baton: `docs/handoffs/trailer-2.0.md` |
 
 An idle chat costs nothing. Each is archived at his word.
 
