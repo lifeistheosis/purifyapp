@@ -221,6 +221,51 @@ The link is the board's own, ending in the piece's id: https://claude.ai/artifac
 
 Checked: on the exact page, from this container, the link lands on In the works with the piece open and "Sound editor" 84 px from the top, at a desktop's size and a phone's; the eighteen checks of the editor and the pack's own pass again at both sizes. And in the real viewer (the artifact viewer run in this session, which has neither the board's uploaded films nor its store): the page starts, the viewer hands `#p-trailer-2-0-intro` to the page, and it lands the same way. The one error there is the film's own address, which that check does not hold. Not tried: the link inside the Claude phone app, which may drop what follows the `#`; the way by hand is In the works, the piece, Details.
 
+## The third cut: the opening starts in the computer (2026-12-07, about 15:23 to 15:57 UTC)
+
+His words to the arbiter, verbatim, as it passed them on: "So for the intro, can you make it start in the frame of the computer, and then as it keeps switching, it zooms out slowly?"
+
+The arbiter's reading, which this cut follows: the first frame is the computer, the monitor's face filling the shot (about 1,750 px wide), LATEST REPORT typed big on the glass; from there the camera draws back slowly through all the broadcasts and arrives at the wide framing of the first two cuts (the monitor 600 px) at beat 42, where the film cuts to the search field; the same rate throughout, no ease at either end, nothing that lands; near things drifting faster than the wall; sharp at every framing, each drawn at its own size and never a smaller picture made bigger; the mark fixed; the cuts, the grey and the sound's timing as they are. Its yes: one render of the intro, one version, 1920x1080 at 30 a second, on this container's processor, no paid tool; the picture now, and the final mix and the delivery held until it says. The container had restarted in between; every source was still in it (the eight broadcasts, the reference, the captured pages, the parts, the sound).
+
+### What changed in the renderer
+
+- **The camera.** It starts with the monitor 1,750 px across and ends with it 600 px across, over the room's 604 frames, and each second the picture is 5.18% smaller than the second before: the same fraction every second, which is what a steady zoom is to the eye (a straight line in pixels would seem to hurry at the end; a straight walk backwards would rush at the start and crawl at the end). One point of the frame stays still through the whole move (967.6, 633.2). It is chosen so that the first frame has the middle of the glass in the middle of the picture between the black bars, and the last frame has every depth exactly where the second cut's last frame has it.
+- **Depth.** As before: the wall and the blind answer the camera by 0.90 of its move, the desk and the monitor by all of it, the keyboard and the mouse by 1.14, so the near things come in faster than the wall.
+- **Each framing drawn at its own size.** The room is drawn three times, at 1, 2 and 4 dots to a point of the view, and each depth takes the drawing that has a dot for each pixel of the frame; between two drawings it crosses over a short band and never steps. The typed words are set at three times the glass's size. A broadcast is read from its file at twice the glass's size while the camera is closer than the wide framing, and drawn straight to its size on the glass. The glass's edge is worked out for each frame, so it is as sharp close as it is far.
+- **How sharp a broadcast can be.** Fox's and ABC7's files are 1,280 px wide and ABC's 858, and they gain from this. NBC's, CBS's and MSNBC's are 640 px wide: close up they are as soft as their files are, about twice enlarged at 0:04. Nothing can be drawn that the file does not hold.
+- **The dark oval.** Left where it was in the frame, the reference's oval blacked out the monitor's own frame and the sides of the picture at the start, so the first seconds did not read as a computer (three ways were drawn and compared). It is the dark of the room around the monitor's light, so it now belongs to the room: closer, it is larger (by the 0.6 power of the camera's closeness, less than the picture grows, so the edges of the frame still fall off), and at the wide framing it is the reference's own, as before.
+- **What grows with the framing.** The glow around the glass and the desk's soft mirror of it were set in pixels for the wide framings; they now grow with a closer one, and are what they were from the first two cuts' closest framing outward. The mirror used to be made by rolling the picture's rows around the frame, which a wide framing never showed and a close one would have: it is turned over without that.
+- **Not changed.** The 21 cuts and their shots, frame for frame; the grey; the smoke; the fade from black over the first 3.3 s; the grain; the mark; the sound's timing. Frames 604 on are the second cut's own parts, untouched.
+
+### Checked before the render
+
+- The wide drawing against the one the second cut was made from: the wall and the near things the same to the last digit; the desk's layer differs at a few hundred dots on rounded corners (the bezel's, the cup's), by 0.045 of 1 at most.
+- The finer drawings against the wide one, brought to its fineness: a mean difference of at most 0.001 of 1.
+- The storyboard's first still by the old camera, new code against old: a mean difference of 0.06 of 255.
+- The last frame of the room against the second cut's: a mean difference of 0.4 of 255 (the new move's last frame is 0.13% closer than the old one's was).
+- The move alone (one still picture on the glass, the smoke and the grain held still), across both changes of drawing: the change from frame to frame varies smoothly, and the frame least like its neighbours is 2.8% off them.
+- Four stills looked at against the reading: the first framing with the light up (a check, not a frame of the film, whose first frames fade in from black), frame 100, frame 302 and frame 603.
+
+### The picture (about 15:57 UTC)
+
+`.promo/edit-7/out/edit-7-intro-picture.mp4`: the whole intro's picture, no sound. 47.90 s, 1,437 frames, 1920x1080 at 30 a second, H.264 (CRF 15), 398.8 MB, sha256 `afa2dfce832a8901...` (whole: `afa2dfce832a89014bc70ac1c6c4f0a8430af51bceab08321fd9af791d530ff8`). Outside git. Rendered once: the room's 604 frames in four parts side by side, about five minutes on this container's processor. No paid tool, no generated picture.
+
+Measured on it:
+
+- All 22 cuts on the monitor fall on their own frames, measured inside the glass, and nothing else changes sharply inside the glass between them.
+- Twenty-one shots, the same as the second cut's, each looked at on one sheet cut from this picture. The two most alike measure 0.86 where 1.0 is the same picture: Fox's two headline cards, Gallup's and the Washington Post's, which are different headlines laid out alike. (The second cut's figure, 0.65, was measured on a fixed patch of the frame, which then held some of the room.)
+- The parts after the room change on the frames they did: 604, 718, 819, 934, 1063, 1150, 1221, 1265, 1336, 1380.
+- Colour: the room measures 0.00 between its channels on every frame, and so do the search field, Google's page and the title.
+- **The move, measured on the frames themselves.** The blind's slats are 18 points apart in the room, so their spacing in a frame is the camera's scale there. On the 504 frames from 3.3 s (when the picture is fully lit) to 20.1 s, the scale so measured is the planned one to within 0.34% (0.01% on the mean), it falls 5.18% each second, and it never leaves that one rate by more than 0.31%. By quarters: 5.22%, 5.18%, 5.18% and 5.18% a second.
+- The monitor is 1,750 px across at frame 0, 1,466 at 0:03.3, 1,025 at 0:10 and 601 at the room's last frame.
+
+### Kept, and not yet done
+
+- The second cut is kept whole: its master, its two copies and its room's parts are in `.promo/edit-7/out/cut2/` (master sha256 `8bbefc124ba6bb0e...`).
+- The four stills are on the SSM board as assets, for the arbiter to look at, since stills with broadcasts in them do not go in this repository, which is public: `77bfb62934c9b626700ed00cda73b33d` (the first framing, light up), `2a4791e349a747685281a6d84e6258fb` (frame 100), `491992386fc9630cc87927039f202e6b` (frame 302) and `51bc83cb58435699000a61ea03300c02` (frame 603). Nothing on the board's page points at them.
+- Not done, by the arbiter's word: the final mix and the delivery. He sent the arbiter his own key sounds for the typing; the arbiter is getting them here, and the master is joined then.
+- Named to the arbiter: the first 3.3 s still fade in from black, as in the first two cuts, so the monitor is dim in the film's very first second though it fills the shot. Lifting that is a change of its own and was not asked.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -251,7 +296,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## How it is made
 
-- `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
+- `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. From the third cut the room is drawn at three finenesses and the camera starts inside the monitor's frame ("The third cut", above). The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
 - `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
 - `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
 - Type: DM Sans throughout, from Google Fonts.
@@ -262,6 +307,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 - The title is silver on black, Silver Night's colour, where the reference's is green. The interference is the reference's.
 - The cross is never torn by the interference: it arrives clean and still.
 - Every move runs at one steady speed, the blind's light is a soft pool with no beams, and nothing pops (CLAUDE.md, "No bounce", "No light rays"). The reference's own moves here are steady already.
+- The opening's camera. The reference draws back a little, from a monitor 777 px wide to 600. By his word of 2026-12-07 ours starts with the monitor filling the shot and draws back to the same wide framing, at one rate.
 - More broadcasts than the reference's three, and faster toward the end, by his word ("a lot of news coverage") and his rule that every beat carries a cut.
 
 ## The risks, named to him
@@ -273,10 +319,11 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own.
 
 ## What waits on him
 
+0. The third cut's sound: his own key sounds for the typing, which the arbiter is getting here; then the master is joined and sent, at the arbiter's word.
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
