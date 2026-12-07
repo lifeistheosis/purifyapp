@@ -1,0 +1,1368 @@
+diff --git a/app/admin/admin-theme.css b/app/admin/admin-theme.css
+index eb3684c1..b46aad08 100644
+--- a/app/admin/admin-theme.css
++++ b/app/admin/admin-theme.css
+@@ -1541,6 +1541,15 @@
+   outline-offset: 2px;
+ }
+ 
++/* A field with a quiet focus of its own (its own fill or its own edge as it is
++   reached: focus:bg-, focus:border-) keeps only that when a finger or a mouse
++   reached it, as the site's own fields do (app/globals.css, his word of
++   2026-11-10: no box round a tapped field). The ring above stays for a
++   keyboard. First for the release notes' editor (components/admin/releases/notes.tsx). */
++html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:bg-"], [class*="focus:border-"]):focus-visible {
++  outline: none;
++}
++
+ /* ── Headings ───────────────────────────────────────────────────────────
+  * app/globals.css sets Lora, the verse-of-the-day serif, on h1..h6 sitewide
+  * in an UNLAYERED rule, deliberately so it beats per-element font-sans
+diff --git a/app/admin/releases-preview/page.tsx b/app/admin/releases-preview/page.tsx
+index e97a89c4..424b3be8 100644
+--- a/app/admin/releases-preview/page.tsx
++++ b/app/admin/releases-preview/page.tsx
+@@ -8,6 +8,7 @@ import { checkDrop, tally } from "@/lib/drop/check";
+ import { wholeNote } from "@/lib/drop/compose";
+ import { CURRENT_DROP } from "@/lib/drop/current";
+ import { liveDrop } from "@/lib/drop/live";
++import { displayDateToIso } from "@/lib/whatsNew/dates";
+ import { ENTRIES } from "@/lib/whatsNew/entries";
+ import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
+ 
+@@ -33,14 +34,15 @@ function sample(): ReleasesSample | null {
+     findings: checkDrop(now, { entries: ENTRIES, email: RELEASE_EMAIL, today: SAMPLE_TODAY }),
+     counts: tally(now),
+     whole: wholeNote(drop, ENTRIES),
+-    notes: ENTRIES.slice(0, 12).map((e, i) => ({
++    // Every note with its own words, as the table holds them; 2.0's name is the one he gave it in Admin.
++    notes: ENTRIES.map((e, i) => ({
+       id: `n${i}`,
+       version: e.version,
+-      name: "",
+-      kind: "",
+-      date: e.date,
++      name: e.version === "2.0" ? "A New Chapter" : "",
++      kind: e.kind ?? "",
++      date: displayDateToIso(e.date) ?? e.date,
+       title: "",
+-      blurb: "",
++      blurb: e.blurb ?? "",
+       items: e.items,
+       status: "published",
+       published_at: at(e.date),
+diff --git a/components/admin/releases/notes.tsx b/components/admin/releases/notes.tsx
+index a40674f0..32eb5cdd 100644
+--- a/components/admin/releases/notes.tsx
++++ b/components/admin/releases/notes.tsx
+@@ -22,8 +22,10 @@
+ // rewrite sent back to Claude is the exception to the second: it is kept in
+ // the queue, not the table, so its name can always be changed or cleared.
+ 
+-import { useCallback, useEffect, useMemo, useState } from "react";
++import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type TextareaHTMLAttributes } from "react";
++import { downloadCsv, toCsv } from "@/lib/admin/csv";
+ import { adminJson } from "@/lib/admin/fetchJson";
++import { larpOn } from "@/lib/admin/larp";
+ import { changed, diffWords } from "@/lib/admin/textDiff";
+ import { ReleaseDetails } from "@/components/whats-new/ReleaseDetails";
+ import { isoToDisplayDate } from "@/lib/whatsNew/dates";
+@@ -39,6 +41,8 @@ import {
+   releaseName,
+ } from "@/lib/whatsNew/releaseName";
+ import { featureRelease } from "@/lib/whatsNew/version";
++import { copyText } from "@/lib/ui/copyText";
++import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import {
+   UPDATE_CATEGORIES,
+   categoryById,
+@@ -51,8 +55,9 @@ import {
+   type UpdateCategoryId,
+ } from "@/lib/whatsNew/updateHierarchy";
+ import type { PatchNotesPayload, RevisionRow } from "@/app/api/admin/patch-notes/route";
+-import { Card, DataTable, Email, Mark, Modal, Pill, Select, SubTabs, Toolbar, ToolbarButton } from "../primitives";
+-import { GLOW, LIT } from "../tools/look";
++import { Chevron } from "../daily/parts";
++import { LARP_FILE_NOTE, Modal, Select, SubTabs, ToolbarButton } from "../primitives";
++import { BOX_STYLE, GLOW, LIT, ink, ink2, ink3, line } from "../tools/look";
+ 
+ /**
+  * One line as the editor holds it: always an object, so a category can be set
+@@ -365,13 +370,29 @@ export function NoteReview({ notes, versions }: { notes: PatchNotes; versions: r
+ }
+ 
+ /**
+- * "Release notes" under Records: every note, its state and its editor.
+- * Publishing a note on What's New happens here, from the row.
++ * "Release notes" under Records, made calm (his word, 2026-12-06, with pictures of the table and the editor:
++ * "its impractical for a human like me. It feels more like a design for an AI but its too much information
++ * for me and the ui ux experience is overstimulating"). It was a seven-column table of 102 rows, three
++ * outlined buttons on every row, and an editor of every field at once with a category box, three arrows and
++ * a cross on each of 61 lines.
++ *
++ * Now a list of the notes in words, newest first and the latest eight shown: each row the version and its
++ * name, its headline whole, its date, and "Draft" only where it is one. A tap opens the note in the list's
++ * place, laid out as readers see it on What's new: its lines under their categories, the first five of
++ * each, and a line's tools only on the line being written. What is done to a note (see it as readers do,
++ * take it off What's new, delete it) waits at its foot, once.
+  */
+-export function NotesRecord({ notes }: { notes: PatchNotes }) {
++export function NotesRecord({ notes, onOpenChange }: { notes: PatchNotes; onOpenChange?: (open: boolean) => void }) {
+   const { data, failed, busy, error, post } = notes;
+-  const [draft, setDraft] = useState<Draft | null>(null);
+-  const [deleting, setDeleting] = useState<PatchNoteRow | null>(null);
++  const [open, setOpen] = useState<Draft | null>(null);
++  const [all, setAll] = useState(false);
++  const [copied, setCopied] = useState(false);
++
++  // The Releases page heads the list itself; an open note carries its own head and its way back.
++  useEffect(() => {
++    onOpenChange?.(open !== null);
++  }, [open, onOpenChange]);
++  useEffect(() => () => onOpenChange?.(false), [onOpenChange]);
+ 
+   if (!data) {
+     return (
+@@ -383,7 +404,13 @@ export function NotesRecord({ notes }: { notes: PatchNotes }) {
+ 
+   const canWrite = !data.tableAbsent && !data.fromFallback;
+ 
+-  async function saveDraft(d: Draft) {
++  function show(d: Draft | null) {
++    setOpen(d);
++    // A page switch: the note takes the list's place from its top, and Back returns to the list's.
++    requestAnimationFrame(() => document.getElementById("release-notes")?.scrollIntoView({ block: "start" }));
++  }
++
++  async function saveDraft(d: Draft): Promise<boolean> {
+     const items = toNoteItems(d.items);
+     const input: PatchNoteInput = {
+       version: d.version.trim(),
+@@ -391,6 +418,7 @@ export function NotesRecord({ notes }: { notes: PatchNotes }) {
+       name: ownsName(d.version) ? d.name.trim() : "",
+       kind: d.kind.trim(),
+       date: d.date,
++      // Kept as it is: the short title is for a chip no reader is shown yet, so the editor no longer asks for it.
+       title: d.title.trim(),
+       blurb: d.blurb.trim(),
+       items,
+@@ -400,218 +428,370 @@ export function NotesRecord({ notes }: { notes: PatchNotes }) {
+       ...(d.id ? { id: d.id } : {}),
+       ...input,
+     });
+-    if (ok) setDraft(null);
++    // A new note joins the list as a draft; an edited one stays open, saved.
++    if (ok && !d.id) show(null);
++    return Boolean(ok);
+   }
+ 
++  if (open) {
++    const row = open.id ? (data.notes.find((n) => n.id === open.id) ?? null) : null;
++    return (
++      <div id="release-notes" key={open.id ?? "new"} className="adm-panel-enter scroll-mt-20">
++        <NotePage
++          draft={open}
++          row={row}
++          data={data}
++          busy={busy}
++          error={error}
++          post={post}
++          onSave={saveDraft}
++          onBack={() => show(null)}
++        />
++      </div>
++    );
++  }
++
++  const rows = all ? data.notes : data.notes.slice(0, FIRST_NOTES);
++  const older = data.notes.length - FIRST_NOTES;
++
+   return (
+-    <div className="space-y-5">
++    <div id="release-notes" key="list" className="adm-panel-enter scroll-mt-20 space-y-4">
+       <ErrorLine error={error} />
+ 
+-      {data.tableAbsent && (
+-        <Card title="Not applied yet" accent>
+-          <p className="font-sans text-[12.5px] leading-[1.6]" style={{ color: "var(--adm-ink-2)" }}>
+-            The patch_notes table does not exist in this database. /whats-new is publishing the
+-            committed file, data/changelog/entries.json, and will keep doing so until
+-            supabase/migrations/20260904000100_patch_notes.sql is applied. Nothing here can be edited
+-            until then. The list below is the file, read only.
++      {data.tableAbsent ? (
++        <p className="font-sans text-[13.5px] leading-[1.6]" style={ink2}>
++          Read only: What&apos;s new is showing the notes kept with the app, because the notes table is not
++          set up in this database yet.
++        </p>
++      ) : null}
++      {data.fromFallback && !data.tableAbsent ? (
++        <div className="flex flex-wrap items-center justify-between gap-3">
++          <p className="font-sans text-[13.5px] leading-[1.6]" style={ink2}>
++            What&apos;s new is showing the {data.notes.length} notes kept with the app. Take them over to edit them here.
+           </p>
+-        </Card>
++          <ToolbarButton touch variant="primary" onClick={() => void post("adopt", { action: "adopt-all" })} loading={busy === "adopt"}>
++            {busy === "adopt" ? "Taking them over" : "Take them over"}
++          </ToolbarButton>
++        </div>
++      ) : null}
++
++      <div className="flex flex-wrap items-center justify-between gap-3">
++        <p className="font-sans text-[13.5px] leading-[1.6]" style={ink2}>
++          What readers see on What&apos;s new, newest first.
++        </p>
++        {canWrite ? (
++          <ToolbarButton touch onClick={() => show({ ...EMPTY, date: new Date().toISOString().slice(0, 10) })}>
++            New note
++          </ToolbarButton>
++        ) : null}
++      </div>
++
++      <ul className="overflow-hidden rounded-[var(--adm-radius)] border" style={BOX_STYLE}>
++        {rows.map((n) => (
++          <NoteRow key={n.id} note={n} name={releaseName(n.version, data.notes)} onOpen={canWrite ? () => show(toDraft(n)) : undefined} />
++        ))}
++        {!all && older > 0 ? (
++          <li className="border-t" style={line}>
++            <button
++              type="button"
++              onClick={() => setAll(true)}
++              className="flex min-h-12 w-full items-center justify-center px-4 font-sans text-[13px] font-medium"
++              style={ink2}
++            >
++              Show {older} older notes
++            </button>
++          </li>
++        ) : null}
++      </ul>
++
++      <p className="flex flex-wrap items-center gap-x-2 font-sans text-[12.5px]" style={ink3}>
++        <button type="button" onClick={() => downloadNotes(data.notes)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline pointer-fine:min-h-8">
++          Download all as CSV
++        </button>
++        <span aria-hidden>·</span>
++        <button
++          type="button"
++          onClick={() =>
++            void copyText(notesMarkdown(data.notes)).then((ok) => {
++              if (!ok) return;
++              setCopied(true);
++              setTimeout(() => setCopied(false), 1500);
++            })
++          }
++          className="inline-flex min-h-11 items-center underline-offset-4 hover:underline pointer-fine:min-h-8"
++        >
++          {copied ? "Copied" : "Copy all as Markdown"}
++        </button>
++      </p>
++    </div>
++  );
++}
++
++/** How many notes the list shows before "Show older notes": about two months of releases. */
++const FIRST_NOTES = 8;
++
++/** "Dec 4, 2026": the list's short date. */
++function shortDate(iso: string): string {
++  const d = new Date(`${iso}T12:00:00Z`);
++  if (Number.isNaN(d.getTime())) return iso;
++  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
++}
++
++/** One note in the list: what it is in words, and the whole row opens it. */
++function NoteRow({ note: n, name, onOpen }: { note: PatchNoteRow; name: string; onOpen?: () => void }) {
++  const inner = (
++    <>
++      <span className="min-w-0 flex-1">
++        <span className="block font-sans text-[14.5px] font-semibold tabular-nums" style={ink}>
++          {n.version}
++          {name ? (
++            <span className="font-normal" style={ink2}>
++              {" "}
++              {name}
++            </span>
++          ) : null}
++        </span>
++        {n.kind ? (
++          <span className="mt-0.5 block font-sans text-[13px] leading-[1.5]" style={ink2}>
++            {n.kind}
++          </span>
++        ) : null}
++      </span>
++      <span className="flex shrink-0 flex-col items-end gap-0.5 pt-0.5 text-end">
++        <span className="font-sans text-[12.5px] tabular-nums" style={ink3}>
++          {shortDate(n.date)}
++        </span>
++        {n.status !== "published" ? (
++          <span className="font-sans text-[12.5px] font-semibold" style={ink}>
++            Draft
++          </span>
++        ) : null}
++      </span>
++      {onOpen ? (
++        <span className="self-center" style={ink3}>
++          <Chevron size={14} />
++        </span>
++      ) : null}
++    </>
++  );
++  return (
++    <li className="border-t first:border-t-0" style={line}>
++      {onOpen ? (
++        <button type="button" onClick={onOpen} className="flex transition-colors hover:bg-[var(--adm-nav-on)] min-h-14 w-full items-start gap-3 px-4 py-3 text-start">
++          {inner}
++        </button>
++      ) : (
++        <div className="flex items-start gap-3 px-4 py-3">{inner}</div>
+       )}
++    </li>
++  );
++}
+ 
+-      <Card
+-        title={`Release notes · ${data.notes.length}`}
+-        subtitle={
+-          data.tableAbsent
+-            ? "The committed file, because the table is not applied."
+-            : data.fromFallback
+-              ? `Falling back to data/changelog/entries.json, because the patch_notes table is empty. /whats-new is publishing these ${data.notes.length} committed entries. Adopt them to take over.`
+-              : "Lives on /whats-new. Published rows show to readers; drafts show only here. Edits propagate without a redeploy."
+-        }
+-        action={
+-          <Toolbar>
+-            {data.fromFallback && !data.tableAbsent && (
+-              <ToolbarButton
+-                variant="primary"
+-                onClick={() => { void post("adopt", { action: "adopt-all" }); }}
+-                loading={busy === "adopt"}
+-                title="Write every committed entry into the table as a published row"
+-              >
+-                {busy === "adopt" ? "Adopting" : `Adopt all ${data.notes.length}`}
+-              </ToolbarButton>
+-            )}
+-            {canWrite && (
+-              <ToolbarButton
+-                variant="primary"
+-                onClick={() => setDraft({ ...EMPTY, date: new Date().toISOString().slice(0, 10) })}
+-              >
+-                New note
+-              </ToolbarButton>
+-            )}
+-          </Toolbar>
+-        }
+-      >
+-        <DataTable<PatchNoteRow>
+-          columns={[
+-            {
+-              key: "version",
+-              label: "Version",
+-              render: (n) => {
+-                // The name it shows to readers: its own, or its release's on a patch.
+-                const name = releaseName(n.version, data.notes);
+-                return (
+-                  <span className="font-semibold tabular-nums" style={{ color: "var(--adm-ink)" }}>
+-                    {n.version}
+-                    {name ? (
+-                      <>
+-                        {" "}
+-                        <span className="font-normal" style={{ color: "var(--adm-ink-2)" }}>
+-                          {name}
+-                        </span>
+-                      </>
+-                    ) : null}
+-                  </span>
+-                );
+-              },
+-              csv: (n) => n.version,
+-            },
+-            {
+-              key: "kind",
+-              label: "Headline",
+-              render: (n) => (
+-                <span className="block max-w-[34ch] truncate" title={n.kind}>
+-                  {n.kind || <span style={{ color: "var(--adm-ink-3)" }}>none</span>}
+-                </span>
+-              ),
+-              csv: (n) => n.kind,
+-            },
+-            {
+-              key: "date",
+-              label: "Date",
+-              render: (n) => <span className="tabular-nums">{isoToDisplayDate(n.date)}</span>,
+-              csv: (n) => n.date,
+-            },
+-            {
+-              key: "status",
+-              label: "Status",
+-              render: (n) => (
+-                <Pill tone={n.status === "published" ? "emerald" : "gold"}>
+-                  {n.status === "published" ? "Published" : "Draft"}
+-                </Pill>
+-              ),
+-              csv: (n) => n.status,
+-            },
+-            {
+-              key: "items",
+-              label: "Items",
+-              align: "right",
+-              render: (n) => <span className="tabular-nums">{n.items.length}</span>,
+-              csv: (n) => n.items.length,
+-            },
+-            {
+-              key: "updated",
+-              label: "Updated",
+-              render: (n) =>
+-                n.updated_at ? (
+-                  <span className="inline-flex flex-col leading-tight">
+-                    <span className="tabular-nums">{ago(n.updated_at)}</span>
+-                    <span className="text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+-                      <Email value={n.updated_by_email} fallback="" />
+-                    </span>
+-                  </span>
+-                ) : (
+-                  <span style={{ color: "var(--adm-ink-3)" }}>file</span>
+-                ),
+-              csv: (n) => n.updated_at,
+-            },
+-            {
+-              key: "actions",
+-              label: "",
+-              align: "right",
+-              render: (n) =>
+-                canWrite ? (
+-                  <Toolbar>
+-                    <ToolbarButton
+-                      onClick={() => {
+-                        setDraft(toDraft(n));
+-                        setTimeout(() => document.getElementById("patch-note-editor")?.scrollIntoView({ block: "start" }), 0);
+-                      }}
+-                    >
+-                      Edit
+-                    </ToolbarButton>
+-                    {n.status === "published" ? (
+-                      <ToolbarButton
+-                        onClick={() => { void post(`status:${n.id}`, { action: "note-unpublish", id: n.id }); }}
+-                        loading={busy === `status:${n.id}`}
+-                        title="Take it off /whats-new. The row stays as a draft."
+-                      >
+-                        Unpublish
+-                      </ToolbarButton>
+-                    ) : (
+-                      <ToolbarButton
+-                        variant="primary"
+-                        onClick={() => { void post(`status:${n.id}`, { action: "note-publish", id: n.id }); }}
+-                        loading={busy === `status:${n.id}`}
+-                        title="Put it on /whats-new"
+-                      >
+-                        Publish
+-                      </ToolbarButton>
+-                    )}
+-                    <ToolbarButton variant="danger" onClick={() => setDeleting(n)}>
+-                      Delete
+-                    </ToolbarButton>
+-                  </Toolbar>
+-                ) : null,
+-            },
+-          ]}
+-          rows={data.notes}
+-          rowKey={(n) => n.id}
+-          csvFilename="patch-notes.csv"
+-          empty="No release notes yet. Press New note, or Adopt all to seed from the file."
+-        />
+-      </Card>
++/** One note open: its head, the note as readers see it to write in, and at its foot what is done to it. */
++function NotePage({
++  draft,
++  row,
++  data,
++  busy,
++  error,
++  post,
++  onSave,
++  onBack,
++}: {
++  draft: Draft;
++  row: PatchNoteRow | null;
++  data: PatchNotesPayload;
++  busy: string | null;
++  error: string | null;
++  post: PatchNotes["post"];
++  onSave: (d: Draft) => Promise<boolean>;
++  onBack: () => void;
++}) {
++  const [current, setCurrent] = useState<{ d: Draft; dirty: boolean }>({ d: draft, dirty: false });
++  const [previewing, setPreviewing] = useState(false);
++  const [deleting, setDeleting] = useState(false);
++  const onChange = useCallback((d: Draft, dirty: boolean) => setCurrent({ d, dirty }), []);
++  const name = row ? releaseName(row.version, data.notes) : "";
++  const published = row?.status === "published";
++  // What is done to the note acts on it as saved: with changes open, they are saved or let go first.
++  const held = current.dirty ? "Save or discard your changes first" : undefined;
+ 
+-      {draft && (
+-        <div id="patch-note-editor">
+-          <NoteEditor
+-            key={draft.id ?? "new"}
+-            initial={draft}
+-            mode={draft.id ? "edit" : "new"}
+-            currentVersion={data.currentVersion}
+-            knownVersions={new Set(data.notes.map((n) => n.version))}
+-            notes={data.notes}
+-            nameReady={data.nameReady}
+-            busy={busy !== null && busy.startsWith("save:")}
+-            onSave={saveDraft}
+-            onCancel={() => setDraft(null)}
+-          />
++  return (
++    <section aria-labelledby="release-note-title">
++      <button type="button" onClick={onBack} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
++        <ChevronLeft size={16} /> Release notes
++      </button>
++      <h3 id="release-note-title" className="font-sans text-[22px] font-semibold leading-tight tracking-[-0.015em]" style={ink}>
++        {row ? (
++          <>
++            {row.version}
++            {name ? <span className="font-normal" style={ink2}>{` ${name}`}</span> : null}
++          </>
++        ) : (
++          "New note"
++        )}
++      </h3>
++      <p className="mt-1 font-sans text-[13px]" style={ink3}>
++        {row
++          ? `${isoToDisplayDate(row.date)} · ${published ? "On What's new" : "A draft, not on What's new"}`
++          : "Saved as a draft. Nothing reaches readers until it is published."}
++      </p>
++      {row && !published ? (
++        <div className="mt-3">
++          <ToolbarButton
++            touch
++            variant="primary"
++            disabled={Boolean(held)}
++            title={held}
++            loading={busy === `status:${row.id}`}
++            onClick={() => void post(`status:${row.id}`, { action: "note-publish", id: row.id })}
++          >
++            Publish on What&apos;s new
++          </ToolbarButton>
+         </div>
+-      )}
++      ) : null}
+ 
+-      {deleting && (
+-        <Modal
+-          title={`Delete ${deleting.version}?`}
+-          subtitle="It comes off /whats-new at once. The full row is kept in the audit log."
+-          onClose={() => setDeleting(null)}
+-        >
++      <div className="mt-6">
++        <ErrorLine error={error} />
++        <NoteEditor
++          initial={draft}
++          mode={row ? "edit" : "new"}
++          currentVersion={data.currentVersion}
++          knownVersions={new Set(data.notes.map((n) => n.version))}
++          notes={data.notes}
++          nameReady={data.nameReady}
++          busy={busy !== null && busy.startsWith("save:")}
++          onSave={onSave}
++          onCancel={onBack}
++          onChange={onChange}
++        />
++      </div>
++
++      {row ? (
++        <ul className="mt-8 overflow-hidden rounded-[var(--adm-radius)] border" style={BOX_STYLE} aria-label="What is done to this note">
++          <FootRow onClick={() => setPreviewing(true)}>See it as readers do</FootRow>
++          {published ? (
++            <FootRow
++              held={held}
++              busy={busy === `status:${row.id}`}
++              onClick={() => void post(`status:${row.id}`, { action: "note-unpublish", id: row.id })}
++              note="It stays here as a draft."
++            >
++              Take it off What&apos;s new
++            </FootRow>
++          ) : null}
++          <FootRow held={held} onClick={() => setDeleting(true)} note="It comes off What's new at once.">
++            Delete this note
++          </FootRow>
++        </ul>
++      ) : null}
++
++      {previewing ? (
++        <Modal title="As readers see it" subtitle="On What's new" onClose={() => setPreviewing(false)} wide>
++          <div className="bg-night rounded-[var(--adm-radius)] p-4">
++            <ReleaseDetails
++              entry={{
++                version: current.d.version || "0.0",
++                name: ownsName(current.d.version) ? current.d.name : releaseName(current.d.version, data.notes),
++                kind: current.d.kind,
++                date: isoToDisplayDate(current.d.date),
++                blurb: current.d.blurb,
++                items: toNoteItems(current.d.items),
++              }}
++            />
++          </div>
++        </Modal>
++      ) : null}
++
++      {deleting && row ? (
++        <Modal title={`Delete ${row.version}?`} subtitle="It comes off What's new at once. The full note is kept in the record." onClose={() => setDeleting(false)}>
+           <div className="flex justify-end gap-2">
+-            <ToolbarButton onClick={() => setDeleting(null)}>Keep it</ToolbarButton>
++            <ToolbarButton touch onClick={() => setDeleting(false)}>
++              Keep it
++            </ToolbarButton>
+             <ToolbarButton
++              touch
+               variant="danger"
+-              loading={busy === `delete:${deleting.id}`}
++              loading={busy === `delete:${row.id}`}
+               onClick={async () => {
+-                const ok = await post(`delete:${deleting.id}`, { action: "note-delete", id: deleting.id });
+-                if (ok) setDeleting(null);
++                const ok = await post(`delete:${row.id}`, { action: "note-delete", id: row.id });
++                if (ok) onBack();
+               }}
+             >
+               Delete
+             </ToolbarButton>
+           </div>
+         </Modal>
+-      )}
+-    </div>
++      ) : null}
++    </section>
+   );
+ }
+ 
++/** A row at a note's foot: one thing done to it, quiet, the whole row a button. */
++function FootRow({
++  children,
++  note,
++  held,
++  busy,
++  onClick,
++}: {
++  children: ReactNode;
++  note?: string;
++  held?: string;
++  busy?: boolean;
++  onClick: () => void;
++}) {
++  return (
++    <li className="border-t first:border-t-0" style={line}>
++      <button
++        type="button"
++        onClick={onClick}
++        disabled={Boolean(held) || busy}
++        title={held}
++        className="flex transition-colors hover:bg-[var(--adm-nav-on)] min-h-12 w-full items-center gap-3 px-4 py-2.5 text-start disabled:opacity-50"
++      >
++        <span className="min-w-0 flex-1">
++          <span className="block font-sans text-[13.5px] font-medium" style={ink}>
++            {busy ? "Working" : children}
++          </span>
++          {note ? (
++            <span className="block font-sans text-[12px]" style={ink3}>
++              {held ?? note}
++            </span>
++          ) : null}
++        </span>
++        <span style={ink3}>
++          <Chevron size={14} />
++        </span>
++      </button>
++    </li>
++  );
++}
++
++/** Every note as a spreadsheet, marked when larp mode has invented its figures (the table's own rule). */
++function downloadNotes(notes: readonly PatchNoteRow[]) {
++  const headers = ["Version", "Headline", "Date", "Status", "Lines", "Updated"];
++  const data: (string | number)[][] = notes.map((n) => [n.version, n.kind, n.date, n.status, n.items.length, n.updated_at]);
++  if (larpOn()) {
++    data.unshift([LARP_FILE_NOTE, "", "", "", "", ""]);
++    downloadCsv("larp-invented-patch-notes.csv", toCsv(headers, data));
++    return;
++  }
++  downloadCsv("patch-notes.csv", toCsv(headers, data));
++}
++
++/** Every note as a Markdown table, for pasting. */
++function notesMarkdown(notes: readonly PatchNoteRow[]): string {
++  const cell = (s: string | number) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
++  const lines = [
++    "| Version | Headline | Date | Status | Lines |",
++    "| --- | --- | --- | --- | --- |",
++    ...notes.map((n) => `| ${cell(n.version)} | ${cell(n.kind)} | ${cell(n.date)} | ${cell(n.status)} | ${n.items.length} |`),
++  ];
++  const plain = lines.join("\n");
++  return larpOn() ? `**${LARP_FILE_NOTE}**\n\n${plain}` : plain;
++}
++
+ // ── Review queue ──────────────────────────────────────────────────────────
+ 
+ /**
+@@ -866,6 +1046,14 @@ function DenyModal({
+ 
+ // ── Editor ────────────────────────────────────────────────────────────────
+ 
++/**
++ * A note as readers see it, to write in (his word of 2026-12-06 on the old editor: "too much information").
++ * Its version, name and date, its headline and summary in quiet fields; then its lines in the order What's
++ * new shows them, the lines with no category first and then each category's, the first five of each and the
++ * rest a tap away. A line is plain words until it is tapped; the line being written alone shows its tools
++ * (move up, move down, its category, remove). Save and Discard come up from the foot once something changes.
++ * The short title for the hero chip no reader is shown is kept as it is and no longer asked for.
++ */
+ function NoteEditor({
+   initial,
+   mode,
+@@ -876,6 +1064,7 @@ function NoteEditor({
+   busy,
+   onSave,
+   onCancel,
++  onChange,
+ }: {
+   initial: Draft;
+   mode: "new" | "edit" | "suggest";
+@@ -886,42 +1075,66 @@ function NoteEditor({
+   /** False until the table has the column a name is saved in. */
+   nameReady: boolean;
+   busy: boolean;
+-  onSave: (d: Draft, note?: string) => void | Promise<void>;
++  /** Resolves true once saved, so the editor can say so and start again from what was saved. */
++  onSave: (d: Draft, note?: string) => void | boolean | Promise<void | boolean>;
+   onCancel: () => void;
++  /** The draft as it stands, and whether it differs from what was saved. */
++  onChange?: (d: Draft, dirty: boolean) => void;
+ }) {
+   const [d, setD] = useState<Draft>(initial);
++  const [base, setBase] = useState(() => JSON.stringify(initial));
+   // Only in suggest mode: the sentence that goes back to Claude with the rewrite.
+   const [note, setNote] = useState("");
++  const [active, setActive] = useState<number | null>(null);
++  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
++  const [saved, setSaved] = useState(false);
++  // The note's head says its version, name and day; in edit mode their fields wait behind one link, so each is said once.
++  const [identityOpen, setIdentityOpen] = useState(mode !== "edit");
++  const dirty = JSON.stringify(d) !== base;
++
++  // The line being written keeps its tools in view, above the bar that saves (scroll-margin on the tools).
++  useEffect(() => {
++    if (active === null) return;
++    const tools = document.querySelector<HTMLElement>(`[data-line-tools="${active}"]`);
++    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
++    tools?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
++  }, [active]);
++
++  useEffect(() => {
++    onChange?.(d, dirty);
++  }, [d, dirty, onChange]);
++
+   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
+   const setItem = (i: number, patch: Partial<EditorItem>) =>
+     setD((p) => ({ ...p, items: p.items.map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
+-  const moveItem = (i: number, dir: -1 | 1) =>
++  // A line moves within its category, past the lines filed elsewhere, as What's new groups them.
++  const neighbour = (i: number, dir: -1 | 1): number => {
++    const group = d.items[i]?.category ?? "";
++    for (let j = i + dir; j >= 0 && j < d.items.length; j += dir) if (d.items[j].category === group) return j;
++    return -1;
++  };
++  const moveItem = (i: number, dir: -1 | 1) => {
++    const j = neighbour(i, dir);
++    if (j < 0) return;
+     setD((p) => {
+-      const j = i + dir;
+-      if (j < 0 || j >= p.items.length) return p;
+       const items = [...p.items];
+       [items[i], items[j]] = [items[j], items[i]];
+       return { ...p, items };
+     });
+-  const removeItem = (i: number) =>
++    setActive(j);
++  };
++  const removeItem = (i: number) => {
+     setD((p) => ({ ...p, items: p.items.length === 1 ? [BLANK_ITEM] : p.items.filter((_, j) => j !== i) }));
+-
+-  const fieldCls = "w-full rounded-[var(--adm-radius-sm)] border px-3 font-sans text-[12.5px]";
+-  const fieldStyle = {
+-    background: "var(--adm-control)",
+-    borderColor: "var(--adm-line-strong)",
+-    color: "var(--adm-ink)",
+-  } as React.CSSProperties;
+-  const labelCls = "mb-1 block font-sans text-[11.5px]";
+-  const labelStyle = { color: "var(--adm-ink-3)" } as React.CSSProperties;
++    setActive(null);
++  };
++  const addItem = () => {
++    setD((p) => ({ ...p, items: [...p.items, BLANK_ITEM] }));
++    setActive(d.items.length);
++  };
+ 
+   const cleanItems = toNoteItems(d.items);
+   const dash = emDashField({ ...d, items: d.items.map((it) => it.text) });
+-  // What the Update Hierarchy will ask of this note at release time. Shown,
+-  // not enforced here: a draft is allowed to be half written, and the refusal
+-  // belongs to the release test, which also reads the skip reasons.
+   const filed = coverage(cleanItems);
+-  const anyFiled = UPDATE_CATEGORIES.some((c) => filed[c.id] > 0);
+   const versionOk = d.version.trim().length > 0;
+   const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(d.date);
+   const noteOk = mode !== "suggest" || note.trim().length > 0;
+@@ -940,228 +1153,297 @@ function NoteEditor({
+   // there: it is how a proposal goes back without the name it carries.
+   const nameWritable = nameReady || mode === "suggest";
+   const canSave = !dash && versionOk && dateOk && nameOk && namePlain && noteOk && !busy;
+-
+   const aheadOfRelease =
+     mode !== "suggest" &&
+     d.version.trim() !== currentVersion &&
+     !knownVersions.has(d.version.trim()) &&
+     d.version.trim().length > 0;
++  // The categories a release from 1.4 on leaves out, each with a reason in its checklist (docs/UPDATE-HIERARCHY.md).
++  const missing = cleanItems.length > 0 ? UPDATE_CATEGORIES.filter((c) => filed[c.id] === 0) : [];
++
++  // The lines as What's new sets them out: those with no category first, then each category in its order.
++  const groups = useMemo(() => {
++    const lead: number[] = [];
++    const by = new Map<UpdateCategoryId, number[]>();
++    d.items.forEach((it, i) => {
++      if (!it.category) lead.push(i);
++      else (by.get(it.category) ?? by.set(it.category, []).get(it.category)!).push(i);
++    });
++    return [
++      ...(lead.length ? [{ id: "", label: "", lines: lead }] : []),
++      ...UPDATE_CATEGORIES.filter((c) => by.has(c.id)).map((c) => ({ id: c.id as string, label: c.label, lines: by.get(c.id)! })),
++    ];
++  }, [d.items]);
++
++  async function save() {
++    if (!canSave) return;
++    const ok = await onSave(d, mode === "suggest" ? note.trim() : undefined);
++    if (ok === true) {
++      setBase(JSON.stringify(d));
++      setActive(null);
++      setSaved(true);
++      setTimeout(() => setSaved(false), 2400);
++    }
++  }
++
++  const problems = [
++    dash ? { tone: "critical", says: `The ${dash} carries an em dash. Release notes may not; use a comma, a colon or a full stop.` } : null,
++    !versionOk ? { tone: "quiet", says: "A version is needed." } : null,
++    !dateOk ? { tone: "quiet", says: "Pick a date." } : null,
++    !nameOk ? { tone: "critical", says: `The name is longer than ${RELEASE_NAME_MAX} characters. Shorten it.` } : null,
++    !namePlain
++      ? { tone: "critical", says: "The name carries a character that is not plain text, such as a tab or an unseen direction mark. Type it again by hand." }
++      : null,
++    !nameReady && !isPatch && mode !== "suggest"
++      ? { tone: "quiet", says: "A name cannot be saved yet: the notes table needs its name column first. Everything else saves as usual." }
++      : null,
++    !nameReady && !isPatch && mode === "suggest" && d.name.trim().length > 0
++      ? { tone: "quiet", says: "The notes table has no name column yet, so a proposal with a name cannot be accepted. Clear the name to send it back without one." }
++      : null,
++    !noteOk ? { tone: "quiet", says: "Write the note to Claude first." } : null,
++    aheadOfRelease
++      ? {
++          tone: "warn",
++          says: `${d.version.trim()} is not the current release (${currentVersion}). Published, it shows on What's new, but the New mark comes back only with the release that ships it.`,
++        }
++      : null,
++  ].filter((p): p is { tone: string; says: string } => p !== null);
+ 
+-  const title =
+-    mode === "suggest"
+-      ? "Suggest a rewrite"
+-      : mode === "edit"
+-        ? `Edit ${initial.version}`
+-        : "New note";
+-  const subtitle =
+-    mode === "suggest"
+-      ? "Your version goes back to Claude with a note. Nothing is published from here."
+-      : mode === "edit"
+-        ? "Saves to the row as it is: a published note stays published, a draft stays a draft."
+-        : "Saved as a draft. Publish it from the table when it is ready.";
++  const showBar = dirty || mode !== "edit";
+ 
+   return (
+-    <Card title={title} subtitle={subtitle} accent>
+-      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+-        <label className="md:col-span-2">
+-          <span className={labelCls} style={labelStyle}>Version</span>
+-          <input className={`${fieldCls} h-11 tabular-nums`} style={fieldStyle} value={d.version} onChange={(e) => set("version", e.target.value)} />
+-        </label>
+-        <label className="md:col-span-6">
+-          <span className={labelCls} style={labelStyle}>
+-            {isPatch
+-              ? `Name (${d.version.trim()} goes by the name of ${featureRelease(d.version.trim())})`
+-              : "Name (optional, shown beside the version)"}
+-          </span>
++    <div className="space-y-7">
++      {/* What it is: its version, its name and its day. */}
++      {!identityOpen ? (
++        <QuietButton onClick={() => setIdentityOpen(true)}>Change the version, name or date</QuietButton>
++      ) : (
++      <div className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-x-5 gap-y-4 md:grid-cols-[6.5rem_minmax(0,1fr)_11rem]">
++        <QuietField label="Version">
++          <input className={`${UNDER} tabular-nums`} style={UNDER_STYLE} value={d.version} onChange={(e) => set("version", e.target.value)} />
++        </QuietField>
++        <QuietField label="Date" className="md:order-last">
++          <input className={`${UNDER} tabular-nums`} style={UNDER_STYLE} type="date" value={d.date} onChange={(e) => set("date", e.target.value)} />
++        </QuietField>
++        <QuietField label={isPatch ? `Name (${featureRelease(d.version.trim())}'s)` : "Name"} className="col-span-2 md:col-span-1">
+           <input
+-            className={`${fieldCls} h-11 disabled:opacity-60`}
+-            style={fieldStyle}
++            className={`${UNDER} disabled:opacity-60`}
++            style={UNDER_STYLE}
+             value={shownName}
+             maxLength={RELEASE_NAME_MAX}
+             disabled={isPatch || !nameWritable}
++            placeholder={isPatch ? undefined : "None"}
+             onChange={(e) => set("name", e.target.value)}
+           />
+-        </label>
+-        <label className="md:col-span-4">
+-          <span className={labelCls} style={labelStyle}>Date</span>
+-          <input className={`${fieldCls} h-11 tabular-nums`} style={fieldStyle} type="date" value={d.date} onChange={(e) => set("date", e.target.value)} />
+-        </label>
+-        <label className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>Headline (the line beside the version)</span>
+-          <input className={`${fieldCls} h-11`} style={fieldStyle} value={d.kind} onChange={(e) => set("kind", e.target.value)} />
+-        </label>
+-        <label className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>Title (short, for the hero chip; not shown on /whats-new yet)</span>
+-          <input className={`${fieldCls} h-11`} style={fieldStyle} value={d.title} onChange={(e) => set("title", e.target.value)} />
+-        </label>
+-        <label className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>Blurb</span>
+-          <textarea className={`${fieldCls} py-2 leading-[1.6]`} style={fieldStyle} rows={5} value={d.blurb} onChange={(e) => set("blurb", e.target.value)} />
+-        </label>
+-
+-        <div className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>Items · {cleanItems.length}</span>
+-          <div className="space-y-2">
+-            {d.items.map((it, i) => (
+-              <div key={i} className="flex gap-2">
+-                <span className="pt-2 w-6 shrink-0 text-right font-sans text-[11.5px] tabular-nums" style={labelStyle}>
+-                  {i + 1}
+-                </span>
+-                <div className="min-w-0 flex-1 space-y-1">
+-                  <Select
+-                    ariaLabel={`Category for item ${i + 1}`}
+-                    value={it.category}
+-                    onChange={(v) => setItem(i, { category: v as EditorItem["category"] })}
+-                    options={[
+-                      { value: "", label: "No category" },
+-                      ...UPDATE_CATEGORIES.map((c) => ({
+-                        value: c.id as string,
+-                        label: `${c.rank}. ${c.label}`,
+-                        icon: c.emoji,
+-                      })),
+-                    ]}
+-                  />
+-                  <textarea
+-                    className={`${fieldCls} py-2 leading-[1.6]`}
+-                    style={fieldStyle}
+-                    rows={3}
+-                    value={it.text}
+-                    onChange={(e) => setItem(i, { text: e.target.value })}
+-                  />
+-                </div>
+-                <div className="flex shrink-0 flex-col gap-1">
+-                  <ToolbarButton onClick={() => moveItem(i, -1)} title="Move up">↑</ToolbarButton>
+-                  <ToolbarButton onClick={() => moveItem(i, 1)} title="Move down">↓</ToolbarButton>
+-                  <ToolbarButton variant="danger" onClick={() => removeItem(i)} title="Remove">×</ToolbarButton>
+-                </div>
+-              </div>
+-            ))}
+-          </div>
+-          <div className="mt-2">
+-            <ToolbarButton onClick={() => setD((p) => ({ ...p, items: [...p.items, BLANK_ITEM] }))}>Add item</ToolbarButton>
+-          </div>
+-        </div>
++        </QuietField>
++      </div>
++      )}
+ 
+-        {/* The Update Hierarchy, as this draft stands. Each row is shipped (it
+-            has lines) or needs a skip reason in the release checklist. */}
+-        <div className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>
+-            Update Hierarchy · {UPDATE_CATEGORIES.filter((c) => filed[c.id] > 0).length} of 6 have lines
+-          </span>
+-          <ul
+-            className="grid grid-cols-1 gap-1 rounded-[var(--adm-radius-sm)] border p-2 sm:grid-cols-2"
+-            style={{ borderColor: "var(--adm-line)" }}
+-          >
+-            {UPDATE_CATEGORIES.map((c) => {
+-              const n = filed[c.id];
+-              return (
+-                <li key={c.id} className="flex items-baseline justify-between gap-2 px-1 font-sans text-[12px]">
+-                  <span style={{ color: n > 0 ? "var(--adm-ink)" : "var(--adm-ink-3)" }}>
+-                    <Mark className="mr-1">{c.emoji}</Mark>
+-                    {c.rank}. {c.label}
+-                  </span>
+-                  <span
+-                    className="tabular-nums"
+-                    style={{ color: n > 0 ? "var(--adm-good)" : "var(--adm-ink-3)" }}
+-                  >
+-                    {n > 0 ? `${n} line${n === 1 ? "" : "s"}` : "needs a skip reason"}
+-                  </span>
+-                </li>
+-              );
+-            })}
+-          </ul>
+-          <p className="mt-1 font-sans text-[11.5px]" style={labelStyle}>
+-            {anyFiled
+-              ? "Categories with no lines need a reason in data/changelog/checklists/<version>.json before the release bump. Readers never see the reasons."
+-              : "No line is filed under a category yet. From 1.4, every release accounts for all six, see docs/UPDATE-HIERARCHY.md."}
++      {/* What readers read first. */}
++      <QuietField label="Headline">
++        <Grow className={`${UNDER} text-[16px] font-medium leading-[1.45]`} style={UNDER_STYLE} value={d.kind} onChange={(e) => set("kind", e.target.value)} />
++      </QuietField>
++      <QuietField label="Summary">
++        <Grow className={`${UNDER} text-[14.5px] leading-[1.65]`} style={UNDER_STYLE} value={d.blurb} onChange={(e) => set("blurb", e.target.value)} />
++      </QuietField>
++
++      {/* The lines, as What's new sets them out. */}
++      <section aria-labelledby="note-lines">
++        <div className="flex items-baseline justify-between gap-3">
++          <h4 id="note-lines" className="font-sans text-[12.5px] font-semibold" style={ink2}>
++            Lines <span className="font-normal tabular-nums" style={ink3}>{cleanItems.length}</span>
++          </h4>
++          <p className="font-sans text-[12px]" style={ink3}>
++            Tap a line to change it.
+           </p>
+         </div>
++        <div className="mt-2 space-y-5">
++          {groups.map((g) => {
++            const whole = opened.has(g.id) || g.lines.includes(active ?? -1) || g.lines.length <= SHOWN_LINES + 1;
++            const shown = whole ? g.lines : g.lines.slice(0, SHOWN_LINES);
++            return (
++              <div key={g.id || "lead"}>
++                {g.label ? (
++                  <h5 className="mb-1 flex items-baseline gap-2 font-sans text-[13px] font-semibold" style={ink}>
++                    {g.label}
++                    <span className="font-normal tabular-nums" style={ink3}>
++                      {g.lines.length}
++                    </span>
++                  </h5>
++                ) : null}
++                <ul>
++                  {shown.map((i) => (
++                    <li key={i}>
++                      <Grow
++                        aria-label={`Line ${i + 1}`}
++                        value={d.items[i].text}
++                        placeholder="Write the line"
++                        onFocus={() => setActive(i)}
++                        onChange={(e) => setItem(i, { text: e.target.value })}
++                        className="-mx-2 block min-h-11 w-[calc(100%+1rem)] resize-none rounded-[var(--adm-radius-sm)] bg-transparent px-2 py-2.5 font-sans text-[14px] leading-[1.6] pointer-fine:min-h-0 pointer-fine:py-1.5 transition-colors hover:bg-[var(--adm-nav-on)] focus:bg-[var(--adm-control)] focus:outline-none"
++                        style={{
++                          color: "var(--adm-ink)",
++                          boxShadow: active === i ? "inset 0 0 0 1px var(--adm-line-strong)" : undefined,
++                        }}
++                      />
++                      {active === i ? (
++                        <div
++                          data-line-tools={i}
++                          className={`mb-2 mt-1 flex flex-wrap items-center gap-1 ${mode === "suggest" ? "scroll-mb-24" : "scroll-mb-[calc(160px+env(safe-area-inset-bottom,0px))] lg:scroll-mb-24"}`}
++                        >
++                          <QuietButton onClick={() => moveItem(i, -1)} disabled={neighbour(i, -1) < 0}>
++                            Move up
++                          </QuietButton>
++                          <QuietButton onClick={() => moveItem(i, 1)} disabled={neighbour(i, 1) < 0}>
++                            Move down
++                          </QuietButton>
++                          <div className="w-52">
++                            <Select
++                              size="sm"
++                              ariaLabel={`Category for line ${i + 1}`}
++                              value={d.items[i].category}
++                              onChange={(v) => setItem(i, { category: v as EditorItem["category"] })}
++                              options={[
++                                { value: "", label: "No category" },
++                                ...UPDATE_CATEGORIES.map((c) => ({ value: c.id as string, label: c.label })),
++                              ]}
++                            />
++                          </div>
++                          <QuietButton onClick={() => removeItem(i)}>Remove</QuietButton>
++                        </div>
++                      ) : null}
++                    </li>
++                  ))}
++                </ul>
++                {!whole ? (
++                  <button
++                    type="button"
++                    onClick={() => setOpened((s) => new Set(s).add(g.id))}
++                    className="mt-0.5 inline-flex min-h-11 min-w-11 items-center font-sans text-[12.5px] font-medium underline-offset-4 hover:underline pointer-fine:min-h-8 pointer-fine:min-w-0"
++                    style={ink2}
++                  >
++                    All {g.lines.length}
++                  </button>
++                ) : null}
++              </div>
++            );
++          })}
++        </div>
++        <div className="mt-3">
++          <QuietButton onClick={addItem}>Add a line</QuietButton>
++        </div>
++        {missing.length > 0 && missing.length < UPDATE_CATEGORIES.length ? (
++          <p className="mt-3 font-sans text-[12.5px] leading-[1.6]" style={ink3}>
++            Not in this note: {missing.map((c) => c.label).join(", ")}. The release&apos;s checklist gives a reason for each.
++          </p>
++        ) : null}
++      </section>
++
++      {mode === "suggest" ? (
++        <QuietField label="Your note to Claude: what to do differently">
++          <Grow
++            className={`${UNDER} text-[14px] leading-[1.6]`}
++            style={UNDER_STYLE}
++            value={note}
++            onChange={(e) => setNote(e.target.value)}
++            placeholder="Keep the first sentence, drop the numbers, and say who reported it."
++          />
++        </QuietField>
++      ) : null}
+ 
+-        {mode === "suggest" && (
+-          <label className="md:col-span-12">
+-            <span className={labelCls} style={labelStyle}>Note to Claude (required): what to do differently</span>
+-            <textarea
+-              className={`${fieldCls} py-2 leading-[1.6]`}
+-              style={fieldStyle}
+-              rows={2}
+-              value={note}
+-              onChange={(e) => setNote(e.target.value)}
+-              placeholder="Keep the first sentence, drop the numbers, and say who reported it."
+-            />
+-          </label>
+-        )}
++      {problems.length > 0 ? (
++        <ul className="space-y-1 font-sans text-[12.5px] leading-[1.55]">
++          {problems.map((p) => (
++            <li
++              key={p.says}
++              style={{ color: p.tone === "critical" ? "var(--adm-critical)" : p.tone === "warn" ? "var(--adm-warn)" : "var(--adm-ink-3)" }}
++            >
++              {p.says}
++            </li>
++          ))}
++        </ul>
++      ) : null}
+ 
+-        <div className="md:col-span-12 space-y-1 font-sans text-[12px]">
+-          {dash && (
+-            <p style={{ color: "var(--adm-critical)" }}>
+-              The {dash} carries an em dash. Release notes may not; use a comma, a colon or a full stop.
+-            </p>
+-          )}
+-          {!versionOk && <p style={{ color: "var(--adm-ink-3)" }}>A version is required.</p>}
+-          {!dateOk && <p style={{ color: "var(--adm-ink-3)" }}>Pick a date.</p>}
+-          {!nameOk && (
+-            <p style={{ color: "var(--adm-critical)" }}>
+-              The name is longer than {RELEASE_NAME_MAX} characters. Shorten it.
+-            </p>
+-          )}
+-          {!namePlain && (
+-            <p style={{ color: "var(--adm-critical)" }}>
+-              The name carries a character that is not plain text, such as a tab or an unseen
+-              direction mark. Type the name again by hand.
+-            </p>
+-          )}
+-          {!nameReady && !isPatch && mode !== "suggest" && (
+-            <p style={{ color: "var(--adm-ink-3)" }}>
+-              A name cannot be saved yet: the patch_notes table needs its name column first. Every
+-              other field saves as usual.
+-            </p>
+-          )}
+-          {!nameReady && !isPatch && mode === "suggest" && d.name.trim().length > 0 && (
+-            <p style={{ color: "var(--adm-ink-3)" }}>
+-              The patch_notes table has no name column yet, so a proposal that carries a name
+-              cannot be accepted. Clear the name to send it back without one.
+-            </p>
+-          )}
+-          {!noteOk && <p style={{ color: "var(--adm-ink-3)" }}>Write the note to Claude first.</p>}
+-          {aheadOfRelease && (
+-            <p style={{ color: "var(--adm-warn)" }}>
+-              {d.version.trim()} is not the current release ({currentVersion}). Publishing it puts the
+-              text on /whats-new, but the New badge will not re-arm until version.ts is bumped in a
+-              release, and AGENTS.md forbids notes that claim what production does not yet do.
++      {/* Save comes up from the foot once there is something to save; then it says so, and goes. */}
++      {showBar ? (
++        <div
++          className={`adm-panel-enter sticky z-10 ${mode === "suggest" ? "bottom-0" : "bottom-[calc(80px+env(safe-area-inset-bottom,0px))] lg:bottom-4"}`}
++        >
++          <div
++            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[var(--adm-radius)] border px-4 py-2.5"
++            style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
++          >
++            <p className="font-sans text-[13px]" style={ink2}>
++              {mode === "suggest" ? "Goes back to Claude with your note" : mode === "new" ? "A new note, saved as a draft" : "Changes not saved yet"}
+             </p>
+-          )}
+-        </div>
+-
+-        <div className="md:col-span-12">
+-          <span className={labelCls} style={labelStyle}>Preview, as a reader sees it</span>
+-          <div className="bg-night rounded-[var(--adm-radius)] p-4">
+-            <ReleaseDetails
+-              entry={{
+-                version: d.version || "0.0",
+-                name: shownName,
+-                kind: d.kind,
+-                date: isoToDisplayDate(d.date),
+-                blurb: d.blurb,
+-                items: cleanItems,
+-              }}
+-            />
++            <div className="flex items-center gap-2">
++              <ToolbarButton
++                touch
++                onClick={() => {
++                  if (mode === "edit") {
++                    setD(JSON.parse(base) as Draft);
++                    setActive(null);
++                  } else onCancel();
++                }}
++              >
++                {mode === "edit" ? "Discard" : "Cancel"}
++              </ToolbarButton>
++              <ToolbarButton touch variant="primary" loading={busy} disabled={!canSave} title={canSave ? undefined : "Fix the lines above first"} onClick={() => void save()}>
++                {mode === "suggest" ? "Send back to Claude" : "Save"}
++              </ToolbarButton>
++            </div>
+           </div>
+         </div>
++      ) : saved ? (
++        <p role="status" className="adm-panel-enter font-sans text-[13px] font-medium" style={ink}>
++          Saved.
++        </p>
++      ) : null}
++    </div>
++  );
++}
+ 
+-        <div className="md:col-span-12 flex justify-end gap-2">
+-          <ToolbarButton onClick={onCancel}>Cancel</ToolbarButton>
+-          <ToolbarButton
+-            variant="primary"
+-            loading={busy}
+-            onClick={() => {
+-              if (canSave) void onSave(d, mode === "suggest" ? note.trim() : undefined);
+-            }}
+-            title={canSave ? undefined : "Fix the notes above first"}
+-          >
+-            {mode === "suggest" ? "Send back to Claude" : "Save"}
+-          </ToolbarButton>
+-        </div>
+-      </div>
+-    </Card>
++/** How many lines of a category show before "All n", as What's new shows them (components/whats-new/ReleaseDetails.tsx). */
++const SHOWN_LINES = 5;
++
++/** A field drawn as a line under its words: no box, a fine edge that darkens while it is written in. */
++const UNDER =
++  "block min-h-11 w-full resize-none border-b bg-transparent px-0 pb-1.5 pt-1 font-sans text-[15px] transition-colors focus:outline-none focus:border-[var(--adm-ink-2)] pointer-fine:min-h-10";
++const UNDER_STYLE: React.CSSProperties = { borderColor: "var(--adm-line-strong)", color: "var(--adm-ink)" };
++
++function QuietField({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
++  return (
++    <label className={`block min-w-0 ${className}`}>
++      <span className="block font-sans text-[12px]" style={ink3}>
++        {label}
++      </span>
++      {children}
++    </label>
++  );
++}
++
++function QuietButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
++  return (
++    <button
++      type="button"
++      onClick={onClick}
++      disabled={disabled}
++      className="inline-flex min-h-11 items-center rounded-[var(--adm-radius-sm)] px-2.5 font-sans text-[12.5px] font-medium transition-colors hover:bg-[var(--adm-nav-on)] disabled:opacity-40 pointer-fine:min-h-8"
++      style={ink2}
++    >
++      {children}
++    </button>
+   );
+ }
++
++/** A text box as tall as its words: by CSS where the browser can, by its scroll height where it cannot. */
++function Grow(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
++  const ref = useRef<HTMLTextAreaElement>(null);
++  const { className = "", ...rest } = props;
++  useLayoutEffect(() => {
++    const el = ref.current;
++    if (!el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
++    el.style.height = "auto";
++    el.style.height = `${el.scrollHeight}px`;
++  }, [props.value]);
++  return <textarea ref={ref} rows={1} {...rest} className={`field-sizing-content ${className}`} />;
++}
+diff --git a/components/admin/tabs/DropTab.tsx b/components/admin/tabs/DropTab.tsx
+index d7319e57..855ad431 100644
+--- a/components/admin/tabs/DropTab.tsx
++++ b/components/admin/tabs/DropTab.tsx
+@@ -192,6 +192,8 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
+   const [said, setSaid] = useState<string | null>(null);
+   const [copied, setCopied] = useState<string | null>(null);
+   const [record, setRecord] = useState<RecordId | null>(null);
++  // True while a release note is open under Records: it heads the page itself.
++  const [noteOpen, setNoteOpen] = useState(false);
+   // The step he tapped; until he taps one, the step that waits on him.
+   const [chosen, setChosen] = useState<Moment | null>(null);
+   const [now, setNow] = useState(0);
+@@ -340,16 +342,21 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
+         <div ref={main} className="min-w-0 scroll-mt-20">
+           {record ? (
+             <section key={`record-${record}`} className="adm-panel-enter" aria-labelledby="release-record">
+-              <button type="button" onClick={() => setRecord(null)} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
+-                <ChevronLeft size={16} /> Back to the steps
+-              </button>
+-              <h3 id="release-record" className="mb-3 font-sans text-[18px] font-semibold tracking-[-0.01em]" style={ink}>
+-                {RECORD_TITLE[record]}
+-              </h3>
++              {/* An open release note carries its own head and its way back to the list (components/admin/releases/notes.tsx). */}
++              {record === "notes" && noteOpen ? null : (
++                <>
++                  <button type="button" onClick={() => setRecord(null)} className="mb-1 inline-flex min-h-11 items-center gap-1 font-sans text-[13px]" style={ink2}>
++                    <ChevronLeft size={16} /> Back to the steps
++                  </button>
++                  <h3 id="release-record" className="mb-3 font-sans text-[18px] font-semibold tracking-[-0.01em]" style={ink}>
++                    {RECORD_TITLE[record]}
++                  </h3>
++                </>
++              )}
+               <div className="mb-3">
+                 <Refusal said={said} />
+               </div>
+-              <RecordView ctx={ctx} id={record} notes={notes} />
++              <RecordView ctx={ctx} id={record} notes={notes} onNoteOpen={setNoteOpen} />
+             </section>
+           ) : (
+             <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} total={steps.length} notes={notes} said={said} />
+@@ -886,10 +893,10 @@ function Records({ record, figures, onOpen }: { record: RecordId | null; figures
+ }
+ 
+ /** One record, in place of the path. */
+-function RecordView({ ctx, id, notes }: { ctx: Ctx; id: RecordId; notes: PatchNotes }) {
++function RecordView({ ctx, id, notes, onNoteOpen }: { ctx: Ctx; id: RecordId; notes: PatchNotes; onNoteOpen: (open: boolean) => void }) {
+   switch (id) {
+     case "notes":
+-      return <NotesRecord notes={notes} />;
++      return <NotesRecord notes={notes} onOpenChange={onNoteOpen} />;
+     case "board":
+       return notes.data ? (
+         <BoardMessageCard
