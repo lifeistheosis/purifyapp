@@ -91,8 +91,20 @@ const usd = (cents: number) => formatPrice(cents, "usd");
 const n = (v: number) => v.toLocaleString("en-US");
 const plural = (k: number, one: string, many: string) => (k === 1 ? `1 ${one}` : `${n(k)} ${many}`);
 
-/** A money figure, or the words for why there is none. Dashed when it is an estimate. */
-function Money({ cents, est = false, size = 40, lit = false }: { cents: number | null; est?: boolean; size?: number; lit?: boolean }) {
+/** A money figure, or the words for why there is none. Dashed when it is an estimate; in its red when it went out. */
+function Money({
+  cents,
+  est = false,
+  size = 40,
+  lit = false,
+  out = false,
+}: {
+  cents: number | null;
+  est?: boolean;
+  size?: number;
+  lit?: boolean;
+  out?: boolean;
+}) {
   if (cents === null) {
     return (
       <span className="font-sans text-[13px]" style={{ color: "var(--adm-ink-3)" }}>
@@ -101,7 +113,7 @@ function Money({ cents, est = false, size = 40, lit = false }: { cents: number |
     );
   }
   return (
-    <Figure size={size} lit={lit} sensitive>
+    <Figure size={size} lit={lit} sensitive className={out ? "adm-fig-out" : ""}>
       {est ? <Est>{usd(cents)}</Est> : usd(cents)}
     </Figure>
   );
@@ -283,7 +295,7 @@ export function MoneyOverviewView({
             est={p?.cameIn.plusSource === "estimate"}
           />
         </BigCard>
-        <BigCard label="Went out" figure={p ? <Money cents={p.wentOut.cents} /> : <Quiet>Reading.</Quiet>}>
+        <BigCard label="Went out" figure={p ? <Money cents={p.wentOut.cents} out /> : <Quiet>Reading.</Quiet>}>
           <Row label="The cost lines (Costs)" cents={p?.wentOut.costLinesCents ?? null} />
           <Row
             label="The goods sold, at cost"
@@ -319,7 +331,7 @@ export function MoneyOverviewView({
               : "Reading.",
             fig: p ? <Money cents={p.cameIn.cents} est={p.cameIn.estimated} size={25} /> : null,
           },
-          { k: "out", name: "Went out", sub: "costs, goods, Stripe's fees", fig: p ? <Money cents={p.wentOut.cents} size={25} /> : null },
+          { k: "out", name: "Went out", sub: "costs, goods, Stripe's fees", fig: p ? <Money cents={p.wentOut.cents} size={25} out /> : null },
           {
             k: "kept",
             name: "Kept",

@@ -160,13 +160,13 @@ describe("admin theme contrast", () => {
   // countries. Held to green, so it can never drift to the yellow or gold he
   // ruled out.
   const LIVE_HUE = new Set(["--adm-live", "--adm-live-ring"]);
-  // Three more, on Money's chart alone, by his word of 2026-11-12 about 21:42
-  // UTC: "And if you can make it a different color, right, if that helps. But
-  // like, if you apply a distinction, of course. If there's no distinction,
-  // then it just shows up all white. all together on the chart." Each source
-  // the chart tells apart has a hue (the shop blue, Plus green, the EIKON Box
-  // magenta); refunds and anything it cannot tell apart stay grey and ink.
-  const MONEY_HUE = ["--adm-money-shop", "--adm-money-plus", "--adm-money-box"];
+  // One more, on Money alone, by his word of 2026-12-08: "better colors for the chart?
+  // white/grey/etc", then "do red for expenses". Money that went out is one red (refunds
+  // under the chart's line, the bank's minus lines, Went out); the sources that came in are
+  // greys again, which the next test holds apart. It replaces the three source hues of his
+  // word of 2026-11-12 (the shop blue, Plus green, the EIKON Box magenta).
+  const MONEY_OUT = "--adm-money-out";
+  const MONEY_GREYS = ["--adm-money-plus", "--adm-money-shop", "--adm-money-all", "--adm-money-box"];
   // Five more, on his Goals page alone, by his word of 2026-11-24: "make the
   // design nice and incorporate colors. the high tier (gold). and green for
   // easy stuff. and other colors usually applied to certain tiers". The tiers
@@ -175,7 +175,7 @@ describe("admin theme contrast", () => {
   // rule of 2026-10-28 (lib/ui/__tests__/noGold.test.ts walks no admin file).
   const TIER_HUE = ["--adm-tier-1", "--adm-tier-2", "--adm-tier-3", "--adm-tier-4", "--adm-tier-5"];
 
-  it("has no hue in either palette but the live green and Money's three", () => {
+  it("has no hue in either palette but the live green, Money's red for money out and the Goals tiers", () => {
     for (const [theme, tokens] of THEMES) {
       for (const [name, raw] of Object.entries(tokens)) {
         const c = parseColor(raw);
@@ -184,7 +184,11 @@ describe("admin theme contrast", () => {
           expect(c.g > c.r * 1.5 && c.g > c.b * 1.5, `${theme}: ${name} is ${raw}, which is not the live green`).toBe(true);
           continue;
         }
-        if (MONEY_HUE.includes(name) || TIER_HUE.includes(name)) continue;
+        if (name === MONEY_OUT) {
+          expect(c.r > c.g * 1.8 && c.r > c.b * 1.8, `${theme}: ${name} is ${raw}, which is not the red for money out`).toBe(true);
+          continue;
+        }
+        if (TIER_HUE.includes(name)) continue;
         expect(
           c.r === c.g && c.g === c.b,
           `${theme}: ${name} is ${raw}, which is not a grey`,
@@ -228,30 +232,30 @@ describe("admin theme contrast", () => {
     }
   });
 
-  it("gives Money's sources three hues apart, never yellow or gold, each readable on the card", () => {
-    const hue = ({ r, g, b }: Rgb) => {
-      const [R, G, B] = [r / 255, g / 255, b / 255];
-      const max = Math.max(R, G, B);
-      const d = max - Math.min(R, G, B);
-      if (d === 0) return { h: 0, s: 0 };
-      const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
-      return { h: (h * 60 + 360) % 360, s: d / max };
-    };
+  it("gives Money's sources four greys apart, each readable on the card, and money out one red readable as text", () => {
     for (const [theme, tokens] of THEMES) {
-      const hues = MONEY_HUE.map((name) => {
+      const panel = color(tokens, "--adm-panel");
+      const greys = MONEY_GREYS.map((name) => {
         const c = color(tokens, name);
-        const { h, s } = hue(c);
-        expect(s, `${theme}: ${name} is ${tokens[name]}, which reads as grey`).toBeGreaterThan(0.4);
-        expect(h >= 20 && h <= 80, `${theme}: ${name} is ${tokens[name]}, in the yellow and gold he ruled out`).toBe(false);
-        expect(Number(contrast(c, color(tokens, "--adm-panel")).toFixed(2)), `${theme}: ${name} on --adm-panel`).toBeGreaterThanOrEqual(GRAPHIC_MIN);
-        return h;
+        expect(c.r === c.g && c.g === c.b, `${theme}: ${name} is ${tokens[name]}, which is not a grey`).toBe(true);
+        expect(Number(contrast(c, panel).toFixed(2)), `${theme}: ${name} on --adm-panel`).toBeGreaterThanOrEqual(GRAPHIC_MIN);
+        return c;
       });
-      for (let i = 0; i < hues.length; i++) {
-        for (let j = i + 1; j < hues.length; j++) {
-          const apart = Math.min(Math.abs(hues[i] - hues[j]), 360 - Math.abs(hues[i] - hues[j]));
-          expect(apart, `${theme}: ${MONEY_HUE[i]} and ${MONEY_HUE[j]} are too close a hue`).toBeGreaterThanOrEqual(60);
+      // In a stack any source can touch any other, so every pair keeps a step of light between them.
+      for (let i = 0; i < greys.length; i++) {
+        for (let j = i + 1; j < greys.length; j++) {
+          expect(
+            Number(contrast(greys[i], greys[j]).toFixed(2)),
+            `${theme}: ${MONEY_GREYS[i]} and ${MONEY_GREYS[j]} are too close a grey`,
+          ).toBeGreaterThanOrEqual(1.5);
         }
       }
+      // The red is read as text (the bank's minus lines, Went out), so it holds 4.5:1 on every surface.
+      const out = color(tokens, MONEY_OUT);
+      for (const surface of SURFACES) {
+        expect(Number(contrast(out, color(tokens, surface)).toFixed(2)), `${theme}: ${MONEY_OUT} on ${surface}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      }
+      expect(tokens["--adm-money-back"], `${theme}: refunds under the line follow the red`).toBe(`var(${MONEY_OUT})`);
     }
   });
 
