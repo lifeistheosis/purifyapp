@@ -367,6 +367,48 @@ The 22 parts of the 254 MB master had gone up before the correction arrived, and
 
 Kept, all of it: the second cut (`cut2/`), the third cut's picture file, the first join (`cut3/tried/`), his files as the arbiter sent them (`.promo/edit-7/his/`), and every asset on the board, the four stills among them. `.promo/edit-7/out/edit-7-intro.mp4` is still the second cut's master; the third cut's is the file named above.
 
+## His music under the third cut (2026-12-08, about 09:25 to 09:50 UTC)
+
+His words, in this chat, verbatim. First: "show what we got so far here". On that the 58.7 MB copy was sent to him here (checked against its checksum first), which set aside the arbiter's "Do not send it in yours" for that one file; the arbiter was told. Then, with a file of his own: "add this as the background music".
+
+### The track
+
+"Back on Trail", Elliot Holmes, from The Engine Room (2025), its eleventh track, by the file's own tags. 1:52.04, MP3 at 320 kbit/s, 44.1 kHz, two channels; sha256 `7c146e01e028d39992b6311f419ccd2f4d31e6aa8fc735a6eff6ff9fd8fdec21`. Kept outside git in `.promo/edit-7/his/music/`; this repository is public and the track is not ours to publish. Its tags also carry "Elliot Holmes - Topic", the name of the channel YouTube keeps for an artist's released tracks. It is not cleared, as his rule for edits allows (CLAUDE.md, "An edit carries its audio"): the risk he has accepted is that a post is muted or taken down at a holder's request. A paid advert is not an edit and would need a licence first. His answer when this was named to him, 2026-12-08, verbatim: "its fine it won't be a paid ad". So the trailer is an unpaid post on Purify's own accounts, and the track stays; if that ever changes, the licence comes first.
+
+Measured, since nothing here can be judged by ear:
+
+- **Its beat.** 127.00 beats a minute, steady from end to end: 0.472437 s to a beat, counted over the 128 beats between two of its entries (15.241 s and 75.713 s). The first beat of its grid falls 0.1215 s into the file.
+- **How it is built.** In runs of 32 beats. A first run with its bright layer held back (beats 0 to 32); three full runs (32 to 128); a run that opens with one full bar and is then dark for seven, the highs taken out (132 to 160, 14 dB less above 4 kHz); two full runs (160 to 224); then the beat stops and a last chord dies away over about a second and a half.
+- **How loud.** -9.2 LUFS, a range of 2.7 LU, a true peak of +0.6 dBFS: loud and even throughout, as a finished track is.
+
+### Three choices, each named to him for his yes or no
+
+1. **The beat.** The film was cut on a beat of 0.479 s (125.26 a minute). Laid as it is, his music would leave the cuts: half a beat out by the middle of the film. So it is played 1.39 in a hundred slower, as a record turned a little slower is, its pitch a quarter of a semitone lower and nothing added or bent, and its beat is then the film's. No frame is drawn again. The other two ways are his to ask for: leave its speed and let the cuts drift, or move the cuts onto its beat, which is a new render of the picture.
+2. **Which part.** The film is 100 beats, and it takes the music's last 100 (from 1:00.6 of the track). So the film's first bar comes up from nothing with the picture's own fade from black; the dark run lies under LATEST REPORT and the first four broadcasts, where the voices need room; the full music comes back exactly on the cut to the Charlottesville report at beat 32, where the cutting quickens; and the beat stops as the cross comes on at beat 96, the last chord dying under it. The music ends by itself; no fade was made. Laid from the track's own start, the same bright entry also falls on beat 32, but the film would end in the middle of a run and need a fade.
+3. **How loud.** Three levels and one long rise, each set by measure. Under the monitor's voices, 14 dB down from the track's own level. For the search, Google's page and the pages, 18 dB down: the room goes quiet for the question, and the two quieter voices there can still be made out. From the turn to the title, one steady rise of 9 dB over fourteen beats with no step in it. From the title to the end, 9 dB down, as loud as the voices were and the loudest the music is. A first try (16, 18 and 11 dB down, with a lift for Google's page) left the title quieter than the news, and was raised.
+
+### The mix (`music.py --mix`)
+
+His music replaces the whole stand-in music: the low tone, its bed and the quiet chord under the two held headlines are gone. Everything else is as it was: the voices, his own key sounds, the five other effects. Written to `.promo/edit-7/out/cut3m/sound/`: `music.wav` (his music as it sits in the film) and `mix.wav`.
+
+Measured (`music.py --check`):
+
+- **The beat against the cuts.** The music's attacks gather on the film's beat: its middle band 2 ms from it, its highs on it, its lows 10 ms after it. Its highs come back on film beat 32, whose first attack is at 15.326 s; the film cuts to the Charlottesville report at frame 460, 15.333 s. The film's 31 cuts and changes of part are each within 16.7 ms of a beat of the music, half a frame.
+- **The voices over the music**, in the band speech lives in (300 to 3,400 Hz): 17 dB over it for the first four broadcasts, 12 dB for Charlottesville and the five words, 10 and 9 dB for the two quieter voices under the pages.
+- **His keys over the music.** Each press stands 9 to 33 dB over the music around it on the monitor (the middle one 18 dB) and 15 to 25 dB in the search field (19 dB).
+- **The music's own loudness, stretch by stretch:** -24.5 LUFS under the first four broadcasts, -22.3 under Charlottesville, -26.5 for the search and Google's page, -26.8 and -25.9 under the two quieter voices, rising through -24.0 and -19.4 after the turn, -17.0 at the title. The voices are at -17.3 and -16.0, and -22.7 and -21.5 under the pages.
+- **The ending.** After the beat stops at 45.98 s the last chord is at -21 dB, -23 dB a second later, and -44 dB in the film's last tenth of a second.
+- **The ceiling.** The sum is held under 0.85 of full scale, which turned the whole mix down by up to 0.6 dB for a tenth of a second in all, inside the title's static. True peak -0.6 dBFS (it was -0.8).
+- **The whole mix** measures -18.1 LUFS, where it was -16.2 with the stand-in. The stand-in was a low tone that a meter counts and a phone's speaker hardly plays; the voices, which carry the film's loudness, are not changed.
+
+Two things the music costs, both named here: the pointer's small clicks on the two held headlines, which stood out in the quiet after the turn, are now under the rising music; and the quiet that fell at the turn is gone, the music growing through it instead.
+
+### The film (about 09:45 UTC)
+
+`.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, outside git: 58,949,235 bytes (58.9 MB), sha256 `59695c41a7bb5fa597b59e355dbd83f2cb6d58966e6e68ee7f4d3b5454901af3`. The picture is the 58.7 MB copy's own stream, carried over packet for packet (compared by checksum): nothing was coded again and no frame drawn. The sound is the new mix as AAC at 256 kbit/s, 0 samples from the mix when read back. Sent to him in this chat.
+
+Not done, and why: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -399,6 +441,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 - `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. From the third cut the room is drawn at three finenesses and the camera starts inside the monitor's frame ("The third cut", above). The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
 - `final.py`: the third cut's master. It lays his own key sounds into the mix (`--mix`), joins the picture's parts with it in BT.709 (`--master`, the high-quality copy; `--send`, the copy for a phone at about 10 Mbit/s), measures the file (`--check`: the sound against the mix, each key against the frame its letter comes on, every frame against its part, the grain, the colour) and cuts it into parts for the board (`--split`).
+- `music.py`: his music under the third cut. It plays the track at the film's beat, lays the part of it the film takes, sets its level through the film, adds it to the rest of the sound under a ceiling (`--mix`), puts the mix on the copy for a phone without coding the picture again (`--send`), and measures the result (`--check`).
 - `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
 - `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
 - Type: DM Sans throughout, from Google Fonts.
@@ -421,7 +464,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it.
 
 ## What waits on him
 
@@ -429,7 +472,7 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
-3. His song, after that: the cuts then move onto its beats.
+3. His music is in (2026-12-08, "Back on Trail"): his yes or no to the three choices made for it (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
 4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.
 5. Wide or tall, if he wants a tall cut for phones as well.
 6. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
