@@ -28,6 +28,7 @@ import { CampaignCard } from "../email/CampaignCard";
 import { SendOrderControls } from "../email/SendOrderControls";
 import { JobsCard } from "../email/JobsCard";
 import { PeopleCard } from "../email/PeopleCard";
+import { SamplesCard } from "../email/SamplesCard";
 import { TrackingCard } from "../email/TrackingCard";
 
 type TermsPreview = {
@@ -142,6 +143,7 @@ export function EmailRecord({ part }: { part: "going" | "people" }) {
       <JobsCard jobs={ops?.jobs ?? []} ready={ops?.ready ?? false} onChange={load} />
       <LifecycleCard />
       <CampaignCard onStarted={load} />
+      <SamplesCard />
       <TermsCard onStarted={load} />
     </div>
   );

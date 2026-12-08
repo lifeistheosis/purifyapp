@@ -22,6 +22,18 @@ export async function sendOrderConfirmationEmail(order: {
   items: OrderItem[];
 }): Promise<SendResult> {
   if (!order.email) return { ok: false, skipped: true };
+  const { subject, html } = orderConfirmationContent(order);
+  return sendLoggedEmail("order_confirmation", { to: order.email, subject, html });
+}
+
+/**
+ * The receipt's words and drawing, built without sending: the sender above sends it, and the owner's samples
+ * draw it too (lib/email/samples.ts).
+ */
+export function orderConfirmationContent(order: { id: string; total_cents: number; currency: string; items: OrderItem[] }): {
+  subject: string;
+  html: string;
+} {
   const num = orderConfirmationNumber(order.id);
   // Shipping was hardcoded to "Free" beside a total that already included
   // flatShippingCents() for every non-Pro buyer, so the receipt contradicted
@@ -55,11 +67,10 @@ export async function sendOrderConfirmationEmail(order: {
     ) +
     note("Most items dispatch within 1–3 weeks; we’ll email again when yours ships.") +
     button({ label: "Track your order", href: `${SITE_URL}/shop/orders` });
-  return sendLoggedEmail("order_confirmation", {
-    to: order.email,
+  return {
     subject: `Order confirmed: ${num}`,
     html: emailLayout({ heading: "Your order is confirmed", bodyHtml: body, eyebrow: "Purify Shop" }),
-  });
+  };
 }
 
 /**
