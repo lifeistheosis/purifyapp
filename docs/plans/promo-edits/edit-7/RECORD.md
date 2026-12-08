@@ -717,7 +717,7 @@ His word, which came in while the round above was being recorded, verbatim: "At 
 
 **Not built.** The film is as last sent (`out/cut6/`). At his yes: the part's picture is rendered again (640 frames), the film is joined and coded again as it was, the nine sounds are asked for again as the library's terms ask for each new version, and `music.py --check` is taught the new end. `truth.py` already draws the part with the new end, so until then its frames from 1983 on are not the film's.
 
-### The film's end built: the announcement of 2.0 from 1:06 (about 19:03 to 19:20 UTC)
+### The film's end built: the announcement of 2.0 from 1:06 (about 19:03 to 19:15 UTC)
 
 His word on the still, verbatim: "render it".
 
