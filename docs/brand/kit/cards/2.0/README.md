@@ -9,7 +9,7 @@ story cards").
 - The four screens are Purify 2.0 itself, never drawn over: build 111's export of 2026-12-06 (the store build),
   opened by the release email's own walk (`docs/plans/v2.0/email-pictures/shots.mjs`, a reader with no Plus,
   Dark, 7 December 2026) at three times the phone's 412 by 846, then cut to the upright plate (4:5) and
-  written 936 by 1170 (`first-weeks` 936 by 1170 after its cut, below). The cuts, in the screen's own pixels:
+  written 936 by 1170; the two Theology pictures keep their own shape, 1080 wide, on two plates one above the other. The cuts, in the screen's own pixels:
 
   | Picture | Screen | Cut (left, top, width, height) | Why there |
   |---|---|---|---|
@@ -17,7 +17,9 @@ story cards").
   | `fathers.jpg` | the commentary on John 1:1 | 0, 96, 412, 515 | the sheet's title, St Gregory's note opened with its summary, and its source |
   | `bell.jpg` | the bell's Notifications sheet | 2, 336, 408, 510 | the sheet from its top: 2.0 pinned, then word from other readers |
   | `books.jpg` | Your books | 0, 50, 412, 515 | the page's title, Continue reading, and the two books begun |
+  | `theology-ways.jpg` | Theology, at its whole library | 0, 287, 412, 286 | Doctrine, Foundations, Heresies and Apologetics lined up, each with its red 10 (the 40 new) |
+  | `theology-doctrine.jpg` | Doctrine | 0, 176, 412, 180 | two new doctrines, The One Church and The Priesthood, edged in red and marked New |
 
 The words on the cards are the drop's own (`docs/plans/v2.0/drop.json`): the release's name, the four
-headline points' short names, a sentence of each point's line, and the closing line. The foot is the story
+headline points' short names, a sentence of each point's line, and the closing line. The Theology card's line is the 2.0 note's own ("Doctrine, Foundations, Heresies and Apologetics each hold ten more."), and its title says what the Theology page itself says at its top: 40 new (`data/library/new.json`, ten in each part). The foot is the story
 card template's, his yes of 2026-12-02. They are posted at the drop's "stores" moment, when 2.0 is out.
