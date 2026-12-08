@@ -95,7 +95,7 @@ describe("the box on a thread", () => {
   });
 
   it("shows a reply with its breaks, and one still sending in the same type and spacing", () => {
-    expect(card).toContain('className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] text-paper/85"> <MentionText text={r.body} />');
+    expect(card).toContain('className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] text-paper/85"> <MentionText text={r.body} links={Boolean(r.author_staff)} />');
     expect(card).toContain('"mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] " +');
   });
 });

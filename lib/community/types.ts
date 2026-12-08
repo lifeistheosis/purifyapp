@@ -75,6 +75,12 @@ export type CommunityPost = {
    */
   author_verified?: boolean;
   /**
+   * Written by staff (a moderator, the team, or the verified owner), so its http(s) links are
+   * drawn as links (20261208105233_community_author_staff.sql). A boolean kept by trigger, never
+   * who wrote it. Absent or false from a server before it: the words stay plain text.
+   */
+  author_staff?: boolean;
+  /**
    * The supporter mark: 'plus' or 'pro' while that subscription runs, else
    * null. Derived on the server by comparing two denormalised timestamps to
    * the clock (lib/community/authorMark.ts); the timestamps themselves never
@@ -151,6 +157,12 @@ export type CommunityReply = {
    * community_posts by trigger instead.
    */
   author_verified?: boolean;
+  /**
+   * Written by staff (a moderator, the team, or the verified owner), so its http(s) links are
+   * drawn as links (20261208105233_community_author_staff.sql). A boolean kept by trigger, never
+   * who wrote it. Absent or false from a server before it: the words stay plain text.
+   */
+  author_staff?: boolean;
   /** As on CommunityPost: the derived tier, never the timestamps. */
   author_mark?: AuthorMark;
   /**

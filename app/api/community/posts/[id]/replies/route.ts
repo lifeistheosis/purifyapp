@@ -51,6 +51,9 @@ const REPLY_COLS_THREE = `${REPLY_COLS_WITH_PROFILE}, author_clergy, author_name
 // When its writer last changed the words (20261113075725_community_own_words.sql),
 // with REPLY_COLS_THREE as the fallback while it is unapplied.
 const REPLY_COLS_EDITED = `${REPLY_COLS_THREE}, edited_at`;
+// Written by staff, so its links are drawn as links (20261208105233_community_author_staff.sql),
+// with REPLY_COLS_EDITED as the fallback while it is unapplied. A boolean, never who wrote it.
+const REPLY_COLS_STAFF = `${REPLY_COLS_EDITED}, author_staff`;
 
 const count = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
 
@@ -80,6 +83,8 @@ function publicReply(
     author_decoration: mark && isDecoration(row.author_decoration) ? row.author_decoration : null,
     author_name_color: mark && isNameColor(row.author_name_color) ? row.author_name_color : null,
     author_clergy: isClergyMark(row.author_clergy) ? row.author_clergy : null,
+    // Written by staff: its links are drawn as links. False before the column exists.
+    author_staff: Boolean(row.author_staff),
     // The writer's status line, for the card a name opens (lib/community/authorStatus.ts).
     author_status: statusOf(row, authors),
     like_count: typeof row.like_count === "number" ? row.like_count : 0,
@@ -154,7 +159,11 @@ export async function GET(
     return q.order("created_at", { ascending: true }).limit(200);
   };
 
-  let { data, error } = await listReplies(REPLY_COLS_EDITED);
+  let { data, error } = await listReplies(REPLY_COLS_STAFF);
+  if (error && isColumnAbsent(error)) {
+    // 20261208105233_community_author_staff.sql not applied yet: no reply's links work.
+    ({ data, error } = await listReplies(REPLY_COLS_EDITED));
+  }
   if (error && isColumnAbsent(error)) {
     // 20261113075725_community_own_words.sql not applied yet: nothing edited.
     ({ data, error } = await listReplies(REPLY_COLS_THREE));

@@ -41,7 +41,7 @@ describe("a long message, folded", () => {
     // set like a page.
     // `view` is the post with the reader's own last edit laid over it until
     // the feed brings it (build 95 note 10): the same words, as they now stand.
-    expect(client).toContain("<MentionText text={view.body} />");
+    expect(client).toContain("<MentionText text={view.body} links={Boolean(post.author_staff || post.author_verified)} />");
     expect(client).not.toMatch(/post\.body\.replace\(/);
     expect(client).toMatch(/"mt-2 whitespace-pre-wrap break-words font-sans text-\[15px\] leading-\[22px\] text-paper\/85"/);
     // A shared line keeps its own lines too, in its card.

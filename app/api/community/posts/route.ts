@@ -85,6 +85,11 @@ const POST_COLS_ATTACHED = `${POST_COLS_EDITED}, attached_campaign`;
 // thread is marked 'old'. POST_COLS_ATTACHED is the fallback while it is unapplied, when every
 // thread is the New Calendar's.
 const POST_COLS_CALENDAR = `${POST_COLS_ATTACHED}, feast_calendar`;
+// Written by staff, so its links are drawn as links (20261208105233_community_author_staff.sql;
+// his word, 2026-12-08: "allow links from moderators and owner to be clickable in the messages").
+// A boolean kept by trigger, never who wrote it. POST_COLS_CALENDAR is the fallback while it is
+// unapplied, when only the owner's posts carry links, by author_verified.
+const POST_COLS_STAFF = `${POST_COLS_CALENDAR}, author_staff`;
 
 /** A count off a row, or 0 when an older schema has none. */
 const count = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
@@ -121,6 +126,9 @@ function publicPost(
     author_avatar: avatarSrc(row.author_avatar as string | null),
     // A boolean that was never a uuid. See the note above POST_COLS.
     author_verified: Boolean(row.author_verified),
+    // Written by staff (a moderator, the team, or the verified owner): its links are drawn as
+    // links. False before 20261208105233_community_author_staff.sql, which is the truth then.
+    author_staff: Boolean(row.author_staff),
     // 'plus' | 'pro' | null, resolved here against the clock. Never the two
     // timestamps it is derived from. A subscription's end date is a fact
     // about a person, and this object is served to anonymous readers from a
@@ -419,7 +427,11 @@ export async function GET(req: Request) {
     );
   };
 
-  let { data, error } = await listPosts(POST_COLS_CALENDAR, { day: true, calendar: true });
+  let { data, error } = await listPosts(POST_COLS_STAFF, { day: true, calendar: true });
+  if (error && isColumnAbsent(error)) {
+    // 20261208105233_community_author_staff.sql not applied yet: only the owner's links work.
+    ({ data, error } = await listPosts(POST_COLS_CALENDAR, { day: true, calendar: true }));
+  }
   if (error && isColumnAbsent(error)) {
     // 20261205011818_feast_calendar.sql not applied yet: every feast thread is the New Calendar's.
     ({ data, error } = await listPosts(POST_COLS_ATTACHED, { day: true, calendar: false }));

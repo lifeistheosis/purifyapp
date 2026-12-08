@@ -90,6 +90,7 @@ import { PurifyMark } from "@/components/ui/PurifyMark";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ImageCropSheet } from "@/components/profile/ImageCropSheet";
 import { SymbolText } from "@/components/community/SymbolText";
+import { isLink, splitLinks } from "@/lib/community/links";
 import { splitMentions } from "@/lib/community/mentions";
 import { prefetchProfile } from "@/lib/profile/cache";
 import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
@@ -2322,7 +2323,7 @@ function PostCardInner({
               {/* Folded or not, the writer's own lines and paragraphs. The fold
                   ends in a soft fade, so one that lands on the blank line between
                   two paragraphs reads as well as any other. */}
-              <MentionText text={view.body} />
+              <MentionText text={view.body} links={Boolean(post.author_staff || post.author_verified)} />
             </p>
           ) : null}
           {(longBody || longQuote) && !editing && !removed ? (
@@ -2516,7 +2517,7 @@ function PostCardInner({
                             />
                           ) : (
                           <p dir="auto" {...READERS_WORDS} className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] text-paper/85">
-                            <MentionText text={r.body} />
+                            <MentionText text={r.body} links={Boolean(r.author_staff)} />
                           </p>
                           )}
                           {/*
@@ -2820,11 +2821,13 @@ function useFoldCut<T extends HTMLElement>(on: boolean) {
 /**
  * Text with its @mentions made into ways to the person mentioned. Plain text
  * when there are none, which is almost always, so nothing extra is drawn.
+ * `links`: the words are staff's (the server's author_staff, or the owner's
+ * tick), so their web addresses are drawn as links too (LinkedText).
  */
-function MentionText({ text }: { text: string }) {
+function MentionText({ text, links = false }: { text: string; links?: boolean }) {
   const opener = useContext(ProfileOpenerContext);
   const parts = useMemo(() => splitMentions(text), [text]);
-  if (!opener || parts.every((p) => !("handle" in p))) return <SymbolText text={text} />;
+  if (!opener || parts.every((p) => !("handle" in p))) return links ? <LinkedText text={text} /> : <SymbolText text={text} />;
   return (
     <>
       {parts.map((p, i) =>
@@ -2845,9 +2848,41 @@ function MentionText({ text }: { text: string }) {
             {p.text}
           </button>
         ) : (
-          <span key={i}>
-            <SymbolText text={p.text} />
-          </span>
+          <span key={i}>{links ? <LinkedText text={p.text} /> : <SymbolText text={p.text} />}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * Staff's words with their web addresses drawn as links (his word, 2026-12-08:
+ * "allow links from moderators and owner to be clickable in the messages").
+ * Only ever given words the server says are staff's; a reader's stay plain.
+ * An address on purifyapp.net opens inside Purify by its path; any other opens
+ * outside it, a plain link the phone hands to its browser or the right app, as
+ * the update banner's store link does (components/update/UpdateBridge.tsx).
+ * Underlined, so a link is told by more than its colour.
+ */
+function LinkedText({ text }: { text: string }) {
+  const pieces = useMemo(() => splitLinks(text), [text]);
+  if (!pieces.some(isLink)) return <SymbolText text={text} />;
+  const look = "text-link-soft underline decoration-1 underline-offset-2 [overflow-wrap:anywhere] hover:decoration-2";
+  // In a line of words, as a mention is: a 44px reach would lie over the lines around it.
+  const inSentence = { "data-mock-allow": "target", "data-mock-why": "a link inside a sentence of staff's own words, as a link in a line of text is" };
+  return (
+    <>
+      {pieces.map((p, i) =>
+        !isLink(p) ? (
+          <SymbolText key={i} text={p.text} />
+        ) : p.inApp ? (
+          <Link key={i} href={p.inApp} onClick={(e) => e.stopPropagation()} className={look} {...inSentence}>
+            {p.text}
+          </Link>
+        ) : (
+          <a key={i} href={p.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className={look} {...inSentence}>
+            {p.text}
+          </a>
         ),
       )}
     </>
