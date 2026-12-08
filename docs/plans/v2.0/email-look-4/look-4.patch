@@ -40,10 +40,10 @@ index f8991ed6a..e35a92219 100644
  /**
 diff --git a/lib/email/__tests__/emailGallery.test.ts b/lib/email/__tests__/emailGallery.test.ts
 new file mode 100644
-index 000000000..a5455faae
+index 000000000..b978d117d
 --- /dev/null
 +++ b/lib/email/__tests__/emailGallery.test.ts
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,180 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +
@@ -54,6 +54,7 @@ index 000000000..a5455faae
 +import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 +import { ENTRIES } from "@/lib/whatsNew/entries";
 +
++import { LEGAL_ADDRESS } from "@/lib/legal/entity";
 +import { trackingLink } from "@/lib/shop/trackingLink";
 +
 +import { goalHitEmail } from "../goalHit";
@@ -94,10 +95,9 @@ index 000000000..a5455faae
 +}));
 +
 +const TOKEN = "3f1c2a9e-8b7d-4c6e-9f10-2a3b4c5d6e7f";
-+// Never a made-up address in a picture (his word, 2026-12-08: "ensure its our exact address that listed and our
-+// accurate info for our llc (IMPORTANT)"). The real one is the server's EMAIL_POSTAL_ADDRESS, which no picture,
-+// file or chat holds; the pictures say where it goes.
-+const ADDRESS = "LLC mailing address (from the server setting)";
++// The LLC's registered address, as every email prints it (lib/legal/entity.ts; his word, 2026-12-08: "ensure its
++// our exact address that listed and our accurate info for our llc (IMPORTANT)"). Never a made-up one.
++const ADDRESS = LEGAL_ADDRESS;
 +const SITE = "https://purifyapp.net";
 +
 +const col = (shop: number, plus: number, box: number, refunds = 0) => ({ shop, plus, box, unnamed: 0, refunds });
@@ -140,8 +140,6 @@ index 000000000..a5455faae
 +
 +describe.skipIf(!OUT)("the email gallery", () => {
 +  it("draws every email to a file", async () => {
-+    // The placeholder above, so every foot shows its three lines where the server's address will stand.
-+    process.env.EMAIL_POSTAL_ADDRESS = ADDRESS;
 +    const list: [string, string][] = [];
 +    const add = (name: string, html: string) => list.push([name, html]);
 +    const ends = new Date("2026-12-20T12:00:00Z");
@@ -406,12 +404,12 @@ index 6cdc41dad..e3a69055b 100644
    });
    return { subject, html };
 diff --git a/lib/email/identity.ts b/lib/email/identity.ts
-new file mode 100644
-index 000000000..0c65b6d2a
---- /dev/null
+index 47719c6f6..d00e96a67 100644
+--- a/lib/email/identity.ts
 +++ b/lib/email/identity.ts
-@@ -0,0 +1,40 @@
-+import { LEGAL_NAME } from "@/lib/legal/entity";
+@@ -1,4 +1,32 @@
+-import { LEGAL_ADDRESS } from "@/lib/legal/entity";
++import { LEGAL_ADDRESS, LEGAL_NAME } from "@/lib/legal/entity";
 +
 +/**
 + * What every Purify email says about itself at its foot (his word, 2026-12-08,
@@ -440,17 +438,9 @@ index 000000000..0c65b6d2a
 +
 +/** "This is a newsletter from Purify Orthodox LLC". */
 +export const senderLine = (kind: EmailKind): string => `This is ${KIND[kind]} from ${LEGAL_NAME}`;
-+
-+/**
-+ * The company's postal address, set on the server (EMAIL_POSTAL_ADDRESS), or
-+ * null where it is not. A list email refuses to send without it
-+ * (lib/email/consent.ts); a service email still goes, with the sender's line
-+ * and the site.
-+ */
-+export function postalAddress(): string | null {
-+  const v = process.env.EMAIL_POSTAL_ADDRESS?.trim();
-+  return v ? v : null;
-+}
+ 
+ /**
+  * The postal address every Purify email prints, as the law asks of a list
 diff --git a/lib/email/kit.ts b/lib/email/kit.ts
 index 9325df575..4dad23db0 100644
 --- a/lib/email/kit.ts
@@ -928,7 +918,7 @@ index fb2532239..4f611b940 100644
    </table>
  </td></tr></table></body></html>`;
 diff --git a/lib/email/marketing.ts b/lib/email/marketing.ts
-index 1f3be90f6..0cd99d81b 100644
+index e490da30c..97f450bce 100644
 --- a/lib/email/marketing.ts
 +++ b/lib/email/marketing.ts
 @@ -6,6 +6,7 @@ import { emailsByUserId } from "@/lib/admin/users";
@@ -939,28 +929,16 @@ index 1f3be90f6..0cd99d81b 100644
    marketingFooterParts,
    marketingRefusal,
    unsubscribeHeaders,
-@@ -14,6 +15,7 @@ import {
-   type MarketingRefusal,
- } from "./consent";
- import { drain, quotaStopMessage } from "./drain";
-+import { postalAddress } from "./identity";
- import { kitLetter } from "./kitLetters";
- import { READER_EMAIL_LOOK } from "./look";
- import { sendEmailOnce } from "./ledger";
-@@ -35,10 +37,8 @@ export type { MarketingBody } from "./templates/marketingBodies";
+@@ -31,7 +32,7 @@ export type { MarketingBody } from "./templates/marketingBodies";
+  * Every Phase 1 and Phase 2 send, and the winback, goes through
+  * sendMarketingTo(). It resolves the list's subscribers itself rather than
+  * taking recipients from a caller, so there is no way to hand it someone who
+- * did not opt in; it refuses the whole send without EMAIL_POSTAL_ADDRESS; it
++ * did not opt in; it refuses the whole send without the postal address (the LLC's own, lib/email/identity.ts); it
+  * gives every message its own unsubscribe link and one-click headers; and each
   * send goes through the send-once ledger like everything else.
   */
- 
--export function postalAddress(): string | null {
--  const v = process.env.EMAIL_POSTAL_ADDRESS?.trim();
--  return v ? v : null;
--}
-+// The postal address lives with what every email says about itself (lib/email/identity.ts).
-+export { postalAddress };
- 
- export type MarketingReport = {
-   list: MarketingList;
-@@ -59,6 +59,8 @@ function emptyCounts(): MarketingReport["counts"] {
+@@ -58,6 +59,8 @@ function emptyCounts(): MarketingReport["counts"] {
  export function renderMarketing(body: MarketingBody, list: MarketingList, token: string, address: string) {
    const eyebrow =
      list === "shop_offers" ? "Purify Shop" : list === "community_digest" ? "Community" : list === "release_news" ? "What is new" : "The library";
@@ -969,7 +947,7 @@ index 1f3be90f6..0cd99d81b 100644
    // The text part, and the html of the look before the kit's.
    const content = buildEmail({
      ...body,
-@@ -71,7 +73,8 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
+@@ -70,7 +73,8 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
            : list === "release_news"
              ? "What is new"
              : "The library",
@@ -979,7 +957,7 @@ index 1f3be90f6..0cd99d81b 100644
      // The button every email ends on (lib/email/layout.ts), leading to this
      // reader's own page for this one list.
      unsubscribeHref: unsubscribePageUrl(token, list),
-@@ -79,11 +82,12 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
+@@ -78,11 +82,12 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
    if (READER_EMAIL_LOOK === "1") return { ...content, headers: unsubscribeHeaders(token, list) };
    // The design kit's look (his yes, 2026-11-13; lib/email/kitLetters.ts). The
    // Sunday email's masthead names its day; every other list names itself.
