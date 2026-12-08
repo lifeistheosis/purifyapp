@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <style>
-/* Orthodox History, at his word (2026-12-08: "make another card for the history of the Orthodox Church, saying it got revamped. The Sack of Constantinople is also there"): the Sack's page in the app, its picture and its credit. What 2.0 gave History in the apps is in its notes (an event's pictures swipe, 1453's new cover); the step by step journey on a real map is the website's until 2.1 (docs/plans/v2.0/drop.json, never: "journey"), and the small note under the words says so. One of the nine release cards for Purify 2.0 (his word, 2026-12-08: "we have to make
+/* Orthodox History, at his word (2026-12-08: "make another card for the history of the Orthodox Church, saying it got revamped. The Sack of Constantinople is also there"): the Sack of Constantinople and the Fall told as one story in their two paintings, in the order of the years (his word the same evening: "use the fall of Constantinople and the sack of Constantinople ... I like the other artwork, the one we used for the fall of Constantinople"), each with a brief caption, his word for advertising: the artwork's name and what is happening, no "public domain". What 2.0 gave History in the apps is in its notes (an event's pictures swipe, 1453's new cover); the step by step journey on a real map is the website's until 2.1 (docs/plans/v2.0/drop.json, never: "journey"), and the small note under the words says so. One of the nine release cards for Purify 2.0 (his word, 2026-12-08: "we have to make
    the release cards for version 2.0. So like the story cards"), drawn on the story card template he
    said yes to on 2026-12-02 (story-fall-of-constantinople.html): the mark alone at the top, the
    picture on its plate, the words, and where to find the app at the foot. The pictures are Purify 2.0's
@@ -101,10 +101,27 @@ h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
   text-wrap: balance;
   color: var(--k-ink-2);
 }
+/* Two paintings, one story (his word, 2026-12-08: "use the fall of Constantinople and the sack of
+   Constantinople ... two like combining accounts that tell the story, like one story"): each at its
+   own shape, one above the other in the order of the years. */
+.plate.art { width: calc(640 * var(--u)); }
+.plate.art img { height: auto; }
+/* A caption in advertising is brief (his word the same evening): the year, the artwork's name and what
+   is happening in it; never "public domain" and no long credit. The app keeps its full credits. */
+.credit {
+  margin: calc(12 * var(--u)) 0 0;
+  max-width: calc(760 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--k-ink-3);
+}
+.credit b { font-weight: 600; color: var(--k-ink-2); }
+.credit + .plate { margin-top: calc(26 * var(--u)); }
 .note {
-  margin: calc(16 * var(--u)) 0 0;
+  margin: calc(14 * var(--u)) 0 0;
   max-width: calc(820 * var(--u));
-  font-size: calc(22 * var(--u));
+  font-size: calc(20 * var(--u));
   line-height: 1.4;
   text-wrap: balance;
   color: var(--k-ink-3);
@@ -121,10 +138,12 @@ h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
 <body>
 <div class="card">
   <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
-  <div class="plate wide"><img src="2.0/history-sack.jpg" alt="The Sack of Constantinople's page in Purify: a medieval miniature of the crusaders' assault on the city's walls from their boats, credited under it."></div>
+  <div class="plate art"><img src="../../../../public/history/media/sack-of-constantinople-1204.v1.jpg" alt="A medieval miniature: crusaders in armour climb ladders from their ships against the white towers of Constantinople while the defenders throw stones down from the walls."></div>
+  <p class="credit"><b>1204</b> · The Crusaders' Assault on Constantinople: the Fourth Crusade takes the city</p>
+  <div class="plate art"><img src="../../../../public/history/media/fall-of-constantinople-zonaro-ships.v1.jpg" alt="Sultan Mehmed II on a white horse points to the ships being hauled up and over the hill, his officers around him and boats on the water below."></div>
+  <p class="credit"><b>1453</b> · Mehmed II at the Siege of Constantinople: his ships hauled overland</p>
   <p class="eyebrow">New in Purify 2.0</p>
   <h1>Orthodox History, revamped</h1>
-  <p class="line">The Sack of Constantinople is there too, told from the sources.</p>
   <p class="note">The step by step journey on a real map is on purifyapp.net now, and comes to the apps in 2.1.</p>
   <p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>
 </div>

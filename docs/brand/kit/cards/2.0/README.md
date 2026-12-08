@@ -19,7 +19,7 @@ story cards").
   | `books.jpg` | Your books | 0, 50, 412, 515 | the page's title, Continue reading, and the two books begun |
   | `theology-ways.jpg` | Theology, at its whole library | 0, 287, 412, 286 | Doctrine, Foundations, Heresies and Apologetics lined up, each with its red 10 (the 40 new) |
   | `theology-doctrine.jpg` | Doctrine | 0, 176, 412, 180 | two new doctrines, The One Church and The Priesthood, edged in red and marked New |
-  | `history-sack.jpg` | the Sack of Constantinople (History) | 0, 56, 412, 298 | the page's picture, Loyset Liédet's miniature of the crusaders' assault, with its credit; on the wide plate |
+  | `history-sack.jpg` | the Sack of Constantinople (History) | 0, 56, 412, 298 | the first drawing's plate (2026-12-08), kept: his word the same evening put the two paintings themselves on the card, the Sack of 1204 and the Fall of 1453 (`public/history/media/`), each with a brief caption |
   | `lineage-top.jpg` | Apostolic succession, at its top | 0, 340, 412, 272 | today's Patriarch Bartholomew, then Dimitrios, Athenagoras and Maximos V; the card fades it where the line goes on |
   | `lineage-andrew.jpg` | Apostolic succession, at its end | 0, 178, 412, 264 | St. Andrew the Apostle with his icon, and under him: Called by Jesus Christ |
   | `lineage.jpg` | Apostolic succession | 0, 245, 412, 515 | the first drawing's single plate (2026-12-08), kept: his word on it the same evening asked for Bartholomew at the top and Christ at the bottom in one frame |
