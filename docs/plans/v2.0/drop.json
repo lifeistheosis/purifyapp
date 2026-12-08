@@ -98,8 +98,8 @@
     {
       "id": "first-weeks",
       "emoji": "🗓️",
-      "name": "Your first weeks, a day at a time",
-      "text": "Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.",
+      "name": "Your first week, day by day",
+      "text": "Each day ends with Done for today. Finish all seven and your first week closes with a moment of its own and your next step.",
       "short": "Your first weeks, a day at a time",
       "from": [
         {
@@ -116,8 +116,8 @@
     {
       "id": "fathers-short",
       "emoji": "📜",
-      "name": "The Fathers, told briefly",
-      "text": "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.",
+      "name": "The Fathers, made simple",
+      "text": "Long notes from the Fathers now start with a short summary in plain words, then their own words. More Fathers too, like St Bede on all of Revelation.",
       "short": "The Fathers, told briefly",
       "from": [
         {
@@ -139,7 +139,7 @@
       "id": "bell",
       "emoji": "🔔",
       "name": "One bell for everything",
-      "text": "Your orders, praying together, word from other readers, and news from Purify, all in one place.",
+      "text": "Your orders, news from Purify, and replies and prayers from other readers, all in one place.",
       "short": "One bell for everything",
       "from": [
         {
@@ -153,7 +153,7 @@
       "id": "books",
       "emoji": "📚",
       "name": "Your books",
-      "text": "Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.",
+      "text": "Every book you started, right where you left off, then the ones you finished. Find it in You, or in Reading under Continue reading.",
       "short": "Your books, where you left them",
       "from": [
         {
@@ -166,8 +166,8 @@
     {
       "id": "listen",
       "emoji": "🎧",
-      "name": "Listen, in Purify's own recording",
-      "text": "Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.",
+      "name": "Listen to Purify's own recordings",
+      "text": "Hear a text read aloud in Purify's own recording, wherever it has one. The phone's built-in voices are gone.",
       "short": "Purify's own recorded reading",
       "from": [
         {
@@ -180,8 +180,8 @@
     {
       "id": "books-new",
       "emoji": "📖",
-      "name": "Two whole books join the library",
-      "text": "The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.",
+      "name": "Two new books",
+      "text": "The Didache, the Teaching of the Twelve Apostles, and St John of Damascus's Disputation Between a Saracen and a Christian.",
       "short": "The Didache, and a Disputation",
       "from": [
         {
@@ -195,7 +195,7 @@
       "id": "chant",
       "emoji": "🎶",
       "name": "Two new chants",
-      "text": "Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.",
+      "text": "Agni Parthene in Greek and The Terrifying Judgement in Serbian, with every word timed as it is sung.",
       "short": "Two new chants, every word timed",
       "from": [
         {

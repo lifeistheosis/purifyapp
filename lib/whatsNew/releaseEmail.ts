@@ -68,46 +68,55 @@ export const RELEASE_EMAIL: ReleaseEmail = {
   // with it the letter ran past the 260 words a reader hears in about a minute and a half, and it
   // is the one point of Purify Plus alone, in a letter that goes to every account as news of the
   // app. It stays in every other piece. 1.9's own letter went on 2026-11-22, so nothing earlier
-  // is carried. The screens of the app behind each point are not taken yet.
+  // is carried. His word of 2026-12-07, "make the text simplified and add images to explain each card":
+  // the points in plainer words (the drop's too), and under each a part of one real screen of the
+  // 2.0 app (build 111's export), taken and cut by docs/plans/v2.0/email-pictures/shots.mjs.
   picture: { src: "/whats-new/2.0/email-banner.jpg", alt: "A small Orthodox church in black silhouette in the mist under a full moon, its windows lit.", width: 960, height: 540 },
   intro: "Here is what is new.",
   points: [
     {
       emoji: "🗓️",
-      name: "Your first weeks, a day at a time",
-      text: "Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.",
+      name: "Your first week, day by day",
+      text: "Each day ends with Done for today. Finish all seven and your first week closes with a moment of its own and your next step.",
+      picture: { src: "/whats-new/2.0/email-week-end.jpg", alt: "The foot of a page in Purify: Your first week, 3 of 7, and the Done for today button.", width: 720, height: 458 },
     },
     {
       emoji: "📜",
-      name: "The Fathers, told briefly",
-      text: "The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.",
+      name: "The Fathers, made simple",
+      text: "Long notes from the Fathers now start with a short summary in plain words, then their own words. More Fathers too, like St Bede on all of Revelation.",
+      picture: { src: "/whats-new/2.0/email-fathers.jpg", alt: "A note by St Gregory the Theologian on John 1:1, told in a short summary in plain words.", width: 720, height: 930 },
     },
     {
       emoji: "🔔",
       name: "One bell for everything",
-      text: "Your orders, praying together, word from other readers, and news from Purify, all in one place.",
+      text: "Your orders, news from Purify, and replies and prayers from other readers, all in one place.",
+      picture: { src: "/whats-new/2.0/email-bell.jpg", alt: "The bell in Purify: the 2.0 update pinned at the top, and below it replies, mentions and prayers from other readers.", width: 720, height: 828 },
     },
     {
       emoji: "📚",
       name: "Your books",
-      text: "Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.",
+      text: "Every book you started, right where you left off, then the ones you finished. Find it in You, or in Reading under Continue reading.",
+      picture: { src: "/whats-new/2.0/email-books.jpg", alt: "Your books in Purify: the Disputation and the Didache, each with how far it has been read.", width: 720, height: 748 },
     },
     {
       emoji: "🎧",
-      name: "Listen, in Purify's own recording",
-      text: "Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.",
+      name: "Listen to Purify's own recordings",
+      text: "Hear a text read aloud in Purify's own recording, wherever it has one. The phone's built-in voices are gone.",
+      picture: { src: "/whats-new/2.0/email-listen.jpg", alt: "The first verses of John 1, with the Listen player at the foot of the page.", width: 720, height: 615 },
     },
     {
       emoji: "📖",
-      name: "Two whole books join the library",
-      text: "The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.",
+      name: "Two new books",
+      text: "The Didache, the Teaching of the Twelve Apostles, and St John of Damascus's Disputation Between a Saracen and a Christian.",
+      picture: { src: "/whats-new/2.0/email-library.jpg", alt: "New in 2.0 in the reading room: the Disputation Between a Saracen and a Christian, and the Didache.", width: 720, height: 493 },
     },
     {
       emoji: "🎶",
       name: "Two new chants",
-      text: "Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.",
+      text: "Agni Parthene in Greek and The Terrifying Judgement in Serbian, with every word timed as it is sung.",
+      picture: { src: "/whats-new/2.0/email-chant.jpg", alt: "Agni Parthene in Purify: its words in Greek with the English under each line, and the player.", width: 720, height: 1049 },
     },
   ],
   earlier: null,
-  closing: "The Scriptures, the saints, the prayers and the calendar stay free.",
+  closing: "The Bible, the saints, the prayers and the calendar are still free.",
 };

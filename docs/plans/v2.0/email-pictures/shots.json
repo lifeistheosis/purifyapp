@@ -1,0 +1,73 @@
+{
+  "export": "build 111's export of 2026-12-06 (39cdaf15), as the stores have it",
+  "day": "2026-12-07T09:30:00-05:00",
+  "view": [
+    412,
+    846
+  ],
+  "screens": {
+    "week-end": {
+      "cut": {
+        "top": 458,
+        "height": 262
+      },
+      "width": 720,
+      "height": 458,
+      "bytes": 13372
+    },
+    "fathers": {
+      "cut": {
+        "top": 88,
+        "height": 532
+      },
+      "width": 720,
+      "height": 930,
+      "bytes": 67410
+    },
+    "bell": {
+      "cut": {
+        "top": 372,
+        "height": 474
+      },
+      "width": 720,
+      "height": 828,
+      "bytes": 29438
+    },
+    "books": {
+      "cut": {
+        "top": 76,
+        "height": 428
+      },
+      "width": 720,
+      "height": 748,
+      "bytes": 42419
+    },
+    "listen": {
+      "cut": {
+        "top": 404,
+        "height": 352
+      },
+      "width": 720,
+      "height": 615,
+      "bytes": 30778
+    },
+    "library": {
+      "cut": {
+        "top": 128,
+        "height": 282
+      },
+      "width": 720,
+      "height": 493,
+      "bytes": 34925
+    },
+    "chant": {
+      "cut": {
+        "top": 150,
+        "height": 600
+      },
+      "width": 720,
+      "height": 1049,
+      "bytes": 67560
+    }
+  }
+}
