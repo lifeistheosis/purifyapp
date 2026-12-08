@@ -553,6 +553,17 @@ The board (`.promo/edit-7/out/board-4.jpg`, 1080 by 4906, sha256 `e52b0813...`) 
 - What follows the last line: the app's own screens, or the end.
 - Wide or tall: in a wide film on a phone held upright, 44 px words are about 9 px high.
 
+### The last card as a wheel (about 17:08 to 17:15 UTC)
+
+His word on the stills is in `PLAN.md` ("His word on the stills"): "This is good", and the last card is to change "like a slot wheel machine", through six lines of his, ending on the church Christ founded.
+
+- **Drawn** (`truth.py`, `wheel`): stills 22 to 24 in place of the single last card (the first drawing, `22-learn.jpg`, is kept in the stills folder). LEARN ABOUT THE CHURCH and ON THE PURIFY APP stand still; the line between them is the wheel, seen through a window one line high with soft edges. Still 22 is its first line, still 23 the wheel between its third and fourth lines with its speed drawn down the letters, still 24 the stop on CHRIST FOUNDED.
+- **Why THE CHURCH stands above the wheel.** His lines run to 38 letters ("the church that preserved Christianity"), which does not fit the frame at a size that can be read. With THE CHURCH set once above, each line of the wheel starts at THAT and all seven fit at one size (72 px); the last reads LEARN ABOUT THE CHURCH / CHRIST FOUNDED / ON THE PURIFY APP.
+- **The age:** 2026 less 33 is 1,993, set as 1,993+ in the line, as he asked ("what we have now minus 33, and then put a plus"). It is in the line at the line's own size, never a figure alone.
+- **How it will move:** one steady speed and a dead stop; nothing springs, grows or settles (his rule, "No bounce"). A line every two beats, about a second each, since four words cannot be read in one beat.
+- **The board** again, now seven stills, 1080 by 6740, sha256 `8618e5ff8cd75da61bf5644fc0b1913c41c50fd675c84e721cc6be3ca018f53a` (`.promo/edit-7/out/board-4.jpg`); sent to him at about 17:14 UTC.
+- **Named to him:** "that made Christianity" and "that made the Bible", and what was offered for each (in `PLAN.md`). The lines on the stills are his own.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.

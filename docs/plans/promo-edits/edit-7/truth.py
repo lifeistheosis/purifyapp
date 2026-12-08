@@ -10,9 +10,18 @@ Orthodox church, and like you're driving past it. And then I'd say learn about t
 app or something like that. Start off with screen grabs, and then show me it. We don't need to be too big on
 transitions for this one."
 
+On the stills, the same day: "This is good, but when it says learn about blank on the Purify app, that's gonna
+change sporadically. Like it's gonna like a slot wheel machine type of transition. So learn about the church
+Christ founded would be the end, right? So first it's gonna show learn about. The church that made the Bible, the
+church that preserved the Gospels, the church that's 2,000 years old, or like the official year, of course, or
+like 2,000, you know, and then the official year. Pretty much like what we have now minus 33, and then put a plus
+just in case you see in the future. And I don't know, like another interesting hook. The church that preserved
+Christianity, the church that made Christianity, the church that died for Christianity, and then put like the
+church Christ founded at the end."
+
   python3 docs/plans/promo-edits/edit-7/truth.py
 
-Writes five stills to .promo/edit-7/out/stills (18 to 22, after the intro's seventeen) and lays them on one board
+Writes seven stills to .promo/edit-7/out/stills (18 to 24, after the intro's seventeen) and lays them on one board
 to read on a phone, .promo/edit-7/out/board-4.jpg. Nothing moves yet and no sound is made.
 
 What is on them, and why:
@@ -38,8 +47,16 @@ What is on them, and why:
 
   COLOUR. The intro is grey from its first frame to its last. The church is the first colour in the film.
 
+  THE WHEEL. LEARN ABOUT THE CHURCH and ON THE PURIFY APP stand still, and the line between them turns as a slot
+  machine's wheel does: his six lines, each rolling up and out as the next rolls in, and the seventh, CHRIST
+  FOUNDED, is where it stops. The lines are his own words. So that every line fits the frame at one size, THE
+  CHURCH is set once above the wheel and each line of the wheel starts at THAT. The age is the year these were
+  made less 33, with a plus after it, as he asked, so that it stays true in later years. In the film the wheel
+  will move at one steady speed and stop dead: nothing springs and nothing settles (his rule, "No bounce"). The
+  still of the wheel turning carries that speed as a soft smear down the letters.
+
 Nothing here moves, so there is nothing for the rule on movement to read; the film of this part will cut on the
-beat, as he asked ("We don't need to be too big on transitions").
+beat, as he asked ("We don't need to be too big on transitions"), the wheel being the one movement in it.
 """
 import datetime
 import os
@@ -59,6 +76,11 @@ MADE = datetime.date(2026, 12, 8)
 YEARS = MADE.year - LANDED.year - ((MADE.month, MADE.day) < (LANDED.month, LANDED.day))
 QUIET, BRIGHT = 0.74, 1.0                       # the title's two strengths of silver
 SMALL, LARGE = 44, 112                          # the quiet words and the bright ones, in pixels of a 1920 frame
+AGE = MADE.year - 33                            # "what we have now minus 33", with a plus after it
+STEM, LAST = "LEARN ABOUT THE CHURCH", "ON THE PURIFY APP"
+WHEEL = ["THAT MADE THE BIBLE", "THAT PRESERVED THE GOSPELS", "THAT IS %s+ YEARS OLD" % format(AGE, ","), "THAT PRESERVED CHRISTIANITY",
+         "THAT MADE CHRISTIANITY", "THAT DIED FOR CHRISTIANITY", "CHRIST FOUNDED"]      # his lines, in his order; the last is where it stops
+PITCH = 112                                     # from one line of the wheel to the next, in pixels
 
 
 def stack(lines, gap=6):
@@ -102,6 +124,31 @@ def street(name, top, t, caption):
     return (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
+def wheel(at):
+    """LEARN ABOUT THE CHURCH / a line of the wheel / ON THE PURIFY APP.
+
+    at: which line stands in the window, counted from 0; 2.55 is a little over half way from the third to the
+    fourth. Between two lines both are seen in part, through a window one line high whose edges are soft, and
+    the wheel's speed is drawn down the letters."""
+    fixed = np.zeros((E.H, E.W), np.float32)
+    E.put(fixed, E.words(STEM, 500, SMALL, tracking=11), E.W / 2, E.H / 2 - PITCH - 6, QUIET)
+    E.put(fixed, E.words(LAST, 500, SMALL, tracking=11), E.W / 2, E.H / 2 + PITCH + 6, QUIET)
+    reel = np.zeros((E.H, E.W), np.float32)
+    for k, line in enumerate(WHEEL):
+        y = E.H / 2 + (k - at) * PITCH
+        if abs(y - E.H / 2) < PITCH:
+            m = E.words(line, 600, 72, tracking=13)
+            if m.shape[1] > E.W - 240:
+                raise SystemExit("a line of the wheel is too wide for the frame: " + line)
+            E.put(reel, m, E.W / 2, y, BRIGHT)
+    if abs(at - round(at)) > 1e-6:
+        reel = cv2.blur(reel, (1, 23))                            # a steady 22 pixels a frame, as the shutter sees it
+    yy = np.arange(E.H, dtype=np.float32)[:, None]
+    half = PITCH / 2
+    reel *= E.ramp(E.H / 2 - half - 6, E.H / 2 - half + 20, yy) * (1 - E.ramp(E.H / 2 + half - 20, E.H / 2 + half + 6, yy))
+    return fixed + reel
+
+
 def contrast(ink, ground):
     """The contrast of two greys given as shown on a screen (0 to 1), as the web's rule measures it."""
     lum = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
@@ -118,12 +165,11 @@ def stills():
     E.save("19-under-your-radar", card(radar, 50.0))
     E.save("20-that-one-church", street("holy-virgin-5.jpg", 396, 54.0, "THAT ONE CHURCH"))
     E.save("21-you-drive-past", street("holy-virgin-4.jpg", 0, 57.0, "YOU DRIVE PAST"))
-    learn = stack([("LEARN ABOUT", 500, SMALL, 11, QUIET),
-                   ("THE CHURCH CHRIST FOUNDED", 600, 76, 14, BRIGHT),
-                   ("ON THE PURIFY APP", 500, SMALL, 11, QUIET)], gap=14)
-    E.save("22-learn", card(learn, 61.0))
+    E.save("22-the-wheel", card(wheel(0.0), 57.5))
+    E.save("23-it-turns", card(wheel(2.55), 60.0))
+    E.save("24-christ-founded", card(wheel(len(WHEEL) - 1.0), 63.2))
     silver = float(E.SILVER[0])
-    print("%d years from the landing to the day these were made" % YEARS)
+    print("%d years from the landing to the day these were made | the Church's age as set: %s+" % (YEARS, format(AGE, ",")))
     print("contrast on the black: the quiet words %.1f to 1, the bright ones and the two lines under the photographs %.1f to 1 (4.5 is the least)"
           % (contrast(silver * QUIET, 0.0), contrast(silver, 0.0)))
 
@@ -135,16 +181,21 @@ ROWS = [
      "Your line with the number filled in. St Herman and the monks landed at Kodiak on 24 September 1794. The small line says where the number comes from, so nobody has to guess."),
     ("20-that-one-church", "0:54", "That one church",
      "The first colour in the film: gold domes over an ordinary street, after 48 seconds of grey. A free photo standing in for now."),
-    ("21-you-drive-past", "0:57", "You drive past",
+    ("21-you-drive-past", "0:56", "You drive past",
      "The same church, right beside you. In the film this slides past as it does from a car window."),
-    ("22-learn", "1:01", "The invitation",
-     "Your closing line. The app's own screens can follow from here, or the trailer can end on it."),
+    ("22-the-wheel", "0:57", "The wheel starts",
+     "LEARN ABOUT THE CHURCH and ON THE PURIFY APP stay still. Only the line between them turns, like a slot wheel: your six lines, one every two beats."),
+    ("23-it-turns", "1:00", "It turns",
+     "Each line rolls up and out as the next rolls in, at one steady speed, and stops dead. No bounce at the stop."),
+    ("24-christ-founded", "1:03", "It lands",
+     "The last line, CHRIST FOUNDED, lands on the beat where the song lifts, and holds to the end."),
 ]
-FOOT = ("Plain cuts on the beat, nothing fancy between them. The church is Holy Virgin Cathedral in San Francisco; the two photos are by Eugene Zelenko "
-        "(Wikimedia Commons, CC BY-SA 4.0) and need that credit in the post's caption. Google's Street View is not used: Google does not allow its "
-        "pictures outside Google Maps.")
+FOOT = ("The wheel's lines, in your order: that made the Bible · that preserved the Gospels · that is %s+ years old · that preserved Christianity · "
+        "that made Christianity · that died for Christianity · Christ founded. The age is this year less 33, with the plus so it stays true. "
+        "The church is Holy Virgin Cathedral in San Francisco; the two photos are by Eugene Zelenko (Wikimedia Commons, CC BY-SA 4.0) and need "
+        "that credit in the post's caption." % format(AGE, ","))
 
 
 if __name__ == "__main__":
     stills()
-    B.board(4, "The truth", "Part 5 · 0:48 to 1:05 · straight after the cross", ROWS, FOOT, whole=True)
+    B.board(4, "The truth", "Part 5 · 0:48 to 1:07 · straight after the cross", ROWS, FOOT, whole=True)

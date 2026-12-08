@@ -98,6 +98,21 @@ This is his shape for the part after the intro, in place of the one proposed abo
 
 Then: the sound re-laid at the cross, the five shots cut on the song's beat, and one render, named to him first.
 
+### His word on the stills: the last card turns as a wheel (2026-12-08)
+
+His word, verbatim: "This is good, but when it says learn about blank on the Purify app, that's gonna change sporadically. Like it's gonna like a slot wheel machine type of transition. So learn about the church Christ founded would be the end, right? So first it's gonna show learn about. The church that made the Bible, the church that preserved the Gospels, the church that's 2,000 years old, or like the official year, of course, or like 2,000, you know, and then the official year. Pretty much like what we have now minus 33, and then put a plus just in case you see in the future. And I don't know, like another interesting hook. The church that preserved Christianity, the church that made Christianity, the church that died for Christianity, and then put like the church Christ founded at the end."
+
+"This is good" is taken as his yes to the first four stills as they stand: the words, and the two photographs standing in for the church. The last card is redrawn as he says (stills 22 to 24 on the same board, sent to him the same day):
+
+- LEARN ABOUT THE CHURCH and ON THE PURIFY APP stand still, and the line between them turns as a slot machine's wheel does, through his six lines in his order, stopping on the seventh: that made the Bible; that preserved the Gospels; that is 1,993+ years old; that preserved Christianity; that made Christianity; that died for Christianity; Christ founded.
+- The age is the year less 33, with a plus after it, as he asked: 1,993+ in 2026.
+- In the film the wheel moves at one steady speed and stops dead (his rule, "No bounce"), a line every two beats, and it stops on CHRIST FOUNDED on the beat where the song's bright layer comes in (the song's own beat 32).
+- The part as planned on the song's beats, 40 in all, 0:48 to 1:07: the truth (4 beats), under your radar (8), the church down the street (4) and beside you (4), the wheel (12), the last line held (8).
+
+**Named to him, his to decide (doctrinal wording):** "that made Christianity" says the Church made the faith, where the last line says Christ founded it, and reads as "made it up"; a line of history was offered in its place, "that wrote the Creed". "That made the Bible" is heard the same way by a critic; "that gave you the Bible" was offered. Both offers are this chat's drafts and wait for his yes, and a look from his priest was suggested.
+
+**Asked of him:** his go to build the part, which is one video render of about 19 seconds and the song re-laid at the cross; and the lines as he gave them, or with the two changes.
+
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his word on the stills of the next part, "the truth" (above): the words, the church's picture, what follows the last line, and wide or tall. And his other sounds on the board's desk.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then, on the next part, "the truth" (above): his go to build it, and the wheel's lines as he gave them or with the two changes offered. Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line, and wide or tall. And his other sounds on the board's desk.
