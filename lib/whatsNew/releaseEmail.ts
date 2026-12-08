@@ -84,6 +84,15 @@ export const RELEASE_EMAIL: ReleaseEmail = {
       text: "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
       picture: { src: "/whats-new/2.0/email-theology.jpg", alt: "Theology in Purify: Doctrine, Foundations, Heresies and Apologetics, each marked with ten new studies.", width: 720, height: 500 },
     },
+    // His word, 2026-12-08: "also add the apostolic lineage of Bartholomew". Its note line went into the
+    // 2.0 note the same day; the picture is two parts of the line's own page in build 111's export, today's
+    // Patriarch and, at its start, St Andrew called by Christ, with the house's down chevron between.
+    {
+      emoji: "⛪",
+      name: "From Bartholomew back to Christ",
+      text: "Each bishop of Constantinople in turn, back to the Apostle Andrew, whom Christ called.",
+      picture: { src: "/whats-new/2.0/email-lineage.jpg", alt: "The line of the bishops of Constantinople in Purify: Patriarch Bartholomew today at the top, and at its start St Andrew the Apostle, called by Jesus Christ.", width: 720, height: 821 },
+    },
     {
       emoji: "📜",
       name: "The Fathers, made simple",

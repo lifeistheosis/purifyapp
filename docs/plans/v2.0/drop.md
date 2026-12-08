@@ -13,6 +13,7 @@ No drop day set yet. `node scripts/drop.mjs days` lists the next ones on the Chu
 
 - 🗓️ **Your first week, day by day.** Each day ends with Done for today. Finish all seven and your first week closes with a moment of its own and your next step.
 - ☦️ **40 new in Theology.** Doctrine, Foundations, Heresies and Apologetics each hold ten more.
+- ⛪ **From Bartholomew back to Christ.** Each bishop of Constantinople in turn, back to the Apostle Andrew, whom Christ called.
 - 📜 **The Fathers, made simple.** Long notes from the Fathers now start with a short summary in plain words, then their own words. More Fathers too, like St Bede on all of Revelation.
 - 🔔 **One bell for everything.** Your orders, news from Purify, and replies and prayers from other readers, all in one place.
 - 📚 **Your books.** Every book you started, right where you left off, then the ones you finished. Find it in You, or in Reading under Continue reading.
@@ -20,7 +21,6 @@ No drop day set yet. `node scripts/drop.mjs days` lists the next ones on the Chu
 - 📖 **Two new books.** The Didache, the Teaching of the Twelve Apostles, and St John of Damascus's Disputation Between a Saracen and a Christian.
 - 🎶 **Two new chants.** Agni Parthene in Greek and The Terrifying Judgement in Serbian, with every word timed as it is sung.
 - 📝 **Learn by heart, by topic.** In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
-- 👋 **Welcome back.** When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
 
 Also:
 
@@ -40,11 +40,12 @@ Also:
 - St Theodora the Empress has her page, kept on February 11.
 - With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim.
 - An i in a section's top bar opens the questions readers ask most about it.
+- When you update, Purify welcomes you back, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
 
 ## What may not be said
 
 - "journey": the History journey on a real map (the Fall of Constantinople) is the website's until 2.1: the apps' export leaves it out (components/history/EventArticle.tsx, IS_STATIC_EXPORT; docs/plans/v2.0/history-journey.md)
-- "patriarchates": only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md), and the apostolic succession page is in no 2.0 note line yet
+- "patriarchates": only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md)
 - "Church's own day": section 5.4 of onboarding (the Church's own day after the first week) is chosen for 2.0 but not drawn or built (docs/plans/onboarding-2.0.md)
 - "Plus for life": sold on the website only: the 2.0 apps carry no buying link (his yes of 2026-12-03 to the US buying-rules memo, docs/plans/v2.0/us-buying-rules.md)
 - "year of Plus": the Christmas gift of Plus is paid for on the website only, which the stores do not allow inside the apps; opening a gift stays in the apps (scripts/native-build.mjs)

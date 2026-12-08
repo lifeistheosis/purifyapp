@@ -49,7 +49,7 @@
     },
     {
       "word": "patriarchates",
-      "why": "only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md), and the apostolic succession page is in no 2.0 note line yet"
+      "why": "only Constantinople's line of patriarchs is built; the other nine lines are not (docs/plans/v2.0/patriarchs-lineages.md)"
     },
     {
       "word": "Church's own day",
@@ -123,6 +123,20 @@
         {
           "version": "2.0",
           "has": "Doctrine, Foundations, Heresies and Apologetics each hold ten more."
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "apostolic-line",
+      "emoji": "⛪",
+      "name": "From Bartholomew back to Christ",
+      "text": "Each bishop of Constantinople in turn, back to the Apostle Andrew, whom Christ called.",
+      "short": "The apostolic line, from Bartholomew back to Christ",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "History holds every bishop of Constantinople in turn, from Patriarch Bartholomew back to the Apostle Andrew, whom Christ called, from the Ecumenical Patriarchate's own list."
         }
       ],
       "email": true
@@ -233,20 +247,6 @@
         {
           "version": "2.0",
           "has": "Learn by heart, by topic, in Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words"
-        }
-      ],
-      "email": false
-    },
-    {
-      "id": "welcome",
-      "emoji": "👋",
-      "name": "Welcome back",
-      "text": "When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.",
-      "short": "A welcome back, and a walk to what is new",
-      "from": [
-        {
-          "version": "2.0",
-          "has": "When you update, Purify welcomes you back, by your name when your profile has one, and walks you to what is new. Skip it whenever you like."
         }
       ],
       "email": false
@@ -363,6 +363,13 @@
       "from": {
         "version": "2.0",
         "has": "An i in a section's top bar opens the questions readers ask most about it."
+      }
+    },
+    {
+      "text": "When you update, Purify welcomes you back, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.",
+      "from": {
+        "version": "2.0",
+        "has": "When you update, Purify welcomes you back, by your name when your profile has one, and walks you to what is new. Skip it whenever you like."
       }
     }
   ],
