@@ -162,7 +162,13 @@ reminder or a streak ships only if all of the following hold:
    FCM in plaintext and is stored in a Postgres column. The notification says
    that something is there; the content lives behind the lock screen.
 6. **The copy carries no urgency.** No digits, no exclamation marks, no
-   time-limited language, no praise.
+   time-limited language, no praise. One exception, by the owner's word of
+   2026-12-08: a notification he writes himself in the admin's composer may
+   carry digits, exclamation marks and emoji ("incorporate new fixes to allow
+   those and the numbers and emojis", after the composer refused the "2" of
+   "Purify 2.0" and an exclamation mark). Time-limited language and praise are
+   refused there as everywhere, and every line the application sends by itself
+   is held to the whole clause.
 
 If a proposal cannot clear all six, the answer is a pull-based surface inside
 the app instead: something the reader finds when they open it, rather than
@@ -188,12 +194,18 @@ What exists now:
   literal living anywhere but the table. A new sender in a new file fails the
   build.
 - The admin route runs the same predicate server-side and answers with the
-  clause by name, so an operator is told "no digits: contains the digit 3"
-  rather than "Invalid request."
+  clause by name, so an operator is told "no praise: contains well done"
+  rather than "Invalid request." It and the composer ask for the hand-written
+  bar (`byHand`), which leaves out the two clauses the owner lifted for his own
+  words, digits and exclamation marks, and nothing else. Nothing the
+  application sends by itself may ask for it: the test reads the table, the
+  reminders, the EIKON Box announcement and the drop's check for the word.
 
 The word lists are defeatable by anyone trying to defeat them. They are not
 the threat model. The threat is a tired author at eleven at night writing
-"Only 2 days left" without thinking, and that is caught.
+"Only 2 days left" without thinking, and that is caught in everything the
+application sends by itself. In the composer it no longer is: with digits his
+to use, that line passes, and whether to write it is the owner's.
 
 
 ## Write to us
