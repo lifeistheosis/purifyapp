@@ -15,6 +15,7 @@ What his pictures show: a seven-column table that scrolls sideways and cuts each
 7. **Save comes up only when something changed,** and says Saved when it is done.
 8. **Each thing once, in plain words:** no row, table, blurb, propagate, redeploy or hero chip; no email of who saved.
 9. **Phone first:** a finger's height (44 px) for every control on a phone, and the save bar above the tab bar.
+10. **Text: one heading, one quiet line, short labels** (his word, 2026-12-08: "looks clean keep this the standard when optimizing and refining the text design"). A section opens with one short heading in the ink (14 px, medium) and at most one quiet line under it (12 px, the third ink); labels are short nouns; several facts on one line are set apart by middle dots; a note is one plain sentence. The part is `components/admin/money/Head.tsx`; Money is the first screen built on it.
 
 The look stays the admin's own (the SSM board's black and white, Inter, its tokens). Nothing new in colour or type.
 
