@@ -373,7 +373,7 @@ His words, in this chat, verbatim. First: "show what we got so far here". On tha
 
 ### The track
 
-"Back on Trail", Elliot Holmes, from The Engine Room (2025), its eleventh track, by the file's own tags. 1:52.04, MP3 at 320 kbit/s, 44.1 kHz, two channels; sha256 `7c146e01e028d39992b6311f419ccd2f4d31e6aa8fc735a6eff6ff9fd8fdec21`. Kept outside git in `.promo/edit-7/his/music/`; this repository is public and the track is not ours to publish. Its tags also carry "Elliot Holmes - Topic", the name of the channel YouTube keeps for an artist's released tracks. It is not cleared, as his rule for edits allows (CLAUDE.md, "An edit carries its audio"): the risk he has accepted is that a post is muted or taken down at a holder's request. A paid advert is not an edit and would need a licence first.
+"Back on Trail", Elliot Holmes, from The Engine Room (2025), its eleventh track, by the file's own tags. 1:52.04, MP3 at 320 kbit/s, 44.1 kHz, two channels; sha256 `7c146e01e028d39992b6311f419ccd2f4d31e6aa8fc735a6eff6ff9fd8fdec21`. Kept outside git in `.promo/edit-7/his/music/`; this repository is public and the track is not ours to publish. Its tags also carry "Elliot Holmes - Topic", the name of the channel YouTube keeps for an artist's released tracks. It is not cleared, as his rule for edits allows (CLAUDE.md, "An edit carries its audio"): the risk he has accepted is that a post is muted or taken down at a holder's request. A paid advert is not an edit and would need a licence first. His answer when this was named to him, 2026-12-08, verbatim: "its fine it won't be a paid ad". So the trailer is an unpaid post on Purify's own accounts, and the track stays; if that ever changes, the licence comes first.
 
 Measured, since nothing here can be judged by ear:
 
