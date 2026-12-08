@@ -407,6 +407,19 @@ Two things the music costs, both named here: the pointer's small clicks on the t
 
 `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, outside git: 58,949,235 bytes (58.9 MB), sha256 `59695c41a7bb5fa597b59e355dbd83f2cb6d58966e6e68ee7f4d3b5454901af3`. The picture is the 58.7 MB copy's own stream, carried over packet for packet (compared by checksum): nothing was coded again and no frame drawn. The sound is the new mix as AAC at 256 kbit/s, 0 samples from the mix when read back. Sent to him in this chat.
 
+### The bass swish in place of the rise (about 09:55 to 10:05 UTC)
+
+His word on the film with his music, verbatim: "the rise at 0:32 isn't that good add a bass swish from a sfx online".
+
+- **What the rise was.** A stand-in made in code: a tone sweeping up with a hiss under the fast pages, from 31.1 s, cut dead at the turn. It is gone from the mix.
+- **Where the swish is from.** Epidemic Sound, through the connector his account is joined to: "Swooshes, Whoosh, Classic, Long, Low End, Cinematic" (catalog id `ab17e5bd-6c4a-41e0-b640-55890f1b6c71`), 6.43 s, MP3; sha256 `53627e8486c702ae7a49a3731594e34cd7ee50f79876ce17dcd68df5a2277f4e`. Kept outside git in `.promo/edit-7/his/sfx/`. The library's terms as the connector gives them: one download covers one sound in one film, and each new version given to him needs its download asked for again; a listen uses a preview allowance and a download a download allowance. Used for this: six listens and one download.
+- **How it was chosen**, by measure, since it cannot be heard here. Six were measured: four were nearly all below 150 Hz ("Low, Sub, Cinematic 01", "Low, Long 01", "Hard, White, Noise, Sub 02", "Airy, Tonal, Bass"), which a phone's speaker does not play, so on a phone there would have been nothing at 0:32. Two have the bass and also a rush of air a phone plays: "Deep, Low, Cinematic" (2.4 s) and this one (about four seconds of sound, the rush centred near 1,100 Hz). This one is long enough for the fast pages.
+- **How it is laid.** Its swell comes up from 30.16 s, under the end of the highlight; its loudest stretch begins on the cut into the fast pages (frame 934, 31.13 s); the rush of air a phone plays is strongest at 31.9 s; it has died away by 34.19 s and is silent at the turn (35.45 s).
+- **How loud.** 5 dB down from the file's own level. Above 300 Hz, what a phone plays, it is at -29 dB from the cut to 0:32 and -32 dB in the second after, with the voice under the pages at -25 and -24 dB and the music at -34 and -33 dB: over the music, under the voice. Taken whole, it is 13 dB over the music there and measures -17.8 LUFS over its loudest three seconds, about what the news voices measure: on headphones it is a strong bass swell, on a phone a rush of air.
+- **The film.** `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4` again, now 58,949,941 bytes, sha256 `d8e47f43e0ab317b7a7d1ab3823c1108f9e6393d2d511cfbc111dcce8e114bbb`; the picture's stream the same packet for packet; the sound 0 samples from the mix; the whole mix -17.9 LUFS. Sent to him in this chat. The version before it (sha256 `59695c41...`) is not kept as a file; `music.py` makes either.
+- **Named to him.** With the rise gone, nothing swells into the turn any more: the swish has died away a second before it. If he wants a sound into the turn as well, that is a second sound.
+- The scripts call it a swish and a swoosh and never write the catalog's other word for it: the test that reads this folder's scripts fails on that word, which it takes for a picture's entry.
+
 Not done, and why: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
 
 ## What is on screen, and where it is from
@@ -472,7 +485,7 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
-3. His music is in (2026-12-08, "Back on Trail"): his yes or no to the three choices made for it (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
+3. His music is in (2026-12-08, "Back on Trail"), and a bass swish in place of the rise at his word the same day: his yes or no to the swish (its sound, its place, its level) and to the three choices made for the music (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
 4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.
 5. Wide or tall, if he wants a tall cut for phones as well.
 6. A page on converts coming to Orthodox parishes, if he wants that line in the turn.

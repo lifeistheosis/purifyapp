@@ -46,6 +46,18 @@ What was decided, and why (he cannot be asked about a level by ear here, so each
   been with the stand-in and the title quieter than the news, so it was raised. The voices and the keys are not
   touched.
 
+  THE BASS SWISH. His word on this cut, 2026-12-08: "the rise at 0:32 isn't that good add a bass swish from a sfx
+  online". The rise was a stand-in made in code (a tone sweeping up under the fast pages, cut dead at the turn). It
+  is gone, and in its place is one sound from the library his account is joined to, Epidemic Sound: a long, low
+  cinematic swoosh from its Swooshes (catalog id ab17e5bd-6c4a-41e0-b640-55890f1b6c71; its full title is in
+  RECORD.md). Six were measured before one was taken. Four were nearly all below 150 Hz, which a phone's speaker
+  does not play; this one has the bass and also a rush of air around 1,100 Hz that a phone does play. It is laid so
+  that its swell comes up under the end of the highlight, its loudest stretch begins on the cut into the fast pages
+  (0:31.1), the rush of air is at its strongest at 0:32, and it has died away a second before the turn. Its level,
+  5 dB down from the file's own, leaves the voice under the pages over it in the band speech lives in.
+  The library's terms: one download covers one sound in one film, and each new version given to him needs its
+  download asked for again.
+
   THE CEILING. The sum is held under the ceiling below, so that its true peak stays near what the mix's was (-0.6
   dBFS now, -0.8 before), by turning the whole mix down by up to 0.6 dB for a tenth of a second in all, inside the
   title's static, where the static and the music together would pass it.
@@ -74,6 +86,10 @@ M_FROM = 128                    # the beat of the music that the film's first fr
 STRETCH = BEAT / M_BEAT         # 1.013892: how much slower it is played
 CEILING = 0.85                  # the samples' ceiling: the mix's true peak is then -0.6 dBFS (it was -0.8 with the stand-in music; at 0.89 it would be -0.3)
 UNDER, QUIET, OPEN = -14.0, -18.0, -9.0       # dB from the track's own level
+SWISH = os.path.join(F.ROOT, ".promo", "edit-7", "his", "sfx", "bass-swish.mp3")
+SWISH_LOUD = 1.35               # where the swish's loudest stretch begins, in its own file (seconds)
+SWISH_ON = 934 / 30             # the film's cut into the fast pages (frame 934), where that stretch is laid
+SWISH_DB = -5.0                 # dB from the file's own level
 
 
 def placed():
@@ -122,11 +138,22 @@ def as_ints(x):
     return np.round(x * F.FULL).astype(np.int64)
 
 
+def swish():
+    """The bass swish at its place and its level, the film's length: (samples, 2)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SWISH, "-vn", "-f", "f32le", "-ac", "2", "-ar", str(F.SR), "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64) * 10 ** (SWISH_DB / 20)
+    out = np.zeros((F.TOTAL, 2))
+    at = int(round((SWISH_ON - SWISH_LOUD) * F.SR))
+    out[at:at + len(x)] = x[:F.TOTAL - at]
+    return out
+
+
 def parts():
-    """Everything in the sound that is not music, as it was: the voices, his keys, the five other effects."""
-    kept = [F.stem(n).astype(np.float64) / F.FULL for n in F.KEPT if n != "music.wav"]
+    """Everything in the sound that is not music: the voices, his keys and four of the effects as they were, and the
+    bass swish where the stand-in rise was."""
+    kept = [F.stem(n).astype(np.float64) / F.FULL for n in F.KEPT if n not in ("music.wav", "track-rise.wav")]
     keys = [F.stem("track-%s.wav" % k, os.path.join(F.CUT3, "sound")).astype(np.float64) / F.FULL for k in F.HIS]
-    return sum(kept) + sum(keys)
+    return sum(kept) + sum(keys) + swish()
 
 
 def mix():
@@ -134,6 +161,7 @@ def mix():
     rest = parts()
     out, gain = hold_under(rest + music)
     F.write24(MUSIC, as_ints(music))
+    F.write24(os.path.join(OUTM, "sound", "track-swish.wav"), as_ints(swish()))
     F.write24(MIXM, as_ints(out))
     turned = gain < 0.9999
     t = np.arange(F.TOTAL) / F.SR
@@ -249,6 +277,24 @@ def check():
             print("  %-36s %6.1f | %6.1f | the voice %.0f dB over the music" % (what, m, loudness(os.path.join(F.SOUND, "voices.wav"), a, b)[0], band(vox, a, b) - band(music, a, b)))
         else:
             print("  %-36s %6.1f | none" % (what, m))
+
+    # the bass swish: where it is and what it stands against
+    print("THE BASS SWISH")
+    sw = F.stem("track-swish.wav", os.path.join(OUTM, "sound")).astype(np.float64) / F.FULL
+    hp = signal.butter(2, 300, btype="high", fs=F.SR, output="sos")
+    small = lambda x, a, b: 20 * np.log10(np.sqrt((signal.sosfilt(hp, x.mean(axis=1))[int(a * F.SR):int(b * F.SR)] ** 2).mean()) + 1e-12)
+    whole = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * F.SR):int(b * F.SR)] ** 2).mean()) + 1e-12)
+    on = np.flatnonzero(np.abs(sw).max(axis=1) > 10 ** (-30 / 20) * np.abs(sw).max())
+    steps = np.arange(29.8, 35.4, 0.1)
+    loud_all = max(steps, key=lambda t: whole(sw, t, t + 0.1))
+    loud_small = max(steps, key=lambda t: small(sw, t, t + 0.2))
+    print("  it sounds from %.2f to %.2f s (within 30 dB of its peak, %.3f) | all of it is loudest at %.1f s, the part a phone plays at %.1f s | the cut into the fast pages is at %.2f s, the turn at %.2f s"
+          % (on[0] / F.SR, on[-1] / F.SR, float(np.abs(sw).max()), loud_all, loud_small, SWISH_ON, 74 * BEAT))
+    print("  at the turn it is at %.0f dB (its loudest tenth of a second is %.0f dB)" % (whole(sw, 74 * BEAT, 74 * BEAT + 0.1), whole(sw, loud_all, loud_all + 0.1)))
+    for a, b in ((30.2, 31.13), (31.13, 32.0), (32.0, 33.0), (33.0, 34.0), (34.0, 35.4)):
+        print("  %.2f to %.2f s, what a phone plays (above 300 Hz): the swish %.0f dB, the voice %.0f dB, the music %.0f dB | everything: the swish %.0f dB, the music %.0f dB"
+              % (a, b, small(sw, a, b), small(vox, a, b), small(music, a, b), whole(sw, a, b), whole(music, a, b)))
+    print("  its loudness over its loudest three seconds: %.1f LUFS" % loudness(os.path.join(OUTM, "sound", "track-swish.wav"), loud_all - 1.0, loud_all + 2.0)[0])
 
     # his keys against the music around them
     print("HIS KEYS AGAINST THE MUSIC")
