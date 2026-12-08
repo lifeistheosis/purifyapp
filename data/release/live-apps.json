@@ -12,8 +12,8 @@
       "version": "2.0",
       "commit": "39cdaf15cc118d8f35146c1d66a11ca7a6beb930",
       "android": 111,
-      "ios": 0,
-      "from": "Android build run 111 (2026-12-06), on the branch at build 111's record; served by Google Play from 2026-12-07. iOS build (signed) run 40, from the same commit, waits on App Review: its number goes in ios (0 until then) when the App Store serves it."
+      "ios": 40,
+      "from": "Android build run 111 (2026-12-06), on the branch at build 111's record; served by Google Play from 2026-12-07. iOS build (signed) run 40, from the same commit; served by the App Store from 2026-12-08 (Apple's own record: version 2.0, released 07:51 UTC)."
     }
   ]
 }
