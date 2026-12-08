@@ -1,21 +1,23 @@
-"""Promo edit 7: his music and his three sounds under the third cut.
+"""Promo edit 7: his music and his sounds under the third cut.
 
 His words, 2026-12-08, in order. With a file of his own ("Back on Trail", Elliot Holmes, from The Engine Room, 2025;
 1:52): "add this as the background music". Then: "the rise at 0:32 isn't that good add a bass swish from a sfx
 online". Then: "make the drop happen on the song (the drop sounds like the start of the original song mp3) at 20
-seconds when the typing start and add a bass riser and a eerie drop".
+seconds when the typing start and add a bass riser and a eerie drop". Then: "the cuts at 34 should have a nice
+camera switch sound and each frame switch should be different. and the transition from 34 and up to the
+introduction screen needs a better audio transition with a riser and drop and the instrumental just randomly cuts".
 
   python3 docs/plans/promo-edits/edit-7/music.py --mix
-      lays his music and the three sounds into the film's sound, with the news voices, his own key sounds and the
-      other effects as they were, and writes .promo/edit-7/out/cut3m/sound: music.wav (his music as it sits in the
-      film), a track for each of the three sounds, and mix.wav.
+      lays his music and the sounds into the film's sound, with the news voices, his own key sounds and the other
+      effects as they were, and writes .promo/edit-7/out/cut3m/sound: music.wav (his music as it sits in the film),
+      a track for each sound, and mix.wav.
 
   python3 docs/plans/promo-edits/edit-7/music.py --send
       puts that mix on the copy for a phone. The picture is not coded again: its stream is carried over as it is.
 
   python3 docs/plans/promo-edits/edit-7/music.py --check
       measures the result: the picture's stream against the copy it came from, the sound against the mix, where each
-      part of the music falls against the film's cuts, how loud each stretch is, the three sounds, his keys.
+      part of the music falls against the film's cuts, how loud each stretch is, each sound, his keys.
 
 What was decided, and why (nothing here can be judged by ear, so each choice is measured and written down):
 
@@ -27,52 +29,68 @@ What was decided, and why (nothing here can be judged by ear, so each choice is 
   HOW THE SONG IS BUILT. In runs of 32 beats, eight bars, and its chords go round once in a run: E, A, G, B, E, A,
   B, E (E minor), ending on a held E. A first run with its bright layer held back, which is how the file starts;
   three full runs; a run that is dark for seven of its eight bars, the highs taken out; two full runs; then the beat
-  stops and the last chord dies away. A cut in the music is clean where the chords go on as they would have, on a
-  bar line, and that is where each of these is.
+  stops and the last chord dies away. A cut in the music is clean where the chords go on as they would have.
 
   HOW IT IS LAID (the film's beats; 100 in all):
     0 to 42     the dark run, under LATEST REPORT and the news. It is seven bars long and the news is ten, so three
                 of its bars (G, B, E) are heard first and then the whole run (A, G, B, E, A, B, E). It comes up from
                 nothing with the picture's own fade from black.
     42          THE DROP, on the cut to the search field, where the typing starts: the song from the first beat of
-                its own file, as he asked. Its first sound is half a beat in (the file opens on a rest), at 20.36 s;
+                its own file, as he asked. Its first sound is half a beat in (the file opens on a rest), at 20.39 s;
                 the first key is at 20.47 s. E follows E, as the song itself goes from one run to the next.
     74          the turn. The song's first run is 32 beats, so its bright layer comes in exactly here, by itself.
-    85 to 88    the title's static. The music is cut dead on the static's first frame and is silent under it.
-    88          the title: the song's last two bars, B then E.
+    74 to 88    the song goes on without a break, under the two held headlines and the title's static. It was cut
+                dead under the static at first, and his word on that was "the instrumental just randomly cuts".
+    88          the title: the song's last two bars, B then E, and the drop. From the drop at 42 to the cross at 96
+                is thirteen and a half bars, so half a bar has to go somewhere. It goes here: the bar before the
+                title is B and is two beats long, and the title starts B again from its first beat. One chord, cut
+                short, under the riser's end and the drop.
     96          the cross: the beat stops and the held E dies under it. B, E, E: the song's own ending.
-  Why the silence under the static and not one unbroken run: from the drop to the cross is 54 beats, thirteen and a
-  half bars, so half a bar has to go somewhere. Under the static nothing is heard to be missing, and the title then
-  arrives with the music instead of in the middle of it.
 
   HOW LOUD (dB down from the track's own level):
     under the news (to beat 42)             14
     from the drop through Google's page     8: the drop is the unfiltered song and six dB more of it
     the pages and their two voices (57-74)  11
     the turn to the static (74 to 85)       one steady rise from 11 to 8, with no step in it
-    the title to the end                    8; with its bright layer it is the loudest the music is
-  A first try had the song at 10 after the drop: it measured four LU under the news voices before it, which is not
-  a drop, so it was raised. The voices and the keys are not touched.
+    under the static (85 to 88)             down to 12 within a beat, while the riser and the static are at their height
+    the title to the end                    8 again at once: with its bright layer, the loudest the music is
+  The voices and the keys are not touched.
 
-  THE THREE SOUNDS, from the library his account is joined to (Epidemic Sound). Each was chosen by measure from
-  several: most low sounds there are nearly all below 150 Hz, which a phone's speaker does not play.
-    the bass swish  in place of the stand-in rise he did not like: a long, low cinematic swoosh from its Swooshes
-                    (catalog id ab17e5bd-6c4a-41e0-b640-55890f1b6c71; its full title is in RECORD.md). Its loudest
-                    stretch begins on the cut into the fast pages; gone a second before the turn.
-    the bass riser  "Designed, Bass Dive, Bass Riser, Whoop 01" (bd65b37b-62f4-40a5-9bdd-f23be91f5d34): a bass note
-                    that climbs from 44 to 180 Hz in two seconds. It runs under the five one-beat cuts and stops on
-                    the cut to the search field. The file holds one level throughout; here it grows by 10 dB as it
-                    climbs, so it does not sit on the first of the five words.
-    the eerie drop  "Designed, Eerie, Dark, Mysterious, Suspense, Impact, Hit" (300a9cd6-8d69-403d-86e7-6d9a40d38a59):
-                    three seconds of a thin, cold swell, a hit, and a low tail that falls away. The hit is laid on
-                    the cut to the search field, so its swell rises with the riser and its tail lies under the first
-                    keys. It is the one of the three a phone plays well.
+  THE SOUNDS, from the library his account is joined to (Epidemic Sound). Each was chosen by measure from several:
+  most low sounds there are nearly all below 150 Hz, which a phone's speaker does not play.
+    the bass riser    "Designed, Bass Dive, Bass Riser, Whoop 01" (bd65b37b-62f4-40a5-9bdd-f23be91f5d34): a bass note
+                      that climbs from 44 to 180 Hz in two seconds, under the five one-beat cuts, stopping on the cut
+                      to the search field. The file holds one level; here it grows by 10 dB as it climbs.
+    the eerie drop    "Designed, Eerie, Dark, Mysterious, Suspense, Impact, Hit" (300a9cd6-8d69-403d-86e7-6d9a40d38a59):
+                      a thin, cold swell, a hit, a low tail. Its hit is on the cut to the search field.
+    the bass swish    a long, low cinematic swoosh from its Swooshes (ab17e5bd-6c4a-41e0-b640-55890f1b6c71; its full
+                      title is in RECORD.md). Its loudest stretch begins on the cut into the fast pages.
+    the camera        two recordings of cameras, "Communications, Camera, Photography, Device, Press, Button, Shoot,
+                      Shutter, Click, Various" (c6ba03f7-41c2-41a7-bad4-79067df6133f) and "Communications, Camera,
+                      Analogue Film Camera, Shutter Clicks 06" (c0e98960-9a53-4e7b-b624-a4473a0cee67). Between them
+                      they hold 28 separate clicks; three are thin ticks with nothing after their first spike, and
+                      are left out. The fast pages have 45 cuts and the turn is the 46th; each gets a click of its
+                      own, its main stroke on the frame's own instant, and it is over before the next cut (the
+                      pages change every two to four frames, so a click that ran on would be heard between two
+                      cuts). No click is used twice as it is: the second time one comes round it is played at
+                      another speed, so no two of the 46 are the same sound. Each is brought to the same loudness
+                      in what a phone plays, not to the same peak: by peak the slighter ones were lost under the
+                      voice and the swish. The turn takes the fullest click of all, heard whole, a little louder.
+    the title riser   "Designed, Riser, Designed, Riser, Epic Build, High Energy" (8cd4a39d-3777-4e71-a4c5-718cf2394f1c):
+                      seven seconds of rising air, bright, with no note of its own, so a phone plays all of it and
+                      it is in no key. It starts as the film turns and stops dead on the title's first frame.
+    the title drop    two sounds on the title's first frame, heard as one blow. "Designed, Boom, Cinematic, Deep,
+                      Boom, Impact" (2f0a40ab-f23a-4927-a911-1d70459d52e7) is its depth: all of it is bass, which a
+                      phone's speaker does not play. So over it lies "Designed, Impact, Cinematic, Impact, Hit,
+                      Slam, Smash, Collision 01" (3511fec0-8a80-4d52-ad62-bf34fa3de9b1) with its own lows taken out:
+                      the crack and the body of the blow, which a phone does play.
   The library's terms: one download covers one sound in one film, and each new version given to him needs each
   sound's download asked for again.
 
-  THE CEILING. The sum is held under the ceiling below, the mix's peak since the first cut, by turning the whole mix
-  down for a few thousandths of a second where it would pass it. As the music is now silent under the title's
-  static, which is what reaches that peak, it has nothing to do.
+  THE CEILING. The sum is held under the ceiling below by turning the whole mix down for a few thousandths of a
+  second where it would pass it: where the swish is loudest, where the title's static, the riser and the music
+  sound together, and on the title's blow. It is set so that the true peak stays where the mix's has been since
+  the first cut, within a tenth of a dB.
 """
 import json
 import os
@@ -87,6 +105,7 @@ sys.path.insert(0, HERE)
 import final as F  # noqa: E402  (the third cut's own parts and paths)
 
 HIS = os.path.join(F.ROOT, ".promo", "edit-7", "his")
+SFX = os.path.join(HIS, "sfx")
 SRC = os.path.join(HIS, "music", "Back_on_Trail.mp3")
 OUTM = os.path.join(F.OUT, "cut3m")
 SND = os.path.join(OUTM, "sound")
@@ -97,21 +116,36 @@ BEAT = 0.479                    # the film's beat, in seconds
 M_BEAT = 0.472437               # his music's beat: 127.001 a minute, measured over 128 beats between two of its entries
 M_FIRST = 0.1215                # where the first beat of its grid falls in the file
 STRETCH = BEAT / M_BEAT         # 1.013892: how much slower it is played
-CEILING = 0.89                  # the samples' ceiling, the mix's peak from the first cut on: the title's static alone reaches it
+CEILING = 0.83                  # the samples' ceiling: with it the mix's true peak is -0.7 dBFS (it was -0.8 from the first cut on)
 
 # The song as the film takes it: (the film's beat a take starts on, the beat it ends on, the music's beat it starts from).
-TAKES = [(0, 14, 134), (14, 42, 132), (42, 85, 0), (88, 100, 216)]
+TAKES = [(0, 14, 134), (14, 42, 132), (42, 88, 0), (88, 100, 216)]
 EARLY = 0.012                   # a take begins and ends this long before its beat, so the beat's own attack is whole
 JOIN = 0.010                    # and is brought in and out over this long
-PRE, MAIN, MID, TITLE = -14.0, -8.0, -11.0, -8.0        # dB from the track's own level
+PRE, MAIN, MID, TITLE, DIP = -14.0, -8.0, -11.0, -8.0, -12.0       # dB from the track's own level
 
-CUT = 604 / 30                  # the film's cut to the search field (frame 604, 20.13 s): the drop
-# The three sounds: (file, the second of its own file that is laid on a moment of the film, that moment, dB at its start, dB at its end)
+CUT = 604 / 30                  # the film's cut to the search field (frame 604, 20.13 s): the first drop
+TITLE_ON = 1265 / 30            # the title's first frame (42.17 s): the second drop
+# The single sounds: (file, the second of its own file that is laid on a moment of the film, that moment, dB at its start, dB at its end)
 SOUNDS = {
-    "swish": (os.path.join(HIS, "sfx", "bass-swish.mp3"), 1.35, 934 / 30, -3.0, -3.0),       # its loudest stretch begins on the cut into the fast pages
-    "riser": (os.path.join(HIS, "sfx", "bass-riser.mp3"), 2.25, CUT, -16.0, -6.0),           # it stops on the cut to the search field
-    "drop": (os.path.join(HIS, "sfx", "eerie-drop.mp3"), 3.04, CUT, 2.0, 2.0),               # its hit is on that cut
+    "riser": (os.path.join(SFX, "bass-riser.mp3"), 2.25, CUT, -16.0, -6.0),            # it stops on the cut to the search field
+    "drop": (os.path.join(SFX, "eerie-drop.mp3"), 3.04, CUT, 2.0, 2.0),                # its hit is on that cut
+    "swish": (os.path.join(SFX, "bass-swish.mp3"), 1.35, 934 / 30, -3.0, -3.0),        # its loudest stretch begins on the cut into the fast pages
+    "title-riser": (os.path.join(SFX, "title-riser.mp3"), 6.98, TITLE_ON, 4.0, 4.0),   # it stops on the title's first frame
+    "title-drop": (os.path.join(SFX, "title-drop.mp3"), 0.012, TITLE_ON, -8.0, -8.0),  # its blow is on that frame
+    "title-hit": (os.path.join(SFX, "title-hit.mp3"), 0.033, TITLE_ON, 8.0, 8.0),      # and so is this one's crack
 }
+LOWS_OUT = {"title-hit": 160.0}     # a sound laid over a deep one gives up its own lows (under this, Hz), so the bass is not there twice
+PHONE = 300.0                       # what a phone's speaker plays lies above this (Hz)
+# The fast pages' cuts, the first frame of each hold (edit.py, Film.run_plan), and the turn, which is the 46th.
+SWITCHES = [934, 938, 940, 943, 946, 949, 951, 955, 957, 960, 963, 967, 969, 972, 976, 979, 981, 984, 987, 990, 994, 996, 1000, 1004, 1006, 1008,
+            1011, 1014, 1016, 1019, 1023, 1025, 1028, 1030, 1034, 1038, 1040, 1042, 1046, 1048, 1050, 1052, 1055, 1058, 1061, 1063]
+CAMERAS = [os.path.join(SFX, "camera-2.mp3"), os.path.join(SFX, "camera-1.mp3")]      # the film camera first: its clicks are the fuller
+THIN = 18.0                     # a click with less in it than this many samples at its own peak is a thin tick, and is left out
+CLICK_LOUD = -21.0              # a click's loudest hundredth of a second in what a phone plays (dB), before its own small difference
+CLICK_TOP = 0.40                # and no click's peak passes this
+LEAD = 0.015                    # how much of a click is kept before its main stroke
+TRACKS = list(SOUNDS) + ["camera"]
 
 
 def decoded(path, rate=None):
@@ -145,7 +179,8 @@ def placed():
 def moves():
     """The music's level through the film: (second, dB) points, straight lines in dB between them."""
     b = BEAT
-    return [(3.3, PRE), (42 * b - 0.03, PRE), (42 * b, MAIN), (57 * b, MAIN), (58 * b, MID), (74 * b, MID), (85 * b, TITLE), (F.TOTAL / F.SR, TITLE)]
+    return [(3.3, PRE), (42 * b - 0.03, PRE), (42 * b, MAIN), (57 * b, MAIN), (58 * b, MID), (74 * b, MID), (85 * b, TITLE),
+            (86 * b, DIP), (88 * b - 0.03, DIP), (88 * b, TITLE), (F.TOTAL / F.SR, TITLE)]
 
 
 def level():
@@ -161,9 +196,12 @@ def level():
 
 
 def sound(name):
-    """One of the three sounds at its place and its level, the film's length: (samples, 2)."""
+    """One of the single sounds at its place and its level, the film's length: (samples, 2)."""
     path, mark, moment, db0, db1 = SOUNDS[name]
     x = decoded(path)
+    if name in LOWS_OUT:
+        from scipy import signal
+        x = signal.sosfilt(signal.butter(2, LOWS_OUT[name], btype="high", fs=F.SR, output="sos"), x, axis=0)
     on = np.flatnonzero(np.abs(x).max(axis=1) > 10 ** (-40 / 20) * np.abs(x).max())
     t = np.arange(len(x)) / F.SR
     x = x * (10 ** (np.interp(t, [on[0] / F.SR, on[-1] / F.SR], [db0, db1]) / 20))[:, None]
@@ -171,6 +209,93 @@ def sound(name):
     at = int(round((moment - mark) * F.SR))
     out[at:at + len(x)] = x[:F.TOTAL - at]
     return out
+
+
+def clicks_in(path, before=0.004, longest=0.17):
+    """The separate clicks inside a recording of a camera, loud ones only, each from just before its start, no
+    longer than `longest`, with its peak brought to 1."""
+    from scipy import signal
+    x = decoded(path)
+    loud = np.abs(x).max(axis=1)
+    env = np.sqrt(signal.sosfiltfilt(signal.butter(2, 120, fs=F.SR, output="sos"), loud * loud).clip(0))
+    on = env > env.max() * 10 ** (-38 / 20)
+    out, i = [], 0
+    while i < len(on):
+        if not on[i]:
+            i += 1
+            continue
+        j = last = i
+        while j < len(on) and (on[j] or j - last < 0.045 * F.SR):
+            last = j if on[j] else last
+            j += 1
+        a, b = max(0, i - int(before * F.SR)), min(last, i + int(longest * F.SR))
+        seg = x[a:b + 1].copy()
+        if np.abs(seg).max() >= 0.2 and len(seg) >= 0.025 * F.SR:
+            tail = min(len(seg), int(0.025 * F.SR))
+            seg[-tail:] *= np.linspace(1, 0, tail)[:, None]
+            out.append(seg / np.abs(seg).max())
+        i = j
+    return out
+
+
+def phone(x):
+    """What a phone's speaker plays of a sound: what lies above 300 Hz."""
+    from scipy import signal
+    return signal.sosfilt(signal.butter(2, PHONE, btype="high", fs=F.SR, output="sos"), x, axis=0)
+
+
+def stroke_of(c):
+    """A click's main stroke: where its loudest hundredth of a second in what a phone plays begins (the first sample
+    there at half that stretch's peak), and how loud that stretch is."""
+    w = int(0.010 * F.SR)
+    m = phone(c.mean(axis=1))
+    run = np.sqrt(np.convolve(m * m, np.ones(w) / w, mode="valid"))
+    i = int(run.argmax())
+    seg = np.abs(c[i:i + w]).max(axis=1)
+    return i + int(np.flatnonzero(seg >= 0.5 * seg.max())[0]), float(run[i])
+
+
+def camera():
+    """A click on each cut of the fast pages and on the turn, no two the same: (the track, what each cut was given,
+    how many clicks there were to choose from, how many were found)."""
+    from scipy import signal
+    found = [c for path in CAMERAS for c in clicks_in(path)]
+    within = lambda c: float((c.mean(axis=1) ** 2).sum())
+    pool = [c for c in found if within(c) >= THIN]
+    full = max(range(len(pool)), key=lambda i: within(pool[i]))         # the fullest click of all is kept for the turn
+    others = [i for i in range(len(pool)) if i != full]
+    rng = np.random.default_rng(34)
+    order = [others[i] for i in rng.permutation(len(others))]
+    out, given = np.zeros((F.TOTAL, 2)), []
+    for k, frame in enumerate(SWITCHES):
+        turn = frame == SWITCHES[-1]
+        which, again = (full, 0) if turn else (order[k % len(order)], k // len(order))
+        c = pool[which]
+        speed = 1.0
+        if again:                                       # a click come round again is played at another speed: another sound
+            speed = (0.84, 1.19)[k % 2]
+            c = signal.resample(c, int(round(len(c) / speed)), axis=0)
+        stroke, loud = stroke_of(c)
+        if turn:                                        # the turn's click is heard whole, from its first stroke
+            stroke = int(np.flatnonzero(np.abs(c).max(axis=1) >= 0.5 * np.abs(c).max())[0])
+            end = len(c)
+        else:                                           # the others are over a hundredth of a second before the next cut
+            end = min(len(c), stroke + int(round(((SWITCHES[k + 1] - frame) / 30 - 0.010) * F.SR)))
+        start = max(0, stroke - int(LEAD * F.SR))
+        c = c[start:end].copy()
+        stroke -= start
+        rise, fall = min(int(0.005 * F.SR), stroke), min(int(0.015 * F.SR), len(c))
+        if rise:
+            c[:rise] *= np.linspace(0, 1, rise)[:, None]
+        c[-fall:] *= np.linspace(1, 0, fall)[:, None]
+        gain = 10 ** ((CLICK_LOUD + float(rng.uniform(-1.5, 1.5)) + (2.0 if turn else 0.0)) / 20) / loud
+        gain = min(gain, CLICK_TOP * (1.25 if turn else 1.0) / float(np.abs(c).max()))
+        lean = float(rng.uniform(-0.25, 0.25))          # a little to one side or the other
+        c = c * gain * np.array([1 - max(0.0, lean), 1 + min(0.0, lean)])
+        at = int(round(frame / 30 * F.SR)) - stroke     # the stroke itself on the frame's own instant
+        out[at:at + len(c)] += c[:F.TOTAL - at]
+        given.append((frame, which, speed, at, len(c), stroke))
+    return out, given, len(pool), len(found)
 
 
 def hold_under(x, ceiling=CEILING, look=480):
@@ -188,8 +313,8 @@ def as_ints(x):
 
 
 def rest():
-    """Everything in the sound that is neither music nor one of the three sounds, as it was: the voices, his keys and
-    four of the effects. The stand-in music and the stand-in rise are left out."""
+    """Everything in the sound that is neither music nor one of his sounds, as it was: the voices, his keys and four
+    of the effects. The stand-in music and the stand-in rise are left out."""
     kept = [F.stem(n).astype(np.float64) / F.FULL for n in F.KEPT if n not in ("music.wav", "track-rise.wav")]
     keys = [F.stem("track-%s.wav" % k, os.path.join(F.CUT3, "sound")).astype(np.float64) / F.FULL for k in F.HIS]
     return sum(kept) + sum(keys)
@@ -197,12 +322,14 @@ def rest():
 
 def mix():
     music = placed() * level()[:, None]
-    three = {name: sound(name) for name in SOUNDS}
-    whole = rest() + music + sum(three.values())
+    tracks = {name: sound(name) for name in SOUNDS}
+    tracks["camera"], given, pool, found = camera()
+    whole = rest() + music + sum(tracks.values())
     out, gain = hold_under(whole)
     F.write24(MUSIC, as_ints(music))
-    for name, x in three.items():
+    for name, x in tracks.items():
         F.write24(os.path.join(SND, "track-%s.wav" % name), as_ints(x))
+    json.dump({"pool": pool, "found": found, "given": given}, open(os.path.join(SND, "camera.json"), "w"))
     F.write24(MIXM, as_ints(out))
     turned = gain < 0.9999
     print("written", MIXM)
@@ -220,7 +347,8 @@ def mix():
         print("the ceiling acted on %.3f s in all: %s" % (turned.sum() / F.SR, "; ".join("%.2f to %.2f s by up to %.1f dB" % m for m in merged)))
     else:
         print("the ceiling never acted")
-    print("the music alone: peak %.3f | the three sounds' peaks: %s" % (float(np.abs(music).max()), ", ".join("%s %.3f" % (k, float(np.abs(v).max())) for k, v in three.items())))
+    print("the music alone: peak %.3f | the sounds' peaks: %s" % (float(np.abs(music).max()), ", ".join("%s %.3f" % (k, float(np.abs(v).max())) for k, v in tracks.items())))
+    print("the camera: %d clicks found in the two recordings, %d of them kept, %d cuts given one each" % (found, pool, len(given)))
 
 
 def send():
@@ -241,6 +369,18 @@ def loudness(path, a=None, b=None):
 
 def picture_hash(path):
     return subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-map", "0:v", "-c", "copy", "-f", "md5", "-"], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def picture_cuts(path, first, last):
+    """The frames from `first` to `last` on which the picture changes to another one, found in the picture itself.
+    The film is read from its first frame with no seek, so that a frame's number is certain."""
+    w, h = 240, 135
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-frames:v", str(last + 1), "-vf", "crop=1920:864:0:108,scale=%d:%d:flags=area,format=gray" % (w, h),
+                          "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    f = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.float32)
+    change = np.abs(np.diff(f, axis=0)).mean(axis=(1, 2))           # change[k] is the change going into frame k + 1
+    floor = float(np.median(change[first:last]))
+    return [k + 1 for k in range(first - 1, last) if change[k] > 3 * floor + 1.0], floor
 
 
 def check():
@@ -288,7 +428,7 @@ def check():
     print("THE MUSIC AGAINST THE FILM")
     for name, lo, hi in (("low", 0, 150), ("middle", 150, 2000), ("high", 4000, 12000)):
         rise = np.maximum(0, np.diff(band_env(lo, hi), prepend=0.0))
-        idx = np.concatenate([np.arange(int(a * bt * F.SR), int(b * bt * F.SR)) for a, b in ((16, 41), (44, 84), (88, 95))])
+        idx = np.concatenate([np.arange(int(a * bt * F.SR), int(b * bt * F.SR)) for a, b in ((16, 41), (44, 87), (88, 95))])
         pos = ((idx / F.SR + bt / 2) % bt) / 1e-3                       # 0 to 479 ms, the beat itself at 239.5
         prof = np.bincount(pos.astype(int), weights=rise[idx], minlength=480)[:479]
         prof = np.convolve(np.r_[prof[-3:], prof, prof[:3]], np.ones(7) / 7, mode="valid")
@@ -296,8 +436,8 @@ def check():
         print("  its %s attacks nearest the film's beat gather %+d ms from it" % (name, round(near - 239.5)))
     highs = band_env(4000, 12000)
     per = lambda env, a, b: db(float(np.median([sec(env, k * bt, (k + 1) * bt).mean() for k in range(a, b)])))
-    print("  its highs: %.0f dB in the dark run (beats 8 to 41), %.0f dB from the drop (43 to 73), %.0f dB after the turn (74 to 84), %.0f dB at the title (88 to 95)"
-          % (per(highs, 8, 42), per(highs, 43, 74), per(highs, 74, 85), per(highs, 88, 96)))
+    print("  its highs: %.0f dB in the dark run (beats 8 to 41), %.0f dB from the drop (43 to 73), %.0f dB after the turn (74 to 87), %.0f dB at the title (88 to 95)"
+          % (per(highs, 8, 42), per(highs, 43, 74), per(highs, 74, 88), per(highs, 88, 96)))
     loud = np.abs(music).max(axis=1)
     first = lambda a, b, floor: a + float(np.flatnonzero(sec(loud, a, b) > floor)[0]) / F.SR
     quiet = lambda a, b: db(float(sec(loud, a, b).max()))
@@ -321,16 +461,19 @@ def check():
         return n / (b - a)
     print("  THE TURN (frame %d, %.3f s): the song's bright layer comes in on film beat 74. Its highs are %.0f dB over the eight beats before and %.0f dB over the eight after; its high attacks go from %.1f to a beat to %.1f (the dark run has %.1f, the title %.1f)"
           % (round(74 * bt * 30), round(74 * bt * 30) / 30, per(highs, 66, 74), per(highs, 74, 82), busy(58, 74), busy(74, 85), busy(16, 42), busy(88, 96)))
-    print("  THE STATIC: the music is cut at %.3f s (the static's first frame is %d, %.3f s) and is at %.0f dB until it returns at %.3f s (the title is frame %d, %.3f s)"
-          % (85 * bt - EARLY, round(85 * bt * 30), round(85 * bt * 30) / 30, quiet(85 * bt, 88 * bt - 0.02), first(87.5 * bt, 89 * bt, 0.05 * ref), round(88 * bt * 30), round(88 * bt * 30) / 30))
+    quietest = min(rms(sec(music, t, t + 0.05)) for t in np.arange(74 * bt, 96 * bt - 0.05, 0.01))
+    print("  FROM THE TURN TO THE CROSS the music never stops: its quietest twentieth of a second there is %.0f dB (under the static, where it is turned down to %.0f dB from its own level; at the title it is %.0f dB)"
+          % (db(quietest), DIP, db(rms(sec(music, 88 * bt + 0.05, 89 * bt)))))
+    print("  THE TITLE (frame %d, %.3f s): the bar before it is two beats long (the song's twelfth bar, B, from %.3f s) and the song's last two bars start at %.3f s"
+          % (round(88 * bt * 30), TITLE_ON, 86 * bt, 88 * bt - EARLY))
     end = int(96 * bt * F.SR)
     print("  THE CROSS: after the beat stops at %.2f s (the cross is frame %d, %.3f s) the last chord is at %.0f dB, %.0f dB a second later, %.0f dB in the film's last tenth of a second"
           % (96 * bt, round(96 * bt * 30), round(96 * bt * 30) / 30, db(rms(music[end:end + 9600])), db(rms(music[end + 48000:end + 57600])), db(rms(music[-4800:]))))
     cuts = sorted({round(k * bt * 30) for k in (8, 10, 12, 14, 17, 18, 20, 22, 24, 26, 27, 29, 31, 32, 34, 36, 37, 38, 39, 40, 41, 42, 50, 57, 65, 74, 80, 85, 88, 93, 96)})
     print("  the film's %d cuts and changes of part are each within %.1f ms of a beat of the music (a frame is 33.3 ms)" % (len(cuts), max(abs(1000 * (c / 30 - round(c / 30 / bt) * bt)) for c in cuts)))
     step = np.abs(np.diff(music, axis=0)).max(axis=1)
-    joins = [(k * bt - EARLY) for k in (14, 42, 85, 88)]
-    print("  at the four joins the greatest step from one sample to the next is %.4f (elsewhere in the music it reaches %.4f): no click" % (max(float(sec(step, j - 0.02, j + 0.02).max()) for j in joins), float(step.max())))
+    joins = [(k * bt - EARLY) for k in (14, 42, 88)]
+    print("  at the three joins the greatest step from one sample to the next is %.4f (elsewhere in the music it reaches %.4f): no click" % (max(float(sec(step, j - 0.02, j + 0.02).max()) for j in joins), float(step.max())))
 
     print("HOW LOUD, stretch by stretch (LUFS): the music | the voices | the two against each other in the band speech lives in (300 to 3,400 Hz)")
     sp = signal.butter(4, [300, 3400], btype="band", fs=F.SR, output="sos")
@@ -338,29 +481,85 @@ def check():
     for a, b, what in ((4 * bt, 8 * bt, "typing on the monitor"), (8 * bt, 32 * bt, "the first four broadcasts"), (32 * bt, 42 * bt, "Charlottesville and the five words"),
                        (43 * bt, 50 * bt, "the drop: typing in the search field"), (50 * bt, 57 * bt, "Google's page"), (57 * bt + 0.35, 65 * bt, "the voice under the highlight"),
                        (65 * bt, 74 * bt, "the voice under the pages"), (74 * bt, 80 * bt, "the turn, the bright layer in"), (80 * bt, 85 * bt, "Barna"),
-                       (88 * bt, 96 * bt, "the title")):
+                       (86 * bt, 88 * bt, "under the static"), (88 * bt, 96 * bt, "the title")):
         m = loudness(MUSIC, a, b)[0]
         if float(np.abs(sec(vox, a, b)).max()) > 0.003:
             print("  %-38s %6.1f | %6.1f | the voice %.0f dB over the music" % (what, m, loudness(os.path.join(F.SOUND, "voices.wav"), a, b)[0], band(vox, a, b) - band(music, a, b)))
         else:
             print("  %-38s %6.1f | none" % (what, m))
 
-    print("THE THREE SOUNDS (what a phone plays is what lies above 300 Hz)")
+    print("THE SINGLE SOUNDS (what a phone plays is what lies above 300 Hz)")
     hp = signal.butter(2, 300, btype="high", fs=F.SR, output="sos")
     small = lambda x, a, b: db(rms(sec(signal.sosfilt(hp, x.mean(axis=1)), a, b)))
+    spans = {"riser": ((17.98, 18.7), (18.7, 19.4), (19.4, 20.13)), "drop": ((17.5, 19.0), (19.0, 20.13), (20.13, 20.6), (20.6, 21.9)),
+             "swish": ((30.2, 31.13), (31.13, 32.0), (32.0, 33.0), (33.0, 34.2)), "title-riser": ((35.6, 37.5), (37.5, 39.5), (39.5, 40.7), (40.7, 42.15)),
+             "title-drop": ((42.17, 42.32), (42.32, 42.6), (42.6, 43.5)), "title-hit": ((42.17, 42.32), (42.32, 42.6), (42.6, 43.5))}
     for name in SOUNDS:
         x = load("track-%s.wav" % name)
         on = np.flatnonzero(np.abs(x).max(axis=1) > 10 ** (-30 / 20) * np.abs(x).max())
         a, b = on[0] / F.SR, on[-1] / F.SR
-        steps = np.arange(a, b, 0.05)
+        steps = np.arange(a, max(a + 0.05, b - 0.1), 0.05)
         loud_all = max(steps, key=lambda t: rms(sec(x, t, t + 0.1)))
         loud_small = max(steps, key=lambda t: small(x, t, t + 0.2))
-        print("  the %s: sounds from %.2f to %.2f s, peak %.3f | all of it loudest at %.2f s (%.0f dB), what a phone plays loudest at %.2f s (%.0f dB) | %.1f LUFS over its loudest two seconds"
-              % (name, a, b, float(np.abs(x).max()), loud_all, db(rms(sec(x, loud_all, loud_all + 0.1))), loud_small, small(x, loud_small, loud_small + 0.2),
-                 loudness(os.path.join(SND, "track-%s.wav" % name), max(a, loud_all - 1.0), max(a, loud_all - 1.0) + 2.0)[0]))
-        for p, q in {"swish": ((30.2, 31.13), (31.13, 32.0), (32.0, 33.0), (33.0, 34.2)), "riser": ((17.98, 18.7), (18.7, 19.4), (19.4, 20.13)), "drop": ((17.5, 19.0), (19.0, 20.13), (20.13, 20.6), (20.6, 21.9))}[name]:
+        print("  the %s: sounds from %.2f to %.2f s, peak %.3f | all of it loudest at %.2f s (%.0f dB), what a phone plays loudest at %.2f s (%.0f dB)"
+              % (name, a, b, float(np.abs(x).max()), loud_all, db(rms(sec(x, loud_all, loud_all + 0.1))), loud_small, small(x, loud_small, loud_small + 0.2)))
+        for p, q in spans[name]:
             print("     %.2f to %.2f s, what a phone plays: this sound %.0f dB, the voice %.0f dB, the music %.0f dB | all of it: this sound %.0f dB, the music %.0f dB"
                   % (p, q, small(x, p, q), small(vox, p, q), small(music, p, q), db(rms(sec(x, p, q))), db(rms(sec(music, p, q)))))
+    tr = load("track-title-riser.wav")
+    stop = np.flatnonzero(np.abs(tr).max(axis=1) > 0.25 * np.abs(tr).max())[-1] / F.SR
+    td = load("track-title-drop.wav")
+    blow = np.flatnonzero(np.abs(td).max(axis=1) > 0.1 * np.abs(td).max())[0] / F.SR
+    th = load("track-title-hit.wav")
+    crack = np.flatnonzero(np.abs(th).max(axis=1) > 0.25 * np.abs(th).max())[0] / F.SR
+    print("  the title riser's last loud sample is at %.3f s; the deep blow starts at %.3f s and the crack over it at %.3f s; the title's first frame is at %.3f s" % (stop, blow, crack, TITLE_ON))
+    print("  what a phone plays of the whole mix: %.0f dB in the quarter second before the title (the static, the riser, the music), %.0f dB in the title's first 0.15 s, %.0f dB from 0.5 to 1.5 s after it (the music)"
+          % (small(mixed, TITLE_ON - 0.27, TITLE_ON - 0.02), small(mixed, TITLE_ON, TITLE_ON + 0.15), small(mixed, TITLE_ON + 0.5, TITLE_ON + 1.5)))
+
+    print("THE CAMERA")
+    cam = load("track-camera.wav")
+    rec = json.load(open(os.path.join(SND, "camera.json")))
+    seen, floor = picture_cuts(SENDM, SWITCHES[0], SWITCHES[-1])
+    print("  the picture changes on %d frames from %d to %d, found in the film itself: %s" % (len(seen), SWITCHES[0], SWITCHES[-1], "the same frames as the clicks are laid on" if seen == SWITCHES else "NOT the frames the clicks are on: %s" % seen))
+    given = rec["given"]
+    strokes = [1000 * ((at + stroke) / F.SR - frame / 30) for frame, _, _, at, _, stroke in given]
+    leads = [1000 * stroke / F.SR for g in given for stroke in [g[5]]]
+    over = [1000 * ((at + length) / F.SR - nxt[0] / 30) for (_, _, _, at, length, _), nxt in zip(given, given[1:])]
+    print("  %d clicks, one to a cut: each one's main stroke is %.2f to %.2f ms from its frame's own instant; nothing of a click is heard more than %.0f ms before its cut, and each is over %.0f ms or more before the next cut"
+          % (len(given), min(strokes), max(strokes), max(leads), -max(over)))
+    print("  %d separate clicks were found in the two recordings and %d kept (the others are thin ticks), so %d come round a second time, at another speed"
+          % (rec["found"], rec["pool"], len(given) - rec["pool"]))
+    cut = [cam[at:at + length].mean(axis=1) for _, _, _, at, length, _ in given]
+    alike = 0.0
+    for i in range(len(cut)):
+        for j in range(i + 1, len(cut)):
+            m = min(len(cut[i]), len(cut[j]), 4800)
+            p, q = cut[i][:m], cut[j][:m]
+            alike = max(alike, abs(float((p * q).sum())) / (np.sqrt(float((p * p).sum()) * float((q * q).sum())) + 1e-12))
+    peaks = [float(np.abs(cam[at:at + length]).max()) for _, _, _, at, length, _ in given]
+    print("  no two are the same sound: the two most alike are %.2f alike where 1.00 is the same | their peaks run from %.2f to %.2f" % (alike, min(peaks), max(peaks)))
+    mid = signal.butter(4, [1000, 6000], btype="band", fs=F.SR, output="sos")
+    w = int(0.010 * F.SR)
+
+    def stands(track, starts):
+        """How far a short sound stands out: its first hundredth of a second against the tenth of a second of
+        everything else around it, from 1,000 to 6,000 Hz, where a click is heard."""
+        t, e = signal.sosfilt(mid, track.mean(axis=1)), signal.sosfilt(mid, (mixed - track).mean(axis=1))
+        return [db(rms(t[i:i + w])) - db(rms(e[i - 2400:i + 2400])) for i in starts]
+    c_out = stands(cam, [at + stroke for _, _, _, at, _, stroke in given])
+    keys = F.stem("track-keys-search.wav", os.path.join(F.CUT3, "sound")).astype(np.float64) / F.FULL
+    kmid, k_at = signal.sosfilt(mid, keys.mean(axis=1)), []
+    for at, _ in {c["key"]: c for c in json.load(open(os.path.join(F.SOUND, "cues.json")))["effects"]}["keys-search"]["at"]:
+        i = int(round(at * F.SR))
+        k_at.append(i + int(np.abs(kmid[i:i + 1920]).argmax()) - w // 2)
+    k_out = stands(keys, k_at)
+    print("  how far each click stands out of everything else around it (its first hundredth of a second, 1,000 to 6,000 Hz): %.0f to %.0f dB, the middle one %.0f dB | his search keys by the same measure: %.0f to %.0f dB, the middle one %.0f dB"
+          % (min(c_out), max(c_out), float(np.median(c_out)), min(k_out), max(k_out), float(np.median(k_out))))
+    run = (SWITCHES[0] / 30, SWITCHES[-1] / 30)
+    print("  over the fast pages the clicks measure %.1f LUFS; the voice under the pages %.1f, the music %.1f, the swish %.1f"
+          % (loudness(os.path.join(SND, "track-camera.wav"), *run)[0], loudness(os.path.join(F.SOUND, "voices.wav"), *run)[0], loudness(MUSIC, *run)[0], loudness(os.path.join(SND, "track-swish.wav"), *run)[0]))
+    print("  the voice under the pages, in the band speech lives in: %.0f dB over everything else there (%.0f dB over it without the clicks)"
+          % (band(vox, *run) - band(mixed - vox, *run), band(vox, *run) - band(mixed - vox - cam, *run)))
 
     print("HIS KEYS AGAINST WHAT SOUNDS AROUND THEM")
     cues = {c["key"]: c for c in json.load(open(os.path.join(F.SOUND, "cues.json")))["effects"]}
