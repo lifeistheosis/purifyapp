@@ -18,6 +18,8 @@
 
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+
+import { Close } from "@/components/ui/icons/Close";
 import { Sparkline } from "./charts";
 import { withLeadingMark } from "./Mark";
 import { Select } from "./Select";
@@ -1245,7 +1247,7 @@ export function SearchInput({
         aria-hidden="true"
         viewBox="0 0 20 20"
         fill="none"
-        className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+        className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
         style={{ color: "var(--adm-ink-3)" }}
       >
         <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6" />
@@ -1261,7 +1263,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-[var(--adm-radius-sm)] border py-1.5 pl-8 pr-8 font-sans text-[13px] outline-none"
+        className="min-h-11 w-full rounded-[var(--adm-radius-sm)] border py-1.5 ps-8 pe-11 font-sans text-[13px] outline-none pointer-fine:min-h-0 pointer-fine:pe-8"
         style={{
           borderColor: "var(--adm-line-strong)",
           background: "var(--adm-control)",
@@ -1273,10 +1275,10 @@ export function SearchInput({
           type="button"
           aria-label="Clear search"
           onClick={() => onChange("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[var(--adm-radius-sm)] px-1 font-sans text-[12px]"
+          className="absolute end-0 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-[var(--adm-radius-sm)] pointer-fine:end-1.5 pointer-fine:min-h-0 pointer-fine:min-w-0 pointer-fine:p-1"
           style={{ color: "var(--adm-ink-3)" }}
         >
-          ✕
+          <Close size={14} />
         </button>
       ) : null}
     </div>

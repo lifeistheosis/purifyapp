@@ -12,6 +12,7 @@ import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
 
 import { latestCampaign, type CampaignKind } from "./campaigns";
+import { readReleaseWords, withWords } from "./releaseWords";
 import { RELEASE_NEWS, type MarketingList } from "./lists";
 import { saintCardOf } from "./saintCard";
 import { longDate } from "./templates/build";
@@ -124,7 +125,8 @@ export async function draftCampaign(
       // a patch (1.5.1) announces nothing of its own: the email is its
       // release's (1.5), sent once.
       const announced = featureRelease(CURRENT_VERSION);
-      const { entries } = await getPatchNotes();
+      // His words from the Email page, when he changed them (lib/email/releaseWords.ts).
+      const [{ entries }, words] = await Promise.all([getPatchNotes(), readReleaseWords(admin)]);
       const entry = entries.find((e) => e.version === announced) ?? null;
       return {
         kind,
@@ -133,7 +135,7 @@ export async function draftCampaign(
         periodKey: announced,
         // The letter's picture and points belong to one release; an older
         // release's never head a newer note, which sends its blurb instead.
-        body: entry ? releaseBody(entry, RELEASE_EMAIL.version === entry.version ? RELEASE_EMAIL : null) : null,
+        body: entry ? releaseBody(entry, RELEASE_EMAIL.version === entry.version ? withWords(RELEASE_EMAIL, words) : null) : null,
         reason: entry ? null : `There is no published note for ${announced}.`,
         details: { version: announced },
       };

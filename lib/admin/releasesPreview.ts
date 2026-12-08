@@ -16,8 +16,22 @@
 import { CURRENT_DROP } from "@/lib/drop/current";
 import type { Moment } from "@/lib/drop/kit";
 import type { Plan, Store } from "@/lib/drop/live";
+import type { Budget } from "@/lib/email/budget";
 
 export const SAMPLE_TODAY = "2026-12-04";
+
+/** The month's email count the preview shows: made up, in the shape the Email page reads. */
+export const SAMPLE_BUDGET: Budget = {
+  limit: 50_000,
+  reserve: 2_300,
+  used: 4_272,
+  today: 0,
+  left: 45_728,
+  bulkLeft: 43_428,
+  since: "2026-11-27T00:00:00.000Z",
+  resetsAt: "2026-12-27T00:00:00.000Z",
+  counted: true,
+};
 
 export function samplePlan(): Plan {
   return {
@@ -96,7 +110,8 @@ export function previewRoutes(sample: ReleasesSample): (path: string, method: st
         boardTableAbsent: false,
       };
     if (path === "/api/admin/push/send") return { broadcasts: [] };
-    if (path === "/api/admin/email/jobs") return { jobs: [], budget: { day: 100, used: 0 }, ready: true };
+    // The month's count in the shape the Email page reads (lib/email/budget.ts, Budget), on made-up figures.
+    if (path === "/api/admin/email/jobs") return { jobs: [], budget: SAMPLE_BUDGET, ready: true };
     if (path === "/api/admin/app-release") return { versionName: drop?.version ?? "", android: { told: 0, from: "code" }, ios: { told: 0, from: "code" } };
     return undefined;
   };

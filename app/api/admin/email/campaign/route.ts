@@ -10,7 +10,7 @@ import { campaignBodyText, campaignCopyViolations, startCampaign } from "@/lib/e
 import { findCampaign, LIBRARY_KINDS, recentLibraryReaders } from "@/lib/email/campaigns";
 import { jobForMailing } from "@/lib/email/jobs";
 import { LIST_LABEL, RELEASE_NEWS } from "@/lib/email/lists";
-import { postalAddress } from "@/lib/email/marketing";
+import { postalAddress, renderMarketing } from "@/lib/email/marketing";
 import { heldForApple } from "@/lib/email/appleRelay";
 import { releaseNewsReaders, subscribersOf } from "@/lib/email/preferences";
 import { rateLimited } from "@/lib/security/ratelimit";
@@ -69,6 +69,12 @@ async function readersOf(admin: ReturnType<typeof createAdminClient>, list: Para
   return { ...readers, appleHeld: heldForApple(accounts.filter((a) => going.has(a.id))).size };
 }
 
+/**
+ * The token the preview's unsubscribe link carries: no reader's, so the link in the
+ * preview finds no one (as lib/email/samples.ts's SAMPLE_TOKEN).
+ */
+const PREVIEW_TOKEN = "00000000-0000-4000-8000-000000000000";
+
 export async function GET(req: Request) {
   const adminUser = await getAdminUser();
   if (!adminUser) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -98,6 +104,10 @@ export async function GET(req: Request) {
       periodKey: draft.periodKey,
       subject: draft.body?.subject ?? null,
       text: draft.body ? campaignBodyText(draft.body) : null,
+      // The email as a reader gets it, drawn by the same builder the send uses (lib/email/jobs.ts),
+      // so the admin reads the design and not only the words (his word, 2026-12-08: "read the draft
+      // ... it's just like a bunch of text. It's not like the design we have").
+      html: draft.body ? renderMarketing(draft.body, draft.list, PREVIEW_TOKEN, postalAddress() ?? "").html : null,
       reason: draft.reason,
       subscribers: subs.subscribers.length,
       subscribersError: subs.error,

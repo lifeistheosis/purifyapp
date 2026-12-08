@@ -17,10 +17,11 @@
 //    steps (they were in two steps and a card of their own); the check in the head; the note's state on
 //    its own row (it was on its row and again above it).
 //
-// The four tabs this page once was still land on their place: Patch notes on the note (step 1, its
-// proposals open on the note's row), Email on the release email (step 4, its row open), Push on the
-// notification (step 5, its row open); what each sent is under Records. The path's words and states
-// are lib/admin/releasePath.ts.
+// The tabs this page once was still land on their place: Patch notes on the note (step 1, its
+// proposals open on the note's row), Push on the notification (step 5, its row open); what each sent
+// is under Records. Email is a page of its own again (his word, 2026-12-08: "the drop kit should be
+// separate than the release of the emails"): the release email's row says when to send it and opens
+// the Email page. The path's words and states are lib/admin/releasePath.ts.
 //
 // TWO HALVES, as before. The words come from the bundle (lib/drop/current.ts carries each release's
 // drop.json), so every piece is drawn even when the server says nothing. What is true this minute
@@ -49,9 +50,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { useAdminFetch } from "../adminFetch";
 import { Chevron } from "../daily/parts";
 import { DROP_CARDS } from "../drop/cards.generated";
-import { CampaignCard } from "../email/CampaignCard";
 import { Mark, Pill, Select, StatusDot, ToolbarButton } from "../primitives";
-import { EmailRecord, useEmailOps } from "../releases/email";
 import { NoteReview, NotesRecord, usePatchNotes, type PatchNotes } from "../releases/notes";
 import { PushComposer, PushRecord, usePushCount } from "../releases/push";
 import { BOX_STYLE, LIT, WARN_BOX, ink, ink2, ink3, line } from "../tools/look";
@@ -71,14 +70,12 @@ type Live = LiveState & {
   today: string;
 };
 
-type RecordId = "notes" | "board" | "push" | "going" | "people" | "next" | "words";
+type RecordId = "notes" | "board" | "push" | "next" | "words";
 
 const RECORD_TITLE: Record<RecordId, string> = {
   notes: "Release notes",
   board: "Board messages",
   push: "Notifications sent",
-  going: "Emails going out",
-  people: "Who Purify has written to",
   next: "Coming next",
   words: "What the release says",
 };
@@ -200,7 +197,6 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   const main = useRef<HTMLDivElement | null>(null);
   const notes = usePatchNotes();
   const pushCount = usePushCount();
-  const email = useEmailOps();
 
   useEffect(() => {
     let alive = true;
@@ -304,13 +300,10 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
     .join(`\n\n${"=".repeat(48)}\n\n`);
 
   const upcoming = here?.plan.upcoming.filter((u) => !u.done) ?? [];
-  const going = (email.ops?.jobs ?? []).filter((j) => j.status === "running" || j.status === "paused").length;
   const figures: Record<RecordId, string> = {
     notes: notes.data ? String(notes.data.notes.length) : "",
     board: notes.data ? String(notes.data.board.length) : "",
     push: pushCount === null ? "" : String(pushCount),
-    going: email.ops ? (going ? String(going) : "none") : "",
-    people: "",
     next: upcoming.length ? `${upcoming[0].version} planned` : here ? "none" : "",
     words: `${drop.points.length} points`,
   };
@@ -694,7 +687,17 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               </p>
             </div>
           ) : null}
-          {piece.channel === "email" && current ? <CampaignCard only="release" bare /> : null}
+          {piece.channel === "email" && current ? (
+            // The release email is sent from the Email page, its own place (his word, 2026-12-08).
+            <ToolbarButton
+              touch
+              onClick={() => {
+                window.location.hash = "tab=email";
+              }}
+            >
+              Open in Email
+            </ToolbarButton>
+          ) : null}
           {pastes || piece.channel === "note" || where ? (
             <div className="flex flex-wrap items-center gap-2">
               {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
@@ -941,10 +944,6 @@ function RecordView({ ctx, id, notes, onNoteOpen }: { ctx: Ctx; id: RecordId; no
       );
     case "push":
       return <PushRecord />;
-    case "going":
-      return <EmailRecord part="going" />;
-    case "people":
-      return <EmailRecord part="people" />;
     case "next":
       return <ComingNext live={ctx.here} canSave={ctx.canSave} busy={ctx.busy} change={ctx.change} />;
     case "words":

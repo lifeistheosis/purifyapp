@@ -59,7 +59,7 @@ export function SendOrderControls({
               raw === "" ? null : Math.max(1, Math.min(1000, Number(raw) || 1))
             );
           }}
-          className="w-32 rounded-[var(--adm-radius-sm)] border px-2 py-1 font-sans text-[12px] tabular-nums outline-none"
+          className="min-h-11 w-32 rounded-[var(--adm-radius-sm)] border px-2 py-1 font-sans text-[12px] tabular-nums outline-none pointer-fine:min-h-0"
           style={{
             borderColor: "var(--adm-line-strong)",
             background: "var(--adm-control)",

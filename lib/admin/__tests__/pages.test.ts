@@ -99,7 +99,7 @@ describe("admin pages", () => {
     expect(ops.map((g) => [g.group, g.pages.map((p) => p.label), Boolean(g.quiet)])).toEqual([
       ["Daily", ["Home", "Traffic", "Money", "Readers"], false],
       ["When needed", ["Orders", "Messages", "Catalogue"], false],
-      ["Tools", ["Releases", "Content", "Community", "EIKON Box", "Services", "Audit log"], true],
+      ["Tools", ["Releases", "Email", "Content", "Community", "EIKON Box", "Services", "Audit log"], true],
     ]);
   });
 
@@ -209,7 +209,10 @@ describe("the Tools pages and Strategy as he picked them (r3-17, 2026-10-30)", (
     for (const id of ["drop", "content", "community", "health"]) expect(tabs(id), id).toEqual([id]);
     expect(pageOf("patch-notes")?.id).toBe("drop");
     expect(pageOf("push")?.id).toBe("drop");
-    expect(pageOf("email")?.id).toBe("drop");
+    // Email is a page of its own again (his word, 2026-12-08: "the drop kit should be separate than
+    // the release of the emails").
+    expect(pageOf("email")?.id).toBe("email");
+    expect(tabs("email")).toEqual(["email"]);
     expect(pageOf("catechism")?.id).toBe("content");
     expect(pageOf("ratings")?.id).toBe("content");
     // Build 86 note 78: the chants' cleared words, one line on the desk.

@@ -123,28 +123,24 @@ export function useEmailOps() {
 }
 
 /**
- * A record of the email desk, under the path's Records: "going" is the
- * month's budget, the sends going out and every way to send; "people" is
- * who has been written to.
+ * The Email page, its own again (his word, 2026-12-08: "the drop kit should be
+ * separate than the release of the emails"). What to send first: the release
+ * email and the lists, each read as the design a reader gets. Then what is
+ * going out and the month's budget, the emails that go by themselves, samples
+ * and the terms notice; last, who has been written to.
  */
-export function EmailRecord({ part }: { part: "going" | "people" }) {
+export function EmailDesk() {
   const { ops, loading, load } = useEmailOps();
-  if (part === "people") {
-    return (
-      <div className="space-y-5">
-        <TrackingCard />
-        <PeopleCard />
-      </div>
-    );
-  }
   return (
     <div className="space-y-5">
-      <BudgetCard budget={ops?.budget ?? null} jobs={ops?.jobs ?? []} onRefresh={load} refreshing={loading} />
-      <JobsCard jobs={ops?.jobs ?? []} ready={ops?.ready ?? false} onChange={load} />
-      <LifecycleCard />
       <CampaignCard onStarted={load} />
+      <JobsCard jobs={ops?.jobs ?? []} ready={ops?.ready ?? false} onChange={load} />
+      <BudgetCard budget={ops?.budget ?? null} jobs={ops?.jobs ?? []} onRefresh={load} refreshing={loading} />
+      <LifecycleCard />
       <SamplesCard />
       <TermsCard onStarted={load} />
+      <TrackingCard />
+      <PeopleCard />
     </div>
   );
 }

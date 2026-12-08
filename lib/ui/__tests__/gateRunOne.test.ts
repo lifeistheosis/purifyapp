@@ -258,9 +258,11 @@ describe("a reader's own words", () => {
     // A post's title and words, a reply's words, a reply on its way, and the names readers chose.
     expect(src).toMatch(/<h3 dir="auto" \{\.\.\.READERS_WORDS\} /);
     // The post's words: whatever else its tag carries, it carries the name.
-    const body = src.slice(src.indexOf("ref={bodyFold}"), src.indexOf("<MentionText text={post.body} />"));
+    const body = src.slice(src.indexOf("ref={bodyFold}"), src.indexOf("<MentionText text={view.body}"));
+    expect(body.length).toBeGreaterThan(0);
     expect(body.slice(0, body.indexOf("className="))).toContain("{...READERS_WORDS}");
-    expect(src).toMatch(/<p dir="auto" \{\.\.\.READERS_WORDS\} className="[^"]*">\s*<MentionText text=\{r\.body\} \/>/);
+    // Staff's links ride on the same words (lib/community/links.ts), so the call may carry a links prop.
+    expect(src).toMatch(/<p dir="auto" \{\.\.\.READERS_WORDS\} className="[^"]*">\s*<MentionText text=\{r\.body\}[^>]*\/>/);
     expect(src.match(/\{\.\.\.READERS_WORDS\}/g)!.length).toBeGreaterThanOrEqual(7);
     // The same leave the code's own test gives them (lib/ui/__tests__/noSparkle.test.ts).
     expect(read("lib/ui/__tests__/noSparkle.test.ts")).toContain("lib/community/symbols.ts");

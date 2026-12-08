@@ -101,7 +101,7 @@ describe("the rail as he picked it", () => {
     expect(labels(rail)).toEqual([
       ["Home", "Traffic", "Money", "Readers"],
       ["Orders", "Messages", "Catalogue"],
-      ["Releases", "Content", "Community", "EIKON Box", "Services", "Audit log"],
+      ["Releases", "Email", "Content", "Community", "EIKON Box", "Services", "Audit log"],
     ]);
   });
 
@@ -120,6 +120,7 @@ describe("the Tools line", () => {
     expect(tools.quiet).toBe(true);
     expect(tools.pages.map((p) => p.label)).toEqual([
       "Releases",
+      "Email",
       "Content",
       "Community",
       "EIKON Box",
@@ -157,7 +158,7 @@ describe("railFromUsage", () => {
     expect(labels(rail)).toEqual([
       ["Home", "Traffic", "Money", "Readers"],
       ["Orders", "Messages", "Catalogue"],
-      ["Releases", "Content", "Community", "EIKON Box", "Services", "Audit log"],
+      ["Releases", "Email", "Content", "Community", "EIKON Box", "Services", "Audit log"],
     ]);
   });
 
@@ -286,8 +287,9 @@ describe("the rail cookie", () => {
       ["today", "traffic", "overview", "users"],
       ["shop", "messages", "orders"],
       // The Audit log page goes by its first view, Your week (usage), since
-      // his pick B on r3-17.
-      ["drop", "content", "community", "eikon-box", "health", "usage"],
+      // his pick B on r3-17. Email, a page again from 2026-12-08, is missing from
+      // this old order and is put back in its picked place before it.
+      ["drop", "content", "community", "eikon-box", "health", "email", "usage"],
     ]);
   });
 

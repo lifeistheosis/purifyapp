@@ -215,8 +215,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
     pages: [
       // Releases, A, one path (r3-17): the release is one page in the drop's
       // order. Patch notes is step 1 (Claude's proposals) and the notes
-      // under Records, Push is step 5, Email is step 4; each old link lands
-      // on its step.
+      // under Records, Push is step 5; each old link lands on its step.
       {
         id: "drop",
         label: "Releases",
@@ -225,8 +224,17 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
           { tab: "drop", label: "Releases" },
           { tab: "patch-notes", label: "Patch notes", folded: true },
           { tab: "push", label: "Push", folded: true },
-          { tab: "email", label: "Email", folded: true },
         ],
+      },
+      // Email, a page of its own again (his word, 2026-12-08: "I don't really see an email system.
+      // I see the drop kit, but the drop kit should be separate than the release of the emails").
+      // The release email, the lists, what is going out and who was written to; the drop kit's
+      // release email row points here.
+      {
+        id: "email",
+        label: "Email",
+        sentence: "Every email Purify sends: the release email, the lists, what is going out, and who was written to.",
+        views: [{ tab: "email", label: "Email" }],
       },
       // Content, A, the editors' desk: the saints readers asked for, the
       // front page's ratings as one card, Catechism as one line, and Chant
