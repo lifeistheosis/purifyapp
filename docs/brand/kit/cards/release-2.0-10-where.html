@@ -36,6 +36,7 @@
   --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
   --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
   --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-device: #050506;          /* the devices' own black */
 }
 /* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
 :root[data-theme="light"],
@@ -46,6 +47,7 @@
   --k-ink-3-share: 80%;
   --k-line-share: 16%;
   --k-mark-filter: invert(1) brightness(0.35);
+  --k-device: #1c1a1f;          /* a device stays dark on a light ground */
 }
 html, body { margin: 0; padding: 0; }
 body {
@@ -80,21 +82,21 @@ h1 {
 }
 /* The three screens, one scene: the laptop at the back, a phone at each side before it. */
 .scene { position: relative; width: calc(960 * var(--u)); height: calc(872 * var(--u)); flex: none; }
-.laptop { position: absolute; top: 0; left: calc(100 * var(--u)); width: calc(760 * var(--u)); }
+.laptop { position: absolute; top: 0; inset-inline-start: calc(100 * var(--u)); width: calc(760 * var(--u)); }
 .laptop .lid {
   box-sizing: border-box;
   padding: calc(12 * var(--u));
   border-radius: calc(22 * var(--u));
-  background: #050506;
+  background: var(--k-device);
   border: 1px solid var(--k-line);
 }
 .laptop .lid img { display: block; width: 100%; height: auto; border-radius: calc(10 * var(--u)); }
 .laptop .base {
   width: calc(880 * var(--u));
-  margin-left: calc(-60 * var(--u));
+  margin-inline-start: calc(-60 * var(--u));
   height: calc(16 * var(--u));
   border-radius: 0 0 calc(14 * var(--u)) calc(14 * var(--u));
-  background: color-mix(in srgb, var(--k-ink-base) 14%, #050506);
+  background: color-mix(in srgb, var(--k-ink-base) 14%, var(--k-device));
 }
 .phone {
   position: absolute;
@@ -103,13 +105,13 @@ h1 {
   width: calc(272 * var(--u));
   padding: calc(9 * var(--u));
   border-radius: calc(46 * var(--u));
-  background: #050506;
+  background: var(--k-device);
   border: 1px solid var(--k-line);
   box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 0.55);
 }
 .phone img { display: block; width: 100%; height: auto; border-radius: calc(37 * var(--u)); }
-.phone.left { left: calc(16 * var(--u)); }
-.phone.right { right: calc(16 * var(--u)); }
+.phone.left { inset-inline-start: calc(16 * var(--u)); }
+.phone.right { inset-inline-end: calc(16 * var(--u)); }
 /* Where to get it, each under its screen. */
 .get {
   display: grid;
