@@ -1,6 +1,27 @@
+diff --git a/lib/admin/ownerBrief.ts b/lib/admin/ownerBrief.ts
+index f8991ed6a..c3bb85ef5 100644
+--- a/lib/admin/ownerBrief.ts
++++ b/lib/admin/ownerBrief.ts
+@@ -532,7 +532,15 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
+       } else unread.push({ words: "Plus and the EIKON Box in money", value: missWord(m.subs), quiet: true });
+       const kept = cameIn(t) - t.refunds;
+       const compared = m.priorKept ? `, ${against({ now: kept, before: cameIn(m.prior) - m.prior.refunds }, f.span.against)}` : "";
+-      rows.push(money(p, { total: cents(cameIn(t)), parts, back: `${t.refunds ? `Given back: ${usd(t.refunds)}.` : "Refunds: none."} ${usd(kept)} kept${compared}, after the stores' cut and before Stripe's fees.` }));
++      // Money given back in the chart's red, as the panel sets money that went out (his word, 2026-12-08).
++      rows.push(
++        money(p, {
++          total: cents(cameIn(t)),
++          parts,
++          given: t.refunds ? `Given back: ${usd(t.refunds)}.` : null,
++          back: `${t.refunds ? "" : "Refunds: none. "}${usd(kept)} kept${compared}, after the stores' cut and before Stripe's fees.`,
++        }),
++      );
+       if (week) {
+         rows.push(columns(p, { title: "Money in, the last seven days, in dollars", days: m.days.map((d) => letter(d.day)), values: m.days.map((d) => Math.round(cameIn(d) / 100)) }));
+       }
 diff --git a/lib/email/__tests__/emailGallery.test.ts b/lib/email/__tests__/emailGallery.test.ts
 new file mode 100644
-index 000000000..971be1cb8
+index 000000000..fdd8ba337
 --- /dev/null
 +++ b/lib/email/__tests__/emailGallery.test.ts
 @@ -0,0 +1,175 @@
@@ -132,8 +153,8 @@ index 000000000..971be1cb8
 +    // The lists.
 +    add("list-sunday", renderMarketing(sunday("2026-09-13T12:00:00Z"), "product_updates", TOKEN, ADDRESS).html);
 +    add("list-sunday-nativity-fast", renderMarketing(sunday("2026-12-13T12:00:00Z"), "product_updates", TOKEN, ADDRESS).html);
-+    const now = { saints: 170, prayers: 120, chapters: 1189, works: 60, lives: 170 } as never;
-+    const month = monthlyBody({ monthLabel: "November", now, before: { ...(now as object), saints: 159 } as never });
++    const now = { saints: 170, books: 81, chapters: 1189, verses: 31102 };
++    const month = monthlyBody({ monthLabel: "November", now, before: { ...now, saints: 159 } });
 +    if (month) add("list-monthly", renderMarketing(month, "product_updates", TOKEN, ADDRESS).html);
 +    const entry = ENTRIES.find((e) => e.version === RELEASE_EMAIL.version);
 +    if (entry) add("list-release-2-0", renderMarketing(releaseBody(entry, RELEASE_EMAIL), "release_news", TOKEN, ADDRESS).html);
@@ -290,7 +311,7 @@ index 1078e4f52..d55454715 100644
 +  return `<p style="margin:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;color:${T.muted}">${escapeHtml(text)}</p>`;
  }
 diff --git a/lib/email/kit.ts b/lib/email/kit.ts
-index 9325df575..d12aeaf70 100644
+index 9325df575..596b3b4e7 100644
 --- a/lib/email/kit.ts
 +++ b/lib/email/kit.ts
 @@ -63,9 +63,9 @@ export function pen(dark: KitWears = KIT_DARK): Pen {
@@ -418,7 +439,19 @@ index 9325df575..d12aeaf70 100644
        <p${c({ fg: "ink" }, `margin:2px 0 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;`)}>${esc(f.name)}</p>
        <p${c({ fg: "quiet" }, `margin:2px 0 0;font-family:${SANS};font-size:12px;line-height:17px;`)}>${esc(f.against)}</p>
      </td>`;
-@@ -363,7 +370,7 @@ export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; b
+@@ -338,8 +345,10 @@ export type MoneyPart = { slot: "shop" | "plus" | "box" | "ink"; name: string; a
+  * Money in, by where it came from: one bar in the money chart's own colours,
+  * a gap of the page between its parts, and under it each part with its name
+  * and its amount in the page's ink, so no part is told by its colour alone.
++ * Money given back opens the line under it, in the chart's red (`given`), as
++ * the panel sets money that went out.
+  */
+-export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; back: string }): string {
++export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; back: string; given?: string | null }): string {
+   const { c, bgcolor } = p;
+   const shown = m.parts.filter((x) => x.cents > 0);
+   const all = shown.reduce((s, x) => s + x.cents, 0);
+@@ -363,10 +372,10 @@ export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; b
      ? `<table ${TABLE} width="100%" dir="ltr" role="img" aria-label="Money in by source: ${m.parts.map((x) => `${x.name} ${x.amount}`).join(", ")}" style="border-collapse:separate"><tr>${shown.map(part).join(split)}</tr></table>`
      : "";
    return `<tr><td style="padding:6px 0 0">
@@ -426,8 +459,12 @@ index 9325df575..d12aeaf70 100644
 +  <p${c({ fg: "ink", cls: "e-fig" }, `margin:0 0 12px;font-family:${SANS};font-size:26px;line-height:32px;font-weight:700;`)}>${esc(m.total)}</p>
    ${bar}
    <table ${TABLE} width="100%" style="margin:10px 0 0">${m.parts.map(key).join("\n")}</table>
-   <p${c({ fg: "quiet" }, `margin:6px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${esc(m.back)}</p>
-@@ -378,7 +385,7 @@ export function bars(p: Pen, list: readonly { name: string; count: number }[]):
+-  <p${c({ fg: "quiet" }, `margin:6px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${esc(m.back)}</p>
++  <p${c({ fg: "quiet" }, `margin:6px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${m.given ? `<span${c({ fg: "back" })}>${esc(m.given)}</span> ` : ""}${esc(m.back)}</p>
+ </td></tr>`;
+ }
+ 
+@@ -378,7 +387,7 @@ export function bars(p: Pen, list: readonly { name: string; count: number }[]):
      const w = Math.max(2, Math.round((x.count / top) * 100));
      return `<tr><td style="padding:10px 0 0">
        <table ${TABLE} width="100%"><tr>
@@ -436,7 +473,7 @@ index 9325df575..d12aeaf70 100644
          <td${c({ fg: "ink" }, `white-space:nowrap;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;`)}>${x.count.toLocaleString("en-US")}</td>
        </tr></table>
        <table ${TABLE} width="100%" style="border-collapse:separate;margin:5px 0 0"><tr>
-@@ -402,7 +409,7 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
+@@ -402,7 +411,7 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
      .map((x, i) => {
        const edge = i === list.length - 1 ? "" : "border-bottom-width:1px;border-bottom-style:solid;";
        return `<tr>
@@ -445,7 +482,7 @@ index 9325df575..d12aeaf70 100644
        <td${c({ fg: x.quiet ? "quiet" : "ink", bd: "line" }, `padding:11px 0;white-space:nowrap;text-align:right;text-align:end;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;${edge}`)}>${esc(x.value)}</td>
      </tr>`;
      })
-@@ -417,12 +424,13 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
+@@ -417,12 +426,13 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
  // new thing in its own card, and every word in the sans ("All sans"). The
  // pieces are the design's own, mark for mark (its make.mjs).
  
@@ -464,7 +501,7 @@ index 9325df575..d12aeaf70 100644
  }
  
  type Screen = { src: string; alt: string; width: number; height: number };
-@@ -449,23 +457,20 @@ export function pointCard(p: Pen, pt: { name: string; text: string; picture?: Sc
+@@ -449,23 +459,20 @@ export function pointCard(p: Pen, pt: { name: string; text: string; picture?: Sc
    const top = pt.picture ? `<tr><td style="padding:0;font-size:0;line-height:0">${screen(p, pt.picture, "15px 15px 0 0")}</td></tr>\n  ` : "";
    return `<tr><td style="padding:16px 0 0">
    <table ${TABLE} width="100%"${p.bgcolor("raised")}${p.c({ bg: "raised", bd: "line" }, "border-collapse:separate;border-width:1px;border-style:solid;border-radius:16px;")}>
@@ -950,7 +987,7 @@ index 3e29c5c7d..6a9d0a8fc 100644
  
  /** The letter's plain text, for the part a mail app shows with no HTML: its words in order, the button said in words, the foot. */
 diff --git a/lib/email/theme.ts b/lib/email/theme.ts
-index 53d17213b..2ff95b866 100644
+index 53d17213b..410522f63 100644
 --- a/lib/email/theme.ts
 +++ b/lib/email/theme.ts
 @@ -33,6 +33,8 @@ export type EmailTheme = {
@@ -1013,3 +1050,31 @@ index 53d17213b..2ff95b866 100644
  
  // ── The design kit's email look (his yes, 2026-11-13: "yes look") ───────
  //
+@@ -212,6 +226,7 @@ export const KIT_SLOTS = [
+   "shop",
+   "plus",
+   "box",
++  "back",
+   "tier1",
+   "tier2",
+   "tier3",
+@@ -246,9 +261,16 @@ export const KIT_DARK: KitWears = {
+   fastFreeTint: "#132823",
+   fastFastTint: "#242427",
+   festal: "#eaeaec",
+-  shop: "#3987e5",
+-  plus: "#008300",
+-  box: "#d55181",
++  // Money's colours are the money chart's own, as the admin panel draws it
++  // (app/admin/admin-theme.css, --adm-money-*, its dark theme): greys for
++  // money in, the lightest for Plus, and red for money given back (his word,
++  // 2026-12-08, on Money: "better colors for the chart? white/grey/etc", "do
++  // red for expenses"; and on his brief's bar: "better color for this"). They
++  // were the kit's blue, green and pink.
++  shop: "#b3b3b3",
++  plus: "#f2f2f2",
++  box: "#666666",
++  back: "#ff5c5c",
+   // The goals game's tiers (his word, 2026-11-24), for the owner's level-up
+   // email alone (docs/brand/kit/email/milestone.html): the kit's --k-tier-*,
+   // as the panel's --adm-tier-* (app/admin/admin-theme.css). The fifth is

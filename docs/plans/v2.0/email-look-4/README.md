@@ -20,8 +20,9 @@ One look for all 34 emails, from all three builders: the account and shop emails
 8. **The welcome series stands on the page**, not in a dark card: heading, the step's picture, two short lines, the button, the three steps. Why: the same look as every other email.
 9. **The saint card's button says "Read the life"**, not the saint's whole name again. Why: each thing once (his word, 2026-11-22); the card already names the saint. The plain-text part keeps the whole line.
 10. **The 2.0 release letter opens like the rest:** its name at the heading's size, not 44px, and the cards' names smaller. Why: "also not just the 2.0 drop email". The words and pictures he approved for it do not change.
+11. **His morning brief's money bar in the Money screen's colours** (his word, 2026-12-08, on the bar: "better color for this"): greys for money in, Plus the lightest, Shop mid grey, the EIKON Box dark grey, and "Given back" in red, as the admin's Money chart draws them (`app/admin/admin-theme.css`, `--adm-money-*`). It was the kit's blue, green and pink. Why: one set of money colours across the panel and the brief, which the brief's own rule asks for ("drawn in the email in the money chart's colours").
 
-The colours do not change: Dark, the app's default, in every email.
+Every other colour stays: Dark, the app's default, in every email.
 
 ## Checked
 
@@ -30,7 +31,7 @@ The colours do not change: Dark, the app's default, in every email.
 
 ## The pictures
 
-`1-account-welcome.jpg` to `5-series-first-week-1.jpg`: now beside new, at phone size. `6-owner-brief-new.jpg`: his morning brief, new. Every email is drawn by `lib/email/__tests__/emailGallery.test.ts` (in the patch):
+`1-account-welcome.jpg` to `5-series-first-week-1.jpg`: now beside new, at phone size. `6-owner-brief-new.jpg`: his morning brief, new, with the grey money bar. All 34, new, on one page for him: https://claude.ai/artifact/EU4kgBraW4rY5zwoKqVCNt Every email is drawn by `lib/email/__tests__/emailGallery.test.ts` (in the patch):
 
 ```
 EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest run lib/email/__tests__/emailGallery.test.ts
@@ -39,11 +40,11 @@ EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest
 ## At his yes
 
 1. Apply the look (`git apply docs/plans/v2.0/email-look-4/look-4.patch` if the tree lost it).
-2. Bring the kit's builder (`docs/brand/kit/email/build.mjs`) to the same marks, so the tests that hold the letters to it character for character pass again (`kit.test.ts`, `goalHit.test.ts`, `retention/__tests__/look.test.ts`), and rewrite the tests that name the old look (`theme.test.ts`, `kitLetters.test.ts`, 20 in all), each with his word.
+2. Bring the kit's builder (`docs/brand/kit/email/build.mjs`) to the same marks, and the kit's money colours (`docs/brand/kit/tokens.css`, `--k-money-*`, with a new `back`) to the admin's, so the tests that hold the letters to it character for character pass again (`kit.test.ts`, `goalHit.test.ts`, `retention/__tests__/look.test.ts`), and rewrite the tests that name the old look (`theme.test.ts`, `kitLetters.test.ts`, 20 in all), each with his word.
 3. `READER_EMAIL_LOOK` to "4" (`lib/email/look.ts`), so the first automatic send in the new look goes to him alone.
 4. CLAUDE.md: the emails are all sans now (the design rule's exception for the emails ends).
 5. Typecheck, the unit suite, then the website at his word.
 
-## Open question for him
+## His answers
 
-His brief's money bar still uses the kit's blue, green and pink, while Money in the admin went to greys with red for what goes out. Bring the brief in line? (A change to the kit's own money colours.)
+- 2026-12-08, on the brief's money bar: "better color for this": item 11, in the patch.
