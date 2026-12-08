@@ -17,6 +17,10 @@ His words, 2026-12-08: "add a pin button for me (ensure only moderators and owne
 - With the database change: moderators' and the team's posts, and every staff reply, too. The feed and the replies route already read `author_staff` and fall back without it.
 - Tests: `lib/community/__tests__/links.test.ts`.
 
+## Live
+
+On the website since main `d6dc81a66` (2026-12-08, 20:34 UTC), at his word ("make it live"): Pin in a post's menu for moderators and the owner, and the owner's links. Checked on the live site by the trailer chat the same minute: the feed answers 200, its three posts with a web address are the verified owner's, and each is drawn as an underlined link that opens /whats-new inside Purify in a phone-sized browser, with no page error. The 2.0 apps draw a post's words with MentionText alone and take no code from the website, so links cannot be tapped there before a new build; a reader can hold a post and Copy. Moderators' links wait for the database change below.
+
 ## The database change (waits for his yes)
 
 `community_author_staff.sql` here. It adds one boolean, `author_staff`, to `community_posts` and `community_post_replies`; stamps it on every new post and reply; restamps a person's words when a badge is given or taken or a verification decided, so a moderator who steps down stops carrying links at once; and fills in what is already written. It never exposes who wrote what, and it is safe to run twice.

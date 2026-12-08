@@ -2,7 +2,7 @@
 
 The state of the work, in one page. Rewritten at each change of state: history goes to the log (`docs/1.9-build/HANDOFF.md`) and his words to `docs/1.9-build/BRAINSTORM.md`. The pages before this one are kept whole: `docs/1.9-build/NOW-to-2026-11-20.md` and `docs/1.9-build/NOW-to-2026-11-27.md`. Read a line of them only when a step needs it.
 
-Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJmqaf), at his new goal: "5k in 3 months", "5k total unspent".
+Updated 2026-12-08 about 20:40 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJmqaf): 2.0 is out on both stores. The goal below is his of 2026-11-28 ("5k in 3 months", "5k total unspent").
 
 ## The goal (his word, 2026-11-28)
 
@@ -16,12 +16,11 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 - **One branch:** `ccr-07896cf2-bo0afd`. Main is the website and moves only at his word.
 - **A fresh chat reads** CLAUDE.md, this page and `docs/plans/v2.0/SCOPE.md`, then only what its step needs.
 
-## The state (probed 2026-11-27)
+## The state (probed 2026-12-08)
 
-- **Stores:** 1.9 on both. Android is build 101, from main `6700c2e65`. The App Store serves 1.9 since 2026-11-21 00:06 UTC (Apple's public lookup); whether Apple approved build 37 or build 39 is his to confirm.
-- **The main web** runs main `1aea88f7` of 2026-11-25 (the admin's money, goals and levels, the owner digest, keeping members, the account step after the welcome, Cloudflare's place for a visit). Its cache version is `purify-1.9.0`.
-- **The branch** holds 2.0 (SCOPE, part A), the promo edits, and every commit of main by content. None of its 2.0 work is on main or in a build, by his word ("Full 2.0, wait").
-- **2.0:** `docs/plans/v2.0/SCOPE.md` is what is in it, the cut line and the order; `docs/plans/v2.0/RELEASE.md` is the steps that ship it. **Now:** section 5's drawing (the week's close) is done and waits for his yes: https://claude.ai/artifact/JmWyuPSczpraKth8R6pZan (mock-up 14, `docs/plans/onboarding-2.0.md`).
+- **Stores:** 2.0 on both, from commit `39cdaf15` (`data/release/live-apps.json`). Google Play serves build 111 since 2026-12-07; the App Store serves 2.0, build 40, since 2026-12-08 07:51 UTC (Apple's public lookup; his word the same evening: "just confirmed v2.0 is fully out on ios"). Apple's lookup can answer from a stale cache: it said 1.9 at 20:31 UTC that evening and 2.0 with a cache-buster (`&t=<now>`) at 20:36, so add one before trusting a "not yet".
+- **The main web** runs main `d6dc81a66` since 2026-12-08 20:34 UTC (the Email page, Releases' stores box naming the next build, Pin and the owner's links in Community, the release email's 40 new in Theology). The branch is ahead by Bartholomew's line in the release email and the 2.0 note, the ten story cards in Releases, the where-to-find card, and live-apps.json's iOS 40 (`46e0759ee`), which the website needs to name 2.0, not 1.9, in an iPhone's update pop-up. Main moves at his word.
+- **2.0:** `docs/plans/v2.0/SCOPE.md` is what is in it, the cut line and the order; `docs/plans/v2.0/RELEASE.md` is the steps that ship it. **Out** on both stores (above). What goes out and when: Admin, Releases, from `docs/plans/v2.0/drop.json`; the release email from Admin, Email.
 - **2.1, started 2026-12-08 at his word** ("While we wait for the iOS to release, we're going to already start working on the next update"): first the saints readers asked for (his list to come), then a big list of chants, with his transliterations where he sends them and ours, made by rule and checked, where he does not. `docs/plans/v2.1/` (the checklist, from `release.mjs new 2.1`). Chants follow `docs/chants/ADDING-A-CHANT.md`: the recordings upload from his PC (`Homebase/tools/r2/upload.mjs`).
 - **Two planning documents from him for 2.0** (a growth framework, a growth and money model, 2026-11-22) are confidential and not in this repository, which is public. Ask him when a step needs them.
 
@@ -30,7 +29,7 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 0. **The goal's first moves** (`docs/plans/goal-5k.md`): the founding membership's price and cap; **the gift of Plus, built at $59.99 (2026-11-28)**: his yes to its SQL, the gift alone to the main web ahead of 2.0, and Stripe Tax on or off; the goal on the Goals tab. Play's payout is on its way; Apple's waits for the same account's switch to the company (his word, 2026-11-28).
 0a. ~~**The LLC's exact address in every email**~~ Done 2026-12-08 at his word: "335 NE 51st St, Miami, FL 33137", the registered address, in `lib/legal/entity.ts` beside the name (Purify Orthodox LLC, as Mercury verified it); on the website since main `82e0b54ae`; the old `EMAIL_POSTAL_ADDRESS` setting is no longer read. The new email look (look 4) shipped at his yes the same day: `docs/plans/v2.0/email-look-4/`.
 0b. **The fast for Catholics and Protestants** (built 2026-11-27, SCOPE C6): his calls on the calendar, the Fast page, the widgets and "Candlelight in the fasts"; and which of the tailoring ideas to build (`docs/plans/v2.0/tailored-roads.md`).
-1. **The update prompt (R6): Android live, iOS waits.** He set it on Render (2026-11-27, "I just updated renders env"); `https://purifyapp.net/api/app/release` says Android 101 from 08:23 UTC (probed). iOS still says 31: `IOS_BUILD_NUMBER` waits for his word on which build Apple approved, 37 or 39 (a number above the store's would prompt readers to a build that does not exist).
+1. ~~**The update prompt (R6)**~~ Both right since 2026-12-08: Render's `ANDROID_VERSION_CODE` 111 and `IOS_BUILD_NUMBER` 40 are what each store serves (`https://purifyapp.net/api/app/release`, probed 20:36 UTC). Left: the name an iPhone's pop-up shows reads 1.9 until live-apps.json's iOS 40 reaches main (above).
 2. **Supabase's free quota:** the grace period ends 11 Dec 2026. Watch the Usage page (egress must fall under about 0.13 GB a day) and decide by about 5 Dec whether to pay for one month. Details in the kept page of 11-27, "Waiting on him", item 0.
 3. ~~**2.0's cut line**~~ Done: frozen at his yes of 2026-12-02 (SCOPE, "Frozen"); Studio Audio off every list that sells Pro at his word of 2026-11-29, "Move it out until it ships" (C2, `lib/premium/plusRows.ts`).
 4. ~~**Section 5's choices**~~ Answered 2026-12-03: "I went" (mock-up 15), yes, built and checked on the export the same day (`2e41f7a7`); "Done for today" lit for every reader, with the privacy page's sentence; the Plus card's day waits for its test's end (5.5). 5.4 is (b), in 2.0 at his yes of 2026-12-02, drawn next as mock-up 16 (`docs/plans/onboarding-2.0.md`, "Section 5, after day seven: the plan", "What is his").
@@ -44,7 +43,7 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 
 | Chat | Session | State |
 |---|---|---|
-| This chat | session_01VuYTwc1qekL8Gg5GoJmqaf | The one chat: organized 2.0, planned section 5, draws the week's close (cap $12) |
+| This chat | session_01VuYTwc1qekL8Gg5GoJmqaf | The one chat: the 2.0 drop (the release email, the story cards, the Releases and Email pages) |
 | The meek edit | session_01VuYTwarkvEwcFB2CvvjsLA | Idle since 2026-11-26. It pushed to `ccr-8ee9c64a-ex1e9n`; its four commits were brought onto the branch on 2026-11-27 |
 | Store build, then edit 3 | session_01VuYTwcTkdWjfVG9Mi39XAx | Idle since 2026-11-25; the Cradle's film sent |
 | Two-week goals review | session_01VuYTwaU1wvNXTzsfDMk1iv | Idle; its report given |
