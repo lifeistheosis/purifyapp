@@ -407,7 +407,7 @@ Two things the music costs, both named here: the pointer's small clicks on the t
 
 `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, outside git: 58,949,235 bytes (58.9 MB), sha256 `59695c41a7bb5fa597b59e355dbd83f2cb6d58966e6e68ee7f4d3b5454901af3`. The picture is the 58.7 MB copy's own stream, carried over packet for packet (compared by checksum): nothing was coded again and no frame drawn. The sound is the new mix as AAC at 256 kbit/s, 0 samples from the mix when read back. Sent to him in this chat.
 
-### The bass swish in place of the rise (about 09:55 to 10:05 UTC)
+### The bass swish in place of the rise (about 09:50 to 10:00 UTC)
 
 His word on the film with his music, verbatim: "the rise at 0:32 isn't that good add a bass swish from a sfx online".
 
