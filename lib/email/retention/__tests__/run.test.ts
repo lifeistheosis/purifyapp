@@ -26,7 +26,12 @@ const DAY = 86_400_000;
 const ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const YES = { on: "2026-11-20", words: "yes" };
 const OWNER = "owner-0001";
-const ADDRESS = "1 Example Street, Tampa, FL";
+// The address is the LLC's own and always set (lib/legal/entity.ts); a stand-in takes it away for the hold.
+const postal = vi.hoisted(() => ({ on: true }));
+vi.mock("../../identity", async (original) => {
+  const real = await original<typeof import("../../identity")>();
+  return { ...real, postalAddress: () => (postal.on ? real.postalAddress() : null) };
+});
 
 let NOW = new Date("2026-11-20T11:05:00Z");
 const ago = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
@@ -69,14 +74,13 @@ const pref = (user_id: string, over: Record<string, unknown>) => ({
 });
 
 beforeEach(() => {
-  process.env.EMAIL_POSTAL_ADDRESS = ADDRESS;
+  postal.on = true;
   NOW = new Date("2026-11-20T11:05:00Z");
 });
 
 afterEach(() => {
   __resetRetention();
   __resetLooks();
-  delete process.env.EMAIL_POSTAL_ADDRESS;
 });
 
 describe("with every switch off", () => {
@@ -131,7 +135,7 @@ describe("at owner", () => {
 
   it("holds everything while there is no postal address, and reads nothing", async () => {
     on("first_week", "owner");
-    delete process.env.EMAIL_POSTAL_ADDRESS;
+    postal.on = false;
     const { d, sent } = deps();
     const { report } = await runRetention(untouchable, NOW, { bulkLeft: 100, ...d });
     expect(report.held).toBe("no_postal_address");

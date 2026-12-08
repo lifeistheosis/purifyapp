@@ -7,7 +7,7 @@
 // the real API does, so each of these fails if its read goes back to being
 // one request.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { feastsOn } from "@/lib/calendar/orthodox";
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
@@ -23,8 +23,11 @@ const pad = (i: number) => String(i).padStart(5, "0");
 // With no postal address the marketing sender refuses the whole send before
 // it looks anyone up, so nothing here can reach a mail provider: what is
 // under test is who would have been written to.
-beforeEach(() => vi.stubEnv("EMAIL_POSTAL_ADDRESS", ""));
-afterEach(() => vi.unstubAllEnvs());
+// The address is the LLC's own and always set (lib/legal/entity.ts), so a stand-in takes it away here.
+vi.mock("@/lib/email/identity", async (original) => ({
+  ...(await original<typeof import("@/lib/email/identity")>()),
+  postalAddress: () => null,
+}));
 
 describe("name days", () => {
   const now = new Date("2026-12-06T12:00:00Z");

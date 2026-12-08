@@ -14,6 +14,7 @@ import {
   type MarketingRefusal,
 } from "./consent";
 import { drain, quotaStopMessage } from "./drain";
+import { postalAddress } from "./identity";
 import { kitLetter } from "./kitLetters";
 import { READER_EMAIL_LOOK } from "./look";
 import { sendEmailOnce } from "./ledger";
@@ -35,10 +36,8 @@ export type { MarketingBody } from "./templates/marketingBodies";
  * send goes through the send-once ledger like everything else.
  */
 
-export function postalAddress(): string | null {
-  const v = process.env.EMAIL_POSTAL_ADDRESS?.trim();
-  return v ? v : null;
-}
+// The LLC's registered address, from the one place it lives (lib/email/identity.ts, lib/legal/entity.ts).
+export { postalAddress };
 
 export type MarketingReport = {
   list: MarketingList;
