@@ -30,5 +30,7 @@ card template's, his yes of 2026-12-02. They are posted at the drop's "stores" m
 
 The last card's badges are the stores' own, unchanged: `app-store-badge.svg` from developer.apple.com (Download on the
 App Store, black, US-UK) and `google-play-badge.webp` from play.google.com (Get it on Google Play, its clear margin
-trimmed, kept lossless). Its listings' figures are what each store showed on 2026-12-08: the App Store, 5.0 from 22
-ratings; Google Play, 5.0 from 55 reviews and 1K+ downloads. Read them again before the card goes out.
+trimmed, kept lossless). Its rating is what both stores showed on 2026-12-08, 5.0, and the card names nothing else (his word, no counts of
+reviews or downloads); read it again before the card goes out. Its three screens: `where-site.jpg`, the website's own
+front page at 1440 by 900 as a returning reader sees it (purifyapp.net, 2026-12-08); `where-today.jpg` and
+`where-discover.jpg`, Today and Discover from build 111's export, whole, by the same walk as the plates above.
