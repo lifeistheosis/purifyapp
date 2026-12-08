@@ -541,7 +541,7 @@ The full note is below.
 
 ### Discord announcement
 
-`discord-announcement` · Discord · Discord, #announcements · Ready · 1950 of 2000 characters
+`discord-announcement` · Discord · Discord, #announcements · Ready · 1949 of 2000 characters
 
 ~~~text
 Purify 2.0 is here 🕯️
@@ -559,7 +559,7 @@ Purify 2.0 walks with you through your first weeks a day at a time, closes your 
 ℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.
 👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
 
-The Scriptures, the saints, the prayers and the calendar stay free.
+The Scriptures, the saints, the prayers and the history stay free.
 
 Read the whole note: https://purifyapp.net/whats-new
 
@@ -576,7 +576,7 @@ Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers tol
 
 ### Community post
 
-`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 484 of 4000 characters
+`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 483 of 4000 characters
 
 ~~~text
 Purify 2.0 is here
@@ -592,7 +592,7 @@ Purify 2.0 is here
 ℹ️ Answers to common questions
 👋 A welcome back when you update
 
-The Scriptures, the saints, the prayers and the calendar stay free.
+The Scriptures, the saints, the prayers and the history stay free.
 
 The whole note: https://purifyapp.net/whats-new
 
@@ -653,7 +653,7 @@ What is new, briefly:
 - One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.
 - Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.
 
-The Scriptures, the saints, the prayers and the calendar stay free.
+The Scriptures, the saints, the prayers and the history stay free.
 
 If anything in Purify is wrong, or could serve you better, tell us. We read everything.
 
@@ -669,10 +669,10 @@ Waits on: the card set
 
 ### Instagram caption
 
-`instagram-caption` · Instagram caption · Instagram, the caption · Ready · 301 of 2200 characters
+`instagram-caption` · Instagram caption · Instagram, the caption · Ready · 300 of 2200 characters
 
 ~~~text
-Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer
+Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the history stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer
 ~~~
 
 ### TikTok caption
