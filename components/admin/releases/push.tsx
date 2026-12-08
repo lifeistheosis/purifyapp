@@ -61,23 +61,38 @@ const ink3 = { color: "var(--adm-ink-3)" } as const;
 const fieldCls = "w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans text-[13px] outline-none";
 const fieldStyle = { borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" } as const;
 
-/** The recipients a send would reach, for the step's line and the composer. */
+/**
+ * The recipients a send would reach. `failed` when the count did not come back (an error, or no answer in
+ * 20 seconds), with `retry` to ask again: on the 2.0 drop day a count that never came kept Review send
+ * spinning, and he could not tell whether the notification had gone (his word, 2026-12-08: "it says
+ * review send, and it was like stuck loading. So I don't know if it actually sent").
+ */
 export function usePushPreview(audience: Audience) {
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [answer, setAnswer] = useState<{ audience: Audience; preview: Preview | null } | null>(null);
+  const [ask, setAsk] = useState(0);
   useEffect(() => {
     let alive = true;
     void adminJson<Preview>("/api/admin/push/preview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ audience }),
+      signal: AbortSignal.timeout(20_000),
     }).then((d) => {
-      if (alive && d) setPreview(d);
+      if (alive) setAnswer({ audience, preview: d });
     });
     return () => {
       alive = false;
     };
-  }, [audience]);
-  return preview;
+  }, [audience, ask]);
+  const current = answer && answer.audience === audience ? answer : null;
+  return {
+    preview: current?.preview ?? null,
+    failed: current !== null && current.preview === null,
+    retry: () => {
+      setAnswer(null);
+      setAsk((n) => n + 1);
+    },
+  };
 }
 
 /**
@@ -89,7 +104,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
   const [body, setBody] = useState(initial?.body ?? "");
   const [url, setUrl] = useState("/");
   const [audience, setAudience] = useState<Audience>("all");
-  const preview = usePushPreview(audience);
+  const { preview, failed: countFailed, retry: countAgain } = usePushPreview(audience);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -192,12 +207,27 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
               ))}
             </select>
           </label>
-          <p className="font-sans text-[13px]" style={ink2}>
-            <span className="font-semibold" style={ink}>
-              {preview ? preview.total.toLocaleString("en-US") : "Counting"}
-            </span>{" "}
-            {preview ? `devices: ${preview.web} on the web, ${preview.native} in the apps.` : "the devices."}
-          </p>
+          {preview ? (
+            <p className="font-sans text-[13px]" style={ink2}>
+              <span className="font-semibold" style={ink}>
+                {preview.total.toLocaleString("en-US")}
+              </span>{" "}
+              {`devices: ${preview.web} on the web, ${preview.native} in the apps.`}
+            </p>
+          ) : countFailed ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="font-sans text-[13px]" style={ink2}>
+                The device count did not load, so nothing can be sent yet.
+              </p>
+              <ToolbarButton touch onClick={countAgain}>
+                Count again
+              </ToolbarButton>
+            </div>
+          ) : (
+            <p className="font-sans text-[13px]" style={ink3}>
+              Counting the devices…
+            </p>
+          )}
           {willDryRun ? (
             <p className="rounded-[var(--adm-radius-sm)] border border-dashed px-3 py-2 font-sans text-[12px]" style={{ borderColor: "var(--adm-ink)", ...ink2 }}>
               No push credentials are set, so a send is logged and nothing goes out.
@@ -231,9 +261,21 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
 
       <div className="flex flex-wrap items-center gap-2">
         {!confirming ? (
-          <ToolbarButton variant="primary" loading={busy || !canSend} onClick={() => setConfirming(true)}>
-            Review send
-          </ToolbarButton>
+          // Not a spinner while it cannot go: a spinner reads as sending. It waits, plainly, and says why.
+          <>
+            <ToolbarButton touch variant="primary" loading={busy} disabled={!canSend} onClick={() => setConfirming(true)}>
+              Review send
+            </ToolbarButton>
+            {!filled ? (
+              <span className="font-sans text-[12.5px]" style={ink3}>
+                Write a title and a body first.
+              </span>
+            ) : problems.length > 0 ? (
+              <span className="font-sans text-[12.5px]" style={ink3}>
+                Change the line in red first.
+              </span>
+            ) : null}
+          </>
         ) : (
           <>
             <ToolbarButton variant="danger" loading={busy} onClick={send}>

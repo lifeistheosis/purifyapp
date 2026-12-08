@@ -541,7 +541,9 @@ The full note is below.
 
 ### Discord announcement
 
-`discord-announcement` · Discord · Discord, #announcements · Ready · 1949 of 2000 characters
+`discord-announcement` · Discord · Discord, #announcements · Sent 2026-12-08 · 1949 of 2000 characters
+
+Sent 2026-12-08 by owner: "I sent out the message on Discord".
 
 ~~~text
 Purify 2.0 is here 🕯️
@@ -632,9 +634,11 @@ Google Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify
 
 ### Release email
 
-`email-release` · The release email · Admin, Email, the release email · To do
+`email-release` · The release email · Admin, Email, the release email · Done 2026-12-08
 
 > Send it in place of that week's Sunday email.
+
+Sent 2026-12-08 by owner: "sent out the emails".
 
 ### Personal letter
 
@@ -677,7 +681,9 @@ Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly
 
 ### TikTok caption
 
-`tiktok-caption` · TikTok caption · TikTok, the caption · Ready · 187 of 2200 characters
+`tiktok-caption` · TikTok caption · TikTok, the caption · Sent 2026-12-08 · 187 of 2200 characters
+
+Sent 2026-12-08 by owner: "posted the trailer on TikTok".
 
 ~~~text
 Purify 2.0 is here: your first weeks a day at a time, the Fathers told briefly, and one bell for everything. Find Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer
