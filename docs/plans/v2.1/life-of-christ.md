@@ -34,6 +34,24 @@ Told as his long-form rule tells history (CLAUDE.md, "Long form: history as it h
 - The Church's hymns: Hapgood's Service Book (1906, 1922); Neale where his translation applies.
 - Beyond the Gospels, only what the Church's services and Fathers keep, marked as Holy Tradition with its source: the cave of the Nativity; His descent into Hades (1 Peter 3:19; the Paschal hymns); the Image Not Made by Hands (Eusebius, Church History I.13; the feast of August 16). Books outside the canon (the Protoevangelium of James, the Gospel of Nicodemus) are not used as sources of fact; where a service takes something up, the service is the source named.
 
+## The pictures: icons, and which Western art may stand with them
+
+His word, 2026-12-08: "we can use icons in version 2.1 to, I guess you could say, accurately depict the historical events. And also the question if we can use Western icons ... Check if they're Eastern Orthodox canonically accepted ... if they already use certain Western icons and we can use those icons, it's perfectly fine ... some icons can depict, I guess you could say, Western heresies, maybe the Filioque, or like how Mary is depicted."
+
+Every step's picture is an icon of the event, in the public domain, its rights recorded as a saint's icon's are (`lib/saints/iconRights.ts`: verified, the work, the painter, the date, the source, the licence, the evidence).
+
+1. **First, Orthodox icons:** Byzantine, Russian (Rublev, Dionisius, Novgorod and Moscow festal rows), Balkan and Cretan.
+2. **Western art only when both hold:** the Orthodox Church itself took that art into its churches (the Cretan school, which joined Italian painting to the Byzantine pattern; the Russian church painting of the 18th and 19th centuries in the academic manner, such as Vasnetsov's in St Vladimir's Cathedral, Kyiv), **and** it shows nothing the Church rejects.
+3. **Never shown, from any tradition:**
+   - God the Father as an old man, and the Trinity drawn as an old man, Christ and a dove (forbidden by the Great Moscow Council, 1666 to 1667; the Holy Spirit is shown as a dove at Christ's Baptism, as the Gospel tells it).
+   - The Spirit drawn as proceeding from the Father and the Son together (the Filioque).
+   - Christ as a lamb in place of His human face (the Council in Trullo, 692, canon 82).
+   - The Western images of the Theotokos that carry Western teaching: the Immaculate Conception (the Virgin on the crescent moon), the Sacred Heart and the Immaculate Heart, the Coronation of the Virgin by the Trinity, the Assumption painted in place of the Dormition; and the Theotokos with her head uncovered.
+   - The Resurrection as Christ stepping out of the tomb: the Church's icon of the Resurrection is His descent into Hades, and the myrrh-bearers at the empty tomb, because no one saw the moment itself.
+   - Painting that is sensual or immodest (the same council, canon 100).
+4. **Each picture is checked and the check is written down:** its tradition, what it shows, and that it passes the list above, beside its rights; and a priest looks at the set before it ships, as he does the summaries.
+5. **An icon is not a photograph,** and the card says so where it matters: an icon shows the event as the Church keeps it, at times several moments in one picture (the Nativity icon has the Magi, the shepherds and Joseph together). The card says what the icon shows.
+
 ## What it never does
 
 No words of ours on what He meant, no dialogue that is not in a source, no date that is not in a source. Each step's one-line heading and summary are ours, so they go to the priest before they show, as the commentary summaries do (`components/bible/NoteBrief.tsx`, "Your priest reads each").
