@@ -21,6 +21,16 @@ import c1_9_03_verse from "@/docs/plans/v1.9/cards/03-verse.webp";
 import c1_9_04_bibles from "@/docs/plans/v1.9/cards/04-bibles.webp";
 import c1_9_05_study from "@/docs/plans/v1.9/cards/05-study.webp";
 import c1_9_06_close from "@/docs/plans/v1.9/cards/06-close.webp";
+import c2_0_01_cover from "@/docs/plans/v2.0/cards/01-cover.webp";
+import c2_0_02_first_weeks from "@/docs/plans/v2.0/cards/02-first-weeks.webp";
+import c2_0_03_fathers from "@/docs/plans/v2.0/cards/03-fathers.webp";
+import c2_0_04_bell from "@/docs/plans/v2.0/cards/04-bell.webp";
+import c2_0_05_books from "@/docs/plans/v2.0/cards/05-books.webp";
+import c2_0_06_theology from "@/docs/plans/v2.0/cards/06-theology.webp";
+import c2_0_07_history from "@/docs/plans/v2.0/cards/07-history.webp";
+import c2_0_08_lineage from "@/docs/plans/v2.0/cards/08-lineage.webp";
+import c2_0_09_free from "@/docs/plans/v2.0/cards/09-free.webp";
+import c2_0_10_where from "@/docs/plans/v2.0/cards/10-where.webp";
 
 export type DropCard = { file: string; label: string; src: StaticImageData };
 
@@ -43,5 +53,17 @@ export const DROP_CARDS: Readonly<Record<string, DropCard[]>> = {
     { file: "04-bibles", label: "Bibles", src: c1_9_04_bibles },
     { file: "05-study", label: "Study", src: c1_9_05_study },
     { file: "06-close", label: "Close", src: c1_9_06_close },
+  ],
+  "2.0": [
+    { file: "01-cover", label: "Cover", src: c2_0_01_cover },
+    { file: "02-first-weeks", label: "First weeks", src: c2_0_02_first_weeks },
+    { file: "03-fathers", label: "Fathers", src: c2_0_03_fathers },
+    { file: "04-bell", label: "Bell", src: c2_0_04_bell },
+    { file: "05-books", label: "Books", src: c2_0_05_books },
+    { file: "06-theology", label: "Theology", src: c2_0_06_theology },
+    { file: "07-history", label: "History", src: c2_0_07_history },
+    { file: "08-lineage", label: "Lineage", src: c2_0_08_lineage },
+    { file: "09-free", label: "Free", src: c2_0_09_free },
+    { file: "10-where", label: "Where", src: c2_0_10_where },
   ],
 };
