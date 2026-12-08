@@ -40,10 +40,10 @@ index f8991ed6a..e35a92219 100644
  /**
 diff --git a/lib/email/__tests__/emailGallery.test.ts b/lib/email/__tests__/emailGallery.test.ts
 new file mode 100644
-index 000000000..c999dcec7
+index 000000000..a5455faae
 --- /dev/null
 +++ b/lib/email/__tests__/emailGallery.test.ts
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,182 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +
@@ -94,7 +94,10 @@ index 000000000..c999dcec7
 +}));
 +
 +const TOKEN = "3f1c2a9e-8b7d-4c6e-9f10-2a3b4c5d6e7f";
-+const ADDRESS = "PO Box 123, Springfield, IL 62701";
++// Never a made-up address in a picture (his word, 2026-12-08: "ensure its our exact address that listed and our
++// accurate info for our llc (IMPORTANT)"). The real one is the server's EMAIL_POSTAL_ADDRESS, which no picture,
++// file or chat holds; the pictures say where it goes.
++const ADDRESS = "LLC mailing address (from the server setting)";
 +const SITE = "https://purifyapp.net";
 +
 +const col = (shop: number, plus: number, box: number, refunds = 0) => ({ shop, plus, box, unnamed: 0, refunds });
@@ -137,8 +140,8 @@ index 000000000..c999dcec7
 +
 +describe.skipIf(!OUT)("the email gallery", () => {
 +  it("draws every email to a file", async () => {
-+    // A sample address, so every foot shows its three lines as it will on the server (lib/email/identity.ts).
-+    process.env.EMAIL_POSTAL_ADDRESS ||= ADDRESS;
++    // The placeholder above, so every foot shows its three lines where the server's address will stand.
++    process.env.EMAIL_POSTAL_ADDRESS = ADDRESS;
 +    const list: [string, string][] = [];
 +    const add = (name: string, html: string) => list.push([name, html]);
 +    const ends = new Date("2026-12-20T12:00:00Z");

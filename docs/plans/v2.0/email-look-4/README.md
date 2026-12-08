@@ -30,9 +30,9 @@ Every other colour stays: Dark, the app's default, in every email.
 
 Checked 2026-12-08 against the US law for commercial email (CAN-SPAM, 15 U.S.C. 7704), Canada's (CASL), and Gmail's and Yahoo's rules for bulk senders:
 
-1. **Who sent it, truly.** The sender's line names Purify Orthodox LLC; the From and Reply-To are Purify's own (replies reach support).
+1. **Who sent it, truly.** The sender's line names Purify Orthodox LLC, from `LEGAL_NAME` (`lib/legal/entity.ts`), the one place the name lives; the From and Reply-To are Purify's own (replies reach support). The exact form is confirmed: the legal business name Mercury verified for both of the LLC's accounts reads "Purify Orthodox LLC", no comma (read 2026-12-08); a Florida LLC (his word, 2026-11-10).
 2. **What kind of email it is.** A promotional email says so. (The law excuses lists a reader turned on, as all of Purify's are; it is said anyway.)
-3. **A valid postal address.** `EMAIL_POSTAL_ADDRESS` on the server; a list email refuses to send without it (`consent.ts`). The stills show a sample address. Use a PO box or a registered virtual mailbox, never a home address: it is printed in every email.
+3. **A valid postal address, exactly the LLC's** (his word, 2026-12-08: "ensure its our exact address that listed and our accurate info for our llc (IMPORTANT)"). Every email prints the server's `EMAIL_POSTAL_ADDRESS` word for word and nothing else; no file, picture or chat holds the address (his rule of 2026-11-10: "never the address"), and a list email refuses to send without it (`consent.ts`). The pictures mark where it stands. **Open:** the setting was made on 2026-09-15, before the LLC, and nothing records it since being changed to the LLC's mailing address (OWNER-STEPS, "Mail"; "Mail done" never came back). His check: Admin, Releases, Email, "Send a test to me": the test's last lines show the address the server holds. If it is not the LLC's exact mailing address: Render, the purifyapp web service, Environment, `EMAIL_POSTAL_ADDRESS`, the address on one line as the LLC has it, Save and deploy, then one more test. A PO box or a registered virtual mailbox, never a home: it is printed in every email.
 4. **A clear way to stop.** Unsubscribe in every email, and on every list email the one-click headers Gmail and Yahoo require (List-Unsubscribe, List-Unsubscribe-Post), already in place.
 5. **Why it came.** The reason sentence, in every email.
 6. **A way to reach a person.** The site, and "Reply to this email and it reaches a person" on service emails.
@@ -56,6 +56,7 @@ EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest
 1. Apply the look (`git apply docs/plans/v2.0/email-look-4/look-4.patch` if the tree lost it).
 2. Bring the kit's builder (`docs/brand/kit/email/build.mjs`) to the same marks, and the kit's money colours (`docs/brand/kit/tokens.css`, `--k-money-*`, with a new `back`) to the admin's, so the tests that hold the letters to it character for character pass again (`kit.test.ts`, `goalHit.test.ts`, `retention/__tests__/look.test.ts`), and rewrite the tests that name the old look (`theme.test.ts`, `kitLetters.test.ts`, 20 in all), each with his word.
 3. `READER_EMAIL_LOOK` to "4" (`lib/email/look.ts`), so the first automatic send in the new look goes to him alone.
+3b. `lib/legal/entity.ts`: note that Mercury's verified legal name matches LEGAL_NAME (2026-12-08), which closes the EIN-letter question.
 4. CLAUDE.md: the emails are all sans now (the design rule's exception for the emails ends).
 5. Typecheck, the unit suite, then the website at his word.
 
@@ -64,3 +65,4 @@ EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest
 - 2026-12-08, on the brief's money bar: "better color for this": item 11, in the patch.
 - 2026-12-08: "can you put the unsubscribe and the purifyapp.net down in the middle of the bottom": item 6.
 - 2026-12-08, with Uber's foot: item 12, and the list above.
+- 2026-12-08: "ensure its our exact address that listed and our accurate info for our llc (IMPORTANT)": the name confirmed by the bank's record; the address is the server's alone, his to check with a test send (item 3 of the list); no made-up address in any picture.
