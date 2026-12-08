@@ -61,4 +61,4 @@ He sent the reference (a documentary cold open) and an NBC report, and set the w
 
 ## What waits on him now
 
-His ear on the intro with his music (his yes or no to how it is laid: its speed, which part, how loud), his other sounds on the board's desk, and the next part of the trailer.
+His ear on the intro with his music as it now lies (the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, the levels), his other sounds on the board's desk, and the next part of the trailer.
