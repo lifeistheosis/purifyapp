@@ -74,11 +74,15 @@ export const RELEASE_EMAIL: ReleaseEmail = {
   picture: { src: "/whats-new/2.0/email-banner.jpg", alt: "A small Orthodox church in black silhouette in the mist under a full moon, its windows lit.", width: 960, height: 540 },
   intro: "Here is what is new.",
   points: [
+    // His word, 2026-12-08: "replace the 'Your first week, day by day' part on the email with something
+    // else". The letter goes to readers who have Purify already, past their first week; the drop's point
+    // stays everywhere else (docs/plans/v2.0/drop.json, first-weeks, email false). In its place the 40 new
+    // in Theology, in the note's own line, on the Theology page's four parts with their red tens.
     {
-      emoji: "🗓️",
-      name: "Your first week, day by day",
-      text: "Each day ends with Done for today. Finish all seven and your first week closes with a moment of its own and your next step.",
-      picture: { src: "/whats-new/2.0/email-week-end.jpg", alt: "The foot of a page in Purify: Your first week, 3 of 7, and the Done for today button.", width: 720, height: 458 },
+      emoji: "☦️",
+      name: "40 new in Theology",
+      text: "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
+      picture: { src: "/whats-new/2.0/email-theology.jpg", alt: "Theology in Purify: Doctrine, Foundations, Heresies and Apologetics, each marked with ten new studies.", width: 720, height: 500 },
     },
     {
       emoji: "📜",

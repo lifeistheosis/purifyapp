@@ -12,6 +12,7 @@ No drop day set yet. `node scripts/drop.mjs days` lists the next ones on the Chu
 ## What the release is
 
 - 🗓️ **Your first week, day by day.** Each day ends with Done for today. Finish all seven and your first week closes with a moment of its own and your next step.
+- ☦️ **40 new in Theology.** Doctrine, Foundations, Heresies and Apologetics each hold ten more.
 - 📜 **The Fathers, made simple.** Long notes from the Fathers now start with a short summary in plain words, then their own words. More Fathers too, like St Bede on all of Revelation.
 - 🔔 **One bell for everything.** Your orders, news from Purify, and replies and prayers from other readers, all in one place.
 - 📚 **Your books.** Every book you started, right where you left off, then the ones you finished. Find it in You, or in Reading under Continue reading.
@@ -19,7 +20,6 @@ No drop day set yet. `node scripts/drop.mjs days` lists the next ones on the Chu
 - 📖 **Two new books.** The Didache, the Teaching of the Twelve Apostles, and St John of Damascus's Disputation Between a Saracen and a Christian.
 - 🎶 **Two new chants.** Agni Parthene in Greek and The Terrifying Judgement in Serbian, with every word timed as it is sung.
 - 📝 **Learn by heart, by topic.** In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
-- ℹ️ **The questions readers ask most.** Tap the i in a section's top bar to open them.
 - 👋 **Welcome back.** When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
 
 Also:
@@ -36,10 +36,10 @@ Also:
 - Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started.
 - Add one of your prayer campaigns to your post, and readers open it from the feed.
 - In Community, the saint of the day follows the calendar you keep, the New or the Old, and leaves the feed when the day turns.
-- Doctrine, Foundations, Heresies and Apologetics each hold ten more.
 - The Holy Twelve Apostles have their page, kept on June 30.
 - St Theodora the Empress has her page, kept on February 11.
 - With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim.
+- An i in a section's top bar opens the questions readers ask most about it.
 
 ## What may not be said
 

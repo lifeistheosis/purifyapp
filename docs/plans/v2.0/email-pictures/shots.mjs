@@ -142,6 +142,17 @@ const SCREENS = [
       notes.push("row " + (await row.count()));
     },
   },
+  {
+    // Theology's four parts, each with its red count of what is new (components/theology/TheologyLibrary.tsx),
+    // for the letter's Theology point (his word of 2026-12-08, in place of the first week's).
+    id: "theology",
+    route: "/theology",
+    async prepare(page, notes) {
+      await page.locator('.theology-row [data-new-count="theology"]').first().waitFor({ state: "attached", timeout: 20000 }).catch(() => {});
+      await page.evaluate(() => { const el = document.querySelector('.theology-row [data-new-count="theology"]')?.closest(".theology-row"); if (el) window.scrollBy(0, el.getBoundingClientRect().top - 300); });
+      notes.push("counts " + JSON.stringify(await page.locator('[data-new-count="theology"]').allInnerTexts()));
+    },
+  },
   { id: "chants", route: "/chants" },
   { id: "chant", route: "/chants/agni-parthene" },
 ];

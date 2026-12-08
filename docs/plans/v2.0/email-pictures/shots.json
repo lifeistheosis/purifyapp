@@ -68,6 +68,15 @@
       "width": 720,
       "height": 1049,
       "bytes": 67560
+    },
+    "theology": {
+      "cut": {
+        "top": 287,
+        "height": 286
+      },
+      "width": 720,
+      "height": 500,
+      "bytes": 22033
     }
   }
 }

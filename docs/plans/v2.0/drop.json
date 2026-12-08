@@ -111,6 +111,20 @@
           "has": "When your first week is kept, it closes with a moment of its own and a next step on the road you chose."
         }
       ],
+      "email": false
+    },
+    {
+      "id": "theology-forty",
+      "emoji": "☦️",
+      "name": "40 new in Theology",
+      "text": "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
+      "short": "40 new in Theology",
+      "from": [
+        {
+          "version": "2.0",
+          "has": "Doctrine, Foundations, Heresies and Apologetics each hold ten more."
+        }
+      ],
       "email": true
     },
     {
@@ -224,20 +238,6 @@
       "email": false
     },
     {
-      "id": "questions",
-      "emoji": "ℹ️",
-      "name": "The questions readers ask most",
-      "text": "Tap the i in a section's top bar to open them.",
-      "short": "An i on every section",
-      "from": [
-        {
-          "version": "2.0",
-          "has": "An i in a section's top bar opens the questions readers ask most about it."
-        }
-      ],
-      "email": false
-    },
-    {
       "id": "welcome",
       "emoji": "👋",
       "name": "Welcome back",
@@ -338,13 +338,6 @@
       }
     },
     {
-      "text": "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
-      "from": {
-        "version": "2.0",
-        "has": "Doctrine, Foundations, Heresies and Apologetics each hold ten more."
-      }
-    },
-    {
       "text": "The Holy Twelve Apostles have their page, kept on June 30.",
       "from": {
         "version": "2.0",
@@ -363,6 +356,13 @@
       "from": {
         "version": "2.0",
         "has": "With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim."
+      }
+    },
+    {
+      "text": "An i in a section's top bar opens the questions readers ask most about it.",
+      "from": {
+        "version": "2.0",
+        "has": "An i in a section's top bar opens the questions readers ask most about it."
       }
     }
   ],
