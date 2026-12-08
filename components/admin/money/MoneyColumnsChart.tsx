@@ -70,20 +70,21 @@ function bucketLabels(p: MoneyChartPayload, length: number): string[] {
  * as no money.
  */
 function chartNotes(p: MoneyChartPayload, c: MoneyChart): string[] {
-  const notes = [`${usd(c.totals.net)} net: what came in less refunds, after the stores' cut and before Stripe's fees.`];
-  if (c.subs === "absent") notes.push("Plus and the EIKON Box are not on it: this server does not keep subscription payments yet.");
-  else if (c.subs === "unavailable") notes.push("Plus and the EIKON Box are not on it: their payments could not be read just now.");
-  else if (c.subsFrom === null) notes.push("No subscription payment has been kept yet. Plus and the EIKON Box join the chart with the first.");
+  // Each note one plain sentence (his word, 2026-12-08: "a clean minimal design for the text").
+  const notes = [`Net ${usd(c.totals.net)}: in, less refunds, after the stores' cut, before Stripe fees.`];
+  if (c.subs === "absent") notes.push("Plus and EIKON Box are not drawn: no subscription payment is kept on this server yet.");
+  else if (c.subs === "unavailable") notes.push("Plus and EIKON Box are not drawn: their payments could not be read just now.");
+  else if (c.subsFrom === null) notes.push("No subscription payment kept yet. Plus and EIKON Box join with the first.");
   else {
     if (c.subsFromIndex !== null && c.subsFromIndex > 0) {
-      notes.push(`Plus and the EIKON Box are drawn from ${shortDay(c.subsFrom)}, when the first payment was kept; the shaded part before it holds the shop alone.`);
+      notes.push(`Plus and EIKON Box start on ${shortDay(c.subsFrom)}, the first payment kept. Before it, the shaded part is the shop alone.`);
     } else if (p.beforeLabel && c.subsFrom > p.beforeSince.slice(0, 10)) {
-      notes.push(`The dashed ${p.beforeLabel} holds Plus and the EIKON Box only from ${shortDay(c.subsFrom)}, when the first payment was kept.`);
+      notes.push(`The dashed ${p.beforeLabel} has Plus and EIKON Box only from ${shortDay(c.subsFrom)}.`);
     }
     if (p.cameIn.plusSource === "revenuecat") {
-      notes.push("Came in takes Plus and the EIKON Box from RevenueCat's own total for the period, which has no days; the chart draws each payment kept, so the two can differ a little.");
+      notes.push("Came in uses RevenueCat's total for Plus, so it can differ a little from the bars.");
     } else if (p.cameIn.plusSource === "estimate") {
-      notes.push("Came in estimates Plus and the EIKON Box for the whole period; the chart draws only the payments kept.");
+      notes.push("Came in estimates Plus for the period; the bars show only the payments kept.");
     }
   }
   return notes;

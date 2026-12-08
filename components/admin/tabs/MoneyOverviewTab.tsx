@@ -31,6 +31,7 @@ import { SENSITIVE } from "@/lib/admin/streamer";
 import { formatPrice } from "@/lib/shop/format";
 
 import { Est, Figure, GoLabel, Panel, PanelLink, Quiet, Segmented } from "../daily/parts";
+import { Head } from "../money/Head";
 import { BankLead, BankMonth, useBank, type BankState } from "../money/MoneyBank";
 import { MoneyColumnsChart } from "../money/MoneyColumnsChart";
 import { Email } from "../primitives";
@@ -90,6 +91,9 @@ function open(tab: string) {
 const usd = (cents: number) => formatPrice(cents, "usd");
 const n = (v: number) => v.toLocaleString("en-US");
 const plural = (k: number, one: string, many: string) => (k === 1 ? `1 ${one}` : `${n(k)} ${many}`);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The parts of a short line, set apart by a middle dot. */
+const dots = (parts: (string | null | false | undefined)[]) => parts.filter(Boolean).join(" \u00b7 ");
 
 /** A money figure, or the words for why there is none. Dashed when it is an estimate; in its red when it went out. */
 function Money({
@@ -138,14 +142,12 @@ function Row({ label, cents, est = false, note }: { label: ReactNode; cents: num
   );
 }
 
-function BigCard({ label, figure, children }: { label: string; figure: ReactNode; children: ReactNode }) {
+function BigCard({ label, desc, figure, children }: { label: string; desc?: ReactNode; figure: ReactNode; children: ReactNode }) {
   return (
     <section className="min-w-0 rounded-[8px] border px-[18px] pb-2 pt-4" style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line)" }}>
-      <p className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-        {label}
-      </p>
+      <Head title={label} desc={desc} />
       {/* A div: the figure is a paragraph of its own while it is read ("Reading."). */}
-      <div className="my-3 flex min-h-[42px] items-center">{figure}</div>
+      <div className="mb-3 flex min-h-[42px] items-center">{figure}</div>
       {children}
     </section>
   );
@@ -202,10 +204,10 @@ export function MoneyOverviewView({
 
   const missingNotes: string[] = [];
   if (p) {
-    if (p.cameIn.missing.length > 0) missingNotes.push(`Came in leaves out ${p.cameIn.missing.join(" and ")}, which could not be read.`);
+    if (p.cameIn.missing.length > 0) missingNotes.push(`Not in Came in: ${p.cameIn.missing.join(" and ")}, which could not be read.`);
     if (p.wentOut.missing.length > 0) {
       missingNotes.push(
-        `Went out leaves out ${p.wentOut.missing.join(", ")}${p.wentOut.stripeNote ? ` (${p.wentOut.stripeNote.charAt(0).toLowerCase()}${p.wentOut.stripeNote.slice(1)})` : ""}.`,
+        `Not in Went out: ${p.wentOut.missing.join(", ")}${p.wentOut.stripeNote ? ` (${p.wentOut.stripeNote.charAt(0).toLowerCase()}${p.wentOut.stripeNote.slice(1)})` : ""}.`,
       );
     }
   }
@@ -220,36 +222,41 @@ export function MoneyOverviewView({
           name: "Revenue",
           line:
             rev && rev.paidOrders !== null
-              ? [
-                  `${plural(rev.paidOrders, "paid order", "paid orders")} ${p.period === "month" ? "this month" : p.period === "all" ? "so far" : `in ${p.label}`}${
-                    rev.averageCents !== null ? `, ${usd(rev.averageCents)} on average` : ""
-                  }`,
-                  rev.openCheckouts !== null ? `${plural(rev.openCheckouts, "checkout", "checkouts")} still open` : null,
+              ? dots([
+                  `${plural(rev.paidOrders, "order", "orders")} ${p.period === "month" ? "this month" : p.period === "all" ? "so far" : `in ${p.label}`}`,
+                  rev.averageCents !== null ? `${usd(rev.averageCents)} average` : null,
+                  rev.openCheckouts !== null ? plural(rev.openCheckouts, "open checkout", "open checkouts") : null,
                   rev.refunds ? plural(rev.refunds, "refund", "refunds") : null,
                   rev.partlyRefunded ? plural(rev.partlyRefunded, "partial refund", "partial refunds") : null,
-                ]
-                  .filter(Boolean)
-                  .join("; ")
-              : "The orders could not be read just now",
+                ])
+              : "Could not be read just now",
         },
         {
           tab: "subscriptions",
           name: "Subscriptions",
           line: subs
-            ? `${n(subs.paying)} paying, ${n(subs.pro)} of them Pro; and ${n(subs.comped)} comped, ${n(subs.gifted)} gifted, ${n(subs.grandfathered)} grandfathered`
-            : "Who pays could not be read just now",
+            ? dots([
+                `${n(subs.paying)} paying`,
+                `${n(subs.pro)} Pro`,
+                `${n(subs.comped)} comped`,
+                `${n(subs.gifted)} gifted`,
+                `${n(subs.grandfathered)} grandfathered`,
+              ])
+            : "Could not be read just now",
         },
         {
           tab: "costs",
           name: "Costs",
           line:
             costs && costs.monthlyCents !== null
-              ? `${usd(costs.monthlyCents)} a month over ${plural(costs.lines, "line", "lines")}${
+              ? dots([
+                  `${usd(costs.monthlyCents)} a month`,
+                  plural(costs.lines, "line", "lines"),
                   p.donations.thisMonthCents !== null
-                    ? `; donations ${usd(p.donations.thisMonthCents)} of the ${usd(p.donations.goalCents)} goal, typed in by hand`
-                    : ""
-                }`
-              : "The cost lines could not be read just now",
+                    ? `donations ${usd(p.donations.thisMonthCents)} of ${usd(p.donations.goalCents)}`
+                    : null,
+                ])
+              : "Could not be read just now",
         },
       ]
     : [];
@@ -281,37 +288,38 @@ export function MoneyOverviewView({
 
       {/* The three figures. Cards from md; on a phone, rows in one box. */}
       <div className="hidden gap-3.5 md:grid md:grid-cols-3">
-        <BigCard label={`Came in, ${p?.label ?? "…"}`} figure={p ? <Money cents={p.cameIn.cents} est={p.cameIn.estimated} /> : <Quiet>Reading.</Quiet>}>
-          <Row label="The shop, paid less refunds" cents={p?.cameIn.shopCents ?? null} />
+        <BigCard label="Came in" desc="After refunds and the stores' cut" figure={p ? <Money cents={p.cameIn.cents} est={p.cameIn.estimated} /> : <Quiet>Reading.</Quiet>}>
+          <Row label="Shop" cents={p?.cameIn.shopCents ?? null} />
           <Row
-            label={
-              p?.cameIn.plusSource === "revenuecat"
-                ? "Plus and the EIKON Box, paid (RevenueCat), after the stores' cut"
-                : p?.cameIn.plusSource === "events"
-                  ? "Plus and the EIKON Box, paid (kept events), after the stores' cut"
-                  : "Plus and the EIKON Box, after the stores' cut"
-            }
+            label="Plus and EIKON Box"
             cents={p?.cameIn.plusCents ?? null}
             est={p?.cameIn.plusSource === "estimate"}
           />
         </BigCard>
-        <BigCard label="Went out" figure={p ? <Money cents={p.wentOut.cents} out /> : <Quiet>Reading.</Quiet>}>
-          <Row label="The cost lines (Costs)" cents={p?.wentOut.costLinesCents ?? null} />
+        <BigCard
+          label="Went out"
+          desc={
+            p && p.wentOut.cents !== null && p.cameIn.cents !== null && p.cameIn.cents > 0
+              ? `${Math.round((p.wentOut.cents / p.cameIn.cents) * 100)}% of what came in`
+              : undefined
+          }
+          figure={p ? <Money cents={p.wentOut.cents} out /> : <Quiet>Reading.</Quiet>}
+        >
+          <Row label="Costs" cents={p?.wentOut.costLinesCents ?? null} />
           <Row
-            label="The goods sold, at cost"
+            label="Goods, at cost"
             cents={p?.wentOut.goodsCents ?? null}
             note={p && p.wentOut.goodsUnknownUnits > 0 ? "costs missing" : undefined}
           />
-          <Row label="Stripe's fees" cents={p?.wentOut.feesCents ?? null} note={p?.wentOut.stripeNote ? "not read" : undefined} />
+          <Row label="Stripe fees" cents={p?.wentOut.feesCents ?? null} note={p?.wentOut.stripeNote ? "not read" : undefined} />
         </BigCard>
-        <BigCard label="Kept" figure={p ? <Money cents={p.kept.cents} est={p.kept.estimated} lit /> : <Quiet>Reading.</Quiet>}>
-          <div className="flex items-baseline gap-2.5 border-t py-2 font-sans text-[13px]" style={{ borderColor: "var(--adm-line)" }}>
-            <span style={{ color: "var(--adm-ink-3)" }}>
-              {p?.kept.pctOfCameIn !== null && p?.kept.pctOfCameIn !== undefined ? `${p.kept.pctOfCameIn}% of what came in` : "Of what came in: not known"}
-            </span>
-          </div>
+        <BigCard
+          label="Kept"
+          desc={p?.kept.pctOfCameIn !== null && p?.kept.pctOfCameIn !== undefined ? `${p.kept.pctOfCameIn}% of what came in` : "Share of what came in: not known"}
+          figure={p ? <Money cents={p.kept.cents} est={p.kept.estimated} lit /> : <Quiet>Reading.</Quiet>}
+        >
           <Row
-            label="Donations, typed in by hand, apart"
+            label="Donations, not in the totals"
             cents={p ? p.donations.cents : null}
             note={p && !p.donations.recorded ? "none recorded" : undefined}
           />
@@ -323,25 +331,24 @@ export function MoneyOverviewView({
             k: "in",
             name: "Came in",
             sub: p
-              ? `shop ${p.cameIn.shopCents !== null ? usd(p.cameIn.shopCents) : "not read"}, subscriptions ${
-                  p.cameIn.plusCents !== null
-                    ? `${usd(p.cameIn.plusCents)}${p.cameIn.plusSource === "estimate" ? " est." : ""}`
-                    : "not read"
-                }`
+              ? dots([
+                  `Shop ${p.cameIn.shopCents !== null ? usd(p.cameIn.shopCents) : "not read"}`,
+                  `Plus ${p.cameIn.plusCents !== null ? `${usd(p.cameIn.plusCents)}${p.cameIn.plusSource === "estimate" ? " est." : ""}` : "not read"}`,
+                ])
               : "Reading.",
             fig: p ? <Money cents={p.cameIn.cents} est={p.cameIn.estimated} size={25} /> : null,
           },
-          { k: "out", name: "Went out", sub: "costs, goods, Stripe's fees", fig: p ? <Money cents={p.wentOut.cents} size={25} out /> : null },
+          { k: "out", name: "Went out", sub: dots(["Costs", "goods", "Stripe fees"]), fig: p ? <Money cents={p.wentOut.cents} size={25} out /> : null },
           {
             k: "kept",
             name: "Kept",
-            sub: p && p.donations.cents !== null ? `donations ${usd(p.donations.cents)} apart` : "donations apart",
+            sub: p && p.donations.cents !== null ? `Donations ${usd(p.donations.cents)}, not counted` : "Donations not counted",
             fig: p ? <Money cents={p.kept.cents} est={p.kept.estimated} size={30} lit /> : null,
           },
         ].map((r) => (
           <li key={r.k} className="flex min-h-[62px] items-center gap-3 border-[color:var(--adm-line)]">
             <span className="min-w-0 flex-1">
-              <span className="block font-sans text-[13.5px]" style={{ color: "var(--adm-ink)", fontWeight: r.k === "kept" ? 600 : 400 }}>
+              <span className="block font-sans text-[14px] font-medium" style={{ color: "var(--adm-ink)" }}>
                 {r.name}
               </span>
               <span className={"mt-0.5 block truncate font-sans text-[12px] " + SENSITIVE} style={{ color: "var(--adm-ink-3)" }}>
@@ -362,21 +369,19 @@ export function MoneyOverviewView({
       ) : null}
 
       <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel
-          title={
-            p
-              ? `All the money, by ${p.buckets === "month" ? "month" : "day"}: ${p.label}${p.beforeLabel ? `, with ${p.beforeLabel} dashed` : ""}`
-              : "All the money, by day"
-          }
-          pad="px-4 pt-3.5 pb-3"
-        >
+        <Panel pad="px-4 pt-3.5 pb-3">
+          <Head
+            title={p?.buckets === "month" ? "Money by month" : "Money by day"}
+            desc={p ? dots([cap(p.label), p.beforeLabel ? `${p.beforeLabel} dashed` : null]) : undefined}
+          />
           {!p ? (
             <Quiet className="py-6">{loading ? "Reading." : "Not read."}</Quiet>
           ) : (
             <MoneyColumnsChart p={p} />
           )}
         </Panel>
-        <Panel title="Recent paid orders" action={<PanelLink onClick={() => open("orders")}>Orders</PanelLink>} pad="px-4 pt-3.5 pb-1.5">
+        <Panel pad="px-4 pt-3.5 pb-1.5">
+          <Head title="Recent orders" action={<PanelLink onClick={() => open("orders")}>All orders</PanelLink>} />
           {!p ? (
             <Quiet className="pb-2">{loading ? "Reading." : "Not read."}</Quiet>
           ) : p.recent.length === 0 ? (

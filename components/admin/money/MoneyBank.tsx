@@ -26,6 +26,7 @@ import { SENSITIVE } from "@/lib/admin/streamer";
 import type { BankRead } from "@/lib/owner/mercury.server";
 
 import { Figure, Panel, Quiet } from "../daily/parts";
+import { Head, SubHead } from "./Head";
 
 export type BankState =
   | { kind: "reading" }
@@ -83,15 +84,8 @@ export function BankLead({ s, now = new Date() }: { s: BankState; now?: Date }) 
       style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line)" }}
     >
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-sans text-[13px] font-medium" style={{ color: "var(--adm-ink)" }}>
-            Full balance
-          </h2>
-          <span className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-            Mercury, read at {read}
-          </span>
-        </div>
-        <div className="mb-2 mt-3 flex min-h-[48px] items-center">
+        <Head title="Full balance" desc={`Mercury, read at ${read}`} />
+        <div className="mb-2 flex min-h-[48px] items-center">
           <Figure size={44} lit sensitive>
             {usd(total)}
           </Figure>
@@ -99,8 +93,10 @@ export function BankLead({ s, now = new Date() }: { s: BankState; now?: Date }) 
         <p className={"font-sans text-[13px] " + SENSITIVE} style={{ color: "var(--adm-ink-2)" }}>
           {m ? (
             <>
-              <span style={{ color: m.net < 0 ? "var(--adm-money-out)" : undefined }}>{signed(m.net)}</span> this month:{" "}
-              {usd(m.in)} in, <span style={{ color: "var(--adm-money-out)" }}>{usd(m.out)} out</span>
+              <span style={{ color: m.net < 0 ? "var(--adm-money-out)" : undefined }}>{signed(m.net)}</span> this month
+              {" \u00b7 "}
+              {usd(m.in)} in{" \u00b7 "}
+              <span style={{ color: "var(--adm-money-out)" }}>{usd(m.out)} out</span>
             </>
           ) : (
             "No money has moved in the bank this month."
@@ -140,13 +136,12 @@ export function BankMonth({ s, now = new Date() }: { s: BankState; now?: Date })
   const shown = all ? bank.recent : bank.recent.slice(0, 3);
 
   return (
-    <Panel title="The bank this month" pad="px-4 pt-3.5 pb-2">
+    <Panel pad="px-4 pt-3.5 pb-2">
+      <Head title="Bank this month" />
       {/* On a computer, by kind and the newest lines side by side; on a phone, one over the other. */}
       <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <h3 className="font-sans text-[12px] font-normal" style={{ color: "var(--adm-ink-3)" }}>
-            By kind
-          </h3>
+          <SubHead>By kind</SubHead>
           {kinds.length === 0 ? (
             <Quiet>No bank lines this month. Store payouts and bills show here once they go through Mercury.</Quiet>
           ) : (
@@ -171,9 +166,7 @@ export function BankMonth({ s, now = new Date() }: { s: BankState; now?: Date })
 
         {bank.recent.length > 0 ? (
           <div className="min-w-0">
-            <h3 className="mt-4 font-sans text-[12px] font-normal lg:mt-0" style={{ color: "var(--adm-ink-3)" }}>
-              Newest lines
-            </h3>
+            <SubHead className="mt-4 lg:mt-0">Newest</SubHead>
             <ul className="mt-1" aria-label="Newest lines">
               {shown.map((t, i) => (
                 <li
