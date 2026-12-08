@@ -16,7 +16,9 @@
  * each with its headline; each line opens its view, which keeps its detail.
  *
  * His log is why: Money is a ten second look, and came in, went out, kept is
- * the whole answer. Every figure comes from /api/admin/money, and a part that
+ * the whole answer. From 2026-12-08 the bank's full balance heads the page,
+ * every account under it (his word: "i want it to show our full balance
+ * first"), and the bank's month stands lower down: components/admin/money/MoneyBank.tsx. Every figure comes from /api/admin/money, and a part that
  * could not be read is named under the figures, never counted as nothing.
  */
 
@@ -29,11 +31,11 @@ import { SENSITIVE } from "@/lib/admin/streamer";
 import { formatPrice } from "@/lib/shop/format";
 
 import { Est, Figure, GoLabel, Panel, PanelLink, Quiet, Segmented } from "../daily/parts";
-import { BankPanel } from "../money/BankPanel";
+import { BankLead, BankMonth, useBank, type BankState } from "../money/MoneyBank";
 import { MoneyColumnsChart } from "../money/MoneyColumnsChart";
 import { Email } from "../primitives";
 
-type Payload = {
+export type Payload = {
   period: MoneyPeriod;
   label: string;
   beforeLabel: string;
@@ -162,6 +164,29 @@ export function MoneyOverviewTab() {
   const p = got?.period === period ? got.data : null;
   const loading = got?.period !== period;
   const failed = !loading && !p;
+  const bank = useBank();
+  return <MoneyOverviewView p={p} loading={loading} failed={failed} period={period} setPeriod={setPeriod} bank={bank} />;
+}
+
+/** The page from what was read: the tab above reads it; app/admin/money-preview draws it on made-up numbers. */
+export function MoneyOverviewView({
+  p,
+  loading,
+  failed,
+  period,
+  setPeriod,
+  bank,
+  now,
+}: {
+  p: Payload | null;
+  loading: boolean;
+  failed: boolean;
+  period: MoneyPeriod;
+  setPeriod: (period: MoneyPeriod) => void;
+  bank: BankState;
+  /** The day the bank's month is read for; the preview fixes it, the tab leaves it to the clock. */
+  now?: Date;
+}) {
 
   const missingNotes: string[] = [];
   if (p) {
@@ -219,6 +244,9 @@ export function MoneyOverviewTab() {
 
   return (
     <div className="space-y-3.5">
+      {/* The full balance first, owner only: nothing for any other admin. */}
+      <BankLead s={bank} now={now} />
+
       <div className="hidden justify-end md:flex">
         <Segmented<MoneyPeriod> label="Period" options={MONEY_PERIODS} value={period} onChange={setPeriod} />
       </div>
@@ -351,7 +379,7 @@ export function MoneyOverviewTab() {
                   <span className={"font-mono " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
                     {usd(o.totalCents)}
                   </span>
-                  <span className="w-[66px] shrink-0 text-right text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
+                  <span className="w-[66px] shrink-0 text-end text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                     {when(o.at)}
                   </span>
                 </li>
@@ -361,8 +389,8 @@ export function MoneyOverviewTab() {
         </Panel>
       </div>
 
-      {/* The bank, owner only: renders nothing for any other admin. */}
-      <BankPanel />
+      {/* The bank's month, owner only: nothing for any other admin. */}
+      <BankMonth s={bank} now={now} />
 
       {/* Each view as one line with its headline; the line opens the view. */}
       <ul className="divide-y rounded-[8px] border px-4" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel)" }}>
@@ -372,7 +400,7 @@ export function MoneyOverviewTab() {
           { tab: "costs", name: "Costs", line: "" },
         ]).map((l) => (
           <li key={l.tab} className="border-[color:var(--adm-line)]">
-            <button type="button" onClick={() => open(l.tab)} className="flex min-h-11 w-full items-center gap-3 py-2 text-left font-sans">
+            <button type="button" onClick={() => open(l.tab)} className="flex min-h-11 w-full items-center gap-3 py-2 text-start font-sans">
               {/* On a phone the name stands over its line, so the line has the row's whole width
                   and does not wrap to four short lines beside a 110px name (his walk of 2026-11-21). */}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
