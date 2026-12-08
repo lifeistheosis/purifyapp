@@ -33,4 +33,10 @@ App Store, black, US-UK) and `google-play-badge.webp` from play.google.com (Get 
 trimmed, kept lossless). Its rating is what both stores showed on 2026-12-08, 5.0, and the card names nothing else (his word, no counts of
 reviews or downloads); read it again before the card goes out. Its three screens: `where-site.jpg`, the website's own
 front page at 1440 by 900 as a returning reader sees it (purifyapp.net, 2026-12-08); `where-today.jpg` and
-`where-discover.jpg`, Today and Discover from build 111's export, whole, by the same walk as the plates above.
+`where-discover.jpg`, Today and Discover from build 111's export, whole, by the same walk as the plates above. Under
+its title, what to type in either store, the apps' own name as the App Store gives it (Purify: Orthodox Hub, read
+2026-12-08), at his word: "also add Purify Orthodox Hub in the where to find Purify, so they know". At its foot,
+Purify's own mark on a line above Apple's and Google's, at his word the same night ("put Purify Orthodox LLC is a
+established trademark of Purify or something like that"): "Purify: Orthodox Hub is a trademark of Purify Orthodox
+LLC." The full name is the mark and the LLC owns it; it says "a trademark", which any mark in use may claim, and never
+"registered" or the circled R, which only a registration with the USPTO allows.

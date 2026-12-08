@@ -22,7 +22,14 @@
    count of reviews or downloads, and no developer's name. The devices are plain frames, nobody's
    product; the screens in them are real. The marks' owners are named in the small line at the foot.
    All DM Sans, the app's Dark ground, no parchment, no rays, no sparkle, no side stripes; everything
-   between 276 and 1660 px; sizes in --u, a 1080th of the width. */
+   between 276 and 1660 px; sizes in --u, a 1080th of the width.
+
+   The apps' name under the title, at his word the same night: "also add Purify Orthodox Hub in the
+   where to find Purify, so they know", since that is what a reader types in either store (the App
+   Store's own name for the app, read 2026-12-08). And Purify's own mark in the small line at the foot,
+   beside Apple's and Google's (his word: "put Purify Orthodox LLC is a established trademark of Purify
+   or something like that"): the app's full name is the mark and the LLC owns it, said as "a
+   trademark", never "registered", which only a registration with the USPTO would allow. */
 :root {
   --u: calc(100vw / 1080);
   --k-ground: #101013;          /* --color-night, globals.css 81 */
@@ -73,13 +80,21 @@ body {
 }
 .mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
 h1 {
-  margin: calc(36 * var(--u)) 0 calc(40 * var(--u));
+  margin: calc(36 * var(--u)) 0 calc(14 * var(--u));
   font-size: calc(68 * var(--u));
   line-height: 1.04;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--k-ink);
 }
+/* What to type in either store: the apps' own name. */
+.find {
+  margin: 0 0 calc(40 * var(--u));
+  font-size: calc(34 * var(--u));
+  line-height: 1.3;
+  color: var(--k-ink-2);
+}
+.find b { font-weight: 700; color: var(--k-ink); }
 /* The three screens, one scene: the laptop at the back, a phone at each side before it. */
 .scene { position: relative; width: calc(960 * var(--u)); height: calc(872 * var(--u)); flex: none; }
 .laptop { position: absolute; top: 0; inset-inline-start: calc(100 * var(--u)); width: calc(760 * var(--u)); }
@@ -140,12 +155,15 @@ h1 {
   line-height: 1.4;
   color: var(--k-ink-3);
 }
+/* Purify's own mark on its line, the stores' on the next; a company's name never breaks. */
+.marks span { display: block; }
 </style>
 </head>
 <body>
 <div class="card">
   <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
   <h1>Where to find Purify</h1>
+  <p class="find">Search <b>Purify: Orthodox Hub</b></p>
   <div class="scene">
     <div class="laptop"><div class="lid"><img src="2.0/where-site.jpg" alt="Purify's website on a laptop: The whole Orthodox life, in one quiet place."></div><div class="base"></div></div>
     <div class="phone left"><img src="2.0/where-today.jpg" alt="Purify on a phone: Today, with Good morning, the day's verse and Morning prayers."></div>
@@ -160,7 +178,7 @@ h1 {
     <span class="stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.8z"/></svg></span>
     <span><b>5.0</b> on the App Store and Google Play</span>
   </div>
-  <p class="marks">App Store is a service mark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+  <p class="marks"><span>Purify: Orthodox&nbsp;Hub is a trademark of Purify&nbsp;Orthodox&nbsp;LLC.</span> <span>App&nbsp;Store is a service mark of Apple&nbsp;Inc. Google&nbsp;Play is a trademark of Google&nbsp;LLC.</span></p>
 </div>
 </body>
 </html>
