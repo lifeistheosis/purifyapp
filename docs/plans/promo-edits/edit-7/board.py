@@ -81,12 +81,13 @@ BOARDS = [
 ]
 
 
-def board(n, title, sub, rows, foot):
+def board(n, title, sub, rows, foot, whole=False):
+    """One board. whole: show each still with its black bars, for stills that carry words in them."""
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     f_title, f_sub = font(600, 54), font(400, 30)
     f_no, f_name, f_note, f_foot = font(500, 26), font(600, 40), font(400, 31), font(400, 30)
     text_w = WIDE - 2 * PAD
-    pic_h = round(WIDE * 864 / 1920)
+    pic_h = round(WIDE * (1080 if whole else 864) / 1920)
     heights = []
     for _, _, _, note in rows:
         heights.append(34 + 50 + 16 + pic_h + 20 + 42 * len(wrap(probe, note, f_note, text_w)) + 44)
@@ -104,7 +105,8 @@ def board(n, title, sub, rows, foot):
         y += 34
         d.text((PAD, y), label, font=f_name, fill=INK)
         y += 50 + 16
-        still = Image.open(os.path.join(STILLS, name + ".jpg")).crop((0, 108, 1920, 972)).resize((WIDE, pic_h), Image.LANCZOS)
+        still = Image.open(os.path.join(STILLS, name + ".jpg"))
+        still = (still if whole else still.crop((0, 108, 1920, 972))).resize((WIDE, pic_h), Image.LANCZOS)
         im.paste(still, (0, y))
         y += pic_h + 20
         for line in wrap(d, note, f_note, text_w):

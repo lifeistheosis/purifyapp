@@ -461,6 +461,209 @@ Why there is silence under the static and not one unbroken run: from the drop to
 
 Not done, and why: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
 
+### Camera clicks on the fast cuts, a riser and a drop into the title, and the music unbroken (about 10:50 to 11:20 UTC)
+
+His word on the film with the drop at 0:20, verbatim: "the cuts at 34 should have a nice camera switch sound and each frame switch should be different. and the transition from 34 and up to the introduction screen needs a better audio transition with a riser and drop and the instrumental just randomly cuts".
+
+**The reading taken.** Three things. The fast pages (0:31 to 0:35, which he calls the cuts at 34) get a camera's click on every cut, no two the same. From where the pages stop to the title (INTRODUCING PURIFY 2.0, 0:42) a riser builds, and a drop lands on the title. And "the instrumental just randomly cuts" is the silence the last lay put under the title's static: the music now runs on. The picture is not touched.
+
+**The camera clicks.**
+
+- **Where they are from.** Two recordings of cameras from Epidemic Sound: "Communications, Camera, Photography, Device, Press, Button, Shoot, Shutter, Click, Various" (catalog id `c6ba03f7-41c2-41a7-bad4-79067df6133f`), sha256 `6a6c2c9ec0bc01caa339f0708834001dc030d8a05ffc9bcf719c1526ff030252`, and "Communications, Camera, Analogue Film Camera, Shutter Clicks 06" (`c0e98960-9a53-4e7b-b624-a4473a0cee67`), sha256 `a5d50ddeca80f44acc6f56d2c074072fa9ab268fe431e439373fbeffb816b790`.
+- **The cuts.** The fast pages have 45 cuts and the turn is the 46th: frames 934 to 1063, the first frame of each hold in `edit.py`'s `run_plan`. They were found again in the film itself: the picture changes to another one on those 46 frames and on no other between them.
+- **The clicks.** The two recordings hold 28 separate clicks. Three are thin ticks with nothing after their first spike and are left out; 25 are kept. Each cut gets one. 21 come round a second time, played at another speed (0.84 or 1.19 of their own), which makes another sound of each: of the 46 as laid, the two most alike are 0.41 alike where 1.00 is the same sound. The turn takes the fullest click of all, heard whole (171 ms), 2 dB louder.
+- **How each is laid.** Its main stroke, which is the start of its loudest hundredth of a second in what a phone plays, is on the frame's own instant, to the sample. At most 15 ms of a click is heard before its cut, and each is over 10 ms before the next cut: the pages change every two to four frames, so a click that ran on would be heard between two cuts.
+- **How loud.** Each is brought to the same loudness in what a phone plays, not to the same peak: its loudest hundredth of a second at -21 dB, with a difference of its own of up to 1.5 dB either way, no peak over 0.40, and a little to one side or the other.
+- **Measured.** Each click stands 0 to 14 dB out of everything else around it (the middle one 6 dB; its first hundredth of a second against the tenth of a second around it, from 1,000 to 6,000 Hz). By the same measure his own search keys stand -1 to 14 dB out (5 dB), so the clicks are as present as his typing. Over the fast pages they measure -24.0 LUFS, with the voice under the pages at -21.5, the music at -21.8 and the swish at -15.6.
+- **What they cost.** The voice under the pages ("has dropped below 50%, according to Gallup. It's the first time") stood 5 dB over everything else there in the band speech lives in, and stands 3 dB over it now. Named to him.
+- **Three faults of the first lay,** found by measure and put right before anything was sent. Laid by their peak, the slighter clicks were lost: they stood from 14 dB under what was around them to 11 dB over, the middle one level with it. A click was laid by where its recording starts, so what is heard of it began up to 43 ms after its cut, more than a frame; laid next by its first loud sample, some had a quieter stroke up to 84 ms ahead of the cut. And the check's own reader of the film counted each cut one frame late, because it sought into the film; it now reads from the first frame.
+
+**The music, unbroken.** The song runs from the drop at 0:20 to the cross without a stop (`music.py`, `TAKES`: the film's beats 42 to 88 are the song's first 46 beats in one piece, then its last two bars and its ending). This replaces the silence under the static in the table above. The half bar that has to go, since the drop to the cross is thirteen and a half bars, goes at the title: the bar before it, B, is two beats long (from 41.194 s), and the title starts B again from its first beat (the song's last two bars start at 42.140 s). One chord, cut short, under the riser's end and the drop. Under the static the music is turned down to 12 down from its own level within a beat, while the static and the riser are at their height, and is back at 8 on the title's first frame.
+
+Measured: from the turn to the cross the music's quietest twentieth of a second is -28 dB, where it was silent for a second and a half. Under the static it measures -21.5 LUFS and at the title -16.1. The three joins have no click (the greatest step between two samples at a join is 0.0615, where the music reaches 0.1189 elsewhere). The film's 31 cuts and changes of part are still each within half a frame of a beat.
+
+**The riser into the title:** "Designed, Riser, Designed, Riser, Epic Build, High Energy" (`8cd4a39d-3777-4e71-a4c5-718cf2394f1c`), sha256 `6b16d9be14e982680ebdbaece1e741f8db562577f860b9a512efa7c5cf13f0a6`. Seven seconds of rising air: 91 in a hundred of it lies above 300 Hz, so a phone plays it, and no note stands out of it (the strongest 13 dB over what is around it), so it is in no key. It is laid so that it stops dead on the title's first frame: its last loud sample is at 42.159 s and the frame is 42.167 s. It sounds from 35.72 s, a quarter of a second after the turn, 4 dB up from its file. What a phone plays of it against the music: under it at first (-36 dB with the music at -30, to 37.5 s), then over it: -26 against -30 under the first held headline, -22 against -29 under Barna, -23 against -32 under the static. The other one measured, "Designed, Riser, Long, Build Up, Suspense, Cinematic, Trailer", holds a note (877 Hz, 29 dB over what is around it), which would have to agree with the song's key, and half of it is bass.
+
+**The drop on the title:** two sounds on the title's first frame, heard as one blow.
+
+- **Its depth:** "Designed, Boom, Cinematic, Deep, Boom, Impact" (`2f0a40ab-f23a-4927-a911-1d70459d52e7`), sha256 `ef9a7d5e7420723572e0d9a5c16a4ab698d0e995da2105f328a5e415b1449975`. One deep blow, falling from 75 to 57 Hz, 99 in a hundred of it below 150 Hz. 8 dB down from its file; its blow starts at 42.169 s. A phone's speaker does not play it: above 300 Hz it is at -34 dB, with the music at -25.
+- **Its crack:** "Designed, Impact, Cinematic, Impact, Hit, Slam, Smash, Collision 01" (`3511fec0-8a80-4d52-ad62-bf34fa3de9b1`), sha256 `b093c43235ac8daa2aba72d56d050777968dfb5a2062b5d868038fe572b037c3`. A slam with no held note, whose first twentieth of a second is only 6 dB quieter in what a phone plays than taken whole (the boom's is 20 dB quieter and more). Its own lows under 160 Hz are taken out, since the boom is the bass, and it is 8 dB up from its file. Its crack is at 42.167 s. What a phone plays of it: -20 dB in the title's first 0.15 s, with the music at -25.
+- **The others measured:** "Designed, Stinger, Classic, Hit, Trailer, Drop" (92 in a hundred of it below 150 Hz, and a swell that peaks half a second in, not a blow on a frame) and "Designed, Impact, Cinematic Hit, Thud, Bright, Airy" (17 dB quieter in what a phone plays than taken whole).
+- **Why two.** It was laid first with the boom alone, on the reading that on a phone the drop would be the riser stopping and the song coming back whole. Measured, a phone then played nothing on the title's frame but the music, 6 dB under the static before it. So the crack was added before the film was sent.
+- **What a phone plays of the whole mix there:** -18 dB in the quarter second before the title (the static, the riser, the music), -19 dB in the title's first 0.15 s, -24 dB from half a second after it (the music). So on a phone the blow is as loud as the static before it and not louder: the static is the loudest thing a phone plays in that stretch. On headphones the boom is under the crack at -14 dB, with the crack at -17 and the music at -18. Named to him as a thing he can ask to have bigger.
+
+**The mix.** The whole mix measures -16.0 LUFS with a true peak of -0.7 dBFS; the ceiling is 0.83 of full scale. It acted on 0.47 s in all: by up to 1.5 dB where the swish is loudest (31.62 to 31.91 s), and by up to 3.2 dB from the title's static to its blow (40.82 to 42.30 s), where the static's own peaks are already at 0.90 and the riser and the music sound with it. His keys are as they were: in the search field each press stands 6 to 21 dB over the music and the drop around it (the middle one 10 dB), on the monitor 8 to 36 dB (17 dB). The bass riser, the eerie drop and the swish are as they were.
+
+**Of his allowances** this version used eight listens and eight downloads: the five new sounds (the two cameras, the riser, the boom, the crack), and the swish, the bass riser and the eerie drop asked for again, as the library's terms ask for each new version given to him. Those three came back the same files, byte for byte.
+
+**The film.** `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, now 58,965,962 bytes, sha256 `a249e7b31e8a1af00e75b28fbb56f51bc7cbba401108bff580599f63955423a9`; the picture's stream the same packet for packet; the sound 0 samples from the mix. Sent to him in this chat at about 11:16 UTC.
+
+**What this gives up, named to him:** the voice under the pages is a little less clear under the clicks; and a phone does not play the boom, only the crack over it.
+
+Not done, as before: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
+
+## The part after the intro: "the truth" (2026-12-08, about 16:40 to 17:10 UTC)
+
+His word, verbatim, is in `PLAN.md` ("His answer"). In short: the intro's sound is not to end but to go into the beginning of his file, loud, into a next part; that part is words on screen (the truth has arrived; the truth has been under your radar for the years since St Herman of Alaska arrived in America), then the church one drives past, as Google's Street View photo, then "learn about the church Christ founded on Purify app"; "Start off with screen grabs, and then show me it. We don't need to be too big on transitions for this one."
+
+**Made:** five stills and one board of them (`truth.py`), sent to him in this chat at about 17:06 UTC. Nothing moves and no sound is made; the sound at the cross is re-laid when the part is built, after his yes.
+
+### The number
+
+232 years. The monks of the mission, St Herman among them, landed at Kodiak on 24 September 1794 by the Church's calendar, which is 5 October by the civil one. Two sources, both read on the day: the app's own history of the mission (`data/history/alaska-mission.json`: "they landed at the harbour of St Paul on 24 September 1794, the day the Church in America keeps as the anniversary of the mission") and the Orthodox Church in America's history, chapter 1 ("They arrived in Kodiak on September 24, 1794, having travelled 7,300 miles in 293 days."; oca.org/history-archives/orthodox-christians-na/chapter-1). It is 232 until 5 October 2027 and 233 from then. Two things a viewer may raise, named to him: Alaska was Russian land in 1794 and came to the United States in 1867; and Bancroft (1886) puts the ships' arrival in August, as the app's own page says. The Church counts from the landing of 1794. A small line under the number on the still says where it comes from: ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794.
+
+### Google's Street View, and why it is not on the stills
+
+He asked for "the Google Maps photo of a church ... like you're driving past it". Two things stand in the way, and neither was gone around.
+
+- **Google's own rules for its pictures** (about.google/brand-resource-center/products-and-services/geo-guidelines/, read 2026-12-08 through a fetch; the sentences as reported from the page): "Street View may only be used in television, film, or online video projects" "if it's filmed directly in the context of an actor or subject using the product as-is" "in a device such as a laptop or phone." "Street View images may not be taken out of context or removed from the software to be used for other purposes." "You must submit a request if you'd like to use Street View in your project." And: "You may not screenshot Street View imagery or remove it from embedded sources for any purpose." Its marks of origin must stay on the picture.
+- **From this machine** Google Maps opens and finds the place, but the picture tiles are refused (403), so Street View draws nothing here. A direct request to the tile address was refused by this session's own guard as well, and was not tried another way.
+
+So a Street View picture cut out and moved as a photograph is what Google forbids, whatever his rule for edits accepts of a takedown. The nearest thing Google allows is Street View filmed as someone uses it on a device, with a request made to Google first. **The two ways on, put to him:** free photographs, moved as from a car window (safe, and what the stills show); or his own screen recording of Google Maps on his phone, driving past a church he chooses, shown in the film as his phone's screen (nearest to Google's rule; some risk, since Google asks for a request first).
+
+### The two photographs standing in
+
+Holy Virgin Cathedral on Geary Boulevard, San Francisco, by Eugene Zelenko, 21 January 2007, from Wikimedia Commons, "Own work", offered under CC BY-SA 4.0 among other licences (the taker chooses):
+
+- `USA-San Francisco-Cathedral of Holy Virgin-5.jpg`: the domes down the street, over the roofs and the wires. commons.wikimedia.org/wiki/File:USA-San_Francisco-Cathedral_of_Holy_Virgin-5.jpg. The 1,920 px file, sha256 `a85338b3acc87753cd56993a9b1e9fcf79c6616489289dc7011ffd13b111c3ee`.
+- `USA-San Francisco-Cathedral of Holy Virgin-4.jpg`: the domes from beside the church. commons.wikimedia.org/wiki/File:USA-San_Francisco-Cathedral_of_Holy_Virgin-4.jpg. The 1,920 px file, sha256 `f2e71de2b8075bb260a8be0714ff29ebebcbfb3dc137effc4e7215931eb888dd`. Low in it a neighbour's sign shows a firm's name and telephone number; the part shown ends above it.
+
+Kept outside git in `.promo/edit-7/street/`. What the licence asks: the taker's name, the licence and a note of what was changed, which can stand in the post's caption; and that a work made from the photograph carry the same licence, which a film with broadcast clips and bought sounds in it cannot fully do. Named here as a small risk under his rule for edits; a photograph in the public domain, or his own, has none. Why this church: gold domes over an ordinary American street are read as an Orthodox church at a glance, and from down the street it is the sight his line describes. Any church he names can take its place.
+
+Commons limits how often a machine may ask it, and refused several requests (429); the search was slowed and the two files were then fetched once each.
+
+### The stills (`truth.py`; `.promo/edit-7/out/stills/`, outside git)
+
+| Still | What | Why |
+|---|---|---|
+| 18 | THE TRUTH HAS ARRIVED | Set as the title is: quiet words and one bright one, the title's own type, silver and soft light. It cuts in with the song's first beat. |
+| 19 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR / 232 YEARS / ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 | His line with the number. The number is no larger than the title's name and never alone (his word of 2026-11-30 against a big lone figure). The small line gives its source. |
+| 20 | The domes down the street; THAT ONE CHURCH under the picture | The first colour in the film, after 48 seconds of grey. |
+| 21 | The domes from beside the church; YOU DRIVE PAST under the picture | The same church, near. In the film it passes sideways, as from a car window. |
+| 22 | LEARN ABOUT / THE CHURCH CHRIST FOUNDED / ON THE PURIFY APP | His closing line. |
+
+The words under the two photographs stand in the black below the picture, where a film sets its words: a first lay had them over the roofs and the small domes, where they were hard to read and covered the church. The quiet words are 44 px and the bright ones 112 px of a 1,920 frame, larger than the title's small words (26 px), because here every word has to be read. Contrast on the black: the quiet words 9.6 to 1, the bright ones 18.0 to 1.
+
+The board (`.promo/edit-7/out/board-4.jpg`, 1080 by 4906, sha256 `e52b0813...`) lays the five in order, each under its number, its second and its name with one line of why, as the intro's three boards did; `board.py` gained a switch to show a still whole, with its black bars, for stills that carry words there.
+
+### What waits on him
+
+- His yes or changes to the words. They are his own, tidied only in grammar ("that one church you see driving by the street" is set as THAT ONE CHURCH / YOU DRIVE PAST). They are doctrinal wording (the truth, the Church Christ founded), which is his to approve; a look from his priest was suggested.
+- The church's picture: free photographs, or his own screen recording of Google Maps.
+- What follows the last line: the app's own screens, or the end.
+- Wide or tall: in a wide film on a phone held upright, 44 px words are about 9 px high.
+
+### The last card as a wheel (about 17:08 to 17:15 UTC)
+
+His word on the stills is in `PLAN.md` ("His word on the stills"): "This is good", and the last card is to change "like a slot wheel machine", through six lines of his, ending on the church Christ founded.
+
+- **Drawn** (`truth.py`, `wheel`): stills 22 to 24 in place of the single last card (the first drawing, `22-learn.jpg`, is kept in the stills folder). LEARN ABOUT THE CHURCH and ON THE PURIFY APP stand still; the line between them is the wheel, seen through a window one line high with soft edges. Still 22 is its first line, still 23 the wheel between its third and fourth lines with its speed drawn down the letters, still 24 the stop on CHRIST FOUNDED.
+- **Why THE CHURCH stands above the wheel.** His lines run to 38 letters ("the church that preserved Christianity"), which does not fit the frame at a size that can be read. With THE CHURCH set once above, each line of the wheel starts at THAT and all seven fit at one size (72 px); the last reads LEARN ABOUT THE CHURCH / CHRIST FOUNDED / ON THE PURIFY APP.
+- **The age:** 2026 less 33 is 1,993, set as 1,993+ in the line, as he asked ("what we have now minus 33, and then put a plus"). It is in the line at the line's own size, never a figure alone.
+- **How it will move:** one steady speed and a dead stop; nothing springs, grows or settles (his rule, "No bounce"). A line every two beats, about a second each, since four words cannot be read in one beat.
+- **The board** again, now seven stills, 1080 by 6740, sha256 `8618e5ff8cd75da61bf5644fc0b1913c41c50fd675c84e721cc6be3ca018f53a` (`.promo/edit-7/out/board-4.jpg`); sent to him at about 17:14 UTC.
+- **Named to him:** "that made Christianity" and "that made the Bible", and what was offered for each (in `PLAN.md`). The lines on the stills are his own.
+
+### The part built: the film is 1 min 10 s (about 17:18 to 17:47 UTC)
+
+His word on the two lines is in `PLAN.md` ("His word on the two lines"): no Creed, "that gave you the Bible", and "that preserved Christianity" where "that made Christianity" was. The wheel has five lines and the last. He had been asked for his go and for the lines in one question; his answer on the lines was taken as the go.
+
+**The part on the film's beats** (the song's own beat 0 is the film's beat 100):
+
+| Beats | Frames | What |
+|---|---|---|
+| 100 to 104 | 1437 to 1494 | Black through the song's half beat of rest; THE TRUTH from frame 1445, on the song's first note; HAS ARRIVED from 1459, where its bass comes in. |
+| 104 to 112 | 1494 to 1609 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR; 232 YEARS from frame 1538 (beat 107); ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 from 1566 (beat 109). |
+| 112 to 116 | 1609 to 1667 | The church down the street, the car coming on; THAT ONE CHURCH under the picture from frame 1624 (beat 113). |
+| 116 to 120 | 1667 to 1724 | The church from beside it, going by; YOU DRIVE PAST from frame 1681 (beat 117). |
+| 120 to 132 | 1724 to 1897 | The wheel: LEARN ABOUT THE CHURCH, its first line a beat later (1739), ON THE PURIFY APP a beat after that (1753); it stops on its next lines on beats 124, 126, 128 and 130. |
+| 132 to 146 | 1897 to 2098 | CHRIST FOUNDED, held. The beat stops on 140 (frame 2012) and the last chord dies by itself. |
+
+**The picture** (`truth.py --part`): 661 frames, kept without loss beside the intro's parts (`.promo/edit-7/out/parts/part-1437.mkv`, 562.8 MB, sha256 `f1f379c630a34310c83b5e81c4eef982dacf2e24b78249f4a200e9df941e4f54`).
+
+- **The words** come on by cuts, a few at a time. Nothing grows and nothing settles.
+- **The drive.** Each photograph moves as a scene (his word on edit 6: "3d depth map effects is what makes the edit look insane"). How near each point is was found on this machine with Depth Anything V2 small (Apache-2.0; `onnx/model.onnx` of huggingface.co/onnx-community/depth-anything-v2-small, 99 MB, sha256 `afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c`, run by onnxruntime on the processor; kept outside git in `.promo/edit-7/depth/`). Down the street the picture grows about the great dome, a far point by 0.0005 a frame and a near one by 0.0016. Beside the church it slides to the right, the domes and the sky by 1.7 px a frame and the house at the kerb by 3.2. Each depth keeps its one speed from the shot's first frame to its last.
+- **A fault of the first try, put right before the render.** With the depth as the model gave it, the wires over the street and the crosses against the sky were moved apart from what lay behind them and were torn. So thin near things are taken out of the depth (an opening of 31 px), it is softened (14 px), and beside the church the sky is brought up to the domes' depth: the sky has nothing in it to be seen moving, so the domes and the sky go by as one. Looked at on the last frame of each move at full size: no cross and no wire is torn.
+- **The wheel** takes five frames from one line to the next, 22.4 px a frame, and is on the next line at the frame of the beat; nothing overruns and nothing comes back. Its moving frames carry an 11 px smear down the letters.
+
+**The sound** (`music.py --mix`; written to `.promo/edit-7/out/cut4/sound/`):
+
+- **The song's lay from the title on** (`TAKES`): the title's two bars as before (the song's beats 216 to 224, B then E); under the cross one more full bar, E (its beats 188 to 192, the closing bar of the run before: the same place in the song and not the same sound, 0.09 alike where 1.00 is the same); on the film's beat 100 the song from the first beat of his file (40 beats of it); on beat 140 its own ending (the beat stops and the held E dies).
+- **The ending under the cross is gone,** as he asked ("the audio making it sound like it's ending"): the bar there is at -19 dB, the title's bars before it at -18.
+- **The second drop.** The bar under the cross ends at 47.888 s; the music is at -101 dB until the song's first note at 48.168 s; its bass comes in at 48.640 s. THE TRUTH is on screen from 48.167 s and HAS ARRIVED from 48.633 s.
+- **How loud.** The part after the intro is 6 down from the track's own level, where the title is 8: the song's start is thinner than its full bars by four dB and nothing else sounds here. The music measures -16.7 LUFS under the cross, -17.0 from the second drop, -16.7 under the church and the wheel, -15.7 under the last line (the title is -16.1).
+- **The last line** lands on the song's beat 32, where its bright layer comes in by itself: its highs go from -40 dB over the eight beats before to -36 dB over the eight after.
+- **The end.** The beat stops at 67.06 s. The last chord is at -18 dB there, -20 dB a second later, -41 dB two seconds later and -55 dB in the film's last tenth of a second. The part was first built to beat 144, where the chord would have been cut off 22 dB down; it was given two more beats before anything was sent.
+- **The intro's sound is not touched** up to the cross: from the start to 45.954 s the new mix and the mix last sent differ by 0. The ceiling acts where it did and nowhere in the new part. The whole mix measures -16.2 LUFS with a true peak of -0.7 dBFS (the intro alone was -16.0).
+
+**The film** (`music.py --send`): the intro's nine parts and this one, joined and coded once as the intro's copy was (BT.709, CRF 18 held under 10 Mbit/s, four reference frames, level 4.1, AAC at 256 kbit/s, the index first). `.promo/edit-7/out/cut4/send/purify-2.0-trailer.mp4`, outside git: 80,854,616 bytes (80.9 MB), 2,098 frames, 69.93 s, sha256 `1c4f1093fe56022907fc7eef6a8bf6abb2c80bb1323b0842ffedfb43a9279fea`. Sent to him in this chat at about 17:46 UTC. The intro alone, as last sent, is kept in `out/cut3m/`.
+
+**Measured on it** (`music.py --check`):
+
+- 2,098 frames, 1,437 the intro's and 661 the part's. The sound is 0 samples from the mix.
+- The intro's picture is coded again from the same parts in the same way: six of its frames against the same frames as rendered measure 36.0, 36.4, 34.3, 38.9, 43.6 and 44.0 dB in this film, and 36.3, 36.3, 34.5, 38.6, 43.5 and 44.0 dB in the intro as last sent.
+- On the cards the picture changes on 32 frames and on no other: the seven on which words come on (1445, 1459, 1494, 1538, 1566, 1739, 1753) and the 25 in which the wheel is turning, five to each of its five moves, the last of them frame 1897.
+- Under the two photographs the words change on frames 1624, 1667, 1681 and 1724: each line a beat after its picture, and gone with it. Within a photograph the picture never stands still.
+- The film's 47 cuts and changes of part are each within half a frame of a beat of the music; no join clicks (six joins, the greatest step 0.0615, where the music reaches 0.1804 elsewhere).
+- The camera clicks, the title's riser and blow and his keys measure as they did.
+
+**Of his allowances** this version used no listens and eight downloads: each of the eight sounds asked for again, as the library's terms ask for each new version given to him. All eight came back the same files, byte for byte (`.promo/edit-7/his/sfx-cut4/`).
+
+**The stills and the board** were made again from the film's own frames (`truth.py --stills`; board-4.jpg, sha256 `589327e7398cb1da06c08fefc9e86156976b5bd5762ab00620e16b3168f01409`), so they show the wheel's five lines.
+
+**What it gives up, named to him:** the quiet end on the cross (the film now runs on through it); the picture is black for about half a second between the cross and THE TRUTH, while the bar ends and the song rests; in a wide film on a phone held upright the small words are small.
+
+Not done: the 254 MB master with this part and this sound; the board's sound desk and editor pack; a tall cut.
+
+### The song laid again on its true bars (about 17:55 to 18:25 UTC)
+
+His word on the part as built is in `PLAN.md` ("His word on the part as built"): the audio "just like resets", the outro's music "comes in out of nowhere" and is "too loud", and the words are to change on the beat, the audio first.
+
+**What was wrong, found by measure.** The song's bars had been taken to begin on its beats 0, 4, 8 and so on, counted from the grid's beat 0 (0.12 s into the file). They begin two beats later. The bass's note, read beat by beat, shows it: each chord's note arrives on beats 6, 10, 14, 18 (A, G, B, E), again on 38, 42, 46, 50, and so through the song, with the bass walking up or down to it over the beat or two before. The song opens with half a bar before its first bar (a rest, its first note at beat 0.58, its bass at 1.54). Its bright layer comes in half a bar before its second eight bars (beat 32.05). Its dark eight bars close their highs through beats 130 to 134, are shut to 157 and open again to 162. Its last drum is on beat 222.0, with the last chord, which is held four and a half beats and gone within three more. The first measure had only looked at how near each attack fell to a beat, never at which beat of the bar was the first, so it could not see this; and its "beat stops at 224" was two beats late.
+
+So every join made by the first measure fell in the middle of a bar: the loop under the news, the title (from the first beat of a bar into the middle of another), the bar under the cross, the song started again, the ending. That is the reset he heard.
+
+**The lay now** (`music.py`, `TAKES`; the film's beats, 144 in all):
+
+| Film | What plays | The join |
+|---|---|---|
+| 0 to 16 | Four of the dark bars: A, G, B, E (the song's beats 134 to 150). | |
+| 16 to 42 | The dark bars again and on: A, G, B, E, A, B and half of E (134 to 160). In the last of them the song's own highs begin to open. | On 16, the first beat of a bar: E to A, as the song goes. |
+| 42 to 136 | The song from the first beat of his file, unbroken for 94 beats: its half bar of lead-in, its first bar on the film's beat 44, its bright layer on 74. | On 42, the drop he asked for. |
+| 136 to 144 | The song's own last chord, E, held and dying by itself (its beats 222 to 230). | On 136, the first beat of a bar: the song has just played its B bar, whose bass walks down to E. |
+
+- From the drop on, the film's multiples of four are the first beats of the song's bars. The title (88), the cross (96) and the part after the intro (100) each begin on one: the bass's notes there are B, A and B.
+- The bass's note on the first beat of each of the film's 36 bars, read from the mix: A G B E A G B E A B E, then E A G B E A B E twice, then E A G B E A B, then the last chord's E. The song's own order through every join.
+- Gone: the half bar cut out before the title, the bar under the cross, and the song started again at the part after the intro, which was what he first asked for ("play the beginning of the MP3") and then heard ("it just like resets ... comes in out of nowhere").
+- **How loud.** The part after the intro is at the title's level, 8 down from the track's own; it had been given two more. The music measures -18.0 LUFS at the title, -18.1 under the cross, -18.4 and -17.2 under the two cards of words, -16.8 under the church, -17.1 under the wheel and -17.6 on the last chord. With the song started again it had been -17.0 to -15.7 there.
+- **The last chord.** Struck at 65.133 s. The drum's band is at -18 dB over the two bars before it and -32 dB from half a beat after. The chord is at -19 dB in its first beat, -21 dB in its fourth, -29 dB in its sixth and -50 dB in the film's last beat.
+- From the film's beat 44 to 140 the music's quietest twentieth of a second is -31 dB (under the static). No join clicks: the greatest step between two samples at a join is 0.0675, where the music reaches 0.1346 elsewhere.
+- The intro's other sounds, the voices and his keys are as they were. The whole mix measures -16.4 LUFS, true peak -0.7 dBFS.
+
+**The words on the beat** (`truth.py`). The part's picture was timed again to the song's strong beats: the first beat of a bar, where the bass takes its new note, and the third, where the drum is.
+
+| Beat | Frame | What comes on |
+|---|---|---|
+| 96 to 100 | 1380 to 1437 | The cross, held on to the part's first frame. The intro's own last eight frames are black; its last part is taken without them and the cross is drawn on through them as the intro draws it. |
+| 100 | 1437 | THE TRUTH (the first beat of the B bar) |
+| 102 | 1466 | HAS ARRIVED |
+| 104 | 1494 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR |
+| 108 | 1552 | 232 YEARS, where the song begins its eight bars again |
+| 110 | 1581 | ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 |
+| 112, 114 | 1609, 1638 | The church down the street; THAT ONE CHURCH |
+| 116, 118 | 1667, 1696 | The church from beside it; YOU DRIVE PAST |
+| 120 | 1724 | The wheel, on its first line |
+| 124, 126, 128, 132 | 1782, 1811, 1839, 1897 | The wheel stops on its second, third, fourth and fifth lines: quickly through the middle, then more slowly, as a wheel coming to rest |
+| 136 | 1954 | CHRIST FOUNDED, on the last chord; held to the end (beat 144, frame 2069) |
+
+Measured in the film itself (`music.py --check`): 15 changes, 10 on the first beat of a bar and 5 on the third. On the cards the picture changes on 25 frames and on no other: the five on which words come on and the 20 in which the wheel is turning, four to each of its five moves. Each change's frame begins from 16.0 ms before its beat to 12.7 ms after. The song's low hit on that beat sounds from 5 ms before the frame is on to 38 ms after, the middle one 13 ms after: where the two differ, the picture is first.
+
+**The film.** `.promo/edit-7/out/cut5/send/purify-2.0-trailer.mp4`, outside git: 79,873,813 bytes (79.9 MB), 2,069 frames, 68.97 s, sha256 `2b6c3366b6dda13ca2d8f3aff8a11d61e4ba1851c9f2376711ff98c2397c2631`. The part's picture is `parts/part-1429.mkv` (640 frames, sha256 `5d63c5919c5a70228c41f6ed6a32a564a18f30a95e6107c720b3305e3b624071`). Sent to him in this chat at about 18:21 UTC. The film as first built is kept in `out/cut4/`.
+
+**Of his allowances** this version used no listens and eight downloads: the eight sounds asked for again, as the library's terms ask; all eight the same files, byte for byte (`his/sfx-cut5/`).
+
+**What it gives up, named to him:** the song is not started again at the part after the intro; the title's music is a little quieter than in the last film (-18.0 LUFS, where it was -16.1), because it is now the song's second eight bars running on and not its last two bars cut in.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -516,7 +719,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last). Read again the same day after the song was laid again and the words timed to it: no hit; the wheel's moves are four equal steps now.
 
 ## What waits on him
 
@@ -524,7 +727,7 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
-3. His music is in (2026-12-08, "Back on Trail"), a bass swish in place of the rise, and then the song re-laid so that it drops at 0:20 with a bass riser and an eerie drop, all at his word the same day: his yes or no to how that sounds (the drop, the riser, the eerie drop, the swish, the levels, the silence under the static) (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
+3. His music is in (2026-12-08, "Back on Trail"), a bass swish in place of the rise, and then the song re-laid so that it drops at 0:20 with a bass riser and an eerie drop, and then a camera click on every cut of the fast pages, a riser and a drop into the title and the music unbroken under the static, all at his word the same day: his yes or no to how that sounds (the clicks and how loud they are against the voice, the riser, the blow on the title, the drop at 0:20, the swish, the levels) (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
 4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.
 5. Wide or tall, if he wants a tall cut for phones as well.
 6. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
