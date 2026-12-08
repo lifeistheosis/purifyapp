@@ -66,22 +66,20 @@ Also:
 `note-2.0` · The note in the app · Admin, Patch notes · Yours · Accepted
 
 ~~~text
-Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send.
+Until you accept it, What's New shows the last release and there is no release email.
 ~~~
 
-### Bring the accepted notes back into the app
+### Notes into the apps
 
 `step-pull-notes` · A step · Ours, on your word · To do
 
 ~~~text
-After the notes are accepted, or edited in Admin: node scripts/patch-notes.mjs pull --apply, then commit. The apps carry the files and never the tables, so an edit that is only in Admin is not in a build.
+We copy the accepted notes into the apps, so the next build carries them.
 ~~~
 
-### Everything in 2.0, in one note
+### The whole note
 
 `notes-all` · Every line of the release, in one note · Wherever the whole list is wanted · Ready
-
-> Written out from the notes themselves each time the kit is made.
 
 ## With the store submissions
 
@@ -92,7 +90,7 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 - Android not walked yet
 - iPhone not walked yet
 
-### What's new, for Google Play
+### Google Play text
 
 `play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Sent 2026-12-07 · 21 languages, the longest 497 of 500 characters
 
@@ -437,7 +435,7 @@ Purify 2.0: آپ کے پہلے ہفتے، دن بہ دن محفوظ، اور ب�
 </ur>
 ~~~
 
-### What's New in This Version, for the App Store
+### App Store text
 
 `appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Sent 2026-12-07 · 3396 of 4000 characters
 
@@ -499,35 +497,35 @@ ALSO
 The Scriptures, the saints, the prayers and the calendar stay free.
 ~~~
 
-### Promotional text, for the App Store
+### App Store promo text
 
 `appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 154 of 170 characters
 
-> This one can be changed at any time without a new review.
+> It can be changed at any time without a new review.
 
 ~~~text
 Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.
 ~~~
 
-### Submit both builds for review
+### Submit for review
 
 `step-submit` · A step · Yours · Done 2026-12-07
 
 Sent 2026-12-07 by owner: "iphone is being waited on to be accepted (already submitted) and android is live (i just updated the 111 # on render)".
 
 ~~~text
-Android build 0 in Play Console, iOS build 0 in App Store Connect, each once it has been walked on a phone (docs/PHONE-WALK.md).
+Android build 0 in Play Console and iOS build 0 in App Store Connect, each after its walk on a real phone.
 ~~~
 
 ## The announcement
 
 *The day you tell people, once the note is showing on the website.*
 
-### The board message in the bell
+### Board message in the bell
 
 `board` · The weekly board · Admin, Patch notes, the board message · Ready · 163 of 900 characters
 
-> Eyebrow: This week at Purify. The first line is the headline, the rest is the body.
+> The first line is the headline and the rest is the body.
 
 ~~~text
 2.0 is here
@@ -540,7 +538,7 @@ Your books, where you left them.
 The full note is below.
 ~~~
 
-### The announcement
+### Discord announcement
 
 `discord-announcement` · Discord · Discord, #announcements · Ready · 1950 of 2000 characters
 
@@ -567,7 +565,7 @@ Read the whole note: https://purifyapp.net/whats-new
 The iPhone, iPad and Android apps get 2.0 once the stores approve the new builds. We will say so here when they do.
 ~~~
 
-### The short one
+### Discord short post
 
 `discord-short` · Discord · Discord, #general or a ping · Ready · 224 of 2000 characters
 
@@ -575,7 +573,7 @@ The iPhone, iPad and Android apps get 2.0 once the stores approve the new builds
 Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers told briefly, one bell for everything, and your books where you left them. The apps follow once the stores approve. https://purifyapp.net/whats-new
 ~~~
 
-### Purify's own post in Community
+### Community post
 
 `community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 1903 of 4000 characters
 
@@ -604,15 +602,15 @@ Tell us what you find, and what breaks. We read everything.
 
 *Each store on its own day, when it shows the version.*
 
-### Tell installed apps there is a newer build
+### Update prompt
 
 `step-update-prompt` · A step · Ours, on your word · To do
 
 ~~~text
-When a store shows 2.0: its build goes into data/release/live-apps.json (version 2.0 with that store's number), which names 2.0 in the update pop-up for that store's readers, and its number goes into lib/appUpdate/release.ts (Android 0, iOS 0) or Render's ANDROID_VERSION_CODE and IOS_BUILD_NUMBER, committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build.
+On each store's day, once it serves 2.0, we tell older apps to update, on your word.
 ~~~
 
-### In the stores
+### Discord store post
 
 `discord-stores` · Discord · Discord, #announcements · Ready · 348 of 2000 characters
 
@@ -631,17 +629,13 @@ App Store: https://apps.apple.com/app/id6798897857
 Google Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify
 ~~~
 
-### The release email
+### Release email
 
 `email-release` · The release email · Admin, Email, the release email · To do
 
-> It needs the release's note accepted. Before a store has the build it describes things a reader in the app cannot open yet.
+> Send it in place of that week's Sunday email.
 
-~~~text
-Its words are in lib/whatsNew/releaseEmail.ts, so the email that is read is the email that is sent. Read it first: node scripts/release.mjs email. Send it from Admin, Email, in place of that week's Sunday email.
-~~~
-
-### A letter to people who should hear it from you
+### Personal letter
 
 `letter` · A letter from your own mail · Your own mail, one address at a time or in BCC · Ready
 
@@ -666,13 +660,13 @@ Edgar, the Purify Team
 purifyapp.net
 ~~~
 
-### The release cards
+### Release cards
 
 `cards` · The cards · Instagram and TikTok, from the files · Waits
 
-Waits on: the card set has not been made yet (purify-ads, the social team)
+Waits on: the card set
 
-### The caption for the cards, on Instagram
+### Instagram caption
 
 `instagram-caption` · Instagram caption · Instagram, the caption · Ready · 301 of 2200 characters
 
@@ -680,7 +674,7 @@ Waits on: the card set has not been made yet (purify-ads, the social team)
 Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer
 ~~~
 
-### The caption for the cards, on TikTok
+### TikTok caption
 
 `tiktok-caption` · TikTok caption · TikTok, the caption · Ready · 187 of 2200 characters
 
@@ -692,11 +686,11 @@ Purify 2.0 is here: your first weeks a day at a time, the Fathers told briefly, 
 
 *Once most phones have updated.*
 
-### A notification to every reader
+### Notification
 
 `push` · A notification · Admin, Push · Ready · 31 of 300 characters
 
-> Opens /whats-new. A notification may carry no digits, so it cannot name the version. Send yourself one first.
+> Send yourself one first: it opens What's new.
 
 ~~~text
 A word from Purify
@@ -704,7 +698,7 @@ A word from Purify
 There is something new to read.
 ~~~
 
-### Try this first
+### Discord tips
 
 `discord-try` · Discord · Discord, a thread under the announcement · Ready · 636 of 2000 characters
 
@@ -724,8 +718,8 @@ Tell us what you find, and what breaks. We read everything.
 
 - Not read out yet.
 
-### The first week's numbers
+### First week's numbers
 
 `numbers` · Read-only SQL · Supabase, the SQL editor · Yours · To do
 
-> Run it in Supabase and read us the rows: we keep them in your words with node scripts/drop.mjs numbers 2.0 --words "...". It only reads. Written out from lib/drop/numbers.ts each time the kit is made, so it counts this drop's own week. Which version an app is on is not in the database: Play Console and App Store Connect show that.
+> Run it in Supabase and read us the rows: it only reads.

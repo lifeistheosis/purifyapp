@@ -359,7 +359,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
               <RecordView ctx={ctx} id={record} notes={notes} onNoteOpen={setNoteOpen} />
             </section>
           ) : (
-            <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} total={steps.length} notes={notes} said={said} />
+            <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} notes={notes} said={said} />
           )}
         </div>
         <aside className="space-y-4">
@@ -394,7 +394,7 @@ function Head({
   const check = refused
     ? `The check refuses ${refused === 1 ? "one piece" : `${refused} pieces`}`
     : looks
-      ? `The check passes, ${looks === 1 ? "one thing" : `${looks} things`} to look at`
+      ? `The check passes, ${looks === 1 ? "one" : looks} to look at`
       : "The check passes";
   return (
     <header className="space-y-2">
@@ -419,15 +419,14 @@ function Head({
           }))}
         />
       </div>
-      <p className="max-w-[62ch] font-sans text-[15px] leading-[1.45]" style={ink2}>
-        {drop.name}
-      </p>
-      <div className="flex flex-wrap items-center gap-x-3 font-sans text-[13px]" style={ink3}>
+      {/* One quiet line under the heading: the day and the check (the text standard). The release's
+          name is in What the release says; the dot travels with the check, so it never ends a line. */}
+      <div className="flex flex-wrap items-center gap-x-1.5 font-sans text-[13px]" style={ink3}>
         <span className="py-1">
           {dropDay ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}${drop.occasion ? `, ${drop.occasion}` : ""}` : "No drop day yet"}
         </span>
         {current ? (
-          <>
+          <span className="inline-flex items-center gap-1.5">
             <span aria-hidden>·</span>
             {here && findings.length ? (
               <button
@@ -447,7 +446,7 @@ function Head({
                 {here ? check : failed ? "The check did not load" : "Reading the check"}
               </span>
             )}
-          </>
+          </span>
         ) : null}
       </div>
       {open && findings.length ? (
@@ -524,30 +523,20 @@ function Strip({ steps, shown, onPick }: { steps: PathStep[]; shown: Moment | nu
   );
 }
 
-/** The step on screen: its title, its day, and its pieces as a checklist. */
-function StepView({ ctx, step: s, total, notes, said }: { ctx: Ctx; step: PathStep; total: number; notes: PatchNotes; said: string | null }) {
-  const done = s.pieces.length - s.open;
+/**
+ * The step on screen: one heading, one quiet line, and its pieces as a checklist. The strip above already
+ * says which step this is and how much of it is done, and the rows name its pieces, so the head says
+ * neither again (his word, 2026-12-08: "optimize the drop kit also and make it minimal").
+ */
+function StepView({ ctx, step: s, notes, said }: { ctx: Ctx; step: PathStep; notes: PatchNotes; said: string | null }) {
   return (
     <section className="adm-panel-enter space-y-4" aria-labelledby={`release-step-${s.moment}`}>
       <div>
-        <p className="font-sans text-[12.5px]" style={ink3}>
-          Step {s.n} of {total} · {MOMENT_LABEL[s.moment].name}
-        </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h3 id={`release-step-${s.moment}`} className="me-auto font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em]" style={ink}>
-            {s.title}
-          </h3>
-          <span className="font-sans text-[13px]" style={s.state === "done" ? ink2 : ink3}>
-            {s.state === "done" ? "All done" : `${done} of ${s.pieces.length} done`}
-          </span>
-        </div>
-        {s.meta ? (
-          <p className="mt-1 font-sans text-[13px]" style={ink2}>
-            {s.meta}
-          </p>
-        ) : null}
+        <h3 id={`release-step-${s.moment}`} className="font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em]" style={ink}>
+          {MOMENT_LABEL[s.moment].name}
+        </h3>
+        <DayLine ctx={ctx} moment={s.moment} meta={s.meta} />
       </div>
-      <DayControl ctx={ctx} moment={s.moment} />
       <Refusal said={said} />
       <ul className="rounded-[var(--adm-radius)] border" style={BOX_STYLE}>
         {s.pieces.map((p) => (
@@ -624,8 +613,18 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
   const sends = (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video";
   const pastes = channel.paste && Boolean(words);
   const over = Boolean(channel.limit && hasOwnWords(piece) && size.count > channel.limit);
-  const whose = piece.channel === "step" ? (piece.who === "us" ? "Ours, on your word" : "Yours") : CHANNEL_WORD[piece.channel];
-  const where = piece.where ?? channel.where;
+  // Each thing once. The place is said under the name only when the name does not say it already: an
+  // "Instagram caption" needs no "Instagram" under it, while an older release's "The announcement" keeps
+  // its "Discord". A step says whose it is only when it is ours; the rest are his.
+  const place = piece.channel === "step" ? null : CHANNEL_WORD[piece.channel];
+  const named = place ? piece.title.toLowerCase().includes(place.replace(/^The /, "").toLowerCase()) : false;
+  const whose = piece.channel === "step" ? (piece.who === "us" ? "Ours" : null) : named ? null : place;
+  // What a piece waits on is where it stands, so it is said on its row, not again inside it.
+  const stands = state.tone === "gold" && piece.waits ? `Waits on ${piece.waits}` : state.label;
+  // A piece whose own tool opens under it (the note's review, the release email, the notification) is
+  // sent from here, so it is not told where to go as well.
+  const toolHere = current && (piece.channel === "note" || piece.channel === "email" || piece.channel === "push");
+  const where = toolHere ? "" : (piece.where ?? channel.where);
   const detail = `release-piece-${piece.id}`;
   return (
     <li className="border-t first:border-t-0" style={line}>
@@ -642,8 +641,8 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               {piece.title}
             </span>
             <span className="mt-0.5 block font-sans text-[12.5px]" style={ink3}>
-              {whose} ·{" "}
-              <span style={state.tone === "rose" ? { ...ink, fontWeight: 600 } : undefined}>{state.label}</span>
+              {whose ? `${whose} · ` : null}
+              <span style={state.tone === "rose" ? { ...ink, fontWeight: 600 } : undefined}>{stands}</span>
               {over ? (
                 <span style={{ ...ink, fontWeight: 600 }}>
                   {" "}
@@ -664,14 +663,6 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
       </div>
       {open ? (
         <div id={detail} className="space-y-3 pb-4 pe-3.5 ps-12">
-          {piece.waits ? (
-            <p className={TEXT} style={ink2}>
-              <span className="font-semibold" style={ink}>
-                Waits on{" "}
-              </span>
-              {piece.waits}
-            </p>
-          ) : null}
           {piece.channel === "sql" ? <Readouts drop={drop} /> : null}
           {!channel.paste && words ? (
             <p className={TEXT} style={ink2}>
@@ -685,9 +676,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
           ) : null}
           {piece.channel === "note" && current ? <NoteReview notes={notes} versions={drop.covers} /> : null}
           {piece.channel === "push" && current ? (
-            <div className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={BOX_STYLE}>
-              <PushComposer initial={{ title: piece.subject, body: piece.text }} />
-            </div>
+            <PushComposer initial={{ title: piece.subject, body: piece.text }} />
           ) : pastes ? (
             <div className="overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ ...line, background: "var(--adm-panel-2)" }}>
               {piece.subject ? (
@@ -705,7 +694,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               </p>
             </div>
           ) : null}
-          {piece.channel === "email" && current ? <CampaignCard only="release" /> : null}
+          {piece.channel === "email" && current ? <CampaignCard only="release" bare /> : null}
           {pastes || piece.channel === "note" || where ? (
             <div className="flex flex-wrap items-center gap-2">
               {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
@@ -719,10 +708,10 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               ) : null}
               {where ? (
                 <span className="font-sans text-[12.5px] leading-[1.5]" style={ink3}>
-                  {channel.runs ? "Run in" : "Goes in"} {where}
+                  {where}
                   {channel.languages ? ", in place of what the box holds, tags and all" : ""}
                   {channel.limit && hasOwnWords(piece) && !over
-                    ? `. ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
+                    ? ` · ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
                     : ""}
                 </span>
               ) : null}
@@ -754,35 +743,74 @@ function Readouts({ drop }: { drop: Drop }) {
   );
 }
 
-/** The day a step is planned for, kept on the Calendar. */
-function DayControl({ ctx, moment }: { ctx: Ctx; moment: Moment }) {
+/**
+ * A step's one quiet line: who changed its note, the day it is planned for (kept on the Calendar), and
+ * when it falls due by the drop day, set apart by middle dots, each dot travelling with what follows it.
+ * The day is words to tap, not a box on the page: the device's own date picker opens from them.
+ */
+function DayLine({ ctx, moment, meta }: { ctx: Ctx; moment: Moment; meta: string | null }) {
   const { drop, here, canSave, busy, current } = ctx;
-  if (!current) return null;
-  const planned = here?.plan.moments[moment] ?? "";
-  const due = drop.day && isDay(drop.day) ? dueDays(drop.day).find((d) => d.moment === moment) : undefined;
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label className="flex items-center gap-2 font-sans text-[13px]" style={ink3}>
-        <span>Planned for</span>
-        <input
-          type="date"
-          className={FIELD}
-          style={field}
-          value={planned}
-          disabled={!canSave || busy === `plan-${moment}`}
-          onChange={(e) => void ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: e.target.value || null })}
-        />
-      </label>
-      {planned ? (
-        <ToolbarButton touch loading={busy === `plan-${moment}`} onClick={() => ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: null })}>
-          Clear
-        </ToolbarButton>
-      ) : null}
-      {due ? (
-        <span className="font-sans text-[13px]" style={ink3}>
-          {due.word} {shortDay(due.on)} by the drop day
+  const key = `plan-${moment}`;
+  const planned = current ? (here?.plan.moments[moment] ?? "") : "";
+  const due = current && drop.day && isDay(drop.day) ? dueDays(drop.day).find((d) => d.moment === moment) : undefined;
+  const parts: { key: string; node: ReactNode }[] = [];
+  if (meta) parts.push({ key: "meta", node: <span style={ink2}>{meta}</span> });
+  if (current && canSave) {
+    parts.push({
+      key: "day",
+      node: (
+        <span className="relative inline-flex min-h-11 items-center rounded-[var(--adm-radius-sm)] pointer-fine:min-h-8 has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2">
+          <span aria-hidden className="underline decoration-1 underline-offset-4" style={planned ? ink2 : ink3}>
+            {planned ? `Planned for ${shortDay(planned)}` : "Plan a day"}
+          </span>
+          <input
+            type="date"
+            aria-label={planned ? `Planned for ${shortDay(planned)}. Pick another day` : "Plan a day for this step"}
+            className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+            value={planned}
+            disabled={busy === key}
+            onClick={(e) => {
+              // A tap opens the phone's picker by itself; a mouse on the words needs asking.
+              if (!window.matchMedia("(pointer: fine)").matches) return;
+              try {
+                e.currentTarget.showPicker();
+              } catch {
+                // A browser without showPicker still takes a typed day.
+              }
+            }}
+            onChange={(e) => void ctx.change(key, { action: "plan", moment, dueOn: e.target.value || null })}
+          />
         </span>
-      ) : null}
+      ),
+    });
+    if (planned) {
+      parts.push({
+        key: "clear",
+        node: (
+          <button
+            type="button"
+            disabled={busy === key}
+            onClick={() => void ctx.change(key, { action: "plan", moment, dueOn: null })}
+            className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 disabled:opacity-50 pointer-fine:min-h-8"
+          >
+            Clear
+          </button>
+        ),
+      });
+    }
+  } else if (planned) {
+    parts.push({ key: "day", node: <span>Planned for {shortDay(planned)}</span> });
+  }
+  if (due) parts.push({ key: "due", node: <span>{`${due.word} ${shortDay(due.on)} by the drop day`}</span> });
+  if (!parts.length) return null;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 font-sans text-[13px]" style={ink3}>
+      {parts.map((p, i) => (
+        <span key={p.key} className="inline-flex min-h-6 items-center gap-1.5">
+          {i ? <span aria-hidden>·</span> : null}
+          {p.node}
+        </span>
+      ))}
     </div>
   );
 }
@@ -933,6 +961,10 @@ function ReleaseWords({ ctx }: { ctx: Ctx }) {
   const h = "mb-1.5 font-sans text-[12.5px] font-semibold";
   return (
     <div className="space-y-5">
+      {/* The release's name, said here once (it left the page's head with the text standard). */}
+      <p className="max-w-[62ch] font-sans text-[15px] leading-[1.45]" style={ink2}>
+        {drop.name}
+      </p>
       <section>
         <p className={h} style={ink}>
           What the release is, each point tied to a line of a note

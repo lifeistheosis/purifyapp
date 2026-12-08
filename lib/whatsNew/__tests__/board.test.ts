@@ -119,6 +119,6 @@ describe("the message readers see follows each release", () => {
     expect(read("lib/packs/server.ts")).toContain("getBoardMessage(),");
     expect(read("components/admin/tabs/BoardMessageCard.tsx")).toMatch(/newerBoard<Shown>\(newestRow \?\? null,/);
     // The drop kit's piece names where it is.
-    expect(read("lib/drop/compose.ts")).toContain('title: "The board message in the bell",');
+    expect(read("lib/drop/compose.ts")).toContain('title: "Board message in the bell",');
   });
 });

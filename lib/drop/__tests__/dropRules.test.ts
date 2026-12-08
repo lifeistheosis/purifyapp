@@ -452,7 +452,7 @@ describe("a drop written out", () => {
 
   it("reads the same twice, so a diff of drop.md is a diff of the drop", () => {
     expect(renderMarkdown(drop)).toBe(renderMarkdown(clean()));
-    expect(renderMarkdown(drop)).toContain("### The announcement");
+    expect(renderMarkdown(drop)).toContain("### Discord announcement");
     expect(renderMarkdown(drop)).not.toContain(EM_DASH);
   });
 });

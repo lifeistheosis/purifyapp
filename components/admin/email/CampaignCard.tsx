@@ -67,8 +67,9 @@ const ink3 = { color: "var(--adm-ink-3)" } as const;
  * `only` pins the card to one kind of email: the Drop tab shows it for the
  * release email alone, with the same draft, the same blockers and the same
  * confirm as here. There is one way to send a campaign, and it is this card.
+ * `bare` drops its frame and heading, for a place that names it already.
  */
-export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only?: Kind }) {
+export function CampaignCard({ onStarted, only, bare = false }: { onStarted?: () => void; only?: Kind; bare?: boolean }) {
   const [kind, setKind] = useState<Kind | null>(null);
   const [order, setOrder] = useState<JobOrder>("oldest");
   const [perDay, setPerDay] = useState<number | null>(null);
@@ -159,15 +160,8 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
   const appleHeld = preview?.appleHeld ?? 0;
   const reach = preview ? preview.subscribers - preview.cadenceSkips - appleHeld : 0;
 
-  return (
-    <Card
-      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : "Lists"}
-      subtitle={
-        only
-          ? "Built from the published note. Read exactly what will go out and to how many readers, then send it or leave it."
-          : "The two optional lists readers turn on in their account. Pick one, read it, send it."
-      }
-    >
+  const body = (
+    <>
       <div className="flex flex-wrap gap-2">
         {KINDS.filter((k) => !only || k.kind === only).map((k) => (
           <ToolbarButton key={k.kind} variant={kind === k.kind ? "chosen" : "default"} onClick={() => load(k.kind)} title={k.when}>
@@ -284,6 +278,22 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
           </div>
         </Modal>
       )}
+    </>
+  );
+
+  // Under its row in the Releases page, the row already names it and says when to send it, so it stands
+  // bare: no frame and no heading of its own (his word, 2026-12-08: "make it minimal").
+  if (bare) return body;
+  return (
+    <Card
+      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : "Lists"}
+      subtitle={
+        only
+          ? "Built from the published note. Read exactly what will go out and to how many readers, then send it or leave it."
+          : "The two optional lists readers turn on in their account. Pick one, read it, send it."
+      }
+    >
+      {body}
     </Card>
   );
 }

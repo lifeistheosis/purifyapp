@@ -2,7 +2,7 @@
 
 His word, 2026-12-08, with a phone picture of Admin, Releases, the release email open: "can you optimize the drop kit also and make it minimal".
 
-Status: drawn and checked, for his yes. The change is `minimal.patch`, not applied: the branch's code is as it was, so nothing here can reach the website before he says yes. The admin is website only (`scripts/native-build.mjs` leaves `app/admin` out of the apps), so nothing here reaches a phone's build either.
+Status: **shipped at his yes, 2026-12-08** ("update the admin panel", his answer to "Put the minimal drop kit on the admin panel (the website)? And the email samples tool along with it?"). `minimal.patch` is applied in the code and kept here as the record of what was drawn. The admin is website only (`scripts/native-build.mjs` leaves `app/admin` out of the apps), so nothing here reaches a phone's build.
 
 ## What was wrong
 
@@ -44,11 +44,11 @@ Every job on the page: tick and untick, a day planned and cleared, a store marke
 - The release's name is one tap away (What the release says) instead of under the heading.
 - Calendar rows for marks already made keep the old names ("2.0 drop: What's new, for Google Play"); new marks take the new ones. Harmless: those rows are done.
 
-## At his yes
+## At his yes (done 2026-12-08)
 
 1. `git apply docs/plans/v2.0/drop-kit-minimal/minimal.patch`
 2. Typecheck, the unit suite, `node scripts/drop.mjs check`.
-3. Commit on the branch; the website at his word.
+3. Commit on the branch; the website at his word, with the owner-only email samples tool that waited for the same word.
 
 ## Pictures (made-up marks, from the Releases preview)
 
