@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purify 2.0: One bell for everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* The third headline point: the bell's one inbox. One of the six release cards for Purify 2.0 (his word, 2026-12-08: "we have to make
+   the release cards for version 2.0. So like the story cards"), drawn on the story card template he
+   said yes to on 2026-12-02 (story-fall-of-constantinople.html): the mark alone at the top, the
+   picture on its plate, the words, and where to find the app at the foot. The pictures are Purify 2.0's
+   own screens, taken from the store build's export and never drawn over (2.0/README.md); the words are
+   the drop's own (docs/plans/v2.0/drop.json). The app's Dark ground, all DM Sans, no parchment, no rays,
+   no sparkle, no side stripes. The block is centred in the safe area, between 276 and 1660 px, clear of
+   what a story's own controls cover; every size is in --u, a 1080th of the width. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;          /* --color-night, globals.css 81 */
+  --k-ink-base: #ffffff;        /* --color-paper, globals.css 71 */
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css 68 */
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-block: calc(276 * var(--u)) calc(260 * var(--u));
+  padding-inline: calc(60 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+.plate {
+  flex: none;
+  margin-top: calc(34 * var(--u));
+  border-radius: calc(32 * var(--u));
+  overflow: hidden;
+  border: 1px solid var(--k-line);
+}
+.plate.upright { width: calc(720 * var(--u)); height: calc(900 * var(--u)); }
+.plate.wide { width: calc(912 * var(--u)); height: calc(660 * var(--u)); }
+.plate img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.eyebrow {
+  margin: calc(40 * var(--u)) 0 0;
+  font-size: calc(30 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--k-ink-2);
+}
+h1 {
+  margin: calc(12 * var(--u)) 0 0;
+  max-width: calc(940 * var(--u));
+  font-size: calc(68 * var(--u));
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--k-ink);
+}
+.plate + h1 { margin-top: calc(40 * var(--u)); }
+.mark + h1 { margin-top: calc(56 * var(--u)); font-size: calc(80 * var(--u)); }
+h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
+.line {
+  margin: calc(18 * var(--u)) 0 0;
+  max-width: calc(860 * var(--u));
+  font-size: calc(30 * var(--u));
+  line-height: 1.38;
+  text-wrap: balance;
+  color: var(--k-ink-2);
+}
+.site {
+  margin: calc(40 * var(--u)) 0 0;
+  font-size: calc(28 * var(--u));
+  font-weight: 500;
+  color: var(--k-ink-3);
+}
+.site b { font-weight: 600; color: var(--k-ink); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <div class="plate upright"><img src="2.0/bell.jpg" alt="The Notifications sheet: Purify 2.0 pinned at the top, then a place for word from other readers."></div>
+  <p class="eyebrow">New in Purify 2.0</p>
+  <h1>One bell for everything</h1>
+  <p class="line">Your orders, news from Purify, and replies and prayers from other readers, all in one place.</p>
+  <p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>
+</div>
+</body>
+</html>
