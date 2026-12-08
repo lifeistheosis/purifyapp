@@ -57,8 +57,25 @@ He sent the reference (a documentary cold open) and an NBC report, and set the w
 6. **His sounds:** when he has chosen them on the desk (or sends a sound effects video, or says to use the connected library), one render of the master with them, asked of the arbiter first. At his word ("allow me to open it on the editor") he also has the intro as a pack for his own editor: the film with the voices, and the music and each effect as its own track (`pack.py`; `RECORD.md`, "For his editor"), and at his next word ("send the link in the ssm board") the pack is a download on the board's piece.
 6b. ~~The opening starts in the computer~~ His word through the arbiter, 2026-12-07: "make it start in the frame of the computer, and then as it keeps switching, it zooms out slowly". The picture is rendered (the third cut; `RECORD.md`, "The third cut"); its sound has his own key sounds, and the film went to the arbiter through the board the same day: the 254 MB master, kept as the high-quality copy, and a 58.7 MB copy to watch (the arbiter gives him a viewing copy, its own or that one) (`final.py`; `RECORD.md`, "The third cut's master, with his own key sounds").
 7. **The song:** his music is in from 2026-12-08 ("add this as the background music", with "Back on Trail"): laid under the third cut with its beat brought to the film's, the picture untouched, and with it the sounds he asked for the same day, each from the connected library: a bass swish, a bass riser and an eerie drop at 0:20, a camera click on every cut of the fast pages, a riser and a drop into the title (`music.py`; `RECORD.md`, "His music under the third cut"). What follows is the plan as it stood, for a song the cuts are moved onto: he names it; the cuts are moved onto its beats; one more render with the song in it, asked of the arbiter first. Sent to him as a file; the master stays out of git.
-8. **The next parts of the trailer,** one at a time, each planned with him first.
+8. **The next parts of the trailer,** one at a time, each planned with him first. The shape proposed for them is below ("His question on finishing").
+
+## His question on finishing, and the shape proposed (2026-12-08)
+
+His word, verbatim: "So now we need to add stuff that focalizes on the actual version 2.0. Or, maybe switch to like news reports of the Eastern Orthodox Church and then show version 2.0. I'm not sure. Like, how should we go about finalizing this trailer?"
+
+Proposed to him and waiting for his yes. Nothing is drawn.
+
+- **Go straight to 2.0 after the intro, with no second news section.** The title has said the name at 0:42, so more news after it makes the viewer wait again. The intro already has its turn (Pew's "leveled off" and Barna's headline), and news of the Orthodox Church would be a second one. The risk, named to him: much of the news about the Orthodox Church is about its converts and frames them politically, and set after other churches' scandals it reads as "they fail, we win", which can cost trust.
+- **If he wants the Orthodox line all the same,** its place is the turn, before the title: one neutral headline in place of Barna's (which carries a caveat; `RECORD.md`, "What is on screen"), from a page he sends or names, since the neutral reports found could not be filmed from here. A small change (one picture render of the turn's second headline and a rejoin, the sound untouched), easy, some risk (the framing).
+- **The parts after the intro.** The intro is a cold open that ends on the title and the cross; what follows is the film itself:
+  1. The sanctuary, about 10 s. Quiet after the noise, which is his own word for what Purify is ("the sanctuary for that to clear your mind"). 2.0's own picture, the church under the moon, moved slowly with depth, then the art of what 2.0 holds.
+  2. What 2.0 brings, about 20 s. The app's real screens from purifyapp.net, one point a screen, the strongest first (the points above).
+  3. The end card, about 4 s.
+
+  About 1 min 20 s in all, wide like the intro so that it is one film.
+- **The order of work.** A storyboard of stills first, his yes, then one render. A major piece of work, of middling difficulty, safe (his own picture and the app's real screens).
+- **What it needs from him.** His yes to the shape, and the music for the new parts (a new song, more of the same one, or one of the app's chants): the intro's song ends by itself on the cross.
 
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his other sounds on the board's desk, and the next part of the trailer.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his yes or no to the shape proposed for the rest of the trailer (above) and its music, and his other sounds on the board's desk.
