@@ -29,7 +29,7 @@ const SAMPLE: Payload = {
   beforeSince: "2026-11-01T00:00:00.000Z",
   months: 1,
   buckets: "day",
-  cameIn: { cents: 61240, estimated: false, missing: [], shopCents: 14800, plusCents: 46440, plusSource: "revenuecat" },
+  cameIn: { cents: 58340, estimated: false, missing: [], shopCents: 11900, plusCents: 46440, plusSource: "revenuecat" },
   wentOut: {
     cents: 21310,
     missing: [],
@@ -40,12 +40,12 @@ const SAMPLE: Payload = {
     feesCents: 1200,
     stripeNote: null,
   },
-  kept: { cents: 39930, estimated: false, pctOfCameIn: 65 },
+  kept: { cents: 37030, estimated: false, pctOfCameIn: 63 },
   donations: { cents: 0, recorded: false, thisMonthCents: null, goalCents: 50000 },
   chart: {
-    current: PLUS.map((plus, i) => ({ shop: SHOP[i], plus, box: 0, unnamed: 0, refunds: 0 })),
+    current: PLUS.map((plus, i) => ({ shop: SHOP[i], plus, box: 0, unnamed: 0, refunds: i === 5 ? 2900 : 0 })),
     before: [4800, 5100, 6200, 4300, 7000, 5600, 4900, 6800],
-    totals: { shop: 14800, plus: 46440, box: 0, unnamed: 0, refunds: 0, net: 61240 },
+    totals: { shop: 14800, plus: 46440, box: 0, unnamed: 0, refunds: 2900, net: 58340 },
     subs: "kept",
     subsFrom: "2026-11-01",
     subsFromIndex: 0,
@@ -56,7 +56,7 @@ const SAMPLE: Payload = {
     { email: "anna.p@example.com", totalCents: 4900, at: day(2, 20) },
   ],
   lines: {
-    revenue: { paidOrders: 3, averageCents: 4933, refunds: 0, partlyRefunded: 0, openCheckouts: 2 },
+    revenue: { paidOrders: 3, averageCents: 4933, refunds: 1, partlyRefunded: 0, openCheckouts: 2 },
     subscriptions: { paying: 31, pro: 4, comped: 3, gifted: 1, grandfathered: 2 },
     costs: { monthlyCents: 15900, lines: 7 },
   },
