@@ -8,21 +8,26 @@ camera switch sound and each frame switch should be different. and the transitio
 introduction screen needs a better audio transition with a riser and drop and the instrumental just randomly cuts".
 Then, with the part after the intro (truth.py): "instead of the intro, right, and that's the end, it should
 transition and play the beginning of the MP3. So it starts off really high, as if it's transitioning into the next
-segment, right? Instead of ending off, right, with the audio making it sound like it's ending."
+segment, right? Instead of ending off, right, with the audio making it sound like it's ending." And on that, as it
+was first laid, with the song started again from its beginning: "you cut off the audio too much to the point where
+the audio just like resets and it doesn't sound good. Just want it to be you can cut it like twice or maybe like
+even the transition to the outro, it's still like you could tell the audio just comes in out of nowhere. It's too
+loud. If you can, when the words change, try and time that to the beat if you can. But obviously, fix the audio
+first so it's smooth, seamless, and then time it to it."
 
   python3 docs/plans/promo-edits/edit-7/music.py --mix
       lays his music and the sounds into the film's sound, with the news voices, his own key sounds and the other
-      effects as they were, and writes .promo/edit-7/out/cut4/sound: music.wav (his music as it sits in the film),
+      effects as they were, and writes .promo/edit-7/out/cut5/sound: music.wav (his music as it sits in the film),
       a track for each sound, and mix.wav.
 
   python3 docs/plans/promo-edits/edit-7/music.py --send
-      joins the picture's parts (the intro's nine and the part after it, each kept without loss) and that mix into
-      the copy for a phone, coded as the intro's copy was.
+      joins the picture's parts (the intro's, and the part after it, each kept without loss) and that mix into the
+      copy for a phone, coded as the intro's copy was.
 
   python3 docs/plans/promo-edits/edit-7/music.py --check
       measures the result: the film's frames, the sound against the mix, where each part of the music falls against
       the film's cuts, how loud each stretch is, each sound, his keys, and in the part after the intro the frames
-      on which words come on and the wheel moves.
+      on which words come on and the wheel moves, each against the song's own beats.
 
 What was decided, and why (nothing here can be judged by ear, so each choice is measured and written down):
 
@@ -31,37 +36,39 @@ What was decided, and why (nothing here can be judged by ear, so each choice is 
   is (its pitch a quarter of a semitone lower, nothing added or bent), and its beat is then the film's. No frame is
   drawn again.
 
-  HOW THE SONG IS BUILT. In runs of 32 beats, eight bars, and its chords go round once in a run: E, A, G, B, E, A,
-  B, E (E minor), ending on a held E. A first run with its bright layer held back, which is how the file starts;
-  three full runs; a run that is dark for seven of its eight bars, the highs taken out; two full runs; then the beat
-  stops and the last chord dies away. A cut in the music is clean where the chords go on as they would have.
+  HOW THE SONG IS BUILT, as measured a second time, after his word that the audio "just like resets". The first
+  measure had its bars two beats out, so every join made by it fell in the middle of a bar: that is what he heard.
+  Counting the song's beats from the grid's beat 0 (0.12 s into the file):
+    its bars begin on beats 2, 6, 10 and so on. On those beats its bass takes a new note, and walks up or down
+    to it over the beat or two before. Its drum is on the third beat of each bar, and half a beat after the
+    first and before the next bar. So the first and third beats of a bar are the strong ones.
+    it opens with half a bar before its first bar: a rest, its first note at beat 0.58, its bass at 1.54.
+    its chords go round once in eight bars: E, A, G, B, E, A, B, E (E minor). Its eight bars begin on beats 2,
+    34, 66, 98, 130, 162 and 194. The bright layer comes in half a bar before the second eight (beat 32).
+    the fifth eight is dark: the highs close through its first bar (130 to 134), are shut from 134 to 157, and
+    open again through its last bar.
+    it ends on beat 222: the last drum, and the E chord struck there, held four and a half beats and then gone
+    within three.
+  A cut in the music is clean on the first beat of a bar, where the chords go on as they would have.
 
-  HOW IT IS LAID (the film's beats; 146 in all, of which the intro is the first 100):
-    0 to 42     the dark run, under LATEST REPORT and the news. It is seven bars long and the news is ten, so three
-                of its bars (G, B, E) are heard first and then the whole run (A, G, B, E, A, B, E). It comes up from
-                nothing with the picture's own fade from black.
+  HOW IT IS LAID (the film's beats; 144 in all, of which the intro is the first 100). Three joins, each on the
+  first beat of a bar, and from the drop to the last chord none at all:
+    0 to 42     the dark bars, under LATEST REPORT and the news: four of them (A, G, B, E) and then the same four
+                and three more (A, G, B, E, A, B and half of E). The join, on the film's beat 16, goes from E to
+                A as the song does. It comes up from nothing with the picture's own fade from black, and in its
+                last bar the song's own highs begin to open.
     42          THE DROP, on the cut to the search field, where the typing starts: the song from the first beat of
-                its own file, as he asked. Its first sound is half a beat in (the file opens on a rest), at 20.39 s;
-                the first key is at 20.47 s. E follows E, as the song itself goes from one run to the next.
-    74          the turn. The song's first run is 32 beats, so its bright layer comes in exactly here, by itself.
-    74 to 88    the song goes on without a break, under the two held headlines and the title's static. It was cut
-                dead under the static at first, and his word on that was "the instrumental just randomly cuts".
-    88          the title: the last two bars of the song's last run, B then E, and the drop. From the drop at 42 to
-                the cross at 96 is thirteen and a half bars, so half a bar has to go somewhere. It goes here: the
-                bar before the title is B and is two beats long, and the title starts B again from its first beat.
-    96          the cross. The song no longer ends here (it did: the beat stopped and the held E died under the
-                cross, and his word was "the audio making it sound like it's ending"). One more bar at full
-                strength, E again: the closing bar of the run before, which is the same place in the song and
-                not the same sound, so the bar is not heard twice over.
-    100         THE SECOND DROP, on the first frame of the part after the intro: the song from the first beat of
-                his file again. Its rest lasts half a beat, its first note is at 48.18 s and its bass comes in at
-                48.64 s, and THE TRUTH and HAS ARRIVED come on with them. Its first run of eight bars carries the
-                words, the church and the wheel.
-    132         the song's bright layer comes in, by itself, and the wheel stops on CHRIST FOUNDED on that beat.
-    140         the beat stops and the held E dies under the last line: the song's own ending, where a fade would
-                have been the instrumental cut off again. A follows E there, as the song's sixth bar does its
-                fifth, and falls to the held E. The chord takes six beats to die away by itself (it is 22 dB
-                down after four and 31 after six), so the film ends on beat 146 and not on 144.
+                its own file, as he asked. Its half bar of lead-in comes first (its first note at 20.39 s, the
+                first key at 20.47 s) and its first bar begins on the film's beat 44. From here the film's beats
+                that are multiples of four are the first beats of the song's bars.
+    42 to 136   the song, whole and unbroken, for 94 beats. Its bright layer comes in on the film's beat 74, the
+                turn. The title (88) is the first beat of a bar, where its bass goes to B; so are the cross (96)
+                and the first frame of the part after the intro (100). It is not started again there: that was
+                tried, and his word was that it "just like resets" and "comes in out of nowhere".
+    136         THE LAST CHORD, on which the wheel stops on CHRIST FOUNDED. The song has just played its B bar,
+                the seventh of its eight; its own last chord, E, is laid where the eighth would begin. In the
+                song that chord follows an E bar; here it follows the B bar, whose bass walks down to it.
+    136 to 144  the chord is held four and a half beats and dies away by itself.
 
   HOW LOUD (dB down from the track's own level):
     under the news (to beat 42)             14
@@ -69,9 +76,8 @@ What was decided, and why (nothing here can be judged by ear, so each choice is 
     the pages and their two voices (57-74)  11
     the turn to the static (74 to 85)       one steady rise from 11 to 8, with no step in it
     under the static (85 to 88)             down to 12 within a beat, while the riser and the static are at their height
-    the title and the cross (88 to 100)     8 again at once: with its bright layer, the loudest the music is in the intro
-    the part after the intro (100 on)       6: the song's start is thinner than its full bars by four dB, and nothing
-                                            else sounds here, so it is given two more and starts as high as the cross left off
+    the title to the end (88 on)            8, and it stays there: the part after the intro was first given two more
+                                            ("It's too loud")
   The voices and the keys are not touched.
 
   THE SOUNDS, from the library his account is joined to (Epidemic Sound). Each was chosen by measure from several:
@@ -123,9 +129,9 @@ sys.path.insert(0, HERE)
 import final as F  # noqa: E402  (the third cut's own parts and paths)
 
 HIS = os.path.join(F.ROOT, ".promo", "edit-7", "his")
-SFX = os.path.join(HIS, "sfx-cut4")     # this version's own downloads of the eight sounds, as the library's terms ask (byte for byte those of sfx)
+SFX = os.path.join(HIS, "sfx-cut5")     # this version's own downloads of the eight sounds, as the library's terms ask (byte for byte those of sfx)
 SRC = os.path.join(HIS, "music", "Back_on_Trail.mp3")
-OUTM = os.path.join(F.OUT, "cut4")                # the film with the part after the intro; cut3m holds the intro alone, as sent before
+OUTM = os.path.join(F.OUT, "cut5")                # the film with the part after the intro; cut4 holds it as first sent, cut3m the intro alone
 SND = os.path.join(OUTM, "sound")
 MUSIC = os.path.join(SND, "music.wav")
 MIXM = os.path.join(SND, "mix.wav")
@@ -133,19 +139,19 @@ SENDM = os.path.join(OUTM, "send", "purify-2.0-trailer.mp4")
 BEFORE = os.path.join(F.OUT, "cut3m", "send", "purify-2.0-trailer-intro.mp4")      # the intro as last sent, to hold the new film's intro against
 PARTS = os.path.join(F.OUT, "parts")
 BEAT = 0.479                    # the film's beat, in seconds
-BEATS = 146                     # the film's length in beats: the intro's 100 and the 46 of the part after it
-FRAMES = int(round(BEATS * BEAT * F.FPS))           # 2,098
-TOTAL = int(round(BEATS * BEAT * F.SR))             # 3,356,832 samples, 69.93 s
+BEATS = 144                     # the film's length in beats: the intro's 100 and the 44 of the part after it
+FRAMES = int(round(BEATS * BEAT * F.FPS))           # 2,069
+TOTAL = int(round(BEATS * BEAT * F.SR))             # 3,310,848 samples, 68.98 s
 M_BEAT = 0.472437               # his music's beat: 127.001 a minute, measured over 128 beats between two of its entries
 M_FIRST = 0.1215                # where the first beat of its grid falls in the file
 STRETCH = BEAT / M_BEAT         # 1.013892: how much slower it is played
 CEILING = 0.83                  # the samples' ceiling: with it the mix's true peak is -0.7 dBFS (it was -0.8 from the first cut on)
 
 # The song as the film takes it: (the film's beat a take starts on, the beat it ends on, the music's beat it starts from).
-TAKES = [(0, 14, 134), (14, 42, 132), (42, 88, 0), (88, 96, 216), (96, 100, 188), (100, 140, 0), (140, 146, 224)]
+TAKES = [(0, 16, 134), (16, 42, 134), (42, 136, 0), (136, 144, 222)]
 EARLY = 0.012                   # a take begins and ends this long before its beat, so the beat's own attack is whole
 JOIN = 0.010                    # and is brought in and out over this long
-PRE, MAIN, MID, TITLE, DIP, AFTER = -14.0, -8.0, -11.0, -8.0, -12.0, -6.0      # dB from the track's own level
+PRE, MAIN, MID, TITLE, DIP = -14.0, -8.0, -11.0, -8.0, -12.0       # dB from the track's own level
 
 CUT = 604 / 30                  # the film's cut to the search field (frame 604, 20.13 s): the first drop
 TITLE_ON = 1265 / 30            # the title's first frame (42.17 s): the second drop
@@ -222,7 +228,7 @@ def moves():
     """The music's level through the film: (second, dB) points, straight lines in dB between them."""
     b = BEAT
     return [(3.3, PRE), (42 * b - 0.03, PRE), (42 * b, MAIN), (57 * b, MAIN), (58 * b, MID), (74 * b, MID), (85 * b, TITLE),
-            (86 * b, DIP), (88 * b - 0.03, DIP), (88 * b, TITLE), (100 * b - 0.03, TITLE), (100 * b, AFTER), (TOTAL / F.SR, AFTER)]
+            (86 * b, DIP), (88 * b - 0.03, DIP), (88 * b, TITLE), (TOTAL / F.SR, TITLE)]
 
 
 def level():
@@ -394,11 +400,18 @@ def mix():
 
 
 def send():
-    """The copy for a phone: the picture's parts, the intro's nine and the part after it, and the mix, coded once
-    as the intro's copy was (final.py, join and send: the parts' colours by BT.601 out to BT.709, which the file
-    says; CRF 18 held under 10 Mbit/s, four reference frames, level 4.1; AAC at 256 kbit/s; the index first)."""
-    paths = [line.split("'")[1] for line in open(os.path.join(PARTS, "list.txt"))] + [os.path.join(PARTS, "part-%04d.mkv" % F.FRAMES)]
-    if len(paths) != 10 or not all(os.path.exists(q) for q in paths):
+    """The copy for a phone: the picture's parts and the mix, coded once as the intro's copy was (final.py, join
+    and send: the parts' colours by BT.601 out to BT.709, which the file says; CRF 18 held under 10 Mbit/s, four
+    reference frames, level 4.1; AAC at 256 kbit/s; the index first). The intro's last part is taken without its
+    own last frames, which are black: the part after it holds the cross on through them (truth.py)."""
+    import truth as T
+    intro = [line.split("'")[1] for line in open(os.path.join(PARTS, "list.txt"))]
+    last = int(os.path.basename(intro[-1])[5:9])
+    cut = os.path.join(PARTS, "part-%04d-to-%04d.mkv" % (last, T.FIRST))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", intro[-1], "-frames:v", str(T.FIRST - last), "-c:v", "libx264", "-preset", "ultrafast",
+                    "-qp", "0", "-pix_fmt", "yuv444p", cut], check=True)             # without loss in, without loss out: the same frames
+    paths = intro[:-1] + [cut, os.path.join(PARTS, "part-%04d.mkv" % T.FIRST)]
+    if not all(os.path.exists(q) for q in paths):
         raise SystemExit("the picture's parts are not all there")
     listing = os.path.join(PARTS, "list-truth.txt")
     open(listing, "w").write("".join("file '%s'\n" % q for q in paths))
@@ -418,6 +431,19 @@ def loudness(path, a=None, b=None):
     tail = err[err.rfind("Summary:"):]
     get = lambda k: float([line for line in tail.splitlines() if line.strip().startswith(k)][0].split()[1])
     return get("I:"), get("Peak:")
+
+
+def bass_note(x):
+    """The name of the strongest low note in a stretch of the music (above the drum's own note, which is near 50 Hz),
+    at the pitch the film plays it, a quarter of a semitone under the file's."""
+    if float(np.sqrt((x ** 2).mean())) < 1e-4:
+        return "rest"
+    spec = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 16))
+    f = np.fft.rfftfreq(1 << 16, 1 / F.SR)
+    low = (f > 57) & (f < 132)
+    top = float(f[low][spec[low].argmax()])
+    names = (("E", 81.3), ("F#", 90.1), ("G", 95.4), ("G#", 101.1), ("A", 107.1), ("A#", 113.5), ("B", 120.2), ("B", 60.1), ("C", 63.7), ("D", 71.5), ("D#", 75.7))
+    return min(names, key=lambda q: abs(np.log(top / q[1])))[0]
 
 
 def frame_of(path, n):
@@ -442,9 +468,9 @@ def picture_steps(path, last):
 
 def rendered(n):
     """Frame n as it was rendered, grey, from the part kept without loss that holds it."""
-    starts = sorted(int(name[5:9]) for name in os.listdir(PARTS) if name.startswith("part-") and name.endswith(".mkv"))
-    start = max(q for q in starts if q <= n)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(PARTS, "part-%04d.mkv" % start), "-frames:v", str(n - start + 1), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+    paths = [line.split("'")[1] for line in open(os.path.join(PARTS, "list-truth.txt"))]
+    start, path = max((int(os.path.basename(q)[5:9]), q) for q in paths if int(os.path.basename(q)[5:9]) <= n)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-frames:v", str(n - start + 1), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw[-1920 * 1080:], np.uint8).astype(np.float32)
 
@@ -464,6 +490,8 @@ def picture_cuts(path, first, last):
 def check():
     import hashlib
     from scipy import signal
+    import truth as T
+    fr = T.E.fr
     raw = open(SENDM, "rb").read()
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,codec_name,profile,level,width,height,nb_frames,start_time,bit_rate,"
                                       "color_space", "-of", "json", SENDM], capture_output=True, text=True, check=True).stdout)
@@ -474,7 +502,8 @@ def check():
     order = F.atoms(SENDM)
     print("  its parts in order:", order, "| the index first:", order.index("moov") < order.index("mdat"))
     frames = int([st for st in info["streams"] if st["codec_type"] == "video"][0]["nb_frames"])
-    print("  %d frames, of which %d are the intro's and %d the part after it: %s" % (frames, F.FRAMES, frames - F.FRAMES, "as planned" if frames == FRAMES else "NOT the %d planned" % FRAMES))
+    print("  %d frames: the intro's first %d as they were, then the cross held on for %d more (the intro's own last %d are black) and the part after it, %d: %s"
+          % (frames, T.FIRST, T.ON_TRUTH - T.FIRST, F.FRAMES - T.FIRST, frames - T.ON_TRUTH, "as planned" if frames == FRAMES else "NOT the %d planned" % FRAMES))
     psnr = lambda one, two: 10 * np.log10(255.0 ** 2 / max(1e-9, float(((one - two) ** 2).mean())))
     now, then = [], []
     for k in (60, 400, 700, 1150, 1300, 1400):
@@ -523,8 +552,8 @@ def check():
         print("  its %s attacks nearest the film's beat gather %+d ms from it" % (name, round(near - 239.5)))
     highs = band_env(4000, 12000)
     per = lambda env, a, b: db(float(np.median([sec(env, k * bt, (k + 1) * bt).mean() for k in range(a, b)])))
-    print("  its highs: %.0f dB in the dark run (beats 8 to 41), %.0f dB from the drop (43 to 73), %.0f dB after the turn (74 to 87), %.0f dB at the title (88 to 95), %.0f dB from the second drop (102 to 131), %.0f dB under the last line (132 to 139)"
-          % (per(highs, 8, 42), per(highs, 43, 74), per(highs, 74, 88), per(highs, 88, 96), per(highs, 102, 132), per(highs, 132, 140)))
+    print("  its highs: %.0f dB in the dark run (beats 8 to 41), %.0f dB from the drop (43 to 73), %.0f dB after the turn (74 to 87), %.0f dB at the title (88 to 95), %.0f dB in the part after the intro (100 to 135)"
+          % (per(highs, 8, 42), per(highs, 43, 74), per(highs, 74, 88), per(highs, 88, 96), per(highs, 100, 136)))
     loud = np.abs(music).max(axis=1)
     first = lambda a, b, floor: a + float(np.flatnonzero(sec(loud, a, b) > floor)[0]) / F.SR
     quiet = lambda a, b: db(float(sec(loud, a, b).max()))
@@ -548,32 +577,26 @@ def check():
         return n / (b - a)
     print("  THE TURN (frame %d, %.3f s): the song's bright layer comes in on film beat 74. Its highs are %.0f dB over the eight beats before and %.0f dB over the eight after; its high attacks go from %.1f to a beat to %.1f (the dark run has %.1f, the title %.1f)"
           % (round(74 * bt * 30), round(74 * bt * 30) / 30, per(highs, 66, 74), per(highs, 74, 82), busy(58, 74), busy(74, 85), busy(16, 42), busy(88, 96)))
-    quietest = min(rms(sec(music, t, t + 0.05)) for t in np.arange(74 * bt, 100 * bt - 0.07, 0.01))
-    print("  FROM THE TURN TO THE END OF THE CROSS the music never stops: its quietest twentieth of a second there is %.0f dB (under the static, where it is turned down to %.0f dB from its own level; at the title it is %.0f dB)"
+    quietest = min(rms(sec(music, t, t + 0.05)) for t in np.arange(44 * bt, 140 * bt - 0.07, 0.01))
+    print("  FROM THE DROP'S FIRST BAR TO THE LAST CHORD the music never stops: its quietest twentieth of a second from the film's beat 44 to 140 is %.0f dB (under the static, where it is turned down to %.0f dB from its own level; at the title it is %.0f dB)"
           % (db(quietest), DIP, db(rms(sec(music, 88 * bt + 0.05, 89 * bt)))))
-    print("  THE TITLE (frame %d, %.3f s): the bar before it is two beats long (the song's twelfth bar, B, from %.3f s) and the song's last two bars start at %.3f s"
-          % (round(88 * bt * 30), TITLE_ON, 86 * bt, 88 * bt - EARLY))
-    import truth as T
-    fr = T.E.fr
-    print("  THE CROSS (frame %d, %.3f s): the song does not end under it. Its bar there is at %.0f dB, and the title's two bars before it at %.0f dB"
-          % (fr(96), fr(96) / 30, db(rms(sec(music, 96 * bt, 100 * bt - 0.03))), db(rms(sec(music, 88 * bt, 96 * bt)))))
-    ref2 = float(sec(loud, 102 * bt, 112 * bt).max())
-    lows = np.abs(signal.hilbert(signal.sosfiltfilt(signal.butter(4, 150, btype="low", fs=F.SR, output="sos"), sec(music.mean(axis=1), 100 * bt, 104 * bt))))
-    bass = 101 * bt + float(np.flatnonzero(lows[int(bt * F.SR):] > 0.25 * lows.max())[0]) / F.SR
-    print("  THE SECOND DROP (frame %d, %.3f s): the bar under the cross ends at %.3f s; then the music is at %.0f dB until the song's first note at %.3f s, and its bass comes in at %.3f s. THE TRUTH is on screen from frame %d (%.3f s) and HAS ARRIVED from frame %d (%.3f s)"
-          % (T.FIRST, T.FIRST / 30, 100 * bt - EARLY, quiet(100 * bt + 0.001, 100 * bt + 0.2), first(100 * bt, 101.5 * bt, 0.05 * ref2), bass,
-             T.ON_TRUTH, T.ON_TRUTH / 30, T.ON_ARRIVED, T.ON_ARRIVED / 30))
-    print("  THE LAST LINE (the wheel stops on frame %d, %.3f s): the song's bright layer comes in on film beat 132. Its highs are %.0f dB over the eight beats before and %.0f dB over the eight after; its high attacks go from %.1f to a beat to %.1f"
-          % (fr(T.B_LAND), fr(T.B_LAND) / 30, per(highs, 124, 132), per(highs, 132, 140), busy(116, 132), busy(132, 140)))
-    stop = int(T.B_STOP * bt * F.SR)
-    print("  THE END: the beat stops at %.2f s (frame %d) and the last chord dies by itself: %.0f dB in its first fifth of a second, %.0f dB a second later, %.0f dB two seconds later, %.0f dB in the film's last tenth of a second"
-          % (T.B_STOP * bt, fr(T.B_STOP), db(rms(music[stop:stop + 9600])), db(rms(music[stop + 48000:stop + 57600])), db(rms(music[stop + 96000:stop + 105600])), db(rms(music[-4800:]))))
+    first_of = lambda k: bass_note(sec(flat, k * bt, (k + 1) * bt))
+    print("  THE BARS. The bass's note on the first beat of each of the film's bars (the bars begin on the film's multiples of four), from beat 0: %s" % " ".join(first_of(k) for k in range(0, BEATS, 4)))
+    print("  THE JOINS, three, each on the first beat of a bar: on beat 16 the dark bars go from %s to %s, as the song does; on 42 the song starts, its first bar on 44 (%s); on 136 its last chord (%s) follows its B bar (%s on 132). From 42 to 136 the song is one piece: %s"
+          % (first_of(12), first_of(16), first_of(44), first_of(136), first_of(132), "one take" if (42, 136, 0) in TAKES else "NOT one take"))
+    print("  THE TITLE (frame %d, %.3f s), THE CROSS (frame %d) and the part after the intro (frame %d) each begin on the first beat of a bar: the bass's notes there are %s, %s and %s, and the song runs on under all three"
+          % (fr(88), TITLE_ON, fr(96), fr(100), first_of(88), first_of(96), first_of(100)))
+    drum = signal.sosfiltfilt(signal.butter(4, [35, 70], btype="band", fs=F.SR, output="sos"), flat)
+    last = T.B_LAND
+    print("  THE LAST CHORD (frame %d, %.3f s), on which the wheel stops: no drum after it (the drum's band is at %.0f dB over the two bars before and %.0f dB from half a beat after it). The chord is at %.0f dB in its first beat and %.0f dB in its fourth, %.0f dB in its sixth and %.0f dB in the film's last beat"
+          % (fr(last), fr(last) / 30, db(rms(sec(drum, (last - 8) * bt, last * bt))), db(rms(sec(drum, (last + 0.5) * bt, (last + 4) * bt))),
+             db(rms(sec(music, last * bt, (last + 1) * bt))), db(rms(sec(music, (last + 3) * bt, (last + 4) * bt))), db(rms(sec(music, (last + 5) * bt, (last + 6) * bt))), db(rms(sec(music, (BEATS - 1) * bt, BEATS * bt - 0.1)))))
     cuts = sorted({round(k * bt * 30) for k in (8, 10, 12, 14, 17, 18, 20, 22, 24, 26, 27, 29, 31, 32, 34, 36, 37, 38, 39, 40, 41, 42, 50, 57, 65, 74, 80, 85, 88, 93, 96,
-                                                     100, 104, 107, 109, 112, 113, 116, 117, 120, 121, 122, 124, 126, 128, 130, 132)})
+                                                     100, 102, 104, 108, 110, 112, 114, 116, 118, 120, 124, 126, 128, 132, 136)})
     print("  the film's %d cuts and changes of part are each within %.1f ms of a beat of the music (a frame is 33.3 ms)" % (len(cuts), max(abs(1000 * (c / 30 - round(c / 30 / bt) * bt)) for c in cuts)))
     step = np.abs(np.diff(music, axis=0)).max(axis=1)
-    joins = [(k * bt - EARLY) for k in (14, 42, 88, 96, 100, 140)]
-    print("  at the six joins the greatest step from one sample to the next is %.4f (elsewhere in the music it reaches %.4f): no click" % (max(float(sec(step, j - 0.02, j + 0.02).max()) for j in joins), float(step.max())))
+    joins = [(k * bt - EARLY) for k in (16, 42, 136)]
+    print("  at the three joins the greatest step from one sample to the next is %.4f (elsewhere in the music it reaches %.4f): no click" % (max(float(sec(step, j - 0.02, j + 0.02).max()) for j in joins), float(step.max())))
 
     print("HOW LOUD, stretch by stretch (LUFS): the music | the voices | the two against each other in the band speech lives in (300 to 3,400 Hz)")
     sp = signal.butter(4, [300, 3400], btype="band", fs=F.SR, output="sos")
@@ -582,8 +605,8 @@ def check():
                        (43 * bt, 50 * bt, "the drop: typing in the search field"), (50 * bt, 57 * bt, "Google's page"), (57 * bt + 0.35, 65 * bt, "the voice under the highlight"),
                        (65 * bt, 74 * bt, "the voice under the pages"), (74 * bt, 80 * bt, "the turn, the bright layer in"), (80 * bt, 85 * bt, "Barna"),
                        (86 * bt, 88 * bt, "under the static"), (88 * bt, 96 * bt, "the title"), (96 * bt, 100 * bt, "the cross"),
-                       (100 * bt, 112 * bt, "the truth: the song from its start"), (112 * bt, 120 * bt, "the church"), (120 * bt, 132 * bt, "the wheel"),
-                       (132 * bt, 140 * bt, "the last line")):
+                       (100 * bt, 104 * bt, "the truth"), (104 * bt, 112 * bt, "under your radar"), (112 * bt, 120 * bt, "the church"), (120 * bt, 136 * bt, "the wheel"),
+                       (136 * bt, 140 * bt, "the last chord")):
         m = loudness(MUSIC, a, b)[0]
         if float(np.abs(sec(vox, a, b)).max()) > 0.003:
             print("  %-38s %6.1f | %6.1f | the voice %.0f dB over the music" % (what, m, loudness(os.path.join(F.SOUND, "voices.wav"), a, b)[0], band(vox, a, b) - band(music, a, b)))
@@ -667,17 +690,33 @@ def check():
     whole_step, foot_step = picture_steps(SENDM, FRAMES)
     least = 1.0                                                      # a patch's mean has to move by this much, of 255
     on_cards = [k for k in list(range(T.FIRST + 1, fr(T.B_FAR))) + list(range(fr(T.B_WHEEL) + 1, FRAMES)) if whole_step[k] > least]
-    words_on = [T.ON_TRUTH, T.ON_ARRIVED, fr(T.B_RADAR), T.ON_YEARS, T.ON_HERMAN, T.ON_LINE, T.ON_APP]
+    words_on = [T.ON_TRUTH, T.ON_ARRIVED, fr(T.B_RADAR), T.ON_YEARS, T.ON_HERMAN]
     turning = [k for beat in T.ROLLS for k in range(fr(beat) - T.MOVE + 1, fr(beat) + 1)]
     print("  on the cards the picture changes on %d frames and on no other: %s"
-          % (len(on_cards), "the seven on which words come on (%s) and the %d in which the wheel is turning, five to each of its five moves, the last of them frame %d" % (", ".join(map(str, words_on)), len(turning), turning[-1])
+          % (len(on_cards), "the five on which words come on (%s) and the %d in which the wheel is turning, %d to each of its five moves, the last of them frame %d" % (", ".join(map(str, words_on)), len(turning), T.MOVE, turning[-1])
              if on_cards == sorted(words_on + turning) else "NOT as planned: %s" % on_cards))
     under = [k for k in range(fr(T.B_FAR) + 1, fr(T.B_WHEEL) + 1) if foot_step[k] > least]
-    print("  under the two photographs the words change on frames %s: %s" % (under, "each line a beat after its picture, and gone with it" if under == [T.ON_THAT, fr(T.B_NEAR), T.ON_PAST, fr(T.B_WHEEL)] else "NOT as planned"))
+    print("  under the two photographs the words change on frames %s: %s" % (under, "each line on the third beat of its picture's bar, and gone with it" if under == [T.ON_THAT, fr(T.B_NEAR), T.ON_PAST, fr(T.B_WHEEL)] else "NOT as planned"))
     print("  the picture's three cuts there (frames %d, %d, %d) change it by %.0f, %.0f and %.0f; within a photograph the greatest change from one frame to the next is %.1f, and it never stands still (the least is %.2f)"
           % (fr(T.B_FAR), fr(T.B_NEAR), fr(T.B_WHEEL), whole_step[fr(T.B_FAR)], whole_step[fr(T.B_NEAR)], whole_step[fr(T.B_WHEEL)],
              max(float(whole_step[k]) for k in list(range(fr(T.B_FAR) + 1, fr(T.B_NEAR))) + list(range(fr(T.B_NEAR) + 1, fr(T.B_WHEEL))) if k not in (T.ON_THAT, T.ON_PAST)),
              min(float(whole_step[k]) for k in list(range(fr(T.B_FAR) + 1, fr(T.B_NEAR))) + list(range(fr(T.B_NEAR) + 1, fr(T.B_WHEEL))))))
+
+    print("THE WORDS AGAINST THE BEAT (the part after the intro)")
+    changes = [(100, "THE TRUTH"), (102, "HAS ARRIVED"), (104, "UNDER YOUR RADAR"), (108, "the number"), (110, "its source"), (112, "the church, far"), (114, "THAT ONE CHURCH"),
+               (116, "the church, near"), (118, "YOU DRIVE PAST"), (120, "the wheel")] + [(beat, "the wheel stops") for beat in T.ROLLS]
+    deep = signal.sosfiltfilt(signal.butter(4, 150, btype="low", fs=F.SR, output="sos"), flat)       # the bass and the drum
+    hit = np.maximum(0, np.diff(np.sqrt(signal.sosfiltfilt(signal.butter(2, 50, fs=F.SR, output="sos"), deep * deep).clip(0)), prepend=0.0))
+    late, strong = [], []
+    for beat, _ in changes:
+        c = int(round(beat * bt * F.SR))
+        w = int(0.04 * F.SR)
+        late.append(1000 * ((c - w + int(hit[c - w:c + w].argmax())) / F.SR - fr(beat) / 30))
+        strong.append("first" if beat % 4 == 0 else "third" if beat % 4 == 2 else "ANOTHER")
+    off = [1000 * (fr(beat) / 30 - beat * bt) for beat, _ in changes]
+    print("  %d changes, each on the first beat of a bar (%d of them) or its third (%d): beats %s" % (len(changes), strong.count("first"), strong.count("third"), ", ".join(str(beat) for beat, _ in changes)))
+    print("  each change's frame begins from %.1f ms before its beat to %.1f ms after (a frame is 33.3 ms); the song's low hit on that beat (its bass or its drum, where it rises fastest) sounds from %.0f ms before the frame is on to %.0f ms after, the middle one %.0f ms after: where the two differ by more than a few thousandths of a second it is the picture that comes first, by a frame or a little over"
+          % (-min(off), max(off), -min(late), max(late), float(np.median(late))))
 
     print("HIS KEYS AGAINST WHAT SOUNDS AROUND THEM")
     cues = {c["key"]: c for c in json.load(open(os.path.join(F.SOUND, "cues.json")))["effects"]}

@@ -615,6 +615,55 @@ His word on the two lines is in `PLAN.md` ("His word on the two lines"): no Cree
 
 Not done: the 254 MB master with this part and this sound; the board's sound desk and editor pack; a tall cut.
 
+### The song laid again on its true bars (about 17:55 to 18:25 UTC)
+
+His word on the part as built is in `PLAN.md` ("His word on the part as built"): the audio "just like resets", the outro's music "comes in out of nowhere" and is "too loud", and the words are to change on the beat, the audio first.
+
+**What was wrong, found by measure.** The song's bars had been taken to begin on its beats 0, 4, 8 and so on, counted from the grid's beat 0 (0.12 s into the file). They begin two beats later. The bass's note, read beat by beat, shows it: each chord's note arrives on beats 6, 10, 14, 18 (A, G, B, E), again on 38, 42, 46, 50, and so through the song, with the bass walking up or down to it over the beat or two before. The song opens with half a bar before its first bar (a rest, its first note at beat 0.58, its bass at 1.54). Its bright layer comes in half a bar before its second eight bars (beat 32.05). Its dark eight bars close their highs through beats 130 to 134, are shut to 157 and open again to 162. Its last drum is on beat 222.0, with the last chord, which is held four and a half beats and gone within three more. The first measure had only looked at how near each attack fell to a beat, never at which beat of the bar was the first, so it could not see this; and its "beat stops at 224" was two beats late.
+
+So every join made by the first measure fell in the middle of a bar: the loop under the news, the title (from the first beat of a bar into the middle of another), the bar under the cross, the song started again, the ending. That is the reset he heard.
+
+**The lay now** (`music.py`, `TAKES`; the film's beats, 144 in all):
+
+| Film | What plays | The join |
+|---|---|---|
+| 0 to 16 | Four of the dark bars: A, G, B, E (the song's beats 134 to 150). | |
+| 16 to 42 | The dark bars again and on: A, G, B, E, A, B and half of E (134 to 160). In the last of them the song's own highs begin to open. | On 16, the first beat of a bar: E to A, as the song goes. |
+| 42 to 136 | The song from the first beat of his file, unbroken for 94 beats: its half bar of lead-in, its first bar on the film's beat 44, its bright layer on 74. | On 42, the drop he asked for. |
+| 136 to 144 | The song's own last chord, E, held and dying by itself (its beats 222 to 230). | On 136, the first beat of a bar: the song has just played its B bar, whose bass walks down to E. |
+
+- From the drop on, the film's multiples of four are the first beats of the song's bars. The title (88), the cross (96) and the part after the intro (100) each begin on one: the bass's notes there are B, A and B.
+- The bass's note on the first beat of each of the film's 36 bars, read from the mix: A G B E A G B E A B E, then E A G B E A B E twice, then E A G B E A B, then the last chord's E. The song's own order through every join.
+- Gone: the half bar cut out before the title, the bar under the cross, and the song started again at the part after the intro, which was what he first asked for ("play the beginning of the MP3") and then heard ("it just like resets ... comes in out of nowhere").
+- **How loud.** The part after the intro is at the title's level, 8 down from the track's own; it had been given two more. The music measures -18.0 LUFS at the title, -18.1 under the cross, -18.4 and -17.2 under the two cards of words, -16.8 under the church, -17.1 under the wheel and -17.6 on the last chord. With the song started again it had been -17.0 to -15.7 there.
+- **The last chord.** Struck at 65.133 s. The drum's band is at -18 dB over the two bars before it and -32 dB from half a beat after. The chord is at -19 dB in its first beat, -21 dB in its fourth, -29 dB in its sixth and -50 dB in the film's last beat.
+- From the film's beat 44 to 140 the music's quietest twentieth of a second is -31 dB (under the static). No join clicks: the greatest step between two samples at a join is 0.0675, where the music reaches 0.1346 elsewhere.
+- The intro's other sounds, the voices and his keys are as they were. The whole mix measures -16.4 LUFS, true peak -0.7 dBFS.
+
+**The words on the beat** (`truth.py`). The part's picture was timed again to the song's strong beats: the first beat of a bar, where the bass takes its new note, and the third, where the drum is.
+
+| Beat | Frame | What comes on |
+|---|---|---|
+| 96 to 100 | 1380 to 1437 | The cross, held on to the part's first frame. The intro's own last eight frames are black; its last part is taken without them and the cross is drawn on through them as the intro draws it. |
+| 100 | 1437 | THE TRUTH (the first beat of the B bar) |
+| 102 | 1466 | HAS ARRIVED |
+| 104 | 1494 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR |
+| 108 | 1552 | 232 YEARS, where the song begins its eight bars again |
+| 110 | 1581 | ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 |
+| 112, 114 | 1609, 1638 | The church down the street; THAT ONE CHURCH |
+| 116, 118 | 1667, 1696 | The church from beside it; YOU DRIVE PAST |
+| 120 | 1724 | The wheel, on its first line |
+| 124, 126, 128, 132 | 1782, 1811, 1839, 1897 | The wheel stops on its second, third, fourth and fifth lines: quickly through the middle, then more slowly, as a wheel coming to rest |
+| 136 | 1954 | CHRIST FOUNDED, on the last chord; held to the end (beat 144, frame 2069) |
+
+Measured in the film itself (`music.py --check`): 15 changes, 10 on the first beat of a bar and 5 on the third. On the cards the picture changes on 25 frames and on no other: the five on which words come on and the 20 in which the wheel is turning, four to each of its five moves. Each change's frame begins from 16.0 ms before its beat to 12.7 ms after. The song's low hit on that beat sounds from 5 ms before the frame is on to 38 ms after, the middle one 13 ms after: where the two differ, the picture is first.
+
+**The film.** `.promo/edit-7/out/cut5/send/purify-2.0-trailer.mp4`, outside git: 79,873,813 bytes (79.9 MB), 2,069 frames, 68.97 s, sha256 `2b6c3366b6dda13ca2d8f3aff8a11d61e4ba1851c9f2376711ff98c2397c2631`. The part's picture is `parts/part-1429.mkv` (640 frames, sha256 `5d63c5919c5a70228c41f6ed6a32a564a18f30a95e6107c720b3305e3b624071`). Sent to him in this chat at about 18:21 UTC. The film as first built is kept in `out/cut4/`.
+
+**Of his allowances** this version used no listens and eight downloads: the eight sounds asked for again, as the library's terms ask; all eight the same files, byte for byte (`his/sfx-cut5/`).
+
+**What it gives up, named to him:** the song is not started again at the part after the intro; the title's music is a little quieter than in the last film (-18.0 LUFS, where it was -16.1), because it is now the song's second eight bars running on and not its last two bars cut in.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -670,7 +719,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last).
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last). Read again the same day after the song was laid again and the words timed to it: no hit; the wheel's moves are four equal steps now.
 
 ## What waits on him
 

@@ -123,6 +123,26 @@ So: no line about the Creed; "that gave you the Bible" in place of "that made th
 
 On the song's beats: the truth (100 to 104), under your radar (104 to 112), the church down the street (112 to 116) and beside you (116 to 120), the wheel (120 to 132, its first line four beats and the next four two beats each), CHRIST FOUNDED from 132, where the song's bright layer comes in; the beat stops on 140 and the last chord dies by itself to 146.
 
+### His word on the part as built: the audio, and the words on the beat (2026-12-08)
+
+His word, verbatim: "So you cut off the audio too much to the point where the audio just like resets and it doesn't sound good. Just want it to be you can cut it like twice or maybe like even the transition to the outro, it's still like you could tell the audio just comes in out of nowhere. It's too loud. If you can, when the words change, try and time that to the beat if you can. But obviously, fix the audio first so it's smooth, seamless, and then time it to it."
+
+What was found: the song's bars had been measured two beats out, so every join in the music had been made in the middle of a bar. Measured again (the bass's note beat by beat): its bars begin on its beats 2, 6, 10 and so on, and it ends on its beat 222. What was done, in his order:
+
+1. **The audio first.** The song is no longer started again and no longer cut at the title or under the cross: from the drop at 0:20 to its own last chord it is one unbroken piece (94 beats). Three joins are left, each on the first beat of a bar with the chords going on as the song's do: one inside the quiet bars under the news, the drop he asked for, and the last chord. The part after the intro is no louder than the title (it had been given 2 dB more).
+2. **Then the words.** Every change of words in the part after the intro is on the first beat of one of the song's bars or on its third, which are its strong beats. The cross is held on to the part's first frame (the intro's own last frames were black), and the wheel stops on CHRIST FOUNDED on the song's last chord.
+
+The film is 144 beats, 1 min 9 s. The record: `RECORD.md`, "The song laid again on its true bars".
+
+### His idea for a long form, noted for the arbiter (2026-12-08)
+
+His word, verbatim: "But yeah, I also have an idea. So the this version that we're creating right now, this is gonna be the shorter version for TikTok, just to release version 2.0. But when we finalize the trailer, I guess we can make a long form version where I can literally just read off a script, and the title is going to be the app that's going to turn America Christian. Right? That's a S tier hook, I'd say, and I have an idea for the thumbnail. And realistically, it's going to be a big ad for Purify, but it's also going to be YouTube videos. So all we're going to do is just explain the features of the app, explain the history, and explain the necessities and the major questions also that a lot of people have just against Christianity. For example, Muslims say the Bible is not preserved. There's pre-assumptions that the Bible was created and written at the Council of Nicaea, which is also another wrong pre-assumption. But yeah,"
+
+Two things follow for this job, and the rest is the long form's own plan (`docs/plans/long-form.md`, which is not this chat's to write):
+
+- **This film is the short one for TikTok.** It is wide, as the intro was made from a wide reference; TikTok is tall. A tall cut is a new render of the picture, a major piece of work, and is put to him once the sound and the words are right.
+- **For the long form, passed to the arbiter:** his own voice reading a script answers that plan's open question on the voice; the two examples he gives (the Bible's preservation, the Council of Nicaea and the Bible) are history that can be told from named sources, which is that plan's rule; the title makes a claim no app can keep and in America reads as politics, which was named to him; and on YouTube the intro's broadcast clips and the song can be claimed or struck, which that plan already holds.
+
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his eye and ear on the film with the part after the intro, "the truth" (above; 1 min 10 s, sent 2026-12-08). Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line (the app's own screens, or the end as it is), and wide or tall. And his other sounds on the board's desk.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his ear on the film with the song laid again as one piece and the words on its beats (above; 1 min 9 s, sent 2026-12-08). Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line (the app's own screens, or the end as it is), and wide or tall. And his other sounds on the board's desk.

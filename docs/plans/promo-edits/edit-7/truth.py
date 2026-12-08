@@ -23,6 +23,12 @@ And on two of those lines, which this chat had named to him as open to being rea
 wouldn't do the creed because a lot of people don't even know what the creed is. That gave you the Bible's fine.
 We could just put that preserved Christianity." So the wheel has five lines and then the last.
 
+On the part as first built, the same day: "you cut off the audio too much to the point where the audio just like
+resets and it doesn't sound good ... the transition to the outro, it's still like you could tell the audio just
+comes in out of nowhere. It's too loud. If you can, when the words change, try and time that to the beat if you
+can. But obviously, fix the audio first so it's smooth, seamless, and then time it to it." The song now runs on
+without a restart (music.py), and every change of words here is on one of its strong beats.
+
   python3 docs/plans/promo-edits/edit-7/truth.py --part      the part's picture, every frame, kept without loss
                                                              beside the intro's parts (.promo/edit-7/out/parts)
   python3 docs/plans/promo-edits/edit-7/truth.py --stills    seven frames of it as stills, and a board of them
@@ -34,8 +40,8 @@ What is on screen, and why:
 
   THE WORDS are his, in capitals as the title is set, in the title's own type and silver: quiet words and one
   bright one. They are set larger than the title's small words, because here every word has to be read on a phone.
-  They come on by cuts, a few words at a time, each on a sound of the song: THE TRUTH on its first note and HAS
-  ARRIVED where its bass comes in. Nothing grows and nothing settles.
+  They come on by cuts, a few words at a time, each on a strong beat of the song: the first beat of one of its
+  bars, where its bass takes a new note, or the third, where its drum is. Nothing grows and nothing settles.
 
   THE NUMBER. The monks of the Valaam mission, St Herman among them, landed at Kodiak on 24 September 1794 by the
   Church's calendar, 5 October by the civil one (the app's own history of the mission, data/history/
@@ -64,15 +70,18 @@ What is on screen, and why:
   machine's wheel does: his five lines, each rolling up and out as the next rolls in, and the sixth, CHRIST
   FOUNDED, is where it stops. So that every line fits the frame at one size, THE CHURCH is set once above the
   wheel and each line of the wheel starts at THAT. The age is the year this was made less 33, with a plus after
-  it, as he asked, so that it stays true in later years. The wheel takes five frames from one line to the next,
+  it, as he asked, so that it stays true in later years. The wheel takes four frames from one line to the next,
   at one speed, and stops dead on the beat: nothing overruns and nothing comes back (his rule, "No bounce"). The
-  frames in which it is moving carry that speed as a soft smear down the letters.
+  frames in which it is moving carry that speed as a soft smear down the letters. It turns quickly through its
+  middle lines and more slowly to its last, as a wheel does that is coming to rest.
 
-  ON THE SONG. The part is 46 of the film's beats, 100 to 146. The song starts again from the first beat of his
-  file on beat 100, so its first run of eight bars carries the words, the church and the wheel, and the wheel
-  stops on CHRIST FOUNDED on beat 132, where the song's bright layer comes in by itself. The last line is held
-  while the song plays two bars more, and then through its own ending: the beat stops on 140 and the last chord
-  takes six beats to die away by itself, which is why the part does not end on 144.
+  ON THE SONG. The song runs on from the intro without a break, and the film's beats that are multiples of four
+  are the first beats of its bars (music.py has how that was found). The intro's own last frames are black; here
+  the cross is held on through them instead, to beat 100. Then, each on the first beat of a bar: THE TRUTH (100,
+  where the song's bass goes to B), UNDER YOUR RADAR (104), the number (108, where the song starts its eight
+  bars again), the church down the street (112) and beside it (116), the wheel (120). The wheel stops on CHRIST
+  FOUNDED on beat 136, which is the song's own last chord, struck where its last bar would have begun; the chord
+  is held and dies away by itself, and the film ends on beat 144.
 """
 import datetime
 import os
@@ -101,15 +110,14 @@ WHEEL = ["THAT GAVE YOU THE BIBLE", "THAT PRESERVED THE GOSPELS", "THAT IS %s+ Y
 PITCH = 112                                     # from one line of the wheel to the next, in pixels
 TALL = E.BOT - E.TOP                            # the picture between the film's black bars: 864 rows
 
-# The part on the film's beats. The song's own beat 0 is the film's beat 100.
-B_TRUTH, B_RADAR, B_FAR, B_NEAR, B_WHEEL, B_LAND, B_STOP, B_END = 100, 104, 112, 116, 120, 132, 140, 146
-FIRST, END = E.fr(B_TRUTH), E.fr(B_END)
-ON_TRUTH, ON_ARRIVED = 1445, 1459               # the frames just before the song's first note (48.175 s) and its bass (48.637 s)
-ON_YEARS, ON_HERMAN = E.fr(107), E.fr(109)      # the number, then where it comes from
-ON_THAT, ON_PAST = E.fr(113), E.fr(117)         # each photograph's words, a beat after its cut
-ON_LINE, ON_APP = E.fr(121), E.fr(122)          # the wheel's first line, then ON THE PURIFY APP
-ROLLS = [124, 126, 128, 130, B_LAND]            # the beats the wheel stops on: its second line to its last
-MOVE = 5                                        # frames from one line to the next
+# The part on the film's beats. The song runs on under it, and a multiple of four is the first beat of one of its bars.
+B_TRUTH, B_RADAR, B_FAR, B_NEAR, B_WHEEL, B_LAND, B_END = 100, 104, 112, 116, 120, 136, 144
+FIRST, END = E.fr(E.B_END) - 8, E.fr(B_END)     # the intro's own last eight frames are black: the cross is held on from there
+ON_TRUTH, ON_ARRIVED = E.fr(B_TRUTH), E.fr(102) # THE TRUTH on a bar's first beat, HAS ARRIVED on its third
+ON_YEARS, ON_HERMAN = E.fr(108), E.fr(110)      # the number where the song begins its eight bars again, then where it comes from
+ON_THAT, ON_PAST = E.fr(114), E.fr(118)         # each photograph's words, on the third beat of its bar
+ROLLS = [124, 126, 128, 132, B_LAND]            # the beats the wheel stops on: its second line to its last
+MOVE = 4                                        # frames from one line to the next
 CUTS = [B_TRUTH, B_RADAR, B_FAR, B_NEAR, B_WHEEL]      # where the picture changes to another
 
 # How each photograph moves. top: the row of the photograph its shown part starts at. zoom, corner: where the
@@ -191,7 +199,7 @@ def wheel(at, line=True, foot=True):
                 raise SystemExit("a line of the wheel is too wide for the frame: " + words)
             E.put(reel, m, E.W / 2, y, BRIGHT)
     if abs(at - round(at)) > 1e-6:
-        reel = cv2.blur(reel, (1, 11))                            # half of a frame's travel (22 pixels), as a shutter sees it
+        reel = cv2.blur(reel, (1, 14))                            # half of a frame's travel (28 pixels), as a shutter sees it
     yy = np.arange(E.H, dtype=np.float32)[:, None]
     half = PITCH / 2
     reel *= E.ramp(E.H / 2 - half - 6, E.H / 2 - half + 20, yy) * (1 - E.ramp(E.H / 2 + half - 20, E.H / 2 + half + 6, yy))
@@ -286,14 +294,11 @@ def under(caption):
 def frame(n):
     """Frame n of the film, for n from FIRST to END: 1920 by 1080, b g r, 8 bits."""
     t = n / E.FPS
+    if n < ON_TRUTH:
+        return E.title_frame("mark", t)                           # the cross, held on as the intro draws it
     if n < E.fr(B_RADAR):
         the, truth, arrived = kept("truth", lambda: line_parts([("THE", 500, SMALL, 11), ("TRUTH", 600, LARGE, 22), ("HAS ARRIVED", 500, SMALL, 11)]))
-        mask = np.zeros((E.H, E.W), np.float32)
-        if n >= ON_TRUTH:
-            mask = the + truth
-        if n >= ON_ARRIVED:
-            mask = mask + arrived
-        return card(mask, t)
+        return card(the + truth + (arrived if n >= ON_ARRIVED else 0), t)
     if n < E.fr(B_FAR):
         radar, years, herman = kept("radar", lambda: rows([("THE TRUTH HAS BEEN UNDER YOUR RADAR FOR", 500, SMALL, 11, QUIET),
                                                            ("%d YEARS" % YEARS, 600, LARGE, 22, BRIGHT),
@@ -304,7 +309,7 @@ def frame(n):
         return street("far", n - E.fr(B_FAR), t, "THAT ONE CHURCH" if n >= ON_THAT else None)
     if n < E.fr(B_WHEEL):
         return street("near", n - E.fr(B_NEAR), t, "YOU DRIVE PAST" if n >= ON_PAST else None)
-    return card(wheel(wheel_at(n), line=n >= ON_LINE, foot=n >= ON_APP), t)
+    return card(wheel(wheel_at(n)), t)
 
 
 def part():
@@ -336,7 +341,7 @@ def clock(n):
 
 STILLS = [      # (name, the frame it is, its title on the board, why)
     ("18-the-truth", E.fr(103), "The truth has arrived",
-     "Straight after the cross the song starts again from its first beat, loud. THE TRUTH cuts in on its first note and HAS ARRIVED where the bass comes in."),
+     "Straight from the cross, with the song running on. THE TRUTH cuts in on the first beat of a bar and HAS ARRIVED on its third."),
     ("19-under-your-radar", E.fr(111), "%d years" % YEARS,
      "Your line with the number filled in. St Herman and the monks landed at Kodiak on 24 September 1794. The small line says where the number comes from, so nobody has to guess."),
     ("20-that-one-church", E.fr(115), "That one church",
@@ -347,8 +352,8 @@ STILLS = [      # (name, the frame it is, its title on the board, why)
      "LEARN ABOUT THE CHURCH and ON THE PURIFY APP stay still. Only the line between them turns, like a slot wheel: your five lines."),
     ("23-it-turns", E.fr(128) - 2, "It turns",
      "Each line rolls up and out as the next rolls in, at one steady speed, and stops dead on the beat. No bounce at the stop."),
-    ("24-christ-founded", E.fr(136), "It lands",
-     "The last line, CHRIST FOUNDED, lands on the beat where the song lifts, and holds while the song ends."),
+    ("24-christ-founded", E.fr(140), "It lands",
+     "The last line, CHRIST FOUNDED, lands on the song's own last chord, and holds while the chord dies away."),
 ]
 FOOT = ("The wheel's lines, in your order: that gave you the Bible · that preserved the Gospels · that is %s+ years old · that preserved Christianity · "
         "that died for Christianity · Christ founded. The age is this year less 33, with the plus so it stays true. "
