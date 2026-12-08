@@ -1,0 +1,1001 @@
+diff --git a/components/admin/email/CampaignCard.tsx b/components/admin/email/CampaignCard.tsx
+index d23afc0c0..47f48a7f1 100644
+--- a/components/admin/email/CampaignCard.tsx
++++ b/components/admin/email/CampaignCard.tsx
+@@ -67,8 +67,9 @@ const ink3 = { color: "var(--adm-ink-3)" } as const;
+  * `only` pins the card to one kind of email: the Drop tab shows it for the
+  * release email alone, with the same draft, the same blockers and the same
+  * confirm as here. There is one way to send a campaign, and it is this card.
++ * `bare` drops its frame and heading, for a place that names it already.
+  */
+-export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only?: Kind }) {
++export function CampaignCard({ onStarted, only, bare = false }: { onStarted?: () => void; only?: Kind; bare?: boolean }) {
+   const [kind, setKind] = useState<Kind | null>(null);
+   const [order, setOrder] = useState<JobOrder>("oldest");
+   const [perDay, setPerDay] = useState<number | null>(null);
+@@ -159,15 +160,8 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
+   const appleHeld = preview?.appleHeld ?? 0;
+   const reach = preview ? preview.subscribers - preview.cadenceSkips - appleHeld : 0;
+ 
+-  return (
+-    <Card
+-      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : "Lists"}
+-      subtitle={
+-        only
+-          ? "Built from the published note. Read exactly what will go out and to how many readers, then send it or leave it."
+-          : "The two optional lists readers turn on in their account. Pick one, read it, send it."
+-      }
+-    >
++  const body = (
++    <>
+       <div className="flex flex-wrap gap-2">
+         {KINDS.filter((k) => !only || k.kind === only).map((k) => (
+           <ToolbarButton key={k.kind} variant={kind === k.kind ? "chosen" : "default"} onClick={() => load(k.kind)} title={k.when}>
+@@ -284,6 +278,22 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
+           </div>
+         </Modal>
+       )}
++    </>
++  );
++
++  // Under its row in the Releases page, the row already names it and says when to send it, so it stands
++  // bare: no frame and no heading of its own (his word, 2026-12-08: "make it minimal").
++  if (bare) return body;
++  return (
++    <Card
++      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : "Lists"}
++      subtitle={
++        only
++          ? "Built from the published note. Read exactly what will go out and to how many readers, then send it or leave it."
++          : "The two optional lists readers turn on in their account. Pick one, read it, send it."
++      }
++    >
++      {body}
+     </Card>
+   );
+ }
+diff --git a/components/admin/tabs/DropTab.tsx b/components/admin/tabs/DropTab.tsx
+index 855ad4310..917fe61b1 100644
+--- a/components/admin/tabs/DropTab.tsx
++++ b/components/admin/tabs/DropTab.tsx
+@@ -359,7 +359,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
+               <RecordView ctx={ctx} id={record} notes={notes} onNoteOpen={setNoteOpen} />
+             </section>
+           ) : (
+-            <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} total={steps.length} notes={notes} said={said} />
++            <StepView key={`${drop.release}-${shown.moment}`} ctx={ctx} step={shown} notes={notes} said={said} />
+           )}
+         </div>
+         <aside className="space-y-4">
+@@ -394,7 +394,7 @@ function Head({
+   const check = refused
+     ? `The check refuses ${refused === 1 ? "one piece" : `${refused} pieces`}`
+     : looks
+-      ? `The check passes, ${looks === 1 ? "one thing" : `${looks} things`} to look at`
++      ? `The check passes, ${looks === 1 ? "one" : looks} to look at`
+       : "The check passes";
+   return (
+     <header className="space-y-2">
+@@ -419,15 +419,14 @@ function Head({
+           }))}
+         />
+       </div>
+-      <p className="max-w-[62ch] font-sans text-[15px] leading-[1.45]" style={ink2}>
+-        {drop.name}
+-      </p>
+-      <div className="flex flex-wrap items-center gap-x-3 font-sans text-[13px]" style={ink3}>
++      {/* One quiet line under the heading: the day and the check (the text standard). The release's
++          name is in What the release says; the dot travels with the check, so it never ends a line. */}
++      <div className="flex flex-wrap items-center gap-x-1.5 font-sans text-[13px]" style={ink3}>
+         <span className="py-1">
+           {dropDay ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}${drop.occasion ? `, ${drop.occasion}` : ""}` : "No drop day yet"}
+         </span>
+         {current ? (
+-          <>
++          <span className="inline-flex items-center gap-1.5">
+             <span aria-hidden>·</span>
+             {here && findings.length ? (
+               <button
+@@ -447,7 +446,7 @@ function Head({
+                 {here ? check : failed ? "The check did not load" : "Reading the check"}
+               </span>
+             )}
+-          </>
++          </span>
+         ) : null}
+       </div>
+       {open && findings.length ? (
+@@ -524,30 +523,20 @@ function Strip({ steps, shown, onPick }: { steps: PathStep[]; shown: Moment | nu
+   );
+ }
+ 
+-/** The step on screen: its title, its day, and its pieces as a checklist. */
+-function StepView({ ctx, step: s, total, notes, said }: { ctx: Ctx; step: PathStep; total: number; notes: PatchNotes; said: string | null }) {
+-  const done = s.pieces.length - s.open;
++/**
++ * The step on screen: one heading, one quiet line, and its pieces as a checklist. The strip above already
++ * says which step this is and how much of it is done, and the rows name its pieces, so the head says
++ * neither again (his word, 2026-12-08: "optimize the drop kit also and make it minimal").
++ */
++function StepView({ ctx, step: s, notes, said }: { ctx: Ctx; step: PathStep; notes: PatchNotes; said: string | null }) {
+   return (
+     <section className="adm-panel-enter space-y-4" aria-labelledby={`release-step-${s.moment}`}>
+       <div>
+-        <p className="font-sans text-[12.5px]" style={ink3}>
+-          Step {s.n} of {total} · {MOMENT_LABEL[s.moment].name}
+-        </p>
+-        <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+-          <h3 id={`release-step-${s.moment}`} className="me-auto font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em]" style={ink}>
+-            {s.title}
+-          </h3>
+-          <span className="font-sans text-[13px]" style={s.state === "done" ? ink2 : ink3}>
+-            {s.state === "done" ? "All done" : `${done} of ${s.pieces.length} done`}
+-          </span>
+-        </div>
+-        {s.meta ? (
+-          <p className="mt-1 font-sans text-[13px]" style={ink2}>
+-            {s.meta}
+-          </p>
+-        ) : null}
++        <h3 id={`release-step-${s.moment}`} className="font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em]" style={ink}>
++          {MOMENT_LABEL[s.moment].name}
++        </h3>
++        <DayLine ctx={ctx} moment={s.moment} meta={s.meta} />
+       </div>
+-      <DayControl ctx={ctx} moment={s.moment} />
+       <Refusal said={said} />
+       <ul className="rounded-[var(--adm-radius)] border" style={BOX_STYLE}>
+         {s.pieces.map((p) => (
+@@ -624,8 +613,18 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+   const sends = (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video";
+   const pastes = channel.paste && Boolean(words);
+   const over = Boolean(channel.limit && hasOwnWords(piece) && size.count > channel.limit);
+-  const whose = piece.channel === "step" ? (piece.who === "us" ? "Ours, on your word" : "Yours") : CHANNEL_WORD[piece.channel];
+-  const where = piece.where ?? channel.where;
++  // Each thing once. The place is said under the name only when the name does not say it already: an
++  // "Instagram caption" needs no "Instagram" under it, while an older release's "The announcement" keeps
++  // its "Discord". A step says whose it is only when it is ours; the rest are his.
++  const place = piece.channel === "step" ? null : CHANNEL_WORD[piece.channel];
++  const named = place ? piece.title.toLowerCase().includes(place.replace(/^The /, "").toLowerCase()) : false;
++  const whose = piece.channel === "step" ? (piece.who === "us" ? "Ours" : null) : named ? null : place;
++  // What a piece waits on is where it stands, so it is said on its row, not again inside it.
++  const stands = state.tone === "gold" && piece.waits ? `Waits on ${piece.waits}` : state.label;
++  // A piece whose own tool opens under it (the note's review, the release email, the notification) is
++  // sent from here, so it is not told where to go as well.
++  const toolHere = current && (piece.channel === "note" || piece.channel === "email" || piece.channel === "push");
++  const where = toolHere ? "" : (piece.where ?? channel.where);
+   const detail = `release-piece-${piece.id}`;
+   return (
+     <li className="border-t first:border-t-0" style={line}>
+@@ -642,8 +641,8 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+               {piece.title}
+             </span>
+             <span className="mt-0.5 block font-sans text-[12.5px]" style={ink3}>
+-              {whose} ·{" "}
+-              <span style={state.tone === "rose" ? { ...ink, fontWeight: 600 } : undefined}>{state.label}</span>
++              {whose ? `${whose} · ` : null}
++              <span style={state.tone === "rose" ? { ...ink, fontWeight: 600 } : undefined}>{stands}</span>
+               {over ? (
+                 <span style={{ ...ink, fontWeight: 600 }}>
+                   {" "}
+@@ -664,14 +663,6 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+       </div>
+       {open ? (
+         <div id={detail} className="space-y-3 pb-4 pe-3.5 ps-12">
+-          {piece.waits ? (
+-            <p className={TEXT} style={ink2}>
+-              <span className="font-semibold" style={ink}>
+-                Waits on{" "}
+-              </span>
+-              {piece.waits}
+-            </p>
+-          ) : null}
+           {piece.channel === "sql" ? <Readouts drop={drop} /> : null}
+           {!channel.paste && words ? (
+             <p className={TEXT} style={ink2}>
+@@ -685,9 +676,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+           ) : null}
+           {piece.channel === "note" && current ? <NoteReview notes={notes} versions={drop.covers} /> : null}
+           {piece.channel === "push" && current ? (
+-            <div className="rounded-[var(--adm-radius)] border px-3.5 py-3" style={BOX_STYLE}>
+-              <PushComposer initial={{ title: piece.subject, body: piece.text }} />
+-            </div>
++            <PushComposer initial={{ title: piece.subject, body: piece.text }} />
+           ) : pastes ? (
+             <div className="overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ ...line, background: "var(--adm-panel-2)" }}>
+               {piece.subject ? (
+@@ -705,7 +694,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+               </p>
+             </div>
+           ) : null}
+-          {piece.channel === "email" && current ? <CampaignCard only="release" /> : null}
++          {piece.channel === "email" && current ? <CampaignCard only="release" bare /> : null}
+           {pastes || piece.channel === "note" || where ? (
+             <div className="flex flex-wrap items-center gap-2">
+               {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
+@@ -719,10 +708,10 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
+               ) : null}
+               {where ? (
+                 <span className="font-sans text-[12.5px] leading-[1.5]" style={ink3}>
+-                  {channel.runs ? "Run in" : "Goes in"} {where}
++                  {where}
+                   {channel.languages ? ", in place of what the box holds, tags and all" : ""}
+                   {channel.limit && hasOwnWords(piece) && !over
+-                    ? `. ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
++                    ? ` · ${size.count} of ${channel.limit} characters${size.languages > 1 ? `, the longest of ${size.languages} languages` : ""}`
+                     : ""}
+                 </span>
+               ) : null}
+@@ -754,35 +743,74 @@ function Readouts({ drop }: { drop: Drop }) {
+   );
+ }
+ 
+-/** The day a step is planned for, kept on the Calendar. */
+-function DayControl({ ctx, moment }: { ctx: Ctx; moment: Moment }) {
++/**
++ * A step's one quiet line: who changed its note, the day it is planned for (kept on the Calendar), and
++ * when it falls due by the drop day, set apart by middle dots, each dot travelling with what follows it.
++ * The day is words to tap, not a box on the page: the device's own date picker opens from them.
++ */
++function DayLine({ ctx, moment, meta }: { ctx: Ctx; moment: Moment; meta: string | null }) {
+   const { drop, here, canSave, busy, current } = ctx;
+-  if (!current) return null;
+-  const planned = here?.plan.moments[moment] ?? "";
+-  const due = drop.day && isDay(drop.day) ? dueDays(drop.day).find((d) => d.moment === moment) : undefined;
++  const key = `plan-${moment}`;
++  const planned = current ? (here?.plan.moments[moment] ?? "") : "";
++  const due = current && drop.day && isDay(drop.day) ? dueDays(drop.day).find((d) => d.moment === moment) : undefined;
++  const parts: { key: string; node: ReactNode }[] = [];
++  if (meta) parts.push({ key: "meta", node: <span style={ink2}>{meta}</span> });
++  if (current && canSave) {
++    parts.push({
++      key: "day",
++      node: (
++        <span className="relative inline-flex min-h-11 items-center rounded-[var(--adm-radius-sm)] pointer-fine:min-h-8 has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2">
++          <span aria-hidden className="underline decoration-1 underline-offset-4" style={planned ? ink2 : ink3}>
++            {planned ? `Planned for ${shortDay(planned)}` : "Plan a day"}
++          </span>
++          <input
++            type="date"
++            aria-label={planned ? `Planned for ${shortDay(planned)}. Pick another day` : "Plan a day for this step"}
++            className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
++            value={planned}
++            disabled={busy === key}
++            onClick={(e) => {
++              // A tap opens the phone's picker by itself; a mouse on the words needs asking.
++              if (!window.matchMedia("(pointer: fine)").matches) return;
++              try {
++                e.currentTarget.showPicker();
++              } catch {
++                // A browser without showPicker still takes a typed day.
++              }
++            }}
++            onChange={(e) => void ctx.change(key, { action: "plan", moment, dueOn: e.target.value || null })}
++          />
++        </span>
++      ),
++    });
++    if (planned) {
++      parts.push({
++        key: "clear",
++        node: (
++          <button
++            type="button"
++            disabled={busy === key}
++            onClick={() => void ctx.change(key, { action: "plan", moment, dueOn: null })}
++            className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 disabled:opacity-50 pointer-fine:min-h-8"
++          >
++            Clear
++          </button>
++        ),
++      });
++    }
++  } else if (planned) {
++    parts.push({ key: "day", node: <span>Planned for {shortDay(planned)}</span> });
++  }
++  if (due) parts.push({ key: "due", node: <span>{`${due.word} ${shortDay(due.on)} by the drop day`}</span> });
++  if (!parts.length) return null;
+   return (
+-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+-      <label className="flex items-center gap-2 font-sans text-[13px]" style={ink3}>
+-        <span>Planned for</span>
+-        <input
+-          type="date"
+-          className={FIELD}
+-          style={field}
+-          value={planned}
+-          disabled={!canSave || busy === `plan-${moment}`}
+-          onChange={(e) => void ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: e.target.value || null })}
+-        />
+-      </label>
+-      {planned ? (
+-        <ToolbarButton touch loading={busy === `plan-${moment}`} onClick={() => ctx.change(`plan-${moment}`, { action: "plan", moment, dueOn: null })}>
+-          Clear
+-        </ToolbarButton>
+-      ) : null}
+-      {due ? (
+-        <span className="font-sans text-[13px]" style={ink3}>
+-          {due.word} {shortDay(due.on)} by the drop day
++    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 font-sans text-[13px]" style={ink3}>
++      {parts.map((p, i) => (
++        <span key={p.key} className="inline-flex min-h-6 items-center gap-1.5">
++          {i ? <span aria-hidden>·</span> : null}
++          {p.node}
+         </span>
+-      ) : null}
++      ))}
+     </div>
+   );
+ }
+@@ -933,6 +961,10 @@ function ReleaseWords({ ctx }: { ctx: Ctx }) {
+   const h = "mb-1.5 font-sans text-[12.5px] font-semibold";
+   return (
+     <div className="space-y-5">
++      {/* The release's name, said here once (it left the page's head with the text standard). */}
++      <p className="max-w-[62ch] font-sans text-[15px] leading-[1.45]" style={ink2}>
++        {drop.name}
++      </p>
+       <section>
+         <p className={h} style={ink}>
+           What the release is, each point tied to a line of a note
+diff --git a/docs/plans/v2.0/drop.json b/docs/plans/v2.0/drop.json
+index e153f1fd8..51193238c 100644
+--- a/docs/plans/v2.0/drop.json
++++ b/docs/plans/v2.0/drop.json
+@@ -373,28 +373,27 @@
+       "moment": "ready",
+       "title": "The 2.0 note",
+       "who": "owner",
+-      "text": "Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send."
++      "text": "Until you accept it, What's New shows the last release and there is no release email."
+     },
+     {
+       "id": "step-pull-notes",
+       "channel": "step",
+       "moment": "ready",
+-      "title": "Bring the accepted notes back into the app",
++      "title": "Notes into the apps",
+       "who": "us",
+-      "text": "After the notes are accepted, or edited in Admin: node scripts/patch-notes.mjs pull --apply, then commit. The apps carry the files and never the tables, so an edit that is only in Admin is not in a build."
++      "text": "We copy the accepted notes into the apps, so the next build carries them."
+     },
+     {
+       "id": "notes-all",
+       "channel": "notes-all",
+       "moment": "ready",
+-      "title": "Everything in 2.0, in one note",
+-      "note": "Written out from the notes themselves each time the kit is made."
++      "title": "The whole note"
+     },
+     {
+       "id": "play-whats-new",
+       "channel": "play",
+       "moment": "submit",
+-      "title": "What's new, for Google Play",
++      "title": "Google Play text",
+       "text": "<en-US>\nPurify 2.0: Your first weeks, kept day by day, and many more of the Fathers.\n\n• Your first weeks, a day at a time\n• The Fathers, told briefly\n• One bell for everything\n• Your books, where you left them\n• Purify's own recorded reading\n• The Didache, and a Disputation\n• Two new chants, every word timed\n• Learn by heart, in Purify Plus\n• An i on every section\n• A welcome back, and a walk to what is new\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n</en-US>\n<el-GR>\nPurify 2.0: Οι πρώτες σας εβδομάδες, φυλαγμένες μέρα με τη μέρα, και πολλοί ακόμη Πατέρες.\n\n• Οι πρώτες σας εβδομάδες, μία μέρα τη φορά\n• Οι Πατέρες με λίγα λόγια\n• Ένα καμπανάκι για όλα\n• Τα βιβλία σας, εκεί που τα αφήσατε\n• Η ηχογραφημένη ανάγνωση του Purify\n• Η Διδαχή, και μια Διάλεξη\n• Δύο νέες ψαλμωδίες, λέξη προς λέξη\n• Αποστήθιση, στο Purify Plus\n• Ένα i σε κάθε ενότητα\n• Ένα καλωσόρισμα, και μια περιήγηση στα νέα\n\nΟι Γραφές, οι άγιοι, οι προσευχές και το ημερολόγιο μένουν δωρεάν.\n</el-GR>\n<ro>\nPurify 2.0: Primele tale săptămâni, păstrate zi de zi, și mulți alți Părinți.\n\n• Primele tale săptămâni, câte o zi\n• Sfinții Părinți, pe scurt\n• Un clopoțel pentru toate\n• Cărțile tale, unde le-ai lăsat\n• Lectura înregistrată chiar de Purify\n• Didahia și o Dispută\n• Două cântări noi, fiecare cuvânt sincronizat\n• Învățare pe de rost, în Purify Plus\n• Un i pe fiecare secțiune\n• Un bun venit înapoi și un tur al noutăților\n\nScripturile, sfinții, rugăciunile și calendarul rămân gratuite.\n</ro>\n<fil>\nPurify 2.0: Mga unang linggo, araw-araw, at marami pang mga Ama.\n\n• Mga unang linggo, isa-isang araw\n• Ang mga Ama, sa madaling salita\n• Iisang kampana para sa lahat\n• Iyong mga aklat, kung saan ka tumigil\n• Pagbasang ni-record ng Purify\n• Ang Didache at isang Pagtatalo\n• Dalawang bagong awit, sabay ang bawat salita\n• Pagsasaulo, sa Purify Plus\n• Isang i sa bawat seksiyon\n• Maligayang pagbabalik, at gabay sa bago\n\nLibre pa rin ang Kasulatan, mga banal, panalangin at kalendaryo.\n</fil>\n<ru-RU>\nPurify 2.0: Ваши первые недели, день за днём, и ещё больше Отцов Церкви.\n\n• Ваши первые недели, по одному дню\n• Святые отцы вкратце\n• Один колокольчик для всего\n• Ваши книги, там, где вы остановились\n• Собственная запись чтения от Purify\n• Дидахе и «Спор» святого Иоанна Дамаскина\n• Два новых песнопения, каждое слово в такт\n• Учить наизусть, в Purify Plus\n• Кнопка i в каждом разделе\n• С возвращением, и обзор нового\n\nПисание, святые, молитвы и календарь остаются бесплатными.\n</ru-RU>\n<es-ES>\nPurify 2.0: Tus primeras semanas, día a día, y muchos más Padres.\n\n• Tus primeras semanas, un día a la vez\n• Los Padres, en breve\n• Una campana para todo\n• Tus libros, donde los dejaste\n• La lectura grabada por el propio Purify\n• La Didaché y una Disputa\n• Dos cantos nuevos, cada palabra sincronizada\n• Aprender de memoria, en Purify Plus\n• Una i en cada sección\n• Una bienvenida y un recorrido por lo nuevo\n\nLas Escrituras, los santos, las oraciones y el calendario siguen siendo gratis.\n</es-ES>\n<fr-FR>\nPurify 2.0 : Vos premières semaines, gardées jour après jour, et bien d'autres Pères.\n\n• Vos premières semaines, un jour à la fois\n• Les Pères, en bref\n• Une cloche pour tout\n• Vos livres, là où vous en étiez\n• La lecture enregistrée par Purify\n• La Didachè et une Controverse\n• Deux nouveaux chants, mot à mot\n• Apprendre par cœur, dans Purify Plus\n• Un i sur chaque section\n• Un bon retour, et un tour des nouveautés\n\nLes Écritures, les saints, les prières et le calendrier restent gratuits.\n</fr-FR>\n<de-DE>\nPurify 2.0: Deine ersten Wochen, Tag für Tag bewahrt, und viele weitere Väter.\n\n• Deine ersten Wochen, Tag um Tag\n• Die Väter, kurz gefasst\n• Eine Glocke für alles\n• Deine Bücher, wo du aufgehört hast\n• Lesungen, von Purify aufgenommen\n• Die Didache und eine Disputation\n• Zwei neue Gesänge, jedes Wort im Takt\n• Auswendig lernen, in Purify Plus\n• Ein i in jedem Bereich\n• Willkommen zurück, mit einer Tour durchs Neue\n\nSchrift, Heilige, Gebete und Kalender bleiben kostenlos.\n</de-DE>\n<sr>\nPurify 2.0: Ваше прве недеље, дан по дан, и још много светих Отаца.\n\n• Ваше прве недеље, један по један дан\n• Свети оци укратко\n• Једно звонце за све\n• Ваше књиге, тамо где сте стали\n• Читање које је снимио сам Purify\n• Дидахи и једна Расправа\n• Два нова појања, свака реч усклађена\n• Учење напамет, у Purify Plus\n• Дугме i у сваком одељку\n• Добродошлица поново, и обилазак новог\n\nСвето писмо, свети, молитве и календар остају бесплатни.\n</sr>\n<uk>\nPurify 2.0: Ваші перші тижні, день за днем, і ще більше Отців Церкви.\n\n• Ваші перші тижні, по одному дню\n• Святі отці коротко\n• Один дзвіночок для всього\n• Ваші книги, там, де ви зупинилися\n• Власний запис читання від Purify\n• Дідахе й «Суперечка» святого Іоанна Дамаскина\n• Два нові співи, кожне слово в такт\n• Вивчити напам'ять, у Purify Plus\n• Кнопка i в кожному розділі\n• З поверненням, і огляд нового\n\nПисання, святі, молитви й календар залишаються безкоштовними.\n</uk>\n<it-IT>\nPurify 2.0: Le tue prime settimane, custodite giorno per giorno, e molti altri Padri.\n\n• Le tue prime settimane, un giorno alla volta\n• I Padri, in breve\n• Una campanella per tutto\n• I tuoi libri, dove li hai lasciati\n• La lettura registrata da Purify\n• La Didaché e una Disputa\n• Due nuovi canti, ogni parola sincronizzata\n• Imparare a memoria, in Purify Plus\n• Una i in ogni sezione\n• Un bentornato, e una visita alle novità\n\nLe Scritture, i santi, le preghiere e il calendario restano gratuiti.\n</it-IT>\n<pt-BR>\nPurify 2.0: Suas primeiras semanas, guardadas dia a dia, e muitos outros Padres.\n\n• Suas primeiras semanas, um dia de cada vez\n• Os Padres, em resumo\n• Um sino para tudo\n• Seus livros, onde você parou\n• A leitura gravada pelo próprio Purify\n• A Didaquê e uma Disputa\n• Dois novos cânticos, cada palavra sincronizada\n• Decorar, no Purify Plus\n• Um i em cada seção\n• Boas-vindas de volta, e um passeio pelas novidades\n\nAs Escrituras, os santos, as orações e o calendário continuam gratuitos.\n</pt-BR>\n<bg>\nPurify 2.0: Първите ви седмици, опазени ден след ден, и още много от Отците.\n\n• Първите ви седмици, ден по ден\n• Светите отци накратко\n• Едно звънче за всичко\n• Вашите книги, там, където сте спрели\n• Четене, записано от самия Purify\n• Дидахе и един Диспут\n• Две нови песнопения, всяка дума в такт\n• Научете наизуст, в Purify Plus\n• Бутон i във всеки раздел\n• Добре дошли отново, и обиколка на новото\n\nПисанието, светиите, молитвите и календарът остават безплатни.\n</bg>\n<ar>\nPurify 2.0: أسابيعك الأولى، محفوظة يومًا بيوم، وكثير من الآباء.\n\n• أسابيعك الأولى، يومًا بعد يوم\n• الآباء باختصار\n• جرس واحد لكل شيء\n• كتبك، حيث توقفت\n• قراءة سجّلها Purify بنفسه\n• الديداخي ومناظرة\n• ترتيلان جديدان، كل كلمة في وقتها\n• الحفظ عن ظهر قلب، في Purify Plus\n• زر i في كل قسم\n• ترحيب بعودتك، وجولة في الجديد\n\nالكتاب المقدس والقديسون والصلوات والتقويم تبقى مجانية.\n</ar>\n<tr-TR>\nPurify 2.0: İlk haftalarınız, gün gün korunur, ve çok daha fazla Kilise Babası.\n\n• İlk haftalarınız, her gün bir adım\n• Kısaca Kilise Babaları\n• Her şey için tek zil\n• Kitaplarınız, kaldığınız yerde\n• Purify'ın kendi kaydettiği okuma\n• Didakhe ve bir Münazara\n• İki yeni ilahi, her kelime zamanında\n• Ezberleme, Purify Plus'ta\n• Her bölümde bir i düğmesi\n• Tekrar hoş geldiniz, ve yeniliklerde bir gezinti\n\nKutsal Yazılar, azizler, dualar ve takvim ücretsiz kalıyor.\n</tr-TR>\n<ka-GE>\nPurify 2.0: თქვენი პირველი კვირები, დღითი დღე შენახული, და კიდევ ბევრი წმიდა მამა.\n\n• თქვენი პირველი კვირები, დღე დღეზე\n• წმინდა მამები მოკლედ\n• ერთი ზარი ყველაფრისთვის\n• თქვენი წიგნები, იქ, სადაც გაჩერდით\n• Purify-ის საკუთარი ჩანაწერი კითხვისა\n• დიდახე და ერთი პაექრობა\n• ორი ახალი გალობა, ყოველი სიტყვა თავის დროზე\n• ზეპირად სწავლა, Purify Plus-ში\n• i ღილაკი ყველა განყოფილებაში\n• კვლავ მოგესალმებით, და სიახლეების დათვალიერება\n\nწმინდა წერილი, წმინდანები, ლოცვები და კალენდარი უფასო რჩება.\n</ka-GE>\n<hu-HU>\nPurify 2.0: Az első heteid, napról napra megőrizve, és még sok egyházatya.\n\n• Az első heteid, napról napra\n• Az atyák röviden\n• Egy csengő mindenhez\n• Könyveid, ott, ahol abbahagytad\n• A Purify saját felvett felolvasása\n• A Didakhé és egy Vita\n• Két új ének, minden szó időzítve\n• Kívülről tanulás, a Purify Plusban\n• Egy i gomb minden részben\n• Üdv újra itt, és egy séta az újdonságok között\n\nA Szentírás, a szentek, az imák és a naptár ingyenes marad.\n</hu-HU>\n<id>\nPurify 2.0: Minggu-minggu pertama Anda, terjaga hari demi hari, dan lebih banyak lagi Bapa Gereja.\n\n• Minggu pertama Anda, hari demi hari\n• Para Bapa, secara singkat\n• Satu lonceng untuk semuanya\n• Buku Anda, di tempat Anda berhenti\n• Bacaan yang direkam Purify\n• Didakhe dan sebuah Perdebatan\n• Dua kidung baru, setiap kata tepat waktu\n• Menghafal, di Purify Plus\n• Tombol i di setiap bagian\n• Sambutan kembali, dan tur hal baru\n\nKitab Suci, para kudus, doa, dan kalender tetap gratis.\n</id>\n<ne-NP>\nPurify 2.0: तपाईंका पहिला हप्ताहरू, दिनदिनै सुरक्षित, र अझ धेरै चर्चका पिताहरू।\n\n• तपाईंका पहिला हप्ताहरू, एक पटकमा एक दिन\n• पिताहरू, छोटकरीमा\n• सबैका लागि एउटै घण्टी\n• तपाईंका पुस्तकहरू, जहाँ छोड्नुभएको थियो\n• Purify को आफ्नै रेकर्ड गरिएको पाठ\n• डिडाके र एउटा विवाद\n• दुई नयाँ भजन, हरेक शब्द समयमै\n• कण्ठ गर्नुहोस्, Purify Plus मा\n• हरेक खण्डमा i बटन\n• पुनः स्वागत छ, र नयाँ कुराहरूको भ्रमण\n\nधर्मशास्त्र, सन्तहरू, प्रार्थनाहरू र पात्रो निःशुल्क नै रहन्छन्।\n</ne-NP>\n<pl-PL>\nPurify 2.0: Twoje pierwsze tygodnie, dzień po dniu, i wielu kolejnych Ojców.\n\n• Twoje pierwsze tygodnie, dzień za dniem\n• Ojcowie w skrócie\n• Jeden dzwonek na wszystko\n• Twoje książki, tam, gdzie je zostawiono\n• Czytanie nagrane przez samo Purify\n• Didache i Dysputa\n• Dwa nowe śpiewy, każde słowo zsynchronizowane\n• Nauka na pamięć, w Purify Plus\n• Przycisk i w każdej sekcji\n• Powitanie po powrocie, i przegląd nowości\n\nPismo Święte, święci, modlitwy i kalendarz pozostają bezpłatne.\n</pl-PL>\n<ur>\nPurify 2.0: آپ کے پہلے ہفتے، دن بہ دن محفوظ، اور بہت سے مزید آبائے کلیسیا۔\n\n• آپ کے پہلے ہفتے، ایک وقت میں ایک دن\n• آبائے کلیسیا، مختصراً\n• ہر چیز کے لیے ایک گھنٹی\n• آپ کی کتابیں، جہاں آپ نے چھوڑی تھیں\n• Purify کی اپنی ریکارڈ شدہ قرأت\n• دیداخے اور ایک مناظرہ\n• دو نئی ترتیلیں، ہر لفظ اپنے وقت پر\n• زبانی یاد کرنا، Purify Plus میں\n• ہر حصے پر ایک i بٹن\n• دوبارہ خوش آمدید، اور نئی چیزوں کی سیر\n\nکلامِ مقدس، مقدسین، دعائیں اور کیلنڈر مفت رہیں گے۔\n</ur>",
+       "sent": {
+         "on": "2026-12-07",
+@@ -407,7 +406,7 @@
+       "id": "appstore-whats-new",
+       "channel": "appstore",
+       "moment": "submit",
+-      "title": "What's New in This Version, for the App Store",
++      "title": "App Store text",
+       "text": "Purify 2.0: Your first weeks, kept day by day, and many more of the Fathers.\n\nPurify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\nYOUR FIRST WEEKS, A DAY AT A TIME\nEach day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n\nTHE FATHERS, TOLD BRIEFLY\nThe Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n\nONE BELL FOR EVERYTHING\nYour orders, praying together, word from other readers, and news from Purify, all in one place.\n\nYOUR BOOKS\nEvery book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n\nLISTEN, IN PURIFY'S OWN RECORDING\nPurify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n\nTWO WHOLE BOOKS JOIN THE LIBRARY\nThe Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n\nTWO NEW CHANTS\nAgni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.\n\nLEARN BY HEART, BY TOPIC\nIn Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\n\nTHE QUESTIONS READERS ASK MOST\nTap the i in a section's top bar to open them.\n\nWELCOME BACK\nWhen you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nALSO\n• After the Sunday you chose for the Liturgy, Purify asks once whether you went: say I went, or choose the next Sunday in one tap.\n• The Golden Chain beside Luke and John: the Fathers' words, gathered verse by verse.\n• The Fathers stand beside the World English Bible too.\n• The seven Bibles you download have the verse's own tools: highlight, note, copy, share and picture.\n• In the Greek Old Testament, thousands more words open their card, and \"most high\" lights as one.\n• Change how a chant's words show right on the player's Words screen.\n• If you are Roman Catholic or Protestant, Purify no longer applies the Orthodox fast to your days. The fasts stay in the app to learn about.\n• Find a parish opens with the guide's card and your own region first.\n• Switch accounts in Settings: each account signed in on this device stays a tap away in the app.\n• Edit your prayer campaign whenever you open it: change its icon and what you ask prayers for. Its name stays as it was started.\n• Add one of your prayer campaigns to your post, and readers open it from the feed.\n• In Community, the saint of the day follows the calendar you keep, the New or the Old, and leaves the feed when the day turns.\n• Doctrine, Foundations, Heresies and Apologetics each hold ten more.\n• The Holy Twelve Apostles have their page, kept on June 30.\n• St Theodora the Empress has her page, kept on February 11.\n• With Purify Pro, the EIKON Box is sent to your door each month, twelve a year, with nothing to claim.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.",
+       "sent": {
+         "on": "2026-12-07",
+@@ -420,21 +419,21 @@
+       "id": "appstore-promo",
+       "channel": "appstore-promo",
+       "moment": "submit",
+-      "title": "Promotional text, for the App Store",
++      "title": "App Store promo text",
+       "text": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.",
+-      "note": "This one can be changed at any time without a new review."
++      "note": "It can be changed at any time without a new review."
+     },
+     {
+       "id": "step-submit",
+       "channel": "step",
+       "moment": "submit",
+-      "title": "Submit both builds for review",
++      "title": "Submit for review",
+       "who": "owner",
+       "stores": [
+         "android",
+         "ios"
+       ],
+-      "text": "Android build 0 in Play Console, iOS build 0 in App Store Connect, each once it has been walked on a phone (docs/PHONE-WALK.md).",
++      "text": "Android build 0 in Play Console and iOS build 0 in App Store Connect, each after its walk on a real phone.",
+       "sent": {
+         "on": "2026-12-07",
+         "by": "owner",
+@@ -446,23 +445,23 @@
+       "id": "board",
+       "channel": "board",
+       "moment": "web",
+-      "title": "The board message in the bell",
++      "title": "Board message in the bell",
+       "subject": "2.0 is here",
+       "text": "Purify 2.0 is here.\nYour first weeks, a day at a time.\nThe Fathers, told briefly.\nOne bell for everything.\nYour books, where you left them.\nThe full note is below.",
+-      "note": "Eyebrow: This week at Purify. The first line is the headline, the rest is the body."
++      "note": "The first line is the headline and the rest is the body."
+     },
+     {
+       "id": "discord-announcement",
+       "channel": "discord",
+       "moment": "web",
+-      "title": "The announcement",
++      "title": "Discord announcement",
+       "text": "Purify 2.0 is here 🕯️\n\nPurify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\n🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words.\n🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n🎶 Two new chants. Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.\n📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\nℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.\n👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nRead the whole note: https://purifyapp.net/whats-new\n\nThe iPhone, iPad and Android apps get 2.0 once the stores approve the new builds. We will say so here when they do."
+     },
+     {
+       "id": "discord-short",
+       "channel": "discord",
+       "moment": "web",
+-      "title": "The short one",
++      "title": "Discord short post",
+       "where": "Discord, #general or a ping",
+       "text": "Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers told briefly, one bell for everything, and your books where you left them. The apps follow once the stores approve. https://purifyapp.net/whats-new"
+     },
+@@ -470,7 +469,7 @@
+       "id": "community-post",
+       "channel": "community",
+       "moment": "web",
+-      "title": "Purify's own post in Community",
++      "title": "Community post",
+       "subject": "Purify 2.0 is here",
+       "text": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\n🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.\n📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.\n🎶 Two new chants. Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.\n📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.\nℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.\n👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nTell us what you find, and what breaks. We read everything."
+     },
+@@ -478,15 +477,15 @@
+       "id": "step-update-prompt",
+       "channel": "step",
+       "moment": "stores",
+-      "title": "Tell installed apps there is a newer build",
++      "title": "Update prompt",
+       "who": "us",
+-      "text": "When a store shows 2.0: its build goes into data/release/live-apps.json (version 2.0 with that store's number), which names 2.0 in the update pop-up for that store's readers, and its number goes into lib/appUpdate/release.ts (Android 0, iOS 0) or Render's ANDROID_VERSION_CODE and IOS_BUILD_NUMBER, committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build."
++      "text": "On each store's day, once it serves 2.0, we tell older apps to update, on your word."
+     },
+     {
+       "id": "discord-stores",
+       "channel": "discord",
+       "moment": "stores",
+-      "title": "In the stores",
++      "title": "Discord store post",
+       "text": "Purify 2.0 is in the App Store and on Google Play 📱\n\nUpdate Purify to get it inside the app:\n• Your first weeks, a day at a time\n• The Fathers, told briefly\n• One bell for everything\n• Your books, where you left them\n\nApp Store: https://apps.apple.com/app/id6798897857\nGoogle Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify",
+       "note": "If one store approves first, post for that store alone and name it."
+     },
+@@ -494,15 +493,14 @@
+       "id": "email-release",
+       "channel": "email",
+       "moment": "stores",
+-      "title": "The release email",
+-      "text": "Its words are in lib/whatsNew/releaseEmail.ts, so the email that is read is the email that is sent. Read it first: node scripts/release.mjs email. Send it from Admin, Email, in place of that week's Sunday email.",
+-      "note": "It needs the release's note accepted. Before a store has the build it describes things a reader in the app cannot open yet."
++      "title": "Release email",
++      "note": "Send it in place of that week's Sunday email."
+     },
+     {
+       "id": "letter",
+       "channel": "letter",
+       "moment": "stores",
+-      "title": "A letter to people who should hear it from you",
++      "title": "Personal letter",
+       "subject": "Purify 2.0 is out",
+       "text": "[Name],\n\nPurify 2.0 is out, on purifyapp.net and in the stores. Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.\n\nWhat is new, briefly:\n- Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n- The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n- One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n- Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nIf anything in Purify is wrong, or could serve you better, tell us. We read everything.\n\nEdgar, the Purify Team\npurifyapp.net"
+     },
+@@ -510,37 +508,37 @@
+       "id": "cards",
+       "channel": "cards",
+       "moment": "stores",
+-      "title": "The release cards",
+-      "waits": "the card set has not been made yet (purify-ads, the social team)"
++      "title": "Release cards",
++      "waits": "the card set"
+     },
+     {
+       "id": "instagram-caption",
+       "channel": "instagram",
+       "moment": "stores",
+-      "title": "The caption for the cards, on Instagram",
++      "title": "Instagram caption",
+       "text": "Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer"
+     },
+     {
+       "id": "tiktok-caption",
+       "channel": "tiktok",
+       "moment": "stores",
+-      "title": "The caption for the cards, on TikTok",
++      "title": "TikTok caption",
+       "text": "Purify 2.0 is here: your first weeks a day at a time, the Fathers told briefly, and one bell for everything. Find Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer"
+     },
+     {
+       "id": "push",
+       "channel": "push",
+       "moment": "after",
+-      "title": "A notification to every reader",
++      "title": "Notification",
+       "subject": "A word from Purify",
+       "text": "There is something new to read.",
+-      "note": "Opens /whats-new. A notification may carry no digits, so it cannot name the version. Send yourself one first."
++      "note": "Send yourself one first: it opens What's new."
+     },
+     {
+       "id": "discord-try",
+       "channel": "discord",
+       "moment": "after",
+-      "title": "Try this first",
++      "title": "Discord tips",
+       "where": "Discord, a thread under the announcement",
+       "text": "Three things to try in 2.0:\n\n1. Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.\n2. The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.\n3. One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.\n\nTell us what you find, and what breaks. We read everything."
+     },
+@@ -548,9 +546,9 @@
+       "id": "numbers",
+       "channel": "sql",
+       "moment": "numbers",
+-      "title": "The first week's numbers",
++      "title": "First week's numbers",
+       "who": "owner",
+-      "note": "Run it in Supabase and read us the rows: we keep them in your words with node scripts/drop.mjs numbers 2.0 --words \"...\". It only reads. Written out from lib/drop/numbers.ts each time the kit is made, so it counts this drop's own week. Which version an app is on is not in the database: Play Console and App Store Connect show that."
++      "note": "Run it in Supabase and read us the rows: it only reads."
+     }
+   ],
+   "numbers": []
+diff --git a/docs/plans/v2.0/drop.md b/docs/plans/v2.0/drop.md
+index 4dfe61939..c065243aa 100644
+--- a/docs/plans/v2.0/drop.md
++++ b/docs/plans/v2.0/drop.md
+@@ -66,23 +66,21 @@ Also:
+ `note-2.0` · The note in the app · Admin, Patch notes · Yours · Accepted
+ 
+ ~~~text
+-Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send.
++Until you accept it, What's New shows the last release and there is no release email.
+ ~~~
+ 
+-### Bring the accepted notes back into the app
++### Notes into the apps
+ 
+ `step-pull-notes` · A step · Ours, on your word · To do
+ 
+ ~~~text
+-After the notes are accepted, or edited in Admin: node scripts/patch-notes.mjs pull --apply, then commit. The apps carry the files and never the tables, so an edit that is only in Admin is not in a build.
++We copy the accepted notes into the apps, so the next build carries them.
+ ~~~
+ 
+-### Everything in 2.0, in one note
++### The whole note
+ 
+ `notes-all` · Every line of the release, in one note · Wherever the whole list is wanted · Ready
+ 
+-> Written out from the notes themselves each time the kit is made.
+-
+ ## With the store submissions
+ 
+ *When the builds are handed to Apple and Google.*
+@@ -92,7 +90,7 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
+ - Android not walked yet
+ - iPhone not walked yet
+ 
+-### What's new, for Google Play
++### Google Play text
+ 
+ `play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Sent 2026-12-07 · 21 languages, the longest 497 of 500 characters
+ 
+@@ -437,7 +435,7 @@ Purify 2.0: آپ کے پہلے ہفتے، دن بہ دن محفوظ، اور ب
+ </ur>
+ ~~~
+ 
+-### What's New in This Version, for the App Store
++### App Store text
+ 
+ `appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Sent 2026-12-07 · 3396 of 4000 characters
+ 
+@@ -499,35 +497,35 @@ ALSO
+ The Scriptures, the saints, the prayers and the calendar stay free.
+ ~~~
+ 
+-### Promotional text, for the App Store
++### App Store promo text
+ 
+ `appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 154 of 170 characters
+ 
+-> This one can be changed at any time without a new review.
++> It can be changed at any time without a new review.
+ 
+ ~~~text
+ Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.
+ ~~~
+ 
+-### Submit both builds for review
++### Submit for review
+ 
+ `step-submit` · A step · Yours · Done 2026-12-07
+ 
+ Sent 2026-12-07 by owner: "iphone is being waited on to be accepted (already submitted) and android is live (i just updated the 111 # on render)".
+ 
+ ~~~text
+-Android build 0 in Play Console, iOS build 0 in App Store Connect, each once it has been walked on a phone (docs/PHONE-WALK.md).
++Android build 0 in Play Console and iOS build 0 in App Store Connect, each after its walk on a real phone.
+ ~~~
+ 
+ ## The announcement
+ 
+ *The day you tell people, once the note is showing on the website.*
+ 
+-### The board message in the bell
++### Board message in the bell
+ 
+ `board` · The weekly board · Admin, Patch notes, the board message · Ready · 163 of 900 characters
+ 
+-> Eyebrow: This week at Purify. The first line is the headline, the rest is the body.
++> The first line is the headline and the rest is the body.
+ 
+ ~~~text
+ 2.0 is here
+@@ -540,7 +538,7 @@ Your books, where you left them.
+ The full note is below.
+ ~~~
+ 
+-### The announcement
++### Discord announcement
+ 
+ `discord-announcement` · Discord · Discord, #announcements · Ready · 1950 of 2000 characters
+ 
+@@ -567,7 +565,7 @@ Read the whole note: https://purifyapp.net/whats-new
+ The iPhone, iPad and Android apps get 2.0 once the stores approve the new builds. We will say so here when they do.
+ ~~~
+ 
+-### The short one
++### Discord short post
+ 
+ `discord-short` · Discord · Discord, #general or a ping · Ready · 224 of 2000 characters
+ 
+@@ -575,7 +573,7 @@ The iPhone, iPad and Android apps get 2.0 once the stores approve the new builds
+ Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers told briefly, one bell for everything, and your books where you left them. The apps follow once the stores approve. https://purifyapp.net/whats-new
+ ~~~
+ 
+-### Purify's own post in Community
++### Community post
+ 
+ `community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 1903 of 4000 characters
+ 
+@@ -604,15 +602,15 @@ Tell us what you find, and what breaks. We read everything.
+ 
+ *Each store on its own day, when it shows the version.*
+ 
+-### Tell installed apps there is a newer build
++### Update prompt
+ 
+ `step-update-prompt` · A step · Ours, on your word · To do
+ 
+ ~~~text
+-When a store shows 2.0: its build goes into data/release/live-apps.json (version 2.0 with that store's number), which names 2.0 in the update pop-up for that store's readers, and its number goes into lib/appUpdate/release.ts (Android 0, iOS 0) or Render's ANDROID_VERSION_CODE and IOS_BUILD_NUMBER, committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build.
++On each store's day, once it serves 2.0, we tell older apps to update, on your word.
+ ~~~
+ 
+-### In the stores
++### Discord store post
+ 
+ `discord-stores` · Discord · Discord, #announcements · Ready · 348 of 2000 characters
+ 
+@@ -631,17 +629,13 @@ App Store: https://apps.apple.com/app/id6798897857
+ Google Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify
+ ~~~
+ 
+-### The release email
++### Release email
+ 
+ `email-release` · The release email · Admin, Email, the release email · To do
+ 
+-> It needs the release's note accepted. Before a store has the build it describes things a reader in the app cannot open yet.
+-
+-~~~text
+-Its words are in lib/whatsNew/releaseEmail.ts, so the email that is read is the email that is sent. Read it first: node scripts/release.mjs email. Send it from Admin, Email, in place of that week's Sunday email.
+-~~~
++> Send it in place of that week's Sunday email.
+ 
+-### A letter to people who should hear it from you
++### Personal letter
+ 
+ `letter` · A letter from your own mail · Your own mail, one address at a time or in BCC · Ready
+ 
+@@ -666,13 +660,13 @@ Edgar, the Purify Team
+ purifyapp.net
+ ~~~
+ 
+-### The release cards
++### Release cards
+ 
+ `cards` · The cards · Instagram and TikTok, from the files · Waits
+ 
+-Waits on: the card set has not been made yet (purify-ads, the social team)
++Waits on: the card set
+ 
+-### The caption for the cards, on Instagram
++### Instagram caption
+ 
+ `instagram-caption` · Instagram caption · Instagram, the caption · Ready · 301 of 2200 characters
+ 
+@@ -680,7 +674,7 @@ Waits on: the card set has not been made yet (purify-ads, the social team)
+ Purify 2.0 is here. Your first weeks, a day at a time. The Fathers, told briefly. One bell for everything. Your books. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer
+ ~~~
+ 
+-### The caption for the cards, on TikTok
++### TikTok caption
+ 
+ `tiktok-caption` · TikTok caption · TikTok, the caption · Ready · 187 of 2200 characters
+ 
+@@ -692,11 +686,11 @@ Purify 2.0 is here: your first weeks a day at a time, the Fathers told briefly,
+ 
+ *Once most phones have updated.*
+ 
+-### A notification to every reader
++### Notification
+ 
+ `push` · A notification · Admin, Push · Ready · 31 of 300 characters
+ 
+-> Opens /whats-new. A notification may carry no digits, so it cannot name the version. Send yourself one first.
++> Send yourself one first: it opens What's new.
+ 
+ ~~~text
+ A word from Purify
+@@ -704,7 +698,7 @@ A word from Purify
+ There is something new to read.
+ ~~~
+ 
+-### Try this first
++### Discord tips
+ 
+ `discord-try` · Discord · Discord, a thread under the announcement · Ready · 636 of 2000 characters
+ 
+@@ -724,8 +718,8 @@ Tell us what you find, and what breaks. We read everything.
+ 
+ - Not read out yet.
+ 
+-### The first week's numbers
++### First week's numbers
+ 
+ `numbers` · Read-only SQL · Supabase, the SQL editor · Yours · To do
+ 
+-> Run it in Supabase and read us the rows: we keep them in your words with node scripts/drop.mjs numbers 2.0 --words "...". It only reads. Written out from lib/drop/numbers.ts each time the kit is made, so it counts this drop's own week. Which version an app is on is not in the database: Play Console and App Store Connect show that.
++> Run it in Supabase and read us the rows: it only reads.
+diff --git a/lib/drop/__tests__/dropRules.test.ts b/lib/drop/__tests__/dropRules.test.ts
+index be85be604..c8ac78869 100644
+--- a/lib/drop/__tests__/dropRules.test.ts
++++ b/lib/drop/__tests__/dropRules.test.ts
+@@ -452,7 +452,7 @@ describe("a drop written out", () => {
+ 
+   it("reads the same twice, so a diff of drop.md is a diff of the drop", () => {
+     expect(renderMarkdown(drop)).toBe(renderMarkdown(clean()));
+-    expect(renderMarkdown(drop)).toContain("### The announcement");
++    expect(renderMarkdown(drop)).toContain("### Discord announcement");
+     expect(renderMarkdown(drop)).not.toContain(EM_DASH);
+   });
+ });
+diff --git a/lib/drop/compose.ts b/lib/drop/compose.ts
+index 086773a69..c850b2a33 100644
+--- a/lib/drop/compose.ts
++++ b/lib/drop/compose.ts
+@@ -17,7 +17,7 @@
+ import type { Entry } from "@/lib/whatsNew/entries";
+ import { UPDATE_CATEGORIES } from "@/lib/whatsNew/updateHierarchy";
+ 
+-import { CHANNELS, MOMENTS, PHONE_WALK, hasOwnWords, length, type Drop, type Piece, type Point } from "./kit";
++import { CHANNELS, MOMENTS, hasOwnWords, length, type Drop, type Piece, type Point } from "./kit";
+ 
+ const bullets = (lines: string[]) => lines.map((line) => `• ${line}`).join("\n");
+ 
+@@ -86,7 +86,7 @@ export function standardPieces(drop: Drop): Piece[] {
+     moment: "ready",
+     title: `The ${version} note`,
+     who: "owner",
+-    text: "Accept it in Admin, Patch notes. Until the notes are accepted, What's New shows the release before this one, and there is no release email to send.",
++    text: "Until you accept it, What's New shows the last release and there is no release email.",
+   }));
+ 
+   const pieces: Piece[] = [
+@@ -95,29 +95,28 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "step-pull-notes",
+       channel: "step",
+       moment: "ready",
+-      title: "Bring the accepted notes back into the app",
++      title: "Notes into the apps",
+       who: "us",
+-      text: "After the notes are accepted, or edited in Admin: node scripts/patch-notes.mjs pull --apply, then commit. The apps carry the files and never the tables, so an edit that is only in Admin is not in a build.",
++      text: "We copy the accepted notes into the apps, so the next build carries them.",
+     },
+     {
+       id: "notes-all",
+       channel: "notes-all",
+       moment: "ready",
+-      title: `Everything in ${R}, in one note`,
+-      note: "Written out from the notes themselves each time the kit is made.",
++      title: "The whole note",
+     },
+     {
+       id: "play-whats-new",
+       channel: "play",
+       moment: "submit",
+-      title: "What's new, for Google Play",
++      title: "Google Play text",
+       text: fitted(`Purify ${R}: ${drop.name}.`, drop.points.map((p) => p.short), drop.closing, CHANNELS.play.limit ?? 500),
+     },
+     {
+       id: "appstore-whats-new",
+       channel: "appstore",
+       moment: "submit",
+-      title: "What's New in This Version, for the App Store",
++      title: "App Store text",
+       text: [
+         `Purify ${R}: ${drop.name}.`,
+         drop.line,
+@@ -130,34 +129,34 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "appstore-promo",
+       channel: "appstore-promo",
+       moment: "submit",
+-      title: "Promotional text, for the App Store",
++      title: "App Store promo text",
+       text: drop.line,
+-      note: "This one can be changed at any time without a new review.",
++      note: "It can be changed at any time without a new review.",
+     },
+     {
+       id: "step-submit",
+       channel: "step",
+       moment: "submit",
+-      title: "Submit both builds for review",
++      title: "Submit for review",
+       who: "owner",
+       // It hands a build to each store, so each waits for its own phone walk (D3.5).
+       stores: ["android", "ios"],
+-      text: `Android build ${android.build} in Play Console, iOS build ${ios.build} in App Store Connect, each once it has been walked on a phone (${PHONE_WALK}).`,
++      text: `Android build ${android.build} in Play Console and iOS build ${ios.build} in App Store Connect, each after its walk on a real phone.`,
+     },
+     {
+       id: "board",
+       channel: "board",
+       moment: "web",
+-      title: "The board message in the bell",
++      title: "Board message in the bell",
+       subject: `${R} is here`,
+       text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), "The full note is below."].join("\n"),
+-      note: "Eyebrow: This week at Purify. The first line is the headline, the rest is the body.",
++      note: "The first line is the headline and the rest is the body.",
+     },
+     {
+       id: "discord-announcement",
+       channel: "discord",
+       moment: "web",
+-      title: "The announcement",
++      title: "Discord announcement",
+       text: [
+         `Purify ${R} is here 🕯️`,
+         drop.line,
+@@ -171,7 +170,7 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "discord-short",
+       channel: "discord",
+       moment: "web",
+-      title: "The short one",
++      title: "Discord short post",
+       where: "Discord, #general or a ping",
+       text: `Purify ${R} is live on the web: ${listOf(first(4).map((p) => p.short.charAt(0).toLowerCase() + p.short.slice(1)))}. The apps follow once the stores approve. ${drop.links.whatsNew}`,
+     },
+@@ -179,7 +178,7 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "community-post",
+       channel: "community",
+       moment: "web",
+-      title: "Purify's own post in Community",
++      title: "Community post",
+       subject: `Purify ${R} is here`,
+       text: [drop.line, drop.points.map((p) => marked(p)).join("\n"), drop.closing, "Tell us what you find, and what breaks. We read everything."].join("\n\n"),
+     },
+@@ -187,15 +186,15 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "step-update-prompt",
+       channel: "step",
+       moment: "stores",
+-      title: "Tell installed apps there is a newer build",
++      title: "Update prompt",
+       who: "us",
+-      text: `When a store shows ${drop.version}: its number goes into lib/appUpdate/release.ts (Android ${android.build}, iOS ${ios.build}), committed and pushed on the owner's word. Each store on its own day, and never before the store is serving the build.`,
++      text: `On each store's day, once it serves ${drop.version}, we tell older apps to update, on your word.`,
+     },
+     {
+       id: "discord-stores",
+       channel: "discord",
+       moment: "stores",
+-      title: "In the stores",
++      title: "Discord store post",
+       text: [
+         `Purify ${R} is in the App Store and on Google Play 📱`,
+         `Update Purify to get it inside the app:\n${bullets(first(4).map((p) => p.short))}`,
+@@ -208,15 +207,14 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "email-release",
+       channel: "email",
+       moment: "stores",
+-      title: "The release email",
+-      text: "Its words are in lib/whatsNew/releaseEmail.ts, so the email that is read is the email that is sent. Read it first: node scripts/release.mjs email. Send it from Admin, Email, in place of that week's Sunday email.",
+-      note: "It needs the release's note accepted. Before a store has the build it describes things a reader in the app cannot open yet.",
++      title: "Release email",
++      note: "Send it in place of that week's Sunday email.",
+     },
+     {
+       id: "letter",
+       channel: "letter",
+       moment: "stores",
+-      title: "A letter to people who should hear it from you",
++      title: "Personal letter",
+       subject: `Purify ${R} is out`,
+       text: [
+         "[Name],",
+@@ -231,37 +229,37 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "cards",
+       channel: "cards",
+       moment: "stores",
+-      title: "The release cards",
+-      waits: "the card set has not been made yet (purify-ads, the social team)",
++      title: "Release cards",
++      waits: "the card set",
+     },
+     {
+       id: "instagram-caption",
+       channel: "instagram",
+       moment: "stores",
+-      title: "The caption for the cards, on Instagram",
++      title: "Instagram caption",
+       text: `Purify ${R} is here. ${first(4).map((p) => `${p.name}.`).join(" ")} ${drop.closing} Find Purify: Orthodox Hub on the App Store and on Google Play. ${tags}`.trim(),
+     },
+     {
+       id: "tiktok-caption",
+       channel: "tiktok",
+       moment: "stores",
+-      title: "The caption for the cards, on TikTok",
++      title: "TikTok caption",
+       text: `Purify ${R} is here: ${listOf(first(3).map((p) => p.short.charAt(0).toLowerCase() + p.short.slice(1)))}. Find Purify: Orthodox Hub. ${tags}`.trim(),
+     },
+     {
+       id: "push",
+       channel: "push",
+       moment: "after",
+-      title: "A notification to every reader",
++      title: "Notification",
+       subject: "A word from Purify",
+       text: "There is something new to read.",
+-      note: "Opens /whats-new. A notification may carry no digits, so it cannot name the version. Send yourself one first.",
++      note: "Send yourself one first: it opens What's new.",
+     },
+     {
+       id: "discord-try",
+       channel: "discord",
+       moment: "after",
+-      title: "Try this first",
++      title: "Discord tips",
+       where: "Discord, a thread under the announcement",
+       text: [`Three things to try in ${R}:`, first(3).map((p, i) => `${i + 1}. ${p.name}. ${p.text}`).join("\n"), "Tell us what you find, and what breaks. We read everything."].join("\n\n"),
+     },
+@@ -269,9 +267,9 @@ export function standardPieces(drop: Drop): Piece[] {
+       id: "numbers",
+       channel: "sql",
+       moment: "numbers",
+-      title: "The first week's numbers",
++      title: "First week's numbers",
+       who: "owner",
+-      note: `Run it in Supabase and read us the rows: we keep them in your words with node scripts/drop.mjs numbers ${R} --words "...". It only reads. Written out from lib/drop/numbers.ts each time the kit is made, so it counts this drop's own week. Which version an app is on is not in the database: Play Console and App Store Connect show that.`,
++      note: "Run it in Supabase and read us the rows: it only reads.",
+     },
+   ];
+   return pieces;
+diff --git a/lib/whatsNew/__tests__/board.test.ts b/lib/whatsNew/__tests__/board.test.ts
+index 74c3770cf..85e2630c5 100644
+--- a/lib/whatsNew/__tests__/board.test.ts
++++ b/lib/whatsNew/__tests__/board.test.ts
+@@ -119,6 +119,6 @@ describe("the message readers see follows each release", () => {
+     expect(read("lib/packs/server.ts")).toContain("getBoardMessage(),");
+     expect(read("components/admin/tabs/BoardMessageCard.tsx")).toMatch(/newerBoard<Shown>\(newestRow \?\? null,/);
+     // The drop kit's piece names where it is.
+-    expect(read("lib/drop/compose.ts")).toContain('title: "The board message in the bell",');
++    expect(read("lib/drop/compose.ts")).toContain('title: "Board message in the bell",');
+   });
+ });
