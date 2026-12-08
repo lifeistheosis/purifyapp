@@ -24,6 +24,7 @@ import {
 } from "@/lib/admin/communityQueue";
 import { SHARED_PAGE_COLUMNS, sharedKey, waitsForDecision, type SharedPageIn } from "@/lib/admin/sharedPages";
 import { MAX_PINNED } from "@/lib/community/pinning";
+import { setPinned } from "@/lib/community/pinning.server";
 import { logMod, moderatorFor, readOpenReports, runModAction, type ModAction } from "@/lib/community/moderation";
 import { REMOVAL_REASONS } from "@/lib/community/removal";
 import { forgetUploads, removeOwnedUpload } from "@/lib/security/uploadOwners";
@@ -605,47 +606,15 @@ export async function POST(req: Request) {
     // Soft-remove, with who decided and why. The reply policy now reads
     // `status = 'visible'`, so this hides it from every reader while the
     // row survives for the next time the same account does it again.
-    case "pin_community_post": {
-      // The cap is checked here as well as in the panel, because the panel is
-      // a convenience and this is the rule. A client that posts the action
-      // directly must not be able to bury the feed under announcements.
-      const pinnedOthers = (skipFeasts: boolean) => {
-        const q = admin
-          .from("community_posts")
-          .select("id", { count: "exact", head: true })
-          .not("pinned_at", "is", null)
-          .neq("id", id);
-        // The day's feast thread pins itself (lib/community/feast.ts) and
-        // does not take an announcement's place.
-        return skipFeasts ? q.is("feast_day", null) : q;
-      };
-      let { count, error: countError } = await pinnedOthers(true);
-      if (countError && isColumnAbsent(countError)) ({ count, error: countError } = await pinnedOthers(false));
-      if ((count ?? 0) >= MAX_PINNED) {
-        return NextResponse.json(
-          {
-            error: `${MAX_PINNED} announcements are already pinned. Unpin one first.`,
-          },
-          { status: 409 },
-        );
-      }
-      ({ error } = await admin
-        .from("community_posts")
-        .update({ pinned_at: now, pinned_by: adminUser.email ?? "admin" })
-        // Only a visible post. Pinning a removed one would put a post nobody
-        // can open at the top of the feed.
-        .eq("id", id)
-        .eq("status", "visible"));
+    case "pin_community_post":
+    case "unpin_community_post": {
+      // The rules (the cap of MAX_PINNED, a visible post only, the feast
+      // thread not counted) are lib/community/pinning.server.ts's, shared
+      // with the moderators' Pin in the app, so the two cannot drift apart.
+      const pinned = await setPinned(admin, id, action === "pin_community_post", adminUser.email ?? "admin", now);
+      if (!pinned.ok) return NextResponse.json({ error: pinned.error }, { status: pinned.status });
       break;
     }
-    case "unpin_community_post":
-      ({ error } = await admin
-        .from("community_posts")
-        // Both cleared. Leaving pinned_by behind would keep an admin address
-        // on a row that is no longer an announcement, for no reason.
-        .update({ pinned_at: null, pinned_by: null })
-        .eq("id", id));
-      break;
     default:
       // Every conversations action returned above.
       break;

@@ -12,6 +12,7 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 import { standingOf, type CommunityUser } from "./adminStanding";
 import { DANGER_NEEDS_REASON, DANGER_NEEDS_REASON_CODE, DANGER_NOT_QUOTED, repliesHeldForDanger } from "./dangerHolds";
 import { insertNotifications, notifyClergyOfQuestion, notifyMentions, notifyOfReply } from "./notify";
+import { setPinned } from "./pinning.server";
 import { DEFAULT_REMOVAL_REASON, writeRemovalNotice, type RemovalReason } from "./removal";
 import { isWithdrawn } from "./withdrawn";
 import { STAFF_BADGES } from "./trustServer";
@@ -254,6 +255,11 @@ export const MOD_ACTIONS = [
   "remove_hold",
   "clear_profile",
   "reset_handle",
+  // Announcements, from a post's own menu (his word, 2026-12-08: "add a pin
+  // button for me (ensure only moderators and owners can have this)"). Only
+  // a moderator reaches runModAction, so a reader can never pin.
+  "pin_post",
+  "unpin_post",
 ] as const;
 export type ModAction = (typeof MOD_ACTIONS)[number];
 
@@ -701,6 +707,15 @@ export async function runModAction(
         .eq("id", id);
       if (error) return { ok: false, status: 500, error: error.message };
       await logMod(admin, actor, { action: "dismiss_report", target: "report", targetId: id });
+      return { ok: true };
+    }
+    case "pin_post":
+    case "unpin_post": {
+      // The rules are lib/community/pinning.server.ts's, shared with the team's console.
+      const res = await setPinned(admin, id, action === "pin_post", actor.email ?? actor.name);
+      if (!res.ok) return res;
+      const { data: post } = await admin.from("community_posts").select("title").eq("id", id).maybeSingle();
+      await logMod(admin, actor, { action, target: "post", targetId: id, summary: (post as { title?: string | null } | null)?.title ?? null });
       return { ok: true };
     }
   }

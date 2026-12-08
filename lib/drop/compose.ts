@@ -180,7 +180,14 @@ export function standardPieces(drop: Drop): Piece[] {
       moment: "web",
       title: "Community post",
       subject: `Purify ${R} is here`,
-      text: [drop.line, drop.points.map((p) => marked(p)).join("\n"), drop.closing, "Tell us what you find, and what breaks. We read everything."].join("\n\n"),
+      // One short line a point, easy to the eyes (his word, 2026-12-08: "the community post is too cluttered
+      // with text. simplify it and make it easy to the eyes"); the whole of each point is a tap away in the note.
+      text: [
+        drop.points.map((p) => `${p.emoji} ${p.short}`).join("\n"),
+        drop.closing,
+        `The whole note: ${drop.links.whatsNew}`,
+        "Tell us what you find. We read everything.",
+      ].join("\n\n"),
     },
     {
       id: "step-update-prompt",

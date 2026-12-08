@@ -575,27 +575,27 @@ Purify 2.0 is live on the web: your first weeks a day at a time, the Fathers tol
 
 ### Community post
 
-`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 1903 of 4000 characters
+`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 484 of 4000 characters
 
 ~~~text
 Purify 2.0 is here
 
-Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.
-
-🗓️ Your first weeks, a day at a time. Each day of the guided weeks ends with Done for today. When your first week is kept, it closes with a moment of its own and a next step on the road you chose.
-📜 The Fathers, told briefly. The Fathers' longer notes on Scripture open with a short summary in plain words, then the Father's own words. More Fathers stand beside the Scriptures, among them St Bede on the whole Apocalypse.
-🔔 One bell for everything. Your orders, praying together, word from other readers, and news from Purify, all in one place.
-📚 Your books. Every book you have begun, each where you left it, then the books you have finished. Open it from You, or from Continue reading in Reading.
-🎧 Listen, in Purify's own recording. Purify's own recorded reading, wherever a text has one. The phone's built-in voices are gone.
-📖 Two whole books join the library. The Didache, the Teaching of the Twelve Apostles, in the English of 1891, and St John of Damascus's Disputation Between a Saracen and a Christian, in the English of 1935.
-🎶 Two new chants. Agni Parthene, sung in Greek, and The Terrifying Judgement, a song of the Last Judgment in Serbian, every word timed as it is sung.
-📝 Learn by heart, by topic. In Purify Plus: the Symbol of Faith, the Seven Councils, the Essence and the Energies, and the Theotokos, a line at a time on Today's card, each in the Church's own words.
-ℹ️ The questions readers ask most. Tap the i in a section's top bar to open them.
-👋 Welcome back. When you update, Purify greets you, by your name when your profile has one, and walks you to what is new. Skip it whenever you like.
+🗓️ Your first weeks, a day at a time
+📜 The Fathers, told briefly
+🔔 One bell for everything
+📚 Your books, where you left them
+🎧 Listen in Purify's own recording
+📖 Two new books in the library
+🎶 Two new chants, every word timed
+📝 Learn by heart, in Purify Plus
+ℹ️ Answers to common questions
+👋 A welcome back when you update
 
 The Scriptures, the saints, the prayers and the calendar stay free.
 
-Tell us what you find, and what breaks. We read everything.
+The whole note: https://purifyapp.net/whats-new
+
+Tell us what you find. We read everything.
 ~~~
 
 ## The day a store has it

@@ -50,6 +50,7 @@ import {
   fetchModWaiting,
   blockCommunityAuthor,
   muteCommunityAuthor,
+  pinCommunityPost,
   reportCommunityItem,
   fetchCommunityPost,
   fetchCommunityPosts,
@@ -1494,6 +1495,25 @@ function PostCardInner({
   // arrived twice and bumped reply_count twice.
   const sending = useRef(false);
 
+  // Pin and Unpin, for moderators and admins (his word, 2026-12-08: "add a pin
+  // button for me (ensure only moderators and owners can have this)"). Undefined
+  // until one is pressed: then the post's own answer, null for unpinned. The
+  // server is what decides who may (app/api/community/moderation).
+  const [pinNow, setPinNow] = useState<string | null | undefined>(undefined);
+  const [pinBusy, setPinBusy] = useState(false);
+  async function setPin(pin: boolean) {
+    setPinBusy(true);
+    setActionError(null);
+    const res = await pinCommunityPost({ postId: post.id, pin });
+    setPinBusy(false);
+    if (res.ok) {
+      setPinNow(pin ? new Date().toISOString() : null);
+      onChanged();
+    } else {
+      setActionError(res.code === "pins_full" ? t("community.pinsFull") : (res.error ?? t("community.pinFailed")));
+    }
+  }
+
   async function report() {
     setReported(true);
     setActionError(null);
@@ -1896,7 +1916,9 @@ function PostCardInner({
   // server's snapshot from the last feed load and goes stale the moment the
   // reader adds one.
   const shownCount = replies ? readableCount(replies) : post.reply_count;
-  const pinned = Boolean(post.pinned_at);
+  // A moderator's own Pin or Unpin shows at once, before the feed's next read
+  // brings the same answer (and moves the post to its place).
+  const pinned = Boolean(pinNow !== undefined ? pinNow : post.pinned_at);
   const feast = post.category === "feast";
   const question = post.category === "question";
   // Purify's own (2.0, his word of 2026-12-05): the saint of the day and an announcement stand on a
@@ -1951,6 +1973,12 @@ function PostCardInner({
   const menuItems: ActionMenuItem[] = [];
   if (authorHandle && seed && !removed) {
     menuItems.push({ label: t("community.viewProfile"), onSelect: () => opener?.open(authorHandle, seed) });
+  }
+  // Moderators and admins (staff) pin a post to the top as an announcement, and
+  // unpin it. Nobody else is shown it, and the server refuses anyone else. The
+  // day's feast thread pins itself, so it is not theirs to move.
+  if (staff && !removed && !feast) {
+    menuItems.push({ label: pinned ? t("community.unpin") : t("community.pin"), onSelect: () => void setPin(!pinned), disabled: pinBusy });
   }
   if (removed) {
     // Nothing of anyone's is left to act on: no menu at all.

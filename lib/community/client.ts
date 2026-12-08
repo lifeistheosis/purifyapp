@@ -508,6 +508,25 @@ export async function setResponse(input: {
 
 // ── Mute ─────────────────────────────────────────────────────────────────────
 
+/**
+ * Pin a post to the top of the feed as an announcement, or unpin it. Moderators
+ * and admins only: the moderation route refuses everyone else, and the cap and
+ * the rules are the server's (lib/community/pinning.server.ts). A refusal for
+ * the cap comes back with code "pins_full".
+ */
+export async function pinCommunityPost(input: { postId: string; pin: boolean }): Promise<CommunityResult> {
+  try {
+    const res = await apiFetch("/api/community/moderation", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: input.pin ? "pin_post" : "unpin_post", id: input.postId }),
+    });
+    return readResult(res);
+  } catch {
+    return { ok: false, error: NETWORK_ERROR };
+  }
+}
+
 /** Mute the author of a post or reply, or a profile by @handle. */
 export async function muteCommunityAuthor(input: {
   postId?: string;
