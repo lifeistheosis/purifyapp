@@ -22,6 +22,7 @@ Updated 2026-11-28 about 04:15 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 - **The main web** runs main `1aea88f7` of 2026-11-25 (the admin's money, goals and levels, the owner digest, keeping members, the account step after the welcome, Cloudflare's place for a visit). Its cache version is `purify-1.9.0`.
 - **The branch** holds 2.0 (SCOPE, part A), the promo edits, and every commit of main by content. None of its 2.0 work is on main or in a build, by his word ("Full 2.0, wait").
 - **2.0:** `docs/plans/v2.0/SCOPE.md` is what is in it, the cut line and the order; `docs/plans/v2.0/RELEASE.md` is the steps that ship it. **Now:** section 5's drawing (the week's close) is done and waits for his yes: https://claude.ai/artifact/JmWyuPSczpraKth8R6pZan (mock-up 14, `docs/plans/onboarding-2.0.md`).
+- **2.1, started 2026-12-08 at his word** ("While we wait for the iOS to release, we're going to already start working on the next update"): first the saints readers asked for (his list to come), then a big list of chants, with his transliterations where he sends them and ours, made by rule and checked, where he does not. `docs/plans/v2.1/` (the checklist, from `release.mjs new 2.1`). Chants follow `docs/chants/ADDING-A-CHANT.md`: the recordings upload from his PC (`Homebase/tools/r2/upload.mjs`).
 - **Two planning documents from him for 2.0** (a growth framework, a growth and money model, 2026-11-22) are confidential and not in this repository, which is public. Ask him when a step needs them.
 
 ## Waiting on him
