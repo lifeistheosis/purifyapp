@@ -564,6 +564,57 @@ His word on the stills is in `PLAN.md` ("His word on the stills"): "This is good
 - **The board** again, now seven stills, 1080 by 6740, sha256 `8618e5ff8cd75da61bf5644fc0b1913c41c50fd675c84e721cc6be3ca018f53a` (`.promo/edit-7/out/board-4.jpg`); sent to him at about 17:14 UTC.
 - **Named to him:** "that made Christianity" and "that made the Bible", and what was offered for each (in `PLAN.md`). The lines on the stills are his own.
 
+### The part built: the film is 1 min 10 s (about 17:18 to 17:47 UTC)
+
+His word on the two lines is in `PLAN.md` ("His word on the two lines"): no Creed, "that gave you the Bible", and "that preserved Christianity" where "that made Christianity" was. The wheel has five lines and the last. He had been asked for his go and for the lines in one question; his answer on the lines was taken as the go.
+
+**The part on the film's beats** (the song's own beat 0 is the film's beat 100):
+
+| Beats | Frames | What |
+|---|---|---|
+| 100 to 104 | 1437 to 1494 | Black through the song's half beat of rest; THE TRUTH from frame 1445, on the song's first note; HAS ARRIVED from 1459, where its bass comes in. |
+| 104 to 112 | 1494 to 1609 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR; 232 YEARS from frame 1538 (beat 107); ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 from 1566 (beat 109). |
+| 112 to 116 | 1609 to 1667 | The church down the street, the car coming on; THAT ONE CHURCH under the picture from frame 1624 (beat 113). |
+| 116 to 120 | 1667 to 1724 | The church from beside it, going by; YOU DRIVE PAST from frame 1681 (beat 117). |
+| 120 to 132 | 1724 to 1897 | The wheel: LEARN ABOUT THE CHURCH, its first line a beat later (1739), ON THE PURIFY APP a beat after that (1753); it stops on its next lines on beats 124, 126, 128 and 130. |
+| 132 to 146 | 1897 to 2098 | CHRIST FOUNDED, held. The beat stops on 140 (frame 2012) and the last chord dies by itself. |
+
+**The picture** (`truth.py --part`): 661 frames, kept without loss beside the intro's parts (`.promo/edit-7/out/parts/part-1437.mkv`, 562.8 MB, sha256 `f1f379c630a34310c83b5e81c4eef982dacf2e24b78249f4a200e9df941e4f54`).
+
+- **The words** come on by cuts, a few at a time. Nothing grows and nothing settles.
+- **The drive.** Each photograph moves as a scene (his word on edit 6: "3d depth map effects is what makes the edit look insane"). How near each point is was found on this machine with Depth Anything V2 small (Apache-2.0; `onnx/model.onnx` of huggingface.co/onnx-community/depth-anything-v2-small, 99 MB, sha256 `afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c`, run by onnxruntime on the processor; kept outside git in `.promo/edit-7/depth/`). Down the street the picture grows about the great dome, a far point by 0.0005 a frame and a near one by 0.0016. Beside the church it slides to the right, the domes and the sky by 1.7 px a frame and the house at the kerb by 3.2. Each depth keeps its one speed from the shot's first frame to its last.
+- **A fault of the first try, put right before the render.** With the depth as the model gave it, the wires over the street and the crosses against the sky were moved apart from what lay behind them and were torn. So thin near things are taken out of the depth (an opening of 31 px), it is softened (14 px), and beside the church the sky is brought up to the domes' depth: the sky has nothing in it to be seen moving, so the domes and the sky go by as one. Looked at on the last frame of each move at full size: no cross and no wire is torn.
+- **The wheel** takes five frames from one line to the next, 22.4 px a frame, and is on the next line at the frame of the beat; nothing overruns and nothing comes back. Its moving frames carry an 11 px smear down the letters.
+
+**The sound** (`music.py --mix`; written to `.promo/edit-7/out/cut4/sound/`):
+
+- **The song's lay from the title on** (`TAKES`): the title's two bars as before (the song's beats 216 to 224, B then E); under the cross one more full bar, E (its beats 188 to 192, the closing bar of the run before: the same place in the song and not the same sound, 0.09 alike where 1.00 is the same); on the film's beat 100 the song from the first beat of his file (40 beats of it); on beat 140 its own ending (the beat stops and the held E dies).
+- **The ending under the cross is gone,** as he asked ("the audio making it sound like it's ending"): the bar there is at -19 dB, the title's bars before it at -18.
+- **The second drop.** The bar under the cross ends at 47.888 s; the music is at -101 dB until the song's first note at 48.168 s; its bass comes in at 48.640 s. THE TRUTH is on screen from 48.167 s and HAS ARRIVED from 48.633 s.
+- **How loud.** The part after the intro is 6 down from the track's own level, where the title is 8: the song's start is thinner than its full bars by four dB and nothing else sounds here. The music measures -16.7 LUFS under the cross, -17.0 from the second drop, -16.7 under the church and the wheel, -15.7 under the last line (the title is -16.1).
+- **The last line** lands on the song's beat 32, where its bright layer comes in by itself: its highs go from -40 dB over the eight beats before to -36 dB over the eight after.
+- **The end.** The beat stops at 67.06 s. The last chord is at -18 dB there, -20 dB a second later, -41 dB two seconds later and -55 dB in the film's last tenth of a second. The part was first built to beat 144, where the chord would have been cut off 22 dB down; it was given two more beats before anything was sent.
+- **The intro's sound is not touched** up to the cross: from the start to 45.954 s the new mix and the mix last sent differ by 0. The ceiling acts where it did and nowhere in the new part. The whole mix measures -16.2 LUFS with a true peak of -0.7 dBFS (the intro alone was -16.0).
+
+**The film** (`music.py --send`): the intro's nine parts and this one, joined and coded once as the intro's copy was (BT.709, CRF 18 held under 10 Mbit/s, four reference frames, level 4.1, AAC at 256 kbit/s, the index first). `.promo/edit-7/out/cut4/send/purify-2.0-trailer.mp4`, outside git: 80,854,616 bytes (80.9 MB), 2,098 frames, 69.93 s, sha256 `1c4f1093fe56022907fc7eef6a8bf6abb2c80bb1323b0842ffedfb43a9279fea`. Sent to him in this chat at about 17:46 UTC. The intro alone, as last sent, is kept in `out/cut3m/`.
+
+**Measured on it** (`music.py --check`):
+
+- 2,098 frames, 1,437 the intro's and 661 the part's. The sound is 0 samples from the mix.
+- The intro's picture is coded again from the same parts in the same way: six of its frames against the same frames as rendered measure 36.0, 36.4, 34.3, 38.9, 43.6 and 44.0 dB in this film, and 36.3, 36.3, 34.5, 38.6, 43.5 and 44.0 dB in the intro as last sent.
+- On the cards the picture changes on 32 frames and on no other: the seven on which words come on (1445, 1459, 1494, 1538, 1566, 1739, 1753) and the 25 in which the wheel is turning, five to each of its five moves, the last of them frame 1897.
+- Under the two photographs the words change on frames 1624, 1667, 1681 and 1724: each line a beat after its picture, and gone with it. Within a photograph the picture never stands still.
+- The film's 47 cuts and changes of part are each within half a frame of a beat of the music; no join clicks (six joins, the greatest step 0.0615, where the music reaches 0.1804 elsewhere).
+- The camera clicks, the title's riser and blow and his keys measure as they did.
+
+**Of his allowances** this version used no listens and eight downloads: each of the eight sounds asked for again, as the library's terms ask for each new version given to him. All eight came back the same files, byte for byte (`.promo/edit-7/his/sfx-cut4/`).
+
+**The stills and the board** were made again from the film's own frames (`truth.py --stills`; board-4.jpg, sha256 `589327e7398cb1da06c08fefc9e86156976b5bd5762ab00620e16b3168f01409`), so they show the wheel's five lines.
+
+**What it gives up, named to him:** the quiet end on the cross (the film now runs on through it); the picture is black for about half a second between the cross and THE TRUTH, while the bar ends and the song rests; in a wide film on a phone held upright the small words are small.
+
+Not done: the 254 MB master with this part and this sound; the board's sound desk and editor pack; a tall cut.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -619,7 +670,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last).
 
 ## What waits on him
 

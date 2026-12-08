@@ -113,6 +113,16 @@ His word, verbatim: "This is good, but when it says learn about blank on the Pur
 
 **Asked of him:** his go to build the part, which is one video render of about 19 seconds and the song re-laid at the cross; and the lines as he gave them, or with the two changes.
 
+### His word on the two lines, and the part built (2026-12-08)
+
+His word, verbatim: "Well, I wouldn't do the creed because a lot of people don't even know what the creed is. That gave you the Bible's fine. We could just put that preserved Christianity."
+
+So: no line about the Creed; "that gave you the Bible" in place of "that made the Bible"; and "that made Christianity" gives way to "that preserved Christianity", which the wheel already had, so the wheel has five lines and then the last: that gave you the Bible; that preserved the Gospels; that is 1,993+ years old; that preserved Christianity; that died for Christianity; Christ founded. He had been asked for his go and for the lines in one question, and his answer on the lines was taken as the go.
+
+**Built and sent to him the same day:** the film is now the intro and this part, 1 min 10 s (146 beats). The picture of the part is `truth.py --part`; the sound of the whole film and the join are `music.py`. How it is laid, what was measured and what it gives up are in `RECORD.md`, "The part built".
+
+On the song's beats: the truth (100 to 104), under your radar (104 to 112), the church down the street (112 to 116) and beside you (116 to 120), the wheel (120 to 132, its first line four beats and the next four two beats each), CHRIST FOUNDED from 132, where the song's bright layer comes in; the beat stops on 140 and the last chord dies by itself to 146.
+
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then, on the next part, "the truth" (above): his go to build it, and the wheel's lines as he gave them or with the two changes offered. Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line, and wide or tall. And his other sounds on the board's desk.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his eye and ear on the film with the part after the intro, "the truth" (above; 1 min 10 s, sent 2026-12-08). Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line (the app's own screens, or the end as it is), and wide or tall. And his other sounds on the board's desk.
