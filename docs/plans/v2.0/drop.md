@@ -3,7 +3,7 @@
 Written out by `node scripts/drop.mjs kit` from `drop.json`. Do not edit this
 file: change `drop.json` and write it out again. The rules are in `docs/DROP.md`.
 
-Your first weeks, kept day by day, and many more of the Fathers. Covers 2.0, carried by the 2.0 builds (Android 0, iOS 0).
+Your first weeks, kept day by day, and many more of the Fathers. Covers 2.0, carried by the 2.0 builds (Android 111, iOS 40).
 
 ## The day
 

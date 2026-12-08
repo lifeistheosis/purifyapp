@@ -27,7 +27,7 @@ export const PROMPT_ENV: Record<Store, string> = { android: "ANDROID_VERSION_COD
 const STORE_WORDS: Record<Store, string> = { android: "Google Play", ios: "The App Store" };
 const STORE_IN: Record<Store, string> = { android: "Google Play", ios: "the App Store" };
 
-export type PromptVerdict = "off" | "check" | "behind" | "matches" | "ahead" | "told";
+export type PromptVerdict = "off" | "next" | "check" | "behind" | "matches" | "ahead" | "told";
 
 export type PromptLine = {
   store: Store;
@@ -35,6 +35,12 @@ export type PromptLine = {
   told: number;
   /** Where that number comes from: Render's setting, or the code. */
   from: "render" | "code";
+  /**
+   * The release's new build for this store, the number the prompt goes to (his word, 2026-12-08: "put
+   * the number that the new build is supposed to be changed into, rather than just stating what the old
+   * one is"). Null when the drop records no build, or the page shows a past release.
+   */
+  target: number | null;
   verdict: PromptVerdict;
   /** What to say, and what to do if anything. */
   line: string;
@@ -55,6 +61,18 @@ export function promptLine(
   drop: { build: number; served?: string | null } | null,
   current: boolean,
 ): PromptLine {
+  const target = current && drop && drop.build > 0 ? drop.build : null;
+  return { ...judge(store, told, from, version, drop, current), target };
+}
+
+function judge(
+  store: Store,
+  told: number,
+  from: "render" | "code",
+  version: string,
+  drop: { build: number; served?: string | null } | null,
+  current: boolean,
+): Omit<PromptLine, "target"> {
   const where = STORE_WORDS[store];
   const set = (n: number) => `Set ${PROMPT_ENV[store]}=${n} on Render; apps hear within the hour.`;
   const source = from === "render" ? " (set on Render)" : " (in the code)";
@@ -112,5 +130,39 @@ export function promptLine(
       line: `Apps are told build ${told}${source}, and the drop carries build ${drop.build}. If ${STORE_IN[store]} does not serve ${told}, readers are sent to a build that is not there.`,
     };
   }
+  if (current && drop && drop.build > 0 && told < drop.build) {
+    // An older build is told, and the store does not serve the new one yet: say the number it goes to.
+    return {
+      store,
+      told,
+      from,
+      verdict: "next",
+      line: `Apps are told build ${told}${source}. When ${STORE_IN[store]} serves build ${drop.build}, set ${PROMPT_ENV[store]}=${drop.build} on Render; apps hear within the hour.`,
+    };
+  }
   return { store, told, from, verdict: "told", line: `Apps on an older build are told build ${told} is out${source}.` };
+}
+
+/**
+ * The line's short form, for the row's summary: led by the number the prompt is to say, so the page
+ * names the change to make rather than only the number it says now (his word, 2026-12-08).
+ */
+export function promptSummary(p: PromptLine): string {
+  const t = p.target;
+  switch (p.verdict) {
+    case "behind":
+      return t ? `Change the update prompt to build ${t}` : "The update prompt is behind the store";
+    case "off":
+      return t ? `No update prompt until build ${t} is live` : "No update prompt until it is live";
+    case "next":
+      return `Update prompt goes from build ${p.told} to ${t} when it is live`;
+    case "matches":
+      return `Update prompt matches: build ${p.told}`;
+    case "ahead":
+      return t ? `Update prompt says build ${p.told}, ahead of build ${t}` : "The update prompt is ahead of the store";
+    case "check":
+      return p.told && t ? `Update prompt is on build ${p.told}; mark the store live` : "Nobody is prompted to update";
+    case "told":
+      return `Older apps are told build ${p.told} is out`;
+  }
 }

@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { promptLine } from "../updatePrompts";
+import { promptLine, promptSummary } from "../updatePrompts";
 
 const SERVED = { build: 91, served: "2026-11-12" };
 
@@ -56,6 +56,30 @@ describe("promptLine", () => {
   it("compares nothing for a past release", () => {
     expect(promptLine("android", 0, "code", "1.8", SERVED, false).verdict).toBe("check");
     expect(promptLine("android", 80, "render", "1.8", SERVED, false)).toMatchObject({ verdict: "told", line: "Apps on an older build are told build 80 is out (set on Render)." });
+  });
+});
+
+describe("the number the prompt goes to (his word, 2026-12-08: put the new build's number, not only the old one)", () => {
+  it("names the new build to change to when the store serves it and an older build is told", () => {
+    const p = promptLine("android", 101, "render", "2.0", { build: 111, served: "2026-12-07" }, true);
+    expect(p).toMatchObject({ verdict: "behind", target: 111 });
+    expect(promptSummary(p)).toBe("Change the update prompt to build 111");
+    expect(p.line).toMatch(/Set ANDROID_VERSION_CODE=111 on Render/);
+  });
+
+  it("says the number it goes to before the store serves it, never only the old one", () => {
+    const p = promptLine("ios", 39, "render", "2.0", { build: 40, served: null }, true);
+    expect(p).toMatchObject({ verdict: "next", target: 40 });
+    expect(promptSummary(p)).toBe("Update prompt goes from build 39 to 40 when it is live");
+    expect(p.line).toBe("Apps are told build 39 (set on Render). When the App Store serves build 40, set IOS_BUILD_NUMBER=40 on Render; apps hear within the hour.");
+    expect(promptSummary(promptLine("ios", 0, "code", "2.0", { build: 40, served: null }, true))).toBe("No update prompt until build 40 is live");
+  });
+
+  it("says it matches with the number, and has no new number for a past release", () => {
+    expect(promptSummary(promptLine("android", 111, "render", "2.0", { build: 111, served: "2026-12-07" }, true))).toBe("Update prompt matches: build 111");
+    const past = promptLine("android", 80, "render", "1.8", SERVED, false);
+    expect(past.target).toBeNull();
+    expect(promptSummary(past)).toBe("Older apps are told build 80 is out");
   });
 });
 

@@ -35,7 +35,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { AppReleasePayload } from "@/app/api/admin/app-release/route";
 import { adminJson } from "@/lib/admin/fetchJson";
-import { promptLine, type PromptVerdict } from "@/lib/admin/updatePrompts";
+import { promptLine, promptSummary } from "@/lib/admin/updatePrompts";
 import { openingStep, pathSteps, standing, type Focus, type LiveState, type PathStep } from "@/lib/admin/releasePath";
 import type { Finding } from "@/lib/drop/check";
 import { CURRENT_DROP, DROPS, DROP_RELEASE } from "@/lib/drop/current";
@@ -121,15 +121,6 @@ const CHANNEL_WORD: Readonly<Record<ChannelId, string>> = {
 const STORE_WORD: Readonly<Record<Store, string>> = { android: "Google Play", ios: "App Store" };
 
 /** What installed apps are told, in a line. The whole sentence, with what to set on Render, opens under it. */
-const PROMPT_WORDS: Readonly<Record<PromptVerdict, string>> = {
-  off: "No update prompt until it is live",
-  check: "Nobody is prompted to update",
-  behind: "The update prompt is behind the store",
-  ahead: "The update prompt is ahead of the store",
-  matches: "The update prompt matches the store",
-  told: "Older apps are prompted to update",
-};
-
 export function DropTab() {
   return <ReleasesPage />;
 }
@@ -848,7 +839,8 @@ function Stores({ ctx }: { ctx: Ctx }) {
                     {STORE_WORD[store]}
                   </span>
                   <span className="block font-sans text-[12.5px]" style={ink3}>
-                    {build.build ? `Build ${build.build}` : "No build yet"} · {walk ? `Phone walk ${shortDay(walk.on)}` : "No phone walk"}
+                    <span className="whitespace-nowrap">{build.build ? `New build ${build.build}` : "No build yet"}</span> ·{" "}
+                    <span className="whitespace-nowrap">{walk ? `Phone walk ${shortDay(walk.on)}` : "No phone walk"}</span>
                   </span>
                 </span>
                 {day ? (
@@ -870,7 +862,7 @@ function Stores({ ctx }: { ctx: Ctx }) {
                 <details open={wrong} className="group">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-sans text-[12.5px] pointer-fine:min-h-8 [&::-webkit-details-marker]:hidden" style={wrong ? { ...ink, fontWeight: 600 } : ink2}>
                     <StatusDot tone={wrong ? "bad" : p.verdict === "check" ? "wait" : "good"} />
-                    <span className="flex-1">{p.verdict === "told" ? `Older apps are told build ${p.told} is out` : PROMPT_WORDS[p.verdict]}</span>
+                    <span className="flex-1">{promptSummary(p)}</span>
                     <ChevronDown size={14} className="shrink-0 transition-transform duration-150 group-open:rotate-180" />
                   </summary>
                   <p className={`${SMALL} pb-1 ps-5`} style={ink2}>

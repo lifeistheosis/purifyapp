@@ -13,12 +13,13 @@
 //   node scripts/drop.mjs day <release> <day> [--occasion "<what it is for>"]   (or --clear)
 //   node scripts/drop.mjs note <version> <written|queued|accepted> [--revision <id>] [--on <day>]
 //   node scripts/drop.mjs phone <android|ios> --words "<the owner's words>" [--build <n>] [--on <day>]
+//   node scripts/drop.mjs build <android|ios> <n>
 //   node scripts/drop.mjs served <android|ios> [--on <day>]
 //   node scripts/drop.mjs sent <piece> [--by owner] [--on <day>] [--link <url>] [--words "..."] [--early "..."]
 //   node scripts/drop.mjs waits <piece> "<what it waits for>"      (or --clear)
 //   node scripts/drop.mjs numbers <release> --words "<his readout>" [--on <day>] [--early "..."]
 //
-// The last seven write down a plan or what has happened. Each is checked
+// The last eight write down a plan or what has happened. Each is checked
 // before it is kept: a record the rules refuse (a store post marked sent
 // before that store serves the build) is put back as it was.
 //
@@ -62,7 +63,7 @@ const fail = (text) => {
   console.error(text);
   process.exit(1);
 };
-const usage = () => fail("Usage: node scripts/drop.mjs <new|draft|check|kit|status|cards|days|day|note|phone|served|sent|waits|numbers> ...   (see the top of scripts/drop.mjs)");
+const usage = () => fail("Usage: node scripts/drop.mjs <new|draft|check|kit|status|cards|days|day|note|phone|build|served|sent|waits|numbers> ...   (see the top of scripts/drop.mjs)");
 
 const CURRENT = (read("lib/whatsNew/version.ts").match(/export const CURRENT_VERSION = "([^"]+)"/) ?? [])[1];
 const RELEASE = releaseOf(CURRENT ?? "");
@@ -352,6 +353,15 @@ else if (cmd === "draft") {
   record((drop) => {
     drop.phone = { android: null, ios: null, ...drop.phone, [store]: walk };
   }, `The ${store === "android" ? "Android" : "iPhone"} build was walked on a phone on ${walk.on}${walk.build ? ` (build ${walk.build})` : ""}.`);
+} else if (cmd === "build") {
+  // The build a store carries (its workflow run number: Android's versionCode, iOS's build number),
+  // written down when it is cut, so Releases says the number the update prompt goes to, not only the
+  // number it says now (his word, 2026-12-08).
+  const [store, n] = words;
+  if (!["android", "ios"].includes(store)) usage();
+  const build = Number(n);
+  if (!Number.isInteger(build) || build < 1) fail(`"${n ?? ""}" is not a build number.`);
+  record((drop) => void (drop.builds[store].build = build), `${store === "android" ? "Google Play" : "The App Store"} carries build ${build}.`);
 } else if (cmd === "served") {
   const [store] = words;
   if (!["android", "ios"].includes(store)) usage();
