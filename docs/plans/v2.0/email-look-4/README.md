@@ -15,14 +15,28 @@ One look for all 34 emails, from all three builders: the account and shop emails
 3. **One heading, one quiet line.** A bold sans heading (28px on a phone, 32px wide) and at most one grey line under it (a date, the fast's day, a release's name). Why: Money's text standard (CLAUDE.md, "The text design standard"). For the reader: what the email is, in one look.
 4. **Every word in the app's sans.** No serif, no italics; the sign-off plain. Where a reader has no DM Sans, the system's own sans (Segoe UI, Roboto, Apple's) rather than Arial. Why: his word on designs, all in the app's sans (2026-11-20, 2026-11-30). For the reader: sharper text on every phone.
 5. **One button, across the column, 48 tall.** The same white pill in every email. Why: one action, easy to tap with a thumb.
-6. **The foot under a hairline, set to the start**, with Unsubscribe 44 tall and the site. Why: it reads as the end of the letter, and every email keeps its Unsubscribe (his word, 2026-10-06).
+6. **The foot under a hairline, centred** (his word, 2026-12-08: "can you put the unsubscribe and the purifyapp.net down in the middle of the bottom"): why the email came, Unsubscribe 44 tall, then the three lines of item 12. Why: it reads as the end of the letter, and every email keeps its Unsubscribe (his word, 2026-10-06).
 7. **No night sky at the top of the fast's letters.** The Sunday letter and the fasting companion opened on the starry night; now the fast's day is the quiet line ("Nativity Fast · day 29 of 40"). Why: his word, 2026-11-30: "I don't like the galaxy thing". The forty pictures stay in `public/email/`.
 8. **The welcome series stands on the page**, not in a dark card: heading, the step's picture, two short lines, the button, the three steps. Why: the same look as every other email.
 9. **The saint card's button says "Read the life"**, not the saint's whole name again. Why: each thing once (his word, 2026-11-22); the card already names the saint. The plain-text part keeps the whole line.
 10. **The 2.0 release letter opens like the rest:** its name at the heading's size, not 44px, and the cards' names smaller. Why: "also not just the 2.0 drop email". The words and pictures he approved for it do not change.
 11. **His morning brief's money bar in the Money screen's colours** (his word, 2026-12-08, on the bar: "better color for this"): greys for money in, Plus the lightest, Shop mid grey, the EIKON Box dark grey, and "Given back" in red, as the admin's Money chart draws them (`app/admin/admin-theme.css`, `--adm-money-*`). It was the kit's blue, green and pink. Why: one set of money colours across the panel and the brief, which the brief's own rule asks for ("drawn in the email in the money chart's colours").
 
+12. **Every email ends on who sent it, Uber's way** (his word, 2026-12-08: "every email must include the 'This is a promotional email from Uber Technologies', its address, 'Uber.com' example and check what other things every email must include"): "This is a promotional email from Purify Orthodox LLC", the postal address, and purifyapp.net, centred under Unsubscribe. The first line says truly what the email is: promotional (the shop's offers, cart reminders, the release news, the winback), a newsletter (the Sunday letter, the monthly note, the community digest, the name day, the welcome series and the fasting companion), a service email (account, membership, orders, support) or, for his brief and goal email, internal. Drawn by the shells (`lib/email/identity.ts`), so no email can leave it out.
+
 Every other colour stays: Dark, the app's default, in every email.
+
+## What every email must carry, and where it is
+
+Checked 2026-12-08 against the US law for commercial email (CAN-SPAM, 15 U.S.C. 7704), Canada's (CASL), and Gmail's and Yahoo's rules for bulk senders:
+
+1. **Who sent it, truly.** The sender's line names Purify Orthodox LLC; the From and Reply-To are Purify's own (replies reach support).
+2. **What kind of email it is.** A promotional email says so. (The law excuses lists a reader turned on, as all of Purify's are; it is said anyway.)
+3. **A valid postal address.** `EMAIL_POSTAL_ADDRESS` on the server; a list email refuses to send without it (`consent.ts`). The stills show a sample address. Use a PO box or a registered virtual mailbox, never a home address: it is printed in every email.
+4. **A clear way to stop.** Unsubscribe in every email, and on every list email the one-click headers Gmail and Yahoo require (List-Unsubscribe, List-Unsubscribe-Post), already in place.
+5. **Why it came.** The reason sentence, in every email.
+6. **A way to reach a person.** The site, and "Reply to this email and it reaches a person" on service emails.
+7. **A plain-text copy.** Every email has one.
 
 ## Checked
 
@@ -48,3 +62,5 @@ EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest
 ## His answers
 
 - 2026-12-08, on the brief's money bar: "better color for this": item 11, in the patch.
+- 2026-12-08: "can you put the unsubscribe and the purifyapp.net down in the middle of the bottom": item 6.
+- 2026-12-08, with Uber's foot: item 12, and the list above.

@@ -1,8 +1,15 @@
 diff --git a/lib/admin/ownerBrief.ts b/lib/admin/ownerBrief.ts
-index f8991ed6a..c3bb85ef5 100644
+index f8991ed6a..e35a92219 100644
 --- a/lib/admin/ownerBrief.ts
 +++ b/lib/admin/ownerBrief.ts
-@@ -532,7 +532,15 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
+@@ -1,4 +1,5 @@
+-import { bars, columns, esc, figures, label, link, linkRow, money, opening, pairs, para, pen, quietButton, shell, type Assets, type MoneyPart, type Pen } from "@/lib/email/kit";
++import { postalAddress } from "@/lib/email/identity";
++import { bars, columns, esc, figures, footEnd, footLink, identity, label, linkRow, money, opening, pairs, para, pen, quietButton, shell, type Assets, type MoneyPart, type Pen } from "@/lib/email/kit";
+ import { KIT_DARK, SERIF } from "@/lib/email/theme";
+ import { keptCents, type RefundsByOrder } from "@/lib/shop/partialRefunds";
+ 
+@@ -532,7 +533,15 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
        } else unread.push({ words: "Plus and the EIKON Box in money", value: missWord(m.subs), quiet: true });
        const kept = cameIn(t) - t.refunds;
        const compared = m.priorKept ? `, ${against({ now: kept, before: cameIn(m.prior) - m.prior.refunds }, f.span.against)}` : "";
@@ -19,12 +26,24 @@ index f8991ed6a..c3bb85ef5 100644
        if (week) {
          rows.push(columns(p, { title: "Money in, the last seven days, in dollars", days: m.days.map((d) => letter(d.day)), values: m.days.map((d) => Math.round(cameIn(d) / 100)) }));
        }
+@@ -630,8 +639,9 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
+ /** The brief's foot: when the figures were read, that it goes to no reader, and the way to change its hour. */
+ function briefFoot(p: Pen, f: BriefFigures, links: BriefLinks): string {
+   return `<p style="margin:0">${esc(`Days are UTC days, as in the admin, held against ${f.span.against}. Figures were read as this email was made and are kept nowhere else. This brief is made for the owner and goes to no reader.`)}</p>
+-  <p style="margin:18px 0 0">${quietButton(p, { href: `${links.admin}#tab=calendar`, text: "Change the hour or the weekly day" })}</p>
+-  <p style="margin:8px 0 0">${link(p, links.admin, "Open the panel")}</p>`;
++  ${footEnd(p, { href: `${links.admin}#tab=calendar`, text: "Change the hour or the weekly day" })}
++  <p align="center" style="margin:0;text-align:center">${footLink(p, links.admin, "Open the panel")}</p>
++  ${identity(p, { kind: "internal", address: postalAddress(), site: new URL(links.admin).origin })}`;
+ }
+ 
+ /**
 diff --git a/lib/email/__tests__/emailGallery.test.ts b/lib/email/__tests__/emailGallery.test.ts
 new file mode 100644
-index 000000000..fdd8ba337
+index 000000000..c999dcec7
 --- /dev/null
 +++ b/lib/email/__tests__/emailGallery.test.ts
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,179 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +
@@ -40,6 +59,7 @@ index 000000000..fdd8ba337
 +import { goalHitEmail } from "../goalHit";
 +import { renderMarketing } from "../marketing";
 +import { drawRetention, pictureFor } from "../retention/look";
++import { frameFor } from "../retention/render";
 +import { saintCardOf } from "../saintCard";
 +import * as account from "../templates/account";
 +import { cartDealBody, cartReminderBody } from "../templates/cartBodies";
@@ -117,6 +137,8 @@ index 000000000..fdd8ba337
 +
 +describe.skipIf(!OUT)("the email gallery", () => {
 +  it("draws every email to a file", async () => {
++    // A sample address, so every foot shows its three lines as it will on the server (lib/email/identity.ts).
++    process.env.EMAIL_POSTAL_ADDRESS ||= ADDRESS;
 +    const list: [string, string][] = [];
 +    const add = (name: string, html: string) => list.push([name, html]);
 +    const ends = new Date("2026-12-20T12:00:00Z");
@@ -161,7 +183,7 @@ index 000000000..fdd8ba337
 +    add("list-shop-new", renderMarketing(shopNewBody([piece(0), piece(1), piece(2)]), "shop_offers", TOKEN, ADDRESS).html);
 +    add("list-shop-feast", renderMarketing(shopFeastBody({ feast: "nativity", begins: "November 15", pieces: [piece(0), piece(1)] }), "shop_offers", TOKEN, ADDRESS).html);
 +    add("list-shop-great-feast", renderMarketing(shopGreatFeastBody({ name: "Holy Theophany of Our Lord", on: "January 6", kind: "christ", pieces: [piece(1)] }), "shop_offers", TOKEN, ADDRESS).html);
-+    add("list-name-day", renderMarketing(nameDayBody({ saintName: "St Nicholas", saintSlug: "nicholas", piece: { title: "St Nicholas, mounted", slug: "n", priceCents: 3200 } }), "shop_offers", TOKEN, ADDRESS).html);
++    add("list-name-day", renderMarketing(nameDayBody({ saintName: "St Nicholas", saintSlug: "nicholas", piece: { title: "St Nicholas, mounted", slug: "n", priceCents: 3200 } }), "product_updates", TOKEN, ADDRESS).html);
 +    add("list-cart-reminder", renderMarketing(cartReminderBody([{ title: "Christ Flag, Greek", quantity: 1 }]), "shop_offers", TOKEN, ADDRESS).html);
 +    add("list-cart-deal", renderMarketing(cartDealBody({ title: "Christ Flag, Greek", percent: 10, price: "$22.49", until: "Friday, December 18" }), "shop_offers", TOKEN, ADDRESS).html);
 +    add(
@@ -183,7 +205,8 @@ index 000000000..fdd8ba337
 +
 +    // The welcome series and the fast's companion: the kit's six sample letters.
 +    const samples = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../docs/brand/kit/email/letters.sample.json"), "utf8"));
-+    for (const [name, { letter, frame }] of Object.entries(samples) as [string, { letter: never; frame: never }][]) {
++    for (const [name, { letter }] of Object.entries(samples) as [string, { letter: Parameters<typeof drawRetention>[0] }][]) {
++      const frame = frameFor(letter.about.kind, TOKEN, ADDRESS, { owner: false });
 +      add(`series-${name}`, drawRetention(letter, frame, { picture: pictureFor(letter) }));
 +    }
 +
@@ -310,11 +333,131 @@ index 1078e4f52..d55454715 100644
 -  return `<p style="margin:26px 0 0;font-family:${SERIF};font-style:italic;font-size:16px;color:${T.muted}">${escapeHtml(text)}</p>`;
 +  return `<p style="margin:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;color:${T.muted}">${escapeHtml(text)}</p>`;
  }
+diff --git a/lib/email/consent.ts b/lib/email/consent.ts
+index c83697d22..d4e9e0708 100644
+--- a/lib/email/consent.ts
++++ b/lib/email/consent.ts
+@@ -1,4 +1,4 @@
+-import { LEGAL_NAME } from "@/lib/legal/entity";
++import { senderLine, type EmailKind } from "./identity";
+ 
+ import { siteUrl } from "./templates/build";
+ 
+@@ -64,21 +64,31 @@ export function unsubscribeHeaders(token: string, list: MarketingList): Record<s
+  * are. Release news is the one list nobody turned on, so it says what is
+  * true instead: it comes with having an account, and it is rare.
+  */
+-export function marketingFooter(opts: { list: MarketingList; postalAddress: string }): string {
+-  const { why, company } = marketingFooterParts(opts);
+-  return `${why} ${company}`;
++export function marketingFooter(opts: { list: MarketingList; postalAddress: string; kind?: EmailKind }): string {
++  const { why, sender, address } = marketingFooterParts(opts);
++  return `${why} ${senderLine(sender)}, ${address}.`;
++}
++
++/**
++ * What kind of email a list sends, said at its foot (lib/email/identity.ts): the shop's offers and the release
++ * news sell, so they say they are promotional; the library's letters and the community digest are newsletters.
++ * A body that sells on a newsletter's list (the winback) says so itself (`promotional`).
++ */
++export function listKind(list: MarketingList, promotional = false): EmailKind {
++  return promotional || list === "shop_offers" || list === RELEASE_NEWS ? "promotional" : "newsletter";
+ }
+ 
+ /**
+  * The same footer in its two parts, for the kit's foot (lib/email/kitLetters.ts),
+  * which sets why the email came and who sent it on lines of their own.
+  */
+-export function marketingFooterParts(opts: { list: MarketingList; postalAddress: string }): { why: string; company: string } {
++export function marketingFooterParts(opts: { list: MarketingList; postalAddress: string; kind?: EmailKind }): { why: string; sender: EmailKind; address: string } {
+   const why =
+     opts.list === RELEASE_NEWS
+       ? "You are getting this because you have a Purify account. We send it a few times a year, when a new version is released, and the button below stops it."
+       : `You are getting this because you turned on "${LIST_LABEL[opts.list]}" in your Purify settings.`;
+   // The sender CAN-SPAM asks a list email to name, with its postal address:
+-  // the company that runs Purify (lib/legal/entity.ts).
+-  return { why, company: `${LEGAL_NAME}, ${opts.postalAddress.trim()}.` };
++  // the company that runs Purify (lib/legal/entity.ts), said as Uber's foot
++  // says it (lib/email/identity.ts).
++  return { why, sender: opts.kind ?? listKind(opts.list), address: opts.postalAddress.trim() };
+ }
+diff --git a/lib/email/goalHit.ts b/lib/email/goalHit.ts
+index 6cdc41dad..e3a69055b 100644
+--- a/lib/email/goalHit.ts
++++ b/lib/email/goalHit.ts
+@@ -1,4 +1,5 @@
+-import { button, esc, pen, quietButton, shell, type Assets } from "./kit";
++import { postalAddress } from "./identity";
++import { button, esc, footEnd, identity, pen, shell, type Assets } from "./kit";
+ import { KIT_DARK, SANS } from "./theme";
+ 
+ /**
+@@ -43,7 +44,8 @@ export function goalHitEmail(m: GoalHit, links: { admin: string }, assets: Asset
+     preheader: `Congratulations: level ${m.level}, ${m.amount}.`,
+     kind: m.date,
+     rows: [hit, `<tr><td align="center" style="padding:36px 0 8px;text-align:center">${button(p, { href: `${links.admin}#tab=goals`, text: "Open your goals" })}</td></tr>`],
+-    foot: `<p style="margin:0">${quietButton(p, { href: `${links.admin}#tab=goals`, text: "Turn these off" })}</p>`,
++    foot: `${footEnd(p, { href: `${links.admin}#tab=goals`, text: "Turn these off" })}
++  ${identity(p, { kind: "internal", address: postalAddress(), site: new URL(links.admin).origin })}`,
+     assets,
+   });
+   return { subject, html };
+diff --git a/lib/email/identity.ts b/lib/email/identity.ts
+new file mode 100644
+index 000000000..0c65b6d2a
+--- /dev/null
++++ b/lib/email/identity.ts
+@@ -0,0 +1,40 @@
++import { LEGAL_NAME } from "@/lib/legal/entity";
++
++/**
++ * What every Purify email says about itself at its foot (his word, 2026-12-08,
++ * with Uber's foot as the model: "This is a promotional email from Uber
++ * Technologies", its street address, "Uber.com"; "every email must include"
++ * it). Three lines, centred under Unsubscribe: what kind of email it is and
++ * who sent it, the company's postal address, and the site.
++ *
++ * What the law asks of a list email, held here for every email: the sender
++ * named truthfully and a valid postal address (CAN-SPAM, 15 U.S.C. 7704); a
++ * working unsubscribe, also as the one-click List-Unsubscribe headers that
++ * Gmail and Yahoo require of bulk senders (lib/email/consent.ts); and, for
++ * readers in Canada (CASL), the sender's name, a mailing address and a way to
++ * reach them, which the site is. A promotional email says that it is one.
++ * Service email (an account, an order, a reply from support) is not
++ * advertising, so it says what it is instead, and is never called promotional.
++ */
++export type EmailKind = "promotional" | "newsletter" | "service" | "internal";
++
++const KIND: Record<EmailKind, string> = {
++  promotional: "a promotional email",
++  newsletter: "a newsletter",
++  service: "a service email",
++  internal: "an internal email",
++};
++
++/** "This is a newsletter from Purify Orthodox LLC". */
++export const senderLine = (kind: EmailKind): string => `This is ${KIND[kind]} from ${LEGAL_NAME}`;
++
++/**
++ * The company's postal address, set on the server (EMAIL_POSTAL_ADDRESS), or
++ * null where it is not. A list email refuses to send without it
++ * (lib/email/consent.ts); a service email still goes, with the sender's line
++ * and the site.
++ */
++export function postalAddress(): string | null {
++  const v = process.env.EMAIL_POSTAL_ADDRESS?.trim();
++  return v ? v : null;
++}
 diff --git a/lib/email/kit.ts b/lib/email/kit.ts
-index 9325df575..596b3b4e7 100644
+index 9325df575..4dad23db0 100644
 --- a/lib/email/kit.ts
 +++ b/lib/email/kit.ts
-@@ -63,9 +63,9 @@ export function pen(dark: KitWears = KIT_DARK): Pen {
+@@ -1,3 +1,4 @@
++import { senderLine, type EmailKind } from "./identity";
+ import { KIT_DARK, KIT_NIGHT, SANS, SERIF, type KitSlot, type KitWears } from "./theme";
+ 
+ /**
+@@ -63,9 +64,9 @@ export function pen(dark: KitWears = KIT_DARK): Pen {
  
  /** The head's style block: a wide screen lets the title and the figures out. No colour is set here, and nothing turns on the reader's scheme. */
  function sheet(sans = false): string {
@@ -326,7 +469,7 @@ index 9325df575..596b3b4e7 100644
    return `@media (min-width:600px){.e-title{font-size:34px !important;line-height:42px !important}.e-fig{font-size:30px !important;line-height:36px !important}}`;
  }
  
-@@ -86,11 +86,15 @@ export function shell(
+@@ -86,11 +87,15 @@ export function shell(
      rows: string[];
      foot: string;
      assets: Assets;
@@ -344,7 +487,16 @@ index 9325df575..596b3b4e7 100644
    const { c, bgcolor } = p;
    // The cross is the app's own mark. The wordmark beside it is live text, so
    // a letter with every picture blocked still says Purify.
-@@ -136,25 +140,28 @@ ${sans ? "" : `<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style
+@@ -123,7 +128,7 @@ ${sheet(sans)}
+ </td></tr>
+ ${sans ? "" : `<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr>\n`}${opts.rows.join("\n")}
+ <tr><td style="padding:40px 0 0"><table ${TABLE} width="100%"><tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr></table></td></tr>
+-<tr><td${sans ? "" : ` align="center"`}${c({ fg: "quiet" }, `padding:20px 0 0;${sans ? "" : "text-align:center;"}font-family:${SANS};font-size:13px;line-height:20px;`)}>
++<tr><td align="center"${c({ fg: "quiet" }, `padding:20px 0 0;text-align:center;font-family:${SANS};font-size:13px;line-height:20px;`)}>
+   ${opts.foot}
+ </td></tr>
+ </table>
+@@ -136,25 +141,28 @@ ${sans ? "" : `<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style
  
  // ── The pieces ──────────────────────────────────────────────────────────
  
@@ -384,7 +536,7 @@ index 9325df575..596b3b4e7 100644
  
  /** A link: a line of its own, underlined, 44 tall. No link sits inside a sentence. */
  export const link = (p: Pen, href: string, text: string) =>
-@@ -164,7 +171,7 @@ export const linkRow = (p: Pen, href: string, text: string, top = 0) => `<tr><td
+@@ -164,9 +172,29 @@ export const linkRow = (p: Pen, href: string, text: string, top = 0) => `<tr><td
  /** The one button: the app's own, its ink on its page, 48 tall. A table, because Outlook pads no link. */
  export const button = (p: Pen, b: { href: string; text: string }) =>
    `<table ${TABLE} width="100%" style="border-collapse:separate"><tr><td align="center"${p.bgcolor("button")}${p.c({ bg: "button" }, "border-radius:999px;text-align:center;")}>` +
@@ -392,8 +544,30 @@ index 9325df575..596b3b4e7 100644
 +  `<a href="${esc(b.href)}"${p.c({ fg: "onButton" }, `display:block;padding:15px 18px;font-family:${SANS};font-size:16px;line-height:18px;font-weight:700;text-decoration:none;border-radius:999px;`)}>${esc(b.text)}</a>` +
    `</td></tr></table>`;
  
++/**
++ * The foot is centred (his word, 2026-12-08: "can you put the unsubscribe and the purifyapp.net down in the middle
++ * of the bottom"). `footEnd` is its quiet button (Unsubscribe); `identity` the three lines under it.
++ */
++export const footEnd = (p: Pen, b: { href: string; text: string }) =>
++  `<p align="center" style="margin:20px 0 0;text-align:center">${quietButton(p, b)}</p>`;
++
++/** A small link at the foot, underlined, 44 tall. */
++export const footLink = (p: Pen, href: string, text: string) =>
++  `<a href="${esc(href)}"${p.c({ fg: "ink" }, `display:inline-block;padding:12px 0;font-family:${SANS};font-size:13px;line-height:20px;font-weight:600;text-decoration:underline;`)}>${esc(text)}</a>`;
++
++/**
++ * The three lines every email ends on (lib/email/identity.ts, his word of 2026-12-08 with Uber's foot as the
++ * model): what kind of email it is and who sent it, the postal address, and the site.
++ */
++export const identity = (p: Pen, o: { kind: EmailKind; address?: string | null; site: string }) =>
++  `<p align="center" style="margin:20px 0 0;text-align:center">${esc(senderLine(o.kind))}</p>` +
++  (o.address ? `\n  <p align="center" style="margin:0;text-align:center">${esc(o.address)}</p>` : "") +
++  `\n  <p align="center" style="margin:0;text-align:center">${footLink(p, o.site, o.site.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</p>`;
++
  /** A quiet button, outlined: Unsubscribe, Hold. 44 tall. */
-@@ -223,11 +230,11 @@ export function days(p: Pen, lines: readonly KitDay[], opts: { fasts?: boolean }
+ export const quietButton = (p: Pen, b: { href: string; text: string }) =>
+   `<a href="${esc(b.href)}"${p.c({ fg: "ink", bd: "rule" }, `display:inline-block;padding:13px 22px;border-width:1px;border-style:solid;border-radius:999px;font-family:${SANS};font-size:13px;line-height:16px;font-weight:600;text-decoration:none;`)}>${esc(b.text)}</a>`;
+@@ -223,11 +251,11 @@ export function days(p: Pen, lines: readonly KitDay[], opts: { fasts?: boolean }
      return `<tr>
      <td width="44" valign="middle"${c({ bd: "line" }, `width:44px;padding:15px 0;${edge}`)}>
        <p${c({ fg: "quiet" }, `margin:0;font-family:${SANS};font-size:12px;line-height:16px;`)}>${esc(l.weekday)}</p>
@@ -407,7 +581,7 @@ index 9325df575..596b3b4e7 100644
        ${under ? `<p${c({ fg: "quiet" }, `margin:3px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${under}</p>` : ""}
      </td>
    </tr>`;
-@@ -248,7 +255,7 @@ export function saintCard(
+@@ -248,7 +276,7 @@ export function saintCard(
    const { c, bgcolor } = p;
    const words = `<td valign="middle">
          <p${c({ fg: "quiet" }, `margin:0;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;`)}>${esc(s.small)}</p>
@@ -416,7 +590,7 @@ index 9325df575..596b3b4e7 100644
          ${s.epithet ? `<p${c({ fg: "quiet" }, `margin:4px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${esc(s.epithet)}</p>` : ""}
        </td>`;
    const picture = s.picture
-@@ -270,7 +277,7 @@ export function saintCard(
+@@ -270,7 +298,7 @@ export function saintCard(
  }
  
  export const signOff = (p: Pen) =>
@@ -425,7 +599,7 @@ index 9325df575..596b3b4e7 100644
  
  /** A picture across the letter (a release's), its words for a reader who sees only those. */
  export function wide(p: Pen, img: { src: string; alt: string; width: number; height: number; href?: string }, top = 24): string {
-@@ -289,11 +296,11 @@ export function night(src: string, alt: string): string {
+@@ -289,11 +317,11 @@ export function night(src: string, alt: string): string {
  
  // ── The brief's pieces ──────────────────────────────────────────────────
  
@@ -439,7 +613,7 @@ index 9325df575..596b3b4e7 100644
        <p${c({ fg: "ink" }, `margin:2px 0 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;`)}>${esc(f.name)}</p>
        <p${c({ fg: "quiet" }, `margin:2px 0 0;font-family:${SANS};font-size:12px;line-height:17px;`)}>${esc(f.against)}</p>
      </td>`;
-@@ -338,8 +345,10 @@ export type MoneyPart = { slot: "shop" | "plus" | "box" | "ink"; name: string; a
+@@ -338,8 +366,10 @@ export type MoneyPart = { slot: "shop" | "plus" | "box" | "ink"; name: string; a
   * Money in, by where it came from: one bar in the money chart's own colours,
   * a gap of the page between its parts, and under it each part with its name
   * and its amount in the page's ink, so no part is told by its colour alone.
@@ -451,7 +625,7 @@ index 9325df575..596b3b4e7 100644
    const { c, bgcolor } = p;
    const shown = m.parts.filter((x) => x.cents > 0);
    const all = shown.reduce((s, x) => s + x.cents, 0);
-@@ -363,10 +372,10 @@ export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; b
+@@ -363,10 +393,10 @@ export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; b
      ? `<table ${TABLE} width="100%" dir="ltr" role="img" aria-label="Money in by source: ${m.parts.map((x) => `${x.name} ${x.amount}`).join(", ")}" style="border-collapse:separate"><tr>${shown.map(part).join(split)}</tr></table>`
      : "";
    return `<tr><td style="padding:6px 0 0">
@@ -464,7 +638,7 @@ index 9325df575..596b3b4e7 100644
  </td></tr>`;
  }
  
-@@ -378,7 +387,7 @@ export function bars(p: Pen, list: readonly { name: string; count: number }[]):
+@@ -378,7 +408,7 @@ export function bars(p: Pen, list: readonly { name: string; count: number }[]):
      const w = Math.max(2, Math.round((x.count / top) * 100));
      return `<tr><td style="padding:10px 0 0">
        <table ${TABLE} width="100%"><tr>
@@ -473,7 +647,7 @@ index 9325df575..596b3b4e7 100644
          <td${c({ fg: "ink" }, `white-space:nowrap;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;`)}>${x.count.toLocaleString("en-US")}</td>
        </tr></table>
        <table ${TABLE} width="100%" style="border-collapse:separate;margin:5px 0 0"><tr>
-@@ -402,7 +411,7 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
+@@ -402,7 +432,7 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
      .map((x, i) => {
        const edge = i === list.length - 1 ? "" : "border-bottom-width:1px;border-bottom-style:solid;";
        return `<tr>
@@ -482,7 +656,7 @@ index 9325df575..596b3b4e7 100644
        <td${c({ fg: x.quiet ? "quiet" : "ink", bd: "line" }, `padding:11px 0;white-space:nowrap;text-align:right;text-align:end;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;${edge}`)}>${esc(x.value)}</td>
      </tr>`;
      })
-@@ -417,12 +426,13 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
+@@ -417,12 +447,13 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
  // new thing in its own card, and every word in the sans ("All sans"). The
  // pieces are the design's own, mark for mark (its make.mjs).
  
@@ -501,7 +675,7 @@ index 9325df575..596b3b4e7 100644
  }
  
  type Screen = { src: string; alt: string; width: number; height: number };
-@@ -449,23 +459,20 @@ export function pointCard(p: Pen, pt: { name: string; text: string; picture?: Sc
+@@ -449,23 +480,20 @@ export function pointCard(p: Pen, pt: { name: string; text: string; picture?: Sc
    const top = pt.picture ? `<tr><td style="padding:0;font-size:0;line-height:0">${screen(p, pt.picture, "15px 15px 0 0")}</td></tr>\n  ` : "";
    return `<tr><td style="padding:16px 0 0">
    <table ${TABLE} width="100%"${p.bgcolor("raised")}${p.c({ bg: "raised", bd: "line" }, "border-collapse:separate;border-width:1px;border-style:solid;border-radius:16px;")}>
@@ -533,18 +707,21 @@ index 9325df575..596b3b4e7 100644
  export const signOffSans = (p: Pen) =>
    `<tr><td${p.c({ fg: "quiet" }, `padding:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;`)}>Edgar, the Purify Team</td></tr>`;
 diff --git a/lib/email/kitLetters.ts b/lib/email/kitLetters.ts
-index fe83f5800..bed353abc 100644
+index fe83f5800..eb41b9d94 100644
 --- a/lib/email/kitLetters.ts
 +++ b/lib/email/kitLetters.ts
-@@ -1,6 +1,6 @@
+@@ -1,8 +1,9 @@
  import { SITE_URL } from "@/lib/site";
  
 -import { button, buttonSans, closingLine, days, esc, hero, link, linkRow, night, opening, openingSans, para, paraSans, pen, pointCard, quietButton, saintCard, shell, signOff, signOffSans, wide, type Assets, type KitDay } from "./kit";
-+import { button, buttonSans, closingLine, days, esc, hero, link, linkRow, opening, openingSans, para, paraSans, pen, pointCard, quietButton, saintCard, shell, signOff, signOffSans, wide, type Assets, type KitDay } from "./kit";
++import { button, buttonSans, closingLine, days, esc, footEnd, hero, identity, linkRow, opening, openingSans, para, paraSans, pen, pointCard, saintCard, shell, signOff, signOffSans, wide, type Assets, type KitDay } from "./kit";
  import type { EmailDay } from "./templates/build";
  import type { MarketingBody } from "./templates/marketingBodies";
++import type { EmailKind } from "./identity";
  import { KIT_DARK } from "./theme";
-@@ -14,10 +14,10 @@ import { KIT_DARK } from "./theme";
+ 
+ /**
+@@ -14,10 +15,10 @@ import { KIT_DARK } from "./theme";
   *
   *   The Sunday email  "The week ahead", the week's dates; the week as a leaf
   *                     of the calendar; the week's saint on its card.
@@ -559,7 +736,43 @@ index fe83f5800..bed353abc 100644
   *   The monthly note  the month; its paragraphs; the one button.
   *   A release letter  from look 3 (his yes of 2026-11-21 to the 1.9 design,
   *                     docs/plans/v1.9/email-revamp/), all in the sans: the
-@@ -134,13 +134,12 @@ export function kitLetter(
+@@ -93,7 +94,7 @@ export function kitDay(d: EmailDay): KitDay {
+  * for piece (docs/plans/v1.9/email-revamp/make.mjs). Every word is the
+  * body's own; nothing is written here.
+  */
+-function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; company: string; unsubscribeHref: string }): string {
++function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; sender: EmailKind; address: string; unsubscribeHref: string }): string {
+   const p = pen(KIT_DARK);
+   const rows: string[] = [];
+   rows.push(openingSans(p, { title: body.heading, sub: body.deck }));
+@@ -107,9 +108,8 @@ function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; c
+   rows.push(signOffSans(p));
+ 
+   const foot = `<p style="margin:0">${body.footNote ? `${esc(body.footNote)} ` : ""}${esc(opts.why)}</p>
+-  <p style="margin:6px 0 0">${esc(opts.company)}</p>
+-  <p style="margin:18px 0 0">${quietButton(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}</p>
+-  <p style="margin:8px 0 0">${link(p, site("/"), "purifyapp.net")}</p>`;
++  ${footEnd(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}
++  ${identity(p, { kind: opts.sender, address: opts.address, site: site("/") })}`;
+ 
+   const preheader = [body.deck, ...body.paragraphs, ...(body.after ?? [])].find((t) => t && t.trim()) ?? body.subject;
+   return shell(p, { title: body.subject, preheader, kind: opts.kind, rows, foot, assets: KIT_ASSETS, sans: true });
+@@ -120,9 +120,12 @@ export function kitLetter(
+   opts: {
+     /** The small line at the masthead's end: the day for the Sunday email, the list for the rest. */
+     kind: string;
+-    /** Why the email came, and who sent it with the postal address (lib/email/consent.ts). */
++    /** Why the email came (lib/email/consent.ts). */
+     why: string;
+-    company: string;
++    /** What kind of email it is, said with who sent it at the foot (lib/email/identity.ts). */
++    sender: EmailKind;
++    /** The company's postal address, under the sender's line. */
++    address: string;
+     /** This reader's own page for this list. */
+     unsubscribeHref: string;
+   },
+@@ -134,13 +137,12 @@ export function kitLetter(
    const p = pen(KIT_DARK);
    const rows: string[] = [];
  
@@ -577,7 +790,7 @@ index fe83f5800..bed353abc 100644
        : opening(p, { title: body.heading, sub: body.deck }),
    );
    if (body.image) rows.push(wide(p, { ...body.image, href: body.action?.href }));
-@@ -159,7 +158,9 @@ export function kitLetter(
+@@ -159,16 +161,17 @@ export function kitLetter(
    // The foot note ("Dates follow the new calendar.") is said once, in the foot.
    if (!body.card) (body.after ?? []).filter((t) => t !== body.footNote).forEach((t) => rows.push(para(p, esc(t), 16)));
    if (body.card && body.action) {
@@ -588,20 +801,32 @@ index fe83f5800..bed353abc 100644
    } else if (body.action) {
      rows.push(`<tr><td style="padding:30px 0 0">${button(p, { href: body.action.href, text: body.action.label })}</td></tr>`);
    }
+   rows.push(signOff(p));
+ 
+   const foot = `<p style="margin:0">${body.footNote ? `${esc(body.footNote)} ` : ""}${esc(opts.why)}</p>
+-  <p style="margin:6px 0 0">${esc(opts.company)}</p>
+-  <p style="margin:18px 0 0">${quietButton(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}</p>
+-  <p style="margin:8px 0 0">${link(p, site("/"), "purifyapp.net")}</p>`;
++  ${footEnd(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}
++  ${identity(p, { kind: opts.sender, address: opts.address, site: site("/") })}`;
+ 
+   const preheader = [body.deck, ...body.paragraphs, ...(body.after ?? [])].find((t) => t && t.trim()) ?? body.subject;
+   return shell(p, { title: body.subject, preheader, kind: opts.kind, rows, foot, assets: KIT_ASSETS });
 diff --git a/lib/email/layout.ts b/lib/email/layout.ts
-index fb2532239..51d2e3ea7 100644
+index fb2532239..4f611b940 100644
 --- a/lib/email/layout.ts
 +++ b/lib/email/layout.ts
-@@ -2,7 +2,7 @@ import { SUPPORT_EMAIL } from "@/lib/legal/entity";
+@@ -2,7 +2,8 @@ import { SUPPORT_EMAIL } from "@/lib/legal/entity";
  import { SITE_URL } from "@/lib/site";
  
  import { escapeHtml } from "./send";
 -import { SANS, SERIF, T } from "./theme";
++import { postalAddress, senderLine, type EmailKind } from "./identity";
 +import { SANS, T } from "./theme";
  import { UNSUBSCRIBE_SLOT } from "./unsubscribe";
  
  /**
-@@ -33,15 +33,21 @@ import { UNSUBSCRIBE_SLOT } from "./unsubscribe";
+@@ -33,53 +34,76 @@ import { UNSUBSCRIBE_SLOT } from "./unsubscribe";
   * build 95, found by checkMock when the shell was brought to Dark).
   *
   * ITS SMALL LINES ARE SENTENCE CASE (round 1's small-line rule, his "yes to
@@ -619,7 +844,12 @@ index fb2532239..51d2e3ea7 100644
 + * kit.ts, shell): the page is the letter, with no card on it; the cross and
 + * Purify set to the start, and what the email is about at the masthead's end;
 + * one heading in the ink and at most one quiet line under it; every word in
-+ * the app's sans; the foot under a hairline, set to the start. Until look 4
++ * the app's sans; the foot under a hairline and centred (his word, 2026-12-08:
++ * "can you put the unsubscribe and the purifyapp.net down in the middle of
++ * the bottom"): why the email came, Unsubscribe, and the three lines every
++ * email ends on, what kind of email it is and who sent it, the postal
++ * address, the site (lib/email/identity.ts; his word the same day, with
++ * Uber's foot as the model: "every email must include" it). Until look 4
 + * it was a raised card with the wordmark centred over it and a serif heading.
   */
  export function emailLayout(opts: {
@@ -629,7 +859,14 @@ index fb2532239..51d2e3ea7 100644
    deck?: string;
    bodyHtml: string;
    footer?: string;
-@@ -54,32 +60,37 @@ export function emailLayout(opts: {
+   eyebrow?: string;
+   /** Where the unsubscribe button leads. Left out, the sender fills it in for the reader. */
+   unsubscribeHref?: string;
++  /** What kind of email it is, said at its foot with who sent it (lib/email/identity.ts). A service email unless said. */
++  kind?: EmailKind;
+ }): string {
+   const footer =
+     opts.footer ??
      `EIKON selects, inspects, and ships every icon it sells. Questions? Reply to this email or contact ${SUPPORT_EMAIL}.`;
    const eyebrow = opts.eyebrow ?? "Purify Shop &middot; EIKON";
    const site = SITE_URL.replace(/\/$/, "");
@@ -639,6 +876,9 @@ index fb2532239..51d2e3ea7 100644
 +    ? `<td width="15" valign="middle" style="width:15px"><img src="${site}${T.crossPath}" width="15" height="26" alt="" style="display:block;border:0;outline:none;text-decoration:none"></td><td width="10" style="width:10px;min-width:10px;font-size:0;line-height:0">&nbsp;</td>`
      : "";
 +  const TABLE = `role="presentation" cellpadding="0" cellspacing="0" border="0"`;
++  // The three lines every email ends on (lib/email/identity.ts): what it is and who sent it, the address, the site.
++  const address = postalAddress();
++  const small = `font-family:${SANS};font-size:13px;line-height:20px;color:${T.muted}`;
  
    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="color-scheme" content="${T.scheme}"><meta name="supported-color-schemes" content="${T.scheme}">
@@ -670,27 +910,96 @@ index fb2532239..51d2e3ea7 100644
      </td></tr>
 -    <tr><td align="center" style="padding:24px 18px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${T.muted}">
 +    <tr><td style="padding:40px 0 0"><table ${TABLE} width="100%"><tr><td style="border-top:1px solid ${T.line};font-size:0;line-height:0;height:0">&nbsp;</td></tr></table></td></tr>
-+    <tr><td style="padding:20px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${T.muted}">
++    <tr><td align="center" style="padding:20px 0 0;text-align:center;font-family:${SANS};font-size:13px;line-height:20px;color:${T.muted}">
        ${footer}
 -      <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:16px auto 14px"><tr><td style="border:1px solid ${T.line};border-radius:999px">
 -        <a href="${escapeHtml(opts.unsubscribeHref ?? UNSUBSCRIBE_SLOT)}" style="display:inline-block;padding:14px 20px;font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.2px;color:${T.muted};text-decoration:none;border-radius:999px">Unsubscribe</a>
-+      <table ${TABLE} style="margin:18px 0 0"><tr><td style="border:1px solid ${T.rule};border-radius:999px">
++      <table ${TABLE} align="center" style="margin:20px auto 0"><tr><td style="border:1px solid ${T.rule};border-radius:999px">
 +        <a href="${escapeHtml(opts.unsubscribeHref ?? UNSUBSCRIBE_SLOT)}" style="display:inline-block;padding:14px 22px;font-family:${SANS};font-size:13px;line-height:16px;font-weight:600;color:${T.heading};text-decoration:none;border-radius:999px">Unsubscribe</a>
        </td></tr></table>
 -      <a href="${site}" style="color:${T.muted};text-decoration:none">purifyapp.net</a>
-+      <a href="${site}" style="display:inline-block;padding:13px 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;color:${T.heading};text-decoration:underline">purifyapp.net</a>
++      <p align="center" style="margin:20px 0 0;text-align:center;${small}">${escapeHtml(senderLine(opts.kind ?? "service"))}</p>
++      ${address ? `<p align="center" style="margin:0;text-align:center;${small}">${escapeHtml(address)}</p>` : ""}
++      <p align="center" style="margin:0;text-align:center"><a href="${site}" style="display:inline-block;padding:12px 0;font-family:${SANS};font-size:13px;line-height:20px;font-weight:600;color:${T.heading};text-decoration:underline">purifyapp.net</a></p>
      </td></tr>
    </table>
  </td></tr></table></body></html>`;
+diff --git a/lib/email/marketing.ts b/lib/email/marketing.ts
+index 1f3be90f6..0cd99d81b 100644
+--- a/lib/email/marketing.ts
++++ b/lib/email/marketing.ts
+@@ -6,6 +6,7 @@ import { emailsByUserId } from "@/lib/admin/users";
+ 
+ import {
+   marketingFooter,
++  listKind,
+   marketingFooterParts,
+   marketingRefusal,
+   unsubscribeHeaders,
+@@ -14,6 +15,7 @@ import {
+   type MarketingRefusal,
+ } from "./consent";
+ import { drain, quotaStopMessage } from "./drain";
++import { postalAddress } from "./identity";
+ import { kitLetter } from "./kitLetters";
+ import { READER_EMAIL_LOOK } from "./look";
+ import { sendEmailOnce } from "./ledger";
+@@ -35,10 +37,8 @@ export type { MarketingBody } from "./templates/marketingBodies";
+  * send goes through the send-once ledger like everything else.
+  */
+ 
+-export function postalAddress(): string | null {
+-  const v = process.env.EMAIL_POSTAL_ADDRESS?.trim();
+-  return v ? v : null;
+-}
++// The postal address lives with what every email says about itself (lib/email/identity.ts).
++export { postalAddress };
+ 
+ export type MarketingReport = {
+   list: MarketingList;
+@@ -59,6 +59,8 @@ function emptyCounts(): MarketingReport["counts"] {
+ export function renderMarketing(body: MarketingBody, list: MarketingList, token: string, address: string) {
+   const eyebrow =
+     list === "shop_offers" ? "Purify Shop" : list === "community_digest" ? "Community" : list === "release_news" ? "What is new" : "The library";
++  // What kind of email this is, said at its foot with who sent it (lib/email/identity.ts).
++  const sender = listKind(list, body.promotional === true);
+   // The text part, and the html of the look before the kit's.
+   const content = buildEmail({
+     ...body,
+@@ -71,7 +73,8 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
+           : list === "release_news"
+             ? "What is new"
+             : "The library",
+-    footer: marketingFooter({ list, postalAddress: address }),
++    footer: marketingFooter({ list, postalAddress: address, kind: sender }),
++    kind: sender,
+     // The button every email ends on (lib/email/layout.ts), leading to this
+     // reader's own page for this one list.
+     unsubscribeHref: unsubscribePageUrl(token, list),
+@@ -79,11 +82,12 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
+   if (READER_EMAIL_LOOK === "1") return { ...content, headers: unsubscribeHeaders(token, list) };
+   // The design kit's look (his yes, 2026-11-13; lib/email/kitLetters.ts). The
+   // Sunday email's masthead names its day; every other list names itself.
+-  const { why, company } = marketingFooterParts({ list, postalAddress: address });
++  const { why } = marketingFooterParts({ list, postalAddress: address, kind: sender });
+   const html = kitLetter(body, {
+     kind: body.lines?.length ? body.lines[0].day : eyebrow,
+     why,
+-    company,
++    sender,
++    address: address.trim(),
+     unsubscribeHref: unsubscribePageUrl(token, list),
+   });
+   return { ...content, html, headers: unsubscribeHeaders(token, list) };
 diff --git a/lib/email/retention/look.ts b/lib/email/retention/look.ts
-index 3e29c5c7d..6a9d0a8fc 100644
+index 3e29c5c7d..313f042b6 100644
 --- a/lib/email/retention/look.ts
 +++ b/lib/email/retention/look.ts
 @@ -1,9 +1,9 @@
  import { SITE_URL } from "@/lib/site";
  
 -import { esc, gap, pen, TABLE, type Pen } from "../kit";
-+import { button, esc, gap, hero, link, opening, para, pen, quietButton, shell as kitShell, signOff, TABLE, type Pen } from "../kit";
++import { button, esc, footEnd, gap, hero, identity, opening, para, pen, shell as kitShell, signOff, TABLE, type Pen } from "../kit";
  import type { EmailContent } from "../templates/build";
  import { SIGN_OFF } from "../templates/build";
 -import { KIT_DARK, KIT_NIGHT, type KitSlot } from "../theme";
@@ -880,12 +1189,16 @@ index 3e29c5c7d..6a9d0a8fc 100644
        </td>
      </tr>`;
    };
-@@ -299,35 +189,29 @@ ${fasts.length ? `<tr><td style="padding:20px 0 0">${fasts.map(fast).join("\n")}
+@@ -299,35 +189,33 @@ ${fasts.length ? `<tr><td style="padding:20px 0 0">${fasts.map(fast).join("\n")}
  ${card}`;
  }
  
 -/** The foot: the frame's own sentence (why the email came, who sent it and from where), then Unsubscribe as a plain link, 44 tall. */
-+/** The foot, as every letter's: the frame's own sentence (why the email came, who sent it and from where), Unsubscribe as a quiet button 44 tall, and the site. */
++/**
++ * The foot, as every letter's, centred: why the email came, Unsubscribe as a quiet button 44 tall, then what kind
++ * of email it is and who sent it, the postal address and the site (lib/email/identity.ts). A frame that does not
++ * carry its parts apart (the kit's samples) shows its whole sentence instead.
++ */
  function foot(p: Pen, at: LookPictures, frame: Frame): string {
 -  const link = (href: string, text: string) =>
 -    `<a href="${esc(href)}"${p.c({ fg: "quiet" }, `display:inline-block;padding:12px 0;font-family:${SANS};font-size:14px;line-height:20px;text-decoration:underline;`)}>${esc(text)}</a>`;
@@ -893,10 +1206,11 @@ index 3e29c5c7d..6a9d0a8fc 100644
 -    [frame.unsubscribeHref, "Unsubscribe"],
 -    [at.site, at.site.replace(/^https?:\/\//, "")],
 -  ];
-   return `<p style="margin:0">${esc(frame.footer)}</p>
+-  return `<p style="margin:0">${esc(frame.footer)}</p>
 -  <table ${TABLE} align="center" style="margin:8px auto 0"><tr>${links.map(([href, text]) => `<td>${link(href, text)}</td>`).join(gap(28))}</tr></table>`;
-+  <p style="margin:18px 0 0">${quietButton(p, { href: frame.unsubscribeHref, text: "Unsubscribe" })}</p>
-+  <p style="margin:8px 0 0">${link(p, at.site, at.site.replace(/^https?:\/\//, ""))}</p>`;
++  return `<p style="margin:0">${esc(frame.why ?? frame.footer)}</p>
++  ${footEnd(p, { href: frame.unsubscribeHref, text: "Unsubscribe" })}
++  ${identity(p, { kind: "newsletter", address: frame.address ?? null, site: at.site })}`;
  }
  
  // ── The pictures ────────────────────────────────────────────────────────
@@ -926,7 +1240,7 @@ index 3e29c5c7d..6a9d0a8fc 100644
   */
  export function pictureFor(letter: RetentionLetter, at: LookPictures = ON_THE_WEB): LookPicture | null {
    const about = letter.about;
-@@ -335,9 +219,6 @@ export function pictureFor(letter: RetentionLetter, at: LookPictures = ON_THE_WE
+@@ -335,9 +223,6 @@ export function pictureFor(letter: RetentionLetter, at: LookPictures = ON_THE_WE
      const s = STEP_PICTURE[about.step];
      return { src: `${at.base}${s.file}`, alt: s.alt };
    }
@@ -936,7 +1250,7 @@ index 3e29c5c7d..6a9d0a8fc 100644
    return null;
  }
  
-@@ -362,23 +243,40 @@ export function drawRetention(
+@@ -362,23 +247,40 @@ export function drawRetention(
    const about = letter.about;
    const [first, ...rest] = letter.paragraphs;
    const action = { href: letter.action.href, text: letter.action.label };
@@ -986,6 +1300,120 @@ index 3e29c5c7d..6a9d0a8fc 100644
  }
  
  /** The letter's plain text, for the part a mail app shows with no HTML: its words in order, the button said in words, the foot. */
+diff --git a/lib/email/retention/render.ts b/lib/email/retention/render.ts
+index b9a128b22..1d975710e 100644
+--- a/lib/email/retention/render.ts
++++ b/lib/email/retention/render.ts
+@@ -1,5 +1,4 @@
+-import { LEGAL_NAME } from "@/lib/legal/entity";
+-
++import { senderLine } from "../identity";
+ import { buildEmail, siteUrl, type EmailContent } from "../templates/build";
+ import { unsubscribeUrl } from "../unsubscribe";
+ 
+@@ -29,8 +28,12 @@ import { retentionLook } from "./look";
+  * drops in as one function and nothing about who gets what changes.
+  */
+ 
+-/** What a look is given besides the letter: the line above the heading, the foot, this reader's link. */
+-export type Frame = { eyebrow: string; footer: string; unsubscribeHref: string };
++/**
++ * What a look is given besides the letter: the line above the heading, the foot (whole, for the plain-text part),
++ * this reader's link, and the foot's two parts on their own for a look that sets them apart: why the email came,
++ * and the company's postal address (lib/email/identity.ts).
++ */
++export type Frame = { eyebrow: string; footer: string; unsubscribeHref: string; why?: string; address?: string };
+ 
+ export type Look = (letter: RetentionLetter, frame: Frame) => EmailContent;
+ 
+@@ -47,6 +50,7 @@ export function standInEmail(letter: RetentionLetter, frame: Frame): EmailConten
+     footer: frame.footer,
+     unsubscribeHref: frame.unsubscribeHref,
+     eyebrow: frame.eyebrow,
++    kind: "newsletter",
+   });
+ }
+ 
+@@ -82,11 +86,15 @@ export function __resetLooks(): void {
+  * for the sender and a postal address, lib/email/consent.ts). The owner's
+  * first sends say why they reached him, since he did not turn the list on.
+  */
+-export function retentionFooter(kind: RetentionKind, postalAddress: string, opts: { owner: boolean }): string {
+-  const why = opts.owner
++/** Why a retention email came. */
++export function retentionWhy(kind: RetentionKind, opts: { owner: boolean }): string {
++  return opts.owner
+     ? `You are getting this because your address is in ADMIN_EMAILS: each new email goes to you alone before any reader has it.`
+     : `You are getting this because you turned on "${RETENTION_LABEL[kind]}" in your Purify settings.`;
+-  return `${why} ${LEGAL_NAME}, ${postalAddress.trim()}.`;
++}
++
++export function retentionFooter(kind: RetentionKind, postalAddress: string, opts: { owner: boolean }): string {
++  return `${retentionWhy(kind, opts)} ${senderLine("newsletter")}, ${postalAddress.trim()}.`;
+ }
+ 
+ /**
+@@ -105,5 +113,7 @@ export function frameFor(kind: RetentionKind, token: string, postalAddress: stri
+     eyebrow: RETENTION_LABEL[kind],
+     footer: retentionFooter(kind, postalAddress, opts),
+     unsubscribeHref: unsubscribeUrl(token, kind),
++    why: retentionWhy(kind, opts),
++    address: postalAddress.trim(),
+   };
+ }
+diff --git a/lib/email/templates/build.ts b/lib/email/templates/build.ts
+index ee8352382..a84dd1e3d 100644
+--- a/lib/email/templates/build.ts
++++ b/lib/email/templates/build.ts
+@@ -1,6 +1,7 @@
+ import { SITE_URL } from "@/lib/site";
+ 
+ import { bigValue, button, dayRow, link, microLabel, p, pHtml, picture, pointRows, signOff, table } from "../blocks";
++import type { EmailKind } from "../identity";
+ import { emailLayout } from "../layout";
+ import { escapeHtml } from "../send";
+ import { T } from "../theme";
+@@ -93,6 +94,8 @@ export function buildEmail(opts: {
+    * the reader's own link in the slot (lib/email/unsubscribe.ts).
+    */
+   unsubscribeHref?: string;
++  /** What kind of email it is, said at its foot with who sent it (lib/email/identity.ts). A service email unless said. */
++  kind?: EmailKind;
+   eyebrow?: string;
+ }): EmailContent {
+   const highlight = opts.highlight
+@@ -166,6 +169,7 @@ export function buildEmail(opts: {
+       eyebrow: opts.eyebrow ?? "Purify",
+       footer: footerHtml,
+       unsubscribeHref: opts.unsubscribeHref,
++      kind: opts.kind,
+     }),
+     text,
+   };
+diff --git a/lib/email/templates/marketingBodies.ts b/lib/email/templates/marketingBodies.ts
+index dec9ef606..5ee235182 100644
+--- a/lib/email/templates/marketingBodies.ts
++++ b/lib/email/templates/marketingBodies.ts
+@@ -45,6 +45,11 @@ export type MarketingBody = {
+   season?: { kind: "nativity-fast"; day: number };
+   /** A line the kit's foot opens with, before why the email came: "Dates follow the new calendar." */
+   footNote?: string;
++  /**
++   * A body that sells on a newsletter's list (the winback, on the library's), so its foot says it is a
++   * promotional email (lib/email/consent.ts listKind, lib/email/identity.ts).
++   */
++  promotional?: boolean;
+ };
+ 
+ /**
+@@ -76,6 +81,7 @@ export function bodyLines(body: Pick<MarketingBody, "paragraphs" | "deck" | "ima
+  */
+ export function winbackBody(opts: { wasPro: boolean }): MarketingBody {
+   return {
++    promotional: true,
+     subject: "A month on from your Purify membership",
+     heading: "A month on",
+     paragraphs: opts.wasPro
 diff --git a/lib/email/theme.ts b/lib/email/theme.ts
 index 53d17213b..410522f63 100644
 --- a/lib/email/theme.ts
