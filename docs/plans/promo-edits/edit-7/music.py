@@ -16,11 +16,14 @@ loud. If you can, when the words change, try and time that to the beat if you ca
 first so it's smooth, seamless, and then time it to it." And on the song laid as one piece: "At 104 to 106, you
 can hear the audio get cut. Other than that, it's good. I'd say add like a scrolling sound or like I'm not sure,
 like a sound effect when it switches the learn about the church blank on the Purify app. Don't use any vibe coded
-sounds, use actual MP3 sounds that fit the scrolling sound."
+sounds, use actual MP3 sounds that fit the scrolling sound." And on the film's end: "At like 0.6 to 0.8, switch it to
+show the version 2.0 update announcement on the app ... a landscape type of announcement with the banner photo",
+then, on its still, "render it" (truth.py has the picture). The sound is as it was: the last chord rings on under
+the announcement, and nothing is added on the cut to it.
 
   python3 docs/plans/promo-edits/edit-7/music.py --mix
       lays his music and the sounds into the film's sound, with the news voices, his own key sounds and the other
-      effects as they were, and writes .promo/edit-7/out/cut6/sound: music.wav (his music as it sits in the film),
+      effects as they were, and writes .promo/edit-7/out/cut7/sound: music.wav (his music as it sits in the film),
       a track for each sound, and mix.wav.
 
   python3 docs/plans/promo-edits/edit-7/music.py --send
@@ -80,7 +83,9 @@ What was decided, and why (nothing here can be judged by ear, so each choice is 
                 like the third eight's (0.05 alike, where the six bars before it are 0.58 to 0.70), it is the song's
                 way into its last chord, and the chord had been given another bar's back.
     136         THE LAST CHORD, on which the wheel stops on CHRIST FOUNDED: the song's own, where the song has it.
-    136 to 144  the chord is held four and a half beats and dies away by itself.
+    136 to 144  the chord is held four and a half beats and dies away by itself. Under it the film cuts to the
+                app's announcement of 2.0 (138, the bar's third beat) and its quiet line comes on (140, the next
+                bar's first): both on the film's beat, where the song has no hit left to land on.
 
   HOW LOUD (dB down from the track's own level):
     under the news (to beat 42)             14
@@ -149,10 +154,11 @@ sys.path.insert(0, HERE)
 import final as F  # noqa: E402  (the third cut's own parts and paths)
 
 HIS = os.path.join(F.ROOT, ".promo", "edit-7", "his")
-SFX = os.path.join(HIS, "sfx-cut6")     # this version's own downloads of the sounds, as the library's terms ask (the eight of before byte for byte those of sfx)
+SFX = os.path.join(HIS, "sfx-cut7")     # this version's own downloads of the sounds, as the library's terms ask (the nine byte for byte those of sfx-cut6)
 SRC = os.path.join(HIS, "music", "Back_on_Trail.mp3")
-OUTM = os.path.join(F.OUT, "cut6")                # the film with the part after the intro; cut4 and cut5 hold it as sent before, cut3m the intro alone
-PICTURE = os.path.join(F.OUT, "cut5", "send", "purify-2.0-trailer.mp4")      # the film last joined: its picture is this film's
+OUTM = os.path.join(F.OUT, "cut7")                # the film with the part after the intro; cut4, cut5 and cut6 hold it as sent before, cut3m the intro alone
+PICTURE = None      # the film whose picture this film's is, for --send. None: this film's own picture was joined (--join), its end being new
+LAST_SENT = os.path.join(F.OUT, "cut6", "send", "purify-2.0-trailer.mp4")    # the film as last sent, to hold this film's sound against
 SND = os.path.join(OUTM, "sound")
 MUSIC = os.path.join(SND, "music.wav")
 MIXM = os.path.join(SND, "mix.wav")
@@ -461,6 +467,8 @@ def mix():
 
 def send():
     """The film with the new sound: the picture's stream carried over untouched from the film last joined."""
+    if not PICTURE:
+        raise SystemExit("this film's picture is its own: use --join")
     os.makedirs(os.path.dirname(SENDM), exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", PICTURE, "-i", MIXM, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", SENDM], check=True)
@@ -559,8 +567,21 @@ def picture_cuts(path, first, last):
     return [k + 1 for k in range(first - 1, last) if change[k] > 3 * floor + 1.0], floor
 
 
+def names_clear():
+    """No name the check sets may be the name of one of this script's own functions: a clash stops the check part
+    way through, as it did once (2026-12-08, with the film already joined)."""
+    import ast
+    tree = ast.parse(open(os.path.abspath(__file__)).read())
+    own = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    checks = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "check"][0]
+    clash = sorted({n.id for n in ast.walk(checks) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)} & own)
+    if clash:
+        raise SystemExit("the check sets names that are this script's own functions: " + ", ".join(clash))
+
+
 def check():
     import hashlib
+    names_clear()
     from scipy import signal
     import truth as T
     fr = T.E.fr
@@ -576,7 +597,10 @@ def check():
     frames = int([st for st in info["streams"] if st["codec_type"] == "video"][0]["nb_frames"])
     print("  %d frames: the intro's first %d as they were, then the cross held on for %d more (the intro's own last %d are black) and the part after it, %d: %s"
           % (frames, T.FIRST, T.ON_TRUTH - T.FIRST, F.FRAMES - T.FIRST, frames - T.ON_TRUTH, "as planned" if frames == FRAMES else "NOT the %d planned" % FRAMES))
-    print("  the picture's stream against the film last joined, whose picture this is: %s" % ("the same, packet for packet" if picture_hash(SENDM) == picture_hash(PICTURE) else "NOT the same"))
+    if PICTURE:
+        print("  the picture's stream against the film last joined, whose picture this is: %s" % ("the same, packet for packet" if picture_hash(SENDM) == picture_hash(PICTURE) else "NOT the same"))
+    else:
+        print("  the picture was joined and coded for this film (its end is new): the intro's parts as they were, and the part after it as truth.py now draws it")
     psnr = lambda one, two: 10 * np.log10(255.0 ** 2 / max(1e-9, float(((one - two) ** 2).mean())))
     now, then = [], []
     for k in (60, 400, 700, 1150, 1300, 1400):
@@ -585,6 +609,14 @@ def check():
         then.append(psnr(frame_of(BEFORE, k), true))
     print("  the intro's picture, six of its frames against the same frames as rendered: this film %s dB; the intro as last sent %s dB (the same parts, coded the same way)"
           % (", ".join("%.1f" % v for v in now), ", ".join("%.1f" % v for v in then)))
+    if not PICTURE:
+        these = (1450, 1560, 1640, 1700, 1800, 1960, 1990, 2060)
+        print("  the part after the intro, eight of its frames (%s) against the same frames as rendered: %s dB"
+              % (", ".join(map(str, these)), ", ".join("%.1f" % psnr(frame_of(SENDM, k), rendered(k)) for k in these)))
+        was, now_ = decoded(LAST_SENT), decoded(SENDM)
+        m = min(len(was), len(now_))
+        print("  its sound against the film as last sent: %s" % ("the same mix (the two films' sound, each decoded from its own AAC, differs by %.1f dB under the mix)"
+              % (10 * np.log10(float((was[:m] ** 2).mean()) / max(1e-12, float(((was[:m] - now_[:m]) ** 2).mean())))) if open(MIXM, "rb").read() == open(os.path.join(os.path.dirname(LAST_SENT), "..", "sound", "mix.wav"), "rb").read() else "NOT the same mix"))
 
     load = lambda name: stem(name, SND).astype(np.float64) / F.FULL
     mixed = load("mix.wav")
@@ -667,7 +699,7 @@ def check():
           % (fr(last), fr(last) / 30, db(rms(sec(drum, (last - 8) * bt, last * bt))), db(rms(sec(drum, (last + 0.5) * bt, (last + 4) * bt))),
              db(rms(sec(music, last * bt, (last + 1) * bt))), db(rms(sec(music, (last + 3) * bt, (last + 4) * bt))), db(rms(sec(music, (last + 5) * bt, (last + 6) * bt))), db(rms(sec(music, (BEATS - 1) * bt, BEATS * bt - 0.1)))))
     cuts = sorted({round(k * bt * 30) for k in (8, 10, 12, 14, 17, 18, 20, 22, 24, 26, 27, 29, 31, 32, 34, 36, 37, 38, 39, 40, 41, 42, 50, 57, 65, 74, 80, 85, 88, 93, 96,
-                                                     100, 102, 104, 108, 110, 112, 114, 116, 118, 120, 124, 126, 128, 132, 136)})
+                                                     100, 102, 104, 108, 110, 112, 114, 116, 118, 120, 124, 126, 128, 132, 136, 138, 140)})
     print("  the film's %d cuts and changes of part are each within %.1f ms of a beat of the music (a frame is 33.3 ms)" % (len(cuts), max(abs(1000 * (c / 30 - round(c / 30 / bt) * bt)) for c in cuts)))
     step = np.abs(np.diff(music, axis=0)).max(axis=1)
     joins = [(k * bt - EARLY) for k in (16, 42, 108)]
@@ -764,7 +796,8 @@ def check():
     print("THE PART AFTER THE INTRO, IN THE PICTURE (found in the film itself)")
     whole_step, foot_step = picture_steps(SENDM, FRAMES)
     least = 1.0                                                      # a patch's mean has to move by this much, of 255
-    on_cards = [k for k in list(range(T.FIRST + 1, fr(T.B_FAR))) + list(range(fr(T.B_WHEEL) + 1, FRAMES)) if whole_step[k] > least]
+    here, stores = fr(T.B_HERE), fr(T.B_STORES)
+    on_cards = [k for k in list(range(T.FIRST + 1, fr(T.B_FAR))) + list(range(fr(T.B_WHEEL) + 1, here)) if whole_step[k] > least]
     words_on = [T.ON_TRUTH, T.ON_ARRIVED, fr(T.B_RADAR), T.ON_YEARS, T.ON_HERMAN]
     turning = [k for beat in T.ROLLS for k in range(fr(beat) - T.MOVE + 1, fr(beat) + 1)]
     print("  on the cards the picture changes on %d frames and on no other: %s"
@@ -777,9 +810,35 @@ def check():
              max(float(whole_step[k]) for k in list(range(fr(T.B_FAR) + 1, fr(T.B_NEAR))) + list(range(fr(T.B_NEAR) + 1, fr(T.B_WHEEL))) if k not in (T.ON_THAT, T.ON_PAST)),
              min(float(whole_step[k]) for k in list(range(fr(T.B_FAR) + 1, fr(T.B_NEAR))) + list(range(fr(T.B_NEAR) + 1, fr(T.B_WHEEL))))))
 
+    shot = [float(whole_step[k]) for k in range(here + 1, FRAMES)]
+    quiet_on = [k for k in range(here + 1, FRAMES) if whole_step[k] > 4 * float(np.median(shot)) + 1.0]
+    print("  THE ANNOUNCEMENT: the cut to it (frame %d, %.3f s) changes the picture by %.0f, the heading with it; within it the one change is on frame %s: %s"
+          % (here, here / 30, whole_step[here], quiet_on, "the quiet line, on the next bar's first beat" if quiet_on == [stores] else "NOT as planned (%d)" % stores))
+    still = [v for k, v in zip(range(here + 1, FRAMES), shot) if k != stores]
+    print("  the picture under it moves in every frame and by little: the greatest change from one frame to the next is %.2f and the least %.2f" % (max(still), min(still)))
+    its = subprocess.run(["ffmpeg", "-v", "error", "-i", SENDM, "-vf", "select='gte(n\\,%d)',format=gray" % here, "-fps_mode", "passthrough", "-f", "rawvideo", "-"],
+                         capture_output=True, check=True).stdout
+    ends = np.frombuffer(its, np.uint8).reshape(-1, T.E.H, T.E.W).astype(np.float32)
+    cx = T.HERE_CENTRE[0]
+    def edge(f, rows, cols, grey):
+        """Where a frame's rows cross a grey going right to left through the columns given, in parts of a pixel, from the middle."""
+        strip = f[rows[0]:rows[1], cols[0]:cols[1]].mean(axis=0)[::-1]
+        k = int(np.argmax(strip < grey)) if strip[0] > grey else int(np.argmax(strip > grey))
+        return (cols[1] - 1 - (k - 1 + (strip[k - 1] - grey) / (strip[k - 1] - strip[k]))) - cx
+    said = []
+    for what, rows, cols, grow in (("the church's right wall", (800, 900), (1100, 1400), T.HERE_GROW[1]), ("the moon's right edge", (240, 340), (1380, 1640), T.HERE_GROW[0])):
+        strip0 = ends[0][rows[0]:rows[1], cols[0]:cols[1]].mean(axis=0)
+        between = (float(strip0.min()) + float(strip0.max())) / 2
+        reach = np.array([edge(f, rows, cols, between) for f in ends])
+        fit = np.polyfit(np.arange(len(reach)), np.log(reach), 1)
+        said.append("%s goes from %.1f to %.1f pixels from the middle, growing by %.3f in a hundred a frame (%.3f is set) and never more than %.2f of a pixel from that one speed"
+                    % (what, reach[0], reach[-1], 100 * (np.exp(fit[0]) - 1), 100 * grow, float(np.abs(reach - np.exp(np.polyval(fit, np.arange(len(reach))))).max())))
+    print("  measured in the film's own %d frames of it: %s; %s" % (len(ends), said[0], said[1]))
+
     print("THE WORDS AGAINST THE BEAT (the part after the intro)")
     changes = [(100, "THE TRUTH"), (102, "HAS ARRIVED"), (104, "UNDER YOUR RADAR"), (108, "the number"), (110, "its source"), (112, "the church, far"), (114, "THAT ONE CHURCH"),
                (116, "the church, near"), (118, "YOU DRIVE PAST"), (120, "the wheel")] + [(beat, "the wheel stops") for beat in T.ROLLS]
+    under_chord = [(T.B_HERE, "the announcement"), (T.B_STORES, "where to get it")]       # after the song's last hit: on the film's beat alone
     deep = signal.sosfiltfilt(signal.butter(4, 150, btype="low", fs=F.SR, output="sos"), flat)       # the bass and the drum
     hit = np.maximum(0, np.diff(np.sqrt(signal.sosfiltfilt(signal.butter(2, 50, fs=F.SR, output="sos"), deep * deep).clip(0)), prepend=0.0))
     late, strong = [], []
@@ -787,11 +846,14 @@ def check():
         c = int(round(beat * bt * F.SR))
         w = int(0.04 * F.SR)
         late.append(1000 * ((c - w + int(hit[c - w:c + w].argmax())) / F.SR - fr(beat) / 30))
+    for beat, _ in changes + under_chord:
         strong.append("first" if beat % 4 == 0 else "third" if beat % 4 == 2 else "ANOTHER")
-    off = [1000 * (fr(beat) / 30 - beat * bt) for beat, _ in changes]
-    print("  %d changes, each on the first beat of a bar (%d of them) or its third (%d): beats %s" % (len(changes), strong.count("first"), strong.count("third"), ", ".join(str(beat) for beat, _ in changes)))
+    off = [1000 * (fr(beat) / 30 - beat * bt) for beat, _ in changes + under_chord]
+    print("  %d changes, each on the first beat of a bar (%d of them) or its third (%d): beats %s" % (len(changes + under_chord), strong.count("first"), strong.count("third"), ", ".join(str(beat) for beat, _ in changes + under_chord)))
     print("  each change's frame begins from %.1f ms before its beat to %.1f ms after (a frame is 33.3 ms); the song's low hit on that beat (its bass or its drum, where it rises fastest) sounds from %.0f ms before the frame is on to %.0f ms after, the middle one %.0f ms after: where the two differ by more than a few thousandths of a second it is the picture that comes first, by a frame or a little over"
           % (-min(off), max(off), -min(late), max(late), float(np.median(late))))
+    print("  the last two (%d and %d, the announcement and its quiet line) come after the song's last hit, under the chord as it dies away: they are on the film's beat, with nothing in the song to land on"
+          % (T.B_HERE, T.B_STORES))
 
     print("THE WHEEL'S SOUND")
     wh = load("track-wheel.wav")

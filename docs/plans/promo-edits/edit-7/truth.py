@@ -29,9 +29,16 @@ comes in out of nowhere. It's too loud. If you can, when the words change, try a
 can. But obviously, fix the audio first so it's smooth, seamless, and then time it to it." The song now runs on
 without a restart (music.py), and every change of words here is on one of its strong beats.
 
+And on the film's end, the same day: "At like 0.6 to 0.8, switch it to show the version 2.0 update announcement on
+the app, but like just make it look good visually. Since we're using this landscape type of ratio, I want you to
+just show like a portrait mode come up. I want you to show like a landscape type of announcement with the banner
+photo." Read here as: at about 1:06 the film goes to the app's announcement of 2.0, and since the film is wide it
+is not the app's upright screen that comes up but the announcement laid out wide, with the release's picture.
+Drawn as a still for his yes first; the film is built with it after.
+
   python3 docs/plans/promo-edits/edit-7/truth.py --part      the part's picture, every frame, kept without loss
                                                              beside the intro's parts (.promo/edit-7/out/parts)
-  python3 docs/plans/promo-edits/edit-7/truth.py --stills    seven frames of it as stills, and a board of them
+  python3 docs/plans/promo-edits/edit-7/truth.py --stills    eight frames of it as stills, and a board of them
   python3 docs/plans/promo-edits/edit-7/truth.py --frames 1445 1700 ...     any frames, to look at
 
 The sound and the join into one film with the intro are music.py's.
@@ -75,13 +82,28 @@ What is on screen, and why:
   frames in which it is moving carry that speed as a soft smear down the letters. It turns quickly through its
   middle lines and more slowly to its last, as a wheel does that is coming to rest.
 
+  THE ANNOUNCEMENT. The app announces 2.0 at the head of What's new: the release's picture, his moonlit church
+  (lib/whatsNew/banner.ts; his word of 2026-12-05, "this is gonna be the banner for our new update also v2.0"),
+  and under it the heading "Purify 2.0 is here." (whatsnew.isHere). On a phone the picture is 16:9 and the words
+  stand under it. The film's frame is 16:9 too, so here the picture fills it to its edges, cut from his full-size
+  copy exactly as the app cuts it, and the heading stands on the open sky to the left of the church, in the app's
+  own letters (DM Sans, bold, close set, with its full stop) and not the film's capitals: it is the app speaking.
+  One quiet line under it says where to get it, in the story cards' own words (his yes of 2026-12-02). The words
+  are set for a phone held upright, where the frame is as wide as the screen: the heading is 26 points there and
+  the quiet line 9. Every other frame of the film is held between black bars; the last picture is the one that
+  fills the screen. The picture moves as a scene, as the photographs do, but by another way: found by depth, the
+  church and the ground it stands on are cut out whole and come on a little faster than the moon and the hills,
+  each piece at its one speed. Nothing in the picture is redrawn and nothing bends: the first way tried, which
+  moved every point by its own depth, bent the cross, and was thrown out. The first frame is the picture as it is.
+
   ON THE SONG. The song runs on from the intro without a break, and the film's beats that are multiples of four
   are the first beats of its bars (music.py has how that was found). The intro's own last frames are black; here
   the cross is held on through them instead, to beat 100. Then, each on the first beat of a bar: THE TRUTH (100,
   where the song's bass goes to B), UNDER YOUR RADAR (104), the number (108, where the song starts its eight
   bars again), the church down the street (112) and beside it (116), the wheel (120). The wheel stops on CHRIST
-  FOUNDED on beat 136, which is the song's own last chord, struck where its last bar would have begun; the chord
-  is held and dies away by itself, and the film ends on beat 144.
+  FOUNDED on beat 136, which is the song's own last chord, struck where its last bar would have begun. The chord
+  is held and dies away by itself: on its bar's third beat (138, 1:06) the film cuts to the announcement, on the
+  next bar's first (140) the quiet line comes on, and the film ends on beat 144.
 """
 import datetime
 import os
@@ -119,6 +141,18 @@ ON_THAT, ON_PAST = E.fr(114), E.fr(118)         # each photograph's words, on th
 ROLLS = [124, 126, 128, 132, B_LAND]            # the beats the wheel stops on: its second line to its last
 MOVE = 4                                        # frames from one line to the next
 CUTS = [B_TRUTH, B_RADAR, B_FAR, B_NEAR, B_WHEEL]      # where the picture changes to another
+
+# The announcement the film ends on: the app's own, for 2.0, laid out for a wide frame.
+B_HERE, B_STORES = 138, 140                     # the cut to it, on the third beat of the last chord's bar; its second line on the next bar's first
+BANNER = os.path.join(E.ROOT, "docs", "plans", "v2.0", "update-images", "banner-2.0-original.jpg")     # his picture as he sent it, 2400 by 1792
+BANNER_TOP, BANNER_ROWS = 198, 1350             # the 16:9 the app cuts from it (public/whats-new/2.0/banner.webp): its whole width, from this row
+HEAD = ("Purify 2.0", "is here.")               # the app's own words for the release (whatsnew.isHere, with the name What's new gives it)
+STORES = "Out now on iOS and Android"           # the story cards' own foot (his yes of 2026-12-02)
+HEAD_SIZE, STORES_SIZE = 126, 44                # in pixels of a 1920 frame: 26 and 9 points on a phone held upright
+HEAD_AT, STORES_AT = (134, 318, 450), (140, 534)        # where each line starts, and the row its letters stand on
+HERE_CENTRE = (960.0, 600.0)                    # the point the camera comes on toward: the church's middle
+HERE_GROW = (0.00023, 0.00068)                  # what the sky and the church each grow by, each frame: 2 and 6 in a hundred over the shot
+GROUND = (1020, 1056)                           # the rows in which the ground the church stands on begins, across the picture's foot
 
 # How each photograph moves. top: the row of the photograph its shown part starts at. zoom, corner: where the
 # shown part stands at the shot's first frame. grow: what a far point and a near one grow by each frame, about
@@ -290,6 +324,132 @@ def under(caption):
     return (m + E.gauss(m, 12) * 0.35)[..., None] * E.SILVER
 
 
+# ------------------------------------------------------------------ the announcement
+def banner_of():
+    """The release's picture as the app shows it, at the film's size: (1080, 1920, 3), b g r, 0 to 1."""
+    def make():
+        im = cv2.imread(BANNER, cv2.IMREAD_COLOR)
+        if im is None or im.shape[:2] != (1792, 2400):
+            raise SystemExit("missing or misshapen picture: " + BANNER)
+        return cv2.resize(im[BANNER_TOP:BANNER_TOP + BANNER_ROWS], (E.W, E.H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+    return kept("banner", make)
+
+
+def banner_near():
+    """What comes on with the church, 0 to 1 at each point of the picture: the church whole, with its cross, its
+    windows and its door, cut out at its own edge, and the ground it stands on, which runs across the picture's
+    foot in front of it.
+
+    Depth Anything says which part of the picture is near (the church; the moon, the sky and the hills are far),
+    and the picture itself says exactly where the church's edge is. The ground's edge is the line across the
+    picture's foot where the mist on the hills ends and the darker ground begins."""
+    def make():
+        from scipy import ndimage
+        path = os.path.join(DEPTH, "banner-2.0.png")
+        pic = banner_of()
+        if not os.path.exists(path):
+            import onnxruntime as ort
+            small = cv2.resize(pic, (1036, 588), interpolation=cv2.INTER_AREA)[..., ::-1]      # r g b, sides in fourteens
+            small = (small - np.float32([0.485, 0.456, 0.406])) / np.float32([0.229, 0.224, 0.225])
+            net = ort.InferenceSession(os.path.join(DEPTH, "model.onnx"), providers=["CPUExecutionProvider"])
+            d = net.run(None, {"pixel_values": np.ascontiguousarray(small.transpose(2, 0, 1)[None], np.float32)})[0][0]
+            lo, hi = np.percentile(d, [1, 99])
+            d = cv2.resize(np.clip((d - lo) / (hi - lo), 0, 1).astype(np.float32), (E.W, E.H), interpolation=cv2.INTER_CUBIC)
+            cv2.imwrite(path, (np.clip(d, 0, 1) * 65535 + 0.5).astype(np.uint16))
+        depth = cv2.imread(path, cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535.0
+        round_of = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+        grey = pic.mean(axis=2)
+        near = (depth > 0.6).astype(np.uint8)
+        about = cv2.dilate(near, round_of(61))                                  # the church and a margin about it: the cross is thin, and the model's edge is soft
+        dark = ((grey < 40 / 255.0) & (about > 0)).astype(np.uint8)             # the church's black, and its cross's
+        surely = np.maximum(dark, cv2.erode(near, round_of(25)))                # what is the church beyond doubt
+        never = cv2.erode((depth < 0.3).astype(np.uint8), round_of(19)) & (1 - cv2.dilate(dark, round_of(15)))      # and what is not
+        # Between the two, the edge is where the picture itself has it: the moonlit side of the dome is not black,
+        # it is grey out to a thin bright line. Each side is grown through what is like it until the two meet.
+        marks = np.zeros((E.H, E.W), np.int32)
+        marks[never > 0], marks[surely > 0] = 1, 2
+        cv2.watershed(cv2.cvtColor((np.clip(grey, 0, 1) * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR), marks)
+        church = cv2.dilate((marks == 2).astype(np.uint8), round_of(9))         # with the thin light along its edge, which is the church's
+        # The ground: in each column, the row where the picture falls from the mist's grey to the ground's, found
+        # in the rows that line lies in and carried under the church from either side of it.
+        soft = cv2.GaussianBlur(grey, (0, 0), 2)
+        line = GROUND[0] + np.argmin(soft[GROUND[0] + 1:GROUND[1] + 1] - soft[GROUND[0]:GROUND[1]], axis=0).astype(np.float32)
+        cols = np.where(church[GROUND[0]:GROUND[1]].any(axis=0))[0]
+        x0, x1 = int(cols.min()) - 24, int(cols.max()) + 24
+        line[x0:x1] = np.interp(np.arange(x0, x1), [x0, x1], [np.median(line[x0 - 60:x0]), np.median(line[x1:x1 + 60])])
+        line = cv2.GaussianBlur(ndimage.median_filter(line, size=81, mode="nearest").reshape(1, -1), (0, 0), 16).ravel()
+        yy = np.arange(E.H, dtype=np.float32)[:, None]
+        ground = E.ramp(line[None, :] - 9.0, line[None, :] - 5.0, yy)           # soft over four rows, just above the line, in the mist
+        return np.maximum(cv2.GaussianBlur(church.astype(np.float32), (0, 0), 1.0), ground), line
+    return kept("banner-near", make)
+
+
+def banner_far():
+    """What is behind the church and its ground: the picture with both taken out, and the sky and the mist
+    carried on where they stood, for the little of it that comes into view as the church comes on faster than
+    what is behind it (between the bars of its cross, under its eaves, along the top of the ground). What is
+    seen is carried into what is hidden from coarser and coarser copies of the picture, so that it passes into
+    it without a seam."""
+    def make():
+        pic = banner_of()
+        seen = (banner_near()[0] < 0.004).astype(np.float32)
+        steps = [(pic * seen[..., None], seen)]
+        while min(steps[-1][1].shape) > 8:
+            steps.append((cv2.pyrDown(steps[-1][0]), cv2.pyrDown(steps[-1][1])))
+        out = steps[-1][0] / np.maximum(steps[-1][1], 1e-6)[..., None]
+        for c, w in reversed(steps[:-1]):
+            up = cv2.pyrUp(out, dstsize=(w.shape[1], w.shape[0]))
+            out = c + up * (1 - w[..., None])                       # this copy where it is seen, the coarser one where it is not
+        return out
+    return kept("banner-far", make)
+
+
+def grown(img, scale):
+    """A picture grown about the point the camera comes on toward."""
+    cx, cy = HERE_CENTRE
+    m = np.float32([[scale, 0, cx - scale * cx], [0, scale, cy - scale * cy]])
+    return cv2.warpAffine(img, m, (E.W, E.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def banner_scene(k):
+    """The picture as a scene, k frames into its move: the church, cut out whole, comes on faster than the moon
+    and the hills behind it, each at its one speed. Nothing of the picture is redrawn and nothing in it bends:
+    there are two flat pieces, the church and what is behind it, and each only grows."""
+    pic, a = banner_of(), banner_near()[0]
+    near = kept("banner-cut", lambda: np.dstack([pic * a[..., None], a]))
+    n = grown(near, (1 + HERE_GROW[1]) ** k)
+    return np.clip(n[..., :3] + grown(banner_far(), (1 + HERE_GROW[0]) ** k) * (1 - n[..., 3:]), 0, 1)
+
+
+def here_words(stores=True):
+    """The announcement's words as the app sets them (What's new's heading: DM Sans, bold, close set), and one
+    quiet line under them: (the heading's canvas, the quiet line's)."""
+    def make():
+        head, quiet = np.zeros((E.H, E.W), np.float32), np.zeros((E.H, E.W), np.float32)
+        for text, row in zip(HEAD, HEAD_AT[1:]):
+            m = E.words(text, 700, HEAD_SIZE, tracking=-0.025 * HEAD_SIZE)
+            E.put(head, m, HEAD_AT[0] + m.shape[1] / 2, row - E.font(700, HEAD_SIZE).getmetrics()[0] - 4 + m.shape[0] / 2, BRIGHT)
+        m = E.words(STORES, 500, STORES_SIZE)
+        E.put(quiet, m, STORES_AT[0] + m.shape[1] / 2, STORES_AT[1] - E.font(500, STORES_SIZE).getmetrics()[0] - 4 + m.shape[0] / 2, 0.88)
+        return head, quiet
+    head, quiet = kept("here-words", make)
+    return head + quiet if stores else head
+
+
+def here_ground(k=0):
+    """The picture under the words, as the film shows it: a little darker than the app's, and darker toward the
+    frame's edges."""
+    return E.oval(np.clip(banner_scene(k) * 0.92, 0, 1) ** 1.08, 0.55, rx=0.70, ry=0.86)
+
+
+def announce(k, t, stores):
+    """The announcement, k frames after the cut to it: the release's picture to the frame's edges, its words on
+    the open sky to the left of the church."""
+    mask = here_words(stores)
+    pic = here_ground(k) + (mask + E.gauss(mask, 14) * 0.20)[..., None] * E.SILVER      # a little of the film's soft light round the words
+    return E.finish(pic, t, bars=False, grain=0.014, mark=False)
+
+
 # ------------------------------------------------------------------ the part, frame by frame
 def frame(n):
     """Frame n of the film, for n from FIRST to END: 1920 by 1080, b g r, 8 bits."""
@@ -309,7 +469,9 @@ def frame(n):
         return street("far", n - E.fr(B_FAR), t, "THAT ONE CHURCH" if n >= ON_THAT else None)
     if n < E.fr(B_WHEEL):
         return street("near", n - E.fr(B_NEAR), t, "YOU DRIVE PAST" if n >= ON_PAST else None)
-    return card(wheel(wheel_at(n)), t)
+    if n < E.fr(B_HERE):
+        return card(wheel(wheel_at(n)), t)
+    return announce(n - E.fr(B_HERE), t, n >= E.fr(B_STORES))
 
 
 def part():
@@ -352,13 +514,16 @@ STILLS = [      # (name, the frame it is, its title on the board, why)
      "LEARN ABOUT THE CHURCH and ON THE PURIFY APP stay still. Only the line between them turns, like a slot wheel: your five lines."),
     ("23-it-turns", E.fr(128) - 2, "It turns",
      "Each line rolls up and out as the next rolls in, at one steady speed, and stops dead on the beat. No bounce at the stop."),
-    ("24-christ-founded", E.fr(140), "It lands",
-     "The last line, CHRIST FOUNDED, lands on the song's own last chord, and holds while the chord dies away."),
+    ("24-christ-founded", E.fr(137), "It lands",
+     "The last line, CHRIST FOUNDED, lands on the song's own last chord and holds for a second."),
+    ("25-purify-2-is-here", E.fr(141), "Purify 2.0 is here",
+     "At 1:06 the film cuts to the app's own announcement of 2.0, laid out wide: your banner to the edges of the frame, the app's own "
+     "heading on the open sky, and where to get it. The church comes slowly toward you while the moon stays."),
 ]
 FOOT = ("The wheel's lines, in your order: that gave you the Bible · that preserved the Gospels · that is %s+ years old · that preserved Christianity · "
         "that died for Christianity · Christ founded. The age is this year less 33, with the plus so it stays true. "
         "The church is Holy Virgin Cathedral in San Francisco; the two photos are by Eugene Zelenko (Wikimedia Commons, CC BY-SA 4.0) and need "
-        "that credit in the post's caption." % format(AGE, ","))
+        "that credit in the post's caption. The last picture is Purify's own, the banner of 2.0." % format(AGE, ","))
 
 
 def stills():
@@ -368,6 +533,15 @@ def stills():
     print("%d years from the landing to the day this was made | the Church's age as set: %s+" % (YEARS, format(AGE, ",")))
     print("contrast on the black: the quiet words %.1f to 1, the bright ones and the two lines under the photographs %.1f to 1 (4.5 is the least)"
           % (contrast(silver * QUIET, 0.0), contrast(silver, 0.0)))
+    here_words()
+    head, quiet = _KEPT["here-words"]
+    shot = E.fr(B_END) - E.fr(B_HERE)
+    for what, mask, ink in (("its heading", head, silver * BRIGHT), ("its quiet line", quiet, silver * 0.88)):
+        ys, xs = np.where(mask > 0.5)
+        box = (slice(ys.min() - 12, ys.max() + 13), slice(xs.min() - 12, xs.max() + 13))
+        worst = max(float(here_ground(k)[box].mean(axis=2).max()) for k in (0, shot // 2, shot - 1))
+        print("the announcement, %s: %.1f to 1 against the lightest point of the picture under it, at the shot's start, middle and end"
+              % (what, contrast(ink, worst)))
     B.board(4, "The truth", "Part 5 · %s to %s · straight after the cross" % (clock(FIRST), clock(END)),
             [(name, clock(n), title, why) for name, n, title, why in STILLS], FOOT, whole=True)
 
