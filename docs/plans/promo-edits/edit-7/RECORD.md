@@ -367,7 +367,7 @@ The 22 parts of the 254 MB master had gone up before the correction arrived, and
 
 Kept, all of it: the second cut (`cut2/`), the third cut's picture file, the first join (`cut3/tried/`), his files as the arbiter sent them (`.promo/edit-7/his/`), and every asset on the board, the four stills among them. `.promo/edit-7/out/edit-7-intro.mp4` is still the second cut's master; the third cut's is the file named above.
 
-## His music under the third cut (2026-12-08, about 09:25 to 10:20 UTC)
+## His music under the third cut (2026-12-08, about 09:25 to 09:50 UTC)
 
 His words, in this chat, verbatim. First: "show what we got so far here". On that the 58.7 MB copy was sent to him here (checked against its checksum first), which set aside the arbiter's "Do not send it in yours" for that one file; the arbiter was told. Then, with a file of his own: "add this as the background music".
 
@@ -403,7 +403,7 @@ Measured (`music.py --check`):
 
 Two things the music costs, both named here: the pointer's small clicks on the two held headlines, which stood out in the quiet after the turn, are now under the rising music; and the quiet that fell at the turn is gone, the music growing through it instead.
 
-### The film (about 10:15 UTC)
+### The film (about 09:45 UTC)
 
 `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, outside git: 58,949,235 bytes (58.9 MB), sha256 `59695c41a7bb5fa597b59e355dbd83f2cb6d58966e6e68ee7f4d3b5454901af3`. The picture is the 58.7 MB copy's own stream, carried over packet for packet (compared by checksum): nothing was coded again and no frame drawn. The sound is the new mix as AAC at 256 kbit/s, 0 samples from the mix when read back. Sent to him in this chat.
 
