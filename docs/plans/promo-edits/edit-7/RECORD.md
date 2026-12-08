@@ -383,6 +383,8 @@ Measured, since nothing here can be judged by ear:
 
 ### Three choices, each named to him for his yes or no
 
+The second of these, which part of the song lies where, was replaced the same day at his word: "The drop at 0:20, a bass riser and an eerie drop", below. The first and the third's way of working stand.
+
 1. **The beat.** The film was cut on a beat of 0.479 s (125.26 a minute). Laid as it is, his music would leave the cuts: half a beat out by the middle of the film. So it is played 1.39 in a hundred slower, as a record turned a little slower is, its pitch a quarter of a semitone lower and nothing added or bent, and its beat is then the film's. No frame is drawn again. The other two ways are his to ask for: leave its speed and let the cuts drift, or move the cuts onto its beat, which is a new render of the picture.
 2. **Which part.** The film is 100 beats, and it takes the music's last 100 (from 1:00.6 of the track). So the film's first bar comes up from nothing with the picture's own fade from black; the dark run lies under LATEST REPORT and the first four broadcasts, where the voices need room; the full music comes back exactly on the cut to the Charlottesville report at beat 32, where the cutting quickens; and the beat stops as the cross comes on at beat 96, the last chord dying under it. The music ends by itself; no fade was made. Laid from the track's own start, the same bright entry also falls on beat 32, but the film would end in the middle of a run and need a fade.
 3. **How loud.** Three levels and one long rise, each set by measure. Under the monitor's voices, 14 dB down from the track's own level. For the search, Google's page and the pages, 18 dB down: the room goes quiet for the question, and the two quieter voices there can still be made out. From the turn to the title, one steady rise of 9 dB over fourteen beats with no step in it. From the title to the end, 9 dB down, as loud as the voices were and the loudest the music is. A first try (16, 18 and 11 dB down, with a lift for Google's page) left the title quieter than the news, and was raised.
@@ -420,6 +422,43 @@ His word on the film with his music, verbatim: "the rise at 0:32 isn't that good
 - **Named to him.** With the rise gone, nothing swells into the turn any more: the swish has died away a second before it. If he wants a sound into the turn as well, that is a second sound.
 - The scripts call it a swish and a swoosh and never write the catalog's other word for it: the test that reads this folder's scripts fails on that word, which it takes for a picture's entry.
 
+### The drop at 0:20, a bass riser and an eerie drop (about 10:00 to 10:20 UTC)
+
+His word on the film with the swish, verbatim: "make the drop happen on the song (the drop sounds like the start of the original song mp3) at 20 seconds when the typing start and add a bass riser and a eerie drop".
+
+**The reading taken.** The song is to come in, whole and unfiltered, at 0:20, where the film cuts to the search field and the typing starts; what he calls the drop is the sound of the song's own start; a bass riser is to lead into it and an eerie drop to land on it. So the start of his file is what drops at 0:20, and the dark run lies under the news before it. The lay of the music described above (its last 100 beats, the full music returning at beat 32) is replaced by this one.
+
+**The song's chords, measured**, because cutting it needs them. They go round once in each run of eight bars: E, A, G, B, E, A, B, E (E minor), and the song ends on a held E. A cut is clean where the chords go on as they would have, on a bar line; each cut below is such a place.
+
+**How the song is laid now** (`music.py`, `TAKES`; the film's beats, 100 in all):
+
+| Film | What plays | Measured |
+|---|---|---|
+| 0 to 42, the monitor | The dark run. It is seven bars and the news is ten, so three of its bars (G, B, E) are heard first, then the whole run (A, G, B, E, A, B, E). It comes up from nothing with the picture's fade from black. | The voices stand 17 and 19 dB over it in the band speech lives in. |
+| 42, the cut to the search field | **The drop**: the song from the first beat of its own file. E follows E, as the song itself goes from run to run. | The dark run's last sound is at 20.106 s; the cut is frame 604, 20.133 s; the song's first sound is at 20.386 s (the file opens on half a beat's rest); the first key is at 20.467 s. |
+| 74, the turn | The song's first run is 32 beats long, so its bright layer comes in exactly here, by itself. | Its highs go from -40 dB over the eight beats before to -36 dB over the eight after, and its high attacks from 1.4 to a beat to 3.5. |
+| 85 to 88, the title's static | No music: it is cut dead on the static's first frame. | Cut at 40.703 s (the static's first frame is 40.700 s); back at 42.141 s (the title's frame is 42.167 s). |
+| 88, the title | The song's last two bars, B then E, with its bright layer. | 5.1 high attacks to a beat, the busiest the music is. |
+| 96, the cross | The beat stops and the held E dies under the cross: the song's own ending. | The last chord is at -21 dB, -23 dB a second later, -44 dB in the film's last tenth of a second. |
+
+Why there is silence under the static and not one unbroken run: from the drop to the cross is 54 beats, thirteen and a half bars, so half a bar has to go somewhere, and the song cannot both drop on the cut and stop on the cross without it. Under the static nothing is heard to be missing, and the title then arrives with the music instead of in the middle of it. The film's 31 cuts and changes of part are still each within half a frame of a beat, and no join clicks (the greatest step between two samples at a join is half of what the music reaches elsewhere).
+
+**How loud** (dB down from the track's own level): 14 under the news; 8 from the drop through Google's page; 11 for the pages and their two voices; one steady rise from 11 to 8 from the turn to the static; 8 for the title. A first try had the song at 10 after the drop: it measured four LU under the news voices before it, which is not a drop, so it was raised. As it is: the music is at -24.5 LUFS under the news, -19.1 at the drop, -21.6 and -21.8 under the two quieter voices (which stand 7 and 8 dB over it in the speech band), -16.1 at the title. The whole mix is -16.7 LUFS with a true peak of -0.8 dBFS; the ceiling acted once, for three hundredths of a second, by 0.4 dB, where the swish is loudest.
+
+**The two new sounds**, from Epidemic Sound through the connector on his account, both kept outside git in `.promo/edit-7/his/sfx/`:
+
+- **The bass riser:** "Designed, Bass Dive, Bass Riser, Whoop 01" (catalog id `bd65b37b-62f4-40a5-9bdd-f23be91f5d34`), sha256 `73ffe4ab4951d2e6e13b0f0f6ae7f621c52116753f19450c8137fb368c6cd434`. A bass note that climbs from 44 to 180 Hz in two seconds at one level. It runs under the five one-beat cuts, from 18.02 s, and stops on the cut to the search field. Here it also grows by 10 dB as it climbs (16 down to 6 down from the file's level), so that it does not sit on the first of the five words. The other one measured, "Designed, Riser, Low Risers", is nearly all below 60 Hz.
+- **The eerie drop:** "Designed, Eerie, Dark, Mysterious, Suspense, Impact, Hit" (`300a9cd6-8d69-403d-86e7-6d9a40d38a59`), sha256 `c2bfed575e236681b62abfd3be5d380b23c3f9fba717ffd545f9a6143025a190`. Three seconds of a thin, cold swell, a hit, and a low tail that falls away. Its hit is laid on the cut to the search field (20.133 s), so its swell rises with the riser from 17.4 s and its tail lies under the first keys, to 21.85 s; 2 dB up from the file's level. The two others measured, "Designed, Boom, Impact, Dark, Cinematic, Spooky, Airy" and "... Downer", are 92 and 77 in a hundred below 60 Hz.
+- **What a phone plays of them** (above 300 Hz). The riser hardly at all: -32 dB at its end, with the voice at -19 dB; it is a sound for headphones and speakers, where it is 5 to 11 dB over the music. The eerie drop's hit clearly: -20 dB, with the music at -35 dB and no voice.
+- **The swish** is as it was, 2 dB louder (3 down from its file), since the music under it is louder now.
+- Of his allowances this version used five listens and three downloads: the two new sounds, and the swish again, as the library's terms ask for each new version given to him.
+
+**His keys.** In the search field each press stands 6 to 21 dB over the music and the drop around it (the middle one 10 dB), and 14 to 27 dB in what a phone plays (19 dB). On the monitor, 8 to 36 dB (17 dB).
+
+**The film.** `.promo/edit-7/out/cut3m/send/purify-2.0-trailer-intro.mp4`, now 58,944,884 bytes, sha256 `91514e443d6b942d86331c246451fb7afd20d75d473a033d2698897099a5073b`; the picture's stream the same packet for packet; the sound 0 samples from the mix. Sent to him in this chat.
+
+**What this lay gives up, named to him:** the full music no longer comes back at 0:15 under the Charlottesville report (the dark run holds until the drop); and the music is silent for a second and a half under the title's static.
+
 Not done, and why: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
 
 ## What is on screen, and where it is from
@@ -454,7 +493,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 - `edit.py`: the room is built in code in three depths (the wall and blind, the desk and monitor, the keyboard at the camera's feet), each answering the camera by its own amount as it draws back, with smoke in three drifting layers lit by whatever light is behind it; the glass's picture lights the room. From the third cut the room is drawn at three finenesses and the camera starts inside the monitor's frame ("The third cut", above). The close shots are the captured page under a lens: a slant, a plane of focus, the screen's rows of pixels, colour parting at edges. `--stills` writes the storyboard's seventeen stills to `.promo/edit-7/out/stills/`.
 - `final.py`: the third cut's master. It lays his own key sounds into the mix (`--mix`), joins the picture's parts with it in BT.709 (`--master`, the high-quality copy; `--send`, the copy for a phone at about 10 Mbit/s), measures the file (`--check`: the sound against the mix, each key against the frame its letter comes on, every frame against its part, the grain, the colour) and cuts it into parts for the board (`--split`).
-- `music.py`: his music under the third cut. It plays the track at the film's beat, lays the part of it the film takes, sets its level through the film, adds it to the rest of the sound under a ceiling (`--mix`), puts the mix on the copy for a phone without coding the picture again (`--send`), and measures the result (`--check`).
+- `music.py`: his music and his three sounds under the third cut. It plays the track at the film's beat, lays the takes of it the film uses (`TAKES`), sets its level through the film, lays the swish, the riser and the eerie drop at their moments (`SOUNDS`), adds all of it to the rest of the sound under a ceiling (`--mix`), puts the mix on the copy for a phone without coding the picture again (`--send`), and measures the result (`--check`).
 - `screens.mjs`: takes the real pages. The highlight is the browser's own text selection.
 - `board.py`: lays the stills on three boards to read on a phone (dark ground, DM Sans).
 - Type: DM Sans throughout, from Google Fonts.
@@ -485,7 +524,7 @@ The renderer's files were read against the patterns of `lib/marketing/__tests__/
 1. His sounds: chosen on the board's desk (a sound of the Studio or a file of his own for each row, and the music), or laid in his own editor from the pack, or his word to use the connected library. Then one render of the master with them, asked of the arbiter first (or his own export from his editor, if he finishes the sound there).
    Which editor he uses, if he wants a ready timeline file for it.
 2. ~~Yes or changes to the strip of twenty-one clips.~~ "this is perfect", 2026-12-07.
-3. His music is in (2026-12-08, "Back on Trail"), and a bass swish in place of the rise at his word the same day: his yes or no to the swish (its sound, its place, its level) and to the three choices made for the music (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
+3. His music is in (2026-12-08, "Back on Trail"), a bass swish in place of the rise, and then the song re-laid so that it drops at 0:20 with a bass riser and an eerie drop, all at his word the same day: his yes or no to how that sounds (the drop, the riser, the eerie drop, the swish, the levels, the silence under the static) (played 1.39 in a hundred slower so its beat is the film's; its last 100 beats, so it ends by itself on the cross; its levels). If he would sooner have the cuts moved onto its own beat than the music slowed, that is a new render of the picture, asked of the arbiter first.
 4. "We're gonna work on 16 after": the quickening at 0:15 to 0:16, when he comes back to it.
 5. Wide or tall, if he wants a tall cut for phones as well.
 6. A page on converts coming to Orthodox parishes, if he wants that line in the turn.
