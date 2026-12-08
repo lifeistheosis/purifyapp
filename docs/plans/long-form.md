@@ -8,6 +8,17 @@ Started 2026-12-04 at his word. Nothing is made yet: this page is the read and a
 
 He did not name the edit; the newest is edit 6, the Fall of Constantinople (`docs/plans/promo-edits/edit-6/RECORD.md`).
 
+## His word (2026-12-08, in the trailer chat, relayed word for word)
+
+"So the this version that we're creating right now, this is gonna be the shorter version for TikTok, just to release version 2.0. But when we finalize the trailer, I guess we can make a long form version where I can literally just read off a script, and the title is going to be the app that's going to turn America Christian. Right? That's a S tier hook, I'd say, and I have an idea for the thumbnail. And realistically, it's going to be a big ad for Purify, but it's also going to be YouTube videos. So all we're going to do is just explain the features of the app, explain the history, and explain the necessities and the major questions also that a lot of people have just against Christianity. For example, Muslims say the Bible is not preserved. There's pre-assumptions that the Bible was created and written at the Council of Nicaea, which is also another wrong pre-assumption."
+
+Noted for later: nothing is made until the 2.0 trailer (edit 7, `docs/plans/promo-edits/edit-7/`) is final. What it changes here:
+
+- **The voice (question 3) is his own**, reading a script.
+- **A second kind of long video:** the app itself, its features, the history, the necessities, and the questions people bring against Christianity, beside the history series above.
+- **The questions fit the rule of 2026-12-04 when they are told as history.** Two examples: what the Council of Nicaea did and did not do, from its canons and the accounts of those who were there; and how the Scriptures were kept, from the manuscripts and the Fathers who quote them. Each claim gets a named source, nothing of ours, and the tone of the table above: the question is put fairly, and nobody is mocked. A line of doctrinal framing goes to the clergy check.
+- **Risks the trailer chat named to him:** the title claims what no app can keep, and in America it reads as politics; and on YouTube, the trailer's broadcast clips and its song can be claimed or struck (question 2).
+
 ## What binds every long-form video (his word, now a rule in CLAUDE.md)
 
 1. **The edits' look, at a slow pace.** Cinematic and well made: the depth moves he called 10/10, the dissolve through light, smoke, the edits' colour. Long holds and steady camera moves in place of a cut on every beat. The edits' bans stand: no light rays, no sparkle, no bounce, no ghost trail, nothing in an icon redrawn.
