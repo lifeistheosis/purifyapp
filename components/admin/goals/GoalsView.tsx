@@ -10,10 +10,12 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Seal } from "@/components/ui/icons/Seal";
 import { Star } from "@/components/ui/icons/Star";
+import type { DayGoal, DayGoalProgress, DayGoalsData } from "@/lib/admin/goalByDay";
 import type { GoalMark, GoalsData, GoalStep, GoalStepId, Mover } from "@/lib/admin/milestones";
 import { useReducedMotion } from "@/lib/ui/motion";
 
 export type { GoalMark, GoalsData, GoalStep, GoalStepId, Mover, ReleaseLine } from "@/lib/admin/milestones";
+export type { DayGoal, DayGoalProgress, DayGoalsData } from "@/lib/admin/goalByDay";
 
 /**
  * The Goals page, the calm way (his word of 2026-11-23: the panel "feels like
@@ -31,6 +33,9 @@ export type { GoalMark, GoalsData, GoalStep, GoalStepId, Mover, ReleaseLine } fr
  *   player card     his level (milestones held), the XP (what members bring
  *                   in a week) and its bar to the next level, his streak
  *                   (weeks in a row the number grew), this week's members
+ *   with a day      his goals with a day, once he sets one: an amount free in
+ *                   the bank by its day (lib/admin/goalByDay.ts), each with
+ *                   its own screen
  *   quests          the four weekly goals against his own last four weeks
  *                   bettered by 5%, the one lever, and perfect weeks
  *   levels          the six milestones: reached (the seal), next, locked
@@ -38,7 +43,7 @@ export type { GoalMark, GoalsData, GoalStep, GoalStepId, Mover, ReleaseLine } fr
  *   records         his personal bests
  *   more            quiet rows that open in place: seasons (by update),
  *                   monthly and yearly, the guardrails, Extra (the shop),
- *                   this hour, the Bible licence, his marks
+ *                   this hour, the Bible licence, his marks, his goals with a day
  *
  * Presentational: everything it says comes in `data`, worked out elsewhere
  * from the kept events. It writes the words and formats the figures, and it
@@ -130,6 +135,7 @@ export function GoalsView({
   licence,
   onSaveMarks,
   onSaveMail,
+  onSaveByDay,
 }: {
   data: GoalsData;
   /** Above everything when it has something to say (the Bible licence's breach). */
@@ -139,23 +145,36 @@ export function GoalsView({
   onSaveMarks?: (marks: GoalMark[]) => Promise<string | null> | void;
   /** The goal email's switch. */
   onSaveMail?: (on: boolean) => Promise<string | null> | void;
+  /** His goals with a day. */
+  onSaveByDay?: (goals: DayGoal[]) => Promise<string | null> | void;
 }) {
   const next = data.steps.find((s) => s.reachedOn === null) ?? null;
   const reached = data.justReached ? data.steps.find((s) => s.id === data.justReached) ?? null : null;
   // Each milestone has a screen of its own (his word, 2026-11-24: "ensure each
-  // goal has its own screen and animation"). Back returns to the same place.
+  // goal has its own screen and animation"), and so does each goal with a
+  // day. Back returns to the same place.
   const [goal, setGoal] = useState<GoalStepId | null>(null);
+  const [dayGoal, setDayGoal] = useState<number | null>(null);
+  const screen = goal !== null || dayGoal !== null;
   const was = useRef(0);
   useLayoutEffect(() => {
-    if (goal) window.scrollTo(0, 0);
+    if (screen) window.scrollTo(0, 0);
     else if (was.current) window.scrollTo(0, was.current);
-  }, [goal]);
+  }, [screen]);
   const open = (id: GoalStepId) => {
     was.current = window.scrollY;
     setGoal(id);
   };
+  const openDay = (i: number) => {
+    was.current = window.scrollY;
+    setDayGoal(i);
+  };
   const opened = goal ? data.steps.find((s) => s.id === goal) ?? null : null;
   if (opened) return <GoalScreen data={data} step={opened} onBack={() => setGoal(null)} />;
+  const openedDay = dayGoal !== null && data.byDay ? data.byDay.goals[dayGoal] ?? null : null;
+  if (openedDay && data.byDay) return <DayGoalScreen data={data} byDay={data.byDay} goal={openedDay} onBack={() => setDayGoal(null)} />;
+  const byDay = data.byDay && data.byDay.goals.length > 0 ? data.byDay : null;
+  const extraNow = byDay?.goals[0]?.extraCents ?? null;
   const early = data.enoughOn !== null;
   const total = data.mix.monthlyCents + data.mix.yearlyCents;
   const broke = [
@@ -168,6 +187,12 @@ export function GoalsView({
       {banner}
 
       <Head data={data} next={next} reached={reached} />
+
+      {byDay ? (
+        <Block label="Goals with a day" aside={extraNow !== null ? `${money(extraNow)} extra now` : undefined}>
+          <DayGoals data={data} byDay={byDay} onOpen={openDay} />
+        </Block>
+      ) : null}
 
       <Block
         label="This week's quests"
@@ -215,6 +240,9 @@ export function GoalsView({
           {licence ? <Fold title="Bible licence">{licence}</Fold> : null}
           <Fold title="Your marks" value={data.marks.length ? undefined : "Not set"} open={data.marks.length === 0}>
             <Marks marks={data.marks} onSave={onSaveMarks} mail={data.mail !== false} onSaveMail={onSaveMail} />
+          </Fold>
+          <Fold title="Goals with a day" value={byDay ? `${byDay.goals.length} set` : "None"}>
+            <DayGoalsEditor goals={byDay?.goals ?? []} onSave={onSaveByDay} />
           </Fold>
         </div>
       </Block>
@@ -516,6 +544,171 @@ function Levels({ data, next, onOpen }: { data: GoalsData; next: GoalStep | null
         );
       })}
     </ol>
+  );
+}
+
+// ── Goals with a day ─────────────────────────────────────────────────────
+//
+// An amount free in the bank by a day he names (lib/admin/goalByDay.ts): what
+// Mercury holds, less the next bills, the orders still to source and ship and
+// the EIKON boxes to send. Ink, as the quests are: the tier colours stay in
+// their three places. Each opens its own screen.
+
+const daysWords = (n: number) => `${count.format(n)} ${n === 1 ? "day" : "days"}`;
+/** A held-back amount, as a sum's line reads it: "− $347". */
+const less = (cents: number) => `− ${money(cents)}`;
+
+function dayGoalNote(g: DayGoalProgress, byDay: DayGoalsData, today: string): string {
+  if (g.extraCents === null) return byDay.bankNote ?? "Counted once the bank can be read.";
+  if (g.passed) return g.reached ? "Its day has passed, and the extra stands at it." : `Its day, ${dayWords(g.by, today)}, has passed.`;
+  if (g.reached) return `Reached, with ${daysWords(g.daysLeft)} to spare.`;
+  return `${daysWords(g.daysLeft)} left. ${money(g.aWeekCents ?? 0)} a week makes it by ${dayWords(g.by, today)}.`;
+}
+
+function DayGoals({ data, byDay, onOpen }: { data: GoalsData; byDay: DayGoalsData; onOpen: (i: number) => void }) {
+  return (
+    <ol>
+      {byDay.goals.map((g, i) => (
+        <li key={`${g.by}:${g.name}`} className="border-t first:border-t-0" style={{ borderColor: "var(--adm-line)" }}>
+          <button type="button" onClick={() => onOpen(i)} className="flex min-h-11 w-full items-start gap-3 py-3 text-start">
+            <span className="mt-0.5 grid size-6 shrink-0 place-items-center">
+              {g.reached ? (
+                <Seal size={22} style={{ color: "var(--adm-ink)" }} />
+              ) : (
+                <span className="block size-3 rounded-full border-2" style={{ borderColor: g.passed ? "var(--adm-ink-3)" : "var(--adm-ink)" }} />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 text-[15px] font-semibold leading-snug" style={{ color: "var(--adm-ink)" }}>
+                  {g.name}
+                  <span className="sr-only">{g.reached ? ", reached" : ", not yet"}</span>
+                </span>
+                <span className="shrink-0 text-[14px] tabular-nums" style={{ color: "var(--adm-ink-2)" }}>
+                  {g.extraCents === null ? money(g.cents) : `${money(Math.min(g.cents, Math.max(0, g.extraCents)))} of ${money(g.cents)}`}
+                </span>
+              </span>
+              <Bar pct={g.pct} label={g.name} color="var(--adm-ink)" />
+              <span className="mt-1.5 block text-[13px]" style={{ color: "var(--adm-ink-3)" }}>
+                {dayGoalNote(g, byDay, data.today)}
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A goal with a day's own screen: its ring, and the sum it stands on, line by line. */
+function DayGoalScreen({ data, byDay, goal, onBack }: { data: GoalsData; byDay: DayGoalsData; goal: DayGoalProgress; onBack: () => void }) {
+  const reduced = useReducedMotion();
+  const [ringDone, setRingDone] = useState(false);
+  const landed = useCallback(() => setRingDone(true), []);
+  const h = byDay.held;
+  const known = goal.extraCents !== null;
+  const sum: { name: string; nameNote?: string; value: string }[] = [];
+  if (byDay.bankCents !== null) {
+    sum.push({ name: "In the bank", nameNote: "Every Mercury account", value: money(byDay.bankCents) });
+    sum.push({
+      name: "The next bills",
+      nameNote: h.billsCents === null ? "Could not be read, so left out" : h.billsFrom === "bank" ? "A month of running costs, from the bank" : "A month of your cost lines",
+      value: h.billsCents === null ? "Not read" : less(h.billsCents),
+    });
+    sum.push({
+      name: "Orders to source and ship",
+      nameNote:
+        h.ordersCents === null
+          ? "Could not be read, so left out"
+          : `${count.format(h.orders)} paid, not sent yet${h.unknownItems ? `. ${count.format(h.unknownItems)} ${h.unknownItems === 1 ? "item has" : "items have"} no cost in Catalogue and ${h.unknownItems === 1 ? "is" : "are"} left out` : ""}`,
+      value: h.ordersCents === null ? "Not read" : less(h.ordersCents),
+    });
+    if (h.boxesCents === null || h.boxes > 0) {
+      sum.push({
+        name: "EIKON boxes to send",
+        nameNote: h.boxesCents === null ? "Could not be read, so left out" : `${count.format(h.boxes)} at the ceiling a box may cost`,
+        value: h.boxesCents === null ? "Not read" : less(h.boxesCents),
+      });
+    }
+    sum.push({ name: "Extra now", value: money(goal.extraCents ?? 0) });
+  }
+  const after: { name: string; value: string }[] = [];
+  if (goal.passed) after.push({ name: "Its day", value: `passed, ${dayWords(goal.by, data.today)}` });
+  else {
+    after.push({ name: "Days left", value: count.format(goal.daysLeft) });
+    if (known && !goal.reached) after.push({ name: "A week to make it", value: money(goal.aWeekCents ?? 0) });
+  }
+
+  return (
+    <div className="font-sans" {...GOLD_OK} style={{ animation: reduced ? undefined : "adm-rise 260ms var(--adm-ease) backwards" }}>
+      <button type="button" onClick={onBack} className="-ms-2 inline-flex min-h-11 items-center gap-1 px-2 text-[15px]" style={{ color: "var(--adm-ink-2)" }}>
+        <ChevronLeft size={18} className="rtl:-scale-x-100" />
+        Goals
+      </button>
+      <p className="mt-6 text-[13px]" style={{ color: "var(--adm-ink-3)", fontWeight: 500 }}>
+        Goal with a day · by {dayWords(goal.by, data.today)}
+      </p>
+      <h2 className="mt-1 text-[34px] font-semibold leading-tight tracking-[-0.02em]" style={{ color: "var(--adm-ink)" }}>
+        {goal.name}
+      </h2>
+      <p className="mt-1 text-[17px]" style={{ color: "var(--adm-ink-2)" }}>
+        {money(goal.cents)} extra in the bank
+      </p>
+
+      <Ring pct={goal.pct} color="var(--adm-accent)" label={goal.name} onDone={landed}>
+        {goal.reached ? (
+          ringDone || reduced ? (
+            <Check size={52} strokeWidth={2} className="check-draw finish-draw" style={{ color: "var(--adm-ink)" }} />
+          ) : null
+        ) : known ? (
+          <>
+            <span className="block text-[40px] leading-none tabular-nums" style={{ color: "var(--adm-ink)", fontWeight: 500 }}>
+              {goal.pct}%
+            </span>
+            <span className="mt-2 block text-[14px]" style={{ color: "var(--adm-ink-2)" }}>
+              {money(goal.toGoCents ?? 0)} to go
+            </span>
+          </>
+        ) : (
+          <span className="block max-w-[150px] text-[14px] leading-snug" style={{ color: "var(--adm-ink-2)" }}>
+            Not counted yet
+          </span>
+        )}
+      </Ring>
+
+      {goal.reached ? (
+        <div className="mt-8 text-center">
+          <p className="text-[17px] font-semibold" style={{ color: "var(--adm-ink)" }}>
+            Reached
+          </p>
+          <p className="mt-1 text-[14px]" style={{ color: "var(--adm-ink-2)" }}>
+            {money(goal.extraCents ?? 0)} extra in the bank now, after everything owed.
+          </p>
+        </div>
+      ) : null}
+
+      {!known ? (
+        <p className="mt-8 text-[14px] leading-snug" style={{ color: "var(--adm-ink-2)" }}>
+          {byDay.bankNote ?? "Counted once the bank can be read."}
+        </p>
+      ) : null}
+
+      {sum.length ? (
+        <ul className="mt-8">
+          {sum.map((r) => (
+            <Row key={r.name} name={r.name} nameNote={r.nameNote} value={r.value} />
+          ))}
+        </ul>
+      ) : null}
+      <ul className={sum.length ? "mt-6" : "mt-8"}>
+        {after.map((r) => (
+          <Row key={r.name} name={r.name} value={r.value} />
+        ))}
+      </ul>
+      <p className="mt-6 text-[13px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
+        The extra is what is left once everything owed is held back. It moves as money lands and as bills, orders and boxes go out.
+      </p>
+    </div>
   );
 }
 
@@ -925,6 +1118,110 @@ function Marks({
           {mailOn ? "On" : "Off"}
         </ToolbarButton>
       </div>
+    </div>
+  );
+}
+
+// ── Folded: his goals with a day ─────────────────────────────────────────
+//
+// Up to three, each a name, an amount and a day. A row left without an
+// amount is not kept, so clearing one and saving takes it off.
+
+const DAY_GOALS_MAX = 3;
+
+function DayGoalsEditor({ goals, onSave }: { goals: DayGoal[]; onSave?: (goals: DayGoal[]) => Promise<string | null> | void }) {
+  const blank = { name: "", dollars: "", by: "" };
+  const start = [
+    ...goals.slice(0, DAY_GOALS_MAX).map((g) => ({ name: g.name, dollars: String(Math.round(g.cents / 100)), by: g.by })),
+    ...(goals.length < DAY_GOALS_MAX ? [blank] : []),
+  ];
+  const [rows, setRows] = useState(start);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const set = (i: number, k: "name" | "dollars" | "by", v: string) => setRows((r) => r.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+  const field = { borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" };
+
+  return (
+    <div>
+      <div className="space-y-5">
+        {rows.map((r, i) => (
+          <fieldset key={i} className="min-w-0">
+            <legend className="text-[14px] font-semibold" style={{ color: "var(--adm-ink)" }}>
+              {i < goals.length ? `Goal ${i + 1}` : "A new goal"}
+            </legend>
+            <label className="mt-2 block min-w-0">
+              <span className="sr-only">Its name</span>
+              <input
+                className="adm-quiet-field min-h-11 w-full rounded-[var(--adm-radius-sm)] border px-3 text-[15px]"
+                style={field}
+                value={r.name}
+                placeholder="Its name"
+                onChange={(e) => set(i, "name", e.target.value)}
+                maxLength={40}
+                aria-label={`Goal ${i + 1}'s name`}
+              />
+            </label>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className="relative block min-w-0">
+                <span aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[15px]" style={{ color: "var(--adm-ink-3)" }}>
+                  $
+                </span>
+                <input
+                  className="adm-quiet-field min-h-11 w-full rounded-[var(--adm-radius-sm)] border ps-7 pe-3 text-[15px] tabular-nums"
+                  style={field}
+                  inputMode="numeric"
+                  value={r.dollars}
+                  onChange={(e) => set(i, "dollars", e.target.value.replace(/[^0-9]/g, ""))}
+                  aria-label={`Goal ${i + 1}, dollars to have free`}
+                />
+              </label>
+              <label className="block min-w-0">
+                <span className="sr-only">By</span>
+                <input
+                  type="date"
+                  className="adm-quiet-field min-h-11 w-full rounded-[var(--adm-radius-sm)] border px-3 text-[15px] tabular-nums"
+                  style={field}
+                  value={r.by}
+                  onChange={(e) => set(i, "by", e.target.value)}
+                  aria-label={`Goal ${i + 1}'s day`}
+                />
+              </label>
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <p className="mt-4 text-[13.5px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
+        An amount free in the bank by its day: what Mercury holds, less the next month&apos;s bills, the orders still to source and ship, and the
+        EIKON boxes to send. Kept in the panel&apos;s own settings, never in the app. Clear an amount to take a goal off.
+      </p>
+      <div className="mt-4">
+        <ToolbarButton
+          variant="primary"
+          loading={busy}
+          onClick={async () => {
+            if (!onSave) return;
+            const kept = rows.filter((r) => r.dollars);
+            if (kept.some((r) => !r.name.trim() || !r.by)) {
+              setSaid("Each goal needs a name, an amount and a day.");
+              return;
+            }
+            setBusy(true);
+            try {
+              const error = await onSave(kept.map((r) => ({ name: r.name.trim(), cents: Number(r.dollars) * 100, by: r.by })));
+              setSaid(error ? error : "Saved. Your goals with a day are counted from the bank now.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Save goals
+        </ToolbarButton>
+      </div>
+      {said ? (
+        <p role="status" className="mt-3 text-[13.5px]" style={{ color: "var(--adm-ink-2)" }}>
+          {said}
+        </p>
+      ) : null}
     </div>
   );
 }

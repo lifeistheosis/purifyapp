@@ -25,6 +25,7 @@
  */
 
 import { PLAN_PRICE_CENTS } from "@/lib/premium/plans";
+import type { DayGoalsData } from "./goalByDay";
 import { afterStoreCents, counts, isRefund, planOf, tally, weekOf, type PlusFact } from "./plusHistory";
 
 // ── The page's figures ───────────────────────────────────────────────────
@@ -125,6 +126,8 @@ export type GoalsData = {
   records: { name: string; value: number; unit: "money" | "count" | "weeks" | "share"; on: string | null; isNew: boolean }[];
   /** The email when he hits a goal: on unless he turns it off (set by the route, not counted). */
   mail?: boolean;
+  /** His goals with a day and what they count from (lib/admin/goalByDay.ts); null or absent when he has set none (set by the route). */
+  byDay?: DayGoalsData | null;
 };
 
 

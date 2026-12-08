@@ -5,6 +5,7 @@ import { ApiLimitBanner, ApiLimitsPanel } from "../insights/ApiLimits";
 import { HourlyGoals } from "../HourlyGoals";
 import { patchJson } from "../adminFetch";
 import { GoalsView } from "../goals/GoalsView";
+import type { DayGoal } from "@/lib/admin/goalByDay";
 import type { GoalMark, GoalsData } from "@/lib/admin/milestones";
 import { useLiveData } from "@/lib/admin/useLiveData";
 
@@ -64,6 +65,12 @@ export function GoalsTab() {
     return error;
   };
 
+  const saveByDay = async (byDay: DayGoal[]) => {
+    const error = await patchJson("/api/admin/goals", { byDay }, "POST");
+    if (!error) live.refresh();
+    return error;
+  };
+
   return (
     <GoalsView
       data={live.data.data}
@@ -72,6 +79,7 @@ export function GoalsTab() {
       licence={<ApiLimitsPanel />}
       onSaveMarks={save}
       onSaveMail={saveMail}
+      onSaveByDay={saveByDay}
     />
   );
 }

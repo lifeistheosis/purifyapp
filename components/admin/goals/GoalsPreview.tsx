@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { HourlyGoals } from "../HourlyGoals";
 import { ApiLimitsPanel } from "../insights/ApiLimits";
 import { GoalsView, type GoalStep, type GoalsData } from "./GoalsView";
+import { dayGoals, type HeldBack } from "@/lib/admin/goalByDay";
 
 /**
  * The Goals page on sample numbers, for app/admin/goals-preview: the drawing
@@ -28,6 +29,24 @@ const step = (s: Partial<GoalStep> & Pick<GoalStep, "id" | "name" | "weeklyCents
   byFive: null,
   ...s,
 });
+
+/**
+ * Two goals with a day, counted by the page's own sums (lib/admin/goalByDay.ts)
+ * from a made-up bank and made-up holds: one on its way, one reached.
+ */
+const HELD: HeldBack = {
+  billsCents: 21_240,
+  billsFrom: "bank",
+  ordersCents: 5_498,
+  orders: 2,
+  unknownItems: 0,
+  boxesCents: 595,
+  boxes: 1,
+};
+const SAMPLE_DAY_GOALS = [
+  { name: "A new desk", cents: 150_000, by: "2027-04-30" },
+  { name: "Studio lights", cents: 60_000, by: "2027-06-15" },
+];
 
 /** A Monday some way ahead, mid-road: three steps reached, Halfway next. */
 const FULL: GoalsData = {
@@ -99,6 +118,7 @@ const FULL: GoalsData = {
     { name: "Longest streak", value: 9, unit: "weeks", on: "2027-01-18", isNew: false },
     { name: "Fewest leaving in a month", value: 0.038, unit: "share", on: "2027-01-31", isNew: false },
   ],
+  byDay: dayGoals(SAMPLE_DAY_GOALS, { bankCents: 161_840, bankNote: null, held: HELD, today: "2027-03-04" }),
 };
 
 /** The first fortnight after the events began: no rate, no day, no aims, said plainly. */
@@ -146,6 +166,13 @@ const FIRST_WEEKS: GoalsData = {
     { name: "Best week", value: 20_164, unit: "money", on: "2026-11-23", isNew: true },
     { name: "Most joined in a week", value: 5, unit: "count", on: "2026-11-16", isNew: false },
   ],
+  // A goal set before the bank answers: no figure, and the page says why.
+  byDay: dayGoals(SAMPLE_DAY_GOALS.slice(0, 1), {
+    bankCents: null,
+    bankNote: "The bank is not connected on this server.",
+    held: { ...HELD, billsCents: 17_100, billsFrom: "lines", ordersCents: 0, orders: 0, boxesCents: 0, boxes: 0 },
+    today: "2026-11-24",
+  }),
 };
 
 /** The Monday a step is reached: its moment at the head. */
@@ -178,7 +205,7 @@ export function GoalsPreview({ state, theme }: { state: PreviewState; theme: "da
   return (
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
       <main className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6" data-goals-preview>
-        <GoalsView data={DATA[state]} hourly={<HourlyGoals />} licence={<ApiLimitsPanel />} onSaveMarks={() => undefined} />
+        <GoalsView data={DATA[state]} hourly={<HourlyGoals />} licence={<ApiLimitsPanel />} onSaveMarks={() => undefined} onSaveByDay={() => undefined} />
       </main>
     </div>
   );
