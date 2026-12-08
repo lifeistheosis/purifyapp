@@ -387,17 +387,22 @@ export function Modal({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {header}
+            {/* A finger's size on a touch screen with the house's Close mark, and "Esc" only where there
+                is a keyboard to press it (checkMock: 44px targets, no keyboard hint on a phone). */}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="rounded-[var(--adm-radius-sm)] border px-2 py-1 font-sans text-[12px] transition-colors min-h-11 pointer-fine:min-h-0"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--adm-radius-sm)] border px-2 py-1 font-sans text-[12px] transition-colors pointer-fine:min-h-0 pointer-fine:min-w-0"
               style={{
                 borderColor: "var(--adm-line-strong)",
                 color: "var(--adm-ink-2)",
               }}
             >
-              Esc
+              <span aria-hidden="true" className="pointer-fine:hidden">
+                <Close size={16} />
+              </span>
+              <span className="hidden pointer-fine:inline">Esc</span>
             </button>
           </div>
         </div>

@@ -10,50 +10,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { ReleaseWords } from "@/lib/email/releaseWords";
 
 import { JOB_ORDER_LABEL, type JobOrder } from "@/lib/email/audienceOrder";
-import type { Budget } from "@/lib/email/budget";
-import type { EmailJob } from "@/lib/email/jobs";
 
 import { Card, Modal, Pill, ToolbarButton } from "../primitives";
+import { draftBlockers, draftReach, readDraft, sendDraft, type Kind, type Preview, type SendResult } from "./draft";
+import { EmailFrame } from "./EmailFrame";
 import { SendOrderControls } from "./SendOrderControls";
-
-type Kind = "weekly" | "monthly" | "release" | "shop_new" | "shop_feast";
-
-type Preview = {
-  kind: Kind;
-  listLabel: string;
-  periodKey: string;
-  subject: string | null;
-  text: string | null;
-  /** The email as a reader gets it (absent from a server before 2026-12-08, when the text stands alone). */
-  html?: string | null;
-  reason: string | null;
-  subscribers: number;
-  subscribersError: string | null;
-  cadenceSkips: number;
-  /** Readers at one of Apple's hidden addresses, which wait until Apple accepts our mail. */
-  appleHeld?: number;
-  alreadySent: { at: string; sent: number } | null;
-  postalAddressSet: boolean;
-  violations: string[];
-  budget: Budget;
-  /** The send already started for this period, if there is one. */
-  job: EmailJob | null;
-  /** False when email_jobs is not applied yet. */
-  jobsReady: boolean;
-};
-
-type SendResult = {
-  ok: boolean;
-  periodKey: string;
-  run: {
-    counts: Record<string, number>;
-    /** Readers still owed it after this share. */
-    owed: number;
-    /** Owed, but resting under the one-email-a-week rule. */
-    resting: number;
-    note: string | null;
-  };
-};
 
 const KINDS: { kind: Kind; label: string; when: string }[] = [
   { kind: "weekly", label: "Sunday calendar", when: "Sundays. The week's feasts and saints." },
@@ -66,18 +27,6 @@ const KINDS: { kind: Kind; label: string; when: string }[] = [
 const ink = { color: "var(--adm-ink)" } as const;
 const ink2 = { color: "var(--adm-ink-2)" } as const;
 const ink3 = { color: "var(--adm-ink-3)" } as const;
-
-/** One kind's draft from the site: what goes out, as readers get it, and to how many. Reads only. */
-async function readDraft(k: Kind): Promise<{ preview: Preview; error?: undefined } | { preview?: undefined; error: string }> {
-  try {
-    const res = await fetch(`/api/admin/email/campaign?kind=${k}`, { cache: "no-store" });
-    const data = (await res.json().catch(() => null)) as (Preview & { error?: string }) | null;
-    if (!res.ok || !data) return { error: data?.error ?? `The draft did not load (${res.status}).` };
-    return { preview: data };
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-}
 
 /**
  * `only` pins the card to one kind of email: the Drop tab shows it for the
@@ -129,24 +78,13 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
     if (!preview) return;
     setSending(true);
     setError(null);
-    try {
-      const res = await fetch("/api/admin/email/campaign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: preview.kind, periodKey: preview.periodKey, confirm: true, order, perDay }),
-      });
-      const data = (await res.json().catch(() => null)) as (SendResult & { error?: string }) | null;
-      if (!res.ok || !data?.ok) setError(data?.error ?? `The send did not go (${res.status}).`);
-      else {
-        setResult(data);
-        onStarted?.();
-      }
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSending(false);
-      setConfirming(false);
-    }
+    const sent = await sendDraft(preview, order, perDay);
+    if (sent.result) {
+      setResult(sent.result);
+      onStarted?.();
+    } else setError(sent.error);
+    setSending(false);
+    setConfirming(false);
   }
 
   /** The draft as it would go, to this admin's own address alone (app/api/admin/email/campaign/test). */
@@ -171,19 +109,10 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
     }
   }
 
-  const blockers: string[] = [];
-  if (preview) {
-    if (!preview.text) blockers.push(preview.reason ?? "There is nothing to send.");
-    if (preview.alreadySent) blockers.push(`This already went out on ${new Date(preview.alreadySent.at).toLocaleDateString()}.`);
-    if (preview.job) blockers.push(`This is already ${preview.job.status === "running" ? "going out" : preview.job.status}. See Going out.`);
-    if (preview.violations.length) blockers.push("The words do not pass the email rules. See below.");
-    if (!preview.postalAddressSet) blockers.push("Held until EMAIL_POSTAL_ADDRESS is set on the server. The law requires it on marketing email.");
-    if (preview.subscribersError) blockers.push(`The readers could not be counted: ${preview.subscribersError}`);
-    else if (preview.subscribers === 0) blockers.push(`Nobody has turned on "${preview.listLabel}" yet.`);
-  }
+  const blockers = preview ? draftBlockers(preview) : [];
   const canSend = !!preview && blockers.length === 0;
   const appleHeld = preview?.appleHeld ?? 0;
-  const reach = preview ? preview.subscribers - preview.cadenceSkips - appleHeld : 0;
+  const reach = preview ? draftReach(preview) : 0;
 
   const body = (
     <>
@@ -327,41 +256,6 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
     >
       {body}
     </Card>
-  );
-}
-
-/**
- * The email as a reader gets it, in a sealed frame: no script runs in it, nothing
- * in it reaches the panel, and its own styles stand apart from the panel's. Its
- * height follows the email, so it reads as one page with no scroll of its own.
- */
-function EmailFrame({ html }: { html: string }) {
-  const ref = useRef<HTMLIFrameElement | null>(null);
-  const [height, setHeight] = useState(720);
-  useEffect(() => {
-    const fit = () => {
-      const doc = ref.current?.contentDocument;
-      if (doc?.documentElement) setHeight(Math.min(9000, Math.max(320, doc.documentElement.scrollHeight)));
-    };
-    const frame = ref.current;
-    frame?.addEventListener("load", fit);
-    window.addEventListener("resize", fit);
-    fit();
-    return () => {
-      frame?.removeEventListener("load", fit);
-      window.removeEventListener("resize", fit);
-    };
-  }, [html]);
-  return (
-    <iframe
-      ref={ref}
-      title="The email as a reader gets it"
-      srcDoc={html}
-      sandbox="allow-same-origin"
-      referrerPolicy="no-referrer"
-      className="block w-full rounded-[var(--adm-radius-sm)] border"
-      style={{ height, borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}
-    />
   );
 }
 

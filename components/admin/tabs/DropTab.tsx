@@ -50,6 +50,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { useAdminFetch } from "../adminFetch";
 import { Chevron } from "../daily/parts";
 import { DROP_CARDS } from "../drop/cards.generated";
+import { ReleaseEmailFacts, SendReleaseButton, useReleaseDraft } from "../drop/ReleaseEmailSend";
 import { Mark, Pill, Select, StatusDot, ToolbarButton } from "../primitives";
 import { NoteReview, NotesRecord, usePatchNotes, type PatchNotes } from "../releases/notes";
 import { PushComposer, PushRecord, usePushCount } from "../releases/push";
@@ -582,6 +583,15 @@ function Tick({ state, label, busy, onToggle }: { state: "done" | "waits" | "tod
   );
 }
 
+/**
+ * The letter in his own mail app, its subject and words already in: he adds who it is for and sends.
+ * It sends nothing by itself, and it goes from his own address, as the letter always has.
+ */
+function openInMail(subject: string | undefined, words: string) {
+  const body = words.replace(/\r?\n/g, "\r\n");
+  window.location.href = `mailto:?subject=${encodeURIComponent(subject ?? "")}&body=${encodeURIComponent(body)}`;
+}
+
 /** One piece: a tick, its name and where it stands; a tap opens its words, what it waits on and its tool. */
 function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes: PatchNotes; startOpen: boolean }) {
   const { drop, here, canSave, busy, current } = ctx;
@@ -596,6 +606,11 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
   const canMark = canSave && piece.channel !== "note" && !piece.waits && !piece.sent;
   const sends = (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video";
   const pastes = channel.paste && Boolean(words);
+  // The release email goes from its row in one tap, and the letter opens in his own mail with its words
+  // in (his word, 2026-12-08: "Make the emails in the drop kit one tap send").
+  const releaseEmail = piece.channel === "email" && current;
+  const draft = useReleaseDraft(releaseEmail && !done);
+  const letter = piece.channel === "letter" && current && Boolean(words);
   const over = Boolean(channel.limit && hasOwnWords(piece) && size.count > channel.limit);
   // Each thing once. The place is said under the name only when the name does not say it already: an
   // "Instagram caption" needs no "Instagram" under it, while an older release's "The announcement" keeps
@@ -639,7 +654,22 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
             <Turn open={open} size={16} />
           </span>
         </button>
-        {pastes && !done && !open ? (
+        {releaseEmail && !done ? (
+          <div className="shrink-0 py-1">
+            <SendReleaseButton
+              draft={draft}
+              onSent={() => {
+                if (canMark && !marked) void ctx.change(piece.id, { action: "mark", piece: piece.id, done: true });
+              }}
+            />
+          </div>
+        ) : letter && !done && !open ? (
+          <div className="shrink-0 py-1">
+            <ToolbarButton touch onClick={() => openInMail(piece.subject, words)}>
+              Open in mail
+            </ToolbarButton>
+          </div>
+        ) : pastes && !done && !open ? (
           <div className="shrink-0 py-1">
             <CopyButton ctx={ctx} id={`t-${piece.id}`} text={words} label="Copy" />
           </div>
@@ -678,22 +708,30 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               </p>
             </div>
           ) : null}
-          {piece.channel === "email" && current ? (
-            // The release email is sent from the Email page, its own place (his word, 2026-12-08).
-            <ToolbarButton
-              touch
-              onClick={() => {
-                window.location.hash = "tab=email";
-              }}
-            >
-              Open in Email
-            </ToolbarButton>
+          {releaseEmail ? (
+            // Sent from the row above; read and changed on the Email page, its own place (his word, 2026-12-08).
+            <>
+              <ReleaseEmailFacts draft={draft} />
+              <ToolbarButton
+                touch
+                onClick={() => {
+                  window.location.hash = "tab=email";
+                }}
+              >
+                Open in Email
+              </ToolbarButton>
+            </>
           ) : null}
           {pastes || piece.channel === "note" || where ? (
             <div className="flex flex-wrap items-center gap-2">
               {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
               {pastes && !(piece.channel === "push" && current) ? (
                 <CopyButton ctx={ctx} id={`t-${piece.id}`} text={words} label={channel.runs ? "Copy the SQL" : piece.subject ? "Copy text" : "Copy"} />
+              ) : null}
+              {letter ? (
+                <ToolbarButton touch onClick={() => openInMail(piece.subject, words)}>
+                  Open in mail
+                </ToolbarButton>
               ) : null}
               {piece.channel === "note" ? (
                 <ToolbarButton touch onClick={() => ctx.openRecord("notes")}>

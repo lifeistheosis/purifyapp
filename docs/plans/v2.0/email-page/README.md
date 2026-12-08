@@ -46,3 +46,28 @@ No migration: `site_settings` already exists and is written with the service rol
 `1-phone.jpg` (the page on a phone, opening on the release email), `2-computer.jpg` (the rail with Email
 as its own page), `3-change-the-words.jpg` (the words open to change). Drawn on the dev server with the
 2.0 email from the gallery builder; the email's site name is shown as the live site gives it.
+
+## One tap from Releases (2026-12-08)
+
+His word: "Make the emails in the drop kit one tap send so I could just easily send it out to everyone."
+
+- **The release email** has **Send** on its own row in Releases (Store day). One tap opens a sheet with the
+  subject, the email as readers get it, and **Send to N readers**: that tap sends it. The one look is kept on
+  purpose, because a send to every reader cannot be unsent. The row then ticks itself and, opened, says how
+  many had it at once and how many go by themselves on the hour. It is the Email page's own send
+  (`components/admin/email/draft.ts`): the same draft, the same blockers (already sent, going out, words
+  that fail the rules, no postal address, nobody to send to), the same route, oldest accounts first and no
+  daily cap. A draft that cannot go shows no button, and the opened row says why. Reading and changing the
+  words stay on the Email page (Open in Email).
+- **The personal letter** has **Open in mail**: one tap opens his own mail app with its subject and words
+  in; he adds who it is for and sends. It cannot go "to everyone" from Purify: everyone with an account gets
+  the release email, and the letter is his own, from his own address, to people outside that list.
+- **The admin's pop-up close button** (`components/admin/primitives.tsx`, Modal) is a finger's size on a
+  touch screen with the house's Close mark, and says "Esc" only where there is a keyboard: checkMock found
+  it 39px wide with a keyboard hint on a phone.
+
+Checks: `checkMock` on the Store day list and on the open sheet at phone size, admin Dark palette: 0
+failures each. In the Releases preview the last tap is refused in the browser ("This is the preview: it
+sends and stores nothing."), so the button is wired to the real send and the preview stays safe.
+Typecheck, eslint and the unit suite pass. Picture: `4-one-tap-send.jpg` (the reader count, 1,240, is the
+preview's sample; the live page counts the real accounts).
