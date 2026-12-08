@@ -34,7 +34,7 @@ const sunday = (iso: string) => {
 };
 
 describe("the Sunday email in the kit's look", () => {
-  it("in the Nativity Fast keeps the default colours, shows the night of its day, and says each day's fast in the calendar's words", () => {
+  it("in the Nativity Fast keeps the default colours, says the fast's day in words with no night sky, and each day's fast in the calendar's words", () => {
     const body = sunday("2026-11-22T12:00:00Z");
     expect(nativityFastDay(new Date("2026-11-22T12:00:00Z"))).toBe(8);
     expect(body.season).toEqual({ kind: "nativity-fast", day: 8 });
@@ -43,8 +43,10 @@ describe("the Sunday email in the kit's look", () => {
     expect(html).toContain(`<body class="g-ground" style="margin:0;padding:0;background-color:${KIT_DARK.ground};">`);
     expect(html.toLowerCase()).not.toContain("#05070d");
     expect(html.toLowerCase()).not.toContain("#0f1420");
-    expect(html).toContain(`${SITE_URL.replace(/\/$/, "")}/email/nativity-night-08.png`);
-    expect(html).toContain("Nativity Fast · day 8 of 40");
+    // No letter opens on the night sky (his word, 2026-11-30: "I don't like the galaxy thing", and 2026-12-08:
+    // "make it minimal and clean"): the fast's day is the opening's quiet line.
+    expect(html).not.toContain("nativity-night");
+    expect(html).toContain(">Nativity Fast · day 8 of 40</p>");
     const fasted = (body.lines ?? []).filter((l) => l.fast);
     expect(fasted.length).toBeGreaterThan(0);
     for (const l of fasted) expect(html).toContain(`&nbsp;${esc(l.fast!.label)}`);
@@ -67,11 +69,15 @@ describe("the Sunday email in the kit's look", () => {
   it("says the week's dates under its title, the day in each margin, and ends on the week's saint", () => {
     const body = sunday("2026-11-15T12:00:00Z");
     expect(body.deck).toBe("November 15 to 21");
-    const html = renderMarketing(body, "product_updates", TOKEN, ADDRESS).html;
+    const out = renderMarketing(body, "product_updates", TOKEN, ADDRESS);
+    const html = out.html;
     expect(html).toMatch(/>Sun<\/p>\s*<p[^>]*>15<\/p>/);
     if (body.card) {
       expect(html).toContain("This week in the library");
-      expect(html).toContain(`>${esc(body.action!.label)}</a>`);
+      // The card names the saint, so its button need not name them again (each thing once, his word of
+      // 2026-11-22; look 4). The plain-text part keeps the whole line.
+      expect(html).toContain(">Read the life</a>");
+      expect(out.text).toContain(body.action!.label);
     }
   });
 });
@@ -87,7 +93,7 @@ describe("the nights of the Nativity Fast", () => {
     }
   });
 
-  it("show on each Sunday of this year's fast, with words that say where the star stands", () => {
+  it("lead no Sunday of the fast any more: each says its day in words instead (his word, 2026-11-30 and 2026-12-08)", () => {
     // 2026: the Sundays fall on days 1, 8, 15, 22, 29 and 36.
     const sundays: [string, number, string][] = [
       ["2026-11-15", 1, "a little above the horizon"],
@@ -99,8 +105,9 @@ describe("the nights of the Nativity Fast", () => {
     ];
     for (const [iso, day, where] of sundays) {
       const html = renderMarketing(sunday(`${iso}T12:00:00Z`), "product_updates", TOKEN, ADDRESS).html;
-      expect(html, iso).toContain(`/email/nativity-night-${String(day).padStart(2, "0")}.png`);
-      expect(html, iso).toContain(`The star stands ${where}: day ${day} of 40.`);
+      expect(html, iso).not.toContain("nativity-night");
+      expect(html, iso).not.toContain(`The star stands ${where}`);
+      expect(html, iso).toContain(`>Nativity Fast · day ${day} of 40</p>`);
     }
   });
 
@@ -182,16 +189,18 @@ describe("every letter in the kit's look", () => {
  * (docs/plans/v1.9/email-revamp/). It keeps every rule the other letters
  * keep, and its own: all sans, a card for each point, the app's screens.
  */
-describe("the release letter in look 3", () => {
+describe("the release letter", () => {
   // The letter of whichever release lib/whatsNew/releaseEmail.ts is written for (1.9's, then 2.0's),
   // under that release's own name from its note.
   const kind = ENTRIES.find((e) => e.version === RELEASE_EMAIL.version)?.kind ?? "";
   const body = releaseBody({ version: RELEASE_EMAIL.version, kind, blurb: "" }, RELEASE_EMAIL);
   const l = renderMarketing(body, "release_news", TOKEN, ADDRESS);
 
-  it("is all in the sans, with the release's name large and no rule down a side", () => {
+  it("is all in the sans, with the release's name as every letter's heading (look 4), and no rule down a side", () => {
     expect(l.html).not.toMatch(/Lora|Georgia|serif;font-style:italic/);
-    expect(l.html).toMatch(new RegExp(`<h1[^>]*font-size:44px[^>]*>Purify ${RELEASE_EMAIL.version.replace(/\./g, "\\.")}</h1>`));
+    // Look 3 set the name at 44px; from look 4 it opens as every letter does (his word, 2026-12-08: "also not just
+    // the 2.0 drop email").
+    expect(l.html).toMatch(new RegExp(`<h1[^>]*e-head[^>]*font-size:28px[^>]*>Purify ${RELEASE_EMAIL.version.replace(/\./g, "\\.")}</h1>`));
     expect(l.html).not.toMatch(/border-(left|right|inline-start|inline-end)/);
   });
 
@@ -227,8 +236,9 @@ describe("the release letter in look 3", () => {
     for (const src of [...l.html.matchAll(/<img[^>]* src="([^"]+)"/g)].map((m) => m[1])) expect(src.startsWith("https://")).toBe(true);
     for (const m of l.html.matchAll(/<a href="[^"]+"[^>]*style="([^"]*)"/g)) {
       const style = m[1];
-      // The button is 16 + 20 + 16 = 52 tall; Unsubscribe 13 + 16 + 13 and its edge; a line link 13 + 18 + 13; the hero is a picture.
-      const ok = /display:block;padding:16px 18px;[^"]*line-height:20px/.test(style) || /padding:13px 22px;[^"]*line-height:16px/.test(style) || /padding:13px 0;[^"]*line-height:18px/.test(style) || style === "display:block;text-decoration:none";
+      // The button is 15 + 18 + 15 = 48 tall, as every letter's (look 4); Unsubscribe 13 + 16 + 13 and its edge; a line
+      // link 13 + 18 + 13; the hero is a picture.
+      const ok = /display:block;padding:15px 18px;[^"]*line-height:18px/.test(style) || /padding:13px 22px;[^"]*line-height:16px/.test(style) || /padding:13px 0;[^"]*line-height:18px/.test(style) || style === "display:block;text-decoration:none";
       expect(ok, style).toBe(true);
     }
   });

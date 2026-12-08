@@ -1,4 +1,5 @@
-import { bars, columns, esc, figures, label, link, linkRow, money, opening, pairs, para, pen, quietButton, shell, type Assets, type MoneyPart, type Pen } from "@/lib/email/kit";
+import { postalAddress } from "@/lib/email/identity";
+import { bars, columns, esc, figures, footEnd, footLink, identity, label, linkRow, money, opening, pairs, para, pen, quietButton, shell, type Assets, type MoneyPart, type Pen } from "@/lib/email/kit";
 import { KIT_DARK, SERIF } from "@/lib/email/theme";
 import { keptCents, type RefundsByOrder } from "@/lib/shop/partialRefunds";
 
@@ -532,7 +533,15 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
       } else unread.push({ words: "Plus and the EIKON Box in money", value: missWord(m.subs), quiet: true });
       const kept = cameIn(t) - t.refunds;
       const compared = m.priorKept ? `, ${against({ now: kept, before: cameIn(m.prior) - m.prior.refunds }, f.span.against)}` : "";
-      rows.push(money(p, { total: cents(cameIn(t)), parts, back: `${t.refunds ? `Given back: ${usd(t.refunds)}.` : "Refunds: none."} ${usd(kept)} kept${compared}, after the stores' cut and before Stripe's fees.` }));
+      // Money given back in the chart's red, as the panel sets money that went out (his word, 2026-12-08).
+      rows.push(
+        money(p, {
+          total: cents(cameIn(t)),
+          parts,
+          given: t.refunds ? `Given back: ${usd(t.refunds)}.` : null,
+          back: `${t.refunds ? "" : "Refunds: none. "}${usd(kept)} kept${compared}, after the stores' cut and before Stripe's fees.`,
+        }),
+      );
       if (week) {
         rows.push(columns(p, { title: "Money in, the last seven days, in dollars", days: m.days.map((d) => letter(d.day)), values: m.days.map((d) => Math.round(cameIn(d) / 100)) }));
       }
@@ -630,8 +639,9 @@ export function briefRows(p: Pen, f: BriefFigures, today: TodayPart, links: Brie
 /** The brief's foot: when the figures were read, that it goes to no reader, and the way to change its hour. */
 function briefFoot(p: Pen, f: BriefFigures, links: BriefLinks): string {
   return `<p style="margin:0">${esc(`Days are UTC days, as in the admin, held against ${f.span.against}. Figures were read as this email was made and are kept nowhere else. This brief is made for the owner and goes to no reader.`)}</p>
-  <p style="margin:18px 0 0">${quietButton(p, { href: `${links.admin}#tab=calendar`, text: "Change the hour or the weekly day" })}</p>
-  <p style="margin:8px 0 0">${link(p, links.admin, "Open the panel")}</p>`;
+  ${footEnd(p, { href: `${links.admin}#tab=calendar`, text: "Change the hour or the weekly day" })}
+  <p style="margin:0">${footLink(p, links.admin, "Open the panel")}</p>
+  ${identity(p, { kind: "internal", address: postalAddress(), site: new URL(links.admin).origin })}`;
 }
 
 /**

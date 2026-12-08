@@ -10,38 +10,33 @@ import {
   days,
   esc,
   figures,
+  footEnd,
+  identity,
+  type KitDay,
   label,
-  link,
   linkRow,
   money,
   opening,
   pairs,
   para,
   pen,
-  quietButton,
   saintCard,
   shell,
   signOff,
-  type KitDay,
 } from "../kit";
+import { LEGAL_ADDRESS, LEGAL_NAME } from "@/lib/legal/entity";
 import { KIT_DARK, KIT_NIGHT } from "../theme";
 
 /**
- * The letter sent is the letter he said yes to (2026-11-13, "yes look").
- *
- * The kit's builder draws its samples (reader.html, brief.html); here the
- * same samples are drawn with the production pieces (lib/email/kit.ts) and
- * held to the builder's, character for character. The palettes are held to
- * the builder's own computation from the kit's tokens, so a change to the kit
- * fails here until the email theme follows it.
+ * The palettes are held to the kit builder's own computation from the kit's
+ * tokens, so a change to the kit fails here until the email theme follows it.
+ * The letters are held to the clean letter's rules (look 4, below).
  */
 
 const build = kitBuild as {
   PALETTES: Record<string, { wears: Record<string, string> }>;
   SENT: Record<string, string>;
   NIGHT: Record<string, string>;
-  reader: (how: string) => string;
-  brief: (how: string) => string;
 };
 
 const KIT_ASSETS = { cross: "img/cross.png" };
@@ -81,97 +76,117 @@ describe("the kit's palette", () => {
   });
 });
 
-describe("the pieces draw what the kit draws", () => {
-  it("the reader email, mark for mark", () => {
-    const WEEK: KitDay[] = [
-      { weekday: "Sun", date: "15", name: "St. Paisius Velichkovsky", kind: "saint", fast: "fish" },
-      { weekday: "Mon", date: "16", name: "Holy Apostle and Evangelist Matthew", kind: "feast", fast: "fish" },
-      { weekday: "Tue", date: "17", name: "St. Gregory the Wonderworker", kind: "saint", fast: "fish" },
-      { weekday: "Fri", date: "20", name: "Forefeast of the Entrance of the Theotokos", kind: "feast", fast: "strict" },
-      { weekday: "Sat", date: "21", name: "Entrance of the Most Holy Theotokos into the Temple", kind: "feast", fast: "fish" },
-    ];
-    const p = pen(KIT_DARK);
-    const why = "You are getting this because you turned on “What is new in the library” in your Purify settings.";
-    const foot = `<p style="margin:0">${esc("Dates follow the new calendar.")} ${esc(why)}</p>
-  <p style="margin:6px 0 0">The company's name and its postal address stand here.</p>
-  <p style="margin:18px 0 0">${quietButton(p, { href: "https://purifyapp.net/unsubscribe", text: "Unsubscribe" })}</p>
-  <p style="margin:8px 0 0">${link(p, "https://purifyapp.net", "purifyapp.net")}</p>`;
-    const mine = shell(p, {
-      title: "The week ahead: Holy Apostle and Evangelist Matthew",
-      preheader: "St. Paisius Velichkovsky, the Apostle Matthew, and the Entrance of the Theotokos.",
-      kind: "Sunday, November 15",
-      rows: [
-        opening(p, { title: "The week ahead", sub: "November 15 to 21" }),
-        days(p, WEEK),
-        saintCard(p, {
-          small: "This week in the library",
-          name: "St. Paisius Velichkovsky",
-          epithet: "Elder of Neamț · Reviver of Hesychasm",
-          picture: "img/paisius-velichkovsky.jpg",
-          alt: "St. Paisius Velichkovsky",
-          href: "https://purifyapp.net/saints/paisius-velichkovsky",
-          action: "Read about St. Paisius Velichkovsky",
-        }),
-        signOff(p),
-      ],
-      foot,
-      assets: KIT_ASSETS,
-    });
-    expect(mine).toBe(build.reader("email"));
+/**
+ * The clean letter (look 4; his word, 2026-12-08: "we will be revamping every email design to make it minimal and
+ * clean and optimized", and his yes the same day: "yea ship these new designs"). Until look 4 these two letters
+ * were held, character for character, to the kit's own builder (docs/brand/kit/email/build.mjs), which keeps
+ * looks 1 to 3 as their record. From look 4 the letters are designed here, in lib/email/, and held to the look's
+ * rules: every word in the app's sans, one heading and at most one quiet line, the foot centred and ending on who
+ * sent it, the LLC's registered address and the site, every link 44px tall.
+ */
+describe("the pieces draw the clean letter", () => {
+  const WEEK: KitDay[] = [
+    { weekday: "Sun", date: "15", name: "St. Paisius Velichkovsky", kind: "saint", fast: "fish" },
+    { weekday: "Mon", date: "16", name: "Holy Apostle and Evangelist Matthew", kind: "feast", fast: "fish" },
+    { weekday: "Fri", date: "20", name: "Forefeast of the Entrance of the Theotokos", kind: "feast", fast: "strict" },
+  ];
+  const p = pen(KIT_DARK);
+  const foot = (kind: Parameters<typeof identity>[1]["kind"], button = "Unsubscribe") => `<p style="margin:0">${esc("You are getting this because you turned on a list in your Purify settings.")}</p>
+  ${footEnd(p, { href: "https://purifyapp.net/unsubscribe", text: button })}
+  ${identity(p, { kind, address: LEGAL_ADDRESS, site: "https://purifyapp.net" })}`;
+  const reader = shell(p, {
+    title: "The week ahead",
+    preheader: "St. Paisius Velichkovsky, the Apostle Matthew, and the Entrance of the Theotokos.",
+    kind: "Sunday, November 15",
+    rows: [
+      opening(p, { title: "The week ahead", sub: "November 15 to 21" }),
+      days(p, WEEK),
+      saintCard(p, {
+        small: "This week in the library",
+        name: "St. Paisius Velichkovsky",
+        epithet: "Elder of Neamț · Reviver of Hesychasm",
+        picture: "img/paisius-velichkovsky.jpg",
+        alt: "St. Paisius Velichkovsky",
+        href: "https://purifyapp.net/saints/paisius-velichkovsky",
+        action: "Read the life",
+      }),
+      signOff(p),
+    ],
+    foot: foot("newsletter"),
+    assets: KIT_ASSETS,
+  });
+  const brief = shell(p, {
+    title: "The owner's brief",
+    preheader: "Yesterday on one screen.",
+    kind: "The owner's brief",
+    rows: [
+      opening(p, { eyebrow: "Friday, November 13", title: "Yesterday", sub: "Two things need you." }),
+      label(p, "Readers"),
+      figures(p, [
+        { value: "1,240", name: "Visitors", against: "86 more than Wednesday" },
+        { value: "58", name: "New readers", against: "4 fewer" },
+        { value: "4", name: "Plus starts", against: "1 cancellation" },
+      ]),
+      columns(p, { title: "Visitors, the last seven days", days: ["F", "S", "S", "M", "T", "W", "T"], values: [1010, 1180, 1420, 1090, 1130, 1154, 1240] }),
+      label(p, "Money in"),
+      money(p, {
+        total: "$212.40",
+        parts: [
+          { slot: "shop", name: "Shop", amount: "$124.00", cents: 12400 },
+          { slot: "plus", name: "Purify Plus", amount: "$58.40", cents: 5840 },
+          { slot: "box", name: "EIKON Box", amount: "$30.00", cents: 3000 },
+        ],
+        given: "Given back: $5.00.",
+        back: "$207.40 kept.",
+      }),
+      label(p, "Opened most"),
+      bars(p, [{ name: "Morning prayers", count: 312 }]),
+      label(p, "Searched for and not found"),
+      pairs(p, [{ words: "akathist of thanksgiving", value: "6 times" }]),
+      linkRow(p, "https://purifyapp.net/admin#tab=orders", "Open orders"),
+      para(p, esc("The week ahead goes out at 9:00 unless you hold it."), 2),
+    ],
+    foot: foot("internal", "Change the hour or the weekly day"),
+    assets: KIT_ASSETS,
   });
 
-  it("the owner's brief's pieces, mark for mark", () => {
-    const p = pen(KIT_DARK);
-    const mine = shell(p, {
-      title: "The owner's brief: Thursday, November 12",
-      preheader: "Yesterday on one screen. Two things need you.",
-      kind: "The owner's brief",
-      rows: [
-        opening(p, { eyebrow: "Friday, November 13", title: "Yesterday", sub: "A steady Thursday. Two things need you." }),
-        label(p, "Needs you"),
-        para(p, esc("Two shop orders are paid and not yet sent."), 2),
-        linkRow(p, "https://purifyapp.net/admin#tab=orders", "Open orders"),
-        para(p, esc("One report in the community waits for a look."), 6),
-        linkRow(p, "https://purifyapp.net/admin#tab=reports", "Open reports"),
-        label(p, "Readers"),
-        figures(p, [
-          { value: "1,240", name: "Visitors", against: "86 more than Wednesday" },
-          { value: "58", name: "New readers", against: "4 fewer" },
-          { value: "4", name: "Plus starts", against: "1 cancellation" },
-        ]),
-        columns(p, { title: "Visitors, the last seven days", days: ["F", "S", "S", "M", "T", "W", "T"], values: [1010, 1180, 1420, 1090, 1130, 1154, 1240] }),
-        label(p, "Money in"),
-        money(p, {
-          total: "$212.40",
-          parts: [
-            { slot: "shop", name: "Shop", amount: "$124.00", cents: 12400 },
-            { slot: "plus", name: "Purify Plus", amount: "$58.40", cents: 5840 },
-            { slot: "box", name: "EIKON Box", amount: "$30.00", cents: 3000 },
-          ],
-          back: "Refunds: none.",
-        }),
-        label(p, "Opened most"),
-        bars(p, [
-          { name: "Morning prayers", count: 312 },
-          { name: "St. Nektarios of Aegina", count: 264 },
-          { name: "John 1", count: 198 },
-        ]),
-        label(p, "Searched for and not found"),
-        pairs(p, [
-          { words: "akathist of thanksgiving", value: "6 times" },
-          { words: "prayer before travel", value: "4 times" },
-        ]),
-        label(p, "Could not be read"),
-        pairs(p, [{ words: "Errors", value: "not read", quiet: true }]),
-        label(p, "Goes out today"),
-        para(p, esc("The week ahead, the Sunday email, goes out at 9:00 unless you hold it."), 2),
-        `<tr><td style="padding:14px 0 0">${quietButton(p, { href: "https://purifyapp.net/admin#tab=reach", text: "Hold" })}</td></tr>`,
-      ],
-      foot: `<p style="margin:0">Figures were read at 7:30 this morning. This brief is made for the owner and goes to no reader.</p>
-  <p style="margin:18px 0 0">${quietButton(p, { href: "https://purifyapp.net/unsubscribe", text: "Unsubscribe" })}</p>
-  <p style="margin:8px 0 0">${link(p, "https://purifyapp.net/admin", "Open the panel")}</p>`,
-      assets: KIT_ASSETS,
-    });
-    expect(mine).toBe(build.brief("email"));
+  it("sets every word in the app's sans, with no italics", () => {
+    for (const html of [reader, brief]) {
+      expect(html).not.toMatch(/Lora|Georgia|Times New Roman|[^-]serif\b/);
+      expect(html).not.toMatch(/font-style:italic/);
+      expect(html).toContain("font-family:'DM Sans','Segoe UI',Roboto");
+    }
+  });
+
+  it("opens on one heading and one quiet line, and no night sky", () => {
+    expect(reader).toMatch(/<h1 class="t-ink e-head" style="margin:0;font-family:[^"]*;font-size:28px;line-height:34px;font-weight:700;/);
+    expect(reader).toContain(">November 15 to 21</p>");
+    expect(brief).toContain(">Friday, November 13 · Two things need you.</p>");
+    expect(reader).not.toContain("nativity-night");
+  });
+
+  it("ends on a centred foot: why it came, the quiet button, who sent it, the LLC's registered address, the site", () => {
+    expect(reader).toMatch(/<td align="center" class="t-quiet" style="padding:20px 0 0;text-align:center;/);
+    expect(reader).toContain(`>${LEGAL_NAME === "Purify Orthodox LLC" ? "This is a newsletter from Purify Orthodox LLC" : ""}</p>`);
+    expect(brief).toContain(">This is an internal email from Purify Orthodox LLC</p>");
+    for (const html of [reader, brief]) {
+      expect(html).toContain(`<p style="margin:0">${LEGAL_ADDRESS}</p>`);
+      expect(html).toContain(">purifyapp.net</a>");
+    }
+  });
+
+  it("draws money in the admin's Money chart colours, given back in its red", () => {
+    for (const c of [KIT_DARK.shop, KIT_DARK.plus, KIT_DARK.box]) expect(brief).toContain(`bgcolor="${c}"`);
+    expect(brief).toContain(`<span class="t-back" style="color:${KIT_DARK.back};">Given back: $5.00.</span>`);
+  });
+
+  it("keeps every link 44px tall", () => {
+    for (const html of [reader, brief]) {
+      for (const m of html.matchAll(/<a href="[^"]+"[^>]*style="([^"]*)"/g)) {
+        const style = m[1];
+        const ok = /padding:13px 0;[^"]*line-height:18px/.test(style) || /padding:13px 22px;[^"]*line-height:16px/.test(style) || /display:block;padding:15px 18px/.test(style) || /text-decoration:none$/.test(style);
+        expect(ok, style).toBe(true);
+      }
+    }
   });
 });

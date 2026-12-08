@@ -284,6 +284,7 @@ body {
 .k-shop { background-color: var(--k-money-shop); }
 .k-plus { background-color: var(--k-money-plus); }
 .k-box { background-color: var(--k-money-box); }
+.k-back { background-color: var(--k-money-back); }
 
 .k-keys { margin: 0; padding: 0; list-style: none; }
 

@@ -45,6 +45,11 @@ export type MarketingBody = {
   season?: { kind: "nativity-fast"; day: number };
   /** A line the kit's foot opens with, before why the email came: "Dates follow the new calendar." */
   footNote?: string;
+  /**
+   * A body that sells on a newsletter's list (the winback, on the library's), so its foot says it is a
+   * promotional email (lib/email/consent.ts listKind, lib/email/identity.ts).
+   */
+  promotional?: boolean;
 };
 
 /**
@@ -76,6 +81,7 @@ export function bodyLines(body: Pick<MarketingBody, "paragraphs" | "deck" | "ima
  */
 export function winbackBody(opts: { wasPro: boolean }): MarketingBody {
   return {
+    promotional: true,
     subject: "A month on from your Purify membership",
     heading: "A month on",
     paragraphs: opts.wasPro

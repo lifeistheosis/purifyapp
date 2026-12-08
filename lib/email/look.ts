@@ -10,8 +10,13 @@
  * with the release letter redrawn in the sans, with the app's own screens
  * and a card for each new thing (his yes of 2026-11-21 to the 1.9 design,
  * docs/plans/v1.9/email-revamp/); the other letters are as they were in "2"
- * until he says yes to theirs. A look that replaces it bumps this in the
- * same commit.
+ * until he says yes to theirs. "4" is the clean letter (his word, 2026-12-08:
+ * "we will be revamping every email design to make it minimal and clean and
+ * optimized", and his yes the same day: "yea ship these new designs"): every
+ * email, account and shop ones too, in the app's sans, one heading and one
+ * quiet line, a centred foot that ends on who sent it, the LLC's registered
+ * address and the site (docs/plans/v2.0/email-look-4/). A look that replaces
+ * it bumps this in the same commit.
  *
  * THE FIRST-SEND GUARD (the arbiter's ask of 2026-11-13: "the first reader
  * email in the new look goes to him alone (ADMIN_EMAILS), and the automatic
@@ -22,7 +27,7 @@
  * (lib/admin/autoSends.ts). A send he presses from the panel is his own and
  * is not held. The owner's brief always goes to him.
  */
-export const READER_EMAIL_LOOK: string = "3";
+export const READER_EMAIL_LOOK: string = "4";
 
 /** The look readers already have, which counts as seen until he clears another. */
 export const LOOK_ALREADY_SEEN = "1";

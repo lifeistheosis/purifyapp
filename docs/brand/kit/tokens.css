@@ -82,10 +82,13 @@
   /* ── Fixed on every palette ───────────────────────────────────────── */
   --k-crimson: #c1272d;     /* --color-crimson, 113: the Church's red (the strict fast, a removal, an error), one red everywhere */
 
-  /* ── Money: the one chart with hues (app/admin/admin-theme.css 226-228 dark, 824-826 light) ── */
-  --k-money-shop: #3987e5;
-  --k-money-plus: #008300;
-  --k-money-box: #d55181;
+  /* ── Money, as the admin's Money chart draws it (app/admin/admin-theme.css, --adm-money-*, dark):
+        greys for money in, Plus the lightest, and red for money given back (his word, 2026-12-08:
+        "better colors for the chart? white/grey/etc", "do red for expenses"). They were blue, green and pink. ── */
+  --k-money-shop: #b3b3b3;
+  --k-money-plus: #f2f2f2;
+  --k-money-box: #666666;
+  --k-money-back: #ff5c5c;
 
   /* ── The goals game's tiers, his own panel's (app/admin/admin-theme.css, --adm-tier-*) ── */
   --k-tier-1: #3fcf74;      /* Easy, green */
@@ -116,7 +119,10 @@
   --k-accent-soft: #6b6470; /* --color-ink-soft, globals.css 69 */
   --k-ink-2-share: 90%;
   --k-ink-3-share: 80%;     /* about --color-ink-soft: 5.0:1 on the card */
-  --k-money-shop: #2a78d6;  /* admin-theme.css 824 */
+  --k-money-shop: #4d4d4d;  /* the admin's light block, --adm-money-* */
+  --k-money-plus: #0a0a0a;
+  --k-money-box: #8f8f8f;
+  --k-money-back: #c62828;
   --k-tier-1: #19733a;      /* the tiers on white, as admin-theme.css's light block */
   --k-tier-2: #1f5fc0;
   --k-tier-3: #6b3fc4;

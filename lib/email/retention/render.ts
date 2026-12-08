@@ -1,5 +1,4 @@
-import { LEGAL_NAME } from "@/lib/legal/entity";
-
+import { senderLine } from "../identity";
 import { buildEmail, siteUrl, type EmailContent } from "../templates/build";
 import { unsubscribeUrl } from "../unsubscribe";
 
@@ -29,8 +28,12 @@ import { retentionLook } from "./look";
  * drops in as one function and nothing about who gets what changes.
  */
 
-/** What a look is given besides the letter: the line above the heading, the foot, this reader's link. */
-export type Frame = { eyebrow: string; footer: string; unsubscribeHref: string };
+/**
+ * What a look is given besides the letter: the line above the heading, the foot (whole, for the plain-text part),
+ * this reader's link, and the foot's two parts on their own for a look that sets them apart: why the email came,
+ * and the company's postal address (lib/email/identity.ts).
+ */
+export type Frame = { eyebrow: string; footer: string; unsubscribeHref: string; why?: string; address?: string };
 
 export type Look = (letter: RetentionLetter, frame: Frame) => EmailContent;
 
@@ -47,6 +50,7 @@ export function standInEmail(letter: RetentionLetter, frame: Frame): EmailConten
     footer: frame.footer,
     unsubscribeHref: frame.unsubscribeHref,
     eyebrow: frame.eyebrow,
+    kind: "newsletter",
   });
 }
 
@@ -82,11 +86,15 @@ export function __resetLooks(): void {
  * for the sender and a postal address, lib/email/consent.ts). The owner's
  * first sends say why they reached him, since he did not turn the list on.
  */
-export function retentionFooter(kind: RetentionKind, postalAddress: string, opts: { owner: boolean }): string {
-  const why = opts.owner
+/** Why a retention email came. */
+export function retentionWhy(kind: RetentionKind, opts: { owner: boolean }): string {
+  return opts.owner
     ? `You are getting this because your address is in ADMIN_EMAILS: each new email goes to you alone before any reader has it.`
     : `You are getting this because you turned on "${RETENTION_LABEL[kind]}" in your Purify settings.`;
-  return `${why} ${LEGAL_NAME}, ${postalAddress.trim()}.`;
+}
+
+export function retentionFooter(kind: RetentionKind, postalAddress: string, opts: { owner: boolean }): string {
+  return `${retentionWhy(kind, opts)} ${senderLine("newsletter")}, ${postalAddress.trim()}.`;
 }
 
 /**
@@ -105,5 +113,7 @@ export function frameFor(kind: RetentionKind, token: string, postalAddress: stri
     eyebrow: RETENTION_LABEL[kind],
     footer: retentionFooter(kind, postalAddress, opts),
     unsubscribeHref: unsubscribeUrl(token, kind),
+    why: retentionWhy(kind, opts),
+    address: postalAddress.trim(),
   };
 }

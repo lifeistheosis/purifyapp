@@ -6,6 +6,7 @@ import { emailsByUserId } from "@/lib/admin/users";
 
 import {
   marketingFooter,
+  listKind,
   marketingFooterParts,
   marketingRefusal,
   unsubscribeHeaders,
@@ -31,7 +32,7 @@ export type { MarketingBody } from "./templates/marketingBodies";
  * Every Phase 1 and Phase 2 send, and the winback, goes through
  * sendMarketingTo(). It resolves the list's subscribers itself rather than
  * taking recipients from a caller, so there is no way to hand it someone who
- * did not opt in; it refuses the whole send without EMAIL_POSTAL_ADDRESS; it
+ * did not opt in; it refuses the whole send without the postal address (the LLC's own, lib/email/identity.ts); it
  * gives every message its own unsubscribe link and one-click headers; and each
  * send goes through the send-once ledger like everything else.
  */
@@ -58,6 +59,8 @@ function emptyCounts(): MarketingReport["counts"] {
 export function renderMarketing(body: MarketingBody, list: MarketingList, token: string, address: string) {
   const eyebrow =
     list === "shop_offers" ? "Purify Shop" : list === "community_digest" ? "Community" : list === "release_news" ? "What is new" : "The library";
+  // What kind of email this is, said at its foot with who sent it (lib/email/identity.ts).
+  const sender = listKind(list, body.promotional === true);
   // The text part, and the html of the look before the kit's.
   const content = buildEmail({
     ...body,
@@ -70,7 +73,8 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
           : list === "release_news"
             ? "What is new"
             : "The library",
-    footer: marketingFooter({ list, postalAddress: address }),
+    footer: marketingFooter({ list, postalAddress: address, kind: sender }),
+    kind: sender,
     // The button every email ends on (lib/email/layout.ts), leading to this
     // reader's own page for this one list.
     unsubscribeHref: unsubscribePageUrl(token, list),
@@ -78,11 +82,12 @@ export function renderMarketing(body: MarketingBody, list: MarketingList, token:
   if (READER_EMAIL_LOOK === "1") return { ...content, headers: unsubscribeHeaders(token, list) };
   // The design kit's look (his yes, 2026-11-13; lib/email/kitLetters.ts). The
   // Sunday email's masthead names its day; every other list names itself.
-  const { why, company } = marketingFooterParts({ list, postalAddress: address });
+  const { why } = marketingFooterParts({ list, postalAddress: address, kind: sender });
   const html = kitLetter(body, {
     kind: body.lines?.length ? body.lines[0].day : eyebrow,
     why,
-    company,
+    sender,
+    address: address.trim(),
     unsubscribeHref: unsubscribePageUrl(token, list),
   });
   return { ...content, html, headers: unsubscribeHeaders(token, list) };

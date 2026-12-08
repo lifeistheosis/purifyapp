@@ -1,8 +1,9 @@
 import { SITE_URL } from "@/lib/site";
 
-import { button, buttonSans, closingLine, days, esc, hero, link, linkRow, night, opening, openingSans, para, paraSans, pen, pointCard, quietButton, saintCard, shell, signOff, signOffSans, wide, type Assets, type KitDay } from "./kit";
+import { button, buttonSans, closingLine, days, esc, footEnd, hero, identity, linkRow, opening, openingSans, para, paraSans, pen, pointCard, saintCard, shell, signOff, signOffSans, wide, type Assets, type KitDay } from "./kit";
 import type { EmailDay } from "./templates/build";
 import type { MarketingBody } from "./templates/marketingBodies";
+import type { EmailKind } from "./identity";
 import { KIT_DARK } from "./theme";
 
 /**
@@ -14,10 +15,10 @@ import { KIT_DARK } from "./theme";
  *
  *   The Sunday email  "The week ahead", the week's dates; the week as a leaf
  *                     of the calendar; the week's saint on its card.
- *   In the Nativity   the same default colours (round 3), the night of the
- *   Fast              Nativity card for the day where it is drawn, "Nativity
- *                     Fast · day N of 40", each day's fast, and the path for
- *                     the fast.
+ *   In the Nativity   the same default colours (round 3), "Nativity Fast ·
+ *   Fast              day N of 40" in the opening's quiet line, each day's
+ *                     fast, and the path for the fast. From look 4 no night
+ *                     sky leads it (his word, 2026-11-30 and 2026-12-08).
  *   The monthly note  the month; its paragraphs; the one button.
  *   A release letter  from look 3 (his yes of 2026-11-21 to the 1.9 design,
  *                     docs/plans/v1.9/email-revamp/), all in the sans: the
@@ -93,7 +94,7 @@ export function kitDay(d: EmailDay): KitDay {
  * for piece (docs/plans/v1.9/email-revamp/make.mjs). Every word is the
  * body's own; nothing is written here.
  */
-function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; company: string; unsubscribeHref: string }): string {
+function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; sender: EmailKind; address: string; unsubscribeHref: string }): string {
   const p = pen(KIT_DARK);
   const rows: string[] = [];
   rows.push(openingSans(p, { title: body.heading, sub: body.deck }));
@@ -107,9 +108,8 @@ function releaseLetter(body: MarketingBody, opts: { kind: string; why: string; c
   rows.push(signOffSans(p));
 
   const foot = `<p style="margin:0">${body.footNote ? `${esc(body.footNote)} ` : ""}${esc(opts.why)}</p>
-  <p style="margin:6px 0 0">${esc(opts.company)}</p>
-  <p style="margin:18px 0 0">${quietButton(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}</p>
-  <p style="margin:8px 0 0">${link(p, site("/"), "purifyapp.net")}</p>`;
+  ${footEnd(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}
+  ${identity(p, { kind: opts.sender, address: opts.address, site: site("/") })}`;
 
   const preheader = [body.deck, ...body.paragraphs, ...(body.after ?? [])].find((t) => t && t.trim()) ?? body.subject;
   return shell(p, { title: body.subject, preheader, kind: opts.kind, rows, foot, assets: KIT_ASSETS, sans: true });
@@ -120,9 +120,12 @@ export function kitLetter(
   opts: {
     /** The small line at the masthead's end: the day for the Sunday email, the list for the rest. */
     kind: string;
-    /** Why the email came, and who sent it with the postal address (lib/email/consent.ts). */
+    /** Why the email came (lib/email/consent.ts). */
     why: string;
-    company: string;
+    /** What kind of email it is, said with who sent it at the foot (lib/email/identity.ts). */
+    sender: EmailKind;
+    /** The company's postal address, under the sender's line. */
+    address: string;
     /** This reader's own page for this list. */
     unsubscribeHref: string;
   },
@@ -134,13 +137,12 @@ export function kitLetter(
   const p = pen(KIT_DARK);
   const rows: string[] = [];
 
-  if (season && NIGHTS_DRAWN.has(season.day)) {
-    const n = String(season.day).padStart(2, "0");
-    rows.push(night(site(`/email/nativity-night-${n}.png`), nightAlt(season.day)));
-  }
+  // No letter opens on the night sky any more (his word, 2026-11-30: "I don't like the galaxy thing, like the
+  // galaxy band", and 2026-12-08: "make it minimal and clean"). The forty nights stay in public/email/ and in
+  // NIGHTS_DRAWN; the fast's day is said in the opening's quiet line.
   rows.push(
     season
-      ? opening(p, { eyebrow: `Nativity Fast · day ${season.day} of 40`, title: body.heading, sub: "The star rises a little each day", top: rows.length ? 30 : 40 })
+      ? opening(p, { eyebrow: `Nativity Fast · day ${season.day} of 40`, title: body.heading })
       : opening(p, { title: body.heading, sub: body.deck }),
   );
   if (body.image) rows.push(wide(p, { ...body.image, href: body.action?.href }));
@@ -159,16 +161,17 @@ export function kitLetter(
   // The foot note ("Dates follow the new calendar.") is said once, in the foot.
   if (!body.card) (body.after ?? []).filter((t) => t !== body.footNote).forEach((t) => rows.push(para(p, esc(t), 16)));
   if (body.card && body.action) {
-    rows.push(saintCard(p, { ...body.card, alt: body.card.name, href: body.action.href, action: body.action.label }));
+    // The card names the saint, so its button need not name them again (each thing once; his word, 2026-11-22),
+    // and a label stays short (2026-12-08). The plain-text part keeps the whole line.
+    rows.push(saintCard(p, { ...body.card, alt: body.card.name, href: body.action.href, action: "Read the life" }));
   } else if (body.action) {
     rows.push(`<tr><td style="padding:30px 0 0">${button(p, { href: body.action.href, text: body.action.label })}</td></tr>`);
   }
   rows.push(signOff(p));
 
   const foot = `<p style="margin:0">${body.footNote ? `${esc(body.footNote)} ` : ""}${esc(opts.why)}</p>
-  <p style="margin:6px 0 0">${esc(opts.company)}</p>
-  <p style="margin:18px 0 0">${quietButton(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}</p>
-  <p style="margin:8px 0 0">${link(p, site("/"), "purifyapp.net")}</p>`;
+  ${footEnd(p, { href: opts.unsubscribeHref, text: "Unsubscribe" })}
+  ${identity(p, { kind: opts.sender, address: opts.address, site: site("/") })}`;
 
   const preheader = [body.deck, ...body.paragraphs, ...(body.after ?? [])].find((t) => t && t.trim()) ?? body.subject;
   return shell(p, { title: body.subject, preheader, kind: opts.kind, rows, foot, assets: KIT_ASSETS });

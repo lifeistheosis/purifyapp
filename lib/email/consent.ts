@@ -1,4 +1,4 @@
-import { LEGAL_NAME } from "@/lib/legal/entity";
+import { senderLine, type EmailKind } from "./identity";
 
 import { siteUrl } from "./templates/build";
 
@@ -64,21 +64,31 @@ export function unsubscribeHeaders(token: string, list: MarketingList): Record<s
  * are. Release news is the one list nobody turned on, so it says what is
  * true instead: it comes with having an account, and it is rare.
  */
-export function marketingFooter(opts: { list: MarketingList; postalAddress: string }): string {
-  const { why, company } = marketingFooterParts(opts);
-  return `${why} ${company}`;
+export function marketingFooter(opts: { list: MarketingList; postalAddress: string; kind?: EmailKind }): string {
+  const { why, sender, address } = marketingFooterParts(opts);
+  return `${why} ${senderLine(sender)}, ${address}.`;
+}
+
+/**
+ * What kind of email a list sends, said at its foot (lib/email/identity.ts): the shop's offers and the release
+ * news sell, so they say they are promotional; the library's letters and the community digest are newsletters.
+ * A body that sells on a newsletter's list (the winback) says so itself (`promotional`).
+ */
+export function listKind(list: MarketingList, promotional = false): EmailKind {
+  return promotional || list === "shop_offers" || list === RELEASE_NEWS ? "promotional" : "newsletter";
 }
 
 /**
  * The same footer in its two parts, for the kit's foot (lib/email/kitLetters.ts),
  * which sets why the email came and who sent it on lines of their own.
  */
-export function marketingFooterParts(opts: { list: MarketingList; postalAddress: string }): { why: string; company: string } {
+export function marketingFooterParts(opts: { list: MarketingList; postalAddress: string; kind?: EmailKind }): { why: string; sender: EmailKind; address: string } {
   const why =
     opts.list === RELEASE_NEWS
       ? "You are getting this because you have a Purify account. We send it a few times a year, when a new version is released, and the button below stops it."
       : `You are getting this because you turned on "${LIST_LABEL[opts.list]}" in your Purify settings.`;
   // The sender CAN-SPAM asks a list email to name, with its postal address:
-  // the company that runs Purify (lib/legal/entity.ts).
-  return { why, company: `${LEGAL_NAME}, ${opts.postalAddress.trim()}.` };
+  // the company that runs Purify (lib/legal/entity.ts), said as Uber's foot
+  // says it (lib/email/identity.ts).
+  return { why, sender: opts.kind ?? listKind(opts.list), address: opts.postalAddress.trim() };
 }

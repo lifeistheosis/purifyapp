@@ -33,6 +33,8 @@ export type EmailTheme = {
   muted: string;
   /** Hairlines between rows. */
   line: string;
+  /** The edge of a quiet, outlined button (Unsubscribe), as the kit's letters draw it. */
+  rule: string;
   /** Buttons. */
   accent: string;
   /** Text on the accent. */
@@ -74,6 +76,7 @@ export const EMAIL_THEMES: Record<EmailMode, EmailTheme> = {
     body: "#c3c3c4", // body
     muted: "#939395", // quiet
     line: "#28282b", // line
+    rule: "#404042", // rule
     accent: "#ffffff", // button
     onAccent: "#101013", // onButton
     label: "#939395", // quiet: the small line above the heading, as the kit's letters set it
@@ -96,6 +99,7 @@ export const EMAIL_THEMES: Record<EmailMode, EmailTheme> = {
     body: "#d4d4d8",
     muted: "#a1a1aa",
     line: "#2e2e33",
+    rule: "#46464d",
     accent: "#e4e4e7",
     onAccent: "#0a0a0a",
     label: "#a1a1aa",
@@ -114,6 +118,7 @@ export const EMAIL_THEMES: Record<EmailMode, EmailTheme> = {
     body: "#d3dbe9",
     muted: "#8fa2c4",
     line: "#26324a",
+    rule: "#3a4a68",
     accent: "#aebedd",
     onAccent: "#0d1119",
     label: "#aebedd",
@@ -132,6 +137,7 @@ export const EMAIL_THEMES: Record<EmailMode, EmailTheme> = {
     body: "#2b2317",
     muted: "#6b5a45",
     line: "#d6c7a4",
+    rule: "#b9a77f",
     accent: "#962820",
     onAccent: "#f6eedd",
     label: "#962820",
@@ -162,9 +168,17 @@ export const T: EmailTheme = EMAIL_THEMES[EMAIL_MODE];
  * them; everywhere else Georgia and Arial, the two faces every mail client has
  * had for twenty years, which sit close enough that the layout does not move.
  * Gmail always showed these, since it strips the stylesheet link.
+ *
+ * From look 4 every word is the sans (his word, 2026-12-08: "we will be
+ * revamping every email design to make it minimal and clean"), and where a
+ * reader has no DM Sans the sans is each system's own, as the retention
+ * emails' round 2 set it: Segoe UI first, since Outlook on Windows takes the
+ * first name it knows, then Android's Roboto, then Apple's. Arial was the
+ * fallback until then. SERIF stays for the old letter alone (kit.ts shell,
+ * `sans: false`).
  */
 export const SERIF = "Lora,Georgia,'Times New Roman',serif";
-export const SANS = "'DM Sans',Arial,Helvetica,sans-serif";
+export const SANS = "'DM Sans','Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 
 // ── The design kit's email look (his yes, 2026-11-13: "yes look") ───────
 //
@@ -212,6 +226,7 @@ export const KIT_SLOTS = [
   "shop",
   "plus",
   "box",
+  "back",
   "tier1",
   "tier2",
   "tier3",
@@ -246,9 +261,16 @@ export const KIT_DARK: KitWears = {
   fastFreeTint: "#132823",
   fastFastTint: "#242427",
   festal: "#eaeaec",
-  shop: "#3987e5",
-  plus: "#008300",
-  box: "#d55181",
+  // Money's colours are the money chart's own, as the admin panel draws it
+  // (app/admin/admin-theme.css, --adm-money-*, its dark theme): greys for
+  // money in, the lightest for Plus, and red for money given back (his word,
+  // 2026-12-08, on Money: "better colors for the chart? white/grey/etc", "do
+  // red for expenses"; and on his brief's bar: "better color for this"). They
+  // were the kit's blue, green and pink.
+  shop: "#b3b3b3",
+  plus: "#f2f2f2",
+  box: "#666666",
+  back: "#ff5c5c",
   // The goals game's tiers (his word, 2026-11-24), for the owner's level-up
   // email alone (docs/brand/kit/email/milestone.html): the kit's --k-tier-*,
   // as the panel's --adm-tier-* (app/admin/admin-theme.css). The fifth is

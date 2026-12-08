@@ -1,5 +1,12 @@
 // The Purify email look (docs/brand/kit/email/README.md).
 //
+// THE RECORD OF LOOKS 1 TO 3. From look 4 (his yes, 2026-12-08: "yea ship these
+// new designs") every email is designed in lib/email/ itself and drawn whole by
+// lib/email/__tests__/emailGallery.test.ts; no letter is held to this builder
+// any more (docs/plans/v2.0/email-look-4/). It stays as the record, and its
+// palettes still compute the colours the emails wear (lib/email/__tests__/
+// kit.test.ts holds KIT_DARK to SENT).
+//
 // One look, drawn from the app: its palettes (app/globals.css), its type
 // (lib/email/theme.ts names the faces a mail client has), its page opening
 // (the centred title and the short rule of a chapter's head), its Today card
@@ -143,9 +150,10 @@ function wearing(k, app) {
     fastFreeTint: mix(toHex(toRgb(a["fast-free"])), ground, 0.13),
     fastFastTint: mix(toHex(toRgb(a["fast-fast"])), ground, 0.13),
     festal: toHex(toRgb(v["k-accent"])), // a feast's cross: the app's --color-festal, which is the accent on every palette the kit carries
-    shop: v["k-money-shop"], // money's three hues: --k-money-*
+    shop: v["k-money-shop"], // money's colours: --k-money-*, the admin's Money chart's
     plus: v["k-money-plus"],
     box: v["k-money-box"],
+    back: v["k-money-back"], // money given back, in the chart's red (his word, 2026-12-08)
     tier1: v["k-tier-1"], // the goals game's tiers (--k-tier-*): the level-up email's road alone
     tier2: v["k-tier-2"],
     tier3: v["k-tier-3"],

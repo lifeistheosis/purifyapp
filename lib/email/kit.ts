@@ -1,3 +1,4 @@
+import { senderLine, type EmailKind } from "./identity";
 import { KIT_DARK, KIT_NIGHT, SANS, SERIF, type KitSlot, type KitWears } from "./theme";
 
 /**
@@ -63,9 +64,9 @@ export function pen(dark: KitWears = KIT_DARK): Pen {
 
 /** The head's style block: a wide screen lets the title and the figures out. No colour is set here, and nothing turns on the reader's scheme. */
 function sheet(sans = false): string {
-  // The sans letter (look 3): a wide screen lets the name, its line, the cards' names and their room out.
+  // The clean letter (look 4): a wide screen lets the heading, the cards' names and the figures out a little.
   if (sans)
-    return `@media (min-width:600px){.e-title{font-size:56px !important;line-height:60px !important}.e-deck{font-size:24px !important;line-height:33px !important}.e-name{font-size:26px !important;line-height:32px !important}.e-words{padding:28px 32px 32px !important}}`;
+    return `@media (min-width:600px){.e-head{font-size:32px !important;line-height:38px !important}.e-name{font-size:20px !important;line-height:26px !important}.e-words{padding:24px 28px 26px !important}.e-fig{font-size:30px !important;line-height:36px !important}}`;
   return `@media (min-width:600px){.e-title{font-size:34px !important;line-height:42px !important}.e-fig{font-size:30px !important;line-height:36px !important}}`;
 }
 
@@ -86,11 +87,15 @@ export function shell(
     rows: string[];
     foot: string;
     assets: Assets;
-    /** The sans letter (look 3, his yes of 2026-11-21): the wordmark in the sans, no rule under the masthead, the foot set to the start. */
+    /**
+     * The sans letter (look 3, his yes of 2026-11-21): the wordmark in the sans, no rule under the masthead, the
+     * foot set to the start. Every letter from look 4 (his word, 2026-12-08: "we will be revamping every email
+     * design to make it minimal and clean and optimized"); false alone draws the old serif letter.
+     */
     sans?: boolean;
   },
 ): string {
-  const sans = opts.sans === true;
+  const sans = opts.sans !== false;
   const { c, bgcolor } = p;
   // The cross is the app's own mark. The wordmark beside it is live text, so
   // a letter with every picture blocked still says Purify.
@@ -123,7 +128,7 @@ ${sheet(sans)}
 </td></tr>
 ${sans ? "" : `<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr>\n`}${opts.rows.join("\n")}
 <tr><td style="padding:40px 0 0"><table ${TABLE} width="100%"><tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr></table></td></tr>
-<tr><td${sans ? "" : ` align="center"`}${c({ fg: "quiet" }, `padding:20px 0 0;${sans ? "" : "text-align:center;"}font-family:${SANS};font-size:13px;line-height:20px;`)}>
+<tr><td align="center"${c({ fg: "quiet" }, `padding:20px 0 0;text-align:center;font-family:${SANS};font-size:13px;line-height:20px;`)}>
   ${opts.foot}
 </td></tr>
 </table>
@@ -136,25 +141,28 @@ ${sans ? "" : `<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style
 
 // ── The pieces ──────────────────────────────────────────────────────────
 
-/** The opening, as a chapter opens in the app: a small line, the title, a line under it, the short rule. */
+/**
+ * The opening, in Money's text design (his word, 2026-12-08: "keep this the standard when optimizing and
+ * refining the text design"): one heading in the ink and at most one quiet line under it. A small line over the
+ * heading, where a caller gives one, joins the quiet line, set apart by a middle dot.
+ */
 export function opening(p: Pen, o: { eyebrow?: string; title: string; sub?: string; top?: number }): string {
   const { c } = p;
-  const top = o.top ?? 40;
-  return `<tr><td align="center" style="padding:${top}px 0 8px;text-align:center">
-  ${o.eyebrow ? `<p${c({ fg: "quiet" }, `margin:0 0 10px;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;`)}>${esc(o.eyebrow)}</p>` : ""}
-  <h1${c({ fg: "ink", cls: "e-title" }, `margin:0;font-family:${SERIF};font-size:28px;line-height:34px;font-weight:400;`)}>${esc(o.title)}</h1>
-  ${o.sub ? `<p${c({ fg: "quiet" }, `margin:10px 0 0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:25px;`)}>${esc(o.sub)}</p>` : ""}
-  <table ${TABLE} align="center" style="margin:22px auto 0"><tr><td width="28" height="1"${p.bgcolor("rule")}${c({ bg: "rule" }, "width:28px;height:1px;font-size:0;line-height:0;")}>&nbsp;</td></tr></table>
+  const top = o.top ?? 36;
+  const quiet = [o.eyebrow, o.sub].filter((t) => t && t.trim()).join(" \u00b7 ");
+  return `<tr><td style="padding:${top}px 0 0">
+  <h1${c({ fg: "ink", cls: "e-head" }, `margin:0;font-family:${SANS};font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.4px;`)}>${esc(o.title)}</h1>
+  ${quiet ? `<p${c({ fg: "quiet" }, `margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:24px;`)}>${esc(quiet)}</p>` : ""}
 </td></tr>`;
 }
 
-/** A section's own small heading. */
-export const label = (p: Pen, text: string, top = 36) =>
-  `<tr><td${p.c({ fg: "quiet" }, `padding:${top}px 0 4px;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;`)}>${esc(text)}</td></tr>`;
+/** A section's own small heading, sentence case and quiet. */
+export const label = (p: Pen, text: string, top = 32) =>
+  `<tr><td${p.c({ fg: "quiet" }, `padding:${top}px 0 6px;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;`)}>${esc(text)}</td></tr>`;
 
 /** Running text. `html` is already escaped by its caller. */
 export const para = (p: Pen, html: string, top = 20) =>
-  `<tr><td${p.c({ fg: "body" }, `padding:${top}px 0 0;font-family:${SERIF};font-size:17px;line-height:28px;`)}>${html}</td></tr>`;
+  `<tr><td${p.c({ fg: "body" }, `padding:${top}px 0 0;font-family:${SANS};font-size:16px;line-height:26px;`)}>${html}</td></tr>`;
 
 /** A link: a line of its own, underlined, 44 tall. No link sits inside a sentence. */
 export const link = (p: Pen, href: string, text: string) =>
@@ -164,8 +172,29 @@ export const linkRow = (p: Pen, href: string, text: string, top = 0) => `<tr><td
 /** The one button: the app's own, its ink on its page, 48 tall. A table, because Outlook pads no link. */
 export const button = (p: Pen, b: { href: string; text: string }) =>
   `<table ${TABLE} width="100%" style="border-collapse:separate"><tr><td align="center"${p.bgcolor("button")}${p.c({ bg: "button" }, "border-radius:999px;text-align:center;")}>` +
-  `<a href="${esc(b.href)}"${p.c({ fg: "onButton" }, `display:block;padding:15px 18px;font-family:${SANS};font-size:15px;line-height:18px;font-weight:600;text-decoration:none;border-radius:999px;`)}>${esc(b.text)}</a>` +
+  `<a href="${esc(b.href)}"${p.c({ fg: "onButton" }, `display:block;padding:15px 18px;font-family:${SANS};font-size:16px;line-height:18px;font-weight:700;text-decoration:none;border-radius:999px;`)}>${esc(b.text)}</a>` +
   `</td></tr></table>`;
+
+/**
+ * The foot is centred (his word, 2026-12-08: "can you put the unsubscribe and the purifyapp.net down in the middle
+ * of the bottom"): the shell centres its cell, and every line in it takes that. `footEnd` is its quiet button
+ * (Unsubscribe); `identity` the three lines under it.
+ */
+export const footEnd = (p: Pen, b: { href: string; text: string }) =>
+  `<p style="margin:20px 0 0">${quietButton(p, b)}</p>`;
+
+/** A small link at the foot, underlined, 44 tall: the kit's link's measure (13px above and below an 18px line). */
+export const footLink = (p: Pen, href: string, text: string) =>
+  `<a href="${esc(href)}"${p.c({ fg: "ink" }, `display:inline-block;padding:13px 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;text-decoration:underline;`)}>${esc(text)}</a>`;
+
+/**
+ * The three lines every email ends on (lib/email/identity.ts, his word of 2026-12-08 with Uber's foot as the
+ * model): what kind of email it is and who sent it, the postal address, and the site.
+ */
+export const identity = (p: Pen, o: { kind: EmailKind; address?: string | null; site: string }) =>
+  `<p style="margin:20px 0 0">${esc(senderLine(o.kind))}</p>` +
+  (o.address ? `\n  <p style="margin:0">${esc(o.address)}</p>` : "") +
+  `\n  <p style="margin:0">${footLink(p, o.site, o.site.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</p>`;
 
 /** A quiet button, outlined: Unsubscribe, Hold. 44 tall. */
 export const quietButton = (p: Pen, b: { href: string; text: string }) =>
@@ -223,11 +252,11 @@ export function days(p: Pen, lines: readonly KitDay[], opts: { fasts?: boolean }
     return `<tr>
     <td width="44" valign="middle"${c({ bd: "line" }, `width:44px;padding:15px 0;${edge}`)}>
       <p${c({ fg: "quiet" }, `margin:0;font-family:${SANS};font-size:12px;line-height:16px;`)}>${esc(l.weekday)}</p>
-      <p${c({ fg: "ink" }, `margin:0;font-family:${SERIF};font-size:24px;line-height:30px;`)}>${esc(l.date)}</p>
+      <p${c({ fg: "ink" }, `margin:0;font-family:${SANS};font-size:20px;line-height:26px;font-weight:600;`)}>${esc(l.date)}</p>
     </td>
     <td width="14"${c({ bd: "line" }, `width:14px;font-size:0;line-height:0;${edge}`)}>&nbsp;</td>
     <td valign="middle"${c({ bd: "line" }, `padding:15px 0;${edge}`)}>
-      <p${c({ fg: "ink" }, `margin:0;font-family:${SERIF};font-size:18px;line-height:25px;${heavy ? "font-weight:600;" : ""}`)}>${dot}${esc(l.name)}</p>
+      <p${c({ fg: "ink" }, `margin:0;font-family:${SANS};font-size:16px;line-height:24px;${heavy ? "font-weight:700;" : ""}`)}>${dot}${esc(l.name)}</p>
       ${under ? `<p${c({ fg: "quiet" }, `margin:3px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${under}</p>` : ""}
     </td>
   </tr>`;
@@ -248,7 +277,7 @@ export function saintCard(
   const { c, bgcolor } = p;
   const words = `<td valign="middle">
         <p${c({ fg: "quiet" }, `margin:0;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;`)}>${esc(s.small)}</p>
-        <p${c({ fg: "ink" }, `margin:4px 0 0;font-family:${SERIF};font-size:21px;line-height:27px;font-weight:600;`)}>${esc(s.name)}</p>
+        <p${c({ fg: "ink" }, `margin:4px 0 0;font-family:${SANS};font-size:19px;line-height:25px;font-weight:700;`)}>${esc(s.name)}</p>
         ${s.epithet ? `<p${c({ fg: "quiet" }, `margin:4px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${esc(s.epithet)}</p>` : ""}
       </td>`;
   const picture = s.picture
@@ -270,7 +299,7 @@ export function saintCard(
 }
 
 export const signOff = (p: Pen) =>
-  `<tr><td${p.c({ fg: "quiet" }, `padding:28px 0 0;font-family:${SERIF};font-style:italic;font-size:16px;line-height:24px;`)}>Edgar, the Purify Team</td></tr>`;
+  `<tr><td${p.c({ fg: "quiet" }, `padding:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;`)}>Edgar, the Purify Team</td></tr>`;
 
 /** A picture across the letter (a release's), its words for a reader who sees only those. */
 export function wide(p: Pen, img: { src: string; alt: string; width: number; height: number; href?: string }, top = 24): string {
@@ -289,11 +318,11 @@ export function night(src: string, alt: string): string {
 
 // ── The brief's pieces ──────────────────────────────────────────────────
 
-/** Three figures across: the number in the page's serif, its name, and what it is held against in words. */
+/** Three figures across: the number, its name, and what it is held against in words. */
 export function figures(p: Pen, list: readonly { value: string; name: string; against: string }[]): string {
   const { c, bgcolor } = p;
   const cell = (f: { value: string; name: string; against: string }) => `<td width="31%" valign="top"${bgcolor("raised")}${c({ bg: "raised", bd: "line" }, "width:31%;padding:14px 6px 13px;border-width:1px;border-style:solid;border-radius:16px;text-align:center;")}>
-      <p${c({ fg: "ink", cls: "e-fig" }, `margin:0;font-family:${SERIF};font-size:26px;line-height:32px;`)}>${esc(f.value)}</p>
+      <p${c({ fg: "ink", cls: "e-fig" }, `margin:0;font-family:${SANS};font-size:26px;line-height:32px;font-weight:700;`)}>${esc(f.value)}</p>
       <p${c({ fg: "ink" }, `margin:2px 0 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;`)}>${esc(f.name)}</p>
       <p${c({ fg: "quiet" }, `margin:2px 0 0;font-family:${SANS};font-size:12px;line-height:17px;`)}>${esc(f.against)}</p>
     </td>`;
@@ -338,8 +367,10 @@ export type MoneyPart = { slot: "shop" | "plus" | "box" | "ink"; name: string; a
  * Money in, by where it came from: one bar in the money chart's own colours,
  * a gap of the page between its parts, and under it each part with its name
  * and its amount in the page's ink, so no part is told by its colour alone.
+ * Money given back opens the line under it, in the chart's red (`given`), as
+ * the panel sets money that went out.
  */
-export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; back: string }): string {
+export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; back: string; given?: string | null }): string {
   const { c, bgcolor } = p;
   const shown = m.parts.filter((x) => x.cents > 0);
   const all = shown.reduce((s, x) => s + x.cents, 0);
@@ -363,10 +394,10 @@ export function money(p: Pen, m: { total: string; parts: readonly MoneyPart[]; b
     ? `<table ${TABLE} width="100%" dir="ltr" role="img" aria-label="Money in by source: ${m.parts.map((x) => `${x.name} ${x.amount}`).join(", ")}" style="border-collapse:separate"><tr>${shown.map(part).join(split)}</tr></table>`
     : "";
   return `<tr><td style="padding:6px 0 0">
-  <p${c({ fg: "ink", cls: "e-fig" }, `margin:0 0 12px;font-family:${SERIF};font-size:26px;line-height:32px;`)}>${esc(m.total)}</p>
+  <p${c({ fg: "ink", cls: "e-fig" }, `margin:0 0 12px;font-family:${SANS};font-size:26px;line-height:32px;font-weight:700;`)}>${esc(m.total)}</p>
   ${bar}
   <table ${TABLE} width="100%" style="margin:10px 0 0">${m.parts.map(key).join("\n")}</table>
-  <p${c({ fg: "quiet" }, `margin:6px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${esc(m.back)}</p>
+  <p${c({ fg: "quiet" }, `margin:6px 0 0;font-family:${SANS};font-size:14px;line-height:20px;`)}>${m.given ? `<span${c({ fg: "back" })}>${esc(m.given)}</span> ` : ""}${esc(m.back)}</p>
 </td></tr>`;
 }
 
@@ -378,7 +409,7 @@ export function bars(p: Pen, list: readonly { name: string; count: number }[]): 
     const w = Math.max(2, Math.round((x.count / top) * 100));
     return `<tr><td style="padding:10px 0 0">
       <table ${TABLE} width="100%"><tr>
-        <td width="100%"${c({ fg: "body" }, `font-family:${SERIF};font-size:17px;line-height:24px;`)}>${esc(x.name)}</td>
+        <td width="100%"${c({ fg: "body" }, `font-family:${SANS};font-size:16px;line-height:24px;`)}>${esc(x.name)}</td>
         <td${c({ fg: "ink" }, `white-space:nowrap;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;`)}>${x.count.toLocaleString("en-US")}</td>
       </tr></table>
       <table ${TABLE} width="100%" style="border-collapse:separate;margin:5px 0 0"><tr>
@@ -402,7 +433,7 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
     .map((x, i) => {
       const edge = i === list.length - 1 ? "" : "border-bottom-width:1px;border-bottom-style:solid;";
       return `<tr>
-      <td width="100%"${c({ fg: "body", bd: "line" }, `padding:11px 0;font-family:${SERIF};font-size:17px;line-height:24px;${edge}`)}>${esc(x.words)}</td>
+      <td width="100%"${c({ fg: "body", bd: "line" }, `padding:11px 0;font-family:${SANS};font-size:16px;line-height:24px;${edge}`)}>${esc(x.words)}</td>
       <td${c({ fg: x.quiet ? "quiet" : "ink", bd: "line" }, `padding:11px 0;white-space:nowrap;text-align:right;text-align:end;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;${edge}`)}>${esc(x.value)}</td>
     </tr>`;
     })
@@ -417,12 +448,13 @@ export function pairs(p: Pen, list: readonly { words: string; value: string; qui
 // new thing in its own card, and every word in the sans ("All sans"). The
 // pieces are the design's own, mark for mark (its make.mjs).
 
-/** The opening: the release's name large, and its own line under it. Set to the start. */
+/**
+ * The release letter's opening. From look 4 it opens as every letter opens (`opening`): one heading and the
+ * release's own line, quiet, under it (his word, 2026-12-08: "we will be revamping every email design to make it
+ * minimal and clean and optimized also not just the 2.0 drop email"). Look 3 set the name at 44px, 56px wide.
+ */
 export function openingSans(p: Pen, o: { title: string; sub?: string }): string {
-  return `<tr><td style="padding:44px 0 0">
-  <h1${p.c({ fg: "ink", cls: "e-title" }, `margin:0;font-family:${SANS};font-size:44px;line-height:48px;font-weight:700;letter-spacing:-1px;`)}>${esc(o.title)}</h1>
-  ${o.sub ? `<p${p.c({ fg: "body", cls: "e-deck" }, `margin:14px 0 0;font-family:${SANS};font-size:20px;line-height:28px;font-weight:400;`)}>${esc(o.sub)}</p>` : ""}
-</td></tr>`;
+  return opening(p, { title: o.title, sub: o.sub });
 }
 
 type Screen = { src: string; alt: string; width: number; height: number };
@@ -449,23 +481,20 @@ export function pointCard(p: Pen, pt: { name: string; text: string; picture?: Sc
   const top = pt.picture ? `<tr><td style="padding:0;font-size:0;line-height:0">${screen(p, pt.picture, "15px 15px 0 0")}</td></tr>\n  ` : "";
   return `<tr><td style="padding:16px 0 0">
   <table ${TABLE} width="100%"${p.bgcolor("raised")}${p.c({ bg: "raised", bd: "line" }, "border-collapse:separate;border-width:1px;border-style:solid;border-radius:16px;")}>
-  ${top}<tr><td class="e-words" style="padding:22px 20px 24px">
-    <h2${p.c({ fg: "ink", cls: "e-name" }, `margin:0;font-family:${SANS};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.2px;`)}>${esc(pt.name)}</h2>
-    <p${p.c({ fg: "body" }, `margin:10px 0 0;font-family:${SANS};font-size:16px;line-height:25px;`)}>${esc(pt.text)}</p>
+  ${top}<tr><td class="e-words" style="padding:18px 20px 20px">
+    <h2${p.c({ fg: "ink", cls: "e-name" }, `margin:0;font-family:${SANS};font-size:18px;line-height:24px;font-weight:700;letter-spacing:-0.2px;`)}>${esc(pt.name)}</h2>
+    <p${p.c({ fg: "body" }, `margin:6px 0 0;font-family:${SANS};font-size:16px;line-height:25px;`)}>${esc(pt.text)}</p>
   </td></tr>
   </table>
 </td></tr>`;
 }
 
-/** The letter's last line, set heavier, just above the button. */
+/** The letter's last line, in the ink, just above the button. */
 export const closingLine = (p: Pen, text: string) =>
-  `<tr><td${p.c({ fg: "ink" }, `padding:20px 0 0;font-family:${SANS};font-size:18px;line-height:27px;font-weight:700;`)}>${esc(text)}</td></tr>`;
+  `<tr><td${p.c({ fg: "ink" }, `padding:24px 0 0;font-family:${SANS};font-size:16px;line-height:26px;font-weight:600;`)}>${esc(text)}</td></tr>`;
 
-/** The sans letter's one button: 52 tall, across the column. */
-export const buttonSans = (p: Pen, b: { href: string; text: string }) =>
-  `<tr><td style="padding:28px 0 0"><table ${TABLE} width="100%" style="border-collapse:separate"><tr><td align="center"${p.bgcolor("button")}${p.c({ bg: "button" }, "border-radius:999px;text-align:center;")}>` +
-  `<a href="${esc(b.href)}"${p.c({ fg: "onButton" }, `display:block;padding:16px 18px;font-family:${SANS};font-size:16px;line-height:20px;font-weight:700;text-decoration:none;border-radius:999px;`)}>${esc(b.text)}</a>` +
-  `</td></tr></table></td></tr>`;
+/** The release letter's one button: from look 4 every letter's button, 48 tall, across the column. */
+export const buttonSans = (p: Pen, b: { href: string; text: string }) => `<tr><td style="padding:28px 0 0">${button(p, b)}</td></tr>`;
 
 export const signOffSans = (p: Pen) =>
   `<tr><td${p.c({ fg: "quiet" }, `padding:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;`)}>Edgar, the Purify Team</td></tr>`;

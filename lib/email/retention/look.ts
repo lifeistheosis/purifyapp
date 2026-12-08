@@ -1,9 +1,9 @@
 import { SITE_URL } from "@/lib/site";
 
-import { esc, gap, pen, TABLE, type Pen } from "../kit";
+import { button, esc, footEnd, gap, hero, identity, opening, para, pen, shell as kitShell, signOff, TABLE, type Pen } from "../kit";
 import type { EmailContent } from "../templates/build";
 import { SIGN_OFF } from "../templates/build";
-import { KIT_DARK, KIT_NIGHT, type KitSlot } from "../theme";
+import { KIT_DARK, SANS, type KitSlot } from "../theme";
 
 import { firstWeekLetter, type LetterDay, type RetentionLetter } from "./letters";
 import { FIRST_WEEK, type FirstWeekStep } from "./plan";
@@ -33,143 +33,33 @@ import type { Frame } from "./render";
  *   - A plain fast day and a fast-free day have no mark picture yet: their
  *     name and rule are said in words, as a day with no fast has no mark.
  *
- * Round 2's faces (the kit's `wear(2)`): Georgia, which Apple Mail and
- * Outlook have, with Noto Serif for Android's Gmail; each system's own sans.
- * Named, never fetched.
+ * THE CLEAN LETTER (look 4; his word, 2026-12-08: "we will be revamping
+ * every email design to make it minimal and clean and optimized also not just
+ * the 2.0 drop email"). The three emails are drawn as every letter is (lib/
+ * email/kit.ts): the page is the letter, one heading and at most one quiet
+ * line under it, the step's picture under the heading, the one button after
+ * the words, every word in the app's sans. Until look 4 each opened on a night
+ * card that held the picture, the title in Georgia, an italic line and the
+ * button (round 2), a dark box holding several things (his word, 2026-11-22:
+ * "I don't like the black box square design"); the fast's letter opened on
+ * the night sky (his word, 2026-11-30: "I don't like the galaxy thing").
  */
-
-const SERIF = "Georgia,'Noto Serif','Times New Roman',serif";
-const SANS = "'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 
 /** Where the pictures live: the main web's public/email/, which the merge serves. The test passes the kit's own `img/`. */
 export type LookPictures = { base: string; site: string };
 const ON_THE_WEB: LookPictures = { base: `${SITE_URL.replace(/\/$/, "")}/email/`, site: SITE_URL.replace(/\/$/, "") };
 
-/** The night of the app's own cards (`dark-island`), the same on every palette. */
-const NIGHT = KIT_NIGHT;
-
-// ── The shell, round 2 ──────────────────────────────────────────────────
-
-/** The head's style block: a wide screen lets the title out; a right-to-left reader's arrow turns. */
-const SHEET = `@media (min-width:600px){.e-title{font-size:34px !important;line-height:42px !important}.e-fig{font-size:30px !important;line-height:36px !important}}
-[dir="rtl"] .e-arrow{transform:scaleX(-1)}`;
-
-function shell(p: Pen, at: LookPictures, o: { title: string; preheader: string; kind: string; rows: string[]; foot: string }): string {
-  const { c, bgcolor } = p;
-  const cross = `<img class="only-dark" src="${esc(`${at.base}cross.png`)}" width="15" height="26" alt="" style="display:block;border:0;outline:none">`;
-  return `<!doctype html>
-<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="x-apple-disable-message-reformatting">
-<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
-<title>${esc(o.title)}</title>
-<style>
-${SHEET}
-</style>
-</head>
-<body${c({ bg: "ground" }, "margin:0;padding:0;")}>
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(o.preheader)}</div>
-<table ${TABLE} width="100%"${bgcolor("ground")}${c({ bg: "ground" })}><tr><td style="padding:24px 16px 44px">
-<!--[if mso]><table ${TABLE} width="600" align="center"><tr><td><![endif]-->
-<table ${TABLE} width="100%" align="center" style="max-width:600px;margin:0 auto">
-<tr><td style="padding:0 0 16px">
-  <table ${TABLE} width="100%"><tr>
-    <td width="15" valign="middle" style="width:15px">${cross}</td>
-    ${gap(10)}
-    <td width="100%" valign="middle"${c({ fg: "ink" }, `font-family:${SERIF};font-size:19px;line-height:26px;`)}>Purify</td>
-    <td valign="middle"${c({ fg: "quiet" }, `white-space:nowrap;font-family:${SANS};font-size:12px;line-height:26px;font-weight:600;`)}>${esc(o.kind)}</td>
-  </tr></table>
-</td></tr>
-<tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr>
-${o.rows.join("\n")}
-<tr><td style="padding:40px 0 0"><table ${TABLE} width="100%"><tr><td${c({ bd: "line" }, "border-top-width:1px;border-top-style:solid;font-size:0;line-height:0;height:0;")}>&nbsp;</td></tr></table></td></tr>
-<tr><td align="center"${c({ fg: "quiet" }, `padding:20px 0 0;text-align:center;font-family:${SANS};font-size:13px;line-height:20px;`)}>
-  ${o.foot}
-</td></tr>
-</table>
-<!--[if mso]></td></tr></table><![endif]-->
-</td></tr></table>
-</body>
-</html>
-`;
-}
-
 // ── The pieces ──────────────────────────────────────────────────────────
-
-/** Running text. `html` is already escaped by its caller. */
-const para = (p: Pen, html: string, top = 20) =>
-  `<tr><td${p.c({ fg: "body" }, `padding:${top}px 0 0;font-family:${SERIF};font-size:17px;line-height:28px;`)}>${html}</td></tr>`;
-
-/** The letter's own line over the week: plain words at a reading size, not a label. */
-const leadIn = (p: Pen, text: string) =>
-  `<tr><td${p.c({ fg: "body" }, `padding:30px 0 0;font-family:${SANS};font-size:15px;line-height:22px;`)}>${esc(text)}</td></tr>`;
 
 /** A quiet closing line: the calendar's own word on its fasting rules. */
 const quietPara = (p: Pen, text: string, top = 14) =>
   `<tr><td${p.c({ fg: "quiet" }, `padding:${top}px 0 0;font-family:${SANS};font-size:14px;line-height:21px;`)}>${esc(text)}</td></tr>`;
 
-const signOff = (p: Pen) =>
-  `<tr><td${p.c({ fg: "quiet" }, `padding:28px 0 0;font-family:${SERIF};font-style:italic;font-size:16px;line-height:24px;`)}>${SIGN_OFF}</td></tr>`;
+/** The one button, across the column, after the words it leads on from. */
+const buttonRow = (p: Pen, b: { href: string; text: string }, top = 28) => `<tr><td style="padding:${top}px 0 0">${button(p, b)}</td></tr>`;
 
-/**
- * The one button, on the night card: the app's own pill (the Pray now card's
- * "Begin"), in the night's ink, with its arrow, 48 tall, as wide as its words.
- * Outlook on Windows pads no link and rounds no corner, so there it is the
- * same pill drawn as a shape (VML).
- */
-function islandButton(at: LookPictures, b: { href: string; text: string }): string {
-  const fill = NIGHT.ink;
-  const words = NIGHT.ground;
-  const arrow = `<img class="e-arrow" src="${esc(`${at.base}arrow.png`)}" width="15" height="15" alt="" style="display:inline-block;vertical-align:-2px;border:0;outline:none;">`;
-  const type = `font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;`;
-  const wide = Math.round(b.text.length * 8.6 + 56);
-  return (
-    `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${esc(b.href)}" style="height:48px;v-text-anchor:middle;width:${wide}px;" arcsize="50%" stroke="f" fillcolor="${fill}"><w:anchorlock/><center style="color:${words};font-family:'Segoe UI',Arial,sans-serif;font-size:15px;font-weight:bold;">${esc(b.text)}</center></v:roundrect><![endif]-->` +
-    `<!--[if !mso]><!-- --><table ${TABLE} style="border-collapse:separate"><tr><td bgcolor="${fill}" style="border-radius:999px;background-color:${fill};">` +
-    `<a href="${esc(b.href)}" style="display:inline-block;padding:14px 22px;${type}text-decoration:none;border-radius:999px;color:${words};">${esc(b.text)}&nbsp;&nbsp;${arrow}</a>` +
-    `</td></tr></table><!--<![endif]-->`
-  );
-}
-
-/** The night card's picture: { src, alt }, and `night` for the Nativity card's own night. */
-export type LookPicture = { src: string; alt: string; night?: boolean };
-
-/**
- * The night card an email opens on: Today's own card in the app, a night on
- * every palette. The picture, a small line, the title, a line under it, and
- * the one button. Without a picture the card stands on its words.
- */
-function lead(
-  at: LookPictures,
-  o: { picture?: LookPicture | null; small?: string; title: string; sub?: string; line?: string; action: { href: string; text: string } },
-): string {
-  const night = o.picture?.night === true;
-  const tall = night ? 110 : 64;
-  const say = (style: string, colour: string) => ` style="${style}color:${colour};"`;
-  const pic = o.picture
-    ? `<tr><td height="${tall}" align="center" valign="middle" style="height:${tall}px;text-align:center;font-size:0;line-height:0">
-    <img src="${esc(o.picture.src)}" width="598" alt="${esc(o.picture.alt)}" style="display:block;width:100%;height:auto;border:0;outline:none;border-radius:21px 21px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${NIGHT.words}">
-  </td></tr>`
-    : "";
-  return `<tr><td style="padding:24px 0 0">
-  <table ${TABLE} width="100%" class="dark-island" bgcolor="${NIGHT.ground}" style="border-collapse:separate;background-color:${NIGHT.ground};border:1px solid ${NIGHT.line};border-radius:22px">
-  ${pic}
-  <tr><td style="padding:${!o.picture ? 22 : night ? 16 : o.small ? 4 : 8}px 20px 22px">
-    ${o.small ? `<p${say(`margin:0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;`, NIGHT.quiet)}>${esc(o.small)}</p>` : ""}
-    <h1 class="e-title"${say(`margin:${o.small ? 6 : 0}px 0 0;font-family:${SERIF};font-size:28px;line-height:34px;font-weight:700;`, NIGHT.ink)}>${esc(o.title)}</h1>
-    ${o.sub ? `<p${say(`margin:10px 0 0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:26px;`, NIGHT.words)}>${esc(o.sub)}</p>` : ""}
-    ${o.line ? `<p${say(`margin:10px 0 0;font-family:${SANS};font-size:14px;line-height:21px;`, NIGHT.quiet)}>${esc(o.line)}</p>` : ""}
-    ${"" /* the kit's verse, set whole above the button: none is (no letter quotes Scripture today; day 7 sets none) */}
-    <table ${TABLE} width="100%"><tr><td height="20" style="height:20px;font-size:0;line-height:0">&nbsp;</td></tr></table>
-    ${islandButton(at, o.action)}
-  </td></tr>
-  </table>
-</td></tr>`;
-}
+/** The letter's picture: a first-week step's own, the column's width, in a fine edge. */
+export type LookPicture = { src: string; alt: string };
 
 /** The first week's three steps, as one strip: each by its letter's own heading, this email's under a heavier rule. It names no day. */
 function steps(p: Pen, now: FirstWeekStep, names: Record<FirstWeekStep, string>): string {
@@ -177,7 +67,7 @@ function steps(p: Pen, now: FirstWeekStep, names: Record<FirstWeekStep, string>)
   const cell = (step: FirstWeekStep) => {
     const on = step === now;
     return `<td width="30%" valign="top"${c({ bd: on ? "ink" : "line" }, "width:30%;padding:12px 0 0;border-top-width:2px;border-top-style:solid;")}>
-      <p${c({ fg: on ? "ink" : "body" }, `margin:0;font-family:${SERIF};font-size:16px;line-height:22px;${on ? "font-weight:700;" : ""}`)}>${esc(names[step])}</p>
+      <p${c({ fg: on ? "ink" : "body" }, `margin:0;font-family:${SANS};font-size:15px;line-height:21px;${on ? "font-weight:700;" : ""}`)}>${esc(names[step])}</p>
     </td>`;
   };
   return `<tr><td style="padding:28px 0 0"><table ${TABLE} width="100%"><tr>${FIRST_WEEK.map((s) => cell(s.step)).join(gap(12))}</tr></table></td></tr>`;
@@ -276,12 +166,12 @@ function weekStrip(p: Pen, at: LookPictures, list: readonly LetterDay[]): string
     return `<tr>
       <td width="40" valign="top"${c({ bd: "line" }, `width:40px;padding:14px 0;${edge}`)}>
         <p${c({ fg: "quiet" }, `margin:0;font-family:${SANS};font-size:12px;line-height:16px;`)}>${esc(l.weekday)}</p>
-        <p${c({ fg: "ink" }, `margin:0;font-family:${SERIF};font-size:24px;line-height:30px;`)}>${esc(l.date)}</p>
+        <p${c({ fg: "ink" }, `margin:0;font-family:${SANS};font-size:20px;line-height:26px;font-weight:600;`)}>${esc(l.date)}</p>
       </td>
       <td width="14"${c({ bd: "line" }, `width:14px;min-width:14px;font-size:0;line-height:0;${edge}`)}>&nbsp;</td>
       <td width="100%" valign="middle"${c({ bd: "line" }, `padding:14px 0;${edge}`)}>
         <table ${TABLE}><tr><td valign="middle">${feastCross(p, at, 13)}</td>${gap(6)}<td valign="middle"${c({ fg: "quiet" }, `font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;`)}>Major feast</td></tr></table>
-        <p${c({ fg: "ink" }, `margin:3px 0 0;font-family:${SERIF};font-size:18px;line-height:25px;`)}>${esc(l.feasts.join(". "))}</p>
+        <p${c({ fg: "ink" }, `margin:3px 0 0;font-family:${SANS};font-size:16px;line-height:24px;font-weight:700;`)}>${esc(l.feasts.join(". "))}</p>
       </td>
     </tr>`;
   };
@@ -299,44 +189,39 @@ ${fasts.length ? `<tr><td style="padding:20px 0 0">${fasts.map(fast).join("\n")}
 ${card}`;
 }
 
-/** The foot: the frame's own sentence (why the email came, who sent it and from where), then Unsubscribe as a plain link, 44 tall. */
+/**
+ * The foot, as every letter's, centred: why the email came, Unsubscribe as a quiet button 44 tall, then what kind
+ * of email it is and who sent it, the postal address and the site (lib/email/identity.ts). A frame that does not
+ * carry its parts apart (the kit's samples) shows its whole sentence instead.
+ */
 function foot(p: Pen, at: LookPictures, frame: Frame): string {
-  const link = (href: string, text: string) =>
-    `<a href="${esc(href)}"${p.c({ fg: "quiet" }, `display:inline-block;padding:12px 0;font-family:${SANS};font-size:14px;line-height:20px;text-decoration:underline;`)}>${esc(text)}</a>`;
-  const links: [string, string][] = [
-    [frame.unsubscribeHref, "Unsubscribe"],
-    [at.site, at.site.replace(/^https?:\/\//, "")],
-  ];
-  return `<p style="margin:0">${esc(frame.footer)}</p>
-  <table ${TABLE} align="center" style="margin:8px auto 0"><tr>${links.map(([href, text]) => `<td>${link(href, text)}</td>`).join(gap(28))}</tr></table>`;
+  return `<p style="margin:0">${esc(frame.why ?? frame.footer)}</p>
+  ${footEnd(p, { href: frame.unsubscribeHref, text: "Unsubscribe" })}
+  ${identity(p, { kind: "newsletter", address: frame.address ?? null, site: at.site })}`;
 }
 
 // ── The pictures ────────────────────────────────────────────────────────
 
-/** Each first-week step's picture: the app's own, cut for the night card by the kit (docs/brand/kit/email/build.mjs HEROES). */
+/** Each first-week step's picture: the app's own, cut by the kit (docs/brand/kit/email/build.mjs HEROES). */
 const STEP_PICTURE: Record<FirstWeekStep, { file: string; alt: string }> = {
   morning: { file: "hero-morning-prayers.jpg", alt: "The icon of the Resurrection" },
   calendar: { file: "hero-calendar.jpg", alt: "The Church calendar in Purify" },
   verse: { file: "hero-verse.jpg", alt: "The icon of Christ" },
 };
 
-/** The Nativity card's nights, one for each of the fast's forty days (public/email/nativity-night-NN.png). */
-const NIGHTS = 40;
-
 /**
- * The picture a letter opens on, by what it is about: a first-week step's
- * own; the Nativity card's night on the reader's day of the fast; none for
- * "where you left off" (a Bible place, a work or a patron saint), whose card
- * stands on its words.
+ * The picture under a letter's heading, by what it is about: a first-week
+ * step's own; none for "where you left off" (a Bible place, a work or a patron
+ * saint) and none for the fast, whose letters stand on their words. The
+ * Nativity card's forty nights (public/email/nativity-night-NN.png) lead no
+ * letter from look 4 (his word, 2026-11-30: "I don't like the galaxy thing");
+ * the files stay.
  */
 export function pictureFor(letter: RetentionLetter, at: LookPictures = ON_THE_WEB): LookPicture | null {
   const about = letter.about;
   if (about.kind === "first_week") {
     const s = STEP_PICTURE[about.step];
     return { src: `${at.base}${s.file}`, alt: s.alt };
-  }
-  if (about.kind === "fasting_companion" && about.fast === "nativity" && about.day >= 1 && about.day <= NIGHTS) {
-    return { night: true, src: `${at.base}nativity-night-${String(about.day).padStart(2, "0")}.png`, alt: `The night sky, the star above the hill: day ${about.day} of ${about.of}` };
   }
   return null;
 }
@@ -362,23 +247,40 @@ export function drawRetention(
   const about = letter.about;
   const [first, ...rest] = letter.paragraphs;
   const action = { href: letter.action.href, text: letter.action.label };
+  const shot = (pic: LookPicture | null) => (pic ? [hero(p, { src: pic.src, alt: pic.alt, width: 600, height: 0 })] : []);
   const rows: string[] = [];
   if (about.kind === "first_week") {
-    rows.push(lead(at, { picture, title: letter.heading, sub: first, line: rest.join(" "), action }));
-    rows.push(steps(p, about.step, STEP_NAMES));
+    // The step's name, its picture, its two lines, its button, then the week's three steps.
+    rows.push(opening(p, { title: letter.heading }), ...shot(picture));
+    if (first) rows.push(para(p, esc(first), 24));
+    if (rest.length) rows.push(para(p, esc(rest.join(" ")), 12));
+    rows.push(buttonRow(p, action), steps(p, about.step, STEP_NAMES));
   } else if (about.kind === "pick_up") {
-    // The reader's own place is the title. The letter's one sentence is drawn only for a patron saint, where it says more than the title and its small line.
-    rows.push(lead(at, { picture, small: letter.deck, title: letter.heading, sub: about.line === "patron" ? first : undefined, action }));
+    // The reader's own place is the heading, "Where you were reading" its quiet line. The letter's one sentence is drawn only for a patron saint, where it says more than the two.
+    rows.push(opening(p, { title: letter.heading, sub: letter.deck }), ...shot(picture));
+    if (about.line === "patron" && first) rows.push(para(p, esc(first), 24));
+    rows.push(buttonRow(p, action));
   } else {
-    rows.push(lead(at, { picture, title: letter.heading, sub: letter.deck, action }));
-    if (letter.days?.length) rows.push(leadIn(p, first), weekStrip(p, at, letter.days));
-    // What follows the days: the fast's plan or prayer in the app's own words, then the calendar's own word on its rules, set quieter.
+    // The fast: its name and its days, the week as the calendar gives it, the plan's line and its button, then the calendar's own word on its rules, quieter.
+    rows.push(opening(p, { title: letter.heading, sub: letter.deck }), ...shot(picture));
+    if (letter.days?.length) {
+      if (first) rows.push(para(p, esc(first), 24));
+      rows.push(weekStrip(p, at, letter.days));
+    }
     const after = letter.after ?? [];
     after.slice(0, -1).forEach((t) => rows.push(para(p, esc(t), 22)));
-    if (after.length) rows.push(quietPara(p, after[after.length - 1]));
+    rows.push(buttonRow(p, action, 24));
+    if (after.length) rows.push(quietPara(p, after[after.length - 1], 20));
   }
   rows.push(signOff(p));
-  return shell(p, at, { title: letter.subject, preheader: first ?? letter.deck ?? letter.heading, kind: frame.eyebrow, rows, foot: foot(p, at, frame) });
+  return kitShell(p, {
+    title: letter.subject,
+    preheader: first ?? letter.deck ?? letter.heading,
+    kind: frame.eyebrow,
+    rows,
+    foot: foot(p, at, frame),
+    assets: { cross: `${at.base}cross.png` },
+  });
 }
 
 /** The letter's plain text, for the part a mail app shows with no HTML: its words in order, the button said in words, the foot. */

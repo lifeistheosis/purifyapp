@@ -1,6 +1,6 @@
 # Email look 4: every email, minimal and clean
 
-Drawn 2026-12-08 by the arbiter, for his yes. Nothing here is live: the code waits in `look-4.patch` (and in the arbiter's working tree) until he says yes.
+Drawn 2026-12-08 by the arbiter. **Shipped the same day at his yes** ("yea ship these new designs"): the code is in `lib/email/` (`look-4.patch` kept as the record of what was drawn), `READER_EMAIL_LOOK` is "4", so the first email in the new look that would go out by itself goes to him alone, and readers' automatic sends wait until he clears it on the owner's desk.
 
 ## His word
 
@@ -51,7 +51,7 @@ Checked 2026-12-08 against the US law for commercial email (CAN-SPAM, 15 U.S.C. 
 EMAIL_GALLERY=/some/folder NEXT_PUBLIC_SITE_URL=https://purifyapp.net npx vitest run lib/email/__tests__/emailGallery.test.ts
 ```
 
-## At his yes
+## At his yes (done 2026-12-08)
 
 1. Apply the look (`git apply docs/plans/v2.0/email-look-4/look-4.patch` if the tree lost it).
 2. Bring the kit's builder (`docs/brand/kit/email/build.mjs`) to the same marks, and the kit's money colours (`docs/brand/kit/tokens.css`, `--k-money-*`, with a new `back`) to the admin's, so the tests that hold the letters to it character for character pass again (`kit.test.ts`, `goalHit.test.ts`, `retention/__tests__/look.test.ts`), and rewrite the tests that name the old look (`theme.test.ts`, `kitLetters.test.ts`, 20 in all), each with his word.

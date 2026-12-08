@@ -1,6 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 
 import { bigValue, button, dayRow, link, microLabel, p, pHtml, picture, pointRows, signOff, table } from "../blocks";
+import type { EmailKind } from "../identity";
 import { emailLayout } from "../layout";
 import { escapeHtml } from "../send";
 import { T } from "../theme";
@@ -93,6 +94,8 @@ export function buildEmail(opts: {
    * the reader's own link in the slot (lib/email/unsubscribe.ts).
    */
   unsubscribeHref?: string;
+  /** What kind of email it is, said at its foot with who sent it (lib/email/identity.ts). A service email unless said. */
+  kind?: EmailKind;
   eyebrow?: string;
 }): EmailContent {
   const highlight = opts.highlight
@@ -166,6 +169,7 @@ export function buildEmail(opts: {
       eyebrow: opts.eyebrow ?? "Purify",
       footer: footerHtml,
       unsubscribeHref: opts.unsubscribeHref,
+      kind: opts.kind,
     }),
     text,
   };

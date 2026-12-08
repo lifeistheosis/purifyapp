@@ -2,7 +2,8 @@ import { SUPPORT_EMAIL } from "@/lib/legal/entity";
 import { SITE_URL } from "@/lib/site";
 
 import { escapeHtml } from "./send";
-import { SANS, SERIF, T } from "./theme";
+import { postalAddress, senderLine, type EmailKind } from "./identity";
+import { SANS, T } from "./theme";
 import { UNSUBSCRIBE_SLOT } from "./unsubscribe";
 
 /**
@@ -33,53 +34,76 @@ import { UNSUBSCRIBE_SLOT } from "./unsubscribe";
  * build 95, found by checkMock when the shell was brought to Dark).
  *
  * ITS SMALL LINES ARE SENTENCE CASE (round 1's small-line rule, his "yes to
- * all" of 2026-11-13, brought here by the arbiter's call at 22:50 UTC): the
- * line over the heading as the kit's letters set it (12px, semibold, quiet),
- * and the wordmark in the kit's own letters, Purify in the serif at 19px in
- * the ink (docs/brand/kit/email/build.mjs, its masthead). Both were 11px
- * capitals spaced out, the mark of a template.
+ * all" of 2026-11-13), and never capitals spaced out, the mark of a template.
+ *
+ * THE CLEAN LETTER (look 4; his word, 2026-12-08: "we will be revamping every
+ * email design to make it minimal and clean and optimized also not just the
+ * 2.0 drop email", after "keep this the standard when optimizing and refining
+ * the text design" on Money). The shell is the kit letter's own (lib/email/
+ * kit.ts, shell): the page is the letter, with no card on it; the cross and
+ * Purify set to the start, and what the email is about at the masthead's end;
+ * one heading in the ink and at most one quiet line under it; every word in
+ * the app's sans; the foot under a hairline and centred (his word, 2026-12-08:
+ * "can you put the unsubscribe and the purifyapp.net down in the middle of
+ * the bottom"): why the email came, Unsubscribe, and the three lines every
+ * email ends on, what kind of email it is and who sent it, the postal
+ * address, the site (lib/email/identity.ts; his word the same day, with
+ * Uber's foot as the model: "every email must include" it). Until look 4
+ * it was a raised card with the wordmark centred over it and a serif heading.
  */
 export function emailLayout(opts: {
   heading: string;
-  /** One line under the heading, in italics: a release's own name. Escaped here. */
+  /** One quiet line under the heading: a release's own name. Escaped here. */
   deck?: string;
   bodyHtml: string;
   footer?: string;
   eyebrow?: string;
   /** Where the unsubscribe button leads. Left out, the sender fills it in for the reader. */
   unsubscribeHref?: string;
+  /** What kind of email it is, said at its foot with who sent it (lib/email/identity.ts). A service email unless said. */
+  kind?: EmailKind;
 }): string {
   const footer =
     opts.footer ??
     `EIKON selects, inspects, and ships every icon it sells. Questions? Reply to this email or contact ${SUPPORT_EMAIL}.`;
   const eyebrow = opts.eyebrow ?? "Purify Shop &middot; EIKON";
   const site = SITE_URL.replace(/\/$/, "");
+  // The cross beside live text: the wordmark says Purify when every picture is blocked, so the cross says nothing.
   const cross = T.crossPath
-    ? `<img src="${site}${T.crossPath}" width="21" height="37" alt="Purify" style="display:block;border:0;outline:none;text-decoration:none">`
+    ? `<td width="15" valign="middle" style="width:15px"><img src="${site}${T.crossPath}" width="15" height="26" alt="" style="display:block;border:0;outline:none;text-decoration:none"></td><td width="10" style="width:10px;min-width:10px;font-size:0;line-height:0">&nbsp;</td>`
     : "";
+  const TABLE = `role="presentation" cellpadding="0" cellspacing="0" border="0"`;
+  // The three lines every email ends on (lib/email/identity.ts): what it is and who sent it, the address, the site.
+  const address = postalAddress();
+  const small = `font-family:${SANS};font-size:13px;line-height:20px;color:${T.muted}`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="${T.scheme}"><meta name="supported-color-schemes" content="${T.scheme}">
-<style>@media (max-width:480px){.pad{padding:28px 22px !important}.h1{font-size:25px !important}}</style></head>
+<style>@media (min-width:600px){.h1{font-size:32px !important;line-height:38px !important}}</style></head>
 <body style="margin:0;padding:0;background:${T.canvas}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${T.canvas}" style="background:${T.canvas}"><tr><td align="center" style="padding:36px 14px 40px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-    <tr><td align="center" style="padding:0 0 22px">
-      ${cross}
-      <p style="margin:10px 0 0;font-family:${SERIF};font-size:19px;line-height:26px;color:${T.heading}">Purify</p>
+<table ${TABLE} width="100%" bgcolor="${T.canvas}" style="background:${T.canvas}"><tr><td style="padding:24px 16px 44px">
+  <table ${TABLE} width="100%" align="center" style="max-width:600px;margin:0 auto">
+    <tr><td style="padding:0 0 4px">
+      <table ${TABLE} width="100%"><tr>
+        ${cross}<td width="100%" valign="middle" style="font-family:${SANS};font-size:18px;line-height:26px;font-weight:700;color:${T.heading}">Purify</td>
+        <td valign="middle" style="white-space:nowrap;font-family:${SANS};font-size:13px;line-height:26px;font-weight:600;color:${T.label}">${eyebrow}</td>
+      </tr></table>
     </td></tr>
-    <tr><td class="pad" bgcolor="${T.card}" style="background:${T.card};border-radius:${T.cardRadius}px;padding:40px 40px 34px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${T.body};${T.scheme === "light" ? `border:1px solid ${T.line};` : ""}">
-      <p style="margin:0 0 10px;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;color:${T.label}">${eyebrow}</p>
-      <h1 class="h1" style="margin:0 0 ${opts.deck ? 8 : 22}px;font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:400;color:${T.heading}">${escapeHtml(opts.heading)}</h1>
-      ${opts.deck ? `<p style="margin:0 0 24px;font-family:${SERIF};font-style:italic;font-size:18px;line-height:1.45;color:${T.muted}">${escapeHtml(opts.deck)}</p>` : ""}
+    <tr><td style="padding:36px 0 0;font-family:${SANS};font-size:16px;line-height:26px;color:${T.body}">
+      <h1 class="h1" style="margin:0;font-family:${SANS};font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.4px;color:${T.heading}">${escapeHtml(opts.heading)}</h1>
+      ${opts.deck ? `<p style="margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:24px;color:${T.muted}">${escapeHtml(opts.deck)}</p>` : ""}
+      <div style="height:24px;line-height:24px;font-size:0">&nbsp;</div>
       ${opts.bodyHtml}
     </td></tr>
-    <tr><td align="center" style="padding:24px 18px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${T.muted}">
+    <tr><td style="padding:40px 0 0"><table ${TABLE} width="100%"><tr><td style="border-top:1px solid ${T.line};font-size:0;line-height:0;height:0">&nbsp;</td></tr></table></td></tr>
+    <tr><td align="center" style="padding:20px 0 0;text-align:center;font-family:${SANS};font-size:13px;line-height:20px;color:${T.muted}">
       ${footer}
-      <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:16px auto 14px"><tr><td style="border:1px solid ${T.line};border-radius:999px">
-        <a href="${escapeHtml(opts.unsubscribeHref ?? UNSUBSCRIBE_SLOT)}" style="display:inline-block;padding:14px 20px;font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.2px;color:${T.muted};text-decoration:none;border-radius:999px">Unsubscribe</a>
+      <table ${TABLE} align="center" style="margin:20px auto 0"><tr><td style="border:1px solid ${T.rule};border-radius:999px">
+        <a href="${escapeHtml(opts.unsubscribeHref ?? UNSUBSCRIBE_SLOT)}" style="display:inline-block;padding:14px 22px;font-family:${SANS};font-size:13px;line-height:16px;font-weight:600;color:${T.heading};text-decoration:none;border-radius:999px">Unsubscribe</a>
       </td></tr></table>
-      <a href="${site}" style="color:${T.muted};text-decoration:none">purifyapp.net</a>
+      <p align="center" style="margin:20px 0 0;text-align:center;${small}">${escapeHtml(senderLine(opts.kind ?? "service"))}</p>
+      ${address ? `<p align="center" style="margin:0;text-align:center;${small}">${escapeHtml(address)}</p>` : ""}
+      <p align="center" style="margin:0;text-align:center"><a href="${site}" style="display:inline-block;padding:13px 0;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;color:${T.heading};text-decoration:underline">purifyapp.net</a></p>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;

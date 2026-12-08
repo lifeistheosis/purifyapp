@@ -1,5 +1,8 @@
 # The Purify email look
 
+> **The record of looks 1 to 3.** From look 4 (his yes, 2026-12-08) every Purify email is designed in `lib/email/` and drawn whole by `lib/email/__tests__/emailGallery.test.ts`; the letters here are kept as the record, and no email is held to them. The record of look 4 is `docs/plans/v2.0/email-look-4/`.
+
+
 One look for every email Purify sends, and its first season, the Nativity Fast. Made by the Fable designer on 2026-11-13, at the owner's word: "we're still on like version 1 of like the email. So we can always make the email design better" (2026-11-12) and "yes auto but also we need to work on designs" (2026-11-13 04:39 UTC).
 
 Open `index.html` to see it. One version of each, no variants.

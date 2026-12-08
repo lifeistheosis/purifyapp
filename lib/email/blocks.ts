@@ -1,5 +1,5 @@
 import { escapeHtml } from "./send";
-import { SANS, SERIF, T } from "./theme";
+import { SANS, T } from "./theme";
 
 /**
  * The pieces every Purify email is built from.
@@ -15,6 +15,12 @@ import { SANS, SERIF, T } from "./theme";
  * that build a sentence with a <strong> in the middle and escape the values
  * themselves. Getting that backwards is how an order title with an ampersand
  * ends up as &amp;amp; in somebody's inbox, so the names say which is which.
+ *
+ * EVERY WORD IN THE APP'S SANS (look 4; his word, 2026-12-08: "we will be
+ * revamping every email design to make it minimal and clean and optimized"):
+ * running text at 16px, labels short and in sentence case, a note one plain
+ * line, the sign-off in plain type. Until look 4 the text was the serif and
+ * the sign-off in italics.
  */
 
 /** Running text. */
@@ -24,7 +30,7 @@ export function p(text: string, extra = ""): string {
 
 /** Running text that already contains markup, escaped by the caller. */
 export function pHtml(html: string, extra = ""): string {
-  return `<p style="margin:0 0 16px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${T.body};${extra}">${html}</p>`;
+  return `<p style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:26px;color:${T.body};${extra}">${html}</p>`;
 }
 
 /**
@@ -64,7 +70,7 @@ export function pointRows(
         : "";
       return (
         `<tr><td valign="top" width="34" style="width:34px;padding:0 0 16px;font-size:19px;line-height:28px">${escapeHtml(r.emoji)}</td>` +
-        `<td valign="top" style="padding:0 0 16px;font-family:${SERIF};font-size:17px;line-height:28px;color:${T.body}">` +
+        `<td valign="top" style="padding:0 0 16px;font-family:${SANS};font-size:16px;line-height:26px;color:${T.body}">` +
         `<strong style="font-weight:600;color:${T.heading}">${escapeHtml(r.name)}.</strong> ${escapeHtml(r.text)}${shot}</td></tr>`
       );
     })
@@ -72,9 +78,9 @@ export function pointRows(
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${cells}</table>`;
 }
 
-/** A quieter line: a caveat, a dispatch estimate, a note under a value. */
+/** A quieter line: a caveat, a dispatch estimate, a note under a value. One plain sentence. */
 export function note(text: string): string {
-  return pHtml(escapeHtml(text), `font-size:15px;color:${T.muted};`);
+  return `<p style="margin:0 0 16px;font-family:${SANS};font-size:14px;line-height:21px;color:${T.muted}">${escapeHtml(text)}</p>`;
 }
 
 /**
@@ -83,12 +89,12 @@ export function note(text: string): string {
  * rule, 2026-11-13). It was 11px capitals spaced out.
  */
 export function microLabel(text: string): string {
-  return `<p style="margin:8px 0 4px;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;color:${T.muted}">${escapeHtml(text)}</p>`;
+  return `<p style="margin:8px 0 4px;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;color:${T.muted}">${escapeHtml(text)}</p>`;
 }
 
 /** A tracking number, an order number: the thing the reader came to find. */
 export function bigValue(html: string): string {
-  return `<p style="margin:0 0 20px;font-family:${SANS};font-size:24px;font-weight:600;letter-spacing:1px;color:${T.heading}">${html}</p>`;
+  return `<p style="margin:0 0 20px;font-family:${SANS};font-size:24px;line-height:30px;font-weight:700;letter-spacing:0.5px;color:${T.heading}">${html}</p>`;
 }
 
 /** An inline link inside running text, underlined: on night it is white beside light grey words. */
@@ -96,16 +102,19 @@ export function link(href: string, label: string): string {
   return `<a href="${escapeHtml(href)}" style="color:${T.link};text-decoration:underline">${label}</a>`;
 }
 
-/** The one call to action. A table, because Outlook ignores padding on an <a>. */
+/**
+ * The one call to action, across the column and 48 tall, as the kit's letters draw it (lib/email/kit.ts,
+ * button). A table, because Outlook ignores padding on an <a>.
+ */
 export function button(opts: { label: string; href: string }): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 8px"><tr><td bgcolor="${T.accent}" style="border-radius:${T.buttonRadius}px">
-      <a href="${escapeHtml(opts.href)}" style="display:inline-block;padding:14px 26px;font-family:${SANS};font-size:15px;font-weight:600;color:${T.onAccent};text-decoration:none;border-radius:${T.buttonRadius}px">${escapeHtml(opts.label)}</a>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 8px;border-collapse:separate"><tr><td align="center" bgcolor="${T.accent}" style="border-radius:${T.buttonRadius}px;text-align:center">
+      <a href="${escapeHtml(opts.href)}" style="display:block;padding:15px 18px;font-family:${SANS};font-size:16px;line-height:18px;font-weight:700;color:${T.onAccent};text-decoration:none;border-radius:${T.buttonRadius}px">${escapeHtml(opts.label)}</a>
     </td></tr></table>`;
 }
 
 /** Somebody else's words, held apart from ours: a support message, a note. */
 export function well(text: string): string {
-  return `<div style="margin:0 0 16px;padding:14px 18px;background:${T.well};border-radius:8px;border:1px solid ${T.line};white-space:pre-wrap;font-family:${SERIF};font-size:16px;line-height:1.6;color:${T.body}">${escapeHtml(text)}</div>`;
+  return `<div style="margin:0 0 16px;padding:14px 18px;background:${T.well};border-radius:8px;border:1px solid ${T.line};white-space:pre-wrap;font-family:${SANS};font-size:15px;line-height:23px;color:${T.body}">${escapeHtml(text)}</div>`;
 }
 
 /** A table of rows with hairlines, for a receipt or a week of days. */
@@ -128,12 +137,12 @@ export function amountRow(label: string, amount: string, opts: { strong?: boolea
 export function dayRow(line: { day: string; name: string; kind: "feast" | "saint" }): string {
   const feast = line.kind === "feast";
   return `<tr><td style="padding:14px 0;border-bottom:1px solid ${T.line}">
-      <p style="margin:0 0 4px;font-family:${SANS};font-size:12px;line-height:18px;font-weight:600;color:${feast ? T.mark : T.muted}">${escapeHtml(line.day)}${feast ? " &middot; Feast" : ""}</p>
-      <p style="margin:0;font-family:${SERIF};font-size:18px;line-height:1.4;color:${T.heading};${feast ? "font-weight:600;" : ""}">${escapeHtml(line.name)}</p>
+      <p style="margin:0 0 4px;font-family:${SANS};font-size:13px;line-height:18px;font-weight:600;color:${feast ? T.mark : T.muted}">${escapeHtml(line.day)}${feast ? " &middot; Feast" : ""}</p>
+      <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${T.heading};${feast ? "font-weight:700;" : ""}">${escapeHtml(line.name)}</p>
     </td></tr>`;
 }
 
-/** "Edgar, the Purify Team", in the hand the app signs everything else with. */
+/** "Edgar, the Purify Team", plain and quiet. */
 export function signOff(text: string): string {
-  return `<p style="margin:26px 0 0;font-family:${SERIF};font-style:italic;font-size:16px;color:${T.muted}">${escapeHtml(text)}</p>`;
+  return `<p style="margin:28px 0 0;font-family:${SANS};font-size:15px;line-height:23px;color:${T.muted}">${escapeHtml(text)}</p>`;
 }

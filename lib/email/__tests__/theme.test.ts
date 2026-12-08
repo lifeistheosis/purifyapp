@@ -117,9 +117,10 @@ describe("the shell", () => {
 
   it("wears the active mode and says Purify without loading an image", () => {
     expect(html).toContain(T.canvas);
-    expect(html).toContain(T.card);
-    expect(html).toContain(">Purify</p>");
+    expect(html).toContain(">Purify</td>");
     expect(html).toContain(`content="${T.scheme}"`);
+    // The page is the letter (look 4; his word, 2026-12-08: "make it minimal and clean"): no raised card on it.
+    expect(html).not.toContain(`bgcolor="${T.card}"`);
   });
 
   it("escapes the heading exactly once", () => {
@@ -131,7 +132,9 @@ describe("the shell", () => {
   it("fetches no font: opening a letter calls nobody (145)", () => {
     expect(html).not.toMatch(/<link\b/);
     expect(html).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
-    expect(html).toContain("Georgia");
+    // Every word in the app's sans (look 4), named and never fetched: each system's own where a reader has no DM Sans.
+    expect(html).toContain("'DM Sans','Segoe UI',Roboto");
+    expect(html).not.toMatch(/Georgia|Lora/);
   });
 
   // Round 1's small-line rule (his "yes to all", 2026-11-13 about 20:47 UTC):
@@ -154,20 +157,33 @@ describe("the shell", () => {
       footer: "f",
     }).html;
     expect(letter).not.toMatch(/text-transform:\s*uppercase/i);
-    for (const words of ["Your account", "Tracking number", "Sunday, September 20"]) {
+    // Look 4: the labels at 13px, and what the email is about at the masthead's end.
+    for (const words of ["Tracking number", "Sunday, September 20"]) {
       const style = new RegExp(`<p style="([^"]*)">${words}`).exec(letter)?.[1];
       expect(style, words).toBeDefined();
       expect(style, words).not.toMatch(/letter-spacing/);
-      expect(style, words).toContain("font-size:12px;line-height:18px;font-weight:600;");
+      expect(style, words).toContain("font-size:13px;line-height:18px;font-weight:600;");
     }
+    const kind = /<td valign="middle" style="([^"]*)">Your account<\/td>/.exec(letter)?.[1] ?? "";
+    expect(kind).toContain("font-size:13px;");
+    expect(kind).toContain("font-weight:600;");
+    expect(kind).not.toMatch(/letter-spacing/);
   });
 
-  it("writes its wordmark in the kit's own letters: Purify in the serif, at 19px, in the ink", () => {
-    const style = /<p style="([^"]*)">Purify<\/p>/.exec(html)?.[1] ?? "";
-    expect(style).toContain("font-family:Lora,Georgia");
-    expect(style).toContain("font-size:19px;line-height:26px;");
+  it("writes its wordmark as every letter does: Purify in the app's sans, 18px and bold, in the ink (look 4)", () => {
+    const style = /<td width="100%" valign="middle" style="([^"]*)">Purify<\/td>/.exec(html)?.[1] ?? "";
+    expect(style).toContain("font-family:'DM Sans'");
+    expect(style).toContain("font-size:18px;line-height:26px;font-weight:700;");
     expect(style).toContain(`color:${T.heading}`);
     expect(style).not.toMatch(/letter-spacing|uppercase/);
+  });
+
+  it("ends on a centred foot: Unsubscribe, then who sent it, the LLC's registered address and the site (look 4)", () => {
+    expect(html).toMatch(/<td align="center" style="padding:20px 0 0;text-align:center;/);
+    expect(html).toContain(">This is a service email from Purify Orthodox LLC</p>");
+    expect(html).toContain(">335 NE 51st St, Miami, FL 33137</p>");
+    expect(html).toContain(">purifyapp.net</a>");
+    expect(html.indexOf(">Unsubscribe</a>")).toBeLessThan(html.indexOf("This is a service email"));
   });
 
   it("keeps the footer as HTML, so an unsubscribe link survives", () => {

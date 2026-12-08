@@ -3,54 +3,48 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// The kit's own builder (the Fable designer's), read as it is.
-import * as kitBuild from "../../../../docs/brand/kit/email/build.mjs";
+import { LEGAL_NAME } from "@/lib/legal/entity";
+
 import { letterFor, type LetterDay, type RetentionLetter } from "../letters";
-import { drawRetention, pictureFor, retentionLook, type LookPicture } from "../look";
+import { drawRetention, pictureFor, retentionLook } from "../look";
 import type { PlannedRetention } from "../plan";
 import { LOOKS, type Frame } from "../render";
 
 /**
- * The retention look sent is the look he said yes to (2026-11-13 about 20:47
- * UTC, "yes to all": the emails' round 3 as drawn). The kit's builder draws
- * its six sample letters (real letters, letters.sample.json); here the same
- * letters are drawn with the production look (lib/email/retention/look.ts) and
- * held to the builder's, character for character, the pictures given the
- * kit's own `img/`. Then the four calls of the arbiter's brief, which choose
- * what the main web can carry: a Bible place or a work shows its heading and
- * deck only; day 7 sets no verse; the fast's one button is its reading plan;
- * a plain fast day and a fast-free day have no mark picture yet.
+ * The retention look sent is the clean letter (look 4; his word, 2026-12-08: "we will be revamping every email
+ * design to make it minimal and clean and optimized", and his yes the same day: "yea ship these new designs"). Until
+ * look 4 the three emails were held, character for character, to the kit's builder (docs/brand/kit/email/build.mjs,
+ * `retentionLook`, round 2), which keeps them as the record; from look 4 they are drawn as every letter is and held
+ * to its rules. Then the four calls of the arbiter's brief, which choose what the main web can carry: a Bible place
+ * or a work shows its heading and deck only; day 7 sets no verse; the fast's one button is its reading plan; a plain
+ * fast day and a fast-free day have no mark picture yet.
  */
-
-const build = kitBuild as {
-  retentionLook: (how: string, letter: RetentionLetter, frame: Frame, o: { picture?: LookPicture | null; stepNames?: Record<string, string> }) => string;
-  HEROES: Record<string, { alt: string }>;
-};
 
 const ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const SAMPLES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/brand/kit/email/letters.sample.json"), "utf8")) as Record<string, { letter: RetentionLetter; frame: Frame }>;
-const KIT_AT = { base: "img/", site: "https://purifyapp.net" };
-const STEP_HERO: Record<string, string> = { morning: "morning-prayers", calendar: "calendar", verse: "verse" };
-const stepNames = Object.fromEntries(["morning", "calendar", "verse"].map((s, i) => [s, SAMPLES[`first-week-${[1, 3, 7][i]}`].letter.heading]));
 
-/** The picture the kit gives each sample (build.mjs firstWeek, pickUp, fastingCompanion). */
-function kitPicture(letter: RetentionLetter): LookPicture | null {
-  const a = letter.about;
-  if (a.kind === "first_week") return { src: `img/hero-${STEP_HERO[a.step]}.jpg`, alt: build.HEROES[STEP_HERO[a.step]].alt };
-  if (a.kind === "pick_up") return { src: "img/hero-romans.jpg", alt: build.HEROES.romans.alt };
-  return { night: true, src: `img/nativity-night-${String(a.day).padStart(2, "0")}.png`, alt: `The night sky, the star above the hill: day ${a.day} of ${a.of}` };
-}
+/** The letter's buttons: the kit's one button, across the column (lib/email/kit.ts, button). */
+const buttons = (html: string) => [...html.matchAll(/<a href="([^"]+)"[^>]*style="display:block;padding:15px 18px;/g)].map((m) => m[1]);
 
-/** The one button: its Outlook shape and its pill, each with the letter's own address. */
-const buttons = (html: string) => [...html.matchAll(/<v:roundrect [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-
-describe("the retention look is the kit's, mark for mark", () => {
+describe("the retention look is the clean letter", () => {
   for (const [name, { letter, frame }] of Object.entries(SAMPLES)) {
-    it(`draws ${name} as the builder draws it`, () => {
-      const picture = kitPicture(letter);
-      const ours = drawRetention(letter, frame, { picture, at: KIT_AT });
-      const kit = build.retentionLook("email", letter, frame, { picture, stepNames });
-      expect(ours).toBe(kit);
+    it(`draws ${name} as every letter is drawn`, () => {
+      const html = drawRetention(letter, frame);
+      // The app's sans, no italics, no night card and no night sky (his words, 2026-11-22 and 2026-11-30).
+      expect(html).not.toMatch(/Georgia|Lora|font-style:italic/);
+      expect(html).not.toContain("dark-island");
+      expect(html).not.toContain("nativity-night");
+      // One heading, in the ink.
+      expect(html).toContain(`>${letter.heading.replace(/&/g, "&amp;")}</h1>`);
+      expect(html).toMatch(/<h1 class="t-ink e-head"/);
+      // A first-week step shows its own picture under the heading; the others stand on their words.
+      expect(/<img src="[^"]*hero-/.test(html), name).toBe(letter.about.kind === "first_week");
+      // One button, the letter's own action.
+      expect(buttons(html), name).toEqual([letter.action.href]);
+      // A centred foot: why it came, Unsubscribe, who sent it, the site.
+      expect(html).toMatch(/<td align="center" class="t-quiet" style="padding:20px 0 0;text-align:center;/);
+      expect(html).toContain(">Unsubscribe</a>");
+      expect(html).toContain(`>This is a newsletter from ${LEGAL_NAME}</p>`);
     });
   }
 
@@ -112,7 +106,6 @@ describe("the arbiter's four calls (2026-11-13)", () => {
       const { letter, frame } = SAMPLES[name];
       const html = drawRetention(letter, frame);
       expect(buttons(html), name).toEqual(["https://purifyapp.net/plans/nativity"]);
-      expect(html).toContain(`<a href="https://purifyapp.net/plans/nativity" style="display:inline-block;padding:14px 22px;`);
     }
   });
 
@@ -134,20 +127,24 @@ describe("the arbiter's four calls (2026-11-13)", () => {
 describe("every picture the look can name is on the main web from the merge", () => {
   const file = (url: string) => path.join(ROOT, "public", new URL(url).pathname);
 
-  it("each step's, each of the Nativity Fast's forty nights, the marks, the cross and the arrow", () => {
+  it("each step's, the marks and the cross", () => {
     const named = new Set<string>();
     for (const { letter, frame } of Object.values(SAMPLES)) {
       for (const m of drawRetention(letter, frame).matchAll(/src="(https:\/\/[^"]+)"/g)) named.add(m[1]);
     }
     for (const step of ["morning", "calendar", "verse"] as const) named.add(pictureFor({ ...SAMPLES["first-week-1"].letter, about: { kind: "first_week", step } })!.src);
-    for (let day = 1; day <= 40; day++) {
-      const a = SAMPLES["fast-week"].letter.about;
-      if (a.kind === "fasting_companion") named.add(pictureFor({ ...SAMPLES["fast-week"].letter, about: { ...a, day } })!.src);
-    }
-    expect(named.size).toBeGreaterThan(45);
+    expect(named.size).toBeGreaterThanOrEqual(6);
     for (const url of named) expect(fs.existsSync(file(url)), url).toBe(true);
     // The two marks not drawn yet are not shipped either.
     expect(fs.existsSync(path.join(ROOT, "public/email/fast-plain.png"))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, "public/email/fast-free.png"))).toBe(false);
+  });
+
+  it("names no night of the fast, though the forty stay on the main web (nothing made is deleted)", () => {
+    const a = SAMPLES["fast-week"].letter.about;
+    for (let day = 1; day <= 40; day++) {
+      if (a.kind === "fasting_companion") expect(pictureFor({ ...SAMPLES["fast-week"].letter, about: { ...a, day } })).toBeNull();
+      expect(fs.existsSync(path.join(ROOT, "public", "email", `nativity-night-${String(day).padStart(2, "0")}.png`))).toBe(true);
+    }
   });
 });

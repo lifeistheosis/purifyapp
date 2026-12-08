@@ -1,4 +1,5 @@
-import { button, esc, pen, quietButton, shell, type Assets } from "./kit";
+import { postalAddress } from "./identity";
+import { button, esc, footEnd, identity, pen, shell, type Assets } from "./kit";
 import { KIT_DARK, SANS } from "./theme";
 
 /**
@@ -43,7 +44,8 @@ export function goalHitEmail(m: GoalHit, links: { admin: string }, assets: Asset
     preheader: `Congratulations: level ${m.level}, ${m.amount}.`,
     kind: m.date,
     rows: [hit, `<tr><td align="center" style="padding:36px 0 8px;text-align:center">${button(p, { href: `${links.admin}#tab=goals`, text: "Open your goals" })}</td></tr>`],
-    foot: `<p style="margin:0">${quietButton(p, { href: `${links.admin}#tab=goals`, text: "Turn these off" })}</p>`,
+    foot: `${footEnd(p, { href: `${links.admin}#tab=goals`, text: "Turn these off" })}
+  ${identity(p, { kind: "internal", address: postalAddress(), site: new URL(links.admin).origin })}`,
     assets,
   });
   return { subject, html };
