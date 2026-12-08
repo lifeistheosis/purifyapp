@@ -20,7 +20,9 @@ story cards").
   | `theology-ways.jpg` | Theology, at its whole library | 0, 287, 412, 286 | Doctrine, Foundations, Heresies and Apologetics lined up, each with its red 10 (the 40 new) |
   | `theology-doctrine.jpg` | Doctrine | 0, 176, 412, 180 | two new doctrines, The One Church and The Priesthood, edged in red and marked New |
   | `history-sack.jpg` | the Sack of Constantinople (History) | 0, 56, 412, 298 | the page's picture, Loyset Liédet's miniature of the crusaders' assault, with its credit; on the wide plate |
-  | `lineage.jpg` | Apostolic succession | 0, 245, 412, 515 | from the modern era's heading, today's Patriarch Bartholomew, then the patriarchs before him with their years, above the tab bar |
+  | `lineage-top.jpg` | Apostolic succession, at its top | 0, 340, 412, 272 | today's Patriarch Bartholomew, then Dimitrios, Athenagoras and Maximos V; the card fades it where the line goes on |
+  | `lineage-andrew.jpg` | Apostolic succession, at its end | 0, 178, 412, 264 | St. Andrew the Apostle with his icon, and under him: Called by Jesus Christ |
+  | `lineage.jpg` | Apostolic succession | 0, 245, 412, 515 | the first drawing's single plate (2026-12-08), kept: his word on it the same evening asked for Bartholomew at the top and Christ at the bottom in one frame |
 
 The words on the cards are the drop's own (`docs/plans/v2.0/drop.json`): the release's name, the four
 headline points' short names, a sentence of each point's line, and the closing line. The Theology card's line is the 2.0 note's own ("Doctrine, Foundations, Heresies and Apologetics each hold ten more."), and its title says what the Theology page itself says at its top: 40 new (`data/library/new.json`, ten in each part). The apostolic line's title and line are its page's own (`study.history.succession.title`, `.lede`); its 268 names and the profiles of all 62 of its saints are in the 2.0 apps (`data/history/succession/constantinople.json`, `lib/history/succession.ts` PAGES, unchanged since the store build). History's small note keeps the card true: the journey on a real map is the website's until 2.1 (`docs/plans/v2.0/drop.json`, never). The foot is the story

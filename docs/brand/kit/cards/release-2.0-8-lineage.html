@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <style>
-/* The apostolic succession, at his word (2026-12-08: "make [a card] for the apostolic lineage or apostolic succession of Bartholomew, and also mention in like a small caption also that all the profiles will be added soon, but their names and some of the saints are already added"): the line's page in the app from today's Patriarch down; its title and line are the page's own words. Every one of its 268 names is in the apps from 2.0, and each of its 62 saints has a profile; the small note says the rest are coming, his word. One of the nine release cards for Purify 2.0 (his word, 2026-12-08: "we have to make
+/* The apostolic succession, at his word (2026-12-08: "make [a card] for the apostolic lineage or apostolic succession of Bartholomew, and also mention in like a small caption also that all the profiles will be added soon, but their names and some of the saints are already added"): the line's page in the app, today's Patriarch at the top and the Apostle Andrew, called by Christ, at the bottom, one frame, the way down between them (his word the same evening: "make sure it shows Bartholomew at the top and then like Christ at the bottom ... so people can understand it's going from Bartholomew all the way down ... if they don't want to read, they can kind of get the understanding through the images"); its title and the words on the way down are the page's own. Every one of its 268 names is in the apps from 2.0, and each of its 62 saints has a profile; the small note says the rest are coming, his word. One of the nine release cards for Purify 2.0 (his word, 2026-12-08: "we have to make
    the release cards for version 2.0. So like the story cards"), drawn on the story card template he
    said yes to on 2026-12-02 (story-fall-of-constantinople.html): the mark alone at the top, the
    picture on its plate, the words, and where to find the app at the foot. The pictures are Purify 2.0's
@@ -101,6 +101,27 @@ h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
   text-wrap: balance;
   color: var(--k-ink-2);
 }
+.plate.fit {
+  width: calc(600 * var(--u));
+}
+.plate.fit img { height: auto; }
+/* Where the line goes on past the picture, it fades, so the eye reads "and on, and on". */
+.plate.goes-on {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+}
+/* The way down, between today's Patriarch and the Apostle: the house's own down chevron
+   (components/ui/icons/ChevronDown.tsx), the line's own words between. */
+.way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin: calc(10 * var(--u)) 0 calc(18 * var(--u));
+  color: var(--k-ink-2);
+}
+.way svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); display: block; }
+.way span { font-size: calc(26 * var(--u)); font-weight: 500; letter-spacing: 0.01em; }
 .note {
   margin: calc(16 * var(--u)) 0 0;
   max-width: calc(820 * var(--u));
@@ -121,10 +142,15 @@ h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
 <body>
 <div class="card">
   <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
-  <div class="plate upright"><img src="2.0/lineage.jpg" alt="The apostolic succession page: Bartholomew, Archbishop of Constantinople-New Rome and Ecumenical Patriarch since 1991, then the patriarchs before him, each with his years."></div>
+  <div class="plate fit goes-on"><img src="2.0/lineage-top.jpg" alt="Today, Bartholomew, Archbishop of Constantinople-New Rome and Ecumenical Patriarch since 1991, then Dimitrios, Athenagoras and Maximos V before him, the list fading on."></div>
+  <div class="way" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    <span>Each bishop of Constantinople in turn</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="plate fit"><img src="2.0/lineage-andrew.jpg" alt="At the line's end, St. Andrew the Apostle, Founder of the Church of Constantinople, with his icon, and under him: Called by Jesus Christ."></div>
   <p class="eyebrow">New in Purify 2.0</p>
   <h1>From Bartholomew back to Christ</h1>
-  <p class="line">Each bishop of Constantinople in turn, back to the Apostle Andrew, whom Christ called.</p>
   <p class="note">All the names are here, with the saints' profiles. The rest of the profiles are coming soon.</p>
   <p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>
 </div>
