@@ -717,6 +717,30 @@ His word, which came in while the round above was being recorded, verbatim: "At 
 
 **Not built.** The film is as last sent (`out/cut6/`). At his yes: the part's picture is rendered again (640 frames), the film is joined and coded again as it was, the nine sounds are asked for again as the library's terms ask for each new version, and `music.py --check` is taught the new end. `truth.py` already draws the part with the new end, so until then its frames from 1983 on are not the film's.
 
+### The film's end built: the announcement of 2.0 from 1:06 (about 19:03 to 19:20 UTC)
+
+His word on the still, verbatim: "render it".
+
+**What ran.** The part's picture again, every frame without loss (`truth.py --part`: 640 frames in a minute and a half; the part as it was is kept beside it as `part-1429-cut5.mkv`). The sound laid again from this version's own downloads (`music.py --mix`): `mix.wav` is the last film's, byte for byte. The film joined and coded again as it was (`music.py --join`: BT.709, CRF 18 held under 10 Mbit/s, four reference frames, level 4.1, AAC at 256 kbit/s, the index first).
+
+**The film.** `.promo/edit-7/out/cut7/send/purify-2.0-trailer.mp4`, outside git: 81,695,492 bytes (81.7 MB), 2,069 frames, 68.97 s, sha256 `17db7399484376571f5ea465da793e18800a1c2f5eac7bf1a96cb8cb2237e944`. Sent to him in this chat at about 19:14 UTC. The film before it is kept in `out/cut6/`.
+
+**Measured** (`music.py --check`, which was taught the new end):
+
+- 2,069 frames, as planned. The picture is coded anew, so the intro's is not the last film's packet for packet: it is the same parts coded the same way, and six of its frames measure 34.9 to 44.0 dB against the same frames as rendered, where the intro as last sent measures 34.5 to 44.0. Eight frames of the part after it measure 33.9 to 44.5 dB (the photographs, which have the most grain, the least).
+- The sound is the same mix as the film before it, and 0 samples from the picture. Whole mix -16.4 LUFS, true peak -0.7 dBFS, as before.
+- On the cards the picture changes on the same 25 frames as before and on no other, the last of them frame 1954, where the wheel stops.
+- **The cut to the announcement** is frame 1983 (1:06.1), found in the film itself: the heading is on with it. Within the announcement the one change is on frame 2012 (1:07.1): the quiet line.
+- **The move, in the film's own 86 frames of it:** the picture moves in every frame and by little (the greatest change from one frame to the next is 0.70 of 255 in any small patch, the least 0.22). The church's right wall goes from 244.4 to 258.8 pixels from the middle, growing by 0.068 in a hundred a frame, which is what is set, and is never more than 0.14 of a pixel from that one speed. The moon's right edge goes from 552.8 to 563.9, growing by 0.024 in a hundred a frame (0.023 is set), never more than 0.21 of a pixel from it. So each piece keeps one speed from the shot's first frame to its last, and the church comes on about three times as fast as the moon.
+- **On the beat:** the film's 48 cuts and changes of part are each within 16.7 ms of a beat. The part's 17 changes of words or picture are each on the first beat of a bar (11) or its third (6). The last two, 138 and 140, come after the song's last hit, under the chord as it dies away (-22 dB in the chord's fourth beat, -30 in its sixth, -51 in the film's last): they are on the film's beat, with nothing in the song to land on.
+- Looked at in the film's own frames (1970, 1982, 1983, 2011, 2012, 2068, and the last at full size): the wheel's last card, then the picture with its heading, then the quiet line; the cross straight and whole to the last frame, the dome's edge clean on the moon, nothing left behind.
+
+**Found on the way.** The check first stopped part way: a name in its new lines was also the name of one of the script's own functions. Renamed, and the check now begins by proving that no name it sets is one of the script's own functions (`music.py`, `names_clear`). The film had been joined by then and was not touched.
+
+**Of his allowances** this version used nine downloads and no listens: the nine sounds asked for again, as the library's terms ask for each new version given to him (all nine the same files as the last version's, byte for byte).
+
+**Still as it was:** the 254 MB master, the board's sound desk and the editor pack carry older sound and the intro alone.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -742,6 +766,8 @@ Pages, opened as any visitor opens them (`screens.mjs`):
 - Barna, 2 September 2025, "New Barna Data: Young Adults Lead a Resurgence in Church Attendance": barna.com/research/young-adults-lead-resurgence-in-church-attendance/
 
 One thing to know about the last: Barna's figure is how often people who already go to church attend, not how many people go. The film shows Barna's headline as Barna wrote it and says nothing more.
+
+The film's last picture is Purify's own: the 2.0 release's banner (his full-size copy, `docs/plans/v2.0/update-images/banner-2.0-original.jpg`; one of the Silver Night pictures, made by him with Gemini and recorded in `docs/licensing/SECTION_MEDIA.md`), cut as the app cuts it, with the app's own heading (`whatsnew.isHere`).
 
 Not found in a form that could be filmed: a report of the converts coming to Orthodox parishes (the New York Times of November 2025 is behind its wall, the Associated Press refuses this address). It can be added if he sends a page or names one.
 
@@ -772,7 +798,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last). Read again the same day after the song was laid again and the words timed to it: no hit; the wheel's moves are four equal steps now. Read again the same day after the wheel's sound went into `music.py`: no hit. Read again the same day after the announcement went into `truth.py`: no hit; its two pieces only grow, each by one equal step a frame from the shot's first frame to its last.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing. Read again the same day after `truth.py` was given the part's picture and `music.py` the longer film: no hit. The part's only movements are the wheel (five equal steps and a dead stop, found so in the film itself: the picture changes on those 25 frames and is still on every other) and the two photographs (one speed for each depth from first frame to last). Read again the same day after the song was laid again and the words timed to it: no hit; the wheel's moves are four equal steps now. Read again the same day after the wheel's sound went into `music.py`: no hit. Read again the same day after the announcement went into `truth.py`: no hit; its two pieces only grow, each by one equal step a frame from the shot's first frame to its last. Read again the same day after `music.py` was taught the new end: no hit; and that one speed was then measured in the film itself.
 
 ## What waits on him
 
