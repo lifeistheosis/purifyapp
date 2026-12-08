@@ -1,6 +1,6 @@
 # The 2.0 release cards' pictures
 
-The pictures on the plates of `../release-2.0-1-cover.html` to `../release-2.0-9-free.html`, the nine release
+The pictures on the plates of `../release-2.0-1-cover.html` to `../release-2.0-10-where.html`, the ten release
 cards for Purify 2.0 (his word, 2026-12-08: "we have to make the release cards for version 2.0. So like the
 story cards").
 
@@ -27,3 +27,8 @@ story cards").
 The words on the cards are the drop's own (`docs/plans/v2.0/drop.json`): the release's name, the four
 headline points' short names, a sentence of each point's line, and the closing line. The Theology card's line is the 2.0 note's own ("Doctrine, Foundations, Heresies and Apologetics each hold ten more."), and its title says what the Theology page itself says at its top: 40 new (`data/library/new.json`, ten in each part). The apostolic line's title and line are its page's own (`study.history.succession.title`, `.lede`); its 268 names and the profiles of all 62 of its saints are in the 2.0 apps (`data/history/succession/constantinople.json`, `lib/history/succession.ts` PAGES, unchanged since the store build). History's small note keeps the card true: the journey on a real map is the website's until 2.1 (`docs/plans/v2.0/drop.json`, never). The foot is the story
 card template's, his yes of 2026-12-02. They are posted at the drop's "stores" moment, when 2.0 is out.
+
+The last card's badges are the stores' own, unchanged: `app-store-badge.svg` from developer.apple.com (Download on the
+App Store, black, US-UK) and `google-play-badge.webp` from play.google.com (Get it on Google Play, its clear margin
+trimmed, kept lossless). Its listings' figures are what each store showed on 2026-12-08: the App Store, 5.0 from 22
+ratings; Google Play, 5.0 from 55 reviews and 1K+ downloads. Read them again before the card goes out.

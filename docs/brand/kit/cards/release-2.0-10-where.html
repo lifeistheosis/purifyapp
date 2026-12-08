@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purify 2.0: Where to find Purify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* Where to find Purify, the last of the ten release cards for Purify 2.0, at his word (2026-12-08:
+   "one last card in the very end that says where to find, Purify Orthodox Hub. Whether you're on
+   iPhone, Android, or even just a desktop. So make like a minimized design of our listing ... the
+   listing on iOS and then the listing on Android, and then just the website"). Each listing drawn
+   small in the kit's own style, with what the store itself shows today (2026-12-08: the App Store,
+   5.0 from 22 ratings; Google Play, 5.0 from 55 reviews and 1K+ downloads) and the store's own badge,
+   unchanged (Apple's from developer.apple.com, Google's from play.google.com), the two at one height
+   as both guidelines ask. The developer's name is left off: both listings show the owner's own name.
+   The computer: the name typed into a plain search line and the site it finds, in the kit's style and
+   nobody's logo (Google refuses this machine's searches, so its page could not be shown). The marks'
+   owners are named in the small line at the foot. All DM Sans, the app's Dark ground, no parchment,
+   no rays, no sparkle, no side stripes; everything between 276 and 1660 px; sizes in --u. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;          /* --color-night, globals.css 81 */
+  --k-ink-base: #ffffff;        /* --color-paper, globals.css 71 */
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css 68 */
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-block: calc(276 * var(--u)) calc(260 * var(--u));
+  padding-inline: calc(60 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+h1 {
+  margin: calc(44 * var(--u)) 0 calc(40 * var(--u));
+  font-size: calc(68 * var(--u));
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--k-ink);
+}
+.place {
+  box-sizing: border-box;
+  width: calc(840 * var(--u));
+  padding: calc(30 * var(--u)) calc(36 * var(--u));
+  border-radius: calc(32 * var(--u));
+  border: 1px solid var(--k-line);
+  background: color-mix(in srgb, var(--k-ink-base) 4%, transparent);
+  text-align: start;
+}
+.place + .place { margin-top: calc(22 * var(--u)); }
+.where {
+  margin: 0 0 calc(16 * var(--u));
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--k-ink-3);
+}
+.listing { display: flex; align-items: center; gap: calc(24 * var(--u)); }
+.listing img.icon {
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+  border-radius: calc(24 * var(--u));
+  border: 1px solid var(--k-line);
+  display: block;
+  flex: none;
+}
+.name { margin: 0; font-size: calc(34 * var(--u)); font-weight: 700; letter-spacing: -0.01em; color: var(--k-ink); }
+.rating { margin: calc(6 * var(--u)) 0 0; font-size: calc(24 * var(--u)); color: var(--k-ink-2); }
+.badge { display: block; height: calc(72 * var(--u)); width: auto; margin-top: calc(22 * var(--u)); }
+.search {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  height: calc(76 * var(--u));
+  padding: 0 calc(28 * var(--u));
+  border-radius: calc(38 * var(--u));
+  border: 1px solid var(--k-line);
+  font-size: calc(30 * var(--u));
+  color: var(--k-ink);
+}
+.search svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); flex: none; color: var(--k-ink-3); }
+.found { margin: calc(18 * var(--u)) 0 0; font-size: calc(36 * var(--u)); font-weight: 700; letter-spacing: -0.01em; color: var(--k-ink); }
+.marks {
+  margin: calc(30 * var(--u)) 0 0;
+  max-width: calc(820 * var(--u));
+  font-size: calc(18 * var(--u));
+  line-height: 1.4;
+  color: var(--k-ink-3);
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <h1>Where to find Purify</h1>
+  <section class="place">
+    <p class="where">iPhone and iPad</p>
+    <div class="listing">
+      <img class="icon" src="../../../../public/icon-512.png" alt="">
+      <div><p class="name">Purify: Orthodox Hub</p><p class="rating">5.0 · 22 ratings</p></div>
+    </div>
+    <img class="badge" src="2.0/app-store-badge.svg" alt="Download on the App Store">
+  </section>
+  <section class="place">
+    <p class="where">Android</p>
+    <div class="listing">
+      <img class="icon" src="../../../../public/icon-512.png" alt="">
+      <div><p class="name">Purify: Orthodox Hub</p><p class="rating">5.0 · 55 reviews · 1K+ downloads</p></div>
+    </div>
+    <img class="badge" src="2.0/google-play-badge.webp" alt="Get it on Google Play">
+  </section>
+  <section class="place">
+    <p class="where">On a computer</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>Purify Orthodox Hub</div>
+    <p class="found">purifyapp.net</p>
+  </section>
+  <p class="marks">App Store is a service mark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div>
+</body>
+</html>
