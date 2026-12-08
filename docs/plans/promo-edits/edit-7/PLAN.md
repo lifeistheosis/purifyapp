@@ -76,6 +76,28 @@ Proposed to him and waiting for his yes. Nothing is drawn.
 - **The order of work.** A storyboard of stills first, his yes, then one render. A major piece of work, of middling difficulty, safe (his own picture and the app's real screens).
 - **What it needs from him.** His yes to the shape, and the music for the new parts (a new song, more of the same one, or one of the app's chants): the intro's song ends by itself on the cross.
 
+## His answer: "the truth", straight after the cross (2026-12-08)
+
+His word, verbatim: "Okay, so instead of the intro, right, and that's the end, it should transition and play the beginning of the MP3. So it starts off really high, as if it's transitioning into the next segment, right? Instead of ending off, right, with the audio making it sound like it's ending. And you should pop up text on the screen, right? That says something like, the truth has arrived. And then put like, the truth has been under your radar for blank. And then the blank, you're going to input how many years it's been since St. Hermit of Alaska actually arrived in America. And then you're going to put that one church you see driving by the street. And then you're going to put a photo of like the Google Maps photo of a church, of an Orthodox church, and like you're driving past it. And then I'd say learn about the church Christ founded on Purify app or something like that. Start off with screen grabs, and then show me it. We don't need to be too big on transitions for this one."
+
+This is his shape for the part after the intro, in place of the one proposed above. What it asks for:
+
+1. **The sound at the cross.** The intro no longer ends: where the song now stops and its last chord dies under the cross, it goes into the beginning of his file, loud, and that carries the next part. Done when this part is built, after his yes to the stills, since it cannot be heard without the part it leads into.
+2. **Words on screen**, his own: THE TRUTH HAS ARRIVED; THE TRUTH HAS BEEN UNDER YOUR RADAR FOR 232 YEARS; THAT ONE CHURCH / YOU DRIVE PAST; LEARN ABOUT THE CHURCH CHRIST FOUNDED ON THE PURIFY APP.
+3. **The church you drive past**, which he asked for as Google's Street View photo.
+4. **Plain cuts,** little between them.
+
+**Made, as he asked ("Start off with screen grabs"):** five stills (18 to 22) and one board of them, `truth.py`; sent to him 2026-12-08. Nothing moves and no sound is made. What was found on the way, the sources and the reasons are in `RECORD.md`, "The part after the intro".
+
+**What waits on his word before this part is built:**
+
+- His yes or changes to the words as set. They are doctrinal wording, which is his to approve.
+- The church's picture. Google's rules do not allow Street View's pictures outside Google Maps, so the stills use two photographs that are free to use with a credit. The two ways on: keep free photographs, moved as from a car window (safe); or his own screen recording of Google Maps on his phone, driving past a church he chooses, shown as his phone's screen (the nearest to what Google allows, with some risk: Google asks for a request first).
+- What follows the last line: the app's own screens, or the trailer ends there.
+- Wide or tall. This part is words, and in a wide film on a phone held upright the small words are very small.
+
+Then: the sound re-laid at the cross, the five shots cut on the song's beat, and one render, named to him first.
+
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his yes or no to the shape proposed for the rest of the trailer (above) and its music, and his other sounds on the board's desk.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his word on the stills of the next part, "the truth" (above): the words, the church's picture, what follows the last line, and wide or tall. And his other sounds on the board's desk.

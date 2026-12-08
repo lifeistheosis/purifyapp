@@ -502,6 +502,57 @@ Measured: from the turn to the cross the music's quietest twentieth of a second 
 
 Not done, as before: the 254 MB master with this mix (one join when he says the sound is right); the board's sound desk and the editor pack, which still carry the stand-in music.
 
+## The part after the intro: "the truth" (2026-12-08, about 16:40 to 17:10 UTC)
+
+His word, verbatim, is in `PLAN.md` ("His answer"). In short: the intro's sound is not to end but to go into the beginning of his file, loud, into a next part; that part is words on screen (the truth has arrived; the truth has been under your radar for the years since St Herman of Alaska arrived in America), then the church one drives past, as Google's Street View photo, then "learn about the church Christ founded on Purify app"; "Start off with screen grabs, and then show me it. We don't need to be too big on transitions for this one."
+
+**Made:** five stills and one board of them (`truth.py`), sent to him in this chat at about 17:06 UTC. Nothing moves and no sound is made; the sound at the cross is re-laid when the part is built, after his yes.
+
+### The number
+
+232 years. The monks of the mission, St Herman among them, landed at Kodiak on 24 September 1794 by the Church's calendar, which is 5 October by the civil one. Two sources, both read on the day: the app's own history of the mission (`data/history/alaska-mission.json`: "they landed at the harbour of St Paul on 24 September 1794, the day the Church in America keeps as the anniversary of the mission") and the Orthodox Church in America's history, chapter 1 ("They arrived in Kodiak on September 24, 1794, having travelled 7,300 miles in 293 days."; oca.org/history-archives/orthodox-christians-na/chapter-1). It is 232 until 5 October 2027 and 233 from then. Two things a viewer may raise, named to him: Alaska was Russian land in 1794 and came to the United States in 1867; and Bancroft (1886) puts the ships' arrival in August, as the app's own page says. The Church counts from the landing of 1794. A small line under the number on the still says where it comes from: ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794.
+
+### Google's Street View, and why it is not on the stills
+
+He asked for "the Google Maps photo of a church ... like you're driving past it". Two things stand in the way, and neither was gone around.
+
+- **Google's own rules for its pictures** (about.google/brand-resource-center/products-and-services/geo-guidelines/, read 2026-12-08 through a fetch; the sentences as reported from the page): "Street View may only be used in television, film, or online video projects" "if it's filmed directly in the context of an actor or subject using the product as-is" "in a device such as a laptop or phone." "Street View images may not be taken out of context or removed from the software to be used for other purposes." "You must submit a request if you'd like to use Street View in your project." And: "You may not screenshot Street View imagery or remove it from embedded sources for any purpose." Its marks of origin must stay on the picture.
+- **From this machine** Google Maps opens and finds the place, but the picture tiles are refused (403), so Street View draws nothing here. A direct request to the tile address was refused by this session's own guard as well, and was not tried another way.
+
+So a Street View picture cut out and moved as a photograph is what Google forbids, whatever his rule for edits accepts of a takedown. The nearest thing Google allows is Street View filmed as someone uses it on a device, with a request made to Google first. **The two ways on, put to him:** free photographs, moved as from a car window (safe, and what the stills show); or his own screen recording of Google Maps on his phone, driving past a church he chooses, shown in the film as his phone's screen (nearest to Google's rule; some risk, since Google asks for a request first).
+
+### The two photographs standing in
+
+Holy Virgin Cathedral on Geary Boulevard, San Francisco, by Eugene Zelenko, 21 January 2007, from Wikimedia Commons, "Own work", offered under CC BY-SA 4.0 among other licences (the taker chooses):
+
+- `USA-San Francisco-Cathedral of Holy Virgin-5.jpg`: the domes down the street, over the roofs and the wires. commons.wikimedia.org/wiki/File:USA-San_Francisco-Cathedral_of_Holy_Virgin-5.jpg. The 1,920 px file, sha256 `a85338b3acc87753cd56993a9b1e9fcf79c6616489289dc7011ffd13b111c3ee`.
+- `USA-San Francisco-Cathedral of Holy Virgin-4.jpg`: the domes from beside the church. commons.wikimedia.org/wiki/File:USA-San_Francisco-Cathedral_of_Holy_Virgin-4.jpg. The 1,920 px file, sha256 `f2e71de2b8075bb260a8be0714ff29ebebcbfb3dc137effc4e7215931eb888dd`. Low in it a neighbour's sign shows a firm's name and telephone number; the part shown ends above it.
+
+Kept outside git in `.promo/edit-7/street/`. What the licence asks: the taker's name, the licence and a note of what was changed, which can stand in the post's caption; and that a work made from the photograph carry the same licence, which a film with broadcast clips and bought sounds in it cannot fully do. Named here as a small risk under his rule for edits; a photograph in the public domain, or his own, has none. Why this church: gold domes over an ordinary American street are read as an Orthodox church at a glance, and from down the street it is the sight his line describes. Any church he names can take its place.
+
+Commons limits how often a machine may ask it, and refused several requests (429); the search was slowed and the two files were then fetched once each.
+
+### The stills (`truth.py`; `.promo/edit-7/out/stills/`, outside git)
+
+| Still | What | Why |
+|---|---|---|
+| 18 | THE TRUTH HAS ARRIVED | Set as the title is: quiet words and one bright one, the title's own type, silver and soft light. It cuts in with the song's first beat. |
+| 19 | THE TRUTH HAS BEEN UNDER YOUR RADAR FOR / 232 YEARS / ST HERMAN OF ALASKA LANDED AT KODIAK IN 1794 | His line with the number. The number is no larger than the title's name and never alone (his word of 2026-11-30 against a big lone figure). The small line gives its source. |
+| 20 | The domes down the street; THAT ONE CHURCH under the picture | The first colour in the film, after 48 seconds of grey. |
+| 21 | The domes from beside the church; YOU DRIVE PAST under the picture | The same church, near. In the film it passes sideways, as from a car window. |
+| 22 | LEARN ABOUT / THE CHURCH CHRIST FOUNDED / ON THE PURIFY APP | His closing line. |
+
+The words under the two photographs stand in the black below the picture, where a film sets its words: a first lay had them over the roofs and the small domes, where they were hard to read and covered the church. The quiet words are 44 px and the bright ones 112 px of a 1,920 frame, larger than the title's small words (26 px), because here every word has to be read. Contrast on the black: the quiet words 9.6 to 1, the bright ones 18.0 to 1.
+
+The board (`.promo/edit-7/out/board-4.jpg`, 1080 by 4906, sha256 `e52b0813...`) lays the five in order, each under its number, its second and its name with one line of why, as the intro's three boards did; `board.py` gained a switch to show a still whole, with its black bars, for stills that carry words there.
+
+### What waits on him
+
+- His yes or changes to the words. They are his own, tidied only in grammar ("that one church you see driving by the street" is set as THAT ONE CHURCH / YOU DRIVE PAST). They are doctrinal wording (the truth, the Church Christ founded), which is his to approve; a look from his priest was suggested.
+- The church's picture: free photographs, or his own screen recording of Google Maps.
+- What follows the last line: the app's own screens, or the end.
+- Wide or tall: in a wide film on a phone held upright, 44 px words are about 9 px high.
+
 ## What is on screen, and where it is from
 
 Nothing on a page is drawn, and no headline is ours.
@@ -557,7 +608,7 @@ Not found in a form that could be filmed: a report of the converts coming to Ort
 
 ## The rules, checked
 
-The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit.
+The renderer's files were read against the patterns of `lib/marketing/__tests__/noBounce.test.ts` and `promoLooks.test.ts` by hand (this container has no `node_modules`): no hit. Read again on 2026-12-07 after the third cut's camera went in (the four scripts of this folder that the test reads): no hit; the new move has no ease and no settle, and was measured on the frames to keep one rate. No em dash in any file here or on any still. No rays, no sparkle. The boards are dark, DM Sans, 1080 wide. Read again on 2026-12-07 after the second cut, with the files of `board/` as well: no hit. What was added to the SSM board is in the board's own type and its own black and gray, from its own tokens, with no colour of its own. Read again on 2026-12-07 with `final.py`, which the test also reads: no hit; it draws nothing and moves nothing. Read again on 2026-12-08 with `music.py`: no hit; it touches the sound alone, and the music's one long rise has no step in it. Read again the same day after the camera clicks and the title's sounds went into `music.py`: no hit. Read again the same day with `truth.py` and the change to `board.py`: no hit; they draw stills and move nothing.
 
 ## What waits on him
 
