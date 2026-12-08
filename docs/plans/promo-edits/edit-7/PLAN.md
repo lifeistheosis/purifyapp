@@ -134,6 +134,12 @@ What was found: the song's bars had been measured two beats out, so every join i
 
 The film is 144 beats, 1 min 9 s. The record: `RECORD.md`, "The song laid again on its true bars".
 
+### His word on the song as one piece: the cut at 1:05, and a sound for the wheel (2026-12-08)
+
+His word, verbatim: "At 104 to 106, you can hear the audio get cut. Other than that, it's good. I'd say add like a scrolling sound or like I'm not sure, like a sound effect when it switches the learn about the church blank on the Purify app. Don't use any vibe coded sounds, use actual MP3 sounds that fit the scrolling sound."
+
+Done and sent the same day, sound only (`RECORD.md`, "The song's own ending, and the wheel's sound"): from where the wheel's part begins its eight bars the music is now the end of his file as it is, its last eight bars and its last chord, with no join at the chord; and each of the wheel's five moves has a real machine's sound, a little of a slot machine's reels rolling and then one reel's stop, from one recording in the library.
+
 ### His idea for a long form, noted for the arbiter (2026-12-08)
 
 His word, verbatim: "But yeah, I also have an idea. So the this version that we're creating right now, this is gonna be the shorter version for TikTok, just to release version 2.0. But when we finalize the trailer, I guess we can make a long form version where I can literally just read off a script, and the title is going to be the app that's going to turn America Christian. Right? That's a S tier hook, I'd say, and I have an idea for the thumbnail. And realistically, it's going to be a big ad for Purify, but it's also going to be YouTube videos. So all we're going to do is just explain the features of the app, explain the history, and explain the necessities and the major questions also that a lot of people have just against Christianity. For example, Muslims say the Bible is not preserved. There's pre-assumptions that the Bible was created and written at the Council of Nicaea, which is also another wrong pre-assumption. But yeah,"
@@ -145,4 +151,4 @@ Two things follow for this job, and the rest is the long form's own plan (`docs/
 
 ## What waits on him now
 
-His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his ear on the film with the song laid again as one piece and the words on its beats (above; 1 min 9 s, sent 2026-12-08). Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line (the app's own screens, or the end as it is), and wide or tall. And his other sounds on the board's desk.
+His ear on the intro as it now sounds: a camera click on every cut of the fast pages (0:31 to 0:35), a riser from there into the title and a drop on it (0:42), and the music unbroken under the static; before them the drop at 0:20 with its bass riser and eerie drop, the bass swish at 0:31, and the levels. Then his ear on the film with the song's own ending and the wheel's sound (above; 1 min 9 s, sent 2026-12-08), and his yes or no to a tall cut for TikTok. Still open: his own Google Maps recording in place of the free photographs if he wants it, what follows the last line (the app's own screens, or the end as it is), and wide or tall. And his other sounds on the board's desk.
