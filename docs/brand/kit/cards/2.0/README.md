@@ -1,6 +1,6 @@
 # The 2.0 release cards' pictures
 
-The pictures on the plates of `../release-2.0-1-cover.html` to `../release-2.0-6-free.html`, the six release
+The pictures on the plates of `../release-2.0-1-cover.html` to `../release-2.0-9-free.html`, the nine release
 cards for Purify 2.0 (his word, 2026-12-08: "we have to make the release cards for version 2.0. So like the
 story cards").
 
@@ -19,7 +19,9 @@ story cards").
   | `books.jpg` | Your books | 0, 50, 412, 515 | the page's title, Continue reading, and the two books begun |
   | `theology-ways.jpg` | Theology, at its whole library | 0, 287, 412, 286 | Doctrine, Foundations, Heresies and Apologetics lined up, each with its red 10 (the 40 new) |
   | `theology-doctrine.jpg` | Doctrine | 0, 176, 412, 180 | two new doctrines, The One Church and The Priesthood, edged in red and marked New |
+  | `history-sack.jpg` | the Sack of Constantinople (History) | 0, 56, 412, 298 | the page's picture, Loyset Liédet's miniature of the crusaders' assault, with its credit; on the wide plate |
+  | `lineage.jpg` | Apostolic succession | 0, 245, 412, 515 | from the modern era's heading, today's Patriarch Bartholomew, then the patriarchs before him with their years, above the tab bar |
 
 The words on the cards are the drop's own (`docs/plans/v2.0/drop.json`): the release's name, the four
-headline points' short names, a sentence of each point's line, and the closing line. The Theology card's line is the 2.0 note's own ("Doctrine, Foundations, Heresies and Apologetics each hold ten more."), and its title says what the Theology page itself says at its top: 40 new (`data/library/new.json`, ten in each part). The foot is the story
+headline points' short names, a sentence of each point's line, and the closing line. The Theology card's line is the 2.0 note's own ("Doctrine, Foundations, Heresies and Apologetics each hold ten more."), and its title says what the Theology page itself says at its top: 40 new (`data/library/new.json`, ten in each part). The apostolic line's title and line are its page's own (`study.history.succession.title`, `.lede`); its 268 names and the profiles of all 62 of its saints are in the 2.0 apps (`data/history/succession/constantinople.json`, `lib/history/succession.ts` PAGES, unchanged since the store build). History's small note keeps the card true: the journey on a real map is the website's until 2.1 (`docs/plans/v2.0/drop.json`, never). The foot is the story
 card template's, his yes of 2026-12-02. They are posted at the drop's "stores" moment, when 2.0 is out.
