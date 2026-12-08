@@ -57,10 +57,11 @@ const kit = read("docs/brand/kit/tokens.css");
 const css = read("app/globals.css");
 
 /** Every custom property set in the blocks that open with `selector {`, later blocks over earlier. */
+// (\r?\n: a Windows checkout gives the CSS Windows line endings, and the pattern read none of it there)
 function varsOf(sheet, selector) {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const out = {};
-  for (const block of sheet.matchAll(new RegExp(`^${esc} \\{\\n([\\s\\S]*?)\\n\\}`, "gm"))) {
+  for (const block of sheet.matchAll(new RegExp(`^${esc} \\{\\r?\\n([\\s\\S]*?)\\r?\\n\\}`, "gm"))) {
     for (const v of block[1].matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm)) out[v[1]] = v[2].trim();
   }
   return out;
