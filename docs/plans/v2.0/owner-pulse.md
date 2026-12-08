@@ -21,10 +21,19 @@ On his phone, and as a line on every admin page:
 - An hour before the day ends: "1 hour left today: 702 readers, 52 short of yesterday" (or "52 ahead").
 - In the admin's top bar on every page: "3 reading now · peak 7".
 
+## Peaks: the most at once, and the busiest hours
+
+His word the same evening: "I want you to track the peak, right? Not only the peak of the visitors at the day, but active users. So like at what hours is peak hour, and when have we peaked on one certain moment. So maybe like we peaked at like 26 people on the site at one moment."
+
+- **The record:** the most readers at one moment, with its day and time ("Most at once: 26, 8 Dec at 3:12pm"), and each day's own peak.
+- **Peak hours:** readers at once, hour by hour, over the last week and the last four weeks, so the busiest hours of the day are plain.
+- **From the start, not from today:** every visit keeps when it began and when it was last seen (`analytics_sessions.first_seen` and `last_seen`), and none are deleted, so how many were reading at each minute can be worked out back to when the site began counting visits. It is worked out once in the website's own code from those two times, and kept as one small row a day; after that, the minute check adds to it.
+- **Where he sees it:** Traffic gets a Peaks part (the record, today's peak, and the hours of the day as a row of bars); the line on every page says "3 reading now · peak 7 · record 26"; and a new record is a phone alert ("New record: 26 reading at once").
+
 ## How
 
 - A check every minute: a new route, `app/api/cron/owner-pulse`, behind `CRON_SECRET` like the other checks, and a Render cron that calls it on `* * * * *` (his step on Render; the steps come with the build).
-- Each run reads two small counts: visits seen in the last 90 seconds, and today's readers (with yesterday's, read once a day). What has been said today (the peak, the last count told, passed yesterday, the hour-left note) is kept in `site_settings` under `owner_pulse`, so no migration is needed and nothing is said twice.
+- Each run reads two small counts: visits seen in the last 90 seconds, and today's readers (with yesterday's, read once a day). What has been said today (the peak, the last count told, passed yesterday, the hour-left note), the record and each day's peak with its hour are kept in `site_settings` under `owner_pulse`, so no migration is needed and nothing is said twice.
 - It sends with `notifyOwner`: no new keys, and a failed send never breaks the check.
 - The words follow the owner's hand-written bar for notifications (`lib/push/doctrine.ts`, `byHand`): digits allowed, no em dashes.
 
