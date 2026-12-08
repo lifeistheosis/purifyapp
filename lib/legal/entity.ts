@@ -11,9 +11,25 @@
  *
  * The year is in the copyright line and nowhere else. The name is a legal name
  * and is never translated, so the same line shows in all 21 languages.
+ *
+ * Confirmed 2026-12-08: the legal business name Mercury verified for both of
+ * the LLC's accounts reads "Purify Orthodox LLC", no comma. A Florida LLC (his
+ * word, 2026-11-10: "It's registered in Florida").
  */
 
 export const LEGAL_NAME = "Purify Orthodox LLC";
+
+/**
+ * The company's postal address: its registered address, as the State of
+ * Florida's register lists it, given by him on 2026-12-08 ("the address is 335
+ * NE 51st St, Miami, FL 33137", "its not where i live but its the registered
+ * address", "this is public info on our LLC"). The law asks every list email to
+ * print a valid postal address (CAN-SPAM), and he asked that every email print
+ * the exact one ("ensure its our exact address that listed and our accurate
+ * info for our llc (IMPORTANT)"). Every email takes it from here, word for word
+ * (lib/email/identity.ts); lib/legal/__tests__/address.test.ts holds it.
+ */
+export const LEGAL_ADDRESS = "335 NE 51st St, Miami, FL 33137";
 
 /** The footer's copyright line. */
 export const COPYRIGHT_LINE = `© 2026 ${LEGAL_NAME}`;
