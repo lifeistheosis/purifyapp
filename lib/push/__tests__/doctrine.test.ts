@@ -96,6 +96,65 @@ describe("checkNotificationCopy", () => {
   });
 });
 
+describe("what the owner writes by hand (his word, 2026-12-08)", () => {
+  // Writing the 2.0 notification in the admin's composer he was refused for the
+  // "2" of its name and for an exclamation mark: "also there is errors with the
+  // notifications. incorporate new fixes to allow those and the numbers and
+  // emojis."
+  const byHand = { byHand: true } as const;
+  const said = (title: string, body: string) => checkNotificationCopy({ title, body }, byHand).map((x) => x.clause);
+
+  it("takes the notification he was writing: a release's number, an exclamation mark and an emoji", () => {
+    expect(said("Purify 2.0 is here! \u{1F56F}\uFE0F", "Your first weeks, a day at a time.")).toEqual([]);
+    // And the app's own bar refuses the same words, for the same two reasons he was shown.
+    expect(checkNotificationCopy({ title: "Purify 2.0 is here!", body: "Your first weeks, a day at a time." }).map((x) => x.clause)).toEqual([
+      "no digits",
+      "no exclamation marks",
+    ]);
+  });
+
+  it("takes any digit and every form of the exclamation mark", () => {
+    expect(said("Evening prayer", "Vespers at 6, and the Liturgy at 10 on Sunday.")).toEqual([]);
+    for (const mark of ["!", "\uFF01", "\u00A1"]) expect(said("Christ is born", `Glorify Him${mark}`), mark).toEqual([]);
+  });
+
+  it("takes emoji of every make: one sign, one with its selector, a joined one, a flag, a keycap", () => {
+    for (const emoji of ["\u{1F64F}", "\u2626\uFE0F", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}", "\u{1F1EC}\u{1F1F7}", "2\uFE0F\u20E3"]) {
+      expect(said(`A word from Purify ${emoji}`, `It is in Community ${emoji}`), emoji).toEqual([]);
+    }
+  });
+
+  it("still refuses a clock put on the reader, pressure and praise", () => {
+    expect(said("Purify 2.0", "Last chance to see it.")).toContain("no urgency");
+    expect(said("Purify 2.0", "Don't lose your streak!")).toContain("no pressure mechanics");
+    expect(said("Purify 2.0", "Well done on your prayers!")).toContain("no praise");
+  });
+
+  it("still refuses what a lock screen would cut, and a notification with no title", () => {
+    expect(said("x".repeat(MAX_TITLE + 1), "y")).toContain("title length");
+    expect(said("x", "y".repeat(MAX_BODY + 1))).toContain("body length");
+    expect(said("   ", "2.0 is here!")).toEqual(["title required"]);
+  });
+
+  it("is asked for where the owner writes, and nowhere the application sends by itself", () => {
+    const read = (...parts: string[]) => readFileSync(join(REPO, ...parts), "utf8");
+    // The composer and the route it sends to: the same bar on both sides, or the composer would
+    // let through what the server then refuses.
+    expect(read("components", "admin", "releases", "push.tsx")).toContain("checkNotificationCopy({ title: title.trim(), body: body.trim() }, { byHand: true })");
+    expect(read("app", "api", "admin", "push", "send", "route.ts")).toContain("checkNotificationCopy({ title, body: text }, { byHand: true })");
+    // The table of the application's own lines, the reminders in every language, the EIKON Box
+    // announcement and the drop's stored words keep the whole bar.
+    for (const parts of [["lib", "push", "copy.ts"], ["lib", "community", "push.ts"], ["app", "api", "admin", "eikon-box", "announce", "route.ts"], ["lib", "drop", "check.ts"]]) {
+      expect(read(...parts), parts.join("/")).not.toContain("byHand");
+    }
+  });
+
+  it("leaves the application's own lines as they were: the bar without the word is the whole bar", () => {
+    expect(isDoctrinal({ title: "Purify 2.0 is here", body: "It is in the app." })).toBe(false);
+    for (const row of Object.values(NOTIFICATION_COPY)) expect(checkNotificationCopy(row), row.key).toEqual([]);
+  });
+});
+
 describe("the copy table", () => {
   it.each(Object.values(NOTIFICATION_COPY))("$key clears the bar", (row) => {
     expect(checkNotificationCopy(row)).toEqual([]);

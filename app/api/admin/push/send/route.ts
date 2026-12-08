@@ -31,6 +31,12 @@ export const dynamic = "force-dynamic";
 // checked. It runs the same predicate as the scheduled payloads, so there is
 // one definition of what Purify may say rather than two that drift.
 //
+// BY HAND (the owner's word, 2026-12-08). What arrives here was written by the
+// owner in the composer, so the predicate is run for a hand-written
+// notification: digits, exclamation marks and emoji are his to use; a clock put
+// on the reader, pressure, praise and the lock screen's lengths are refused as
+// before (lib/push/doctrine.ts, "What the owner writes by hand").
+//
 // Server-side on purpose. The admin UI can offer templates and warn early, but
 // a check that lives only in a component is a check that a curl request skips.
 const sendSchema = z.object({
@@ -81,9 +87,9 @@ export async function POST(req: Request) {
 
   // Named clauses, not a generic refusal. An operator who is told only
   // "Invalid request." retries with a worse string; one who is told "no
-  // digits: contains the digit 3" fixes it in one pass. This is also the
+  // praise: contains well done" fixes it in one pass. This is also the
   // only place the rule is ever explained to the person writing the words.
-  const violations = checkNotificationCopy({ title, body: text });
+  const violations = checkNotificationCopy({ title, body: text }, { byHand: true });
   if (violations.length > 0) {
     return NextResponse.json(
       {

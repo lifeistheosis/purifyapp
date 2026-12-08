@@ -22,6 +22,22 @@
  *
  * Pure, dependency-free, and importable from a zod refinement, a test, and a
  * script alike. Do not add IO here.
+ *
+ * WHAT THE OWNER WRITES BY HAND (his word, 2026-12-08). Writing the 2.0
+ * notification in the admin's composer he was refused twice, for the "2" of
+ * its name and for an exclamation mark, and said: "also there is errors with
+ * the notifications. incorporate new fixes to allow those and the numbers and
+ * emojis." So a notification he writes himself (the composer and its send
+ * route, `byHand`) may carry digits and exclamation marks, and emoji, which
+ * nothing here ever refused. A release has a number in its name, and the
+ * voice of his own announcement is his.
+ *
+ * Everything else holds by hand as well: no manufactured clock, no measuring
+ * the reader, no praise, and the lock screen's lengths. And the bar is whole
+ * for every line the application sends by itself (lib/push/copy.ts): nobody
+ * writes those at the moment they go, they return day after day, and a count
+ * or a raised voice there is the application's own. Said plainly: by hand,
+ * "Only 2 days left!" now passes. That is the owner's to write or not.
  */
 
 export type DoctrineViolation = {
@@ -114,12 +130,13 @@ function findPhrase(haystack: string, needles: readonly string[]): string | null
  * run over a note. The raised voice, the clock and praise are refused there
  * as everywhere.
  */
-export function checkPhrasing(visible: string, opts: { naming?: boolean } = {}): DoctrineViolation[] {
+export function checkPhrasing(visible: string, opts: { naming?: boolean; byHand?: boolean } = {}): DoctrineViolation[] {
   const out: DoctrineViolation[] = [];
 
   // Exclamation marks, including the fullwidth and inverted forms, because a
-  // copy rule that a keyboard layout can step around is not a rule.
-  const bang = /[!！¡]/.exec(visible);
+  // copy rule that a keyboard layout can step around is not a rule. Not asked
+  // of a notification the owner writes by hand (the head of this file).
+  const bang = opts.byHand ? null : /[!！¡]/.exec(visible);
   if (bang) {
     out.push({
       clause: "no exclamation marks",
@@ -159,20 +176,27 @@ export function checkPhrasing(visible: string, opts: { naming?: boolean } = {}):
  *
  * Returns every violation rather than the first, because an author fixing one
  * word at a time through four round trips gives up and writes something worse.
+ *
+ * `byHand` is for a notification the owner writes himself, in the admin's
+ * composer, and for nothing the application sends by itself: digits and
+ * exclamation marks are his to use there (the head of this file).
  */
-export function checkNotificationCopy(copy: {
-  title: string;
-  body: string;
-}): DoctrineViolation[] {
+export function checkNotificationCopy(
+  copy: {
+    title: string;
+    body: string;
+  },
+  opts: { byHand?: boolean } = {},
+): DoctrineViolation[] {
   const out: DoctrineViolation[] = [];
   const { title, body } = copy;
   const visible = `${title} ${body}`;
 
   // Digits. A count, a countdown, a day number and a price are all digits, and
-  // there is no notification Purify sends that needs one. Written as a
-  // deliberate blanket rather than a list of forbidden numbers, because the
+  // there is no notification Purify sends by itself that needs one. Written as
+  // a deliberate blanket rather than a list of forbidden numbers, because the
   // blanket is the part that cannot be argued around at 11pm.
-  const digit = /\d/.exec(visible);
+  const digit = opts.byHand ? null : /\d/.exec(visible);
   if (digit) {
     out.push({
       clause: "no digits",
@@ -180,7 +204,7 @@ export function checkNotificationCopy(copy: {
     });
   }
 
-  out.push(...checkPhrasing(visible));
+  out.push(...checkPhrasing(visible, { byHand: opts.byHand }));
 
   if (title.trim().length === 0) {
     out.push({ clause: "title required", reason: "the title is empty." });

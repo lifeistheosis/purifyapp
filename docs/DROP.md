@@ -197,8 +197,11 @@ An error refuses the drop. A warning is for a person to read.
   no `**` bold: on Discord it is the owner's rule (2026-10-17), and Community
   shows the asterisks as they are typed.
 - **D2.3 A notification passes the notification rules.** The check runs
-  `lib/push/doctrine.ts`, the same test the admin send route runs. It allows
-  no digits, so a notification cannot name a version.
+  `lib/push/doctrine.ts` as it stands for the application's own lines. It
+  allows no digits, so the drop's stored notification cannot name a version.
+  What the owner then writes in the composer is his own: there digits,
+  exclamation marks and emoji are allowed (his word, 2026-12-08; the same
+  file, "What the owner writes by hand"), and the send route holds it to that.
 - **D2.4 The release email says the same.** Its points are written in
   `lib/whatsNew/releaseEmail.ts`, where the send route reads them. The drop
   does not copy them: it holds every point marked `email` to that file, word

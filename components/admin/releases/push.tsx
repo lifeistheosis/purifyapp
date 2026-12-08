@@ -11,10 +11,14 @@
 // out.
 //
 // THE RULES ARE SAID FIRST. They used to be said only after a send was
-// refused: no digits, a title of 60 characters and a body of 120 at most, no
-// exclamation marks, no clock put on the reader, no praise
-// (lib/push/doctrine.ts). Now the composer runs the same check as you type,
-// and Review send waits until it passes.
+// refused: a title of 60 characters and a body of 120 at most, no clock put on
+// the reader, no praise (lib/push/doctrine.ts). Now the composer runs the same
+// check as you type, and Review send waits until it passes.
+//
+// What is written here is written by hand, by the owner, so it is held to the
+// hand-written bar: digits, exclamation marks and emoji are his to use (his
+// word, 2026-12-08, refused for the "2" of "Purify 2.0" and for an exclamation
+// mark: "incorporate new fixes to allow those and the numbers and emojis").
 
 import { useEffect, useState } from "react";
 
@@ -90,7 +94,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  const problems = checkNotificationCopy({ title: title.trim(), body: body.trim() });
+  const problems = checkNotificationCopy({ title: title.trim(), body: body.trim() }, { byHand: true });
   const filled = title.trim().length > 0 && body.trim().length > 0;
   const canSend = filled && problems.length === 0 && Boolean(preview);
   const willDryRun = preview && !preview.configured.web && !preview.configured.ios && !preview.configured.fcm;
@@ -137,8 +141,8 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
   return (
     <div className="space-y-3">
       <p className="font-sans text-[12px] leading-[1.55]" style={ink3}>
-        The rules, before you write: no digits, a title of {MAX_TITLE} characters and a body of {MAX_BODY} at most (a lock
-        screen cuts the rest), no exclamation marks, no clock put on the reader, no praise.
+        The rules, before you write: a title of {MAX_TITLE} characters and a body of {MAX_BODY} at most (a lock screen
+        cuts the rest), no clock put on the reader, no praise. Numbers, exclamation marks and emoji are yours to use.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-2">
