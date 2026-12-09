@@ -81,6 +81,7 @@ Looked at and left: the background sounds (already mono, 45 to 80 kbps), the fon
 - **The rewritten copy (fix 1 alone), sections 1 to 55:** 1,567 checks passed, 29 failed. 27 of them fail word for word on the untouched export too ("Found on the way", below). The other two were timing checks of a flick (sections 50 and 55), walked while the machine ran the type check and the unit tests beside it; both pass on the built export, walked alone.
 - **The untouched export** (`0ebb1502`), sections 30, 33, 48, 50 and 55: 262 passed, the same 27 failed.
 - **The built export, all three fixes** (`6c5de47d`), sections 21, 30, 33, 35, 38, 41, 48, 50, 55 and 56 to 75: 791 passed, the same 27 failed and nothing else. Section 21: a page carries the pre-paint scripts' tags and not their words, and the front door keeps all eight; John 1 is 27.6 KB to read. Section 35: exactly the carried files ship, 36 of them. Section 41, with no network: the reading room draws 38 carried covers, every one loaded, each from the bundle's own AVIF.
+- **The built export again, the screens with pictures** (sections 13, 22, 24, 36, 40, 42, 43, 46 and 51: no signal, Today, the first open, a saint, Saved, History, every iPad, You, a Father's work): 416 passed, none failed.
 
 ## Built (2026-12-09, `6c5de47d`)
 
@@ -101,7 +102,7 @@ His word: "do those fixes".
 | `theology` | 1.2 MB | 1.0 MB |
 | The whole export | 85.3 MB | 74.8 MB |
 
-Checks: typecheck 0 errors; unit tests 17,134 passed, 9 skipped, 0 failed (1,427 files); eslint on every changed file clean.
+Checks: typecheck 0 errors; unit tests 17,134 passed, 9 skipped, 0 failed (1,427 files); eslint on every changed file clean; the push guard's own run on `6c5de47d` clean. The website build (`npm run build`) green; its saint and work pages still write the search engines' data (read in the built server code, since a local start needs the database's address), and the app's export carries it on no page (it was 612). The iPhone export (`node scripts/gate/export.mjs --platform ios`, from `42819295`): 74.8 MB packed and 209.6 MB on disk, the same as Android's.
 
 ## Found on the way, for 2.1: 27 checks of the export walk fail on the branch as it was
 
