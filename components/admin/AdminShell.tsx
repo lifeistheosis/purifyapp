@@ -45,6 +45,8 @@ import {
 } from "react";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+import { Share } from "@/components/ui/icons/Share";
 import { Check } from "@/components/ui/icons/Check";
 import { ADMIN_TAB_ICONS, ADMIN_TAB_ICON_FALLBACK } from "./nav-icons";
 import { MoneyOverviewTab } from "./tabs/MoneyOverviewTab";
@@ -439,7 +441,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
   const inner = (
     <>
       {face(36)}
-      <span className="grid min-w-0 text-left">
+      <span className="grid min-w-0 text-start">
         <b className="truncate font-sans text-[14px] font-[650] tracking-[-0.01em]" style={{ color: "var(--adm-ink)" }}>
           Purify
         </b>
@@ -450,7 +452,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
     </>
   );
   if (!isOwner) {
-    return <div className="mb-2.5 grid w-full grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 py-1.5 pl-1.5 pr-2">{inner}</div>;
+    return <div className="mb-2.5 grid w-full grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 py-1.5 ps-1.5 pe-2">{inner}</div>;
   }
   return (
     <div ref={box} className="relative mb-2.5">
@@ -459,7 +461,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="adm-control grid min-h-11 w-full grid-cols-[36px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 pl-1.5 pr-2"
+        className="adm-control grid min-h-11 w-full grid-cols-[36px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-2"
         style={{ "--_bg": open ? "var(--adm-panel-2)" : "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
       >
         {inner}
@@ -469,7 +471,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
         <div
           role="menu"
           aria-label="Panel"
-          className="adm-panel-enter absolute left-0 right-0 top-full z-50 mt-1 grid gap-0.5 rounded-[14px] border p-1.5"
+          className="adm-panel-enter absolute inset-x-0 top-full z-50 mt-1 grid gap-0.5 rounded-[14px] border p-1.5"
           style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
         >
           {(
@@ -487,7 +489,7 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
                 setOpen(false);
                 onChange(m);
               }}
-              className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 pl-1.5 pr-2 text-left font-sans text-[13.5px] font-medium"
+              className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-2 text-start font-sans text-[13.5px] font-medium"
               style={{ color: "var(--adm-ink)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
             >
               {face(32)}
@@ -495,6 +497,27 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
               <Check size={16} aria-hidden style={{ opacity: mode === m ? 1 : 0 }} />
             </button>
           ))}
+          {/* The SSM board: shown here, kept apart (his word, 2026-12-09). It is a site of its own, opened
+              in a new tab; the server sends the owner on, so its address is not in this code. */}
+          <a
+            role="menuitem"
+            href="/api/admin/ssm-board"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-2 text-start font-sans text-[13.5px] font-medium"
+            style={{ color: "var(--adm-ink)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
+          >
+            <span
+              aria-hidden
+              className="grid size-8 shrink-0 place-items-center"
+              style={{ borderRadius: 9, background: "var(--adm-face)", boxShadow: "inset 0 0 0 1px var(--adm-face-ring)", color: "var(--adm-ink)" }}
+            >
+              <Share size={17} />
+            </span>
+            <span className="truncate">SSM board</span>
+            <ArrowUpRight size={16} aria-hidden className="rtl:-scale-x-100" style={{ color: "var(--adm-ink-3)" }} />
+          </a>
         </div>
       ) : null}
     </div>

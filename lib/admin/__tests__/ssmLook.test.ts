@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 // His word, 2026-12-02: "can you copy the design assets that our SSM board has and incorporate that
 // same design into our admin panel? (1:1 design asset copy and incorporate into it)". The values are
-// the board's own, read off its published page as it draws (https://claude.ai/artifact/JEDHhLDpXNKDbWHCURNDjd).
+// the board's own, read off its published page as it draws (its address is kept out of this public repository).
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 const SHELL = read("components/admin/AdminShell.tsx");
