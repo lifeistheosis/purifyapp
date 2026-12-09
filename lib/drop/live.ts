@@ -94,6 +94,13 @@ export function readPlan(drop: Pick<Drop, "release" | "pieces">, rows: readonly 
 }
 
 /**
+ * The words a mark carries when he taps "Mark it anyway" in the Drop tab after the phone-walk rule
+ * (D3.5) held it back (his question of 2026-12-09, "why doesnt this work", on 2.0's App Store
+ * promotional text: the tap was refused and nothing on the page let him through).
+ */
+export const MARKED_ANYWAY = "Marked anyway in the Drop tab, before a walk on a phone was recorded.";
+
+/**
  * The drop with the plan laid over it, so the same rules can be run on what
  * is true now and not only on what the file says.
  *
@@ -115,7 +122,12 @@ export function liveDrop(drop: Drop, plan: Plan, published: readonly string[] | 
     },
     pieces: drop.pieces.map((piece) => {
       const mark = plan.done[piece.id];
-      return mark && !piece.sent ? { ...piece, sent: { on: mark.on, by: "owner" } } : piece;
+      if (!mark || piece.sent) return piece;
+      // "Mark it anyway" in the Drop tab: his own call to break the phone-walk order (D3.5), on the
+      // record as such, so the check says it as a warning and not a refusal.
+      return mark.notes === MARKED_ANYWAY
+        ? { ...piece, sent: { on: mark.on, by: "owner", words: MARKED_ANYWAY, early: "marked before a walk on a phone was recorded" } }
+        : { ...piece, sent: { on: mark.on, by: "owner" } };
     }),
   };
 }

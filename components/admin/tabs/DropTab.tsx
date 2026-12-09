@@ -137,6 +137,8 @@ type Ctx = {
   focus: Focus | null;
   wordsOf: (piece: Piece) => string;
   change: (key: string, body: Record<string, unknown>) => Promise<void>;
+  /** The mark the phone-walk rule held back, sent again as his own call; null when there is none. */
+  anyway: (() => void) | null;
   copy: (key: string, text: string) => void;
   openRecord: (id: RecordId) => void;
 };
@@ -162,12 +164,21 @@ function Caution({ children }: { children: ReactNode }) {
   );
 }
 
-function Refusal({ said }: { said: string | null }) {
+function Refusal({ said, anyway, busy }: { said: string | null; anyway?: (() => void) | null; busy?: boolean }) {
   if (!said) return null;
   return (
-    <p role="alert" className="font-sans text-[13px] leading-[1.5]" style={{ color: "var(--adm-critical)" }}>
-      {said}
-    </p>
+    <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="font-sans text-[13px] leading-[1.5]" style={{ color: "var(--adm-critical)" }}>
+        {said}
+      </p>
+      {anyway ? (
+        // His call to lift the phone-walk rule (his question of 2026-12-09, "why doesnt this work"):
+        // a tap the rule holds back offers the way through instead of doing nothing.
+        <ToolbarButton touch onClick={anyway} loading={busy}>
+          Mark it anyway
+        </ToolbarButton>
+      ) : null}
+    </div>
   );
 }
 
@@ -179,6 +190,8 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  // A mark the phone-walk rule held back, ready to send again as his own call.
+  const [anyway, setAnyway] = useState<{ key: string; body: Record<string, unknown> } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [record, setRecord] = useState<RecordId | null>(null);
   // True while a release note is open under Records: it heads the page itself.
@@ -224,11 +237,14 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   async function change(key: string, body: Record<string, unknown>) {
     setBusy(key);
     setSaid(null);
+    setAnyway(null);
     try {
       const res = await fetch("/api/admin/drop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const data = (await res.json().catch(() => null)) as (Live & { ok?: boolean; error?: string }) | null;
-      if (!res.ok || !data?.ok) setSaid(data?.error ?? `That did not save (${res.status}).`);
-      else setLive(data);
+      const data = (await res.json().catch(() => null)) as (Live & { ok?: boolean; error?: string; anyway?: boolean }) | null;
+      if (!res.ok || !data?.ok) {
+        setSaid(data?.error ?? `That did not save (${res.status}).`);
+        if (data?.anyway) setAnyway({ key, body: { ...body, anyway: true } });
+      } else setLive(data);
     } catch (e) {
       setSaid((e as Error).message);
     } finally {
@@ -275,6 +291,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
     focus,
     wordsOf,
     change,
+    anyway: anyway ? () => void change(anyway.key, anyway.body) : null,
     copy: (key, text) => void copy(key, text),
     openRecord,
   };
@@ -338,7 +355,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
                 </>
               )}
               <div className="mb-3">
-                <Refusal said={said} />
+                <Refusal said={said} busy={anyway !== null && busy === anyway.key} anyway={ctx.anyway} />
               </div>
               <RecordView ctx={ctx} id={record} notes={notes} onNoteOpen={setNoteOpen} />
             </section>
@@ -521,7 +538,7 @@ function StepView({ ctx, step: s, notes, said }: { ctx: Ctx; step: PathStep; not
         </h3>
         <DayLine ctx={ctx} moment={s.moment} meta={s.meta} />
       </div>
-      <Refusal said={said} />
+      <Refusal said={said} anyway={ctx.anyway} busy={ctx.busy !== null} />
       <ul className="rounded-[var(--adm-radius)] border" style={BOX_STYLE}>
         {s.pieces.map((p) => (
           <Task

@@ -7,7 +7,7 @@ import { checkDrop, tally } from "@/lib/drop/check";
 import { wholeNote } from "@/lib/drop/compose";
 import { CURRENT_DROP } from "@/lib/drop/current";
 import { CHANNELS, MOMENTS, MOMENT_LABEL, type Drop } from "@/lib/drop/kit";
-import { dropKey, liveDrop, readPlan, STORE_NAME, type DropRow, type Plan } from "@/lib/drop/live";
+import { dropKey, liveDrop, MARKED_ANYWAY, readPlan, STORE_NAME, type DropRow, type Plan } from "@/lib/drop/live";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 import { getPatchNotes } from "@/lib/whatsNew/notes";
@@ -113,7 +113,7 @@ const Change = z.discriminatedUnion("action", [
   /** The day a moment is planned for. No day clears it. */
   z.object({ action: z.literal("plan"), moment: z.enum(MOMENTS), dueOn: z.string().regex(DAY).nullable() }),
   /** A piece that went out, or a step that is done. `done: false` takes the mark back. */
-  z.object({ action: z.literal("mark"), piece: z.string().min(1).max(80), done: z.boolean(), notes: z.string().trim().max(500).optional() }),
+  z.object({ action: z.literal("mark"), piece: z.string().min(1).max(80), done: z.boolean(), notes: z.string().trim().max(500).optional(), anyway: z.literal(true).optional() }),
   /** A store that is serving the build. */
   z.object({ action: z.literal("served"), store: z.enum(["android", "ios"]), done: z.boolean() }),
   /** An update still to come. No day removes it. */
@@ -165,11 +165,18 @@ export async function POST(req: Request) {
     entity = dropKey.piece(drop.release, piece.id);
     if (change.done) {
       // Try the mark on the drop as it stands, and keep it only if the rules still hold.
-      const tried = liveDrop(drop, { ...plan, done: { ...plan.done, [piece.id]: { on: today(), notes: null } } }, published.live);
+      // "Mark it anyway" lifts the phone-walk rule (D3.5) alone, on the record as his call.
+      const notes = change.anyway ? MARKED_ANYWAY : null;
+      const tried = liveDrop(drop, { ...plan, done: { ...plan.done, [piece.id]: { on: today(), notes } } }, published.live);
       const refused = checkDrop(tried, { entries: notesFor(drop, published), email: RELEASE_EMAIL, today: today() }).filter(
         (f) => f.level === "error" && f.where === piece.id && f.rule.startsWith("D3"),
       );
-      if (refused.length) return NextResponse.json({ error: `Not marked: it ${refused[0].says}.`, rule: refused[0].rule }, { status: 409 });
+      if (refused.length) {
+        // The phone-walk rule alone is his to lift, from the page: say it plainly and offer the way through.
+        const walkOnly = refused.every((f) => f.rule === "D3.5");
+        const error = walkOnly ? "Not marked: no walk of this version on a phone is recorded yet." : `Not marked: it ${refused[0].says}.`;
+        return NextResponse.json({ error, rule: refused[0].rule, anyway: walkOnly && !change.anyway }, { status: 409 });
+      }
       result = await save({
         rule_key: entity,
         title: `${drop.release} drop: ${piece.title}`.slice(0, 160),
@@ -177,7 +184,7 @@ export async function POST(req: Request) {
         due_on: plan.moments[piece.moment] ?? today(),
         status: "done",
         done_at: stamp,
-        notes: change.notes ?? `${CHANNELS[piece.channel].name}. Marked in the Drop tab.`,
+        notes: change.anyway ? MARKED_ANYWAY : (change.notes ?? `${CHANNELS[piece.channel].name}. Marked in the Drop tab.`),
       });
     } else {
       result = await remove(entity);
