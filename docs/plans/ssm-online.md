@@ -2,7 +2,9 @@
 
 His word (2026-12-09): "can you make the ssm board online rather than through an artifact or local?"; his pick on the card the same hour, **its own private site**; and then: "distinct and shown here but SEPERATE. so it shows up here and acts as a hyperlink, but the data is stored not on purifys public code and website." With it, the autoposter goes inside the board (`docs/plans/autopost.md`, his yes: "this is all fine").
 
-This file holds the plan only, with no addresses and nothing of the board's own. It moves into the board's private repository (purify-ads, `ssm/`) once a chat may write there: the chat's guard refused that on 2026-12-09, and allowing it is his.
+This file holds the plan only, with no addresses and nothing of the board's own. **It now lives in the board's private repository** (purify-ads, `ssm/ONLINE.md`, branch `ssm-online`), where he let a chat write on 2026-12-09 ("you have my yes"); this copy stays as the pointer.
+
+**Step 1 is done there** (`b998ed4`, 2026-12-09): the published page's thirteen hand-made parts are in `ssm/hand/`, put back in place on every build by `ssm/hand.mjs`, and the published page is kept whole in `ssm/live/2026-12-09/`.
 
 ## Today
 
