@@ -95,3 +95,5 @@ When built (after his yes): Home's Goals view folds (its link keeps working) and
 ## All pages: the long text (2026-12-09)
 
 His word: "just go through all the pages look for long unnecessary text that could be simplified". Done on the branch the same day: 171 lines in 65 files rewritten to the text standard, 4,718 words down to 2,305, and the six longest page subtitles cut. Every line, before and after: `docs/plans/v2.0/admin-text.md`. Typecheck, lint and the whole unit suite (17,150) pass. On the website only at his word.
+
+**The text on the website (2026-12-09, about 20:10 UTC), at his word: "push".** The text commit alone, taken onto main (`111b3323`, from `1510679e`); the only clash was this file, taken whole from the branch. On that tree before the push: the whole unit suite (17,137), and the push guard's typecheck, lint and related tests, every store build still served. After: the site, `/api/app/release` and the counter's route answer as before. The new words themselves sit behind his sign-in, so no container can see them live; he can, on any page (Email's subtitle now reads "Every email Purify sends, and who it reached.").
