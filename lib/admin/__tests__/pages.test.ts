@@ -228,14 +228,18 @@ describe("the Tools pages and Strategy as he picked them (r3-17, 2026-10-30)", (
     expect(viewLabel("audit")).toBe("Audit log: Record");
   });
 
-  it("keeps Strategy one page that opens on the plan, with its three doors", () => {
+  it("keeps Strategy one page, with what the plan rests on as its rows", () => {
     const owner = ADMIN_PAGE_GROUPS.filter((g) => g.mode === "owner").flatMap((g) => g.pages);
     expect(owner.map((p) => p.label)).toEqual(["Strategy"]);
-    // The model and Markets are folded into the plan (2026-11-04): its doors
-    // open them, the tab row does not list them, and their links still land.
-    expect(tabs("owner-investors")).toEqual(["owner-investors", "owner-today"]);
-    expect(owner[0].views.map((v) => v.label)).toEqual(["The plan", "Counted", "The model", "Markets"]);
-    expect(pageOf("owner-model")?.id).toBe("owner-investors");
-    expect(pageOf("owner-markets")?.id).toBe("owner-investors");
+    // His revamp (2026-12-09): one page, and Counted, The model, Markets and
+    // the investor plan open from its rows; their links still land.
+    expect(tabs("owner-investors")).toEqual(["owner-investors"]);
+    expect(owner[0].views.map((v) => v.label)).toEqual(["Overview", "Counted", "The model", "Markets", "The investor plan"]);
+    for (const id of ["owner-today", "owner-model", "owner-markets", "owner-plan"]) expect(pageOf(id)?.id).toBe("owner-investors");
+  });
+
+  it("moves Goals to Strategy: folded on Home, its link kept", () => {
+    expect(tabs("today")).toEqual(["today", "calendar"]);
+    expect(pageOf("goals")?.id).toBe("today");
   });
 });

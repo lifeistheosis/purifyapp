@@ -16,13 +16,15 @@
 
 export type AdminMode = "ops" | "owner";
 
-export type OwnerTabId = "owner-today" | "owner-model" | "owner-markets" | "owner-investors";
+export type OwnerTabId = "owner-today" | "owner-model" | "owner-markets" | "owner-investors" | "owner-plan";
 
 export const OWNER_TAB_IDS: readonly OwnerTabId[] = [
   "owner-today",
   "owner-model",
   "owner-markets",
   "owner-investors",
+  // The investor plan, one tap from Strategy since his yes of 2026-12-09 (docs/plans/v2.0/admin-review.md, 15).
+  "owner-plan",
 ];
 
 const OWNER_SET: ReadonlySet<string> = new Set(OWNER_TAB_IDS);
@@ -45,7 +47,8 @@ export function resolveTab(requested: string, isOwner: boolean): string {
 }
 
 /** Which of the owner dashboard's panels a tab id names. */
-export function ownerPanelOf(id: string): "today" | "model" | "markets" | "investors" {
+export function ownerPanelOf(id: string): "today" | "model" | "markets" | "investors" | "plan" {
+  if (id === "owner-plan") return "plan";
   if (id === "owner-model") return "model";
   if (id === "owner-markets") return "markets";
   if (id === "owner-investors") return "investors";

@@ -229,6 +229,14 @@ export const ADMIN_TAB_ICONS: Record<string, ReactNode> = {
       <path d="M15.4 3h2.2v2.2h-2.2" />
     </svg>
   ),
+  // The investor plan (2026-12-09): the plan's own line, now one tap from Strategy.
+  "owner-plan": (
+    <svg {...S}>
+      <path d="M2.8 15.6 7.2 11l3 2.6 5.2-6.4" />
+      <path d="M15.4 7.2V2.8" />
+      <path d="M15.4 3h2.2v2.2h-2.2" />
+    </svg>
+  ),
   // Markets: a pin dropped on a place.
   "owner-markets": (
     <svg {...S}>

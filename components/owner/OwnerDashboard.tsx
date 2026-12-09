@@ -16,7 +16,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminJson } from "@/lib/admin/fetchJson";
-import { Card, StatCard, SubTabs } from "@/components/admin/primitives";
+import { Card, StatCard, StatusDot, SubTabs } from "@/components/admin/primitives";
 import { MARKETS, COMPARABLE } from "@/data/market/markets";
 import {
   SCENARIOS,
@@ -28,13 +28,14 @@ import {
 import { calibrate, calibrated, type Actuals } from "@/lib/owner/actuals";
 import { ProjectionChart } from "./ProjectionChart";
 import { InvestorPanel } from "./InvestorPanel";
+import { StrategyLive } from "@/components/admin/strategy/StrategyView";
 
 const usd = (n: number) =>
   "$" + Math.round(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const pct = (n: number, dp = 2) => (n * 100).toFixed(dp) + "%";
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
 
-type Panel = "today" | "model" | "markets" | "investors";
+type Panel = "today" | "model" | "markets" | "investors" | "plan";
 
 /**
  * The assumptions as he last left them, for the length of the visit. Moving
@@ -237,18 +238,12 @@ export function OwnerDashboard({
   const body = (
     <>
         {!gateIsExplicit && (
-          <div
-            className="mb-5 rounded-[var(--adm-radius)] border border-dashed p-3 font-sans text-[12.5px]"
-            style={{
-              borderColor: "color-mix(in oklab, var(--adm-warn), transparent 55%)",
-              background: "color-mix(in oklab, var(--adm-warn), transparent 95%)",
-              color: "var(--adm-ink-2)",
-            }}
-          >
-            OWNER_EMAILS is unset, so this dashboard is currently open to
-            everyone on ADMIN_EMAILS. Set it before a second admin address
-            exists, or revenue and strategy come with the operational panel.
-          </div>
+          // One plain sentence, not a dashed box (the gate refuses those; his review of
+          // 2026-12-09): the condition it names is still the one that matters most here.
+          <p className="mb-5 flex items-start gap-2 font-sans text-[13px] leading-snug" style={{ color: "var(--adm-ink-2)" }}>
+            <StatusDot tone="bad" className="mt-[5px] shrink-0" />
+            <span>Strategy is open to every admin until OWNER_EMAILS is set on the website.</span>
+          </p>
         )}
 
         {panel === "today" && (
@@ -704,9 +699,20 @@ export function OwnerDashboard({
         )}
 
         {panel === "investors" && (
-          // The plan, with its three doors in words: what was counted, what
-          // the model says at the assumptions as they stand, and the market
-          // that would add the most (his pick B on r3-17).
+          // Strategy, his revamp of 2026-12-09 (docs/plans/v2.0/admin-review.md, 15): what the plan
+          // rests on is its rows, worked out here as the plan's doors were.
+          <StrategyLive
+            doors={{
+              counted: actuals ? { accounts: actuals.totalUsers, paying: actuals.paidSubscribers } : null,
+              model: { annual: p.totals.annualRevenueUsd, scenario: scenarioName(effective) },
+              markets: lifts[0] ? { name: lifts[0].market.name } : null,
+            }}
+          />
+        )}
+
+        {panel === "plan" && (
+          // The investor plan, one tap from Strategy: the plan against what happened, with its
+          // three doors in words (his pick B on r3-17).
           <InvestorPanel
             doors={{
               counted: actuals ? { accounts: actuals.totalUsers, paying: actuals.paidSubscribers } : null,
@@ -867,7 +873,8 @@ export function OwnerDashboard({
                 ["today", "Where we are"],
                 ["model", "Projection"],
                 ["markets", "Markets"],
-                ["investors", "Investors"],
+                ["investors", "Strategy"],
+                ["plan", "The investor plan"],
               ] as const
             }
             active={panel}

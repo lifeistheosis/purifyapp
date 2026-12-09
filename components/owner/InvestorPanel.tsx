@@ -100,8 +100,13 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
 
   const { live, plan, pace, manual } = data;
   const actual = live ? live.runRate.total : null;
-  const wide = planChart({ now, actual, width: 760, height: 300 });
-  const narrow = planChart({ now, actual, width: 360, height: 250, compact: true });
+  // One moment and one gap for the heading and the chart (his review of 2026-12-09 found $4,353 in
+  // the heading and $4,354 on the chart): the chart is drawn as of the figures it plots, and says
+  // the heading's own gap.
+  const at = live ? new Date(live.asOf) : now;
+  const oneGap = (c: ReturnType<typeof planChart>) => (pace && c.today.actual !== null ? { ...c, today: { ...c.today, gap: pace.gap } } : c);
+  const wide = oneGap(planChart({ now: at, actual, width: 760, height: 300 }));
+  const narrow = oneGap(planChart({ now: at, actual, width: 360, height: 250, compact: true }));
   const sentence = planSentence(pace);
   const [lead, ...rest] = sentence.split(". ");
   const today = live ? planAt(new Date(live.asOf)) : null;
@@ -151,7 +156,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-2 font-sans text-[11.5px]" style={{ borderColor: "var(--adm-line)", ...ink3 }}>
           <span>
-            Counted: today&apos;s point alone, until a figure a month is kept. The plan: lib/invest/plan.ts.
+            Counted: today&apos;s point alone, until a figure a month is kept.
           </span>
           <span>{laterTargets()}</span>
         </div>

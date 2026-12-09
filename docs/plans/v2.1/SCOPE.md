@@ -29,6 +29,8 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 
 ## D. What binds every piece
 
+0. **A minimum for every update, from 2.1** (his word, 2026-12-09; CLAUDE.md, "A minimum for every update"): 2.1 adds at least 10 saints (20 the aim), 2 chants, 2 history stories and 2 prayers that 2.0 did not have, or its day moves. A test refuses the version bump short of it. His saints and chants lists (A1, A2) are where the first of them come from.
+
 1. **Plan, his yes, then build.** Designs drawn from the app's own components, passing `checkMock`, each with its reasons.
 2. **The app's size.** The export passes its 85 MB ceiling by about 0.3 MB (task #212). Saints' icons, the Holy Land map and the History map add to it. Before any of them is built, the room is measured, and a way to make room (or to fetch pictures rather than ship them) comes to him as a plan.
 3. **The store builds in readers' hands.** The website runs ahead in silence; every push to main is held to the 1.9 and 2.0 apps (`scripts/apps-compat.mjs`).

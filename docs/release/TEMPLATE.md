@@ -37,6 +37,9 @@ How each step works is in `docs/RELEASE.md`.
 
 ## 3. The versions
 
+- [ ] The minimum every update keeps is met (CLAUDE.md, "A minimum for every update": 10 saints, 2 chants,
+      2 history stories, 2 prayers new since the last store build): the bump's test refuses it otherwise, and the
+      day moves. The counter is on the admin's Strategy, Next update.
 - [ ] `node scripts/release.mjs bump <version>`
 - [ ] `androidVersionCode` and `iosBuildNumber` in `lib/appUpdate/release.ts`
       left as they were.

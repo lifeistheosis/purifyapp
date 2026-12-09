@@ -74,6 +74,7 @@ describe("ownerPanelOf", () => {
     expect(ownerPanelOf("owner-model")).toBe("model");
     expect(ownerPanelOf("owner-markets")).toBe("markets");
     expect(ownerPanelOf("owner-investors")).toBe("investors");
+    expect(ownerPanelOf("owner-plan")).toBe("plan");
   });
 
   it("defaults to today for anything else", () => {
