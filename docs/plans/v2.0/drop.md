@@ -500,9 +500,11 @@ The Scriptures, the saints, the prayers and the calendar stay free.
 
 ### App Store promo text
 
-`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 154 of 170 characters
+`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Sent 2026-12-09 · 154 of 170 characters
 
 > It can be changed at any time without a new review.
+
+Sent 2026-12-09 by owner: "you already know v2.0 is out".
 
 ~~~text
 Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.

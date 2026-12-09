@@ -428,7 +428,13 @@
       "moment": "submit",
       "title": "App Store promo text",
       "text": "Purify 2.0 walks with you through your first weeks a day at a time, closes your first week with a moment of its own, and asks after the Liturgy you chose.",
-      "note": "It can be changed at any time without a new review."
+      "note": "It can be changed at any time without a new review.",
+      "sent": {
+        "on": "2026-12-09",
+        "by": "owner",
+        "words": "you already know v2.0 is out",
+        "early": "set after 2.0 was live on the App Store; no walk on an iPhone recorded"
+      }
     },
     {
       "id": "step-submit",

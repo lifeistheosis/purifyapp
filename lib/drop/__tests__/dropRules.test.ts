@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { liveDrop, MARKED_ANYWAY, readPlan } from "../live";
 
 import { checkDrop, tally, type DropContext } from "../check";
 import { fillDrafts, listOf, standardPieces, wholeNote } from "../compose";
@@ -250,6 +251,20 @@ describe("Google Play's notes, every language at once", () => {
 
 describe("a phone before the stores", () => {
   const walkFindings = (drop: Drop, id: string) => run(drop).filter((f) => f.rule === "D3.5" && f.where === id);
+
+  // His question of 2026-12-09, "why doesnt this work": a tick in the Drop tab on 2.0's App Store
+  // promotional text was refused by this rule and the page offered no way through. "Mark it anyway"
+  // records the mark as his own call, which this rule says as a warning, not a refusal.
+  it("lets a mark made anyway in the Drop tab through, on the record as his call", () => {
+    const drop = clean();
+    const tick = (notes: string | null) =>
+      liveDrop(drop, { ...readPlan(drop, []), done: { "appstore-promo": { on: TODAY, notes } } }, null);
+    const plain = walkFindings(tick(null), "appstore-promo");
+    expect(plain.map((f) => f.level)).toEqual(["error"]);
+    const anyway = tick(MARKED_ANYWAY);
+    expect(anyway.pieces.find((p) => p.id === "appstore-promo")?.sent).toMatchObject({ by: "owner", words: MARKED_ANYWAY });
+    expect(walkFindings(anyway, "appstore-promo").map((f) => f.level)).toEqual(["warn"]);
+  });
 
   it("knows which store each piece goes to", () => {
     const drop = clean();
