@@ -10,6 +10,7 @@ import { partInThisBuild, queueInThisBuild } from "@/lib/campaigns/partsHere";
 import { parseReactionMap, type ReactionState } from "@/lib/community/reactions";
 import { parseResponseMap, type ResponseCounts, type ResponseKind } from "@/lib/community/responses";
 import type { RemovalReason } from "./removal";
+import { isPostId } from "./tags";
 import type { CommunityPost, CommunityReply } from "./types";
 
 export type CommunityResult = {
@@ -194,6 +195,10 @@ export type MyCommunityState = {
   };
   /** The reader moderates (the Moderator or Team badge, or the team's own address). */
   moderator: boolean;
+  /** The reader is the owner, who may Tag a post for Claude (lib/community/tags.ts). */
+  owner: boolean;
+  /** The posts the owner tagged; empty for everyone else. */
+  tagged: string[];
 };
 
 const EMPTY_MINE: MyCommunityState = {
@@ -202,6 +207,8 @@ const EMPTY_MINE: MyCommunityState = {
   reactions: { posts: {}, replies: {} },
   responses: { posts: {}, replies: {} },
   moderator: false,
+  owner: false,
+  tagged: [],
 };
 
 export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
@@ -220,6 +227,8 @@ export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
         replies?: Record<string, unknown>;
       };
       moderator?: unknown;
+      owner?: unknown;
+      tagged?: unknown;
     };
     // Narrowed rather than cast, in lib/community/reactions.ts where it is
     // tested. This is the only place the wire shape becomes a ReactionState.
@@ -235,6 +244,8 @@ export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
         replies: parseResponseMap(data.responses?.replies),
       },
       moderator: data.moderator === true,
+      owner: data.owner === true,
+      tagged: Array.isArray(data.tagged) ? data.tagged.filter(isPostId) : [],
     };
   } catch {
     return EMPTY_MINE;
@@ -520,6 +531,20 @@ export async function pinCommunityPost(input: { postId: string; pin: boolean }):
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ action: input.pin ? "pin_post" : "unpin_post", id: input.postId }),
+    });
+    return readResult(res);
+  } catch {
+    return { ok: false, error: NETWORK_ERROR };
+  }
+}
+
+/** Tag or Untag a post for Claude to read and act on: the owner's alone (app/api/community/tags). */
+export async function tagCommunityPost(input: { postId: string; tag: boolean }): Promise<CommunityResult> {
+  try {
+    const res = await apiFetch("/api/community/tags", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ postId: input.postId, tag: input.tag }),
     });
     return readResult(res);
   } catch {

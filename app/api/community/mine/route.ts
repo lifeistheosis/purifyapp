@@ -4,7 +4,9 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { requestStanding } from "@/lib/community/adminStanding";
 import { communityEnabled } from "@/lib/community/flags";
 import { isResponseKind, type ResponseKind } from "@/lib/community/responses";
+import { TAGS_KEY, readTags, taggedIds } from "@/lib/community/tags";
 import { STAFF_BADGES } from "@/lib/community/trustServer";
+import { isOwnerEmail } from "@/lib/owner/access";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClientFromRequest } from "@/lib/supabase/server";
@@ -111,6 +113,14 @@ async function handleGET(req: Request) {
         requestStanding(req, user),
       ]);
 
+    // The owner's own tags, read only for him: one small row, and nobody else's call reads it.
+    const owner = isOwnerEmail(user.email);
+    let tagged: string[] = [];
+    if (owner) {
+      const row = await admin.from("site_settings").select("value").eq("key", TAGS_KEY).maybeSingle();
+      tagged = row.error ? [] : taggedIds(readTags(row.data?.value));
+    }
+
     const byPost: Record<string, number> = {};
     const byReply: Record<string, number> = {};
     for (const r of reactions ?? []) {
@@ -136,6 +146,8 @@ async function handleGET(req: Request) {
         reactions: { posts: byPost, replies: byReply },
         responses: { posts: respondedPosts, replies: respondedReplies },
         moderator: standing === "admin" || (standing === "reader" && (staff ?? []).length > 0),
+        // Tag (his word, 2026-12-09, lib/community/tags.ts): the owner alone, and the posts he tagged.
+        ...(owner ? { owner: true, tagged } : {}),
       },
       { headers: { "Cache-Control": "no-store" } },
     );

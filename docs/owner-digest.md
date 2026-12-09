@@ -55,3 +55,8 @@ Known gap: the bank is empty until the stores' payouts and the bills move to Mer
 - **RevenueCat** was already in the panel (Money's Plus figure, `lib/billing/revenuecatMetrics.ts`), live when Render holds `REVENUECAT_V2_API_KEY` and `REVENUECAT_PROJECT_ID` (`proj2ed00c93`).
 - The digest's `sources` says which of RevenueCat, Mercury and Stripe this server holds a key for (booleans only), so a chat can check Render's setup without his panel.
 - The bank's kinds are `lib/owner/bank.mjs`, shared with `scripts/owner-report.mjs`, so the panel and the report agree.
+
+## Community tags (2026-12-09)
+
+`GET https://purifyapp.net/api/owner/community-tags`, with the same key, answers the Community posts the owner tagged (his word: "add a button and call it "Tag"", `docs/community-tags.md`): each post's words, kind, day, reply count and its author's public handle, and the tag's day. Unlike the digest it carries readers' words, because reading them is its purpose; it carries no email and no account id. Read-only, like the rest. `node scripts/community-tags.mjs` reads it.
+

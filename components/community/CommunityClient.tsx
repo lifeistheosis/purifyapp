@@ -51,6 +51,7 @@ import {
   blockCommunityAuthor,
   muteCommunityAuthor,
   pinCommunityPost,
+  tagCommunityPost,
   reportCommunityItem,
   fetchCommunityPost,
   fetchCommunityPosts,
@@ -423,6 +424,18 @@ function CommunityScreen({
   const [myReplyResponses, setMyReplyResponses] = useState<Record<string, ResponseKind[]>>(() => ({}));
   // Readers who moderate see the queue's button, with how much waits.
   const [moderator, setModerator] = useState(false);
+  // Tag (his word, 2026-12-09, lib/community/tags.ts): the owner alone, and the posts he tagged.
+  const [owner, setOwner] = useState(false);
+  const [taggedIds, setTaggedIds] = useState<Set<string>>(() => new Set());
+  const onTagged = useCallback((id: string, on: boolean) => {
+    setTaggedIds((prev) => {
+      if (prev.has(id) === on) return prev;
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
   // The calendar the reader chose, the one Today reads (2.0: the saint of the day by calendar).
   const [calendarStyle] = useCalendarStyleDefault();
   const [modWaiting, setModWaiting] = useState<number | null>(null);
@@ -518,6 +531,8 @@ function CommunityScreen({
       setMyResponses((prev) => sameResponseMap(prev, ids.responses.posts));
       setMyReplyResponses((prev) => sameResponseMap(prev, ids.responses.replies));
       setModerator(ids.moderator);
+      setOwner(ids.owner);
+      setTaggedIds((prev) => sameMembers(prev, ids.tagged));
     })();
     return () => {
       alive = false;
@@ -986,6 +1001,9 @@ function CommunityScreen({
               <div className="relative mt-3 border-b border-paper/[0.08]">
                 <PostCard
                   staff={moderator}
+                  owner={owner}
+                  tagged={taggedIds.has(linked.id)}
+                  onTagged={onTagged}
                   post={linked}
                   me={me}
                   myPostIds={myPostIds}
@@ -1100,6 +1118,9 @@ function CommunityScreen({
                     {i > 0 && !purifyCard(p) && !purifyCard(shownPosts[i - 1]) ? <hr className="border-paper/[0.08]" /> : null}
                     <PostCard
                       staff={moderator}
+                      owner={owner}
+                      tagged={taggedIds.has(p.id)}
+                      onTagged={onTagged}
                       post={p}
                       me={me}
                       myPostIds={myPostIds}
@@ -1383,6 +1404,9 @@ function PostCardInner({
   focus = null,
   whole = false,
   staff = false,
+  owner = false,
+  tagged = false,
+  onTagged,
 }: {
   post: CommunityPost;
   me: Me;
@@ -1417,6 +1441,11 @@ function PostCardInner({
    * card says which calendar each keeps (2.0).
    */
   staff?: boolean;
+  /** The owner, who may Tag a post for Claude to read and act on (lib/community/tags.ts). */
+  owner?: boolean;
+  /** He tagged this post. */
+  tagged?: boolean;
+  onTagged?: (postId: string, on: boolean) => void;
 }) {
   const { t, tn } = useTranslate();
   // What the reader's last edit saved (build 95 note 10): the card shows it at
@@ -1513,6 +1542,19 @@ function PostCardInner({
     } else {
       setActionError(res.code === "pins_full" ? t("community.pinsFull") : (res.error ?? t("community.pinFailed")));
     }
+  }
+
+  // Tag and Untag, for the owner alone (his word, 2026-12-09: "add a button and
+  // call it "Tag""): the post goes on the list a chat reads and acts on. The
+  // server is what decides who may (app/api/community/tags).
+  const [tagBusy, setTagBusy] = useState(false);
+  async function setTag(on: boolean) {
+    setTagBusy(true);
+    setActionError(null);
+    const res = await tagCommunityPost({ postId: post.id, tag: on });
+    setTagBusy(false);
+    if (res.ok) onTagged?.(post.id, on);
+    else setActionError(res.error ?? t("community.tagFailed"));
   }
 
   async function report() {
@@ -1981,6 +2023,10 @@ function PostCardInner({
   if (staff && !removed && !feast) {
     menuItems.push({ label: pinned ? t("community.unpin") : t("community.pin"), onSelect: () => void setPin(!pinned), disabled: pinBusy });
   }
+  // The owner tags a post for Claude to read and act on; nobody else is shown it.
+  if (owner && !removed) {
+    menuItems.push({ label: tagged ? t("community.untag") : t("community.tag"), onSelect: () => void setTag(!tagged), disabled: tagBusy });
+  }
   if (removed) {
     // Nothing of anyone's is left to act on: no menu at all.
   } else if (mine) {
@@ -2155,6 +2201,7 @@ function PostCardInner({
                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
                 {/* Changed since it was written: said once, as quietly as when. */}
                 {view.edited_at ? ` · ${t("community.edited")}` : null}
+                {owner && tagged ? ` · ${t("community.tagged")}` : null}
               </span>
             </p>
             )}
