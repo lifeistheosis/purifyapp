@@ -97,8 +97,7 @@ export function ProductMediaManager({
     <div className="space-y-3">
       {rows.length === 0 ? (
         <p className="font-sans text-caption text-paper/45">
-          No images yet. Upload one or paste a URL below; the first image is
-          the cover shoppers see.
+          No images yet; the first one you add is the cover.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -126,7 +125,7 @@ export function ProductMediaManager({
                   ) : null}
                   {isSupplierImageUrl(m.media_url) ? (
                     <span
-                      title="Supplier CDN image: while this is the cover, the rights gate hides the listing from shoppers."
+                      title="Supplier's photo: while it is the cover, shoppers cannot see the listing."
                       className="rounded-full border border-dashed border-[color-mix(in_oklab,var(--adm-warn),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-warn),transparent_94%)] px-2 py-0.5 font-sans text-caption font-medium tracking-[1px] text-[color:var(--adm-warn)]"
                     >
                       Supplier image

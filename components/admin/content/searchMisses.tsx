@@ -31,7 +31,7 @@ export function SearchMissesDetail() {
   if (data.absent) {
     return (
       <p className="max-w-[72ch] font-sans text-[12.5px] leading-[1.55]" style={ink2}>
-        Not set up yet: its table comes with the 1.9 release, and the apps send their searches from then on.
+        Not set up yet: searches show once their table is in place.
       </p>
     );
   }

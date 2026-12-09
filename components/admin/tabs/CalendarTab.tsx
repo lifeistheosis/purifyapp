@@ -317,14 +317,12 @@ function ResultsView() {
 
         {revenueFailed ? (
           <p className="mt-3 font-sans text-[11.5px]" style={{ color: "var(--adm-warn)" }}>
-            Shop revenue could not be read, so there is nothing to measure
-            here. Try again in a moment.
+            Shop revenue did not load; try again in a moment.
           </p>
         ) : null}
         {revenue?.truncated ? (
           <p className="mt-3 font-sans text-[11.5px]" style={{ color: "var(--adm-warn)" }}>
-            That range held more orders than one read returns, so the earliest
-            days may be short. Narrow the range.
+            Too many orders for one read: the earliest days may be short.
           </p>
         ) : null}
       </Card>

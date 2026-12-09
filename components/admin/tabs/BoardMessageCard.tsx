@@ -234,7 +234,7 @@ export function BoardMessageCard({
       {deleting && (
         <Modal
           title={`Delete ${deleting.week}?`}
-          subtitle="If it is the live one, the bell falls back to the next newest published message. The row is kept in the audit log."
+          subtitle="If it is live, the bell shows the next newest message instead."
           onClose={() => setDeleting(null)}
         >
           <div className="flex justify-end gap-2">

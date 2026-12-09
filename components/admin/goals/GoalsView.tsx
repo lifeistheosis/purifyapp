@@ -706,7 +706,7 @@ function DayGoalScreen({ data, byDay, goal, onBack }: { data: GoalsData; byDay: 
         ))}
       </ul>
       <p className="mt-6 text-[13px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
-        The extra is what is left once everything owed is held back. It moves as money lands and as bills, orders and boxes go out.
+        The extra is what is left once everything owed is held back.
       </p>
     </div>
   );
@@ -1075,8 +1075,7 @@ function Marks({
         ))}
       </div>
       <p className="mt-4 text-[13.5px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
-        Kept in the panel&apos;s own settings, never in the app. A tenth, a quarter and half of the first mark are the steps
-        before it.
+        A tenth, a quarter and half of the first mark are the steps before it.
       </p>
       <div className="mt-4">
         <ToolbarButton
@@ -1191,8 +1190,7 @@ function DayGoalsEditor({ goals, onSave }: { goals: DayGoal[]; onSave?: (goals: 
         ))}
       </div>
       <p className="mt-4 text-[13.5px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
-        An amount free in the bank by its day: what Mercury holds, less the next month&apos;s bills, the orders still to source and ship, and the
-        EIKON boxes to send. Kept in the panel&apos;s own settings, never in the app. Clear an amount to take a goal off.
+        Money free in the bank by a day, after bills, orders and boxes; clear an amount to remove it.
       </p>
       <div className="mt-4">
         <ToolbarButton

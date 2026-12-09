@@ -208,10 +208,7 @@ export function ScreensTab() {
               {leave ? <Said>{leave}</Said> : null}
               {onward ? <Said>{onward}</Said> : null}
               <p className="font-sans text-[12px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
-                A visit ends after 30 minutes with nothing from it, and one still going is not counted as left. The time on a
-                screen runs from opening it to opening the next one, capped at 30 minutes, so a screen a reader left from has
-                none. The tracker&rsquo;s 20 second pings while a page stays open are not views. A leave rate is named in a
-                sentence only for a screen opened {RATE_FLOOR} times or more.
+                A visit ends after 30 idle minutes; a leave rate is named only for screens opened {RATE_FLOOR} times or more.
               </p>
             </div>
           </Card>
@@ -235,7 +232,7 @@ export function ScreensTab() {
                 </div>
               </>
             ) : (
-              <Quiet>Counted from 1.8 on: each time the app is put away, the screen that was showing and for how long.</Quiet>
+              <Quiet>The screen showing when the app was put away, and for how long.</Quiet>
             )}
           </Card>
 

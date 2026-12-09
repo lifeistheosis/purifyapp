@@ -67,9 +67,7 @@ export class TabBoundary extends Component<Props, State> {
           className="mt-2 max-w-[62ch] font-sans text-[12.5px] leading-snug"
           style={{ color: "var(--adm-ink-2)" }}
         >
-          The rest of the panel is unaffected, so you can carry on in another
-          section. If this section keeps failing, the usual cause is a signed
-          out session or a table that has not been migrated yet.
+          The rest of the panel still works; signing in again usually fixes this.
         </p>
         <p
           className="mt-3 font-mono text-[11.5px] leading-snug"

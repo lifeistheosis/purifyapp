@@ -28,8 +28,7 @@ function Verdict({ d }: { d: MyDeviceResult }) {
       <>
         <Pill tone="emerald">Accepted by {accepter(d.kind)}</Pill>
         <p className="mt-1 font-sans text-caption leading-snug text-[color:var(--adm-ink-2)]">
-          It should be on this device now. If nothing showed, the fault is on the device: its notification settings for
-          Purify, or a battery saver that stops it.
+          It should be on this device now; if not, check its notification settings or battery saver.
         </p>
       </>
     );
@@ -108,7 +107,7 @@ export function MyDevicesTest() {
   return (
     <Card
       title="Your own devices"
-      subtitle="A test notification to your account alone, never to readers, with what each push service answered."
+      subtitle="A test notification to your account alone, with each service's answer."
       action={
         <ToolbarButton onClick={send} loading={sending}>
           {sentAt ? "Send again" : "Send a test"}
@@ -127,8 +126,7 @@ export function MyDevicesTest() {
         <p className="font-sans text-detail text-[color:var(--adm-ink-3)]">Reading your devices.</p>
       ) : none ? (
         <p className="font-sans text-detail leading-snug text-[color:var(--adm-ink-2)]">
-          No device is saved to this account, so a test would reach nothing. On the phone, sign in to Purify as this
-          account, then You, Settings, Notifications, Turn on reminders, and allow notifications when the phone asks.
+          No device saved yet: on your phone, open Purify, then You, Settings, Notifications, Turn on reminders.
         </p>
       ) : devices ? (
         <ul className="grid gap-2">

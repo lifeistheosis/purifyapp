@@ -1027,8 +1027,7 @@ export function AdminShell({
               >
                 <span className="font-sans text-caption font-semibold text-[color:var(--adm-warn)]">Larp mode</span>
                 <span className="font-sans text-detail text-paper/80">
-                  Numbers here are inflated for design work, not your real revenue, users, or sales. A few fields stay
-                  true, so read none of them as fact. Saving is disabled while this is on.
+                  Numbers are inflated for design work; read none as fact, and saving is off.
                 </span>
                 <button
                   type="button"

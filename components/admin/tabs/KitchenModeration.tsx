@@ -88,7 +88,7 @@ export function KitchenModeration({
       {showReported ? (
       <Card
         title="Reported reviews"
-        subtitle="Kitchen reviews readers have flagged. Removing hides the review, deletes its photos and clears its reports."
+        subtitle="Flagged Kitchen reviews; removing one deletes its photos and reports."
         accent={kitchen.reviewReports.length > 0}
       >
         {!live.reviews ? (
@@ -178,7 +178,7 @@ export function KitchenModeration({
 
       <Card
         title="Recipe photos"
-        subtitle="The photo each Kitchen recipe shows. Only photos we took or are licensed to use; name the photographer in the credit when it is not ours."
+        subtitle="Each recipe's photo: ours or licensed, with the photographer credited."
       >
         {!live.photos ? (
           <Waiting />

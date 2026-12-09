@@ -181,9 +181,7 @@ export function ReconcileCard() {
               // read nothing was the exact false reassurance the strip
               // exists to prevent.
               <span style={{ color: "var(--adm-warn)" }}>
-                Warning: {data.unreadable} of {data.pendingChecked} sessions could not be read from
-                Stripe, so this run does not count as a check. Check the Stripe key on this
-                deployment.
+                {data.unreadable} of {data.pendingChecked} sessions did not load from Stripe, so this run is not a check; look at the Stripe key.
               </span>
             ) : (
               "Stripe confirms none of them were paid, so the books are already right."

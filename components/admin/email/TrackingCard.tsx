@@ -109,16 +109,14 @@ export function TrackingCard() {
             className="mt-3 font-sans text-[12px]"
             style={{ color: "var(--adm-warn)" }}
           >
-            Nobody has switched a list on, so a list email reaches nobody. The
-            switches live in Account, Your data. Account notices, receipts and
-            the terms notice do not need a list.
+            No reader has turned a list on yet, so list emails reach no one.
           </p>
         )}
       </Card>
 
       <Card
         title="Mailings"
-        subtitle="One row per send. A blank audience means the group it was owed to is not knowable."
+        subtitle="Each send; a blank audience means its group is not known."
       >
         <DataTable<MailingRow>
           rows={data?.mailings ?? []}

@@ -273,9 +273,7 @@ export function ImportListingPanel({
           className="mt-[3px] h-4 w-4 shrink-0"
         />
         <span className="font-sans text-caption text-paper/55">
-          Copy the photos into our storage. Only tick this when the distributor allows resellers to
-          use their pictures. Left unticked, the photos stay on their server and the shop keeps the
-          listing hidden until you shoot your own.
+          Copy the photos to our storage only if the distributor allows resellers to use them.
         </span>
       </label>
 

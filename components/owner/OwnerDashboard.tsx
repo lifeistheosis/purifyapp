@@ -334,17 +334,13 @@ export function OwnerDashboard({
                     </ul>
                   )}
                   <p className="mt-4 font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-                    {num(cal.observed.usSessions)} sessions from the United States are not shown
-                    above. They could be Orthodox, Roman Catholic, or someone who found a saint
-                    through TikTok, and nothing in the data tells them apart until a tradition
-                    attribute exists. Assigning them would inflate the market this app most wants
-                    to believe in.
+                    {num(cal.observed.usSessions)} sessions from the United States are left out: nothing yet says which of them are Orthodox.
                   </p>
                 </Card>
 
                 <Card
                   title="What the model still has to guess"
-                  subtitle="Every input here could be measured. None of them can be today, and each says why."
+                  subtitle="Each input could be measured; none can be yet, and each says why."
                 >
                   <ul className="space-y-3">
                     {cal.notObservable.map((n) => (
@@ -590,8 +586,7 @@ export function OwnerDashboard({
 
               <div className="mt-6 border-t pt-5" style={{ borderColor: "var(--adm-line)" }}>
                 <p className="mb-3 font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-                  Solid is today held flat. Dashed is where the assumptions lead. Drag a slider and
-                  watch the curve bend: the size of that bend is the sensitivity of the input.
+                  Solid is today held flat; dashed is where the assumptions lead.
                 </p>
                 <ProjectionChart
                   series={chart}
@@ -637,7 +632,7 @@ export function OwnerDashboard({
 
             <Card
               title={`Penetration against ${COMPARABLE.name}`}
-              subtitle="Share of its own addressable pool, both sides measured the same way. The comparison that matters, in whichever direction it actually falls."
+              subtitle="Each side's share of its own pool, measured the same way."
             >
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 <div>
@@ -734,7 +729,7 @@ export function OwnerDashboard({
           <div className="space-y-6">
             <Card
               title="What each localization is worth"
-              subtitle="The same engine, run twice per market: once with the language shipped and once without. The difference is the lift."
+              subtitle="Each market run with the language and without; the difference is the lift."
             >
               <ul className="space-y-2">
                 {lifts.map((l) => (
@@ -770,7 +765,7 @@ export function OwnerDashboard({
 
             <Card
               title="The table everything rests on"
-              subtitle="Every figure here is a judgement someone can overrule. Edit data/market/markets.ts and the whole dashboard moves."
+              subtitle="Every figure here is a judgement; change it and the dashboard moves."
             >
               <div className="overflow-x-auto">
                 <table className="w-full font-sans text-caption">

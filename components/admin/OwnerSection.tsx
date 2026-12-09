@@ -122,8 +122,7 @@ export function OwnerSection({
           Owner data is not available on this account.
         </p>
         <p className="mx-auto mt-2 max-w-[46ch] font-sans text-[12.5px]" style={{ color: "var(--adm-ink-3)" }}>
-          Either this address is not in OWNER_EMAILS, or the request did not
-          reach the server. Reloading tells you which.
+          This address is not in OWNER_EMAILS, or the server did not answer; reload.
         </p>
       </div>
     );

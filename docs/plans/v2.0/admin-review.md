@@ -87,3 +87,11 @@ When built (after his yes): Home's Goals view folds (its link keeps working) and
 - **Motion:** the bars and the eras fill once as the page opens (700 ms, no overshoot); still with the admin's Motion off, which is the switch the admin follows.
 - **Checks:** `lib/admin/__tests__/strategy.test.ts` (7), `lib/admin/__tests__/nextUpdateRoute.test.ts` (2), `lib/release/__tests__/updateMinimum.test.ts` (6, with the readings held to the app's own lists), the page and tab tests updated; a walk at 390 with touch, 12 checks, all pass, and `checkMock` passes on the page full and loading; typecheck, lint, the whole unit suite.
 - **Not seen yet:** the page on the website with his real numbers, which no container can sign in to see. It reaches the website only at his word.
+
+**On the website (2026-12-09), at his word: "only admin yes and push".** The three admin commits alone, taken onto main (`1510679e`, from `942d342b`): nothing else of the branch (the 2.1 size work stays there). On that tree before the push: typecheck, lint, the whole unit suite (17,137), the website build, and the push guard (every store build still served). Live after the deploy: `/api/admin/next-update` answers 403 signed out, `/api/admin/goals` 403, `/admin/strategy-preview` 404, `/api/app/release` 200. He did not answer whether to raise the saints' minimum after the correction (51 in 2.0, not 1), so it stays at 10, 20 the aim, until he does.
+
+**OWNER_EMAILS is set (his word, 2026-12-09: "i already set the email").** Set by him on Render; no container can read it, so it is recorded on his word. With it, Strategy and the owner's money answer his address alone, and the one-line warning at the head of Strategy no longer shows. If that line still shows, the setting has not reached the running service yet.
+
+## All pages: the long text (2026-12-09)
+
+His word: "just go through all the pages look for long unnecessary text that could be simplified". Done on the branch the same day: 171 lines in 65 files rewritten to the text standard, 4,718 words down to 2,305, and the six longest page subtitles cut. Every line, before and after: `docs/plans/v2.0/admin-text.md`. Typecheck, lint and the whole unit suite (17,150) pass. On the website only at his word.

@@ -66,7 +66,7 @@ export function ShopGrowthCards() {
     <div className="space-y-6">
       <Card
         title="Revenue retention, by first month"
-        subtitle="Each group is the customers whose first order fell in that month. Retention is what they have spent since, less refunds and deal discounts, over what their first orders came to. Over 100% means the group has spent more than it started with."
+        subtitle="Customers grouped by their first order's month; over 100% means they have spent more since."
       >
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatCard label="Net revenue retention" value={overall ? pct(overall.nrr) : "—"} accent hint={overall ? `${overall.customers} customers` : undefined} />
@@ -101,7 +101,7 @@ export function ShopGrowthCards() {
 
       <Card
         title="Customer cost and lifetime value"
-        subtitle="Lifetime value is net revenue per customer so far, before costs. Cost per customer is this month's ad and marketing spend from the Costs tab, over the customers who first bought in the last 30 days."
+        subtitle="Lifetime value is net revenue per customer; cost per customer is this month's marketing over new customers."
       >
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatCard label="Customers" value={unit ? unit.customers : "—"} hint={unit ? `${unit.newCustomers30d} new in 30 days` : undefined} />
@@ -121,7 +121,7 @@ export function ShopGrowthCards() {
 
       <Card
         title="Deals and cart notes"
-        subtitle="The shop's automatic offers, whether each is on, and what followed. A note counts as followed when the reader paid for an order within a week, which includes people who would have come back anyway."
+        subtitle="The shop's automatic offers, and what followed within a week."
       >
         {error ? (
           <p role="alert" className="mb-3 font-sans text-[12.5px]" style={{ color: "var(--adm-critical)" }}>
@@ -151,7 +151,7 @@ export function ShopGrowthCards() {
           <Row
             title="Cart reminder"
             on={sw?.remindersEnabled ?? false}
-            detail="One plain note a day after a signed-in reader leaves a cart: it is still there. No discount, no deadline."
+            detail="A plain note a day after a signed-in reader leaves a cart."
             result={data ? outcome(data.notes.reminder) : ""}
             action={
               sw?.present ? (
@@ -164,7 +164,7 @@ export function ShopGrowthCards() {
           <Row
             title="Deal note"
             on={sw?.dealEmailEnabled ?? false}
-            detail="A note when the cart deal opens on something in a reader's cart, with the real percentage and when it ends. Needs the cart deal on."
+            detail="A note when the cart deal opens on a reader's cart; needs the cart deal on."
             result={data ? outcome(data.notes.deal) : ""}
             action={
               sw?.present ? (
@@ -177,7 +177,7 @@ export function ShopGrowthCards() {
           <Row
             title="Leaving the shop"
             on
-            detail="On a computer, a reader about to leave the shop is offered the New in the shop email, once a month at most. Cart notes only reach this list."
+            detail="On a computer, a reader leaving the shop is offered the New in the shop email, once a month."
             result={data?.list.subscribers != null ? `${data.list.subscribers} readers on New in the shop` : ""}
           />
         </ul>

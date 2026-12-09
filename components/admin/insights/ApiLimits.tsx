@@ -147,8 +147,7 @@ export function ApiLimitsPanel() {
     return (
       <Card title="API.Bible licence" subtitle="Could not be read.">
         <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-          The licence standing could not be checked, so nothing here should be
-          read as compliance. That is different from being within the limits.
+          The licence standing could not be checked; do not read this as compliant.
         </p>
       </Card>
     );

@@ -145,10 +145,7 @@ export function InUseTab() {
         />
         <div className="mt-3">
           <Quiet>
-            Counted from 1.9, with the kind of device and the day, never the reader, the account or the page. A plan begun
-            in one window and finished in another counts in each. Versions count days, not devices: a device that opens the
-            app every day of a week is seven. A journal page counts once, when it is first saved; a share counts once the
-            share is made.
+            Counted by device and day, never by reader; versions count days, not devices.
           </Quiet>
         </div>
       </Card>

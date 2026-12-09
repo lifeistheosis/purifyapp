@@ -86,7 +86,7 @@ export function SourcesTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-sans text-caption text-paper/55">
-          Where each visit came from and what it was read on. Counted from visits, not people.
+          Counted by visit, not by person.
         </p>
         <Toolbar>
           {RANGES.map(([r, label]) => (
@@ -105,8 +105,7 @@ export function SourcesTab() {
         <>
           {data.partial ? (
             <p className="font-sans text-caption text-paper/60">
-              Counted from the first {data.partial.rows.toLocaleString()} visits only, so every figure below is short.
-              Pick a shorter range for a whole count.
+              Only the first {data.partial.rows.toLocaleString()} visits are counted; pick a shorter range for all of them.
             </p>
           ) : null}
 
@@ -127,7 +126,7 @@ export function SourcesTab() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card
               title={`Where website visits came from · ${span}`}
-              subtitle="The apps are left out here: an app is opened, not arrived at. Direct is a typed address, a bookmark, or a link from somewhere that does not say where it was (most mail and chat apps)."
+              subtitle="Website visits only. Direct is a typed address, a bookmark or an unnamed link."
             >
               <BarChart rows={(data.websiteSources ?? data.sources).map((s) => ({ label: s.label, value: s.count }))} />
             </Card>
@@ -142,7 +141,7 @@ export function SourcesTab() {
             </Card>
           </div>
 
-          <Card title={`The places by name · ${span}`} subtitle="Every place that sent at least one visit, most first. Direct visits have no place to name.">
+          <Card title={`The places by name · ${span}`} subtitle="Every place that sent a visit, most first.">
             <DataTable
               rows={data.places}
               rowKey={(p) => p.key}
@@ -163,10 +162,7 @@ export function SourcesTab() {
           </Card>
 
           <p className="font-sans text-caption text-paper/45">
-            Since October 6, 2026 the links in our own emails end in a short tag, so a visit from one is named here as
-            &ldquo;Our email&rdquo; whatever the mail app hides. Emails sent before that day have none, and their readers
-            still arrive as Direct. To name a link you post yourself, end it with <code>?via=tiktok-bio</code> or{" "}
-            <code>?via=discord-news</code>: the first word is the place, the rest is yours.
+            Links in our emails since Oct 6 show as &ldquo;Our email&rdquo;. To name your own link, end it with <code>?via=tiktok-bio</code>: the first word is the place.
           </p>
         </>
       )}

@@ -287,7 +287,7 @@ export function EikonBoxTab() {
       ) : !month ? (
         <Card title="No drop yet">
           <p className="font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>
-            Make the first month&apos;s drop. It starts as a draft: opening it is a separate step.
+            Make the first month&apos;s drop; it starts as a draft.
           </p>
           <div className="mt-3">
             <Btn primary icon="plus" onClick={() => setCreating(toMake)}>
@@ -696,8 +696,7 @@ function DropEditor({
         </label>
         <input id="eb-close" type="datetime-local" className={INPUT} style={FIELD} value={close} onChange={(e) => setClose(e.target.value)} />
         <p className="mt-1 font-sans text-[11.5px]" style={ink3}>
-          {closeIso ? `That is ${new Date(closeIso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} where you are. ` : ""}A drop cannot be
-          opened without a closing day in the future: until then a box is made for every Pro member.
+          {closeIso ? `That is ${new Date(closeIso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} where you are. ` : ""}It opens only with a closing day in the future.
         </p>
       </div>
 
@@ -1073,7 +1072,7 @@ function AnnouncePanel({ drop }: { drop: AdminDrop }) {
       )}
       {dryRun && (
         <p className="rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans text-[12.5px]" style={{ borderColor: "var(--adm-ink)", color: "var(--adm-critical)" }}>
-          No push credentials are configured. A send will be logged as &ldquo;enqueued&rdquo; and nothing will actually leave.
+          Push is not set up, so a send would reach no one.
         </p>
       )}
       <div>

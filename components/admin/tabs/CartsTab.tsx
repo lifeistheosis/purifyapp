@@ -117,7 +117,7 @@ export function LiveCartsTab() {
       </div>
       <Card
         title="Carts with items"
-        subtitle="One row per shopper. A signed-in user's carts are merged across devices; guests are listed per session."
+        subtitle="One line per shopper, signed-in carts merged across devices."
       >
         <DataTable<LiveCart>
           rows={liveCarts}

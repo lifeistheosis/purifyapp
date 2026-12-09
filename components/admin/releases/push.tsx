@@ -156,8 +156,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
   return (
     <div className="space-y-3">
       <p className="font-sans text-[12px] leading-[1.55]" style={ink3}>
-        The rules, before you write: a title of {MAX_TITLE} characters and a body of {MAX_BODY} at most (a lock screen
-        cuts the rest), no clock put on the reader, no praise. Numbers, exclamation marks and emoji are yours to use.
+        A title of {MAX_TITLE} characters and a body of {MAX_BODY} at most, with no deadline and no praise.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-2">

@@ -515,8 +515,7 @@ export function MakeItRightSheet({
             );
           })}
           <p className="mt-3 font-sans text-[12.5px] leading-relaxed" style={ink2}>
-            The order starts again as a reship, at no charge: the Temu link for you now, the label when it arrives. The first
-            parcel&apos;s tracking stays in its history.
+            The order starts again as a free reship; the first parcel&apos;s tracking stays in its history.
           </p>
           <label className="mt-3 block">
             <span className="font-sans text-[11.5px] font-medium" style={ink3}>
@@ -533,7 +532,7 @@ export function MakeItRightSheet({
           <PlusSwitch on={gift} onChange={setGift} hint="sent with the reply, opened by them" email={order.email} />
           {!left ? (
             <p className="mt-3 font-sans text-[12.5px]" style={{ color: "var(--adm-warn)" }}>
-              This order has not left us yet, so it cannot be reshipped. Move it back a stage on its page instead.
+              Not shipped yet, so it cannot be reshipped; move it back a stage instead.
             </p>
           ) : null}
           <div className="mt-4">

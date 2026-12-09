@@ -60,7 +60,7 @@ export function ReaderPane({
   if (failedToLoad) {
     return (
       <p className="font-sans text-[12.5px]" style={{ color: "var(--adm-critical)" }}>
-        Who wrote could not be read. Their orders and plan are not shown, which is not the same as them having none.
+        Who wrote did not load, so their orders and plan are not shown.
       </p>
     );
   }

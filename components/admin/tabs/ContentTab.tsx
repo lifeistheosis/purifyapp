@@ -225,8 +225,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
                 Asked for next
               </h2>
               <p className="mt-0.5 font-sans text-[12px] leading-[1.45]" style={ink3}>
-                Saints readers asked for, most asked first. Mark one complete when its writings are in, and its Ask
-                button retires.
+                Saints readers asked for, most asked first; mark one complete when its writings are in.
               </p>
             </div>
             <SubTabs<DeskFilter>
@@ -244,7 +243,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
           </div>
           {data?.viewsUnavailable ? (
             <p className="px-4 pb-2 font-sans text-[12px]" style={ink3}>
-              The page views could not be read just now, so the views are left out, not counted as none.
+              Page views did not load, so they are left out, not shown as none.
             </p>
           ) : data?.partial ? (
             <p className="px-4 pb-2 font-sans text-[12px]" style={ink3}>
@@ -430,7 +429,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
               </p>
             ) : ratings && !ratings.readOk ? (
               <p role="alert" className="mt-2 font-sans text-[12px]" style={{ color: "var(--adm-critical)" }}>
-                The saved rows could not be read just now. The front page keeps what it read last.
+                These did not load; the front page keeps what it read last.
               </p>
             ) : null}
           </section>
@@ -503,7 +502,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
               Chant recordings
             </h2>
             <p className="mt-1 font-sans text-[12px] leading-[1.5]" style={ink3}>
-              Every recording the apps may play. Take one down in a tap if a rights holder asks, or a recording is at fault.
+              Every recording the apps may play; take one down in a tap if needed.
             </p>
             <div className="mt-2">
               <button
@@ -529,7 +528,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
               Clergy review
             </h2>
             <p className="mt-1 font-sans text-[12px] leading-[1.5]" style={ink3}>
-              Texts the editorials wrote, waiting for a priest to read them. Ours only: readers never see a review mark.
+              Texts waiting for a priest to read them; readers never see this.
             </p>
             <div className="mt-2">
               <button
@@ -555,7 +554,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
               Searched, not found
             </h2>
             <p className="mt-1 font-sans text-[12px] leading-[1.5]" style={ink3}>
-              What readers looked for that the library does not have yet. The words only, never who.
+              What readers searched for and did not find; the words only, never who.
             </p>
             <div className="mt-2">
               <button

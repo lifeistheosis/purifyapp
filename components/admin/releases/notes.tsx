@@ -281,7 +281,7 @@ export function NoteReview({ notes, versions }: { notes: PatchNotes; versions: r
       {differ.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-[var(--adm-radius)] border px-4 py-3" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel)" }}>
           <p className="min-w-0 flex-1 font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>
-            The release&apos;s own file words {differ.length === 1 ? "1 note" : `${differ.length} notes`} differently from What&apos;s new: {differ.map((d) => d.version).join(", ")}. Put them in the queue to read each before and after; nothing changes until you accept.
+            The release&apos;s own file words {differ.length === 1 ? "1 note" : `${differ.length} notes`} differently from What&apos;s new: {differ.map((d) => d.version).join(", ")}. Queue them to compare; nothing changes until you accept.
           </p>
           <ToolbarButton loading={busy === "branch"} onClick={() => void post("branch", { action: "branch-propose" })}>
             Put them in the queue
@@ -293,7 +293,7 @@ export function NoteReview({ notes, versions }: { notes: PatchNotes; versions: r
           {askingAll ? (
             <>
               <p className="min-w-0 flex-1 font-sans text-[13px]" style={{ color: "var(--adm-ink)" }}>
-                Accept all {pending.length}? Each one&apos;s before and after is below. They go to What&apos;s new at once.
+                Accept all {pending.length}? They go to What&apos;s new at once.
               </p>
               <ToolbarButton variant="primary" loading={busy === "accept-all"} onClick={() => void acceptAll()}>
                 Accept all {pending.length}
@@ -460,14 +460,13 @@ export function NotesRecord({ notes, onOpenChange }: { notes: PatchNotes; onOpen
 
       {data.tableAbsent ? (
         <p className="font-sans text-[13.5px] leading-[1.6]" style={ink2}>
-          Read only: What&apos;s new is showing the notes kept with the app, because the notes table is not
-          set up in this database yet.
+          Read only until the notes are set up in the database.
         </p>
       ) : null}
       {data.fromFallback && !data.tableAbsent ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-sans text-[13.5px] leading-[1.6]" style={ink2}>
-            What&apos;s new is showing the {data.notes.length} notes kept with the app. Take them over to edit them here.
+            What&apos;s new shows the {data.notes.length} notes kept with the app; take them over to edit here.
           </p>
           <ToolbarButton touch variant="primary" onClick={() => void post("adopt", { action: "adopt-all" })} loading={busy === "adopt"}>
             {busy === "adopt" ? "Taking them over" : "Take them over"}
@@ -900,8 +899,7 @@ function RevisionCard({
         )}
         {stale && (
           <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-            The note has been edited since this was proposed. Before shows the snapshot the proposal was made from;
-            accepting replaces what is there now.
+            Edited since this was proposed; accepting replaces the note as it is now.
           </p>
         )}
       </div>

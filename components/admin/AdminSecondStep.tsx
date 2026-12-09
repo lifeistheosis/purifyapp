@@ -234,8 +234,7 @@ export function AdminSecondStep({ mode, email, optional = false }: { mode: Mode;
         </p>
         {mode === "enroll" ? (
           <p className="font-sans text-[12px] leading-[1.5]" style={ink3}>
-            If the phone is ever lost, the code is removed in Supabase (Authentication, Users, your account), and added
-            again here.
+            If the phone is lost, remove the code in Supabase, then add it again here.
           </p>
         ) : null}
       </div>

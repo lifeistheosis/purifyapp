@@ -117,7 +117,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
             tab: "traffic-live",
             label: "Live",
             title: "Live",
-            sentence: "Who is on the site now: where, on what, how they found Purify, and the pages they opened.",
+            sentence: "Who is on the site now, and what they are reading.",
           },
           { tab: "sources", label: "Sources", title: "Sources", sentence: "Where each visit came from, and what it was read on." },
           { tab: "onboarding", label: "Onboarding" },
@@ -127,7 +127,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
             tab: "in-use",
             label: "In use",
             title: "In use",
-            sentence: "Which Bibles are downloaded, which plans are begun and finished, the journal, and the versions readers run.",
+            sentence: "What readers use: Bibles, plans, the journal and app versions.",
           },
         ],
       },
@@ -150,7 +150,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
             tab: "before-llc",
             label: "Before the LLC",
             title: "Before the LLC",
-            sentence: "What you paid for Purify from your own Cash App before Purify had its own bank. Kept on this device only.",
+            sentence: "What you paid from your own Cash App before Purify had a bank.",
           },
         ],
       },
@@ -235,7 +235,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
       {
         id: "email",
         label: "Email",
-        sentence: "Every email Purify sends: the release email, the lists, what is going out, and who was written to.",
+        sentence: "Every email Purify sends, and who it reached.",
         views: [{ tab: "email", label: "Email" }],
       },
       // Content, A, the editors' desk: the saints readers asked for, the
@@ -245,7 +245,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
       {
         id: "content",
         label: "Content",
-        sentence: "What readers open, the daily catechism, the store ratings, the chants' cleared words, and what waits for a priest's review.",
+        sentence: "What readers open, store ratings, chant words, and the priest's review.",
         views: [
           { tab: "content", label: "Content" },
           { tab: "catechism", label: "Catechism", folded: true },
@@ -277,7 +277,7 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
       {
         id: "health",
         label: "Services",
-        sentence: "Whether the services we rely on answer, and what the library holds.",
+        sentence: "Whether our services answer, and what the library holds.",
         views: [
           { tab: "health", label: "Services" },
           { tab: "content-health", label: "Library files", folded: true },

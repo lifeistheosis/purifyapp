@@ -131,7 +131,7 @@ export function ReadinessList() {
   if (failed) {
     return (
       <p className="font-sans text-[12px]" style={{ color: "var(--adm-critical)" }}>
-        The checks could not be read. That is not the same as everything being in place.
+        The checks did not load (not the same as all in place).
       </p>
     );
   }

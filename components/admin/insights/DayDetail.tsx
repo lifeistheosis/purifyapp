@@ -119,8 +119,7 @@ export function DayDetail({
           </p>
           {!m.hasData && !m.isFuture ? (
             <p className="mt-1.5 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-              The report does not cover this day. That is different from a day
-              with nothing on it, which would read zero.
+              The report does not cover this day (not the same as zero).
             </p>
           ) : null}
         </div>
@@ -161,9 +160,7 @@ export function DayDetail({
           </div>
         ) : series ? (
           <p className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-            {series.label} is a running level, not a daily count, so a single day
-            has no share of its week or month. The figure above is where the
-            level stood.
+            {series.label} is a running level, not a daily count: above is where it stood.
           </p>
         ) : null}
 

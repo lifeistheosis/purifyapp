@@ -158,7 +158,7 @@ export function OrdersTab() {
   if (failed && !feed) {
     return (
       <p className="font-sans text-[13px]" style={{ color: "var(--adm-critical)" }}>
-        The orders could not be read. This is not an empty list: reload, and sign in again if that does not help.
+        The orders did not load; this is not an empty list.
       </p>
     );
   }
@@ -261,8 +261,7 @@ export function OrdersTab() {
         ) : null}
         {feed && !feed.historyReady ? (
           <p className="mt-3 font-sans text-[11.5px]" style={ink3}>
-            The dates under each stage need the order history table (20260920000000_order_events.sql). The stages work
-            without it.
+            Dates under each stage wait on the order history update.
           </p>
         ) : null}
       </aside>

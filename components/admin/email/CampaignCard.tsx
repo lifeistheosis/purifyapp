@@ -151,8 +151,7 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
 
           {appleHeld > 0 && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              {appleHeld} of them use Apple&apos;s hidden address. Apple refuses our mail until the sender is registered in
-              the Apple Developer portal, so they wait and are sent to once it is.
+              {appleHeld} of them use Apple&apos;s hidden address and wait until our sender is registered with Apple.
             </p>
           )}
 

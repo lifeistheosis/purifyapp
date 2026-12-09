@@ -137,7 +137,7 @@ export function PlayCard({
   return (
     <Card
       title="Google Play rating"
-      subtitle="Google has no public rating feed, so the front page shows the number saved here. Copy both numbers exactly as the listing shows them."
+      subtitle="Google has no rating feed, so copy both numbers exactly as the listing shows them."
     >
       <div className="flex flex-wrap items-end gap-3">
         <label htmlFor={ratingId} className="w-[120px]">
@@ -188,7 +188,7 @@ export function PlayCard({
       </div>
       {!ratingOk ? (
         <p className="mt-2 font-sans text-[12px]" style={{ color: "var(--adm-critical)" }}>
-          A rating from 0 to 5 with one decimal, as the listing shows it (for example 4.9).
+          From 0 to 5 with one decimal, as the listing shows it (4.9).
         </p>
       ) : null}
       {!countOk ? (
@@ -343,8 +343,7 @@ export function ReviewsCard({
       }
     >
       <p className="mb-3 font-sans text-[12px] leading-[1.55]" style={{ color: "var(--adm-ink-2)" }}>
-        Real reviews only. Copy the words exactly as the store shows them, with the name as it shows it; you may stop at
-        the end of a sentence, and change nothing inside one.
+        Real reviews only, copied exactly with their name; you may stop at a sentence&apos;s end.
       </p>
 
       <ol className="divide-y" style={{ borderColor: "var(--adm-line)" }}>
