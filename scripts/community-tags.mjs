@@ -14,6 +14,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// The key reaches purifyapp.net only through the cloud environment's proxy, and Node's fetch ignores HTTPS_PROXY unless
+// NODE_USE_ENV_PROXY is set: run again with it, once (as scripts/owner-report.mjs does).
+if (process.env.HTTPS_PROXY && process.env.NODE_USE_ENV_PROXY !== "1") {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, ["--no-warnings", process.argv[1], ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1" } });
+  process.exit(r.status ?? 1);
+}
+
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RECORD = path.join(ROOT, "docs", "community-tags.json");
 
