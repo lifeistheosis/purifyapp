@@ -73,8 +73,7 @@ function SupportInbox() {
   if (failed) {
     return (
       <p className="font-sans text-detail" style={{ color: "var(--adm-critical)" }}>
-        The support inbox could not be read. This is not an empty inbox, so nothing here is
-        saying there are no tickets. Reload, and sign in again if that does not help.
+        The inbox did not load; this is not an empty inbox.
       </p>
     );
   }

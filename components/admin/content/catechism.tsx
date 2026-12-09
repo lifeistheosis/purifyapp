@@ -71,8 +71,7 @@ export function CatechismDetail({ data }: { data: CatechismAdminPayload }) {
       </p>
       {absent.length > 0 ? (
         <p className="font-sans text-[12px]" style={ink3}>
-          The catechism migration is not applied ({absent.join(", ")} absent). The page works without it: attempts stay
-          on the device and the counters are dropped. See supabase/migrations/20260905000000_catechism.sql.
+          The catechism update is not applied ({absent.join(", ")} absent), so counts stay on each device.
         </p>
       ) : null}
 

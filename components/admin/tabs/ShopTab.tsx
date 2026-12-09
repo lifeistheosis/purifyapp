@@ -568,9 +568,7 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
             ))}
           </ul>
           <p className="mt-2 text-paper/45">
-            Supplier links are not checked here. A real listing and a made-up id
-            both answer 200 behind the same bot wall, so a link sweep would call
-            every one of them dead.
+            Supplier links are not checked here: their sites block automatic checks.
           </p>
         </details>
       ) : null}
@@ -654,8 +652,7 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
         <SearchInput value={query} onChange={setQuery} placeholder="Search pieces" className="w-full sm:w-60" />
       </div>
       <p className="-mt-3 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-        Stock is one count per piece today, shown as general stock: the split into shippable and quality control is not
-        recorded yet, and a piece kept for quality control is never shipped.
+        Stock is one count per piece for now; quality control is not split out yet.
       </p>
 
       {visible.length === 0 ? (
@@ -706,7 +703,7 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
 
       <Disclosure
         title="Restock lines"
-        hint="Each counted piece against the line that sends you a push when a sale crosses it."
+        hint="Each piece's stock against the line that sends you a push."
       >
         <LowStockCard />
       </Disclosure>
@@ -944,7 +941,7 @@ function ConfirmDeleteDialog({
   return (
     <Modal title={`Delete "${product.title}"?`} subtitle={product.slug} onClose={onCancel}>
       <ul className="ml-4 list-disc space-y-1.5 font-sans text-detail text-paper/75">
-        <li>It leaves the shop and this list straight away, and any cart holding it can no longer check it out.</li>
+        <li>It leaves the shop at once, and carts holding it can no longer check out.</li>
         <li>Orders that already bought it keep their record of it.</li>
         <li>Its address stays reserved, so an old link never opens a different product.</li>
         <li>The deleted filter above the table can restore it.</li>
@@ -1119,7 +1116,7 @@ function SoldElsewhere({ product: p }: { product: AdminProduct }) {
         <span className="font-sans text-caption text-[color:var(--adm-critical)]">{state}</span>
       ) : null}
       <span className="font-sans text-caption text-paper/50">
-        Real sales off the site: in person, at events, another shop. The shop shows them added to the site&apos;s own count.
+        Sales off the site (in person, at events, another shop), added to the site&apos;s count.
       </span>
     </span>
   );
@@ -1229,9 +1226,7 @@ function ProductOverview({
             Not shown in the public shop
           </p>
           <p className="mt-0.5 font-sans text-caption text-[color:color-mix(in_oklab,var(--adm-warn),transparent_20%)]">
-            The primary photo is hosted on a supplier CDN, so the rights gate
-            hides this listing from shoppers even while it is published.
-            Upload an owned or licensed photo to make it live.
+            Hidden from shoppers: its main photo is the supplier&apos;s. Upload your own to make it live.
           </p>
         </div>
       ) : null}

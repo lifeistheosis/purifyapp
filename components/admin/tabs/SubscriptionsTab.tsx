@@ -100,8 +100,7 @@ function SummaryPanel() {
     <div className="space-y-6">
       {failed ? (
         <p className="font-sans text-detail" style={{ color: "var(--adm-critical)" }}>
-          The subscription counts could not be read. The dashes below are missing figures, not
-          zero subscribers.
+          The counts did not load; the dashes are missing figures, not zero.
         </p>
       ) : null}
       {/* Paying leads, one line names the rest, and the nine cards are in the
@@ -264,7 +263,7 @@ function GiftCard() {
   return (
     <Card
       title="Send a gift"
-      subtitle="Queues a sealed gift box. They claim it themselves; the time stacks on top of any they already have."
+      subtitle="A sealed gift box they claim themselves; the time adds to any they have."
     >
       <form
         onSubmit={send}
@@ -489,8 +488,7 @@ function MembersPanel() {
           </p>
         )}
         <p className="mt-3 font-sans text-eyebrow text-paper/40 leading-relaxed">
-          The account must have signed in at least once. Granting the same email
-          again updates the plan and extends the end date.
+          The account must have signed in once; granting again extends the end date.
         </p>
       </Card>
 
@@ -498,9 +496,7 @@ function MembersPanel() {
 
       {loaded && meta && !meta.revenuecat ? (
         <p className="rounded-[var(--adm-radius-sm)] border border-dashed border-[color-mix(in_oklab,var(--adm-warn),transparent_75%)] bg-[color-mix(in_oklab,var(--adm-warn),transparent_95%)] px-3 py-2 font-sans text-eyebrow text-[color:color-mix(in_oklab,var(--adm-warn),transparent_10%)]">
-          Start dates come from the RevenueCat REST API. Set
-          REVENUECAT_REST_API_KEY in the environment to show them; next-billing
-          and everything else works from the database now.
+          Start dates show once REVENUECAT_REST_API_KEY is set; everything else already works.
         </p>
       ) : null}
 

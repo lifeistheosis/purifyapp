@@ -90,7 +90,7 @@ export function LocksPanel() {
         />
       </div>
 
-      <Card title="Each lock" subtitle="How often the sheet opened on it, and how often a purchase followed in that sheet.">
+      <Card title="Each lock" subtitle="How often the sheet opened on it, and how often someone bought.">
         <DataTable<LockRow>
           rows={data.locks}
           rowKey={(r) => r.lock}
@@ -107,10 +107,7 @@ export function LocksPanel() {
         />
         <div className="mt-3">
           <Quiet>
-            Counted from 1.9: each time the upgrade sheet opens on something that needs Plus, and each purchase made in that
-            sheet, with the kind of device and the day. No reader, no account, no page. Purchases on the pricing page and
-            restores are not here. On the iPhone nothing is locked until the App Store sells Plus, so iPhone readers meet no
-            lock.
+            Each time the upgrade sheet opens on something that needs Plus, and each purchase in it; no reader is named.
           </Quiet>
         </div>
       </Card>

@@ -79,7 +79,7 @@ export function BudgetCard({
 
           {!budget.counted && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              The send log could not be counted, so bulk sending waits. Everything a reader is waiting on still goes.
+              The send log did not load, so bulk sends wait; readers&apos; own emails still go.
             </p>
           )}
 

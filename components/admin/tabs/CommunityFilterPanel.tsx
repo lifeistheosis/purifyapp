@@ -84,7 +84,7 @@ export function CommunityFilterPanel({ data, onChanged }: { data: FilterData; on
       ) : null}
       {!data.live.holds ? (
         <p className="font-sans text-[12.5px]" style={ink3}>
-          The review queue and your own words switch on with 20261004000000_community_filter.sql. The built-in list already works.
+          The built-in list works; the review queue and your words wait on the filter update.
         </p>
       ) : null}
 
@@ -93,9 +93,7 @@ export function CommunityFilterPanel({ data, onChanged }: { data: FilterData; on
           Your words and blocked web addresses
         </h3>
         <p className="font-sans text-[12.5px] leading-[1.55]" style={ink3}>
-          On top of the built-in list, which stays on the server and is not shown here. A writing word is masked in posts and
-          replies and refused in handles; a handle word is only refused in handles. A web address holds any post that links to
-          it for review, and is refused as a profile link.
+          Your words add to the built-in list: writing words are masked, handle words refused, and links held for review.
         </p>
         {data.live.terms ? (
           <form
@@ -169,8 +167,7 @@ export function CommunityFilterPanel({ data, onChanged }: { data: FilterData; on
           Handles to reset {data.flaggedHandles.length > 0 ? <Pill tone="gold">{data.flaggedHandles.length}</Pill> : null}
         </h3>
         <p className="font-sans text-[12.5px] leading-[1.55]" style={ink3}>
-          Handles made before the filter, or that carry one of your words. Each is also swapped on its own the next time that reader
-          posts or opens their profile.
+          Handles made before the filter, or holding one of your words.
         </p>
         {data.flaggedHandles.length === 0 ? (
           <p className="font-sans text-[12.5px]" style={ink3}>
@@ -198,8 +195,7 @@ export function CommunityFilterPanel({ data, onChanged }: { data: FilterData; on
             Moderation log
           </h3>
           <p className="font-sans text-[12.5px] leading-[1.55]" style={ink3}>
-            Who did what: you, the moderators working the queue from Community, and the filters on their own. Newest first. The
-            Audit log&apos;s record reads it too.
+            Who did what (you, the moderators or the filters), newest first.
           </p>
           {data.log.length === 0 ? (
             <p className="font-sans text-[12.5px]" style={ink3}>

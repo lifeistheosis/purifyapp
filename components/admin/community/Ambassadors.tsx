@@ -89,8 +89,7 @@ export function AmbassadorsPart() {
     <div className="space-y-4">
       {data && !data.present ? (
         <p className="font-sans text-[12.5px]" style={{ color: "var(--adm-warn)" }}>
-          The ambassador program needs its tables: run supabase/migrations/20260930000000_ambassadors.sql in the Supabase SQL
-          editor. Until then no link is counted and nothing can be invited.
+          Ambassadors wait on their database update; until then nothing is counted or invited.
         </p>
       ) : null}
 
@@ -232,8 +231,7 @@ export function AmbassadorsPart() {
         </button>
       ) : null}
       <p className="font-sans text-[11.5px] leading-[1.5]" style={ink3}>
-        By the email on their Purify account: they get a link, a page at /shop/ambassador, and 10% of the EIKON items they bring
-        in, cleared 30 days after delivery{data?.minPayoutCents ? `, and paid once it reaches ${money(data.minPayoutCents)}` : ""}.
+        By their account email: a link, a page, and 10% of the EIKON items they bring in, cleared 30 days after delivery{data?.minPayoutCents ? `, and paid once it reaches ${money(data.minPayoutCents)}` : ""}.
       </p>
 
       {paying ? (
@@ -244,9 +242,7 @@ export function AmbassadorsPart() {
         >
           <div className="space-y-4">
             <p className="font-sans text-[13px] leading-[1.6]" style={ink2}>
-              Stripe sends {money(paying.balance.clearedCents)}, the balance that has cleared, from Purify&apos;s available
-              balance to {paying.name ?? paying.code}&apos;s Stripe account. It cannot be taken back from here, and the audit
-              log records that you sent it.
+              Stripe sends {money(paying.balance.clearedCents)} to {paying.name ?? paying.code}&apos;s Stripe account. It cannot be taken back from here.
             </p>
             <div className="flex justify-end gap-2">
               <ToolbarButton onClick={() => setPaying(null)}>Cancel</ToolbarButton>

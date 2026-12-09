@@ -1018,7 +1018,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
           </ol>
         )}
         <p className="mt-3 font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-          Pages opened are recorded; button presses are not. A visit here is a browser tab or the app, never a name.
+          Pages opened are counted, not button presses, and never a name.
         </p>
       </div>
     </>

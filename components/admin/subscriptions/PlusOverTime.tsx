@@ -106,10 +106,7 @@ export function PlusOverTime() {
     return (
       <Card title="Plus over time">
         <p className={note} style={ink2}>
-          Its table comes with the 1.9 release. From the day it is there, every
-          purchase, renewal, cancel and refund RevenueCat sends is kept, and this page shows who joined and who left each
-          week, which free trials paid, who is in a free trial now, and what Plus brought in each day. A free trial then
-          stops counting as a paying member everywhere in the admin.
+          Shows who joined and left each week once the events table is set up.
         </p>
       </Card>
     );
@@ -117,7 +114,7 @@ export function PlusOverTime() {
   if (data.state === "unavailable") {
     return (
       <p className={note} style={ink2}>
-        The kept events could not be read just now. Nothing is lost: RevenueCat&rsquo;s events are kept as they arrive.
+        The events did not load; nothing is lost.
       </p>
     );
   }
@@ -125,8 +122,7 @@ export function PlusOverTime() {
     return (
       <Card title="Plus over time">
         <p className={note} style={ink2}>
-          The table is there and no event has arrived yet. The first purchase, renewal or cancel RevenueCat sends will
-          show here.
+          No event yet: the first purchase, renewal or cancel will show here.
         </p>
       </Card>
     );
@@ -151,12 +147,7 @@ export function PlusOverTime() {
       </Card>
 
       <p className={note} style={ink2}>
-        Kept since {sinceDay}; nothing before it was kept, so earlier weeks are left out rather than shown as empty.
-        Joined counts a paid first purchase and a free trial&rsquo;s first charge. Left is a paid membership that ended;
-        renewal off is a member who turned renewal off and keeps Plus to the end of what they paid for. Came in is what
-        members paid less refunds, after the store: RevenueCat&rsquo;s take-home share for Google Play and the App Store
-        (its estimate of the commission and the tax), and Plus on the website at its whole price, since Stripe&rsquo;s fees
-        come off in Money.
+        Kept since {sinceDay}. Joined is a first payment, left is a paid membership that ended, and came in is after refunds and the store&rsquo;s share.
         {data.setAside.test + data.setAside.grants > 0 ? ` ${setAsideLine(data.setAside)}` : ""}
       </p>
     </div>

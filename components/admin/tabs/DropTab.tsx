@@ -212,8 +212,7 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
           No drop for {DROP_RELEASE} yet
         </p>
         <p className={`${TEXT} mt-1`} style={ink2}>
-          A drop holds every text that goes out for a release, and the steps between them. A chat starts it from the release&apos;s
-          note with <code>node scripts/drop.mjs new {DROP_RELEASE}</code>.
+          A drop holds every text a release sends out; a chat starts it.
         </p>
       </section>
     );
@@ -446,9 +445,9 @@ function Head({
           ))}
         </ul>
       ) : null}
-      {current && failed ? <Caution>The live state did not load, so nothing can be ticked or planned. Every text is still here to read and copy.</Caution> : null}
+      {current && failed ? <Caution>The live state did not load: nothing can be ticked, but every text can be copied.</Caution> : null}
       {current && here && !here.ready ? (
-        <Caution>The Calendar&apos;s table could not be read, so nothing can be ticked or planned{here.error ? ` (${here.error})` : ""}.</Caution>
+        <Caution>The Calendar did not load, so nothing can be ticked{here.error ? ` (${here.error})` : ""}.</Caution>
       ) : null}
     </header>
   );
@@ -760,7 +759,7 @@ function Readouts({ drop }: { drop: Drop }) {
   if (!drop.numbers?.length) {
     return (
       <p className={TEXT} style={ink3}>
-        Not read out yet. Run it once the first week is over, and read us the rows.
+        Not read yet: run it after the first week and send us the results.
       </p>
     );
   }
@@ -1151,8 +1150,7 @@ function ComingNext({
   return (
     <div className="space-y-3">
       <p className={SMALL} style={ink3}>
-        Updates you are planning, each with its day. They sit on the Calendar as an update, and get a drop of their own once
-        their note is written.
+        Updates you are planning, each with its day on the Calendar.
       </p>
       {live?.plan.upcoming.length ? (
         <ul>

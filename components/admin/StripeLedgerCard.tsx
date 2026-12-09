@@ -48,8 +48,7 @@ export function StripeLedgerCard() {
     return (
       <Card title="Stripe ledger" subtitle="Every movement of money Stripe has recorded.">
         <p className="font-sans text-[12.5px] leading-[1.6]" style={{ color: "var(--adm-ink-2)" }}>
-          STRIPE_SECRET_KEY is not set on this server, so there is nothing to read.
-          Checkout needs the same key; set it once on Render and this card fills in.
+          STRIPE_SECRET_KEY is not set on Render, so there is nothing to read.
         </p>
       </Card>
     );
@@ -61,7 +60,7 @@ export function StripeLedgerCard() {
   return (
     <Card
       title={`Stripe ledger${s ? ` · ${s.count}` : ""}`}
-      subtitle="Every movement of money Stripe has recorded: charges, refunds, fees, payouts. Read live, cached a minute. Unmatched means a payment the books cannot place."
+      subtitle="Every Stripe charge, refund, fee and payout; unmatched means the books cannot place it."
       action={
         <Toolbar>
           <FilterChips

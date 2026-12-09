@@ -255,10 +255,7 @@ export function SustainabilityTab() {
     return loadFailed ? (
       <Card title="Costs could not be loaded">
         <p className="font-sans text-detail" style={{ color: "var(--adm-ink-2)" }}>
-          <span className="font-mono">/api/admin/sustainability</span> did not
-          answer. That is a 403 if this session is not on ADMIN_EMAILS, or a
-          network failure otherwise; the request cannot tell the two apart.
-          Nothing has been changed, and the public /support page is unaffected.
+          <span className="font-mono">/api/admin/sustainability</span> did not answer; nothing changed, and /support is unaffected.
         </p>
       </Card>
     ) : (
@@ -330,9 +327,7 @@ export function SustainabilityTab() {
               color: "var(--adm-critical)",
             }}
           >
-            The cost lines could not be read. This is not an empty table, so
-            nothing here is offering to rebuild it. /support is still serving
-            whatever it last had.
+            The cost lines did not load; this is not an empty list, and /support is unaffected.
           </p>
         )}
         {adding && (

@@ -182,7 +182,7 @@ export function BeforeLlcTab({ sample }: { sample?: BeforeLlcKept } = {}) {
     <div className="space-y-5 font-sans" data-before-llc="">
       <Card
         title="Before the LLC"
-        subtitle="What you paid for Purify from your own Cash App before Purify had its own bank: before the LLC was formed, and after it while its bills still came from your card. Your file is read in this browser and kept on this device only; nothing is sent to Purify, and none of it is added to Purify's own figures."
+        subtitle="Your file is read in this browser and kept on this device only; nothing is sent to Purify."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
@@ -204,7 +204,7 @@ export function BeforeLlcTab({ sample }: { sample?: BeforeLlcKept } = {}) {
               {...dayField}
             />
             <span className="mt-1.5 block text-[13px] leading-[1.45]" style={INK_2}>
-              Leave it empty while Purify&apos;s bills still come from your card. Payments from that day on are not kept.
+              Leave empty while bills still come from your card; later payments are not kept.
             </span>
           </label>
         </div>

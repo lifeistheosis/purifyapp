@@ -98,8 +98,7 @@ export function UsageTab() {
   if (error) {
     return (
       <p className={`${BOX} px-4 py-3 font-sans text-[13px]`} style={{ ...BOX_STYLE, ...ink2 }}>
-        Your use is not being kept yet: the usage table is not on the database. Once docs/1.8-build/sql/admin-usage.sql has
-        run, the admin starts keeping it, and this page says what it learns.
+        Your use is not kept yet; it starts once the usage update has run.
       </p>
     );
   }
@@ -203,7 +202,7 @@ export function UsageTab() {
             ) : null}
             {suggestions.length === 0 ? (
               <p className="border-t px-4 py-3 font-sans text-[12.5px]" style={{ ...line, ...ink3 }}>
-                Nothing to suggest: your rail already follows your use, or there is not enough of it yet to say.
+                Nothing to suggest yet.
               </p>
             ) : (
               <ul>

@@ -115,9 +115,7 @@ export function HourlyGoals() {
           only thing that sends, and it refuses to run without CRON_SECRET. */}
       {data && !data.cronConfigured && (
         <p className="mb-3 font-sans text-detail" style={{ color: "var(--adm-warn)" }}>
-          Targets are tracked, but nothing will be sent: CRON_SECRET is not set,
-          so the hourly evaluator refuses to run. Set it and add a Render cron
-          hitting /api/cron/hourly-goals.
+          Nothing is sent until CRON_SECRET and the hourly Render cron are set.
         </p>
       )}
 

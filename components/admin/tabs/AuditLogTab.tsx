@@ -93,8 +93,7 @@ export function AuditLogTab() {
 
       {error ? (
         <p role="alert" className="font-sans text-[12.5px]" style={{ color: "var(--adm-critical)" }}>
-          The record could not be read. If the audit log table is not on this database yet,
-          supabase/migrations/20260823000000_admin_activity_log.sql has not been applied.
+          The record did not load; the audit log update may not be applied.
         </p>
       ) : null}
       {data?.truncated ? (

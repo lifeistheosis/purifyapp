@@ -162,7 +162,7 @@ export function SourcingTab() {
 
       <Card
         title="Price checks due"
-        subtitle={`Most valuable first. Staleness weighted by what a wrong cost would cost: a thin margin selling ${data?.volumeWindowDays ?? 90} days' worth outranks an old check on something nobody buys`}
+        subtitle="Most valuable first: what a wrong cost would cost the most."
         action={
           <div className="flex flex-wrap gap-1.5">
             <ToolbarButton onClick={copyChecklist} title="Copy the queue as a checklist">

@@ -70,8 +70,7 @@ export function JobsCard({ jobs, ready, onChange }: { jobs: EmailJob[]; ready: b
     return (
       <Card title="Going out" subtitle="Sends that are still going.">
         <p className="font-sans text-[12.5px]" style={{ color: "var(--adm-warn)" }}>
-          This needs supabase/migrations/20260919000000_ops_board.sql. Until it is applied, a send reaches as far as its
-          first share and stops.
+          Until the jobs update is applied, a send stops after its first share.
         </p>
       </Card>
     );
@@ -80,7 +79,7 @@ export function JobsCard({ jobs, ready, onChange }: { jobs: EmailJob[]; ready: b
   return (
     <Card
       title="Going out"
-      subtitle="A press sends a share of about 400, and the rest go by themselves on the hour until everyone owed it has it. Nobody is ever sent the same one twice."
+      subtitle="A press sends about 400; the rest go on the hour, never twice to anyone."
     >
       {error && (
         <p role="alert" className="mb-3 font-sans text-[12.5px]" style={{ color: "var(--adm-critical)" }}>

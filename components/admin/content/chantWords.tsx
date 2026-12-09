@@ -38,14 +38,11 @@ export function ChantWordsDetail() {
   return (
     <div className="space-y-4">
       <p className="max-w-[72ch] font-sans text-[12.5px] leading-[1.55]" style={ink2}>
-        Where a choir sings words still under copyright, a version shows the nearest public-domain wording. When the
-        rights holder says yes, enter their words and the clearance here, save, then switch the version to the words as
-        sung. Every app shows them within minutes, with no new build. Switch back and the public-domain wording returns.
+        Where a choir sings words under copyright, a version shows the nearest public-domain wording until the sung words are entered here and switched on.
       </p>
       {data.tableAbsent ? (
         <p className="font-sans text-[12px]" style={ink3}>
-          The table is not there yet: supabase/migrations/20261101000000_chant_cleared_words.sql waits on your OK. Nothing
-          can be saved until it is merged.
+          Nothing can be saved until the chant words update gets your OK.
         </p>
       ) : null}
       {data.versions.map((v) => (
@@ -200,9 +197,7 @@ function ClearedForm({
   return (
     <div className="space-y-3 p-3">
       <p className="font-sans text-[12px] leading-[1.55]" style={ink3}>
-        The version carries {v.carried.length} lines; the cleared words follow the singing line for line. Time them
-        against the recording first: node scripts/chants/time-words.mjs {v.slug} {v.variant} --wav (the recording, 16 kHz
-        mono) --words (the words as a JSON list) --out (a file), then paste that file below.
+        The version has {v.carried.length} lines; the words follow the singing line for line, timed by a chat before they are pasted below.
       </p>
       <label className="block">
         <span className={labelCls} style={ink3}>

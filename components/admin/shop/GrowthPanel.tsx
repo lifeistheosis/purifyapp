@@ -123,8 +123,7 @@ function FloorNote({
       ) : null}
       {check.unknown > 0 ? (
         <p className="text-paper/55">
-          {check.unknown} of {scope} {check.unknown === 1 ? "has" : "have"} no supplier cost recorded, so {check.unknown === 1 ? "its" : "their"}{" "}
-          margin at this price is unchecked.
+          {check.unknown} of {scope} {check.unknown === 1 ? "has" : "have"} no supplier cost, so the margin is unchecked.
         </p>
       ) : null}
       {check.thin.length === 0 && check.unknown === 0 ? (
@@ -330,15 +329,14 @@ export function GrowthPanel() {
         <div className="rounded-[var(--adm-radius)] border border-dashed border-[color:var(--adm-warn)]/45 bg-[color:var(--adm-warn)]/[0.05] p-4">
           <p className="font-sans text-detail font-semibold text-[color:var(--adm-warn)]">Waiting on the migration</p>
           <p className="mt-1 font-sans text-caption text-paper/70">
-            These switches live in shop_settings, which supabase/migrations/20260918000000_shop_growth.sql creates. Until
-            it runs, everything here stays off for shoppers and Save will refuse.
+            These stay off for shoppers, and Save refuses, until the shop growth update is applied.
           </p>
         </div>
       ) : null}
 
       <Card
         title="🎯 Cart deal"
-        subtitle="Something that has waited in a cart unlocks a discount for a short, real window. Never below cost, card fees and your margin floor."
+        subtitle="A piece left in a cart unlocks a short, real discount, never below your floor."
         action={
           <Switch checked={deal.enabled} onChange={(v) => setDeal({ enabled: v })} label="Cart deal" />
         }
@@ -388,9 +386,7 @@ export function GrowthPanel() {
         </div>
 
         <p className="mt-3 max-w-[640px] font-sans text-caption text-paper/60">
-          The shopper finds it in their cart, with the price struck through and the real time it ends. It is not
-          emailed, because the shop&apos;s email rules keep countdowns and urgency out of the inbox. Only a line that
-          has already sat in a cart gets it, so nobody is ever told to wait for one.
+          Shown in the cart with the price struck through and its real end time, never emailed.
         </p>
 
         <div className="mt-4 rounded-[var(--adm-radius-sm)] border border-paper/12 bg-night/50 p-3">
@@ -436,15 +432,14 @@ export function GrowthPanel() {
         <div className="rounded-[var(--adm-radius)] border border-dashed border-[color:var(--adm-warn)]/45 bg-[color:var(--adm-warn)]/[0.05] p-4">
           <p className="font-sans text-detail font-semibold text-[color:var(--adm-warn)]">The set and multi-buy are waiting on their migration</p>
           <p className="mt-1 font-sans text-caption text-paper/70">
-            Their switches live in columns supabase/migrations/20261002000100_shop_promotions.sql adds. Until it runs, both stay
-            off for shoppers and Save leaves them out; everything else here saves as usual.
+            Both stay off for shoppers until the promotions update is applied; the rest saves as usual.
           </p>
         </div>
       ) : null}
 
       <Card
         title="🧺 The prayer corner set"
-        subtitle="An icon, a prayer rope and a cross in one order take this off the three. Any icon, rope and cross from EIKON, not only the ones the set card shows."
+        subtitle="Any icon, prayer rope and cross in one order take this off all three."
         action={
           <Switch
             checked={setOffer.enabled}
@@ -493,21 +488,19 @@ export function GrowthPanel() {
             </>
           ) : (
             <p className="font-sans text-detail text-paper/60">
-              No set today: the shop needs an icon, a prayer rope and a cross that can all be bought.
+              No set today: an icon, a prayer rope and a cross must all be available.
             </p>
           )}
         </div>
 
         <p className="mt-3 font-sans text-caption text-paper/50">
-          The floor is the cart deal&apos;s &quot;Keep at least, per item&quot; above. The set card, the cart and the Stripe page
-          all show the set price with the full price struck through. Nothing stacks: each piece is charged its single best
-          price. {stats.setOrders != null ? `In ${stats.setOrders} of the last ${stats.paidOrders} paid orders.` : ""}
+          Nothing stacks: each piece is charged its single best price, never under the cart deal&apos;s floor. {stats.setOrders != null ? `In ${stats.setOrders} of the last ${stats.paidOrders} paid orders.` : ""}
         </p>
       </Card>
 
       <Card
         title="➕ Multi-buy"
-        subtitle="Once an order holds this many pieces, every piece takes this off. The cart counts down to it: “Add 1 more piece and each piece is 10% off”."
+        subtitle="Once an order holds this many pieces, each piece takes this off."
         action={
           <Switch
             checked={multi.enabled}
@@ -619,7 +612,7 @@ export function GrowthPanel() {
 
       <Card
         title="🚚 Free shipping over a threshold"
-        subtitle="Orders at or over this, after any deal, ship free. The cart shows how far away the buyer is."
+        subtitle="Orders at or over this, after deals, ship free."
         action={
           <Switch
             checked={form.freeShippingThresholdCents != null}
@@ -665,7 +658,7 @@ export function GrowthPanel() {
 
       <Card
         title="🛒 “In other carts” on product pages"
-        subtitle="Counted from carts touched this week, one per person, never the viewer. Nothing shows at zero, and nothing is ever added to it."
+        subtitle="Real carts this week, one per person; nothing shows at zero."
         action={
           <Switch
             checked={form.showCartDemand}
@@ -675,8 +668,7 @@ export function GrowthPanel() {
         }
       >
         <p className="font-sans text-caption text-paper/60">
-          Beside it, a product with 5 or fewer in hand and ready to ship already says &quot;Only 3 left&quot; from its real
-          stock count. Both are true on their own; neither needs help.
+          A piece with 5 or fewer in stock already says &quot;Only 3 left&quot; from its real count.
         </p>
       </Card>
 

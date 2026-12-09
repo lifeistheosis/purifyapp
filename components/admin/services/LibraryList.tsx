@@ -63,8 +63,7 @@ export function LibraryList({ data }: { data: LibraryPayload }) {
   return (
     <div className="space-y-3">
       <p className="font-sans text-[12.5px] leading-[1.55]" style={ink3}>
-        Fixed in the repository, never here: the registry is lib/saints/saints.ts, and a saint&apos;s files are under
-        data/saints/ in a folder named by its slug.
+        Saints are changed in the app&apos;s files by a chat, not here.
         {data.calendar.missingExamples.length > 0
           ? ` Days without saints in data/calendar/daily-saints.json: ${data.calendar.missingExamples.join(", ")}.`
           : ""}
@@ -188,8 +187,7 @@ function IconsToClear({ icons }: { icons: IconList }) {
       <p className="font-sans text-[12.5px] leading-[1.55]" style={ink3}>
         Saint icons: {icons.needsYou > 0 ? `${icons.needsYou} waiting on your decision, ` : ""}
         {icons.toClear} with no source, licence or credit yet, {icons.unnamed} used with permission but naming no
-        iconographer, {icons.settled} settled. Each is cleared in lib/saints/iconRights.ts, by moving its row out of the
-        debt with its source and the day someone looked at it. Answer a question through the arbiter.
+        iconographer, {icons.settled} settled. A chat clears each one with its source.
       </p>
       <SubTabs<IconFilter>
         tabs={[

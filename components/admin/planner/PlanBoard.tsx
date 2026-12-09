@@ -204,8 +204,7 @@ export function PlanBoard() {
             className="mb-3 font-sans text-[12px]"
             style={{ color: "var(--adm-warn)" }}
           >
-            The board shows the rhythm, but nothing can be ticked or added until
-            supabase/migrations/20260919000000_ops_board.sql is applied.
+            Nothing can be ticked or added until the board update is applied.
           </p>
         )}
 

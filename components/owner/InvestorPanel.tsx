@@ -87,7 +87,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
     return failed ? (
       <Card title="The plan">
         <p className="font-sans text-[12.5px]" style={ink3}>
-          The plan&apos;s numbers did not load. Reloading tells you whether it was the network or the server.
+          The plan&apos;s numbers did not load; reload to try again.
         </p>
       </Card>
     ) : (
@@ -197,8 +197,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
       <Disclosure title="The plan in full, and what the investor page shows" hint="The targets, the live counts, and the figures entered by hand.">
         <div className="space-y-5">
           <p className="max-w-[72ch] font-sans text-[12.5px] leading-snug" style={ink3}>
-            Everything here is what purifyapp.net/invest shows, from the same code. The page refreshes within the hour; this
-            reads fresh{live ? `, as of ${date(live.asOf)}` : ""}.{" "}
+            What purifyapp.net/invest shows, read fresh{live ? `, as of ${date(live.asOf)}` : ""}.{" "}
             <a href="/invest" target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px]" style={ink2}>
               Open the investor page
             </a>
@@ -223,9 +222,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
           {today && live ? (
             <p className="font-sans text-[12.5px]" style={ink2}>
               Subscriptions {usd(live.runRate.subscriptions)} a year counted, against {usd(today.subscriptions)} planned. Shop{" "}
-              {usd(live.runRate.shop)} a year counted, against {usd(today.shop)} planned. Revenue a year is subscriptions{" "}
-              {live.subscriptions.source === "revenuecat" ? "as RevenueCat bills them" : "at list price"} (monthly revenue times
-              twelve) plus the shop&apos;s paid orders in the last 30 days, less refunds, times twelve, before store fees.
+              {usd(live.runRate.shop)} a year counted, against {usd(today.shop)} planned. Each is a month times twelve, before store fees; subscriptions{" "} {live.subscriptions.source === "revenuecat" ? "as RevenueCat bills them" : "at list price"}.
             </p>
           ) : null}
 
@@ -262,8 +259,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
           </div>
           <p className="max-w-[72ch] font-sans text-[12px] leading-snug" style={ink3}>
             Members at {usd(plan.memberPricePerYear)} a year each, shop orders at {usd(plan.averageOrder)} each, and the share of
-            the {num(plan.reachablePractising)} practising Orthodox who can use Purify in English today. The targets live in
-            lib/invest/plan.ts, the one place this view and the investor page read.
+            the {num(plan.reachablePractising)} practising Orthodox who can use Purify in English today.
           </p>
 
           {live ? (
@@ -283,7 +279,7 @@ export function InvestorPanel({ doors }: { doors?: PlanDoors }) {
             </div>
           ) : (
             <p className="font-sans text-[12.5px]" style={ink3}>
-              The live read failed, so the investor page is showing the figures printed in it. The plan above is unaffected.
+              The live numbers did not load, so the investor page shows its printed figures.
             </p>
           )}
 

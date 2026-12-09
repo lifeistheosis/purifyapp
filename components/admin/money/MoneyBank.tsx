@@ -143,7 +143,7 @@ export function BankMonth({ s, now = new Date() }: { s: BankState; now?: Date })
         <div className="min-w-0">
           <SubHead>By kind</SubHead>
           {kinds.length === 0 ? (
-            <Quiet>No bank lines this month. Store payouts and bills show here once they go through Mercury.</Quiet>
+            <Quiet>No bank lines this month yet.</Quiet>
           ) : (
             <ul className="mt-1" aria-label="By kind">
               {kinds.map(([kind, v]) => (

@@ -76,9 +76,7 @@ export function ChartGallery() {
             Chart gallery
           </h1>
           <p className="mt-1 font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>
-            Every chart the admin ships, on sample data, with the pills, the
-            buttons and a table beside them, so a change to the theme can be
-            looked at in one place.
+            Every chart the admin uses, on sample data, to check the theme in one place.
           </p>
         </header>
 
@@ -238,7 +236,7 @@ export function ChartGallery() {
           <FeatureCard
             badge="New"
             title="The one filled card"
-            body="The panel's own ink as a ground, so it turns over with the theme. Everything on it is drawn in the ink that sits on the solid, or a wash of it."
+            body="The panel's ink as a ground, turning over with the theme."
             primary={{ label: "Primary action", onClick: () => {} }}
             secondary={{ label: "Secondary", onClick: () => {} }}
           />

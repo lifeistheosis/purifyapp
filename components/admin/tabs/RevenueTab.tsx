@@ -104,7 +104,7 @@ function OrdersAndCheckouts({ split, abandonment }: { split?: AovSplit; abandonm
   return (
     <Card
       title="Average order and checkouts"
-      subtitle="Kept orders only. A checkout counts as walked away from once Stripe's 24 hour session has run out unpaid."
+      subtitle="A checkout counts as walked away from once its 24 hours run out unpaid."
       action={
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which orders">
           {AOV_VIEWS.map((v) => (
@@ -280,9 +280,7 @@ function RevenuePanel() {
               days, after refunds and before the stores&apos; cut
             </>
           ) : null}
-          . List price alone would have implied an MRR of{" "}
-          <Sensitive value={money(data.subscriptions.estimatedMrrCents)} />; the difference is
-          annual plans, trials, regional prices and discounts.
+          . At list price it would be{" "} <Sensitive value={money(data.subscriptions.estimatedMrrCents)} />.
           {data.subscriptions.live?.annualArpu != null ? (
             <>
               {" "}Real revenue per paying member:{" "}
@@ -292,11 +290,7 @@ function RevenuePanel() {
         </p>
       ) : (
         <p className="font-sans text-eyebrow text-paper/40">
-          Plus is estimated here (paying members × the monthly list price), so it
-          counts a member in a free trial as paying and an annual member at the
-          monthly price. Set REVENUECAT_V2_API_KEY (a v2 secret key with
-          charts_metrics:overview:read) and REVENUECAT_PROJECT_ID to replace it
-          with what members actually paid. Shop figures are realized.
+          Plus is estimated (members × the monthly price) until REVENUECAT_V2_API_KEY and REVENUECAT_PROJECT_ID are set.
         </p>
       )}
 
@@ -335,7 +329,7 @@ function RevenuePanel() {
 
       <ChartFrame
         title="All the money · by month"
-        subtitle="The shop, Plus and the EIKON Box, each in its own colour, refunds under the line: the chart Money draws, for all time."
+        subtitle="The shop, Plus and the EIKON Box for all time, refunds under the line."
         sensitive
         isEmpty={allMoney === null}
         empty="The money could not be read just now."

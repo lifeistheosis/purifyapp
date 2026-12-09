@@ -239,16 +239,14 @@ export function OnboardingTab() {
           <GroupTable rows={byGroup(data, "road")} name="Road" labels={ROAD_LABELS} csv="onboarding-by-road" />
           <div className="mt-3">
             <Quiet>
-              Told from the answers each count already carries. A count does not say whether a practicing reader is coming back after time away, so both stand
-              under Practicing. Another Christian tradition is not counted yet, so those readers stand among the newcomers and seekers. A share
-              shows once twenty readers could have come back.
+              Grouped from each reader&apos;s answers; a share shows once twenty readers could have come back.
             </Quiet>
           </div>
         </Card>
         <Card title="By first pick">
           <GroupTable rows={byGroup(data, "intent")} name="First pick" labels={INTENT_LABELS} csv="onboarding-by-first-pick" />
           <div className="mt-3">
-            <Quiet>The first thing a reader asked for. It says nothing of their faith, so it is the first way to cut every number.</Quiet>
+            <Quiet>The first thing a reader asked for, the first way to cut every number.</Quiet>
           </div>
         </Card>
       </div>

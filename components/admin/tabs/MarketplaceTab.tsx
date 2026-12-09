@@ -579,8 +579,7 @@ function ManageStoreCard({
             </ToolbarButton>
           </div>
           <p className="font-sans text-eyebrow text-paper/45">
-            Percent of the goods total, never of shipping. 10% minimum. Applies
-            to future orders only; past ones keep the rate they were charged.
+            Percent of goods, not shipping; 10% minimum; future orders only.
           </p>
         </div>
 

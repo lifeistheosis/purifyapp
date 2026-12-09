@@ -24,9 +24,7 @@ export function ReviewDetail() {
   return (
     <div className="space-y-5">
       <p className="max-w-[72ch] font-sans text-[12.5px] leading-[1.55]" style={ink2}>
-        Texts the editorials wrote, waiting for a priest to read them. Readers never see this. When a reviewer has read
-        one, its file in git records it (the review status, who, when). Under commentary, each of our summaries of a
-        Father&rsquo;s note, with the lines of his we chose for it, by its verse.
+        Texts waiting for a priest to read them; readers never see this.
       </p>
       {data.areas.map(({ area, count }) => (
         <section key={area}>

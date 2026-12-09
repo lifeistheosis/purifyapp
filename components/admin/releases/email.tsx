@@ -171,17 +171,14 @@ function LifecycleCard() {
     >
       <ul className="space-y-1.5 font-sans text-[12.5px] leading-[1.55]" style={ink2}>
         <li>
-          <span style={ink}>Plus ends in three days.</span> Only to members who turned renewal off, never to
-          someone renewing, and not to anyone who already had the payment email this month.
+          <span style={ink}>Plus ends in three days.</span> To members who turned renewal off, unless they had the payment email this month.
         </li>
         <li>
           <span style={ink}>Plus has ended.</span> Within two days of the membership ending.
         </li>
         <li>
           <span style={ink}>A month on.</span>{" "}
-          Once in a member&apos;s life, thirty days after it ended, and only to those who turned on the library
-          list, because it is a come-back email. Held until EMAIL_POSTAL_ADDRESS is set. Mentions the EIKON Box
-          only to those who had Pro.
+          Once, 30 days after a membership ends, to readers on the library list; held until EMAIL_POSTAL_ADDRESS is set.
         </li>
         <li>
           <span style={ink}>EIKON claims close soon.</span> In the last 48 hours of an open drop, to Pro members who
@@ -190,30 +187,21 @@ function LifecycleCard() {
       </ul>
       <ul className="mt-1.5 space-y-1.5 font-sans text-[12.5px] leading-[1.55]" style={ink2}>
         <li>
-          <span style={ink}>Welcome, catch-up.</span> Any account under seven days old that did not get its welcome
-          at sign-up. Password sign-ups without email confirmation can miss it; this is where they get it. At most{" "}
-          {WELCOME_SENDS_PER_RUN} a run, newest first, so a backlog cannot use up the day&apos;s sending; the rest
-          show as deferred and wait for the next run.
+          <span style={ink}>Welcome, catch-up.</span> Accounts under a week old that missed their welcome, at most {WELCOME_SENDS_PER_RUN} a run, newest first.
         </li>
         <li>
-          <span style={ink}>Order needs an address.</span> A paid shop order with no address, a day in, and a
-          reminder from day four. Checkout collects addresses, so this should rarely fire. Replies come to the shop
-          inbox.
+          <span style={ink}>Order needs an address.</span> A paid order with no address: a note after a day, a reminder from day four.
         </li>
         <li>
-          <span style={ink}>Care guide.</span> Once per order, five to thirty days after you mark it delivered. How to
-          look after an icon and a prayer rope. Sells nothing.
+          <span style={ink}>Care guide.</span> Once per order after delivery: how to care for an icon and a prayer rope.
         </li>
         <li>
           <span style={ink}>Name day.</span>{" "}
-          The morning of a saint&apos;s feast, to readers who chose that saint as their patron and turned on the
-          library list. Mentions the saint&apos;s icon when the shop carries one. Held until
-          EMAIL_POSTAL_ADDRESS is set.
+          On their patron saint&apos;s feast, to readers on the library list; held until EMAIL_POSTAL_ADDRESS is set.
         </li>
       </ul>
       <p className="mt-2 font-sans text-[11.5px]" style={ink3}>
-        Payment failed, membership active and account deleted are not here: they go out the moment their event
-        happens. Welcome usually does too, at sign-in on the web or in the app.
+        Payment failed, membership active, account deleted and welcome send the moment they happen.
       </p>
 
       {error && (
@@ -258,14 +246,12 @@ function LifecycleCard() {
           </div>
           {!report.renewalStateKnown && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              Renewal state could not be read, so &ldquo;Plus ends in three days&rdquo; was held back. Apply
-              supabase/migrations/20260914000100_email_sends.sql.
+              &ldquo;Plus ends in three days&rdquo; is held back until the email log is set up.
             </p>
           )}
           {Object.values(report.byKind).some((counts) => counts.unavailable > 0) && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              Unavailable means email_sends is not applied, so nothing could be sent exactly once, and nothing
-              was sent.
+              Unavailable means the email log is not set up, so nothing was sent.
             </p>
           )}
           {report.errors.length > 0 && (
@@ -333,7 +319,7 @@ function TermsCard({ onStarted }: { onStarted: () => void }) {
   return (
     <Card
       title="Terms change notice"
-      subtitle="Goes to every account, whatever their email preferences, once per terms version. It goes a share at a time: the first at once, the rest by themselves on the hour."
+      subtitle="Every account, once per terms version, a share at a time on the hour."
       action={
         // No preview, no button: the dialog it opens is built from the
         // preview, and a button that opens nothing reads as broken.
@@ -379,14 +365,12 @@ function TermsCard({ onStarted }: { onStarted: () => void }) {
           <SendOrderControls order={order} onOrder={setOrder} perDay={perDay} onPerDay={setPerDay} />
 
           <p className="font-sans text-[11.5px]" style={ink3}>
-            This wording is a draft for your review. The terms themselves are a stop condition in AGENTS.md, so
-            read the email above before sending it the first time.
+            A draft for your review: read it before the first send.
           </p>
 
           {ledgerMissing && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              Send is off until supabase/migrations/20260914000100_email_sends.sql is applied: without the send log,
-              nothing guarantees each account gets this once.
+              Send is off until the email log is set up, so no account gets it twice.
             </p>
           )}
           {preview.audienceError && (
@@ -396,7 +380,7 @@ function TermsCard({ onStarted }: { onStarted: () => void }) {
           )}
           {!preview.complete && !preview.audienceError && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
-              There are more accounts than one pass reads, so Send refuses rather than reach only some of them.
+              Too many accounts for one pass, so Send refuses rather than reach only some.
             </p>
           )}
         </div>
@@ -433,8 +417,7 @@ function TermsCard({ onStarted }: { onStarted: () => void }) {
               </p>
             ) : (
               <p className="font-sans text-[12.5px] leading-[1.6]" style={ink2}>
-                Every account gets &ldquo;{preview.subject}&rdquo;. This cannot be unsent. The first share goes at
-                once and the rest follow on the hour, until you pause or stop it under Going out.
+                Every account gets &ldquo;{preview.subject}&rdquo;, and it cannot be unsent. The rest follow on the hour until you pause it under Going out.
               </p>
             )}
             <div className="flex justify-end gap-2">
