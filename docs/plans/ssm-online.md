@@ -6,6 +6,8 @@ This file holds the plan only, with no addresses and nothing of the board's own.
 
 **Step 1 is done there** (`b998ed4`, 2026-12-09): the published page's thirteen hand-made parts are in `ssm/hand/`, put back in place on every build by `ssm/hand.mjs`, and the published page is kept whole in `ssm/live/2026-12-09/`.
 
+**Posts is on the board** (2026-12-09, purify-ads `23d7704`, at his word: "yes this is all fine. build and publish live"): each post of the week plan waits there for his yes, with its caption and its time, then stands in Up next until it goes up. Nothing is sent yet: each account says "Not connected" until its one-time setup (`docs/plans/autopost.md`).
+
 ## Today
 
 - The board is one page written from the books in purify-ads `ssm/` (`node ssm/ssm.mjs board`: `board.mjs` writes it, `board-skin.mjs` dresses it, out comes `ssm/board.html`), published as a claude.ai artifact. Its daily numbers and his taps live in the artifact's store, its video previews in the artifact's assets.

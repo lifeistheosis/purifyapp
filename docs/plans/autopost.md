@@ -64,3 +64,5 @@ His PC (the Homebase folder) is in his Remote Control list, but a cloud session 
 3. His Instagram setup, and one test post.
 4. TikTok (to drafts) and YouTube (private), and both audits applied for.
 5. The old edits into the queue, captioned, for his OK.
+
+The approval page is built (2026-12-09): Posts on the SSM board, in the board's own repository (purify-ads `ssm/board-posts.mjs`). A yes is kept with its caption and time; the sender comes with each account's setup.
