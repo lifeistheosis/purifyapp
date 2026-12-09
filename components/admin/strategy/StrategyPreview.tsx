@@ -67,8 +67,12 @@ const BADGES: { name: string; how: string; on: string | null }[] = [
   { name: "500 members", how: "500 paying at once", on: null },
 ];
 
+// The floor every update keeps (his word, 2026-12-09: "a sustainable minimum for every single update",
+// then "actually lets do 10-20 saints"): at least 10 new saints, 20 the aim. Counted against the last
+// release's own list when built; made up here.
+const FLOOR: { name: string; done: number; min: number; aim: number }[] = [{ name: "New saints", done: 4, min: 10, aim: 20 }];
+
 const ROADMAP: { name: string; note: string; state: { tone: StatusTone; word: string } }[] = [
-  { name: "The saints readers asked for", note: "Each with its Life and its icon", state: { tone: "wait", word: "Your list" } },
   { name: "A big list of chants", note: "Words as sung, timed", state: { tone: "wait", word: "Your list" } },
   { name: "The life of Christ", note: "From the Annunciation to Pentecost", state: { tone: "idle", word: "Planned" } },
   { name: "The History journey on a map", note: "Promised on the 2.0 card", state: { tone: "idle", word: "Planned" } },
@@ -171,7 +175,13 @@ export function StrategyPreview({ theme }: { theme: "dark" | "light" }) {
         </Section>
 
         <Section id="roadmap">
-          <Head title="Roadmap" desc="2.1 · being planned" />
+          <Head title="Next update" desc="2.1 · in 12 days · Dec 21" />
+          <ul>
+            {FLOOR.map((f) => (
+              <FloorRow key={f.name} {...f} />
+            ))}
+          </ul>
+          <SubHead className="mt-5">Also in 2.1</SubHead>
           <ul>
             {ROADMAP.map((r) => (
               <Row key={r.name} name={r.name} nameNote={r.note} state={r.state} />
@@ -256,6 +266,27 @@ function GoalRow({ goal }: { goal: Goal }) {
         </span>
         <Bar pct={goal.pct} label={goal.name} thick={goal.next} />
       </button>
+    </li>
+  );
+}
+
+/** The floor's counter: what the next update has added so far against its minimum, and the aim. */
+function FloorRow({ name, done, min, aim }: { name: string; done: number; min: number; aim: number }) {
+  const met = done >= min;
+  return (
+    <li className="py-3">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-semibold leading-snug" style={ink}>
+          {name}
+        </span>
+        <span className="shrink-0 text-[15px] font-semibold tabular-nums" style={ink}>
+          {done} of {min}
+        </span>
+      </span>
+      <span className="mt-1 block text-[13px]" style={ink3}>
+        {met ? `The minimum is met · aim ${aim}` : `${min - done} more to the minimum · aim ${aim}`}
+      </span>
+      <Bar pct={Math.min(100, Math.round((done / min) * 100))} label={`the minimum of ${min}`} thick />
     </li>
   );
 }
