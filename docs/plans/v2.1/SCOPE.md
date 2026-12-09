@@ -4,6 +4,10 @@ For his yes. Nothing here is built until he says so. Written 2026-12-09 by the 2
 
 Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard, how risky, and why.
 
+## His yes (2026-12-09)
+
+"yes measure and see what you can optimize and then we will add stuff optimally". The scope stands as written, and the size comes first: measured the same day, with what can come off, in `size.md` beside this file. The branch's export was already over its ceiling (85.3 MB packed of 85.0), so the size work is the first piece of 2.1, before anything is added.
+
 ## A. His asks for 2.1
 
 1. **The saints readers asked for** (his word, 2026-12-08). **Waits on him: his list.** Each saint is built as the others are: a Life from public-domain sources, verbatim and named; a picture whose rights are recorded (`lib/saints/iconRights.ts`), or the saint goes on the list of permissions awaited; place in the saint web. Size: medium, by the length of the list. Hard: the sources and the pictures. Risk: some (a saint with no public-domain icon waits on a letter; the app's size, item D2).

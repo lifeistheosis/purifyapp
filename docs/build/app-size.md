@@ -214,3 +214,21 @@ prayer rope.
 **Not known.** What the stores show a reader for any build. That number has
 never been written down here, and only a store listing or a phone can give
 it.
+
+## 2.1, the first measure (2026-12-09): over the ceiling
+
+The Android export cut the store workflow's way (`scripts/gate/export.mjs`,
+from `28d89022d`): **232.0 MB on disk in 7,698 files, 85.3 MB packed**, over
+the 85.0 MB packed ceiling, so `export-size.mjs --guard` stops the build and
+no store build can be cut from the branch until room is made. Build 111 (2.0,
+from `f051c595`) was 84.9 MB packed.
+
+Heaviest, packed: `saints` 16.0 (the icons 9.5), `bible-data` 15.6 (the
+interlinear 8.5, the commentary 4.8), `saints-data` 12.2, `bible` 11.2,
+`_next` 8.2, `covers` 5.9, `audio` 3.8.
+
+The largest thing found: the eight pre-paint scripts of `app/layout.tsx` are
+written in full into every inner page's `index.txt` (2,519 of them), where
+the apps never run them (only the front door's document does): 7.5 MB packed
+and 18.9 MB on disk, measured by rewriting a copy of the export. The plan and
+the rest of the list, for the owner's yes: `docs/plans/v2.1/size.md`.
