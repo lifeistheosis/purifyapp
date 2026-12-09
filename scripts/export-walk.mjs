@@ -3257,11 +3257,19 @@ await section(30, async () => {
   must(good.asks.every((r) => !r.headers().authorization && !r.headers().cookie), "and sent no account with the ask");
   must(good.card.includes("The LORD is my shepherd") && good.card.includes("Psalm 23:1"), `with a pack, Today shows the pack's verse: "${good.card.slice(0, 90)}"`);
   await good.page.screenshot({ path: path.join(SHOTS, "packs-today.png") });
-  // The board message is in the bell from 2026-11-29 (it left the top of What's New).
+  // The board message left the top of What's New for the bell on 2026-11-29,
+  // and the bell too on 2026-12-05 at his word: "Throw away the weekly notes"
+  // (components/nav/NotificationsSheet.tsx; lib/notifications/__tests__/
+  // bell.test.ts). The pack still carries it, for the store builds before 2.0,
+  // which show it; this app reads the bell's own news and shows no weekly note.
   await good.page.locator('button[aria-haspopup="dialog"][aria-label^="Notifications"]').first().tap().catch(() => {});
-  await good.page.waitForFunction(() => document.body.innerText.includes("A message from the walk"), null, { timeout: 15000 }).catch(() => {});
-  const news = await good.page.evaluate(() => document.body.innerText);
-  must(news.includes("A message from the walk"), "and the bell shows the board message published after the build");
+  await good.page.waitForFunction(() => [...document.querySelectorAll("[role=dialog]")].some((d) => /^Notifications/.test(d.getAttribute("aria-label") ?? "") && d.getClientRects().length > 0), null, { timeout: 15000 }).catch(() => {});
+  await good.page.waitForTimeout(1200);
+  const bell = await good.page.evaluate(() => {
+    const d = [...document.querySelectorAll("[role=dialog]")].find((x) => /^Notifications/.test(x.getAttribute("aria-label") ?? "") && x.getClientRects().length > 0);
+    return d ? { open: true, text: d.innerText } : { open: false, text: "" };
+  });
+  must(bell.open && !bell.text.includes("A message from the walk"), `the bell opens, and shows no weekly board message, not even one a pack brings (${bell.open ? "open" : "the bell did not open"})`);
   await good.page.keyboard.press("Escape").catch(() => {});
   await go(good.page, "/");
   await good.page.waitForTimeout(1500);
@@ -3572,6 +3580,8 @@ await section(33, async () => {
       last: last ? { ...box(last), name: last.getAttribute("aria-label") ?? "", text: (last.innerText ?? "").trim(), listen: last.hasAttribute("data-read-aloud-play") } : null,
       sound: controls.findIndex((c) => c.getAttribute("aria-label") === w.sound),
       v1: box(document.getElementById("v1")),
+      // The Hebrew's own note over an Old Testament chapter, with the originals on (1.9, components/bible/HebrewNote.tsx).
+      hebrewHead: shown(document.querySelector("[data-hebrew-head]")),
       asides: [...document.querySelectorAll("aside")].filter(shown).length,
       toolbar: buttons.filter((b) => (b.getAttribute("aria-label") ?? "") === w.focus).length,
       settings: buttons.filter((b) => (b.getAttribute("aria-label") ?? "") === w.settings).length,
@@ -3631,7 +3641,19 @@ await section(33, async () => {
       must(got.settings === 0, `${where}: no round Aa of its own: the settings are inside ••• (${got.settings} Aa)`);
       must(got.size === "19px", `${where}: a reader who has never chosen a size reads Large, 19px as drawn (${got.size})`);
       must(got.plates.length > 0 && spread(got.plates.map((p) => p.top)) <= 1, `${where}: in one row`);
-      must(Boolean(got.v1) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < got.vh * 0.6, `${where}: the chapter opens on its words, the first verse at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh} (it was at the foot of the first screen in 1.7)`);
+      // With the originals on, an Old Testament chapter carries the Hebrew's own
+      // note over its words (1.9): the Hebrew is a study aid and the Church's
+      // Old Testament is the Septuagint, said wherever the Hebrew stands, so it
+      // is never read as the Church's text (docs/editorial-standards.md). Then
+      // the chapter still opens on its words: the first verse on the first
+      // screen, under the note and over the pill. The reading view, the
+      // originals off, is held to the first verse in the screen's top three
+      // fifths, as 1.8 drew it, just below.
+      if (got.hebrewHead) {
+        must(Boolean(got.v1) && Boolean(got.pill) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.bottom <= got.pill.top, `${where}, the originals on: the Hebrew's note over the chapter, and the first verse still on the first screen, over the pill (at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}, the pill at ${got.pill ? Math.round(got.pill.top) : "?"})`);
+      } else {
+        must(Boolean(got.v1) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < got.vh * 0.6, `${where}: the chapter opens on its words, the first verse at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh} (it was at the foot of the first screen in 1.7)`);
+      }
       must(Boolean(got.pill) && got.pill.left >= -0.5 && got.pill.right <= got.vw + 0.5 && got.pill.bottom <= got.vh - size.inset[1], `${where}: the pill is inside the screen, clear of the home indicator (${got.pill ? `${Math.round(got.pill.left)}..${Math.round(got.pill.right)}, foot at ${Math.round(got.pill.bottom)} of ${got.vh}` : "no pill"})`);
       if (book === "John") {
         const l = got.last;
@@ -3740,6 +3762,22 @@ await section(33, async () => {
     }
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
+    // The reading view of an Old Testament chapter, the originals off: Genesis 1 opens on its words as John 1 does.
+    {
+      const plain = await open({ width: size.width, height: size.height, phone: true, set: { "purify:interlinear": "0" } });
+      if (size.inset[0]) await statusBar(plain.ctx, plain.page, size.inset[0], size.inset[1]);
+      await go(plain.page, "/bible/genesis/1/");
+      await opened(plain.page, "Genesis Chapter 1");
+      await plain.page.evaluate(() => document.fonts.ready);
+      await plain.page.waitForTimeout(1500);
+      const got = await plain.page.evaluate(looks, names);
+      must(
+        !got.hebrewHead && Boolean(got.v1) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < got.vh * 0.6,
+        `Genesis 1 at ${size.width}px, the originals off: the chapter opens on its words, the first verse at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}`,
+      );
+      must(plain.errors.length === 0, `Genesis 1 at ${size.width}px, the originals off: no page errors${plain.errors.length ? ": " + plain.errors.slice(0, 2).join(" | ") : ""}`);
+      await plain.ctx.close();
+    }
   }
 
   // An iPad, both ways round: one centred column, the round buttons as on a
@@ -7639,30 +7677,33 @@ await section(47, async () => {
     await ctx.close();
   }
 });
-// ---- 48. Prayers: Practices and the prayer book (1.8, note 72).
+// ---- 48. Prayers: Practices and the prayer book (1.8, note 72; 2.0, each thing once).
 // The owner's pick of r3-26 for this part of the Prayers tab, a mix
 // (2026-10-31): "A, the icon tiles. C, one prayer book." (Homebase/boards/
-// purify-master/variants/r3-26-prayers-practices). Practices are four tiles
-// in their icons, two across (four on a tablet in the apps), the Hours
-// wearing the icon of the Hour the clock is in, lit and named; Today's tile
-// is gone, its door a row of the daily rule, and Personal is Your rule. Under
-// them one prayer book: chapters I to IV opening one at a time onto a page of
-// prayers run by dotted leaders to their length, a shut chapter naming what
-// is in it, the Hours lit in the daily rule. One search on the screen, the
-// bar's magnifier, turned to Prayers. Drawn at 9:41 in the morning, as the
-// sheet was, so the Hour is the Third; then in the afternoon and at night.
-// Measured at 360 and 390, on the five everyday palettes, with motion on and
-// off, and on a tablet. lib/prayers/__tests__/prayersHome.test.ts holds the
-// source.
+// purify-master/variants/r3-26-prayers-practices). Cut in 2.0 at his word of
+// 2026-12-05, "yes to all" (docs/plans/v2.0/prayers-phone/, each thing once):
+// Practices are three tiles in their icons, two across, the Hours two rows
+// tall and wearing the icon of the Hour the clock is in, lit and named, in a
+// cut of their own that stays sharp (lib/prayers/iconCrops.ts, tallTileCrop);
+// Today's tile and Your rule's are gone (the rule stands at the head). Three
+// across on a tablet in the apps. Under them one prayer book: chapters I to IV
+// opening one at a time onto a page of prayers run by dotted leaders to their
+// length, a shut chapter naming what is in it, and none of the Hours, the
+// Akathists or the Jesus Prayer, which stand above it. One search on the
+// screen, the bar's magnifier, turned to Prayers. Drawn at 9:41 in the
+// morning, as the sheet was, so the Hour is the Third; then at noon, in the
+// afternoon and at night. Measured at 360 and 390, on the five everyday
+// palettes, with motion on and off, and on a tablet.
+// lib/prayers/__tests__/prayersHome.test.ts holds the source.
 await section(48, async () => {
   console.log("\n48. Prayers: Practices and the prayer book");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const min = (n) => en["prayers.approxMin.other"].replace("{count}", String(n));
   const NINE_FORTY_ONE = new Date("2026-10-31T09:41:00");
-  const TILES = ["/prayers/hours", "/prayers/akathists", "/prayers/learning", "/prayers/personal"];
-  // Your rule's tile wears the half its page will open on (1.9, lib/prayers/myRule.ts, openingPart): at 9:41, with
-  // no rule kept yet, the morning half, under the Anastasis. From five in the afternoon it is the Pantocrator.
-  const ICONS = ["/icons/prayer/pentecost.jpg", "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg", "/icons/prayer/anastasis.jpg"];
+  const TILES = ["/prayers/hours", "/prayers/akathists", "/prayers/learning"];
+  const ICONS = ["/icons/prayer/pentecost.jpg", "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
+  /** What stands above the book, and so is never in it (2.0, each thing once). */
+  const ABOVE = ["/prayers/hours", "/prayers/akathists", "/prayers/jesus-prayer"];
   const opened = async (page) => {
     await go(page, "/prayers/");
     // The Hours are lit once the page has read the clock.
@@ -7674,7 +7715,7 @@ await section(48, async () => {
   const tilesInView = async (page) => {
     await page.evaluate(() => document.querySelector("[data-practices]")?.scrollIntoView({ block: "start" }));
     await page.evaluate(() => window.scrollBy(0, -70));
-    await page.waitForFunction(() => [...document.querySelectorAll("[data-practices] a img")].filter((i) => i.hasAttribute("data-arrived")).length === 4, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => [...document.querySelectorAll("[data-practices] a img")].filter((i) => i.hasAttribute("data-arrived") && i.getClientRects().length > 0).length === 3, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
   };
   const tiles = (page) =>
@@ -7734,8 +7775,8 @@ await section(48, async () => {
     await opened(page);
     await tilesInView(page);
 
-    // Practices: four tiles in their icons, two across, the Hours lit. Across
-    // the page's own column, as the book under them and every section are:
+    // Practices: three tiles in their icons, two across, the Hours two rows
+    // tall and lit. Across the page's own column, as the book under them and every section are:
     // the app's root is 17px, so its gutters (px-5) are 21.25px and the
     // grid's gap (gap-3) 12.75px, where the sheet drew 20 and 12 (build 87's
     // walk measured 167.4 at 390 against the sheet's 169).
@@ -7747,29 +7788,34 @@ await section(48, async () => {
       return grid && r && book ? { left: r.left, width: r.width, gap: parseFloat(getComputedStyle(grid).columnGap), book: [book.left, book.width] } : null;
     });
     const each = col ? (col.width - col.gap) / 2 : -1;
-    must(t.length === 4 && t.map((x) => bare(x.href)).join(" ") === TILES.join(" "), `${w}: Practices are the Hours, Akathists, Learn to pray and Your rule, and Today's tile is gone (${t.map((x) => bare(x.href)).join(", ")})`);
+    must(t.length === 3 && t.map((x) => bare(x.href)).join(" ") === TILES.join(" "), `${w}: Practices are the Hours, Akathists and Learn to pray; Today's tile and Your rule's are gone (${t.map((x) => bare(x.href)).join(", ")})`);
+    // The Hours in the first column, two rows tall; the other two stacked beside them.
     must(
       !!col &&
         Math.abs(col.book[0] - col.left) <= 0.5 &&
         Math.abs(col.book[1] - col.width) <= 0.5 &&
-        t.length === 4 &&
+        t.length === 3 &&
         t[0].top === t[1].top &&
-        t[2].top === t[3].top &&
-        t[2].top >= t[0].top + t[0].height &&
+        t[1].left === t[2].left &&
         t[0].left < t[1].left &&
-        t.every((x) => Math.abs(x.width - each) <= 1 && x.height >= 146),
-      `${w}: two across the page's column, the book's (${col ? `${col.width.toFixed(1)}px from ${col.left.toFixed(2)}, gap ${col.gap}` : "no grid"}), each ${each.toFixed(1)}px wide and at least 146 tall (${t.map((x) => `${x.width}x${x.height} at ${x.left},${x.top}`).join("; ")})`,
+        t[2].top >= t[1].top + t[1].height &&
+        Math.abs(t[0].top + t[0].height - (t[2].top + t[2].height)) <= 1 &&
+        t.every((x) => Math.abs(x.width - each) <= 1) &&
+        t[1].height >= 146 &&
+        t[2].height >= 146 &&
+        t[0].height >= t[1].height + t[2].height,
+      `${w}: two across the page's column, the book's (${col ? `${col.width.toFixed(1)}px from ${col.left.toFixed(2)}, gap ${col.gap}` : "no grid"}), each ${each.toFixed(1)}px wide, the Hours two rows tall beside the other two (${t.map((x) => `${x.width}x${x.height} at ${x.left},${x.top}`).join("; ")})`,
     );
     must(
-      t.map((x) => x.name).join("|") === [en["ui.theHours"], en["prayers.akathists"], en["ui.learnToPray"], en["prayers.mine.title"]].join("|"),
-      `${w}: named as on the sheet, Personal as Your rule (${t.map((x) => x.name).join(", ")})`,
+      t.map((x) => x.name).join("|") === [en["ui.theHours"], en["prayers.akathists"], en["ui.learnToPray"]].join("|"),
+      `${w}: named as on the sheet (${t.map((x) => x.name).join(", ")})`,
     );
     must(
-      t.map((x) => x.line).join("|") === [`${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}`, en["ui.hymnsOfPraise"], en["ui.aBeginnersPath"], en["prayers.mine.youHint"]].join("|"),
-      `${w}: at 9:41 the Hours say "${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}", and Your rule has the You tab's line (${t.map((x) => x.line).join(" | ")})`,
+      t.map((x) => x.line).join("|") === [`${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}`, en["ui.hymnsOfPraise"], en["ui.aBeginnersPath"]].join("|"),
+      `${w}: at 9:41 the Hours say "${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}" (${t.map((x) => x.line).join(" | ")})`,
     );
-    must(t.map((x) => x.lit).join(" ") === "true false false false" && /rgba\(255, 255, 255, 0\.2\)/.test(t[0]?.shadow ?? ""), `${w}: the Hours alone are lit, ringed and glowing white (${t[0]?.shadow ?? "none"})`);
-    must(t.every((x, i) => x.src === ICONS[i] && x.arrived), `${w}: each wears its icon, the Hours the Third Hour's Pentecost, Your rule its morning half's Anastasis, every one arrived (${t.map((x) => `${x.src}${x.arrived ? "" : " not arrived"}`).join(", ")})`);
+    must(t.map((x) => x.lit).join(" ") === "true false false" && /rgba\(255, 255, 255, 0\.2\)/.test(t[0]?.shadow ?? ""), `${w}: the Hours alone are lit, ringed and glowing white (${t[0]?.shadow ?? "none"})`);
+    must(t.every((x, i) => x.src === ICONS[i] && x.arrived), `${w}: each wears its icon, the Hours the Third Hour's Pentecost, every one arrived (${t.map((x) => `${x.src}${x.arrived ? "" : " not arrived"}`).join(", ")})`);
     must(t.every((x) => x.past3x !== null && x.past3x <= 1.4), `${w}: no icon drawn more than 1.4 times past its own pixels on a phone at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-practices-390.png") });
 
@@ -7779,20 +7825,21 @@ await section(48, async () => {
     must(c.map((x) => x.open).join(" ") === "true false false false" && c.slice(1).every((x) => x.inert && x.height === 0), `${w}: the daily rule open at first, the others shut and out of reach (${c.map((x) => `${x.id} ${x.open ? "open" : "shut"} ${x.height}px${x.inert ? " inert" : ""}`).join(", ")})`);
     const daily = c[0]?.rows ?? [];
     must(
-      daily.map((r) => bare(r.href)).join(" ") === "/prayers/morning /prayers/midday /prayers/evening /prayers/creed /prayers/today /prayers/hours",
-      `${w}: the daily rule's page: its prayers, then Today's prayer, then the Hours (${daily.map((r) => bare(r.href)).join(", ")})`,
+      daily.map((r) => bare(r.href)).join(" ") === "/prayers/morning /prayers/midday /prayers/evening /prayers/creed /prayers/today",
+      `${w}: the daily rule's page: its prayers, then Today's prayer (${daily.map((r) => bare(r.href)).join(", ")})`,
     );
     must(
       daily.slice(0, 5).every((r) => r.leader >= 14) && daily[0]?.text.includes(min(8)) && daily[1]?.text.includes(min(5)) && daily[4]?.text.includes(en["notFound.todaysPrayer"]),
       `${w}: each prayer run by a dotted leader to its length, "${en["prayers.rule.morning.title"]} ... ${min(8)}" (leaders ${daily.map((r) => r.leader).join(", ")})`,
     );
-    const hoursRow = daily[5];
+    // Each thing once (2.0): the Hours, the Akathists and the Jesus Prayer stand above the book, never in it.
+    const inBook = c.flatMap((x) => x.rows.map((r) => bare(r.href)));
     must(
-      !!hoursRow && hoursRow.lit && hoursRow.text.includes(`${en["prayers.rule.third-hour.title"]} · ${en["prayers.hoursIndex.nowMark"]}`) && hoursRow.plate === "/icons/prayer/pentecost.jpg",
-      `${w}: the Hours lit in the daily rule, "${en["prayers.rule.third-hour.title"]} · ${en["prayers.hoursIndex.nowMark"]}", on its icon (${hoursRow ? `${hoursRow.text}, ${hoursRow.plate}` : "no row"})`,
+      ABOVE.every((href) => !inBook.includes(href)),
+      `${w}: the book holds none of what stands above it, the Hours, the Akathists or the Jesus Prayer (${inBook.filter((href) => ABOVE.includes(href)).join(", ") || "none"})`,
     );
     must(
-      c[1]?.says.includes(en["prayers.rule.upon-waking.title"]) && c[2]?.says.includes(en["prayers.rule.pascha.title"]) && c[3]?.says.includes(en["prayers.akathists"]),
+      c[1]?.says.includes(en["prayers.rule.upon-waking.title"]) && c[2]?.says.includes(en["prayers.rule.pascha.title"]) && c[3]?.says.includes(en["prayers.rule.repentance.title"]) && !c[3]?.says.includes(en["prayers.akathists"]),
       `${w}: a shut chapter names what is in it ("${c[3]?.says ?? ""}")`,
     );
 
@@ -7848,8 +7895,12 @@ await section(48, async () => {
     });
     must(sight.end <= sight.bar && sight.title >= sight.roof, `${w}: the screen followed the page as it opened: it ends in sight above the tab bar (${sight.end}px, the bar at ${sight.bar}px) and its title is under the header (${sight.title}px, the header's foot at ${sight.roof}px)`);
     must(
-      !!iv && iv.height > 150 && iv.rows.some((r) => bare(r.href) === "/prayers/akathists" && r.text.includes(en["prayers.akathist.theotokos.title"]) && r.plate === "/icons/prayer/theotokos-of-vladimir.jpg") && (iv.planned ?? "").startsWith(en["study.planned"]) && (iv.planned ?? "").includes(en["prayers.rule.psalms-needs.title"]),
-      `${w}: Devotional's page ends on the akathist and what is planned (${iv?.rows.map((r) => bare(r.href)).join(", ")}; "${iv?.planned ?? ""}")`,
+      !!iv &&
+        iv.height > 150 &&
+        iv.rows.map((r) => bare(r.href)).join(" ") === "/prayers/repentance /prayers/protection /prayers/pre-communion" &&
+        (iv.planned ?? "").startsWith(en["study.planned"]) &&
+        (iv.planned ?? "").includes(en["prayers.rule.psalms-needs.title"]),
+      `${w}: Devotional's page is Psalm 50, the prayers of protection and before Communion, then what is planned; the akathist stands above, in Practices (${iv?.rows.map((r) => bare(r.href)).join(", ")}; "${iv?.planned ?? ""}")`,
     );
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-book-devotional-390.png") });
 
@@ -8016,20 +8067,21 @@ await section(48, async () => {
     await ctx.close();
   }
 
-  // The afternoon and the night: the Hours tile and the daily rule's row
-  // wear the Hour the clock is in. At night that is Compline, whose icon is
-  // the Vladimir Theotokos, the akathists' too (lib/prayers/serviceArt.ts).
-  for (const [at, hour, icon] of [["2026-10-31T15:30:00", "ninth-hour", "entombment.v2.jpg"], ["2026-10-31T21:30:00", "compline", "theotokos-of-vladimir.jpg"]]) {
+  // Noon, the afternoon and the night: the Hours' tile wears the Hour the
+  // clock is in, in the tall tile's own cut (2.0). At noon that is the Sixth
+  // Hour's Crucifixion, which the two-across cut drew 1.74 times past its own
+  // pixels in the tall tile (2026-12-09); at night Compline, whose icon is the
+  // Vladimir Theotokos, the akathists' too (lib/prayers/serviceArt.ts).
+  for (const [at, hour, icon] of [["2026-10-31T12:30:00", "sixth-hour", "crucifixion.v2.jpg"], ["2026-10-31T15:30:00", "ninth-hour", "entombment.v2.jpg"], ["2026-10-31T21:30:00", "compline", "theotokos-of-vladimir.jpg"]]) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await page.clock.setFixedTime(new Date(at));
     await opened(page);
     await tilesInView(page);
     const t = await tiles(page);
-    const row = (await chapters(page))[0]?.rows.find((r) => r.lit) ?? null;
     const title = en[`prayers.rule.${hour}.title`];
     must(
-      t[0]?.src === `/icons/prayer/${icon}` && t[0]?.line === `${en["prayers.timeline.now"]} · ${title}` && row?.plate === `/icons/prayer/${icon}` && row.text.includes(title),
-      `at ${at.slice(11, 16)} the Hours wear ${hour}'s icon and name it, on the tile and in the daily rule (${t[0]?.src}, "${t[0]?.line}"; ${row?.plate ?? "no lit row"})`,
+      t[0]?.src === `/icons/prayer/${icon}` && t[0]?.line === `${en["prayers.timeline.now"]} · ${title}` && t[0]?.lit,
+      `at ${at.slice(11, 16)} the Hours wear ${hour}'s icon and name it (${t[0]?.src}, "${t[0]?.line}")`,
     );
     must(t.every((x) => x.past3x !== null && x.past3x <= 1.4), `at ${at.slice(11, 16)}: no icon drawn more than 1.4 times past its own pixels at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-practices-${hour}.png`) });
@@ -8037,7 +8089,10 @@ await section(48, async () => {
     await ctx.close();
   }
 
-  // A tablet in the apps: four across, each the size it is on a phone.
+  // A tablet in the apps: three across the column, each one row tall (2.0).
+  // Larger than on a phone, so judged at a tablet's own density: every iPad
+  // draws two pixels to the point, as Android's tablets do near enough, where
+  // a phone draws three. At three the Akathists' Theotokos stood at 1.70.
   {
     const { ctx, page, errors } = await open({ width: 820, height: 1180, phone: true });
     await page.clock.setFixedTime(NINE_FORTY_ONE);
@@ -8045,8 +8100,9 @@ await section(48, async () => {
     await tilesInView(page);
     const t = await tiles(page);
     const out = await page.evaluate(sticksOut);
-    must(t.length === 4 && t.every((x) => x.top === t[0].top) && t.every((x) => x.width >= 150 && x.width <= 220), `820px: four across, ${t.map((x) => x.width).join(", ")}px wide`);
-    must(t.every((x) => x.past3x !== null && x.past3x <= 1.4) && out.length === 0, `820px: no icon drawn past 1.4 times its pixels at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")}), nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
+    const past2x = (x) => (x.past3x === null ? null : (x.past3x * 2) / 3);
+    must(t.length === 3 && t.every((x) => x.top === t[0].top && x.height === t[0].height) && t.every((x) => Math.abs(x.width - t[0].width) <= 1), `820px: three across, one row tall, ${t.map((x) => `${x.width}x${x.height}`).join(", ")}`);
+    must(t.every((x) => past2x(x) !== null && past2x(x) <= 1.4) && out.length === 0, `820px: no icon drawn past 1.4 times its pixels at a tablet's 2x (${t.map((x) => past2x(x)?.toFixed(2)).join(", ")}), nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, "prayers-practices-820.png") });
     must(errors.length === 0, `820px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();

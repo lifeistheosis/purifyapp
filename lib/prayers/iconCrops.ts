@@ -37,6 +37,30 @@ const TILE: Readonly<Record<string, Crop>> = {
   entombment: { zoom: 1.2, focus: "45% 55%" },
 };
 
+/**
+ * The Hours' tile on a phone, two rows tall (2.0, docs/plans/v2.0/prayers-phone/):
+ * about 169 by 305 on a 390px phone. The two-across cuts above were drawn for
+ * a box 169 by 146, and in the tall box they drew three Hours' icons far past
+ * their own pixels on a phone of three pixels to the point (the Sixth Hour's
+ * Crucifixion 1.74 times, Compline's Theotokos 1.50, the Ninth Hour's
+ * Entombment 1.42; found by the export walk, section 48, 2026-12-09). Here
+ * each is drawn no closer than stays sharp, which in a tall frame also shows
+ * the icon nearly whole, as the plan says it should: the Sixth Hour's
+ * Crucifixion with the Mother of God and St John beside the Cross.
+ */
+const TALL: Readonly<Record<string, Crop>> = {
+  // The First Hour: the face of Christ in its halo, as on the two-across tile.
+  "christ-pantocrator": { zoom: 1.04, focus: "50% 21%" },
+  // The Third Hour: the apostles under the vault, as on the two-across tile.
+  pentecost: { zoom: 1.22, focus: "50% 30%" },
+  // The Sixth Hour: the Cross with the Mother of God and St John beside it.
+  crucifixion: { zoom: 1.2, focus: "50% 30%" },
+  // The Ninth Hour: the mourners over the Lord laid in the tomb.
+  entombment: { zoom: 1.18, focus: "45% 55%" },
+  // Compline: the two faces, cheek to cheek.
+  "theotokos-of-vladimir": { zoom: 1.04, focus: "42% 40%" },
+};
+
 /** A row's plate, 30 by 40. */
 const PLATE: Readonly<Record<string, Crop>> = {
   pentecost: { zoom: 1.9, focus: "52% 30%" },
@@ -57,9 +81,14 @@ export function plateCrop(iconSlug: string): Crop {
   return PLATE[iconSlug] ?? WHOLE;
 }
 
+/** The Hours' tall tile on a phone (2.0): its own cut, or the two-across tile's where it has none. */
+export function tallTileCrop(iconSlug: string): Crop {
+  return TALL[iconSlug] ?? tileCrop(iconSlug);
+}
+
 /** The cuts themselves, for the test that each names a real icon and stays sharp. */
-export function cropTables(): { tile: Readonly<Record<string, Crop>>; plate: Readonly<Record<string, Crop>> } {
-  return { tile: TILE, plate: PLATE };
+export function cropTables(): { tile: Readonly<Record<string, Crop>>; tall: Readonly<Record<string, Crop>>; plate: Readonly<Record<string, Crop>> } {
+  return { tile: TILE, tall: TALL, plate: PLATE };
 }
 
 /** A cut as the <img>'s own style: it covers its box, held at the focus, drawn closer about it. */

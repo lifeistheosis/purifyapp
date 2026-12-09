@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { currentHourSlug } from "@/lib/prayers/hourNow";
-import { tileCrop } from "@/lib/prayers/iconCrops";
+import { tallTileCrop, tileCrop } from "@/lib/prayers/iconCrops";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { serviceArt } from "@/lib/prayers/serviceArt";
 import { useMounted } from "@/lib/useMounted";
@@ -148,8 +148,10 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
           Hour the clock is in, lit and named once the page knows the hour,
           and stand two rows tall (2.0): the one tile that changes with the
           clock leads, and an icon painted taller than wide shows nearly
-          whole. On a tablet in the apps, three across, each the size it is
-          on a phone, so no icon is drawn past its own pixels. */}
+          whole, in a cut of its own that stays sharp (lib/prayers/iconCrops.ts,
+          tallTileCrop). On a tablet in the apps, three across the column,
+          each one row tall; at a tablet's two pixels to the point no icon is
+          drawn past its own pixels by more than the phones allow. */}
       <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
         <h2 id="prayers-practices" className={H2}>
           <T k="ui.practices" />
@@ -170,7 +172,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
               )
             }
             picture={hourArt?.src ?? null}
-            crop={hourArt ? tileCrop(hourArt.slug) : undefined}
+            crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}
             lit={hourNow !== null}
             className="row-span-2 md:row-span-1"
           />

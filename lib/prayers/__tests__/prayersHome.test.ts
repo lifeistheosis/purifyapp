@@ -14,7 +14,7 @@ import { sectionMedia } from "@/lib/media/sections";
 import { FIRST_OPEN, prayerBook } from "@/lib/prayers/book";
 import { listHours } from "@/lib/prayers/hours";
 import { HOUR_STARTS, currentHourSlug } from "@/lib/prayers/hourNow";
-import { cropTables, plateCrop, tileCrop } from "@/lib/prayers/iconCrops";
+import { cropTables, plateCrop, tallTileCrop, tileCrop } from "@/lib/prayers/iconCrops";
 import { PRAYER_ICONS } from "@/lib/prayers/icons";
 import { RULE_CATEGORY_ORDER } from "@/lib/prayers/rules";
 import { WIDE_CUTS, ruleCarry, ruleHeadArt, ruleTileArt, serviceArt } from "@/lib/prayers/serviceArt";
@@ -302,8 +302,8 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
   });
 
   it("cuts each icon where its meaning is, for every Hour the tile and the book's row can wear", () => {
-    const { tile, plate } = cropTables();
-    for (const [slug, crop] of [...Object.entries(tile), ...Object.entries(plate)]) {
+    const { tile, tall, plate } = cropTables();
+    for (const [slug, crop] of [...Object.entries(tile), ...Object.entries(tall), ...Object.entries(plate)]) {
       expect(PRAYER_ICONS[slug], slug).toBeDefined();
       // Never smaller than its box, so the tile's ground never shows beside it.
       expect(crop.zoom, slug).toBeGreaterThanOrEqual(1);
@@ -318,8 +318,11 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
     for (const { slug } of HOUR_STARTS) {
       const icon = serviceArt(slug).slug;
       expect(tile[icon], `${slug}'s tile`).toBeDefined();
+      expect(tall[icon], `${slug}'s tall tile`).toBeDefined();
       expect(plate[icon], `${slug}'s plate`).toBeDefined();
     }
+    // The Hours' tile is the tall one on a phone, and wears its own cut.
+    expect(practices).toContain("crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}");
     expect(plateCrop("theotokos-of-vladimir")).toEqual({ zoom: 1.6, focus: "22% 32%" });
   });
 
@@ -336,6 +339,26 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
       const drawn = Math.max(169, (146 * w) / h) * crop.zoom * 3;
       expect(drawn / w, slug).toBeLessThanOrEqual(1.4);
     }
+  });
+
+  // 2.0 stood the Hours two rows tall (docs/plans/v2.0/prayers-phone/), a box
+  // about 169 by 305, and drew it with the two-across cuts: the export walk
+  // (section 48, 2026-12-09) found the Sixth Hour's Crucifixion 1.74 times
+  // past its own pixels at three pixels to the point, Compline's Theotokos
+  // 1.50 and the Ninth Hour's Entombment 1.42. Every Hour the tall tile can
+  // wear is held here to the same 1.4 as the tiles beside it.
+  it("never draws the Hours' tall tile's icon far past its own pixels on a phone, at any Hour", () => {
+    for (const { slug } of HOUR_STARTS) {
+      const icon = serviceArt(slug);
+      const crop = tallTileCrop(icon.slug);
+      const { w, h } = jpegSize(path.join(ROOT, "public", icon.src));
+      // Covering a box 169 by 305: as wide as the box, or as tall, whichever is more.
+      const drawn = Math.max(169, (305 * w) / h) * crop.zoom * 3;
+      expect(drawn / w, `${slug}, ${icon.slug}`).toBeLessThanOrEqual(1.4);
+      expect(crop.zoom, slug).toBeGreaterThanOrEqual(1);
+    }
+    // The Sixth Hour's Cross is drawn nearly whole, the Mother of God and St John beside it: no closer than 1.2.
+    expect(tallTileCrop("crucifixion").zoom).toBeLessThanOrEqual(1.2);
   });
 
   it("lights the tile that is now in white, the ink on Parchment, its words over the picture on the page's own ground", () => {
