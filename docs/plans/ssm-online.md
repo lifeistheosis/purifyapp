@@ -6,6 +6,8 @@ This file holds the plan only, with no addresses and nothing of the board's own.
 
 **Step 1 is done there** (`b998ed4`, 2026-12-09): the published page's thirteen hand-made parts are in `ssm/hand/`, put back in place on every build by `ssm/hand.mjs`, and the published page is kept whole in `ssm/live/2026-12-09/`.
 
+**His word, 2026-12-09: "i didnt want the ssm on just the artifact. i want it live. with its own link. online. only available to me"**, and his picks: Render, always on, with a disk, at its own address. The board's own server is built in its repository (purify-ads `ssm/server/`, with `render.yaml` and his steps in its README); this site's part is the admin link's one-time pass (`lib/admin/ssmLink.ts`), signed with `SSM_LINK_SECRET` once the two services share it.
+
 **Posts is on the board** (2026-12-09, purify-ads `23d7704`, at his word: "yes this is all fine. build and publish live"): each post of the week plan waits there for his yes, with its caption and its time, then stands in Up next until it goes up. Nothing is sent yet: each account says "Not connected" until its one-time setup (`docs/plans/autopost.md`).
 
 ## Today
