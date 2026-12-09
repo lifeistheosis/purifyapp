@@ -91,7 +91,9 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
         figure: "waiting",
         views: [
           { tab: "today", label: "Today" },
-          { tab: "goals", label: "Goals" },
+          // Goals moved to Strategy at his word (2026-12-09, docs/plans/v2.0/admin-review.md, 15):
+          // folded here, its link kept, and opened from Strategy's Goals ("In full") and Home's This hour.
+          { tab: "goals", label: "Goals", folded: true },
           { tab: "calendar", label: "Calendar" },
         ],
       },
@@ -308,12 +310,15 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
       {
         id: "owner-investors",
         label: "Strategy",
-        sentence: "The plan against what happened, and what it rests on.",
+        // His revamp, his yes of 2026-12-09 (docs/plans/v2.0/admin-review.md, 15): one page of
+        // eras, goals, the story, badges and the next update; what the plan rests on is its rows.
+        sentence: "Where Purify is, and what comes next.",
         views: [
-          { tab: "owner-investors", label: "The plan" },
-          { tab: "owner-today", label: "Counted" },
+          { tab: "owner-investors", label: "Overview" },
+          { tab: "owner-today", label: "Counted", folded: true },
           { tab: "owner-model", label: "The model", folded: true },
           { tab: "owner-markets", label: "Markets", folded: true },
+          { tab: "owner-plan", label: "The investor plan", folded: true },
         ],
       },
     ],

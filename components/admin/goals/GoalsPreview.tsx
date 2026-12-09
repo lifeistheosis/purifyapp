@@ -101,6 +101,13 @@ const FULL: GoalsData = {
   streak: { weeks: 6, best: 9 },
   daysLeft: 4,
   perfectWeeks: 3,
+  // Made up, like the rest: 114 days from Nov 10 rising to the number and the members above.
+  series: (() => {
+    const n = 115;
+    const days = Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 10, 10 + i)).toISOString().slice(0, 10));
+    const at = (end: number) => days.map((_, i) => Math.round(end * (0.25 + 0.75 * Math.pow(i / (n - 1), 1.3))));
+    return { days, weeklyCents: at(46_490), paying: at(275) };
+  })(),
   badges: [
     { id: "first", name: "First member", how: "Your first paying member", earnedOn: "2026-11-11", tier: 1 },
     { id: "hundred", name: "100 members", how: "100 paying at once", earnedOn: "2027-01-09", tier: 2 },

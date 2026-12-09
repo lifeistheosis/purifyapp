@@ -1,0 +1,38 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import baseline from "@/data/release/content-baseline.json";
+import roadmap from "@/data/release/roadmap.json";
+import type { NextUpdate } from "@/lib/admin/strategy";
+
+// The counter's route (app/api/admin/next-update): his alone, in the admin (his word, 2026-12-09).
+
+const admin = vi.hoisted(() => ({ user: null as { email: string } | null }));
+vi.mock("@/lib/admin/access", () => ({ getAdminUser: async () => admin.user }));
+
+const { GET } = await import("@/app/api/admin/next-update/route");
+
+describe("the next update's counter", () => {
+  beforeEach(() => {
+    admin.user = null;
+  });
+
+  it("answers no one but an admin", async () => {
+    expect((await GET()).status).toBe(403);
+  });
+
+  it("counts the update after the last store build, by kind, with its parts", async () => {
+    admin.user = { email: "owner@example.com" };
+    const body = (await (await GET()).json()) as NextUpdate;
+    expect(body.shipped).toBe(baseline.version);
+    expect(body.version).toBe("2.1");
+    expect(body.progress.map((p) => [p.kind, p.min, p.aim])).toEqual([
+      ["saints", 10, 20],
+      ["chants", 2, null],
+      ["history", 2, null],
+      ["prayers", 2, null],
+    ]);
+    for (const p of body.progress) expect(p.added).toBeGreaterThanOrEqual(0);
+    expect(body.items.map((i) => i.name)).toEqual(roadmap.items.map((i) => i.name));
+    expect(body.day).toBeNull();
+  });
+});

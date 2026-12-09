@@ -1,0 +1,10 @@
+{
+  "note": "Purify's eras, for the admin's Strategy (his word, 2026-12-09: past and ahead, the present lit; docs/plans/v2.0/admin-review.md, 15). An era lived has its days; an era ahead opens on the day the goal it names is reached (lib/admin/milestones.ts, its step id), and the era before it ends then. He can name the eras ahead, as he names his marks.",
+  "eras": [
+    { "name": "The Beta", "from": "2026-05-19", "to": "2026-08-06" },
+    { "name": "1.0 to 1.9", "from": "2026-08-06", "to": "2026-12-04" },
+    { "name": "2.0", "from": "2026-12-04", "to": null },
+    { "name": "Era 4", "opensAt": "bills" },
+    { "name": "Era 5", "opensAt": "first" }
+  ]
+}

@@ -122,6 +122,12 @@ export type GoalsData = {
   perfectWeeks: number;
   /** Badges: each for a real event in the kept numbers, earned on a day or not yet. */
   badges: { id: string; name: string; how: string; earnedOn: string | null; /** 1 (easy, green) to 5 (gold). */ tier: number }[];
+  /**
+   * Day by day since the events began (the last 180 days at most), for Strategy's two charts: the
+   * number and the paying members at each day's end. The carried (paying now, no event kept) are
+   * counted in every day as they are now, so the last day is the number above.
+   */
+  series: { days: string[]; weeklyCents: number[]; paying: number[] };
   /** Personal bests, each a real figure and the day it was set. */
   records: { name: string; value: number; unit: "money" | "count" | "weeks" | "share"; on: string | null; isNew: boolean }[];
   /** The email when he hits a goal: on unless he turns it off (set by the route, not counted). */
@@ -476,6 +482,16 @@ export function milestones(input: MilestonesInput): GoalsData {
   if (mostJoined > 0) records.push({ name: "Most joined in a week", value: mostJoined, unit: "count", on: iso(ends_[joinedByWeek.indexOf(mostJoined)]), isNew: false });
   if (best > 0) records.push({ name: "Longest streak", value: best, unit: "weeks", on: bestEnd > 0 ? iso(ends_[bestEnd]) : null, isNew: false });
 
+  // Strategy's charts: the number and the members at the end of each day since the events began.
+  const firstDay = Date.parse(`${iso(Math.max(sinceMs, t - 179 * DAY_MS))}T00:00:00Z`);
+  const series: GoalsData["series"] = { days: [], weeklyCents: [], paying: [] };
+  for (let d = firstDay; d <= t; d += DAY_MS) {
+    const at = payingAt(facts, Math.min(t, d + DAY_MS - 1), ownerIds);
+    series.days.push(iso(d));
+    series.weeklyCents.push(sum(at) + carriedCents);
+    series.paying.push(at.size + carriedCount);
+  }
+
   const nowDay = (now.getUTCDay() + 6) % 7;
   return {
     today: iso(t),
@@ -512,6 +528,7 @@ export function milestones(input: MilestonesInput): GoalsData {
     daysLeft: 7 - nowDay,
     perfectWeeks,
     badges,
+    series,
     records,
   };
 }

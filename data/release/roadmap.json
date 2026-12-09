@@ -1,0 +1,17 @@
+{
+  "note": "The next update's parts, for the counter on the admin's Strategy, Next update (his word, 2026-12-09). Kept by the chat making the update: a part's state moves as it does (waiting: on his word or his list; planned; building; done; hold: on hold by his word). The saints are counted by the minimum (lib/release/updateMinimum.ts), so they are not a part here. Words for his eyes alone, never readers'.",
+  "version": "2.1",
+  "items": [
+    { "name": "A big list of chants", "note": "Words as sung, timed", "state": "waiting" },
+    { "name": "The life of Christ", "note": "From the Annunciation to Pentecost", "state": "waiting" },
+    { "name": "The History journey on a map", "note": "Promised on the 2.0 card", "state": "planned" },
+    { "name": "Community links in the apps", "note": "Promised to readers", "state": "planned" },
+    { "name": "Calendars by jurisdiction", "note": "With their fasting rules", "state": "planned" },
+    { "name": "Reminders with no account", "note": "From 2.0's cut line", "state": "planned" },
+    { "name": "A reader's answers on their account", "note": "With the new terms and the EU step", "state": "planned" },
+    { "name": "The plans table", "note": "Plus and Pro line by line", "state": "planned" },
+    { "name": "Silver Night art", "note": "When every picture is there", "state": "planned" },
+    { "name": "One iPhone link to the gift and Plus for life", "note": "At his yes of Dec 3", "state": "planned" },
+    { "name": "The welcome on Today", "note": "Mock-up 13", "state": "hold" }
+  ]
+}
