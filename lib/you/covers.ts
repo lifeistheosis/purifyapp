@@ -20,7 +20,7 @@
  */
 
 import { readAloudCover } from "@/lib/readAloud/covers";
-import { streamedUrl } from "@/lib/media/streamed";
+import { plainPictureUrl } from "@/lib/media/streamed";
 import { PRAYER_ICONS } from "@/lib/prayers/icons";
 import { coverArtFor } from "@/lib/reading/coverArt";
 import type { SavedItem } from "@/lib/saved/feed";
@@ -51,9 +51,10 @@ function bookCover(book: string): YouCover {
 /** A saint: the icon settled for his books, else his page's picture, else none. */
 function saintCover(slug: string): YouCover | null {
   const art = coverArtFor(slug);
-  if (art) return { src: art.kind === "streamed" ? streamedUrl(art.file) : art.file, fallback: null, focus: `50% ${art.focusY}%` };
+  // Drawn alone, as a plain picture: plainPictureUrl gives a cover the apps carry from the bundle (2.1).
+  if (art) return { src: art.kind === "streamed" ? plainPictureUrl(art.file) : art.file, fallback: null, focus: `50% ${art.focusY}%` };
   const hero = saintHero(slug);
-  return hero ? { src: streamedUrl(hero.file), fallback: null, focus: "50% 20%" } : null;
+  return hero ? { src: plainPictureUrl(hero.file), fallback: null, focus: "50% 20%" } : null;
 }
 
 /** The prayer pages' Pantocrator, bundled, for a prayer. */

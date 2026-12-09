@@ -28,6 +28,7 @@ import {
   shortName,
 } from "../page";
 import { COUNCIL_PICTURES } from "../pictures";
+import { avifFor } from "@/lib/media/streamed";
 import { COVER_ART } from "@/lib/reading/coverArt";
 import { UNVERIFIED_ICONS, iconRightsFor, isUnverified } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
@@ -233,9 +234,12 @@ describe("the Holy Fathers principally associated", () => {
 
   it("asks for a picture where the build says: the app's own for a carried portrait, the website's address in the apps for any other", () => {
     // The seven councils' portraits are carried (lib/media/carriedCovers.json, his yes of
-    // 2026-11-10), so the apps draw them with no signal: the bundle's own address in both builds.
+    // 2026-11-10), so the apps draw them with no signal. From 2.1 as their AVIF alone (his yes
+    // of 2026-12-09, docs/plans/v2.1/size.md, fix 3): in the apps the face offers the bundle's
+    // AVIF first, with the website's JPEG behind it; on the website both are its own.
     const athanasius = fatherFaces(council("first-nicaea"), true)[0];
-    expect(athanasius.picture?.src).toBe("/covers/authors/athanasius-the-great.v1.jpg");
+    expect(athanasius.picture?.src).toMatch(/^https:\/\/.+\/covers\/authors\/athanasius-the-great\.v1\.jpg$/);
+    expect(avifFor(athanasius.picture?.src, true)).toBe("/covers/authors/athanasius-the-great.v1.avif");
     expect(fatherFaces(council("first-nicaea"), false)[0].picture?.src).toBe("/covers/authors/athanasius-the-great.v1.jpg");
     // A local council's portrait is not carried: the website's address in the apps (St Augustine at Carthage, 419).
     const augustine = fatherFaces(council("carthage-419"), true).find((f) => f.href === "/saints/augustine-of-hippo");

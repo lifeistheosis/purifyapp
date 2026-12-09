@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
-import { streamedUrl } from "@/lib/media/streamed";
+import { plainPictureUrl } from "@/lib/media/streamed";
 import { portraitLook, type Look } from "@/lib/share/verseCard";
 import { medallionName, type DeckPassage } from "@/lib/theology/page";
 import { SAINT_FACES, coverFile } from "@/lib/today/saintFaces";
@@ -58,7 +58,7 @@ export function PassagePicture({
   const slug = passage.saintSlug;
   const y = slug ? SAINT_FACES[slug] : undefined;
   const lead: Look | undefined = useMemo(
-    () => (slug && y !== undefined && onDevice ? portraitLook(streamedUrl(coverFile(slug), native), y / 100) : undefined),
+    () => (slug && y !== undefined && onDevice ? portraitLook(plainPictureUrl(coverFile(slug), native), y / 100) : undefined),
     [slug, y, onDevice, native],
   );
   if (!open) return null;

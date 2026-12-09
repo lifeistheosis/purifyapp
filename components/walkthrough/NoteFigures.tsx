@@ -23,14 +23,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
-import { streamedUrl } from "@/lib/media/streamed";
+import { plainPictureUrl } from "@/lib/media/streamed";
 import { feastDaysIn } from "@/lib/saints/feastDay";
 import { notePerson, notePlace, portraitPlacement, type Portrait } from "@/lib/walkthroughs/people";
 
 const pct = (n: number) => `${+n.toFixed(3)}%`;
 
 function PortraitIcon({ portrait }: { portrait: Portrait }) {
-  const src = streamedUrl(portrait.file);
+  const src = plainPictureUrl(portrait.file);
   const [state, setState] = useState<"waiting" | "shown" | "gone">("waiting");
   const img = useRef<HTMLImageElement>(null);
 

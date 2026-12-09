@@ -17,10 +17,14 @@
 //    (his yes of 2026-11-10: "The councils' 13 portraits carried in the apps
 //    (+2.1 MB) and the five Bible covers (+0.9 MB): yes").
 //  - Nothing else is carried: the list is those groups and no more.
-//  - In the apps a carried picture's address is the bundle's own, in every
-//    place that decides an address (streamedUrl, coverSrc, heroSrc); every
-//    other cover's is still the website's.
-//  - The native build copies the same list, JPEG and AVIF (the read-aloud
+//  - From 2.1 a cover is carried as its AVIF alone (the owner's yes of
+//    2026-12-09, docs/plans/v2.1/size.md, fix 3: its JPEG beside it was 2.7
+//    MB of an export over its ceiling), as the councils' History pictures
+//    are: in the apps a cover offers the bundle's AVIF first (avifFor) with
+//    the website's JPEG behind it, and a picture drawn alone asks for the
+//    bundle's AVIF itself (plainPictureUrl). Every other cover is still the
+//    website's, JPEG and AVIF.
+//  - The native build copies the same list, each cover's AVIF (the read-aloud
 //    covers' JPEG alone), into the export after the folders set aside come
 //    back and before the size is weighed.
 //  - St John Cassian's two books wear icons the app carries, verified.
@@ -37,7 +41,7 @@ import { describe, expect, it } from "vitest";
 import { COUNCILS } from "@/lib/councils/councils";
 import { councilPicture, councilsInOrder } from "@/lib/councils/page";
 import { CARRIED_COVERS, CARRIED_HISTORY, JPEG_ONLY_COVERS, isCarried } from "@/lib/media/carried";
-import { isStreamedMedia, streamedUrl } from "@/lib/media/streamed";
+import { avifFor, isStreamedMedia, plainPictureUrl, streamedUrl } from "@/lib/media/streamed";
 import { AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS } from "@/lib/reading/authorCovers";
 import { WORK_ART, coverArtFor, coverSrc } from "@/lib/reading/coverArt";
 import { STARTERS } from "@/lib/florilegium/starters";
@@ -113,14 +117,14 @@ describe("the covers the apps carry", () => {
         return art.file;
       }),
     ];
-    for (const file of note3) expect(isCarried(file), file).toBe(true);
+    for (const file of note3) expect(isCarried(file.replace(/\.jpg$/, ".avif")), file).toBe(true);
   });
 
   it("hold every portrait a council's Fathers' faces ask the website for", () => {
     const portraits = councilPortraits();
     // Thirteen with his yes, and St Tarasius's, which note 3 carried already.
     expect(portraits.length).toBe(14);
-    for (const file of portraits) expect(isCarried(file), file).toBe(true);
+    for (const file of portraits) expect(isCarried(file.replace(/\.jpg$/, ".avif")), file).toBe(true);
   });
 
   it("hold the five read-aloud covers new in 1.9, which the 1.8 website does not have", () => {
@@ -166,31 +170,55 @@ describe("the covers the apps carry", () => {
     expect([...meant].sort()).toEqual([...CARRIED_COVERS].sort());
   });
 
-  it("are the bundle's own in the apps, and every other cover is still the website's", () => {
+  it("are the bundle's own AVIF in the apps, with the website's JPEG behind it, and every other cover is still the website's", () => {
     const carried = CARRIED_COVERS[0];
-    expect(isCarried(carried)).toBe(true);
-    expect(isCarried(carried.replace(/\.jpg$/, ".avif"))).toBe(true);
-    expect(isStreamedMedia(carried)).toBe(false);
-    expect(streamedUrl(carried, true)).toBe(carried);
-    expect(coverSrc(FEELING_COVERS.anger, true)).toBe(FEELING_COVERS.anger.file);
+    const carriedAvif = carried.replace(/\.jpg$/, ".avif");
+    expect(isCarried(carried)).toBe(false);
+    expect(isCarried(carriedAvif)).toBe(true);
+    expect(isStreamedMedia(carried)).toBe(true);
+    expect(isStreamedMedia(carriedAvif)).toBe(false);
+    // A cover offers the bundle's AVIF first, whichever address its JPEG has.
+    expect(streamedUrl(carried, true)).toBe(`${SITE_URL}${carried}`);
+    expect(avifFor(`${SITE_URL}${carried}`, true)).toBe(carriedAvif);
+    expect(coverSrc(FEELING_COVERS.anger, true)).toBe(`${SITE_URL}${FEELING_COVERS.anger.file}`);
+    expect(avifFor(coverSrc(FEELING_COVERS.anger, true), true)).toBe(FEELING_COVERS.anger.file.replace(/\.jpg$/, ".avif"));
+    // A picture drawn alone asks for the bundle's AVIF itself, so it is there with no signal.
+    expect(plainPictureUrl(carried, true)).toBe(carriedAvif);
+    // The read-aloud covers are still carried as the JPEG alone, and drawn as it.
+    const readCover = JPEG_ONLY_COVERS[0];
+    expect(streamedUrl(readCover, true)).toBe(readCover);
+    expect(plainPictureUrl(readCover, true)).toBe(readCover);
 
     const streamed = "/covers/authors/anthony-the-great.v1.jpg";
     expect(isCarried(streamed)).toBe(false);
     expect(isStreamedMedia(streamed)).toBe(true);
     expect(streamedUrl(streamed, true)).toBe(`${SITE_URL}${streamed}`);
+    expect(plainPictureUrl(streamed, true)).toBe(`${SITE_URL}${streamed}`);
+    expect(avifFor(`${SITE_URL}${streamed}`, true)).toBe(`${SITE_URL}${streamed.replace(/\.jpg$/, ".avif")}`);
     // On the website every picture is its own file.
     expect(streamedUrl(carried, false)).toBe(carried);
+    expect(plainPictureUrl(carried, false)).toBe(carried);
+    expect(avifFor(carried, false)).toBe(carriedAvif);
     expect(streamedUrl(streamed, false)).toBe(streamed);
+
+    // Every picture drawn alone that can be a carried cover asks plainPictureUrl, not streamedUrl.
+    for (const file of ["lib/you/covers.ts", "components/walkthrough/NoteFigures.tsx", "components/theology/PassageTools.tsx"]) {
+      const src = fs.readFileSync(path.join(ROOT, file), "utf8");
+      expect(src, file).toContain("plainPictureUrl(");
+      expect(src, file).not.toContain("streamedUrl(");
+    }
+    expect(fs.readFileSync(path.join(ROOT, "lib/today/saintFaces.ts"), "utf8")).toMatch(/return \{ src: plainPictureUrl\(coverFile\(saint\.slug\), native\), point/);
 
     // The saints' page pictures decide their address at build time the same way.
     const heroes = fs.readFileSync(path.join(ROOT, "lib/saints/heroes.ts"), "utf8");
     expect(heroes).toMatch(/native && !isCarried\(hero\.file\)/);
   });
 
-  it("are copied into the export by the native build, JPEG and AVIF (the read-aloud covers' JPEG alone), before the size is weighed", () => {
+  it("are copied into the export by the native build, each cover's AVIF alone (the read-aloud covers' JPEG alone), before the size is weighed", () => {
     const build = fs.readFileSync(path.join(ROOT, "scripts/native-build.mjs"), "utf8");
     expect(build).toContain('path.join(ROOT, "lib", "media", "carriedCovers.json")');
-    expect(build).toMatch(/\[jpg, jpg\.replace\(\/\\\.jpg\$\/, "\.avif"\)\]\), \.\.\.jpegOnly, \.\.\.historyAvif\]/);
+    expect(build).toContain('[...covers.map((jpg) => jpg.replace(/\\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif]');
+    expect(build).not.toMatch(/\[jpg, jpg\.replace/);
     const carry = build.indexOf("carryCovers(path.join(ROOT, \"out\"))");
     expect(carry).toBeGreaterThan(build.indexOf("restoreAll();\n}"));
     expect(carry).toBeLessThan(build.indexOf('run("node --experimental-strip-types scripts/export-size.mjs'));

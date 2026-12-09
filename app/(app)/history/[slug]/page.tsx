@@ -84,7 +84,8 @@ export default async function HistoryEventPage({ params }: { params: Promise<{ s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* For search engines, on the website alone: nothing in the apps reads it (2.1, docs/plans/v2.1/size.md, fix 2). */}
+      {!IS_STATIC_EXPORT && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <MobileTopBar
         title={meta.shortTitle ?? meta.title}
         back

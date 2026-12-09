@@ -33,8 +33,16 @@ import CARRIED from "./carriedCovers.json";
  * covers with no signal too.
  *
  * The list is carriedCovers.json, read here and by the native build, which
- * copies each JPEG and the AVIF beside it into the export
- * (scripts/native-build.mjs, carryCovers). The five read-aloud covers are
+ * copies each cover's AVIF into the export (scripts/native-build.mjs,
+ * carryCovers). From 2.1 the AVIF alone (the owner's yes of 2026-12-09 to
+ * docs/plans/v2.1/size.md, fix 3: the same cover twice was 2.7 MB of an
+ * export over its ceiling), as the councils' History pictures below have been
+ * since 1.9: a cover offers the bundle's AVIF first (lib/media/streamed.ts,
+ * avifFor) with the website's JPEG behind it, and a picture drawn alone, with
+ * no AVIF offered, asks for the bundle's AVIF itself (plainPictureUrl). Every
+ * phone that draws an AVIF (Android's WebView, an iPhone from iOS 16.4) sees
+ * what it saw; an older iPhone draws the website's JPEG, or with no signal the
+ * picture's fallback. The five read-aloud covers are
  * its "jpegOnly": the player draws a read-aloud cover as a plain JPEG
  * (components/player/CoverArt.tsx) and offers no AVIF first, so the apps
  * carry their JPEG alone, 0.52 MB lighter (the arbiter's yes of 2026-11-10:
@@ -60,9 +68,9 @@ export const CARRIED_HISTORY: readonly string[] = CARRIED.historyAvif;
 /** The carried covers that come as the JPEG alone: the read-aloud covers, which the player draws with no AVIF. */
 export const JPEG_ONLY_COVERS: readonly string[] = CARRIED.jpegOnly;
 
-const CARRIED_SET = new Set<string>([...CARRIED.covers.flatMap((jpg) => [jpg, jpg.replace(/\.jpg$/, ".avif")]), ...CARRIED.jpegOnly, ...CARRIED.historyAvif]);
+const CARRIED_SET = new Set<string>([...CARRIED.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...CARRIED.jpegOnly, ...CARRIED.historyAvif]);
 
-/** Whether the apps carry this file (a carried JPEG, the AVIF beside one that offers it, or a council's AVIF). */
+/** Whether the apps carry this file (a cover's AVIF, a read-aloud cover's JPEG, or a council's AVIF); a cover's JPEG is the website's. */
 export function isCarried(path: string): boolean {
   return CARRIED_SET.has(path);
 }

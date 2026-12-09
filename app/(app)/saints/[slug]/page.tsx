@@ -187,10 +187,13 @@ export default async function SaintPage({ params }: { params: Params }) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {/* For search engines, on the website alone: nothing in the apps reads it (2.1, docs/plans/v2.1/size.md, fix 2). */}
+      {!IS_STATIC_EXPORT && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
       <RecordRead
         kind="saint"
         href={`/saints/${saint.slug}`}

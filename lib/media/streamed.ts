@@ -58,9 +58,9 @@ export function isStreamedMedia(path: string): boolean {
  * address a cover would load, the website's or the page's own; null for any
  * other picture, another site's above all.
  *
- * And a council's picture that the apps carry as AVIF (the seven Ecumenical
- * Councils', lib/media/carried.ts): the bundle's own AVIF, though the JPEG
- * is the website's, so a reader with no signal still sees it where it stands
+ * And a picture that the apps carry as AVIF (the seven Ecumenical Councils',
+ * and from 2.1 every carried cover; lib/media/carried.ts): the bundle's own
+ * AVIF, though the JPEG is the website's, so a reader with no signal still sees it where it stands
  * as a book's cover (the gate's final run of 2026-11-12: on
  * /reading/councils/ the seven were asked of the website as JPEGs alone).
  *
@@ -79,7 +79,10 @@ export function avifFor(src: string | null | undefined, native: boolean = IS_STA
   if (!src || !src.endsWith(".jpg")) return null;
   const path = src.startsWith(SITE_URL) ? src.slice(SITE_URL.length) : src;
   const avif = path.replace(/\.jpg$/, ".avif");
-  if (path.startsWith("/history/") && isCarried(avif)) return avif;
+  // An AVIF the apps carry (a council's History picture, and from 2.1 every
+  // carried cover, lib/media/carried.ts) is the bundle's own, whichever
+  // address its JPEG has.
+  if (isCarried(avif)) return avif;
   if (!native && src.startsWith("/history/media/")) return avif;
   if (!path.startsWith("/covers/")) return null;
   // The larger copies a shared picture draws (lib/share/largePictures.ts) are drawn on a canvas as JPEG
@@ -91,6 +94,18 @@ export function avifFor(src: string | null | undefined, native: boolean = IS_STA
 /** The address to load: the website's in the apps, the page's own on the web. */
 export function streamedUrl(path: string, native: boolean = isNativeClient()): string {
   return native && isStreamedMedia(path) ? `${SITE_URL}${path}` : path;
+}
+
+/**
+ * The address of a picture drawn alone, with no AVIF offered before it (the
+ * You tab's covers, a walkthrough's portraits, a shared picture's face): in
+ * the apps a cover they carry as its AVIF alone (2.1, lib/media/carried.ts) is
+ * that AVIF, the bundle's own, so it is there with no signal as it was when
+ * its JPEG was carried; anything else as streamedUrl gives it.
+ */
+export function plainPictureUrl(path: string, native: boolean = isNativeClient()): string {
+  const avif = path.endsWith(".jpg") ? path.replace(/\.jpg$/, ".avif") : null;
+  return native && avif && isCarried(avif) ? avif : streamedUrl(path, native);
 }
 
 /**

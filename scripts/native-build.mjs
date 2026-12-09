@@ -33,6 +33,7 @@ import path from "node:path";
 
 import { appBuildProblems } from "../lib/testWeb/rules.ts";
 import { exportStash, killGroup } from "./lib/export-stash.mjs";
+import { blankPrepaintIn } from "./lib/prepaint-words.mjs";
 
 const PLATFORMS = ["android", "ios"];
 
@@ -783,11 +784,14 @@ function carryCovers(dir) {
   const { covers, jpegOnly, historyAvif } = JSON.parse(fs.readFileSync(path.join(ROOT, "lib", "media", "carriedCovers.json"), "utf8"));
   let files = 0;
   let bytes = 0;
-  // A cover with the AVIF it offers first; the read-aloud covers, which the
-  // player draws as a plain JPEG, alone; and the seven Ecumenical Councils'
-  // pictures from History's folder, as the AVIF alone (2026-11-11), which the
-  // councils draw first with the website's JPEG behind it.
-  for (const file of [...covers.flatMap((jpg) => [jpg, jpg.replace(/\.jpg$/, ".avif")]), ...jpegOnly, ...historyAvif]) {
+  // A cover as the AVIF it offers first, alone (2.1, the owner's yes of
+  // 2026-12-09 to docs/plans/v2.1/size.md, fix 3: its JPEG beside it was 2.7 MB
+  // of an export over its ceiling; the JPEG is the website's, behind it); the
+  // read-aloud covers, which the player draws as a plain JPEG, as the JPEG
+  // alone; and the seven Ecumenical Councils' pictures from History's folder,
+  // as the AVIF alone (2026-11-11), which the councils draw first with the
+  // website's JPEG behind it.
+  for (const file of [...covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif]) {
     const to = path.join(dir, file);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(ROOT, "public", file), to);
@@ -820,6 +824,25 @@ pruneSegmentCache(path.join(ROOT, "out"));
 pruneRouterFiles(path.join(ROOT, "out"));
 prunePageDocuments(path.join(ROOT, "out"));
 pruneEmailPictures(path.join(ROOT, "out"));
+
+// The pre-paint scripts' words, in the front door alone (2.1). app/layout.tsx
+// draws eight small scripts into every page's head, and every inner page's
+// index.txt carried their words in full, where nothing runs them: React never
+// runs a script it draws, and in the apps every screen but the front door is
+// reached by the router. 2,519 payloads, 7.5 MB packed and 18.9 MB on disk on
+// the 2026-12-09 export, which stood over its 85 MB ceiling. Each inner page
+// keeps the tags and loses the words; the front door's document and payload
+// keep everything, so the scripts run once, as the app opens, as before.
+// Verified before enabling, the way the prunes above were: the export walked
+// as the shells serve it, every section (docs/plans/v2.1/size.md). Section 21
+// of scripts/export-walk.mjs holds it. The rules: scripts/lib/prepaint-words.mjs.
+{
+  const done = blankPrepaintIn(path.join(ROOT, "out"));
+  console.log(
+    `• kept the pre-paint scripts' words in the front door alone: ${done.inline + done.texts} script(s) in ${done.pages} page payload(s), reclaimed ${(done.bytes / 1048576).toFixed(1)} MB`,
+  );
+  for (const miss of done.missed.slice(0, 5)) console.warn(`⚠ a pre-paint script's words were not found as written, so left: ${miss}`);
+}
 
 // Last: nothing after this may write into out/.
 guardExportAgainstI18nLeaks(path.join(ROOT, "out"));

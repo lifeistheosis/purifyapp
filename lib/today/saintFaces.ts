@@ -1,4 +1,4 @@
-import { avifFor, streamedUrl } from "@/lib/media/streamed";
+import { avifFor, plainPictureUrl, streamedUrl } from "@/lib/media/streamed";
 import type { Gaze, QuoteFace } from "@/lib/share/verseCard";
 
 /**
@@ -332,7 +332,7 @@ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | und
   const face = COVER_FACES[saint.slug];
   if (face && saint.slug in SAINT_FACES) {
     const fallback = carried ? { src: carried.src, point: carried.point, looks: carried.looks } : null;
-    return { src: streamedUrl(coverFile(saint.slug), native), point: [face[0], face[1]], looks: face[2], fallback };
+    return { src: plainPictureUrl(coverFile(saint.slug), native), point: [face[0], face[1]], looks: face[2], fallback };
   }
   return carried;
 }

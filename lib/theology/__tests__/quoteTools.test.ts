@@ -146,7 +146,7 @@ describe("a study's cover", () => {
   });
 
   it("shares only a portrait whose rights are recorded, never a carried icon", () => {
-    expect(tools).toMatch(/SAINT_FACES\[slug\][\s\S]*?portraitLook\(streamedUrl\(coverFile\(slug\), native\)/);
+    expect(tools).toMatch(/SAINT_FACES\[slug\][\s\S]*?portraitLook\(plainPictureUrl\(coverFile\(slug\), native\)/);
     expect(tools).not.toMatch(/portraitLook\([^)]*iconUrl/);
     // The cover asks for his portrait alone: a carried icon, a standing figure, is too narrow to fill it.
     expect(cover).toContain("saintPicture({ slug: passage.saintSlug }, native)");

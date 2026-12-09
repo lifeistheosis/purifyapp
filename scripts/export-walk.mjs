@@ -27,6 +27,7 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 
+import { blankPrepaint } from "./lib/prepaint-words.mjs";
 import { IPAD_UA, NATIVE_UA, ORIGIN, go, inBundle, payloadBytes, serveLikeTheShell } from "./lib/shell-server.mjs";
 import { englishOutOfPlace } from "./rtl-walk.mjs";
 import { LONG_HEADING_LANGUAGES, LONG_HEADING_PAGES } from "../lib/ui/longHeadings.ts";
@@ -1457,6 +1458,19 @@ await section(21, async () => {
   must(inPage.includes("ChapterScreen") && gone.length === 0, `a chapter names its screen and not the parts inside it${gone.length ? " (still named: " + gone.join(", ") + ")" : ""}`);
   must(inPage.length <= 20, `it names ${inPage.length} client components in all (it was 38)`);
   must(page.length < 40 * 1024, `John 1 is ${(page.length / 1024).toFixed(1)} KB to read (it was 68.1 KB at 1.5.2, and 51.1 before the screen)`);
+  // The fifth (2.1): the eight pre-paint scripts of app/layout.tsx run once,
+  // from the front door's document; an inner page carries their tags and not
+  // their words (scripts/lib/prepaint-words.mjs; 7.5 MB packed on 2026-12-09).
+  // The step's own reading says what is left to empty: nothing in a page,
+  // everything in the front door's payload, which keeps them.
+  const left = (file) => {
+    const { inline, texts } = blankPrepaint(fs.readFileSync(path.join(OUT, file)));
+    return inline + texts;
+  };
+  const inner = ["bible/john/1/index.txt", "saints/basil-the-great/index.txt", "prayers/index.txt"].filter((f) => fs.existsSync(path.join(OUT, f)));
+  const carrying = inner.filter((f) => left(f) > 0);
+  must(inner.length === 3 && carrying.length === 0, `a page carries the pre-paint scripts' tags and not their words${carrying.length ? " (still carried: " + carrying.join(", ") + ")" : ""}`);
+  must(left("index.txt") >= 8, "and the front door's own payload keeps all eight");
 });
 // ---- 22. The day's readings, the calendar's date and a saint's feast day, in the reader's language (1.6).
 // Three things a screen drew straight from English data, whatever the phone
@@ -4154,10 +4168,11 @@ await section(34, async () => {
 // (lib/media/carriedCovers.json, lib/media/__tests__/carried.test.ts): note
 // 3's pictures, the seven councils' portraits, the five read-aloud covers
 // new in 1.9 (his yes of 2026-11-10) and the three read-aloud covers the
-// Florilegium's starters wear (F4, 2026-11-11). Exactly that list ships, each JPEG with
-// its AVIF, the read-aloud covers as the JPEG alone (the player offers
-// no AVIF), and nothing else under /covers/; every other cover is still the
-// website's.
+// Florilegium's starters wear (F4, 2026-11-11). Exactly that list ships, each
+// cover as its AVIF alone from 2.1 (docs/plans/v2.1/size.md, fix 3; its JPEG
+// is the website's), the read-aloud covers as the JPEG alone (the player
+// offers no AVIF), and nothing else under /covers/; every other cover is
+// still the website's.
 //
 // From 1.8's second round (the owner's "add everything we left out" of
 // 2026-10-28), the player's controls round 8 A drew and the first build left
@@ -4170,7 +4185,7 @@ await section(35, async () => {
   console.log("\n35. The read-aloud covers and the ambience sheet");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const carriedJson = JSON.parse(fs.readFileSync(path.resolve("lib/media/carriedCovers.json"), "utf8"));
-  const carriedList = [...carriedJson.covers.flatMap((jpg) => [jpg, jpg.replace(/\.jpg$/, ".avif")]), ...carriedJson.jpegOnly].sort();
+  const carriedList = [...carriedJson.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...carriedJson.jpegOnly].sort();
   const shippedCovers = [];
   const listCovers = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -6092,7 +6107,9 @@ await section(41, async () => {
       const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).map((i) => i.getAttribute("src"));
       const pictures = imgs.map((i) => i.getAttribute("src") ?? "").filter((src) => !src.startsWith("/saints/icons/"));
       // The covers the apps carry (lib/media/carried.ts): drawn from the bundle, so with no network they load.
-      const carriedShown = imgs.filter((i) => carried.includes(i.getAttribute("src") ?? ""));
+      // From 2.1 as their AVIF alone: the <img> names the website's JPEG and the <picture> draws the bundle's AVIF.
+      const pathOf = (s) => (/^https?:/.test(s) ? new URL(s).pathname : s);
+      const carriedShown = imgs.filter((i) => carried.includes(pathOf(i.getAttribute("src") ?? "")));
       const text = (document.querySelector("[data-route-content]") ?? document.body).innerText;
       return {
         rows,
@@ -6102,6 +6119,7 @@ await section(41, async () => {
         pictures,
         carriedShown: carriedShown.length,
         carriedUnloaded: carriedShown.filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src")),
+        carriedElsewhere: carriedShown.filter((i) => !(i.currentSrc.startsWith(location.origin + "/") && i.currentSrc.endsWith(".avif"))).map((i) => i.currentSrc),
         featured: document.querySelector("[data-featured]")?.getAttribute("data-featured") ?? null,
         // The page's own h1 names it: the tab's bar, or the one top bar (2.0) over a page that names itself.
         h1: (document.querySelector("[data-tab-topbar] h1") ?? [...document.querySelectorAll("h1")].find((h) => h.getClientRects().length > 0))?.textContent?.trim() ?? null,
@@ -6124,13 +6142,16 @@ await section(41, async () => {
     // (lib/media/carried.ts): their address is the bundle's own, the file is in
     // the export itself, and one asked of the website is not settled.
     const settled = (src) => {
-      if (CARRIED.includes(src)) return fs.existsSync(path.join(OUT, src.slice(1)));
+      // A carried cover (2.1): its JPEG the website's, its AVIF in the export, drawn from there.
+      const own = /^https?:/.test(src) ? new URL(src).pathname : src;
+      if (CARRIED.includes(own)) return fs.existsSync(path.join(OUT, own.slice(1).replace(/\.jpg$/, ".avif"))) && fs.existsSync(path.resolve("public", own.slice(1)));
       const file = /^https:\/\/purifyapp\.(?:net|onrender\.com)\/(covers\/(?:authors|councils|feelings)\/[a-z0-9-]+\.v\d+\.jpg)$/.exec(src)?.[1];
       return Boolean(file) && !CARRIED.includes(`/${file}`) && fs.existsSync(path.resolve("public", file));
     };
     const foreign = room.pictures.filter((src) => !settled(src));
     must(foreign.length === 0, `${size.width}px: every picture is a settled one${foreign.length ? ": " + foreign.slice(0, 3).join(", ") : ""}`);
     must(room.carriedShown > 0 && room.carriedUnloaded.length === 0, `${size.width}px: the covers the apps carry load from the bundle with no network (${room.carriedShown} drawn${room.carriedUnloaded.length ? "; not loaded: " + room.carriedUnloaded.slice(0, 3).join(", ") : ""})`);
+    must(room.carriedElsewhere.length === 0, `${size.width}px: each is drawn from the bundle's own AVIF${room.carriedElsewhere.length ? ": " + room.carriedElsewhere.slice(0, 3).join(", ") : ""}`);
     must(room.h1 === en["nav.reading"] && room.glyphs.length === 0, `${size.width}px: the page names the room, and no character is set as an icon${room.glyphs.length ? ": " + room.glyphs.join(" ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, `reading-room-${size.width}.png`) });
     await page.screenshot({ path: path.join(SHOTS, `reading-room-${size.width}-full.png`), fullPage: true });
