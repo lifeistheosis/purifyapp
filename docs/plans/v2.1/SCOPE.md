@@ -38,7 +38,7 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 0. **A minimum for every update, from 2.1** (his word, 2026-12-09; CLAUDE.md, "A minimum for every update"): 2.1 adds at least 10 saints (20 the aim), 2 chants, 2 history stories and 2 prayers that 2.0 did not have, or its day moves. A test refuses the version bump short of it. His saints and chants lists (A1, A2) are where the first of them come from.
 
 1. **Plan, his yes, then build.** Designs drawn from the app's own components, passing `checkMock`, each with its reasons.
-2. **The app's size.** The export passes its 85 MB ceiling by about 0.3 MB (task #212). Saints' icons, the Holy Land map and the History map add to it. Before any of them is built, the room is measured, and a way to make room (or to fetch pictures rather than ship them) comes to him as a plan.
+2. **The app's size.** Measured and made room for on 2026-12-09: 74.8 MB packed of the 85 MB ceiling, about 10 MB free (`size.md`). Saints' icons, the Holy Land map and the History map add to it: each is weighed as it is added, and anything large (the life of Christ's icons above all) streams from the website as History's pictures do, unless he chooses to carry it.
 3. **The store builds in readers' hands.** The website runs ahead in silence; every push to main is held to the 1.9 and 2.0 apps (`scripts/apps-compat.mjs`).
 4. **A release ships finished.** A fault found while 2.1 is made goes into 2.1; the date moves instead.
 5. **The pre-build gate** before any test build reaches him.
@@ -46,7 +46,7 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 ## The order, recommended
 
 1. His lists (saints, chants) and his four calls on the life of Christ.
-2. ~~The size (D2)~~ done 2026-12-09: 74.8 MB packed of 85. Then the 27 walk checks that fail on the branch, and B1 and B2 (promised; small).
+2. ~~The size (D2)~~ done 2026-12-09: 74.8 MB packed of 85. ~~The 27 walk checks that failed on the branch~~ mended the same day (`size.md`). Then B1 and B2 (promised; small).
 3. Saints and chants as his lists and recordings arrive, a few at a time.
 4. The life of Christ: the list, the still, the build.
 5. C1 the jurisdictions' calendars, C2 reminders, C5 the plans table; the rest of C as his word says.

@@ -3650,7 +3650,8 @@ await section(33, async () => {
       // originals off, is held to the first verse in the screen's top three
       // fifths, as 1.8 drew it, just below.
       if (got.hebrewHead) {
-        must(Boolean(got.v1) && Boolean(got.pill) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.bottom <= got.pill.top, `${where}, the originals on: the Hebrew's note over the chapter, and the first verse still on the first screen, over the pill (at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}, the pill at ${got.pill ? Math.round(got.pill.top) : "?"})`);
+        // The verse's own box holds its Greek and Hebrew rows, so it is its first line that is read: 30px from its top.
+        must(Boolean(got.v1) && Boolean(got.pill) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top + 30 <= got.pill.top, `${where}, the originals on: the Hebrew's note over the chapter, and the first verse's first line still on the first screen, over the pill (at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}, the pill at ${got.pill ? Math.round(got.pill.top) : "?"})`);
       } else {
         must(Boolean(got.v1) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < got.vh * 0.6, `${where}: the chapter opens on its words, the first verse at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh} (it was at the foot of the first screen in 1.7)`);
       }

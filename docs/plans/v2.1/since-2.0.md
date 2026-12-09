@@ -4,6 +4,8 @@ One entry per change readers can see, under its category, with the commit and wh
 
 ## Fixes
 
+- **The Hours' tile on Prayers is sharp at every Hour** (`a9f3ed19`). 2.0 stood it two rows tall but drew it with the small tiles' zoom, so on sharp phones the Sixth Hour's Crucifixion (noon to three), Compline's Theotokos and the Ninth Hour's Entombment were soft. Each now shows a little more of its icon and stays sharp. Waits for the store builds; his yes asked on the picture.
+
 ## Saints
 
 ## Library
