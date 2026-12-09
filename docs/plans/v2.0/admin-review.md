@@ -27,4 +27,42 @@ The drop kit (Releases) is on the list, with his notes from the 2.0 drop day ("a
 
 ## His notes
 
-(Filled in as we go.)
+### 15. Strategy, taken first (2026-12-09)
+
+He opened the review on Strategy, with a picture of The plan on a computer (not kept here: it carries his email). His words: "owner section revamp. i want goals cleanly listed. clean minimalist charts. achievemnts badges plainly listed. i want roadmaps. eras. and clean charts that easily tell the story. and yes clean animations."
+
+What is there today, from the code and his picture:
+
+- **The plan** (`components/owner/InvestorPanel.tsx`): one chart of revenue a year on a log scale, the plan dashed and today's counted point alone (nothing keeps revenue month by month, so the chart has no past to tell); its labels in a typewriter face; three doors (Counted, The model, Markets); the investor page's figures folded under a disclosure.
+- **Counted** (`components/owner/OwnerDashboard.tsx`).
+- **Goals live on Home, not here** (`components/admin/goals/GoalsView.tsx`): the ladder (Pays its own bills, a tenth, a quarter, halfway, his marks), quests, a streak, nine badges coloured by tier (`lib/admin/milestones.ts`), records, and Seasons (the releases).
+- **What reads wrong:** a dashed warning box leads the page (OWNER_EMAILS is unset on the website, so Strategy falls back to the admin list); the same gap is $4,353 in the heading and $4,354 on the chart; "Year 1 needs 97% a month for 6 months" reads as an alarm with no way to act on it; a code file's name (lib/invest/plan.ts) in the chart's foot; a log scale a person has to decode.
+- **Not there at all:** a roadmap, eras.
+
+**The proposal (2026-12-09), one column, phone first:** Goals as a plain list (name, target, a thin bar, the day reached or what is left); the story in two clean charts on a plain scale in the admin's own face (Plus income a week since 1.9 against the plan, and paying members), both from what is already kept, no new table; badges plainly listed (name, how, the day earned, the rest quiet, no tier colours); the roadmap; the eras, the present one lit; Counted, The model and Markets one tap away at the foot, nothing deleted. Motion: each chart draws in once on opening at a steady speed with no bounce, figures count up once, still under reduced motion. OWNER_EMAILS named to him as his to set on Render.
+
+**His answers, the same day (each the recommended one):**
+
+- **Eras:** past and ahead. The eras lived (launch in May 2026, the Beta, 2.0) and the levels ahead (Pays its own bills, then his own mark), the present one lit.
+- **Goals:** they move to Strategy (goals, badges, records); Home keeps one line that opens them, so each thing stands once.
+- **Roadmap:** both on one line of time: the releases ahead with their main points (planned, building, shipped) and the money goals ahead.
+
+**The drawing (2026-12-09), for his yes.** `app/admin/strategy-preview` (`components/admin/strategy/StrategyPreview.tsx`), on made-up numbers (the repository is public; the release names, days and 2.1's parts are real), from the admin's own parts: `Head`/`SubHead` (rule 10), the goals page's `Row` and `Bar`, the admin's `LineChart`, `Seal`, `Lock` and `ChevronRight` from `components/ui/icons`. Pictures at 390 px: `admin-review/strategy-1-eras-goals.jpg`, `2-charts`, `3-badges`, `4-roadmap`, `5-light`.
+
+The choices, each for his yes:
+
+1. **Eras lead, as one line of time** (five short bars, the present lit, the lived ones grey, the ones ahead faint, a name and a time under each). It answers "where is Purify" before any figure, in one glance and two lines of height.
+2. **Goals next, plainly** (no tiers, no colours): each goal its name, its amount a week, one quiet line (members to go, the day at this pace, the era it opens), and a thin bar; the next one bold with a thicker bar. Goals with a day under them. What he checks most sits highest.
+3. **The story in two charts**, the admin's own line chart in its own face on a plain scale: income a week since 1.9 with the plan dashed, and paying members. Both from what is already kept (the Plus events), so no new table.
+4. **Badges plainly listed**: the earned ones in the ink with their day, the rest quiet with what earns them; then Records, the same way.
+5. **Roadmap**: 2.1's parts, each with its state on the right ("Your list" where it waits on him, "Planned").
+6. **What the plan rests on**, last, as rows that open: the investor plan (today's log chart and the investor page's figures, nothing deleted), Counted, The model, Markets.
+
+Two places the drawing departs from his answers, named to him:
+
+- **The roadmap holds the releases alone.** The money goals ahead already stand in Goals with their days, so on the roadmap they would stand twice ("each thing once"). If he wants them on the roadmap, they leave Goals' list there instead.
+- **The eras ahead are numbered, not named** ("Era 4", "Era 5"); the goal that opens each says so. He can name them, as he names his marks.
+
+Checks: `checkMock` at 390 px on the dark theme, every rule passes; no sideways scroll and no page errors in either theme; typecheck and lint clean.
+
+When built (after his yes): Home's Goals view folds (its link keeps working) and Home keeps one line that opens Strategy's goals; the past eras come from the releases' days, the ones ahead from the goals; the roadmap from a small file each release's chat keeps; one figure for the gap (today $4,353 and $4,354 on one screen). Motion: the bars and the eras fill once, the lines draw once, the figures count up once, at a steady pace with no bounce, and all of it stays still under reduced motion or the admin's Motion off. Size: a medium change, of medium difficulty, with some risk (the goals page moves; every figure it shows is held by a test before it ships). His step, separate: OWNER_EMAILS on Render.

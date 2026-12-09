@@ -761,7 +761,7 @@ const pctOf = (data: GoalsData, s: GoalStep) =>
   s.weeklyCents > 0 ? Math.min(100, Math.round((data.weeklyCents / s.weeklyCents) * 100)) : 100;
 
 /** A milestone's bar: how far the number has come towards it. The next one's is thicker. */
-function Bar({ pct, label, thick, color }: { pct: number; label: string; thick?: boolean; color?: string }) {
+export function Bar({ pct, label, thick, color }: { pct: number; label: string; thick?: boolean; color?: string }) {
   return (
     <span
       className={(thick ? "mt-3 h-2" : "mt-2 h-1") + " block w-full overflow-hidden rounded-full"}
@@ -1271,7 +1271,7 @@ function Fold({ title, value, open, children }: { title: string; value?: string;
  * One quiet figure: its name at the start with a small note under it, its
  * value at the end with a small note or its state (a dot and a word) under it.
  */
-function Row({
+export function Row({
   name,
   nameNote,
   value,
