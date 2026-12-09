@@ -4,6 +4,8 @@ His word (2026-12-09): "i need to setup a local atomatic autoposting system". Hi
 
 Plan only. Nothing is built until his yes on the way to do it (below).
 
+His yes the same day ("this is all fine"), with two asks: put it in the SSM board, and make the SSM board a website of its own rather than an artifact or a page on his PC. So the queue and the approval page move into the online board; that plan is in the board's own private repository (purify-ads, `ssm/`), since the board serves other profiles than Purify.
+
 ## What it is
 
 - **A queue on his PC.** Each post is a file (a video or a picture) with its caption, the accounts it goes to and its time.
@@ -46,7 +48,7 @@ Recommended: **A**, Instagram first, with the two audits applied for at once and
 
 ## His computer
 
-His PC (DESKTOP-H33CQ43, the Homebase folder) is in his Remote Control list, but a cloud session cannot use it: the usual causes are an older Claude app on the PC, or the PC not letting cloud sessions run commands; the cause is not certain. So the tool is built and tested here (`tools/autopost/` in this repository, dry runs only, no real posts), and he installs it on the PC with one command, or a chat that runs on his PC does the install.
+His PC (the Homebase folder) is in his Remote Control list, but a cloud session cannot use it: the usual causes are an older Claude app on the PC, or the PC not letting cloud sessions run commands; the cause is not certain. So the tool is built and tested here (`tools/autopost/` in this repository, dry runs only, no real posts), and he installs it on the PC with one command, or a chat that runs on his PC does the install.
 
 ## Risks
 
