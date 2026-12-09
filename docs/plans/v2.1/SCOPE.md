@@ -8,6 +8,8 @@ Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard,
 
 "yes measure and see what you can optimize and then we will add stuff optimally". The scope stands as written, and the size comes first: measured the same day, with what can come off, in `size.md` beside this file. The branch's export was already over its ceiling (85.3 MB packed of 85.0), so the size work is the first piece of 2.1, before anything is added.
 
+**Done the same day at his word, "do those fixes"** (`6c5de47d`): 85.3 to 74.8 MB packed, 10.2 MB of room under the ceiling (`size.md`, "Built"). Found on the way: 27 checks of the export walk fail on the branch as it was, before the fixes (sections 30, 33 and 48: the bell's board message, Genesis 1's first verse, Prayers' Practices). They are 2.1's to mend before any test build (`size.md`, "Found on the way").
+
 ## A. His asks for 2.1
 
 1. **The saints readers asked for** (his word, 2026-12-08). **Waits on him: his list.** Each saint is built as the others are: a Life from public-domain sources, verbatim and named; a picture whose rights are recorded (`lib/saints/iconRights.ts`), or the saint goes on the list of permissions awaited; place in the saint web. Size: medium, by the length of the list. Hard: the sources and the pictures. Risk: some (a saint with no public-domain icon waits on a letter; the app's size, item D2).
@@ -42,7 +44,7 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 ## The order, recommended
 
 1. His lists (saints, chants) and his four calls on the life of Christ.
-2. B1 and B2 (promised; small), and the size measure (D2), so every later piece knows its room.
+2. ~~The size (D2)~~ done 2026-12-09: 74.8 MB packed of 85. Then the 27 walk checks that fail on the branch, and B1 and B2 (promised; small).
 3. Saints and chants as his lists and recordings arrive, a few at a time.
 4. The life of Christ: the list, the still, the build.
 5. C1 the jurisdictions' calendars, C2 reminders, C5 the plans table; the rest of C as his word says.

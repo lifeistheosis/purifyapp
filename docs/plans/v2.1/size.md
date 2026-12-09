@@ -1,6 +1,6 @@
 # The app's size before 2.1 (measured 2026-12-09)
 
-His word, 2026-12-09: "yes measure and see what you can optimize and then we will add stuff optimally". Measured by the 2.1 chat (session_01VuYTwbeHrdh46zsjppvCih). A plan for his yes: nothing below is built until he says so.
+His word, 2026-12-09: "yes measure and see what you can optimize and then we will add stuff optimally". Measured by the 2.1 chat (session_01VuYTwbeHrdh46zsjppvCih). Fixes 1 to 3 built the same day at his word, "do those fixes": see "Built" below.
 
 ## The measure
 
@@ -76,10 +76,44 @@ Looked at and left: the background sounds (already mono, 45 to 80 kbps), the fon
 
 ## The walk
 
-The export walk (`scripts/export-walk.mjs`, the app as the phones' shells serve it, with no network) on the rewritten copy, started 2026-12-09: sections 1 to 12 (the Bible with and without the Greek, the commentary rail, a long work of the Fathers, the Saints tab, every page's width, the shop, a verse's gestures) passed, 87 checks, none failed. The rest of its 55 sections are running; their result is written here when they end.
+`scripts/export-walk.mjs` serves an export as the phones' shells do, with no network, and taps through it.
 
-## The order, at his yes
+- **The rewritten copy (fix 1 alone), sections 1 to 55:** 1,567 checks passed, 29 failed. 27 of them fail word for word on the untouched export too ("Found on the way", below). The other two were timing checks of a flick (sections 50 and 55), walked while the machine ran the type check and the unit tests beside it; both pass on the built export, walked alone.
+- **The untouched export** (`0ebb1502`), sections 30, 33, 48, 50 and 55: 262 passed, the same 27 failed.
+- **The built export, all three fixes** (`6c5de47d`), sections 21, 30, 33, 35, 38, 41, 48, 50, 55 and 56 to 75: 791 passed, the same 27 failed and nothing else. Section 21: a page carries the pre-paint scripts' tags and not their words, and the front door keeps all eight; John 1 is 27.6 KB to read. Section 35: exactly the carried files ship, 36 of them. Section 41, with no network: the reading room draws 38 carried covers, every one loaded, each from the bundle's own AVIF.
 
-1. Fixes 1 to 3, each with a test that fails without it, the record in `docs/build/app-size.md`.
-2. The export cut again and walked; the size read against the ceiling.
-3. Then 2.1's pieces, each weighed as it is added.
+## Built (2026-12-09, `6c5de47d`)
+
+His word: "do those fixes".
+
+1. **The pre-paint scripts' words, in the front door alone.** `scripts/lib/prepaint-words.mjs`, run by `scripts/native-build.mjs` after its prunes: a script is a pre-paint script when its element carries `suppressHydrationWarning` and inline words (every one in `app/layout.tsx` does; a test holds that). Byte-exact on React's text rows; a row anything else refers to, and a payload's last row, are left whole. 15,115 inline scripts and 5,038 text rows in 2,519 payloads. Its output on the first export was byte-identical to the copy the walk passed. Tests: `lib/build/__tests__/prepaintWords.test.ts`; the walk's section 21 now fails a page that carries the words, or a front door that lost them.
+2. **The search engines' data on the website alone.** The saint, work and History pages write it under `!IS_STATIC_EXPORT`. Test: `lib/build/__tests__/searchDataWebsiteOnly.test.ts` (it fails on the old pages).
+3. **The carried covers as their AVIF alone.** `lib/media/carried.ts` carries each cover's AVIF and not its JPEG; `avifFor` gives the bundle's AVIF for any carried one, whichever address its JPEG has. Found while building it: four places draw a portrait alone, with no AVIF offered first (the You tab's covers, a walkthrough's portraits, a shared picture's face, a passage's look), and would have shown their fallback with no signal; they ask `plainPictureUrl` now, which gives the bundle's AVIF, so a phone that draws an AVIF sees exactly what it saw. On an iPhone older than iOS 16.4, those four places show their fallback (in the You tab and the walkthroughs, the plate with the cross) for these 28 portraits, with or without signal. Tests: `lib/media/__tests__/carried.test.ts` and the councils' and theology tests moved to the rule; the walk's sections 35 and 41 read it.
+
+**The export after** (`node scripts/gate/export.mjs --platform android`, cut from the change as first committed, `d148cc17`, which `6c5de47d` is after a rebase onto the arbiter's admin-only `6cd020bb`): **74.8 MB packed and 209.6 MB on disk in 7,670 files**, under both ceilings (85 and 240); the build passes its guard. Room: 10.2 MB packed.
+
+| Folder | Before | After |
+|---|---|---|
+| `bible` | 11.2 MB | 7.2 MB |
+| `saints` | 16.0 MB | 13.8 MB |
+| `covers` | 5.9 MB | 3.1 MB |
+| `history` | 1.4 MB | 1.3 MB |
+| `theology` | 1.2 MB | 1.0 MB |
+| The whole export | 85.3 MB | 74.8 MB |
+
+Checks: typecheck 0 errors; unit tests 17,134 passed, 9 skipped, 0 failed (1,427 files); eslint on every changed file clean.
+
+## Found on the way, for 2.1: 27 checks of the export walk fail on the branch as it was
+
+The walk was run on the untouched export too (`0ebb1502`, the head before the fixes, cut the same way), to tell what the fixes changed from what was there. 27 checks fail on both, word for word, so they come from the branch, not from these fixes:
+
+- Section 30 (1): the bell does not show a board message published after the build.
+- Section 33 (2): Genesis 1 opens with its first verse at 537 of 780 px (360 wide) and 568 of 844 (390 wide), lower than the walk allows.
+- Section 48 (24): Prayers' Practices shows three tiles (the Hours, Akathists, Learn to pray) where the walk expects four with Your rule; the daily rule's page and the Devotional chapter's lines differ from what it expects, and at three of its checks an icon is drawn past 1.4 times its own pixels.
+
+Each is either a fault or a walk that did not follow a change made on purpose in 2.0; which, is read one by one. They go into 2.1 (a release ships finished) and must pass before a test build reaches him (the pre-build gate).
+
+## The order from here
+
+1. The 27 walk checks above, read and mended.
+2. 2.1's pieces, each weighed as it is added.

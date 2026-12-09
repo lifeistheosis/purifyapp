@@ -232,3 +232,12 @@ written in full into every inner page's `index.txt` (2,519 of them), where
 the apps never run them (only the front door's document does): 7.5 MB packed
 and 18.9 MB on disk, measured by rewriting a copy of the export. The plan and
 the rest of the list, for the owner's yes: `docs/plans/v2.1/size.md`.
+
+**After the owner's yes ("do those fixes", `6c5de47d`): 209.6 MB on disk in
+7,670 files, 74.8 MB packed**, under both ceilings. The pre-paint scripts'
+words in the front door alone (`scripts/lib/prepaint-words.mjs`, 7.5 MB), the
+search engines' data on the website alone (0.2 MB), and the 28 carried covers
+as their AVIF alone (2.8 MB; `lib/media/carried.ts`, with `plainPictureUrl`
+for the pictures drawn alone). Packed, the Bible's pages went from 11.2 to
+7.2 MB, the saints from 16.0 to 13.8, the covers from 5.9 to 3.1. The walk
+and the rest of the record: `docs/plans/v2.1/size.md`, "Built".
