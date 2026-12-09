@@ -1,0 +1,56 @@
+# Purify 2.1: what is in it, and the order
+
+For his yes. Nothing here is built until he says so. Written 2026-12-09 by the 2.1 chat (session_01VuYTwbeHrdh46zsjppvCih) from the branch at `06e832db`. The steps that ship it are `RELEASE.md` beside this file; each change readers can see goes in `since-2.0.md` as it is done.
+
+Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard, how risky, and why.
+
+## A. His asks for 2.1
+
+1. **The saints readers asked for** (his word, 2026-12-08). **Waits on him: his list.** Each saint is built as the others are: a Life from public-domain sources, verbatim and named; a picture whose rights are recorded (`lib/saints/iconRights.ts`), or the saint goes on the list of permissions awaited; place in the saint web. Size: medium, by the length of the list. Hard: the sources and the pictures. Risk: some (a saint with no public-domain icon waits on a letter; the app's size, item D2).
+2. **A big list of chants** (his word, 2026-12-08). **Waits on him: his list, his transliterations where he has them, and each recording uploaded from his PC** (`Homebase/tools/r2/upload.mjs`). Each follows `docs/chants/ADDING-A-CHANT.md`; the words as sung, one to one, timed word by word (CLAUDE.md, "Chant words as sung"); where he sends no transliteration, ours, made by rule and checked. Recordings stream from R2, so they do not grow the app. Size: medium to major, by the list. Easy to medium each. Risk: some (a holder may ask for words or a recording to be taken down, his accepted risk).
+3. **The life of Christ, from the Annunciation to Pentecost** (his word, 2026-12-08). The plan is `life-of-christ.md`; **his four calls there come first** (where it lives, free or Plus, beyond the Gospels or not, the Gospels' order). Then, each at his yes: the list of about 80 steps for him and a priest, one still, the build. Size: major. Hard. Risk: some (doctrine, guarded by the priest; pictures' rights; the app's size).
+
+## B. Promised to readers, kept in 2.1
+
+1. **The History journey on a real map in the apps.** The 2.0 story card says it "comes to the apps in 2.1". On the website now; in the apps it comes with the store build. Small, unless the map's tiles grow the app past its ceiling (D2): then measured first.
+2. **Community links in the apps.** Links in posts by moderators and the owner open on the website since `d6dc81a66`; the 2.0 apps draw them as plain words. Small. Moderators' links also wait on **his yes to that SQL** (`docs/plans/v2.0/community-links/README.md`).
+
+## C. Moved to 2.1 from 2.0's cut line (`docs/plans/v2.0/SCOPE.md`)
+
+His word on each decides whether it stays in 2.1 or waits longer. Recommended order below.
+
+1. **The Church's calendars by jurisdiction, with their fasting rules** (D7, "2.1 outright" by his word). OCA first; the tradition chosen in the Calendar and saved to the account. Needs **his sign-off on its SQL** and each rule through the clergy queue. Medium, hard, some risk (doctrine, a migration).
+2. **Reminders that need no account** (D5, recommended first of its group). Small to medium. Safe.
+3. **A reader's answers on their account, with new terms and the EU step** (D1). Needs a migration (his sign-off), the privacy page, the stores' data forms and **a lawyer's read**; the lawyer sets the date. Medium, risky (legal). Recommended: only if the lawyer reads it in time, else 2.2.
+4. **The welcome on Today** (D2, mock-up 13, on hold by his word) and **"What are you looking for?" reworked** (D3; its test place frees on 2027-02-09). Recommended: 2.2, after that test ends.
+5. **The plans table** (Plus and Pro line by line). Small. Safe.
+6. **Silver Night art** (dark behind Testers mode). Ships when every picture is there; the missing ones are his (`docs/brand/art/IMPLEMENT.md`; `docs/NOW.md`, item 8). Recommended: in 2.1 only if the pictures come.
+7. **One iPhone link to the gift and Plus for life** (his yes of 2026-12-03: after the Supreme Court, and a lawyer reads it first; `docs/plans/v2.0/us-buying-rules.md`). Recommended: out of 2.1 unless both have happened.
+
+## D. What binds every piece
+
+1. **Plan, his yes, then build.** Designs drawn from the app's own components, passing `checkMock`, each with its reasons.
+2. **The app's size.** The export passes its 85 MB ceiling by about 0.3 MB (task #212). Saints' icons, the Holy Land map and the History map add to it. Before any of them is built, the room is measured, and a way to make room (or to fetch pictures rather than ship them) comes to him as a plan.
+3. **The store builds in readers' hands.** The website runs ahead in silence; every push to main is held to the 1.9 and 2.0 apps (`scripts/apps-compat.mjs`).
+4. **A release ships finished.** A fault found while 2.1 is made goes into 2.1; the date moves instead.
+5. **The pre-build gate** before any test build reaches him.
+
+## The order, recommended
+
+1. His lists (saints, chants) and his four calls on the life of Christ.
+2. B1 and B2 (promised; small), and the size measure (D2), so every later piece knows its room.
+3. Saints and chants as his lists and recordings arrive, a few at a time.
+4. The life of Christ: the list, the still, the build.
+5. C1 the jurisdictions' calendars, C2 reminders, C5 the plans table; the rest of C as his word says.
+6. The freeze, the note, the gate, the store builds, the drop.
+
+No drop day is set until every piece is done and the gate has passed.
+
+## What is his
+
+- The list of saints.
+- The list of chants, his transliterations, and each recording uploaded.
+- The life of Christ's four calls (`life-of-christ.md`, "His calls").
+- Which of section C is in 2.1.
+- The SQL of the community links and of the jurisdictions' calendars.
+- His yes to this page.
