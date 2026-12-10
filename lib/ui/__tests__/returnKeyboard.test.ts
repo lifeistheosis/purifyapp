@@ -78,9 +78,16 @@ describe("another app's keyboard, as the reader comes back", () => {
     // The padding itself is the plugin's: the keyboard's own height, under a
     // page whose field asked for it. Since build 98 it reaches that height with
     // the keys, frame by frame, instead of in one step (keyboardSlide.test.ts):
-    // the two padding lines are the only others the patch changes.
+    // the two padding lines are the only others the patch changes in the
+    // plugin's Java. (Its build.gradle part, since 2.1, names the optimizing
+    // default file that AGP 9 asks for: androidOptimization.test.ts.)
     const patch = read(PATCH);
-    const removed = patch.split("\n").filter((l) => l.startsWith("-") && !l.startsWith("---"));
+    const start = patch.indexOf("diff --git a/node_modules/@capacitor-community/safe-area/android/src/main/java/");
+    expect(start, "the patch's Java part").toBeGreaterThanOrEqual(0);
+    const removed = patch
+      .slice(start)
+      .split("\n")
+      .filter((l) => l.startsWith("-") && !l.startsWith("---"));
     expect(removed).toEqual([
       "-            boolean keyboardVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());",
       "-                v.setPadding(0, 0, 0, keyboardVisible ? imeInsets.bottom : 0);",
