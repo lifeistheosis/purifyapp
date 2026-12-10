@@ -1,4 +1,11 @@
 {
   "about": "What a chat did about each Community post the owner tagged (docs/community-tags.md). By post id alone: never a reader's words, name or handle, since this repository is public. Add an entry when the work is done, and tell him.",
-  "worked": []
+  "worked": [
+    {
+      "post": "fa326b4a-8127-45be-a682-27d8e238962f",
+      "on": "2026-12-10",
+      "what": "The iPhone widget's patron picture stretched: already mended in 2.0 (cut to its frame at the face, never blown up), which the App Store serves from 2026-12-08.",
+      "commit": "d87b6115a"
+    }
+  ]
 }
