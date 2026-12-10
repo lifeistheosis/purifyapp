@@ -203,6 +203,26 @@ changes, and on the first build after R8 was turned on:
    is at hand, turns (MainActivity, `holdPortraitOnPhones`).
 4. Only then does `app-release.aab` go to Play.
 
+**Optimized from 2.1** (the owner's word of 2026-12-10, "ensure we follow
+this FULLY", on Play's DEX code optimization card: Optimization 0%,
+obfuscation and shrinking 56%). R8 had never optimized: RevenueCat's Amazon
+Appstore module ships `-dontoptimize` in its own keep rules, which switches
+optimizing off for the whole app (the bundle's `r8.json`:
+`isOptimizationsEnabled` false). The app sells through Google Play alone, so
+that module is left out (`configurations.configureEach`, app/build.gradle),
+resources are shrunk with the code (`shrinkResources true`,
+`android.r8.optimizedResourceShrinking`, `res/raw/keep.xml` for the three
+found by name), and renamed classes are repackaged (`-repackageclasses`).
+Measured on a local build of the release bundle: optimizing, obfuscation and
+shrinking each about 40%, over Play's 25% minimum (Play may show an app under
+it less from February 2027), and the code 11.3 MB where Play measured 14.4
+for 2.0. `lib/build/__tests__/androidOptimization.test.ts` holds the settings.
+R8 now changes code it never changed before (inlining, merging classes), so
+the first build made this way gets the whole walk above, and with it: Plus
+bought or restored (RevenueCat), Google and Apple sign-in, a reminder
+arriving, the Listen controls on the lock screen, a Bible download's notice,
+and every widget.
+
 The debug build is not shrunk, so `npx cap run android` behaves as before.
 A crash from a shrunk build arrives in Play already turned back into real
 names: the mapping file rides inside the AAB.

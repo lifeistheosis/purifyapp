@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources found by name at run time, which a resource shrinker cannot see
+  (2.1, shrinkResources in app/build.gradle). The SplashScreen plugin asks for
+  the drawable "splash" by name (getIdentifier), Capacitor's AssetUtil finds
+  a notification's small icon by name, and Capacitor's Cordova layer reads
+  res/xml/config.xml as getIdentifier("config", "xml") when the app starts:
+  the one the shrinker would have dropped (found on the first shrunk build,
+  2026-12-10). The splash and the icon are named in the app's own files as
+  well; this keeps all three whatever those files become.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/splash,@drawable/splash_cross,@drawable/ic_stat_purify,@xml/config" />

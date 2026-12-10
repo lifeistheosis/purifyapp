@@ -74,3 +74,11 @@
 # getStatusBarColor, from its trusted.Utils and WebViewFallbackActivity).
 # No rule here may keep it. Its manifest's <queries> stays, which is what
 # lets the sign-in plugin find a browser for Custom Tabs.
+
+# ── Classes repackaged ───────────────────────────────────────────────────
+# Every class R8 renames is moved into one package, which makes the DEX
+# smaller (2.1; Play's "Repackage Classes", on by default from AGP 9.1). Only
+# classes R8 is free to rename move: everything kept above, by the libraries'
+# rules and by the default file, keeps its name and its package, so nothing
+# found by name is moved.
+-repackageclasses

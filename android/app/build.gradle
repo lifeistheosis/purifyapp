@@ -60,12 +60,17 @@ android {
             // The -optimize default file: proguard-android.txt carries
             // -dontoptimize, and AGP 9 no longer ships it.
             minifyEnabled true
-            // Resources are left alone on purpose. Capacitor and the splash
-            // screen find some of theirs by name (getIdentifier), which a
-            // resource shrinker cannot follow, and they are a sliver of an
-            // app whose weight is the bundled site. Play's measure is of the
-            // code, and does not ask for this.
-            shrinkResources false
+            // Resources are shrunk too (2.1, the owner's word of 2026-12-10:
+            // follow Play's code optimization guide "FULLY"; Play's R8
+            // configuration lists Resource Shrinking and its optimized form,
+            // android.r8.optimizedResourceShrinking in gradle.properties).
+            // It was left off for the two resources found by name
+            // (getIdentifier): the splash, which the SplashScreen plugin asks
+            // for as "splash", and the notification's small icon. Both are
+            // also named in the app's own files (styles.xml, the manifest,
+            // DownloadNoticePlugin), so the shrinker keeps them, and
+            // res/raw/keep.xml names them besides.
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Bundle native debug symbols (from Capacitor / RevenueCat .so
             // libraries) into the AAB so Play can symbolicate native crashes
@@ -88,6 +93,19 @@ repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
+}
+
+// RevenueCat's Amazon Appstore support, never used: the app sells through
+// Google Play alone and configures RevenueCat without useAmazon
+// (lib/billing/revenuecat.ts), so Store.PLAY_STORE is all it builds. The
+// Amazon module's own keep rules carried -dontoptimize, which turned R8's
+// optimizing off for the whole app: Play's "Optimization percentage 0%" on
+// 2.0 (r8.json: isOptimizationsEnabled false, noOptimizationPercentage 100),
+// and -keep class com.amazon.** {*;}. RevenueCat's core already tells R8
+// not to warn about the missing com.amazon classes (-dontwarn com.amazon.**).
+configurations.configureEach {
+    exclude group: 'com.revenuecat.purchases', module: 'purchases-store-amazon'
+    exclude group: 'com.amazon.device', module: 'amazon-appstore-sdk'
 }
 
 dependencies {
