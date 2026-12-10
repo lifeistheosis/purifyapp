@@ -7,7 +7,15 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.13.0'
+        // AGP 9 (2.1; Play's code optimization card: "Upgrade to AGP version
+        // 9.0 to get the best performance"): its R8 filters the global options
+        // libraries put in their keep rules (a library's -dontoptimize turned
+        // optimizing off for the whole app until 2.1), and AGP 8's R8 could
+        // overflow the statistics Play reads. 9.0.1 is the newest 9.0; it needs
+        // Gradle 9.1 (gradle/wrapper), and while the Capacitor plugins still
+        // apply the Kotlin plugin and the old DSL, the two switches in
+        // gradle.properties.
+        classpath 'com.android.tools.build:gradle:9.0.1'
         classpath 'com.google.gms:google-services:4.4.4'
 
         // NOTE: Do not place your application dependencies here; they belong

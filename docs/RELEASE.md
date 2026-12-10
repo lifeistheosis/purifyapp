@@ -216,7 +216,13 @@ found by name), and renamed classes are repackaged (`-repackageclasses`).
 Measured on a local build of the release bundle: optimizing, obfuscation and
 shrinking each about 40%, over Play's 25% minimum (Play may show an app under
 it less from February 2027), and the code 11.3 MB where Play measured 14.4
-for 2.0. `lib/build/__tests__/androidOptimization.test.ts` holds the settings.
+for 2.0. The build is made with AGP 9.0.1 on Gradle 9.1 (Play's card: "Upgrade to AGP
+version 9.0"), whose R8 filters the global options any library puts in its
+keep rules; two switches in `gradle.properties` (`android.builtInKotlin=false`,
+`android.newDsl=false`) keep the Capacitor plugins building until they move to
+AGP 9's own Kotlin and DSL, and safe-area's one old default file is patched
+(`patches/`). `lib/build/__tests__/androidOptimization.test.ts` holds the
+settings.
 R8 now changes code it never changed before (inlining, merging classes), so
 the first build made this way gets the whole walk above, and with it: Plus
 bought or restored (RevenueCat), Google and Apple sign-in, a reminder

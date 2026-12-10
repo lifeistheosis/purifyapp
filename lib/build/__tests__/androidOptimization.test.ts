@@ -55,6 +55,21 @@ describe("the Android release build", () => {
     for (const off of ["-dontoptimize", "-dontobfuscate", "-dontshrink", "-dontrepackage"]) expect(rules, off).not.toContain(off);
   });
 
+  // Play's card: "Upgrade to AGP version 9.0 to get the best performance". AGP 9's R8 filters the global
+  // options libraries put in their keep rules, and refuses the old default file, which one plugin named.
+  it("is built with AGP 9 on Gradle 9.1, the plugins' one old default file patched", () => {
+    const agp = /com\.android\.tools\.build:gradle:(\d+)\.(\d+)\.(\d+)/.exec(settings("android/build.gradle"));
+    expect(agp, "AGP on the build's classpath").not.toBeNull();
+    expect(Number(agp![1])).toBeGreaterThanOrEqual(9);
+    const gradle = /gradle-(\d+)\.(\d+)(?:\.\d+)?-(?:all|bin)\.zip/.exec(read("android/gradle/wrapper/gradle-wrapper.properties"));
+    expect(gradle, "the wrapper's Gradle").not.toBeNull();
+    expect(Number(gradle![1]) * 100 + Number(gradle![2])).toBeGreaterThanOrEqual(901);
+    // safe-area named proguard-android.txt in its own release type, which AGP 9 refuses to read.
+    const patch = read("patches/@capacitor-community+safe-area+8.0.1.patch");
+    expect(patch).toContain("+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'");
+    expect(patch).not.toMatch(/android\/build\//);
+  });
+
   it("leaves out RevenueCat's Amazon Appstore module, whose rules turned optimizing off, and never asks RevenueCat for Amazon", () => {
     expect(app).toMatch(/exclude group: 'com\.revenuecat\.purchases', module: 'purchases-store-amazon'/);
     expect(app).toMatch(/exclude group: 'com\.amazon\.device', module: 'amazon-appstore-sdk'/);
