@@ -4,6 +4,8 @@ His word, 2026-12-10: "I want my label printer ... to automatically print out th
 
 His yes to the slip's design, 2026-12-10, on its test print (`docs/shop/print-helper-sample.png`): "id say this is nice".
 
+**On the website, 2026-12-10, at his word: "make it live"** (main `4a9edc25`). Checked live: `/api/print/queue` and `/api/print/label/sample` answer 503 until `PRINT_HELPER_TOKEN` is set; the helper downloads from the link below.
+
 ## What happens
 
 Within a minute of an order being paid, the label printer prints that order's packing slip on a 4 by 6 label: who it goes to, the order number and day, what is in the parcel, and the thank-you line. Each order prints once. If the PC was off, the slips print when it is back on (paid orders from the last 14 days that have not shipped). Shipped, cancelled and refunded orders never print.
