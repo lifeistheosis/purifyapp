@@ -1675,8 +1675,28 @@ findings:
       lookups by name: none. The plugin is registered by its class in
       MainActivity, and the rest are named in the manifest, which R8 keeps.
       The plugin list is unchanged since the rules were written.
-    evidence: android/app/build.gradle (buildTypes.release); android/app/proguard-rules.pro; docs/RELEASE.md ("The Android app is shrunk"); node_modules/@capacitor/android/capacitor/proguard-rules.pro; node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro
-    action: "Owner, in this order. (1) The 1.7.1 Android build, on your word, is the first with R8. (2) If it stops in R8, the log gives the missing line; it is added and the build run again. (3) Before 1.7.1 goes to production on Play, install its app-release.apk (or the internal testing track) on an Android phone and walk it as docs/RELEASE.md says. (4) The card clears once that bundle is on Play."
+      2026-12-10, 2.1 (his word "ensure we follow this FULLY", on Play's card
+      for 2.0: Optimization 0%, obfuscation and shrinking 56%, DEX 14.4 MB).
+      R8 had never optimized: RevenueCat's Amazon Appstore module ships
+      -dontoptimize, which turns optimizing off for the whole app. The
+      module is excluded (the app sells through Google Play alone),
+      resources are shrunk (res/raw/keep.xml for the three found by name),
+      classes repackaged, and the build moved to AGP 9.0.1 on Gradle 9.1.
+      Then, at his "sure", the sign-in plugin's rules were narrowed: they
+      froze OkHttp, Play services auth, Credential Manager, the Facebook
+      SDK and custom tabs whole, and its sync hook had been writing
+      Facebook on, so the Facebook SDK (802 classes) shipped in every
+      Android build. capacitor.config.ts now turns it off, and a patch
+      keeps only what the plugin finds by name. Measured on a local release
+      bundle (r8.json): optimizing, obfuscation and shrinking each about
+      49%, DEX 8.4 MB. Checked by name in the APK: the 15 plugins, the 39
+      manifest components, the provider Credential Manager loads, and the
+      12 classes the plugin looks up with Class.forName. Unverified on a
+      phone: the first 2.1 build gets the whole walk in docs/RELEASE.md,
+      Google sign-in above all, before its AAB goes to Play, and the card
+      is read again once it is there.
+    evidence: android/app/build.gradle (buildTypes.release); android/app/proguard-rules.pro; docs/RELEASE.md ("The Android app is shrunk"); node_modules/@capacitor/android/capacitor/proguard-rules.pro; node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro; patches/@capgo+capacitor-social-login+8.3.29.patch; capacitor.config.ts (plugins.SocialLogin.providers); lib/build/__tests__/androidOptimization.test.ts
+    action: "Owner, in this order. (1) The 1.7.1 Android build, on your word, is the first with R8. (2) If it stops in R8, the log gives the missing line; it is added and the build run again. (3) Before 1.7.1 goes to production on Play, install its app-release.apk (or the internal testing track) on an Android phone and walk it as docs/RELEASE.md says. (4) The card clears once that bundle is on Play. (5) 2.1: walk its first Android build on a phone as docs/RELEASE.md says, Google sign-in above all, before the AAB goes to Play, then read the card again."
     safe_to_automate: false
     review: requires-owner
 

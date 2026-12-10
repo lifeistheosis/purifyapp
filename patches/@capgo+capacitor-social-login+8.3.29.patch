@@ -1,0 +1,65 @@
+diff --git a/node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro b/node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro
+index dec27a7..68d5346 100644
+--- a/node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro
++++ b/node_modules/@capgo/capacitor-social-login/android/consumer-proguard-rules.pro
+@@ -15,22 +15,51 @@
+ -keep class com.getcapacitor.** { *; }
+ -keepclassmembers class com.getcapacitor.** { *; }
+ 
++# Purify (patch-package, 2.1). The whole-library keeps that stood here
++# (okhttp3, com.google.android.gms.auth, androidx.credentials, com.facebook,
++# androidx.browser.customtabs) froze about 1,950 classes that R8 could
++# otherwise shrink, rename and optimize, and Play's code-optimization check
++# counts every one of them against the app. Each library ships its own rules
++# for what it finds by name: OkHttp keeps PublicSuffixDatabase
++# (META-INF/proguard/okhttp3.pro); Play services keeps every
++# ReflectedParcelable by name (play-services-basement); androidx.browser
++# declares itself safe to shrink; Credential Manager keeps the Play services
++# provider it loads by name (credentials-play-services-auth). What this
++# plugin itself looks up by name is kept below, and nothing more. Purify
++# ships without the Facebook SDK (capacitor.config.ts, SocialLogin.providers).
++# The reasons and the phone walk this needs: docs/RELEASE.md, "The Android
++# app is shrunk".
++
+ # OkHttp (used for OAuth2/Twitter token endpoints)
+ -dontwarn okhttp3.**
+ -dontwarn okio.**
+--keep class okhttp3.** { *; }
+--keep interface okhttp3.** { *; }
+ 
+ # JWT Decode library (used for Apple Sign-In)
+ -keep class com.auth0.android.jwt.** { *; }
+ 
+-# Google Sign-In (if included)
+--keep class com.google.android.gms.auth.** { *; }
++# Google ID library: eleven classes, three of them named by the plugin
+ -keep class com.google.android.libraries.identity.googleid.** { *; }
+--keep class androidx.credentials.** { *; }
+ 
+-# Facebook SDK (if included)
+--keep class com.facebook.** { *; }
++# Credential Manager loads the Play services provider by name (Google's
++# documented rule; the library ships a narrower one of its own)
++-if class androidx.credentials.CredentialManager
++-keep class androidx.credentials.playservices.** { *; }
+ 
+-# CustomTabs for Apple Sign-In
+--keep class androidx.browser.customtabs.** { *; }
++# helpers/DependencyAvailabilityChecker hands these names to Class.forName.
++# R8 cannot follow a name through an array, so it would rename the classes
++# and the plugin would call the provider unavailable. ApiException was
++# renamed even under the old rules, which never named gms.common. -keep, not
++# -keepnames: -keepnames lets R8 delete a class it can inline away, and it
++# deleted Identity that way, so the lookup would fail all the same.
++-keep class com.google.android.gms.auth.api.identity.AuthorizationRequest
++-keep class com.google.android.gms.auth.api.identity.AuthorizationResult
++-keep class com.google.android.gms.auth.api.identity.Identity
++-keep class com.google.android.gms.common.api.ApiException
++-keep class androidx.browser.customtabs.CustomTabsSession
++-keep class androidx.browser.customtabs.CustomTabsServiceConnection
++-keep class androidx.browser.customtabs.CustomTabsClient
++-keep class androidx.browser.customtabs.CustomTabsIntent
++-keep class okhttp3.OkHttpClient
++-keep class okhttp3.Request
++-keep class okhttp3.Response
++-keep class okhttp3.FormBody

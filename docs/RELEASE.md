@@ -229,6 +229,30 @@ bought or restored (RevenueCat), Google and Apple sign-in, a reminder
 arriving, the Listen controls on the lock screen, a Bible download's notice,
 and every widget.
 
+**The sign-in plugin, narrowed in 2.1** (his "sure" of 2026-12-10).
+`@capgo/capacitor-social-login` ships keep rules that froze five whole
+libraries (OkHttp, Play services' sign-in, Credential Manager, the Facebook
+SDK, custom tabs): about 1,950 classes R8 could neither remove nor rename,
+and Play's measures count every one against the app. Its `cap sync` hook also
+writes the plugin's own `gradle.properties`, which outranks
+`android/gradle.properties` for that module, and nothing had told it Facebook
+was off, so the whole Facebook SDK (802 classes) shipped in every Android
+build until 2.1, though that file said off. The advertising-ID permission the
+SDK brings was stripped in the manifest all along, so Play's "No" held. Now
+`capacitor.config.ts` (`plugins.SocialLogin.providers`) turns Facebook and X
+off at the source, and `patches/@capgo+capacitor-social-login+8.3.29.patch`
+keeps only the plugin's own classes, Capacitor, two small token libraries,
+the Play services provider that Credential Manager loads by name (Google's
+documented rule), and the twelve classes the plugin itself looks up with
+`Class.forName`. Those are `-keep`, never `-keepnames`: `-keepnames` let R8
+delete one it had inlined away. Each library keeps the rest of what it finds
+by name in its own rules. Measured on the release bundle: optimizing,
+obfuscation and shrinking each about 49% (from about 40%), the code 8.4 MB in
+one file (from 11.1), no Facebook class and no Facebook line in the manifest.
+On Android only Google sign-in rides on this (Apple's sheet is iOS only), and
+a class R8 renames or removes does not fail the build, it fails at the
+button: Google sign-in in the phone walk is the proof.
+
 The debug build is not shrunk, so `npx cap run android` behaves as before.
 A crash from a shrunk build arrives in Play already turned back into real
 names: the mapping file rides inside the AAB.

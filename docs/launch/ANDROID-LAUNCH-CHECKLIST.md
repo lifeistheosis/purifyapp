@@ -90,7 +90,7 @@ back listener), but three gaps were found that plausibly explain "still has issu
 | Green **AAB** from `android-apk.yml` (after `colors.xml` fix + RevenueCat `npx cap sync android`) | ⚠️ | C/T |
 | `versionName "1.6"`, `versionCode` auto-increments per upload (every Play upload needs a higher code) | ✅ | C |
 | `targetSdk 36` / `minSdk 24` — above Play's API floor | ✅ | C |
-| `INTERNET` + `POST_NOTIFICATIONS` (Android 13+) declared; no `AD_ID` (Facebook SDK dropped) | ✅ | C |
+| `INTERNET` + `POST_NOTIFICATIONS` (Android 13+) declared; no `AD_ID` (Facebook SDK dropped; in truth only the permission was stripped, and the SDK itself stayed in the app until 2.1: `docs/RELEASE.md`, "The Android app is shrunk") | ✅ | C |
 | `res/values/colors.xml` present (was the missing-color resource-linking break) | ✅ | C |
 | 4 signing secrets set (`ANDROID_KEYSTORE_BASE64` + password + alias + key password) | ⚠️ | L |
 | Enroll in **Play App Signing** (Google holds signing key; CI key is the *upload* key — back it up) | ⬜ | L |

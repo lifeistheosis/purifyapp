@@ -11,7 +11,9 @@
 // 11.3 MB where Play measured 14.4. These hold the settings that did it, so
 // none slips back unseen. A wrong keep rule still fails only on a phone:
 // docs/RELEASE.md, "The Android app is shrunk".
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -77,5 +79,60 @@ describe("the Android release build", () => {
     const billing = read("lib/billing/revenuecat.ts");
     expect(billing).toContain("Purchases.configure({");
     expect(billing).not.toMatch(/useAmazon/);
+  });
+});
+
+// The sign-in plugin (@capgo/capacitor-social-login), 2.1. Its keep rules froze whole libraries
+// (OkHttp, Play services auth, Credential Manager, Facebook, custom tabs), and its own hook wrote
+// "Facebook on" over android/gradle.properties' "off", so the Facebook SDK shipped in every Android
+// build. Each library keeps for itself what it finds by name; the patch keeps what the plugin finds
+// by name (helpers/DependencyAvailabilityChecker, Class.forName) and nothing more.
+describe("the sign-in plugin on Android", () => {
+  const PLUGIN = "node_modules/@capgo/capacitor-social-login";
+
+  it("builds in Google and Apple, never Facebook or X, through the switch its own hook reads", async () => {
+    const { default: config } = await import("../../../capacitor.config");
+    expect(config.plugins?.SocialLogin).toEqual({
+      providers: { google: true, apple: true, facebook: false, twitter: false },
+    });
+    // Run the plugin's hook as `cap sync` does, on our config, and read what it writes.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "social-login-"));
+    fs.mkdirSync(path.join(dir, "android"));
+    execFileSync(process.execPath, [path.join(ROOT, PLUGIN, "scripts/configure-dependencies.js")], {
+      cwd: dir,
+      env: { ...process.env, CAPACITOR_PLATFORM_NAME: "android", CAPACITOR_CONFIG: JSON.stringify(config) },
+      stdio: "ignore",
+    });
+    const written = fs.readFileSync(path.join(dir, "android/gradle.properties"), "utf8");
+    fs.rmSync(dir, { recursive: true, force: true });
+    expect(written).toMatch(/^socialLogin\.facebook\.include=false$/m);
+    expect(written).toMatch(/^socialLogin\.google\.include=true$/m);
+    // And the plugin adds the Facebook SDK only when that line says true.
+    expect(settings(`${PLUGIN}/android/build.gradle`)).toMatch(
+      /if \(includeFacebook == 'true'\) \{\s*implementation 'com\.facebook\.android:facebook-login:/,
+    );
+  });
+
+  it("keeps by name each class the plugin looks up by name, and no whole library", () => {
+    const version = JSON.parse(read(`${PLUGIN}/package.json`)).version as string;
+    expect(fs.existsSync(path.join(ROOT, `patches/@capgo+capacitor-social-login+${version}.patch`)), "the patch for the installed version").toBe(true);
+    const rules = settings(`${PLUGIN}/android/consumer-proguard-rules.pro`);
+    for (const lib of ["okhttp3", "com.google.android.gms.auth", "androidx.credentials", "com.facebook", "androidx.browser.customtabs"]) {
+      expect(rules, lib).not.toMatch(new RegExp(`-keep (class|interface) ${lib.replace(/\./g, "\\.")}\\.\\*\\*`));
+    }
+    // Credential Manager loads Google's provider by name: Google's documented rule.
+    expect(rules).toMatch(/-if class androidx\.credentials\.CredentialManager\s+-keep class androidx\.credentials\.playservices\.\*\* \{ \*; \}/);
+    // Every name the checker hands to Class.forName, for the providers Purify can ask about.
+    const checker = read(`${PLUGIN}/android/src/main/java/ee/forgr/capacitor/social/login/helpers/DependencyAvailabilityChecker.java`);
+    const lists = new Map([...checker.matchAll(/String\[\] (\w+)Classes = \{([^}]*)\}/g)].map((m) => [m[1], [...m[2].matchAll(/"([\w.$]+)"/g)].map((n) => n[1])]));
+    expect([...lists.keys()].sort()).toEqual(["apple", "facebook", "google", "twitter"]);
+    const wholes = [...rules.matchAll(/-keep class ([\w.]+)\.\*\* \{ \*; \}/g)].map((m) => m[1]);
+    for (const provider of ["google", "apple", "twitter"]) {
+      for (const name of lists.get(provider)!) {
+        // -keep, never -keepnames: -keepnames lets R8 delete a class it can inline away, as it deleted Identity.
+        const kept = rules.includes(`-keep class ${name}\n`) || wholes.some((pkg) => name.startsWith(`${pkg}.`));
+        expect(kept, `${provider}: ${name}`).toBe(true);
+      }
+    }
   });
 });

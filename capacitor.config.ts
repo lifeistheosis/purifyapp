@@ -114,6 +114,20 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    // Which sign-in providers @capgo/capacitor-social-login builds in. Its own
+    // hook (capacitor:sync:before, scripts/configure-dependencies.js) writes
+    // these into the plugin's android/gradle.properties on every `cap sync`,
+    // and a module's own gradle.properties outranks android/gradle.properties,
+    // so this is the only switch that keeps the Facebook SDK out of the
+    // Android app. Until 2.1 it was not set: the hook wrote Facebook on, and
+    // 802 Facebook classes shipped in every Android build although the root
+    // file said off. Android signs in with Google; Apple's sheet is iOS only
+    // (lib/auth/nativeApple.ts); Purify offers neither Facebook nor X. The
+    // plugin also reads this at run time and answers a disabled provider as
+    // unavailable. iOS links its Swift package whatever this says.
+    SocialLogin: {
+      providers: { google: true, apple: true, facebook: false, twitter: false },
+    },
   },
 };
 
