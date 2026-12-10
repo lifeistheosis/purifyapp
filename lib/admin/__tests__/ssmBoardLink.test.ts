@@ -36,6 +36,15 @@ describe("the SSM board link", () => {
     expect(route).toContain("process.env.SSM_BOARD_URL");
   });
 
+  // His word, 2026-12-10: "there's actually no way for me to access the SSM board on mobile". The
+  // switcher lives in the rail, which a phone does not draw; More's You rows carry the same row.
+  it("is on a phone too: in More, under You, for the owner", () => {
+    const shell = read("components/admin/AdminShell.tsx");
+    const you = shell.slice(shell.indexOf("const phoneYou = ("), shell.indexOf("const Current = current.component;"));
+    expect(you).toMatch(/\{isOwner \? \([\s\S]*<SsmBoardRow \/>[\s\S]*\) : null\}/);
+    expect(shell).toMatch(/<SsmBoardRow menu onOpen=\{\(\) => setOpen\(false\)\} \/>/);
+  });
+
   it("keeps the board's address out of the admin's code", () => {
     const places = ["components/admin", "app/admin", "app/api/admin", "lib/admin"].flatMap(filesUnder);
     const leaks = places.filter((f) => /claude\.ai\/artifact\/|claude\.ai\/code\/artifact\//.test(read(f)) && !f.endsWith("ssmBoardLink.test.ts"));

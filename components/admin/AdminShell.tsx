@@ -497,30 +497,42 @@ function Workspace({ isOwner, mode, onChange }: { isOwner: boolean; mode: Mode; 
               <Check size={16} aria-hidden style={{ opacity: mode === m ? 1 : 0 }} />
             </button>
           ))}
-          {/* The SSM board: shown here, kept apart (his word, 2026-12-09). It is a site of its own, opened
-              in a new tab; the server sends the owner on, so its address is not in this code. */}
-          <a
-            role="menuitem"
-            href="/api/admin/ssm-board"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-            className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-2 text-start font-sans text-[13.5px] font-medium"
-            style={{ color: "var(--adm-ink)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
-          >
-            <span
-              aria-hidden
-              className="grid size-8 shrink-0 place-items-center"
-              style={{ borderRadius: 9, background: "var(--adm-face)", boxShadow: "inset 0 0 0 1px var(--adm-face-ring)", color: "var(--adm-ink)" }}
-            >
-              <Share size={17} />
-            </span>
-            <span className="truncate">SSM board</span>
-            <ArrowUpRight size={16} aria-hidden className="rtl:-scale-x-100" style={{ color: "var(--adm-ink-3)" }} />
-          </a>
+          {/* The SSM board: shown here, kept apart (his word, 2026-12-09). */}
+          <SsmBoardRow menu onOpen={() => setOpen(false)} />
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The SSM board's row (his word, 2026-12-09: "distinct and shown here but SEPERATE"). It is a site of
+ * its own, opened in a new tab; the server sends the owner on, so its address is not in this code. In
+ * the computer's switcher, and on a phone in More, under You beside the Operations | Owner switch (his
+ * word, 2026-12-10: "there's actually no way for me to access the SSM board on mobile"): the rail that
+ * holds the switcher is not drawn on a phone.
+ */
+function SsmBoardRow({ menu = false, onOpen }: { menu?: boolean; onOpen?: () => void }) {
+  return (
+    <a
+      role={menu ? "menuitem" : undefined}
+      href="/api/admin/ssm-board"
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onOpen}
+      className="adm-control grid min-h-11 grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-2 text-start font-sans text-[13.5px] font-medium"
+      style={{ color: "var(--adm-ink)", "--_bg": "transparent", "--_bg-hover": "var(--adm-panel-2)" } as React.CSSProperties}
+    >
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center"
+        style={{ borderRadius: 9, background: "var(--adm-face)", boxShadow: "inset 0 0 0 1px var(--adm-face-ring)", color: "var(--adm-ink)" }}
+      >
+        <Share size={17} />
+      </span>
+      <span className="truncate">SSM board</span>
+      <ArrowUpRight size={16} aria-hidden className="rtl:-scale-x-100" style={{ color: "var(--adm-ink-3)" }} />
+    </a>
   );
 }
 
@@ -922,6 +934,12 @@ export function AdminShell({
         {isOwner ? (
           <div className="mt-3">
             <ModeSwitch mode={mode} onChange={switchMode} tall />
+          </div>
+        ) : null}
+        {isOwner ? (
+          // The SSM board, as the computer's switcher has it: the rail is not drawn on a phone.
+          <div className="-mx-1.5 mt-2">
+            <SsmBoardRow />
           </div>
         ) : null}
       </div>
