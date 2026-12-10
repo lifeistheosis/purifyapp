@@ -1,0 +1,86 @@
+diff --git a/components/campaigns/CampaignPage.tsx b/components/campaigns/CampaignPage.tsx
+index b4f6c489..6fe62394 100644
+--- a/components/campaigns/CampaignPage.tsx
++++ b/components/campaigns/CampaignPage.tsx
+@@ -58,9 +58,9 @@ const PILL =
+   "tap-press inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-pill px-4 font-sans text-ui font-semibold motion-safe:transition-colors";
+ 
+ /**
+- * A campaign's own page (1.9), built as a saint's page is: its picture at
+- * the head under a clear bar, its name over the picture's foot, then what a
+- * reader does with it. Pray goes to the prayer, which stands whole on the
++ * A campaign's own page (1.9): its picture at the head, whole and centred
++ * (2.1, "clean and minimal"), its name under it on the page's own ground,
++ * then what a reader does with it. Pray goes to the prayer, which stands whole on the
+  * page with the name in it, word for word from the prayer book and with its
+  * printing. Add to my prayers puts the name into the reader's own prayers
+  * (CampaignJoinSheet). Share sends its link, which names nobody.
+@@ -418,20 +418,24 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+             {/* The picture a campaign wears: its own first picture once a
+                 moderator has cleared one, and otherwise the app's own icon of
+                 its kind, so nobody feels they must post a photograph. */}
+-            <div className="saint-icon-in under-topbar picture-melt relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden">
+-              {headPicture ? (
+-                <ArrivingImage key={headPicture.id} src={headPicture.url} alt={headPicture.alt ?? t("campaigns.pictureAlt")} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+-              ) : icon ? (
+-                <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
+-              ) : null}
+-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
++            {/* 2.1, his word of 2026-12-10: "clean and minimal". The picture stands whole, as an icon is
++                shown: never cut, never blown past its own pixels, never under words. A fixed height keeps
++                the page from moving when it arrives, and the files hold it sharp at that height. */}
++            <div className="relative pt-4 md:pt-10">
++              <div data-campaign-picture="" className="saint-icon-in flex h-[17.5rem] justify-center md:h-[22.5rem]">
++                {headPicture ? (
++                  <ArrivingImage key={headPicture.id} src={headPicture.url} alt={headPicture.alt ?? t("campaigns.pictureAlt")} decoding="async" className="h-full w-auto max-w-full rounded-xl object-contain" />
++                ) : icon ? (
++                  <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="h-full w-auto max-w-full rounded-xl object-contain" />
++                ) : null}
++              </div>
+               {/* The ••• on a computer, where the phone's top bar is not drawn (2.0): the same menu, with Edit for
+                   its creator and Report and Block for everyone else (his word, 2026-11-28: "on pc and mobile"). */}
+-              <div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">
++              <div data-campaign-menu-desktop="" className="absolute end-0 top-4 hidden md:block native-md-hidden">
+                 <CampaignMenuButton />
+               </div>
+             </div>
+-            <div className="relative -mt-28 text-start">
++            <div className="relative mt-6 text-center">
+               <div className="saint-head-in" style={{ "--i": 1 } as CSSProperties}>
+                 <h1 id="campaign-title" dir="auto" className="break-words text-title leading-[1.1] text-balance text-paper">
+                   {campaign.title}
+@@ -454,9 +458,9 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+                 ) : null}
+               </div>
+               {creator ? (
+-                <div className="saint-head-in mt-4 flex items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
++                <div className="saint-head-in mt-4 flex items-center justify-center gap-3" style={{ "--i": 2 } as CSSProperties}>
+                   <CommunityAvatar name={creator} url={null} size={38} />
+-                  <p className="min-w-0 font-sans text-detail leading-snug text-paper/70">
++                  <p className="min-w-0 text-start font-sans text-detail leading-snug text-paper/70">
+                     <span className="block truncate text-[15px] font-semibold text-paper">{creator}</span>
+                     {started ? <span className="block truncate">{t("campaigns.startedOn", { date: started })}</span> : null}
+                     {/* Where it is, if its creator said: a town and a country as typed and chosen, never read from a device. */}
+@@ -474,7 +478,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+               ) : null}
+               {/* Kept to one circle: said under its creator, to everyone who can open it. */}
+               {campaign.circle ? (
+-                <p data-campaign-circle="" className="saint-head-in mt-3 flex items-center gap-2 font-sans text-detail leading-snug text-paper/75" style={{ "--i": 2 } as CSSProperties}>
++                <p data-campaign-circle="" className="saint-head-in mt-3 flex items-center justify-center gap-2 font-sans text-detail leading-snug text-paper/75" style={{ "--i": 2 } as CSSProperties}>
+                   <Lock size={15} className="shrink-0" />
+                   <span className="min-w-0 break-words">{t("campaigns.onlyCircle", { circle: campaign.circle.name })}</span>
+                 </p>
+diff --git a/lib/campaigns/__tests__/change.test.ts b/lib/campaigns/__tests__/change.test.ts
+index 00315f92..12ebbc35 100644
+--- a/lib/campaigns/__tests__/change.test.ts
++++ b/lib/campaigns/__tests__/change.test.ts
+@@ -77,7 +77,8 @@ describe("the screens", () => {
+   it("reach the same menu on a computer, where the phone's top bar is not drawn", () => {
+     // On the website at 768px and wider the top bar with its ••• is hidden (MobileTopBar, md:hidden), and
+     // until 2.0 no creator on a computer could reach Edit, End or anything of the menu, nor a reader Report.
+-    expect(page).toMatch(/<div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">\s*<CampaignMenuButton \/>/);
++    // From 2.1 the picture stands whole in the column, so the ••• stands at the column's own end.
++    expect(page).toMatch(/<div data-campaign-menu-desktop="" className="absolute end-0 top-4 hidden md:block native-md-hidden">\s*<CampaignMenuButton \/>/);
+   });
+ 
+   it("read the campaign again once it is saved, so the page shows what the server holds", () => {
