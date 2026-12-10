@@ -21,4 +21,6 @@ One entry per change readers can see, under its category, with the commit and wh
 
 ## Silent: admin and plumbing
 
+- **Android: the code optimized as Play's guide asks, in full** (`f078c518`, `62e5b887`; his word of 2026-12-10, "ensure we follow this FULLY"). R8's optimizing had never run (RevenueCat's unused Amazon Appstore module switched it off); now it does, with resources shrunk, classes repackaged, and AGP 9.0.1 on Gradle 9.1. Play's three measures each about 40% (its minimum is 25%; Optimization was 0%), the code 11.1 MB where Play measured 14.4. Waits for the store builds, and the first one gets the full phone walk (`docs/RELEASE.md`, "The Android app is shrunk").
+
 - **The apps are lighter: 85.3 MB to 74.8 MB packed, 232.0 to 209.6 MB on disk** (`6c5de47d`, his yes of 2026-12-09 to `size.md`). The branch's export stood over its 85 MB ceiling, so no store build could be cut. Three changes no reader sees: the pre-paint scripts' words kept in the front door alone (7.5 MB), the search engines' data on the website alone (0.2 MB), the carried covers as their AVIF alone (2.8 MB). Waits for the store builds. Whether the note says the download is smaller is his call.
