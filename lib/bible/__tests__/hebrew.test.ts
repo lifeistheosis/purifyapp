@@ -140,6 +140,26 @@ describe("on the page", () => {
     expect(code("app/layout.tsx")).toContain('subsets: ["latin", "greek", "greek-ext", "hebrew"]');
   });
 
+  // 2.1, his yes of 2026-12-10: the note over the chapter says what the
+  // Hebrew is, and the mappings' credit stands at the chapter's foot, so the
+  // note no longer pushes the first verse two thirds down the screen.
+  it("is named over the chapter, a study aid, and its verse map credited at the chapter's foot", () => {
+    const note = code("components/bible/HebrewNote.tsx");
+    const head = note.slice(note.indexOf("export function HebrewHeadNote"), note.indexOf("export function HebrewCredit"));
+    expect(head).toContain('t("bible.hebrew.head")');
+    expect(head).not.toContain("bible.compareCredit");
+    const credit = note.slice(note.indexOf("export function HebrewCredit"), note.indexOf("export function HebrewWords"));
+    expect(credit).toContain('t("bible.compareCredit")');
+    expect(credit).toContain("data-hebrew-credit");
+    const reader = code("components/bible/ChapterReader.tsx");
+    const head1 = reader.indexOf("{hebrewShown ? <HebrewHeadNote written={hebrewWritten} /> : null}");
+    const verses = reader.indexOf("{verses.map((v) => (");
+    const foot = reader.indexOf("{hebrewShown ? <HebrewCredit /> : null}");
+    expect(head1).toBeGreaterThan(-1);
+    expect(verses).toBeGreaterThan(head1);
+    expect(foot).toBeGreaterThan(verses);
+  });
+
   it("is said in all 21 languages, a range naming both ends, and never a dash for one", () => {
     const keys = ["head", "written", "noneHere", "noneRange", "notInBook", "notInChapter", "apart"].map((k) => `bible.hebrew.${k}`);
     const dir = path.join(process.cwd(), "lib/i18n/messages");

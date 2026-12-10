@@ -3582,6 +3582,8 @@ await section(33, async () => {
       v1: box(document.getElementById("v1")),
       // The Hebrew's own note over an Old Testament chapter, with the originals on (1.9, components/bible/HebrewNote.tsx).
       hebrewHead: shown(document.querySelector("[data-hebrew-head]")),
+      // The Hebrew's verse map credited at the chapter's foot (2.1, his yes of 2026-12-10).
+      hebrewCredit: !!document.querySelector("[data-hebrew-credit]") && /Copenhagen Alliance/.test(document.querySelector("[data-hebrew-credit]")?.textContent ?? ""),
       asides: [...document.querySelectorAll("aside")].filter(shown).length,
       toolbar: buttons.filter((b) => (b.getAttribute("aria-label") ?? "") === w.focus).length,
       settings: buttons.filter((b) => (b.getAttribute("aria-label") ?? "") === w.settings).length,
@@ -3644,14 +3646,20 @@ await section(33, async () => {
       // With the originals on, an Old Testament chapter carries the Hebrew's own
       // note over its words (1.9): the Hebrew is a study aid and the Church's
       // Old Testament is the Septuagint, said wherever the Hebrew stands, so it
-      // is never read as the Church's text (docs/editorial-standards.md). Then
-      // the chapter still opens on its words: the first verse on the first
-      // screen, under the note and over the pill. The reading view, the
-      // originals off, is held to the first verse in the screen's top three
+      // is never read as the Church's text (docs/editorial-standards.md). Its
+      // verse map's credit stands at the chapter's foot since 2.1 (his yes of
+      // 2026-12-10), where with the note it put the first verse two thirds down
+      // (537 of 780, 568 of 844). Then the chapter still opens on its words:
+      // the first verse's first line in the screen's top two thirds, over the
+      // pill. The reading view, the originals off, is held to the top three
       // fifths, as 1.8 drew it, just below.
       if (got.hebrewHead) {
         // The verse's own box holds its Greek and Hebrew rows, so it is its first line that is read: 30px from its top.
-        must(Boolean(got.v1) && Boolean(got.pill) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top + 30 <= got.pill.top, `${where}, the originals on: the Hebrew's note over the chapter, and the first verse's first line still on the first screen, over the pill (at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}, the pill at ${got.pill ? Math.round(got.pill.top) : "?"})`);
+        must(
+          Boolean(got.v1) && Boolean(got.pill) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < (got.vh * 2) / 3 && got.v1.top + 30 <= got.pill.top,
+          `${where}, the originals on: the Hebrew's note over the chapter, and the first verse in the screen's top two thirds, over the pill (at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh}, the pill at ${got.pill ? Math.round(got.pill.top) : "?"})`,
+        );
+        must(got.hebrewCredit, `${where}, the originals on: the Hebrew's verse map is credited at the chapter's foot`);
       } else {
         must(Boolean(got.v1) && got.plates.length > 0 && got.v1.top >= Math.max(...got.plates.map((p) => p.bottom)) && got.v1.top < got.vh * 0.6, `${where}: the chapter opens on its words, the first verse at ${got.v1 ? Math.round(got.v1.top) : "?"}px of ${got.vh} (it was at the foot of the first screen in 1.7)`);
       }

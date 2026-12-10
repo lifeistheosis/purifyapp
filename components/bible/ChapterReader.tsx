@@ -12,7 +12,7 @@ import {
 } from "@/lib/bible/chapterData";
 import { warmCommentaryFacesWhenIdle, warmCommentaryWhenIdle } from "@/lib/bible/warmCommentary";
 import { useInterlinearDrawn } from "@/lib/bible/interlinear";
-import { HebrewHeadNote } from "@/components/bible/HebrewNote";
+import { HebrewCredit, HebrewHeadNote } from "@/components/bible/HebrewNote";
 import { isNativeClient } from "@/lib/platform/native";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
@@ -234,6 +234,7 @@ export function ChapterReader({
             />
           ))}
         </div>
+        {hebrewShown ? <HebrewCredit /> : null}
         <HighlightLegend book={book} chapter={chapter} />
       </article>
       {studySheet}

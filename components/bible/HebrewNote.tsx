@@ -26,9 +26,9 @@ export function HebrewChapterNote({ state }: { state: "book" | "chapter" | "apar
 }
 
 /**
- * Over a chapter the Hebrew stands beside: what it is, what its brackets mean
- * where it has them, and whose mappings place its verses (the Copenhagen
- * Alliance's, CC BY-SA 4.0, credited in Compare's own words).
+ * Over a chapter the Hebrew stands beside: what it is, and what its brackets
+ * mean where it has them. Said before the first verse, so the Hebrew is never
+ * read as the Church's text.
  */
 export function HebrewHeadNote({ written }: { written: boolean }) {
   const { t } = useTranslate();
@@ -38,8 +38,24 @@ export function HebrewHeadNote({ written }: { written: boolean }) {
         {t("bible.hebrew.head")}
         {written ? <> {t("bible.hebrew.written")}</> : null}
       </p>
-      <p className="mt-1 text-caption leading-[1.5] text-paper/60">{t("bible.compareCredit")}</p>
     </div>
+  );
+}
+
+/**
+ * Under a chapter the Hebrew stands beside: whose mappings place its verses
+ * (the Copenhagen Alliance's, CC BY-SA 4.0, credited in Compare's own words).
+ * It stood under the note over the chapter until 2.1, and with the note
+ * before it put Genesis 1's first verse two thirds down the screen; at the
+ * owner's yes of 2026-12-10 the credit stands at the chapter's foot, on the
+ * same page as the verses it places.
+ */
+export function HebrewCredit() {
+  const { t } = useTranslate();
+  return (
+    <p data-hebrew-credit="" className="mt-8 font-sans text-caption leading-[1.5] text-paper/60">
+      {t("bible.compareCredit")}
+    </p>
   );
 }
 
