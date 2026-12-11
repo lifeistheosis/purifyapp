@@ -29,3 +29,15 @@ Found making them: Fenrir given the whole passage at once read 19.1 s of it wher
 - Downloads for offline (`lib/readAloud/offline.ts`) per voice.
 - A Plus check on the server, if the new voices are Plus's.
 - The Fathers' works as listen batches: only the works that are lives are batched today (`lib/listen/batches.ts`, `isLifeWork`).
+
+## Better voices, open licences only (2026-12-11, later)
+
+His words: "All these voices, they sound very low quality. Is there any high quality voices that you can use ... on a repo or something on GitHub?", then "Just don't show any of the voices that are not public domain. Or open license". And: "I heard that ... 11 Labs, their voices actually got turned into a public domain repo on GitHub."
+
+- **ElevenLabs**: nothing of theirs is public. The repos that call themselves a free ElevenLabs (VoiceStudio, ElevenVoice, both AGPL-3.0) are studios over other open models, for cloning a voice from a clip; a clone of an ElevenLabs voice would break their terms and the speaker's rights. Not used.
+- **Put to him, open licences only** (each reads the same Pentecost passage, sentence by sentence as the recorder does, -22.2 LUFS, 24 kHz mono mp3):
+  - Ming-3.0-tts 0.5B, Ant Group, **MIT**: its three built-in English voices, `US_Emma` (woman, American), `UK_Charlotte` (woman, British), `UK_George` (man, British). On this container's four cores, 2.5 times slower than real time.
+  - Qwen3-TTS 12Hz 1.7B CustomVoice, Alibaba, **Apache 2.0**: its two English voices, `aiden` (man, American) and `ryan` (man), and `serena` (a woman whose own language is Chinese). 3.9 times slower than real time.
+  - Left out for their licences: Fish Audio Drama 3 (the best open model on the leaderboard, free for commercial use only under 500,000 dollars of revenue a year, with "Built with Fish Audio" shown), Breeze TTS 2 (no commercial use), F5-TTS and XTTS-v2 (non-commercial).
+- **Heard back**: each sample transcribed (faster-whisper base.en) and set beside its text. George and Aiden 93 of 93 words; the others 86 to 89, Heart 87. Every difference is the recogniser's: "a hundred and twenty" and "forty" written as numbers, "Mary" heard as "married", "Matthias" as "Matias", "Olivet" as "all of it". No voice dropped a word. A model of this kind can, so every recording would be heard back the same way and made again where it differs.
+- **What recording with them means**: at 2.5 times slower than real time on a four-core runner, Heart's 114.6 hours of the rest would take about 290 runner hours for one Ming voice, about 15 hours end to end on GitHub's free runners (20 at once); the Fathers' works (about 544 hours) about four days more. A rented graphics card would be many times faster and costs money: his call, before any is rented.
