@@ -1,0 +1,319 @@
+diff --git a/app/globals.css b/app/globals.css
+index d1a88e977..07aa94c40 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -3944,6 +3944,14 @@ h6 {
+  font-weight: 700;
+ }
+ 
++/* The phone's tab bar names its screen in the app's sans (2.1, redrawn with the
++   computer's bar: docs/plans/v2.1/topbar-revamp/). Unlayered and more specific
++   than the rule above, which a `font-sans` utility cannot beat. */
++[data-tab-topbar] h1 {
++ font-family: var(--font-sans);
++ font-weight: 600;
++}
++
+ /* Keyboard focus, in the page's own ink. --color-paper is the text colour and
+    flips with the palette, so the ring is light on the dark surfaces and dark
+    on the light ones. It was the red accent, and on 2026-09-27 the owner read
+diff --git a/components/mobile/MobileHeader.tsx b/components/mobile/MobileHeader.tsx
+index 52813630f..6db4547aa 100644
+--- a/components/mobile/MobileHeader.tsx
++++ b/components/mobile/MobileHeader.tsx
+@@ -9,6 +9,7 @@ import { TopBarStreak } from "@/components/streak/TopBarStreak";
+ import { SearchTrigger } from "@/components/search/SearchTrigger";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { SectionInfo } from "@/components/faq/SectionInfo";
++import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
+ import type { SectionId } from "@/lib/faq/sectionFaq";
+ 
+ /**
+@@ -36,7 +37,10 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
+  * room still steps down in size until it fits (lib/ui/titleFit.ts) rather
+  * than being cut.
+  *
+- * The title is the screen's one h1, set in Lora by the global heading rule.
++ * The title is the screen's one h1, in the app's sans since 2.1 (the computer's
++ * bar and the phone's were redrawn together, docs/plans/v2.1/topbar-revamp/):
++ * it was set in Lora by the global heading rule, which a utility class cannot
++ * beat, so globals.css names this bar's h1 after that rule.
+  * In the apps the bar stays at the top while the page scrolls under it, and
+  * clears the status bar itself (`.tab-topbar` in globals.css, beside
+  * `.topbar-safe`, cancels the page's own inset so nothing pads twice). On a
+@@ -71,6 +75,8 @@ export function MobileHeader({
+ }) {
+   const { t } = useTranslate();
+   const resolvedTitle = titleKey ? t(titleKey) : title;
++  const tier = usePremiumTier();
++  const holds = tier === "plus" || tier === "pro";
+   // Typed by `as`: the one-bar test reads every <Capitalised token here as a
+   // drawn component, a type argument included.
+   const nameRef = useRef(null as HTMLHeadingElement | null);
+@@ -140,9 +146,14 @@ export function MobileHeader({
+             its own 44px box; the gap is between the boxes. */}
+         <div data-tab-actions="" className="flex shrink-0 items-center gap-2">
+           <TopBarStreak />
+-          <span className="inline-flex">
+-            <MobilePremiumButton />
+-          </span>
++          {/* The Plus pill for a reader who does not hold it, the one thing the bar offers; a reader
++              who holds it has it on their picture on You, and their plan in Settings (2.1, as on the
++              computer's bar: docs/plans/v2.1/topbar-revamp/). */}
++          {holds ? null : (
++            <span className="inline-flex">
++              <MobilePremiumButton />
++            </span>
++          )}
+           <SearchTrigger iconSize={24} className="text-paper/80" tour="search" />
+           <NotificationsButton />
+         </div>
+diff --git a/components/nav/AccountMenu.tsx b/components/nav/AccountMenu.tsx
+index 316d6d3ec..2f94c3158 100644
+--- a/components/nav/AccountMenu.tsx
++++ b/components/nav/AccountMenu.tsx
+@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
+ import { cn } from "@/lib/cn";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { PlusCheck } from "@/components/premium/PremiumUI";
++import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
+ import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
+ 
+ const OPEN_DELAY = 120;
+@@ -136,16 +137,8 @@ export function AccountMenu({
+         )}
+       >
+         <ReaderAvatar name={name} picture={picture} size={32} />
+-        {holds ? (
+-          // The reader's Plus, said quietly: a check in the page's ink, ringed in the bar's ground.
+-          <span
+-            aria-hidden
+-            data-plus-mark=""
+-            className="absolute -bottom-0.5 -end-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-paper ring-2 ring-night"
+-          >
+-            <PlusCheck size={10} className="text-night" />
+-          </span>
+-        ) : null}
++        {/* The reader's Plus, said quietly (PlusPictureMark). */}
++        {holds ? <PlusPictureMark /> : null}
+       </Link>
+       {mounted && (
+         <div
+diff --git a/components/nav/AppNav.tsx b/components/nav/AppNav.tsx
+index 4aee0d57b..a882b3c01 100644
+--- a/components/nav/AppNav.tsx
++++ b/components/nav/AppNav.tsx
+@@ -16,6 +16,8 @@ import { Close } from "@/components/ui/icons/Close";
+ import { Menu } from "@/components/ui/icons/Menu";
+ import { PurifyMark } from "@/components/ui/PurifyMark";
+ import { AccountMenu } from "@/components/nav/AccountMenu";
++import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
++import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
+ import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
+ import { useMyPicture } from "@/lib/profile/myPicture";
+ import { useSiteNav } from "@/components/nav/siteNav";
+@@ -297,19 +299,34 @@ export function AppNav() {
+                     setOpen(false);
+                   }}
+                   aria-current={isActive(it.href) ? "page" : undefined}
+-                  className="font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
++                  className="flex items-center gap-3 font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
+                 >
+-                  {it.label}
++                  {/* Signed in, the account is the reader's own picture, wearing their Plus, as the
++                      computer's bar draws it (2.1, docs/plans/v2.1/topbar-revamp/). */}
++                  {it.key === "account" && signedIn ? (
++                    <>
++                      <span className="relative inline-flex shrink-0 rounded-full p-[2px]">
++                        <ReaderAvatar name={me.state === "in" ? me.name : null} picture={me.state === "in" ? me.picture : null} size={32} />
++                        {holdsPlus ? <PlusPictureMark /> : null}
++                      </span>
++                      {t("nav.yourAccount")}
++                    </>
++                  ) : (
++                    it.label
++                  )}
+                 </Link>
+               ),
+             )}
+-            <div className="mt-4">
+-              <PremiumNavCta
+-                fullWidth
+-                active={isActive("/premium")}
+-                onClick={() => setOpen(false)}
+-              />
+-            </div>
++            {/* The Plus pill for a reader who does not hold it; a reader who does has it on their picture. */}
++            {holdsPlus ? null : (
++              <div className="mt-4">
++                <PremiumNavCta
++                  fullWidth
++                  active={isActive("/premium")}
++                  onClick={() => setOpen(false)}
++                />
++              </div>
++            )}
+           </nav>
+         </div>
+       )}
+diff --git a/components/premium/PlusPictureMark.tsx b/components/premium/PlusPictureMark.tsx
+new file mode 100644
+index 000000000..6a6332d0a
+--- /dev/null
++++ b/components/premium/PlusPictureMark.tsx
+@@ -0,0 +1,32 @@
++import { cn } from "@/lib/cn";
++import { PlusCheck } from "@/components/premium/PremiumUI";
++
++/**
++ * A reader's own Plus or Pro, said quietly on their own picture: a small check
++ * in the page's ink, ringed in the ground so it stands off the picture (2.1; his
++ * yes of 2026-12-11 to docs/plans/v2.1/topbar-revamp/, "sure looks nice"). It
++ * took the place of "Plus Activated", the widest thing on the computer's bar,
++ * and of the phone's held "Plus" pill: a status, where a pill reads as a thing
++ * to tap.
++ *
++ * The picture it sits on is the reader's own, shown to them alone (the
++ * computer's bar, its phone menu, the You tab). What Community shows others is
++ * the supporter mark beside a name, which the reader chooses in Settings
++ * (components/community/SupporterMark.tsx); this mark is not that.
++ *
++ * Its parent is the picture's own box, positioned (`relative`).
++ */
++export function PlusPictureMark({ large = false }: { large?: boolean }) {
++  return (
++    <span
++      aria-hidden
++      data-plus-mark=""
++      className={cn(
++        "absolute flex items-center justify-center rounded-full bg-paper ring-2 ring-night",
++        large ? "bottom-0 end-0 h-5 w-5" : "-bottom-0.5 -end-0.5 h-4 w-4",
++      )}
++    >
++      <PlusCheck size={large ? 12 : 10} className="text-night" />
++    </span>
++  );
++}
+diff --git a/components/profile/ReaderIdentity.tsx b/components/profile/ReaderIdentity.tsx
+index d3ca803c3..67e606ce0 100644
+--- a/components/profile/ReaderIdentity.tsx
++++ b/components/profile/ReaderIdentity.tsx
+@@ -55,6 +55,7 @@ export function ReaderIdentity({
+   end,
+   carry,
+   ring = false,
++  pictureMark,
+   nameClass = NAME_ON_PAGE,
+   lineClass = LINE_ON_PAGE,
+ }: {
+@@ -74,6 +75,8 @@ export function ReaderIdentity({
+   carry?: "from" | "into";
+   /** The white ring a picture wears on the Ladder. */
+   ring?: boolean;
++  /** On the reader's own picture, for them alone: their Plus (PlusPictureMark, the You tab). */
++  pictureMark?: ReactNode;
+   nameClass?: string;
+   lineClass?: string;
+ }) {
+@@ -84,9 +87,10 @@ export function ReaderIdentity({
+           data-reader-picture=""
+           data-carry={carry === "from" ? CARRY : undefined}
+           data-carry-into={carry === "into" ? CARRY : undefined}
+-          className={cn("inline-flex shrink-0 rounded-full", ring && "you-hero-ring")}
++          className={cn("relative inline-flex shrink-0 rounded-full", ring && "you-hero-ring")}
+         >
+           <ReaderAvatar name={name} picture={picture} size={66} />
++          {pictureMark ?? null}
+         </span>
+         <span className="min-w-0 flex-1">
+           <span data-reader-name="" className={cn("reader-name", nameClass)}>
+diff --git a/components/settings/SettingsClient.tsx b/components/settings/SettingsClient.tsx
+index 9ce8dfffa..55167097f 100644
+--- a/components/settings/SettingsClient.tsx
++++ b/components/settings/SettingsClient.tsx
+@@ -86,6 +86,8 @@ import { Lampada } from "@/components/ui/icons/Lampada";
+ import { Lock } from "@/components/ui/icons/Lock";
+ import { Pen } from "@/components/ui/icons/Pen";
+ import { Plus } from "@/components/ui/icons/Plus";
++import { PlusCheck } from "@/components/premium/PremiumUI";
++import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
+ import { Share } from "@/components/ui/icons/Share";
+ import { Shield } from "@/components/ui/icons/Shield";
+ import { Sliders } from "@/components/ui/icons/Sliders";
+@@ -186,6 +188,8 @@ function useReader(): Reader {
+  */
+ function AccountSection({ reader }: { reader: Reader }) {
+   const { t } = useTranslate();
++  const tier = usePremiumTier();
++  const holds = tier === "plus" || tier === "pro";
+   if (!reader.known) return null;
+   if (reader.email === null) {
+     return (
+@@ -199,6 +203,9 @@ function AccountSection({ reader }: { reader: Reader }) {
+     <Section id="account" title={t("settings.account")}>
+       <AccountRows current={{ id: reader.id, name: reader.name, email: reader.email }} />
+       <LinkRow href="/account/profile" icon={<User size={18} strokeWidth={1.7} />} label={t("account.tabs.profile")} />
++      {/* A reader who holds Plus or Pro: their plan, the door the phone's bar held as a pill until 2.1
++          (docs/plans/v2.1/topbar-revamp/). The computer's menu under their picture holds the same. */}
++      {holds ? <LinkRow href="/plan" icon={<PlusCheck size={17} />} label={t(tier === "pro" ? "nav.proActivated" : "nav.plusActivated")} /> : null}
+       <LinkRow href="/account/security" icon={<Lock size={17} />} label={t("account.tabs.security")} />
+       <LinkRow
+         href="/account/notifications"
+diff --git a/components/you/YouIdentity.tsx b/components/you/YouIdentity.tsx
+index 26e262b11..2ee53c58a 100644
+--- a/components/you/YouIdentity.tsx
++++ b/components/you/YouIdentity.tsx
+@@ -25,6 +25,8 @@ import Link from "next/link";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
++import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
++import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
+ import { ReaderIdentity } from "@/components/profile/ReaderIdentity";
+ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { User } from "@/components/ui/icons/User";
+@@ -90,6 +92,8 @@ function SignedIn({ id, name }: { id: string; name: string }) {
+   const me = useMyPicture();
+   const badges = useMyBadges(id);
+   const card = useMyCard();
++  // Their Plus, on their own picture, as on the computer's bar (2.1): the phone's bar no longer says it.
++  const tier = usePremiumTier();
+   return (
+     <div data-you-who="in">
+       {/* The whole of it opens Profile: the picture travels there, and the name with it. */}
+@@ -101,6 +105,7 @@ function SignedIn({ id, name }: { id: string; name: string }) {
+           badges={badges}
+           carry="from"
+           ring
++          pictureMark={tier === "plus" || tier === "pro" ? <PlusPictureMark large /> : null}
+           nameClass={NAME}
+           lineClass={UNDER}
+           end={<Chevron size={17} />}
+diff --git a/lib/nav/__tests__/oneSettings.test.ts b/lib/nav/__tests__/oneSettings.test.ts
+index 6b6221536..78b08745f 100644
+--- a/lib/nav/__tests__/oneSettings.test.ts
++++ b/lib/nav/__tests__/oneSettings.test.ts
+@@ -140,7 +140,8 @@ describe("the one Settings", () => {
+   });
+ 
+   it("opens every account screen from one row, and nothing twice", () => {
+-    expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/account/security", "/account/notifications"]);
++    // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
++    expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/plan", "/account/security", "/account/notifications"]);
+     expect(hrefsOf("JournalSection")).toEqual(["/journal", "/florilegium"]);
+     expect(hrefsOf("DataSection")).toEqual(["/account/export", "/account/data#danger"]);
+     expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);
+diff --git a/lib/nav/__tests__/oneTopBar.test.ts b/lib/nav/__tests__/oneTopBar.test.ts
+index afbff80e6..6e48fe855 100644
+--- a/lib/nav/__tests__/oneTopBar.test.ts
++++ b/lib/nav/__tests__/oneTopBar.test.ts
+@@ -232,7 +232,8 @@ describe("search and the bell", () => {
+     expect(bar).toContain('<div data-tab-actions="" className="flex shrink-0 items-center gap-2">');
+     // Still wrapped, so the plates over Prayers' picture (globals.css,
+     // `[data-tab-actions] > button`) leave the pill its own silver.
+-    expect(bar).toMatch(/<span className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
++    // The pill for a reader who does not hold Plus alone (2.1, docs/plans/v2.1/topbar-revamp/).
++    expect(bar).toMatch(/\{holds \? null : \(\s*<span className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
+     // No margin on any of the three, so the one gap is all the room between them.
+     const margin = /(?:^|[\s"'`:])-?m[sexylrtb]?-(?:\d|\[|px\b|auto\b)/;
+     const cluster = bar.slice(bar.indexOf("data-tab-actions"), bar.indexOf("</header>"));
