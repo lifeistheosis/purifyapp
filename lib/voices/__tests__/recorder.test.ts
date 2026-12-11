@@ -167,6 +167,24 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     expect(new Set(plan.shards.map((s) => s.engine))).toEqual(new Set(["kokoro", "ming", "qwen"]));
   });
 
+  it("hears a sentence back as lost only where words are lost or added, not where the recogniser spells them its own way", () => {
+    const compare = (want: string, heard: string) => {
+      const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R; print(json.dumps(R.lost_words(${JSON.stringify(want.split(" "))}, ${JSON.stringify(heard.split(" "))})))`;
+      const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
+      expect(r.status, r.stderr).toBe(0);
+      return JSON.parse(r.stdout) as [number, number];
+    };
+    // Psalm 117 (the Septuagint's), 2026-12-11: "for ever" heard as "forever" sent good takes back three times.
+    const [share, gap] = compare("for his mercy endures for ever", "for his mercy endures forever");
+    expect(gap).toBe(0);
+    expect(share).toBeGreaterThan(0.99);
+    // A name misheard is a swap: nothing lost.
+    expect(compare("the house of aaron say", "the house of erin say")[1]).toBe(0);
+    // Three words dropped, and a model talking on past its sentence, are what send a take back.
+    expect(compare("o lord send now prosperity", "o prosperity")[1]).toBe(3);
+    expect(compare("praise ye the lord", "praise ye the lord and all the people")[1]).toBe(4);
+  });
+
   it("records his four voices alone: the voices he passed over are refused, and there is no private bucket to prove", () => {
     for (const voice of ["bf_emma", "am_michael", "am_fenrir"]) {
       const named = record("record", "--engine", "stand-in", "--voice", voice, "--chapter", "obadiah/1", "--out", path.join(tmp, "refused"));

@@ -253,20 +253,22 @@ def plain_words(text):
 
 
 def lost_words(want, heard):
-    """How the words heard stand beside the words given: the share of the given words heard, in order, and the
-    longest run of words lost or added (a skip, or a model talking on past its sentence; a misheard name is a
-    swap, and counts for neither)."""
+    """How the words heard stand beside the words given: the share of the given letters heard, in order, and the
+    longest run of words lost or added (a skip, or a model talking on past its sentence). Letters, not words, for
+    the share, and a swap whose letters are the same counts for nothing, so the recogniser's own spellings ("for
+    ever" heard as "forever", Psalm 117 on 2026-12-11) do not send a sentence back; a misheard name is a swap,
+    and counts for neither."""
     import difflib
 
-    sm = difflib.SequenceMatcher(a=want, b=heard, autojunk=False)
-    matched = sum(size for _, _, size in sm.get_matching_blocks())
+    letters = difflib.SequenceMatcher(a="".join(want), b="".join(heard), autojunk=False)
+    share = sum(size for _, _, size in letters.get_matching_blocks()) / max(1, len("".join(want)))
     gap = 0
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=want, b=heard, autojunk=False).get_opcodes():
         if op in ("delete", "insert"):
             gap = max(gap, (i2 - i1) + (j2 - j1))
-        elif op == "replace":
+        elif op == "replace" and "".join(want[i1:i2]) != "".join(heard[j1:j2]):
             gap = max(gap, abs((i2 - i1) - (j2 - j1)))
-    return matched / max(1, len(want)), gap
+    return share, gap
 
 
 class HeardBack:
