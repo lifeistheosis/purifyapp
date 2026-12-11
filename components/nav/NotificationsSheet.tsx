@@ -122,7 +122,10 @@ export function NotificationsSheet({
   freshDownloads = NO_KEYS,
   orders = [],
   freshOrders = NO_KEYS,
+  desktop = false,
 }: {
+  /** Opened from the computer's top bar (components/nav/AppNav.tsx): the sheet shows on a wide screen too. */
+  desktop?: boolean;
   open: boolean;
   onClose: () => void;
   /** Read from the device as the sheet opened (there is no inbox without an account). */
@@ -160,7 +163,7 @@ export function NotificationsSheet({
   const shownOrders = signedIn ? orders : [];
 
   return (
-    <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1">
+    <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
       {/* The release, pinned first (2.0, his word 2026-12-05): "One of the notifications that's going to be
           pinned at the top is going to be the new update, and everything else after". It opens What's new,
           where the tour is, and stays until the next release takes its place. */}

@@ -21,7 +21,9 @@ const seenOnServer = () => CURRENT_VERSION;
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * The bell in the phone tab bar (MobileHeader), on all five tabs. It opens
+ * The bell in the phone tab bar (MobileHeader), on all five tabs, and from 2.1
+ * on the computer's top bar left of Support for a reader signed in (AppNav, his
+ * word of 2026-12-11), with `desktop` so its sheet shows there too. It opens
  * one sheet for what other readers sent and what Purify sent (NotificationsSheet).
  *
  * Until 1.7 the bell was on Today alone and was a link to the patch notes,
@@ -40,7 +42,7 @@ const NONE: ReadonlySet<string> = new Set();
  * store has never been filled (a phone's browser, which has no tab bar), and
  * only for a reader with an account, since there is no inbox without one.
  */
-export function NotificationsButton() {
+export function NotificationsButton({ desktop = false }: { desktop?: boolean } = {}) {
   const { t } = useTranslate();
   const inbox = useInbox();
   const seen = useSyncExternalStore(subscribeSeen, getSeenSnapshot, seenOnServer);
@@ -174,6 +176,7 @@ export function NotificationsButton() {
         freshDownloads={freshDownloads}
         orders={orders.notices}
         freshOrders={freshOrderIds}
+        desktop={desktop}
       />
     </>
   );

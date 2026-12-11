@@ -22,6 +22,7 @@ import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { litPlace } from "@/lib/nav/litPlace";
 import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
 import { SectionInfo } from "@/components/faq/SectionInfo";
+import { NotificationsButton } from "@/components/nav/NotificationsButton";
 import { sectionOfPath } from "@/lib/faq/sectionFaq";
 
 /**
@@ -216,6 +217,11 @@ export function AppNav() {
           ) : (
             <span aria-hidden="true" data-section-info-place="" className="h-11 w-11 shrink-0" />
           )}
+          {/* The bell, left of Support, for a reader signed in (2.1; his word of 2026-12-11: "on the left
+              of support, there's like a little notification. But this notification is only created when
+              the user makes an account and they're logged into the account"). Signed out, nothing stands
+              here. The same bell and sheet as the phone's (NotificationsButton). */}
+          {signedIn ? <NotificationsButton desktop /> : null}
           {SECONDARY.map((it) => (
             <Link
               key={it.key}

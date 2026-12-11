@@ -1,0 +1,32 @@
+# His design batch of 2026-12-11
+
+What he asked on 2026-12-11, with his screenshots of the website on a computer, in one list with an order. Each design is drawn from the app's own components on the export, phone first and then the computer, passes `checkMock`, carries its reasons, and waits for his yes (CLAUDE.md). Nothing here ships without it.
+
+## Done or in hand
+
+1. **A reader's profile scrolled into nothing.** Done (`9d2b9b27`, walk section 50).
+2. **A tagged post tells its author.** Built (`9d2b9b27`); waits for his sign-off on its SQL (`docs/community-tags.md`).
+3. **A bell on the computer's top bar, left of Support, for a reader signed in.** His words: "on the left of support, there's like a little notification. But this notification is only created when the user makes an account and they're logged into the account". The phone's own bell and sheet, the sheet now shown on a wide screen too.
+4. **Campaign pictures, clean and minimal.** Drawn; waits for his yes (`campaign-pictures/`).
+
+## To draw, in this order
+
+5. **Prayers on a computer, one pass.** His words: "the prayers section could also be revamped insofar as design. So it's cleaner, right? There isn't random gaps ... there's a massive gap at the top. Some of the cards aren't fully aligned." Three parts, drawn together because they share the page:
+   - **Your rule today, by the Hours.** "I don't want the top right of the rule to just simply be like a long list of things ... It should gray out the hours that have already passed, and it should do the hours that's current. I don't want it to overwhelm the user." Today it lists every prayer of the rule (twelve rows and See all). Proposed: the rule grouped by the part of the day each belongs to (morning, the Hours, evening, as the reader set them), the parts already past drawn quiet, the one for now lit, the rest folded.
+   - **The gap at the top.** The picture ("Pray without ceasing") stands beside a tall list, so on a computer it sits low with an empty field above it. With the rule folded by the Hours the two halves are one height.
+   - **The cards under it** (Pray now, The prayer of the heart, Chants) are three heights. One row, one height.
+6. **Akathists: no page of its own for one short prayer.** "the akathist shouldn't have its own page. If it's just one prayer, especially if the prayer is just super small." The app holds one akathist, the Theotokos', and of it only about 180 words (`data/prayers/akathists/theotokos.json`), so it reads "About 1 min" where the whole hymn takes some twenty-five. Proposed: Akathists leaves Prayers' row while there is one; the akathist stands in the prayer list. **His call:** the whole hymn from a public-domain printing first, if one is found, so the akathist is the akathist.
+7. **The Calendar on a computer.** His words: "the actual fonts, I want these fonts revamped. And I want the overall design revamped", with three screenshots:
+   - **The Word for December 10** (the day's readings): "I want it to also include the image ... I have like the image in the back, the icons, or maybe ... some type of like better design." Proposed: each reading with the icon of its writer (the Apostle Paul for an Epistle, the Evangelist for a Gospel), from the saints' own icons, in the app's sans.
+   - **The day's Readings list:** the same type.
+   - **The foot** ("Glory to God for all things", the prayer of the fathers, and the two calendars' note): "there's really no point adding Greek if the user is not in Greek, and also the font. I don't like the font". Proposed: the Greek line for readers in Greek alone; the foot in the app's sans, the note under one short heading (the text design standard).
+8. **Saints: the kind filter.** "I'm trying to move away from the pills ... I want the new to be red so it matches the app." Today a row of outlined pills with counts (All 321, New 2, Apostles 24 ...). Proposed: a form of its own for choosing a kind (CLAUDE.md, "Floating pills only where they belong"), and New marked in the app's red, the bell's crimson.
+9. **The evening rule's light on a computer.** "it honestly looks good on mobile, but on desktop it just doesn't look that good. It just looks like a super wide oval light". Proposed: on a wide screen the light keeps the phone's proportions, a pool around the prayer and not a band across the screen (no rays: CLAUDE.md).
+10. **A lighter look for slower devices.** "there should be a distinction on what designs get shown for users who are on lower end PC or screen or phone, and like the more optimized version with animations". The apps already go still on a slow phone (`lib/ui/deviceSpeed.ts`: two cores or 2 GB or less, or frames slower than 24 ms). Proposed: the same verdict on the website, and on a slow device the heavy effects too (glows, blurs, the drifting banners) drawn plain, while every reader with a capable device keeps the full look.
+
+11. **The Store: a product's own page.** "What I don't like specifically is gonna be the individual product design ... it's one unoptimized. Two ... you can definitely tell it's vibe coded ... And it just doesn't fit ... the Purify landscape." Today a product page is a long dark story (the piece alone, its name, a glowing Materials panel, the price twice) before the buy box. Proposed: the piece, its name, its price and Buy at once on the first screen, the rest under it; one look with the app's own pages.
+12. **The Store's front: its top section, by season.** "that top section is so important, and that top section should be changing a lot because the top section is what the first person sees ... We could do discounts. We could do new releases. We could do maybe upcoming stuff. Maybe the icon shop ... according to the season we're in, the user. So we'll talk about that also." Today one fixed panel ("Icons for the life of prayer."). **To talk through with him first:** what may stand there (an offer, what is new, what is coming, a collection), who chooses it (him, from the admin, as the board message is set), and what a season turns on (the Church's feasts and fasts, the calendar). Then one design that holds each.
+
+## His question to answer first
+
+- **The fonts.** He has asked for the app's sans in designs since 2026-11-20 ("the minimalist, better font"). For these screens: the sans for their titles too, or the whole app's titles (the Bible's, saints' and prayers' serif headings) in one pass? One pass is the larger change; screen by screen keeps the app in two faces for a while.
