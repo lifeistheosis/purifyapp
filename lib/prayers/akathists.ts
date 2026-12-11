@@ -22,6 +22,17 @@ const REGISTRY: { slug: string; data: Rule }[] = [
   { slug: "theotokos", data: theotokos as Rule },
 ];
 
+/**
+ * Where "the akathists" open (2.1; his word, 2026-12-11: "No single page for
+ * single item stuff ... if it's a prayer, it's going to go in the prayer
+ * section, and then it's going to have the individual prayer, not 2 separate
+ * pages of the prayer of the same prayer"): the one akathist's own page while
+ * the registry holds one, and their list once it holds two or more. Prayers'
+ * tile, the prayer book's row and search all open this; the list page sends a
+ * reader on to it while there is one (app/(app)/prayers/akathists/page.tsx).
+ */
+export const AKATHISTS_HREF: string = REGISTRY.length === 1 ? `/prayers/akathists/${REGISTRY[0].slug}` : "/prayers/akathists";
+
 export function listAkathists(): AkathistMeta[] {
   return REGISTRY.map(({ slug, data }) => ({
     slug,

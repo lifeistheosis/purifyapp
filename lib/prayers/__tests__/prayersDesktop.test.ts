@@ -35,9 +35,11 @@ describe("the computer's Prayers", () => {
   it("says each thing once: no All prayers row, and Your rule's tile leaves for the rule itself", () => {
     expect(desktop).not.toContain("PrayerPieces");
     expect(desktop.match(/<PictureTile/g)).toHaveLength(3);
-    for (const href of ["/prayers/hours", "/prayers/akathists", "/prayers/learning"]) {
+    for (const href of ["/prayers/hours", "/prayers/learning"]) {
       expect(desktop, href).toContain(`href="${href}"`);
     }
+    // The akathists' tile opens the one akathist itself while there is one (2.1, lib/prayers/akathists.ts).
+    expect(desktop).toContain("href={AKATHISTS_HREF}");
     // The names a reader carries stand under the rule, the one door to it.
     expect(desktop.match(/href="\/prayers\/personal"/g)).toHaveLength(1);
     expect(desktop).toContain('<NamesYouCarry none={<T k="prayers.mine.youHint" />} />');

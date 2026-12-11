@@ -741,7 +741,7 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
           await page.locator(practice).first().scrollIntoViewIfNeeded();
           await sleep(page, 700);
           r = await walk(page, "tile", () => page.locator(practice).first().click(), { film });
-          note(going, judge(r, { old: "route-leave", fresh: "route-settle", to: "/prayers/akathists", carried: true, over: { way: "out", things: 3 } }), `${r.from} to ${r.to}`);
+          note(going, judge(r, { old: "route-leave", fresh: "route-settle", to: "/prayers/akathists/theotokos", carried: true, over: { way: "out", things: 3 } }), `${r.from} to ${r.to}`);
           if (film) await sheet(ctx, film, "tile", r.stills);
           r = await walk(page, "tile-back", () => page.locator(chevron).first().click(), { film });
           note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/prayers", carried: true, over: { way: "back", things: 3 } }), `${r.from} to ${r.to}`);

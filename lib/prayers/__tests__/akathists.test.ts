@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import en from "@/lib/i18n/messages/en.json";
-import { akathistTitleKey, getAkathist, listAkathists } from "@/lib/prayers/akathists";
+import { AKATHISTS_HREF, akathistTitleKey, getAkathist, listAkathists } from "@/lib/prayers/akathists";
 
 /**
  * The Akathist to the Theotokos, stanza by stanza (1.7).
@@ -59,5 +62,27 @@ describe("the Akathist to the Theotokos", () => {
     for (const a of listAkathists()) expect(messages[akathistTitleKey(a.slug)], a.slug).toBeTypeOf("string");
     expect(messages["prayers.akathist.kontakion"]).toContain("{n}");
     expect(messages["prayers.akathist.ikos"]).toContain("{n}");
+  });
+});
+
+// 2.1, his word of 2026-12-11: "the Akathist, I don't think it needs its own page. The point here is to
+// optimize the app, reduce our pages ... No single page for single item stuff". What would go wrong if this
+// broke: a reader taps Akathists and lands on a page that lists one prayer, then taps again for the prayer.
+describe("one akathist has no list of its own", () => {
+  const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
+
+  it("opens the akathist itself while there is one, and the list once there are more", () => {
+    expect(listAkathists()).toHaveLength(1);
+    expect(AKATHISTS_HREF).toBe("/prayers/akathists/theotokos");
+  });
+
+  it("sends a reader who comes to the list on to the akathist, and back from it goes to Prayers", () => {
+    expect(read("app/(app)/prayers/akathists/page.tsx")).toContain('if (AKATHISTS_HREF !== "/prayers/akathists") redirect(AKATHISTS_HREF);');
+    expect(read("app/(app)/prayers/akathists/[slug]/page.tsx")).toContain('backFallback="/prayers"');
+  });
+
+  it("is found in search as itself, with no row for the list", () => {
+    const corpus = read("lib/search/buildCorpus.ts");
+    expect(corpus).toContain('...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists"');
   });
 });

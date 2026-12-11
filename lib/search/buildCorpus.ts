@@ -23,7 +23,7 @@ import { RULES } from "@/lib/prayers/rules";
 import { loadAllTopics } from "@/lib/topics/topics";
 import { publishedEvents } from "@/lib/history/events";
 import { allWorks } from "@/lib/reading/surfaces";
-import { listAkathists } from "@/lib/prayers/akathists";
+import { AKATHISTS_HREF, listAkathists } from "@/lib/prayers/akathists";
 import { LESSONS } from "@/lib/prayers/learning";
 import { READING_PLANS } from "@/lib/plans/plans";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
@@ -80,7 +80,9 @@ const STATIC_PAGES: SearchItem[] = [
   // named as its own screen names itself, so the row and the page agree.
   { id: "page-prayers-today", label: "Today's prayer", href: "/prayers/today", group: "Prayers", keywords: "daily rule now pray" },
   { id: "page-hours", label: "The Hours", href: "/prayers/hours", group: "Prayers", keywords: "first third sixth ninth hour compline horologion" },
-  { id: "page-akathists", label: "Akathists", href: "/prayers/akathists", group: "Prayers", keywords: "akathist hymn theotokos" },
+  // The akathists' list, only while there is one to list: one akathist is found as itself (below, and
+  // lib/prayers/akathists.ts, AKATHISTS_HREF; his word of 2026-12-11, no page for one thing).
+  ...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists", label: "Akathists", href: "/prayers/akathists", group: "Prayers" as const, keywords: "akathist hymn theotokos" }] : []),
   { id: "page-learning", label: "Learn to pray", href: "/prayers/learning", group: "Prayers", keywords: "beginner lessons how to pray new start here" },
   { id: "page-personal", label: "Your rule: your own prayers and the names you carry", href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal names living departed intentions pray for diptychs" },
   { id: "page-saints", ...said("nav.saints", "Saints"), href: "/saints", group: "Saints", keywords: "lives all the saints index" },

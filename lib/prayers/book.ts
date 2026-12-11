@@ -20,6 +20,7 @@
 //
 // The computer's /prayers keeps its own index (PrayerBookIndex.tsx).
 
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { HOUR_STARTS } from "@/lib/prayers/hourNow";
 import { RULE_CATEGORY_ORDER, rulesByCategory, type RuleCategory, type RuleMeta } from "@/lib/prayers/rules";
 
@@ -32,7 +33,7 @@ export type BookLine =
   /** The Hours, lit by the clock. */
   | { kind: "hours"; href: "/prayers/hours" }
   /** The akathists. */
-  | { kind: "akathists"; href: "/prayers/akathists" };
+  | { kind: "akathists"; href: string };
 
 export type BookChapter = {
   category: RuleCategory;
@@ -71,7 +72,7 @@ export function prayerBook(): BookChapter[] {
     if (category === "daily") {
       lines.push({ kind: "today", href: "/prayers/today" }, { kind: "hours", href: "/prayers/hours" });
     }
-    if (category === "devotional") lines.push({ kind: "akathists", href: "/prayers/akathists" });
+    if (category === "devotional") lines.push({ kind: "akathists", href: AKATHISTS_HREF });
     return {
       category,
       numeral: NUMERALS[i] ?? String(i + 1),

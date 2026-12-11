@@ -11,6 +11,7 @@ import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
 import { getMessages } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
 import { sectionMedia } from "@/lib/media/sections";
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { FIRST_OPEN, prayerBook } from "@/lib/prayers/book";
 import { listHours } from "@/lib/prayers/hours";
 import { HOUR_STARTS, currentHourSlug } from "@/lib/prayers/hourNow";
@@ -172,7 +173,6 @@ describe("the rest of the page", () => {
       "/prayers/morning",
       "/prayers/evening",
       "/prayers/hours",
-      "/prayers/akathists",
       "/prayers/learning",
       "/prayers/learning/jesus-prayer",
       "/prayers/today",
@@ -222,7 +222,11 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
   it("is three tiles in their icons, the Hours two rows tall, Today's tile and Your rule's gone", () => {
     expect(practices.match(/<PictureTile\b/g)).toHaveLength(3);
     expect(page).not.toMatch(/<SoftTile\b/);
-    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/akathists", "/prayers/learning"]);
+    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/learning"]);
+    // The akathists' tile opens the one akathist itself while there is one (2.1; his word of 2026-12-11,
+    // "No single page for single item stuff"), and their list once there are more (lib/prayers/akathists.ts).
+    expect(practices).toContain("href={AKATHISTS_HREF}");
+    expect(AKATHISTS_HREF).toBe("/prayers/akathists/theotokos");
     for (const k of ["ui.theHours", "prayers.akathists", "ui.hymnsOfPraise", "ui.learnToPray", "ui.aBeginnersPath"]) {
       expect(practices, k).toContain(`<T k="${k}" />`);
     }
@@ -539,7 +543,7 @@ describe("Practices and the book as they are drawn", () => {
     expect(hours).toContain('src="/icons/prayer/pentecost.jpg"');
     expect(hours).toContain('style="object-position:52% 30%;transform:scale(1.9);transform-origin:52% 30%"');
     // The akathists' row wears the Vladimir Theotokos, never lit.
-    const akathists = row("/prayers/akathists");
+    const akathists = row(AKATHISTS_HREF);
     expect(akathists).toContain('src="/icons/prayer/theotokos-of-vladimir.jpg"');
     expect(akathists).not.toContain("data-lit");
     // Today's prayer, a row of the daily rule, to its page.

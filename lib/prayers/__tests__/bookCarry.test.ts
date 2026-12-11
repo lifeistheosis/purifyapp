@@ -6,6 +6,7 @@ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { ArtPlate } from "@/components/prayers/ArtPlate";
 import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
 import { getMessages } from "@/lib/i18n";
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { hoursTimeline } from "@/lib/prayers/dayTimeline";
 import { HOUR_STARTS } from "@/lib/prayers/hourNow";
 import { serviceArt } from "@/lib/prayers/serviceArt";
@@ -53,10 +54,12 @@ describe("the prayer book's icon rows carry their icon into the page they open",
     }
   });
 
-  it("the akathists' row, into the Theotokos's plate on the akathists' page", () => {
+  it("the akathists' row, into the Theotokos's plate on the akathist's own page", () => {
     const theotokos = serviceArt("akathist-theotokos").src;
-    expect(plateOf(rowOf(draw(h(PrayerBookContents, { hourNow: "third-hour" })), "/prayers/akathists"))).toContain(`data-carry="${theotokos}"`);
-    // app/(app)/prayers/akathists/page.tsx draws each akathist on <ArtPlate id={`akathist-${a.slug}`} />.
+    // While there is one akathist the row opens it, and no list (2.1, his word of 2026-12-11).
+    expect(AKATHISTS_HREF).toBe("/prayers/akathists/theotokos");
+    expect(plateOf(rowOf(draw(h(PrayerBookContents, { hourNow: "third-hour" })), AKATHISTS_HREF))).toContain(`data-carry="${theotokos}"`);
+    // Its page heads with <ArtPlate id={rule.id} /> (components/prayers/service/ServiceHeader.tsx), the akathist's id.
     expect(draw(h(ArtPlate, { id: "akathist-theotokos", size: "sm" }))).toContain(`data-carry-into="${theotokos}"`);
   });
 

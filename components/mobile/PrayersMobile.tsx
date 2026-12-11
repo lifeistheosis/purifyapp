@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { currentHourSlug } from "@/lib/prayers/hourNow";
 import { tallTileCrop, tileCrop } from "@/lib/prayers/iconCrops";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
@@ -177,7 +178,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
             className="row-span-2 md:row-span-1"
           />
           <PictureTile
-            href="/prayers/akathists"
+            href={AKATHISTS_HREF}
             heading="h3"
             label={<T k="prayers.akathists" />}
             sub={<T k="ui.hymnsOfPraise" />}

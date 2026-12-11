@@ -5,7 +5,9 @@ import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ArtPlate } from "@/components/prayers/ArtPlate";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { SUPPORT_EMAIL } from "@/lib/legal/entity";
-import { akathistTitleKey, listAkathists } from "@/lib/prayers/akathists";
+import { redirect } from "next/navigation";
+
+import { AKATHISTS_HREF, akathistTitleKey, listAkathists } from "@/lib/prayers/akathists";
 
 export const metadata = {
   title: "Akathists",
@@ -17,6 +19,9 @@ export const metadata = {
 // on the dark plate, its name in the reader's language and its length. Its
 // own bar takes the name once the heading has scrolled away.
 export default function AkathistsPage() {
+  // While there is one akathist, it has no list of its own: the reader goes on to it (2.1, his word of
+  // 2026-12-11, lib/prayers/akathists.ts, AKATHISTS_HREF). The list stands again with the second.
+  if (AKATHISTS_HREF !== "/prayers/akathists") redirect(AKATHISTS_HREF);
   const items = listAkathists();
   return (
     <>

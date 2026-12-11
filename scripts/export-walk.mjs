@@ -5074,7 +5074,7 @@ await section(39, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const el = { ...en, ...JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/el.json"), "utf8")) };
   const GLYPHS = [0x2190, 0x2192, 0x2713, 0x25cb, 0x2726, 0x2605, 0x2606, 0x25be, 0x2014].map((c) => String.fromCharCode(c));
-  for (const p of ["/prayers/hours/", "/prayers/hours/third-hour/", "/prayers/morning/", "/prayers/learning/", "/prayers/learning/what-is-prayer/", "/prayers/akathists/", "/prayers/akathists/theotokos/", "/prayers/personal/", "/prayers/personal/morning/", "/prayers/today/"]) {
+  for (const p of ["/prayers/hours/", "/prayers/hours/third-hour/", "/prayers/morning/", "/prayers/learning/", "/prayers/learning/what-is-prayer/", "/prayers/akathists/theotokos/", "/prayers/personal/", "/prayers/personal/morning/", "/prayers/today/"]) {
     must(inBundle(OUT, p), `${p} is in the bundle`);
   }
   // What no prayer page may have: a second bar, a second name, a character
@@ -7709,10 +7709,11 @@ await section(48, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const min = (n) => en["prayers.approxMin.other"].replace("{count}", String(n));
   const NINE_FORTY_ONE = new Date("2026-10-31T09:41:00");
-  const TILES = ["/prayers/hours", "/prayers/akathists", "/prayers/learning"];
+  // The akathists' tile opens the one akathist itself while there is one (2.1, lib/prayers/akathists.ts, AKATHISTS_HREF).
+  const TILES = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/learning"];
   const ICONS = ["/icons/prayer/pentecost.jpg", "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
   /** What stands above the book, and so is never in it (2.0, each thing once). */
-  const ABOVE = ["/prayers/hours", "/prayers/akathists", "/prayers/jesus-prayer"];
+  const ABOVE = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/jesus-prayer"];
   const opened = async (page) => {
     await go(page, "/prayers/");
     // The Hours are lit once the page has read the clock.

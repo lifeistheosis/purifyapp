@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { currentHourSlug } from "@/lib/prayers/hourNow";
 import { tileCrop } from "@/lib/prayers/iconCrops";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
@@ -152,7 +153,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
             lit={hourNow !== null}
           />
           <PictureTile
-            href="/prayers/akathists"
+            href={AKATHISTS_HREF}
             heading="h3"
             className={WIDE_TILE}
             label={<T k="prayers.akathists" />}
