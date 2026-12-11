@@ -233,7 +233,7 @@ describe("search and the bell", () => {
     // Still wrapped, so the plates over Prayers' picture (globals.css,
     // `[data-tab-actions] > button`) leave the pill its own silver.
     // The pill for a reader who does not hold Plus alone (2.1, docs/plans/v2.1/topbar-revamp/).
-    expect(bar).toMatch(/\{holds \? null : \(\s*<span className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
+    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
     // No margin on any of the three, so the one gap is all the room between them.
     const margin = /(?:^|[\s"'`:])-?m[sexylrtb]?-(?:\d|\[|px\b|auto\b)/;
     const cluster = bar.slice(bar.indexOf("data-tab-actions"), bar.indexOf("</header>"));

@@ -66,8 +66,10 @@ export function AppNav() {
   const signedIn = me.state === "in";
   // A reader who holds Plus or Pro wears it as a check on their picture (AccountMenu), and the bar
   // carries no Plus pill for them: the pill is for those who do not have it yet.
+  // Read from the tier the device keeps, not from the session, which arrives later: gated on the session,
+  // the pill stood until it did (his report of 2026-12-11). The pre-paint mark covers the first frame.
   const tier = usePremiumTier();
-  const holdsPlus = signedIn && (tier === "plus" || tier === "pro");
+  const holdsPlus = tier === "plus" || tier === "pro";
   const { t } = useTranslate();
   const rowRef = useRef<HTMLDivElement>(null);
   // How the row fits at lg and up (lib/nav/navFit.ts): its own spacing, a snug
@@ -269,7 +271,11 @@ export function AppNav() {
               {t("nav.account")}
             </Link>
           )}
-          {holdsPlus ? null : <PremiumNavCta active={isActive("/premium")} />}
+          {holdsPlus ? null : (
+            <span data-plus-pill="" className="contents">
+              <PremiumNavCta active={isActive("/premium")} />
+            </span>
+          )}
         </div>
 
         <button
@@ -319,7 +325,7 @@ export function AppNav() {
             )}
             {/* The Plus pill for a reader who does not hold it; a reader who does has it on their picture. */}
             {holdsPlus ? null : (
-              <div className="mt-4">
+              <div data-plus-pill="" className="mt-4">
                 <PremiumNavCta
                   fullWidth
                   active={isActive("/premium")}

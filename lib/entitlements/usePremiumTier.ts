@@ -13,6 +13,7 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { getClientPremiumTier, type PremiumTier } from "./client";
+import { HOLDS_PLUS_ATTR } from "./plusPrepaint";
 
 const CACHE_KEY = "purify:premiumTier";
 let remembered: PremiumTier | null = null;
@@ -47,6 +48,9 @@ function writeCache(t: PremiumTier) {
   } catch {
     /* ignore */
   }
+  // The pre-paint mark (lib/entitlements/plusPrepaint.ts) follows each answer: a reader whose Plus has
+  // ended, or who signed out, has the pill back at once.
+  document.documentElement.toggleAttribute(HOLDS_PLUS_ATTR, t === "plus" || t === "pro");
 }
 
 export function usePremiumTier(): PremiumTier | "loading" {

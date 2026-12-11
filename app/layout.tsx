@@ -21,6 +21,7 @@ import { DESKTOP_HOME_PREPAINT } from "@/lib/desktop/homeRedirect";
 import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
 import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
+import { PLUS_PREPAINT } from "@/lib/entitlements/plusPrepaint";
 import { doorPrepaint } from "@/lib/campaigns/doorPrepaint";
 import { LANGUAGE_PREPAINT } from "@/lib/i18n/languagePrepaint";
 import { serverOpening } from "@/lib/campaigns/opening";
@@ -316,6 +317,15 @@ export default async function RootLayout({
  nonce={nonce}
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: STREAK_PREPAINT }}
+ />
+ {/* A reader's Plus, before the bars paint: sets data-holds-plus on <html>
+     when the tier this device keeps is Plus or Pro, so no Plus pill stands in
+     the first frame for a reader who holds it (2.1, his report of
+     2026-12-11). lib/entitlements/plusPrepaint.ts. */}
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: PLUS_PREPAINT }}
  />
  {/* The reader's language, before the launch slate paints: sets lang and
      dir on <html> from the language this device last applied, else from the

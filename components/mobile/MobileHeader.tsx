@@ -150,7 +150,7 @@ export function MobileHeader({
               who holds it has it on their picture on You, and their plan in Settings (2.1, as on the
               computer's bar: docs/plans/v2.1/topbar-revamp/). */}
           {holds ? null : (
-            <span className="inline-flex">
+            <span data-plus-pill="" className="inline-flex">
               <MobilePremiumButton />
             </span>
           )}

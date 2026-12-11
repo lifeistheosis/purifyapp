@@ -3952,6 +3952,16 @@ h6 {
  font-weight: 600;
 }
 
+/* No Plus pill in the first frame for a reader who holds Plus (2.1, his
+   report of 2026-12-11, "the plus shows up for a split second when the
+   website loads in"): the page's HTML is drawn before anyone is known, so the
+   pre-paint script marks <html> from the tier the device keeps
+   (lib/entitlements/plusPrepaint.ts), and each bar's pill is hidden under the
+   mark until React draws the bar itself. */
+html[data-holds-plus] [data-plus-pill] {
+ display: none;
+}
+
 /* Keyboard focus, in the page's own ink. --color-paper is the text colour and
    flips with the palette, so the ring is light on the dark surfaces and dark
    on the light ones. It was the red accent, and on 2026-09-27 the owner read
