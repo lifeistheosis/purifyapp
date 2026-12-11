@@ -20,7 +20,7 @@ import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { litPlace } from "@/lib/nav/litPlace";
-import { useCloseMenuWhenRowReturns, useNavCompact } from "@/components/nav/useNavCompact";
+import { useCloseMenuWhenRowReturns, useNavFit } from "@/components/nav/useNavCompact";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
 import { sectionOfPath } from "@/lib/faq/sectionFaq";
@@ -63,9 +63,13 @@ export function AppNav() {
   const signedIn = me.state === "in";
   const { t } = useTranslate();
   const rowRef = useRef<HTMLDivElement>(null);
-  // True when the full row does not fit at lg and up: the menu button takes
-  // over, exactly as it does below lg. See useNavCompact.
-  const compact = useNavCompact(rowRef);
+  // How the row fits at lg and up (lib/nav/navFit.ts): its own spacing, a snug
+  // one where that does not fit (a Plus reader's row, with the bell, needed
+  // 1263px of 1240 in 2.1), or, where neither fits, the menu button, exactly
+  // as below lg.
+  const fit = useNavFit(rowRef);
+  const compact = fit === "menu";
+  const snug = fit === "snug";
   useCloseMenuWhenRowReturns(compact, setOpen);
 
   const { primary: NAV, secondary: SECONDARY, menu: MENU } = useSiteNav();
@@ -121,14 +125,18 @@ export function AppNav() {
       )}
     >
       {/* Tighter gaps between lg and xl so the English row fits from 1024px;
-          the measured fallback above covers every language it still does not. */}
+          where it still does not, the snug gaps, and then the menu (useNavFit). */}
       <div
         ref={rowRef}
         // Three columns, the outer two sharing what is left alike, so the links stand on the bar's
         // middle and not wherever the two sides' widths left them (his word, 2026-11-29: "ensure
         // each section is optimized in terms of spacing and placing"). Where the row is tight, a
         // side keeps its own width (max-content) and the links give way, as the space between them did.
-        className="mx-auto max-w-[1240px] h-[72px] grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 xl:gap-6 px-5 md:px-8"
+        className={cn(
+          "mx-auto max-w-[1240px] h-[72px] grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-5 md:px-8",
+          // Snug, the word Purify keeps its 17px from the links: closer, it read as one run of words.
+          snug ? "gap-4" : "gap-4 xl:gap-6",
+        )}
       >
         <Link
           href="/"
@@ -146,7 +154,7 @@ export function AppNav() {
 
         {/* Below lg (tablet portrait included), or wherever the row does not
             fit, the menu button takes over so the header never overflows. */}
-        <nav className={cn("col-start-2 hidden items-center gap-4 justify-self-center xl:gap-7", !compact && "lg:flex")}>
+        <nav className={cn("col-start-2 hidden items-center justify-self-center", snug ? "gap-3 xl:gap-4" : "gap-4 xl:gap-7", !compact && "lg:flex")}>
           {NAV.map((it) => {
             if (it.key === "discover") {
               return (
@@ -206,7 +214,15 @@ export function AppNav() {
           )}
         </nav>
 
-        <div className={cn("col-start-3 hidden items-center gap-4 justify-self-end xl:gap-5", !compact && "lg:flex")}>
+        <div
+          className={cn(
+            "col-start-3 hidden items-center justify-self-end",
+            // Snug, the bell stands against the "i" (or its kept place): two 44px icons whose own
+            // padding already parts their glyphs, read as one pair beside the words.
+            snug ? "gap-3 xl:gap-4 [&>[data-tour=bell]]:-ms-3 xl:[&>[data-tour=bell]]:-ms-4" : "gap-4 xl:gap-5",
+            !compact && "lg:flex",
+          )}
+        >
           {/* On a section's own page, its "i" first in this group, in the links' own ink (2.0; his yes of
               2026-11-30 to docs/plans/v2.0/section-faq/drawings-desktop.jpg): the phone's rule, the right
               end of the top row, where a computer's top row is this bar on every page. On every other

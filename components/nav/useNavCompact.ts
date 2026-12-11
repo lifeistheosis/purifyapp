@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { NO_NEED, nextNavFit, rowNeed, type NavFit, type NavNeed } from "@/lib/nav/navFit";
 
 /**
- * Whether the header should use its menu button at lg and above because the
- * full link row does not fit.
+ * How the header's row fits at lg and above: "full", "snug" or "menu"
+ * (lib/nav/navFit.ts says what each is and why the middle step came in, 2.1).
  *
  * The row used to switch to the menu at a fixed 1024px, on the belief that
  * it needs about 900px. It needs more than that, and how much more depends
@@ -13,49 +14,45 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
  * 2026-09-27), and Greek, Filipino or German labels need far more. No fixed
  * breakpoint is right for all of them, so the row measures itself.
  *
- * Measured while the row is showing: if it is wider than the space it has,
- * switch to the menu and remember the width it needed. Measured while the
- * menu is showing: go back to the row once the space reaches that width. A
- * change in the row's own contents (a font arriving, the account link
- * becoming an avatar, the Premium pill turning into "Plus Activated") resizes
- * its children, which the observer sees, so a row that stops fitting is
- * caught however it happened.
+ * A change in the row's own contents (a font arriving, the account link
+ * becoming an avatar, the bell coming in, the Plus pill turning into "Plus
+ * Activated") resizes its children, which the observer sees, so a row that
+ * stops fitting is caught however it happened.
  *
  * The row's links must not wrap (whitespace-nowrap), or a two-word label
  * folds onto a second line instead of overflowing, and nothing gets caught.
  */
-export function useNavCompact(rowRef: RefObject<HTMLElement | null>): boolean {
-  const [compact, setCompact] = useState(false);
-  const compactRef = useRef(false);
-  const neededRef = useRef(0);
+export function useNavFit(rowRef: RefObject<HTMLElement | null>): NavFit {
+  const [fit, setFit] = useState<NavFit>("full");
+  const fitRef = useRef<NavFit>("full");
+  const needRef = useRef<NavNeed>(NO_NEED);
 
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
     const lg = window.matchMedia("(min-width: 1024px)");
 
-    const set = (next: boolean) => {
-      if (compactRef.current === next) return;
-      compactRef.current = next;
-      setCompact(next);
+    // What the row's parts need, its side padding included. Not its scrollWidth: that counts a row
+    // as fitting while its parts run into the padding, and the Plus pill stood 2px from the edge.
+    const measure = () => {
+      const style = getComputedStyle(row);
+      const rtl = style.direction === "rtl";
+      const pad = (side: "Left" | "Right") => parseFloat(style[`padding${side}`]) || 0;
+      return rowNeed(
+        row.getBoundingClientRect(),
+        Array.from(row.children, (c) => c.getBoundingClientRect()),
+        pad(rtl ? "Right" : "Left"),
+        pad(rtl ? "Left" : "Right"),
+        rtl,
+      );
     };
 
     const check = () => {
-      if (!lg.matches) {
-        // Below lg the menu is the layout already. Forget the measurement so
-        // the row is measured afresh on the way back up.
-        neededRef.current = 0;
-        set(false);
-        return;
-      }
-      if (!compactRef.current) {
-        if (row.scrollWidth > row.clientWidth + 1) {
-          neededRef.current = row.scrollWidth;
-          set(true);
-        }
-      } else if (row.clientWidth >= neededRef.current) {
-        set(false);
-      }
+      const next = nextNavFit(fitRef.current, { lg: lg.matches, need: measure(), width: row.clientWidth }, needRef.current);
+      needRef.current = next.need;
+      if (next.fit === fitRef.current) return;
+      fitRef.current = next.fit;
+      setFit(next.fit);
     };
 
     check();
@@ -69,7 +66,7 @@ export function useNavCompact(rowRef: RefObject<HTMLElement | null>): boolean {
     };
   }, [rowRef]);
 
-  return compact;
+  return fit;
 }
 
 /** Close an open menu when the row comes back, so its panel does not stay
