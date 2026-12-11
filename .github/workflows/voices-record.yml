@@ -66,6 +66,24 @@ jobs:
       - name: Plan the shards
         id: plan
         run: python3 scripts/voices/record.py plan --run scripts/voices/run.json --batches listen-batches --out plan/plan.json
+      # A full run uploads, so its four secrets are checked here, before twelve recorders start and stop at
+      # once without them (run 2, 2026-12-11: every shard failed in a minute, and the job's log is the only
+      # place that said why). Names only, never values; what is missing is said as an annotation, which the
+      # commit's check runs carry.
+      - name: The bucket's secrets are set (full run)
+        if: steps.plan.outputs.mode == 'full'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          miss=0
+          for v in R2_ENDPOINT R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "::error title=Secret missing::$v is not set (docs/1.9-build/OWNER-STEPS.md, V12)"; miss=1; else echo "::notice title=Secret set::$v is set"; fi
+          done
+          command -v aws >/dev/null && echo "::notice title=aws::$(aws --version 2>&1 | head -1)" || { echo "::error title=aws missing::the aws command is not on the runner"; miss=1; }
+          exit $miss
       - uses: actions/upload-artifact@v4
         with:
           name: voices-plan
@@ -134,10 +152,12 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           fail=0
-          python3 scripts/voices/record.py record --plan plan/plan.json --shard ${{ matrix.shard }} --part 1/2 --threads 2 --out out --upload --minutes 240 & a=$!
-          python3 scripts/voices/record.py record --plan plan/plan.json --shard ${{ matrix.shard }} --part 2/2 --threads 2 --out out --upload --minutes 240 & b=$!
+          python3 scripts/voices/record.py record --plan plan/plan.json --shard ${{ matrix.shard }} --part 1/2 --threads 2 --out out --upload --minutes 240 2> >(tee err-1.txt >&2) & a=$!
+          python3 scripts/voices/record.py record --plan plan/plan.json --shard ${{ matrix.shard }} --part 2/2 --threads 2 --out out --upload --minutes 240 2> >(tee err-2.txt >&2) & b=$!
           wait $a || fail=1
           wait $b || fail=1
+          # A failure says why where the commit's check runs can read it, not in the log alone.
+          if [ $fail = 1 ]; then for f in err-1.txt err-2.txt; do [ -s "$f" ] && tail -n 3 "$f" | sed 's/%/%25/g; s/^/::error title=Recorder ('"$f"')::/'; done; fi
           exit $fail
       # A public repository's artifacts can be fetched by any GitHub account, so
       # sound is kept only from a dry run, and only for 3 days; a full run keeps
