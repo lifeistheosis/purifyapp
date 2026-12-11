@@ -41,3 +41,9 @@ His words: "All these voices, they sound very low quality. Is there any high qua
   - Left out for their licences: Fish Audio Drama 3 (the best open model on the leaderboard, free for commercial use only under 500,000 dollars of revenue a year, with "Built with Fish Audio" shown), Breeze TTS 2 (no commercial use), F5-TTS and XTTS-v2 (non-commercial).
 - **Heard back**: each sample transcribed (faster-whisper base.en) and set beside its text. George and Aiden 93 of 93 words; the others 86 to 89, Heart 87. Every difference is the recogniser's: "a hundred and twenty" and "forty" written as numbers, "Mary" heard as "married", "Matthias" as "Matias", "Olivet" as "all of it". No voice dropped a word. A model of this kind can, so every recording would be heard back the same way and made again where it differs.
 - **What recording with them means**: at 2.5 times slower than real time on a four-core runner, Heart's 114.6 hours of the rest would take about 290 runner hours for one Ming voice, about 15 hours end to end on GitHub's free runners (20 at once); the Fathers' works (about 544 hours) about four days more. A rented graphics card would be many times faster and costs money: his call, before any is rented.
+
+## His picks (2026-12-11)
+
+"Heart is really nice, but I'd also say Charlotte is one of the best. And Quen to Ryan is actually really good also. And Ming 3 George is also really good. Those are the ones I'd use. Everything else is meh."
+
+The four voices: **Heart** (Kokoro `af_heart`, Apache 2.0, the Bible's voice), **Charlotte** (Ming-3.0-tts `UK_Charlotte`, MIT, a woman, British), **George** (Ming-3.0-tts `UK_George`, MIT, a man, British), **Ryan** (Qwen3-TTS CustomVoice `ryan`, Apache 2.0, a man). Still his: everyone or Plus for the three new ones; GitHub's free runners or a rented graphics card; and the four secrets, without which nothing records.
