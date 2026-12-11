@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# The voices recorder (Purify 1.9): Heart, the one voice, for every reader,
-# recorded ahead from the repository alone on GitHub's own runners
-# (.github/workflows/voices-record.yml; his yes of 2026-11-16, about 00:33
-# UTC). Heart alone since his word of 2026-11-16, about 22:35 UTC ("only leave
-# one the standard prerecorded voices"): the three voices once planned for
-# Purify Plus are dropped, and with them their private bucket. His steps are
-# docs/1.9-build/OWNER-STEPS.md, "Voices on GitHub's runners".
+# The voices recorder (Purify 1.9, and 2.1): Purify's voices, recorded ahead from the repository alone on
+# GitHub's own runners (.github/workflows/voices-record.yml; his yes of 2026-11-16, about 00:33 UTC). From
+# 2026-11-16 to 2026-12-11 Heart was the one voice ("only leave one the standard prerecorded voices"); on
+# 2026-12-11 he asked for more ("let's choose two more voices ... I want everything pre-recorded now") and
+# picked Heart, Charlotte, George and Ryan from open-licensed models alone (VOICES below;
+# docs/plans/v2.1/voices.md). His steps are docs/1.9-build/OWNER-STEPS.md, "Voices on GitHub's runners".
 #
 #   plan    the work a run file names, packed into shards
 #             record.py plan --run scripts/voices/run.json --batches listen-batches --out plan/plan.json
@@ -68,11 +67,27 @@ MAX_PARALLEL = 20
 MAX_SHARDS = 256
 PUBLIC_BASE = "https://audio.purifyapp.net"
 
-# Kokoro's name for Heart, the one voice: every reader's and public, beside the
-# Bible's recordings. No other voice is recorded (his word of 2026-11-16).
+# The voices, his picks of 2026-12-11 ("Heart is really nice, but I'd also say Charlotte is one of the
+# best. And Quen to Ryan is actually really good also. And Ming 3 George is also really good. Those are
+# the ones I'd use"), open licences alone (his word the same hour: "don't show any of the voices that are
+# not public domain. Or open license"). Heart, the Bible's voice since 1.5, stays where the 1.9 and 2.0
+# apps stream it, at the bucket's root; each new voice under its own name (docs/plans/v2.1/voices.md).
+#   engine   kokoro: Kokoro 82M, Apache 2.0 (kokoro-onnx, the fp16 model of models.sha256)
+#            ming:   Ming-3.0-tts 0.5B, Ant Group, MIT (its built-in voices, by name)
+#            qwen:   Qwen3-TTS 12Hz 1.7B CustomVoice, Alibaba, Apache 2.0 (its preset voices, by name)
 VOICES = {
-    "af_heart": {"lang": "en-us"},
+    "af_heart": {"engine": "kokoro", "lang": "en-us", "prefix": ""},
+    "charlotte": {"engine": "ming", "ip": "UK_Charlotte", "prefix": "charlotte/"},
+    "george": {"engine": "ming", "ip": "UK_George", "prefix": "george/"},
+    "ryan": {"engine": "qwen", "speaker": "ryan", "prefix": "ryan/"},
 }
+ENGINES = ("kokoro", "ming", "qwen")
+# The new engines' models and code, pinned: each is fetched at exactly this revision.
+MING_MODEL = ("inclusionAI/Ming-3.0-tts-0.5B", "ffd36ab5764c39c7e5565dfed66a3aeeced58ab9")
+MING_CODE = ("https://github.com/inclusionAI/Ming-3.0-tts.git", "c88c023ea6ccc08fd1e7a1d289cb6246c21deff1")
+QWEN_MODEL = ("Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", "0c0e3051f131929182e2c023b9537f8b1c68adfe")
+# What hears every sentence back (HeardBack): faster-whisper's base.en, MIT.
+HEARING_MODEL = ("Systran/faster-whisper-base.en", "3d3d5dee26484f91867d81cb899cfcf72b96be6c")
 NEW_TESTAMENT = "new-testament"
 OLD_TESTAMENT = "old-testament"
 
@@ -122,9 +137,27 @@ class StandIn:
 
     CYCLE = array("f", (0.25 * math.sin(2 * math.pi * i / 100) for i in range(100)))
 
-    def speak(self, text, voice):
+    def speak(self, text, voice, attempt=0):
         n = max(int(SR * 0.05 * sum(c.isalnum() for c in text)), int(SR * 0.2))
         return (self.CYCLE * (n // 100 + 1))[:n]
+
+
+def engine_of(voice):
+    return VOICES[voice]["engine"]
+
+
+def pinned(repo_rev):
+    """A model's files at its pinned revision, fetched once into the Hugging Face cache."""
+    from huggingface_hub import snapshot_download
+
+    repo, rev = repo_rev
+    return snapshot_download(repo, revision=rev)
+
+
+def as_samples(y):
+    out = array("f")
+    out.frombytes(y.astype("<f4").tobytes())
+    return out
 
 
 class Kokoro:
@@ -138,15 +171,148 @@ class Kokoro:
         session = ort.InferenceSession(str(Path(models) / model), opts, providers=["CPUExecutionProvider"])
         self.engine = Engine.from_session(session, str(Path(models) / VOICES_FILE))
 
-    def speak(self, text, voice):
+    def speak(self, text, voice, attempt=0):
         if not re.search(r"\w", text):
             return array("f")
         audio, rate = self.engine.create(spoken(text), voice=voice, speed=SPEED, lang=VOICES[voice]["lang"])
         if rate != SR:
             raise SystemExit(f"The model spoke at {rate} Hz, not {SR}")
-        out = array("f")
-        out.frombytes(audio.astype("<f4").tobytes())
-        return out
+        return as_samples(audio)
+
+
+class Ming:
+    """Ming-3.0-tts 0.5B: a built-in voice by its name (VOICES' "ip"), its own text normalisation on (pynini),
+    on the CPU. Its code is the pinned checkout (MING_CODE) at --ming-code. It speaks at 44.1 kHz, brought to
+    the recorder's 24 by torchaudio. Each attempt seeds the flow head's noise differently, so a sentence spoken
+    again (HeardBack) is a new take."""
+
+    def __init__(self, code, threads=0):
+        sys.path.insert(0, str(Path(code)))
+        import torch
+        import torchaudio
+
+        if threads:
+            torch.set_num_threads(threads)
+        from ming_tts import MingTTS
+
+        self.torch, self.torchaudio = torch, torchaudio
+        self.engine = MingTTS(pinned(MING_MODEL), device="cpu", text_normalization=True)
+
+    def speak(self, text, voice, attempt=0):
+        import soundfile
+        import tempfile
+
+        if not re.search(r"\w", text):
+            return array("f")
+        self.torch.manual_seed(1000 + attempt)
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = Path(tmp) / "s.wav"
+            self.engine.synthesize(task="IP", text=spoken(text), language_id="English", controls={"ip": VOICES[voice]["ip"]}, output_path=str(wav))
+            y, rate = soundfile.read(str(wav), dtype="float32")
+        if y.ndim > 1:
+            y = y.mean(axis=1)
+        if rate != SR:
+            y = self.torchaudio.functional.resample(self.torch.from_numpy(y), rate, SR).numpy()
+        return as_samples(y)
+
+
+class Qwen:
+    """Qwen3-TTS 12Hz 1.7B CustomVoice: a preset voice by its name (VOICES' "speaker"), in English, on the CPU
+    in float32, at 24 kHz. Each attempt seeds its sampling differently."""
+
+    def __init__(self, threads=0):
+        import torch
+
+        if threads:
+            torch.set_num_threads(threads)
+        from qwen_tts import Qwen3TTSModel
+
+        self.torch = torch
+        self.engine = Qwen3TTSModel.from_pretrained(pinned(QWEN_MODEL), device_map="cpu", dtype=torch.float32)
+
+    def speak(self, text, voice, attempt=0):
+        import numpy as np
+
+        if not re.search(r"\w", text):
+            return array("f")
+        self.torch.manual_seed(1000 + attempt)
+        wavs, rate = self.engine.generate_custom_voice(text=spoken(text), language="English", speaker=VOICES[voice]["speaker"])
+        if rate != SR:
+            raise SystemExit(f"The model spoke at {rate} Hz, not {SR}")
+        return as_samples(np.asarray(wavs[0], dtype=np.float32))
+
+
+def plain_words(text):
+    """Words to set side by side: lowercase letters only, each figure written as words (as the recogniser
+    writes "a hundred and twenty" as 120)."""
+    import inflect
+
+    said = inflect.engine()
+    text = re.sub(r"\d+", lambda m: " " + said.number_to_words(m.group(0), andword="") + " ", text.replace("’", "'"))
+    return re.findall(r"[a-z]+", text.lower())
+
+
+def lost_words(want, heard):
+    """How the words heard stand beside the words given: the share of the given words heard, in order, and the
+    longest run of words lost or added (a skip, or a model talking on past its sentence; a misheard name is a
+    swap, and counts for neither)."""
+    import difflib
+
+    sm = difflib.SequenceMatcher(a=want, b=heard, autojunk=False)
+    matched = sum(size for _, _, size in sm.get_matching_blocks())
+    gap = 0
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op in ("delete", "insert"):
+            gap = max(gap, (i2 - i1) + (j2 - j1))
+        elif op == "replace":
+            gap = max(gap, abs((i2 - i1) - (j2 - j1)))
+    return matched / max(1, len(want)), gap
+
+
+class HeardBack:
+    """Every sentence heard back by speech recognition (HEARING_MODEL) before it is laid in its recording. A
+    model of the new kind can drop or slur words, which Scripture cannot have: a sentence with a run of two or
+    more words lost, or (eight words and more) under 85 percent of them heard, is spoken again with a new seed,
+    up to three times, and the take heard best is kept. What never passes is listed in the report for a person
+    to hear (docs/plans/v2.1/voices.md, the samples of 2026-12-11: every difference there was the
+    recogniser's own, a name misheard or a number written as figures)."""
+
+    TRIES = 3
+
+    def __init__(self, engine, threads=0):
+        from faster_whisper import WhisperModel
+
+        self.engine = engine
+        self.asr = WhisperModel(pinned(HEARING_MODEL), device="cpu", compute_type="int8", cpu_threads=threads or 0)
+        self.misses = []
+
+    def heard(self, samples):
+        import numpy as np
+
+        y = np.frombuffer(samples.tobytes(), dtype="<f4")
+        # 24 kHz to the recogniser's 16 (two samples of three, linearly: enough to be heard right).
+        y16 = np.interp(np.arange(0, len(y), 1.5), np.arange(len(y)), y).astype(np.float32)
+        segments, _ = self.asr.transcribe(y16, language="en", beam_size=5)
+        return " ".join(seg.text for seg in segments)
+
+    def speak(self, text, voice, attempt=0):
+        want = plain_words(text)
+        best = None
+        for tryno in range(self.TRIES):
+            samples = self.engine.speak(text, voice, tryno)
+            if not want:
+                return samples
+            # A take far longer than its words (over a second a word, and ten seconds) talked on: not heard, made again.
+            if len(samples) / SR > max(10.0, 1.0 * len(want)):
+                share, gap = 0.0, len(want)
+            else:
+                share, gap = lost_words(want, plain_words(self.heard(samples)))
+            if best is None or (share, -gap) > (best[0], -best[1]):
+                best = (share, gap, samples, tryno)
+            if gap < 2 and (len(want) < 8 or share >= 0.85):
+                return samples
+        self.misses.append({"text": text, "heard": round(best[0], 3), "gap": best[1], "take": best[3] + 1})
+        return best[2]
 
 
 # --- Laying the sound out, and its timings ------------------------------------
@@ -299,8 +465,8 @@ def finish(audio, path, kind_of_file):
 
 def place(item):
     """Where the recording is written here, without its extension: as the app reads Heart's
-    (lib/readAloud/chapters.ts, lib/listen/recordings.ts)."""
-    return f"{'read' if item['kind'] == 'chapter' else 'listen'}/{item['id']}"
+    (lib/readAloud/chapters.ts, lib/listen/recordings.ts), each new voice under its own name."""
+    return f"{VOICES[item['voice']]['prefix']}{'read' if item['kind'] == 'chapter' else 'listen'}/{item['id']}"
 
 
 def target(item):
@@ -365,7 +531,7 @@ def make_plan(run, batches_dir):
     for work in run["work"]:
         voice = work["voice"]
         if voice not in VOICES:
-            raise SystemExit(f"Heart (af_heart) is the only voice recorded, not {voice!r} (his word of 2026-11-16)")
+            raise SystemExit(f"{voice!r} is not one of the voices ({', '.join(sorted(VOICES))}): his picks of 2026-12-11")
         for group in work.get("groups", []):
             if group in (NEW_TESTAMENT, OLD_TESTAMENT):
                 testament = "NT" if group == NEW_TESTAMENT else "OT"
@@ -388,26 +554,38 @@ def make_plan(run, batches_dir):
             raise SystemExit(f"Named twice: {key}")
         seen.add(key)
         item["minutes"] = round(item["words"] / WORDS_A_MINUTE, 2)
-    rtf = float(run["rtf"])
+    # How many times real time each engine speaks on a runner: one number for all, or one for each engine
+    # ({"kokoro": 3.3, "ming": 0.4, "qwen": 0.26}, measured on four cores on 2026-12-11).
+    rtfs = run["rtf"]
+
+    def rtf_of(engine):
+        return float(rtfs[engine] if isinstance(rtfs, dict) else rtfs)
+
+    # A shard is one engine's, so a runner sets up one engine.
+    engines = sorted({engine_of(i["voice"]) for i in items}, key=ENGINES.index)
     if mode == "dry":
         voices = sorted({i["voice"] for i in items})
-        shards = [[i for i in items if i["voice"] == v] for v in voices]
+        shards = [(engine_of(v), [i for i in items if i["voice"] == v]) for v in voices]
     else:
-        total = sum(i["minutes"] for i in items) / rtf / 60
-        count = max(1, math.ceil(total / float(run["shardHours"])))
-        # In whole waves of 20, so no shard waits alone for a second wave.
-        if count > MAX_PARALLEL:
-            count = math.ceil(count / MAX_PARALLEL) * MAX_PARALLEL
-        count = min(MAX_SHARDS, count)
-        shards = [[] for _ in range(count)]
-        load = [0.0] * count
-        for item in sorted(items, key=lambda i: -i["minutes"]):
-            k = load.index(min(load))
-            shards[k].append(item)
-            load[k] += item["minutes"]
+        shards = []
+        for engine in engines:
+            mine = [i for i in items if engine_of(i["voice"]) == engine]
+            total = sum(i["minutes"] for i in mine) / rtf_of(engine) / 60
+            count = max(1, math.ceil(total / float(run["shardHours"])))
+            # In whole waves of 20, so no shard waits alone for a second wave (a run of one engine).
+            if len(engines) == 1 and count > MAX_PARALLEL:
+                count = math.ceil(count / MAX_PARALLEL) * MAX_PARALLEL
+            count = max(1, min(MAX_SHARDS - len(shards), count))
+            parts = [[] for _ in range(count)]
+            load = [0.0] * count
+            for item in sorted(mine, key=lambda i: -i["minutes"]):
+                k = load.index(min(load))
+                parts[k].append(item)
+                load[k] += item["minutes"]
+            shards += [(engine, part) for part in parts]
     out = []
-    for n, part in enumerate(shards, 1):
-        out.append({"shard": n, "hours": round(sum(i["minutes"] for i in part) / rtf / 60, 2), "items": part})
+    for n, (engine, part) in enumerate(shards, 1):
+        out.append({"shard": n, "engine": engine, "hours": round(sum(i["minutes"] for i in part) / rtf_of(engine) / 60, 2), "items": part})
     per_voice = {}
     for item in items:
         v = per_voice.setdefault(item["voice"], {"recordings": 0, "words": 0, "hoursOfSound": 0.0})
@@ -420,7 +598,7 @@ def make_plan(run, batches_dir):
         "run": run["run"],
         "mode": mode,
         "model": run.get("model", DEFAULT_MODEL),
-        "rtf": rtf,
+        "rtf": rtfs,
         "voices": per_voice,
         "hoursOfSound": round(sum(i["minutes"] for i in items) / 60, 1),
         "runnerHours": round(sum(s["hours"] for s in out), 1),
@@ -488,7 +666,23 @@ def cmd_record(a):
         raise SystemExit("A dry run uploads nothing.")
     for item in items:
         guard(item, mode)
-    voice_engine = StandIn() if a.engine == "stand-in" else Kokoro(a.models, model, a.threads)
+    engines = {engine_of(i["voice"]) for i in items}
+    if len(engines) > 1:
+        raise SystemExit(f"A shard is one engine's, not {sorted(engines)}")
+    if a.engine == "stand-in":
+        voice_engine = StandIn()
+    else:
+        kind = engines.pop() if engines else "kokoro"
+        if kind == "kokoro":
+            voice_engine = Kokoro(a.models, model, a.threads)
+        elif kind == "ming":
+            voice_engine = Ming(a.ming_code, a.threads)
+        else:
+            voice_engine = Qwen(a.threads)
+        # The new engines are always heard back; Heart's Kokoro, which has read 260 chapters without a word
+        # lost, when asked.
+        if a.check or kind != "kokoro":
+            voice_engine = HeardBack(voice_engine, a.threads)
     kind_of_file = "wav" if a.engine == "stand-in" else "mp3"
     deadline = time.time() + a.minutes * 60 if a.minutes else None
     out = Path(a.out)
@@ -505,7 +699,10 @@ def cmd_record(a):
         if upload and in_bucket(which, f"{key}.mp3") and in_bucket(which, f"{key}.json"):
             kept += 1
             continue
+        heard_before = len(getattr(voice_engine, "misses", []))
         row = record_item(voice_engine, item, out, kind_of_file, a.batches)
+        if hasattr(voice_engine, "misses"):
+            row["notHeard"] = voice_engine.misses[heard_before:]
         if upload:
             put(out / f"{local}.mp3", which, f"{key}.mp3")
             put(out / f"{local}.json", which, f"{key}.json")
@@ -678,7 +875,9 @@ def main():
     rc.add_argument("--model", default=DEFAULT_MODEL)
     rc.add_argument("--threads", type=int, default=0)
     rc.add_argument("--part", default="1/1", help="this recorder's share of the shard, as 1/2")
-    rc.add_argument("--engine", choices=["kokoro", "stand-in"], default="kokoro")
+    rc.add_argument("--engine", choices=["voice", "kokoro", "stand-in"], default="voice", help="the voice's own engine (kokoro, an older name for it), or the stand-in the tests use")
+    rc.add_argument("--ming-code", default=os.environ.get("MING_CODE", str(Path.home() / ".cache" / "purify-voices" / "ming-code")), help="the pinned checkout of Ming-3.0-tts's code")
+    rc.add_argument("--check", action="store_true", help="hear Heart's sentences back too (the new engines always are)")
     rc.add_argument("--upload", action="store_true")
     rc.add_argument("--minutes", type=float, default=0, help="start no recording after this many minutes")
     rp = sub.add_parser("report")

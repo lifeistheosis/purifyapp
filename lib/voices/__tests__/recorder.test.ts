@@ -134,7 +134,40 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     expect(where("--voice", "af_heart", "--batch", "history/pentecost")).toMatchObject({ bucket: "R2_BUCKET", key: "listen/history/pentecost" });
   });
 
-  it("records Heart alone: the dropped Plus voices are refused, and there is no private bucket to prove", () => {
+  it("sends each new voice under its own name, in the same bucket, and Heart where the 1.9 and 2.0 apps stream it", () => {
+    const where = (...args: string[]) => JSON.parse(record("where", ...args).stdout) as { bucket: string; key: string };
+    expect(where("--voice", "charlotte", "--chapter", "genesis/1")).toMatchObject({ bucket: "R2_BUCKET", key: "charlotte/read/genesis/1" });
+    expect(where("--voice", "george", "--chapter", "john/1")).toMatchObject({ bucket: "R2_BUCKET", key: "george/read/john/1" });
+    expect(where("--voice", "ryan", "--batch", "history/pentecost")).toMatchObject({ bucket: "R2_BUCKET", key: "ryan/listen/history/pentecost" });
+    const r = record("record", "--engine", "stand-in", "--voice", "charlotte", "--chapter", "obadiah/1", "--out", path.join(tmp, "charlotte"));
+    expect(r.status, r.stderr).toBe(0);
+    expect(fs.existsSync(path.join(tmp, "charlotte", "charlotte/read/obadiah/1.json"))).toBe(true);
+  });
+
+  it("plans one engine to a shard, each at its own speed, and the New Testament for every voice but Heart", () => {
+    const runFile = path.join(tmp, "run-four.json");
+    const rtf = { kokoro: 6, ming: 0.4, qwen: 0.26 };
+    fs.writeFileSync(runFile, JSON.stringify({ run: 4, mode: "full", rtf, shardHours: 3, work: [
+      { voice: "af_heart", groups: ["history"] },
+      { voice: "charlotte", groups: ["history"], chapters: ["john/1"] },
+      { voice: "george", groups: ["history"] },
+      { voice: "ryan", groups: ["history"] },
+    ] }));
+    const planFile = path.join(tmp, "plan-four.json");
+    const r = record("plan", "--run", runFile, "--batches", path.join(tmp, "batches"), "--out", planFile);
+    expect(r.status, r.stderr).toBe(0);
+    const plan = JSON.parse(fs.readFileSync(planFile, "utf8")) as { shards: { engine: string; hours: number; items: { voice: string; minutes: number }[] }[] };
+    const engineOf: Record<string, string> = { af_heart: "kokoro", charlotte: "ming", george: "ming", ryan: "qwen" };
+    for (const s of plan.shards) {
+      expect(new Set(s.items.map((i) => engineOf[i.voice]))).toEqual(new Set([s.engine]));
+      const minutes = s.items.reduce((n, i) => n + i.minutes, 0);
+      // Hours to the hundredth, as the plan writes them.
+      expect(Math.abs(s.hours - minutes / rtf[s.engine as keyof typeof rtf] / 60)).toBeLessThan(0.006);
+    }
+    expect(new Set(plan.shards.map((s) => s.engine))).toEqual(new Set(["kokoro", "ming", "qwen"]));
+  });
+
+  it("records his four voices alone: the voices he passed over are refused, and there is no private bucket to prove", () => {
     for (const voice of ["bf_emma", "am_michael", "am_fenrir"]) {
       const named = record("record", "--engine", "stand-in", "--voice", voice, "--chapter", "obadiah/1", "--out", path.join(tmp, "refused"));
       expect(named.status, voice).not.toBe(0);
@@ -145,7 +178,7 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     fs.writeFileSync(runFile, JSON.stringify({ run: 3, mode: "full", rtf: 6, shardHours: 2.5, work: [{ voice: "am_fenrir", groups: ["history"] }] }));
     const plan = record("plan", "--run", runFile, "--batches", path.join(tmp, "batches"), "--out", path.join(tmp, "plan-plus.json"));
     expect(plan.status).not.toBe(0);
-    expect(plan.stderr).toContain("the only voice");
+    expect(plan.stderr).toContain("is not one of the voices");
     // The probe of the private bucket went with it.
     expect(record("probe").status).not.toBe(0);
   });
