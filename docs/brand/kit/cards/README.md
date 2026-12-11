@@ -10,6 +10,8 @@ The release cards for Purify 2.0, `release-2.0-1-cover.html` to `release-2.0-10-
 
 The daily saint card, `story-saint-daniel-the-stylite.html`, drawn 2026-12-11 at his word ("doing daily saints of the day cards ... schedule those cards, and implement it to the SSM board") and waiting on his yes: the saint card's order, with the icon never shown larger than it stays sharp. Of the app's 264 icons only 4 fill the large plate sharply (most are about 320 wide), so the plate takes the icon's own shape at 1.25 times its width at most, centred where the large plate's centre stands. The small line above the date is the day's own note from `data/calendar/daily-saints.json` (Constantinople, †493), and there is no garland (it was Christmas's).
 
+A saint's story, `stories/daniel-the-stylite/01.html` to `07.html`, made by `saint-story.mjs` on 2026-12-11 at his word ("just tell their story simplified. Use however many cards as you need ... Ensure each card is like high retention ... there's an icon of the saint to help visualize, or a photo, but preferably an icon") and waiting on his yes: one beat a card, one short line, big, over a picture that shows it. A hook first ("He lived on top of a pillar for more than 30 years."), his name and the app at the end. The words are his life as the app tells it (`lib/saints/saints.ts`), shortened, nothing added; the pictures are the app's own with their rights on record (his icon and St Symeon's, both with permission; Buondelmonti's map of Constantinople, public domain), never larger than they stay sharp. The kit's check passes on all seven.
+
 ## A new card
 
 1. Copy the page and give it the event's name: `story-<slug>.html`.

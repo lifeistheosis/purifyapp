@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>St Daniel the Stylite, 1 of 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* St Daniel the Stylite, card 1 of 7: made by saint-story.mjs (see its head for why each choice). */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;
+  --k-ink-base: #ffffff;
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-theme="light"], :root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body { width: 100vw; height: calc(1920 * var(--u)); overflow: hidden; background: var(--k-ground); color: var(--k-ink); font-family: var(--k-font); -webkit-font-smoothing: antialiased; }
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+.mark { position: absolute; top: calc(316 * var(--u)); inset-inline: 0; display: flex; justify-content: center; }
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+/* The beat, centred in the room the story's controls leave: 276 to 1660, below the mark when there is one. */
+.stack { position: absolute; top: calc(400 * var(--u)); bottom: calc(260 * var(--u)); inset-inline: calc(72 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pics { display: flex; gap: calc(40 * var(--u)); align-items: flex-end; justify-content: center; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.plate { position: relative; border-radius: calc(28 * var(--u)); overflow: hidden; border: 1px solid var(--k-line); }
+.plate img.part { position: absolute; max-width: none; object-fit: fill; }
+.plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
+figcaption { margin-top: calc(20 * var(--u)); font-size: calc(24 * var(--u)); color: var(--k-ink-3); }
+h2 { margin: calc(72 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em; color: var(--k-ink); text-wrap: balance; }
+h1 { margin: calc(64 * var(--u)) 0 0; font-size: calc(72 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); }
+.quiet { margin: calc(28 * var(--u)) 0 0; font-size: calc(30 * var(--u)); font-weight: 500; color: var(--k-ink-2); }
+.site { margin: calc(40 * var(--u)) 0 0; font-size: calc(30 * var(--u)); color: var(--k-ink-2); }
+.site b { color: var(--k-ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <div class="stack"><div class="pics"><figure><div class="plate" style="width:calc(404 * var(--u));height:calc(525 * var(--u))"><img src="../../../../../../public/saints/icons/daniel-the-stylite.jpg" alt="A monk with a long white beard in a dark hood marked with red crosses and a deep red mantle, holding a gold blessing cross and raising his left hand, standing in a pale octagonal pillar enclosure on a gold ground"></div></figure></div><h2>He lived on top of a pillar for more than 30 years.</h2><p class="quiet">St Daniel the Stylite · 11 December</p></div>
+</div>
+</body>
+</html>
