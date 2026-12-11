@@ -134,11 +134,13 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     expect(where("--voice", "af_heart", "--batch", "history/pentecost")).toMatchObject({ bucket: "R2_BUCKET", key: "listen/history/pentecost" });
   });
 
-  it("sends each new voice under its own name, in the same bucket, and Heart where the 1.9 and 2.0 apps stream it", () => {
+  it("sends each Plus voice under its own name to the private bucket, and Heart where the 1.9 and 2.0 apps stream it", () => {
+    // His word of 2026-12-11: "yes the voices should be plus".
     const where = (...args: string[]) => JSON.parse(record("where", ...args).stdout) as { bucket: string; key: string };
-    expect(where("--voice", "charlotte", "--chapter", "genesis/1")).toMatchObject({ bucket: "R2_BUCKET", key: "charlotte/read/genesis/1" });
-    expect(where("--voice", "george", "--chapter", "john/1")).toMatchObject({ bucket: "R2_BUCKET", key: "george/read/john/1" });
-    expect(where("--voice", "ryan", "--batch", "history/pentecost")).toMatchObject({ bucket: "R2_BUCKET", key: "ryan/listen/history/pentecost" });
+    expect(where("--voice", "charlotte", "--chapter", "genesis/1")).toMatchObject({ bucket: "R2_PLUS_BUCKET", key: "charlotte/read/genesis/1" });
+    expect(where("--voice", "george", "--chapter", "john/1")).toMatchObject({ bucket: "R2_PLUS_BUCKET", key: "george/read/john/1" });
+    expect(where("--voice", "ryan", "--batch", "history/pentecost")).toMatchObject({ bucket: "R2_PLUS_BUCKET", key: "ryan/listen/history/pentecost" });
+    expect(where("--voice", "af_heart", "--chapter", "genesis/1")).toMatchObject({ bucket: "R2_BUCKET", key: "read/genesis/1" });
     const r = record("record", "--engine", "stand-in", "--voice", "charlotte", "--chapter", "obadiah/1", "--out", path.join(tmp, "charlotte"));
     expect(r.status, r.stderr).toBe(0);
     expect(fs.existsSync(path.join(tmp, "charlotte", "charlotte/read/obadiah/1.json"))).toBe(true);
@@ -241,11 +243,12 @@ describe("Heart's recording, as the go starts it", () => {
     expect(JSON.stringify(full)).not.toMatch(/bf_emma|am_michael|am_fenrir|new-testament/);
   });
 
-  it("hands the recorders the four secrets of the Bible's bucket, and never asks for a private one", () => {
-    expect(workflow).not.toContain("R2_PLUS_BUCKET");
+  it("hands the recorders the Bible's bucket's four secrets, and the private bucket's name only for a run of the Plus voices", () => {
     expect(workflow).not.toMatch(/record\.py probe/);
     const secrets = [...new Set([...workflow.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))].sort();
-    expect(secrets).toEqual(["R2_ACCESS_KEY_ID", "R2_BUCKET", "R2_ENDPOINT", "R2_SECRET_ACCESS_KEY"]);
+    expect(secrets).toEqual(["R2_ACCESS_KEY_ID", "R2_BUCKET", "R2_ENDPOINT", "R2_PLUS_BUCKET", "R2_SECRET_ACCESS_KEY"]);
+    // Checked before any recorder starts: the four always, the fifth when the plan records a Plus voice.
+    expect(workflow).toContain('[ "${{ steps.plan.outputs.plus }}" = "true" ] && names="$names R2_PLUS_BUCKET"');
     // Still started only by a push that changes the run file.
     expect(workflow).toMatch(/paths: \[scripts\/voices\/run\.json\]/);
   });

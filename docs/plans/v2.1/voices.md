@@ -55,3 +55,11 @@ The four voices: **Heart** (Kokoro `af_heart`, Apache 2.0, the Bible's voice), *
 **The first trial** (this container, four cores): the Septuagint's Psalm 117 (29 verses; the Hebrew 118), Charlotte 174 s of sound in 938 s, Ryan 212 s in 1,369 s, both with needless takes the comparison by letters now spares. Heard back verse by verse afterwards: no verse of either would be made again. So the new voices speak at about a fifth of real time on a four-core runner: for one voice, the Bible and the rest but the Fathers' works (about 130 hours of sound) is about 650 runner hours, about 33 hours end to end on 20 of GitHub's free runners; the three new voices about four days; the Fathers' works in all three, weeks. A rented graphics card does the same many times faster and costs money: his call.
 
 Still to build: the workflow's set-up for each engine (`requirements-ming.txt`, `requirements-qwen.txt`, the pinned code and models, and the hearing model), a device switch for a graphics card, and, in the app, the voice chosen in the player and in Settings, each voice's timings, and downloads per voice.
+
+## His answers (2026-12-11, late)
+
+"yes the voices should be plus. and free machines". So Charlotte, George and Ryan are Plus's, and are recorded on GitHub's free runners. Heart stays every reader's.
+
+- **The private bucket**: `purify-plus-voices`, made the same hour through the Cloudflare connection of this chat, with no public address (its r2.dev address off, no domain of its own). The recorder sends the Plus voices there (`target`, `R2_PLUS_BUCKET`), each under its name; Heart stays in `purify-audio`, behind audio.purifyapp.net.
+- **His steps** (asked "what secrets?"): one Cloudflare token with Object Read & Write on both buckets, and five GitHub secrets (`R2_ENDPOINT`, `R2_BUCKET`, `R2_PLUS_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`). The workflow asks for the fifth only when a run records a Plus voice.
+- **Later, for the app to play them**: a read-only key for the private bucket on the website's server, which checks Plus and hands a link that soon expires. Said to him when the player is ready.

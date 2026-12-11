@@ -51,6 +51,7 @@ jobs:
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
       mode: ${{ steps.plan.outputs.mode }}
+      plus: ${{ steps.plan.outputs.plus }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -77,9 +78,13 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_PLUS_BUCKET: ${{ secrets.R2_PLUS_BUCKET }}
         run: |
           miss=0
-          for v in R2_ENDPOINT R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+          # The private bucket of the Plus voices (Charlotte, George, Ryan) is asked for only when the run records one.
+          names="R2_ENDPOINT R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY"
+          [ "${{ steps.plan.outputs.plus }}" = "true" ] && names="$names R2_PLUS_BUCKET"
+          for v in $names; do
             if [ -z "${!v}" ]; then echo "::error title=Secret missing::$v is not set (docs/1.9-build/OWNER-STEPS.md, V12)"; miss=1; else echo "::notice title=Secret set::$v is set"; fi
           done
           command -v aws >/dev/null && echo "::notice title=aws::$(aws --version 2>&1 | head -1)" || { echo "::error title=aws missing::the aws command is not on the runner"; miss=1; }
@@ -148,6 +153,7 @@ jobs:
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PLUS_BUCKET: ${{ secrets.R2_PLUS_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |

@@ -472,9 +472,11 @@ def place(item):
 
 
 def target(item):
-    """The bucket a recording goes to and its key there, without its extension: the Bible's
-    public bucket (R2_BUCKET), behind audio.purifyapp.net, where the app reads it."""
-    return "R2_BUCKET", place(item)
+    """The bucket a recording goes to and its key there, without its extension. Heart: the Bible's public
+    bucket (R2_BUCKET), behind audio.purifyapp.net, where every reader's app reads it. The new voices are
+    Plus's (his word of 2026-12-11: "yes the voices should be plus"): a private bucket (R2_PLUS_BUCKET, with
+    no public address), from which the server hands a reader who holds Plus a link that soon expires."""
+    return ("R2_BUCKET" if item["voice"] == "af_heart" else "R2_PLUS_BUCKET"), place(item)
 
 
 def guard(item, mode):
@@ -621,6 +623,8 @@ def cmd_plan(a):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"shards={json.dumps([s['shard'] for s in plan['shards']])}\n")
             f.write(f"mode={plan['mode']}\nmodel={plan['model']}\n")
+            # Whether the run sends any voice to the private bucket, whose name is a fifth secret.
+            f.write(f"plus={'true' if any(v != 'af_heart' for v in plan['voices']) else 'false'}\n")
 
 
 # --- Record -----------------------------------------------------------------------
