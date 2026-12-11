@@ -46,6 +46,7 @@ function walk(dir: string, out: string[] = []): string[] {
 const IN_PLACE: Record<string, { controls: number; why: string }> = {
   "components/nav/AppNav.tsx": { controls: 1, why: "the website's menu, inside its header, which is fixed to the screen" },
   "components/nav/DiscoverDropdown.tsx": { controls: 1, why: "a menu hung from the website's header, which is fixed to the screen" },
+  "components/nav/AccountMenu.tsx": { controls: 1, why: "the reader's menu, hung from the website's header, which is fixed to the screen" },
   "components/i18n/LocaleSwitcher.tsx": {
     controls: 1,
     why: "the language list keeps itself whole on the screen: it stops above the tab bar, and opens upward when there is no room below (components/i18n/LocaleMenu.tsx)",

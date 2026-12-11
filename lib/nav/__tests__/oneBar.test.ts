@@ -65,7 +65,7 @@ describe("the website's one bar", () => {
 
   it("keeps the section's \"i\" a place of its own on every page, so nothing beside it moves", () => {
     const bar = code("components/nav/AppNav.tsx");
-    const group = bar.slice(bar.indexOf("{section ? ("), bar.indexOf("{SECONDARY.map("));
+    const group = bar.slice(bar.indexOf("{section ? ("), bar.indexOf("<NotificationsButton desktop />"));
     expect(group).toContain('<SectionInfo section={section} className="text-paper/65" />');
     // The empty place is the button's own size (TOP_PLATE, components/nav/topPlate.ts: h-11 w-11).
     expect(group).toContain('<span aria-hidden="true" data-section-info-place="" className="h-11 w-11 shrink-0" />');

@@ -1,4 +1,6 @@
-# The computer's top bar, revamped (drawn for his yes)
+# The computer's top bar, revamped
+
+**His yes, 2026-12-11: "sure looks nice"** (to `now-and-new.jpg`, after "old and new"). Shipped to the website with the patch below applied as it stands.
 
 His ask, 2026-12-11: "also how can we make the top bar look better? any minimalist and revamp suggestions?", then, to the five ideas put to him, "show me a photo of the revamped version". Drawn: ideas 2, 4 and 5 (the pick put to him); idea 1, a bar with less on it, is their sum. Idea 3, the section's "i" beside the page's own title, is not drawn: he chose its place in the bar on 2026-11-30, so it waits on his word.
 

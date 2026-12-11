@@ -15,7 +15,8 @@ import { shopEnabled } from "@/lib/shop/flags";
 import { Close } from "@/components/ui/icons/Close";
 import { Menu } from "@/components/ui/icons/Menu";
 import { PurifyMark } from "@/components/ui/PurifyMark";
-import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
+import { AccountMenu } from "@/components/nav/AccountMenu";
+import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
@@ -61,6 +62,10 @@ export function AppNav() {
   // page change does not read it again and the picture does not flicker.
   const me = useMyPicture();
   const signedIn = me.state === "in";
+  // A reader who holds Plus or Pro wears it as a check on their picture (AccountMenu), and the bar
+  // carries no Plus pill for them: the pill is for those who do not have it yet.
+  const tier = usePremiumTier();
+  const holdsPlus = signedIn && (tier === "plus" || tier === "pro");
   const { t } = useTranslate();
   const rowRef = useRef<HTMLDivElement>(null);
   // How the row fits at lg and up (lib/nav/navFit.ts): its own spacing, a snug
@@ -164,7 +169,7 @@ export function AppNav() {
                   triggerLabel={it.label}
                   triggerHref={it.href}
                   triggerClassName={cn(
-                    "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                    "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                     isDiscoverActive()
                       ? "text-paper"
                       : "text-paper/65 hover:text-paper",
@@ -182,7 +187,7 @@ export function AppNav() {
                 }}
                 aria-current={isActive(it.href) ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                  "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                   isActive(it.href)
                     ? "text-paper"
                     : "text-paper/65 hover:text-paper",
@@ -192,21 +197,16 @@ export function AppNav() {
               </Link>
             );
           })}
-          {/* The shop is a destination, not a reading surface, so it gets
-              its own pill button instead of another text link. Hidden while
-              the marketplace flag is dark. */}
+          {/* The shop, a word among the words (2.1, his yes of 2026-12-11 to docs/plans/v2.1/topbar-revamp/): a pill
+              for a place to go was the bar's second pill style, beside Plus's. Hidden while the
+              marketplace flag is dark. */}
           {shopEnabled() && (
             <Link
               href="/shop"
               aria-current={isActive("/shop") ? "page" : undefined}
               className={cn(
-                // The pill stands at the row's own gap from the link before it, as every link does
-                // from the next. Pulled left by its own padding, its ring stood 12px from Community
-                // where the words stand 28px apart (2026-11-29).
-                "hit-44 inline-flex items-center whitespace-nowrap rounded-pill border px-4 py-1.5 font-sans text-ui font-medium transition-colors duration-150",
-                isActive("/shop")
-                  ? "border-gold text-gold-pale bg-gold/10"
-                  : "border-gold/45 text-gold-pale hover:border-gold hover:bg-gold/10",
+                "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                isActive("/shop") ? "text-paper" : "text-paper/65 hover:text-paper",
               )}
             >
               {t("nav.shop")}
@@ -238,38 +238,18 @@ export function AppNav() {
               the user makes an account and they're logged into the account"). Signed out, nothing stands
               here. The same bell and sheet as the phone's (NotificationsButton). */}
           {signedIn ? <NotificationsButton desktop /> : null}
-          {SECONDARY.map((it) => (
-            <Link
-              key={it.key}
-              href={it.href}
-              aria-current={isActive(it.href) ? "page" : undefined}
-              className={cn(
-                "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
-                isActive(it.href)
-                  ? "text-paper"
-                  : "text-paper/65 hover:text-paper",
-              )}
-            >
-              {it.label}
-            </Link>
-          ))}
+          {/* Support is in the picture's menu and the footer (2.1, his yes): on the bar as well, it was
+              said twice on every page. */}
           {signedIn ? (
-            <Link
-              href="/account"
-              aria-label={t("nav.yourAccount")}
-              aria-current={isActive("/account") ? "page" : undefined}
-              // The ring shows where you are: brighter on /account, and on
-              // hover. Neutral since 2026-09-25, no gold (see InitialsAvatar).
-              // Their picture when they have one, else their initials.
-              className={cn(
-                "inline-flex rounded-full p-[2px] ring-1 transition-shadow duration-150",
-                isActive("/account")
-                  ? "ring-paper/70"
-                  : "ring-transparent hover:ring-paper/40",
-              )}
-            >
-              <ReaderAvatar name={me.state === "in" ? me.name : null} picture={me.state === "in" ? me.picture : null} size={32} />
-            </Link>
+            // Their picture when they have one, else their initials; its menu holds the account,
+            // their Plus, Support and Settings (AccountMenu).
+            <AccountMenu
+              name={me.state === "in" ? me.name : null}
+              picture={me.state === "in" ? me.picture : null}
+              tier={tier}
+              pathname={pathname}
+              lit={isActive("/account")}
+            />
           ) : (
             // Default for both pre-hydration (state "unknown") and confirmed
             // signed-out: show the text link. If a session is later
@@ -278,7 +258,7 @@ export function AppNav() {
               href="/account"
               aria-current={isActive("/account") ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
+                "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/account")
                   ? "text-paper"
                   : "text-paper/65 hover:text-paper",
@@ -287,7 +267,7 @@ export function AppNav() {
               {t("nav.account")}
             </Link>
           )}
-          <PremiumNavCta active={isActive("/premium")} />
+          {holdsPlus ? null : <PremiumNavCta active={isActive("/premium")} />}
         </div>
 
         <button

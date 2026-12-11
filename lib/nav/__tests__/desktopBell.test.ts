@@ -20,11 +20,13 @@ const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "ut
 describe("the computer's top bar", () => {
   const nav = read("components/nav/AppNav.tsx");
 
-  it("draws the bell left of Support, for a reader signed in alone", () => {
+  it("draws the bell left of the reader's picture, for a reader signed in alone", () => {
+    // Left of Support, his word; Support went into the picture's menu (2.1, his yes,
+    // docs/plans/v2.1/topbar-revamp/), so the bell stands where Support began.
     const bell = nav.indexOf("{signedIn ? <NotificationsButton desktop /> : null}");
-    const support = nav.indexOf("{SECONDARY.map((it) => (");
+    const picture = nav.indexOf("<AccountMenu");
     expect(bell).toBeGreaterThan(0);
-    expect(support).toBeGreaterThan(bell);
+    expect(picture).toBeGreaterThan(bell);
     // After the section's "i" or its kept place, so that place stays first in the group.
     expect(nav.indexOf('data-section-info-place=""')).toBeLessThan(bell);
   });

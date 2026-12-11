@@ -102,7 +102,7 @@ describe("where the \"i\" stands", () => {
     expect(appNav).toContain('<SectionInfo section={section} className="text-paper/65" />');
     // Its place kept, empty, on every other page, so the bar's links do not move as it comes and goes (2026-12-02).
     expect(appNav).toContain('<span aria-hidden="true" data-section-info-place="" className="h-11 w-11 shrink-0" />');
-    expect(appNav.indexOf("<SectionInfo")).toBeLessThan(appNav.indexOf("{SECONDARY.map("));
+    expect(appNav.indexOf("<SectionInfo")).toBeLessThan(appNav.indexOf("<NotificationsButton desktop />"));
     expect(code("components/faq/SectionInfo.tsx")).toContain("title={title}");
     for (const [page, s] of [
       ["app/(app)/calendar/page.tsx", "calendar"],
