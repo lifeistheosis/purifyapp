@@ -9,6 +9,7 @@ import { TopBarStreak } from "@/components/streak/TopBarStreak";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SectionInfo } from "@/components/faq/SectionInfo";
+import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import type { SectionId } from "@/lib/faq/sectionFaq";
 
 /**
@@ -36,7 +37,10 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
  * room still steps down in size until it fits (lib/ui/titleFit.ts) rather
  * than being cut.
  *
- * The title is the screen's one h1, set in Lora by the global heading rule.
+ * The title is the screen's one h1, in the app's sans since 2.1 (the computer's
+ * bar and the phone's were redrawn together, docs/plans/v2.1/topbar-revamp/):
+ * it was set in Lora by the global heading rule, which a utility class cannot
+ * beat, so globals.css names this bar's h1 after that rule.
  * In the apps the bar stays at the top while the page scrolls under it, and
  * clears the status bar itself (`.tab-topbar` in globals.css, beside
  * `.topbar-safe`, cancels the page's own inset so nothing pads twice). On a
@@ -71,6 +75,8 @@ export function MobileHeader({
 }) {
   const { t } = useTranslate();
   const resolvedTitle = titleKey ? t(titleKey) : title;
+  const tier = usePremiumTier();
+  const holds = tier === "plus" || tier === "pro";
   // Typed by `as`: the one-bar test reads every <Capitalised token here as a
   // drawn component, a type argument included.
   const nameRef = useRef(null as HTMLHeadingElement | null);
@@ -140,9 +146,14 @@ export function MobileHeader({
             its own 44px box; the gap is between the boxes. */}
         <div data-tab-actions="" className="flex shrink-0 items-center gap-2">
           <TopBarStreak />
-          <span className="inline-flex">
-            <MobilePremiumButton />
-          </span>
+          {/* The Plus pill for a reader who does not hold it, the one thing the bar offers; a reader
+              who holds it has it on their picture on You, and their plan in Settings (2.1, as on the
+              computer's bar: docs/plans/v2.1/topbar-revamp/). */}
+          {holds ? null : (
+            <span className="inline-flex">
+              <MobilePremiumButton />
+            </span>
+          )}
           <SearchTrigger iconSize={24} className="text-paper/80" tour="search" />
           <NotificationsButton />
         </div>

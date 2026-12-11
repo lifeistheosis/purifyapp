@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlusCheck } from "@/components/premium/PremiumUI";
+import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 
 const OPEN_DELAY = 120;
@@ -136,16 +137,8 @@ export function AccountMenu({
         )}
       >
         <ReaderAvatar name={name} picture={picture} size={32} />
-        {holds ? (
-          // The reader's Plus, said quietly: a check in the page's ink, ringed in the bar's ground.
-          <span
-            aria-hidden
-            data-plus-mark=""
-            className="absolute -bottom-0.5 -end-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-paper ring-2 ring-night"
-          >
-            <PlusCheck size={10} className="text-night" />
-          </span>
-        ) : null}
+        {/* The reader's Plus, said quietly (PlusPictureMark). */}
+        {holds ? <PlusPictureMark /> : null}
       </Link>
       {mounted && (
         <div

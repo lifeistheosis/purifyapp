@@ -3944,6 +3944,14 @@ h6 {
  font-weight: 700;
 }
 
+/* The phone's tab bar names its screen in the app's sans (2.1, redrawn with the
+   computer's bar: docs/plans/v2.1/topbar-revamp/). Unlayered and more specific
+   than the rule above, which a `font-sans` utility cannot beat. */
+[data-tab-topbar] h1 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+
 /* Keyboard focus, in the page's own ink. --color-paper is the text colour and
    flips with the palette, so the ring is light on the dark surfaces and dark
    on the light ones. It was the red accent, and on 2026-09-27 the owner read

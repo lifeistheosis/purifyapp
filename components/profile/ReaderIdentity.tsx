@@ -55,6 +55,7 @@ export function ReaderIdentity({
   end,
   carry,
   ring = false,
+  pictureMark,
   nameClass = NAME_ON_PAGE,
   lineClass = LINE_ON_PAGE,
 }: {
@@ -74,6 +75,8 @@ export function ReaderIdentity({
   carry?: "from" | "into";
   /** The white ring a picture wears on the Ladder. */
   ring?: boolean;
+  /** On the reader's own picture, for them alone: their Plus (PlusPictureMark, the You tab). */
+  pictureMark?: ReactNode;
   nameClass?: string;
   lineClass?: string;
 }) {
@@ -84,9 +87,10 @@ export function ReaderIdentity({
           data-reader-picture=""
           data-carry={carry === "from" ? CARRY : undefined}
           data-carry-into={carry === "into" ? CARRY : undefined}
-          className={cn("inline-flex shrink-0 rounded-full", ring && "you-hero-ring")}
+          className={cn("relative inline-flex shrink-0 rounded-full", ring && "you-hero-ring")}
         >
           <ReaderAvatar name={name} picture={picture} size={66} />
+          {pictureMark ?? null}
         </span>
         <span className="min-w-0 flex-1">
           <span data-reader-name="" className={cn("reader-name", nameClass)}>

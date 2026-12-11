@@ -25,6 +25,8 @@ import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
+import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
+import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { ReaderIdentity } from "@/components/profile/ReaderIdentity";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { User } from "@/components/ui/icons/User";
@@ -90,6 +92,8 @@ function SignedIn({ id, name }: { id: string; name: string }) {
   const me = useMyPicture();
   const badges = useMyBadges(id);
   const card = useMyCard();
+  // Their Plus, on their own picture, as on the computer's bar (2.1): the phone's bar no longer says it.
+  const tier = usePremiumTier();
   return (
     <div data-you-who="in">
       {/* The whole of it opens Profile: the picture travels there, and the name with it. */}
@@ -101,6 +105,7 @@ function SignedIn({ id, name }: { id: string; name: string }) {
           badges={badges}
           carry="from"
           ring
+          pictureMark={tier === "plus" || tier === "pro" ? <PlusPictureMark large /> : null}
           nameClass={NAME}
           lineClass={UNDER}
           end={<Chevron size={17} />}

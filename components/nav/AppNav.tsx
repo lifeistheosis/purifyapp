@@ -16,6 +16,8 @@ import { Close } from "@/components/ui/icons/Close";
 import { Menu } from "@/components/ui/icons/Menu";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { AccountMenu } from "@/components/nav/AccountMenu";
+import { PlusPictureMark } from "@/components/premium/PlusPictureMark";
+import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
@@ -297,19 +299,34 @@ export function AppNav() {
                     setOpen(false);
                   }}
                   aria-current={isActive(it.href) ? "page" : undefined}
-                  className="font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
+                  className="flex items-center gap-3 font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
                 >
-                  {it.label}
+                  {/* Signed in, the account is the reader's own picture, wearing their Plus, as the
+                      computer's bar draws it (2.1, docs/plans/v2.1/topbar-revamp/). */}
+                  {it.key === "account" && signedIn ? (
+                    <>
+                      <span className="relative inline-flex shrink-0 rounded-full p-[2px]">
+                        <ReaderAvatar name={me.state === "in" ? me.name : null} picture={me.state === "in" ? me.picture : null} size={32} />
+                        {holdsPlus ? <PlusPictureMark /> : null}
+                      </span>
+                      {t("nav.yourAccount")}
+                    </>
+                  ) : (
+                    it.label
+                  )}
                 </Link>
               ),
             )}
-            <div className="mt-4">
-              <PremiumNavCta
-                fullWidth
-                active={isActive("/premium")}
-                onClick={() => setOpen(false)}
-              />
-            </div>
+            {/* The Plus pill for a reader who does not hold it; a reader who does has it on their picture. */}
+            {holdsPlus ? null : (
+              <div className="mt-4">
+                <PremiumNavCta
+                  fullWidth
+                  active={isActive("/premium")}
+                  onClick={() => setOpen(false)}
+                />
+              </div>
+            )}
           </nav>
         </div>
       )}

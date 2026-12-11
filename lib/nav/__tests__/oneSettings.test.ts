@@ -140,7 +140,8 @@ describe("the one Settings", () => {
   });
 
   it("opens every account screen from one row, and nothing twice", () => {
-    expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/account/security", "/account/notifications"]);
+    // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
+    expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/plan", "/account/security", "/account/notifications"]);
     expect(hrefsOf("JournalSection")).toEqual(["/journal", "/florilegium"]);
     expect(hrefsOf("DataSection")).toEqual(["/account/export", "/account/data#danger"]);
     expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);

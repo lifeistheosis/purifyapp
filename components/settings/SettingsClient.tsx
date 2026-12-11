@@ -86,6 +86,8 @@ import { Lampada } from "@/components/ui/icons/Lampada";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Pen } from "@/components/ui/icons/Pen";
 import { Plus } from "@/components/ui/icons/Plus";
+import { PlusCheck } from "@/components/premium/PremiumUI";
+import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { Share } from "@/components/ui/icons/Share";
 import { Shield } from "@/components/ui/icons/Shield";
 import { Sliders } from "@/components/ui/icons/Sliders";
@@ -186,6 +188,8 @@ function useReader(): Reader {
  */
 function AccountSection({ reader }: { reader: Reader }) {
   const { t } = useTranslate();
+  const tier = usePremiumTier();
+  const holds = tier === "plus" || tier === "pro";
   if (!reader.known) return null;
   if (reader.email === null) {
     return (
@@ -199,6 +203,9 @@ function AccountSection({ reader }: { reader: Reader }) {
     <Section id="account" title={t("settings.account")}>
       <AccountRows current={{ id: reader.id, name: reader.name, email: reader.email }} />
       <LinkRow href="/account/profile" icon={<User size={18} strokeWidth={1.7} />} label={t("account.tabs.profile")} />
+      {/* A reader who holds Plus or Pro: their plan, the door the phone's bar held as a pill until 2.1
+          (docs/plans/v2.1/topbar-revamp/). The computer's menu under their picture holds the same. */}
+      {holds ? <LinkRow href="/plan" icon={<PlusCheck size={17} />} label={t(tier === "pro" ? "nav.proActivated" : "nav.plusActivated")} /> : null}
       <LinkRow href="/account/security" icon={<Lock size={17} />} label={t("account.tabs.security")} />
       <LinkRow
         href="/account/notifications"

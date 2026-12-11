@@ -30,4 +30,4 @@ What he asked on 2026-12-11, with his screenshots of the website on a computer, 
 
 ## His question to answer first
 
-- **The fonts.** He has asked for the app's sans in designs since 2026-11-20 ("the minimalist, better font"). For these screens: the sans for their titles too, or the whole app's titles (the Bible's, saints' and prayers' serif headings) in one pass? One pass is the larger change; screen by screen keeps the app in two faces for a while.
+- **The fonts.** Answered in part, 2026-12-11: the phone's tab titles are in the app's sans, with the computer's bar, at his yes ("yep thats fine", `docs/plans/v2.1/topbar-revamp/phone/`). The rest of the question stands. He has asked for the app's sans in designs since 2026-11-20 ("the minimalist, better font"). For these screens: the sans for their titles too, or the whole app's titles (the Bible's, saints' and prayers' serif headings) in one pass? One pass is the larger change; screen by screen keeps the app in two faces for a while.

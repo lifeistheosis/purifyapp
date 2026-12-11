@@ -1,4 +1,6 @@
-# The phone's bars, revamped with the computer's (drawn for his yes)
+# The phone's bars, revamped with the computer's
+
+**His yes, 2026-12-11: "yep thats fine"** (to `phone-bars-old-and-new.jpg` and `phone-plus-now.jpg`). Shipped with the patch below applied as it stands: the website at once, the apps with the 2.1 store builds.
 
 His ask, 2026-12-11, after his yes to the computer's bar ("sure looks nice"): "can you update the mobile ui also". The phone already kept the Shop and Support off its bar (the Shop is a tile on Discover, Support a row in Settings), so what carries over is the computer's third idea, Plus said quietly, and the font the computer's bar is set in.
 
