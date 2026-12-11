@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON } from "@/components/ui/doors";
@@ -22,12 +22,30 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
  * the foot of a phone and centred on a computer, jumped with it (the owner,
  * 2026-10-02). With one door there is no row, only its panel.
  *
+ * But the room they keep is never more than fills what the card shows (2.1;
+ * his word, 2026-12-11: "you are allowed to scroll down and theres nothing
+ * bug"). A reader with many posts made About as tall as their posts, and the
+ * card, already at its full height, scrolled on into nothing. The closed
+ * panels are now held to the space left between the doors and the foot of
+ * what the card can show (`room`, measured against the box that scrolls): a
+ * card at its full height keeps it, so nothing moves, and the short door
+ * scrolls no further than its own words.
+ *
  * With motion on, a door hands its panel over as the house's pieces do (the
  * mini player's card and pill, app/globals.css): the old panel fades, the new
  * one follows it in the same cell, so nothing moves and nothing cuts (build 95
  * note 13, "make the profile system even smoother": the panels used to swap
  * in one frame). With motion off they change at once.
  */
+
+/** The nearest box that scrolls the doors: the profile card's body, or the page itself. */
+function scrollingBox(from: HTMLElement): HTMLElement {
+  for (let el = from.parentElement; el; el = el.parentElement) {
+    const y = getComputedStyle(el).overflowY;
+    if (y === "auto" || y === "scroll") return el;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+}
 
 const LABEL: Record<ProfileDoor, string> = {
   about: "profile.tabAbout",
@@ -53,8 +71,46 @@ export function ProfileDoors({
   const { t } = useTranslate();
   const [picked, setPicked] = useState<ProfileDoor | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // The most room a closed panel keeps: what is left of the card's view under
+  // the doors. Unmeasured (null), as on the server, they keep all of theirs.
+  const [room, setRoom] = useState<number | null>(null);
   const shown = doors.filter((d) => panels[d] !== undefined);
   const open = picked && shown.includes(picked) ? picked : initial && shown.includes(initial) ? initial : shown[0];
+  const many = shown.length >= 2;
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!many || !grid || typeof ResizeObserver === "undefined") return;
+    const box = scrollingBox(grid);
+    const page = box === document.scrollingElement || box === document.documentElement;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const seen = page ? window.innerHeight : box.clientHeight;
+        // Where the panels begin in the box's own content, whatever it is scrolled to,
+        // and what stands under them there (the card's padding, the page's foot).
+        const top = grid.getBoundingClientRect().top - (page ? 0 : box.getBoundingClientRect().top) + box.scrollTop;
+        const below = box.scrollHeight - top - grid.offsetHeight;
+        const next = Math.max(0, Math.round(seen - top - below));
+        // A pixel either way is the measure's own rounding, never a reason to lay out again.
+        setRoom((was) => (was !== null && Math.abs(was - next) <= 1 ? was : next));
+      });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(grid);
+    if (!page) watch.observe(box);
+    for (const part of Array.from(box.children)) watch.observe(part);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [many, open]);
+
   if (!open) return null;
   if (shown.length < 2) return <div className="mt-6">{panels[open]}</div>;
 
@@ -89,7 +145,7 @@ export function ProfileDoors({
           </button>
         ))}
       </div>
-      <div className="mt-4 grid">
+      <div ref={gridRef} className="mt-4 grid">
         {shown.map((door) => (
           <div
             key={door}
@@ -102,8 +158,9 @@ export function ProfileDoors({
               "col-start-1 row-start-1 min-w-0",
               door === open
                 ? "visible opacity-100 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house)_120ms,visibility_0s]"
-                : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
+                : "invisible overflow-hidden opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
             )}
+            style={door !== open && room !== null ? { maxHeight: room } : undefined}
           >
             {panels[door]}
           </div>

@@ -8193,15 +8193,25 @@ await section(50, async () => {
     parish: null,
     links: [],
   };
-  const PEOPLE = { [FREE.handle]: FREE, [PLUS.handle]: PLUS };
+  // A reader with many posts (2.1, his word of 2026-12-11: "you are allowed to scroll down and theres
+  // nothing bug"): their Posts door is taller than the card can show, so About once scrolled on into
+  // the room the posts kept.
+  const MANY = {
+    ...FREE,
+    handle: "paul.sample",
+    name: "Paul",
+    links: [],
+    posts: Array.from({ length: 14 }, (_, i) => ({ id: `walk-many-${i}`, kind: "discussion", title: `Question ${i + 1} on the Hours`, excerpt: "", quoteSource: null, createdAt: since("10-30"), likes: 0, replies: 0 })),
+  };
+  const PEOPLE = { [FREE.handle]: FREE, [PLUS.handle]: PLUS, [MANY.handle]: MANY };
   const VERSES = {
     "john/1/5": "And the light shineth in darkness; and the darkness comprehended it not.",
     "matthew/5/8": "Blessed are the pure in heart: for they shall see God.",
   };
   const cors = { "Access-Control-Allow-Origin": ORIGIN, Vary: "Origin" };
 
-  async function opened(set = {}) {
-    const o = await open({ width: 390, height: 844, phone: true, set });
+  async function opened(set = {}, size = {}) {
+    const o = await open({ width: 390, height: 844, phone: true, ...size, set });
     // The website, played by the walk. Registered after the shell's own
     // route, so they are asked first.
     await o.ctx.route(/\/api\/community\/profile\?/, (route) => {
@@ -8467,6 +8477,46 @@ await section(50, async () => {
       must(post.includes(FREE.posts[0].title), `the Posts door holds their posts (${post.replace(/\s+/g, " ").trim().slice(0, 60) || "nothing"})`);
     }
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  // ── A reader with many posts, on a phone and on a computer (2.1, his word of 2026-12-11).
+  // About scrolls no further than its own words, and Posts and About again leave the card as it stood.
+  for (const [width, height, phone] of [[390, 844, true], [1280, 900, false]]) {
+    const { ctx, page } = await opened({}, { width, height, phone });
+    await show(page, MANY.handle);
+    await page.waitForTimeout(900);
+    const measure = () =>
+      page.evaluate(() => {
+        const card = document.querySelector("[data-profile-card]");
+        const body = card?.querySelector(".overflow-y-auto");
+        const words = card?.querySelector('[role=tabpanel]:not([aria-hidden="true"])')?.firstElementChild;
+        if (!card || !body || !words) return null;
+        const box = body.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(body.lastElementChild).paddingBottom) || 0;
+        const end = words.getBoundingClientRect().bottom - box.top + body.scrollTop;
+        const c = card.getBoundingClientRect();
+        return { top: Math.round(c.top), height: Math.round(c.height), scroll: body.scrollHeight - body.clientHeight, need: Math.max(0, Math.ceil(end + pad - body.clientHeight)) };
+      });
+    const about = await measure();
+    must(Boolean(about) && about.scroll <= about.need + 2, `${width}px: About scrolls no further than its own words (${about ? `${about.scroll}px of scroll, ${about.need}px needed` : "no card"})`);
+    const doors = page.locator("[data-profile-card]");
+    // A finger on the phone, the mouse on the computer, which has no touch.
+    const press = (where) => (phone ? tap(where) : where.click({ timeout: 5000 }).then(() => true, () => false));
+    const turned = [];
+    if (await press(doors.getByRole("tab", { name: en["profile.tabPosts"] }))) {
+      await page.waitForTimeout(600);
+      turned.push(await measure());
+      if (await press(doors.getByRole("tab", { name: en["profile.tabAbout"] }))) {
+        await page.waitForTimeout(600);
+        turned.push(await measure());
+      }
+    }
+    const [posts, back] = turned;
+    must(Boolean(posts) && posts.scroll > 0, `${width}px: the Posts door scrolls through all ${MANY.posts.length} posts (${posts ? `${posts.scroll}px` : "not opened"})`);
+    must(
+      Boolean(about && posts && back) && [posts, back].every((m) => Math.abs(m.top - about.top) <= 1 && Math.abs(m.height - about.height) <= 1),
+      `${width}px: Posts and About again leave the card as it stood (${[about, posts, back].map((m) => (m ? `${m.top}/${m.height}` : "none")).join(", ")})`,
+    );
     await ctx.close();
   }
   {
