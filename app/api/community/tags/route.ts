@@ -4,6 +4,7 @@ import { z } from "zod";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { communityEnabled } from "@/lib/community/flags";
+import { notifyOfTag } from "@/lib/community/notify";
 import { TAGS_KEY, readTags, withTag } from "@/lib/community/tags";
 import { isOwnerEmail } from "@/lib/owner/access";
 import { rateLimited } from "@/lib/security/ratelimit";
@@ -63,6 +64,8 @@ async function handlePOST(req: Request) {
   if (error) {
     return NextResponse.json({ error: "The tag could not be saved just now." }, { status: 503 });
   }
+  // Its author is told Purify took it into account (2.1, his word of 2026-12-11), once a post.
+  if (tag) await notifyOfTag(admin, postId, user.id);
   return NextResponse.json({ ok: true, tagged: tag }, { headers: { "Cache-Control": "no-store" } });
 }
 

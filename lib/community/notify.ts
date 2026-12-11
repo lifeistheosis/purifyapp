@@ -109,7 +109,9 @@ export type NotificationKind =
   // 20261005: a question for clergy, clergy answering it, a held post approved.
   | "question"
   | "answer"
-  | "approved";
+  | "approved"
+  // 20261211: the owner tagged the reader's post (notifyOfTag).
+  | "tagged";
 
 export type NotificationRow = {
   user_id: string;
@@ -178,6 +180,36 @@ function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
     after(() => sendCommunityPushes(admin, pushes));
   } catch {
     // Not inside a request.
+  }
+}
+
+/**
+ * A post's author learns that Purify took their post into account, when the
+ * owner tags it (2.1; his word, 2026-12-11: "add a notifier that signifies that
+ * the users request has been taken into account (send the user a notification
+ * after we tag their post)"). One notice a post, from Purify, however often it
+ * is tagged again; none for the owner's own posts. Best effort: the tag is kept
+ * whether or not the notice is written. Returns whether one was written.
+ */
+export async function notifyOfTag(admin: SupabaseClient, postId: string, taggerId: string): Promise<boolean> {
+  try {
+    const { data: post } = await admin.from("community_posts").select("user_id, title, body").eq("id", postId).maybeSingle();
+    const author = post?.user_id as string | undefined;
+    if (!author || author === taggerId) return false;
+    const { data: told } = await admin
+      .from("community_notifications")
+      .select("id")
+      .eq("user_id", author)
+      .eq("kind", "tagged")
+      .eq("post_id", postId)
+      .limit(1);
+    if (told && told.length > 0) return false;
+    const words = [post?.title, post?.body].find((w): w is string => typeof w === "string" && w.trim().length > 0) ?? null;
+    await insertNotifications(admin, [{ user_id: author, kind: "tagged", post_id: postId, actor_name: "Purify", actor_handle: null, excerpt: words }]);
+    return true;
+  } catch (e) {
+    console.warn("[community] tag notice not written", e instanceof Error ? e.message : String(e));
+    return false;
   }
 }
 

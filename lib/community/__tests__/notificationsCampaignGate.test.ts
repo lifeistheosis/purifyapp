@@ -31,21 +31,28 @@ vi.mock("@/lib/supabase/server", () => ({
       return {
         select: (_cols: string, opts?: { count?: string; head?: boolean }) => {
           if (opts?.head) {
-            // The unread count: everything unread, or, for an older app, all but the campaign notices.
+            // The unread count, with whatever filters the route chains: everything unread, or,
+            // for an older app, all but the notices it cannot draw.
             const unread = state.rows.filter((r) => !r.read_at);
-            const counted = {
+            const passes = (r: Record<string, unknown>, filters: string[]) =>
+              filters.every((filter) => {
+                const neq = /^(\w+)\.neq\.(\w+)$/.exec(filter);
+                if (neq) return r[neq[1]] !== neq[2];
+                if (filter === "target_kind.is.null,target_kind.neq.campaign") return r.target_kind == null || r.target_kind !== "campaign";
+                throw new Error(`a filter the mock does not know: ${filter}`);
+              });
+            const counted = (filters: string[]): Record<string, unknown> => ({
               neq: (col: string, val: string) => {
                 state.unreadFilters.push(`${col}.neq.${val}`);
-                return {
-                  or: (filter: string) => {
-                    state.unreadFilters.push(filter);
-                    return Promise.resolve({ count: unread.filter((r) => r.target_kind !== "campaign" && r.kind !== "care").length, error: null });
-                  },
-                };
+                return counted([...filters, `${col}.neq.${val}`]);
               },
-              then: (resolve: (v: unknown) => unknown) => Promise.resolve({ count: unread.length, error: null }).then(resolve),
-            };
-            return { is: () => counted };
+              or: (filter: string) => {
+                state.unreadFilters.push(filter);
+                return counted([...filters, filter]);
+              },
+              then: (resolve: (v: unknown) => unknown) => Promise.resolve({ count: unread.filter((r) => passes(r, filters)).length, error: null }).then(resolve),
+            });
+            return { is: () => counted([]) };
           }
           return { order: () => ({ limit: async () => ({ data: state.rows, error: null }) }) };
         },
@@ -92,7 +99,7 @@ describe("the notices 1.9 added: a prayer campaign's and the care note", () => {
     const body = await get("");
     expect(body.notifications.map((n) => n.id)).toEqual(["n1"]);
     expect(body.unread).toBe(1);
-    expect(state.unreadFilters).toEqual(["kind.neq.care", "target_kind.is.null,target_kind.neq.campaign"]);
+    expect(state.unreadFilters).toEqual(["kind.neq.tagged", "kind.neq.care", "target_kind.is.null,target_kind.neq.campaign"]);
     expect(state.adminAsked).toEqual([]);
   });
 
@@ -110,11 +117,41 @@ describe("the notices 1.9 added: a prayer campaign's and the care note", () => {
     // Every other notice is untouched.
     expect(body.notifications.find((n) => n.id === "n1")).not.toHaveProperty("campaign_id");
     expect(body.unread).toBe(4);
-    expect(state.unreadFilters).toEqual([]);
+    // A 1.9 or 2.0 inbox: only the notice 2.1 added is left out (below).
+    expect(state.unreadFilters).toEqual(["kind.neq.tagged"]);
   });
 
   it("asks the service role only for the posts this reader's own notices name", async () => {
     await get("?inbox=2");
     expect(state.adminAsked).toEqual([[THREAD_POST]]);
+  });
+});
+
+// 2.1, his word of 2026-12-11: a post he tags tells its author Purify took it into
+// account (lib/community/notify.ts, notifyOfTag). The 1.9 and 2.0 apps would draw
+// a "tagged" row as "replied to your post", so only an inbox asking with 3 gets one.
+describe("the notice that Purify took a post into account (2.1)", () => {
+  const tagged = { id: "n5", kind: "tagged", post_id: "p9", reply_id: null, actor_name: "Purify", excerpt: "Please add a saint", read_at: null, created_at: "2026-12-11T02:00:00Z", target_kind: null };
+  beforeEach(() => {
+    state.rows = [tagged, care, approved, update, reply];
+  });
+
+  it("is never handed to the 1.9 and 2.0 apps, nor counted in their unread", async () => {
+    const body = await get("?inbox=2");
+    expect(body.notifications.map((n) => n.id)).toEqual(["n4", "n3", "n2", "n1"]);
+    expect(body.unread).toBe(4);
+  });
+
+  it("is never handed to an older app either", async () => {
+    const body = await get("");
+    expect(body.notifications.map((n) => n.id)).toEqual(["n1"]);
+    expect(body.unread).toBe(1);
+  });
+
+  it("is handed to the inbox that asks with 3, and counted", async () => {
+    const body = await get("?inbox=3");
+    expect(body.notifications.map((n) => n.id)).toEqual(["n5", "n4", "n3", "n2", "n1"]);
+    expect(body.unread).toBe(5);
+    expect(state.unreadFilters).toEqual([]);
   });
 });

@@ -40,7 +40,17 @@ describe("the code and the SQL name the same things", () => {
   });
 
   it("every kind of notice that exists today, and 'removed'", () => {
-    const kinds = allowed("community_notifications_kind_check");
+    // As the database holds it now: the newest migration that sets the check
+    // (20261211015846_community_tagged_notice.sql added 'tagged', 2.1).
+    const setting = fs
+      .readdirSync(path.join(ROOT, "supabase/migrations"))
+      .filter((f) => read(`supabase/migrations/${f}`).includes("add constraint community_notifications_kind_check"))
+      .sort();
+    const newest = read(`supabase/migrations/${setting.at(-1)}`).replace(/--.*$/gm, "");
+    const list = newest.slice(newest.indexOf("add constraint community_notifications_kind_check")).match(/in \(([^)]*)\)/)?.[1] ?? "";
+    const kinds = [...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    // And it keeps every kind the removal notices' own migration allowed.
+    for (const k of allowed("community_notifications_kind_check")) expect(kinds, k).toContain(k);
     const today = read("lib/community/notify.ts").match(/export type NotificationKind =([\s\S]*?);/)?.[1] ?? "";
     for (const m of today.matchAll(/"([a-z_]+)"/g)) expect(kinds, m[1]).toContain(m[1]);
     expect(kinds).toContain("removed");

@@ -19,6 +19,9 @@ One entry per change readers can see, under its category, with the commit and wh
 
 ## Community and plain lines
 
+- **A reader's profile no longer scrolls into nothing** (his word of 2026-12-11, "you are allowed to scroll down and theres nothing bug"). A reader with many posts made About as tall as their posts, so the card scrolled on past the last words; the closed sections now keep only the room that fills the card, so it still keeps its height when a section is chosen (his wish of 2026-10-02). Walk section 50 holds it on a phone and a computer.
+- **Tagged posts: the author is told** (his word of 2026-12-11). When he tags a post, its author gets one notice from Purify, "Purify has taken your post into account", in the bell and as a push. Waits for his sign-off on its SQL (a new kind of notice); the 1.9 and 2.0 apps never see it (`docs/community-tags.md`).
+
 ## Silent: admin and plumbing
 
 - **Android: the code optimized as Play's guide asks, in full** (`f078c518`, `62e5b887`; his word of 2026-12-10, "ensure we follow this FULLY"). R8's optimizing had never run (RevenueCat's unused Amazon Appstore module switched it off); now it does, with resources shrunk, classes repackaged, and AGP 9.0.1 on Gradle 9.1. Play's three measures each about 40% (its minimum is 25%; Optimization was 0%), the code 11.1 MB where Play measured 14.4. Waits for the store builds, and the first one gets the full phone walk (`docs/RELEASE.md`, "The Android app is shrunk").

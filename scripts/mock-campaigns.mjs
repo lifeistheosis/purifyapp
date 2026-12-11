@@ -997,6 +997,35 @@ await shot("26-removal-notice", "the removal notice in a reader's inbox: a campa
   },
 });
 
+// 49 A post the owner tagged tells its author Purify took it into account (2.1; his word, 2026-12-11:
+// "add a notifier that signifies that the users request has been taken into account"): the notice
+// under From Purify behind the phone's bell (lib/community/notify.ts, notifyOfTag). A STUB, as 26 is.
+const TAG_NOTICE = {
+  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2",
+  kind: "tagged",
+  post_id: "ffffffff-ffff-4fff-8fff-fffffffffff1",
+  reply_id: null,
+  actor_name: "Purify",
+  actor_handle: null,
+  excerpt: "Could the library carry the Psalter in Greek?",
+  read_at: null,
+  created_at: new Date(Date.now() - 12 * 60_000).toISOString(),
+  target_kind: null,
+};
+await shot("49-tag-notice", "a tagged post's notice in its author's inbox: Purify took it into account", "/", "[role=dialog]", {
+  inbox: [TAG_NOTICE],
+  prepare: async (page) => {
+    const bell = page.locator('header button[aria-haspopup=dialog][aria-label^="Notifications"]').first();
+    await bell.waitFor({ timeout: 20000 });
+    await bell.click();
+    await page.waitForSelector("[role=dialog]", { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector("[role=dialog]")?.innerText.includes("has taken your post into account"), null, { timeout: 15000 });
+    // From Purify stands under what other readers sent: a taller phone shows it with the rest.
+    await page.setViewportSize({ width: WIDTH, height: 1180 });
+    await settle(page, 900);
+  },
+});
+
 // 27 to 29 A campaign kept to one circle (the notes, section 27), for a reader who is in two circles.
 // 27 The choice, "Who can see it", with the parish chosen: the picture his call 22 was put to him with
 // (docs/1.9-build/notes/decisions/circles-choice.png).

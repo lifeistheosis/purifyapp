@@ -29,6 +29,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
 import { Hands } from "@/components/ui/icons/Hands";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
+import { Seal } from "@/components/ui/icons/Seal";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import {
@@ -146,6 +147,8 @@ export const KIND_KEYS: Record<string, string> = {
   question: "community.askedClergy",
   answer: "community.answeredYou",
   approved: "community.approvedYours",
+  // 2.1: the owner tagged the reader's post (lib/community/notify.ts, notifyOfTag).
+  tagged: "community.tookIntoAccount",
 };
 
 /**
@@ -208,6 +211,7 @@ function KindGlyph({ kind }: { kind: string }) {
   if (kind === "prayed" || kind === "care") return <Hands size={18} />;
   if (kind === "name_day") return <HaloedHead size={18} />;
   if (kind === "approved") return <Check size={17} />;
+  if (kind === "tagged") return <Seal size={18} />;
   if (kind === "removed") {
     return (
       <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" aria-hidden focusable={false}>

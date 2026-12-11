@@ -27,7 +27,7 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 export type CommunityNotification = {
   id: string;
   /** A reply was the only kind until 20261002000000_community_social.sql. */
-  kind: "reply" | "mention" | "follow" | "name_day" | "prayed" | "gift" | "question" | "answer" | "approved" | "removed" | "care";
+  kind: "reply" | "mention" | "follow" | "name_day" | "prayed" | "gift" | "question" | "answer" | "approved" | "removed" | "care" | "tagged";
   post_id: string | null;
   reply_id: string | null;
   actor_name: string;
@@ -46,13 +46,14 @@ export type CommunityNotification = {
 /**
  * A notice Purify's moderators send: a post or reply approved (written as from
  * "Purify", lib/community/moderation.ts), something taken down, with its
- * reason (lib/community/removal.ts), or the care note (./careNote.ts). It stands under "From Purify", never
+ * reason (lib/community/removal.ts), the care note (./careNote.ts), or a post the owner
+ * tagged, taken into account (2.1, ./notify.ts, notifyOfTag). It stands under "From Purify", never
  * with what other readers sent: the tab bar's bell (components/nav/
  * NotificationsSheet.tsx) and Community's bell (components/community/
  * NotificationsInbox.tsx) both ask this one rule.
  */
 export function fromPurify(n: Pick<CommunityNotification, "kind">): boolean {
-  return n.kind === "approved" || n.kind === "removed" || n.kind === "care";
+  return n.kind === "approved" || n.kind === "removed" || n.kind === "care" || n.kind === "tagged";
 }
 
 /**
@@ -120,9 +121,11 @@ async function fetchInbox(owner: string | null): Promise<Inbox> {
   try {
     // "inbox=2": this inbox can draw the notices 1.9 added, a prayer
     // campaign's (lib/community/notificationTarget.ts, campaignNoticeHref)
-    // and the care note (./careNote.ts). A build from before it asks
-    // without it and is never handed one it would misname.
-    const res = await apiFetch("/api/community/notifications?inbox=2");
+    // and the care note (./careNote.ts). "inbox=3" (2.1): and the notice that
+    // Purify took a post into account ("tagged", lib/community/notify.ts). A
+    // build from before either asks without it and is never handed one it
+    // would misname: the 1.9 and 2.0 apps ask with 2.
+    const res = await apiFetch("/api/community/notifications?inbox=3");
     if (!res.ok) return { notifications: [], unread: 0, loaded: true, owner };
     const json = (await res.json()) as {
       notifications?: CommunityNotification[];

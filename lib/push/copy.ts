@@ -43,6 +43,7 @@ export type NotificationKey =
   | "communityQuestion"
   | "communityAnswer"
   | "communityApproved"
+  | "communityTagged"
   | "panelTest";
 
 export type NotificationCopy = {
@@ -201,6 +202,14 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
     rationale:
       "The reader's own post waited for a moderator, and they were told so when they wrote it. This closes that, once, and asks for nothing.",
   },
+  communityTagged: {
+    key: "communityTagged",
+    title: "Purify has taken your post into account",
+    body: "It is in Community.",
+    url: ({ id }) => `/community#post-${id}`,
+    rationale:
+      "The reader asked Purify for something in a post, and the owner tagged it to be read and acted on (2.1, his word of 2026-12-11). Once a post, and it asks for nothing.",
+  },
 };
 
 export type CommunityPushKind =
@@ -212,7 +221,8 @@ export type CommunityPushKind =
   | "gift"
   | "question"
   | "answer"
-  | "approved";
+  | "approved"
+  | "tagged";
 
 const COMMUNITY_ROW: Record<CommunityPushKind, NotificationKey> = {
   reply: "communityReply",
@@ -224,6 +234,7 @@ const COMMUNITY_ROW: Record<CommunityPushKind, NotificationKey> = {
   question: "communityQuestion",
   answer: "communityAnswer",
   approved: "communityApproved",
+  tagged: "communityTagged",
 };
 
 /** Where each kind's words are kept in the message catalogs, in every language. */
@@ -237,6 +248,7 @@ export const COMMUNITY_PUSH_KEYS: Record<CommunityPushKind, { title: string; bod
   question: { title: "push.community.question", body: "push.community.body" },
   answer: { title: "push.community.answer", body: "push.community.body" },
   approved: { title: "push.community.approved", body: "push.community.body" },
+  tagged: { title: "push.community.tagged", body: "push.community.body" },
 };
 
 /**

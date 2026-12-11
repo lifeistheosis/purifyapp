@@ -39,7 +39,24 @@ type Row = { kind?: string; read_at: string | null; target_kind?: string | null;
  * never sees one, and its unread count leaves them out too.
  */
 function asksForNewNotices(req: Request): boolean {
-  return new URL(req.url).searchParams.get("inbox") === "2";
+  return inboxLevel(req) >= 2;
+}
+
+/**
+ * Which notices this inbox can draw: 1 before 1.9 (no `inbox`), 2 from 1.9
+ * (`?inbox=2`, the 1.9 and 2.0 apps), 3 from 2.1 (`?inbox=3`), which can draw
+ * the notice that Purify took a post into account ("tagged", lib/community/
+ * notify.ts, notifyOfTag). An app asks with its own number, so the 1.9 and 2.0
+ * apps, which would name a "tagged" row "replied to your post", never get one.
+ */
+function inboxLevel(req: Request): number {
+  const asked = Number(new URL(req.url).searchParams.get("inbox"));
+  return Number.isInteger(asked) && asked >= 2 ? Math.min(asked, 3) : 1;
+}
+
+/** A notice an app built before 2.1 cannot draw. */
+function isTagNotice(r: Row): boolean {
+  return r.kind === "tagged";
 }
 
 /** A notice an app built before 1.9 cannot draw. */
@@ -106,7 +123,8 @@ async function handleGET(req: Request) {
   }
 
   const asksNew = asksForNewNotices(req);
-  const rows = (data ?? []) as unknown as Row[];
+  const drawsTags = inboxLevel(req) >= 3;
+  const rows = ((data ?? []) as unknown as Row[]).filter((r) => drawsTags || !isTagNotice(r));
   const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
 
   // Count over the whole table, not over the fifty rows we just fetched.
@@ -120,7 +138,11 @@ async function handleGET(req: Request) {
   //
   // `head: true` sends no rows back, so this costs one index scan and no
   // payload. RLS still scopes it to the caller.
-  const unreadQuery = () => supabase.from("community_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+  const unreadQuery = () => {
+    const q = supabase.from("community_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+    // An inbox that cannot draw a "tagged" notice is not told of an unread one either.
+    return drawsTags ? q : q.neq("kind", "tagged");
+  };
   // An inbox that cannot draw a 1.9 notice is not told of an unread one. A
   // null target_kind is every older kind, so it is kept by name.
   let { count, error: countError } = asksNew
