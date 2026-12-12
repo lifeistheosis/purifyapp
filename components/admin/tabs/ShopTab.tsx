@@ -917,7 +917,7 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
       materials: l.material,
       dimensions: l.dimensions,
       maker_name: l.brand,
-      media: urls.slice(0, 8).map((u) => ({ media_url: u, alt_text: alt })),
+      media: urls.slice(0, 15).map((u) => ({ media_url: u, alt_text: alt })),
       status: "draft",
     },
     sourcing: {

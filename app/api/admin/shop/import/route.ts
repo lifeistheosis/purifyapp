@@ -48,7 +48,9 @@ const BROWSER_UA =
 const PAGE_TIMEOUT_MS = 12_000;
 const IMAGE_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 3 * 1024 * 1024;
-const MAX_IMAGES_INGESTED = 6;
+// Every picture the reader keeps (fifteen at most), four at a time so a full gallery stays quick.
+const MAX_IMAGES_INGESTED = 15;
+const INGEST_AT_ONCE = 4;
 const VIDEO_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 3;
 
@@ -100,8 +102,9 @@ async function ingestImages(
   warnings: string[],
 ): Promise<{ sourceUrl: string; url: string }[]> {
   const admin = createAdminClient();
-  const out: { sourceUrl: string; url: string }[] = [];
-  for (const sourceUrl of urls.slice(0, MAX_IMAGES_INGESTED)) {
+  const wanted = urls.slice(0, MAX_IMAGES_INGESTED);
+  const kept: ({ sourceUrl: string; url: string } | null)[] = new Array(wanted.length).fill(null);
+  const one = async (sourceUrl: string, at: number) => {
     try {
       const res = await fetch(sourceUrl, {
         redirect: "follow",
@@ -110,7 +113,7 @@ async function ingestImages(
       });
       if (!res.ok) {
         warnings.push(`A picture would not download (HTTP ${res.status}).`);
-        continue;
+        return;
       }
       const type = res.headers.get("content-type") ?? "";
       const bytes = await res.arrayBuffer();
@@ -118,14 +121,18 @@ async function ingestImages(
       const stored = await storeShopImage(admin, bytes, type, name);
       if ("error" in stored) {
         warnings.push(`A picture was skipped: ${stored.error}`);
-        continue;
+        return;
       }
-      out.push({ sourceUrl, url: stored.url });
+      kept[at] = { sourceUrl, url: stored.url };
     } catch {
       warnings.push("A picture timed out while downloading.");
     }
+  };
+  for (let i = 0; i < wanted.length; i += INGEST_AT_ONCE) {
+    await Promise.all(wanted.slice(i, i + INGEST_AT_ONCE).map((u, j) => one(u, i + j)));
   }
-  return out;
+  // In the gallery's own order, whichever finished first.
+  return kept.filter((k): k is { sourceUrl: string; url: string } => k !== null);
 }
 
 /**

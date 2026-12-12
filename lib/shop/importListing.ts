@@ -62,7 +62,9 @@ export type ParsedListing = {
 export type ListingSource = "json-ld" | "shopify" | "microdata" | "meta" | "html" | "none";
 
 const MAX_DESCRIPTION = 8000;
-const MAX_IMAGES = 8;
+// Fifteen: a seller's gallery runs past eight, and every one of its pictures is wanted (his word, 2026-12-12:
+// "it didnt implement all the phoots and videos on the listing").
+const MAX_IMAGES = 15;
 
 /* ── text helpers ────────────────────────────────────────────────────────── */
 
