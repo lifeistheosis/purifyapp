@@ -294,8 +294,31 @@ export function usualShipping(
 export function hostOf(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    return shopDomain(new URL(url).hostname);
   } catch {
     return null;
   }
+}
+
+/**
+ * Whether Temu showed our server its sign-in page in place of the product: Temu's own domain, no price, and at
+ * most one photo (its cover, from the page's preview tags). His share link (2026-12-12) came in that way as one
+ * photo and looked complete, so the card offered nothing; the cover is no longer read as the gallery.
+ */
+export function hidByTemu(supplierHost: string, priceCents: number | null, photos: number): boolean {
+  return shopDomain(supplierHost) === "temu.com" && priceCents === null && photos <= 1;
+}
+
+/**
+ * A shop's own domain, under any subdomain: "www.temu.com" and "share.temu.com" are both "temu.com", so a
+ * Temu share link is Temu, with his Temu shipping times (his import, 2026-12-12, read "Share"). A two-part
+ * ending stays whole: "www.amazon.co.uk" is "amazon.co.uk".
+ */
+export function shopDomain(host: string): string {
+  const parts = host.toLowerCase().replace(/\.$/, "").split(".").filter(Boolean);
+  if (parts.length <= 2) return parts.join(".");
+  const last = parts[parts.length - 1]!;
+  const second = parts[parts.length - 2]!;
+  const keep = last.length === 2 && /^(co|com|net|org|gov|ac|edu)$/.test(second) ? 3 : 2;
+  return parts.slice(-keep).join(".");
 }

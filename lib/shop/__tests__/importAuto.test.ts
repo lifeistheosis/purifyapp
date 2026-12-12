@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { centsOf, cleanTitle, hostOf, inferKind, priceTiers, SALE_PERCENT, suggestPrice, usualMargin, usualShipping } from "../importAuto";
+import { centsOf, cleanTitle, hidByTemu, hostOf, inferKind, priceTiers, SALE_PERCENT, shopDomain, suggestPrice, usualMargin, usualShipping } from "../importAuto";
 import { unitEconomics } from "../pricing";
 
 /**
@@ -113,5 +113,34 @@ describe("three prices from his cost", () => {
     expect(priceTiers(0, 0.8)).toEqual([]);
     expect(centsOf("$3.31")).toBe(331);
     expect(centsOf("abc")).toBeNull();
+  });
+});
+
+// His Temu share link (2026-12-12): the card read the seller as "Share", missed his Temu shipping times, and took
+// Temu's sign-in page (a title and its cover) for the whole listing, so it offered nothing to bring the rest.
+describe("a Temu share link", () => {
+  it("is Temu, under any subdomain", () => {
+    expect(shopDomain("share.temu.com")).toBe("temu.com");
+    expect(shopDomain("www.temu.com")).toBe("temu.com");
+    expect(shopDomain("temu.com")).toBe("temu.com");
+    expect(shopDomain("www.amazon.co.uk")).toBe("amazon.co.uk");
+    expect(shopDomain("m.aliexpress.us")).toBe("aliexpress.us");
+    expect(hostOf("https://share.temu.com/abc123")).toBe("temu.com");
+  });
+
+  it("matches his Temu shipping times", () => {
+    const rows = [
+      { host: hostOf("https://www.temu.com/a-g-1.html"), min: 14, max: 28 },
+      { host: hostOf("https://www.temu.com/b-g-2.html"), min: 14, max: 28 },
+    ];
+    expect(usualShipping(rows, shopDomain("share.temu.com"))).toEqual({ min: 14, max: 28 });
+  });
+
+  it("reads Temu's sign-in page as hidden even when its cover came through", () => {
+    expect(hidByTemu("share.temu.com", null, 1)).toBe(true);
+    expect(hidByTemu("temu.com", null, 0)).toBe(true);
+    expect(hidByTemu("temu.com", 341, 6)).toBe(false);
+    expect(hidByTemu("temu.com", null, 6)).toBe(false);
+    expect(hidByTemu("aliexpress.us", null, 1)).toBe(false);
   });
 });

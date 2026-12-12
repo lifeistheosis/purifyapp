@@ -61,6 +61,14 @@ const HIDDEN: ImportedListing = {
   ],
 };
 
+/** His share link (2026-12-12): Temu's sign-in page gave its title and its cover, copied in, and no price. */
+const SHARE: ImportedListing = {
+  ...HIDDEN,
+  listing: { ...HIDDEN.listing, title: "vintage orthodox cross pendant necklace men women silvery - Temu", images: ["/shop/media/cross-necklace.jpg"] },
+  images: [{ sourceUrl: "/shop/media/cross-necklace.jpg", url: "/shop/media/cross-necklace.jpg" }],
+  slug: SAMPLE.slug,
+};
+
 /**
  * A listing that brought its video, copied into our storage. The address is the preview's own and holds
  * no file: the drawing's browser is handed a local clip for it, so nothing is fetched from another site and
@@ -128,7 +136,7 @@ function install() {
     }
     if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") {
       const sample =
-        which === "hidden" ? HIDDEN : which === "old" ? SAMPLE : which === "seller" ? await withPhotos(asked.withImages === true) : await withPhotos(true);
+        which === "hidden" ? HIDDEN : which === "share" ? SHARE : which === "old" ? SAMPLE : which === "seller" ? await withPhotos(asked.withImages === true) : await withPhotos(true);
       return answer({ ok: true, ...sample });
     }
     if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/products") return answer({ ok: true });
