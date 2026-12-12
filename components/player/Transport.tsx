@@ -110,7 +110,8 @@ export function Transport({
   canSkip?: boolean;
   /** The list of recordings is still being read. */
   busy?: boolean;
-  size?: number;
+  /** Play's width and height: pixels, or a length from the stylesheet ("var(--dock-play)"), so a bar sets it by width in the first frame. */
+  size?: number | string;
   /** Previous and next, at the row's ends. */
   steps?: { previous: Step; next: Step };
   className?: string;

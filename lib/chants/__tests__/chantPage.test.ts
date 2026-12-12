@@ -126,6 +126,12 @@ describe("the doors, kept in the address (r3-18 B, note 58)", () => {
   });
 });
 
+/** The bar's rule on a computer (1024px and wider): across the window's foot. */
+function computerDock(): string {
+  const media = css.slice(css.indexOf("@media (min-width: 1024px) {\n .chant-page {"));
+  return media.match(/\n \.chant-dock \{[^}]*\}/)?.[0] ?? "";
+}
+
 describe("the dock, over the tab bar (A's player, note 60)", () => {
   const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.[\]()]/g, "\\$&")} \\{[^}]*\\}`))?.[0] ?? "";
 
@@ -136,11 +142,14 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     const web = rule(".chant-dock");
     expect(web).toContain("position: sticky;");
     expect(web).toContain("bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 12px);");
-    // Its rows set its height since 2.0 (the line and its times, then one row
-    // of controls), each row a fixed size in every state (note 61, below).
-    expect(web).toContain("Its rows set its height (2.0)");
+    // Its rows set its height (2.0; one grid since 2.1): the line and its times,
+    // then one row of controls, each a fixed size in every state (note 61, below).
+    expect(web).toContain("display: grid;");
+    expect(web).toMatch(/grid-template-areas:\s*"line line line"\s*"start mid end";/);
     // Solid: a blurred layer over a moving page drops frames on Android.
     expect(web).not.toContain("backdrop-filter");
+    // A computer's bar, across the window's foot, still rises over the mini player and Today's readings bar.
+    expect(computerDock()).toContain("bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h));");
   });
 
   it("is the page's last part, so its place at rest is the place it is held, and nothing runs under it at the end", () => {
@@ -153,22 +162,27 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     expect(rule(".chant-screen")).toContain("display: flex;");
     const dockAt = pageSource.indexOf("<ChantDock");
     expect(pageSource.slice(dockAt)).toMatch(/^<ChantDock[\s\S]*?\/>\s*<\/div>\s*<\/section>/);
-    expect(rule(".chant-dock")).toContain("margin-top: auto;");
+    expect(rule(".chant-dock")).toMatch(/\n margin: auto /);
+    expect(computerDock()).toMatch(/\n  margin: auto /);
   });
 
   it("wears the app's own controls: where it is, back 15, Play and forward 15, Play dim until the list of recordings answers", () => {
     const html = dock(firstFrame("psalm-135", "en"));
     expect(html).toContain('data-screen-edge="bottom"');
     const buttons = [...html.matchAll(/<button [^>]*aria-label="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
-    // Loop first (2.0, his "replay"), dim until the recording is in the player;
-    // the chant before and after are links, drawn once the list is read; the
-    // volume's speaker is drawn on a computer alone (lib/player/__tests__/volume.test.ts).
-    expect(buttons.map(([label]) => label)).toEqual(["Loop", "Back 15 seconds", "Play", "Forward 15 seconds", "Mute"]);
+    // The line first, as a phone draws it over the controls (2.1); then back 15,
+    // Play and forward 15; then the end zone, Loop (2.0, his "replay") and the
+    // volume. Loop is dim until the recording is in the player; the chant before
+    // and after are links, drawn once the list is read; the volume's speaker is
+    // drawn on a computer alone (lib/player/__tests__/volume.test.ts).
+    expect(html.indexOf('class="dock-line')).toBeLessThan(html.indexOf('aria-label="Back 15 seconds"'));
+    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds", "Loop", "Mute"]);
     for (const [, tag] of buttons.slice(0, 4)) expect(tag).toContain('disabled=""');
-    expect(buttons[0][1]).toContain('aria-pressed="false"');
+    expect(buttons[3][1]).toContain('aria-pressed="false"');
     expect(buttons[4][1]).toContain('aria-pressed="false"');
-    expect(buttons[2][1]).toContain('aria-busy="true"');
-    expect(buttons[2][1]).toContain("width:54px;height:54px");
+    expect(buttons[1][1]).toContain('aria-busy="true"');
+    // Play's size is the bar's own, set by width in the first frame (52px on a phone, 44px on a computer).
+    expect(buttons[1][1]).toContain("width:var(--dock-play);height:var(--dock-play)");
     // The line, still, with the version's length, before it plays (534.96 s).
     expect(html).toContain(">0:00</span>");
     expect(html).toMatch(/>-(<!-- -->)?8:54<\/span>/);
@@ -183,6 +197,51 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     // Before the frame is painted, and given back as the page goes.
     // From build 98 note 14 the page also writes its class there (lib/player/pagePlayer.ts, HOSTS_CLASS).
     expect(store).toMatch(/useIsoLayoutEffect\(\(\) => \{\s*const next = key \? key\.split\("\\n"\) : NONE;\s*set\(next\);[\s\S]*?return \(\) => \{\s*set\(NONE\);[\s\S]*?\}, \[key\]\);/);
+  });
+});
+
+describe("the player's bar, one system (2.1, his yes of 2026-12-12: docs/plans/v2.1/player-revamp/)", () => {
+  const columns = (rule: string) => /grid-template-columns: ([^;]+);/.exec(rule)?.[1].split(/ (?![^(]*\))/) ?? [];
+
+  it("stands Play at the exact middle: the two outer zones are always one width, on a phone and on a computer", () => {
+    const phone = columns(css.match(/\n\.chant-dock \{[^}]*\}/)?.[0] ?? "");
+    expect(phone).toEqual(["44px", "minmax(0, 1fr)", "44px"]);
+    const computer = columns(computerDock());
+    expect(computer).toHaveLength(3);
+    expect(computer[0]).toBe(computer[2]);
+    expect(computerDock()).toMatch(/grid-template-areas:\s*"now mid end"\s*"now line end";/);
+    expect(css).toMatch(/\n\.chant-dock > \.dock-mid \{\n grid-area: mid;\n\}/);
+  });
+
+  it("says what plays on a computer always, as a music app's bar does (his choice B), and is heard once", () => {
+    // Out of the phone's panel (the page itself is what plays there), and in the computer's bar
+    // with nothing that hides it: his one named exception to each thing once on a screen.
+    expect(css).toMatch(/\n\.chant-dock > \.dock-now \{\n display: none;\n grid-area: now;\n\}/);
+    expect(css).toMatch(/\n \.chant-dock > \.dock-now \{\n  display: flex;\n \}/);
+    expect(css).not.toMatch(/dock-now[^{]*\{[^}]*(?:opacity|visibility)/);
+    const html = dock(firstFrame("agni-parthene", "en"));
+    expect(html).toMatch(/<div aria-hidden="true" class="dock-now /);
+    const now = html.slice(html.indexOf('class="dock-now'), html.indexOf('class="dock-line'));
+    expect(now).toContain(">Agni Parthene</span>");
+    expect(now).toContain("Magdalena");
+  });
+
+  it("keeps a computer's bar between the site bar's own edges", () => {
+    // components/nav/AppNav.tsx: 1240px at most, 2rem (md:px-8) in from each side.
+    const nav = fs.readFileSync("components/nav/AppNav.tsx", "utf8");
+    expect(nav).toMatch(/mx-auto max-w-\[1240px\] [^"]* md:px-8/);
+    expect(computerDock()).toContain("padding: 8px calc(max(0px, (100cqw + 4rem - 1240px) / 2) + 2rem) 6px;");
+  });
+
+  it("folds a phone's icon to a quarter of the screen while it sings, and holds it still with motion reduced", () => {
+    expect(pageSource).toContain("data-singing={play.playing || undefined}");
+    expect(css).toMatch(/\.chant-screen\[data-singing\] \.chant-hero \{\s*max-height: 24vh;\s*max-height: 24svh;\s*\}/);
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.chant-hero \{\s*transition: none;\s*\}/);
+  });
+
+  it("puts Share on a computer's head as the quiet 44px icon, and the phone's in its top bar", () => {
+    expect(pageSource).toMatch(/<ShareButton titleKey=\{chantTitleKey\(chant\.key\)\} quiet className="hidden self-center md:grid native-md-hidden" \/>/);
+    expect(fs.readFileSync("components/ui/ShareButton.tsx", "utf8")).toContain('"tap-press grid size-11 shrink-0 place-items-center rounded-full');
   });
 });
 
@@ -218,14 +277,26 @@ describe("every control keeps its place from the first frame (note 61)", () => {
 
   it("holds the name and who sings it at the icon's foot, so a credit on two lines grows up into the picture", () => {
     const html = firstFrame("psalm-135", "ar");
-    expect(html).toMatch(/<div data-chant-control="name" class="absolute inset-x-0 bottom-\[46px\] md:static/);
+    // On a phone the name shares the icon's cell, at its foot (2.1): drawn after the icon, so over it.
+    expect(html).toMatch(/<div data-chant-control="name" class="relative md:static/);
+    expect(css).toMatch(/\.chant-head > \[data-chant-control="name"\] \{\s*align-self: end;[^}]*margin-bottom: 46px;/);
     // The doors in B's Play row's place, over the icon's melted foot, drawn
     // over it so every tap reaches them.
-    expect(html).toMatch(/<header class="under-topbar relative -mb-10 md:mb-0 /);
+    expect(html).toMatch(/<header class="chant-head under-topbar relative -mb-10 md:mb-0 /);
     expect(html).toMatch(/<div role="tablist" aria-label="[^"]*" data-chant-control="doors" class="chant-doors relative z-\[1\] /);
     const name = html.slice(html.indexOf('data-chant-control="name"'), html.indexOf("</header>"));
     expect(name).toMatch(/<p class="doctrine-shadow mt-\[7px\] line-clamp-2 [^"]*">[^<]*Mount Lebanon Orthodox Choir and Theodoros Vassilikos<\/p>/);
-    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.chant-hero \{\s*aspect-ratio: 7 \/ 6;\s*max-height: 40vh;\s*max-height: 40svh;/);
+    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.chant-hero \{\s*aspect-ratio: 7 \/ 6;[\s\S]*?max-height: 30vh;\s*max-height: 30svh;/);
+  });
+
+  it("never stands the name under the top bar's buttons on a phone: the icon's cell grows to hold it", () => {
+    // Measured 2026-12-12 on the export: with the icon at three tenths of the screen and a quarter
+    // while it sings, the name ran up to 69px into the buttons on 320 to 375px phones; with the
+    // icon and the name in one cell, 15px clear at least (scripts/mock-player-bar.mjs holds it).
+    const phone = css.slice(css.indexOf("@media (max-width: 767.98px) {\n .chant-hero {"));
+    expect(phone).toMatch(/\.chant-head \{\s*display: grid;\s*\}\s*\.chant-head > \* \{\s*grid-area: 1 \/ 1;\s*\}/);
+    expect(phone).toMatch(/\.chant-head > \[data-chant-control="name"\] \{[^}]*margin-top: calc\(3rem \+ env\(safe-area-inset-top, 0px\) \+ 12px\);/);
+    expect(phone).toMatch(/html\.is-native \.chant-head > \[data-chant-control="name"\] \{\s*margin-top: calc\(3rem \+ var\(--inset-top\) \+ 12px\);/);
   });
 
   it("lets the words fill the room between the doors and the dock", () => {

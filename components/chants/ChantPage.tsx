@@ -167,8 +167,13 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   });
 
   return (
-    <section className="relative bg-night px-5 md:px-8">
-      <div className="chant-screen mx-auto w-full max-w-[720px]">
+    // Clipped across, never scrolled: on a computer the player's bar runs the window's whole width
+    // from inside the column (app/globals.css, "The player's bar").
+    // In the app's sans, headings too (2.1: [data-sans-headings], as the store and the Calendar were redrawn).
+    <section data-sans-headings className="chant-page relative bg-night px-5 [overflow-x:clip] md:px-8">
+      {/* While it sings, a phone's icon folds up and the words take its room (2.1, his note of
+          2026-12-12: "you can't actually see the incoming lyrics that well"). */}
+      <div className="chant-screen mx-auto w-full max-w-[720px]" data-singing={play.playing || undefined}>
         {/* The icon, and on its foot the name and who sings it. On a phone
             the icon starts at the top of the screen under the clear bar
             (.under-topbar) and melts into the page (.picture-melt); the name
@@ -177,23 +182,25 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
             the dock, the doors take its place, over the icon's melted foot
             (-mb-10), as the sheet stands them under the name: the words keep
             that room. */}
-        <header className="under-topbar relative -mb-10 md:mb-0 md:mt-10 md:flex md:items-end md:gap-7">
+        <header className="chant-head under-topbar relative -mb-10 md:mb-0 md:mt-6 md:flex md:items-center md:gap-5">
           <div className="relative -mx-5 md:mx-0 md:shrink-0">
             <ChantCover
               cover={chant.cover}
               size="hero"
               picture="object-top"
-              className="chant-hero picture-melt w-full rounded-none bg-night ring-0 md:w-[200px] md:rounded-[14px] md:bg-night-soft md:ring-1"
+              className="chant-hero picture-melt w-full rounded-none bg-night ring-0 md:w-[96px] md:rounded-[12px] md:bg-night-soft md:ring-1"
             />
             {/* The clock and the bar's plates stay readable over the icon. */}
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent md:hidden" />
           </div>
-          <div data-chant-control="name" className="absolute inset-x-0 bottom-[46px] md:static md:min-w-0 md:flex-1 md:pb-1">
+          {/* On a phone the name shares the icon's cell, at its foot, and never under the top bar's
+              buttons (app/globals.css, .chant-head): drawn after the icon, so over it. */}
+          <div data-chant-control="name" className="relative md:static md:min-w-0 md:flex-1">
             {/* New in the library, until the reader has been here (build 102 note 5). */}
             <NewOnPage className="doctrine-shadow mb-1.5" />
             <h1
               id="chant-name"
-              className="doctrine-shadow font-serif text-[30px] font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper"
+              className="doctrine-shadow font-sans text-[28px] leading-[1.12] tracking-[-0.015em] text-balance text-paper [--heading-weight:700]"
             >
               {title}
             </h1>
@@ -209,9 +216,10 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
                 <span key={w}> · {w}</span>
               ))}
             </p>
-            {/* Share on a computer, which has no bar; the phone's is in the bar. */}
-            <ShareButton titleKey={chantTitleKey(chant.key)} round className="mt-4 hidden md:inline-flex native-md-hidden" />
           </div>
+          {/* Share on a computer, which has no bar, as one quiet action beside the name (his note of
+              2026-12-12: the ringed circle alone under it "just looks off"); the phone's is in the bar. */}
+          <ShareButton titleKey={chantTitleKey(chant.key)} quiet className="hidden self-center md:grid native-md-hidden" />
         </header>
 
         {/* Over the icon's foot, so drawn over it and answering every tap. */}
@@ -256,7 +264,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
           variant={indexVariant}
           play={play}
           label={`${title} (${variant.label})`}
-          className="-mx-2 md:mx-auto md:w-full md:max-w-md"
+          now={{ cover: chant.cover, title, by: sings }}
         />
       </div>
     </section>

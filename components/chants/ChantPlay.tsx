@@ -11,6 +11,7 @@ import { Repeat } from "@/components/ui/icons/Repeat";
 import { Slider } from "@/components/ui/Slider";
 import { cn } from "@/lib/cn";
 import { useChantAvailability, type Availability } from "@/lib/chants/live";
+import { ChantCover } from "./ChantCover";
 import { playChant, useChantPlayback } from "@/lib/chants/play";
 import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
@@ -191,6 +192,7 @@ export function ChantDock({
   variant,
   play: chant,
   label,
+  now,
   className,
 }: {
   /** The chant, for previous and next. */
@@ -199,6 +201,8 @@ export function ChantDock({
   play: ReturnType<typeof useChantPlay>;
   /** What it plays, for assistive technology: the chant's name and the version's. */
   label: string;
+  /** What is playing, as the bar's first zone shows it on a computer: the cover, the name, who sings it. */
+  now?: { cover?: { src: string; alt: string }; title: string; by: string };
   className?: string;
 }) {
   const { t } = useTranslate();
@@ -216,6 +220,11 @@ export function ChantDock({
   const steps = useChantSteps(slug);
   // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
   const looping = loaded && audio.loopMode !== "off";
+  // One bar, three zones (2.1, his note of 2026-12-12: "usually, the play button would be in the
+  // middle"): what is playing, the controls, the extras. The outer two are always one width, so
+  // Play stands at the bar's exact middle on every screen. On a phone, the line runs across the
+  // top and the controls under it; on a computer the bar spans the window's foot, as a music
+  // app's does, with the line under the controls (app/globals.css, "The player's bar").
   return (
     <div
       role="region"
@@ -223,37 +232,58 @@ export function ChantDock({
       data-chant-control="dock"
       // What stands at the foot of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="bottom"
-      className={cn("chant-dock flex flex-col px-4 pb-3", className)}
+      className={cn("chant-dock", className)}
     >
-      {/* Where it is, in a box 44px tall for a thumb, and its two times under the line's ends (2.0). */}
-      <div className="relative -mt-[5px]">
-        {loaded ? (
-          <Slider
-            value={current}
-            max={duration > 0 ? duration : 0}
-            step={5}
-            onChange={(at) => seek(at)}
-            label={t("player.position")}
-            valueText={`${clock(current)} / ${clock(duration)}`}
-          />
-        ) : (
-          // The same line, still: nothing is playing here to move it.
-          <div aria-hidden className="relative h-11">
-            <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15" />
-          </div>
-        )}
+      {/* Heard once: the region's own name already says what plays. */}
+      {now ? (
+        <div aria-hidden className="dock-now flex min-w-0 items-center gap-3">
+          <ChantCover cover={now.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
+          <span className="min-w-0">
+            <span className="block truncate font-sans text-[14px] font-semibold leading-[19px] text-paper">{now.title}</span>
+            <span className="block truncate font-sans text-[12.5px] leading-[17px] text-paper/60">{now.by}</span>
+          </span>
+        </div>
+      ) : null}
+      {/* Where it is, its two times at the line's ends, in a box 44px tall for a thumb. First in the
+          order a keyboard and a screen reader meet the bar, as a phone draws it over the controls
+          (a computer places each zone by name, app/globals.css). */}
+      <div className="dock-line flex min-w-0 items-center gap-2.5 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
+        <span className="w-[38px] shrink-0 text-end">{clock(current)}</span>
+        <div className="relative min-w-0 flex-1">
+          {loaded ? (
+            <Slider
+              value={current}
+              max={duration > 0 ? duration : 0}
+              step={5}
+              onChange={(at) => seek(at)}
+              label={t("player.position")}
+              valueText={`${clock(current)} / ${clock(duration)}`}
+            />
+          ) : (
+            // The same line, still: nothing is playing here to move it.
+            <div aria-hidden className="relative h-11">
+              <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15" />
+            </div>
+          )}
+          {/* Why it cannot play, said over the still line, never with a button that does nothing. */}
+          <span aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 truncate text-center text-paper/70">
+            {why ? t(why) : null}
+          </span>
+        </div>
+        <span className="w-[42px] shrink-0">{left}</span>
       </div>
-      <div className="-mt-2 flex items-baseline justify-between gap-3 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
-        <span>{clock(current)}</span>
-        <span aria-live="polite" className="min-w-0 truncate text-center text-paper/70">
-          {why ? t(why) : null}
-        </span>
-        <span>{left}</span>
-      </div>
-      {/* One row: Repeat at its start, the chant before, back 15, Play,
-          forward 15 and the chant after spread evenly, and on a computer the
-          volume at its end (2.0). */}
-      <div className="mt-2.5 flex items-center gap-1.5 md:gap-3">
+      <Transport
+        playing={chant.playing}
+        onToggle={chant.toggle}
+        onSkip={skipBy}
+        canPlay={loaded || chant.availability === "playable"}
+        canSkip={loaded}
+        busy={chant.availability === "checking"}
+        size="var(--dock-play)"
+        steps={steps}
+        className="dock-mid min-w-0"
+      />
+      <div className="dock-end flex items-center justify-end gap-1">
         <button
           type="button"
           onClick={() => setLoopMode(looping ? "off" : "inf")}
@@ -269,17 +299,6 @@ export function ChantDock({
           {/* On: a dot under the mark, as a music player says it. */}
           <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full bg-paper", looping ? "opacity-100" : "opacity-0")} />
         </button>
-        <Transport
-          playing={chant.playing}
-          onToggle={chant.toggle}
-          onSkip={skipBy}
-          canPlay={loaded || chant.availability === "playable"}
-          canSkip={loaded}
-          busy={chant.availability === "checking"}
-          size={54}
-          steps={steps}
-          className="min-w-0 flex-1 px-1.5"
-        />
         <VolumeControl className="shrink-0" />
       </div>
     </div>

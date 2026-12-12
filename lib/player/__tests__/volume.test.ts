@@ -55,7 +55,8 @@ describe("where it is drawn", () => {
   it("only where a mouse points, on a wide screen, and where a page may set the level, in the first frame", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/\.volume-here \{\n display: none;\n\}/);
-    expect(css).toContain("@media (min-width: 768px) and (hover: hover) and (pointer: fine) {\n @supports not (-webkit-touch-callout: none) {\n  .volume-here {\n   display: flex;");
+    // From 1024px since 2.1: the width at which the player's bar spans the window's foot with an end zone wide enough for it.
+    expect(css).toContain("@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {\n @supports not (-webkit-touch-callout: none) {\n  .volume-here {\n   display: flex;");
     const control = read("components/player/VolumeControl.tsx");
     expect(control).toContain('cn("volume-here items-center gap-0.5", className)');
     // No hook decides it after the first frame.
@@ -63,7 +64,7 @@ describe("where it is drawn", () => {
   });
 
   it("stands in the chant's dock, at the end of the play row", () => {
-    // The row's last part since 2.0: Repeat, the steps and the transport before it.
+    // The bar's end zone since 2.1: Repeat, then the volume.
     expect(read("components/chants/ChantPlay.tsx")).toContain('<VolumeControl className="shrink-0" />');
   });
 

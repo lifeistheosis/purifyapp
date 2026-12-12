@@ -25,6 +25,7 @@ export function ShareButton({
   text,
   className,
   round = false,
+  quiet = false,
 }: {
   title?: string;
   /** Catalog key resolved client-side; wins over title when set. */
@@ -38,6 +39,12 @@ export function ShareButton({
    * 3b D). Once the link is copied it says so where a screen reader hears it.
    */
   round?: boolean;
+  /**
+   * The mark alone in a 44px circle with no ring and no plate, lit on hover as
+   * the player's own icons are (2.1, a chant page's head on a computer, his
+   * note of 2026-12-12: the ringed circle alone under the name "just looks off").
+   */
+  quiet?: boolean;
 }) {
   const { t } = useTranslate();
   const [copied, setCopied] = useState(false);
@@ -57,6 +64,25 @@ export function ShareButton({
     } finally {
       busy.current = false;
     }
+  }
+
+  if (quiet) {
+    return (
+      <button
+        type="button"
+        onClick={onShare}
+        aria-label={copied ? t("common.linkCopied") : t("common.share")}
+        className={cn(
+          "tap-press grid size-11 shrink-0 place-items-center rounded-full text-paper/75 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
+          className,
+        )}
+      >
+        {copied ? <Check size={20} strokeWidth={1.8} /> : <ShareIcon size={20} stroke={1.7} />}
+        <span aria-live="polite" className="sr-only">
+          {copied ? t("common.linkCopied") : ""}
+        </span>
+      </button>
+    );
   }
 
   if (round) {

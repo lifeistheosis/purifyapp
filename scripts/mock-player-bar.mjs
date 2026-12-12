@@ -1,14 +1,12 @@
 // The player as one bar (2.1, his note of 2026-12-12), drawn on the native export for his yes:
 // a chant's page on a phone at rest and singing, and on a computer singing and read down, each
 // photographed and held to checkMock on the five palettes and the two earned. On the computer it
-// also proves that the bar says what plays only once the page's head has gone up (each thing once
-// on a screen), and that its content stands between the site bar's own edges.
+// also proves that the bar always says what plays (his choice B of 2026-12-12, the one named
+// exception to each thing once), that it steps away whole under a phone's keyboard, and that its
+// content stands between the site bar's own edges.
 //
-//   git apply docs/plans/v2.1/player-revamp/held.patch   (the drawing's code, held for his yes)
 //   npm run build:android   (or node scripts/gate/export.mjs)
 //   SHOTS=<folder> node scripts/mock-player-bar.mjs
-//
-// Until the patch is applied the app has today's bar, and this walk fails on it, as it should.
 //
 // The recording is answered with the export's own bell, so the walk needs no network; the live
 // list names Agni Parthene's Greek, as the main web's does.
@@ -113,6 +111,37 @@ async function held(page, label, selector = ".chant-screen") {
   await browser.close();
 }
 
+// Short phones: the chant's name never under the top bar's buttons, at rest or folded while it
+// sings (the fold forced as the page sets it while it plays). Measured 2026-12-12: up to 69px into
+// the buttons before the icon and the name shared one cell (app/globals.css, .chant-head).
+{
+  const { browser, page } = await openPhone({ scale: 1 });
+  await answer(page.context());
+  for (const [w, h] of [[320, 568], [360, 640], [375, 667]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const slug of ["prayer-rope-anthem", "agni-parthene"]) {
+      await go(page, `/chants/${slug}/`);
+      await sleep(1200);
+      const gap = () =>
+        page.evaluate(() => {
+          const name = document.querySelector('[data-chant-control="name"]')?.getBoundingClientRect();
+          let foot = 0;
+          for (const b of document.querySelectorAll("[data-mobile-topbar] a, [data-mobile-topbar] button")) {
+            const r = b.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) foot = Math.max(foot, r.bottom);
+          }
+          return name ? Math.round(name.top - foot) : -999;
+        });
+      const rest = await gap();
+      await page.evaluate(() => document.querySelector(".chant-screen")?.setAttribute("data-singing", "true"));
+      await sleep(800);
+      const sing = await gap();
+      expect(`${slug} at ${w}x${h}: the name clear of the top bar's buttons (${rest}px at rest, ${sing}px singing)`, rest >= 8 && sing >= 8);
+    }
+  }
+  await browser.close();
+}
+
 // A computer, on the website's own layout.
 {
   const { chromium } = await import("playwright");
@@ -130,8 +159,8 @@ async function held(page, label, selector = ".chant-screen") {
   await sleep(3500);
   await playHere(page);
   console.log("computer, singing", JSON.stringify(await measure(page)));
-  // Each thing once (his rule of 2026-11-22): beside the page's head, the bar does not say what plays.
-  expect("the bar keeps what plays out of sight beside the head", (await nowShown(page)) === false);
+  // What plays, in the bar always, as a music app's does (his choice B), the page's head or not.
+  expect("the bar says what plays beside the head", (await nowShown(page)) === true);
   const edge = await edges(page);
   console.log("computer, the bar's edges against the site bar's", JSON.stringify(edge));
   expect("the bar's content starts where the site bar's does", Math.abs(edge.left) <= 1);
@@ -139,8 +168,8 @@ async function held(page, label, selector = ".chant-screen") {
   await shoot(page, "after-chant-computer-singing");
   await held(page, "the chant's page singing (1366, en)");
   // Read on down: with Words open the page is the screen and only the words scroll in their own
-  // box, so the head stays (app/globals.css, .chant-screen). About runs longer and the page
-  // scrolls: the head goes up under the site bar, and the bar takes up what plays.
+  // box (app/globals.css, .chant-screen). About runs longer and the page scrolls: the head goes
+  // up under the site bar, and the bar still says what plays.
   await page.locator(".chant-doors button", { hasText: "About" }).first().click();
   await sleep(700);
   await page.evaluate(() => {
@@ -148,7 +177,7 @@ async function held(page, label, selector = ".chant-screen") {
     if (head) window.scrollBy({ top: head.getBoundingClientRect().bottom + 40, behavior: "instant" });
   });
   await sleep(900);
-  expect("once the head has gone up, the bar says what plays", (await nowShown(page)) === true);
+  expect("with the head gone up, the bar says what plays", (await nowShown(page)) === true);
   // Under a phone's keyboard the bar steps away whole (html[data-keyboard="up"]), and what plays
   // goes with it: inherited, never said visible of itself (lib/ui/__tests__/rootFlagRestyle.test.ts).
   await page.evaluate(() => document.documentElement.setAttribute("data-keyboard", "up"));
@@ -162,10 +191,6 @@ async function held(page, label, selector = ".chant-screen") {
   // height to a mouse by their own rule (components/chants/ChantAbout.tsx, pointer-fine:min-h-0;
   // 44px to a finger), which checkMock excuses only for a link written inline.
   await held(page, "the bar read down over About (1366, en)", ".chant-dock");
-  // And back up: the head says it again, and the bar lets it go.
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await sleep(900);
-  expect("back at the head, the bar lets what plays go", (await nowShown(page)) === false);
   await browser.close();
 }
 
