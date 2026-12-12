@@ -41,3 +41,9 @@ No paid orders in the 30 days to 2026-12-11. His decision, asked: push it or pau
 1. Targets on Strategy (built 2026-12-12, on the branch).
 2. The two pop-ups drawn for his yes, from the app's own parts.
 3. The 2.1 plan for turning readers into members (the moment Plus shows its worth, the trial, the paywall), using the admin's A/B tests.
+
+## Drawn (2026-12-12), for his yes
+
+- **The one question:** `components/plus/LeavingQuestion.tsx`, on the house's own sheet (`components/ui/Sheet.tsx`, the sheet he asked for on every pop-up) with the profile choosers' own rows (`ChoiceRow`), so it moves, closes and reads as every other sheet does. Pictures: `leaving-1-question.jpg` (the question) and `leaving-2-thanks.jpg` (after a tap: "Thank you · Your Plus stays until Jan 8." and Done). Preview: `app/admin/leaving-preview` (`?state=thanks`). `checkMock` passes on all five palettes in both states; every answer is a 51 px row; a tap moves to the thank-you. Not yet wired: at his yes its words move into the app's messages, it opens from `plusEndsOn`, once, and the answers need their table (SQL for his sign-off).
+- **The review sheet** is the store's own (Apple's and Google's), so there is nothing of ours to draw: only when it is asked for (a Plus member of 14 days or more, after a finish, once).
+- **The targets on Strategy:** `targets-1.jpg`, `targets-2-charts.jpg` (made-up numbers).
