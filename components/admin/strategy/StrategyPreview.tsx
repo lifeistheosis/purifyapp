@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { StrategyView } from "./StrategyView";
 import roadmap from "@/data/release/roadmap.json";
+import { levelOne } from "@/lib/admin/level";
 import type { GoalStep, GoalsData } from "@/lib/admin/milestones";
 import type { NextUpdate, RoadmapState } from "@/lib/admin/strategy";
 import { minimumProgress, type ContentIds } from "@/lib/release/updateMinimum";
@@ -26,11 +27,13 @@ const step = (s: Partial<GoalStep> & Pick<GoalStep, "id" | "name" | "weeklyCents
   ...s,
 });
 
-const DAYS = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2026, 10, 10 + i)).toISOString().slice(0, 10));
-const wiggle = (i: number, k: number, a: number) => (i > 0 && i < 29 ? Math.sin(i * k) * a : 0);
+// Nov 10 to Dec 30, so the targets' dashed line (from Dec 11) shows beside the counted one.
+const DAYS = Array.from({ length: 51 }, (_, i) => new Date(Date.UTC(2026, 10, 10 + i)).toISOString().slice(0, 10));
+const LAST = DAYS.length - 1;
+const wiggle = (i: number, k: number, a: number) => (i > 0 && i < LAST ? Math.sin(i * k) * a : 0);
 
 const SAMPLE = {
-  today: "2026-12-09",
+  today: "2026-12-30",
   weeklyCents: 6_100,
   steps: [
     step({ id: "bills", name: "Pays its own bills", weeklyCents: 7_000, moreMembers: 6, byPace: "2027-01-05" }),
@@ -58,8 +61,8 @@ const SAMPLE = {
   ],
   series: {
     days: DAYS,
-    weeklyCents: DAYS.map((_, i) => Math.round(1_400 + 4_700 * Math.pow(i / 29, 1.2) + wiggle(i, 1.7, 160))),
-    paying: DAYS.map((_, i) => Math.round(4 + 32 * Math.pow(i / 29, 1.05) + wiggle(i, 1.3, 0.8))),
+    weeklyCents: DAYS.map((_, i) => Math.round(1_400 + 4_700 * Math.pow(i / LAST, 1.2) + wiggle(i, 1.7, 160))),
+    paying: DAYS.map((_, i) => Math.round(4 + 25 * Math.pow(i / LAST, 1.05) + wiggle(i, 1.3, 0.8))),
   },
   byDay: {
     goals: [{ name: "Free in the bank", cents: 200_000, by: "2027-01-31", extraCents: 128_000, pct: 64, toGoCents: 72_000, daysLeft: 53, aWeekCents: 9_500, reached: false, passed: false }],
@@ -79,6 +82,9 @@ const SAMPLE_NEXT: NextUpdate = {
   progress: minimumProgress(was, { saints: ["a", "b", "c", "d"], chants: [], history: [], prayers: ["p"] }),
   items: roadmap.items.map((i) => ({ ...i, state: i.state as RoadmapState })),
 };
+
+// The month's figures for the targets, made up like the rest.
+const SAMPLE_LEVEL = levelOne({ netPlusCents: 24_650, costsCents: 34_700, costsFrom: "lines", paid: 29, trials: 2, cancelling: 4, newWeek: 150, newPrevWeek: 120, new30: 610, mrrCents: 29_000 });
 
 const noop = () => () => {};
 
@@ -112,6 +118,7 @@ export function StrategyPreview({ theme, state = "full" }: { theme: "dark" | "li
           <StrategyView
             goals={{ data: full ? SAMPLE : null, failed: false }}
             next={{ data: full ? SAMPLE_NEXT : null, failed: false }}
+            level={{ data: full ? SAMPLE_LEVEL : null, failed: false }}
             doors={{
               counted: { accounts: 1_180, paying: 36 },
               model: { annual: 11_000, scenario: "moderate" },

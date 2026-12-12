@@ -19,18 +19,20 @@ export async function readLevel(admin: SupabaseClient, now: Date = new Date()): 
   const day = 86_400_000;
   const d7 = new Date(now.getTime() - 7 * day).toISOString();
   const d14 = new Date(now.getTime() - 14 * day).toISOString();
+  const d30 = new Date(now.getTime() - 30 * day).toISOString();
   const head = { count: "exact" as const, head: true };
   const count = async (q: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
     const { count: n, error } = await q;
     if (error) throw new Error(error.message);
     return n ?? 0;
   };
-  const [subs, cancelling, newWeek, newPrevWeek, costs] = await Promise.all([
+  const [subs, cancelling, newWeek, newPrevWeek, costs, new30] = await Promise.all([
     subscriptionStats(admin),
     count(admin.from("entitlements").select("user_id", head).gt("plus_until", now.toISOString()).eq("auto_renew", false)),
     count(admin.from("profiles").select("id", head).gte("joined_at", d7)),
     count(admin.from("profiles").select("id", head).gte("joined_at", d14).lt("joined_at", d7)),
     monthlyCosts(admin, now),
+    count(admin.from("profiles").select("id", head).gte("joined_at", d30)),
   ]);
   return levelOne({
     netPlusCents: Math.round(estimatedMrrCents(subs.paidCounts) * 0.85),
@@ -41,5 +43,7 @@ export async function readLevel(admin: SupabaseClient, now: Date = new Date()): 
     cancelling,
     newWeek,
     newPrevWeek,
+    new30,
+    mrrCents: estimatedMrrCents(subs.paidCounts),
   });
 }

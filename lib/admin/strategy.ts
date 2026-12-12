@@ -6,12 +6,12 @@
  * keeps (lib/release/updateMinimum.ts) and the plan (lib/invest/plan.ts).
  */
 
-import { planAt } from "@/lib/invest/plan";
 import type { KindProgress } from "@/lib/release/updateMinimum";
+import { BASELINE, daysBetween, membersTarget, nextCheckpoint, weeklyNetTargetCents, type Checkpoint } from "@/lib/strategy/targets";
 
 import type { DayGoalsData } from "./goalByDay";
 import type { GoalStep, GoalStepId, GoalsData } from "./milestones";
-import { STORE_CUT } from "./money";
+import type { Level } from "./level";
 
 const DAY_MS = 86_400_000;
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
@@ -121,27 +121,76 @@ export type Story = {
   labels: string[];
   /** Plus a week after the stores' share, in dollars, each day. */
   income: number[];
-  /** The plan's subscriptions a week, after the same share, in dollars, each day. */
-  plan: number[];
+  /** The targets' Plus a week, after the same share, in dollars, each day. */
+  incomeTarget: number[];
   paying: number[];
+  payingTarget: number[];
   since: string;
 };
 
 /**
- * The two charts' lines, or null before two days are kept. The plan is the investor plan's
- * subscriptions a year (lib/invest/plan.ts) a week, less the stores' share, so it is set against
- * the same number the counted line is.
+ * The two charts' lines, or null before two days are kept. The dashed line is his realistic targets
+ * (lib/strategy/targets.ts, his yes of 2026-12-12): from the day they were drawn it runs to the
+ * month's checkpoint; before that day it is the counted line itself, since the plan starts where he
+ * stood. Income is set against the same measure the counted line is: a week, after the stores' share.
  */
 export function story(data: GoalsData): Story | null {
   const s = data.series;
   if (!s || s.days.length < 2) return null;
+  const income = s.weeklyCents.map((c) => Math.round(c) / 100);
+  // Where the counted lines stood the day the targets were set, when the kept days reach back to it.
+  const base = s.days.indexOf(BASELINE.by);
+  const fromCents = base >= 0 ? s.weeklyCents[base] : undefined;
+  const fromMembers = base >= 0 ? s.paying[base] : undefined;
   return {
     labels: s.days.map((d) => dayMonth.format(at(d))),
-    income: s.weeklyCents.map((c) => Math.round(c) / 100),
-    plan: s.days.map((d) => Math.round(((planAt(at(d)).subscriptions / 52) * (1 - STORE_CUT)) * 100) / 100),
+    income,
+    incomeTarget: s.days.map((d, i) => {
+      const t = d >= BASELINE.by ? weeklyNetTargetCents(d, fromCents) : null;
+      return t === null ? income[i] : Math.round(t) / 100;
+    }),
     paying: s.paying,
+    payingTarget: s.days.map((d, i) => {
+      const t = d >= BASELINE.by ? membersTarget(d, fromMembers) : null;
+      return t === null ? s.paying[i] : t;
+    }),
     since: dayMonth.format(at(s.days[0])),
   };
+}
+
+// ── The targets this month ───────────────────────────────────────────────
+
+export type TargetRow = {
+  label: string;
+  now: string;
+  target: string;
+  /** How far towards the target, 0 to 100; null for a figure that should stay under its target. */
+  pct: number | null;
+  /** For a figure that should stay under: whether it does. */
+  within: boolean | null;
+};
+
+/** The checkpoint ahead and each figure against it, from the level read (lib/admin/level.server.ts). */
+export function targetRows(level: Level, today: string): { head: string; rows: TargetRow[] } | null {
+  const c: Checkpoint | null = nextCheckpoint(today);
+  if (!c) return null;
+  const pct = (now: number, want: number) => (want > 0 ? Math.max(0, Math.min(100, Math.round((now / want) * 100))) : 100);
+  const left = daysBetween(today, c.by);
+  const head = `By ${dayMonth.format(at(c.by))} · ${left} ${left === 1 ? "day" : "days"} left${c.note ? ` · ${c.note.toLowerCase()}` : ""}`;
+  const rows: TargetRow[] = [
+    { label: "Paying members", now: count.format(level.paid), target: count.format(c.members), pct: pct(level.paid, c.members), within: null },
+  ];
+  if (typeof level.mrrCents === "number") {
+    rows.push({ label: "MRR", now: money(level.mrrCents), target: money(c.mrrCents), pct: pct(level.mrrCents, c.mrrCents), within: null });
+  }
+  if (typeof level.new30 === "number") {
+    rows.push({ label: "New accounts in 30 days", now: count.format(level.new30), target: count.format(c.newAccounts), pct: pct(level.new30, c.newAccounts), within: null });
+  }
+  if (level.paid > 0) {
+    const share = Math.round((level.cancelling / level.paid) * 100);
+    rows.push({ label: "Members set to end", now: `${share}%`, target: `${c.setToEndPct}% or less`, pct: null, within: share <= c.setToEndPct });
+  }
+  return { head, rows };
 }
 
 // ── Badges and records ───────────────────────────────────────────────────

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { GoalsData, GoalStep } from "@/lib/admin/milestones";
 import { badgeRows, eraLine, floorNote, goalRows, goalsHead, nextHead, recordValue, story, type EraDef } from "@/lib/admin/strategy";
-import { planAt } from "@/lib/invest/plan";
+import { levelOne } from "@/lib/admin/level";
+import { targetRows } from "@/lib/admin/strategy";
+import { weeklyNetTargetCents } from "@/lib/strategy/targets";
 import type { KindProgress } from "@/lib/release/updateMinimum";
 
 // Strategy, as he said yes to it on 2026-12-09 (docs/plans/v2.0/admin-review.md, 15): each line the
@@ -86,15 +88,36 @@ describe("Strategy", () => {
     expect(reached.pct).toBe(100);
   });
 
-  it("draws the story from the kept days, with the plan's subscriptions a week after the stores' share", () => {
+  it("draws the story from the kept days, the targets dashed from the day they were set", () => {
     const s = story(data())!;
     expect(s.labels).toEqual(["Dec 7", "Dec 8", "Dec 9"]);
     expect(s.income).toEqual([59, 60, 61]);
     expect(s.paying).toEqual([34, 35, 36]);
     expect(s.since).toBe("Dec 7");
-    const planned = (planAt(new Date("2026-12-09T12:00:00Z")).subscriptions / 52) * 0.85;
-    expect(s.plan[2]).toBeCloseTo(planned, 1);
+    // Before Dec 11 the plan is where he stood: the dashed line is the counted one.
+    expect(s.incomeTarget).toEqual(s.income);
+    expect(s.payingTarget).toEqual(s.paying);
+    const later = story(data({ series: { days: ["2026-12-10", "2026-12-11", "2027-01-31"], weeklyCents: [6_000, 6_100, 6_500], paying: [24, 25, 28] } }))!;
+    expect(later.incomeTarget[0]).toBe(60);
+    // From Dec 11 the dashed line leaves where the counted one stood, then meets each checkpoint.
+    expect(later.incomeTarget[1]).toBe(61);
+    expect(later.incomeTarget[2]).toBeCloseTo((weeklyNetTargetCents("2027-01-31") as number) / 100, 2);
+    expect(later.payingTarget).toEqual([24, 25, 31]);
     expect(story(data({ series: { days: ["2026-12-09"], weeklyCents: [6_100], paying: [36] } }))).toBeNull();
+  });
+
+  it("sets this month's figures against the checkpoint ahead", () => {
+    const level = levelOne({ netPlusCents: 21_700, costsCents: 34_700, costsFrom: "lines", paid: 25, trials: 2, cancelling: 4, newWeek: 135, newPrevWeek: 89, new30: 579, mrrCents: 25_500 });
+    const t = targetRows(level, "2026-12-12")!;
+    expect(t.head).toBe("By Jan 31 · 50 days left");
+    expect(t.rows.map((r) => [r.label, r.now, r.target, r.pct, r.within])).toEqual([
+      ["Paying members", "25", "31", 81, null],
+      ["MRR", "$255", "$315", 81, null],
+      ["New accounts in 30 days", "579", "640", 90, null],
+      ["Members set to end", "16%", "14% or less", null, false],
+    ]);
+    expect(targetRows(level, "2027-02-10")!.head).toBe("By Feb 28 · 18 days left · pays its own bills");
+    expect(targetRows(level, "2027-06-01")).toBeNull();
   });
 
   it("lists badges earned first, newest first, then the rest with what earns them", () => {

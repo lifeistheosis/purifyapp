@@ -5,8 +5,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LineChart, chartColors } from "../charts";
 import { Row } from "../goals/GoalsView";
 import { Head, SubHead } from "../money/Head";
-import { Skeleton, type StatusTone } from "../primitives";
+import { Skeleton, StatusDot, type StatusTone } from "../primitives";
 import eraFile from "@/data/release/eras.json";
+import type { Level } from "@/lib/admin/level";
 import type { GoalsData } from "@/lib/admin/milestones";
 import {
   badgeRows,
@@ -20,6 +21,7 @@ import {
   recordValue,
   STATE_WORD,
   story,
+  targetRows,
   type EraDef,
   type NextUpdate,
   type RoadmapState,
@@ -62,10 +64,12 @@ type Loaded<T> = { data: T | null; failed: boolean };
 export function StrategyLive({ doors }: { doors: StrategyDoors }) {
   const goals = useLiveData<{ data: GoalsData }>("/api/admin/goals", 300_000);
   const next = useLiveData<NextUpdate>("/api/admin/next-update", 600_000);
+  const level = useLiveData<Level>("/api/admin/level", 300_000);
   return (
     <StrategyView
       goals={{ data: goals.data?.data ?? null, failed: !goals.loading && !goals.data }}
       next={{ data: next.data, failed: !next.loading && !next.data }}
+      level={{ data: level.data, failed: !level.loading && !level.data }}
       doors={doors}
     />
   );
@@ -74,11 +78,13 @@ export function StrategyLive({ doors }: { doors: StrategyDoors }) {
 export function StrategyView({
   goals,
   next,
+  level = { data: null, failed: false },
   doors,
   eras = ERAS,
 }: {
   goals: Loaded<GoalsData>;
   next: Loaded<NextUpdate>;
+  level?: Loaded<Level>;
   doors: StrategyDoors;
   eras?: EraDef[];
 }) {
@@ -125,15 +131,19 @@ export function StrategyView({
         ) : null}
       </Section>
 
+      <Section id="targets">
+        <TargetsBody level={level} today={g?.today ?? new Date().toISOString().slice(0, 10)} />
+      </Section>
+
       <Section id="income">
-        <Head title="Income a week" desc={told ? `Plus, after the stores' share · since ${told.since}` : "Plus, after the stores' share"} />
+        <Head title="Income a week" desc={told ? `Plus, after the stores' share · since ${told.since} · the target dashed` : "Plus, after the stores' share"} />
         {told ? (
           <LineChart
             height={200}
             labels={told.labels}
             series={[
               { name: "Counted", color: chartColors.primary, data: told.income },
-              { name: "The plan", color: "var(--adm-ink-3)", data: told.plan },
+              { name: "Target", color: "var(--adm-ink-3)", data: told.incomeTarget },
             ]}
           />
         ) : (
@@ -142,9 +152,16 @@ export function StrategyView({
       </Section>
 
       <Section id="members">
-        <Head title="Paying members" desc={told ? `Since ${told.since} · ${told.paying[told.paying.length - 1]} now` : undefined} />
+        <Head title="Paying members" desc={told ? `Since ${told.since} · the target dashed` : undefined} />
         {told ? (
-          <LineChart height={200} labels={told.labels} series={[{ name: "Paying", color: chartColors.primary, data: told.paying }]} />
+          <LineChart
+            height={200}
+            labels={told.labels}
+            series={[
+              { name: "Paying", color: chartColors.primary, data: told.paying },
+              { name: "Target", color: "var(--adm-ink-3)", data: told.payingTarget },
+            ]}
+          />
         ) : (
           <Waiting failed={goals.failed} what="The chart" early={g !== null} />
         )}
@@ -281,6 +298,46 @@ function FillBar({ pct, label, thick }: { pct: number; label: string; thick?: bo
     >
       <span className="block h-full rounded-full" style={{ ...fill, background: thick ? "var(--adm-accent)" : "var(--adm-ink-2)" }} />
     </span>
+  );
+}
+
+/** His realistic targets (lib/strategy/targets.ts): the checkpoint ahead, and each figure against it. */
+function TargetsBody({ level, today }: { level: Loaded<Level>; today: string }) {
+  const t = level.data ? targetRows(level.data, today) : null;
+  return (
+    <>
+      <Head title="Targets" desc={t?.head} />
+      {t ? (
+        <ul>
+          {t.rows.map((r) => (
+            <li key={r.label} className="border-t py-3 first:border-t-0" style={{ borderColor: "var(--adm-line)" }}>
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-[15px] leading-snug" style={ink}>
+                  {r.label}
+                </span>
+                <span className="shrink-0 text-[14px] tabular-nums" style={ink2}>
+                  <span style={ink}>{r.now}</span> {r.pct !== null ? "of" : "· aim"} {r.target}
+                </span>
+              </span>
+              {r.pct !== null ? (
+                <FillBar pct={r.pct} label={r.label.toLowerCase()} />
+              ) : (
+                <span className="mt-1 inline-flex items-center gap-2 text-[13px]" style={ink3}>
+                  <StatusDot tone={r.within ? "good" : "wait"} />
+                  {r.within ? "Within the target" : "Above the target"}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : level.data ? (
+        <p className="text-[13px]" style={ink3}>
+          The targets run to May 2027.
+        </p>
+      ) : (
+        <Waiting failed={level.failed} what="The targets" />
+      )}
+    </>
   );
 }
 

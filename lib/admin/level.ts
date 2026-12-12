@@ -22,6 +22,10 @@ export type LevelInput = {
   cancelling: number;
   newWeek: number;
   newPrevWeek: number;
+  /** New accounts in the last 30 days, for Strategy's targets (absent from older reads). */
+  new30?: number;
+  /** MRR in cents before the stores' share (members times their plan's price), for Strategy's targets. */
+  mrrCents?: number;
 };
 
 export type Level = LevelInput & {
