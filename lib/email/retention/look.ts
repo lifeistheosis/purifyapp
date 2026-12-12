@@ -92,7 +92,7 @@ const FAST: Record<Exclude<Register, "normal">, Mark> & { normal: { words: strin
 };
 
 /** The calendar's register for a day's fast, by its own kind (lib/calendar/orthodox.ts FastKind). */
-const REGISTER: Record<string, Register> = { fish: "fish", strict: "strict", fast: "fast", "wine-oil": "wineOil", "fast-free": "free", normal: "normal" };
+const REGISTER: Record<string, Register> = { fish: "fish", strict: "strict", fast: "fast", "wine-oil": "wineOil", "fast-free": "free", "meat-free": "normal", normal: "normal" };
 
 const markOf = (kind: Register): Mark | null => (kind === "normal" ? null : FAST[kind]);
 

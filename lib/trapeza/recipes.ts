@@ -133,7 +133,7 @@ export function authorLabel(recipe: TrapezaRecipe): string {
     : "From the Purify kitchen";
 }
 
-type FastKind = "strict" | "wine-oil" | "fish" | "fast" | "fast-free" | "normal";
+type FastKind = "strict" | "wine-oil" | "fish" | "fast" | "fast-free" | "meat-free" | "normal";
 
 /**
  * The calendar's FastKind, mapped to the recipe levels that suit that day.
@@ -149,6 +149,9 @@ export function recipeLevelsForFastKind(kind: FastKind): FastLevel[] {
     case "fast":
       return ["xerophagy", "oil_wine"];
     case "fish":
+    // Cheesefare Week keeps from meat alone, and the levels name no dairy of
+    // their own ("any" holds the meat), so its dishes are the fish day's.
+    case "meat-free":
       return ["xerophagy", "oil_wine", "fish"];
     case "fast-free":
       return ["xerophagy", "oil_wine", "fish", "any"];

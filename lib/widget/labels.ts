@@ -64,6 +64,7 @@ const FAST_RULES: Record<FastRuleId, true> = {
   brightWeek: true,
   trinityWeek: true,
   publicanWeek: true,
+  cheesefareWeek: true,
   lentPalmSunday: true,
   lentAnnunciation: true,
   lentWineOil: true,

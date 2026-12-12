@@ -26,8 +26,8 @@ export function fastNotAllowedKey(kind: FastKind): FastNotAllowedKey | null {
     case "fast":
       return "calendar.fast.not.fast";
     default:
-      // strict: its rule line names it all already; fast-free and normal:
-      // nothing is kept from.
+      // strict and meat-free: the rule line names it already; fast-free and
+      // normal: nothing is kept from.
       return null;
   }
 }

@@ -48,6 +48,7 @@ const FAST_SHORT_KEY: Record<FastKind, string> = {
   fish: "calendar.fast.fish",
   fast: "calendar.fast.plain",
   "fast-free": "calendar.fast.fastFree",
+  "meat-free": "calendar.fast.meatFree",
   normal: "calendar.fast.none",
 };
 

@@ -37,6 +37,7 @@ export const MODE_BY_FAST_KIND: Readonly<Record<FastKind, LiturgicalMode>> = {
   fish: "fast",
   fast: "fast",
   "fast-free": "ordinary",
+  "meat-free": "ordinary",
   normal: "ordinary",
 };
 

@@ -64,6 +64,45 @@ describe("fastingStatus", () => {
     expect(result.kind).toBe("wine-oil");
     expect(result.label).toMatch(/Wednesday/i);
   });
+
+  // Cheesefare Week (2.1, his word of 2026-12-12, "fix cheesefare week"): meat is given up, and dairy, eggs and
+  // fish are eaten every day of it, Wednesday and Friday too. Before, its Wednesday and Friday fell to the year-round
+  // fast, which keeps from dairy, and its other days read as no fast at all.
+  it("keeps every day of Cheesefare Week from meat alone, Wednesday and Friday too", () => {
+    // Pascha 2027 is May 2, so Clean Monday is March 15 and Cheesefare Week runs March 8 (Monday) to 14 (Forgiveness Sunday).
+    for (let day = 8; day <= 14; day++) {
+      for (const style of ["new", "old"] as const) {
+        const result = fastingStatus(utc(2027, 3, day), style);
+        expect(result.kind, `March ${day}, 2027 (${style})`).toBe("meat-free");
+        expect(result.ruleId, `March ${day}, 2027 (${style})`).toBe("cheesefareWeek");
+      }
+    }
+    const wednesday = fastingStatus(utc(2027, 3, 10), "new");
+    expect(wednesday.rule).toMatch(/No meat/);
+    expect(wednesday.rule).toMatch(/Dairy, eggs, fish/);
+    expect(wednesday.rule).toMatch(/Wednesday and Friday too/);
+  });
+
+  it("ends Cheesefare Week at Forgiveness Sunday and begins it after Meatfare Sunday", () => {
+    // 2026: Pascha April 12, Clean Monday February 23, Cheesefare Week February 16 to 22.
+    expect(fastingStatus(utc(2026, 2, 15), "new").ruleId).not.toBe("cheesefareWeek"); // Meatfare Sunday
+    expect(fastingStatus(utc(2026, 2, 16), "new").ruleId).toBe("cheesefareWeek");
+    expect(fastingStatus(utc(2026, 2, 22), "new").ruleId).toBe("cheesefareWeek"); // Forgiveness Sunday
+    expect(fastingStatus(utc(2026, 2, 23), "new").ruleId).toBe("lentStrict"); // Clean Monday
+    // The Wednesday before Meatfare Sunday keeps the year-round fast, as it always has.
+    expect(fastingStatus(utc(2026, 2, 11), "new").ruleId).toBe("wednesdayFast");
+  });
+});
+
+describe("Cheesefare Week beyond the calendar", () => {
+  it("offers no meat in Trapeza that week, and leaves the fasting streak as it was", async () => {
+    const { recipeLevelsForFastKind, levelsSuitingDay } = await import("@/lib/trapeza/recipes");
+    const { isFastingDay } = await import("@/lib/fasting/streak");
+    expect(recipeLevelsForFastKind("meat-free")).toEqual(["xerophagy", "oil_wine", "fish"]);
+    expect(levelsSuitingDay("meat-free")).not.toContain("any");
+    // Not a fasting day for the streak: counted, the weeks readers left unmarked in earlier years would end their streaks.
+    expect(isFastingDay("meat-free")).toBe(false);
+  });
 });
 
 describe("paschaInfo", () => {
