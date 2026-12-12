@@ -1,0 +1,1890 @@
+diff --git a/app/globals.css b/app/globals.css
+index 0a700f38c..b978b26ea 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -6575,7 +6575,11 @@ html[data-reading-mode="cappadocian"] {
+  --color-gold: #eaeaec;
+  --color-gold-soft: #cfcfd3;
+  --color-gold-pale: #f4f4f5;
+- --ink-rubric: 219 83 66;
++ /* The feast red a hair lighter again in 2.1 (219 83 66 to 226 96 78, its hue
++    kept): the computer's month now stands on the page's own ground, not the
++    deeper one, and a feast day's number read 4.41:1 there (checkMock, the
++    calendar redrawn, docs/plans/v2.1/calendar-revamp/). */
++ --ink-rubric: 226 96 78;
+ }
+ 
+ /* The Bible reader's footnote block (.lic-notes) predates the token
+diff --git a/components/calendar/CalendarCell.tsx b/components/calendar/CalendarCell.tsx
+index ea9cb407f..5e1a1770e 100644
+--- a/components/calendar/CalendarCell.tsx
++++ b/components/calendar/CalendarCell.tsx
+@@ -49,10 +49,15 @@ function CalendarCellImpl({
+  cell,
+  href,
+  isSelected,
++ replace,
++ onClick,
+ }: {
+  cell: MonthCell;
+  href: string;
+  isSelected: boolean;
++ /** Chosen in place, as the phone's days are (PhoneCalendar.tsx, stayInPlace): the address replaced, the page kept. */
++ replace?: boolean;
++ onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+ }) {
+  const { t } = useTranslate();
+  if (!cell.inMonth) {
+@@ -77,6 +82,8 @@ function CalendarCellImpl({
+  <Link
+  href={href}
+  scroll={false}
++ replace={replace}
++ onClick={onClick}
+  // Every tile is a distinct href, and /calendar is a static route, so the
+  // default prefetch pulls the whole route including its data for each one:
+  // roughly 47 fetches of the page payload for a screen where at most one
+@@ -119,7 +126,7 @@ function CalendarCellImpl({
+  rubric. */}
+  <span
+  className={cn(
+- "font-display-serif text-ui md:text-body leading-none",
++ "font-sans font-medium tabular-nums text-ui md:text-body leading-none",
+  cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85",
+  )}
+  >
+@@ -154,7 +161,7 @@ function CalendarCellImpl({
+  {label && (
+  <span
+  className={cn(
+- "mt-auto font-serif text-eyebrow leading-[1.2] hidden md:line-clamp-2",
++ "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-2",
+  "[overflow-wrap:anywhere] hyphens-auto",
+  cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
+  )}
+diff --git a/components/calendar/CalendarClient.tsx b/components/calendar/CalendarClient.tsx
+index f4c5250b0..2221599c5 100644
+--- a/components/calendar/CalendarClient.tsx
++++ b/components/calendar/CalendarClient.tsx
+@@ -28,45 +28,23 @@
+ // the client for ChurchTodayRail, so the corpus chunk is already loaded by the
+ // time a reader reaches this screen. Nothing here touches the network.
+ 
+-import Link from "next/link";
+ import { useSearchParams } from "next/navigation";
+ import { useMemo } from "react";
+ 
+ import {
+   commemorationsOn,
+-  currentSeason,
+   fastingStatus,
+-  formatLongDateDual,
+-  greekMonthName,
+-  isoDay,
+   monthGrid,
+   paschaInfo,
+   dayReadings,
+   readingsOptionsFor,
+   shiftForStyle,
+-  type ReadingRef,
+ } from "@/lib/calendar/orthodox";
+-import { Reference } from "@/components/bible/Reference";
+-import { localBookNames, referenceIn } from "@/lib/bible/books";
+-import { calendarPageVars, toneFor } from "@/lib/calendar/tone";
+ import { useToday } from "@/lib/calendar/useToday";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+-import { FeastPanel } from "@/components/calendar/FeastPanel";
+-import { CalendarGrid } from "@/components/calendar/CalendarGrid";
+ import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
+-import { DayScroll } from "@/components/calendar/DayScroll";
+-import { OrnamentRule } from "@/components/calendar/OrnamentRule";
+-import { Colophon } from "@/components/calendar/Colophon";
+ import { PhoneCalendar } from "@/components/calendar/PhoneCalendar";
+ import { DayEnd } from "@/components/onboarding/DayFrame";
+-import { SectionLabel } from "@/components/calendar/SectionLabel";
+-import StyleToggleLink from "@/components/calendar/StyleToggleLink";
+-import { T } from "@/components/i18n/T";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { dateLocale } from "@/lib/i18n/deviceDates";
+-import { useIsPhoneWidth } from "@/lib/ui/viewport";
+-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ 
+ type CalStyle = "new" | "old";
+ 
+@@ -94,62 +72,7 @@ function parseDayParam(d: string | null): Date | null {
+   return Number.isNaN(dt.getTime()) ? null : dt;
+ }
+ 
+-function prevMonthHref(year: number, month: number): string {
+-  const m = month === 0 ? 11 : month - 1;
+-  const y = month === 0 ? year - 1 : year;
+-  return `/calendar?m=${y}-${String(m + 1).padStart(2, "0")}`;
+-}
+-function nextMonthHref(year: number, month: number): string {
+-  const m = month === 11 ? 0 : month + 1;
+-  const y = month === 11 ? year + 1 : year;
+-  return `/calendar?m=${y}-${String(m + 1).padStart(2, "0")}`;
+-}
+-
+-/**
+- * One appointed reading, as a citation and a way in.
+- *
+- * This used to print the first verse of the passage. That text comes from
+- * lib/bible/load.ts, which is `server-only` and reads the filesystem, and it
+- * was the single thing keeping this whole screen on the server and therefore
+- * frozen in the app. The sticky day panel already showed citations only, on
+- * purpose, and so does the Bible tab; this now matches them. The passage is
+- * one tap away and the tap target says so.
+- */
+-function ReadingCard({ reading: r }: { reading: ReadingRef }) {
+-  const { t } = useTranslate();
+-  const kindKey =
+-    r.kind === "epistle"
+-      ? "bible.kindEpistleLong"
+-      : r.kind === "ot"
+-        ? "bible.kindOtLong"
+-        : "bible.kindGospelLong";
+-  const accent =
+-    r.kind === "gospel"
+-      ? "border-gold/30 bg-gold/[0.05]"
+-      : "border-paper/12 bg-paper/[0.03]";
+-  return (
+-    <Link
+-      href={`/bible/${r.book}/${r.chapter}#v${r.from}`}
+-      className={`group rounded-lg border p-5 md:p-6 ${accent} flex flex-col h-full min-h-[44px] transition-colors hover:border-paper/25`}
+-    >
+-      <p className="font-sans text-caption text-gold font-semibold leading-none">
+-        <T k={kindKey} />
+-      </p>
+-      <p className="mt-2 font-display-serif text-lede text-paper leading-tight">
+-        <Reference>{referenceIn(r.label, r.book, localBookNames(t))}</Reference>
+-      </p>
+-      <span className="mt-auto pt-4 inline-flex items-center gap-1 font-sans text-caption font-medium text-gold group-hover:text-gold-soft transition-colors">
+-        <T k="calendar.readFullPassage" />
+-        <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+-      </span>
+-    </Link>
+-  );
+-}
+-
+ export function CalendarClient() {
+-  const { locale, t } = useTranslate();
+-  // Each reading's book, named in the reader's language (lib/bible/books.ts).
+-  const books = localBookNames(t);
+   const params = useSearchParams();
+   // The reader's own local day, resolved after mount. Null for the first
+   // frame, which is the whole point: a value baked at build time is the bug
+@@ -157,6 +80,9 @@ export function CalendarClient() {
+   const today = useToday();
+   const [persistedStyle] = useCalendarStyleDefault();
+ 
++  // The URL wins when it names a reckoning; a link someone shared (or
++  // StyleToggleLink.tsx's own links, which always name one) is never turned
++  // over by the reader's remembered default.
+   const styleParam = params?.get("style") ?? null;
+   const style: CalStyle =
+     styleParam === "old"
+@@ -174,9 +100,7 @@ export function CalendarClient() {
+     if (!today) return null;
+     // useToday already hands back the reader's local day mapped to UTC noon
+     // (startOfDayLocal), which is the frame every lookup here expects. Do not
+-    // re-normalise it: useChurchDay consumes it raw for the same reason, and
+-    // rebuilding the Date would throw away the stable identity useToday keeps
+-    // on purpose.
++    // re-normalise it: useChurchDay consumes it raw for the same reason.
+     const day = today;
+     const { year, month } = parseMonthParam(mParam, day);
+     const selectedDay =
+@@ -184,451 +108,58 @@ export function CalendarClient() {
+       (day.getUTCFullYear() === year && day.getUTCMonth() === month
+         ? day
+         : new Date(Date.UTC(year, month, 1, 12)));
+-
+     // The commemorations use the style-shifted date; the readings and the
+     // fast take the civil day, as useChurchDay does (the readings follow the
+     // Paschal cycle, which both calendars keep on the same day, and the fast
+-    // moves only its fixed dates itself). Display strings use the real date.
+-    const todayLookup = shiftForStyle(day, style);
+-    const selectedLookup = shiftForStyle(selectedDay, style);
+-
+-    const todayAppointed = dayReadings(day, readingsOptionsFor(style));
++    // moves only its fixed dates itself). The official calendar's list
++    // answers a New Calendar reader (1.6); an Old Calendar reader is not
++    // handed it (readingsOptionsFor), and which readings they should be shown
++    // is still an editorial question.
+     const selectedAppointed = dayReadings(selectedDay, readingsOptionsFor(style));
+-
+-    const todayCommemorations = commemorationsOn(todayLookup);
+-    const todayFast = fastingStatus(day, style);
+-    const selectedCommemorations = commemorationsOn(selectedLookup);
+-    const selectedFast = fastingStatus(selectedDay, style);
+-    const headline =
+-      todayCommemorations.find((c) => c.kind === "feast") ??
+-      todayCommemorations[0] ??
+-      null;
+-
+     return {
+       day,
+       year,
+       month,
+       selectedDay,
+-      todayCommemorations,
+-      todayFast,
+-      selectedCommemorations,
+-      selectedFast,
+-      headline,
+-      // commemorationsOn has already resolved every slug that names a profile.
+-      headlineSaint: headline?.saint ?? null,
++      selectedCommemorations: commemorationsOn(shiftForStyle(selectedDay, style)),
++      selectedFast: fastingStatus(selectedDay, style),
+       pascha: paschaInfo(day),
+       grid: monthGrid(year, month, day, style),
+-      // NOTE, carried over unchanged and worth a second pair of eyes: these
+-      // read from the STYLE-SHIFTED date, which is what this page has always
+-      // done. lib/calendar/useChurchDay.ts deliberately does the opposite,
+-      // `readingsOn(today)` on the civil date, and its docblock explains why:
+-      // both styles compute Pascha from the same Julian algorithm, so shifting
+-      // the readings moves the paschal cycle twice. The two therefore disagree
+-      // for an Old Calendar reader, which is precisely the class of drift
+-      // useChurchDay was extracted to end. Behaviour is preserved here rather
+-      // than corrected, because which readings an Old Calendar reader is shown
+-      // is an editorial call, not a refactor.
+-      //
+-      // 1.6: the official calendar's list answers a New Calendar reader, for
+-      // whom the lookup date is the civil date. An Old Calendar reader is
+-      // not handed it (readingsOptionsFor) and sees what this page showed
+-      // before. Which readings they should be shown is still open.
+-      todayRefs: todayAppointed.readings,
+-      // The same answer as todayRefs, so the note and the readings agree.
+-      todaySource: todayAppointed.source,
+-      todayOrdinary: todayAppointed.ordinary,
+-      todayCommemoration: todayAppointed.commemoration,
+       selectedRefs: selectedAppointed.readings,
+       selectedOrdinary: selectedAppointed.ordinary,
+       selectedCommemoration: selectedAppointed.commemoration,
+-      // The phone says where the chosen day's readings come from (1.7.1), as
+-      // the readings band says it for today.
+       selectedSource: selectedAppointed.source,
+-      season: currentSeason(day, style),
+     };
+   }, [today, mParam, dParam, style]);
+ 
+-  // A phone gets its own page (PhoneCalendar.tsx, 1.7.1): the same day and
+-  // the same month, laid out the way a phone's calendar is. The computer's
+-  // page below is unchanged. Read live, so the first frame (the skeleton,
+-  // which draws both shapes in CSS) is the same on the server and the device.
+-  const phone = useIsPhoneWidth();
+-
+-  // Locale-aware date pieces. Formatters are built once per locale, not per
+-  // call: constructing an Intl.DateTimeFormat is expensive and this used to
+-  // make three of them on every render.
+-  const fmt = useMemo(
+-    () => ({
+-      month: new Intl.DateTimeFormat(dateLocale(locale), { month: "long", timeZone: "UTC" }),
+-      monthDay: new Intl.DateTimeFormat(dateLocale(locale), {
+-        month: "long",
+-        day: "numeric",
+-        timeZone: "UTC",
+-      }),
+-      weekday: new Intl.DateTimeFormat(dateLocale(locale), {
+-        weekday: "long",
+-        timeZone: "UTC",
+-      }),
+-    }),
+-    [locale],
+-  );
+-
+   if (!view) return <CalendarSkeleton />;
+ 
+   // When the calendar is today's step of a reader's first week (the Church's year on a day whose
+   // lead has no page of its own, or "Fasts and feasts"), the day's end: Done for today, and then
+-  // the day kept. One for both shapes of the page, at the end of each one's own column. It draws
+-  // nothing for any other reader.
++  // the day kept, at the end of the calendar's own column. It draws nothing for any other reader.
+   const dayEnd = <DayEnd className="mt-12" />;
+ 
+-  if (phone) {
+-    return (
+-      <PhoneCalendar
+-        style={style}
+-        mParam={mParam}
+-        dParam={dParam}
+-        today={view.day}
+-        year={view.year}
+-        month={view.month}
+-        selectedDay={view.selectedDay}
+-        grid={view.grid}
+-        commemorations={view.selectedCommemorations}
+-        fast={view.selectedFast}
+-        readings={view.selectedRefs}
+-        ordinary={view.selectedOrdinary}
+-        commemorationReadings={view.selectedCommemoration}
+-        source={view.selectedSource}
+-        pascha={view.pascha}
+-        end={dayEnd}
+-      />
+-    );
+-  }
+-
+-  const {
+-    day,
+-    year,
+-    month,
+-    selectedDay,
+-    todayCommemorations,
+-    todayFast,
+-    selectedCommemorations,
+-    selectedFast,
+-    headline,
+-    headlineSaint,
+-    pascha,
+-    grid,
+-    todayRefs,
+-    todaySource,
+-    todayOrdinary,
+-    todayCommemoration,
+-    selectedRefs,
+-    selectedOrdinary,
+-    selectedCommemoration,
+-    season,
+-  } = view;
+-
+-  const monthName = (m: number) => fmt.month.format(new Date(Date.UTC(2000, m, 1)));
+-  const monthDay = (d: Date) => fmt.monthDay.format(d);
+-  const weekdayName = (d: Date) => fmt.weekday.format(d);
+-
+-  const todayTone = toneFor({
+-    hasFeast: todayCommemorations.some((c) => c.kind === "feast"),
+-    fast: todayFast.kind,
+-  });
+-  const selectedTone = toneFor({
+-    hasFeast: selectedCommemorations.some((c) => c.kind === "feast"),
+-    fast: selectedFast.kind,
+-  });
+-
+-  const paschaPrimary =
+-    pascha.daysAway === 0 ? (
+-      <T k="today.paschaPrimaryToday" />
+-    ) : pascha.daysAway > 0 ? (
+-      <T k="today.paschaDays" count={pascha.daysAway} />
+-    ) : (
+-      <T k="today.paschaPrimaryPassed" />
+-    );
+-  const paschaSecondary =
+-    pascha.daysAway > 0 ? (
+-      <T
+-        k="calendar.untilPaschaDate"
+-        replacements={{
+-          date: monthDay(pascha.date),
+-          year: pascha.date.getUTCFullYear(),
+-        }}
+-      />
+-    ) : pascha.daysAway === 0 ? (
+-      <T k="today.paschaToday" />
+-    ) : (
+-      <T k="today.paschaPassed" />
+-    );
+-
+-  // Toggle hrefs preserve month/day and flip style. Both carry an explicit
+-  // style: without it a persisted "old" preference silently wins over the New
+-  // toggle and the switch appears stuck (community report).
+-  const baseQS = new URLSearchParams();
+-  if (mParam) baseQS.set("m", mParam);
+-  if (dParam) baseQS.set("d", dParam);
+-  const newQS = new URLSearchParams(baseQS);
+-  newQS.set("style", "new");
+-  const oldQS = new URLSearchParams(baseQS);
+-  oldQS.set("style", "old");
+-
++  // One calendar at every width since 2.1 (PhoneCalendar.tsx, widened on a
++  // computer): the computer's own page told the day twice, a feast card and
++  // the readings over the month and the same day again beside it.
+   return (
+-    <div
+-      className="bg-night min-h-dvh menaion-surface"
+-      data-season={season?.label ?? undefined}
+-      style={calendarPageVars(todayTone, season)}
+-    >
+-      {/* HERO */}
+-      <section className="px-5 md:px-8 pt-10 md:pt-14 pb-10 border-b border-paper/10">
+-        <div className="mx-auto max-w-[1280px] w-full">
+-          <div className="flex items-baseline justify-between flex-wrap gap-3 mb-6">
+-            <SectionLabel>
+-              <T k="calendar.heroEyebrow" />
+-            </SectionLabel>
+-            <div className="inline-flex items-baseline gap-3">
+-              <StyleToggleLink
+-                href={`/calendar?${newQS.toString()}`}
+-                style="new"
+-                current={style === "new"}
+-                className={`hit-44 font-sans text-caption tracking-[0.5px] transition-colors ${
+-                  style === "new"
+-                    ? "kalendrium-active"
+-                    : "text-paper/55 hover:text-paper"
+-                }`}
+-              >
+-                <T k="calendar.styleNew" />
+-              </StyleToggleLink>
+-              <span aria-hidden className="text-paper/55 text-caption">
+-                ·
+-              </span>
+-              <StyleToggleLink
+-                href={`/calendar?${oldQS.toString()}`}
+-                style="old"
+-                current={style === "old"}
+-                className={`hit-44 font-sans text-caption tracking-[0.5px] transition-colors ${
+-                  style === "old"
+-                    ? "kalendrium-active"
+-                    : "text-paper/55 hover:text-paper"
+-                }`}
+-              >
+-                <T k="calendar.styleOld" />
+-              </StyleToggleLink>
+-            </div>
+-          </div>
+-
+-          <FeastPanel
+-            dateLabel={formatLongDateDual(day, style, locale)}
+-            headline={headline}
+-            headlineSaint={headlineSaint}
+-            others={headline ? todayCommemorations.slice(1) : todayCommemorations}
+-            fast={todayFast}
+-            paschaPrimary={paschaPrimary}
+-            paschaSecondary={paschaSecondary}
+-          />
+-
+-          {style === "old" && (
+-            <p className="mt-4 font-serif italic text-caption text-paper/55 text-end max-w-[1280px]">
+-              <T k="calendar.julianNote" />
+-            </p>
+-          )}
+-        </div>
+-      </section>
+-
+-      {/* TODAY'S READINGS */}
+-      {todayRefs.length > 0 && (
+-        <section className="px-5 md:px-8 py-10 md:py-12 border-b border-paper/10 bg-night-soft">
+-          <div className="mx-auto max-w-[1280px] w-full">
+-            <div className="text-center mb-7">
+-              <SectionLabel>
+-                <T k="calendar.todaysReadings" />
+-              </SectionLabel>
+-              <h2 className="mt-2 font-display-serif text-title-sm md:text-heading text-paper">
+-                <T k="calendar.wordFor" replacements={{ date: monthDay(day) }} />
+-              </h2>
+-              <OrnamentRule className="mt-4 max-w-[420px] mx-auto" />
+-              {/* Where these come from, on the days that is not the
+-                  lectionary. A reader holding a printed Church calendar sees
+-                  a different reading first, and deserves to know why
+-                  (readingsSourceOn, 2026-09-25). */}
+-              {todaySource === "fixed" ? (
+-                <p className="mt-4 mx-auto max-w-[520px] font-sans text-caption text-paper/55 leading-[1.55]">
+-                  <T k="calendar.readingsSourceFixed" />
+-                </p>
+-              ) : null}
+-            </div>
+-            {todayRefs.length === 1 ? (
+-              <div className="max-w-[560px] mx-auto">
+-                <ReadingCard reading={todayRefs[0]} />
+-              </div>
+-            ) : (
+-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[920px] mx-auto">
+-                {todayRefs.map((r, i) => (
+-                  <ReadingCard key={i} reading={r} />
+-                ))}
+-              </div>
+-            )}
+-            {/* On a great feast whose own pair leads, the day's ordinary
+-                pair: under the feast's, and said to be the day's
+-                (DayReadings.ordinary). */}
+-            {todayOrdinary.length > 0 ? (
+-              <div className="mt-8 max-w-[560px] mx-auto">
+-                <p className="mb-3 text-center font-sans text-caption text-paper/55">
+-                  <T k="bible.readForDay" />
+-                </p>
+-                <div className="grid grid-cols-1 gap-4">
+-                  {todayOrdinary.map((r, i) => (
+-                    <ReadingCard key={i} reading={r} />
+-                  ))}
+-                </div>
+-              </div>
+-            ) : null}
+-            {/* The reading proper to the day's saint or feast: under the
+-                day's own, and said to be whose it is. Only on a day the
+-                official calendar answers (DayReadings.commemoration). */}
+-            {todayCommemoration.length > 0 ? (
+-              <div className="mt-8 max-w-[560px] mx-auto">
+-                <p className="mb-3 text-center font-sans text-caption text-paper/55">
+-                  <T k="calendar.readingsForCommemoration" />
+-                </p>
+-                <div className="grid grid-cols-1 gap-4">
+-                  {todayCommemoration.map((r, i) => (
+-                    <ReadingCard key={i} reading={r} />
+-                  ))}
+-                </div>
+-              </div>
+-            ) : null}
+-          </div>
+-        </section>
+-      )}
+-
+-      {/* GRID + DAY DETAIL, on one recessed surface edge to edge, so the block
+-          reads as set into the page rather than stacked on it. See the note on
+-          --color-night-deep in globals.css for why this is not bg-black. */}
+-      <section className="px-5 md:px-8 py-10 md:py-14 bg-night-deep">
+-        <div className="mx-auto max-w-[1280px] w-full">
+-          <header className="flex items-end justify-between mb-8 gap-4 flex-wrap">
+-            <div className="min-w-0">
+-              <h2 className="font-display-serif text-heading md:text-display-lg text-paper leading-[0.95] tracking-[-0.01em]">
+-                {monthName(month)}{" "}
+-                <span className="text-paper/55 font-normal">{year}</span>
+-              </h2>
+-              <p
+-                lang="grc" dir="ltr"
+-                className="mt-2 font-serif text-caption text-gold/80 leading-none"
+-                style={{ fontFamily: "var(--font-greek), serif" }}
+-              >
+-                {greekMonthName(month)}
+-              </p>
+-            </div>
+-            <nav className="flex items-baseline gap-4">
+-              <Link
+-                href={prevMonthHref(year, month)}
+-                className="hit-44 inline-flex items-center gap-1 font-sans text-caption tracking-[0.5px] text-paper/65 hover:text-paper transition-colors"
+-              >
+-                <ChevronLeft size={14} className="rtl:-scale-x-100" />
+-                <T k="calendar.prevMonth" />
+-              </Link>
+-              <span aria-hidden className="text-paper/55 text-caption">
+-                ·
+-              </span>
+-              <Link
+-                href="/calendar"
+-                className="hit-44 font-sans text-caption tracking-[0.5px] text-paper/85 hover:text-paper transition-colors"
+-              >
+-                <T k="calendar.todayLink" />
+-              </Link>
+-              <span aria-hidden className="text-paper/55 text-caption">
+-                ·
+-              </span>
+-              <Link
+-                href={nextMonthHref(year, month)}
+-                className="hit-44 inline-flex items-center gap-1 font-sans text-caption tracking-[0.5px] text-paper/65 hover:text-paper transition-colors"
+-              >
+-                <T k="calendar.nextMonth" />
+-                <ChevronLeft size={14} className="-scale-x-100 rtl:scale-x-100" />
+-              </Link>
+-            </nav>
+-          </header>
+-
+-          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
+-            <CalendarGrid
+-              grid={grid}
+-              year={year}
+-              month={month}
+-              selectedIso={isoDay(selectedDay)}
+-              style={style}
+-            />
+-
+-            <aside className="lg:sticky lg:top-[88px]">
+-              <DayScroll
+-                weekday={weekdayName(selectedDay)}
+-                dateLabel={`${monthDay(selectedDay)}, ${selectedDay.getUTCFullYear()}`}
+-                tone={selectedTone}
+-                fast={selectedFast}
+-                commemorations={selectedCommemorations}
+-                readings={
+-                  selectedRefs.length > 0 ? (
+-                    <ul className="divide-y divide-paper/8 border-t border-b border-paper/10">
+-                      {/* What leads first, then on a great feast the day's
+-                          ordinary pair, then the reading proper to the day's
+-                          saint or feast. The last two say under their
+-                          reference what they are. */}
+-                      {[
+-                        ...selectedRefs.map((r) => ({ r, under: null })),
+-                        ...selectedOrdinary.map((r) => ({ r, under: "bible.readForDay" })),
+-                        ...selectedCommemoration.map((r) => ({ r, under: "calendar.readingsForCommemoration" })),
+-                      ].map(({ r, under }, i) => {
+-                        const kindKey =
+-                          r.kind === "epistle"
+-                            ? "bible.kindEpistleLong"
+-                            : r.kind === "ot"
+-                              ? "bible.kindOtLong"
+-                              : "bible.kindGospelLong";
+-                        return (
+-                          <li key={i}>
+-                            <Link
+-                              href={`/bible/${r.book}/${r.chapter}#v${r.from}`}
+-                              className="group flex min-h-[44px] items-baseline justify-between gap-3 py-2.5"
+-                            >
+-                              <span className="font-sans text-caption text-gold font-semibold">
+-                                <T k={kindKey} />
+-                              </span>
+-                              <span className="font-display-serif text-ui text-paper group-hover:text-gold transition-colors text-end">
+-                                <Reference>{referenceIn(r.label, r.book, books)}</Reference>
+-                                {under ? (
+-                                  <span className="block font-sans text-caption text-paper/55">
+-                                    <T k={under} />
+-                                  </span>
+-                                ) : null}
+-                              </span>
+-                            </Link>
+-                          </li>
+-                        );
+-                      })}
+-                    </ul>
+-                  ) : undefined
+-                }
+-              />
+-            </aside>
+-          </div>
+-        </div>
+-      </section>
+-
+-      {/* COLOPHON */}
+-      <section className="px-5 md:px-8 py-14 md:py-16">
+-        <div className="mx-auto max-w-[760px] w-full">
+-          <Colophon />
+-          <p className="mt-10 font-serif text-detail text-paper/55 leading-[1.7]">
+-            <T k="calendar.reckoningsNote" />
+-          </p>
+-          <p className="mt-3 font-sans text-caption text-paper/45 leading-[1.6]">
+-            <T k="calendar.fastingDisclaimer" />
+-          </p>
+-          {dayEnd}
+-        </div>
+-      </section>
+-    </div>
++    <PhoneCalendar
++      style={style}
++      mParam={mParam}
++      dParam={dParam}
++      today={view.day}
++      year={view.year}
++      month={view.month}
++      selectedDay={view.selectedDay}
++      grid={view.grid}
++      commemorations={view.selectedCommemorations}
++      fast={view.selectedFast}
++      readings={view.selectedRefs}
++      ordinary={view.selectedOrdinary}
++      commemorationReadings={view.selectedCommemoration}
++      source={view.selectedSource}
++      pascha={view.pascha}
++      end={dayEnd}
++    />
+   );
+ }
+diff --git a/components/calendar/CalendarGrid.tsx b/components/calendar/CalendarGrid.tsx
+index 2eeea7dc3..c0eaa5ba8 100644
+--- a/components/calendar/CalendarGrid.tsx
++++ b/components/calendar/CalendarGrid.tsx
+@@ -55,6 +55,7 @@ export function CalendarGrid({
+   month,
+   selectedIso,
+   style,
++  inPlace,
+ }: {
+   grid: MonthCell[];
+   year: number;
+@@ -64,6 +65,8 @@ export function CalendarGrid({
+    * has to revive a Date on the client. */
+   selectedIso: string;
+   style: "new" | "old";
++  /** A day chosen without leaving the page (PhoneCalendar.tsx's stayInPlace), as on a phone (2.1). */
++  inPlace?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+ }) {
+   const { locale, t } = useTranslate();
+   const mm = String(month + 1).padStart(2, "0");
+@@ -107,6 +110,8 @@ export function CalendarGrid({
+               cell={cell}
+               isSelected={isSelected}
+               href={`/calendar?m=${year}-${mm}&d=${cell.iso}${styleQS}`}
++              replace={Boolean(inPlace)}
++              onClick={inPlace}
+             />
+           );
+         })}
+diff --git a/components/calendar/CalendarSkeleton.tsx b/components/calendar/CalendarSkeleton.tsx
+index dfa0d8c84..2380c2812 100644
+--- a/components/calendar/CalendarSkeleton.tsx
++++ b/components/calendar/CalendarSkeleton.tsx
+@@ -1,31 +1,26 @@
+-import { Skeleton, SkeletonText } from "@/components/ui/Skeleton";
++import { Skeleton } from "@/components/ui/Skeleton";
+ 
+ /**
+  * The calendar's loading state.
+  *
+  * A skeleton earns its place only if the thing that replaces it lands in the
+- * same position. This one used to disagree with the page on nearly every
+- * measurement that matters: it was 1100px wide against the page's 1280px, it
+- * split the columns minmax(0,1fr)/360px against the page's 1.5fr/1fr, it drew
+- * gapped rounded squares where the page draws gapless bordered tiles, and,
+- * worst of all, it started at the grid while the real page opens with a hero
+- * and a readings band above it. So every entry into /calendar shifted the
+- * whole layout down and sideways the moment the page arrived.
++ * same position. Anything changed in PhoneCalendar.tsx's geometry has to
++ * change here too.
+  *
+- * Anything changed in page.tsx's geometry has to change here too. The order
+- * top to bottom is: hero, readings band, then the grid beside the day panel.
+- *
+- * A phone (1.7.1) has a page of its own (PhoneCalendar.tsx), and so a
+- * skeleton of its own, chosen here by the same md breakpoint that chooses
+- * the page: the reckoning and Today, the month's name and its chevrons, the
+- * weekdays, five weeks of days, the line of marks, then the day's date, its
+- * fast and the first rows of its saints.
++ * Since 2.1 the calendar is one page at every width (PhoneCalendar.tsx), and
++ * so this draws its two shapes, chosen by the same lg breakpoint that widens
++ * the page: below it the reckoning and Today, the month's name and its
++ * chevrons, the weekdays, five weeks of days, the line of marks, then the
++ * day's date, its fast and the first rows of its saints (on a tablet the same
++ * column, 680px wide in the middle); from it the reckoning and Today across
++ * the top, the month with its bordered days on the left and the chosen day on
++ * the right, in the page's own columns.
+  */
+ export function CalendarSkeleton() {
+   return (
+     <>
+       <PhoneSkeleton />
+-      <div className="hidden md:block">
++      <div className="hidden lg:block">
+         <DesktopSkeleton />
+       </div>
+     </>
+@@ -34,7 +29,7 @@ export function CalendarSkeleton() {
+ 
+ function PhoneSkeleton() {
+   return (
+-    <div className="bg-night pb-10 md:hidden">
++    <div className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:hidden">
+       <div className="flex items-center justify-between gap-3 px-5 pt-4">
+         <Skeleton weight="mid" rounded="rounded-pill" className="h-[54px] w-[146px]" />
+         <Skeleton weight="faint" rounded="rounded-pill" className="h-11 w-[78px]" />
+@@ -91,83 +86,57 @@ function PhoneSkeleton() {
+ }
+ 
+ function DesktopSkeleton() {
++  // The page's own columns (PhoneCalendar.tsx at lg): 1200px wide with its
++  // 32px sides, the month at 1.5 to the day's 1, 48px between them.
+   return (
+-    <div className="bg-night">
+-      {/* Hero / FeastPanel. Roughly the height of a feast card with an icon,
+-          a title and a couple of lines under it. */}
+-      <section className="border-b border-paper/10 px-5 md:px-8 py-10 md:py-14">
+-        <div className="mx-auto w-full max-w-[1280px]">
+-          <Skeleton weight="mid" className="h-3 w-28" />
+-          <div className="mt-5 flex gap-5">
+-            <Skeleton weight="mid" rounded="rounded-md" className="h-[128px] w-[96px] shrink-0" />
+-            <div className="min-w-0 flex-1 space-y-3">
+-              <Skeleton weight="strong" className="h-7 w-[60%]" />
+-              <SkeletonText lines={2} />
+-            </div>
+-          </div>
++    <div className="bg-night pb-10">
++      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-12 px-8">
++        <div className="col-span-2 flex items-center justify-between gap-3 pt-10">
++          <Skeleton weight="mid" rounded="rounded-pill" className="h-[54px] w-[146px]" />
++          <Skeleton weight="faint" rounded="rounded-pill" className="h-11 w-[78px]" />
+         </div>
+-      </section>
+ 
+-      {/* Today's readings band. */}
+-      <section className="border-b border-paper/10 bg-night-soft px-5 md:px-8 py-8 md:py-10">
+-        <div className="mx-auto w-full max-w-[1280px]">
+-          <Skeleton weight="mid" className="h-3 w-24" />
+-          <div className="mt-4 grid gap-3 md:grid-cols-3">
+-            <Skeleton weight="faint" rounded="rounded-md" className="h-24 w-full" />
+-            <Skeleton weight="faint" rounded="rounded-md" className="h-24 w-full" />
+-            <Skeleton weight="faint" rounded="rounded-md" className="h-24 w-full" />
++        <div className="mt-8">
++          <div className="flex items-center justify-between gap-3">
++            <Skeleton weight="strong" className="h-8 w-52" />
++            <div className="flex shrink-0 items-center gap-2">
++              <Skeleton weight="faint" rounded="rounded-full" className="h-11 w-11" />
++              <Skeleton weight="faint" rounded="rounded-full" className="h-11 w-11" />
++            </div>
+           </div>
+-        </div>
+-      </section>
+-
+-      {/* Grid + day panel. Same container, same column ratio, same gaps as
+-          the page, so nothing moves sideways when the month lands. */}
+-      <section className="px-5 md:px-8 py-10 md:py-14">
+-        <div className="mx-auto w-full max-w-[1280px]">
+-          <div className="flex items-baseline justify-between">
+-            <Skeleton weight="strong" className="h-8 w-44" />
+-            <Skeleton weight="faint" className="h-4 w-40" />
++          {/* Weekday header, then the tiles: gapless and bordered, the way
++              CalendarGrid draws them, so the grid does not reflow. 42 is
++              monthGrid's full six weeks; a five-week month settles one row
++              shorter, which is better than guessing the month before it
++              has loaded. Deliberately not cascaded: a calendar reads as one
++              object. */}
++          <div className="mt-4 grid grid-cols-7 border-t border-l border-paper/12">
++            {Array.from({ length: 7 }).map((_, i) => (
++              <div key={i} className="border-r border-b border-paper/12 py-1.5" aria-hidden>
++                <div className="mx-auto h-2.5 w-6 rounded bg-paper/10" />
++              </div>
++            ))}
+           </div>
++          <div className="grid grid-cols-7 border-l border-paper/12">
++            {Array.from({ length: 42 }).map((_, i) => (
++              <div key={i} className="aspect-square md:min-h-[84px] border-r border-b border-paper/12 bg-paper/[0.015]" aria-hidden />
++            ))}
++          </div>
++        </div>
+ 
+-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
+-            <div>
+-              {/* Weekday header, then the tiles. Gapless and bordered, the
+-                  way CalendarGrid draws them, so the grid does not reflow. */}
+-              <div className="grid grid-cols-7 border-t border-l border-paper/12">
+-                {Array.from({ length: 7 }).map((_, i) => (
+-                  <div
+-                    key={i}
+-                    className="border-r border-b border-paper/12 py-1.5"
+-                    aria-hidden
+-                  >
+-                    <div className="mx-auto h-2.5 w-6 rounded bg-paper/10" />
+-                  </div>
+-                ))}
+-              </div>
+-              {/* 42 is monthGrid's full six weeks. CalendarGrid trims a
+-                  trailing all-out-of-month week, so a 35-cell month settles
+-                  one row shorter; the alternative is guessing the month
+-                  before it has loaded, which is worse. Deliberately not
+-                  cascaded: a calendar reads as one object. */}
+-              <div className="grid grid-cols-7 border-l border-paper/12">
+-                {Array.from({ length: 42 }).map((_, i) => (
+-                  <div
+-                    key={i}
+-                    className="aspect-square md:min-h-[84px] border-r border-b border-paper/12 bg-paper/[0.015]"
+-                    aria-hidden
+-                  />
+-                ))}
+-              </div>
++        <div className="cascade mt-8 space-y-4 pt-1.5">
++          <Skeleton weight="strong" className="h-7 w-[70%]" />
++          <div className="flex items-start gap-3 pt-2">
++            <Skeleton weight="mid" rounded="rounded-full" className="h-10 w-10 shrink-0" />
++            <div className="min-w-0 flex-1 space-y-2 pt-1">
++              <Skeleton weight="mid" className="h-4 w-1/2" />
++              <Skeleton weight="faint" className="h-3.5 w-[85%]" />
+             </div>
+-
+-            <aside className="cascade space-y-4 rounded-xl border border-paper/12 bg-paper/[0.03] p-6 md:p-7">
+-              <Skeleton weight="mid" className="h-3 w-24" />
+-              <Skeleton weight="strong" className="h-7 w-[70%]" />
+-              <SkeletonText lines={3} />
+-            </aside>
+           </div>
++          <Skeleton weight="faint" className="mt-7 h-3 w-28" />
++          <Skeleton weight="faint" rounded="rounded-2xl" className="h-[160px] w-full" />
+         </div>
+-      </section>
++      </div>
+     </div>
+   );
+ }
+diff --git a/components/calendar/Colophon.tsx b/components/calendar/Colophon.tsx
+deleted file mode 100644
+index 214372f00..000000000
+--- a/components/calendar/Colophon.tsx
++++ /dev/null
+@@ -1,38 +0,0 @@
+-import { OrnamentRule } from "./OrnamentRule";
+-import { T } from "@/components/i18n/T";
+-import { Cross } from "@/components/ui/icons/Cross";
+-
+-// Deliberate Greek verbatim in every locale (lang="grc" below). The phone's
+-// foot (PhoneCalendar.tsx) sets the same line.
+-export const GREEK_COLOPHON =
+-  "Δι’ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστὲ ὁ Θεός, ἐλέησον ἡμᾶς.";
+-
+-/**
+- * The closing colophon, three centered display-serif italic lines with a
+- * small gold cross between them. Replaces the bordered footnote section
+- * with a treatment that reads as the foot of a printed service-book page.
+- * The Greek line stays verbatim in every locale (lang="grc").
+- */
+-export function Colophon({ className = "" }: { className?: string }) {
+-  return (
+-    <div className={`text-center ${className}`}>
+-      <OrnamentRule className="mx-auto mb-6 max-w-[300px]" />
+-      <p className="font-display-serif italic text-lede md:text-title-sm text-paper/85 leading-[1.5]">
+-        <T k="calendar.colophon.glory" />
+-      </p>
+-      <p aria-hidden className="my-3 flex justify-center text-gold/70">
+-        <Cross size={15} />
+-      </p>
+-      <p className="font-display-serif italic text-body md:text-body text-paper/65 leading-[1.55]">
+-        <T k="calendar.colophon.prayers" />
+-      </p>
+-      <p
+-        lang="grc" dir="ltr"
+-        className="mt-3 font-serif italic text-detail md:text-ui text-paper/45 leading-[1.55]"
+-        style={{ fontFamily: "var(--font-greek), serif" }}
+-      >
+-        {GREEK_COLOPHON}
+-      </p>
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/CommemorationRow.tsx b/components/calendar/CommemorationRow.tsx
+deleted file mode 100644
+index 64b450766..000000000
+--- a/components/calendar/CommemorationRow.tsx
++++ /dev/null
+@@ -1,55 +0,0 @@
+-import Link from "next/link";
+-import type { Commemoration } from "@/lib/calendar/orthodox";
+-import { SaintIcon } from "@/components/saints/SaintIcon";
+-import { Cross } from "@/components/ui/icons/Cross";
+-import { cn } from "@/lib/cn";
+-
+-/**
+- * One commemoration in a list: the saint's haloed icon (or a three-bar
+- * Cross medallion fallback), the name in serif (linked when a profile
+- * exists), and the one-line note. Feasts get a brighter gold-ring
+- * medallion; ordinary saints get a quieter paper-ring one. Same glyph
+- * (the three-bar Cross) so the visual idiom stays Orthodox throughout.
+- */
+-export function CommemorationRow({ c }: { c: Commemoration }) {
+-  const saint = c.saint ?? null;
+-  const isFeast = c.kind === "feast";
+-  return (
+-    <div className="flex items-start gap-3">
+-      {saint ? (
+-        <SaintIcon saint={saint} size="sm" />
+-      ) : (
+-        <span
+-          aria-hidden
+-          className={cn(
+-            "shrink-0 h-9 w-9 rounded-full flex items-center justify-center border",
+-            isFeast
+-              ? "border-gold/45 text-gold bg-gold/10"
+-              : "border-paper/15 text-paper/55 bg-paper/[0.04]",
+-          )}
+-        >
+-          <Cross size={isFeast ? 17 : 15} />
+-        </span>
+-      )}
+-      <div className="min-w-0 flex-1 pt-0.5">
+-        <p className="font-serif text-ui text-paper leading-snug">
+-          {saint ? (
+-            <Link
+-              href={`/saints/${saint.slug}`}
+-              className="hover:text-gold transition-colors underline-offset-2 hover:underline"
+-            >
+-              {c.name}
+-            </Link>
+-          ) : (
+-            c.name
+-          )}
+-        </p>
+-        {c.note && (
+-          <p className="mt-0.5 font-sans text-caption text-paper/55 leading-[1.5]">
+-            {c.note}
+-          </p>
+-        )}
+-      </div>
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/DayScroll.tsx b/components/calendar/DayScroll.tsx
+deleted file mode 100644
+index 4627ac77d..000000000
+--- a/components/calendar/DayScroll.tsx
++++ /dev/null
+@@ -1,86 +0,0 @@
+-import type { Commemoration, FastingStatus } from "@/lib/calendar/orthodox";
+-import { toneVars, type Tone } from "@/lib/calendar/tone";
+-import { OrnamentRule } from "./OrnamentRule";
+-import { SectionLabel } from "./SectionLabel";
+-import { FastBadge } from "./FastBadge";
+-import { CommemorationRow } from "./CommemorationRow";
+-import { T } from "@/components/i18n/T";
+-
+-/**
+- * The selected-day "illuminated page": a weekday eyebrow + big date, a
+- * centered three-bar Cross rule, then clearly labelled sections — the
+- * day's fast tablet, its commemorations as a haloed serif list, and
+- * (optionally) its readings. Calm, sectioned chrome; our own serif and
+- * sans faces throughout. Section labels are <T> client islands so they
+- * follow native locale switches.
+- */
+-export function DayScroll({
+-  weekday,
+-  dateLabel,
+-  tone,
+-  fast,
+-  commemorations,
+-  readings,
+-}: {
+-  weekday: string;
+-  dateLabel: string;
+-  tone: Tone;
+-  fast: FastingStatus;
+-  commemorations: Commemoration[];
+-  readings?: React.ReactNode;
+-}) {
+-  return (
+-    <div
+-      className="rounded-xl border border-paper/12 bg-paper/[0.03] p-6 md:p-7"
+-      style={toneVars(tone)}
+-    >
+-      {/* Weekday eyebrow + big date */}
+-      <p className="font-sans text-caption font-semibold text-gold/70 [html[data-reading-mode=parchment][data-look]_&]:text-gold">
+-        {weekday}
+-      </p>
+-      <h3 className="mt-2 font-display-serif text-title-sm md:text-title text-paper leading-tight">
+-        {dateLabel}
+-      </h3>
+-
+-      <OrnamentRule className="my-5" />
+-
+-      {/* Fasting — kept explicit (the reference omitted it). */}
+-      <div className="mb-3">
+-        <SectionLabel>
+-          <T k="calendar.fasting" />
+-        </SectionLabel>
+-      </div>
+-      <FastBadge fast={fast} />
+-
+-      <div className="mt-7 mb-3.5">
+-        <SectionLabel>
+-          <T k="calendar.commemorations" />
+-        </SectionLabel>
+-      </div>
+-      {commemorations.length > 0 ? (
+-        <ul className="space-y-3.5">
+-          {commemorations.map((c, i) => (
+-            <li key={i}>
+-              <CommemorationRow c={c} />
+-            </li>
+-          ))}
+-        </ul>
+-      ) : (
+-        <p className="font-sans text-detail text-paper/55">
+-          <T k="calendar.noCommemoration" />
+-        </p>
+-      )}
+-
+-      {readings && (
+-        <>
+-          <div className="mt-7 mb-3.5">
+-            <SectionLabel>
+-              <T k="calendar.readings" />
+-            </SectionLabel>
+-          </div>
+-          {readings}
+-        </>
+-      )}
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/DropCap.tsx b/components/calendar/DropCap.tsx
+deleted file mode 100644
+index d1406786f..000000000
+--- a/components/calendar/DropCap.tsx
++++ /dev/null
+@@ -1,52 +0,0 @@
+-import Link from "next/link";
+-
+-/**
+- * Illuminated initial, the first letter of a saint's name renders as a
+- * slightly-larger display-serif drop cap, set in gold with a fine
+- * underline. The remaining letters flow in the parent display-serif
+- * weight. Restrained so it reads as a typographic accent, not a
+- * decorative flourish.
+- *
+- * Used by FeastPanel for the saint of the day. Skip when there is no
+- * named Latin-letter saint (a plain weekday).
+- */
+-export function DropCap({
+- name,
+- href,
+-}: {
+- name: string;
+- href?: string;
+-}) {
+- const first = name.charAt(0);
+- const rest = name.slice(1);
+- const inner = (
+- <>
+- <span
+- aria-hidden
+- className="text-gold me-[2px]"
+- style={{
+- fontSize: "1.25em",
+- lineHeight: 0.95,
+- textShadow: "0 0 14px rgba(183, 176, 163, 0.18)",
+- }}
+- >
+- {first}
+- </span>
+- <span aria-hidden="false" className="sr-only start-0">
+- {first}
+- </span>
+- {rest}
+- </>
+- );
+- return (
+- <h1 className="mt-3 font-display-serif text-heading md:text-display-sm leading-[1.08] text-paper">
+- {href ? (
+- <Link href={href} className="hover:text-gold transition-colors">
+- {inner}
+- </Link>
+- ) : (
+- inner
+- )}
+- </h1>
+- );
+-}
+diff --git a/components/calendar/FastBadge.tsx b/components/calendar/FastBadge.tsx
+deleted file mode 100644
+index 07c631ba3..000000000
+--- a/components/calendar/FastBadge.tsx
++++ /dev/null
+@@ -1,64 +0,0 @@
+-"use client";
+-
+-import type { FastingStatus } from "@/lib/calendar/orthodox";
+-import { FAST_META } from "./fastMeta";
+-import { cn } from "@/lib/cn";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+-
+-/**
+- * A small tablet showing the day's fast: bespoke icon + label, optionally the
+- * one-line rule. Tinted by the fast's own colour (paired with icon + text, so
+- * colour is never the sole signal). Client so label/rule resolve from the
+- * catalog via the fast's stable ruleId and follow native locale switches.
+- */
+-export function FastBadge({
+-  fast,
+-  showRule = true,
+-  className,
+-}: {
+-  fast: FastingStatus;
+-  showRule?: boolean;
+-  className?: string;
+-}) {
+-  const { t } = useTranslate();
+-  const meta = FAST_META[fast.kind];
+-  const Icon = meta.Icon;
+-  return (
+-    <div
+-      className={cn(
+-        "rounded-md border px-4 py-3",
+-        className,
+-      )}
+-      style={{
+-        borderColor: `rgb(${meta.rgb} / 0.35)`,
+-        backgroundColor: `rgb(${meta.rgb} / 0.08)`,
+-      }}
+-    >
+-      <div className="flex items-center gap-2.5">
+-        {Icon ? (
+-          <span style={{ color: `rgb(${meta.rgb})` }} className="shrink-0">
+-            <Icon size={20} />
+-          </span>
+-        ) : null}
+-        <p
+-          className="fast-words font-sans text-ui font-semibold leading-tight"
+-          style={{ "--fast-tone": meta.rgb } as React.CSSProperties}
+-        >
+-          {t(`calendar.fast.${fast.ruleId}.label`)}
+-        </p>
+-      </div>
+-      {showRule && (
+-        <p className="mt-1.5 font-sans text-caption text-paper/70 leading-[1.5] [html[data-reading-mode=parchment][data-look]_&]:text-paper/80">
+-          {t(`calendar.fast.${fast.ruleId}.rule`)}
+-        </p>
+-      )}
+-      {/* What the day keeps from, beside what it allows (1.7). */}
+-      {showRule && fastNotAllowedKey(fast.kind) && (
+-        <p className="mt-0.5 font-sans text-caption text-paper/70 leading-[1.5] [html[data-reading-mode=parchment][data-look]_&]:text-paper/80">
+-          {t(fastNotAllowedKey(fast.kind)!)}
+-        </p>
+-      )}
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/FeastPanel.tsx b/components/calendar/FeastPanel.tsx
+deleted file mode 100644
+index 46201931f..000000000
+--- a/components/calendar/FeastPanel.tsx
++++ /dev/null
+@@ -1,174 +0,0 @@
+-import Link from "next/link";
+-import type { Commemoration, FastingStatus } from "@/lib/calendar/orthodox";
+-import type { SaintBrief } from "@/lib/saints/brief";
+-import { SaintIcon } from "@/components/saints/SaintIcon";
+-import { Cross } from "@/components/ui/icons/Cross";
+-import { DropCap } from "./DropCap";
+-import { T } from "@/components/i18n/T";
+-import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+-
+-/**
+- * The "feast of the day" panel, Hallow-card aesthetic. The saint of the
+- * day (or a quiet Cross fallback) sits on the left, the date + name +
+- * fast + Pascha countdown stack on the right with simple hairline
+- * dividers. No ornament SVGs inside the card; the chrome stays calm so
+- * the typography does the work. Labels are <T> client islands; the fast
+- * text resolves from the catalog via its stable ruleId.
+- */
+-export function FeastPanel({
+-  dateLabel,
+-  headline,
+-  headlineSaint,
+-  others,
+-  fast,
+-  paschaPrimary,
+-  paschaSecondary,
+-}: {
+-  dateLabel: string;
+-  headline: Commemoration | null;
+-  headlineSaint: SaintBrief | null;
+-  others: Commemoration[];
+-  fast: FastingStatus;
+-  paschaPrimary: React.ReactNode;
+-  paschaSecondary: React.ReactNode;
+-}) {
+-  // When a real saint icon is available, render a two-column layout
+-  // (icon + text). When not, drop the icon column entirely, no Cross
+-  // fallback, no glow, and let the text column run the full panel width.
+-  const hasIcon = !!headlineSaint;
+-  return (
+-    <div
+-      // shadow-panel, not a literal: this was the only box-shadow on the
+-      // calendar and the only one in the app that did not come from a token.
+-      className="relative rounded-[28px] overflow-hidden ring-1 ring-inset ring-paper/10 shadow-panel"
+-      style={{
+-        // Built from the night ramp instead of a hand-mixed #26262b/#1a1a1d/
+-        // #101013, which shadowed night-soft and night without ever naming
+-        // them, so the hero drifted out of step with the palette and stayed
+-        // a dark slab under a light theme. The sheen is a variable for the
+-        // same reason: pure white is wrong on parchment.
+-        background:
+-          "radial-gradient(120% 85% at 85% 6%, rgb(var(--panel-sheen) / 0.08) 0%, transparent 52%), linear-gradient(165deg, color-mix(in srgb, var(--color-night-soft) 88%, var(--color-paper)) 0%, var(--color-night-soft) 55%, var(--color-night) 100%)",
+-      }}
+-    >
+-      <div
+-        className={
+-          hasIcon
+-            ? "px-6 md:px-10 py-8 md:py-9 grid grid-cols-1 md:grid-cols-[auto_1fr] gap-7 md:gap-10 items-start"
+-            : "px-6 md:px-10 py-8 md:py-9"
+-        }
+-      >
+-        {hasIcon && (
+-          <div className="mx-auto md:mx-0 md:mt-1">
+-            <SaintIcon saint={headlineSaint} size="lg" priority />
+-          </div>
+-        )}
+-
+-        {/* Text column */}
+-        <div className={hasIcon ? "min-w-0 text-center md:text-start" : "min-w-0"}>
+-          {/* Date, quiet small-caps line. */}
+-          <p className="font-sans text-caption text-gold font-semibold">
+-            {dateLabel}
+-          </p>
+-          {headline ? (
+-            <>
+-              {/^[A-Za-z]/.test(headline.name) ? (
+-                <DropCap
+-                  name={headline.name}
+-                  href={
+-                    headlineSaint ? `/saints/${headlineSaint.slug}` : undefined
+-                  }
+-                />
+-              ) : (
+-                <h1 className="mt-3 font-display-serif text-heading md:text-display-sm leading-[1.06] text-paper">
+-                  {headlineSaint ? (
+-                    <Link
+-                      href={`/saints/${headlineSaint.slug}`}
+-                      className="hover:text-gold transition-colors"
+-                    >
+-                      {headline.name}
+-                    </Link>
+-                  ) : (
+-                    headline.name
+-                  )}
+-                </h1>
+-              )}
+-              {headline.note && (
+-                <p className="mt-3 font-serif italic text-body md:text-body text-paper/75 leading-[1.6] clear-start">
+-                  {headline.note}
+-                </p>
+-              )}
+-            </>
+-          ) : (
+-            <p className="mt-4 font-serif text-body text-paper/65 leading-[1.6]">
+-              <T k="calendar.noSaintsIndexed" />{" "}
+-              <Link
+-                href="/saints"
+-                className="text-gold hover:text-gold/80 underline-offset-2 hover:underline"
+-              >
+-                <T k="calendar.browseAllSaints" />
+-              </Link>
+-            </p>
+-          )}
+-
+-          {/* Inline fast + Pascha, quiet two-column with a single hairline
+-              above each, no decorative ornament. */}
+-          <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5 clear-start">
+-            <div className="border-t border-paper/10 pt-3">
+-              <p className="font-sans text-caption text-gold/70 font-semibold">
+-                <T k="today.fastEyebrow" />
+-              </p>
+-              <p className="mt-1 font-display-serif text-lede text-paper leading-tight">
+-                <T k={`calendar.fast.${fast.ruleId}.label`} />
+-              </p>
+-              <p className="mt-1 font-serif text-detail text-paper/70 leading-[1.55]">
+-                <T k={`calendar.fast.${fast.ruleId}.rule`} />
+-              </p>
+-              {/* What the day keeps from, beside what it allows (1.7). */}
+-              {fastNotAllowedKey(fast.kind) ? (
+-                <p className="mt-0.5 font-serif text-detail text-paper/70 leading-[1.55]">
+-                  <T k={fastNotAllowedKey(fast.kind)!} />
+-                </p>
+-              ) : null}
+-            </div>
+-            <div className="border-t border-paper/10 pt-3">
+-              <p className="font-sans text-caption text-gold/70 font-semibold">
+-                <T k="today.paschaEyebrow" />
+-              </p>
+-              <p className="mt-1 font-display-serif text-lede text-paper leading-tight">
+-                {paschaPrimary}
+-              </p>
+-              <p className="mt-1 font-serif text-detail text-paper/70 leading-[1.55]">
+-                {paschaSecondary}
+-              </p>
+-            </div>
+-          </div>
+-        </div>
+-      </div>
+-
+-      {others.length > 0 && (
+-        <div className="px-6 md:px-10 pb-7 pt-4 border-t border-paper/10">
+-          <p className="font-sans text-caption text-gold/70 font-semibold mb-3.5 text-center md:text-start">
+-            <T k="calendar.alsoCommemorated" />
+-          </p>
+-          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5">
+-            {others.map((c, i) => (
+-              <li
+-                key={i}
+-                className="flex items-baseline gap-2 font-sans text-detail text-paper/75 leading-[1.5]"
+-              >
+-                <span aria-hidden className="inline-flex shrink-0 translate-y-[1px] text-gold/55">
+-                  <Cross size={11} />
+-                </span>
+-                <span>
+-                  <span className="text-paper/90">{c.name}</span>
+-                  {c.note && <span className="text-paper/45"> · {c.note}</span>}
+-                </span>
+-              </li>
+-            ))}
+-          </ul>
+-        </div>
+-      )}
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/OrnamentRule.tsx b/components/calendar/OrnamentRule.tsx
+deleted file mode 100644
+index 5dafb8311..000000000
+--- a/components/calendar/OrnamentRule.tsx
++++ /dev/null
+@@ -1,36 +0,0 @@
+-import { Cross } from "@/components/ui/icons/Cross";
+-import { cn } from "@/lib/cn";
+-
+-/**
+- * A bespoke gold ornament rule: a thin fading line on each side of a centered
+- * three-bar Cross flanked by two small diamonds. Used as section dividers and
+- * to frame the illuminated panels. Colour follows the liturgical `--tone` when
+- * `tinted`, else gold. Purely decorative.
+- */
+-export function OrnamentRule({
+-  className,
+-  tinted = false,
+-  crossSize = 16,
+-}: {
+-  className?: string;
+-  tinted?: boolean;
+-  crossSize?: number;
+-}) {
+-  return (
+-    <div
+-      aria-hidden
+-      className={cn(
+-        "flex items-center justify-center gap-2.5",
+-        tinted ? "" : "text-gold/45",
+-        className,
+-      )}
+-      style={tinted ? { color: "rgb(var(--tone) / 0.55)" } : undefined}
+-    >
+-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-current opacity-70" />
+-      <span className="inline-block h-[5px] w-[5px] rotate-45 bg-current opacity-70" />
+-      <Cross size={crossSize} />
+-      <span className="inline-block h-[5px] w-[5px] rotate-45 bg-current opacity-70" />
+-      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-current opacity-70" />
+-    </div>
+-  );
+-}
+diff --git a/components/calendar/PhoneCalendar.tsx b/components/calendar/PhoneCalendar.tsx
+index 67b3602e1..57447c236 100644
+--- a/components/calendar/PhoneCalendar.tsx
++++ b/components/calendar/PhoneCalendar.tsx
+@@ -21,9 +21,16 @@
+ //   the count to Pascha, the two reckonings and the fasting note, and the
+ //     closing prayer.
+ //
+-// The computer keeps its own page (CalendarClient.tsx). This is the same
+-// day, the same month and the same answers, computed once in CalendarClient
+-// and handed in: nothing here looks a day up.
++// Since 2.1 it is the calendar at every width (his word, 2026-12-12:
++// "calendar section revamp and match our new design"): the computer had a
++// page of its own, which told the day twice (a feast card and the readings
++// over the month, and the same day again beside it) in three serif faces
++// under ornaments. Widened, the month stands on the left with each day's
++// saint named under its number (CalendarGrid.tsx), the chosen day on the
++// right, and the notes and the closing prayer under both; everything in the
++// app's sans (docs/plans/v2.1/calendar-revamp/). This is the same day, the
++// same month and the same answers, computed once in CalendarClient and
++// handed in: nothing here looks a day up.
+ //
+ // Choosing a day, a month or a reckoning replaces the address rather than
+ // adding to it, so the phone's Back leaves the calendar, as it leaves every
+@@ -56,8 +63,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { arrive, awaitArrival, isMovingInPage, movePageUntil } from "@/lib/ui/inPageMove";
+ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
+ 
+-import { LEGEND, weekdayNames } from "./CalendarGrid";
+-import { GREEK_COLOPHON } from "./Colophon";
++import { CalendarGrid, LEGEND, weekdayNames } from "./CalendarGrid";
+ import { FAST_META } from "./fastMeta";
+ import StyleToggleLink from "./StyleToggleLink";
+ import { HOUSE_EASE, motionOn, useMonthSwipe } from "./useMonthSwipe";
+@@ -65,6 +71,12 @@ import { PictureCreditNote } from "@/components/saints/PictureCredit";
+ 
+ type CalStyle = "new" | "old";
+ 
++// The closing prayer in its own Greek, for a reader in Greek (his word,
++// 2026-12-11: "there's really no point adding Greek if the user is not in
++// Greek"). Verbatim, lang="grc".
++const GREEK_COLOPHON =
++  "Δι’ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστὲ ὁ Θεός, ἐλέησον ἡμᾶς.";
++
+ export type PhoneCalendarProps = {
+   style: CalStyle;
+   /** The address's `m` and `d`, kept when the reckoning changes. */
+@@ -255,14 +267,21 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
+   const body = (
+     <>
+       {saint?.iconUrl ? (
+-        <span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
++        <span
++          className={cn(
++            "relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10",
++            // The day's first saint at a larger size where there is room: the
++            // computer's feast card carried the day's icon, and its picture stays.
++            first && "lg:h-24 lg:w-[72px]",
++          )}
++        >
+           <Image
+             key={saint.iconUrl}
+             ref={ref}
+             src={saint.iconUrl}
+             alt=""
+             fill
+-            sizes="42px"
++            sizes={first ? "(min-width: 1024px) 72px, 42px" : "42px"}
+             onLoad={onArrive}
+             className="img-arrive object-cover object-top"
+           />
+@@ -276,7 +295,7 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
+             {t("calendar.legend.majorFeast")}
+           </span>
+         ) : null}
+-        <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-snug text-paper">{c.name}</span>
++        <span lang="en" dir="ltr" className={cn("block font-sans text-ui font-semibold leading-snug text-paper", first && "lg:text-body")}>{c.name}</span>
+         {c.note ? <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-snug text-paper/70">{c.note}</span> : null}
+       </span>
+       {saint ? <RowChevron /> : null}
+@@ -402,9 +421,14 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+         : t("today.paschaPassed");
+ 
+   return (
+-    <div className="bg-night pb-10" data-calendar-ready data-calendar="phone">
++    <div
++      data-sans-headings=""
++      className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:px-8"
++      data-calendar-ready
++      data-calendar="phone"
++    >
+       {/* The reckoning, and the way back to today. */}
+-      <div data-cal-section="controls" className="flex items-center justify-between gap-3 px-5 pt-4">
++      <div data-cal-section="controls" className="flex items-center justify-between gap-3 px-5 pt-4 lg:col-span-2 lg:px-0 lg:pt-10">
+         <div
+           role="group"
+           aria-label={t("ui.calendarReckoning")}
+@@ -440,9 +464,9 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+       </div>
+ 
+       {/* The month. */}
+-      <section data-cal-section="month" aria-labelledby="cal-month" className="mt-5">
+-        <div className="flex items-center justify-between gap-3 px-5">
+-          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-paper">
++      <section data-cal-section="month" aria-labelledby="cal-month" className="mt-5 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-8">
++        <div className="flex items-center justify-between gap-3 px-5 lg:px-0">
++          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-paper lg:text-title">
+             {fmt.monthYear.formatToParts(new Date(Date.UTC(year, month, 1, 12))).map((part, i) =>
+               part.type === "year" ? (
+                 <span key={i} className="font-normal text-paper/65">
+@@ -463,7 +487,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+           </div>
+         </div>
+ 
+-        <div className="mt-3 px-3">
++        <div className="mt-3 px-3 lg:hidden">
+           <div aria-hidden className="grid grid-cols-7 pb-1.5">
+             {weekdayNames(locale).map((d) => (
+               <span key={d} className="min-w-0 truncate text-center font-sans text-caption font-medium text-paper/70">
+@@ -484,8 +508,22 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+           </div>
+         </div>
+ 
++        {/* On a computer, the month with each day's saint under its number,
++            and its own line of marks (CalendarGrid.tsx); a day chosen there
++            moves in place, as here. */}
++        <div className="mt-4 hidden lg:block">
++          <CalendarGrid
++            grid={grid}
++            year={year}
++            month={month}
++            selectedIso={selectedIso}
++            style={style}
++            inPlace={stayInPlace}
++          />
++        </div>
++
+         {/* What the marks mean, in the colours and drawings the days wear. */}
+-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 px-5">
++        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 px-5 lg:hidden">
+           <li className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/70">
+             <Cross aria-hidden size={14} strokeWidth={2.1} className="shrink-0 text-festal" />
+             {t("calendar.legend.majorFeast")}
+@@ -505,10 +543,10 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+         data-cal-section="day"
+         data-cal-day
+         aria-labelledby="cal-day"
+-        className="mx-5 mt-6 border-t border-paper/10 pt-6"
++        className="mx-5 mt-6 border-t border-paper/10 pt-6 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:mt-8 lg:border-t-0 lg:pt-1.5"
+       >
+         <div className="flex items-start justify-between gap-3">
+-          <h2 id="cal-day" className="min-w-0 text-lede leading-snug text-paper">
++          <h2 id="cal-day" className="min-w-0 text-lede leading-snug text-paper lg:text-title-sm">
+             {formatLongDateDual(selectedDay, style, locale)}
+           </h2>
+           {/* Words, not a second Today button: the one above is the control. */}
+@@ -573,40 +611,49 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
+ 
+       {/* The count to Pascha, from today whichever day is chosen: the
+           Today tab's own row for it. */}
+-      <section data-cal-section="pascha" aria-label={t("today.paschaEyebrow")} className="mx-5 mt-7">
++      <section data-cal-section="pascha" aria-label={t("today.paschaEyebrow")} className="mx-5 mt-7 lg:col-start-2 lg:row-start-3 lg:mx-0 lg:self-start">
+         <div className={cn(INDEX_LIST_LOOK, "px-4 py-3")}>
+           <p className="font-sans text-caption text-paper/70">{t("today.paschaEyebrow")}</p>
+-          <p className="mt-0.5 font-heading text-ui font-semibold leading-tight text-paper">{paschaPrimary}</p>
++          <p className="mt-0.5 font-sans text-ui font-semibold leading-tight text-paper">{paschaPrimary}</p>
+           <p className="mt-1 font-sans text-caption leading-snug text-paper/70">{paschaSecondary}</p>
+         </div>
+       </section>
+ 
+       {/* The two reckonings and the fast, said plainly, then the closing prayer. */}
+-      <section data-cal-section="notes" className="mx-5 mt-10 border-t border-paper/10 pt-6">
++      <section
++        data-cal-section="notes"
++        className="mx-5 mt-10 border-t border-paper/10 pt-6 lg:col-span-2 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[720px]"
++      >
+         {style === "old" ? (
+-          <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70">{t("calendar.julianNote")}</p>
++          <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.julianNote")}</p>
+         ) : null}
+-        <p className="font-sans text-detail leading-[1.6] text-paper/70">{t("calendar.reckoningsNote")}</p>
+-        <p className="mt-3 font-sans text-caption leading-[1.6] text-paper/70">{t("calendar.fastingDisclaimer")}</p>
++        <p className="font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.reckoningsNote")}</p>
++        <p className="mt-3 font-sans text-caption leading-[1.6] text-paper/70 lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
+ 
++        {/* The closing prayer in the app's sans, one line, upright (2.1). Glory to God for all
++            things is the website's own last line, in its footer, so the page does not say it twice;
++            the Greek is for a reader in Greek. */}
+         <div className="mt-10 text-center">
+-          <p className="font-serif text-body italic leading-[1.5] text-paper/85">{t("calendar.colophon.glory")}</p>
+-          <p className="mx-auto mt-2 max-w-[34ch] font-serif text-detail italic leading-[1.55] text-paper/70">
++          <p className="mx-auto max-w-[40ch] text-balance font-sans text-ui font-medium leading-[1.55] text-paper/85 lg:text-body">
+             {t("calendar.colophon.prayers")}
+           </p>
+-          <p
+-            lang="grc" dir="ltr"
+-            className="mx-auto mt-2 max-w-[36ch] text-detail italic leading-[1.55] text-paper/70"
+-            style={{ fontFamily: "var(--font-greek), serif" }}
+-          >
+-            {GREEK_COLOPHON}
+-          </p>
++          {locale.startsWith("el") ? (
++            // Upright, in the face that carries every accent of the polytonic
++            // Greek (the app's sans and its Greek fallback do not).
++            <p
++              lang="grc" dir="ltr"
++              className="mx-auto mt-2 max-w-[40ch] text-balance text-detail leading-[1.55] text-paper/70"
++              style={{ fontFamily: "var(--font-greek), serif" }}
++            >
++              {GREEK_COLOPHON}
++            </p>
++          ) : null}
+         </div>
+       </section>
+ 
+       {/* The day's end, when there is one: in the page's own column, with the room under it that a
+           council's or a saint's page gives its own, and gone whole when there is none. */}
+-      <div className="mx-5 pb-8 empty:hidden">{p.end}</div>
++      <div className="mx-5 pb-8 empty:hidden lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[720px]">{p.end}</div>
+     </div>
+   );
+ }
+diff --git a/components/calendar/SectionLabel.tsx b/components/calendar/SectionLabel.tsx
+deleted file mode 100644
+index 9a7b75314..000000000
+--- a/components/calendar/SectionLabel.tsx
++++ /dev/null
+@@ -1,26 +0,0 @@
+-import { Cross } from "@/components/ui/icons/Cross";
+-import { cn } from "@/lib/cn";
+-
+-/**
+- * A gold small-caps eyebrow led by a small three-bar Cross. Replaces the bare
+- * uppercase-tracked label used throughout the old calendar.
+- */
+-export function SectionLabel({
+-  children,
+-  className,
+-}: {
+-  children: React.ReactNode;
+-  className?: string;
+-}) {
+-  return (
+-    <p
+-      className={cn(
+-        "inline-flex items-center gap-2 font-sans text-caption font-semibold text-gold",
+-        className,
+-      )}
+-    >
+-      <Cross size={13} className="text-gold/70" />
+-      <span>{children}</span>
+-    </p>
+-  );
+-}
+diff --git a/lib/bible/__tests__/referenceWraps.test.ts b/lib/bible/__tests__/referenceWraps.test.ts
+index 00cbe4f06..440c2abcf 100644
+--- a/lib/bible/__tests__/referenceWraps.test.ts
++++ b/lib/bible/__tests__/referenceWraps.test.ts
+@@ -79,9 +79,9 @@ describe("the screens that draw a reading's reference", () => {
+       ["components/today/VerseOfDayView.tsx", 1],
+       // One since 1.6: the Bible tab draws each reading as a row, in one loop.
+       ["components/mobile/BibleAppointedToday.tsx", 1],
+-      ["components/calendar/CalendarClient.tsx", 2],
+       // One since 1.7.1: the calendar on a phone draws the chosen day's
+-      // readings as rows, in one loop.
++      // readings as rows, in one loop; and since 2.1 on every width (the
++      // computer's own page, with its two drawings, is gone).
+       ["components/calendar/PhoneCalendar.tsx", 1],
+     ] as const) {
+       const source = readFileSync(join(root, path), "utf8");
+diff --git a/lib/onboarding/__tests__/dayFrame.test.ts b/lib/onboarding/__tests__/dayFrame.test.ts
+index 8efbae7f7..7349292fe 100644
+--- a/lib/onboarding/__tests__/dayFrame.test.ts
++++ b/lib/onboarding/__tests__/dayFrame.test.ts
+@@ -154,14 +154,16 @@ describe("the frame", () => {
+     expect(flat(PAGE_OF["/councils/"])).toContain('<DayEnd className="mx-auto mt-12 w-full max-w-[820px]" /> </section>');
+     expect(flat(PAGE_OF["/history/"])).toContain('<DayEnd className="mt-12" /> </div> </section>');
+     expect(flat(PAGE_OF["/saints/"])).toContain('<DayEnd className="mt-8 pb-16" /> </div> </SaintInReadersLanguage>');
+-    // The calendar has two shapes, a phone's and a computer's: one end, handed to each at the end of its own column.
++    // The calendar is one page at every width since 2.1 (PhoneCalendar.tsx, widened on a computer): one end,
++    // handed to it for the end of its own column.
+     const calendar = flat(PAGE_OF["/calendar"]);
+     expect(calendar).toContain('const dayEnd = <DayEnd className="mt-12" />;');
+     expect(calendar).toContain("end={dayEnd} /> ); }");
+-    expect(calendar).toContain('<T k="calendar.fastingDisclaimer" /> </p> {dayEnd} </div> </section> </div> ); }');
+-    // The phone's page ends on its closing prayer; the end stands after it, and its room is gone when there is none.
+-    expect(flat("components/calendar/PhoneCalendar.tsx")).toContain('<div className="mx-5 pb-8 empty:hidden">{p.end}</div> </div> ); }');
+-    expect(flat("components/calendar/PhoneCalendar.tsx")).toMatch(/\{GREEK_COLOPHON\} <\/p> <\/div> <\/section> \{\/\* The day's end, when there is one/);
++    expect(calendar.split("<PhoneCalendar").length - 1).toBe(1);
++    // The page ends on its closing prayer; the end stands after it, in the notes' column on a computer, and
++    // its room is gone when there is none.
++    expect(flat("components/calendar/PhoneCalendar.tsx")).toContain('<div className="mx-5 pb-8 empty:hidden lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[720px]">{p.end}</div> </div> ); }');
++    expect(flat("components/calendar/PhoneCalendar.tsx")).toMatch(/\{GREEK_COLOPHON\} <\/p> \) : null\} <\/div> <\/section> \{\/\* The day's end, when there is one/);
+     // Only an address that begins as a framed page's does is one: a prayer and a lessons' list are not.
+     expect(kindOf("/prayers/creed")).toBeNull();
+     expect(kindOf("/prayers/learning/jesus-prayer")).toBe("/prayers/learning/");
+diff --git a/lib/ui/__tests__/arrivingImage.test.ts b/lib/ui/__tests__/arrivingImage.test.ts
+index 635321d7c..2f26fca41 100644
+--- a/lib/ui/__tests__/arrivingImage.test.ts
++++ b/lib/ui/__tests__/arrivingImage.test.ts
+@@ -318,7 +318,10 @@ describe("nothing moves when a picture comes", () => {
+     expect(code("components/today/NameDayCard.tsx")).toMatch(/<span aria-hidden className="relative h-14 w-\[42px\] shrink-0 overflow-hidden rounded-\[8px\] bg-paper\/\[0\.05\] ring-1 ring-paper\/10">\s*<ArrivingImage src=\{saint\.iconUrl\}/);
+     expect(code("components/today/GreetingHeader.tsx")).toMatch(/<span aria-hidden className="relative h-\[78px\] w-\[62px\] shrink-0 overflow-hidden rounded-\[12px\] bg-paper\/\[0\.05\] ring-1 ring-paper\/14">/);
+     expect(code("components/history/EventPeople.tsx")).toMatch(/<span aria-hidden className="relative h-12 w-12 shrink-0 overflow-hidden rounded-\[10px\] bg-paper\/\[0\.05\] ring-1 ring-paper\/10">/);
+-    expect(code("components/calendar/PhoneCalendar.tsx")).toContain('<span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10">');
++    // The calendar's day: the frame's size is set in the class list from the first frame, the day's first
++    // saint at 72 by 96 on a computer (2.1, docs/plans/v2.1/calendar-revamp/).
++    expect(code("components/calendar/PhoneCalendar.tsx")).toContain('"relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10",');
++    expect(code("components/calendar/PhoneCalendar.tsx")).toContain('first && "lg:h-24 lg:w-[72px]",');
+   });
+ 
+   it("keeps the head of Community's entrance on its frame, apart from the picture's arrival", () => {
+diff --git a/lib/ui/__tests__/calendarRubricEarned.test.ts b/lib/ui/__tests__/calendarRubricEarned.test.ts
+index 74fd93de2..61dc90289 100644
+--- a/lib/ui/__tests__/calendarRubricEarned.test.ts
++++ b/lib/ui/__tests__/calendarRubricEarned.test.ts
+@@ -64,15 +64,18 @@ function nameAlpha(mode: string): number {
+ describe("the wide calendar's feast red on the palettes earned by reading", () => {
+   for (const mode of ["councils", "cappadocian"]) {
+     const body = block(`html[data-reading-mode="${mode}"]`);
+-    const deep = hex(token(body, "--color-night-deep")!);
++    // Since 2.1 the computer's month stands on the page's own ground (PhoneCalendar.tsx, widened),
++    // not on the deeper one under the old page's month.
++    const night = hex(token(body, "--color-night")!);
+     const paper = hex(token(body, "--color-paper")!);
+     const red = (token(body, "--ink-rubric") ?? ROOT_RUBRIC).split(/\s+/).map(Number) as RGB;
+ 
+     for (const [cell, alpha] of [
+       ["a feast day's cell", 0.045],
+       ["the chosen day's cell", 0.05],
++      ["a feast day's cell under the pointer", 0.075],
+     ] as const) {
+-      const ground = over(paper, alpha, deep);
++      const ground = over(paper, alpha, night);
+       it(`${mode}: the number and the name hold 4.5:1 on ${cell}`, () => {
+         expect(ratio(red, ground), "the number").toBeGreaterThanOrEqual(4.5);
+         expect(ratio(over(red, nameAlpha(mode), ground), ground), "the name").toBeGreaterThanOrEqual(4.5);
+@@ -81,6 +84,7 @@ describe("the wide calendar's feast red on the palettes earned by reading", () =
+   }
+ 
+   it("keeps Cappadocian's red its own hue, a hair lighter, not a new colour", () => {
+-    expect(token(block('html[data-reading-mode="cappadocian"]'), "--ink-rubric")).toBe("219 83 66");
++    // 214 78 62 until 2026-11-13, 219 83 66 until 2.1's calendar on the page's own ground.
++    expect(token(block('html[data-reading-mode="cappadocian"]'), "--ink-rubric")).toBe("226 96 78");
+   });
+ });
+diff --git a/lib/ui/__tests__/faintText.test.ts b/lib/ui/__tests__/faintText.test.ts
+index 74af22cc0..86bd9dcd9 100644
+--- a/lib/ui/__tests__/faintText.test.ts
++++ b/lib/ui/__tests__/faintText.test.ts
+@@ -423,8 +423,9 @@ describe("a light look's accent, at the shares the app writes for words", () =>
+ 
+   it("the app writes accent words at shares the rules know, and anything fainter is an ornament hidden from a screen reader", () => {
+     expect(USES.length).toBeGreaterThan(40);
++    // The calendar's ornaments (its rule and colophon) were the last faint accents, gone in 2.1
++    // (docs/plans/v2.1/calendar-revamp/); none is written now, and one that comes back is held below.
+     const faint = USES.filter((use) => use.share < WORDS_FROM);
+-    expect(faint.length).toBeGreaterThan(0);
+     for (const use of faint) expect(use.before, `${use.file}: text-${use.token}/${use.share} is on something a reader reads`).toMatch(/aria-hidden/);
+     // Every share written for words is either lifted by the rule or already at or over what the rule lifts to.
+     for (const use of USES.filter((u) => u.share >= WORDS_FROM)) {
+diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
+index d9e434d73..aada1f206 100644
+--- a/lib/ui/__tests__/lookSurfaces.test.ts
++++ b/lib/ui/__tests__/lookSurfaces.test.ts
+@@ -122,7 +122,6 @@ const NAMED: Named = {
+   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
+   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
+   "components/bible/WebVerse.tsx: rgba(183,176,163,0.45)": "a matched word's pill in a World English Bible verse with the Greek beside it (2.0): VerseRow's warm grey, with the palette's own ink on it",
+-  "components/calendar/FastBadge.tsx: rgb(${meta.rgb} / 0.08)": "the fast's own tone, the Church's register, laid thin over the page",
+   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
+   "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
+   "components/bible/ChapterDiscussions.tsx: bg-black/15": WELL,
+diff --git a/lib/ui/__tests__/storePicturesRun.test.ts b/lib/ui/__tests__/storePicturesRun.test.ts
+index 317e8f039..d765043d5 100644
+--- a/lib/ui/__tests__/storePicturesRun.test.ts
++++ b/lib/ui/__tests__/storePicturesRun.test.ts
+@@ -74,36 +74,39 @@ describe("b. the commentary sheet in Arabic", () => {
+ });
+ 
+ describe("c. the wide calendar", () => {
+-  const page = read("components/calendar/CalendarClient.tsx");
+-  const panel = read("components/calendar/FeastPanel.tsx");
+-  const cap = read("components/calendar/DropCap.tsx");
+-
+-  it("inks the dots between its links as the links are inked", () => {
+-    expect(page).not.toContain("text-gold/35");
+-    expect(page.match(/<span aria-hidden className="text-paper\/55 text-caption">\s*·\s*<\/span>/g)).toHaveLength(3);
++  // One page at every width since 2.1: PhoneCalendar.tsx, widened on a computer, the month with each
++  // day's saint (CalendarGrid, CalendarCell) beside the chosen day. The computer's own page, with its
++  // feast card, drop capital, day scroll and fast badge, is gone (docs/plans/v2.1/calendar-revamp/).
++  const page = read("components/calendar/PhoneCalendar.tsx");
++  const grid = read("components/calendar/CalendarGrid.tsx");
++  const cell = read("components/calendar/CalendarCell.tsx");
++
++  it("draws the same calendar at every width, the month and the chosen day side by side on a computer", () => {
++    expect(read("components/calendar/CalendarClient.tsx")).not.toMatch(/useIsPhoneWidth|FeastPanel|DayScroll/);
++    expect(page).toContain("lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]");
++    // A day chosen on the computer's month moves in place, as a phone's does.
++    expect(page).toContain("inPlace={stayInPlace}");
++    expect(grid).toContain("replace={Boolean(inPlace)}");
+   });
+ 
+-  it("gives New, Old, Prev, Today and Next 44px to the touch, and the day's readings 44px rows", () => {
+-    expect(page.match(/className=\{`hit-44 font-sans text-caption tracking-\[0\.5px\] transition-colors/g)).toHaveLength(2);
+-    expect(page.match(/className="hit-44 (?:inline-flex items-center gap-1 )?font-sans text-caption tracking-\[0\.5px\] text-paper\/(?:65|85)/g)).toHaveLength(3);
+-    expect(page).toContain('className="group flex min-h-[44px] items-baseline justify-between gap-3 py-2.5"');
++  it("gives New, Old, Today and the month's chevrons 44px to the touch, and the day's rows 56px", () => {
++    expect(page).toContain('"tap-press inline-flex min-h-11 min-w-16 items-center justify-center rounded-pill px-4');
++    expect(page).toContain('className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4');
++    expect(page).toContain('"tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full');
++    expect(page).toContain('const ROW = "flex min-h-14 items-center gap-3 px-4 py-3";');
+   });
+ 
+   it("sets its words at the start and the end, so they mirror in Arabic", () => {
+-    for (const src of [page, panel, cap]) {
++    for (const src of [page, grid, cell]) {
+       expect(src).not.toMatch(/(?:^|[\s"'`:])(?:text-left|text-right|clear-left|clear-right)(?=[\s"'`])/m);
+       expect(src).not.toMatch(/(?:^|[\s"'`:])-?m[lr]-[\d[]/m);
+     }
+-    expect(panel).toContain('"min-w-0 text-center md:text-start"');
+-    expect(cap).toContain('className="text-gold me-[2px]"');
+   });
+ 
+   it("draws a fast's name toward the page's ink on Light and the light looks, 4.5:1 on every ground it stands on there", () => {
+-    // The badge and the legend name the fast in its words; the icon keeps the pure tone.
+-    const badge = read("components/calendar/FastBadge.tsx");
+-    const grid = read("components/calendar/CalendarGrid.tsx");
+-    expect(badge).toContain('className="fast-words font-sans text-ui font-semibold leading-tight"');
+-    expect(badge).toContain('style={{ "--fast-tone": meta.rgb } as React.CSSProperties}');
++    // The chosen day names its fast in the page's own ink (FastFact), its drawing in the tone; the
++    // month's line of marks names each fast in its words, the icon keeping the pure tone.
++    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-paper">');
+     expect(grid).toContain('className="fast-words inline-flex items-center gap-1.5"');
+     expect(grid).toContain("<Icon size={14} style={{ color: `rgb(${FAST_META[kind].rgb})` }} />");
+ 
+@@ -158,13 +161,8 @@ describe("c. the wide calendar", () => {
+     }
+   });
+ 
+-  it("deepens on the light looks what their darker grounds took below 4.5:1: the badge's rule, the day's weekday, the month's feast names", () => {
+-    const badge = read("components/calendar/FastBadge.tsx");
+-    expect(badge.match(/text-paper\/70 leading-\[1\.5\] \[html\[data-reading-mode=parchment\]\[data-look\]_&\]:text-paper\/80/g)).toHaveLength(2);
+-    expect(read("components/calendar/DayScroll.tsx")).toContain('className="font-sans text-caption font-semibold text-gold/70 [html[data-reading-mode=parchment][data-look]_&]:text-gold"');
+-    expect(read("components/calendar/CalendarCell.tsx")).toContain('cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100');
+-    // The drop capital's letter for a screen reader, placed from the start so it mirrors.
+-    expect(read("components/calendar/DropCap.tsx")).toContain('className="sr-only start-0"');
++  it("deepens on the light looks what their darker grounds took below 4.5:1: the month's feast names", () => {
++    expect(cell).toContain('cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100');
+   });
+ });
+ 
