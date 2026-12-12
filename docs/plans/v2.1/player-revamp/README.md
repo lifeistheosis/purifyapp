@@ -75,8 +75,8 @@ alone: a chant's page and its bar. The shelves come after his word on it.
 Drawn from the app's own components on the export (`node scripts/gate/export.mjs`) and walked by
 `scripts/mock-player-bar.mjs`: a phone at rest and singing, a computer at the head and with About read down.
 checkMock passes on every scene with pixels on (contrast on the five palettes, 44px targets, rays, stripes, sparkle,
-em dashes, mirroring), and the walk proves the computer's two new rules (2 and 3 below) and that what plays steps
-away with the bar under a phone's keyboard (that check fails on the first version of rule 3, which said it visible
+em dashes, mirroring), and the walk proves the computer's rules (2 and 3 below) and that what plays steps away
+with the bar under a phone's keyboard (that check failed on a first version of the bar's code, which said it visible
 of itself; the stylesheet's guards caught the same). On the About scene checkMock reads the bar alone: About is not
 part of the drawing, and its sources' links are their line's height to a mouse by their own rule (44px to a finger,
 `components/chants/ChantAbout.tsx`), on the website today, which checkMock excuses only for a link written inline.
@@ -107,13 +107,13 @@ Each choice, and why:
    Repeat and the volume. Its content stands between the site bar's own edges: the cover under the name Purify,
    the volume ending under Plus. *Why:* the floating panel and its margin cost the words their room, and the foot of
    the window is where a computer's player is looked for. Not the 72px the plan guessed: every control keeps its 44px.
-3. **What plays is said once.** While the page's head is in sight, the bar's first zone stands empty; once the head
-   has gone up under the site bar, the bar's cover and name come in softly, and leave again on the way back (still
-   under reduced motion). With Words open the page is the screen and only the words scroll, so the head stays and
-   the bar never says it twice; About and Versions run longer, and there the head goes up. A screen reader hears it
-   once, from the bar's own name. *Why:* his rule, each thing once on a screen (the first drawing broke it: the name
-   and icon stood in the head and again in the bar, and it was redrawn before it was sent), and a reader far down
-   About still sees what plays.
+3. **What plays, in the bar always (his choice B).** The first drawing showed the cover and name in the head and
+   again in the bar; it was redrawn before it was sent so the bar took them up only once the head had gone up (A),
+   for his rule of each thing once. His question, "are you sure its wrong?", and the two side by side (below)
+   settled it: the bar always says what plays, as a music app's does, his one named exception to that rule. A
+   screen reader hears it once, from the bar's own name. *Why:* one bar that looks the same wherever it plays; and
+   with Words open the page is the screen and only the words scroll, so the head never goes up there and A's bar
+   stood half empty where readers stay.
 4. **A compact head on a computer.** The icon at 96px (was 200) beside the name; the name and the page's headings
    (About's too) are in the app's sans, as on the redrawn store and Calendar, while the words sung and About's prose
    keep their faces. Share is a quiet icon at the head's end, 44px, with no ring. Play is not in the head: the bar
@@ -135,22 +135,6 @@ Two trades named:
   The other way, the bar fixed to the window's foot with the footer passing above it, is a larger change (the whole
   page keeps the bar's room) and is his choice if he wants it.
 
-### When he says yes
-
-- Apply `held.patch` (`git apply docs/plans/v2.1/player-revamp/held.patch`).
-- Six tests hold today's bar and are rewritten to the new one, each to the same intent:
-  `lib/chants/__tests__/chantPage.test.ts` (four: the bar's own comment, its margin, the order of its controls, the
-  icon's 40vh), `lib/player/__tests__/volume.test.ts` (the volume from 1024px), and
-  `lib/ui/__tests__/gateConfirmRun.test.ts` (the name in the app's sans).
-- The order a keyboard and a screen reader meet the bar's parts: in the held code the controls come first; at the
-  apply the line comes first, as the phone draws it and as today's bar has it. The computer places each zone by
-  name, so the pictures do not change.
-- New tests: Play's two outer zones one width; the bar's first zone out of sight while the head is in sight, and
-  inherited, so it leaves with the bar.
-- The full suite, both exports and the walk, then the website at his word.
-- Next drawing: the library's shelves (his two answers above are still open), and this bar for the read-aloud and
-  the ambience.
-
 ### His question: is the name twice wrong? A or B (2026-12-12)
 
 His word on the drawing: "are you sure its wrong?", of the name said twice (rule 3). By his rule as written it is
@@ -163,4 +147,32 @@ choice (`player-name-a-or-b.jpg`, both on the same export; B passes checkMock):
 - **B, as Spotify does:** the bar always names what plays, a named exception to each thing once (the player's own
   label, not the page's content). It also takes the scroll watcher out of the held code.
 
-The pick put to him: B.
+The pick put to him: B. His choice, the same evening: "B".
+
+### Built at his yes, with B (2026-12-12)
+
+His "B" was taken as his yes to the player with B, and said so to him; the website waits for his word.
+
+- `held.patch` applied, then B: the scroll watcher out, and on a computer the bar's first zone always drawn.
+- The line comes first in the order a keyboard and a screen reader meet the bar, as a phone draws it and as the bar
+  had it before; a computer places each zone by name, so the pictures do not change.
+- The six tests that held the old bar rewritten to the new one, each to the same intent:
+  `lib/chants/__tests__/chantPage.test.ts` (four), `lib/player/__tests__/volume.test.ts`,
+  `lib/ui/__tests__/gateConfirmRun.test.ts`.
+- New tests in `chantPage.test.ts`, "the player's bar, one system": the two outer zones one width on a phone and a
+  computer; the computer's bar always says what plays, with nothing that hides it, heard once; its padding held to
+  the site bar's 1240px and 2rem; the phone's fold and its stillness with motion reduced; Share's quiet 44px icon.
+- His exception written into `CLAUDE.md`, under each thing once.
+- Found in the build, before it went anywhere: on short phones (320 by 568, 360 by 640, 375 by 667) the chant's name
+  ran into the top bar's buttons, by up to 69px, while it sang and, for a long name, at rest. The fold had been tuned
+  on a 390 by 844 phone alone. Now on a phone the icon and the name share one cell: the name keeps its place on the
+  icon's foot, and where the icon is too short to hold it below the buttons (a small phone, a long name, a larger
+  text size), the cell grows and the name stands on the page's ground under the melt. At least 15px clear on every
+  size measured, tall phones unchanged; on a short phone the icon does not fold, having no room to. Held by
+  `chantPage.test.ts` and the walk, each failing on the first version.
+- `scripts/mock-player-bar.mjs` checks B.
+- Checked: typecheck and lint clean; the full suite, 17,355 passed and none failed; the export; the walk on it (a
+  phone at rest and singing, three short phones at rest and singing, a computer at the head and with About read
+  down): every check passed, checkMock on every scene.
+- Next: the library's shelves (his two answers under "For his word" are still open), and this bar for the read-aloud
+  and the ambience.
