@@ -23,6 +23,7 @@ import { CATEGORY_LABELS, CLASSIFICATION_LABELS, INVENTORY_LABELS } from "@/lib/
 import type { ShopCategory, ShopClassification, ShopInventoryStatus } from "@/lib/shop/types";
 import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
+import { hostOf, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
 import { ImportListingPanel, type ImportDraftRequest } from "../ImportListingPanel";
 import { Btn, Icon, Segmented } from "../needed/parts";
@@ -269,7 +270,7 @@ const STATUS_META: Record<string, { tone: StatusTone; hint: string }> = {
   archived: { tone: "idle", hint: "Retired, kept for the record" },
 };
 
-const CATEGORY_OPTIONS: SelectOption<ShopCategory>[] = PRODUCT_CATEGORIES.map((c) => ({
+export const CATEGORY_OPTIONS: SelectOption<ShopCategory>[] = PRODUCT_CATEGORIES.map((c) => ({
   value: c,
   label: CATEGORY_LABELS[c],
   icon: CATEGORY_META[c]?.icon,
@@ -277,7 +278,7 @@ const CATEGORY_OPTIONS: SelectOption<ShopCategory>[] = PRODUCT_CATEGORIES.map((c
   group: CATEGORY_META[c]?.group,
 }));
 
-const CLASSIFICATION_OPTIONS: SelectOption<ShopClassification>[] = [
+export const CLASSIFICATION_OPTIONS: SelectOption<ShopClassification>[] = [
   ...CLASSIFICATION_ORDER.filter((c) => c in CLASSIFICATION_LABELS),
   ...(Object.keys(CLASSIFICATION_LABELS) as ShopClassification[]).filter(
     (c) => !CLASSIFICATION_ORDER.includes(c),
@@ -316,6 +317,16 @@ function money(cents: number | null | undefined): string {
  * shows the host and hangs the full URL off the link's title. Falls back to
  * the raw string when it will not parse as a URL, since the field is free
  * text and an admin may have pasted a bare domain. */
+/** Under the price: what it keeps after the seller and the card fee, or what checkout charges. */
+function priceEcho(priceCents: number, costCents: number | null, supplierName: string): string {
+  const e = unitEconomics(priceCents, costCents);
+  const charged = `$${(priceCents / 100).toFixed(2)}`;
+  if (!e.costKnown || e.marginPct === null || priceCents <= 0) return `${charged} at checkout`;
+  const seller = supplierName ? supplierName.replace(/^www[.]/, "").split(".")[0] : "";
+  const who = seller ? seller.charAt(0).toUpperCase() + seller.slice(1) : "Seller";
+  return `Keeps ${Math.round(e.marginPct * 100)}% · ${who} $${((costCents ?? 0) / 100).toFixed(2)}`;
+}
+
 function supplierHost(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -523,6 +534,32 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   // link or an order never starts pointing at something else.
   const takenSlugs = [...products, ...deleted].map((p) => p.slug);
 
+  // What an import fills in by itself (lib/shop/importAuto.ts): the margin his listings keep, and the
+  // shipping time he gives each seller's pieces (his word, 2026-12-12: "more i say automatic").
+  const margin = usualMargin(products.map((p) => ({ priceCents: p.price_cents, costCents: sourcingOf(p.id)?.supplier_cost_cents ?? null })));
+  const shippingRows = products.map((p) => ({ host: hostOf(sourcingOf(p.id)?.supplier_url), min: p.dispatch_min_days, max: p.dispatch_max_days }));
+
+  /** Save as draft, from the import card: the same row the editor's Save writes, never published. */
+  async function saveImport(req: ImportDraftRequest): Promise<string | null> {
+    const d = draftFromImport(req, takenSlugs);
+    try {
+      const res = await fetch("/api/admin/shop/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savePayload(d.product, d.sourcing, d.supplierName)),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) return data.error ?? `That did not save (${res.status}).`;
+      invalidateShopCatalog();
+      setImportOpen(false);
+      setNotice(`Saved as a draft: ${d.product.title}`);
+      load();
+      return null;
+    } catch {
+      return "The network dropped. Nothing was saved; try again.";
+    }
+  }
+
   // The shop checked against itself. See lib/shop/integrity.ts for what each
   // kind means and why markup is reported rather than judged.
   const issues = findShopIssues({
@@ -712,12 +749,17 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
           and this owns the one thing it must not: turning what was read into a
           product the editor can save. */}
       {importOpen ? (
-        <Modal title="A piece from a link" subtitle="Paste a distributor's product page and check what came back" onClose={() => setImportOpen(false)} wide>
+        <Modal title="Import a product" subtitle="Paste its link. It fills itself in for you to check." onClose={() => setImportOpen(false)} wide>
           <ImportListingPanel
             onDraft={(req) => {
               setImportOpen(false);
               setDraft(draftFromImport(req, takenSlugs));
             }}
+            onSave={saveImport}
+            usualMargin={margin}
+            shippingFor={(host) => usualShipping(shippingRows, host)}
+            categoryOptions={CATEGORY_OPTIONS}
+            classificationOptions={CLASSIFICATION_OPTIONS}
           />
         </Modal>
       ) : null}
@@ -843,7 +885,9 @@ type ImportedDraft = {
 function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): ImportedDraft {
   const { imported, retailCents, ownsImages } = req;
   const l = imported.listing;
-  const title = (l.title ?? "").slice(0, 200);
+  // The card's name when it gave one (lib/shop/importAuto.ts cleans the seller's), else the seller's own.
+  const named = req.title?.trim();
+  const title = (named || l.title || "").slice(0, 200);
   const alt = title.length >= 3 ? title : "Distributor photo";
   const urls = ownsImages ? imported.images.map((i) => i.url) : l.images;
 
@@ -855,10 +899,15 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
     supplierName: imported.supplierHost,
     product: {
       ...EMPTY_PRODUCT,
-      slug: uniqueSlug(imported.slug || slugify(title), takenSlugs),
+      // From the shop's name, so the address never carries the seller's ("...-necklace-men-women-temu").
+      slug: uniqueSlug(named ? slugify(title) : imported.slug || slugify(title), takenSlugs),
       title,
       description_md: l.description,
       price_cents: retailCents,
+      // What the card settled. A section it could not tell is left empty, for him to pick, never filed
+      // under a default that is wrong (Saints, Printed & Mounted, for a necklace).
+      ...(req.title !== undefined ? { category: req.category ?? "", classification: req.classification ?? "" } : {}),
+      ...(req.dispatch ? { dispatch_min_days: req.dispatch.min, dispatch_max_days: req.dispatch.max } : {}),
       materials: l.material,
       dimensions: l.dimensions,
       maker_name: l.brand,
@@ -874,6 +923,25 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
       // it is recorded as one rather than left for the owner to remember.
       resale_rights_confirmed: ownsImages,
       internal_notes: `Imported ${new Date().toISOString().slice(0, 10)} from ${imported.supplierUrl}\n${photoNote}`,
+    },
+  };
+}
+
+/** What a save sends: the product, and its sourcing in the route's words. The editor and the import card both. */
+function savePayload(p: AdminProduct, src: Partial<Sourcing>, supplierName: string) {
+  return {
+    ...toPayload(p, null),
+    sourcing: {
+      supplierName: supplierName || null,
+      supplierSku: src.supplier_sku ?? null,
+      supplierCostCents: src.supplier_cost_cents ?? null,
+      supplierUrl: src.supplier_url ?? null,
+      leadTimeDays: src.lead_time_days ?? null,
+      stockStatus: src.stock_status ?? null,
+      attributionRequired: Boolean(src.attribution_required),
+      resaleRightsConfirmed: Boolean(src.resale_rights_confirmed),
+      packagingNotes: src.packaging_notes ?? null,
+      internalNotes: src.internal_notes ?? null,
     },
   };
 }
@@ -1610,24 +1678,15 @@ function ProductEditor({
   }
 
   async function save() {
+    // An import that could not tell its section leaves it empty: say so here, not in the route's words.
+    if (!p.category || !p.classification) {
+      setError("Pick its section and what it is first.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const payload = {
-        ...toPayload(p, null),
-        sourcing: {
-          supplierName: supplierName || null,
-          supplierSku: src.supplier_sku ?? null,
-          supplierCostCents: src.supplier_cost_cents ?? null,
-          supplierUrl: src.supplier_url ?? null,
-          leadTimeDays: src.lead_time_days ?? null,
-          stockStatus: src.stock_status ?? null,
-          attributionRequired: Boolean(src.attribution_required),
-          resaleRightsConfirmed: Boolean(src.resale_rights_confirmed),
-          packagingNotes: src.packaging_notes ?? null,
-          internalNotes: src.internal_notes ?? null,
-        },
-      };
+      const payload = savePayload(p, src, supplierName);
       const res = await fetch("/api/admin/shop/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1705,7 +1764,7 @@ function ProductEditor({
           <input value={p.title} onChange={(e) => set("title", e.target.value)} className={field} />
         </label>
         <label className="space-y-1">
-          <span className={labelCls}>Slug</span>
+          <span className={labelCls}>Web address</span>
           <input value={p.slug} onChange={(e) => set("slug", e.target.value)} className={field} />
         </label>
         <label className="space-y-1">
@@ -1729,7 +1788,7 @@ function ProductEditor({
             value it will store is echoed underneath so the conversion is
             never something the owner has to trust. */}
         <label className="space-y-1">
-          <span className={labelCls}>Price (USD)</span>
+          <span className={labelCls}>Price</span>
           <input
             type="number"
             min={0}
@@ -1747,15 +1806,16 @@ function ProductEditor({
             onBlur={() => setDollarsDraft(null)}
             className={field}
           />
-          <span className="block font-sans text-eyebrow text-paper/40 tabular-nums">
-            stores {p.price_cents} cents
+          {/* The echo, in plain words: a slipped digit shows as a margin that cannot be right. */}
+          <span className="block font-sans text-caption text-paper/55 tabular-nums">
+            {priceEcho(p.price_cents, src.supplier_cost_cents ?? null, supplierName)}
           </span>
         </label>
         {/* Divs, not labels: each field is the panel's Select, which is a
             button, and a <label> around a button forwards its clicks twice. */}
         <div className="space-y-1">
           <span id={`${draftId}-category`} className={labelCls}>
-            Category (the shop section it sits in)
+            Section
           </span>
           <Select
             ariaLabelledBy={`${draftId}-category`}
@@ -1767,7 +1827,7 @@ function ProductEditor({
         </div>
         <div className="space-y-1">
           <span id={`${draftId}-classification`} className={labelCls}>
-            Classification (what it physically is, honest labels only)
+            What it is
           </span>
           <Select
             ariaLabelledBy={`${draftId}-classification`}

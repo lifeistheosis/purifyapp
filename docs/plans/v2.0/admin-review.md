@@ -126,3 +126,22 @@ What changed (on the branch, drawn for his yes; the website waits for it):
 6. 2.0's Release cards wait on nothing now: the set is made, so he ticks it once posted, or skips it.
 
 Pictures, phone first (`docs/plans/v2.0/admin-review/`): `releases-out-phone.jpg` (2.0 today), `releases-out-refusal-phone.jpg` (the refusal opened), `releases-out-skip-phone.jpg` (Release cards opened, with Skip), `releases-cleared-phone.jpg` (after the line is accepted and the cards are ticked or skipped); `releases-out-desk.jpg` and `releases-cleared-desk.jpg` at the width he works at. Drawn in `app/admin/releases-preview` (`?state=out`, `?state=cleared`), which draws 2.0 as it stood. checkMock on all four phone screens: no contrast, size, stripe, sparkle, ray or dash finding. Its palette rule flags the admin's own colours, as on every admin page (the admin does not take the app's reading palettes), and its dashed-box and mirror rules flag the preview's "Cannot tell" strip, which shows only because the preview's checks answer 403. Walked at phone size with touch: Skip marks the row, the step stays, "1 left" goes, and a tap on the box undoes it.
+
+## Catalogue: the import, filled in by itself (2026-12-12)
+
+His word, on a Temu import: "can we refine the product import design and system and make it more minimalist and easier, and more i say automatic". The form he showed came up with the seller's name for the thing ("vintage orthodox cross pendant necklace men women silvery - Temu"), the same in its web address, filed under Saints as Printed & Mounted (the form's defaults, wrong for a necklace), shipping guessed, and a price he typed over: the import offered 40, 50 or 60% margin while his listings keep about 80%. Twenty fields on one sheet, three of them labelled in the builder's words ("stores 2499 cents", "Classification (what it physically is, honest labels only)").
+
+What changed (on the branch, drawn for his yes; the website waits for it):
+
+1. **It fills itself in** (`lib/shop/importAuto.ts`, tested in `lib/shop/__tests__/importAuto.test.ts`):
+   - **Name:** the seller's title without the marketplace, the audience ("men women") or selling words, and never an age a new thing does not have ("vintage", "antique"). A colour that is a finish becomes the variant ("Silver-tone"). What was left out is said under the name. His example comes out as "Orthodox Cross Pendant Necklace, Silver-tone".
+   - **Section and what it is:** read from the thing's own words (a cross on a chain goes to Crosses as Cross & Chain; a prayer rope, incense, an icon by its subject and material, a flag, clothing). When the words do not say, the box reads "Pick one" and nothing saves until he does: never a wrong default.
+   - **Price:** at the margin his own listings keep (the middle one, once three have a known cost), up to the next .99. Under it, plainly: "Keeps 80% · Temu $4.29".
+   - **Shipping time:** the one he gives that seller's pieces most often ("as your other Temu pieces").
+2. **One short card.** Paste a link, Import, then one card: photos, Name, Price, Section, What it is, the shipping line, and **Save as draft**. **More details** opens the full form with all of it already in. A draft is never public: it goes live when he says so, as before.
+3. **The full form speaks plainly:** "Section", "What it is", "Price" with "Keeps 80% · Temu $4.29" under it (or "$24.99 at checkout" when the seller's price is not known; a slipped digit still shows, as a margin that cannot be right), "Web address" for the slug.
+4. **Kept as they were:** the photo rights. Photos stay on the seller's server unless he ticks that the seller lets resellers use them, and a listing whose main picture is on a seller's server stays out of the shop (`lib/shop/imageRights.ts`). The way through a blocked page (paste its source) is unchanged.
+
+Pictures (`docs/plans/v2.0/admin-review/`): `import-empty-phone.jpg`, `import-card-phone.jpg`, `import-card-desk.jpg`. Drawn in `app/admin/import-preview`, on his example with a made-up seller price and the shop's own cross photo; nothing is fetched or written there. checkMock on both phone screens: clean. Walked at phone size with touch: Import fills the card, and Save as draft saves.
+
+A risk named to him: some regional versions of Temu's terms of use say the service is for personal, non-commercial use (Cyprus, Georgia); the US version was not confirmed. Buying from Temu to resell can mean cancelled orders or a closed account, and the risk is his to weigh.

@@ -4,8 +4,10 @@ import { useState, useSyncExternalStore } from "react";
 
 import { draftAge } from "@/lib/admin/productDrafts";
 import type { ParsedListing } from "@/lib/shop/importListing";
-import { priceForMargin } from "@/lib/shop/pricing";
-import { Mark, Pill, ToolbarButton } from "./primitives";
+import { cleanTitle, inferKind, suggestPrice, type Kind } from "@/lib/shop/importAuto";
+import { unitEconomics } from "@/lib/shop/pricing";
+import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
+import { Select, ToolbarButton, type SelectOption } from "./primitives";
 
 /**
  * Paste a distributor's product link, get a draft listing.
@@ -45,6 +47,15 @@ export type ImportDraftRequest = {
   retailCents: number;
   /** True when the pictures were copied into our bucket. */
   ownsImages: boolean;
+  /**
+   * What he settled on the card (lib/shop/importAuto.ts fills each in first): the shop's name for it,
+   * its section and what it is (null while the words did not say and he has not picked), and how long
+   * it takes to ship (null for a seller he has not listed from yet).
+   */
+  title?: string;
+  category?: ShopCategory | null;
+  classification?: ShopClassification | null;
+  dispatch?: { min: number; max: number } | null;
 };
 
 type Blocked = { challenge: string; message: string };
@@ -59,7 +70,17 @@ type Blocked = { challenge: string; message: string };
 // during hydration would paint one thing and then another.
 const SCAN_KEY = "purify:admin.importScan.v1";
 const SCAN_EVENT = "purify:admin-import-scan";
-type StoredScan = { url: string; result: ImportedListing; retail: string; copyImages: boolean; savedAt: number };
+type StoredScan = {
+  url: string;
+  result: ImportedListing;
+  retail: string;
+  copyImages: boolean;
+  savedAt: number;
+  /** The card's choices; absent on a scan kept before the card had them, and worked out again. */
+  name?: string;
+  category?: ShopCategory | null;
+  classification?: ShopClassification | null;
+};
 
 function readScanRaw(): string {
   try {
@@ -100,43 +121,88 @@ function parseScan(raw: string): StoredScan | null {
 
 const field =
   "w-full rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-2 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40";
-const label = "font-sans text-caption text-paper/55";
+const label = "block font-sans text-caption text-paper/55";
 
 function money(cents: number | null | undefined): string {
   return cents == null ? "n/a" : `$${(cents / 100).toFixed(2)}`;
 }
 
-const SOURCE_LABEL: Record<string, string> = {
-  "json-ld": "the shop's own product data",
-  shopify: "Shopify's product feed",
-  microdata: "page microdata",
-  meta: "the page's share tags",
-  html: "the bare page",
-  none: "nothing reliable",
-};
+/** "temu.com" as he says it: "Temu". */
+function sellerName(host: string): string {
+  const first = host.replace(/^www\./, "").split(".")[0] ?? host;
+  return first ? first.charAt(0).toUpperCase() + first.slice(1) : host;
+}
+
+/** What the card fills in by itself from what the page said (lib/shop/importAuto.ts). */
+function firstGuess(imported: ImportedListing, margin: number | null | undefined) {
+  const l = imported.listing;
+  const named = cleanTitle(l.title ?? "", imported.supplierHost);
+  // The name says what a thing is more surely than the seller's paragraph does; the paragraph is asked
+  // only when the name says nothing.
+  const fromName = inferKind(l.title ?? "");
+  const fromText = inferKind(l.description ?? "");
+  const kind: Kind = {
+    category: fromName.category ?? fromText.category,
+    classification: fromName.classification ?? fromText.classification,
+  };
+  // His usual margin once he has one; half, as before, while he has too few listings to tell.
+  const price = l.priceCents !== null ? suggestPrice(l.priceCents, margin ?? 0.5) : null;
+  return { name: named.title, dropped: named.dropped, kind, retail: price !== null ? (price / 100).toFixed(2) : "" };
+}
 
 export function ImportListingPanel({
   onDraft,
+  onSave,
   busyLabel,
+  usualMargin,
+  shippingFor,
+  categoryOptions,
+  classificationOptions,
 }: {
+  /** More details: the full editor, every field, with what the card holds already in. */
   onDraft: (req: ImportDraftRequest) => void;
+  /** Save as draft from the card. Answers null when saved, or the line to show when it was not. */
+  onSave?: (req: ImportDraftRequest) => Promise<string | null>;
   /** Shown on the button while the parent is opening the editor. */
   busyLabel?: string;
+  /** The margin his listings keep (lib/shop/importAuto.ts, usualMargin); null while too few to tell. */
+  usualMargin?: number | null;
+  /** The shipping time he gives a seller's listings, or null for a seller he has not listed from. */
+  shippingFor?: (host: string) => { min: number; max: number } | null;
+  categoryOptions: readonly SelectOption<ShopCategory>[];
+  classificationOptions: readonly SelectOption<ShopClassification>[];
 }) {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
   const [pasted, setPasted] = useState("");
   const [copyImages, setCopyImages] = useState(false);
   const [result, setResult] = useState<ImportedListing | null>(null);
   const [retail, setRetail] = useState<string>("");
+  const [name, setName] = useState("");
+  const [dropped, setDropped] = useState<string[]>([]);
+  const [category, setCategory] = useState<ShopCategory | null>(null);
+  const [classification, setClassification] = useState<ShopClassification | null>(null);
   // The raw string is the store's snapshot (a stable primitive); parsed below.
   const storedRaw = useSyncExternalStore(subscribeScan, readScanRaw, () => "");
   const stored = result ? null : parseScan(storedRaw);
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
-    writeScan({ url, retail, copyImages, savedAt: Date.now(), ...next });
+    writeScan({ url, retail, copyImages, savedAt: Date.now(), name, category, classification, ...next });
+  }
+
+  /** Lays a scan out on the card: what it guessed, or what he had already changed on it. */
+  function lay(imported: ImportedListing, kept?: Partial<StoredScan>) {
+    const guess = firstGuess(imported, usualMargin);
+    setResult(imported);
+    setName(kept?.name ?? guess.name);
+    setDropped(guess.dropped);
+    setCategory(kept?.category !== undefined ? kept.category : guess.kind.category);
+    setClassification(kept?.classification !== undefined ? kept.classification : guess.kind.classification);
+    setRetail(kept?.retail ?? guess.retail);
+    return guess;
   }
 
   async function scan(html?: string) {
@@ -176,14 +242,10 @@ export function ImportListingPanel({
         return;
       }
       const imported = data as ImportedListing;
-      setResult(imported);
+      const guess = lay(imported);
       setBlocked(null);
       setPasted("");
-      const cost = imported.listing.priceCents;
-      const suggested = cost !== null ? (priceForMargin(cost, 0.5) ?? cost * 2) : null;
-      const retailText = suggested !== null ? (suggested / 100).toFixed(2) : "";
-      setRetail(retailText);
-      keep({ result: imported, retail: retailText, url: url.trim() });
+      keep({ result: imported, retail: guess.retail, url: url.trim(), name: guess.name, category: guess.kind.category, classification: guess.kind.classification });
     } catch {
       setError("The network dropped. Try again.");
     } finally {
@@ -198,13 +260,16 @@ export function ImportListingPanel({
     setError(null);
     setUrl("");
     setRetail("");
+    setName("");
+    setDropped([]);
+    setCategory(null);
+    setClassification(null);
     writeScan(null);
   }
 
   function restoreScan(scan: StoredScan) {
     setUrl(scan.url);
-    setResult(scan.result);
-    setRetail(scan.retail);
+    lay(scan.result, scan);
     setCopyImages(scan.copyImages);
     setBlocked(null);
     setError(null);
@@ -212,82 +277,120 @@ export function ImportListingPanel({
 
   const cost = result?.listing.priceCents ?? null;
   const retailCents = Math.round(Number.parseFloat(retail || "0") * 100);
+  const priced = Number.isFinite(retailCents) && retailCents > 0;
+  const kept = priced && cost !== null ? unitEconomics(retailCents, cost).marginPct : null;
+  const ships = result ? (shippingFor?.(result.supplierHost) ?? null) : null;
+  const request = (): ImportDraftRequest | null =>
+    result
+      ? {
+          imported: result,
+          retailCents,
+          ownsImages: result.images.length > 0,
+          title: name.trim(),
+          category,
+          classification,
+          dispatch: ships,
+        }
+      : null;
+  const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
+  const pictures = result ? (result.images.length ? result.images.map((i) => i.url) : result.listing.images).slice(0, 4) : [];
+  // Words alone in the card's menus: the editor's section marks are typed glyphs, not icons.
+  const sections = categoryOptions.map((o) => ({ ...o, icon: undefined }));
+
+  async function save() {
+    const req = request();
+    if (!req || !onSave) return;
+    setSaving(true);
+    setError(null);
+    const said = await onSave(req);
+    setSaving(false);
+    if (said) setError(said);
+    else writeScan(null);
+  }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {stored ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--adm-radius-sm)] border border-gold/30 bg-gold/[0.05] p-3">
-          <p className="min-w-0 font-sans text-detail text-paper">
-            <Mark>📥</Mark> Your last scan is kept on this device:{" "}
-            <span className="font-semibold">{stored.result.listing.title ?? stored.result.supplierHost}</span>
-            <span className="text-paper/50">, {draftAge(stored.savedAt)}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--adm-radius-sm)] border p-3" style={{ borderColor: "var(--adm-line)" }}>
+          <p className="min-w-0 font-sans text-detail" style={{ color: "var(--adm-ink)" }}>
+            Your last import: <span className="font-semibold">{stored.name || stored.result.listing.title || stored.result.supplierHost}</span>
+            <span style={{ color: "var(--adm-ink-3)" }}> · {draftAge(stored.savedAt)}</span>
           </p>
           <div className="flex gap-2">
-            <ToolbarButton variant="primary" onClick={() => restoreScan(stored)}>
+            <ToolbarButton touch variant="primary" onClick={() => restoreScan(stored)}>
               Bring it back
             </ToolbarButton>
-            <ToolbarButton onClick={() => writeScan(null)}>Dismiss</ToolbarButton>
+            <ToolbarButton touch onClick={() => writeScan(null)}>
+              Dismiss
+            </ToolbarButton>
           </div>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <label className="min-w-0 flex-1 space-y-1">
-          <span className={label}>Distributor link</span>
-          <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !busy) void scan();
-            }}
-            placeholder="https://distributor.example/products/brass-censer"
-            className={field}
-            spellCheck={false}
-          />
-        </label>
-        <div className="flex items-end gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void scan()}
-            className="rounded-pill border adm-outline bg-[var(--adm-control)] px-4 py-2 font-sans text-caption font-semibold text-gold-pale disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
-          >
-            {busy ? "Reading…" : "Scan page"}
-          </button>
-          {result || blocked ? (
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-pill border border-paper/15 px-3 py-2 font-sans text-caption text-paper/70 min-h-11 pointer-fine:min-h-0"
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
+
+      {/* One box and one button: the link is all it asks for. */}
+      <div className="flex gap-2">
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !busy) void scan();
+          }}
+          placeholder="Paste a product link"
+          aria-label="Product link"
+          className={`${field} min-h-11 min-w-0 flex-1`}
+          spellCheck={false}
+          inputMode="url"
+        />
+        {result || blocked ? (
+          <ToolbarButton touch onClick={reset}>
+            Clear
+          </ToolbarButton>
+        ) : (
+          <ToolbarButton touch variant="primary" loading={busy} onClick={() => void scan()}>
+            Import
+          </ToolbarButton>
+        )}
       </div>
 
-      <label className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          checked={copyImages}
-          onChange={(e) => setCopyImages(e.target.checked)}
-          className="mt-[3px] h-4 w-4 shrink-0"
-        />
-        <span className="font-sans text-caption text-paper/55">
-          Copy the photos to our storage only if the distributor allows resellers to use them.
-        </span>
-      </label>
+      {result ? null : (
+        // The whole line is the tick, so a finger finds it (44px), and the box is drawn, not the browser's.
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={copyImages}
+          onClick={() => setCopyImages(!copyImages)}
+          className="flex min-h-11 w-full items-center gap-2.5 text-start"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden className="shrink-0">
+            <rect
+              x="1.25"
+              y="1.25"
+              width="15.5"
+              height="15.5"
+              rx="4"
+              fill={copyImages ? "var(--adm-ink)" : "none"}
+              stroke={copyImages ? "var(--adm-ink)" : "var(--adm-ink-2)"}
+              strokeWidth="1.5"
+            />
+            {copyImages ? <path d="m5.2 9.2 2.5 2.5 5-5.4" stroke="var(--adm-on-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /> : null}
+          </svg>
+          <span className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+            Copy the photos to our storage (only if the seller lets resellers use them)
+          </span>
+        </button>
+      )}
 
       {error ? (
         <p className="font-sans text-detail text-[color:var(--adm-critical)]">{error}</p>
       ) : null}
 
       {blocked ? (
-        <div className="space-y-2 rounded-[var(--adm-radius-sm)] border border-gold/30 bg-gold/[0.05] p-3">
-          <p className="font-sans text-detail text-paper">
+        <div className="space-y-2 rounded-[var(--adm-radius-sm)] border p-3" style={{ borderColor: "var(--adm-line)" }}>
+          <p className="font-sans text-detail" style={{ color: "var(--adm-ink)" }}>
             {blocked.message} It is {blocked.challenge}, and clearing it is yours to do, not
             something this server will try.
           </p>
-          <ol className="ml-4 list-decimal space-y-1 font-sans text-caption text-paper/70">
+          <ol className="ml-4 list-decimal space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
             <li>
               <a
                 href={url}
@@ -310,118 +413,139 @@ export function ImportListingPanel({
             className={`${field} font-mono text-[11px]`}
             spellCheck={false}
           />
-          <button
-            type="button"
-            disabled={busy || pasted.trim().length < 50}
-            onClick={() => void scan(pasted)}
-            className="rounded-pill border adm-outline bg-[var(--adm-control)] px-4 py-2 font-sans text-caption font-semibold text-gold-pale disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
-          >
-            {busy ? "Reading…" : "Read the pasted page"}
-          </button>
+          <ToolbarButton touch loading={busy} disabled={pasted.trim().length < 50} onClick={() => void scan(pasted)}>
+            Read the pasted page
+          </ToolbarButton>
         </div>
       ) : null}
 
       {result ? (
-        <div className="space-y-3 rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night/60 p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Pill tone="emerald">{result.supplierHost}</Pill>
-            <span className="font-sans text-caption text-paper/55">
-              read from {SOURCE_LABEL[result.listing.source] ?? result.listing.source}
-            </span>
-          </div>
+        <div className="space-y-4" data-import-card>
+          {pictures.length ? (
+            <div className="flex gap-2 overflow-x-auto">
+              {pictures.map((src) => (
+                // A seller's CDN is not in next.config remotePatterns and should not have to be: this is
+                // a preview of a picture we may never keep.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-20 w-20 shrink-0 rounded-[var(--adm-radius-sm)] border object-cover"
+                  style={{ borderColor: "var(--adm-line)" }}
+                />
+              ))}
+            </div>
+          ) : null}
 
-          <div className="grid gap-3 md:grid-cols-[auto,1fr]">
-            {result.listing.images.length ? (
-              <div className="flex gap-2">
-                {(result.images.length ? result.images.map((i) => i.url) : result.listing.images)
-                  .slice(0, 3)
-                  .map((src) => (
-                    // A distributor's CDN is not in next.config remotePatterns and should not
-                    // have to be: this is a preview of a picture we may never keep.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={src}
-                      src={src}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-20 w-20 rounded-[var(--adm-radius-sm)] border border-paper/10 object-cover"
-                    />
-                  ))}
-              </div>
+          <label className="block space-y-1">
+            <span className={label}>Name</span>
+            <input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                keep({ result, name: e.target.value });
+              }}
+              className={`${field} min-h-11`}
+            />
+            {dropped.length ? (
+              <span className="block font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                Left out: {dropped.join(", ")}
+              </span>
             ) : null}
+          </label>
 
-            <div className="min-w-0 space-y-1">
-              <p className="font-sans text-detail font-semibold text-paper">
-                {result.listing.title ?? "No name found"}
-              </p>
-              <p className="font-sans text-caption text-paper/60">
-                Their price {money(cost)}
-                {result.listing.sku ? ` · SKU ${result.listing.sku}` : ""}
-                {result.listing.brand ? ` · ${result.listing.brand}` : ""}
-                {result.listing.availability ? ` · ${result.listing.availability}` : ""}
-              </p>
-              {result.listing.description ? (
-                <p className="line-clamp-2 font-sans text-caption text-paper/50">
-                  {result.listing.description}
-                </p>
-              ) : null}
+          <label className="block space-y-1">
+            <span className={label}>Price</span>
+            <input
+              value={retail}
+              onChange={(e) => {
+                setRetail(e.target.value);
+                keep({ result, retail: e.target.value });
+              }}
+              inputMode="decimal"
+              className={`${field} min-h-11 max-w-40 tabular-nums`}
+            />
+            <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+              {kept !== null ? `Keeps ${Math.round(kept * 100)}% · ` : ""}
+              {cost !== null ? `${sellerName(result.supplierHost)} ${money(cost)}` : `${sellerName(result.supplierHost)}'s price was not on the page`}
+            </span>
+          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1">
+              <span id="import-section" className={label}>
+                Section
+              </span>
+              <Select<ShopCategory>
+                ariaLabelledBy="import-section"
+                value={category}
+                placeholder="Pick one"
+                onChange={(v) => {
+                  setCategory(v);
+                  keep({ result, category: v });
+                }}
+                options={sections}
+                menuMinWidth={260}
+              />
+            </div>
+            <div className="space-y-1">
+              <span id="import-kind" className={label}>
+                What it is
+              </span>
+              <Select<ShopClassification>
+                ariaLabelledBy="import-kind"
+                value={classification}
+                placeholder="Pick one"
+                onChange={(v) => {
+                  setClassification(v);
+                  keep({ result, classification: v });
+                }}
+                options={classificationOptions}
+                menuMinWidth={280}
+              />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="space-y-1">
-              <span className={label}>Our price</span>
-              <input
-                value={retail}
-                onChange={(e) => {
-                  setRetail(e.target.value);
-                  keep({ result, retail: e.target.value });
-                }}
-                inputMode="decimal"
-                className={`${field} w-28`}
-              />
-            </label>
-            {cost !== null
-              ? [0.4, 0.5, 0.6].map((m) => {
-                  const p = priceForMargin(cost, m);
-                  if (p === null) return null;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        setRetail((p / 100).toFixed(2));
-                        keep({ result, retail: (p / 100).toFixed(2) });
-                      }}
-                      className="rounded-pill border border-paper/15 px-3 py-2 font-sans text-caption text-paper/70 min-h-11 pointer-fine:min-h-0"
-                    >
-                      {Math.round(m * 100)}% margin, {money(p)}
-                    </button>
-                  );
-                })
-              : null}
-          </div>
+          <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+            Ships in {ships ? `${ships.min} to ${ships.max}` : "14 to 28"} days
+            {ships ? `, as your other ${sellerName(result.supplierHost)} pieces` : ""}
+          </p>
 
           {result.warnings.length ? (
-            <ul className="ml-4 list-disc space-y-1 font-sans text-caption text-paper/60">
+            <ul className="ml-4 list-disc space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
               {result.warnings.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>
           ) : null}
 
-          <button
-            type="button"
-            disabled={!result.listing.title || !Number.isFinite(retailCents) || retailCents <= 0}
-            onClick={() => {
-              onDraft({ imported: result, retailCents, ownsImages: result.images.length > 0 });
-              // From here the editor keeps its own draft of this listing.
-              writeScan(null);
-            }}
-            className="rounded-pill border adm-outline bg-[var(--adm-control)] px-4 py-2 font-sans text-caption font-semibold text-gold-pale disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
-          >
-            {busyLabel ?? "Open as a draft listing"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onSave ? (
+              <ToolbarButton touch variant="primary" loading={saving} disabled={!ready} onClick={() => void save()}>
+                Save as draft
+              </ToolbarButton>
+            ) : null}
+            <ToolbarButton
+              touch
+              disabled={!priced}
+              onClick={() => {
+                const req = request();
+                if (!req) return;
+                onDraft(req);
+                // From here the editor keeps its own draft of this listing.
+                writeScan(null);
+              }}
+            >
+              {busyLabel ?? "More details"}
+            </ToolbarButton>
+            {!ready && priced && (!category || !classification) ? (
+              <span className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                Pick its section and what it is to save
+              </span>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>
