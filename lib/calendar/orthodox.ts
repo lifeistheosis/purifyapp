@@ -100,6 +100,7 @@ export type FastKind =
  | "fish" // fast period but fish allowed
  | "fast" // generic fast (no meat/dairy)
  | "fast-free" // intentionally no fast
+ | "meat-free" // Cheesefare Week: no meat; dairy, eggs, fish, wine and oil allowed
  | "normal"; // no special rule
 
 export type FastRuleId =
@@ -107,6 +108,7 @@ export type FastRuleId =
  | "brightWeek"
  | "trinityWeek"
  | "publicanWeek"
+ | "cheesefareWeek"
  | "lentPalmSunday"
  | "lentAnnunciation"
  | "lentWineOil"
@@ -302,6 +304,21 @@ export function fastingStatus(date: Date, style: CalStyle): FastingStatus {
  ruleId: "publicanWeek",
  label: "Fast-free week",
  rule: "Week after the Sunday of the Publican and the Pharisee.",
+ };
+ }
+
+ // ----- Cheesefare Week -----
+ // The week before Great Lent, from the Monday after Meatfare Sunday to
+ // Forgiveness Sunday: meat is given up, and dairy, eggs and fish are eaten
+ // every day of it, Wednesday and Friday too (2.1, his word of 2026-12-12,
+ // "fix cheesefare week": its Wednesday and Friday fell to the year-round
+ // fast, which keeps from dairy, and its other days read as no fast at all).
+ if (inRangeInclusive(d, addDays(cleanMonday, -7), addDays(cleanMonday, -1))) {
+ return {
+ kind: "meat-free",
+ ruleId: "cheesefareWeek",
+ label: "Cheesefare Week, no meat",
+ rule: "The week before Great Lent. No meat. Dairy, eggs, fish, wine, and oil allowed, Wednesday and Friday too.",
  };
  }
 

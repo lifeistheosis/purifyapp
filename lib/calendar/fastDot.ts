@@ -33,5 +33,6 @@ export const FAST_DOT: Record<FastKind, string> = {
   fish: "bg-[rgb(var(--fast-fish))]",
   fast: "bg-[rgb(var(--fast-fast))]",
   "fast-free": "bg-[rgb(var(--fast-free))]",
+  "meat-free": "bg-[rgb(var(--fast-normal))]",
   normal: "bg-[rgb(var(--fast-normal))]",
 };

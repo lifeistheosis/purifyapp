@@ -26,5 +26,8 @@ export const FAST_META: Record<
   fish: { short: "Fish allowed", Icon: Fish, rgb: "var(--fast-fish)" },
   fast: { short: "Fast", Icon: Wheat, rgb: "var(--fast-fast)" },
   "fast-free": { short: "Fast-free", Icon: Lampada, rgb: "var(--fast-free)" },
+  // Cheesefare Week (2.1): its words say what it keeps from; it carries no
+  // mark of its own, and looks as an ordinary day does.
+  "meat-free": { short: "No meat", Icon: null, rgb: "var(--fast-normal)" },
   normal: { short: "No fast", Icon: null, rgb: "var(--fast-normal)" },
 };

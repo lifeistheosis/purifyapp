@@ -83,7 +83,7 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
   };
   const weekday = fmt({ weekday: "long" });
   const date = fmt({ month: "long", day: "numeric" });
-  const fasting = fastApplies && (day.fast.kind === "strict" || day.fast.kind === "wine-oil" || day.fast.kind === "fish" || day.fast.kind === "fast");
+  const fasting = fastApplies && (day.fast.kind === "strict" || day.fast.kind === "wine-oil" || day.fast.kind === "fish" || day.fast.kind === "fast" || day.fast.kind === "meat-free");
   const line = [date, day.headline?.name, fasting ? t(`calendar.fast.${day.fast.ruleId}.label`) : null].filter(Boolean).join(" · ");
 
   return (

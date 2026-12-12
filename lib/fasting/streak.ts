@@ -29,7 +29,11 @@ export type FastCheckin = {
   updatedAt: number;
 };
 
-/** Days that carry a fast the reader can keep. */
+/**
+ * Days that carry a fast the reader can keep. Cheesefare Week's meat-free
+ * days are not among them: counted, they would end the streaks of readers
+ * who left the earlier years' weeks unmarked, as the app then asked them to.
+ */
 export function isFastingDay(kind: FastKind): boolean {
   return (
     kind === "strict" ||
