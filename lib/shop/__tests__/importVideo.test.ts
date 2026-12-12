@@ -79,3 +79,28 @@ describe("a full gallery comes in whole", () => {
     expect(parseListing(gallery(20), BASE).images).toHaveLength(15);
   });
 });
+
+describe("Temu's gallery", () => {
+  // His second Temu import (2026-12-12): six pictures and a video on the page, one picture came in. Temu's
+  // product data names only the first picture; its own "gallery" lists them all, the video among them.
+  // A page in Temu's shape, made up: none of his page is kept in the repository.
+  const PAGE = `
+    <script type="application/ld+json">{"@type":"Product","name":"Cross","image":"https://img.kwcdn.com/product/fancy/a.jpg","offers":{"price":"3.41","priceCurrency":"USD"}}</script>
+    <script>window.rawData={"store":{"goods":{"gallery":[
+      {"id":1,"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/a.jpg","width":800},
+      {"id":2,"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/b.jpg"},
+      {"id":3,"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/c.jpg","video":{"id":9},"videoUrl":"https:\\/\\/goods-vod.kwcdn.com\\/goods-video\\/v1.f30.mp4"},
+      {"id":4,"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/d.jpg?imageView2/2/w/800"},
+      {"id":5,"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/b.jpg"}
+    ]},"recommend":{"gallery":[{"url":"https:\\/\\/img.kwcdn.com\\/product\\/fancy\\/other.jpg"}]}}};</script>`;
+
+  it("brings every picture of the listing, in its order, once each, and none of another product's", () => {
+    const l = parseListing(PAGE, "https://www.temu.com/goods.html");
+    expect(l.images.map((u) => new URL(u).pathname.split("/").pop())).toEqual(["a.jpg", "b.jpg", "c.jpg", "d.jpg"]);
+    expect(l.priceCents).toBe(341);
+  });
+
+  it("brings its video", () => {
+    expect(parseListing(PAGE, "https://www.temu.com/goods.html").videos).toEqual(["https://goods-vod.kwcdn.com/goods-video/v1.f30.mp4"]);
+  });
+});
