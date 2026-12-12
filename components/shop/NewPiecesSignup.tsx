@@ -68,7 +68,7 @@ export function NewPiecesSignup({ className }: { className?: string }) {
     <section aria-labelledby="shop-new-pieces" className={className}>
       <div className="flex flex-col gap-5 rounded-2xl border border-paper/12 bg-paper/[0.04] p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8">
         <div className="max-w-[52ch]">
-          <h2 id="shop-new-pieces" className="text-title-sm text-paper">
+          <h2 id="shop-new-pieces" className="text-lede leading-snug text-paper md:text-title-sm">
             {t("shop.exitTitle")}
           </h2>
           <p className="mt-2 font-sans text-ui leading-[1.55] text-paper/70" aria-live="polite">

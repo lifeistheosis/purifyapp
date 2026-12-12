@@ -134,7 +134,7 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
     // checkMock on the export at 390 (Updates 46): "Orthodox Cross Beanie" ended by an ellipsis in the row.
     const home = read(HOME);
     const thumb = home.slice(home.indexOf("function Thumb("));
-    expect(thumb).toContain('<p className="mt-2 font-sans text-caption text-paper/70">{product.title}</p>');
+    expect(thumb).toContain('<p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>');
     expect(thumb.slice(0, thumb.indexOf("</Link>"))).not.toMatch(/\btruncate\b|line-clamp/);
   });
 

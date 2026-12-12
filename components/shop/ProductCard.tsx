@@ -57,6 +57,11 @@ const DOT: Record<ShopInventoryStatus, string> = {
  * The card is a plain container (not an <a>) so the heart and the add button
  * stay truly interactive; a stretched Link sits beneath them and carries the
  * rest of the surface into the product page.
+ *
+ * Its words are the app's sans since 2.1 (docs/plans/v2.1/store-revamp/): the
+ * name at 15px on a phone and 16px on a computer, in a medium weight, the
+ * price beside the cart at the same size, and the line under the name at 13px
+ * on a computer, where 12px read small under a picture of 264px.
  */
 export function ProductCard({
   product,
@@ -98,6 +103,7 @@ export function ProductCard({
       // h-full: fill the (equal-height) grid or rail cell so the mt-auto
       // price row lands on one baseline across a row of cards.
       className={cn("group relative isolate flex h-full flex-col", className)}
+      data-sans-headings=""
     >
       <div
         className={cn(
@@ -161,11 +167,11 @@ export function ProductCard({
       <div className="flex flex-1 flex-col px-0.5 pt-3">
         {/* Two lines held open even for a short title, so a row of cards
             keeps one baseline. */}
-        <h3 className="line-clamp-2 min-h-[2.6em] font-heading text-ui leading-[1.3] text-paper transition-colors group-hover:text-paper/80 md:text-lede md:leading-[1.3]">
+        <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 md:text-[16px]">
           {product.title}
         </h3>
 
-        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60">
+        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
           <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
           <span className="truncate">
             {t(INVENTORY_LABEL_KEYS[product.inventory_status])}
@@ -183,13 +189,13 @@ export function ProductCard({
             <RatingStars avg={rating.avg} count={rating.count} />
           </div>
         ) : sold ? (
-          <p className="mt-1.5 font-sans text-caption text-paper/50">
+          <p className="mt-1.5 font-sans text-caption text-paper/50 md:text-detail">
             {tn("shop.soldCount", product.units_sold ?? 0)}
           </p>
         ) : null}
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <p className="font-sans text-ui font-semibold tabular-nums text-paper md:text-lede">{priceLabel}</p>
+          <p className="font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">{priceLabel}</p>
           {!soldOut ? (
             <button
               type="button"

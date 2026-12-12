@@ -9,6 +9,7 @@ import { FeaturedIcon } from "@/components/shop/FeaturedIcon";
 import { NewPiecesSignup } from "@/components/shop/NewPiecesSignup";
 import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { SectionHead, SeeAll } from "@/components/shop/SectionHead";
 import { ShopBySaint } from "@/components/shop/ShopBySaint";
 import { ShopError, ShopGridSkeleton } from "@/components/shop/ShopStates";
 import { StoreDoor } from "@/components/shop/StoreDoor";
@@ -66,6 +67,13 @@ import type { ShopCategory, ShopProductFull } from "@/lib/shop/types";
  * Each piece still appears once: the collection leaves out what the featured
  * icon and New in already show. Every section renders only with real
  * content: no fabricated counts, no empty shells.
+ *
+ * One size scale since 2.1 (his word, 2026-12-12: "certain parts are extra
+ * small and some are extra big. ensure it fits the users screen"), in the
+ * app's sans: every section's head at one size (SectionHead), every piece at
+ * a card's size, the row looked at before too, the prayer corner set beside
+ * its words on a computer, and the reasons to buy across the page's width
+ * (docs/plans/v2.1/store-revamp/).
  */
 
 /** In hand first, then made to order, then coming, then gone. */
@@ -166,7 +174,7 @@ export function ShopHomeClient() {
   const threshold = config?.freeShippingThresholdCents ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] md:px-8">
+    <div data-sans-headings="" className="mx-auto w-full max-w-[1200px] md:px-8">
       {/* ── One featured icon ──────────────────────────────────────────── */}
       <FeaturedIcon icon={featured} waiting={!settled} unreachable={Boolean(error)} className="mx-5 mt-3 md:mx-0 md:mt-10" />
 
@@ -183,17 +191,11 @@ export function ShopHomeClient() {
       {/* ── New in ────────────────────────────────────────────────────── */}
       {settled && fresh.length > 0 ? (
         <section aria-labelledby="shop-new-in" className="mt-5 md:mt-14">
-          <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
-            <h2 id="shop-new-in" className="font-heading text-[20px] font-semibold leading-tight text-paper md:text-title">
-              {t("shop.newIn")}
-            </h2>
-            <Link
-              href="/shop/category/all"
-              className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/55 transition-colors hover:text-paper motion-reduce:transition-none"
-            >
-              {t("common.seeAll")}
-            </Link>
-          </div>
+          <SectionHead
+            id="shop-new-in"
+            title={t("shop.newIn")}
+            end={<SeeAll href="/shop/category/all">{t("common.seeAll")}</SeeAll>}
+          />
           <ul className="mt-1 grid grid-cols-2 gap-x-3.5 gap-y-8 px-5 md:gap-x-6 md:px-0 lg:grid-cols-4">
             {fresh.map((p) => (
               <li key={p.id}>
@@ -209,23 +211,24 @@ export function ShopHomeClient() {
           live shop setting, checkout is Stripe's hosted page, and every
           seller is approved by hand. It stood under the masthead's buttons
           until 1.8; the featured card holds only its promise now. */}
-      <ul className="mx-5 mt-10 grid max-w-[560px] grid-cols-3 gap-3 border-y border-paper/10 py-4 md:mx-0 md:mt-14">
+      {/* Across the page's width since 2.1: held to 560px it stood in the
+          left half of a computer's page in small print. */}
+      <ul className="mx-5 mt-10 grid grid-cols-3 gap-3 border-y border-paper/10 py-4 md:mx-0 md:mt-14 md:gap-8 md:py-5">
         {threshold && threshold > 0 ? (
-          <TrustItem icon={<Truck size={18} />}>
+          <TrustItem icon={<Truck size={20} />}>
             {t("shop.freeShippingOver", { amount: formatPrice(threshold) })}
           </TrustItem>
         ) : configLoading ? (
           // Its place is held while the shop's settings are read. Without
           // this the other two stood in the first two columns and jumped
           // one to the right when this arrived.
-          <li aria-hidden className="flex flex-col gap-1.5">
-            <span className="size-[18px] animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
-            <span className="h-3 w-4/5 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
-            <span className="h-3 w-1/2 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
+          <li aria-hidden className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
+            <span className="size-5 shrink-0 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
+            <span className="h-3 w-4/5 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none md:w-1/2" />
           </li>
         ) : null}
-        <TrustItem icon={<Lock size={18} />}>{t("shop.trustStripeCheckout")}</TrustItem>
-        <TrustItem icon={<Seal size={18} />}>{t("shop.trustSellersReviewed")}</TrustItem>
+        <TrustItem icon={<Lock size={20} />}>{t("shop.trustStripeCheckout")}</TrustItem>
+        <TrustItem icon={<Seal size={20} />}>{t("shop.trustSellersReviewed")}</TrustItem>
       </ul>
 
       {/* ── A feast coming, when the shop has its icon (lib/shop/feasts.ts) ── */}
@@ -233,22 +236,27 @@ export function ShopHomeClient() {
 
       {/* ── Where they left off ─────────────────────────────────────── */}
       {viewed.length > 0 ? (
-        <section aria-label={t("shop.recentlyViewed")} className="mt-12 md:mt-16">
-          <div className="mb-3 flex items-baseline justify-between gap-4 px-5 md:px-0">
-            <h2 className="font-heading text-title-sm text-paper">{t("shop.recentlyViewed")}</h2>
-            {savedCount > 0 ? (
-              <Link
-                href="/saved"
-                className="inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
-              >
-                {t("common.saved")}
-                <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
-              </Link>
-            ) : null}
-          </div>
-          <ScrollRail as="ul" snap trackClassName="scroll-px-5 gap-3 px-5 md:scroll-px-0 md:px-0">
+        <section aria-label={t("shop.recentlyViewed")} className="mt-12 md:mt-20">
+          <SectionHead
+            title={t("shop.recentlyViewed")}
+            end={
+              savedCount > 0 ? (
+                <Link
+                  href="/saved"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+                >
+                  {t("common.saved")}
+                  <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
+                </Link>
+              ) : undefined
+            }
+          />
+          {/* A card's size since 2.1: four to a computer's row, as New in's
+              are, and two and a part on a phone, so the row reads as one to
+              swipe. It was 136px beside cards of 264px. */}
+          <ScrollRail as="ul" snap arrows={viewed.length > 4} trackClassName="mt-1 scroll-px-5 gap-3 px-5 md:scroll-px-0 md:gap-6 md:px-0">
             {viewed.map((p) => (
-              <li key={p.id} className="w-[7.25rem] md:w-[8.5rem]">
+              <li key={p.id} className="w-[42%] md:w-[30%] lg:w-[calc((100%-4.5rem)/4)]">
                 <Thumb product={p} />
               </li>
             ))}
@@ -263,17 +271,9 @@ export function ShopHomeClient() {
               New in already show is left out. */}
           {collection.length > 0 ? (
             <section id="collection" aria-labelledby="shop-collection" className="mt-12 md:mt-20">
-              <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
-                <h2 id="shop-collection" className="font-heading text-title text-paper md:text-heading">
-                  {t("shop.theCollection")}
-                </h2>
-                <Link
-                  href="/shop/category/all"
-                  className="hit-44 inline-flex min-h-11 items-center font-sans text-detail font-medium text-paper/60 hover:text-paper"
-                >
-                  {t("common.seeAll")}
-                </Link>
-              </div>
+              {/* No "See all" since 2.1: the kinds' first, Everything, is the
+                  same door, just under the heading. */}
+              <SectionHead id="shop-collection" title={t("shop.theCollection")} />
 
               {/* Browse by kind: only kinds with something in them, each
                   with how many pieces it holds. The wrapper carries the
@@ -299,11 +299,11 @@ export function ShopHomeClient() {
             products={collection}
             thresholdCents={threshold}
             promotions={config?.promotions}
-            className="mx-5 mt-14 md:mx-0 md:mt-20"
+            className="mx-5 mt-12 md:mx-0 md:mt-20"
           />
 
           {/* ── New pieces, by email ───────────────────────────────────── */}
-          <NewPiecesSignup className="mt-14 px-5 md:mt-20 md:px-0" />
+          <NewPiecesSignup className="mt-12 px-5 md:mt-20 md:px-0" />
 
           {/* ── The stores ─────────────────────────────────────────────── */}
           {/* Every live store, oldest first, so EIKON keeps the front position
@@ -312,14 +312,18 @@ export function ShopHomeClient() {
               half a minute after a deploy a browser can still be holding the
               previous shape. */}
           {(data.stores ?? []).length > 0 ? (
-            <section aria-label={t("shop.theStores")} className="mt-16 px-5 md:mt-24 md:px-0">
+            <section aria-label={t("shop.theStores")} className="mt-12 px-5 md:mt-20 md:px-0">
               <ul className={cn("grid gap-4", (data.stores ?? []).length > 1 && "md:grid-cols-2")}>
                 {(data.stores ?? []).slice(0, 4).map((s) => (
                   <li key={s.id}>
+                    {/* One store alone: its door says who it is and opens
+                        it, without its pieces and its line, which the page
+                        has shown above (each thing once, 2.1). */}
                     <StoreDoor
                       store={s}
                       pieces={doorPieces(s.slug)}
                       wide={(data.stores ?? []).length === 1}
+                      compact={(data.stores ?? []).length === 1}
                     />
                   </li>
                 ))}
@@ -342,11 +346,11 @@ export function ShopHomeClient() {
       {/* ── Request, and sell (static; always available) ─────────────── */}
       <section
         aria-label={t("shop.requestAnIcon")}
-        className="mx-5 mt-16 grid border-y border-paper/10 md:mx-0 md:mt-24 md:grid-cols-2"
+        className="mx-5 mt-12 grid border-y border-paper/10 md:mx-0 md:mt-20 md:grid-cols-2"
       >
         <Link href="/shop/request" className="group block py-7 md:py-9 md:pe-10">
-          <h2 className="font-heading text-title-sm text-paper">{t("shop.lookingForASaintYou")}</h2>
-          <p className="mt-2 max-w-[44ch] font-serif text-body leading-[1.6] text-paper/65">
+          <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.lookingForASaintYou")}</h2>
+          <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
             {t("shop.tellUsWhoYouRe")}
           </p>
           <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
@@ -359,8 +363,8 @@ export function ShopHomeClient() {
           data-mock-allow="stripe" data-mock-why="the line between the shop's two columns on a wide screen"
           className="group block border-t border-paper/10 py-7 md:border-s md:border-t-0 md:py-9 md:ps-10"
         >
-          <h2 className="font-heading text-title-sm text-paper">{t("shop.doYouMakeOrSell")}</h2>
-          <p className="mt-2 max-w-[44ch] font-serif text-body leading-[1.6] text-paper/65">
+          <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.doYouMakeOrSell")}</h2>
+          <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
             {t("shop.purifyIsOpeningACuratedX")}
           </p>
           <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
@@ -380,8 +384,8 @@ export function ShopHomeClient() {
 
 function TrustItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex flex-col gap-1.5 font-sans text-caption leading-[1.35] text-paper/65 md:text-detail">
-      <span className="text-paper">{icon}</span>
+    <li className="flex flex-col gap-1.5 font-sans text-detail leading-[1.35] text-paper/70 md:flex-row md:items-center md:gap-3 md:text-ui">
+      <span className="shrink-0 text-paper">{icon}</span>
       {children}
     </li>
   );
@@ -397,26 +401,26 @@ function NewInBones() {
   );
 }
 
-/** A small piece in the "where you left off" row: the photograph and the
- *  price, the title in the link's name. */
+/** A piece in the "where you left off" row: the photograph, the name and
+ *  the price, at a card's size since 2.1. */
 function Thumb({ product }: { product: ShopProductFull }) {
   const native = useIsNative();
   const image = product.media[0];
   return (
     <Link href={productHref(product.slug, native)} className="group block" aria-label={product.title}>
-      <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
+      <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
         {image ? (
           // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
           <div data-carry={pieceCarry(product.slug)} className="absolute inset-0">
-            <VitrineImage src={image.media_url} alt="" fill sizes="136px" className="object-contain p-2.5" />
+            <VitrineImage src={image.media_url} alt="" fill sizes="(min-width: 1024px) 270px, (min-width: 768px) 30vw, 42vw" className="object-contain p-3.5 md:p-5" />
           </div>
         ) : null}
       </div>
       {/* Whole, on as many lines as it takes: cut by an ellipsis at a phone's
           width, "Orthodox Cross Beanie" was a link's name not read whole
           (checkMock, Updates 46). */}
-      <p className="mt-2 font-sans text-caption text-paper/70">{product.title}</p>
-      <p className="font-sans text-caption font-semibold tabular-nums text-paper">
+      <p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>
+      <p className="mt-1 font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">
         {formatPrice(product.price_cents, product.currency)}
       </p>
     </Link>

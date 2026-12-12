@@ -107,17 +107,42 @@ export function PrayerCornerSet({
       aria-labelledby={compact ? "set-compact" : "set-band"}
       className={cn(
         "rounded-2xl border border-paper/10 bg-night-soft/50",
-        compact ? "p-4 md:p-5" : "p-5 md:p-8",
+        // The band beside its words on a computer since 2.1: across the whole
+        // page its three pictures stood at 337px, larger than every card on
+        // the page (docs/plans/v2.1/store-revamp/).
+        compact ? "p-4 md:p-5" : "p-4 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:p-8",
         className,
       )}
     >
-      <h2 id={compact ? "set-compact" : "set-band"} className={cn("text-paper", compact ? "text-lede" : "text-title-sm md:text-title")}>
-        {compact ? t("shop.setComplete") : t("shop.setTitle")}
-      </h2>
-      <p className="mt-1.5 font-serif text-body leading-[1.55] text-paper/65">{t("shop.setBody")}</p>
+      <div className={cn(!compact && "md:col-start-1 md:row-start-1 md:self-end")}>
+        <h2
+          id={compact ? "set-compact" : "set-band"}
+          className={cn("text-paper", compact ? "text-lede" : "text-title-sm leading-tight tracking-[-0.01em] md:text-title")}
+        >
+          {compact ? t("shop.setComplete") : t("shop.setTitle")}
+        </h2>
+        <p
+          className={cn(
+            "mt-1.5",
+            compact
+              ? "font-serif text-body leading-[1.55] text-paper/65"
+              : "font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]",
+          )}
+        >
+          {t("shop.setBody")}
+        </p>
+      </div>
 
-      {/* --g is the gap, so the plus between two pieces sits in the middle of it. */}
-      <ul className={cn("mt-5 grid grid-cols-3 items-start gap-(--g)", compact ? "[--g:0.625rem]" : "[--g:0.75rem] md:[--g:1.5rem]")}>
+      {/* --g is the gap, so the plus between two pieces sits in the middle of it.
+          On a phone the band's pieces are rows, each name whole beside its
+          picture: three across, a name ran to four lines under a picture of 93px. */}
+      <ul
+        className={cn(
+          compact
+            ? "mt-5 grid grid-cols-3 items-start gap-(--g) [--g:0.625rem]"
+            : "mt-5 flex flex-col gap-3 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:grid md:grid-cols-3 md:items-start md:gap-(--g) md:self-center md:[--g:1.5rem]",
+        )}
+      >
         {set.pieces.map((p, i) => {
           const image = p.media[0];
           return (
@@ -125,35 +150,70 @@ export function PrayerCornerSet({
               {i > 0 ? (
                 <span
                   aria-hidden
-                  className="absolute start-[calc(var(--g)/-2)] top-[38%] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2"
+                  className={cn(
+                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2",
+                    compact ? "flex" : "hidden md:flex",
+                  )}
                 >
                   <Plus size={12} />
                 </span>
               ) : null}
-              <Link href={productHref(p.slug, native)} className="group block">
-                <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
+              <Link href={productHref(p.slug, native)} className={cn("group", compact ? "block" : "flex items-center gap-3 md:block")}>
+                <div
+                  className={cn(
+                    "shop-vitrine relative overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30",
+                    compact ? "aspect-[4/5]" : "h-20 w-16 shrink-0 md:aspect-[4/5] md:h-auto md:w-full",
+                  )}
+                >
                   {image ? (
                     // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
                     <div data-carry={pieceCarry(p.slug)} className="absolute inset-0">
-                      <Image src={image.media_url} alt={image.alt_text} fill sizes="(min-width: 768px) 20vw, 30vw" className="object-contain p-2.5 md:p-4" />
+                      <Image
+                        src={image.media_url}
+                        alt={image.alt_text}
+                        fill
+                        sizes={compact ? "(min-width: 768px) 20vw, 30vw" : "(min-width: 768px) 200px, 64px"}
+                        className={cn("object-contain md:p-4", compact ? "p-2.5" : "p-1.5")}
+                      />
                     </div>
                   ) : null}
                 </div>
-                <p className="mt-2 font-sans text-caption leading-snug text-paper/75 group-hover:text-paper md:text-detail">
-                  {p.title}
-                </p>
-                <p className="mt-0.5 font-sans text-caption font-semibold tabular-nums text-paper md:text-detail">
-                  {formatPrice(p.price_cents, p.currency)}
-                </p>
+                <div className="min-w-0">
+                  <p
+                    className={cn(
+                      "font-sans leading-snug",
+                      compact
+                        ? "mt-2 text-caption text-paper/75 group-hover:text-paper md:text-detail"
+                        : "text-ui text-paper group-hover:text-paper/80 md:mt-3",
+                    )}
+                  >
+                    {p.title}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-0.5 font-sans font-semibold tabular-nums text-paper",
+                      compact ? "text-caption md:text-detail" : "text-ui",
+                    )}
+                  >
+                    {formatPrice(p.price_cents, p.currency)}
+                  </p>
+                </div>
               </Link>
             </li>
           );
         })}
       </ul>
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className={cn(
+          "mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4",
+          compact
+            ? "sm:flex-row sm:items-center sm:justify-between"
+            : "md:col-start-1 md:row-start-2 md:mt-6 md:self-start md:border-t-0 md:pt-0",
+        )}
+      >
         <div>
-          <p className="font-sans text-ui text-paper/75">
+          <p className={cn("font-sans text-paper/75", compact ? "text-ui" : "text-[15px] md:text-body")}>
             {offPercent > 0 ? (
               <span className="mr-2 tabular-nums text-paper/45 line-through">{formatPrice(priced.listCents, currency)}</span>
             ) : null}
@@ -184,6 +244,7 @@ export function PrayerCornerSet({
           disabled={complete && !justAdded}
           className={cn(
             "tap-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill px-6 font-sans text-ui font-semibold transition-colors",
+            !compact && "md:self-start",
             complete || justAdded
               ? "border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
               : "bg-paper text-night hover:bg-paper/90",

@@ -56,7 +56,7 @@ export function FeastBand({ products, className }: { products: readonly ShopProd
             {banner.feast.name}
           </h2>
           <p className="mt-2 font-sans text-detail font-semibold text-paper/75">{when}</p>
-          <p className="mt-3 font-serif text-body text-paper/65">{t("shop.feastPieces")}</p>
+          <p className="mt-3 font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">{t("shop.feastPieces")}</p>
         </div>
         <ul className="relative mt-5 grid grid-cols-2 gap-3 md:mt-0 md:w-[26rem] md:shrink-0">
           {pieces.map((p) => {

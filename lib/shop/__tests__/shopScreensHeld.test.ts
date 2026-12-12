@@ -28,6 +28,7 @@ const read = (f: string) => fs.readFileSync(path.join(process.cwd(), "components
 const set = read("PrayerCornerSet.tsx");
 const home = read("ShopHomeClient.tsx");
 const bySaint = read("ShopBySaint.tsx");
+const sectionHead = read("SectionHead.tsx");
 const chips = read("CategoryChips.tsx");
 const card = read("ProductCard.tsx");
 const signals = read("CartSignals.tsx");
@@ -86,9 +87,13 @@ describe("the shop's greens on a light ground", () => {
 
 describe("the shop's targets", () => {
   it("every See all reaches 44 by 44", () => {
-    const links = [...`${home}\n${bySaint}`.matchAll(/className="([^"]+)"\s*>\s*\{t\("common\.seeAll"\)\}/g)].map((m) => m[1]);
-    expect(links.length).toBe(3);
-    for (const l of links) expect(l).toMatch(/\bhit-44\b/);
+    // One look for every section's See all since 2.1 (SectionHead.tsx's SeeAll), and
+    // the collection's left out: its first kind, Everything, is the same door.
+    expect(/export function SeeAll[\s\S]*?className="([^"]+)"/.exec(sectionHead)?.[1]).toMatch(/\bhit-44\b/);
+    const both = `${home}\n${bySaint}`;
+    const uses = [...both.matchAll(/\{t\("common\.seeAll"\)\}/g)].length;
+    expect(uses).toBe(2);
+    expect([...both.matchAll(/<SeeAll href="[^"]+">\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
   });
   it("the buy bar's box has a 44 by 44 reach inside its label, said to checkMock", () => {
     const reach = /<span className="([^"]+)">\s*<input\s+ref=\{agreeRef\}[\s\S]*?\/>\s*<\/span>/.exec(bar);
@@ -106,7 +111,7 @@ describe("the shop's targets", () => {
 
 describe("the shop's names, whole", () => {
   it("the set's piece names are not clamped", () => {
-    const name = /<p className="([^"]+)">\s*\{p\.title\}/.exec(set)?.[1];
+    const name = /<p\s+className=\{cn\(([\s\S]*?)\)\}\s*>\s*\{p\.title\}/.exec(set)?.[1];
     expect(name).toBeTruthy();
     expect(name).not.toMatch(/line-clamp|truncate/);
   });
@@ -121,7 +126,7 @@ describe("the shop in Arabic", () => {
   it("the save heart stands at the card's end, and the set's plus signs at each piece's start", () => {
     expect(card).toMatch(/className="absolute end-2 top-2 [^"]*"/);
     expect(card).not.toMatch(/className="absolute right-2 top-2/);
-    const plus = /<span\s+aria-hidden\s+className="(absolute [^"]+)"\s*>\s*<Plus/.exec(set)?.[1];
+    const plus = /<span\s+aria-hidden\s+className=\{cn\(\s*"(absolute [^"]+)"[\s\S]*?\)\}\s*>\s*<Plus/.exec(set)?.[1];
     expect(plus).toMatch(/\bstart-\[/);
     expect(plus).toMatch(/\brtl:translate-x-1\/2\b/);
     expect(plus).not.toMatch(/\bleft-\[/);

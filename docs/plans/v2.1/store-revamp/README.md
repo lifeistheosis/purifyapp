@@ -4,8 +4,8 @@ His word, 2026-12-12, with three pictures of the live /shop (Recently viewed, Ne
 "revamp the stores design and fix the optimizations on size. certain parts are extra small and some are extra big.
 ensure it fits the users screen and the size is optimal overall."
 
-Held: nothing here is live. `held.patch` is the whole change; it goes in at his yes:
-`git apply docs/plans/v2.1/store-revamp/held.patch`.
+**Shipped** at his yes, 2026-12-12: "yes to both, push them to the web". `held.patch` is the change as it was
+applied, with the whole unit suite and the native export run on it; the push to main is recorded in `docs/NOW.md`.
 
 ## What was measured on the live store (390 and 1366, 2026-12-12)
 

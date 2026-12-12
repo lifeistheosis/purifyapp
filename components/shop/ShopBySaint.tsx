@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SaintAvatar } from "@/components/shop/SaintAvatar";
+import { SectionHead, SeeAll } from "@/components/shop/SectionHead";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -55,17 +56,11 @@ export function ShopBySaint({
 
   return (
     <section aria-labelledby="shop-by-saint" className={className}>
-      <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
-        <h2 id="shop-by-saint" className="font-heading text-[20px] font-semibold leading-tight text-paper md:text-title">
-          {t("shop.shopBySaint")}
-        </h2>
-        <Link
-          href="/shop/category/saints"
-          className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/55 transition-colors hover:text-paper motion-reduce:transition-none"
-        >
-          {t("common.seeAll")}
-        </Link>
-      </div>
+      <SectionHead
+        id="shop-by-saint"
+        title={t("shop.shopBySaint")}
+        end={<SeeAll href="/shop/category/saints">{t("common.seeAll")}</SeeAll>}
+      />
 
       <ScrollRail as="ul" arrows={saints.length > 4} trackClassName="gap-3 px-5 pb-1 md:gap-5 md:px-0">
         {saints.map((saint) => (

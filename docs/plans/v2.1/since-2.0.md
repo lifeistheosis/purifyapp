@@ -11,9 +11,13 @@ One entry per change readers can see, under its category, with the commit and wh
 
 ## Saints
 
+- **A saint's page ends in the app's sans** (his word of 2026-12-12, "revamp this sections design to fit our design structure (cleaner)", and his yes the same day, "yes to both"). The closing petition ("Holy Ignatius of Constantinople, pray to God for us.") stands upright in the app's sans with nothing ruled above it, and breaks at its comma. It was Lora's italic under a hairline, the page's one line in that face (`docs/plans/v2.1/saint-petition/`). Live on the website; the apps' part waits for the store builds.
+
 ## Library
 
 ## Shop
+
+- **The store's front on one size scale** (his word of 2026-12-12, "certain parts are extra small and some are extra big. ensure it fits the users screen", and his yes the same day). Every section's heading is one size in the app's sans (22px on a phone, 28px on a computer; seven headings stood at four sizes), and the pieces' names are in the sans too. Recently viewed is at a card's size (145px beside cards of 264px before), the prayer corner set stands beside its words on a computer (its pictures were 337px, larger than every card) and in rows on a phone, each name whole, and the reasons to buy run across the page. Nothing is shown twice: EIKON's panel says who EIKON is without New in's pictures and the top card's own title, the collection's See all is gone (Everything under it is the same door), and on a phone the top card has Browse alone (the search button opened the same page and fell to a row of its own). Live on the website; the apps' part waits for the store builds (`docs/plans/v2.1/store-revamp/`).
 
 ## Perks
 

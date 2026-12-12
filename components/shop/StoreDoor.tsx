@@ -28,22 +28,31 @@ import type { ShopProductFull, ShopStore } from "@/lib/shop/types";
  * `details` adds where the store ships from and who runs it, for the
  * directory: a list of stores that does not say who runs each one is where
  * "sold by Purify" quietly becomes the assumption.
+ *
+ * `compact` is one store alone on the shop's front (2.1): its name, its words
+ * and its link in one band, without its pieces and its line. With one store
+ * every piece on the front is its own, so the door's three pictures were New
+ * in's again, and its line was the front's own title (each thing once,
+ * docs/plans/v2.1/store-revamp/).
  */
 export function StoreDoor({
   store,
   pieces,
   wide,
   details = false,
+  compact = false,
 }: {
   store: ShopStore;
   pieces: ShopProductFull[];
   /** One store alone: the words beside the pieces on md+, not above them. */
   wide: boolean;
   details?: boolean;
+  /** One store alone on the shop's front: no pieces, no line, in one band. */
+  compact?: boolean;
 }) {
   const { t } = useTranslate();
   const eikon = isEikonStore(store);
-  const shown = pieces.filter((p) => p.media.length > 0).slice(0, 3);
+  const shown = compact ? [] : pieces.filter((p) => p.media.length > 0).slice(0, 3);
   // The room is read as its door is shown, so it opens whole and its first
   // piece's picture is there to take the door's: a room read only after it
   // opened stood in its outline at the switch, and the picture had nowhere to
@@ -52,37 +61,57 @@ export function StoreDoor({
   useEffect(() => {
     fetchShopStore(store.slug).catch(() => {});
   }, [store.slug]);
+  const visit = (
+    <p
+      className={cn(
+        "flex items-center gap-1 font-sans text-detail font-semibold",
+        "text-paper/80 group-hover:text-paper",
+        compact ? "mt-4 shrink-0 md:mt-0" : "mt-5",
+      )}
+    >
+      {t("shop.visitTheStore")}
+      <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+    </p>
+  );
   return (
     <Link
       href={`/shop/${store.slug}`}
       className={cn(
-        "group relative block h-full overflow-hidden rounded-2xl p-6 transition-[box-shadow] duration-500 md:p-10",
+        "group relative block h-full overflow-hidden rounded-2xl transition-[box-shadow] duration-500",
+        compact ? "p-6 md:flex md:items-center md:justify-between md:gap-10 md:px-10 md:py-8" : "p-6 md:p-10",
         eikon
           ? "shop-feature text-paper ring-1 ring-inset ring-paper/12 hover:ring-paper/30"
           : "bg-night-soft/60 ring-1 ring-inset ring-paper/10 hover:ring-paper/25",
-        wide && "md:grid md:grid-cols-12 md:items-center md:gap-10",
+        wide && !compact && "md:grid md:grid-cols-12 md:items-center md:gap-10",
       )}
     >
-      <div className={cn("relative", wide && "md:col-span-5")}>
+      <div className={cn("relative", wide && !compact && "md:col-span-5")}>
         {/* A heading, so Lora (app/globals.css sets every h1 to h6 in it,
             unlayered): EIKON's name in capitals reads as an inscription. */}
-        <h2 className={cn("text-title", "text-paper")}>
+        <h2 className={cn(compact ? "text-title-sm tracking-[0.04em] md:text-title" : "text-title", "text-paper")}>
           {store.public_name}
         </h2>
-        {eikon ? (
+        {eikon && !compact ? (
           <div
             aria-hidden
             className="mt-4 h-px w-28"
             style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--color-paper) 55%, transparent), color-mix(in srgb, var(--color-paper) 28%, transparent) 50%, transparent)" }}
           />
         ) : null}
-        {store.tagline ? (
+        {store.tagline && !compact ? (
           <p className={cn("mt-4 font-serif text-lede italic", eikon ? "text-paper/80" : "text-paper/70")}>
             {store.tagline}
           </p>
         ) : null}
         {store.description ? (
-          <p className="mt-3 line-clamp-3 max-w-[46ch] font-serif text-body leading-[1.65] text-paper/70">
+          <p
+            className={cn(
+              "line-clamp-3 text-paper/70",
+              compact
+                ? "mt-2 max-w-[60ch] font-sans text-ui leading-[1.55] md:line-clamp-2 md:text-[15px]"
+                : "mt-3 max-w-[46ch] font-serif text-body leading-[1.65]",
+            )}
+          >
             {store.description}
           </p>
         ) : null}
@@ -102,16 +131,9 @@ export function StoreDoor({
             <p>{store.ownership_disclosure}</p>
           </div>
         ) : null}
-        <p
-          className={cn(
-            "mt-5 flex items-center gap-1 font-sans text-detail font-semibold",
-            "text-paper/80 group-hover:text-paper",
-          )}
-        >
-          {t("shop.visitTheStore")}
-          <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-        </p>
+        {compact ? null : visit}
       </div>
+      {compact ? visit : null}
       {shown.length > 0 ? (
         <ul aria-hidden className={cn("relative mt-7 grid grid-cols-3 gap-2.5 md:gap-4", wide && "md:col-span-7 md:mt-0")}>
           {shown.map((p, i) => (

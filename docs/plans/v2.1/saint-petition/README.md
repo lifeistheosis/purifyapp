@@ -3,8 +3,8 @@
 His word, 2026-12-12, with a picture of the foot of St. Ignatius of Constantinople's page:
 "revamp this sections design to fit our design structure (cleaner)".
 
-Held: nothing here is live. `held.patch` is the whole change, to `components/saints/SaintIntercession.tsx`.
-It goes in at his yes: `git apply docs/plans/v2.1/saint-petition/held.patch`.
+**Shipped** at his yes, 2026-12-12: "yes to both, push them to the web". `held.patch` is the change as it was
+applied, with the whole unit suite and the native export run on it; the push to main is recorded in `docs/NOW.md`.
 
 ## What changes, and why
 

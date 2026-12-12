@@ -3952,6 +3952,16 @@ h6 {
  font-weight: 600;
 }
 
+/* A screen redrawn in the app's sans (2.1) leaves Lora for its headings too,
+   screen by screen, the store's front and its cards first
+   (docs/plans/v2.1/store-revamp/). Unlayered and more specific than the rule
+   above, which a `font-sans` utility cannot beat. A heading's weight is
+   --heading-weight, 600 unless it sets its own (a piece's name is 500). */
+[data-sans-headings] :is(h1, h2, h3, h4) {
+ font-family: var(--font-sans);
+ font-weight: var(--heading-weight, 600);
+}
+
 /* No Plus pill in the first frame for a reader who holds Plus (2.1, his
    report of 2026-12-11, "the plus shows up for a split second when the
    website loads in"): the page's HTML is drawn before anyone is known, so the

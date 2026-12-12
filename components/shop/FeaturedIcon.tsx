@@ -69,11 +69,11 @@ export function FeaturedIcon({
           <div>
             <h1
               id="shop-featured"
-              className="title-in text-balance font-heading text-[23px] font-bold leading-[1.15] tracking-[-0.01em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
+              className="title-in text-balance text-[24px] leading-[1.15] tracking-[-0.02em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
             >
               {t("shop.iconsForTheLifeOf")}
             </h1>
-            <p className="mt-2 max-w-[36ch] text-pretty font-sans text-detail leading-[1.45] text-paper/70 md:mt-4 md:font-serif md:text-lede md:leading-[1.55]">
+            <p className="mt-2 max-w-[36ch] text-pretty font-sans text-detail leading-[1.45] text-paper/70 md:mt-4 md:text-body md:leading-[1.55]">
               {t("shop.curatedOrthodoxIconsFaithfulTo")}
             </p>
           </div>
@@ -85,10 +85,12 @@ export function FeaturedIcon({
             >
               {t("shop.browseIcons")}
             </Link>
+            {/* From a computer up: on a phone it fell to a row of its own
+                under Browse, and it opens the same page (2.1). */}
             <Link
               href="/shop/category/all"
               aria-label={t("shop.searchTheShop")}
-              className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-paper/20 text-paper/75 transition-colors hover:border-paper/45 hover:text-paper md:size-12"
+              className="tap-press hidden size-11 shrink-0 items-center justify-center rounded-full border border-paper/20 text-paper/75 transition-colors hover:border-paper/45 hover:text-paper md:inline-flex md:size-12"
             >
               <Search size={18} />
             </Link>
