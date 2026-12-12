@@ -343,7 +343,8 @@ export function ImportListingPanel({
         }
       : null;
   const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
-  const pictures = result ? (result.images.length ? result.images.map((i) => i.url) : result.listing.images).slice(0, 4) : [];
+  // Every picture that came in, so none looks missing (his word, 2026-12-12: "it didnt implement all the phoots").
+  const pictures = result ? (result.images.length ? result.images.map((i) => i.url) : result.listing.images).slice(0, 15) : [];
   // Each thing once: a note the card already says in its place (the cost line, the Temu step) is not said again.
   const notes = result ? result.warnings.filter((w) => !SAID_ON_THE_CARD.some((said) => w.startsWith(said) && (said !== "No pictures found." || temuHid))) : [];
   // Words alone in the card's menus: the editor's section marks are typed glyphs, not icons.
@@ -473,6 +474,12 @@ export function ImportListingPanel({
 
       {result ? (
         <div className="space-y-4" data-import-card>
+          {pictures.length ? (
+            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+              {pictures.length === 1 ? "1 photo" : `${pictures.length} photos`}
+              {result.video ? " · 1 video" : ""}
+            </p>
+          ) : null}
           {pictures.length ? (
             <div className="flex gap-2 overflow-x-auto">
               {pictures.map((src) => (

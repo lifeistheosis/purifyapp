@@ -357,13 +357,91 @@ function videoFile(raw: unknown, base: string): string | null {
   }
 }
 
+/** The JSON array that opens at `start`, walked bracket by bracket outside its strings; null when it does not close. */
+function arrayAt(text: string, start: number): string | null {
+  if (text[start] !== "[") return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length && i < start + 400_000; i++) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    else if (c === "[" || c === "{") depth++;
+    else if (c === "]" || c === "}") {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+const PICTURE_FILE = /\.(?:jpe?g|png|webp|avif)$/i;
+
+/**
+ * A listing's whole gallery, from the page's own data. Temu lists every picture of a listing under
+ * "gallery", each with its `url`, the video among them with its `videoUrl`, while its product data names
+ * only the first picture: his second Temu import (2026-12-12) had six pictures and a video on the page,
+ * and one picture came in ("it didnt implement all the phoots and videos on the listing"). Only the first
+ * such list is read: the page's other lists are other products'.
+ */
+export function galleryIn(html: string, base: string): { images: string[]; videos: string[] } {
+  const none = { images: [] as string[], videos: [] as string[] };
+  const text = html.replace(/\\u002[fF]/g, "/").replace(/\\\//g, "/");
+  const opens = /"gallery"\s*:\s*\[/.exec(text);
+  if (!opens) return none;
+  const body = arrayAt(text, opens.index + opens[0].length - 1);
+  if (!body) return none;
+  const images: string[] = [];
+  const videos: string[] = [];
+  const picture = (raw: unknown) => {
+    const url = typeof raw === "string" ? absolute(raw, base) : null;
+    if (!url) return;
+    try {
+      const u = new URL(url);
+      if (u.protocol === "https:" && PICTURE_FILE.test(u.pathname)) images.push(url);
+    } catch {
+      /* not an address */
+    }
+  };
+  const film = (raw: unknown) => {
+    const url = videoFile(raw, base);
+    if (url) videos.push(url);
+  };
+  let entries: unknown = null;
+  try {
+    entries = JSON.parse(body);
+  } catch {
+    entries = null;
+  }
+  if (Array.isArray(entries)) {
+    for (const entry of entries) {
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Json;
+      picture(e.url);
+      film(e.videoUrl);
+      if (e.video && typeof e.video === "object") film((e.video as Json).url ?? (e.video as Json).videoUrl);
+    }
+  } else {
+    // A list that is not plain JSON (a script's own object): read its addresses by their keys.
+    for (const m of body.matchAll(/"url"\s*:\s*"([^"]+)"/g)) picture(m[1]);
+    for (const m of body.matchAll(/"videoUrl"\s*:\s*"([^"]+)"/g)) film(m[1]);
+  }
+  return { images, videos };
+}
+
 /**
  * Every video the page names, best first: the product's own VideoObject, the share tags, the page's own
  * <video>, then any video file in the page's data, which is where Temu's lives (its slashes escaped, as
  * JSON in a script writes them). Only in the source pasted from a browser: Temu shows our server a wall.
  */
-export function videosIn(html: string, base: string, meta: Record<string, string[]> = metaTags(html)): string[] {
-  const found: string[] = [];
+export function videosIn(html: string, base: string, meta: Record<string, string[]> = metaTags(html), gallery: string[] = []): string[] {
+  const found: string[] = [...gallery];
   const add = (raw: unknown) => {
     const url = videoFile(raw, base);
     if (url) found.push(url);
@@ -494,6 +572,12 @@ export function parseListing(html: string, baseUrl: string): ParsedListing {
     .filter((u): u is string => Boolean(u));
   out.images = dedupe([...out.images, ...metaImages]);
 
+  // The page's own gallery leads, in its order: Temu's product data names one picture (the colour picked, not
+  // the listing's cover) and its "gallery" lists them all, the video among them (galleryIn). Anything the
+  // product data named that the gallery lacks follows.
+  const gallery = galleryIn(html, baseUrl);
+  if (gallery.images.length) out.images = dedupe([...gallery.images, ...out.images]);
+
   // Microdata, for carts that predate all of the above.
   if (!out.title || out.priceCents === null) {
     const micro = microdata(html, baseUrl);
@@ -518,7 +602,7 @@ export function parseListing(html: string, baseUrl: string): ParsedListing {
   }
   out.availability ??= stockInMarkup(html);
 
-  out.videos = videosIn(html, baseUrl, meta);
+  out.videos = videosIn(html, baseUrl, meta, gallery.videos);
   out.canonicalUrl = canonical(html, baseUrl) ?? baseUrl;
 
   if (!out.title) out.warnings.push("No product name found. Type one before saving.");
