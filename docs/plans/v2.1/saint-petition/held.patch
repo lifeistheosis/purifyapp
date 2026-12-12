@@ -1,0 +1,30 @@
+diff --git a/components/saints/SaintIntercession.tsx b/components/saints/SaintIntercession.tsx
+index 5b2efef17..50a80caf4 100644
+--- a/components/saints/SaintIntercession.tsx
++++ b/components/saints/SaintIntercession.tsx
+@@ -11,8 +11,11 @@ import type { Saint } from "@/lib/saints/saints";
+  * copy), not hosted patristic text, so it carries no translation/PD concern.
+  *
+  * The Theotokos takes her proper petition ("save us"); every other saint takes
+- * the common intercessory form ("pray to God for us"). Set in Lora's italic,
+- * the page's own serif (1.7: it was the display face the owner retired).
++ * the common intercessory form ("pray to God for us"). In the app's sans,
++ * upright, with nothing ruled above it (2.1, his word of 2026-12-12: "revamp
++ * this sections design to fit our design structure (cleaner)"): it was Lora's
++ * italic under a hairline, the page's one line in that face and the one band
++ * drawn between rules (docs/plans/v2.1/saint-petition/).
+  *
+  * The petition says "Holy" itself, so the name goes in without its own
+  * honorific (nameCore): "Holy Apostle Paul", "Holy Basil the Great", "Holy
+@@ -30,9 +33,9 @@ import type { Saint } from "@/lib/saints/saints";
+ export function SaintIntercession({ saint }: { saint: Pick<Saint, "slug" | "name" | "featured" | "pronoun"> }) {
+   const name = nameCore(saint.name);
+   return (
+-    <div className="mt-16 flex flex-col items-center gap-4 border-t border-paper/8 pt-12 pb-4 text-center">
++    <div data-saint-intercession="" className="mt-20 flex flex-col items-center gap-3 pb-8 text-center">
+       <Cross size={20} aria-hidden className="text-paper/40" />
+-      <p className="max-w-[30ch] font-serif text-title-sm italic leading-snug text-paper/85 md:text-title">
++      <p className="max-w-[32ch] text-balance font-sans text-lede font-medium leading-snug tracking-[-0.01em] text-paper/90 md:text-title-sm">
+         {saint.featured ? (
+           <T k="prayers.rope.lineTheotokos" />
+         ) : saint.pronoun === "their" && PAIRS.has(saint.slug) ? (
