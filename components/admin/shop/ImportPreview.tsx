@@ -12,10 +12,13 @@
  * The card's photos (his yes, 2026-12-12, docs/plans/v2.1/import-next.md) are the shop's own: the necklace on
  * its dark ground, and two of the shop's cut-out pieces laid on white here in the browser, as a seller's photo
  * on white comes. Remove background is answered with the piece's own cut-out (public/shop/media), so the
- * drawing shows the real step without calling the cut-out service.
+ * drawing shows the step without fetching the cutter. With ?cutter=real the card runs the real one
+ * (lib/shop/cutter.ts), for a test that hands it the cutter's files and keeps what it uploads.
  */
 
 import { useEffect, useState } from "react";
+
+import type { CutterStep } from "@/lib/shop/cutter";
 
 import { ImportListingPanel, type ImportedListing } from "../ImportListingPanel";
 import { CATEGORY_OPTIONS, CLASSIFICATION_OPTIONS } from "../tabs/ShopTab";
@@ -114,6 +117,19 @@ async function withPhotos(copied: boolean): Promise<ImportedListing> {
   };
 }
 
+/** Remove background in the drawing: a moment's "ready" and "cutting", then the piece's own cut-out. */
+async function previewCutter(photoUrl: string, onStep?: (s: CutterStep) => void): Promise<{ url: string } | { error: string }> {
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (const share of [0.3, 0.7, 1]) {
+    onStep?.({ stage: "fetching", share });
+    await pause(120);
+  }
+  onStep?.({ stage: "cutting" });
+  await pause(300);
+  const cut = onWhite.get(photoUrl);
+  return cut ? { url: cut } : { error: "That photo has no cut-out in the preview." };
+}
+
 function install() {
   const w = window as Window & { __importPreview?: boolean };
   if (w.__importPreview) return;
@@ -130,10 +146,6 @@ function install() {
         return {};
       }
     })();
-    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/cutout") {
-      const cut = onWhite.get(asked.url ?? "");
-      return cut ? answer({ ok: true, url: cut, sandbox: false }) : answer({ ok: false, error: "That photo has no cut-out in the preview." });
-    }
     if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") {
       const sample =
         which === "hidden" ? HIDDEN : which === "share" ? SHARE : which === "old" ? SAMPLE : which === "seller" ? await withPhotos(asked.withImages === true) : await withPhotos(true);
@@ -150,6 +162,8 @@ export function ImportPreview() {
     return true;
   });
   const [saved, setSaved] = useState<string | null>(null);
+  // ?cutter=real: the card's own cutter, for the test that runs it.
+  const [realCutter] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("cutter") === "real");
 
   useEffect(() => {
     const h = document.documentElement;
@@ -185,6 +199,7 @@ export function ImportPreview() {
               setSaved(`Saves: ${req.productId ? "updated the draft" : "made a draft"} · ${req.title ?? ""}`);
               return { id: req.productId ?? "00000000-0000-4000-8000-000000000001", slug: req.slug ?? "preview-draft" };
             }}
+            cutter={realCutter ? undefined : previewCutter}
             usualMargin={0.8}
             shippingFor={(host) => (host === "temu.com" ? { min: 14, max: 28 } : null)}
             categoryOptions={CATEGORY_OPTIONS}

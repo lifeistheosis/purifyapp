@@ -24,12 +24,15 @@ export function generateNonce(): string {
  * Build the CSP string for a given nonce. Keep this in lockstep with the
  * static headers in next.config.ts (which carry the non-CSP set).
  */
-export function buildCsp(nonce: string): string {
+export function buildCsp(nonce: string, opts: { wasm?: boolean } = {}): string {
   const directives: string[] = [
     "default-src 'self'",
     // 'strict-dynamic' lets the nonced loader load other scripts without
-    // needing each to be listed; everything else is blocked.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    // needing each to be listed; everything else is blocked. The admin alone
+    // may compile WebAssembly ('wasm-unsafe-eval', which is not eval of
+    // script): its free background cutter runs ONNX Runtime Web in his own
+    // browser (lib/shop/cutter.ts). No page a reader opens gets it.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${opts.wasm ? " 'wasm-unsafe-eval'" : ""}`,
     // Tailwind 4 + next/font inject inline <style> tags; allow them.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.supabase.co",

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 import { isSupplierImageUrl } from "@/lib/shop/imageRights";
+import { cutAndStore, cutterLine } from "@/lib/shop/cutter";
 import { ourPhotoPath } from "@/lib/shop/ourPhoto";
 
 export type ProductMediaRow = { media_url: string; alt_text: string };
@@ -18,9 +19,9 @@ export type ProductMediaRow = { media_url: string; alt_text: string };
  * those listings from shoppers.
  *
  * Remove background (his word, 2026-12-12: "add remove background to the product editor too"): on a photo in
- * our own storage, the cut-out takes its place (app/api/admin/shop/cutout/route.ts), the photo kept beside it
- * for Undo while the editor is open; the editor's Save keeps it. A supplier's photo is not cut: copying it in
- * is the import's rights claim (lib/shop/cutout.ts).
+ * our own storage, the cut-out takes its place, made in this browser by the free cutter (lib/shop/cutter.ts),
+ * the photo kept beside it for Undo while the editor is open; the editor's Save keeps it. A supplier's photo is
+ * not cut: copying it in is the import's rights claim (lib/shop/ourPhoto.ts).
  *
  * Thumbnails render unoptimized on purpose: supplier URLs come from
  * arbitrary hosts that are not in next/image's remotePatterns, and this is
@@ -61,26 +62,16 @@ export function ProductMediaManager({
     if (!from) return;
     setCutting(i);
     setCutNote(null);
-    try {
-      const res = await fetch("/api/admin/shop/cutout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: from }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; sandbox?: boolean; error?: string };
-      if (!res.ok || !data.ok || !data.url) {
-        setCutNote({ text: data.error ?? `The cut-out did not work (${res.status}).`, error: true });
-        return;
-      }
-      const to = data.url;
-      onChange(rows.map((r, j) => (j === i ? { ...r, media_url: to } : r)));
-      setCutFrom((m) => ({ ...m, [to]: m[from] ?? from }));
-      setCutNote(data.sandbox ? { text: "Test key: this cut-out carries Photoroom's watermark.", error: false } : null);
-    } catch {
-      setCutNote({ text: "The network dropped. Try again.", error: true });
-    } finally {
-      setCutting(null);
+    const out = await cutAndStore(from, (step) => setCutNote({ text: cutterLine(step), error: false }));
+    setCutting(null);
+    if ("error" in out) {
+      setCutNote({ text: out.error, error: true });
+      return;
     }
+    const to = out.url;
+    onChange(rows.map((r, j) => (j === i ? { ...r, media_url: to } : r)));
+    setCutFrom((m) => ({ ...m, [to]: m[from] ?? from }));
+    setCutNote(null);
   }
 
   function undoCut(i: number) {

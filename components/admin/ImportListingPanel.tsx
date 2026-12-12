@@ -6,6 +6,7 @@ import { draftAge } from "@/lib/admin/productDrafts";
 import { challengeIn, parseListing, type ParsedListing } from "@/lib/shop/importListing";
 import { centsOf, cleanTitle, hidByTemu, inferKind, priceTiers, SALE_PERCENT, shopDomain, type Kind, type TierId } from "@/lib/shop/importAuto";
 import { HANDOFF_ASK, HANDOFF_MARK, HANDOFF_READ_MARK, handoffErrorOf, handoffOf, readAsk, readsInChrome, type Handoff } from "@/lib/shop/importHandoff";
+import { cutAndStore, cutterLine, type CutterStep } from "@/lib/shop/cutter";
 import { cutDone, keptUrls, makeCover, setOut, shotsFrom, shotsOf, undoCut, type Shot } from "@/lib/shop/importShots";
 import { unitEconomics } from "@/lib/shop/pricing";
 import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
@@ -248,6 +249,7 @@ export function ImportListingPanel({
   onDraft,
   onSave,
   onOpenSaved,
+  cutter = cutAndStore,
   busyLabel,
   usualMargin,
   shippingFor,
@@ -263,6 +265,8 @@ export function ImportListingPanel({
   onSave?: (req: ImportDraftRequest) => Promise<{ id: string; slug: string } | { error: string }>;
   /** More details once the card has saved: the editor on that draft, never a second one. */
   onOpenSaved?: (id: string) => void;
+  /** Remove background (lib/shop/cutter.ts, in this browser); the preview hands in one of its own. */
+  cutter?: (photoUrl: string, onStep?: (s: CutterStep) => void) => Promise<{ url: string } | { error: string }>;
   /** Shown on the button while the parent is opening the editor. */
   busyLabel?: string;
   /** The margin his listings keep (lib/shop/importAuto.ts, usualMargin); null while too few to tell. */
@@ -502,30 +506,23 @@ export function ImportListingPanel({
     if (result) keep({ result, shots: next });
   }
 
-  /** Remove background (lib/shop/cutout.ts): the cut-out takes the photo's place, the photo kept for Undo. */
+  /**
+   * Remove background, in this browser (lib/shop/cutter.ts; his word, 2026-12-12: "i need a fully free local model"):
+   * the cut-out takes the photo's place, the photo kept for Undo. The first cut fetches the cutter and says so.
+   */
   async function cut(i: number) {
     const s = shots[i];
     if (!s || !result) return;
     setCutting(i);
     setCutNote(null);
-    try {
-      const res = await fetch("/api/admin/shop/cutout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: s.url }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; sandbox?: boolean; error?: string };
-      if (!res.ok || !data.ok || !data.url) {
-        setCutNote({ text: data.error ?? `The cut-out did not work (${res.status}).`, error: true });
-        return;
-      }
-      putShots(cutDone(shots, i, data.url));
-      setCutNote(data.sandbox ? { text: "Test key: this cut-out carries Photoroom's watermark.", error: false } : null);
-    } catch {
-      setCutNote({ text: "The network dropped. Try again.", error: true });
-    } finally {
-      setCutting(null);
+    const out = await cutter(s.url, (step) => setCutNote({ text: cutterLine(step), error: false }));
+    setCutting(null);
+    if ("error" in out) {
+      setCutNote({ text: out.error, error: true });
+      return;
     }
+    putShots(cutDone(shots, i, out.url));
+    setCutNote(null);
   }
 
   function reset() {

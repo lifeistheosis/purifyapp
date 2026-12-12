@@ -111,7 +111,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // Attach the CSP header. Ship as Report-Only first so violations are
   // collected without breaking the site. Flip to "Content-Security-Policy"
   // (no -Report-Only) once /api/csp-report has been clean for a week.
-  const csp = buildCsp(nonce);
+  // The admin's pages may compile WebAssembly, for the background cutter (lib/security/headers.ts).
+  const csp = buildCsp(nonce, { wasm: request.nextUrl.pathname.startsWith("/admin") });
   response.headers.set("Content-Security-Policy-Report-Only", csp);
   // Echo the nonce so server components can read it via headers().
   response.headers.set(NONCE_HEADER, nonce);
