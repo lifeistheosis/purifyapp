@@ -34,8 +34,8 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 
 - The pilot is drafted: the Morning Rule (8 of its 10 prayers change) and the Evening Rule (9 of its 12), ten texts in
   all, since most prayers stand in both.
-- It waits for the owner's read. Two things are his to decide (in `review.md`): the Lord's Prayer, and whether the
-  traditional text's "Holy God, visit and heal" is corrected to "Holy One", as its own source prints it.
+- His two calls are made (2026-12-12): the modern Lord's Prayer ("modern lords prayer"), and the traditional text's
+  "Holy God, visit and heal" corrected to "Holy One", as its own source prints it ("yes fix holy one and push it").
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
   item 8). On his word the modern text ships as that note's other work does: marked awaiting clergy review, a new item
   in that queue, and a test running `--check`.

@@ -26,15 +26,15 @@ Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)
 
 Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and **to the** ages of ages. Amen.
 
-Most Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy **One**, visit and heal our infirmities, for **Your** Name's sake.
+Most Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for **Your** Name's sake.
 
 Lord, have mercy. (3x)
 
 Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and **to the** ages of ages. Amen.
 
-Changes: unto → to the (2) · God → One · Thy → Your
+Changes: unto → to the (2) · Thy → Your
 
-To decide: A correction, not a modernization. The app's text says "Holy God, visit and heal"; Hapgood, the app's own source, prints "O Holy One, visit and heal" (docs/editorial/ingest-review/hapgood-matins.md, line 48), as the Greek has it. The traditional text should be corrected to match in its four places (rules/morning, rules/midday, learning/lessons), on the owner's word.
+Note: Until 2026-12-12 the app's text read "Holy God, visit and heal". At the owner's word ("yes fix holy one and push it") it reads "Holy One" in the traditional text too, as Hapgood, the app's own source, prints it (docs/editorial/ingest-review/hapgood-matins.md, line 48) and the Greek has it.
 
 ### The Lord's Prayer
 
@@ -42,9 +42,7 @@ Our Father in heaven, hallowed be **Your** Name. **Your** kingdom come. **Your**
 
 Changes: Father, who art in → Father in · Thy → Your (3) · lead us not → do not lead us
 
-Note: "Our Father in heaven" is the Greek's own shape ("Our Father, the one in the heavens"), where "who are in heaven" would read as a mistake. "Hallowed", "this day", "trespasses" and "the evil one" are kept. Not taken from the World English Bible, as the plan first said: its "may your name be kept holy" and "forgive us our debts", and its closing "For yours is the Kingdom, the power, and the glory forever" (in the Church's prayer, the priest's words), are further from what the Church prays.
-
-To decide: A choice: some parishes that pray in modern English keep the Lord's Prayer in its old form, since nearly everyone knows it by heart. The app could do the same in both modes.
+Note: "Our Father in heaven" is the Greek's own shape ("Our Father, the one in the heavens"), where "who are in heaven" would read as a mistake. "Hallowed", "this day", "trespasses" and "the evil one" are kept. Not taken from the World English Bible, as the plan first said: its "may your name be kept holy" and "forgive us our debts", and its closing "For yours is the Kingdom, the power, and the glory forever" (in the Church's prayer, the priest's words), are further from what the Church prays. The owner chose this modern form over keeping the old one in both modes (2026-12-12: "modern lords prayer").
 
 ### The Symbol of Faith
 
