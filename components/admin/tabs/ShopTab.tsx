@@ -459,6 +459,15 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<ShelfView | "deleted">("live");
   const [importOpen, setImportOpen] = useState(false);
+  // The extension's Send to Purify opens the admin at ?import=1#tab=shop (lib/shop/importHandoff.ts): the import
+  // opens by itself to take the listing, and the address drops the mark so a reload does not open it again.
+  useEffect(() => {
+    const at = new URL(window.location.href);
+    if (at.searchParams.get("import") !== "1") return;
+    at.searchParams.delete("import");
+    window.history.replaceState(window.history.state, "", `${at.pathname}${at.search}${at.hash}`);
+    queueMicrotask(() => setImportOpen(true));
+  }, []);
   // The latest supplier price check per piece, which dashes a card whose
   // Temu price moved (lib/admin/catalogue.ts shelfWarning).
   const [lastChecks, setLastChecks] = useState<Record<string, LastCheck>>({});
@@ -894,7 +903,8 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
   const named = req.title?.trim();
   const title = (named || l.title || "").slice(0, 200);
   const alt = title.length >= 3 ? title : "Distributor photo";
-  const urls = ownsImages ? imported.images.map((i) => i.url) : l.images;
+  // The photos as he set them on the card (cover first, cut-outs in place, left-out ones gone); else as they came.
+  const urls = req.photos ?? (ownsImages ? imported.images.map((i) => i.url) : l.images);
 
   const photoNote = ownsImages
     ? `Photos copied into our storage from: ${imported.images.map((i) => i.sourceUrl).join(", ")}`

@@ -8,6 +8,11 @@
  * The reader's answer and the save are answered here, in the browser: nothing is fetched from a seller
  * and nothing is written. The admin's theme follows the palette checkMock sets, the way the Strategy
  * preview's does (components/admin/strategy/StrategyPreview.tsx).
+ *
+ * The card's photos (his yes, 2026-12-12, docs/plans/v2.1/import-next.md) are the shop's own: the necklace on
+ * its dark ground, and two of the shop's cut-out pieces laid on white here in the browser, as a seller's photo
+ * on white comes. Remove background is answered with the piece's own cut-out (public/shop/media), so the
+ * drawing shows the real step without calling the cut-out service.
  */
 
 import { useEffect, useState } from "react";
@@ -68,6 +73,39 @@ const WITH_VIDEO: ImportedListing = {
   video: { sourceUrl: SAMPLE_VIDEO_URL, url: SAMPLE_VIDEO_URL },
 };
 
+/** The shop's cut-out pieces, and the photo each stands for when it comes on white. */
+const CUTOUTS = ["/shop/media/byzantine-three-beam-wall-cross.png", "/shop/media/greek-33-knot-prayer-rope.png"];
+const onWhite = new Map<string, string>();
+
+/** A cut-out laid on white, as a seller's studio photo comes: drawn here, kept for the cut-out's answer. */
+async function layOnWhite(src: string): Promise<string> {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext("2d");
+  if (!g) return src;
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0);
+  const out = c.toDataURL("image/jpeg", 0.88);
+  onWhite.set(out, src);
+  return out;
+}
+
+/** The listing with its photos and video: copied into our storage, or (`seller`) still on the seller's server. */
+async function withPhotos(copied: boolean): Promise<ImportedListing> {
+  const photos = ["/shop/media/cross-necklace.jpg", ...(await Promise.all(CUTOUTS.map(layOnWhite)))];
+  return {
+    ...WITH_VIDEO,
+    listing: { ...WITH_VIDEO.listing, images: photos },
+    images: copied ? photos.map((u) => ({ sourceUrl: u, url: u })) : [],
+    video: copied ? WITH_VIDEO.video : null,
+  };
+}
+
 function install() {
   const w = window as Window & { __importPreview?: boolean };
   if (w.__importPreview) return;
@@ -77,8 +115,22 @@ function install() {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
     const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
     const which = new URLSearchParams(window.location.search).get("sample");
-    const sample = which === "hidden" ? HIDDEN : which === "video" ? WITH_VIDEO : SAMPLE;
-    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") return answer({ ok: true, ...sample });
+    const asked = (() => {
+      try {
+        return JSON.parse(typeof init?.body === "string" ? init.body : "{}") as { withImages?: boolean; url?: string };
+      } catch {
+        return {};
+      }
+    })();
+    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/cutout") {
+      const cut = onWhite.get(asked.url ?? "");
+      return cut ? answer({ ok: true, url: cut, sandbox: false }) : answer({ ok: false, error: "That photo has no cut-out in the preview." });
+    }
+    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") {
+      const sample =
+        which === "hidden" ? HIDDEN : which === "old" ? SAMPLE : which === "seller" ? await withPhotos(asked.withImages === true) : await withPhotos(true);
+      return answer({ ok: true, ...sample });
+    }
     if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/products") return answer({ ok: true });
     return real(input, init);
   };
@@ -105,7 +157,7 @@ export function ImportPreview() {
 
   return (
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
-      <main className="mx-auto w-full max-w-[640px] px-4 pb-16 pt-6 font-sans" data-import-preview>
+      <main className="mx-auto w-full max-w-[1040px] px-4 pb-16 pt-6 font-sans" data-import-preview>
         <h1 className="font-sans text-[20px] font-[650] leading-tight tracking-[-0.015em]" style={{ color: "var(--adm-ink)" }}>
           Import a product
         </h1>

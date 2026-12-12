@@ -110,7 +110,9 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
       ref={frame}
       // No ground of its own: like the photos beside it, it stands on the gallery's vitrine. A solid one
       // showed as a line where the track's rounding leaves half a pixel between slides.
-      className="relative h-full w-full overflow-hidden"
+      // A container, so a narrow player (the admin's small boxes) drops its two times and the scrubber keeps
+      // its room: at 192px the times crowded it until its dot sat on the length (his screenshot, 2026-12-12).
+      className="@container relative h-full w-full overflow-hidden"
       onPointerMove={() => {
         if (playing) wake();
       }}
@@ -158,7 +160,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
             >
               {playing ? <Pause size={18} /> : <Play size={18} centered />}
             </button>
-            <span className="w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/90">{clock(time)}</span>
+            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/90 @min-[280px]:block">{clock(time)}</span>
             <input
               type="range"
               min={0}
@@ -170,7 +172,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
               aria-valuetext={`${clock(time)} / ${clock(length)}`}
               style={{ "--fill": `${fill}%` } as CSSProperties}
               className={
-                "h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent " +
+                "h-11 min-w-12 flex-1 cursor-pointer appearance-none bg-transparent " +
                 "[&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full " +
                 "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-paper)_var(--fill),color-mix(in_oklab,var(--color-paper),transparent_68%)_var(--fill))] " +
                 "[&::-webkit-slider-thumb]:-mt-[5.5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none " +
@@ -180,7 +182,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
                 "[&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-paper"
               }
             />
-            <span className="w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/70">{clock(length)}</span>
+            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/70 @min-[280px]:block">{clock(length)}</span>
             <button
               type="button"
               onClick={sound}
