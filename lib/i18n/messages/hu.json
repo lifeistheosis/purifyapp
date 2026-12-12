@@ -3938,6 +3938,7 @@
   "shop.dispatchWeekRange": "Feladás {min}–{max} héten belül",
   "shop.showImageOf": "A(z) {n}. kép megjelenítése, összesen {total}",
   "shop.imageOf": "{n}. kép, összesen {total}",
+  "shop.video": "Videó",
   "bible.sizeXLarge": "Nagyon nagy",
   "bible.fontSerif": "Talpas",
   "bible.leadingNormal": "Normál",

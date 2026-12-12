@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin/access";
 import { logActivity } from "@/lib/admin/activityLog";
 import { latestChecks } from "@/lib/admin/catalogue";
 import { SHOP_CATEGORIES, SHOP_CLASSIFICATIONS } from "@/lib/security/schemas";
+import { isOurVideo } from "@/lib/shop/shopVideo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { scheduleBackInStock } from "@/lib/email/stockAlerts";
@@ -60,6 +61,19 @@ const productSchema = z.object({
   makerName: z.string().max(200).optional().nullable(),
   countryOfOrigin: z.string().max(100).optional().nullable(),
   imageIsRepresentative: z.boolean().default(true),
+  /**
+   * The listing's video (docs/plans/v2.1/listing-video.md): one in our own storage, null to take it away,
+   * or absent to leave it as it is. Absent from every save that does not touch it, so a save never names
+   * the column before its SQL has run.
+   */
+  videoUrl: z
+    .string()
+    .max(1000)
+    .nullable()
+    .optional()
+    .refine((v) => v == null || isOurVideo(v, process.env.NEXT_PUBLIC_SUPABASE_URL), {
+      message: "Only a video kept in our own storage can be saved.",
+    }),
   status: z.enum(["draft", "published", "paused", "archived"]),
   media: z
     .array(
@@ -236,6 +250,7 @@ export async function POST(req: Request) {
     country_of_origin: p.countryOfOrigin ?? null,
     image_is_representative: p.imageIsRepresentative,
     status: p.status,
+    ...(p.videoUrl !== undefined ? { video_url: p.videoUrl } : {}),
     updated_at: new Date().toISOString(),
   };
 

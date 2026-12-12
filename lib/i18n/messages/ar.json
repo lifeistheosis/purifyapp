@@ -4154,6 +4154,7 @@
   "shop.dispatchWeekRange": "يُشحن خلال {min}–{max} أسابيع",
   "shop.showImageOf": "عرض الصورة {n} من {total}",
   "shop.imageOf": "الصورة {n} من {total}",
+  "shop.video": "فيديو",
   "bible.sizeXLarge": "كبير جدًا",
   "bible.fontSerif": "سيريف",
   "bible.leadingNormal": "عادي",

@@ -3961,6 +3961,7 @@
   "shop.dispatchWeekRange": "Expédition sous {min}–{max} semaines",
   "shop.showImageOf": "Afficher l'image {n} sur {total}",
   "shop.imageOf": "Image {n} sur {total}",
+  "shop.video": "Vidéo",
   "bible.sizeXLarge": "Très grand",
   "bible.fontSerif": "Serif",
   "bible.leadingNormal": "Normal",

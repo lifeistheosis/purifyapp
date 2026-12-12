@@ -100,6 +100,8 @@ type AdminProduct = {
   country_of_origin: string | null;
   image_is_representative: boolean;
   status: string;
+  /** The listing's video in our own storage; undefined until its SQL has run (docs/plans/v2.1/listing-video.md). */
+  video_url?: string | null;
   // Denormalized counters (carried by the catalog select *). Optional so
   // rows still type before the view_count migration is applied.
   view_count?: number | null;
@@ -841,6 +843,8 @@ function toPayload(p: AdminProduct, s: Sourcing | null | undefined) {
     countryOfOrigin: p.country_of_origin,
     imageIsRepresentative: p.image_is_representative,
     status: p.status,
+    // Sent only when the product has the field: a save never names the column before its SQL has run.
+    ...(p.video_url !== undefined ? { videoUrl: p.video_url } : {}),
     media: p.media.map((m) => ({ mediaUrl: m.media_url, altText: m.alt_text })),
     subjects: p.subjects.map((x) => ({
       subjectType: x.subject_type,
@@ -908,6 +912,7 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
       // under a default that is wrong (Saints, Printed & Mounted, for a necklace).
       ...(req.title !== undefined ? { category: req.category ?? "", classification: req.classification ?? "" } : {}),
       ...(req.dispatch ? { dispatch_min_days: req.dispatch.min, dispatch_max_days: req.dispatch.max } : {}),
+      ...(req.videoUrl ? { video_url: req.videoUrl } : {}),
       materials: l.material,
       dimensions: l.dimensions,
       maker_name: l.brand,
@@ -1964,6 +1969,27 @@ function ProductEditor({
           onChange={(rows) => set("media", rows)}
         />
       </div>
+
+      {p.video_url ? (
+        // The listing's video, kept in our own storage (docs/plans/v2.1/listing-video.md). It comes in with an
+        // import; here it can be watched, and taken away.
+        <div className="mt-4 space-y-1.5">
+          <span className={labelCls}>Video</span>
+          <video
+            src={p.video_url}
+            controls
+            muted
+            playsInline
+            preload="metadata"
+            aria-label="The listing's video"
+            className="block h-44 max-w-full rounded-[var(--adm-radius-sm)] border border-paper/15"
+            style={{ background: "var(--adm-panel-2)" }}
+          />
+          <ToolbarButton touch onClick={() => set("video_url", null)}>
+            Remove the video
+          </ToolbarButton>
+        </div>
+      ) : null}
 
       <label className="mt-4 block space-y-1">
         <span className={labelCls}>

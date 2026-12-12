@@ -126,6 +126,11 @@ export type ShopProduct = {
   maker_name: string | null;
   country_of_origin: string | null;
   image_is_representative: boolean;
+  /**
+   * The listing's video in our own storage (docs/plans/v2.1/listing-video.md), or null. Optional: a
+   * catalog answer from before its SQL ran has no such field.
+   */
+  video_url?: string | null;
   status: "draft" | "published" | "paused" | "archived";
   created_at: string;
 };

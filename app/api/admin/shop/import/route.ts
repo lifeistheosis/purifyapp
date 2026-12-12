@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
 import { safeOutboundUrl } from "@/lib/security/outboundUrl";
+import { SHOP_VIDEO_MAX_BYTES, storeShopVideo } from "@/lib/shop/shopVideo";
 import { rateLimited } from "@/lib/security/ratelimit";
 import {
   challengeIn,
@@ -48,6 +49,8 @@ const PAGE_TIMEOUT_MS = 12_000;
 const IMAGE_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 3 * 1024 * 1024;
 const MAX_IMAGES_INGESTED = 6;
+const VIDEO_TIMEOUT_MS = 30_000;
+const MAX_REDIRECTS = 3;
 
 const bodySchema = z.object({
   url: z.string().min(4).max(2000),
@@ -123,6 +126,83 @@ async function ingestImages(
     }
   }
   return out;
+}
+
+/**
+ * A listing's video into our own storage (lib/shop/shopVideo.ts), on the same tick as the photos: the
+ * seller lets resellers use them. Every hop is checked as the page's own link is (an address on the open
+ * internet, never inward), and the file is read no further than 25 MB. Failures are said, never fatal.
+ */
+async function ingestVideo(sourceUrl: string, warnings: string[]): Promise<{ sourceUrl: string; url: string } | null> {
+  let at = sourceUrl;
+  try {
+    let res: Response | null = null;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const checked = safeOutboundUrl(at);
+      if ("error" in checked) {
+        warnings.push("The video's address was refused, so it was left out.");
+        return null;
+      }
+      res = await fetch(checked.url, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(VIDEO_TIMEOUT_MS),
+        headers: { "user-agent": BROWSER_UA, accept: "video/*,*/*;q=0.8" },
+      });
+      const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+      if (!next) break;
+      at = new URL(next, checked.url).toString();
+      res = null;
+    }
+    if (!res || !res.ok) {
+      warnings.push(`The video would not download${res ? ` (HTTP ${res.status})` : ""}, so it was left out.`);
+      return null;
+    }
+    const declared = Number(res.headers.get("content-length") ?? "0");
+    if (declared > SHOP_VIDEO_MAX_BYTES) {
+      warnings.push("The video is over 25 MB, so it was left out.");
+      return null;
+    }
+    const bytes = await readAtMost(res, SHOP_VIDEO_MAX_BYTES);
+    if (!bytes) {
+      warnings.push("The video is over 25 MB, so it was left out.");
+      return null;
+    }
+    const name = new URL(at).pathname.split("/").pop() || "video";
+    const stored = await storeShopVideo(createAdminClient(), bytes, res.headers.get("content-type") ?? "", name);
+    if ("error" in stored) {
+      warnings.push(`The video was left out: ${stored.error}`);
+      return null;
+    }
+    return { sourceUrl, url: stored.url };
+  } catch {
+    warnings.push("The video timed out while downloading, so it was left out.");
+    return null;
+  }
+}
+
+/** A response's body, or null once it passes the cap: a file is never held whole past it. */
+async function readAtMost(res: Response, cap: number): Promise<ArrayBuffer | null> {
+  if (!res.body) return null;
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > cap) {
+      await reader.cancel();
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    all.set(p, at);
+    at += p.byteLength;
+  }
+  return all.buffer;
 }
 
 export async function POST(req: Request) {
@@ -242,11 +322,14 @@ export async function POST(req: Request) {
     parsed.data.withImages && listing.images.length
       ? await ingestImages(listing.images, warnings)
       : [];
+  // The video rides the photos' tick: copied only when the seller lets resellers use what it shows.
+  const video = parsed.data.withImages && listing.videos.length ? await ingestVideo(listing.videos[0], warnings) : null;
 
   return NextResponse.json({
     ok: true,
     listing,
     images,
+    video,
     slug: listing.title ? slugify(listing.title) : "",
     supplierHost: checked.url.hostname.replace(/^www\./, ""),
     supplierUrl: listing.canonicalUrl ?? pageUrl,

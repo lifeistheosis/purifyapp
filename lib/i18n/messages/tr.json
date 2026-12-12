@@ -3938,6 +3938,7 @@
   "shop.dispatchWeekRange": "{min}–{max} haftada kargolanır",
   "shop.showImageOf": "{total} görselden {n}. görseli göster",
   "shop.imageOf": "{total} görselden {n}.",
+  "shop.video": "Video",
   "bible.sizeXLarge": "Çok büyük",
   "bible.fontSerif": "Serif",
   "bible.leadingNormal": "Normal",

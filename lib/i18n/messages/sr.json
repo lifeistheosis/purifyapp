@@ -4000,6 +4000,7 @@
   "shop.dispatchWeekRange": "Шаље се за {min}–{max} недеља",
   "shop.showImageOf": "Прикажи слику {n} од {total}",
   "shop.imageOf": "Слика {n} од {total}",
+  "shop.video": "Видео",
   "bible.sizeXLarge": "Врло велико",
   "bible.fontSerif": "Серифни",
   "bible.leadingNormal": "Нормалан",

@@ -247,6 +247,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           <ProductGallery
             carry={pieceCarry(product.slug)}
             media={product.media}
+            video={product.video_url ?? null}
             representative={product.image_is_representative}
             isIcon={ICON_CLASSIFICATIONS.has(product.classification)}
           />

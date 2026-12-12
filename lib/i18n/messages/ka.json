@@ -3938,6 +3938,7 @@
   "shop.dispatchWeekRange": "გაიგზავნება {min}–{max} კვირაში",
   "shop.showImageOf": "სურათის ჩვენება: {n} {total}-დან",
   "shop.imageOf": "სურათი {n} {total}-დან",
+  "shop.video": "ვიდეო",
   "bible.sizeXLarge": "ძალიან დიდი",
   "bible.fontSerif": "სერიფი",
   "bible.leadingNormal": "ჩვეულებრივი",

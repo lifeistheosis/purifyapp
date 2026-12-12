@@ -4056,6 +4056,7 @@
   "shop.dispatchWeekRange": "Отправка через {min}–{max} недель",
   "shop.showImageOf": "Показать изображение {n} из {total}",
   "shop.imageOf": "Изображение {n} из {total}",
+  "shop.video": "Видео",
   "bible.sizeXLarge": "Очень крупный",
   "bible.fontSerif": "С засечками",
   "bible.leadingNormal": "Обычный",
