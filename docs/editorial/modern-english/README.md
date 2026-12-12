@@ -42,8 +42,8 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   Akathist, and the prayers Learn to pray quotes), 230 changes, each used. The bows' rubrics are a word-for-word
   quotation of Hapgood, a source rather than a prayer, and stay as printed.
 - The Morning and Evening Rules are on the website since `81ca2d50` (2026-12-12), with the choice in Settings,
-  Prayers. The rest is built on the branch and reaches the website at his yes; the apps take it with the next store
-  build.
+  Prayers. The rest is on the website since `7ccdfbd0` (2026-12-12), at his yes ("yes push it and fix the errors too"); the
+  apps take it with the next store build.
 - His calls so far: the modern Lord's Prayer ("modern lords prayer"), "Holy One" in the traditional text ("yes fix
   holy one and push it"), the choice in Settings ("add it in the settings of the prayers"), the rest ("yes do the rest
   of the prayers"), and the traditional text's slips ("yes push it and fix the errors too"): the prayers before
