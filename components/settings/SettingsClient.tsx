@@ -103,6 +103,9 @@ import { addAccountHref, signInHref, switchTo, switchWay } from "@/lib/accounts/
 import { useInterlinear } from "@/lib/bible/interlinear";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import type { CalendarStyleDefault } from "@/lib/calendar/styleDefault";
+import type { PrayerEnglish } from "@/lib/prayers/english";
+import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
+import { PrayingHands } from "@/components/ui/icons/tab/PrayingHands";
 import { useIsDesktopApp } from "@/lib/desktop/bridge";
 import { useIsNative } from "@/lib/platform/native";
 import { useClicksSetting } from "@/lib/ui/clicksSetting";
@@ -719,6 +722,7 @@ function Body() {
   const modeName = mode ? (mode.labelKey ? t(mode.labelKey) : mode.label) : undefined;
   const { on: interlinearOn, toggle: toggleInterlinear } = useInterlinear();
   const [calStyle, pickCalStyle] = useCalendarStyleDefault();
+  const [prayerEnglish, pickPrayerEnglish] = usePrayerEnglish();
   const reader = useReader();
   const signedIn = reader.known && reader.email !== null;
 
@@ -785,6 +789,24 @@ function Body() {
           }
         />
         <ClicksRow />
+      </Section>
+
+      {/* The English a reader prays in (2.1, his word of 2026-12-12: "add it in
+          the settings of the prayers"): the traditional text, or its modern
+          English where a rule has one (lib/prayers/modern.ts). The tab bar's
+          praying hands name the group, as they name Prayers. */}
+      <Section id="prayers" title={t("nav.prayers")}>
+        <Row icon={<PrayingHands size={18} />} label={t("settings.prayerEnglish")} description={t("settings.prayerEnglishHint")}>
+          <Track
+            value={prayerEnglish}
+            options={[
+              { value: "traditional" as PrayerEnglish, label: t("settings.prayerEnglishTraditional") },
+              { value: "modern" as PrayerEnglish, label: t("settings.prayerEnglishModern") },
+            ]}
+            onChange={pickPrayerEnglish}
+            label={t("settings.prayerEnglish")}
+          />
+        </Row>
       </Section>
 
       <Section id="calendar" title={t("settings.calendar")}>
