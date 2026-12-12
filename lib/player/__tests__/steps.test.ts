@@ -114,7 +114,8 @@ describe("previous and next, drawn", () => {
     // "music player options (replay etc skip)"), by links to the chant before
     // and after (lib/chants/neighbours.ts), where Now Playing steps versions.
     expect(read("components/chants/ChantPlay.tsx")).toContain("steps={steps}");
-    expect(read("components/chants/ChantPlay.tsx")).toContain("href: stepHref(row.slug)");
+    // Along the chant's shelf, carrying the language playing (2.1, docs/plans/v2.1/chant-shelves/).
+    expect(read("components/chants/ChantPlay.tsx")).toContain("href: stepHref(row.slug, baseLanguage(language))");
     expect(read("components/player/NowPlayingSheet.tsx")).toContain('<PlayerTransport audio={audio} className="mt-3" />');
   });
 });
@@ -135,7 +136,8 @@ describe("Read", () => {
     expect(readHref(playingOf("/audio/chants/prayer-rope-anthem/fr.mp3"), 3)).toBe("/chants/prayer-rope-anthem");
     const page = read("components/chants/ChantPage.tsx");
     // Its versions as shown: with the cleared words where they are on (note 78).
-    expect(page).toContain("?? playingHere ?? firstVersion(variants, locale)");
+    // The version playing first; then, since 2.1, the language the page was opened in (the shelves).
+    expect(page).toContain("?? playingHere ?? inLanguage ?? firstVersion(variants, locale)");
   });
 
   it("is not drawn for what it cannot open", () => {

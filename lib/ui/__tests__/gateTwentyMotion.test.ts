@@ -42,18 +42,18 @@ const code = (rel: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 
-describe("a chant tradition chosen moves as a tab does (Gate 20, Chants)", () => {
+describe("a chant language chosen moves as a tab does (Gate 20, Chants; the language row since 2.1's shelves)", () => {
   const src = code("components/chants/ChantsHome.tsx");
 
-  it("sets the tradition inside an in-page move", () => {
+  it("sets the language inside an in-page move", () => {
     expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
-    expect(src).toMatch(/movePage\(\(\) => setTradition\(next\)\)/);
+    expect(src).toMatch(/movePage\(\(\) => setLanguage\(next\)\)/);
   });
 
   it("leaves no chip setting it at once", () => {
-    expect(src).not.toMatch(/onClick=\{\(\) => setTradition\(/);
-    expect(src).toMatch(/onClick=\{\(\) => chooseTradition\(\(\) => null\)\}/);
-    expect(src).toMatch(/onClick=\{\(\) => chooseTradition\(\(cur\) => \(cur === tr \? null : tr\)\)\}/);
+    expect(src).not.toMatch(/onClick=\{\(\) => setLanguage\(/);
+    expect(src).toMatch(/onClick=\{\(\) => chooseLanguage\(null\)\}/);
+    expect(src).toMatch(/onClick=\{\(\) => chooseLanguage\(language === lang \? null : lang\)\}/);
   });
 });
 

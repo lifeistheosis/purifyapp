@@ -46,6 +46,7 @@ import { ScrollResetBridge } from "@/components/nav/ScrollResetBridge";
 import { FirstRunGate } from "@/components/onboarding/FirstRunGate";
 import { TestersMark } from "@/components/onboarding/TestersMark";
 import { NowPlayingBar } from "@/components/prayers/NowPlayingBar";
+import { ChantStraightThrough } from "@/components/chants/ChantStraightThrough";
 import { AmbienceSheet } from "@/components/player/AmbienceSheet";
 import { NowPlayingSheet } from "@/components/player/NowPlayingSheet";
 import { PrayerSyncBridge } from "@/components/profile/PrayerSyncBridge";
@@ -168,6 +169,9 @@ export function RootFrame({
             tap, which is exactly when a reader walks away from the player.
             Renders nothing until something is loaded. */}
         <NowPlayingBar />
+        {/* A chant's shelf plays straight through (2.1), wherever the chant was started: here for
+            the same reason. Draws nothing. */}
+        <ChantStraightThrough />
         {/* Now Playing (1.7), the whole screen the bar opens, here for the
             same reason. Renders nothing until it is opened. */}
         <NowPlayingSheet />

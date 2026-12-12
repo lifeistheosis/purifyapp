@@ -1,10 +1,10 @@
-# The Chants library in shelves (2.1): drawn, for his yes
+# The Chants library in shelves (2.1): drawn, and built at his yes
 
 His word, 2026-12-12, on the player's plan (`docs/plans/v2.1/player-revamp/README.md`, point 4): "use your shelves
 and yes play straight through". The shelves are the plan's: the Mother of God, the Psalms, Pascha, Lent and the
 Judgement, and Prayer; and a shelf plays straight through, next going to the next chant on the shelf.
 
-Nothing here is in the app. The code is held in `held.patch` beside this file until his yes.
+His yes, the same evening: "yes build the shelves and push it to the website". `held.patch` beside this file is the drawing's code as it was held; what was built is below.
 
 ## One change from the plan, and why
 
@@ -74,3 +74,29 @@ it where its page has been opened, as they do for Next.
   (two: a choice moves as a tab does). With the code in place the rest of the suite passes (17,358).
 - Then straight through (above), and a chant opened with a language chosen opens on its version in that language.
 - The full suite, both exports and the walk, then the website at his word.
+
+## Built at his yes (2026-12-12)
+
+- `held.patch` applied as drawn.
+- The three tests of the old tradition pills rewritten to the language row, each to the same intent
+  (`lib/chants/__tests__/lineFacts.test.ts`, `lib/ui/__tests__/gateTwentyMotion.test.ts`).
+- **Straight through.** The player tells who listens when a recording plays to its own end, and only then: not
+  when the sleep timer stops it at the end, not while Repeat plays it again, never on pause or stop
+  (`lib/prayers/persistentAudioStore.ts`, `onTrackFinished`). `components/chants/ChantStraightThrough.tsx`, mounted
+  once beside the mini player, starts the next chant on the shelf of the one that ended (`lib/chants/shelves.ts`,
+  `followOn`), in the same language where the next is sung in it and else the reader's own first, and only where it
+  may play now (a copy saved on the phone counted); a chant's page that was open on the one that ended moves on to
+  the next, which shows the version playing. At the shelf's end it stops. It follows on from wherever the chant was
+  started: its page, Play all on the home, the mini player.
+- **The language carried.** With a language chosen on the home, every chant opens on its version in it
+  (`chantHref`, `?lang=`), and the bar's Next and Previous carry the language playing (`stepHref`); a page opened in
+  a language shows that version after any of its own already playing, read from the address on the device
+  (`components/chants/ChantPage.tsx`, `openedInLanguage`).
+- Tests: `lib/chants/__tests__/shelves.test.ts` adds what follows a finished chant (in its language, from a copy
+  saved on a phone too, nothing past a shelf's end, nothing after a recording that is no chant's), the language in
+  a page's address, and that the player tells only at a recording's own end. `scripts/mock-chant-shelves.mjs` plays
+  it all on the export with a two-second recording: Psalm 117's page moving on to Psalm 135 in Arabic, the shelf's
+  end stopping, Repeat holding, and Play all on the home going from Psalm 117 to Psalm 135 while the home stays.
+- Checked: typecheck and lint clean; the full suite, 17,364 passed and none failed (two more source-reading tests of
+  the player, `lib/player/__tests__/steps.test.ts`, read the new lines: Next carrying the language, and the opened
+  language after the version playing); the export; the shelves' walk and the player's walk on it, every check passed.

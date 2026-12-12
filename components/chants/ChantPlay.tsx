@@ -16,6 +16,7 @@ import { playChant, useChantPlayback } from "@/lib/chants/play";
 import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
+import { baseLanguage, shelfRows } from "@/lib/chants/shelves";
 import { chantTitleKey } from "@/lib/chants/names";
 import type { ChantIndexRow } from "@/lib/chants/types";
 import { loadChantIndex } from "@/lib/player/chants";
@@ -161,12 +162,13 @@ export function PlayPill({
  * does a recording that was started and would not load (1.9).
  */
 /**
- * Previous and next on the chant card: the chant before and after in the
- * Chants list, opened and playing (lib/chants/neighbours.ts; his word of
+ * Previous and next on the chant card: the chant before and after on its
+ * shelf (2.1, his "yes play straight through" of 2026-12-12; lib/chants/
+ * shelves.ts), opened and playing (lib/chants/neighbours.ts; his word of
  * 2026-11-30, "music player options (replay etc skip)"). Nothing at either
- * end, and nothing until the list is read: the places are kept.
+ * end of the shelf, and nothing until the list is read: the places are kept.
  */
-function useChantSteps(slug: string): { previous: Step; next: Step } {
+function useChantSteps(slug: string, language: string): { previous: Step; next: Step } {
   const { t } = useTranslate();
   const [rows, setRows] = useState<ChantIndexRow[] | null>(null);
   useEffect(() => {
@@ -180,11 +182,11 @@ function useChantSteps(slug: string): { previous: Step; next: Step } {
   }, []);
   return useMemo(() => {
     if (!rows) return { previous: null, next: null };
-    const { previous, next } = chantNeighbours(rows, slug);
+    const { previous, next } = chantNeighbours(shelfRows(rows, slug), slug);
     const step = (row: ChantIndexRow | null, key: "player.previous" | "player.next"): Step =>
-      row ? { label: t(key, { name: t(chantTitleKey(row.key)) }), href: stepHref(row.slug) } : null;
+      row ? { label: t(key, { name: t(chantTitleKey(row.key)) }), href: stepHref(row.slug, baseLanguage(language)) } : null;
     return { previous: step(previous, "player.previous"), next: step(next, "player.next") };
-  }, [rows, slug, t]);
+  }, [language, rows, slug, t]);
 }
 
 export function ChantDock({
@@ -217,7 +219,7 @@ export function ChantDock({
   // stays lit, since a tap on it loads the recording afresh.
   const stuck = loaded && audio.failed ? (typeof navigator !== "undefined" && navigator.onLine === false ? "chants.needsConnection" : "error.tryAgain") : null;
   const why = availabilityKey(chant.availability) ?? stuck;
-  const steps = useChantSteps(slug);
+  const steps = useChantSteps(slug, variant.language);
   // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
   const looping = loaded && audio.loopMode !== "off";
   // One bar, three zones (2.1, his note of 2026-12-12: "usually, the play button would be in the

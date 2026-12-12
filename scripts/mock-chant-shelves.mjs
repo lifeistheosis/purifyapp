@@ -4,12 +4,16 @@
 // Play all), and on a computer; each photographed and held to checkMock on the five palettes.
 // It also proves each chant stands once on the screen.
 //
-//   git apply docs/plans/v2.1/chant-shelves/held.patch   (the drawing's code, held for his yes)
 //   npm run build:android   (or node scripts/gate/export.mjs)
 //   SHOTS=<folder> node scripts/mock-chant-shelves.mjs
 //
-// Until the patch is applied the app has today's home, and this walk fails on it, as it should.
+// It also plays the shelves straight through on the export (his yes of the same evening): a chant
+// played to its end is followed by the next on its shelf, in its language, and its page moves on;
+// Repeat holds it; the shelf's end stops it; Play all on the home goes on from chant to chant. A
+// two-second tone made with ffmpeg stands in for every recording there, so each ends in moments.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { checkMock, openPhone, printMockCheck } from "./mock-check.mjs";
@@ -136,6 +140,82 @@ async function scene(page, label, name) {
     await ctx.close();
   }
   await browser.close();
+}
+
+// Straight through, on a phone in the app, with a short recording for every chant.
+{
+  const tone = path.join(os.tmpdir(), "purify-walk-tone-2s.mp3");
+  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-q:a", "9", "-y", tone]);
+  const short = fs.readFileSync(tone);
+  const playing = (page) => page.evaluate(() => navigator.mediaSession?.metadata?.title ?? null);
+  const dockLabel = (page) => page.evaluate(() => document.querySelector('[data-chant-control="dock"]')?.getAttribute("aria-label") ?? null);
+  const dockPlaying = (page) => page.evaluate(() => Boolean(document.querySelector('[data-chant-control="dock"] button[aria-label="Pause"]')));
+  async function until(test, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (await test()) return true;
+      await sleep(250);
+    }
+    return false;
+  }
+  async function phone(when) {
+    const opened = await openPhone({ scale: 1 });
+    await answer(opened.ctx);
+    // After answer(): the last route added is asked first, so every recording is the short one.
+    const mp3 = (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", headers: { "Access-Control-Allow-Origin": "*" }, body: short });
+    await opened.ctx.route("**/audio/chants/**/*.mp3", mp3);
+    await opened.ctx.route("https://audio.purifyapp.net/**/*.mp3", mp3);
+    await opened.ctx.route("https://purifyapp.net/audio/chants/**/*.mp3", mp3);
+    await opened.page.clock.setFixedTime(when);
+    return opened;
+  }
+
+  // A chant's page: Psalm 117 plays to its end, Psalm 135 follows in Arabic, and the page moves on.
+  {
+    const { browser, page } = await phone(TODAY);
+    await go(page, "/chants/psalm-117/");
+    await sleep(2500);
+    await page.locator('[data-chant-control="dock"] button[aria-label="Play"]').first().click();
+    const moved = await until(async () => (await page.evaluate(() => location.pathname.replace(/\/$/, ""))) === "/chants/psalm-135", 12000);
+    expect("a chant's page: Psalm 117 ends, its page moves on to Psalm 135", moved);
+    await sleep(800);
+    expect("the next chant plays", (await playing(page)) === "Psalm 135" && (await dockPlaying(page)), String(await playing(page)));
+    expect("in the language that was playing (Arabic)", /العربية/.test((await dockLabel(page)) ?? ""), String(await dockLabel(page)));
+    // The shelf's end: Psalm 135 is the last of the Psalms, so nothing follows it.
+    await until(async () => !(await dockPlaying(page)), 8000);
+    await sleep(2500);
+    const after = await page.evaluate(() => location.pathname.replace(/\/$/, ""));
+    expect("at the shelf's end it stops", after === "/chants/psalm-135" && !(await dockPlaying(page)), `${after}, ${await playing(page)}`);
+    await browser.close();
+  }
+
+  // Repeat holds a chant: it plays again, and nothing follows.
+  {
+    const { browser, page } = await phone(TODAY);
+    await go(page, "/chants/psalm-117/");
+    await sleep(2500);
+    await page.locator('[data-chant-control="dock"] button[aria-label="Play"]').first().click();
+    await sleep(600);
+    await page.locator('[data-chant-control="dock"] button[aria-label="Loop"]').first().click();
+    await sleep(5000);
+    const at = await page.evaluate(() => location.pathname.replace(/\/$/, ""));
+    expect("Repeat on: the chant plays again and nothing follows", at === "/chants/psalm-117" && (await playing(page)) === "Psalm 117", `${at}, ${await playing(page)}`);
+    await browser.close();
+  }
+
+  // The home in Bright Week: the Psalms' Play all plays Psalm 117, then Psalm 135, and the home stays.
+  {
+    const { browser, page } = await phone(BRIGHT_WEEK);
+    await go(page, "/chants/");
+    await sleep(2500);
+    await page.locator('section[aria-labelledby="chants-row-psalms"] button', { hasText: "Play all" }).first().click();
+    const first = await until(async () => (await playing(page)) === "Psalm 117", 6000);
+    expect("Play all: the shelf's first chant plays", first, String(await playing(page)));
+    const second = await until(async () => (await playing(page)) === "Psalm 135", 12000);
+    const home = await page.evaluate(() => location.pathname.replace(/\/$/, ""));
+    expect("Play all: the next on the shelf follows, and the home stays", second && home === "/chants", `${await playing(page)}, ${home}`);
+    await browser.close();
+  }
 }
 
 console.log(faults ? `${faults} check(s) failed` : "every check passed");
