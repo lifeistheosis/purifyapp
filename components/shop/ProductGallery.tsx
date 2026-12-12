@@ -5,8 +5,10 @@ import { useRef, useState } from "react";
 
 import { Cross } from "@/components/ui/icons/Cross";
 import { Play } from "@/components/ui/icons/Play";
+import { ProductVideo } from "@/components/shop/ProductVideo";
 import type { ShopProductMedia } from "@/lib/shop/types";
 import { cn } from "@/lib/cn";
+import { scrollBehavior } from "@/lib/ui/motion";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 /**
@@ -15,8 +17,9 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  * autoplay: a buyer is inspecting merchandise, not watching a slideshow.
  *
  * A listing's video is its second slide (his word, 2026-12-12: "we will be including videos, if
- * applicable, to the listings"; docs/plans/v2.1/listing-video.md): the main photo as its still, played
- * only when tapped, sound off until the reader turns it on, nothing downloaded before the tap.
+ * applicable, to the listings"; docs/plans/v2.1/listing-video.md), in the shop's own player
+ * (components/shop/ProductVideo.tsx): the main photo as its still, played only when tapped, sound off until
+ * the reader turns it on, nothing downloaded before the tap.
  */
 type Slide = { kind: "image"; m: ShopProductMedia } | { kind: "video"; url: string; poster: string };
 
@@ -68,7 +71,8 @@ export function ProductGallery({
   function goTo(i: number) {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+    // Still for a reader who asked for less motion (lib/ui/motion.ts).
+    track.scrollTo({ left: i * track.clientWidth, behavior: scrollBehavior() });
   }
 
   return (
@@ -83,16 +87,7 @@ export function ProductGallery({
         {slides.map((s, i) =>
           s.kind === "video" ? (
             <div key="video" className="relative aspect-square w-full shrink-0 snap-center overflow-hidden">
-              <video
-                src={s.url}
-                poster={s.poster}
-                controls
-                muted
-                playsInline
-                preload="none"
-                aria-label={t("shop.video")}
-                className="h-full w-full object-contain"
-              />
+              <ProductVideo src={s.url} poster={s.poster} />
             </div>
           ) : (
             <div

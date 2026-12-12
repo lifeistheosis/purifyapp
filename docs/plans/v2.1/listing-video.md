@@ -47,3 +47,17 @@ His yes to the SQL the same day: "yes push it live and approve the video column"
 - **The apps already served** never see it: the video is a field they do not read, and every row of `shop_product_media` stays a picture.
 
 Pictures (`docs/plans/v2.1/`): `listing-video-1-product-phone.jpg`, `listing-video-2-product-desk.jpg`, `listing-video-3-import-card.jpg`. Drawn on the real product page (a prayer rope with two photos, its catalog answer given a video in the drawing's browser) and on the import preview (`?sample=video`); the clip is a local file handed to the browser, in no repository. checkMock on the product page's gallery (all five palettes) and on the card: clean. Checked: typecheck, lint, the whole unit suite (17,277 passed; the 2 failures are `lib/build/__tests__/androidOptimization.test.ts`, on main before this), the Android export.
+
+## The player of the shop's own (2026-12-12), drawn for his yes
+
+His word on the first drawing, which used the browser's own player: "I don't like the overall design, honestly. I don't like the video player being an MP4. Like, I literally want a dedicated video player, and I want it to show good, honestly."
+
+`components/shop/ProductVideo.tsx`, one player for the product page, the import card and the full form:
+
+- **At rest:** the product's photo with one round play button on it (64px, the night ground at 60% with a fine ring, the Play mark of the set). Nothing is fetched before the tap.
+- **Playing:** the film whole, standing on its own still softly blurred, so a tall clip fills the square without black bars. A slim bar along the foot, on a gradient of the night ground: play and pause (the prayers' player's own words), the time, a fine line to drag through the film, the total, sound (the set's Volume, crossed while off), full screen (`components/ui/icons/Expand`, new, in the set's stroke). Every control 44px to a finger.
+- **Calm:** the bar rests 2.5 seconds into playing and comes back at a touch; with less motion asked it comes and goes without fading. Sound off until turned on; the clip loops, as a product's does.
+- **Words:** Play and Pause are the prayers' own; Sound, Full screen and Position are new (`shop.videoSound`, `shop.videoFullScreen`, `shop.videoPosition`), in all 21 languages.
+- **Found while drawing it:** a half-pixel line beside the video slide. The gallery's slides are 347.5px wide where the strip scrolls in whole pixels, and the player's solid ground showed through the half pixel the photos hide. The player now stands on the gallery's own vitrine, as the photos do, and the dots move the strip without a glide for a reader who asked for less motion.
+
+Pictures: `listing-video-4-player-rest.jpg`, `listing-video-5-player-playing.jpg` (phone), `listing-video-6-player-desk.jpg` (computer). checkMock on the gallery, at rest and playing: clean on all five palettes. Walked at phone size with touch, the clip served in byte ranges as storage serves it: play, sound on (pressed), pause, the line dragged to 0:02 and the film there, the bar resting after 2.5 seconds. Full screen asks the browser and, on an iPhone, its own player: it waits for a walk on a real phone.

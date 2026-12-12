@@ -25,6 +25,7 @@ import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
 import { hostOf, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
+import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, type ImportDraftRequest } from "../ImportListingPanel";
 import { Btn, Icon, Segmented } from "../needed/parts";
 import { LowStockCard } from "../shop/LowStockCard";
@@ -1975,16 +1976,9 @@ function ProductEditor({
         // import; here it can be watched, and taken away.
         <div className="mt-4 space-y-1.5">
           <span className={labelCls}>Video</span>
-          <video
-            src={p.video_url}
-            controls
-            muted
-            playsInline
-            preload="metadata"
-            aria-label="The listing's video"
-            className="block h-44 max-w-full rounded-[var(--adm-radius-sm)] border border-paper/15"
-            style={{ background: "var(--adm-panel-2)" }}
-          />
+          <div className="aspect-square w-52 overflow-hidden rounded-[var(--adm-radius-sm)] border border-paper/15" style={{ background: "var(--adm-panel-2)" }}>
+            <ProductVideo src={p.video_url} poster={p.media[0]?.media_url ?? null} />
+          </div>
           <ToolbarButton touch onClick={() => set("video_url", null)}>
             Remove the video
           </ToolbarButton>
