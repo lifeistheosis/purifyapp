@@ -42,6 +42,6 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 - His word on where the choice goes (2026-12-12): "add it in the settings of the prayers". Settings has a Prayers
   group, after Reading: English, Traditional or Modern, with the line "Modern English is in the Morning and Evening
   prayers." Traditional until a reader picks (`lib/prayers/english.ts`, on the device). The Morning and Evening pages
-  and Your rule read it, over English words alone; the German texts are not touched. Built on the branch; it reaches
-  the website at his yes to the pictures.
+  and Your rule read it, over English words alone; the German texts are not touched. On the website from
+  `81ca2d50` (2026-12-12), at his yes to the pictures ("yes push it to the web"); in the apps from the next store build.
 - Then the rest in batches (about 150 prayers in 25 files), each read before it goes live.

@@ -2,7 +2,7 @@
 
 His word of 2026-12-12: "add it in the settings of the prayers". Built on the branch (`59eda6a2c`) and photographed from
 the Android export at phone width: `sheet.jpg` (on the left, Settings as a new reader finds it and after one tap on
-Modern; on the right, the Morning prayers then), and each still on its own. It reaches the website at his yes.
+Modern; on the right, the Morning prayers then), and each still on its own. On the website from `81ca2d50`, at his yes ("yes push it to the web"); in the apps from the next store build.
 
 ## Each choice, and why
 
