@@ -1,0 +1,17 @@
+{
+  "basis": "data/prayers/rules/after-meals.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Horologion / common Orthodox prayer book (PD English; the prayer of thanksgiving after eating, carried in nearly identical form across jurisdictions).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "thanksgiving": {
+      "text": "We thank You, O Christ our God, that You have satisfied us with Your earthly gifts. Do not deprive us of Your heavenly Kingdom, but as You came among Your disciples, O Savior, and gave them peace, so come also to us and save us."
+    },
+    "theotokos-hymn": {
+      "text": "It is truly right to bless you, O Theotokos, ever-blessed and most blameless, and the Mother of our God. More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we magnify you.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x) Bless."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "basis": "data/prayers/akathists/theotokos.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (Boston: Houghton Mifflin, 1906), public domain: the Akathist's opening Kontakion, which the volume prints in the Divine Liturgy celebrated by a Bishop (Cornell University Library copy, archive.org cu31924029363128, scan page 125).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "kontakion-1": {
+      "text": "We, your servants, in that we have been delivered from calamity, do offer to you, O Birth-giver of God, who as a victorious Chieftain fight for us, songs of triumph and thanksgiving. You also, in that you have might invincible, free us from all assaults, that we may cry to you:"
+    }
+  }
+}

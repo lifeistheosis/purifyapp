@@ -1,0 +1,20 @@
+{
+  "basis": "data/prayers/rules/pascha.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Pentecostarion, the Paschal hours and troparion (PD English; carried in nearly identical form across jurisdictions).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "paschal-verses": {
+      "text": "Let God arise, and let His enemies be scattered, and let those who hate Him flee from before His face.\n\nAs smoke vanishes, so let them vanish; as wax melts before the fire.\n\nSo let sinners perish at the presence of God, but let the righteous be glad.\n\nThis is the day which the Lord has made; let us rejoice and be glad therein."
+    },
+    "hypakoe": {
+      "text": "Before the dawn, Mary and the women came and found the stone rolled away from the tomb, and they heard the angelic voice: Why do you seek among the dead, as though He were mortal man, Him who abides in everlasting light? Behold the grave-clothes. Go quickly and proclaim to the world that the Lord is risen, and has put death to death; for He is the Son of God, who saves the race of man."
+    },
+    "paschal-dismissal": {
+      "text": "Christ is risen from the dead, trampling down death by death, and upon those in the tombs bestowing life!\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x)"
+    }
+  }
+}

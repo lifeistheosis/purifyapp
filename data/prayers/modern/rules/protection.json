@@ -1,0 +1,27 @@
+{
+  "basis": "data/prayers/rules/protection.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Psalms from Brenton's public-domain Septuagint. Petitions from the common Orthodox prayer book (PD English; the Jordanville, St. Tikhon's, and Hapgood Service Book traditions carry these prayers in nearly identical form).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "psalm-90": {
+      "instruction": "He that dwells in the help of the Most High. The Church's psalm of shelter, prayed at the Sixth Hour and at Compline. Septuagint numbering; Brenton's translation.",
+      "text": "He that dwells in the help of the Highest, shall sojourn under the shelter of the God of heaven.\nHe shall say to the Lord, You are my helper and my refuge: my God; I will hope in him.\nFor he shall deliver you from the snare of the hunters, from every troublesome matter.\nHe shall overshadow you with his shoulders, and you shall trust under his wings: his truth shall cover you with a shield.\nYou shall not be afraid of terror by night; nor of the arrow flying by day;\nnor of the evil thing that walks in darkness; nor of calamity, and the evil spirit at noon-day.\nA thousand shall fall at your side, and ten thousand at your right hand; but it shall not come near you.\nOnly with your eyes shall you observe and see the reward of sinners.\nFor you, O Lord, are my hope: you, my soul, have made the Most High your refuge.\nNo evils shall come upon you, and no scourge shall draw near to your dwelling.\nFor he shall give his angels charge concerning you, to keep you in all your ways.\nThey shall bear you up on their hands, lest at any time you dash your foot against a stone.\nYou shall tread on the asp and basilisk: and you shall trample on the lion and dragon.\nFor he has hoped in me, and I will deliver him: I will protect him, because he has known my name.\nHe shall call upon me, and I will listen to him: I am with him in affliction; and I will deliver him, and glorify him.\nI will satisfy him with length of days, and show him my salvation."
+    },
+    "psalm-26": {
+      "text": "The Lord is my light and my Saviour; whom shall I fear? the Lord is the defender of my life; of whom shall I be afraid?\nWhen evil-doers drew near against me to eat up my flesh, my persecutors and my enemies, they fainted and fell.\nThough an army should set itself in array against me, my heart shall not be afraid: though war should rise up against me, in this am I confident.\nOne thing have I asked of the Lord, this will I earnestly seek: that I should dwell in the house of the Lord, all the days of my life, that I should behold the fair beauty of the Lord, and survey his temple.\nFor in the day of my afflictions he hid me in his tabernacle: he sheltered me in the secret of his tabernacle; he set me up on a rock.\nAnd now, behold, he has lifted up my head over my enemies: I went round and offered in his tabernacle the sacrifice of joy; I will sing even sing psalms to the Lord.\nHear, O Lord, my voice which I have uttered aloud: pity me, and listen to me.\nMy heart said to you, I have diligently sought your face: your face, O Lord, I will seek.\nDo not turn your face away from me, do not turn away from your servant in anger: be my helper, do not forsake me; and, O God my Saviour, do not overlook me.\nFor my father and my mother have forsaken me, but the Lord has taken me to himself.\nTeach me, O Lord, in your way, and guide me in a right path, because of my enemies.\nDo not deliver me over to the desire of those who afflict me; for unjust witnesses have risen up against me, and injustice has lied within herself.\nI believe that I shall see the goodness of the Lord in the land of the living.\nWait on the Lord: be of good courage, and let your heart be strengthened: yes wait on the Lord."
+    },
+    "let-god-arise": {
+      "text": "Let God arise, and let his enemies be scattered; and let those who hate him flee from before him.\nAs smoke vanishes, let them vanish: as wax melts before the fire, so let the sinners perish from before God.\nBut let the righteous rejoice; let them exult before God: let them be delighted with joy."
+    },
+    "guardian-angel": {
+      "text": "O Lord our God, if I have sinned this day in word, deed, or thought, forgive me, for You are good and love mankind. Grant me peaceful and untroubled sleep. Send Your guardian angel to protect and preserve me from every evil. For You are the Guardian of our souls and bodies, and to You we ascribe glory: to the Father, and to the Son, and to the Holy Spirit, now and ever, and to the ages of ages. Amen."
+    },
+    "dismissal": {
+      "text": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x) Bless.\n\nThrough the prayers of our holy fathers, Lord Jesus Christ our God, have mercy on us. Amen."
+    }
+  }
+}

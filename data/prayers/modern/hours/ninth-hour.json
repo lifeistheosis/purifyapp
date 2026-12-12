@@ -1,0 +1,38 @@
+{
+  "basis": "data/prayers/hours/ninth-hour.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Common Orthodox Horologion. The opening prayers in the words of the Morning Rule (the common Orthodox prayer book's public-domain English). Psalms from Brenton's public-domain Septuagint; troparia in the public-domain liturgical English of the older service books.",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "heavenly-king": {
+      "text": "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain, and save our souls, O Good One."
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nMost Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for Your Name's sake.\n\nLord, have mercy. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "psalm-83": {
+      "instruction": "How beloved are Your dwellings. Septuagint numbering; Brenton's translation.",
+      "text": "How amiable are your tabernacles, O Lord of hosts!\nMy soul longs, and faints for the courts of the Lord: my heart and my flesh have exulted in the living God.\nYes, the sparrow has found himself a home, and the turtle-dove a nest for herself, where she may lay her young, even your altars, O Lord of hosts, my King, and my God.\nBlessed are those who dwell in your house: they will praise you evermore. Pause.\nBlessed is the man whose help is of you, O Lord; in his heart he has purposed to go up\nthe valley of weeping, to the place which he has appointed, for there the law-giver will grant blessings.\nThey shall go from strength to strength: the God of gods shall be seen in Sion.\nO Lord God of hosts, hear my prayer: listen, O God of Jacob. Pause.\nBehold, O God our defender, and look upon the face of your anointed.\nFor one day in your courts is better than thousands. I would rather be an outcast in the house of God, than dwell in the tents of sinners.\nFor the Lord loves mercy and truth: God will give grace and glory: the Lord will not withhold good things from those who walk in innocence.\nO Lord of hosts, blessed is the man that trusts in you."
+    },
+    "psalm-84": {
+      "instruction": "You have been gracious, O Lord, to Your land. Septuagint numbering; Brenton's translation.",
+      "text": "O Lord, you have taken pleasure in your land: you have turned back the captivity of Jacob.\nYou have forgiven your people their transgressions; you have covered all their sins. Pause.\nYou have caused all your wrath to cease: you have turned from your fierce anger.\nTurn us, O God of our salvation, and turn your anger away from us.\nWould you be angry with us for ever? or will you continue your wrath from generation to generation?\nO God, you will turn and give us life; and your people shall rejoice in you.\nShow us your mercy, O Lord, and grant us your salvation.\nI will hear what the Lord God will say concerning me: for he shall speak peace to his people, and to his saints, and to those that turn their heart toward him.\nMoreover his salvation is near those who fear him; that glory may dwell in our land.\nMercy and truth are met together: righteousness and peace have kissed each other.\nTruth has sprung out of the earth; and righteousness has looked down from heaven.\nFor the Lord will give goodness; and our land shall yield her fruit.\nRighteousness shall go before him; and shall set his steps in the way."
+    },
+    "psalm-85": {
+      "instruction": "Bow down Your ear, O Lord. Septuagint numbering; Brenton's translation.",
+      "text": "O Lord, incline your ear, and listen to me; for I am poor and needy.\nPreserve my soul, for I am holy; save your servant, O God, who hopes in you.\nPity me, O Lord: for to you will I cry all the day.\nRejoice the soul of your servant: for to you, O Lord, have I lifted up my soul.\nFor you, O Lord, are kind, and gentle; and plenteous in mercy to all that call upon you.\nGive ear to my prayer, O Lord; and attend to the voice of my supplication.\nIn the day of my trouble I cried to you: for you heard me.\nThere is none like you, O Lord, among the gods; and there are no works like your works.\nAll nations whom you have made shall come, and shall worship before you, O Lord; and shall glorify your name.\nFor you are great, and do wonders: you are the only and the great God.\nGuide me, O Lord, in your way, and I will walk in your truth: let my heart rejoice, that I may fear your name.\nI will give you thanks, O Lord my God, with all my heart; and I will glorify your name for ever.\nFor your mercy is great toward me; and you have delivered my soul from the lowest hell.\nO God, transgressors have risen up against me, and an assembly of violent men have sought my life; and have not set you before them.\nBut you, O Lord God, are compassionate and merciful, long-suffering, and abundant in mercy and true.\nLook upon me, and have mercy upon me: give your strength to your servant, and save the son of your handmaid.\nEstablish with me a token for good; and let those who hate me see it and be ashamed; because you, O Lord, have helped me, and comforted me."
+    },
+    "troparion": {
+      "text": "O You who at the ninth hour for our sake tasted of death in the flesh: mortify the wisdom of our flesh, O Christ God, and save us."
+    },
+    "dismissal": {
+      "text": "Through the prayers of Your most pure Mother and of all the saints, have mercy on us and save us. Amen."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "basis": "data/prayers/rules/before-sleep.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Common Orthodox prayer book (PD English; the prayers before sleep, carried in nearly identical form in the Jordanville and St. Tikhon's traditions).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "forgive": {
+      "text": "O Lord our God, in what I have sinned this day in word, deed, or thought, as You are good and the Lover of mankind, forgive me. Grant me peaceful sleep, free from disturbance; send Your guardian angel to shelter and keep me from all evil; for You are the guardian of our souls and bodies, and to You we send up glory: to the Father, and to the Son, and to the Holy Spirit, now and ever, and to the ages of ages. Amen."
+    },
+    "into-thy-hands": {
+      "title": "Into Your hands",
+      "text": "Into Your hands, O Lord Jesus Christ my God, I commend my spirit; bless me, have mercy on me, and grant me life eternal. Amen."
+    }
+  }
+}

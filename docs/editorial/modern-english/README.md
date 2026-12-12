@@ -7,22 +7,28 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 
 ## The rules
 
-1. Thee, Thou and Thy become You and Your: a capital for God, a small letter for the Theotokos and the saints, as the
-   traditional text already does.
-2. Old verb forms become today's: art to are, hast to have, wast to were; the -est and -eth endings go (fillest to
-   fill, lovest to love, gavest to gave, sitteth to sits, proceedeth to proceeds); spake to spoke; "Do Thou now
-   enlighten" to "Now enlighten".
-3. Words that have left the language become their plain meaning: meet to right, wroth to angry, unto to to,
-   heedlessness to carelessness.
-4. Kept word for word: the Church's own words (Theotokos, Only-begotten, of one essence, incarnate, Master, Comforter,
-   Treasury of good things, the ages of ages, catholic), and words still in use though formal (hallowed, trespasses,
-   iniquities, infirmities, abide, commend, magnify, mankind, "for us men", shall).
-5. Nothing added and nothing left out. Where plainer English would have to choose between meanings, the old wording
-   stays and the line is flagged for the clergy.
+1. Thee, Thou and Thy become You and Your: a capital for God where the text has one, a small letter where it has one
+   (the Theotokos, the saints, and Hapgood's and Brenton's own small letters).
+2. Old verb forms become today's: art to are, hast to have, wast to were, didst and its verb to the plain past
+   (didst send to sent); the -est and -eth endings go (fillest to fill, sitteth to sits); spake to spoke. An order with
+   its "thou" loses the "thou" (be thou my helper: be my helper; do Thou bless me: bless me).
+3. The old order of "not" becomes today's: lead us not to do not lead us, cast me not away to do not cast me away.
+4. Words that have left the language, or changed their meaning, become their plain meaning: meet to right, wroth to
+   angry, unto to to, mine (before a vowel) to my, hearken to listen, nigh to near, yea to yes, shew to show, wherefore
+   (therefore) to therefore, them that to those who, heedlessness to carelessness, quicken to give life, suffer (allow)
+   to allow. Each of these that needed judgment is in review.md for the clergy.
+5. Kept word for word: the Church's own words (Theotokos, Only-begotten, of one essence, incarnate, Master, Comforter,
+   Treasury of good things, the ages of ages, catholic, vouchsafe), and words still in use though formal (hallowed,
+   trespasses, iniquities, infirmities, abide, commend, magnify, mankind, "for us men", shall, behold, albeit, wherein).
+6. Nothing added and nothing left out. Where plainer English would have to choose between meanings, the old wording
+   stays and the line is flagged for the clergy. A slip of the traditional text's import (a typo of the scan, a line
+   broken inside a sentence, the next prayer's number at the end of one) is not carried into the modern text, and is
+   listed for the owner, since correcting the traditional text is his word.
 
 ## The files
 
-- `changes.json`: the source. Every change is an exact pair on the app's own text (`data/prayers/<file>.json`).
+- `changes.json`: the source. Every change is an exact pair (or a pattern) on the app's own text
+  (`data/prayers/<file>.json`): the shared ones first, then those of one prayer (`<file>#<id>`).
 - `review.md`: made from it. Each prayer in modern English with its changes in bold, then the changes one by one, and
   what is for the clergy or for the owner to decide.
 - `data/prayers/modern/<file>.json`: made from it, the overlays the app reads (`lib/prayers/modern.ts`): only the
@@ -32,16 +38,16 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 
 ## Where it stands (2026-12-12)
 
-- The pilot is drafted: the Morning Rule (8 of its 10 prayers change) and the Evening Rule (9 of its 12), ten texts in
-  all, since most prayers stand in both.
-- His two calls are made (2026-12-12): the modern Lord's Prayer ("modern lords prayer"), and the traditional text's
-  "Holy God, visit and heal" corrected to "Holy One", as its own source prints it ("yes fix holy one and push it").
+- Every prayer of the prayer book is drafted: 20 files and 111 prayers (the rules, the five Hours with their Psalms, the
+  Akathist, and the prayers Learn to pray quotes), 230 changes, each used. The bows' rubrics are a word-for-word
+  quotation of Hapgood, a source rather than a prayer, and stay as printed.
+- The Morning and Evening Rules are on the website since `81ca2d50` (2026-12-12), with the choice in Settings,
+  Prayers. The rest is built on the branch and reaches the website at his yes; the apps take it with the next store
+  build.
+- His calls so far: the modern Lord's Prayer ("modern lords prayer"), "Holy One" in the traditional text ("yes fix
+  holy one and push it"), the choice in Settings ("add it in the settings of the prayers"), and the rest ("yes do the
+  rest of the prayers"). Open: the slips of the traditional text listed in review.md (prayer I before Communion, "To
+  decide"), to correct on his word.
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
   item 8), so the modern text is marked awaiting clergy review: item 37 of that queue, and
   `lib/prayers/__tests__/modernEnglish.test.ts`, which runs `--check` and holds the Church's own words.
-- His word on where the choice goes (2026-12-12): "add it in the settings of the prayers". Settings has a Prayers
-  group, after Reading: English, Traditional or Modern, with the line "Modern English is in the Morning and Evening
-  prayers." Traditional until a reader picks (`lib/prayers/english.ts`, on the device). The Morning and Evening pages
-  and Your rule read it, over English words alone; the German texts are not touched. On the website from
-  `81ca2d50` (2026-12-12), at his yes to the pictures ("yes push it to the web"); in the apps from the next store build.
-- Then the rest in batches (about 150 prayers in 25 files), each read before it goes live.

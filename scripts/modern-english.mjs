@@ -12,9 +12,13 @@
 //   node scripts/modern-english.mjs           write the overlays and the review
 //   node scripts/modern-english.mjs --check   write nothing; fail if they are stale
 //
-// It refuses a change that matches nothing, an old form left in a modern text,
-// and a prayer whose paragraphs would change in number. The rules the changes
-// follow: docs/editorial/modern-english/README.md.
+// The files come in three shapes: a rule (its prayers, an Hour's borrowed
+// prayers joined in as lib/prayers/hours.ts joins them, an akathist's refrains,
+// and the English among a prayer's variants; a German variant stays as it is),
+// and Learn to pray's lessons, whose quoted prayer alone changes, never the
+// lesson's own words. It refuses a change that matches nothing, an old form
+// left in a modern text, and a prayer whose paragraphs would change in number.
+// The rules the changes follow: docs/editorial/modern-english/README.md.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,23 +27,33 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "docs/editorial/modern-english");
 const spec = JSON.parse(readFileSync(join(DIR, "changes.json"), "utf8"));
 const CHECK = process.argv.includes("--check");
+const read = (rel) => JSON.parse(readFileSync(join(ROOT, rel), "utf8"));
 
 // Old forms no modern text may keep. A word ending in -est or -eth is an old
 // verb form unless it is named in NOT_OLD (superlatives and nouns).
 const OLD =
-  /\b(thee|thou|thy|thine|art|hast|hath|wast|wert|dost|doth|didst|hadst|shalt|wilt|canst|ye|unto|spake|wroth|meet|[a-z]+eth|[a-z]+est)\b/gi;
-const NOT_OLD = new Set(["honest", "rest", "best", "priest", "guest", "chest", "interest", "harvest", "highest", "least", "feast"]);
-const FIELDS = ["title", "instruction", "text"];
+  /\b(thee|thou|thy|thine|thyself|art|hast|hath|wast|wert|dost|doth|doest|didst|hadst|shalt|wilt|canst|mayest|mightest|shouldest|wouldest|ye|unto|spake|wroth|hearken|hearkened|nigh|yea|shew|shewed|wherefore|quicken|lo|ere|ofttimes|saith|[a-z]+dst|mine(?= [aeiouhAEIOUH])|(?:is|am|are|truly|not) meet|[a-z]+eth|[a-z]+est)\b/gi;
+const NOT_OLD = new Set(
+  "midst amidst honest rest best priest guest chest interest harvest highest least feast tempest oldest nearest greatest purest holiest lowest deepest dearest sweetest earnest manifest request forest nest test contest modest behest breast beast lest unrest conquest quest west seth teeth nazareth elizabeth japheth".split(
+    " ",
+  ),
+);
+const FIELDS = ["title", "instruction", "text", "refrain", "prayer"];
+const GERMAN = /German|Deutsch/;
 
 const errors = [];
 const used = new Map(); // change key -> times it matched
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function apply(value, pair, key) {
-  const re = new RegExp(`(?<![A-Za-z])${esc(pair[0])}(?![A-Za-z])`, "g");
+/** One change: an exact pair, matched between letters, or a pattern. */
+function apply(value, change, key) {
+  const re = Array.isArray(change)
+    ? new RegExp(`(?<![A-Za-z])${esc(change[0])}(?![A-Za-z])`, "g")
+    : new RegExp(change.pattern, "g");
+  const to = Array.isArray(change) ? change[1] : change.to;
   return value.replace(re, () => {
     used.set(key, (used.get(key) ?? 0) + 1);
-    return pair[1];
+    return to;
   });
 }
 
@@ -85,10 +99,7 @@ function hunks(ops) {
     runs.push([x, y]);
     x = y;
   }
-  const pure = ([x, y]) => {
-    const kinds = new Set(ops.slice(x, y + 1).map((o) => o.t));
-    return kinds.size === 1;
-  };
+  const pure = ([x, y]) => new Set(ops.slice(x, y + 1).map((o) => o.t)).size === 1;
   const merged = [];
   for (const run of runs) {
     const last = merged[merged.length - 1];
@@ -103,7 +114,9 @@ function hunks(ops) {
     const span = ops.slice(from, to + 1);
     const del = span.filter((o) => o.t !== "+").map((o) => o.a);
     const ins = span.filter((o) => o.t !== "-").map((o) => o.b);
-    return `${render(del) || "(nothing)"} → ${render(ins) || "(left out)"}`;
+    // The old text's dashes are quoted as words, since the house writes none.
+    const quoted = del.map((tok) => (tok.w === "\u2014" ? { ...tok, w: "(dash)" } : tok));
+    return `${render(quoted) || "(nothing)"} → ${render(ins) || "(left out)"}`;
   });
 }
 
@@ -136,126 +149,170 @@ function compare(before, after) {
   return { markdown: paras.join("\n\n"), list };
 }
 
-const results = []; // per file: { file, rule, prayers: [{ id, before, after }] }
-for (const file of spec.files) {
-  const path = join(ROOT, "data/prayers", `${file}.json`);
-  const rule = JSON.parse(readFileSync(path, "utf8"));
-  for (const field of ["title", "subtitle", "intro"]) {
-    if (rule[field] && oldForms(rule[field]).length)
-      errors.push(`${file}: the rule's ${field} has old forms (${oldForms(rule[field]).join(", ")}) and no change for them`);
-  }
-  const prayers = rule.prayers.map((p) => {
-    const own = spec.prayers[p.id]?.changes ?? [];
-    const after = {};
-    for (const field of FIELDS) {
-      if (typeof p[field] !== "string") continue;
-      let value = p[field];
-      own.forEach((pair, i) => (value = apply(value, pair, `${p.id} ${i}`)));
-      spec.everywhere.forEach((pair, i) => (value = apply(value, pair, `everywhere ${i}`)));
-      after[field] = value;
-      const left = oldForms(value);
-      if (left.length) errors.push(`${file} ${p.id} ${field}: old forms left: ${left.join(", ")}`);
-      if (p[field].split("\n\n").length !== value.split("\n\n").length)
-        errors.push(`${file} ${p.id} ${field}: the paragraphs changed in number`);
-      if (/\n(?!\n)/.test(value.replace(/\n\n/g, "")))
-        errors.push(`${file} ${p.id} ${field}: a single line break the review cannot show`);
+// ---- the files, each in its shape ----------------------------------------
+
+/** A rule's prayers as a reader sees them: an Hour's borrowed prayers joined in (lib/prayers/hours.ts). */
+function ruleItems(file, json) {
+  return json.prayers.map((p) => {
+    if (!p.from) return p;
+    const source = read(`data/prayers/rules/${p.from.ruleId}.json`).prayers.find((q) => q.id === p.from.prayerId);
+    if (!source) {
+      errors.push(`${file} ${p.id}: points to ${p.from.ruleId}/${p.from.prayerId}, which is not there`);
+      return { id: p.id };
     }
-    return { id: p.id, before: p, after };
+    const words = { ...source };
+    delete words.cross;
+    return { ...words, id: p.id, ...(p.instruction ? { instruction: p.instruction } : {}) };
   });
-  results.push({ file, rule, prayers });
 }
 
+function load(entry) {
+  const file = typeof entry === "string" ? entry : entry.file;
+  const shape = typeof entry === "string" ? "rule" : entry.shape;
+  const json = read(`data/prayers/${file}.json`);
+  if (shape === "lessons") {
+    return { file, shape, title: "Learn to pray", source: null, items: json.filter((l) => l.prayer).map((l) => ({ id: l.id, title: l.title, prayer: l.prayer })) };
+  }
+  for (const field of ["title", "subtitle", "intro"])
+    if (json[field] && oldForms(json[field]).length)
+      errors.push(`${file}: the rule's ${field} has old forms (${oldForms(json[field]).join(", ")}) and no way to change them`);
+  return { file, shape, title: json.title, source: json.source, items: ruleItems(file, json) };
+}
+
+function modernize(file, id, value) {
+  let out = value;
+  for (const key of [`${file}#${id}`, id]) (spec.prayers[key]?.changes ?? []).forEach((c, i) => (out = apply(out, c, `${key} ${i}`)));
+  spec.everywhere.forEach((c, i) => (out = apply(out, c, `everywhere ${i}`)));
+  // A pronoun swapped without its verb, or an order that kept its "thou": "you has", "accept you me".
+  for (const re of [/\b[Yy]ou (?:has|hath|art|is|was)\b/, /\b(?:[Bb]e|[Aa]ccept|[Rr]eceive|[Tt]ake|[Ss]how|[Tt]urn|[Dd]eliver|[Oo]pen|[Ll]ook|[Rr]enew|[Ss]anctify|[Ee]nter|[Dd]espise|[Ll]oathe|[Dd]o) you (?:me|us|my|our|mercy|not|to|upon|also|now|accept|bless|have|direct)\b/])
+    if (re.test(out)) errors.push(`${file} ${id}: "${out.match(re)[0]}" reads wrong`);
+  const left = oldForms(out);
+  if (left.length) errors.push(`${file} ${id}: old forms left: ${[...new Set(left)].join(", ")}`);
+  if (value.split("\n\n").length !== out.split("\n\n").length) errors.push(`${file} ${id}: the paragraphs changed in number`);
+  return out;
+}
+
+const results = spec.files.map((entry) => {
+  const { file, shape, title, source, items } = load(entry);
+  const done = items.map((p) => {
+    const after = {};
+    for (const field of FIELDS) if (typeof p[field] === "string") after[field] = modernize(file, p.id, p[field]);
+    // A cross mark is the opening words of the line the Cross is made at: it follows its line.
+    let cross;
+    if (Array.isArray(p.cross)) {
+      cross = p.cross.map((m) => modernize(file, p.id, m));
+      const text = after.text ?? p.text ?? "";
+      for (const m of cross) if (!text.split("\n").some((line) => line.startsWith(m))) errors.push(`${file} ${p.id}: the cross mark "${m}" starts no line`);
+      if (cross.every((m, i) => m === p.cross[i])) cross = undefined;
+    }
+    let variants;
+    if (Array.isArray(p.variants)) {
+      variants = p.variants.map((v) => (GERMAN.test(v.jurisdiction ?? "") || typeof v.text !== "string" ? v : { ...v, text: modernize(file, p.id, v.text) }));
+      if (variants.every((v, i) => v.text === p.variants[i].text)) variants = undefined;
+    }
+    return { id: p.id, before: p, after, variants, cross };
+  });
+  return { file, shape, title, source, items: done };
+});
+
 const keys = [
-  ...spec.everywhere.map((_, i) => [`everywhere ${i}`, spec.everywhere[i]]),
-  ...Object.entries(spec.prayers).flatMap(([id, s]) => (s.changes ?? []).map((pair, i) => [`${id} ${i}`, pair])),
+  ...spec.everywhere.map((c, i) => [`everywhere ${i}`, c]),
+  ...Object.entries(spec.prayers).flatMap(([id, s]) => (s.changes ?? []).map((c, i) => [`${id} ${i}`, c])),
 ];
-for (const [key, pair] of keys) if (!used.get(key)) errors.push(`change "${pair[0]}" (${key}) matches nothing`);
-for (const id of Object.keys(spec.prayers))
-  if (!results.some((r) => r.prayers.some((p) => p.id === id))) errors.push(`changes for "${id}", which no file has`);
+for (const [key, c] of keys) if (!used.get(key)) errors.push(`change "${Array.isArray(c) ? c[0] : c.pattern}" (${key}) matches nothing`);
+for (const key of Object.keys(spec.prayers)) {
+  const [file, id] = key.includes("#") ? key.split("#") : [null, key];
+  if (!results.some((r) => (!file || r.file === file) && r.items.some((p) => p.id === id))) errors.push(`notes or changes for "${key}", which no file has`);
+}
 
 if (errors.length) {
   console.error(`modern-english: ${errors.length} problem(s)\n  ${errors.join("\n  ")}`);
   process.exit(1);
 }
 
-// The overlays, where the app reads them (lib/prayers/modern.ts): only what
-// changes, by prayer id, the source line a reader sees under Sources, and the
-// review mark.
+// ---- the overlays, where the app reads them (lib/prayers/modern.ts) -------
+
+const changedFields = (p) => Object.fromEntries(FIELDS.filter((f) => p.after[f] !== undefined && p.after[f] !== p.before[f]).map((f) => [f, p.after[f]]));
 const outputs = new Map();
-for (const { file, rule, prayers } of results) {
+for (const { file, shape, source, items } of results) {
   const changed = {};
-  for (const { id, before, after } of prayers) {
-    const fields = {};
-    for (const field of FIELDS) if (after[field] !== undefined && after[field] !== before[field]) fields[field] = after[field];
-    if (Object.keys(fields).length) changed[id] = fields;
+  for (const p of items) {
+    const fields = changedFields(p);
+    if (p.variants) fields.variants = p.variants;
+    if (p.cross) fields.cross = p.cross;
+    if (Object.keys(fields).length) changed[p.id] = fields;
   }
-  const overlay = {
-    basis: `data/prayers/${file}.json`,
-    source: `${spec.sourceLead} ${rule.source}`,
-    review: spec.review,
-    prayers: changed,
-  };
+  const overlay =
+    shape === "lessons"
+      ? { basis: `data/prayers/${file}.json`, review: spec.review, lessons: changed }
+      : { basis: `data/prayers/${file}.json`, source: `${spec.sourceLead} ${source}`, review: spec.review, prayers: changed };
   outputs.set(join(ROOT, "data/prayers/modern", `${file}.json`), `${JSON.stringify(overlay, null, 2)}\n`);
 }
 
-// The review.
-const title = (p) => p.after.title ?? p.before.title;
+// ---- the review ------------------------------------------------------------
+
 const lines = [
   "# Modern English: the review",
   "",
   `Made by \`node scripts/modern-english.mjs\` from \`changes.json\`; edit that, never this. ${spec.status}`,
   "",
-  "Each prayer is shown in modern English with its changes in bold, then the changes one by one. The rules: README.md.",
+  "Each prayer is shown in modern English with its changes in bold, then the changes one by one. A prayer that stands in several places is shown once. The rules: README.md.",
   "",
   results
-    .map(({ rule, prayers }) => {
-      const n = prayers.filter((p) => FIELDS.some((f) => p.after[f] !== undefined && p.after[f] !== p.before[f])).length;
-      return `${rule.title}: ${prayers.length} prayers, ${n} changed`;
+    .map(({ title, items }) => {
+      const n = items.filter((p) => Object.keys(changedFields(p)).length || p.variants).length;
+      return `${title}: ${items.length}, ${n} changed`;
     })
     .join(" · "),
 ];
-const shown = new Map(); // id -> { before text, rule title } of the first file that showed it
-for (const { rule, prayers } of results) {
-  lines.push("", `## ${rule.title}`);
+const seen = new Map(); // the modern words of a prayer already shown -> where
+const noteOf = (file, id) => ({ ...(spec.prayers[id] ?? {}), ...(spec.prayers[`${file}#${id}`] ?? {}) });
+for (const { file, title: ruleTitle, items } of results) {
+  lines.push("", `## ${ruleTitle}`);
   const same = [];
   const unchanged = [];
-  for (const p of prayers) {
-    const textBefore = p.before.text ?? "";
-    const first = shown.get(p.id);
-    if (first && first.text.toLowerCase() === textBefore.toLowerCase()) {
-      same.push([first.rule, title(p)]);
+  for (const p of items) {
+    const name = p.after.title ?? p.before.title ?? p.id;
+    const blocks = [];
+    for (const field of ["instruction", "text", "refrain", "prayer"]) {
+      if (p.after[field] === undefined || p.after[field] === p.before[field]) continue;
+      blocks.push({ label: field === "instruction" ? "Rubric" : field === "refrain" ? "Refrain" : null, before: p.before[field], after: p.after[field] });
+    }
+    (p.variants ?? []).forEach((v, i) => {
+      if (v.text !== p.before.variants[i].text) blocks.push({ label: v.jurisdiction, before: p.before.variants[i].text, after: v.text });
+    });
+    const titleChanged = p.after.title !== undefined && p.after.title !== p.before.title;
+    if (!blocks.length && !titleChanged) {
+      unchanged.push(name);
       continue;
     }
-    if (first && textBefore && first.text.startsWith(textBefore)) {
-      same.push([first.rule, `${title(p)} (its first part)`]);
+    const key = JSON.stringify([name, blocks.map((b) => b.after)]);
+    if (seen.has(key)) {
+      same.push([seen.get(key), name]);
       continue;
     }
-    if (!first) shown.set(p.id, { text: textBefore, rule: rule.title });
-    const textChanged = (p.after.text ?? "") !== textBefore;
-    const titleChanged = p.after.title !== p.before.title;
-    if (!textChanged && !titleChanged) {
-      unchanged.push(title(p));
-      continue;
-    }
-    lines.push("", `### ${title(p)}`);
-    const c = compare(textBefore, p.after.text ?? "");
-    lines.push("", c.markdown);
+    seen.set(key, ruleTitle);
+    lines.push("", `### ${name}`);
     const list = [];
     if (titleChanged) list.push(`Title: ${compare(p.before.title, p.after.title).list.join(" · ")}`);
-    list.push(...c.list);
-    lines.push("", `Changes: ${list.join(" · ")}`);
-    const s = spec.prayers[p.id] ?? {};
+    for (const b of blocks) {
+      const c = compare(b.before, b.after);
+      lines.push("", b.label ? `*${b.label}.* ${c.markdown}` : c.markdown);
+      list.push(...c.list);
+    }
+    lines.push("", `Changes: ${[...new Set(list)].join(" · ")}`);
+    const s = noteOf(file, p.id);
     if (s.note) lines.push("", `Note: ${s.note}`);
     if (s.clergy) lines.push("", `For the clergy: ${s.clergy}`);
     if (s.decide) lines.push("", `To decide: ${s.decide}`);
   }
   for (const from of new Set(same.map(([r]) => r)))
-    lines.push("", `Same as in the ${from}: ${same.filter(([r]) => r === from).map(([, t]) => t).join(" · ")}`);
+    lines.push("", `Same as in ${from === ruleTitle ? "this rule above" : `the ${from}`}: ${same.filter(([r]) => r === from).map(([, t]) => t).join(" · ")}`);
   if (unchanged.length) lines.push("", `No old forms, so unchanged: ${unchanged.join(" · ")}`);
 }
 outputs.set(join(DIR, "review.md"), `${lines.join("\n")}\n`);
 
-if (lines.join("\n").includes("\u2014")) {
+if (lines.join("\n").includes("—")) {
   console.error("modern-english: an em dash in the review");
   process.exit(1);
 }
@@ -274,5 +331,5 @@ for (const [path, content] of outputs) {
 }
 if (stale) process.exit(1);
 console.log(
-  `modern-english: ${results.map((r) => `${r.file} ${r.prayers.length} prayers`).join(", ")}; ${keys.length} changes, each used; no old forms left${CHECK ? "; outputs current" : "; written"}`,
+  `modern-english: ${results.length} files, ${results.reduce((n, r) => n + r.items.length, 0)} prayers; ${keys.length} changes, each used; no old forms left${CHECK ? "; outputs current" : "; written"}`,
 );

@@ -5,21 +5,25 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { readPrayerEnglish } from "@/lib/prayers/english";
-import { MODERN_FILES, applyModern, type ModernOverlay } from "@/lib/prayers/modern";
-import type { Rule } from "@/lib/prayers/types";
+import { getHour } from "@/lib/prayers/hours";
+import { MODERN_FILES, MODERN_LESSONS, applyModern, modernFileFor, type ModernLessons, type ModernOverlay } from "@/lib/prayers/modern";
+import { RULES } from "@/lib/prayers/rules";
+import type { Prayer, Rule } from "@/lib/prayers/types";
 
 /**
  * The prayers in modern English (2.1, the owner's word of 2026-12-12: "add it
- * in the settings of the prayers"; docs/editorial/modern-english/). The
- * overlays are made by scripts/modern-english.mjs from exact changes to the
- * traditional text and marked awaiting clergy review
- * (docs/editorial-standards.md, Clergy / theological review, item 37).
+ * in the settings of the prayers", then "yes do the rest of the prayers";
+ * docs/editorial/modern-english/). The overlays are made by
+ * scripts/modern-english.mjs from exact changes to the traditional text and
+ * marked awaiting clergy review (docs/editorial-standards.md, Clergy /
+ * theological review, item 37).
  */
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const MODERN = path.join(ROOT, "data/prayers/modern");
 const read = <T>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8")) as T;
 const src = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const LESSONS = "learning/lessons.json";
 
 function overlayFiles(dir = MODERN, rel = ""): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -29,11 +33,21 @@ function overlayFiles(dir = MODERN, rel = ""): string[] {
   });
 }
 
-const OVERLAYS = overlayFiles().map((file) => {
-  const overlay = read<ModernOverlay>(`data/prayers/modern/${file}`);
-  const rule = read<Rule>(overlay.basis);
-  return { file, overlay, rule, modern: applyModern(rule, overlay) };
-});
+/** The traditional rule as a reader sees it: an Hour with its borrowed prayers joined in. */
+function traditional(file: string): Rule {
+  if (file.startsWith("hours/")) return getHour(path.basename(file, ".json"))!;
+  return read<Rule>(`data/prayers/${file}`);
+}
+
+const OVERLAYS = overlayFiles()
+  .filter((f) => f !== LESSONS)
+  .map((file) => {
+    const overlay = read<ModernOverlay>(`data/prayers/modern/${file}`);
+    const rule = traditional(file);
+    return { file, overlay, rule, modern: applyModern(rule, overlay) };
+  });
+const LESSON_OVERLAY = read<ModernLessons>(`data/prayers/modern/${LESSONS}`);
+const LESSON_TEXTS = read<{ id: string; prayer: string | null }[]>(`data/prayers/${LESSONS}`);
 
 /** The Church's own words: never lost or added in modern English, counted prayer by prayer. */
 const KEPT = [
@@ -50,13 +64,29 @@ const KEPT = [
   "Holy Spirit",
   "Father",
   "Son",
+  "Christ",
   "Amen",
   "ages of ages",
   "catholic",
+  "Mysteries",
+  "Body",
+  "Blood",
   "Theotokos, save us",
+  "vouchsafe",
 ];
 const count = (text: string, word: string) => text.split(word).length - 1;
-const OLD = /\b(thee|thou|thy|thine|art|hast|hath|wast|wert|dost|doth|unto|spake|wroth|meet|[a-z]+eth)\b/i;
+/** The old forms scripts/modern-english.mjs refuses; the same list, held here too. */
+const OLD =
+  /\b(thee|thou|thy|thine|thyself|art|hast|hath|wast|wert|dost|doth|doest|didst|hadst|shalt|wilt|canst|mayest|mightest|shouldest|wouldest|ye|unto|spake|wroth|hearken|hearkened|nigh|yea|shew|shewed|wherefore|quicken|ofttimes|saith|(?:is|am|are|truly|not) meet|[a-z]+eth)\b/i;
+
+/** Each English text of a prayer: its words and its English variants, beside the traditional one. */
+function pairs(before: Prayer, after: Prayer): [string, string, string][] {
+  const out: [string, string, string][] = [["text", before.text ?? "", after.text ?? ""]];
+  (before.variants ?? []).forEach((v, i) => {
+    if (!/German|Deutsch/.test(v.jurisdiction)) out.push([`variant ${v.jurisdiction}`, v.text, after.variants?.[i]?.text ?? ""]);
+  });
+  return out;
+}
 
 describe("the prayers in modern English", () => {
   it("are what their changes make of the traditional text, and the changes hold", () => {
@@ -66,12 +96,14 @@ describe("the prayers in modern English", () => {
   });
 
   it("has a loader for every overlay, and an overlay for every loader", async () => {
-    expect(OVERLAYS.length).toBeGreaterThan(0);
+    expect(OVERLAYS.length).toBeGreaterThan(10);
     expect(Object.keys(MODERN_FILES).sort()).toEqual(OVERLAYS.map((o) => o.file).sort());
     for (const { file, overlay } of OVERLAYS) {
       expect(overlay.basis).toBe(`data/prayers/${file}`);
       expect(await MODERN_FILES[file]()).toEqual(overlay);
     }
+    expect(await MODERN_LESSONS()).toEqual(LESSON_OVERLAY);
+    expect(LESSON_OVERLAY.basis).toBe(`data/prayers/${LESSONS}`);
   });
 
   it("is laid over prayers its rule has, credits itself and the traditional text, and is marked for review", () => {
@@ -83,37 +115,49 @@ describe("the prayers in modern English", () => {
       expect(overlay.review.status).toBe("awaiting-clergy-review");
       expect(fs.existsSync(path.join(ROOT, overlay.review.basis))).toBe(true);
     }
+    const lessonIds = new Set(LESSON_TEXTS.map((l) => l.id));
+    for (const id of Object.keys(LESSON_OVERLAY.lessons)) expect(lessonIds.has(id), id).toBe(true);
+    expect(LESSON_OVERLAY.review.status).toBe("awaiting-clergy-review");
   });
 
   it("keeps the Church's own words, prayer by prayer, and the Creed's procession from the Father alone", () => {
     for (const { file, rule, modern } of OVERLAYS) {
       rule.prayers.forEach((p, i) => {
-        const before = p.text ?? "";
-        const after = modern.prayers[i].text ?? "";
         expect(modern.prayers[i].id).toBe(p.id);
-        for (const word of KEPT) expect(count(after, word), `${file} ${p.id}: ${word}`).toBe(count(before, word));
+        for (const [what, before, after] of pairs(p, modern.prayers[i]))
+          for (const word of KEPT) expect(count(after, word), `${file} ${p.id} ${what}: ${word}`).toBe(count(before, word));
       });
-      const creed = modern.prayers.find((p) => p.id === "creed")?.text;
-      if (creed) {
-        expect(creed).toContain("who proceeds from the Father;");
-        expect(creed).toContain("of one essence with the Father");
-        expect(creed).toContain("for us men and for our salvation");
-      }
+    }
+    for (const lesson of LESSON_TEXTS) {
+      const after = LESSON_OVERLAY.lessons[lesson.id]?.prayer;
+      if (!lesson.prayer || !after) continue;
+      for (const word of KEPT) expect(count(after, word), `lesson ${lesson.id}: ${word}`).toBe(count(lesson.prayer, word));
+    }
+    const creeds = OVERLAYS.flatMap(({ modern }) => modern.prayers.filter((p) => /creed|symbol-of-faith/.test(p.id)));
+    expect(creeds.length).toBeGreaterThan(1);
+    for (const p of creeds) {
+      const words = p.text ?? p.variants?.find((v) => v.jurisdiction === "English")?.text ?? "";
+      expect(words).toContain("who proceeds from the Father;");
+      expect(words).toContain("of one essence with the Father");
+      expect(words).toContain("for us men and for our salvation");
     }
   });
 
   it("leaves no old form and no em dash, and keeps every cross mark on its line", () => {
+    const check = (where: string, v: string) => {
+      expect(OLD.test(v), `${where}: ${v.match(OLD)?.[0]}`).toBe(false);
+      expect(v.includes("—"), where).toBe(false);
+    };
     for (const { file, rule, modern } of OVERLAYS) {
       modern.prayers.forEach((p, i) => {
-        for (const field of ["title", "instruction", "text"] as const) {
-          const v = p[field] ?? "";
-          expect(OLD.test(v), `${file} ${p.id} ${field}: ${v.match(OLD)?.[0]}`).toBe(false);
-          expect(v.includes("—"), `${file} ${p.id} ${field}`).toBe(false);
-        }
-        expect(p.cross).toEqual(rule.prayers[i].cross);
+        for (const field of ["title", "instruction", "refrain"] as const) check(`${file} ${p.id} ${field}`, p[field] ?? "");
+        for (const [what, , after] of pairs(rule.prayers[i], p)) check(`${file} ${p.id} ${what}`, after);
+        // Each cross mark follows its line into modern English: as many, each opening a line.
+        expect(p.cross?.length, `${file} ${p.id} cross`).toBe(rule.prayers[i].cross?.length);
         for (const mark of p.cross ?? []) expect(p.text?.split("\n").some((line) => line.startsWith(mark)), `${file} ${p.id}: ${mark}`).toBe(true);
       });
     }
+    for (const [id, { prayer }] of Object.entries(LESSON_OVERLAY.lessons)) check(`lesson ${id}`, prayer);
   });
 
   it("changes only the fields its overlay names", () => {
@@ -164,17 +208,30 @@ describe("the choice, in Settings' Prayers", () => {
     }
   });
 
-  it("is read where these rules are prayed: their pages and Your rule, over English words alone", () => {
+  it("is read wherever these prayers are prayed, over English words alone", () => {
+    // The rules: their pages (the generic one and Morning and Evening's own) and Your rule.
     const pages = src("components/prayers/RuleInReadersLanguage.tsx");
     expect(pages).toMatch(/useModernRule\(value, file, coming \? "" : lang\)/);
-    expect(pages).toMatch(/rule=\{shown\.rule\}/);
+    expect(src("app/(app)/prayers/[planId]/page.tsx")).toMatch(/<RuleInReadersLanguage rule=\{loaded\.data\} file=\{meta\.file\}/);
+    for (const name of ["morning", "evening"])
+      expect(src(`app/(app)/prayers/${name}/page.tsx`)).toMatch(new RegExp(`<RuleInReadersLanguage [^>]*file="rules/${name}\\.json"`));
+    for (const file of Object.keys(MODERN_FILES).filter((f) => f.startsWith("rules/")))
+      expect(RULES.some((r) => r.file === file && !r.planned), file).toBe(true);
     const mine = src("components/prayers/mine/MyRuleReader.tsx");
-    expect(mine).toMatch(/const overlays = useModernOverlays\(\);/);
-    expect(mine).toMatch(/entry\.lang === "en" \? overlays\[getRuleMeta\(id\)\?\.file \?\? ""\] : undefined/);
-    // Both rules with an overlay are prayed on pages that read the choice.
-    for (const file of Object.keys(MODERN_FILES)) {
-      const page = src(`app/(app)/prayers/${path.basename(file, ".json")}/page.tsx`);
-      expect(page).toMatch(new RegExp(`<RuleInReadersLanguage [^>]*file="${file}"`));
-    }
+    expect(mine).toMatch(/useModernOverlays\(mine\[part\]\.map\(\(item\) => \(item\.kind === "prayer" \? modernFileFor\(item\.rule\) : undefined\)\)\)/);
+    expect(mine).toMatch(/const file = entry\.lang === "en" \? modernFileFor\(id\) : undefined;/);
+    // The Hours and the Akathist, English alone.
+    expect(src("app/(app)/prayers/hours/[id]/page.tsx")).toMatch(/<RuleInChosenEnglish file=\{`hours\/\$\{id\}\.json`\} rule=\{hour\}/);
+    expect(src("app/(app)/prayers/akathists/[slug]/page.tsx")).toMatch(/<RuleInChosenEnglish file=\{`akathists\/\$\{slug\}\.json`\} rule=\{akathist\}/);
+    expect(modernFileFor("first-hour")).toBe("hours/first-hour.json");
+    expect(modernFileFor("compline")).toBe("hours/compline.json");
+    expect(modernFileFor("morning")).toBe("rules/morning.json");
+    // A campaign's prayer inside a rule, and Learn to pray's quoted prayer.
+    const campaigns = src("components/campaigns/CampaignPrayerSteps.tsx");
+    expect(campaigns).toMatch(/useModernOverlays\(contentLang === "en" \?/);
+    expect(campaigns).toMatch(/psalm\.ref\.rule === "psalter" \? undefined : modernFileFor/);
+    const lesson = src("components/prayers/LessonView.tsx");
+    expect(lesson).toMatch(/useModernLessonPrayer\(lesson\.id, coming \? "" : lang\)/);
+    expect(lesson).toMatch(/\{modernPrayer \?\? lesson\.prayer\}/);
   });
 });

@@ -1,0 +1,14 @@
+{
+  "basis": "data/prayers/rules/repentance.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Psalm 50 (Septuagint numbering; Psalm 51 in the Hebrew). Public-domain liturgical English as carried in the Orthodox Horologion and Psalter.",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "psalm-50": {
+      "text": "Have mercy on me, O God, according to Your great mercy; and according to the multitude of Your compassions blot out my transgression.\n\nWash me thoroughly from my iniquity, and cleanse me from my sin.\n\nFor I know my iniquity, and my sin is ever before me.\n\nAgainst You only have I sinned and done this evil before You, that You might be justified in Your words, and prevail when You are judged.\n\nFor behold, I was conceived in iniquities, and in sins did my mother bear me.\n\nFor behold, You have loved truth; the hidden and secret things of Your wisdom have You made manifest to me.\n\nYou shall sprinkle me with hyssop, and I shall be made clean; You shall wash me, and I shall be made whiter than snow.\n\nYou shall make me to hear joy and gladness; the bones that are humbled, they shall rejoice.\n\nTurn Your face away from my sins, and blot out all my iniquities.\n\nCreate in me a clean heart, O God, and renew a right spirit within me.\n\nDo not cast me away from Your presence, and do not take Your Holy Spirit from me.\n\nRestore to me the joy of Your salvation, and with Your governing Spirit establish me.\n\nI shall teach transgressors Your ways, and the ungodly shall turn back to You.\n\nDeliver me from blood-guiltiness, O God, God of my salvation; my tongue shall rejoice in Your righteousness.\n\nO Lord, You shall open my lips, and my mouth shall declare Your praise.\n\nFor if You had desired sacrifice, I would have given it; with whole-burnt offerings You shall not be pleased.\n\nA sacrifice to God is a broken spirit; a heart that is broken and humbled God will not despise.\n\nDo good, O Lord, in Your good pleasure to Zion, and let the walls of Jerusalem be built.\n\nThen You shall be pleased with a sacrifice of righteousness, with oblation and whole-burnt offerings.\n\nThen shall they offer bullocks upon Your altar."
+    }
+  }
+}

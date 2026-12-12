@@ -1,0 +1,17 @@
+{
+  "basis": "data/prayers/rules/before-meals.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Horologion / common Orthodox prayer book (PD English; the Our Father and the table troparion are carried in nearly identical form across jurisdictions).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "table-blessing": {
+      "text": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x)\n\nO Christ God, bless the food and drink of Your servants, for You are holy, always, now and ever, and to the ages of ages. Amen.\n\nThe poor shall eat and be satisfied, and those who seek the Lord shall praise Him; their hearts shall live for ever and ever."
+    }
+  }
+}
