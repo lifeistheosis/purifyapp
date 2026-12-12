@@ -74,36 +74,39 @@ describe("b. the commentary sheet in Arabic", () => {
 });
 
 describe("c. the wide calendar", () => {
-  const page = read("components/calendar/CalendarClient.tsx");
-  const panel = read("components/calendar/FeastPanel.tsx");
-  const cap = read("components/calendar/DropCap.tsx");
+  // One page at every width since 2.1: PhoneCalendar.tsx, widened on a computer, the month with each
+  // day's saint (CalendarGrid, CalendarCell) beside the chosen day. The computer's own page, with its
+  // feast card, drop capital, day scroll and fast badge, is gone (docs/plans/v2.1/calendar-revamp/).
+  const page = read("components/calendar/PhoneCalendar.tsx");
+  const grid = read("components/calendar/CalendarGrid.tsx");
+  const cell = read("components/calendar/CalendarCell.tsx");
 
-  it("inks the dots between its links as the links are inked", () => {
-    expect(page).not.toContain("text-gold/35");
-    expect(page.match(/<span aria-hidden className="text-paper\/55 text-caption">\s*·\s*<\/span>/g)).toHaveLength(3);
+  it("draws the same calendar at every width, the month and the chosen day side by side on a computer", () => {
+    expect(read("components/calendar/CalendarClient.tsx")).not.toMatch(/useIsPhoneWidth|FeastPanel|DayScroll/);
+    expect(page).toContain("lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]");
+    // A day chosen on the computer's month moves in place, as a phone's does.
+    expect(page).toContain("inPlace={stayInPlace}");
+    expect(grid).toContain("replace={Boolean(inPlace)}");
   });
 
-  it("gives New, Old, Prev, Today and Next 44px to the touch, and the day's readings 44px rows", () => {
-    expect(page.match(/className=\{`hit-44 font-sans text-caption tracking-\[0\.5px\] transition-colors/g)).toHaveLength(2);
-    expect(page.match(/className="hit-44 (?:inline-flex items-center gap-1 )?font-sans text-caption tracking-\[0\.5px\] text-paper\/(?:65|85)/g)).toHaveLength(3);
-    expect(page).toContain('className="group flex min-h-[44px] items-baseline justify-between gap-3 py-2.5"');
+  it("gives New, Old, Today and the month's chevrons 44px to the touch, and the day's rows 56px", () => {
+    expect(page).toContain('"tap-press inline-flex min-h-11 min-w-16 items-center justify-center rounded-pill px-4');
+    expect(page).toContain('className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4');
+    expect(page).toContain('"tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full');
+    expect(page).toContain('const ROW = "flex min-h-14 items-center gap-3 px-4 py-3";');
   });
 
   it("sets its words at the start and the end, so they mirror in Arabic", () => {
-    for (const src of [page, panel, cap]) {
+    for (const src of [page, grid, cell]) {
       expect(src).not.toMatch(/(?:^|[\s"'`:])(?:text-left|text-right|clear-left|clear-right)(?=[\s"'`])/m);
       expect(src).not.toMatch(/(?:^|[\s"'`:])-?m[lr]-[\d[]/m);
     }
-    expect(panel).toContain('"min-w-0 text-center md:text-start"');
-    expect(cap).toContain('className="text-gold me-[2px]"');
   });
 
   it("draws a fast's name toward the page's ink on Light and the light looks, 4.5:1 on every ground it stands on there", () => {
-    // The badge and the legend name the fast in its words; the icon keeps the pure tone.
-    const badge = read("components/calendar/FastBadge.tsx");
-    const grid = read("components/calendar/CalendarGrid.tsx");
-    expect(badge).toContain('className="fast-words font-sans text-ui font-semibold leading-tight"');
-    expect(badge).toContain('style={{ "--fast-tone": meta.rgb } as React.CSSProperties}');
+    // The chosen day names its fast in the page's own ink (FastFact), its drawing in the tone; the
+    // month's line of marks names each fast in its words, the icon keeping the pure tone.
+    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-paper">');
     expect(grid).toContain('className="fast-words inline-flex items-center gap-1.5"');
     expect(grid).toContain("<Icon size={14} style={{ color: `rgb(${FAST_META[kind].rgb})` }} />");
 
@@ -158,13 +161,8 @@ describe("c. the wide calendar", () => {
     }
   });
 
-  it("deepens on the light looks what their darker grounds took below 4.5:1: the badge's rule, the day's weekday, the month's feast names", () => {
-    const badge = read("components/calendar/FastBadge.tsx");
-    expect(badge.match(/text-paper\/70 leading-\[1\.5\] \[html\[data-reading-mode=parchment\]\[data-look\]_&\]:text-paper\/80/g)).toHaveLength(2);
-    expect(read("components/calendar/DayScroll.tsx")).toContain('className="font-sans text-caption font-semibold text-gold/70 [html[data-reading-mode=parchment][data-look]_&]:text-gold"');
-    expect(read("components/calendar/CalendarCell.tsx")).toContain('cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100');
-    // The drop capital's letter for a screen reader, placed from the start so it mirrors.
-    expect(read("components/calendar/DropCap.tsx")).toContain('className="sr-only start-0"');
+  it("deepens on the light looks what their darker grounds took below 4.5:1: the month's feast names", () => {
+    expect(cell).toContain('cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100');
   });
 });
 

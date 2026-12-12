@@ -55,6 +55,7 @@ export function CalendarGrid({
   month,
   selectedIso,
   style,
+  inPlace,
 }: {
   grid: MonthCell[];
   year: number;
@@ -64,6 +65,8 @@ export function CalendarGrid({
    * has to revive a Date on the client. */
   selectedIso: string;
   style: "new" | "old";
+  /** A day chosen without leaving the page (PhoneCalendar.tsx's stayInPlace), as on a phone (2.1). */
+  inPlace?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { locale, t } = useTranslate();
   const mm = String(month + 1).padStart(2, "0");
@@ -107,6 +110,8 @@ export function CalendarGrid({
               cell={cell}
               isSelected={isSelected}
               href={`/calendar?m=${year}-${mm}&d=${cell.iso}${styleQS}`}
+              replace={Boolean(inPlace)}
+              onClick={inPlace}
             />
           );
         })}

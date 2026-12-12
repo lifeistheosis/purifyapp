@@ -49,10 +49,15 @@ function CalendarCellImpl({
  cell,
  href,
  isSelected,
+ replace,
+ onClick,
 }: {
  cell: MonthCell;
  href: string;
  isSelected: boolean;
+ /** Chosen in place, as the phone's days are (PhoneCalendar.tsx, stayInPlace): the address replaced, the page kept. */
+ replace?: boolean;
+ onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
  const { t } = useTranslate();
  if (!cell.inMonth) {
@@ -77,6 +82,8 @@ function CalendarCellImpl({
  <Link
  href={href}
  scroll={false}
+ replace={replace}
+ onClick={onClick}
  // Every tile is a distinct href, and /calendar is a static route, so the
  // default prefetch pulls the whole route including its data for each one:
  // roughly 47 fetches of the page payload for a screen where at most one
@@ -119,7 +126,7 @@ function CalendarCellImpl({
  rubric. */}
  <span
  className={cn(
- "font-display-serif text-ui md:text-body leading-none",
+ "font-sans font-medium tabular-nums text-ui md:text-body leading-none",
  cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85",
  )}
  >
@@ -154,7 +161,7 @@ function CalendarCellImpl({
  {label && (
  <span
  className={cn(
- "mt-auto font-serif text-eyebrow leading-[1.2] hidden md:line-clamp-2",
+ "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-2",
  "[overflow-wrap:anywhere] hyphens-auto",
  cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
  )}

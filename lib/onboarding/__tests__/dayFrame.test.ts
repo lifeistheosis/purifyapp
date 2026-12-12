@@ -154,14 +154,16 @@ describe("the frame", () => {
     expect(flat(PAGE_OF["/councils/"])).toContain('<DayEnd className="mx-auto mt-12 w-full max-w-[820px]" /> </section>');
     expect(flat(PAGE_OF["/history/"])).toContain('<DayEnd className="mt-12" /> </div> </section>');
     expect(flat(PAGE_OF["/saints/"])).toContain('<DayEnd className="mt-8 pb-16" /> </div> </SaintInReadersLanguage>');
-    // The calendar has two shapes, a phone's and a computer's: one end, handed to each at the end of its own column.
+    // The calendar is one page at every width since 2.1 (PhoneCalendar.tsx, widened on a computer): one end,
+    // handed to it for the end of its own column.
     const calendar = flat(PAGE_OF["/calendar"]);
     expect(calendar).toContain('const dayEnd = <DayEnd className="mt-12" />;');
     expect(calendar).toContain("end={dayEnd} /> ); }");
-    expect(calendar).toContain('<T k="calendar.fastingDisclaimer" /> </p> {dayEnd} </div> </section> </div> ); }');
-    // The phone's page ends on its closing prayer; the end stands after it, and its room is gone when there is none.
-    expect(flat("components/calendar/PhoneCalendar.tsx")).toContain('<div className="mx-5 pb-8 empty:hidden">{p.end}</div> </div> ); }');
-    expect(flat("components/calendar/PhoneCalendar.tsx")).toMatch(/\{GREEK_COLOPHON\} <\/p> <\/div> <\/section> \{\/\* The day's end, when there is one/);
+    expect(calendar.split("<PhoneCalendar").length - 1).toBe(1);
+    // The page ends on its closing prayer; the end stands after it, in the notes' column on a computer, and
+    // its room is gone when there is none.
+    expect(flat("components/calendar/PhoneCalendar.tsx")).toContain('<div className="mx-5 pb-8 empty:hidden lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[720px]">{p.end}</div> </div> ); }');
+    expect(flat("components/calendar/PhoneCalendar.tsx")).toMatch(/\{GREEK_COLOPHON\} <\/p> \) : null\} <\/div> <\/section> \{\/\* The day's end, when there is one/);
     // Only an address that begins as a framed page's does is one: a prayer and a lessons' list are not.
     expect(kindOf("/prayers/creed")).toBeNull();
     expect(kindOf("/prayers/learning/jesus-prayer")).toBe("/prayers/learning/");

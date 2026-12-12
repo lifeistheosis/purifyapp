@@ -64,15 +64,18 @@ function nameAlpha(mode: string): number {
 describe("the wide calendar's feast red on the palettes earned by reading", () => {
   for (const mode of ["councils", "cappadocian"]) {
     const body = block(`html[data-reading-mode="${mode}"]`);
-    const deep = hex(token(body, "--color-night-deep")!);
+    // Since 2.1 the computer's month stands on the page's own ground (PhoneCalendar.tsx, widened),
+    // not on the deeper one under the old page's month.
+    const night = hex(token(body, "--color-night")!);
     const paper = hex(token(body, "--color-paper")!);
     const red = (token(body, "--ink-rubric") ?? ROOT_RUBRIC).split(/\s+/).map(Number) as RGB;
 
     for (const [cell, alpha] of [
       ["a feast day's cell", 0.045],
       ["the chosen day's cell", 0.05],
+      ["a feast day's cell under the pointer", 0.075],
     ] as const) {
-      const ground = over(paper, alpha, deep);
+      const ground = over(paper, alpha, night);
       it(`${mode}: the number and the name hold 4.5:1 on ${cell}`, () => {
         expect(ratio(red, ground), "the number").toBeGreaterThanOrEqual(4.5);
         expect(ratio(over(red, nameAlpha(mode), ground), ground), "the name").toBeGreaterThanOrEqual(4.5);
@@ -81,6 +84,7 @@ describe("the wide calendar's feast red on the palettes earned by reading", () =
   }
 
   it("keeps Cappadocian's red its own hue, a hair lighter, not a new colour", () => {
-    expect(token(block('html[data-reading-mode="cappadocian"]'), "--ink-rubric")).toBe("219 83 66");
+    // 214 78 62 until 2026-11-13, 219 83 66 until 2.1's calendar on the page's own ground.
+    expect(token(block('html[data-reading-mode="cappadocian"]'), "--ink-rubric")).toBe("226 96 78");
   });
 });

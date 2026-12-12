@@ -6575,7 +6575,11 @@ html[data-reading-mode="cappadocian"] {
  --color-gold: #eaeaec;
  --color-gold-soft: #cfcfd3;
  --color-gold-pale: #f4f4f5;
- --ink-rubric: 219 83 66;
+ /* The feast red a hair lighter again in 2.1 (219 83 66 to 226 96 78, its hue
+    kept): the computer's month now stands on the page's own ground, not the
+    deeper one, and a feast day's number read 4.41:1 there (checkMock, the
+    calendar redrawn, docs/plans/v2.1/calendar-revamp/). */
+ --ink-rubric: 226 96 78;
 }
 
 /* The Bible reader's footnote block (.lic-notes) predates the token

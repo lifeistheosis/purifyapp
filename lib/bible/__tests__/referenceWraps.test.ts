@@ -79,9 +79,9 @@ describe("the screens that draw a reading's reference", () => {
       ["components/today/VerseOfDayView.tsx", 1],
       // One since 1.6: the Bible tab draws each reading as a row, in one loop.
       ["components/mobile/BibleAppointedToday.tsx", 1],
-      ["components/calendar/CalendarClient.tsx", 2],
       // One since 1.7.1: the calendar on a phone draws the chosen day's
-      // readings as rows, in one loop.
+      // readings as rows, in one loop; and since 2.1 on every width (the
+      // computer's own page, with its two drawings, is gone).
       ["components/calendar/PhoneCalendar.tsx", 1],
     ] as const) {
       const source = readFileSync(join(root, path), "utf8");

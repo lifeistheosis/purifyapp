@@ -21,9 +21,16 @@
 //   the count to Pascha, the two reckonings and the fasting note, and the
 //     closing prayer.
 //
-// The computer keeps its own page (CalendarClient.tsx). This is the same
-// day, the same month and the same answers, computed once in CalendarClient
-// and handed in: nothing here looks a day up.
+// Since 2.1 it is the calendar at every width (his word, 2026-12-12:
+// "calendar section revamp and match our new design"): the computer had a
+// page of its own, which told the day twice (a feast card and the readings
+// over the month, and the same day again beside it) in three serif faces
+// under ornaments. Widened, the month stands on the left with each day's
+// saint named under its number (CalendarGrid.tsx), the chosen day on the
+// right, and the notes and the closing prayer under both; everything in the
+// app's sans (docs/plans/v2.1/calendar-revamp/). This is the same day, the
+// same month and the same answers, computed once in CalendarClient and
+// handed in: nothing here looks a day up.
 //
 // Choosing a day, a month or a reckoning replaces the address rather than
 // adding to it, so the phone's Back leaves the calendar, as it leaves every
@@ -56,14 +63,19 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
 import { arrive, awaitArrival, isMovingInPage, movePageUntil } from "@/lib/ui/inPageMove";
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
-import { LEGEND, weekdayNames } from "./CalendarGrid";
-import { GREEK_COLOPHON } from "./Colophon";
+import { CalendarGrid, LEGEND, weekdayNames } from "./CalendarGrid";
 import { FAST_META } from "./fastMeta";
 import StyleToggleLink from "./StyleToggleLink";
 import { HOUSE_EASE, motionOn, useMonthSwipe } from "./useMonthSwipe";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
 
 type CalStyle = "new" | "old";
+
+// The closing prayer in its own Greek, for a reader in Greek (his word,
+// 2026-12-11: "there's really no point adding Greek if the user is not in
+// Greek"). Verbatim, lang="grc".
+const GREEK_COLOPHON =
+  "Δι’ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστὲ ὁ Θεός, ἐλέησον ἡμᾶς.";
 
 export type PhoneCalendarProps = {
   style: CalStyle;
@@ -255,14 +267,21 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
   const body = (
     <>
       {saint?.iconUrl ? (
-        <span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
+        <span
+          className={cn(
+            "relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10",
+            // The day's first saint at a larger size where there is room: the
+            // computer's feast card carried the day's icon, and its picture stays.
+            first && "lg:h-24 lg:w-[72px]",
+          )}
+        >
           <Image
             key={saint.iconUrl}
             ref={ref}
             src={saint.iconUrl}
             alt=""
             fill
-            sizes="42px"
+            sizes={first ? "(min-width: 1024px) 72px, 42px" : "42px"}
             onLoad={onArrive}
             className="img-arrive object-cover object-top"
           />
@@ -276,7 +295,7 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
             {t("calendar.legend.majorFeast")}
           </span>
         ) : null}
-        <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-snug text-paper">{c.name}</span>
+        <span lang="en" dir="ltr" className={cn("block font-sans text-ui font-semibold leading-snug text-paper", first && "lg:text-body")}>{c.name}</span>
         {c.note ? <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-snug text-paper/70">{c.note}</span> : null}
       </span>
       {saint ? <RowChevron /> : null}
@@ -402,9 +421,14 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         : t("today.paschaPassed");
 
   return (
-    <div className="bg-night pb-10" data-calendar-ready data-calendar="phone">
+    <div
+      data-sans-headings=""
+      className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:px-8"
+      data-calendar-ready
+      data-calendar="phone"
+    >
       {/* The reckoning, and the way back to today. */}
-      <div data-cal-section="controls" className="flex items-center justify-between gap-3 px-5 pt-4">
+      <div data-cal-section="controls" className="flex items-center justify-between gap-3 px-5 pt-4 lg:col-span-2 lg:px-0 lg:pt-10">
         <div
           role="group"
           aria-label={t("ui.calendarReckoning")}
@@ -440,9 +464,9 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
       </div>
 
       {/* The month. */}
-      <section data-cal-section="month" aria-labelledby="cal-month" className="mt-5">
-        <div className="flex items-center justify-between gap-3 px-5">
-          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-paper">
+      <section data-cal-section="month" aria-labelledby="cal-month" className="mt-5 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-8">
+        <div className="flex items-center justify-between gap-3 px-5 lg:px-0">
+          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-paper lg:text-title">
             {fmt.monthYear.formatToParts(new Date(Date.UTC(year, month, 1, 12))).map((part, i) =>
               part.type === "year" ? (
                 <span key={i} className="font-normal text-paper/65">
@@ -463,7 +487,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           </div>
         </div>
 
-        <div className="mt-3 px-3">
+        <div className="mt-3 px-3 lg:hidden">
           <div aria-hidden className="grid grid-cols-7 pb-1.5">
             {weekdayNames(locale).map((d) => (
               <span key={d} className="min-w-0 truncate text-center font-sans text-caption font-medium text-paper/70">
@@ -484,8 +508,22 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           </div>
         </div>
 
+        {/* On a computer, the month with each day's saint under its number,
+            and its own line of marks (CalendarGrid.tsx); a day chosen there
+            moves in place, as here. */}
+        <div className="mt-4 hidden lg:block">
+          <CalendarGrid
+            grid={grid}
+            year={year}
+            month={month}
+            selectedIso={selectedIso}
+            style={style}
+            inPlace={stayInPlace}
+          />
+        </div>
+
         {/* What the marks mean, in the colours and drawings the days wear. */}
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 px-5">
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 px-5 lg:hidden">
           <li className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/70">
             <Cross aria-hidden size={14} strokeWidth={2.1} className="shrink-0 text-festal" />
             {t("calendar.legend.majorFeast")}
@@ -505,10 +543,10 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         data-cal-section="day"
         data-cal-day
         aria-labelledby="cal-day"
-        className="mx-5 mt-6 border-t border-paper/10 pt-6"
+        className="mx-5 mt-6 border-t border-paper/10 pt-6 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:mt-8 lg:border-t-0 lg:pt-1.5"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="cal-day" className="min-w-0 text-lede leading-snug text-paper">
+          <h2 id="cal-day" className="min-w-0 text-lede leading-snug text-paper lg:text-title-sm">
             {formatLongDateDual(selectedDay, style, locale)}
           </h2>
           {/* Words, not a second Today button: the one above is the control. */}
@@ -573,40 +611,49 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
 
       {/* The count to Pascha, from today whichever day is chosen: the
           Today tab's own row for it. */}
-      <section data-cal-section="pascha" aria-label={t("today.paschaEyebrow")} className="mx-5 mt-7">
+      <section data-cal-section="pascha" aria-label={t("today.paschaEyebrow")} className="mx-5 mt-7 lg:col-start-2 lg:row-start-3 lg:mx-0 lg:self-start">
         <div className={cn(INDEX_LIST_LOOK, "px-4 py-3")}>
           <p className="font-sans text-caption text-paper/70">{t("today.paschaEyebrow")}</p>
-          <p className="mt-0.5 font-heading text-ui font-semibold leading-tight text-paper">{paschaPrimary}</p>
+          <p className="mt-0.5 font-sans text-ui font-semibold leading-tight text-paper">{paschaPrimary}</p>
           <p className="mt-1 font-sans text-caption leading-snug text-paper/70">{paschaSecondary}</p>
         </div>
       </section>
 
       {/* The two reckonings and the fast, said plainly, then the closing prayer. */}
-      <section data-cal-section="notes" className="mx-5 mt-10 border-t border-paper/10 pt-6">
+      <section
+        data-cal-section="notes"
+        className="mx-5 mt-10 border-t border-paper/10 pt-6 lg:col-span-2 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[720px]"
+      >
         {style === "old" ? (
-          <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70">{t("calendar.julianNote")}</p>
+          <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.julianNote")}</p>
         ) : null}
-        <p className="font-sans text-detail leading-[1.6] text-paper/70">{t("calendar.reckoningsNote")}</p>
-        <p className="mt-3 font-sans text-caption leading-[1.6] text-paper/70">{t("calendar.fastingDisclaimer")}</p>
+        <p className="font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.reckoningsNote")}</p>
+        <p className="mt-3 font-sans text-caption leading-[1.6] text-paper/70 lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
 
+        {/* The closing prayer in the app's sans, one line, upright (2.1). Glory to God for all
+            things is the website's own last line, in its footer, so the page does not say it twice;
+            the Greek is for a reader in Greek. */}
         <div className="mt-10 text-center">
-          <p className="font-serif text-body italic leading-[1.5] text-paper/85">{t("calendar.colophon.glory")}</p>
-          <p className="mx-auto mt-2 max-w-[34ch] font-serif text-detail italic leading-[1.55] text-paper/70">
+          <p className="mx-auto max-w-[40ch] text-balance font-sans text-ui font-medium leading-[1.55] text-paper/85 lg:text-body">
             {t("calendar.colophon.prayers")}
           </p>
-          <p
-            lang="grc" dir="ltr"
-            className="mx-auto mt-2 max-w-[36ch] text-detail italic leading-[1.55] text-paper/70"
-            style={{ fontFamily: "var(--font-greek), serif" }}
-          >
-            {GREEK_COLOPHON}
-          </p>
+          {locale.startsWith("el") ? (
+            // Upright, in the face that carries every accent of the polytonic
+            // Greek (the app's sans and its Greek fallback do not).
+            <p
+              lang="grc" dir="ltr"
+              className="mx-auto mt-2 max-w-[40ch] text-balance text-detail leading-[1.55] text-paper/70"
+              style={{ fontFamily: "var(--font-greek), serif" }}
+            >
+              {GREEK_COLOPHON}
+            </p>
+          ) : null}
         </div>
       </section>
 
       {/* The day's end, when there is one: in the page's own column, with the room under it that a
           council's or a saint's page gives its own, and gone whole when there is none. */}
-      <div className="mx-5 pb-8 empty:hidden">{p.end}</div>
+      <div className="mx-5 pb-8 empty:hidden lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[720px]">{p.end}</div>
     </div>
   );
 }

@@ -6,8 +6,9 @@ item 7): "the actual fonts, I want these fonts revamped. And I want the overall 
 "I want it to also include the image"; and on the foot, "there's really no point adding Greek if the user is not
 in Greek, and also the font. I don't like the font".
 
-Held: nothing here is live. `held.patch` is the whole change; it goes in at his yes:
-`git apply docs/plans/v2.1/calendar-revamp/held.patch` (it deletes eight files with it).
+**Shipped** at his yes, 2026-12-12: "yes to both, push it to the web" (the second yes: Mark, Luke and James as saints,
+below). `held.patch` is the change as it was applied, with the whole unit suite and the native export run on it; the
+push to main is recorded in `docs/NOW.md`.
 
 ## What the page showed, and where (each thing once, his rule of 2026-11-22)
 
@@ -46,7 +47,7 @@ the saints and the readings; the website's footer keeps Glory to God.
 Not changed: the reckoning (New, Old), the marks and their colours, the order of the day, the words (existing
 keys), the phone's top bar ("Calendar" in the bar every inner page shares, which moves with the fonts question).
 
-## The readings' icons: his question to answer
+## The readings' icons: his yes, 2026-12-12 ("yes to both"), the saints to be built
 
 Each reading with the icon of its writer (his wish of 2026-12-11) needs three saints the app does not have yet:
 the Evangelists Mark and Luke, and James the Brother of the Lord (the Epistle of James). Paul, Peter, John, Matthew

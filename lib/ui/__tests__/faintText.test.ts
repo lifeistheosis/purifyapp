@@ -423,8 +423,9 @@ describe("a light look's accent, at the shares the app writes for words", () => 
 
   it("the app writes accent words at shares the rules know, and anything fainter is an ornament hidden from a screen reader", () => {
     expect(USES.length).toBeGreaterThan(40);
+    // The calendar's ornaments (its rule and colophon) were the last faint accents, gone in 2.1
+    // (docs/plans/v2.1/calendar-revamp/); none is written now, and one that comes back is held below.
     const faint = USES.filter((use) => use.share < WORDS_FROM);
-    expect(faint.length).toBeGreaterThan(0);
     for (const use of faint) expect(use.before, `${use.file}: text-${use.token}/${use.share} is on something a reader reads`).toMatch(/aria-hidden/);
     // Every share written for words is either lifted by the rule or already at or over what the rule lifts to.
     for (const use of USES.filter((u) => u.share >= WORDS_FROM)) {
