@@ -1,0 +1,502 @@
+diff --git a/app/globals.css b/app/globals.css
+index b978b26ea..f780df069 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -13901,9 +13901,19 @@ html.is-native .chant-screen {
+ @media (max-width: 767.98px) {
+  .chant-hero {
+   aspect-ratio: 7 / 6;
+-  max-height: 40vh;
+-  max-height: 40svh;
++  /* Three tenths of the screen at rest, and a quarter while it sings (2.1, his note of 2026-12-12:
++     "the top is super big"): the words take the room it gives, and the name stays on its foot. */
++  max-height: 30vh;
++  max-height: 30svh;
++  transition: max-height 520ms var(--ease-house);
+  }
++ .chant-screen[data-singing] .chant-hero {
++  max-height: 24vh;
++  max-height: 24svh;
++ }
++}
++:where([data-motion="reduce"]) .chant-hero {
++ transition: none;
+ }
+ /* The doors: a carved track, as Settings draws its choices (.set-track),
+    the open door raised out of it and lit white with a soft white glow. */
+@@ -13987,21 +13997,32 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
+ .chant-door-in {
+  animation: chant-door-in var(--duration-fast) var(--ease-house) backwards;
+ }
+-/* The dock (A's player): where the recording is, back 15, Play and forward
+-   15, over the tab bar with the gap the sheet draws, and over the mini player
+-   and Today's readings bar when they show. Solid, with no blur, for the
+-   reason the mini player gives (a blurred layer over a moving page drops
+-   frames on Android). The page keeps the dock's room at its foot: the dock
+-   is the column's last part. */
++/* The player's bar (2.1, his note of 2026-12-12; was A's dock): one bar for what plays, three
++   zones, what is playing, the controls and the extras, the outer two always one width so Play
++   stands at the exact middle. Over the tab bar with the gap the sheet draws, and over the mini
++   player and Today's readings bar when they show. Solid, with no blur, for the reason the mini
++   player gives (a blurred layer over a moving page drops frames on Android). The page keeps the
++   bar's room at its foot: the bar is the column's last part.
++
++   A phone and a tablet: a raised panel, the line with its two times across the top and the
++   controls under it, Repeat in the end zone and its twin's room in the start zone; what is
++   playing is the page itself. A computer: the bar spans the window's foot as a music app's
++   does, what is playing at its start, the controls and the line under them in the middle, and
++   Repeat and the volume at its end. */
+ .chant-dock {
++ --dock-play: 52px;
+  position: sticky;
+  z-index: 20;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 12px);
+  flex: none;
+- /* Its rows set its height (2.0): the line and its times, then one row of
+-    controls, where a fixed 104px held them by offsets. */
+- margin-top: auto;
+- margin-bottom: 12px;
++ display: grid;
++ grid-template-columns: 44px minmax(0, 1fr) 44px;
++ grid-template-areas:
++  "line line line"
++  "start mid end";
++ align-items: center;
++ margin: auto -8px 12px;
++ padding: 0 12px 10px;
+  border-radius: 24px;
+  background-color: var(--color-night-soft);
+  background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
+@@ -14010,6 +14031,19 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
+   inset 0 1px 0 rgb(var(--panel-sheen) / 0.08),
+   0 -10px 30px -12px rgb(0 0 0 / 0.6);
+ }
++.chant-dock > .dock-now {
++ display: none;
++ grid-area: now;
++}
++.chant-dock > .dock-mid {
++ grid-area: mid;
++}
++.chant-dock > .dock-line {
++ grid-area: line;
++}
++.chant-dock > .dock-end {
++ grid-area: end;
++}
+ html.is-native .chant-dock {
+  bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 8px);
+  margin-bottom: 8px;
+@@ -14017,23 +14051,89 @@ html.is-native .chant-dock {
+ html[data-reading-mode="parchment"] .chant-dock {
+  box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 -8px 22px -12px rgb(60 40 10 / 0.3);
+ }
++@media (min-width: 768px) {
++ .chant-dock {
++  width: 100%;
++  max-width: 32rem;
++  margin-inline: auto;
++ }
++}
++/* A computer: across the window's foot, its content held to the site's own width. The page is
++   its measure (cqw, a container's width, never 100vw, which counts a scrollbar beside it and left
++   the bar 15px short of the window's edge), with the page's own padding either side (2rem). */
++@media (min-width: 1024px) {
++ .chant-page {
++  container-type: inline-size;
++ }
++ .chant-dock {
++  --dock-play: 44px;
++  width: calc(100cqw + 4rem);
++  max-width: none;
++  margin: auto calc(50% - 50cqw - 2rem) 0;
++  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h));
++  grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr);
++  grid-template-areas:
++   "now mid end"
++   "now line end";
++  column-gap: 28px;
++  row-gap: 0;
++  /* Its content between the site bar's own edges (components/nav/AppNav.tsx: 1240px at most, 2rem
++     in from each side), so the cover stands under the name Purify and the volume ends under Plus. */
++  padding: 8px calc(max(0px, (100cqw + 4rem - 1240px) / 2) + 2rem) 6px;
++  border-radius: 0;
++  box-shadow:
++   inset 0 1px 0 rgb(var(--panel-sheen) / 0.06),
++   0 -14px 34px -14px rgb(0 0 0 / 0.65);
++ }
++ /* What plays: kept out of sight while the page's own head says it, and come in softly once the
++    head has gone up under the top bar (ChantPage's data-head-gone), so each thing stands once on
++    the screen (his rule of 2026-11-22). Its zone keeps its width either way: Play never moves. */
++ .chant-dock > .dock-now {
++  display: flex;
++  opacity: 0;
++  visibility: hidden;
++  transition:
++   opacity var(--duration-fast) var(--ease-house),
++   visibility 0s linear var(--duration-fast);
++ }
++ /* Inherit, never visible: the bar's own hiding (under a phone's keyboard, lib/ui/__tests__/
++    rootFlagRestyle.test.ts) then hides it with the bar. Only the delay changes on the way in, so
++    the still rule below outweighs the one motion (lib/ui/__tests__/stillMeansStill.test.ts). */
++ .chant-screen[data-head-gone] .chant-dock > .dock-now {
++  opacity: 1;
++  visibility: inherit;
++  transition-delay: 0s;
++ }
++ :where([data-motion="reduce"]) .chant-dock > .dock-now {
++  transition: none;
++ }
++ .chant-dock > .dock-mid {
++  justify-self: center;
++  width: min(100%, 300px);
++ }
++ /* The line under the controls, its 44px for a pointer kept, drawn close under them. */
++ .chant-dock > .dock-line {
++  margin-top: -10px;
++  margin-bottom: -6px;
++ }
++ html[data-reading-mode="parchment"] .chant-dock {
++  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 -10px 24px -14px rgb(60 40 10 / 0.3);
++ }
++}
+ /* The volume, on a computer (2.0; components/player/VolumeControl.tsx): drawn
+    where a mouse points, on a screen wide enough for it beside the play
+    buttons, and where a page may set the level. iOS and iPadOS let no page set
+    it (-webkit-touch-callout is theirs alone), so there it is never drawn:
+-   never a control that changes nothing. In the first frame, as the dock's
+-   other controls are (the owner's note 61), and the dock widens by its room. */
++   never a control that changes nothing. In the first frame, as the bar's
++   other controls are (the owner's note 61). */
+ .volume-here {
+  display: none;
+ }
+-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
++@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  @supports not (-webkit-touch-callout: none) {
+   .volume-here {
+    display: flex;
+   }
+-  .chant-dock {
+-   max-width: 32rem;
+-  }
+  }
+ }
+ /* The versions, each a row in one raised panel lit from above: its name in
+diff --git a/components/chants/ChantPage.tsx b/components/chants/ChantPage.tsx
+index 3f5f0af3f..be74747f0 100644
+--- a/components/chants/ChantPage.tsx
++++ b/components/chants/ChantPage.tsx
+@@ -16,6 +16,7 @@ import { playChant, rememberChantWords, warmTiming } from "@/lib/chants/play";
+ import type { Chant, ChantIndexRow } from "@/lib/chants/types";
+ import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
+ import { useOwnPlayer } from "@/lib/player/pagePlayer";
++import { visibleBand } from "@/lib/ui/readingPlace";
+ import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+ 
+ import { ChantAbout } from "./ChantAbout";
+@@ -118,6 +119,24 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
+   // copy on the phone (1.9), whose address ends as the recording's own does.
+   useOwnPlayer(row.variants.flatMap((v) => [v.audio.src, recordingTail(v.audio.src) ?? ""]));
+ 
++  // On a computer the bar says what plays (its cover and name) only once the page's own head has
++  // gone up under the top bar, never beside it: each thing once on a screen (his rule of
++  // 2026-11-22). Gone up off the top as the words are read, not merely not reached yet.
++  const head = useRef<HTMLElement>(null);
++  const [headGone, setHeadGone] = useState(false);
++  useEffect(() => {
++    const el = head.current;
++    if (!el || typeof IntersectionObserver === "undefined") return;
++    // The foot of what stands at the top of the screen (the site's bar), as the reading place measures it.
++    const top = Math.max(0, Math.round(visibleBand().top));
++    const io = new IntersectionObserver(
++      ([entry]) => setHeadGone(!entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0) + 1),
++      { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
++    );
++    io.observe(el);
++    return () => io.disconnect();
++  }, []);
++
+   // The switch on the words, for every version of a chant that has a version
+   // with its sound written out, so choosing another never takes it away.
+   const switchable = variants.some((v) => v.lines.some((l) => l.translit));
+@@ -167,8 +186,17 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
+   });
+ 
+   return (
+-    <section className="relative bg-night px-5 md:px-8">
+-      <div className="chant-screen mx-auto w-full max-w-[720px]">
++    // Clipped across, never scrolled: on a computer the player's bar runs the window's whole width
++    // from inside the column (app/globals.css, "The player's bar").
++    // In the app's sans, headings too (2.1: [data-sans-headings], as the store and the Calendar were redrawn).
++    <section data-sans-headings className="chant-page relative bg-night px-5 [overflow-x:clip] md:px-8">
++      {/* While it sings, a phone's icon folds up and the words take its room (2.1, his note of
++          2026-12-12: "you can't actually see the incoming lyrics that well"). */}
++      <div
++        className="chant-screen mx-auto w-full max-w-[720px]"
++        data-singing={play.playing || undefined}
++        data-head-gone={headGone || undefined}
++      >
+         {/* The icon, and on its foot the name and who sings it. On a phone
+             the icon starts at the top of the screen under the clear bar
+             (.under-topbar) and melts into the page (.picture-melt); the name
+@@ -177,23 +205,23 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
+             the dock, the doors take its place, over the icon's melted foot
+             (-mb-10), as the sheet stands them under the name: the words keep
+             that room. */}
+-        <header className="under-topbar relative -mb-10 md:mb-0 md:mt-10 md:flex md:items-end md:gap-7">
++        <header ref={head} className="under-topbar relative -mb-10 md:mb-0 md:mt-6 md:flex md:items-center md:gap-5">
+           <div className="relative -mx-5 md:mx-0 md:shrink-0">
+             <ChantCover
+               cover={chant.cover}
+               size="hero"
+               picture="object-top"
+-              className="chant-hero picture-melt w-full rounded-none bg-night ring-0 md:w-[200px] md:rounded-[14px] md:bg-night-soft md:ring-1"
++              className="chant-hero picture-melt w-full rounded-none bg-night ring-0 md:w-[96px] md:rounded-[12px] md:bg-night-soft md:ring-1"
+             />
+             {/* The clock and the bar's plates stay readable over the icon. */}
+             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent md:hidden" />
+           </div>
+-          <div data-chant-control="name" className="absolute inset-x-0 bottom-[46px] md:static md:min-w-0 md:flex-1 md:pb-1">
++          <div data-chant-control="name" className="absolute inset-x-0 bottom-[46px] md:static md:min-w-0 md:flex-1">
+             {/* New in the library, until the reader has been here (build 102 note 5). */}
+             <NewOnPage className="doctrine-shadow mb-1.5" />
+             <h1
+               id="chant-name"
+-              className="doctrine-shadow font-serif text-[30px] font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper"
++              className="doctrine-shadow font-sans text-[28px] leading-[1.12] tracking-[-0.015em] text-balance text-paper [--heading-weight:700]"
+             >
+               {title}
+             </h1>
+@@ -209,9 +237,10 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
+                 <span key={w}> · {w}</span>
+               ))}
+             </p>
+-            {/* Share on a computer, which has no bar; the phone's is in the bar. */}
+-            <ShareButton titleKey={chantTitleKey(chant.key)} round className="mt-4 hidden md:inline-flex native-md-hidden" />
+           </div>
++          {/* Share on a computer, which has no bar, as one quiet action beside the name (his note of
++              2026-12-12: the ringed circle alone under it "just looks off"); the phone's is in the bar. */}
++          <ShareButton titleKey={chantTitleKey(chant.key)} quiet className="hidden self-center md:grid native-md-hidden" />
+         </header>
+ 
+         {/* Over the icon's foot, so drawn over it and answering every tap. */}
+@@ -256,7 +285,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
+           variant={indexVariant}
+           play={play}
+           label={`${title} (${variant.label})`}
+-          className="-mx-2 md:mx-auto md:w-full md:max-w-md"
++          now={{ cover: chant.cover, title, by: sings }}
+         />
+       </div>
+     </section>
+diff --git a/components/chants/ChantPlay.tsx b/components/chants/ChantPlay.tsx
+index 5bd4c11b9..9918bac5e 100644
+--- a/components/chants/ChantPlay.tsx
++++ b/components/chants/ChantPlay.tsx
+@@ -11,6 +11,7 @@ import { Repeat } from "@/components/ui/icons/Repeat";
+ import { Slider } from "@/components/ui/Slider";
+ import { cn } from "@/lib/cn";
+ import { useChantAvailability, type Availability } from "@/lib/chants/live";
++import { ChantCover } from "./ChantCover";
+ import { playChant, useChantPlayback } from "@/lib/chants/play";
+ import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
+ import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
+@@ -191,6 +192,7 @@ export function ChantDock({
+   variant,
+   play: chant,
+   label,
++  now,
+   className,
+ }: {
+   /** The chant, for previous and next. */
+@@ -199,6 +201,8 @@ export function ChantDock({
+   play: ReturnType<typeof useChantPlay>;
+   /** What it plays, for assistive technology: the chant's name and the version's. */
+   label: string;
++  /** What is playing, as the bar's first zone shows it on a computer: the cover, the name, who sings it. */
++  now?: { cover?: { src: string; alt: string }; title: string; by: string };
+   className?: string;
+ }) {
+   const { t } = useTranslate();
+@@ -216,6 +220,11 @@ export function ChantDock({
+   const steps = useChantSteps(slug);
+   // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
+   const looping = loaded && audio.loopMode !== "off";
++  // One bar, three zones (2.1, his note of 2026-12-12: "usually, the play button would be in the
++  // middle"): what is playing, the controls, the extras. The outer two are always one width, so
++  // Play stands at the bar's exact middle on every screen. On a phone, the line runs across the
++  // top and the controls under it; on a computer the bar spans the window's foot, as a music
++  // app's does, with the line under the controls (app/globals.css, "The player's bar").
+   return (
+     <div
+       role="region"
+@@ -223,37 +232,56 @@ export function ChantDock({
+       data-chant-control="dock"
+       // What stands at the foot of the screen (lib/ui/readingPlace.ts).
+       data-screen-edge="bottom"
+-      className={cn("chant-dock flex flex-col px-4 pb-3", className)}
++      className={cn("chant-dock", className)}
+     >
+-      {/* Where it is, in a box 44px tall for a thumb, and its two times under the line's ends (2.0). */}
+-      <div className="relative -mt-[5px]">
+-        {loaded ? (
+-          <Slider
+-            value={current}
+-            max={duration > 0 ? duration : 0}
+-            step={5}
+-            onChange={(at) => seek(at)}
+-            label={t("player.position")}
+-            valueText={`${clock(current)} / ${clock(duration)}`}
+-          />
+-        ) : (
+-          // The same line, still: nothing is playing here to move it.
+-          <div aria-hidden className="relative h-11">
+-            <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15" />
+-          </div>
+-        )}
+-      </div>
+-      <div className="-mt-2 flex items-baseline justify-between gap-3 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
+-        <span>{clock(current)}</span>
+-        <span aria-live="polite" className="min-w-0 truncate text-center text-paper/70">
+-          {why ? t(why) : null}
+-        </span>
+-        <span>{left}</span>
++      {/* Heard once: the region's own name already says what plays. */}
++      {now ? (
++        <div aria-hidden className="dock-now flex min-w-0 items-center gap-3">
++          <ChantCover cover={now.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
++          <span className="min-w-0">
++            <span className="block truncate font-sans text-[14px] font-semibold leading-[19px] text-paper">{now.title}</span>
++            <span className="block truncate font-sans text-[12.5px] leading-[17px] text-paper/60">{now.by}</span>
++          </span>
++        </div>
++      ) : null}
++      <Transport
++        playing={chant.playing}
++        onToggle={chant.toggle}
++        onSkip={skipBy}
++        canPlay={loaded || chant.availability === "playable"}
++        canSkip={loaded}
++        busy={chant.availability === "checking"}
++        size="var(--dock-play)"
++        steps={steps}
++        className="dock-mid min-w-0"
++      />
++      {/* Where it is, its two times at the line's ends, in a box 44px tall for a thumb. */}
++      <div className="dock-line flex min-w-0 items-center gap-2.5 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
++        <span className="w-[38px] shrink-0 text-end">{clock(current)}</span>
++        <div className="relative min-w-0 flex-1">
++          {loaded ? (
++            <Slider
++              value={current}
++              max={duration > 0 ? duration : 0}
++              step={5}
++              onChange={(at) => seek(at)}
++              label={t("player.position")}
++              valueText={`${clock(current)} / ${clock(duration)}`}
++            />
++          ) : (
++            // The same line, still: nothing is playing here to move it.
++            <div aria-hidden className="relative h-11">
++              <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15" />
++            </div>
++          )}
++          {/* Why it cannot play, said over the still line, never with a button that does nothing. */}
++          <span aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 truncate text-center text-paper/70">
++            {why ? t(why) : null}
++          </span>
++        </div>
++        <span className="w-[42px] shrink-0">{left}</span>
+       </div>
+-      {/* One row: Repeat at its start, the chant before, back 15, Play,
+-          forward 15 and the chant after spread evenly, and on a computer the
+-          volume at its end (2.0). */}
+-      <div className="mt-2.5 flex items-center gap-1.5 md:gap-3">
++      <div className="dock-end flex items-center justify-end gap-1">
+         <button
+           type="button"
+           onClick={() => setLoopMode(looping ? "off" : "inf")}
+@@ -269,17 +297,6 @@ export function ChantDock({
+           {/* On: a dot under the mark, as a music player says it. */}
+           <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full bg-paper", looping ? "opacity-100" : "opacity-0")} />
+         </button>
+-        <Transport
+-          playing={chant.playing}
+-          onToggle={chant.toggle}
+-          onSkip={skipBy}
+-          canPlay={loaded || chant.availability === "playable"}
+-          canSkip={loaded}
+-          busy={chant.availability === "checking"}
+-          size={54}
+-          steps={steps}
+-          className="min-w-0 flex-1 px-1.5"
+-        />
+         <VolumeControl className="shrink-0" />
+       </div>
+     </div>
+diff --git a/components/player/Transport.tsx b/components/player/Transport.tsx
+index 7260f3527..9823fd24a 100644
+--- a/components/player/Transport.tsx
++++ b/components/player/Transport.tsx
+@@ -110,7 +110,8 @@ export function Transport({
+   canSkip?: boolean;
+   /** The list of recordings is still being read. */
+   busy?: boolean;
+-  size?: number;
++  /** Play's width and height: pixels, or a length from the stylesheet ("var(--dock-play)"), so a bar sets it by width in the first frame. */
++  size?: number | string;
+   /** Previous and next, at the row's ends. */
+   steps?: { previous: Step; next: Step };
+   className?: string;
+diff --git a/components/ui/ShareButton.tsx b/components/ui/ShareButton.tsx
+index d88d1c9cd..e985e9020 100644
+--- a/components/ui/ShareButton.tsx
++++ b/components/ui/ShareButton.tsx
+@@ -25,6 +25,7 @@ export function ShareButton({
+   text,
+   className,
+   round = false,
++  quiet = false,
+ }: {
+   title?: string;
+   /** Catalog key resolved client-side; wins over title when set. */
+@@ -38,6 +39,12 @@ export function ShareButton({
+    * 3b D). Once the link is copied it says so where a screen reader hears it.
+    */
+   round?: boolean;
++  /**
++   * The mark alone in a 44px circle with no ring and no plate, lit on hover as
++   * the player's own icons are (2.1, a chant page's head on a computer, his
++   * note of 2026-12-12: the ringed circle alone under the name "just looks off").
++   */
++  quiet?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const [copied, setCopied] = useState(false);
+@@ -59,6 +66,25 @@ export function ShareButton({
+     }
+   }
+ 
++  if (quiet) {
++    return (
++      <button
++        type="button"
++        onClick={onShare}
++        aria-label={copied ? t("common.linkCopied") : t("common.share")}
++        className={cn(
++          "tap-press grid size-11 shrink-0 place-items-center rounded-full text-paper/75 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
++          className,
++        )}
++      >
++        {copied ? <Check size={20} strokeWidth={1.8} /> : <ShareIcon size={20} stroke={1.7} />}
++        <span aria-live="polite" className="sr-only">
++          {copied ? t("common.linkCopied") : ""}
++        </span>
++      </button>
++    );
++  }
++
+   if (round) {
+     return (
+       <button
