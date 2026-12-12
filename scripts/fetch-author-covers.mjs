@@ -131,6 +131,12 @@ const COMMONS = [
   { slug: "apostle-jude", title: "File:Saint Judas Thaddeus A17829.jpg", size: [1920, 2659], crop: { left: 499, top: 356, width: 933 } },
   { slug: "apostle-simon-zealot", title: "File:Saint Simon A17838.jpg", size: [1920, 2676], crop: { left: 495, top: 338, width: 934 } },
   { slug: "apostle-matthias", title: "File:Saint Matthias MET DP168805.jpg", size: [1920, 2575], crop: { left: 467, top: 297, width: 960 } },
+  // 2.1 (his yes of 2026-12-12): the Evangelists Mark and Luke and St James the Brother of the Lord, each cut
+  // from the icon his page wears (lib/saints/iconRights.ts), from Commons' 960px and 1280px thumbnails (its
+  // standard widths; Luke's whole file, which is smaller).
+  { slug: "apostle-mark", title: "File:0163Hb. Apostle Mark, 2nd half of the 18th century.jpg", size: [960, 2646], crop: { left: 147, top: 100, width: 700 } },
+  { slug: "apostle-luke", title: "File:Saint Luke the Evangelist - icon.jpeg", size: [715, 836], crop: { left: 23, top: 0, width: 668 } },
+  { slug: "apostle-james-brother-of-the-lord", title: "File:Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg", size: [1280, 3322], crop: { left: 319, top: 230, width: 900 } },
   // St Ambrose barring Theodosius from the church at Milan: the emperor left
   // of centre, the bishop whole, his mitre inside the cut.
   { slug: "theodosius-the-great", title: "File:Anthonis van Dyck 005.jpg", size: [1920, 2544], crop: { left: 520, top: 470, width: 963 } },

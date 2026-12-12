@@ -104,6 +104,9 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "apostle-bartholomew": { traditions: [], era: "apostolic" },
   "apostle-james-alphaeus": { traditions: [], era: "apostolic" },
   "apostle-jude": { traditions: [], era: "apostolic" },
+  "apostle-mark": { traditions: [], era: "apostolic" },
+  "apostle-luke": { traditions: [], era: "apostolic" },
+  "apostle-james-brother-of-the-lord": { traditions: [], era: "apostolic" },
   "apostle-simon-zealot": { traditions: [], era: "apostolic" },
   "apostle-matthias": { traditions: [], era: "apostolic" },
   "mary-magdalene": { traditions: [], era: "apostolic" },
@@ -1293,6 +1296,10 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "stephen-the-new/martyrdom-of-stephen-the-new": { by: null, about: "stephen-the-new", form: "life", scope: "selections", themes: [], review: R },
   "john-the-merciful/life-of-john-the-merciful": { by: null, about: "john-the-merciful", form: "life", scope: "complete", themes: [], review: R },
   "amphilochius-of-iconium/life-of-amphilochius": { by: null, about: "amphilochius-of-iconium", form: "life", scope: "selections", themes: [], review: R },
+  // The Evangelists Mark and Luke and St. James the Brother of the Lord, in the witnesses' words (2.1, 2026-12-12).
+  "apostle-mark/life-of-mark": { by: null, about: "apostle-mark", form: "life", scope: "selections", themes: [], review: R },
+  "apostle-luke/life-of-luke": { by: null, about: "apostle-luke", form: "life", scope: "selections", themes: [], review: R },
+  "apostle-james-brother-of-the-lord/life-of-james-the-just": { by: null, about: "apostle-james-brother-of-the-lord", form: "life", scope: "selections", themes: [], review: R },
   // December's Lives in Alban Butler's words (2026-11-10).
   "barbara-the-great-martyr/martyrdom-of-barbara": { by: null, about: "barbara-the-great-martyr", form: "life", scope: "complete", themes: [], review: R },
   "sabbas-the-sanctified/life-of-sabbas": { by: null, about: "sabbas-the-sanctified", form: "life", scope: "complete", themes: [], review: R },

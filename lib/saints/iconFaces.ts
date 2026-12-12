@@ -26,6 +26,10 @@ export const WEB_FACE_DEFAULT = 20;
 export const ICON_FACES: Readonly<Record<string, number>> = {
   // 152 by 420, standing: his halo at the top edge, his face a seventh down.
   "anthony-the-great.jpg": 2,
+  // 290 by 800, standing: his halo near the top edge, his face about a seventh down (2.1).
+  "apostle-mark.jpg": 2,
+  // 308 by 800, standing in a bishop's vestments: his face about a sixth down (2.1).
+  "apostle-james-brother-of-the-lord.jpg": 4,
 };
 
 /** Where to cut an icon for a round frame: its own point, or 20%. */

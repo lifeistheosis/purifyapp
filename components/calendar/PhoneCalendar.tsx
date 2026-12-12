@@ -48,6 +48,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Cross } from "@/components/ui/icons/Cross";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+import { writerOf } from "@/lib/calendar/readingWriters";
 import {
   formatLongDateDual,
   isoDay,
@@ -254,6 +255,33 @@ function FastFact({ fast }: { fast: FastingStatus }) {
         {not ? <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{t(not)}</p> : null}
       </div>
     </div>
+  );
+}
+
+/** A reading's writer, in the frame the day's saints wear: the Evangelist of a
+ * Gospel, the Apostle of an Epistle (lib/calendar/readingWriters.ts). The row's
+ * words name the reading; the picture is the writer's icon, and says nothing a
+ * screen reader needs. Nothing where the book's writer has no page. */
+function WriterPicture({ book }: { book: string }) {
+  const writer = writerOf(book);
+  const { ref, onArrive } = useArrivingImage(writer?.iconUrl ?? null);
+  if (!writer?.iconUrl) return null;
+  return (
+    <>
+      <span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
+        <Image
+          key={writer.iconUrl}
+          ref={ref}
+          src={writer.iconUrl}
+          alt=""
+          fill
+          sizes="42px"
+          onLoad={onArrive}
+          className="img-arrive object-cover object-top"
+        />
+      </span>
+      <PictureCreditNote src={writer.iconUrl} />
+    </>
   );
 }
 
@@ -580,6 +608,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
                     href={`/bible/${r.book}/${r.chapter}#v${r.from}`}
                     className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}
                   >
+                    <WriterPicture book={r.book} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-sans text-caption text-paper/70">
                         {t(KIND_KEY[r.kind])}

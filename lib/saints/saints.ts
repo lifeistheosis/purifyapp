@@ -2453,6 +2453,96 @@ export const SAINTS: Saint[] = [
  },
  ],
  },
+ // The Evangelists Mark and Luke and St. James the Brother of the Lord (2.1, his yes of 2026-12-12): the writers
+ // of the Gospels and the Epistle the Church reads whose writers had no page, so that every reading on the Calendar
+ // can wear its writer's icon (docs/plans/v2.1/calendar-revamp/). Built as the saints are from November 2026: no
+ // life of ours, the plain facts with their source, and the Life in the witnesses' own words
+ // (scripts/menologion/evangelists-lives.mjs).
+ {
+  slug: "apostle-mark",
+  iconUrl: "/saints/icons/apostle-mark.jpg",
+  byname: "The Evangelist",
+  name: "Holy Apostle and Evangelist Mark",
+  epithet: "Evangelist · Interpreter of Peter · Founder of the Church of Alexandria",
+  born: "1st century",
+  reposed: "In the eighth year of Nero, c. 62 (Alexandria)",
+  feastDays: ["April 25"],
+  pronoun: "his",
+  shortBio:
+    "John whose surname was Mark, in whose mother's house at Jerusalem the Church prayed, the companion of Barnabas and Paul whom Peter calls his son. He wrote down Peter's preaching as the Gospel that bears his name, was the first to preach it in Egypt, where he founded the Church of Alexandria, and died there in the eighth year of Nero.",
+  entrySource:
+    "The Acts of the Apostles and the Epistles; Eusebius, Church History II.15-16 and III.39 (NPNF II 1, 1890); St. Jerome, Lives of Illustrious Men 8 (NPNF II 3, 1892)",
+  life: [],
+  works: [
+    {
+      slug: "life-of-mark",
+      title: "The Life of St. Mark",
+      subtitle: "From the Acts and the Epistles, St. Irenaeus, Eusebius and St. Jerome",
+      year: "1st century to 392",
+      blurb:
+        "Where Scripture names him, St. Irenaeus on the four Gospels, Eusebius and Papias on how his Gospel was written from St. Peter's preaching and how he first preached in Egypt, and St. Jerome's chapter on him. In the public-domain English of 1885 to 1892, with the King James Version.",
+      topics: ["Scripture", "Gospel", "Apostles"],
+    },
+  ],
+ },
+
+ {
+  slug: "apostle-luke",
+  iconUrl: "/saints/icons/apostle-luke.jpg",
+  byname: "The Evangelist",
+  name: "Holy Apostle and Evangelist Luke",
+  epithet: "Evangelist · The Beloved Physician · Companion of Paul",
+  born: "1st century (Antioch)",
+  reposed: "1st century",
+  feastDays: ["October 18"],
+  pronoun: "his",
+  shortBio:
+    "A physician of Antioch, the beloved physician of St. Paul's letters and the companion of his journeys, who wrote the Gospel that bears his name and the Acts of the Apostles. His relics were brought to Constantinople with St. Andrew's in the reign of Constantius.",
+  entrySource:
+    "The Epistles; St. Irenaeus, Against Heresies III.1 and III.14 (ANF 1, 1885); Eusebius, Church History III.4 (NPNF II 1, 1890); St. Jerome, Lives of Illustrious Men 7 (NPNF II 3, 1892)",
+  life: [],
+  works: [
+    {
+      slug: "life-of-luke",
+      title: "The Life of St. Luke",
+      subtitle: "From his own books and St. Paul's, St. Irenaeus, Eusebius and St. Jerome",
+      year: "1st century to 392",
+      blurb:
+        "The openings of his Gospel and of the Acts, St. Paul's words of him, St. Irenaeus on the companion inseparable from Paul, Eusebius on the physician of Antioch and his two books, and St. Jerome's chapter on him. In the public-domain English of 1885 to 1892, with the King James Version.",
+      topics: ["Scripture", "Gospel", "Apostles"],
+    },
+  ],
+ },
+
+ {
+  slug: "apostle-james-brother-of-the-lord",
+  iconUrl: "/saints/icons/apostle-james-brother-of-the-lord.jpg",
+  byname: "The Just",
+  name: "Holy Apostle James, Brother of the Lord",
+  epithet: "The Just · First Bishop of Jerusalem",
+  born: "1st century",
+  reposed: "c. 62 (Jerusalem)",
+  feastDays: ["October 23"],
+  see: "Jerusalem",
+  pronoun: "his",
+  shortBio:
+    "Called the brother of the Lord, Eusebius writes, because he was known as a son of Joseph, and surnamed the Just for his virtue: the first bishop of Jerusalem, whom St. Paul names a pillar of the Church and who spoke at the Apostles' council there. He was thrown from the temple and beaten to death with a fuller's club about the year 62.",
+  entrySource:
+    "The Acts of the Apostles and the Epistles; Eusebius, Church History II.1 and II.23, with Hegesippus and Josephus (NPNF II 1, 1890)",
+  life: [],
+  works: [
+    {
+      slug: "life-of-james-the-just",
+      title: "The Life of St. James the Just",
+      subtitle: "From the Scriptures, and Eusebius with Hegesippus",
+      year: "1st century to c. 325",
+      blurb:
+        "Where Scripture names him, and Eusebius on the first bishop of Jerusalem, with Hegesippus's account of his life and his death at the temple and Josephus's of his trial. In the public-domain English of 1890, with the King James Version.",
+      topics: ["Scripture", "Apostles", "Martyrdom"],
+    },
+  ],
+ },
+
  {
  slug: "apostle-simon-zealot",
  byname: "The Zealot",

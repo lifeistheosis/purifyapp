@@ -815,6 +815,7 @@
   "04-25": [
     {
       "name": "Apostle and Evangelist Mark",
+      "slug": "apostle-mark",
       "kind": "feast",
       "note": "+63"
     }
@@ -2730,6 +2731,7 @@
   "10-18": [
     {
       "name": "Apostle and Evangelist Luke",
+      "slug": "apostle-luke",
       "kind": "feast",
       "note": "physician and iconographer, +1st c."
     }
@@ -2783,6 +2785,7 @@
   "10-23": [
     {
       "name": "Apostle James the Brother of the Lord",
+      "slug": "apostle-james-brother-of-the-lord",
       "kind": "feast",
       "note": "first bishop of Jerusalem, +63"
     },

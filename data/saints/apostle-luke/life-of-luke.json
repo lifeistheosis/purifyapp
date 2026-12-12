@@ -1,0 +1,96 @@
+{
+  "saint": "apostle-luke",
+  "slug": "life-of-luke",
+  "title": "The Life of St. Luke",
+  "subtitle": "From his own books and St. Paul's, St. Irenaeus, Eusebius and St. Jerome",
+  "source": "Scripture is the King James Version, as the app's Bible carries it, word for word. St. Irenaeus, Against Heresies III.1.1 and III.14.1, tr. Alexander Roberts and W. H. Rambaut (ANF 1, 1885); Eusebius, Church History III.4.7-8, tr. Arthur Cushman McGiffert (NPNF II 1, 1890); St. Jerome, Lives of Illustrious Men 7, tr. Ernest Cushing Richardson (NPNF II 3, 1892); public domain. CCEL's transcription of each volume read word for word against archive.org's scans of the same printing; where they differ, the printed page is followed. The editions' footnotes, page numbers and running heads, and their marks in the text, are left out; the paragraphs and the numbers at their heads are as printed. The section titles name the place in each book.",
+  "originalLanguage": "grc",
+  "sections": [
+    {
+      "n": 1,
+      "title": "Luke 1:1-4",
+      "voice": "scripture",
+      "citation": "Luke 1:1-4 (King James Version)",
+      "paragraphs": [
+        "Forasmuch as many have taken in hand to set forth in order a declaration of those things which are most surely believed among us, Even as they delivered them unto us, which from the beginning were eyewitnesses, and ministers of the word; It seemed good to me also, having had perfect understanding of all things from the very first, to write unto thee in order, most excellent Theophilus, That thou mightest know the certainty of those things, wherein thou hast been instructed."
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Acts 1:1-2",
+      "voice": "scripture",
+      "citation": "Acts 1:1-2 (King James Version)",
+      "paragraphs": [
+        "The former treatise have I made, O Theophilus, of all that Jesus began both to do and teach, Until the day in which he was taken up, after that he through the Holy Ghost had given commandments unto the apostles whom he had chosen:"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Colossians 4:14",
+      "voice": "scripture",
+      "citation": "Colossians 4:14 (King James Version)",
+      "paragraphs": [
+        "Luke, the beloved physician, and Demas, greet you."
+      ]
+    },
+    {
+      "n": 4,
+      "title": "2 Timothy 4:11",
+      "voice": "scripture",
+      "citation": "2 Timothy 4:11 (King James Version)",
+      "paragraphs": [
+        "Only Luke is with me. Take Mark, and bring him with thee: for he is profitable to me for the ministry."
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Philemon 1:24",
+      "voice": "scripture",
+      "citation": "Philemon 1:24 (King James Version)",
+      "paragraphs": [
+        "Marcus, Aristarchus, Demas, Lucas, my fellowlabourers."
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Against Heresies III.1.1",
+      "voice": "witness",
+      "voiceAuthor": "Irenaeus of Lyons",
+      "citation": "St. Irenaeus, Against Heresies III.1.1, tr. Alexander Roberts and W. H. Rambaut (ANF 1, 1885)",
+      "paragraphs": [
+        "Matthew also issued a written Gospel among the Hebrews in their own dialect, while Peter and Paul were preaching at Rome, and laying the foundations of the Church. After their departure, Mark, the disciple and interpreter of Peter, did also hand down to us in writing what had been preached by Peter. Luke also, the companion of Paul, recorded in a book the Gospel preached by him. Afterwards, John, the disciple of the Lord, who also had leaned upon His breast, did himself publish a Gospel during his residence at Ephesus in Asia."
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Against Heresies III.14.1",
+      "voice": "witness",
+      "voiceAuthor": "Irenaeus of Lyons",
+      "citation": "St. Irenaeus, Against Heresies III.14.1, tr. Alexander Roberts and W. H. Rambaut (ANF 1, 1885)",
+      "paragraphs": [
+        "1. But that this Luke was inseparable from Paul, and his fellow-labourer in the Gospel, he himself clearly evinces, not as a matter of boasting, but as bound to do so by the truth itself. For he says that when Barnabas, and John who was called Mark, had parted company from Paul, and sailed to Cyprus, \"we came to Troas;\" and when Paul had beheld in a dream a man of Macedonia, saying, \"Come into Macedonia, Paul, and help us,\" \"immediately,\" he says, \"we endeavoured to go into Macedonia, understanding that the Lord had called us to preach the Gospel unto them. Therefore, sailing from Troas, we directed our ship's course towards Samothracia.\" And then he carefully indicates all the rest of their journey as far as Philippi, and how they delivered their first address: \"for, sitting down,\" he says, \"we spake unto the women who had assembled;\" and certain believed, even a great many. And again does he say, \"But we sailed from Philippi after the days of unleavened bread, and came to Troas, where we abode seven days.\" And all the remaining [details] of his course with Paul he recounts, indicating with all diligence both places, and cities, and number of days, until they went up to Jerusalem; and what befell Paul there, how he was sent to Rome in bonds; the name of the centurion who took him in charge; and the signs of the ships, and how they made shipwreck; and the island upon which they escaped, and how they received kindness there, Paul healing the chief man of that island; and how they sailed from thence to Puteoli, and from that arrived at Rome; and for what period they sojourned at Rome. As Luke was present at all these occurrences, he carefully noted them down in writing, so that he cannot be convicted of falsehood or boastfulness, because all these [particulars] proved both that he was senior to all those who now teach otherwise, and that he was not ignorant of the truth. That he was not merely a follower, but also a fellow-labourer of the apostles, but especially of Paul, Paul has himself declared also in the Epistles, saying: \"Demas hath forsaken me, ... and is departed unto Thessalonica; Crescens to Galatia, Titus to Dalmatia. Only Luke is with me.\" From this he shows that he was always attached to and inseparable from him. And again he says, in the Epistle to the Colossians: \"Luke, the beloved physician, greets you.\" But surely if Luke, who always preached in company with Paul, and is called by him \"the beloved,\" and with him performed the work of an evangelist, and was entrusted to hand down to us a Gospel, learned nothing different from him (Paul), as has been pointed out from his words, how can these men, who were never attached to Paul, boast that they have learned hidden and unspeakable mysteries?"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "Church History III.4.7-8",
+      "voice": "witness",
+      "voiceAuthor": "Eusebius of Caesarea",
+      "citation": "Eusebius, Church History III.4.7-8, tr. Arthur Cushman McGiffert (NPNF II 1, 1890)",
+      "paragraphs": [
+        "7. But Luke, who was of Antiochian parentage and a physician by profession, and who was especially intimate with Paul and well acquainted with the rest of the apostles, has left us, in two inspired books, proofs of that spiritual healing art which he learned from them. One of these books is the Gospel, which he testifies that he wrote as those who were from the beginning eye witnesses and ministers of the word delivered unto him, all of whom, as he says, he followed accurately from the first. The other book is the Acts of the Apostles which he composed not from the accounts of others, but from what he had seen himself.",
+        "8. And they say that Paul meant to refer to Luke's Gospel wherever, as if speaking of some gospel of his own, he used the words, \"according to my Gospel.\""
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Lives of Illustrious Men 7",
+      "voice": "witness",
+      "voiceAuthor": "Jerome",
+      "citation": "St. Jerome, Lives of Illustrious Men 7, tr. Ernest Cushing Richardson (NPNF II 3, 1892)",
+      "paragraphs": [
+        "Luke a physician of Antioch, as his writings indicate, was not unskilled in the Greek language. An adherent of the apostle Paul, and companion of all his journeying, he wrote a Gospel, concerning which the same Paul says, \"We send with him a brother whose praise in the gospel is among all the churches\" and to the Colossians \"Luke the beloved physician salutes you,\" and to Timothy \"Luke only is with me.\" He also wrote another excellent volume to which he prefixed the title Acts of the Apostles, a history which extends to the second year of Paul's sojourn at Rome, that is to the fourth year of Nero, from which we learn that the book was composed in that same city. Therefore the Acts of Paul and Thecla and all the fable about the lion baptized by him we reckon among the apocryphal writings, for how is it possible that the inseparable companion of the apostle in his other affairs, alone should have been ignorant of this thing. Moreover Tertullian who lived near those times, mentions a certain presbyter in Asia, an adherent of the apostle Paul, who was convicted by John of having been the author of the book, and who, confessing that he did this for love of Paul, resigned his office of presbyter. Some suppose that whenever Paul in his epistle says \"according to my gospel\" he means the book of Luke and that Luke not only was taught the gospel history by the apostle Paul who was not with the Lord in the flesh, but also by other apostles. This he too at the beginning of his work declares, saying \"Even as they delivered unto us, which from the beginning were eyewitnesses and ministers of the word.\" So he wrote the gospel as he had heard it, but composed the Acts of the apostles as he himself had seen. He was buried at Constantinople to which city, in the twentieth year of Constantius, his bones together with the remains of Andrew the apostle were transferred."
+      ]
+    }
+  ]
+}

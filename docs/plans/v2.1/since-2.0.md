@@ -12,6 +12,8 @@ One entry per change readers can see, under its category, with the commit and wh
 
 ## Saints
 
+- **Three new saints: the Evangelists Mark and Luke, and St. James the Brother of the Lord** (his yes of 2026-12-12, "yes to both"). The writers of the Gospels and the Epistle the Church reads who had no page. Each is built as the saints are from November 2026: the plain facts with their source, and a Life in the witnesses' own words (Scripture, St. Irenaeus, Eusebius with Papias and Hegesippus, St. Jerome), read word for word against scans of the printed books; each wears a public-domain icon with its rights recorded (an 18th-century Russian Mark and Luke, Stephanos Tzangarolas's James of 1688). The Calendar opens them on their days (April 25, October 18, October 23), and every reading of the New Testament there now wears its writer's icon (`lib/calendar/readingWriters.ts`). They count toward 2.1's minimum of ten saints.
+
 - **A saint's page ends in the app's sans** (his word of 2026-12-12, "revamp this sections design to fit our design structure (cleaner)", and his yes the same day, "yes to both"). The closing petition ("Holy Ignatius of Constantinople, pray to God for us.") stands upright in the app's sans with nothing ruled above it, and breaks at its comma. It was Lora's italic under a hairline, the page's one line in that face (`docs/plans/v2.1/saint-petition/`). Live on the website; the apps' part waits for the store builds.
 
 ## Library

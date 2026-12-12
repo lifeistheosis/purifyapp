@@ -41,6 +41,8 @@ export const SAINT_NAME_FORMS: [string, string][] = [
   ["Theodore I of Constantinople", "theodore-i-of-constantinople"],
   ["Anatolius of Constantinople", "anatolius-of-constantinople"],
   ["Apostle and Evangelist John", "apostle-john"],
+  ["Apostle and Evangelist Luke", "apostle-luke"],
+  ["Apostle and Evangelist Mark", "apostle-mark"],
   ["Euthymius of Constantinople", "euthymius-of-constantinople"],
   ["Eutychius of Constantinople", "eutychius-of-constantinople"],
   ["Gennadius of Constantinople", "gennadius-of-constantinople"],

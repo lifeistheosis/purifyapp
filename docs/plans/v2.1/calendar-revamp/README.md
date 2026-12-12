@@ -47,7 +47,9 @@ the saints and the readings; the website's footer keeps Glory to God.
 Not changed: the reckoning (New, Old), the marks and their colours, the order of the day, the words (existing
 keys), the phone's top bar ("Calendar" in the bar every inner page shares, which moves with the fonts question).
 
-## The readings' icons: his yes, 2026-12-12 ("yes to both"), the saints to be built
+## The readings' icons: his yes, 2026-12-12 ("yes to both"); the saints built the same day
+
+Built: St. Mark, St. Luke and St. James the Brother of the Lord (`lib/saints/saints.ts`, their Lives from `scripts/menologion/evangelists-lives.mjs`, their icons in `lib/saints/iconRights.ts`), and each New Testament reading on the Calendar wears its writer's icon (`lib/calendar/readingWriters.ts`, held by its test). What follows is the question as it was put to him.
 
 Each reading with the icon of its writer (his wish of 2026-12-11) needs three saints the app does not have yet:
 the Evangelists Mark and Luke, and James the Brother of the Lord (the Epistle of James). Paul, Peter, John, Matthew

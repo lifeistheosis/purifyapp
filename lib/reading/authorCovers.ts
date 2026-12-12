@@ -322,6 +322,26 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
     workDate: "c. 1315 to 1320",
     alt: "A bearded man with brown hair in a green mantle over a dark embroidered tunic, looking aside, under a tooled gold halo on a gold ground with parts of his Latin name.",
   }, "2026-10-19"),
+  // 2.1 (his yes of 2026-12-12): the Evangelists Mark and Luke and St James the Brother of the Lord, each the icon
+  // his page wears (lib/saints/iconRights.ts), cut for the covers by scripts/fetch-author-covers.mjs.
+  "apostle-mark": art("apostle-mark", FULL, 30, "File:0163Hb. Apostle Mark, 2nd half of the 18th century.jpg", "Public domain", {
+    work: "Icon of the Apostle Mark, wood and tempera, from Central Russia, in the Museum of Christian Culture, St Petersburg",
+    artist: "Unknown Russian icon painter",
+    workDate: "Second half of the 18th century",
+    alt: "The Apostle Mark, bearded with short brown hair, in a blue tunic and an ochre mantle, his right hand raised in blessing, under a pale halo on a gold ground with his name in Church Slavonic.",
+  }, "2026-12-12"),
+  "apostle-luke": art("apostle-luke", FULL, 26, "File:Saint Luke the Evangelist - icon.jpeg", "Public domain", {
+    work: "Icon of St Luke the Evangelist, Russian, wood and tempera, in a private collection in the Netherlands",
+    artist: "Unknown Russian icon painter",
+    workDate: "18th century",
+    alt: "The Evangelist Luke, dark-haired and bearded in a green tunic and a red mantle, holding his open Gospel, his winged ox beside him on a cloud, under a gold halo on a pale green ground.",
+  }, "2026-12-12"),
+  "apostle-james-brother-of-the-lord": art("apostle-james-brother-of-the-lord", FULL, 35, "File:Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg", "Public domain", {
+    work: "St James the Brother of the Lord, icon (Google Art Project)",
+    artist: "Stephanos Tzangarolas",
+    workDate: "1688",
+    alt: "St. James the Brother of the Lord as a bishop, bearded with long dark hair, in a patterned sakkos and omophorion, his right hand raised, on a gold ground with his name in Greek.",
+  }, "2026-12-12"),
   "apostle-matthias": art("apostle-matthias", FULL, 30, "File:Saint Matthias MET DP168805.jpg", "CC0", {
     work: "Saint Matthias by Simone Martini and his workshop, the Metropolitan Museum of Art, New York",
     artist: "Simone Martini and workshop",
