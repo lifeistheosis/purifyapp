@@ -7,20 +7,25 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Pause } from "@/components/ui/icons/Pause";
+import { Play } from "@/components/ui/icons/Play";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { Chip } from "@/components/chants/Chip";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
 import { firstVersion } from "@/lib/chants/firstVersion";
-import { chantLineKey, chantTitleKey, traditionKey } from "@/lib/chants/names";
+import { chantLineKey, chantTitleKey } from "@/lib/chants/names";
+import { chantHref } from "@/lib/chants/neighbours";
 import { warmTiming } from "@/lib/chants/play";
-import { chantsHome, inTradition, restingChant, traditionsIn, type HomeSection } from "@/lib/chants/select";
-import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
+import { chantsHome, restingChant } from "@/lib/chants/select";
+import { SHELVES, baseLanguage, homeShelves, languagesIn, shelfKey, sungIn } from "@/lib/chants/shelves";
+import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
+import { LOCALES } from "@/lib/i18n/locales";
 import { movePage } from "@/lib/ui/inPageMove";
 
-import { ChantCover, languagesOf } from "./ChantCover";
+import { ChantCover } from "./ChantCover";
 import { AvailabilityLine, PlayPill, useChantPlay } from "./ChantPlay";
-import { ChantListItem, ChantRow, metaOf } from "./ChantRow";
+import { ChantRow, metaOf } from "./ChantRow";
 import { ChantVersions } from "./ChantVersions";
 
 /**
@@ -46,26 +51,32 @@ import { ChantVersions } from "./ChantVersions";
  * in it.
  */
 export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
   const today = useTodayAtOnce();
   const [style] = useCalendarStyleDefault();
-  const [tradition, setTradition] = useState<ChantTradition | null>(null);
+  // The language the library is heard in (2.1): null is every language, each chant in its first.
+  const [language, setLanguage] = useState<string | null>(null);
 
   const home = useMemo(() => (today ? chantsHome(index, today, style) : null), [index, today, style]);
   // Before the day is known, the chant the home rests on: the newest with a cover.
-  const featured = home?.featured ?? restingChant(index);
-  const sections = home?.sections ?? [];
-  const traditions = traditionsIn(index);
+  const day = home?.featured ?? restingChant(index);
+  // The chant at the top is sung in the language chosen: the day's, or the first on the shelves that is.
+  const bySlug = useMemo(() => new Map(index.map((r) => [r.slug, r])), [index]);
+  const shelved = useMemo(
+    () => SHELVES.flatMap((s) => s.chants.map((c) => bySlug.get(c))).filter((r): r is ChantIndexRow => Boolean(r)),
+    [bySlug],
+  );
+  const featured = day && sungIn(day, language) ? day : (shelved.find((r) => sungIn(r, language)) ?? null);
+  const shelves = homeShelves(index, { featured: featured?.slug ?? null, language });
+  const languages = languagesIn(index, locale);
   const one = index.length === 1;
-  const all = index.length >= 2 ? [...inTradition(index, tradition)].sort((a, b) => a.title.localeCompare(b.title)) : null;
-  // A tradition chosen moves as a tab does (lib/ui/inPageMove.ts), as the saints' filters do: the list as
-  // it stood cross-fades into the list it leaves. Changed at once, the rows under the chips jumped 64 to
-  // 255px in one frame (Gate 20's motion walk, 2026-12-05: Greek, Serbian, Arabic, Contemporary). Reduced
-  // motion changes it at once, which is still.
-  const chooseTradition = (next: (cur: ChantTradition | null) => ChantTradition | null) => movePage(() => setTradition(next));
+  // A language chosen moves as a tab does (lib/ui/inPageMove.ts), as the saints' filters do: the
+  // shelves as they stood cross-fade into the shelves it leaves. Reduced motion changes at once.
+  const chooseLanguage = (next: string | null) => movePage(() => setLanguage(next));
 
   return (
-    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
+    // In the app's sans, headings too (2.1: [data-sans-headings], as the player and the Calendar were redrawn).
+    <section data-sans-headings className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
       <div className="mx-auto w-full max-w-[720px]">
         {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
         <ArtHead place="chants" />
@@ -76,38 +87,34 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
           <NewSectionLine section="chants" className="mt-2" />
         </header>
 
-        {featured ? <Featured row={featured} withVersions={one} /> : null}
-
-        {sections.map((s) => (
-          <ChantRow key={s.id} id={s.id} heading={sectionHeading(s, t)} rows={s.rows} />
-        ))}
-
-        {all ? (
-          <section aria-labelledby="chants-all" className="mt-10">
-            <p id="chants-all" role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
-              {t("chants.row.all")}
-            </p>
-            {traditions.length >= 2 ? (
-              <ChipScroller label={t("chants.byTradition")} className="mt-3">
-                <Chip active={tradition == null} onClick={() => chooseTradition(() => null)}>
-                  {t("common.all")}
-                </Chip>
-                {traditions.map((tr) => (
-                  <Chip key={tr} active={tradition === tr} onClick={() => chooseTradition((cur) => (cur === tr ? null : tr))}>
-                    {t(traditionKey(tr))}
-                  </Chip>
-                ))}
-              </ChipScroller>
-            ) : null}
-            <ul className="mt-2">
-              {all.map((r) => (
-                <li key={r.slug}>
-                  <ChantListItem row={r} tradition={tradition} />
-                </li>
-              ))}
-            </ul>
-          </section>
+        {/* The library's languages, one choice for all of it (2.1): a small choice that filters what is
+            on the screen, where a pill belongs (CLAUDE.md, "Floating pills only where they belong"). */}
+        {languages.length >= 2 ? (
+          <ChipScroller label={t("chants.byLanguage")} className="mt-5">
+            <Chip active={language == null} onClick={() => chooseLanguage(null)}>
+              {t("common.all")}
+            </Chip>
+            {languages.map((lang) => (
+              <Chip key={lang} active={language === lang} onClick={() => chooseLanguage(language === lang ? null : lang)} dir="auto">
+                {languageName(lang, index)}
+              </Chip>
+            ))}
+          </ChipScroller>
         ) : null}
+
+        {featured ? <Featured key={featured.slug} row={featured} language={language} withVersions={one} /> : null}
+
+        {/* The shelves (2.1, his yes of 2026-12-12): each chant once, the chant at the top on none of them. */}
+        {shelves.map((s) => (
+          <ChantRow
+            key={s.id}
+            id={s.id}
+            heading={t(shelfKey(s.id))}
+            rows={s.rows}
+            action={s.rows.length >= 2 ? <PlayAll row={s.rows[0]} language={language} /> : null}
+            language={language}
+          />
+        ))}
 
         {one ? <p className="mt-10 text-center font-sans text-detail text-paper/45">{t("chants.moreComing")}</p> : null}
       </div>
@@ -115,61 +122,89 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
   );
 }
 
-function sectionHeading(s: HomeSection, t: (k: string, v?: Record<string, string | number>) => string): string {
-  if (s.id === "tone") return t("chants.row.tone", { n: s.tone });
-  if (s.id === "feast") return t("chants.row.feast");
-  if (s.id === "psalms") return t("chants.row.psalms");
-  return t("chants.row.short");
+/** A language's own name, as the language list says it (lib/i18n/locales.ts), else as a version calls itself. */
+function languageName(lang: string, index: ChantIndexRow[]): string {
+  const known = LOCALES.find((l) => l.code === lang);
+  if (known) return known.nativeLabel;
+  for (const row of index) for (const v of row.variants) if (baseLanguage(v.language) === lang) return v.label;
+  return lang;
 }
 
+/** The version a chant plays in: the language chosen, else the reader's own first (firstVersion). */
+function versionIn(row: ChantIndexRow, language: string | null, locale: string): ChantIndexVariant {
+  return (language ? row.variants.find((v) => baseLanguage(v.language) === language) : null) ?? firstVersion(row.variants, locale);
+}
 
 /**
- * The chant at the top: its cover, its name, its one line, what it is, and
- * Play. With the library at one chant, its versions follow as rows to play;
- * with more, the versions are a row of pills that choose what Play plays.
+ * A shelf's Play all, at its heading's end (2.1): the shelf from its first chant, in the language
+ * chosen. A quiet word with its mark, so the white Play of the chant at the top stays the one call.
  */
-function Featured({ row, withVersions }: { row: ChantIndexRow; withVersions: boolean }) {
+function PlayAll({ row, language }: { row: ChantIndexRow; language: string | null }) {
+  const { t, locale } = useTranslate();
+  const variant = versionIn(row, language, locale);
+  const { availability, playing, toggle } = useChantPlay({
+    slug: row.slug,
+    title: t(chantTitleKey(row.key)),
+    variant,
+    coverSrc: row.cover?.src,
+  });
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={!playing && availability !== "playable"}
+      aria-busy={availability === "checking" || undefined}
+      className="tap-press -me-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill px-2 font-sans text-detail font-semibold text-paper/80 motion-safe:transition-colors hover:text-paper disabled:opacity-40"
+    >
+      {playing ? <Pause size={14} /> : <Play size={14} centered />}
+      {playing ? t("prayers.pause") : t("chants.playAll")}
+    </button>
+  );
+}
+
+/**
+ * The chant at the top, compact (2.1): its cover beside its name, its one line and what it is,
+ * then Play and its page; in the language chosen. With the library at one chant, its versions
+ * follow as rows to play.
+ */
+function Featured({ row, language, withVersions }: { row: ChantIndexRow; language: string | null; withVersions: boolean }) {
   const { t, locale } = useTranslate();
   const title = t(chantTitleKey(row.key));
-  const [chosen, setChosen] = useState<string | null>(null);
-  const variant = row.variants.find((v) => v.id === chosen) ?? firstVersion(row.variants, locale);
+  const variant = versionIn(row, language, locale);
   const { availability, playing, toggle } = useChantPlay({ slug: row.slug, title, variant, coverSrc: row.cover?.src });
-  const href = `/chants/${row.slug}`;
+  const href = chantHref(row.slug, language);
   // The timed words, asked for before the tap, so Now Playing opens on them.
   useEffect(() => warmTiming(variant), [variant]);
 
   return (
-    <section aria-labelledby="chants-featured" className="mt-8">
-      <Link
-        href={href}
-        className="press-card mx-auto block w-[min(300px,76vw)]"
-        tabIndex={-1}
-        aria-hidden
-      >
-        <ChantCover
-          cover={row.cover}
-          languages={languagesOf(row.variants)}
-          size="hero"
-          // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
-          carryInto={row.cover?.src}
-          className="w-full rounded-[14px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
-        />
-      </Link>
-      <div className="mt-6 text-center">
-        <h2 id="chants-featured" className="text-title-sm font-bold leading-tight text-paper">
-          <Link href={href} className="hover:underline hover:underline-offset-4">
-            {title}
-          </Link>
-        </h2>
-        {row.originalTitle ? (
-          <p dir="auto" className="mt-1 font-serif text-ui text-paper/60">
-            {row.originalTitle}
-          </p>
-        ) : null}
-        <p className="mx-auto mt-2 max-w-[44ch] font-sans text-detail leading-[1.55] text-paper/65">{t(chantLineKey(row.key))}</p>
-        <p className="mt-1.5 font-sans text-caption text-paper/45">{metaOf(row, t).join(" · ")}</p>
-
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+    <section aria-labelledby="chants-featured" className="mt-6">
+      {/* Its cover beside its words; Play and its page under them on a phone, beside the cover at its
+          foot on a computer, as an album's head stands (app/globals.css, .chants-top). */}
+      <div className="chants-top">
+        <Link href={href} className="chants-top-cover press-card block" tabIndex={-1} aria-hidden>
+          <ChantCover
+            cover={row.cover}
+            size="hero"
+            // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
+            carryInto={row.cover?.src}
+            className="w-full rounded-[12px] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.7)]"
+          />
+        </Link>
+        <div className="chants-top-text min-w-0 md:pt-1">
+          <h2 id="chants-featured" className="text-title-sm font-bold leading-tight text-paper">
+            <Link href={href} className="hover:underline hover:underline-offset-4">
+              {title}
+            </Link>
+          </h2>
+          {row.originalTitle ? (
+            <p dir="auto" className="mt-0.5 font-serif text-ui text-paper/60">
+              {row.originalTitle}
+            </p>
+          ) : null}
+          <p className="mt-1.5 line-clamp-3 font-sans text-detail leading-[1.5] text-paper/65">{t(chantLineKey(row.key))}</p>
+          <p className="mt-1 font-sans text-caption text-paper/45">{metaOf(row, t).join(" · ")}</p>
+        </div>
+        <div className="chants-top-actions flex flex-wrap items-center gap-2.5">
           <PlayPill playing={playing} availability={availability} onToggle={toggle} />
           <Link
             href={href}
@@ -179,18 +214,8 @@ function Featured({ row, withVersions }: { row: ChantIndexRow; withVersions: boo
             <ChevronRight size={15} className="text-paper/50 rtl:-scale-x-100" />
           </Link>
         </div>
-        <AvailabilityLine availability={availability} reserve className="mt-2" />
-
-        {!withVersions && row.variants.length > 1 ? (
-          <ChipScroller label={t("chants.tab.versions")} className="mt-3">
-            {row.variants.map((v) => (
-              <Chip key={v.id} active={v.id === variant.id} onClick={() => setChosen(v.id)} dir="auto">
-                {v.label}
-              </Chip>
-            ))}
-          </ChipScroller>
-        ) : null}
       </div>
+      <AvailabilityLine availability={availability} reserve className="mt-2" />
 
       {withVersions ? (
         <div className="mt-9">

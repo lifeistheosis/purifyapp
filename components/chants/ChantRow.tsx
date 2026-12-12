@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { NewGlow, NewPill } from "@/components/library/NewMarks";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ScrollRail } from "@/components/ui/ScrollRail";
+import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/chants/media";
+import { chantHref } from "@/lib/chants/neighbours";
 import { chantLineFacts } from "@/lib/chants/lineFacts";
 import { chantTitleKey, kindKey, traditionKey } from "@/lib/chants/names";
 import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
@@ -22,22 +25,41 @@ const TOUR_CHANT = "agni-parthene";
  * covers that scrolls sideways; one chant is one wide row, never a rail of
  * one with an empty run beside it. A row with none is not drawn at all.
  */
-export function ChantRow({ heading, rows, id }: { heading: string; rows: ChantIndexRow[]; id: string }) {
+export function ChantRow({
+  heading,
+  rows,
+  id,
+  action,
+  language = null,
+}: {
+  heading: string;
+  rows: ChantIndexRow[];
+  id: string;
+  /** At the heading's end: a shelf's Play all (2.1). Every heading keeps its height, so shelves line up. */
+  action?: ReactNode;
+  /** The language chosen on the Chants home: each chant opens on its version in it (2.1). */
+  language?: string | null;
+}) {
   if (rows.length === 0) return null;
+  // A shelf (the Chants home, 2.1) holds a place for its action, so every shelf's heading is one height.
+  const shelf = action !== undefined;
   return (
-    <section aria-labelledby={`chants-row-${id}`} className="mt-9">
-      <p id={`chants-row-${id}`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
-        {heading}
-      </p>
+    <section aria-labelledby={`chants-row-${id}`} className={shelf ? "mt-7" : "mt-9"}>
+      <div className={cn("flex items-center justify-between gap-3", shelf && "min-h-11")}>
+        <p id={`chants-row-${id}`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
+          {heading}
+        </p>
+        {action}
+      </div>
       {rows.length === 1 ? (
-        <div className="mt-3">
-          <ChantListItem row={rows[0]} />
+        <div className={shelf ? "mt-1" : "mt-3"}>
+          <ChantListItem row={rows[0]} language={language} />
         </div>
       ) : (
-        <ScrollRail as="ul" className="-mx-5 mt-3" trackClassName="gap-3 px-5" snap>
+        <ScrollRail as="ul" className={cn("-mx-5", shelf ? "mt-2" : "mt-3")} trackClassName="gap-3 px-5" snap>
           {rows.map((r) => (
             <li key={r.slug} className="w-[148px]">
-              <ChantCard row={r} />
+              <ChantCard row={r} language={language} />
             </li>
           ))}
         </ScrollRail>
@@ -47,11 +69,11 @@ export function ChantRow({ heading, rows, id }: { heading: string; rows: ChantIn
 }
 
 /** A chant as a cover with its name under it, for a rail. */
-export function ChantCard({ row }: { row: ChantIndexRow }) {
+export function ChantCard({ row, language = null }: { row: ChantIndexRow; language?: string | null }) {
   const { t } = useTranslate();
   const title = t(chantTitleKey(row.key));
   return (
-    <Link href={`/chants/${row.slug}`} className="press-card group block">
+    <Link href={chantHref(row.slug, language)} className="press-card group block">
       {/* New in the library, until it is opened (build 102 note 5): the edge round the cover, the word under it. */}
       <span className="relative block rounded-[12px]">
         <ChantCover cover={row.cover} languages={languagesOf(row.variants)} size="card" className="w-full rounded-[12px]" />
@@ -68,12 +90,21 @@ export function ChantCard({ row }: { row: ChantIndexRow }) {
  * A chant as one calm row: a small cover, the name, its tradition and length.
  * In a list chosen by tradition, the line is that tradition's (lineFacts).
  */
-export function ChantListItem({ row, tradition = null }: { row: ChantIndexRow; tradition?: ChantTradition | null }) {
+export function ChantListItem({
+  row,
+  tradition = null,
+  language = null,
+}: {
+  row: ChantIndexRow;
+  tradition?: ChantTradition | null;
+  /** The language chosen on the Chants home: the chant opens on its version in it (2.1). */
+  language?: string | null;
+}) {
   const { t } = useTranslate();
   const title = t(chantTitleKey(row.key));
   return (
     <Link
-      href={`/chants/${row.slug}`}
+      href={chantHref(row.slug, language)}
       // The 2.0 tour's stop on the new chant (lib/whatsNew/tour.ts): its row in a list that runs down the
       // page, never a cover in a rail, which can stand past the screen's side.
       data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}

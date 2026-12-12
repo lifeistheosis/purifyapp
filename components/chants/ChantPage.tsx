@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { STEP_PLAY, openedToPlay } from "@/lib/chants/neighbours";
+import { STEP_PLAY, openedInLanguage, openedToPlay } from "@/lib/chants/neighbours";
+import { baseLanguage } from "@/lib/chants/shelves";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { cn } from "@/lib/cn";
@@ -28,6 +29,9 @@ import { ChantWords, ChantWordsSource } from "./ChantWords";
 import { firstVersion } from "@/lib/chants/firstVersion";
 import { textDir } from "@/lib/i18n/textDir";
 import { NewOnPage } from "@/components/library/NewMarks";
+
+/** The address does not change under a page in a way it reads: nothing to listen to. */
+const noChange = () => () => {};
 
 /**
  * One chant's page (1.7): the same page for every chant, the owner's note 15
@@ -80,7 +84,12 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   // where the singing has got to (1.8, components/player/NowPlayingSheet.tsx).
   const { src: playingSrc } = usePersistentAudio();
   const playingHere = playingSrc ? variants.find((v) => sameRecording(playingSrc, v.audio.src)) : undefined;
-  const variant = variants.find((v) => v.id === chosen) ?? playingHere ?? firstVersion(variants, locale);
+  // Opened in a language (2.1: the Chants home's choice, or Next and Previous carrying the language
+  // playing): its version in that language, after the one playing, until the reader chooses. Read
+  // from the address on the device; the website's first frame, drawn without one, has none.
+  const openedLang = useSyncExternalStore(noChange, () => openedInLanguage(window.location.search), () => null);
+  const inLanguage = openedLang ? variants.find((v) => baseLanguage(v.language) === openedLang) : undefined;
+  const variant = variants.find((v) => v.id === chosen) ?? playingHere ?? inLanguage ?? firstVersion(variants, locale);
   const indexVariant = row.variants.find((v) => v.id === variant.id) ?? row.variants[0];
   const play = useChantPlay({
     slug: chant.slug,
@@ -97,13 +106,16 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   const stepped = useRef(false);
   useEffect(() => {
     if (stepped.current || !openedToPlay(window.location.search)) return;
+    // Opened in a language: its version first (the effect below), then it plays.
+    const lang = openedInLanguage(window.location.search);
+    if (lang && baseLanguage(variant.language) !== lang && variants.some((v) => baseLanguage(v.language) === lang)) return;
     if (play.availability !== "playable" || play.loaded) return;
     stepped.current = true;
     play.toggle();
     const url = new URL(window.location.href);
     url.searchParams.delete(STEP_PLAY);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  }, [play]);
+  }, [play, variant, variants]);
   const availabilityFor = useChantAvailability();
   const prefs = useWordsPrefs();
   const door = useChantDoor();

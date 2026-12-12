@@ -14,10 +14,22 @@ export function chantNeighbours<R extends Neighbour>(rows: readonly R[], slug: s
   return { previous: rows[i - 1] ?? null, next: rows[i + 1] ?? null };
 }
 
-/** The address a step opens: the chant's page, asked to play as it arrives. */
+/** The address a step opens: the chant's page, asked to play as it arrives, in the language
+ *  playing where one is given (2.1, the shelves: chantHref). */
 export const STEP_PLAY = "play";
-export function stepHref(slug: string): string {
-  return `/chants/${slug}?${STEP_PLAY}=1`;
+export function stepHref(slug: string, language?: string | null): string {
+  return `/chants/${slug}?${STEP_PLAY}=1${language ? `&${CHANT_LANG}=${encodeURIComponent(language)}` : ""}`;
+}
+
+/** The address of a chant's page, opened on its version in a language (2.1, the shelves' choice). */
+export const CHANT_LANG = "lang";
+export function chantHref(slug: string, language?: string | null): string {
+  return `/chants/${slug}${language ? `?${CHANT_LANG}=${encodeURIComponent(language)}` : ""}`;
+}
+
+/** The language a chant's page was opened in, if any. */
+export function openedInLanguage(search: string): string | null {
+  return new URLSearchParams(search).get(CHANT_LANG);
 }
 
 /** Whether a page was opened by a step, to start playing once it can. */

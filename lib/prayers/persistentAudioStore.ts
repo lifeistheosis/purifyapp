@@ -261,8 +261,33 @@ function trackEnded(restart: () => void): void {
     restart();
     return;
   }
+  const finished = snapshot.src;
   wanted = false;
   update({ playing: false, currentTime: 0 });
+  // Played to its end, with no sleep and no repeat left: who follows on is told (a chant's shelf
+  // plays straight through, components/chants/ChantStraightThrough.tsx).
+  if (finished) {
+    for (const cb of finishListeners) {
+      try {
+        cb(finished);
+      } catch {
+        /* ignore listener errors */
+      }
+    }
+  }
+}
+
+const finishListeners = new Set<(src: string) => void>();
+
+/**
+ * Told when a recording plays to its own end: not when the sleep timer stops it at the end, not
+ * while Repeat plays it again, never on pause or stop. Answers the way to stop listening.
+ */
+export function onTrackFinished(cb: (src: string) => void): () => void {
+  finishListeners.add(cb);
+  return () => {
+    finishListeners.delete(cb);
+  };
 }
 
 function ensureElement(): HTMLAudioElement {

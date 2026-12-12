@@ -14017,6 +14017,41 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
 .chant-door-in {
  animation: chant-door-in var(--duration-fast) var(--ease-house) backwards;
 }
+/* The chant at the top of the Chants home (2.1, the shelves): its cover beside its name, one line
+   and what it is; Play and its page under them on a phone, and beside the cover at its foot on a
+   computer, as an album's head stands. */
+.chants-top {
+ display: grid;
+ grid-template-columns: 112px minmax(0, 1fr);
+ grid-template-areas:
+  "cover text"
+  "actions actions";
+ column-gap: 16px;
+}
+.chants-top > .chants-top-cover {
+ grid-area: cover;
+}
+.chants-top > .chants-top-text {
+ grid-area: text;
+}
+.chants-top > .chants-top-actions {
+ grid-area: actions;
+ margin-top: 16px;
+}
+@media (min-width: 768px) {
+ .chants-top {
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+   "cover text"
+   "cover actions";
+  column-gap: 24px;
+ }
+ .chants-top > .chants-top-actions {
+  align-self: end;
+  margin-top: 12px;
+ }
+}
 /* The player's bar (2.1, his note of 2026-12-12; was A's dock): one bar for what plays, three
    zones, what is playing, the controls and the extras, the outer two always one width so Play
    stands at the exact middle. Over the tab bar with the gap the sheet draws, and over the mini
