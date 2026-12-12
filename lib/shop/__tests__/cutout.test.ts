@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { CUTOUT_ENDPOINT, cutOut, ourPhotoPath } from "@/lib/shop/cutout";
+import { OUR_PHOTOS_BUCKET } from "@/lib/shop/ourPhoto";
+import { SHOP_MEDIA_BUCKET } from "@/lib/shop/shopMedia";
 
 // Remove background on the import card (his word and pick, 2026-12-12: "paid service"). Two things are held here:
 // only a photo in our own storage is ever cut (a seller's photo still on the seller's server would come in without
@@ -10,6 +12,10 @@ const SUPABASE = "https://abcdefgh.supabase.co";
 const OURS = `${SUPABASE}/storage/v1/object/public/shop-media/products/1765500000000-ab12c-cross.jpg`;
 
 describe("ourPhotoPath", () => {
+  it("reads the bucket the photos are stored in", () => {
+    expect(OUR_PHOTOS_BUCKET).toBe(SHOP_MEDIA_BUCKET);
+  });
+
   it("knows a photo in our photos' bucket", () => {
     expect(ourPhotoPath(OURS, SUPABASE)).toBe("products/1765500000000-ab12c-cross.jpg");
   });
