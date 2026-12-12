@@ -1,7 +1,7 @@
 /**
- * Whether a photo is one of ours, in our own storage's photos bucket, for the server's cut-out route
- * (app/api/admin/shop/cutout/route.ts) and for the editors that offer Remove background only on such a photo
- * (components/admin/ProductMediaManager.tsx, the import card). Free of the server's own modules, so a browser
+ * Whether a photo is one of ours, in our own storage's photos bucket: the editors offer Remove background only on
+ * such a photo (components/admin/ProductMediaManager.tsx, the import card), since cutting a seller's photo would
+ * copy it in without the import's rights claim (lib/shop/cutter.ts makes the cut). Free of the server's own modules, so a browser
  * can ask too. The bucket is lib/shop/shopMedia.ts's SHOP_MEDIA_BUCKET; a test holds the two the same.
  */
 export const OUR_PHOTOS_BUCKET = "shop-media";
