@@ -57,3 +57,25 @@ describe("the shop keeps only its own videos", () => {
     expect(shopVideoExtension("text/html", "page")).toBeNull();
   });
 });
+
+describe("a full gallery comes in whole", () => {
+  // His word, 2026-12-12: "it didnt implement all the phoots and videos on the listing". The reader kept
+  // eight pictures and the import copied six; a seller's gallery runs past both.
+  const gallery = (n: number) =>
+    `<script type="application/ld+json">${JSON.stringify({
+      "@type": "Product",
+      name: "Cross",
+      image: Array.from({ length: n }, (_, i) => `https://cdn.example/p/${i + 1}.jpg`),
+    })}</script>`;
+
+  it("keeps every picture of a twelve-picture gallery, in its order", () => {
+    const images = parseListing(gallery(12), BASE).images;
+    expect(images).toHaveLength(12);
+    expect(images[0]).toBe("https://cdn.example/p/1.jpg");
+    expect(images[11]).toBe("https://cdn.example/p/12.jpg");
+  });
+
+  it("stops at fifteen", () => {
+    expect(parseListing(gallery(20), BASE).images).toHaveLength(15);
+  });
+});

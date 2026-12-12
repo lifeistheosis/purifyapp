@@ -82,7 +82,7 @@ const productSchema = z.object({
         altText: z.string().min(3).max(500),
       }),
     )
-    .max(8)
+    .max(15)
     .default([]),
   subjects: z
     .array(
