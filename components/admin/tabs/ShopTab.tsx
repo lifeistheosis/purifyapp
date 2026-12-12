@@ -552,7 +552,10 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   const shippingRows = products.map((p) => ({ host: hostOf(sourcingOf(p.id)?.supplier_url), min: p.dispatch_min_days, max: p.dispatch_max_days }));
 
   /** Save as draft, from the import card: the same row the editor's Save writes, never published. */
-  async function saveImport(req: ImportDraftRequest): Promise<string | null> {
+  // The import card saves itself as a draft once it has what a draft needs, and again after each change, to the
+  // same draft (req.productId); it stays open for his touches (his word, 2026-12-12: "no need to the extra 2 clicks
+  // after i click import").
+  async function saveImport(req: ImportDraftRequest): Promise<{ id: string; slug: string } | { error: string }> {
     const d = draftFromImport(req, takenSlugs);
     try {
       const res = await fetch("/api/admin/shop/products", {
@@ -560,15 +563,14 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(savePayload(d.product, d.sourcing, d.supplierName)),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) return data.error ?? `That did not save (${res.status}).`;
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; id?: string };
+      if (!res.ok || !data.ok || !data.id) return { error: data.error ?? `That did not save (${res.status}).` };
       invalidateShopCatalog();
-      setImportOpen(false);
       setNotice(`Saved as a draft: ${d.product.title}`);
       load();
-      return null;
+      return { id: data.id, slug: d.product.slug };
     } catch {
-      return "The network dropped. Nothing was saved; try again.";
+      return { error: "The network dropped. Nothing was saved; try again." };
     }
   }
 
@@ -768,6 +770,15 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
               setDraft(draftFromImport(req, takenSlugs));
             }}
             onSave={saveImport}
+            onOpenSaved={(id) => {
+              const p = products.find((x) => x.id === id);
+              if (!p) {
+                setStatus("The draft is still on its way to the list. Try again in a moment.");
+                return;
+              }
+              setImportOpen(false);
+              openProduct(p);
+            }}
             usualMargin={margin}
             shippingFor={(host) => usualShipping(shippingRows, host)}
             categoryOptions={CATEGORY_OPTIONS}
@@ -915,7 +926,9 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
     product: {
       ...EMPTY_PRODUCT,
       // From the shop's name, so the address never carries the seller's ("...-necklace-men-women-temu").
-      slug: uniqueSlug(named ? slugify(title) : imported.slug || slugify(title), takenSlugs),
+      // A draft the card saved before keeps its id and its address, so a later save updates it, never a second one.
+      ...(req.productId ? { id: req.productId } : {}),
+      slug: req.slug ?? uniqueSlug(named ? slugify(title) : imported.slug || slugify(title), takenSlugs),
       title,
       description_md: l.description,
       price_cents: retailCents,

@@ -173,22 +173,24 @@ export function ImportPreview() {
           Paste its link. It fills itself in for you to check.
         </p>
         {saved ? (
-          <p className="font-sans text-[14px]" style={{ color: "var(--adm-ink)" }}>
-            Saved as a draft: {saved}
+          <p className="mb-3 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }} data-preview-saves>
+            {saved}
           </p>
-        ) : (
+        ) : null}
+        {
           <ImportListingPanel
             onDraft={() => {}}
+            // The save is answered here: a draft id, the same one after the first, so the drawing shows the card saving itself.
             onSave={async (req) => {
-              setSaved(req.title ?? "");
-              return null;
+              setSaved(`Saves: ${req.productId ? "updated the draft" : "made a draft"} · ${req.title ?? ""}`);
+              return { id: req.productId ?? "00000000-0000-4000-8000-000000000001", slug: req.slug ?? "preview-draft" };
             }}
             usualMargin={0.8}
             shippingFor={(host) => (host === "temu.com" ? { min: 14, max: 28 } : null)}
             categoryOptions={CATEGORY_OPTIONS}
             classificationOptions={CLASSIFICATION_OPTIONS}
           />
-        )}
+        }
       </main>
     </div>
   );
