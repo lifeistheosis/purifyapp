@@ -45,9 +45,19 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   Prayers. The rest is built on the branch and reaches the website at his yes; the apps take it with the next store
   build.
 - His calls so far: the modern Lord's Prayer ("modern lords prayer"), "Holy One" in the traditional text ("yes fix
-  holy one and push it"), the choice in Settings ("add it in the settings of the prayers"), and the rest ("yes do the
-  rest of the prayers"). Open: the slips of the traditional text listed in review.md (prayer I before Communion, "To
-  decide"), to correct on his word.
+  holy one and push it"), the choice in Settings ("add it in the settings of the prayers"), the rest ("yes do the rest
+  of the prayers"), and the traditional text's slips ("yes push it and fix the errors too"): the prayers before
+  Communion now read as Hapgood printed them (the scan's pages 572 to 574 read by eye; "the woman of Cana" is his own
+  printing and stays), and the Hours' Psalms and the Bible's Psalms they came from read as Brenton printed them
+  (16:3, 54:9, 83:2, 84:1 to 3, 85:4, 6 and 8, 100:3 and 5, with their word tags). The modern text did not change.
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
   item 8), so the modern text is marked awaiting clergy review: item 37 of that queue, and
   `lib/prayers/__tests__/modernEnglish.test.ts`, which runs `--check` and holds the Church's own words.
+
+## Found on the way: the Bible's Brenton (2026-12-12, for his word)
+
+The Old Testament's English in `data/bible/` came in from a scan, and the slips found in the Hours' Psalms are not the
+only ones: "thou has" for "thou hast" stands 78 times in 56 chapters (Psalms, Job, Habakkuk and others), and there are
+misread words beside it ("a byword amount the nations" for among; "thou has hast numbered", Job 39:2). The verses the
+Hours pray were corrected with the Hours; the rest of the Bible is a cleaning of its own, by the printed page, which
+waits for his word.

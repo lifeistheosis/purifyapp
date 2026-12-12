@@ -94,14 +94,6 @@
       "Behold"
     ],
     [
-      "Thou has",
-      "You have"
-    ],
-    [
-      "thou has",
-      "you have"
-    ],
-    [
       "Then shalt Thou be pleased",
       "Then You shall be pleased"
     ],
@@ -686,6 +678,10 @@
       "To"
     ],
     [
+      "willest",
+      "will"
+    ],
+    [
       "unto",
       "to"
     ]
@@ -752,26 +748,6 @@
           "nor do you desire"
         ],
         [
-          "but wiliest that",
-          "but will that"
-        ],
-        [
-          "Amen. \n II.",
-          "Amen."
-        ],
-        [
-          "let the \n communion",
-          "let the communion"
-        ],
-        [
-          "-But grant",
-          "But grant"
-        ],
-        [
-          "I maybe united",
-          "I may be united"
-        ],
-        [
           "the Father which hath no beginning",
           "the Father who has no beginning"
         ],
@@ -792,8 +768,8 @@
           "I do not despair of"
         ]
       ],
-      "decide": "Slips of the import in the traditional prayers before Communion, which the modern text does not carry: each of prayers I to V ends with the next prayer's number (\"Amen. II.\"); lines broken inside a sentence (\"let the / communion\", \"every sort of / misdoing\", \"with / trembling mind\", \"an / issue of blood\"); and \"wiliest\" (willest), \"-But\", \"I maybe united\" in prayer I, \"EstabHsh\" and \"humUity\" in II, \"for if thou. Lord, ... who shall stand.'\" (stand?) and \"mercy's- sake\" in III, \"Partakinig\" and \"boldest converse\" (holdest) in IV. And in the Third and Ninth Hours' Psalms, \"thou has\" five times where Brenton prints \"hast\". In the First Hour's Psalm 100, \"any unlawful ting\" (thing) and \"-with him\"; in the Sixth Hour's Psalm 54, \"gain saying\" (gainsaying). And in the Ninth Hour's Psalms, \"the living god\" (God) in Psalm 83, and \"Rejoice the sold\" (soul), \"among the god\" (gods) and \"o Lord\" in Psalm 85. Correct the traditional text too, on the owner's word. One question as well: prayer V's \"the woman of Cana\" is the Canaanite woman of Matthew 15; left as printed.",
-      "clergy": "\"Endued flesh\" (put on flesh, as a garment) is given as \"put on flesh\"."
+      "clergy": "\"Endued flesh\" (put on flesh, as a garment) is given as \"put on flesh\".",
+      "note": "The traditional prayers before Communion were corrected on the owner's word (2026-12-12, \"fix the errors too\") to Hapgood's printed page (the Cornell scan, pages 572 to 574): the import had taken the scan's misreadings (\"wiliest\" for willest, \"EstabHsh\", \"humUity\", \"Partakinig\", \"boldest\" for holdest, \"thou. Lord ... stand.'\"), each prayer's end had taken the next prayer's number, and lines broke where the pages break. \"The woman of Cana\" in prayer V is as Hapgood printed it (page 574), and stays: the Canaanite woman of Matthew 15 is meant. The Psalms' slips (\"thou has\", \"sold\", \"god\", \"ting\", \"gain saying\") were corrected the same day, in the Hours and in the Bible's Psalms they were copied from."
     },
     "rules/pre-communion#pre-communion-iii": {
       "changes": [
@@ -804,22 +780,6 @@
         [
           "ere that day of my condemnation be come",
           "before that day of my condemnation comes"
-        ],
-        [
-          "Amen. \n IV.",
-          "Amen."
-        ],
-        [
-          "every sort of \n misdoing",
-          "every sort of misdoing"
-        ],
-        [
-          "if thou. Lord, wilt regard iniquity, who shall stand.'",
-          "if you, Lord, will regard iniquity, who shall stand?"
-        ],
-        [
-          "mercy's- sake",
-          "mercy's sake"
         ],
         [
           "If it be possible",
@@ -838,20 +798,8 @@
           "which give life and refreshment to every man who eats and drinks thereof"
         ],
         [
-          "with \n trembling mind",
-          "with trembling mind"
-        ],
-        [
-          "thou ofttimes boldest converse",
+          "thou ofttimes holdest converse",
           "you often converse"
-        ],
-        [
-          "forevermore. \n V.",
-          "forevermore."
-        ],
-        [
-          "Partakinig",
-          "Partaking"
         ],
         [
           "and despise not my words",
@@ -903,18 +851,6 @@
     "rules/pre-communion#pre-communion-ii": {
       "changes": [
         [
-          "EstabHsh",
-          "Establish"
-        ],
-        [
-          "humUity",
-          "humility"
-        ],
-        [
-          "Amen. \n III.",
-          "Amen."
-        ],
-        [
           "sinning woman which kissed",
           "sinning woman who kissed"
         ],
@@ -940,41 +876,13 @@
     "rules/pre-communion#pre-communion-v": {
       "changes": [
         [
-          "Amen. \n VI.",
-          "Amen."
-        ],
-        [
-          "an \n issue of blood",
-          "an issue of blood"
-        ],
-        [
           "yet refrain not from",
           "yet do not refrain from"
         ]
       ]
     },
-    "hours/ninth-hour#psalm-85": {
-      "changes": [
-        [
-          "Rejoice the sold of",
-          "Rejoice the soul of"
-        ],
-        [
-          "among the god;",
-          "among the gods;"
-        ],
-        [
-          "prayer, o Lord",
-          "prayer, O Lord"
-        ]
-      ]
-    },
     "hours/ninth-hour#psalm-83": {
       "changes": [
-        [
-          "the living god.",
-          "the living God."
-        ],
         [
           "an abject in the house",
           "an outcast in the house"
@@ -987,14 +895,6 @@
         [
           "Him that privily speaks",
           "Him who secretly speaks"
-        ],
-        [
-          "unlawful ting",
-          "unlawful thing"
-        ],
-        [
-          "-with him",
-          "with him"
         ]
       ]
     },
@@ -1022,7 +922,7 @@
     "hours/sixth-hour#psalm-54": {
       "changes": [
         [
-          "gain saying",
+          "gainsaying",
           "dispute"
         ],
         [
@@ -1038,7 +938,7 @@
           "he shall never allow the righteous"
         ]
       ],
-      "clergy": "\"Gainsaying\" (printed \"gain saying\") is given as \"dispute\". \"Suffer\" (allow) is given as \"allow\"."
+      "clergy": "\"Gainsaying\" is given as \"dispute\". \"Suffer\" (allow) is given as \"allow\"."
     }
   }
 }
