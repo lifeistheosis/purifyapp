@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 import { isSupplierImageUrl } from "@/lib/shop/imageRights";
+import { ourPhotoPath } from "@/lib/shop/ourPhoto";
 
 export type ProductMediaRow = { media_url: string; alt_text: string };
 
@@ -15,6 +16,11 @@ export type ProductMediaRow = { media_url: string; alt_text: string };
  * no deploy and reaches the storefront within seconds of saving). Covers
  * still on a supplier CDN are flagged inline, because the rights gate hides
  * those listings from shoppers.
+ *
+ * Remove background (his word, 2026-12-12: "add remove background to the product editor too"): on a photo in
+ * our own storage, the cut-out takes its place (app/api/admin/shop/cutout/route.ts), the photo kept beside it
+ * for Undo while the editor is open; the editor's Save keeps it. A supplier's photo is not cut: copying it in
+ * is the import's rights claim (lib/shop/cutout.ts).
  *
  * Thumbnails render unoptimized on purpose: supplier URLs come from
  * arbitrary hosts that are not in next/image's remotePatterns, and this is
@@ -32,6 +38,11 @@ export function ProductMediaManager({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Remove background: the row being cut, each cut-out's original (for Undo), and what the cut said.
+  const [cutting, setCutting] = useState<number | null>(null);
+  const [cutFrom, setCutFrom] = useState<Record<string, string>>({});
+  const [cutNote, setCutNote] = useState<{ text: string; error: boolean } | null>(null);
+  const ours = (u: string) => ourPhotoPath(u, process.env.NEXT_PUBLIC_SUPABASE_URL) !== null;
 
   const field =
     "w-full rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-2 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40";
@@ -43,6 +54,47 @@ export function ProductMediaManager({
   const makeCover = (i: number) =>
     onChange([rows[i], ...rows.filter((_, j) => j !== i)]);
   const removeRow = (i: number) => onChange(rows.filter((_, j) => j !== i));
+
+  /** The photo's cut-out in its place; the photo kept for Undo. Every row holds still until it lands. */
+  async function cut(i: number) {
+    const from = rows[i]?.media_url;
+    if (!from) return;
+    setCutting(i);
+    setCutNote(null);
+    try {
+      const res = await fetch("/api/admin/shop/cutout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: from }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; sandbox?: boolean; error?: string };
+      if (!res.ok || !data.ok || !data.url) {
+        setCutNote({ text: data.error ?? `The cut-out did not work (${res.status}).`, error: true });
+        return;
+      }
+      const to = data.url;
+      onChange(rows.map((r, j) => (j === i ? { ...r, media_url: to } : r)));
+      setCutFrom((m) => ({ ...m, [to]: m[from] ?? from }));
+      setCutNote(data.sandbox ? { text: "Test key: this cut-out carries Photoroom's watermark.", error: false } : null);
+    } catch {
+      setCutNote({ text: "The network dropped. Try again.", error: true });
+    } finally {
+      setCutting(null);
+    }
+  }
+
+  function undoCut(i: number) {
+    const now = rows[i]?.media_url;
+    const was = now ? cutFrom[now] : undefined;
+    if (!now || !was) return;
+    onChange(rows.map((r, j) => (j === i ? { ...r, media_url: was } : r)));
+    setCutFrom((m) => {
+      const rest = { ...m };
+      delete rest[now];
+      return rest;
+    });
+    setCutNote(null);
+  }
 
   function addByUrl() {
     const u = url.trim();
@@ -126,7 +178,7 @@ export function ProductMediaManager({
                   {isSupplierImageUrl(m.media_url) ? (
                     <span
                       title="Supplier's photo: while it is the cover, shoppers cannot see the listing."
-                      className="rounded-full border border-dashed border-[color-mix(in_oklab,var(--adm-warn),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-warn),transparent_94%)] px-2 py-0.5 font-sans text-caption font-medium tracking-[1px] text-[color:var(--adm-warn)]"
+                      className="rounded-full border border-[color-mix(in_oklab,var(--adm-warn),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-warn),transparent_94%)] px-2 py-0.5 font-sans text-caption font-medium tracking-[1px] text-[color:var(--adm-warn)]"
                     >
                       Supplier image
                     </span>
@@ -140,7 +192,8 @@ export function ProductMediaManager({
                   onChange={(e) => setRow(i, { alt_text: e.target.value })}
                   placeholder="Alt text (what the image shows)"
                   aria-label={`Alt text for image ${i + 1}`}
-                  className={field + " !py-1.5"}
+                  // 44px under a finger, compact under a mouse, like the admin's other fields (checkMock, 2026-12-12).
+                  className={field + " !py-1.5 min-h-11 pointer-fine:min-h-0"}
                 />
               </div>
               <div className="flex shrink-0 flex-col gap-1.5">
@@ -148,16 +201,27 @@ export function ProductMediaManager({
                   <button
                     type="button"
                     onClick={() => makeCover(i)}
+                    disabled={cutting !== null}
                     className={smallBtn}
                   >
                     Make cover
                   </button>
                 ) : null}
+                {cutFrom[m.media_url] ? (
+                  <button type="button" onClick={() => undoCut(i)} disabled={cutting !== null} className={smallBtn}>
+                    Undo cut-out
+                  </button>
+                ) : ours(m.media_url) ? (
+                  <button type="button" onClick={() => void cut(i)} disabled={cutting !== null} className={smallBtn}>
+                    {cutting === i ? "Cutting out" : "Remove background"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
+                  disabled={cutting !== null}
                   onClick={() => removeRow(i)}
                   className={
-                    "rounded-pill border border-[color-mix(in_oklab,var(--adm-critical),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-critical),transparent_94%)] px-3 py-1 font-sans text-eyebrow font-semibold text-[color:var(--adm-critical)] hover:bg-[color-mix(in_oklab,var(--adm-critical),transparent_88%)] min-h-11 pointer-fine:min-h-0"
+                    "rounded-pill border border-[color-mix(in_oklab,var(--adm-critical),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-critical),transparent_94%)] px-3 py-1 font-sans text-eyebrow font-semibold text-[color:var(--adm-critical)] hover:bg-[color-mix(in_oklab,var(--adm-critical),transparent_88%)] disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
                   }
                 >
                   Remove
@@ -197,7 +261,7 @@ export function ProductMediaManager({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          disabled={busy}
+          disabled={busy || cutting !== null}
           className="rounded-pill border adm-outline bg-[var(--adm-control)] px-3 py-2 font-sans text-eyebrow font-semibold text-gold-pale disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
         >
           {busy ? "Uploading…" : "Upload images"}
@@ -217,6 +281,9 @@ export function ProductMediaManager({
       </div>
       {error ? (
         <p className="font-sans text-caption text-[color:var(--adm-critical)]">{error}</p>
+      ) : null}
+      {cutNote ? (
+        <p className={`font-sans text-caption ${cutNote.error ? "text-[color:var(--adm-critical)]" : "text-paper/55"}`}>{cutNote.text}</p>
       ) : null}
     </div>
   );

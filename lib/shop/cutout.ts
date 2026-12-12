@@ -1,7 +1,5 @@
 import "server-only";
 
-import { SHOP_MEDIA_BUCKET } from "@/lib/shop/shopMedia";
-
 /**
  * Remove background, on the import card (his word, 2026-12-12: "there should be a button that automatically
  * removes the background for a certain picture ... the white one, would actually look better if the background
@@ -27,25 +25,8 @@ export const CUTOUT_KEY_ENV = "PHOTOROOM_API_KEY";
 export const CUTOUT_MAX_BYTES = 12 * 1024 * 1024;
 const CUTOUT_TIMEOUT_MS = 45_000;
 
-/**
- * The storage path of a photo in our own photos' bucket, or null for any other address: https, on our
- * storage's host, in the photos' bucket, under products/ where both writers put them (lib/shop/shopMedia.ts).
- */
-export function ourPhotoPath(url: string, supabaseUrl: string | undefined): string | null {
-  if (!supabaseUrl) return null;
-  try {
-    const base = new URL(supabaseUrl);
-    const u = new URL(url);
-    if (u.protocol !== "https:" || u.host !== base.host || u.search || u.hash) return null;
-    const prefix = `/storage/v1/object/public/${SHOP_MEDIA_BUCKET}/`;
-    if (!u.pathname.startsWith(prefix)) return null;
-    const path = decodeURIComponent(u.pathname.slice(prefix.length));
-    if (!/^products\/[A-Za-z0-9._-]+$/.test(path) || path.includes("..")) return null;
-    return path;
-  } catch {
-    return null;
-  }
-}
+/** Where a photo must be for the cut-out: our own storage (lib/shop/ourPhoto.ts). */
+export { ourPhotoPath } from "@/lib/shop/ourPhoto";
 
 export type Cutout = { bytes: ArrayBuffer; sandbox: boolean } | { error: string };
 
