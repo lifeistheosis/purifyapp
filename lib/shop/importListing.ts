@@ -48,6 +48,11 @@ export type ParsedListing = {
   dimensions: string | null;
   /** Absolute URLs, de-duplicated, best image first. */
   images: string[];
+  /**
+   * The page's videos, best first: https files only (an .mp4, .webm or .mov), never a player page.
+   * His word, 2026-12-12: "also import the video that's included in the listing".
+   */
+  videos: string[];
   canonicalUrl: string | null;
   source: ListingSource;
   /** Anything the owner should know before trusting a field. */
@@ -327,10 +332,63 @@ function empty(): ParsedListing {
     material: null,
     dimensions: null,
     images: [],
+    videos: [],
     canonicalUrl: null,
     source: "none",
     warnings: [],
   };
+}
+
+const VIDEO_FILE = /\.(?:mp4|webm|m4v|mov)$/i;
+const MAX_VIDEOS = 3;
+
+/** A video address as a file we could keep: absolute, https, and a video file by its name. */
+function videoFile(raw: unknown, base: string): string | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  const url = absolute(raw.trim(), base);
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && VIDEO_FILE.test(u.pathname) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Every video the page names, best first: the product's own VideoObject, the share tags, the page's own
+ * <video>, then any video file in the page's data, which is where Temu's lives (its slashes escaped, as
+ * JSON in a script writes them). Only in the source pasted from a browser: Temu shows our server a wall.
+ */
+export function videosIn(html: string, base: string, meta: Record<string, string[]> = metaTags(html)): string[] {
+  const found: string[] = [];
+  const add = (raw: unknown) => {
+    const url = videoFile(raw, base);
+    if (url) found.push(url);
+  };
+  const objects = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : v && typeof v === "object" ? [v as Json] : []);
+  for (const block of jsonLdBlocks(html)) {
+    for (const node of [...objects(block), ...objects((block as Json)?.["@graph"])]) {
+      for (const video of objects(node.video)) add(video.contentUrl);
+      const type = node["@type"];
+      if (type === "VideoObject" || (Array.isArray(type) && type.includes("VideoObject"))) add(node.contentUrl);
+    }
+  }
+  for (const key of ["og:video:secure_url", "og:video:url", "og:video", "twitter:player:stream"]) for (const v of meta[key] ?? []) add(v);
+  for (const m of html.matchAll(/<(?:video|source)\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) add(m[1]);
+  const unescaped = html.replace(/\\u002[fF]/g, "/").replace(/\\\//g, "/");
+  for (const m of unescaped.matchAll(/https:\/\/[^\s"'<>\\]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s"'<>\\]*)?/gi)) add(m[0]);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const url of found) {
+    const u = new URL(url);
+    const key = u.origin + u.pathname;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(url);
+    if (out.length >= MAX_VIDEOS) break;
+  }
+  return out;
 }
 
 function dedupe(urls: string[]): string[] {
@@ -458,6 +516,7 @@ export function parseListing(html: string, baseUrl: string): ParsedListing {
   }
   out.availability ??= stockInMarkup(html);
 
+  out.videos = videosIn(html, baseUrl, meta);
   out.canonicalUrl = canonical(html, baseUrl) ?? baseUrl;
 
   if (!out.title) out.warnings.push("No product name found. Type one before saving.");

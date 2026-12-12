@@ -4008,6 +4008,7 @@
   "shop.dispatchWeekRange": "Se expediază în {min}–{max} săptămâni",
   "shop.showImageOf": "Arată imaginea {n} din {total}",
   "shop.imageOf": "Imaginea {n} din {total}",
+  "shop.video": "Video",
   "bible.sizeXLarge": "Foarte mare",
   "bible.fontSerif": "Serif",
   "bible.leadingNormal": "Normal",

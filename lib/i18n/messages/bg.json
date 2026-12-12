@@ -3938,6 +3938,7 @@
   "shop.dispatchWeekRange": "Изпраща се до {min}–{max} седмици",
   "shop.showImageOf": "Покажи изображение {n} от {total}",
   "shop.imageOf": "Изображение {n} от {total}",
+  "shop.video": "Видео",
   "bible.sizeXLarge": "Много едър",
   "bible.fontSerif": "Серифен",
   "bible.leadingNormal": "Нормално",

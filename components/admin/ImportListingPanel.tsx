@@ -35,6 +35,8 @@ import { Select, ToolbarButton, type SelectOption } from "./primitives";
 export type ImportedListing = {
   listing: ParsedListing;
   images: { sourceUrl: string; url: string }[];
+  /** The listing's video, copied into our own storage on the rights tick; absent on a scan kept before. */
+  video?: { sourceUrl: string; url: string } | null;
   slug: string;
   supplierHost: string;
   supplierUrl: string;
@@ -55,6 +57,8 @@ export type ImportDraftRequest = {
   title?: string;
   /** What the piece costs him with shipping, as he typed it or as the page said; null when neither. */
   costCents?: number | null;
+  /** The listing's video in our own storage, or null. */
+  videoUrl?: string | null;
   category?: ShopCategory | null;
   classification?: ShopClassification | null;
   dispatch?: { min: number; max: number } | null;
@@ -330,6 +334,7 @@ export function ImportListingPanel({
           ownsImages: result.images.length > 0,
           title: name.trim(),
           costCents: cost,
+          videoUrl: result.video?.url ?? null,
           category,
           classification,
           dispatch: ships,
@@ -420,7 +425,7 @@ export function ImportListingPanel({
             {copyImages ? <path d="m5.2 9.2 2.5 2.5 5-5.4" stroke="var(--adm-on-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /> : null}
           </svg>
           <span className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-            Copy the photos to our storage (only if the seller lets resellers use them)
+            Copy the photos and video to our storage (only if the seller lets resellers use them)
           </span>
         </button>
       )}
@@ -482,6 +487,27 @@ export function ImportListingPanel({
                 />
               ))}
             </div>
+          ) : null}
+
+          {result.video ? (
+            // The video it brought, kept in our own storage: shown still, played only when tapped.
+            <div className="space-y-1">
+              <span className={label}>Video</span>
+              <video
+                src={result.video.url}
+                controls
+                muted
+                playsInline
+                preload="metadata"
+                aria-label="The listing's video"
+                className="h-40 max-w-full rounded-[var(--adm-radius-sm)] border"
+                style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}
+              />
+            </div>
+          ) : result.listing.videos?.length ? (
+            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+              The page has a video. To keep it, tick &ldquo;Copy the photos and video&rdquo; and import again.
+            </p>
           ) : null}
 
           <label className="block space-y-1">

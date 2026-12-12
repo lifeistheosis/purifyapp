@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import { Cross } from "@/components/ui/icons/Cross";
+import { Play } from "@/components/ui/icons/Play";
 import type { ShopProductMedia } from "@/lib/shop/types";
 import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -11,15 +12,24 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 /**
  * Product image gallery: native horizontal scroll-snap (swipeable with
  * a thumb, wheel, or keyboard scrolling) with dot indicators. No
- * autoplay — a buyer is inspecting merchandise, not watching a slideshow.
+ * autoplay: a buyer is inspecting merchandise, not watching a slideshow.
+ *
+ * A listing's video is its second slide (his word, 2026-12-12: "we will be including videos, if
+ * applicable, to the listings"; docs/plans/v2.1/listing-video.md): the main photo as its still, played
+ * only when tapped, sound off until the reader turns it on, nothing downloaded before the tap.
  */
+type Slide = { kind: "image"; m: ShopProductMedia } | { kind: "video"; url: string; poster: string };
+
 export function ProductGallery({
   media,
+  video = null,
   representative,
   isIcon = true,
   carry,
 }: {
   media: ShopProductMedia[];
+  /** The listing's video in our own storage, or null. */
+  video?: string | null;
   /** The name the first picture takes the card's by, and goes back into it by (lib/ui/routeMotion.ts). */
   carry?: string;
   representative: boolean;
@@ -44,11 +54,15 @@ export function ProductGallery({
     );
   }
 
+  // The slides: the photos, with the video second when there is one.
+  const slides: Slide[] = media.map((m) => ({ kind: "image", m }));
+  if (video) slides.splice(1, 0, { kind: "video", url: video, poster: media[0].media_url });
+
   function onScroll() {
     const track = trackRef.current;
     if (!track) return;
     const i = Math.round(track.scrollLeft / track.clientWidth);
-    if (i !== idx) setIdx(Math.max(0, Math.min(media.length - 1, i)));
+    if (i !== idx) setIdx(Math.max(0, Math.min(slides.length - 1, i)));
   }
 
   function goTo(i: number) {
@@ -66,38 +80,57 @@ export function ProductGallery({
         className="shop-vitrine flex snap-x snap-mandatory overflow-x-auto rounded-2xl ring-1 ring-inset ring-paper/[0.07] no-scrollbar"
         aria-label={t("shop.productImages")}
       >
-        {media.map((m, i) => (
-          <div
-            key={m.id}
-            data-carry-into={i === 0 ? carry : undefined}
-            className="relative aspect-square w-full shrink-0 snap-center overflow-hidden"
-          >
-            <Image
-              src={m.media_url}
-              alt={m.alt_text}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 768px) 560px, 100vw"
-              className="object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-10"
-            />
-          </div>
-        ))}
+        {slides.map((s, i) =>
+          s.kind === "video" ? (
+            <div key="video" className="relative aspect-square w-full shrink-0 snap-center overflow-hidden">
+              <video
+                src={s.url}
+                poster={s.poster}
+                controls
+                muted
+                playsInline
+                preload="none"
+                aria-label={t("shop.video")}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          ) : (
+            <div
+              key={s.m.id}
+              data-carry-into={i === 0 ? carry : undefined}
+              className="relative aspect-square w-full shrink-0 snap-center overflow-hidden"
+            >
+              <Image
+                src={s.m.media_url}
+                alt={s.m.alt_text}
+                fill
+                priority={i === 0}
+                sizes="(min-width: 768px) 560px, 100vw"
+                className="object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-10"
+              />
+            </div>
+          ),
+        )}
       </div>
 
-      {media.length > 1 ? (
+      {slides.length > 1 ? (
         <>
           {/* Thumbnail strip: the primary gallery control on md+; dots stay
               for phones where thumbnails would crowd the frame. */}
           <div className="mt-3 hidden gap-2.5 md:flex">
-            {media.map((m, i) => (
+            {slides.map((s, i) => (
               <button
-                key={m.id}
+                key={s.kind === "video" ? "video" : s.m.id}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={t("shop.showImageOf", {
-                  n: i + 1,
-                  total: media.length,
-                })}
+                aria-label={
+                  s.kind === "video"
+                    ? t("shop.video")
+                    : t("shop.showImageOf", {
+                        n: i + 1,
+                        total: slides.length,
+                      })
+                }
                 aria-current={i === idx}
                 className={cn(
                   "relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg border transition-colors",
@@ -107,31 +140,47 @@ export function ProductGallery({
                 )}
               >
                 <Image
-                  src={m.media_url}
+                  src={s.kind === "video" ? s.poster : s.m.media_url}
                   alt=""
                   fill
                   sizes="64px"
                   className="object-contain p-1.5"
                 />
+                {s.kind === "video" ? (
+                  // The video's thumbnail is its still with the play mark, so it reads as the film it opens.
+                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-night/45 text-paper">
+                    <Play size={18} />
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
-          <div className="mt-3 flex items-center justify-center gap-2 md:hidden">
-            {media.map((m, i) => (
+          <div className="mt-1 flex items-center justify-center md:hidden">
+            {slides.map((s, i) => (
               <button
-                key={m.id}
+                key={s.kind === "video" ? "video" : s.m.id}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={t("shop.imageOf", {
-                  n: i + 1,
-                  total: media.length,
-                })}
+                aria-label={
+                  s.kind === "video"
+                    ? t("shop.video")
+                    : t("shop.imageOf", {
+                        n: i + 1,
+                        total: slides.length,
+                      })
+                }
                 aria-current={i === idx}
-                className={cn(
-                  "h-2.5 w-2.5 rounded-full border border-paper/40 transition-colors",
-                  i === idx ? "bg-paper" : "bg-transparent hover:bg-paper/40",
-                )}
-              />
+                // A finger's reach (44px) around a dot that stays small: the dots were 10px to tap.
+                className="group grid size-11 place-items-center"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-2.5 w-2.5 rounded-full border border-paper/40 transition-colors",
+                    i === idx ? "bg-paper" : "bg-transparent group-hover:bg-paper/40",
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>

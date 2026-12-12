@@ -3954,6 +3954,7 @@
   "shop.dispatchWeekRange": "Dispatches in {min}–{max} weeks",
   "shop.showImageOf": "Show image {n} of {total}",
   "shop.imageOf": "Image {n} of {total}",
+  "shop.video": "Video",
   "bible.sizeXLarge": "X-Large",
   "bible.fontSerif": "Serif",
   "bible.leadingNormal": "Normal",
