@@ -150,3 +150,17 @@ Two trades named:
 - The full suite, both exports and the walk, then the website at his word.
 - Next drawing: the library's shelves (his two answers above are still open), and this bar for the read-aloud and
   the ambience.
+
+### His question: is the name twice wrong? A or B (2026-12-12)
+
+His word on the drawing: "are you sure its wrong?", of the name said twice (rule 3). By his rule as written it is
+twice: the name and icon in the head, and again in the bar. But with Words open the head never scrolls away, so in A
+the bar's first zone stays empty on the screen readers use most, and the bar looks different on a chant's page from
+everywhere else it will play. Every music app names what plays in its bar, its page's own head or not. So, for his
+choice (`player-name-a-or-b.jpg`, both on the same export; B passes checkMock):
+
+- **A, as drawn:** the name once, in the head; the bar takes it up only once the head has gone.
+- **B, as Spotify does:** the bar always names what plays, a named exception to each thing once (the player's own
+  label, not the page's content). It also takes the scroll watcher out of the held code.
+
+The pick put to him: B.
