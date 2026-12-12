@@ -9,6 +9,8 @@
  * the server, so the page itself never leaves his computer.
  */
 
+import { shopDomain } from "@/lib/shop/importAuto";
+
 /** What the admin page posts to its own window to ask the extension for a listing waiting for it. */
 export const HANDOFF_ASK = { purifyImport: "take" } as const;
 /** The extension marks the admin page with this when it is there (its version), so the card can say so. */
@@ -37,4 +39,38 @@ export function handoffOf(data: unknown): Handoff | null {
   }
   if (u.protocol !== "https:" && u.protocol !== "http:") return null;
   return { url: `${u.origin}${u.pathname}`, html: d.html };
+}
+
+/**
+ * From 1.6.0 the extension also marks the admin page with this: Import on a Temu link asks it to open the link in a
+ * tab beside the admin, read it once loaded and close it (his word, 2026-12-12: "i want the extension to
+ * automatically do this job seemlessly"). The answer is a hand-over as above, or a readError.
+ */
+export const HANDOFF_READ_MARK = "data-purify-import-read";
+
+/** What Import posts to its own window to ask the extension to open a link and read it. */
+export function readAsk(url: string) {
+  return { purifyImport: "read", url } as const;
+}
+
+/** The extension's words when it could not read the link, or null for anything that is not that answer. */
+export function handoffErrorOf(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  if (d.purifyImportExt !== true || d.kind !== "readError" || typeof d.error !== "string") return null;
+  return d.error.slice(0, 300) || null;
+}
+
+/**
+ * Whether Import asks his Chrome to read the link: a Temu link (a share link too), and an extension that reads by
+ * itself. Temu shows a server its sign-in page, so the server is not asked at all; any other shop is read by the server.
+ */
+export function readsInChrome(url: string, canRead: boolean): boolean {
+  if (!canRead) return false;
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) && shopDomain(u.hostname) === "temu.com";
+  } catch {
+    return false;
+  }
 }
