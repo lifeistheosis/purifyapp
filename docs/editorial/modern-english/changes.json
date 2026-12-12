@@ -1,0 +1,139 @@
+{
+  "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes review.md and the overlays beside this file. Edit this file, never the outputs.",
+  "status": "Draft, 2026-12-12, for the owner's read. Awaiting clergy review.",
+  "files": [
+    "rules/morning",
+    "rules/evening"
+  ],
+  "everywhere": [
+    [
+      "Thee",
+      "You"
+    ],
+    [
+      "Thy",
+      "Your"
+    ],
+    [
+      "thee",
+      "you"
+    ],
+    [
+      "unto ages of ages",
+      "to the ages of ages"
+    ]
+  ],
+  "prayers": {
+    "heavenly-king": {
+      "changes": [
+        [
+          "who art everywhere present and fillest all things",
+          "who are everywhere present and fill all things"
+        ]
+      ]
+    },
+    "trisagion": {
+      "changes": [
+        [
+          "Holy God, visit and heal",
+          "Holy One, visit and heal"
+        ]
+      ],
+      "decide": "A correction, not a modernization. The app's text says \"Holy God, visit and heal\"; Hapgood, the app's own source, prints \"O Holy One, visit and heal\" (docs/editorial/ingest-review/hapgood-matins.md, line 48), as the Greek has it. The traditional text should be corrected to match in its four places (rules/morning, rules/midday, learning/lessons), on the owner's word."
+    },
+    "our-father": {
+      "changes": [
+        [
+          "Our Father, who art in heaven",
+          "Our Father in heaven"
+        ],
+        [
+          "and lead us not into temptation",
+          "and do not lead us into temptation"
+        ]
+      ],
+      "note": "\"Our Father in heaven\" is the Greek's own shape (\"Our Father, the one in the heavens\"), where \"who are in heaven\" would read as a mistake. \"Hallowed\", \"this day\", \"trespasses\" and \"the evil one\" are kept. Not taken from the World English Bible, as the plan first said: its \"may your name be kept holy\" and \"forgive us our debts\", and its closing \"For yours is the Kingdom, the power, and the glory forever\" (in the Church's prayer, the priest's words), are further from what the Church prays.",
+      "decide": "A choice: some parishes that pray in modern English keep the Lord's Prayer in its old form, since nearly everyone knows it by heart. The app could do the same in both modes."
+    },
+    "creed": {
+      "changes": [
+        [
+          "sitteth",
+          "sits"
+        ],
+        [
+          "proceedeth",
+          "proceeds"
+        ],
+        [
+          "spake",
+          "spoke"
+        ]
+      ],
+      "note": "Three verb forms, nothing else. Kept as the Creed's own words: \"shall\", \"for us men\" (the Greek says men, human beings), \"Light of Light\", \"of one essence\" and \"catholic\" (whole, universal)."
+    },
+    "rising-from-sleep": {
+      "changes": [
+        [
+          "Thou wast not wroth with me",
+          "You were not angry with me"
+        ],
+        [
+          "neither hast Thou destroyed me",
+          "nor have You destroyed me"
+        ],
+        [
+          "but hast shown",
+          "but have shown"
+        ],
+        [
+          "and hast raised me up as I lay in heedlessness",
+          "and have raised me up as I lay in carelessness"
+        ],
+        [
+          "Do Thou now enlighten",
+          "Now enlighten"
+        ]
+      ],
+      "note": "Closer to the old text than the example in the plan: \"through\", \"an idle and sinful one\", \"iniquities\", \"customary\" and \"might\" are kept.",
+      "clergy": "\"Heedlessness\" is given its plain meaning, \"carelessness\"; the clergy can check the word against the Greek. \"In confession of heart\" is kept word for word: plainer English would have to choose a meaning, and that is the clergy's to choose."
+    },
+    "theotokos-hymn": {
+      "changes": [
+        [
+          "It is truly meet",
+          "It is truly right"
+        ],
+        [
+          "gavest birth",
+          "gave birth"
+        ]
+      ],
+      "note": "\"Meet\" meant right and fitting. \"Most holy Theotokos, save us\" is kept: it is the Church's own prayer to her."
+    },
+    "evening-petition": {
+      "changes": [
+        [
+          "for Thou art good and lovest mankind",
+          "for You are good and love mankind"
+        ],
+        [
+          "For Thou art the Guardian",
+          "For You are the Guardian"
+        ],
+        [
+          "and unto Thee we ascribe glory",
+          "and to You we ascribe glory"
+        ]
+      ]
+    },
+    "into-thy-hands": {
+      "changes": [
+        [
+          "grant unto me life eternal",
+          "grant me eternal life"
+        ]
+      ]
+    }
+  }
+}

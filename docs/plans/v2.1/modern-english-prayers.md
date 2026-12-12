@@ -39,7 +39,7 @@ remembered. Which a new reader starts on is his choice. The choice is drawn for 
 ## Recommended
 
 The second way, with the third for the Gospel's prayers, and the first alongside if he wants to ask a publisher.
-Begin with a pilot: the Morning prayers (11) and the Evening prayers (13), the ones most prayed, side by side with
+Begin with a pilot: the Morning prayers (10) and the Evening prayers (12), the ones most prayed, side by side with
 their originals, for his look and the clergy's reading. Then the rest in batches, each read before it goes live.
 
 Size and risk: a major job (about 150 prayers). The risk is in the wording, since the words of prayers carry
@@ -76,3 +76,19 @@ corruption gavest birth to God the Word: true Theotokos, we magnify thee." Moder
 O Theotokos, ever-blessed and most pure, and the Mother of our God. More honorable than the Cherubim, and more
 glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we
 magnify you."
+
+## His word on the examples, and the pilot (2026-12-12)
+
+His word: "I'd say it's good. Try and keep it as canonical as you can. Try to avoid any questionable language that
+might stir heresy or is just questionable in general."
+
+The pilot is drafted in `docs/editorial/modern-english/` (the rules in its README, each prayer in `review.md`). Three
+things changed from the plan above, each because of that word:
+
+- The renderings are closer to the old text than the examples: only the old forms change, and Rising from Sleep keeps
+  "through", "an idle and sinful one", "iniquities", "customary" and "might".
+- The Lord's Prayer is not taken from the World English Bible. The WEB's "may your name be kept holy" and "forgive us
+  our debts", and its closing "For yours is the Kingdom, the power, and the glory forever" (in the Church's prayer, the
+  priest's words), are further from what the Church prays than the old text with its forms changed.
+- No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, item 8), so "the clergy's
+  reading" above means what it has meant since 2026-10-16: on his word the text ships marked awaiting clergy review.

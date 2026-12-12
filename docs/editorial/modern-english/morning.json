@@ -1,0 +1,32 @@
+{
+  "basis": "data/prayers/rules/morning.json",
+  "status": "Draft, 2026-12-12, for the owner's read. Awaiting clergy review.",
+  "source": "Modern English by Purify from the app's public-domain text: old forms changed, nothing added or left out (docs/editorial/modern-english/README.md).",
+  "prayers": {
+    "glory-to-thee": {
+      "title": "Glory to You, our God",
+      "text": "Glory to You, our God, glory to You."
+    },
+    "heavenly-king": {
+      "text": "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain, and save our souls, O Good One."
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nMost Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for Your Name's sake.\n\nLord, have mercy. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "creed": {
+      "text": "I believe in one God, the Father Almighty, Maker of heaven and earth, and of all things visible and invisible.\n\nAnd in one Lord Jesus Christ, the Son of God, the Only-begotten, begotten of the Father before all ages; Light of Light, true God of true God, begotten, not made; of one essence with the Father, by whom all things were made;\n\nWho for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man;\n\nAnd was crucified for us under Pontius Pilate, and suffered, and was buried;\n\nAnd the third day He rose again, according to the Scriptures;\n\nAnd ascended into heaven, and sits at the right hand of the Father;\n\nAnd He shall come again with glory to judge the living and the dead, whose kingdom shall have no end.\n\nAnd in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father; who with the Father and the Son together is worshipped and glorified; who spoke by the prophets.\n\nIn one, holy, catholic, and apostolic Church.\n\nI acknowledge one baptism for the remission of sins.\n\nI look for the resurrection of the dead, and the life of the age to come. Amen."
+    },
+    "rising-from-sleep": {
+      "text": "Rising from sleep, I thank You, O Holy Trinity, for through Your great goodness and patience You were not angry with me, an idle and sinful one, nor have You destroyed me with my iniquities, but have shown Your customary love for mankind, and have raised me up as I lay in carelessness, that I might sing my morning hymn and glorify Your might.\n\nNow enlighten the eyes of my mind, open my mouth to meditate on Your words, to understand Your commandments, to do Your will, to sing to You in confession of heart, and to praise Your most holy Name: of the Father, and of the Son, and of the Holy Spirit, now and ever, and to the ages of ages. Amen."
+    },
+    "theotokos-hymn": {
+      "text": "Most holy Theotokos, save us.\n\nIt is truly right to bless you, O Theotokos, ever-blessed and most pure, and the Mother of our God. More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we magnify you."
+    },
+    "dismissal": {
+      "text": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x) Bless.\n\nThrough the prayers of our holy fathers, Lord Jesus Christ our God, have mercy on us. Amen."
+    }
+  }
+}

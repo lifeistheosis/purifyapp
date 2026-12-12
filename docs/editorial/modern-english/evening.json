@@ -1,0 +1,36 @@
+{
+  "basis": "data/prayers/rules/evening.json",
+  "status": "Draft, 2026-12-12, for the owner's read. Awaiting clergy review.",
+  "source": "Modern English by Purify from the app's public-domain text: old forms changed, nothing added or left out (docs/editorial/modern-english/README.md).",
+  "prayers": {
+    "glory-to-thee": {
+      "title": "Glory to You, our God",
+      "text": "Glory to You, our God, glory to You."
+    },
+    "heavenly-king": {
+      "text": "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain, and save our souls, O Good One."
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "creed": {
+      "text": "I believe in one God, the Father Almighty, Maker of heaven and earth, and of all things visible and invisible.\n\nAnd in one Lord Jesus Christ, the Son of God, the Only-begotten, begotten of the Father before all ages; Light of Light, true God of true God, begotten, not made; of one essence with the Father, by whom all things were made;\n\nWho for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man;\n\nAnd was crucified for us under Pontius Pilate, and suffered, and was buried;\n\nAnd the third day He rose again, according to the Scriptures;\n\nAnd ascended into heaven, and sits at the right hand of the Father;\n\nAnd He shall come again with glory to judge the living and the dead, whose kingdom shall have no end.\n\nAnd in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father; who with the Father and the Son together is worshipped and glorified; who spoke by the prophets.\n\nIn one, holy, catholic, and apostolic Church.\n\nI acknowledge one baptism for the remission of sins.\n\nI look for the resurrection of the dead, and the life of the age to come. Amen."
+    },
+    "evening-petition": {
+      "text": "O Lord our God, if I have sinned this day in word, deed, or thought, forgive me, for You are good and love mankind. Grant me peaceful and untroubled sleep. Send Your guardian angel to protect and preserve me from every evil. For You are the Guardian of our souls and bodies, and to You we ascribe glory: to the Father, and to the Son, and to the Holy Spirit, now and ever, and to the ages of ages. Amen."
+    },
+    "into-thy-hands": {
+      "title": "Into Your hands",
+      "text": "Into Your hands, O Lord Jesus Christ my God, I commend my spirit. Bless me, save me, and grant me eternal life. Amen."
+    },
+    "theotokos-hymn": {
+      "text": "Most Holy Theotokos, save us.\n\nIt is truly right to bless you, O Theotokos, ever-blessed and most pure, and the Mother of our God. More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we magnify you."
+    },
+    "dismissal": {
+      "text": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x) Bless.\n\nThrough the prayers of our holy fathers, Lord Jesus Christ our God, have mercy on us. Amen."
+    }
+  }
+}
