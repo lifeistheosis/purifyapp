@@ -47,7 +47,7 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 - His calls so far: the modern Lord's Prayer ("modern lords prayer"), "Holy One" in the traditional text ("yes fix
   holy one and push it"), the choice in Settings ("add it in the settings of the prayers"), the rest ("yes do the rest
   of the prayers"), and the traditional text's slips ("yes push it and fix the errors too"): the prayers before
-  Communion now read as Hapgood printed them (the scan's pages 572 to 574 read by eye; "the woman of Cana" is his own
+  Communion now read as Hapgood printed them (the scan's pages 572 to 574 read by eye; "the woman of Cana" is her own
   printing and stays), and the Hours' Psalms and the Bible's Psalms they came from read as Brenton printed them
   (16:3, 54:9, 83:2, 84:1 to 3, 85:4, 6 and 8, 100:3 and 5, with their word tags). The modern text did not change.
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
