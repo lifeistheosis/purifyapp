@@ -2,7 +2,7 @@
 
 His word, 2026-12-12, after importing his own Temu listing (6 photos and 1 video came in): "The whole entire copying the view source of the listing, I think that's really smart. But also I think we can incorporate that with and also fix the gaps in terms of parsing with our extension ... it could realistically be an all-in-one extension that also helps us with our parsing, and also that would help fill in the gap in terms of getting the videos, etc. Also, the UI of the import of product could be worked on. Also, there should be a button that automatically removes the background for a certain picture ... the white one, would actually look better if the background was removed ... And overall, the design could still be better, honestly. But yeah, it looks good though, getting better."
 
-This file is the plan only. Nothing here is built until his yes.
+His answers the same day: "yes open purify-ads, paid service, draw the new card". What was built, and what still waits for his yes, is at the end ("Built").
 
 ## 1. The extension reads the listing
 
@@ -50,3 +50,24 @@ Not used, by licence: BRIA's RMBG models (non-commercial use only) and IMG.LY's 
 - **The paste shrinks to one line** once the extension is in use: "Or paste the page source".
 
 It is drawn from the card's own component in the import preview (`/admin/import-preview`), checked with checkMock at phone width and on a computer, and each choice is justified to him before anything ships.
+
+## Built (2026-12-12, on the branch, for his yes)
+
+Nothing below is on the main web or in his Chrome yet.
+
+**The card** (`components/admin/ImportListingPanel.tsx`, `components/admin/shop/ImportMedia.tsx`, the moves in `lib/shop/importShots.ts`). Drawn in the import preview (`/admin/import-preview`; `?sample=seller` and `?sample=hidden` for the other states), checkMock clean at phone width. On a computer the only flags are the buttons' 34px, the admin's mouse size everywhere.
+- The large square is the shop's own vitrine, with the shadow the shop's gallery puts under a photo, so it shows the photo as the shop will. Under it, one quiet line says what it shows ("Photo 2 of 3 · cut out").
+- Every photo and the video as squares in the shop's order; tap one for its actions: Make cover, Remove background (or Undo cut-out), Leave out (or Bring back). Every action holds still while a cut-out is on its way.
+- The video plays in the large square, at the size it plays in the shop, so its bar has room. The player itself also drops its two times when it is narrower than 280px (`components/shop/ProductVideo.tsx`), which mends the editor's small box too.
+- Photos still on the seller's server say so in one line, with **Copy to our storage** (the rights claim, made where it is needed); the copy keeps his cover, his order and what he left out.
+- Two columns from 768px: the photos on the left (344px), the details on the right. One column on a phone, photos first.
+- The draft saves the photos as he set them (`ImportDraftRequest.photos`) and leaves out a video he left out.
+- Pictures: `import-next-1-white.jpg` (the white photo picked), `-2-cut.jpg` (its cut-out), `-3-phone-video.jpg`, `-4-seller.jpg`, `-5-hidden.jpg` (Temu's wall, with the extension there).
+
+**Remove background** (`lib/shop/cutout.ts`, `app/api/admin/shop/cutout/route.ts`). Photoroom's Remove Background API (`POST sdk.photoroom.com/v1/segment`, `x-api-key`), on the server only. Only a photo in our own storage is cut (the rights tick); the route reads it from our bucket by its path, never from an address it is handed. The cut-out is stored beside the original, which stays for Undo. A `sandbox_` key is Photoroom's free test key: its cut-outs carry a watermark, and the card says so. **His step:** a Photoroom account, its API key in Render as `PHOTOROOM_API_KEY` (`.env.local.example` names it). Until then the button says the cut-out is not set up.
+
+**The extension** (purify-ads, branch `import-handoff`, commit `5356f0a`; the board deploys from `ssm-online`, so his Chrome is offered nothing until that branch is merged there). SSM poster 1.5.0: on a shop's tab its window leads with **This listing** and **Send to Purify** (`import-next-6-popup.jpg`). The tab is read only then (`activeTab`); the worker holds it, opens the admin at `?import=1#tab=shop`, and `purify.js` hands it to the import once. The card reads the page in his browser (`lib/shop/importHandoff.ts`) and sends only the product's fields; the address loses its query (Temu's `_x_sessn_id`). Proved in his browser's place: `ssm/server/test/extension-import.e2e.mjs` (8 of 8), and on the card, a page with an account line in it went in and the request held none of it.
+
+**Found on the way, fixed:**
+- In the SSM poster since 1.4.0 (today, 08:44 UTC): the worker's `hello` case declared its own `from` without braces, so every other case reading the sender's `from` threw. Pairing a Chrome failed and Post now waited for the next round. Braced in 1.5.0; live until it ships.
+- The import fetched each photo the page named, and followed redirects, with no check of where they led (the video already had one). A seller's page could have pointed the server inward. Every fetch of the import now checks each hop (`fetchChecked` in `app/api/admin/shop/import/route.ts`), and a photo is read no further than 25 MB.

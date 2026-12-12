@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 
 import { draftAge } from "@/lib/admin/productDrafts";
-import type { ParsedListing } from "@/lib/shop/importListing";
+import { challengeIn, parseListing, type ParsedListing } from "@/lib/shop/importListing";
 import { centsOf, cleanTitle, inferKind, priceTiers, SALE_PERCENT, type Kind, type TierId } from "@/lib/shop/importAuto";
+import { HANDOFF_ASK, HANDOFF_MARK, handoffOf, type Handoff } from "@/lib/shop/importHandoff";
+import { cutDone, keptUrls, makeCover, setOut, shotsFrom, shotsOf, undoCut, type Shot } from "@/lib/shop/importShots";
 import { unitEconomics } from "@/lib/shop/pricing";
 import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
-import { ProductVideo } from "@/components/shop/ProductVideo";
 
 import { Select, ToolbarButton, type SelectOption } from "./primitives";
+import { ImportMedia, type Picked } from "./shop/ImportMedia";
 
 /**
  * Paste a distributor's product link, get a draft listing.
@@ -59,8 +61,10 @@ export type ImportDraftRequest = {
   title?: string;
   /** What the piece costs him with shipping, as he typed it or as the page said; null when neither. */
   costCents?: number | null;
-  /** The listing's video in our own storage, or null. */
+  /** The listing's video in our own storage, or null (none, or left out on the card). */
   videoUrl?: string | null;
+  /** The photos as he set them on the card, in the shop's order: cover first, cut-outs in place, left-out ones gone. */
+  photos?: string[];
   category?: ShopCategory | null;
   classification?: ShopClassification | null;
   dispatch?: { min: number; max: number } | null;
@@ -90,7 +94,24 @@ type StoredScan = {
   classification?: ShopClassification | null;
   cost?: string;
   tier?: TierId | null;
+  /** The photos as he set them (cover, cut-outs, left out); absent on a scan kept before, and laid out again. */
+  shots?: Shot[];
+  videoOut?: boolean;
 };
+
+/** Where the last import was read from, so "Copy to our storage" can read it again with the photos copied. */
+type Source = { kind: "link" } | { kind: "page"; html: string } | { kind: "browser"; listing: ParsedListing };
+
+/**
+ * Whether the Purify extension is in this Chrome: its script on the admin page marks the page (HANDOFF_MARK).
+ * Watched, not read once: after an update the extension puts its script back in an open tab, later than the card.
+ */
+function watchExtension(changed: () => void) {
+  const watch = new MutationObserver(changed);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: [HANDOFF_MARK] });
+  return () => watch.disconnect();
+}
+const extensionHere = () => document.documentElement.hasAttribute(HANDOFF_MARK);
 
 function readScanRaw(): string {
   try {
@@ -173,8 +194,13 @@ function firstGuess(imported: ImportedListing, margin: number | null | undefined
   };
 }
 
-/** The reader's own notes that the card already says in its place: the cost line, and the Temu step. */
+/** The reader's own notes that the card already says in its place: the cost line, and the photos' column. */
 const SAID_ON_THE_CARD = ["No price found on the page.", "No pictures found."];
+
+/** The photos as the import brought them: copied into our storage on the tick, else the seller's own. */
+function shotsOfResult(imported: ImportedListing): Shot[] {
+  return imported.images.length ? shotsOf(imported.images.map((i) => i.url), true) : shotsOf(imported.listing.images, false);
+}
 
 export function ImportListingPanel({
   onDraft,
@@ -214,18 +240,31 @@ export function ImportListingPanel({
   const [costText, setCostText] = useState("");
   const [tier, setTier] = useState<TierId | null>(null);
   const [sourceOpen, setSourceOpen] = useState(false);
+  // The photos as he sets them, the video's place, and which one the large square shows.
+  const [shots, setShots] = useState<Shot[]>([]);
+  const [videoOut, setVideoOut] = useState(false);
+  const [picked, setPicked] = useState<Picked>(0);
+  const [cutting, setCutting] = useState<number | null>(null);
+  const [cutNote, setCutNote] = useState<{ text: string; error: boolean } | null>(null);
+  const [source, setSource] = useState<Source | null>(null);
+  const [copying, setCopying] = useState(false);
   // The raw string is the store's snapshot (a stable primitive); parsed below.
   const storedRaw = useSyncExternalStore(subscribeScan, readScanRaw, () => "");
   const stored = result ? null : parseScan(storedRaw);
+  const extension = useSyncExternalStore(watchExtension, extensionHere, () => false);
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
-    writeScan(stamped({ url, retail, copyImages, name, category, classification, cost: costText, tier, ...next }));
+    writeScan(stamped({ url, retail, copyImages, name, category, classification, cost: costText, tier, shots, videoOut, ...next }));
   }
 
   /** Lays a scan out on the card: what it guessed, or what he had already changed on it. */
   function lay(imported: ImportedListing, kept?: Partial<StoredScan>) {
     const guess = firstGuess(imported, usualMargin);
     setResult(imported);
+    setShots((kept?.shots && shotsFrom(kept.shots)) || shotsOfResult(imported));
+    setVideoOut(kept?.videoOut ?? false);
+    setPicked(0);
+    setCutNote(null);
     setName(kept?.name ?? guess.name);
     setDropped(guess.dropped);
     setCategory(kept?.category !== undefined ? kept.category : guess.kind.category);
@@ -237,19 +276,29 @@ export function ImportListingPanel({
     return guess;
   }
 
-  async function scan(html?: string) {
-    if (!url.trim()) {
+  /**
+   * Asks the server to read a listing: from its link, from a page he pasted, or from the fields the extension's
+   * page gave (read here in his browser). With `carry`, it is the same listing read again to copy its photos
+   * and video in, and the photos keep the order, the cover and the left-out marks he gave them.
+   */
+  async function read(src: Source, withImages: boolean, at = url.trim(), carry?: { shots: Shot[]; videoOut: boolean }) {
+    if (!at) {
       setError("Paste the link first.");
       return;
     }
-    setBusy(true);
+    if (carry) setCopying(true);
+    else setBusy(true);
     setError(null);
     setBlocked(null);
     try {
       const res = await fetch("/api/admin/shop/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: url.trim(), html, withImages: copyImages }),
+        body: JSON.stringify({
+          url: at,
+          withImages,
+          ...(src.kind === "page" ? { html: src.html } : src.kind === "browser" ? { listing: src.listing } : {}),
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<ImportedListing> & {
         ok?: boolean;
@@ -274,14 +323,96 @@ export function ImportListingPanel({
         return;
       }
       const imported = data as ImportedListing;
+      setSource(src);
+      if (carry) {
+        // Each photo he set is now its copy in our storage, where it came in; one that would not copy stays as it was.
+        const copied = carry.shots.map((s) => {
+          const hit = imported.images.find((i) => i.sourceUrl === s.url);
+          return hit ? { ...s, url: hit.url, ours: true } : s;
+        });
+        setResult(imported);
+        setShots(copied);
+        setCopyImages(true);
+        keep({ result: imported, url: at, copyImages: true, shots: copied, videoOut: carry.videoOut });
+        return;
+      }
       const guess = lay(imported);
       setBlocked(null);
       setPasted("");
-      keep({ result: imported, retail: guess.retail, url: url.trim(), name: guess.name, category: guess.kind.category, classification: guess.kind.classification, cost: guess.cost, tier: guess.tier });
+      keep({ result: imported, retail: guess.retail, url: at, name: guess.name, category: guess.kind.category, classification: guess.kind.classification, cost: guess.cost, tier: guess.tier, shots: shotsOfResult(imported), videoOut: false });
     } catch {
       setError("The network dropped. Try again.");
     } finally {
       setBusy(false);
+      setCopying(false);
+    }
+  }
+
+  const scan = (html?: string) => read(html ? { kind: "page", html } : { kind: "link" }, copyImages);
+
+  // A listing the extension read in his own browser (lib/shop/importHandoff.ts): read here, and only its fields
+  // go on to the server. Asked for once, when the card opens; the extension answers only when one is waiting.
+  const takeHandoff = useEffectEvent((h: Handoff) => {
+    setUrl(h.url);
+    setSourceOpen(false);
+    const listing = parseListing(h.html, h.url);
+    if (!listing.title && listing.priceCents === null && listing.images.length === 0) {
+      const wall = challengeIn(h.html, 200);
+      setError(
+        wall
+          ? `The tab showed ${wall}, not the product. Clear it there, then press Send to Purify again.`
+          : "Nothing on that tab looked like a product. Open the product's own page and press Send to Purify again.",
+      );
+      return;
+    }
+    void read({ kind: "browser", listing }, copyImages, h.url);
+  });
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.source !== window || e.origin !== window.location.origin) return;
+      const handed = handoffOf(e.data);
+      if (handed) takeHandoff(handed);
+    };
+    window.addEventListener("message", on);
+    window.postMessage(HANDOFF_ASK, window.location.origin);
+    return () => window.removeEventListener("message", on);
+  }, []);
+
+  /** Copies the photos and video in (his claim that the seller lets resellers use them), keeping what he set. */
+  function copyIn() {
+    if (!result) return;
+    void read(source ?? { kind: "link" }, true, url.trim(), { shots, videoOut });
+  }
+
+  /** The photos as he set them, kept on this device with the rest of the card. */
+  function putShots(next: Shot[]) {
+    setShots(next);
+    if (result) keep({ result, shots: next });
+  }
+
+  /** Remove background (lib/shop/cutout.ts): the cut-out takes the photo's place, the photo kept for Undo. */
+  async function cut(i: number) {
+    const s = shots[i];
+    if (!s || !result) return;
+    setCutting(i);
+    setCutNote(null);
+    try {
+      const res = await fetch("/api/admin/shop/cutout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: s.url }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; sandbox?: boolean; error?: string };
+      if (!res.ok || !data.ok || !data.url) {
+        setCutNote({ text: data.error ?? `The cut-out did not work (${res.status}).`, error: true });
+        return;
+      }
+      putShots(cutDone(shots, i, data.url));
+      setCutNote(data.sandbox ? { text: "Test key: this cut-out carries Photoroom's watermark.", error: false } : null);
+    } catch {
+      setCutNote({ text: "The network dropped. Try again.", error: true });
+    } finally {
+      setCutting(null);
     }
   }
 
@@ -299,6 +430,11 @@ export function ImportListingPanel({
     setCostText("");
     setTier(null);
     setSourceOpen(false);
+    setShots([]);
+    setVideoOut(false);
+    setPicked(0);
+    setCutNote(null);
+    setSource(null);
     writeScan(null);
   }
 
@@ -336,17 +472,18 @@ export function ImportListingPanel({
           ownsImages: result.images.length > 0,
           title: name.trim(),
           costCents: cost,
-          videoUrl: result.video?.url ?? null,
+          videoUrl: videoOut ? null : (result.video?.url ?? null),
+          photos: keptUrls(shots),
           category,
           classification,
           dispatch: ships,
         }
       : null;
   const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
-  // Every picture that came in, so none looks missing (his word, 2026-12-12: "it didnt implement all the phoots").
-  const pictures = result ? (result.images.length ? result.images.map((i) => i.url) : result.listing.images).slice(0, 15) : [];
-  // Each thing once: a note the card already says in its place (the cost line, the Temu step) is not said again.
-  const notes = result ? result.warnings.filter((w) => !SAID_ON_THE_CARD.some((said) => w.startsWith(said) && (said !== "No pictures found." || temuHid))) : [];
+  // Each thing once: a note the card already says in its place (the cost line, the photos' column) is not said again.
+  const notes = result ? result.warnings.filter((w) => !SAID_ON_THE_CARD.some((said) => w.startsWith(said))) : [];
+  // The page had a video that was not copied in (the copy is the rights claim, so it waits for him).
+  const videoLeft = Boolean(result && !result.video && result.listing.videos?.length && result.images.length === 0);
   // Words alone in the card's menus: the editor's section marks are typed glyphs, not icons.
   const sections = categoryOptions.map((o) => ({ ...o, icon: undefined }));
 
@@ -455,6 +592,7 @@ export function ImportListingPanel({
               </a>{" "}
               and clear the check.
             </li>
+            {extension ? <li>On that tab, press Send to Purify in the extension. Or:</li> : null}
             <li>Press Ctrl+U for the page source, then Ctrl+A and Ctrl+C.</li>
             <li>Paste it below and carry on.</li>
           </ol>
@@ -473,68 +611,57 @@ export function ImportListingPanel({
       ) : null}
 
       {result ? (
-        <div className="space-y-4" data-import-card>
-          {pictures.length ? (
-            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-              {pictures.length === 1 ? "1 photo" : `${pictures.length} photos`}
-              {result.video ? " · 1 video" : ""}
-            </p>
-          ) : null}
-          {pictures.length ? (
-            <div className="flex gap-2 overflow-x-auto">
-              {pictures.map((src) => (
-                // A seller's CDN is not in next.config remotePatterns and should not have to be: this is
-                // a preview of a picture we may never keep.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={src}
-                  src={src}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-20 w-20 shrink-0 rounded-[var(--adm-radius-sm)] border object-cover"
-                  style={{ borderColor: "var(--adm-line)" }}
-                />
-              ))}
-            </div>
-          ) : null}
-
-          {result.video ? (
-            // The video it brought, kept in our own storage: shown still, played only when tapped.
-            <div className="space-y-1">
-              <span className={label}>Video</span>
-              <div className="aspect-square w-48 overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}>
-                <ProductVideo src={result.video.url} poster={pictures[0] ?? null} />
-              </div>
-            </div>
-          ) : result.listing.videos?.length ? (
-            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-              The page has a video. To keep it, tick &ldquo;Copy the photos and video&rdquo; and import again.
-            </p>
-          ) : null}
-
-          <label className="block space-y-1">
-            <span className={label}>Name</span>
-            <input
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                keep({ result, name: e.target.value });
-              }}
-              className={`${field} min-h-11`}
-            />
-            {dropped.length ? (
-              <span className="block font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-                Left out: {dropped.join(", ")}
-              </span>
-            ) : null}
-          </label>
-
-          {temuHid ? (
-            // Temu shows our server a sign-in wall, so its price, photos and video come from the page's source.
-            <div className="space-y-2 rounded-[var(--adm-radius-sm)] border p-3" style={{ borderColor: "var(--adm-line)" }}>
-              <p className="font-sans text-caption" style={{ color: "var(--adm-ink)" }}>
-                Temu hid its price and photos from us. Paste the page&apos;s source to bring them in.
-              </p>
+        <div className="grid gap-6 md:grid-cols-[minmax(0,344px)_minmax(0,1fr)] md:items-start" data-import-card>
+          {/* The photos and the video, as the shop will show them (components/admin/shop/ImportMedia.tsx). */}
+          <div className="min-w-0">
+            {shots.length || result.video ? (
+              <ImportMedia
+                shots={shots}
+                video={result.video?.url ?? null}
+                videoOut={videoOut}
+                picked={picked}
+                onPick={(p) => {
+                  setPicked(p);
+                  setCutNote(null);
+                }}
+                onCover={(i) => {
+                  putShots(makeCover(shots, i));
+                  setPicked(0);
+                  setCutNote(null);
+                }}
+                onOut={(i, out) => putShots(setOut(shots, i, out))}
+                onCut={(i) => void cut(i)}
+                onUndo={(i) => {
+                  putShots(undoCut(shots, i));
+                  setCutNote(null);
+                }}
+                onVideoOut={(out) => {
+                  setVideoOut(out);
+                  keep({ result, videoOut: out });
+                }}
+                cutting={cutting}
+                note={cutNote?.text ?? null}
+                noteIsError={cutNote?.error ?? false}
+                seller={sellerName(result.supplierHost)}
+                videoLeft={videoLeft}
+                onCopy={copyIn}
+                copying={copying}
+              />
+            ) : (
+              // No photos came (Temu's sign-in wall, or a page without any): the way to bring them is said where they go.
+              <div className="space-y-2 rounded-2xl border p-4" style={{ borderColor: "var(--adm-line)" }}>
+                <p className="font-sans text-detail font-semibold" style={{ color: "var(--adm-ink)" }}>
+                  {temuHid ? "Temu hid the photos and price" : "No photos on the page"}
+                </p>
+                <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+                  {temuHid
+                    ? extension
+                      ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
+                      : "Paste the page source to bring them in."
+                    : "Add them in More details."}
+                </p>
+                {temuHid ? (
+                  <>
               {sourceOpen ? (
                 <>
                   <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
@@ -558,167 +685,189 @@ export function ImportListingPanel({
                   Paste the page source
                 </ToolbarButton>
               )}
-            </div>
-          ) : null}
-
-          <label className="block space-y-1">
-            <span className={label}>Cost with shipping</span>
-            <input
-              value={costText}
-              onChange={(e) => {
-                const text = e.target.value;
-                setCostText(text);
-                // A first cost picks Standard, his usual margin; a new cost moves the chosen tier's price with
-                // it; a price of his own stays his.
-                const next = centsOf(text);
-                const want = tier ?? (retail.trim() === "" ? "standard" : null);
-                const picked = next !== null && want ? priceTiers(next, usualMargin).find((t) => t.id === want) : undefined;
-                if (picked) {
-                  setTier(picked.id);
-                  setRetail((picked.priceCents / 100).toFixed(2));
-                }
-                keep({ result, cost: text, ...(picked ? { tier: picked.id, retail: (picked.priceCents / 100).toFixed(2) } : {}) });
-              }}
-              inputMode="decimal"
-              placeholder="What you pay"
-              className={`${field} min-h-11 max-w-40 tabular-nums`}
-            />
-            <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-              {pagePrice !== null ? `${sellerName(result.supplierHost)} ${money(pagePrice)} on the page, before shipping` : `${sellerName(result.supplierHost)}'s price was not on the page`}
-            </span>
-          </label>
-
-          {tiers.length ? (
-            <div role="radiogroup" aria-labelledby="import-price" className="space-y-2">
-              <span id="import-price" className={label}>
-                Price
-              </span>
-              {tiers.map((t) => {
-                const on = tier === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => choose(t.id, t.priceCents)}
-                    className="flex min-h-11 w-full items-center gap-3 rounded-[var(--adm-radius-sm)] border px-3 py-2.5 text-start"
-                    style={on ? { borderColor: "var(--adm-ink)", background: "var(--adm-panel-2)" } : { borderColor: "var(--adm-line)" }}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-sans text-detail font-semibold" style={{ color: "var(--adm-ink)" }}>
-                        {t.label}
-                      </span>
-                      <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-                        Keeps {t.keeps}% · {SALE_PERCENT}% off {money(t.sale.priceCents)}, keeps {t.sale.keeps}%
-                      </span>
-                    </span>
-                    <span className="font-sans text-detail font-semibold tabular-nums" style={{ color: "var(--adm-ink)" }}>
-                      {money(t.priceCents)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-              Type your cost to see three prices.
-            </p>
-          )}
-
-          <label className="block space-y-1">
-            <span className={label}>{tiers.length ? "Or your own price" : "Price"}</span>
-            <input
-              value={retail}
-              onChange={(e) => {
-                const text = e.target.value;
-                setRetail(text);
-                const match = tiers.find((t) => t.priceCents === Math.round(Number.parseFloat(text || "0") * 100));
-                setTier(match ? match.id : null);
-                keep({ result, retail: text, tier: match ? match.id : null });
-              }}
-              inputMode="decimal"
-              className={`${field} min-h-11 max-w-40 tabular-nums`}
-            />
-            {!tier && kept !== null && keptOnSale !== null ? (
-              <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-                Keeps {Math.round(kept * 100)}% · {SALE_PERCENT}% off, keeps {Math.round(keptOnSale * 100)}%
-              </span>
-            ) : null}
-          </label>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <span id="import-section" className={label}>
-                Section
-              </span>
-              <Select<ShopCategory>
-                ariaLabelledBy="import-section"
-                value={category}
-                placeholder="Pick one"
-                onChange={(v) => {
-                  setCategory(v);
-                  keep({ result, category: v });
-                }}
-                options={sections}
-                menuMinWidth={260}
-              />
-            </div>
-            <div className="space-y-1">
-              <span id="import-kind" className={label}>
-                What it is
-              </span>
-              <Select<ShopClassification>
-                ariaLabelledBy="import-kind"
-                value={classification}
-                placeholder="Pick one"
-                onChange={(v) => {
-                  setClassification(v);
-                  keep({ result, classification: v });
-                }}
-                options={classificationOptions}
-                menuMinWidth={280}
-              />
-            </div>
+                  </>
+                ) : null}
+              </div>
+            )}
           </div>
 
-          <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-            Ships in {ships ? `${ships.min} to ${ships.max}` : "14 to 28"} days
-            {ships ? `, as your other ${sellerName(result.supplierHost)} pieces` : ""}
-          </p>
+          <div className="min-w-0 space-y-4">
+            <label className="block space-y-1">
+              <span className={label}>Name</span>
+              <input
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  keep({ result, name: e.target.value });
+                }}
+                className={`${field} min-h-11`}
+              />
+              {dropped.length ? (
+                <span className="block font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                  Left out: {dropped.join(", ")}
+                </span>
+              ) : null}
+            </label>
 
-          {notes.length ? (
-            <ul className="ms-4 list-disc space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-              {notes.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {onSave ? (
-              <ToolbarButton touch variant="primary" loading={saving} disabled={!ready} onClick={() => void save()}>
-                Save as draft
-              </ToolbarButton>
-            ) : null}
-            <ToolbarButton
-              touch
-              disabled={!priced}
-              onClick={() => {
-                const req = request();
-                if (!req) return;
-                onDraft(req);
-                // From here the editor keeps its own draft of this listing.
-                writeScan(null);
-              }}
-            >
-              {busyLabel ?? "More details"}
-            </ToolbarButton>
-            {!ready && priced && (!category || !classification) ? (
-              <span className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-                Pick its section and what it is to save
+            <label className="block space-y-1">
+              <span className={label}>Cost with shipping</span>
+              <input
+                value={costText}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  setCostText(text);
+                  // A first cost picks Standard, his usual margin; a new cost moves the chosen tier's price with
+                  // it; a price of his own stays his.
+                  const next = centsOf(text);
+                  const want = tier ?? (retail.trim() === "" ? "standard" : null);
+                  const picked = next !== null && want ? priceTiers(next, usualMargin).find((t) => t.id === want) : undefined;
+                  if (picked) {
+                    setTier(picked.id);
+                    setRetail((picked.priceCents / 100).toFixed(2));
+                  }
+                  keep({ result, cost: text, ...(picked ? { tier: picked.id, retail: (picked.priceCents / 100).toFixed(2) } : {}) });
+                }}
+                inputMode="decimal"
+                placeholder="What you pay"
+                className={`${field} min-h-11 max-w-40 tabular-nums`}
+              />
+              <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                {pagePrice !== null ? `${sellerName(result.supplierHost)} ${money(pagePrice)} on the page, before shipping` : `${sellerName(result.supplierHost)}'s price was not on the page`}
               </span>
+            </label>
+
+            {tiers.length ? (
+              <div role="radiogroup" aria-labelledby="import-price" className="space-y-2">
+                <span id="import-price" className={label}>
+                  Price
+                </span>
+                {tiers.map((t) => {
+                  const on = tier === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => choose(t.id, t.priceCents)}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-[var(--adm-radius-sm)] border px-3 py-2.5 text-start"
+                      style={on ? { borderColor: "var(--adm-ink)", background: "var(--adm-panel-2)" } : { borderColor: "var(--adm-line)" }}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-sans text-detail font-semibold" style={{ color: "var(--adm-ink)" }}>
+                          {t.label}
+                        </span>
+                        <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                          Keeps {t.keeps}% · {SALE_PERCENT}% off {money(t.sale.priceCents)}, keeps {t.sale.keeps}%
+                        </span>
+                      </span>
+                      <span className="font-sans text-detail font-semibold tabular-nums" style={{ color: "var(--adm-ink)" }}>
+                        {money(t.priceCents)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+                Type your cost to see three prices.
+              </p>
+            )}
+
+            <label className="block space-y-1">
+              <span className={label}>{tiers.length ? "Or your own price" : "Price"}</span>
+              <input
+                value={retail}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  setRetail(text);
+                  const match = tiers.find((t) => t.priceCents === Math.round(Number.parseFloat(text || "0") * 100));
+                  setTier(match ? match.id : null);
+                  keep({ result, retail: text, tier: match ? match.id : null });
+                }}
+                inputMode="decimal"
+                className={`${field} min-h-11 max-w-40 tabular-nums`}
+              />
+              {!tier && kept !== null && keptOnSale !== null ? (
+                <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                  Keeps {Math.round(kept * 100)}% · {SALE_PERCENT}% off, keeps {Math.round(keptOnSale * 100)}%
+                </span>
+              ) : null}
+            </label>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <span id="import-section" className={label}>
+                  Section
+                </span>
+                <Select<ShopCategory>
+                  ariaLabelledBy="import-section"
+                  value={category}
+                  placeholder="Pick one"
+                  onChange={(v) => {
+                    setCategory(v);
+                    keep({ result, category: v });
+                  }}
+                  options={sections}
+                  menuMinWidth={260}
+                />
+              </div>
+              <div className="space-y-1">
+                <span id="import-kind" className={label}>
+                  What it is
+                </span>
+                <Select<ShopClassification>
+                  ariaLabelledBy="import-kind"
+                  value={classification}
+                  placeholder="Pick one"
+                  onChange={(v) => {
+                    setClassification(v);
+                    keep({ result, classification: v });
+                  }}
+                  options={classificationOptions}
+                  menuMinWidth={280}
+                />
+              </div>
+            </div>
+
+            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+              Ships in {ships ? `${ships.min} to ${ships.max}` : "14 to 28"} days
+              {ships ? `, as your other ${sellerName(result.supplierHost)} pieces` : ""}
+            </p>
+
+            {notes.length ? (
+              <ul className="ms-4 list-disc space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+                {notes.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
             ) : null}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {onSave ? (
+                <ToolbarButton touch variant="primary" loading={saving} disabled={!ready} onClick={() => void save()}>
+                  Save as draft
+                </ToolbarButton>
+              ) : null}
+              <ToolbarButton
+                touch
+                disabled={!priced}
+                onClick={() => {
+                  const req = request();
+                  if (!req) return;
+                  onDraft(req);
+                  // From here the editor keeps its own draft of this listing.
+                  writeScan(null);
+                }}
+              >
+                {busyLabel ?? "More details"}
+              </ToolbarButton>
+              {!ready && priced && (!category || !classification) ? (
+                <span className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                  Pick its section and what it is to save
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}

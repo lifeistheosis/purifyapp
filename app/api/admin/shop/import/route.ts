@@ -13,7 +13,7 @@ import {
   slugify,
   type ParsedListing,
 } from "@/lib/shop/importListing";
-import { storeShopImage } from "@/lib/shop/shopMedia";
+import { SHOP_MEDIA_MAX_INPUT_BYTES, storeShopImage } from "@/lib/shop/shopMedia";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -69,26 +69,70 @@ const bodySchema = z.object({
    * resaleRightsConfirmed flag.
    */
   withImages: z.boolean().default(false),
+  /**
+   * A listing already read in his own browser: the extension hands the page to the admin page, where the
+   * same reader (lib/shop/importListing.ts) runs on it, and only the product's fields come here. The page
+   * itself, with whatever it holds about his account at the shop, never reaches this server (his yes,
+   * 2026-12-12, docs/plans/v2.1/import-next.md). Its addresses are checked like any page's.
+   */
+  listing: z
+    .object({
+      title: z.string().max(1000).nullable(),
+      description: z.string().max(20_000).nullable(),
+      priceCents: z.number().int().min(0).max(100_000_000).nullable(),
+      currency: z.string().max(8).nullable(),
+      sku: z.string().max(200).nullable(),
+      brand: z.string().max(200).nullable(),
+      availability: z.string().max(200).nullable(),
+      material: z.string().max(500).nullable(),
+      dimensions: z.string().max(500).nullable(),
+      images: z.array(z.string().max(2000)).max(40),
+      videos: z.array(z.string().max(2000)).max(5),
+      canonicalUrl: z.string().max(2000).nullable(),
+      source: z.enum(["json-ld", "shopify", "microdata", "meta", "html", "none"]),
+      warnings: z.array(z.string().max(500)).max(20),
+    })
+    .optional(),
 });
+
+/**
+ * A fetch that follows a redirect only after checking where it goes: every hop must be an address on the
+ * open internet (lib/security/outboundUrl.ts), never inward. A seller's page names its own picture
+ * addresses, and a redirect can point anywhere, so no hop is followed unchecked.
+ */
+async function fetchChecked(
+  url: string,
+  accept: string,
+  timeoutMs: number,
+): Promise<{ res: Response; finalUrl: string } | { error: string }> {
+  let at = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const checked = safeOutboundUrl(at);
+    if ("error" in checked) return { error: checked.error };
+    const res = await fetch(checked.url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { "user-agent": BROWSER_UA, accept, "accept-language": "en-US,en;q=0.9" },
+    });
+    const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!next) return { res, finalUrl: checked.url.toString() };
+    at = new URL(next, checked.url).toString();
+  }
+  return { error: "That address redirects too many times." };
+}
 
 async function fetchText(
   url: string,
   accept: string,
 ): Promise<{ text: string; status: number; finalUrl: string } | { error: string }> {
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
-      headers: {
-        "user-agent": BROWSER_UA,
-        accept,
-        "accept-language": "en-US,en;q=0.9",
-      },
-    });
+    const got = await fetchChecked(url, accept, PAGE_TIMEOUT_MS);
+    if ("error" in got) return { error: got.error };
+    const { res, finalUrl } = got;
     const length = Number(res.headers.get("content-length") ?? 0);
     if (length > MAX_HTML_BYTES) return { error: "That page is too big to read (over 3MB)." };
     const text = (await res.text()).slice(0, MAX_HTML_BYTES);
-    return { text, status: res.status, finalUrl: res.url || url };
+    return { text, status: res.status, finalUrl };
   } catch (e) {
     const msg = (e as Error).name === "TimeoutError" ? "The page took too long to answer." : "Could not reach that page.";
     return { error: msg };
@@ -106,17 +150,22 @@ async function ingestImages(
   const kept: ({ sourceUrl: string; url: string } | null)[] = new Array(wanted.length).fill(null);
   const one = async (sourceUrl: string, at: number) => {
     try {
-      const res = await fetch(sourceUrl, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
-        headers: { "user-agent": BROWSER_UA, accept: "image/*,*/*;q=0.8" },
-      });
+      const got = await fetchChecked(sourceUrl, "image/*,*/*;q=0.8", IMAGE_TIMEOUT_MS);
+      if ("error" in got) {
+        warnings.push("A picture's address was refused, so it was left out.");
+        return;
+      }
+      const { res } = got;
       if (!res.ok) {
         warnings.push(`A picture would not download (HTTP ${res.status}).`);
         return;
       }
       const type = res.headers.get("content-type") ?? "";
-      const bytes = await res.arrayBuffer();
+      const bytes = await readAtMost(res, SHOP_MEDIA_MAX_INPUT_BYTES);
+      if (!bytes) {
+        warnings.push("A picture is over 25 MB, so it was left out.");
+        return;
+      }
       const name = new URL(sourceUrl).pathname.split("/").pop() || "image";
       const stored = await storeShopImage(admin, bytes, type, name);
       if ("error" in stored) {
@@ -244,7 +293,18 @@ export async function POST(req: Request) {
   let listing: ParsedListing | null = null;
   let pastedUsed = false;
 
-  if (parsed.data.html && parsed.data.html.trim()) {
+  if (parsed.data.listing) {
+    // Read in his own browser (the extension's hand-over): only the product's fields came, never the page.
+    // Its addresses are held as the reader holds a page's: outward only, the videos https files.
+    const given = parsed.data.listing;
+    const outward = (u: string) => !("error" in safeOutboundUrl(u));
+    listing = {
+      ...given,
+      images: given.images.filter(outward),
+      videos: given.videos.filter((u) => /^https:\/\//i.test(u) && outward(u)),
+      canonicalUrl: given.canonicalUrl && outward(given.canonicalUrl) ? given.canonicalUrl : null,
+    };
+  } else if (parsed.data.html && parsed.data.html.trim()) {
     // The owner's own browser did the fetching. Trust it over anything we
     // could get from here, challenge or no challenge.
     listing = parseListing(parsed.data.html, pageUrl);
