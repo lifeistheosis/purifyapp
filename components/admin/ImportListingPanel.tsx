@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react
 
 import { draftAge } from "@/lib/admin/productDrafts";
 import { challengeIn, parseListing, type ParsedListing } from "@/lib/shop/importListing";
-import { centsOf, cleanTitle, inferKind, priceTiers, SALE_PERCENT, type Kind, type TierId } from "@/lib/shop/importAuto";
+import { centsOf, cleanTitle, hidByTemu, inferKind, priceTiers, SALE_PERCENT, shopDomain, type Kind, type TierId } from "@/lib/shop/importAuto";
 import { HANDOFF_ASK, HANDOFF_MARK, handoffOf, type Handoff } from "@/lib/shop/importHandoff";
 import { cutDone, keptUrls, makeCover, setOut, shotsFrom, shotsOf, undoCut, type Shot } from "@/lib/shop/importShots";
 import { unitEconomics } from "@/lib/shop/pricing";
@@ -163,9 +163,9 @@ function money(cents: number | null | undefined): string {
   return cents == null ? "n/a" : `$${(cents / 100).toFixed(2)}`;
 }
 
-/** "temu.com" as he says it: "Temu". */
+/** "temu.com" as he says it: "Temu", under any subdomain ("share.temu.com" read "Share", 2026-12-12). */
 function sellerName(host: string): string {
-  const first = host.replace(/^www\./, "").split(".")[0] ?? host;
+  const first = shopDomain(host).split(".")[0] ?? host;
   return first ? first.charAt(0).toUpperCase() + first.slice(1) : host;
 }
 
@@ -454,7 +454,9 @@ export function ImportListingPanel({
   const kept = priced && cost !== null ? unitEconomics(retailCents, cost).marginPct : null;
   const keptOnSale = priced && cost !== null ? unitEconomics(Math.round((retailCents * (100 - SALE_PERCENT)) / 100), cost).marginPct : null;
   // Temu answers our server with a sign-in wall: its price and photos come only from the page's source.
-  const temuHid = Boolean(result && /(^|\.)temu\.com$/i.test(result.supplierHost) && pagePrice === null && (result.images.length ? result.images : result.listing.images).length === 0);
+  // Temu shows our server a sign-in page: its title and at most its cover come, never the price. That is the wall
+  // with or without the cover (his share link, 2026-12-12, came in as one photo and looked complete).
+  const temuHid = Boolean(result && hidByTemu(result.supplierHost, pagePrice, result.listing.images.length));
 
   function choose(id: TierId, cents: number) {
     if (!result) return;
@@ -613,7 +615,7 @@ export function ImportListingPanel({
       {result ? (
         <div className="grid gap-6 md:grid-cols-[minmax(0,344px)_minmax(0,1fr)] md:items-start" data-import-card>
           {/* The photos and the video, as the shop will show them (components/admin/shop/ImportMedia.tsx). */}
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-4">
             {shots.length || result.video ? (
               <ImportMedia
                 shots={shots}
@@ -647,17 +649,20 @@ export function ImportListingPanel({
                 onCopy={copyIn}
                 copying={copying}
               />
-            ) : (
-              // No photos came (Temu's sign-in wall, or a page without any): the way to bring them is said where they go.
+            ) : null}
+            {temuHid || !(shots.length || result.video) ? (
+              // Temu's sign-in page, or a page without photos: the way to bring them is said where they go.
               <div className="space-y-2 rounded-2xl border p-4" style={{ borderColor: "var(--adm-line)" }}>
                 <p className="font-sans text-detail font-semibold" style={{ color: "var(--adm-ink)" }}>
-                  {temuHid ? "Temu hid the photos and price" : "No photos on the page"}
+                  {temuHid ? (shots.length ? "Temu hid the price and the other photos" : "Temu hid the photos and price") : "No photos on the page"}
                 </p>
                 <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
                   {temuHid
-                    ? extension
-                      ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
-                      : "Paste the page source to bring them in."
+                    ? source?.kind === "browser"
+                      ? "That tab was not the product's own page. Open the product on Temu, then press Send to Purify again."
+                      : extension
+                        ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
+                        : "Paste the page source to bring them in."
                     : "Add them in More details."}
                 </p>
                 {temuHid ? (
@@ -688,7 +693,7 @@ export function ImportListingPanel({
                   </>
                 ) : null}
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="min-w-0 space-y-4">

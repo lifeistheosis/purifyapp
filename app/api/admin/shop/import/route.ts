@@ -13,6 +13,7 @@ import {
   slugify,
   type ParsedListing,
 } from "@/lib/shop/importListing";
+import { shopDomain } from "@/lib/shop/importAuto";
 import { SHOP_MEDIA_MAX_INPUT_BYTES, storeShopImage } from "@/lib/shop/shopMedia";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -292,6 +293,8 @@ export async function POST(req: Request) {
 
   let listing: ParsedListing | null = null;
   let pastedUsed = false;
+  // Where the link ended up (a share link redirects to the shop's own page); the shop is named from it.
+  let landedAt = pageUrl;
 
   if (parsed.data.listing) {
     // Read in his own browser (the extension's hand-over): only the product's fields came, never the page.
@@ -345,6 +348,7 @@ export async function POST(req: Request) {
           { status: 502 },
         );
       }
+      landedAt = got.finalUrl;
       listing = parseListing(got.text, got.finalUrl);
     }
   }
@@ -398,7 +402,7 @@ export async function POST(req: Request) {
     images,
     video,
     slug: listing.title ? slugify(listing.title) : "",
-    supplierHost: checked.url.hostname.replace(/^www\./, ""),
+    supplierHost: shopDomain(new URL(landedAt).hostname),
     supplierUrl: listing.canonicalUrl ?? pageUrl,
     warnings,
   });
