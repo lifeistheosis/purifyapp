@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DROPS } from "@/lib/drop/current";
 import type { Drop } from "@/lib/drop/kit";
 
-import { FOCUS_MOMENT, checkLine, openingStep, pathSteps, standing, stepRight, stepTitle, type LiveState } from "../releasePath";
+import { FOCUS_MOMENT, checkLine, openingStep, pathSteps, releaseStanding, standing, stepRight, stepTitle, type LiveState } from "../releasePath";
 
 /**
  * Releases, his pick A on r3-17 (2026-10-30): one path in the drop's order,
@@ -87,5 +87,44 @@ describe("the path", () => {
     const refused = checkLine(DROP, [{ level: "error" }, { level: "warn" }]);
     expect(refused.passes).toBe(false);
     expect(refused.title).toBe("The check refuses one piece");
+  });
+});
+
+describe("where a release stands", () => {
+  // His word, 2026-12-12, a week after both stores had 2.0: "i need the admin panel to have better context
+  // modules. v2.0 is already out and this isnt cleared". The page said "No drop day yet" and "No phone walk".
+  const unserved: Drop = { ...DROP, builds: { android: { ...DROP.builds.android, served: null }, ios: { ...DROP.builds.ios, served: null } } };
+  const open = unserved.pieces.filter((p) => p.channel !== "note" && !p.sent);
+  const showing = unserved.covers.map((version) => ({ version, published: true }));
+  const every = Object.fromEntries(open.map((p) => [p.id, { on: "2026-11-04", notes: null }]));
+
+  it("is not out until a store serves the build, however much is ticked", () => {
+    const s = releaseStanding(unserved, live({ plan: { moments: {}, done: every, stores: {}, upcoming: [] }, notes: showing }), []);
+    expect(s.out).toBeNull();
+    expect(s.cleared).toBe(false);
+  });
+
+  it("is out from the first day a store serves it, and counts what is left", () => {
+    const s = releaseStanding(unserved, live({ plan: { moments: {}, done: {}, stores: { ios: "2026-11-03", android: "2026-11-02" }, upcoming: [] }, notes: showing }), []);
+    expect(s.out).toBe("2026-11-02");
+    expect(s.left).toBe(open.length);
+    expect(s.cleared).toBe(false);
+  });
+
+  it("clears once each piece is sent, done or skipped and nothing is refused; a warning never holds it open", () => {
+    const [skip, ...rest] = open;
+    const plan = {
+      moments: {},
+      done: Object.fromEntries(rest.map((p) => [p.id, { on: "2026-11-04", notes: null }])),
+      skipped: { [skip.id]: { on: "2026-11-04" } },
+      stores: { android: "2026-11-02" },
+      upcoming: [],
+    };
+    const state = live({ plan, notes: showing });
+    expect(releaseStanding(unserved, state, [{ level: "warn" }])).toEqual({ out: "2026-11-02", left: 0, refused: 0, cleared: true });
+    expect(releaseStanding(unserved, state, [{ level: "error" }])).toMatchObject({ left: 0, refused: 1, cleared: false });
+    // A skipped piece says so, and never passes for sent.
+    expect(standing(unserved, skip, state).label).toMatch(/^Skipped /);
+    expect(standing(unserved, skip, state).tone).toBe("emerald");
   });
 });

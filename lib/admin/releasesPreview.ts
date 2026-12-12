@@ -20,6 +20,19 @@ import type { Budget } from "@/lib/email/budget";
 
 export const SAMPLE_TODAY = "2026-12-04";
 
+/**
+ * Which release the preview draws. "along": part way, nothing sent (the first drawing). "out" and
+ * "cleared": the release a week after both stores had it, as his 2.0 stood on 2026-12-12 ("v2.0 is
+ * already out and this isnt cleared"): every piece ticked but the cards, and What's New missing one line
+ * of the note; then the same release once the line is in and the cards are skipped.
+ */
+export type PreviewState = "along" | "out" | "cleared";
+
+export const previewState = (q: unknown): PreviewState => (q === "out" || q === "cleared" ? q : "along");
+
+/** The day the preview stands on. */
+export const sampleToday = (state: PreviewState = "along") => (state === "along" ? SAMPLE_TODAY : "2026-12-12");
+
 /** The month's email count the preview shows: made up, in the shape the Email page reads. */
 export const SAMPLE_BUDGET: Budget = {
   limit: 50_000,
@@ -33,7 +46,18 @@ export const SAMPLE_BUDGET: Budget = {
   counted: true,
 };
 
-export function samplePlan(): Plan {
+export function samplePlan(state: PreviewState = "along"): Plan {
+  if (state !== "along") {
+    const open = (CURRENT_DROP?.pieces ?? []).filter((p) => p.channel !== "note" && !p.sent);
+    const marked = open.filter((p) => p.id !== "cards");
+    return {
+      moments: {},
+      done: Object.fromEntries(marked.map((p) => [p.id, { on: "2026-12-09", notes: null }])),
+      ...(state === "cleared" ? { skipped: { cards: { on: "2026-12-12" } } } : {}),
+      stores: {},
+      upcoming: [],
+    };
+  }
   return {
     moments: { ready: "2026-11-28", submit: "2026-12-06" },
     done: { "step-pull-notes": { on: "2026-11-29", notes: null } },
@@ -44,6 +68,8 @@ export function samplePlan(): Plan {
 
 /** What the server page hands the preview: worked out once, from the real notes. */
 export type ReleasesSample = {
+  /** Which release the preview draws; the client half starts from the same marks. */
+  state?: PreviewState;
   findings: unknown[];
   counts: unknown;
   whole: string;
@@ -63,7 +89,9 @@ const READS = new Set(["GET", "HEAD"]);
  * or undefined to let a read go out as it would. Each call starts from the made-up marks.
  */
 export function previewRoutes(sample: ReleasesSample): (path: string, method: string, body: Record<string, unknown>) => PreviewAnswer | undefined {
-  const plan = samplePlan();
+  const state = sample.state ?? "along";
+  const plan = samplePlan(state);
+  const today = sampleToday(state);
   const drop = CURRENT_DROP;
 
   const live = () => ({
@@ -76,20 +104,24 @@ export function previewRoutes(sample: ReleasesSample): (path: string, method: st
     findings: sample.findings,
     counts: sample.counts,
     whole: sample.whole,
-    today: SAMPLE_TODAY,
+    today,
   });
 
   const change = (body: Record<string, unknown>) => {
     if (body.action === "mark" && typeof body.piece === "string") {
-      if (body.done) plan.done[body.piece] = { on: SAMPLE_TODAY, notes: null };
-      else delete plan.done[body.piece];
+      if (body.done && body.aside) (plan.skipped ??= {})[body.piece] = { on: today };
+      else if (body.done) plan.done[body.piece] = { on: today, notes: null };
+      else {
+        delete plan.done[body.piece];
+        delete plan.skipped?.[body.piece];
+      }
     } else if (body.action === "plan") {
       const moment = body.moment as Moment;
       if (typeof body.dueOn === "string") plan.moments[moment] = body.dueOn;
       else delete plan.moments[moment];
     } else if (body.action === "served") {
       const store = body.store as Store;
-      if (body.done) plan.stores[store] = SAMPLE_TODAY;
+      if (body.done) plan.stores[store] = today;
       else delete plan.stores[store];
     }
     return { ok: true, ...live() };
@@ -112,7 +144,11 @@ export function previewRoutes(sample: ReleasesSample): (path: string, method: st
     if (path === "/api/admin/push/send") return { broadcasts: [] };
     // The month's count in the shape the Email page reads (lib/email/budget.ts, Budget), on made-up figures.
     if (path === "/api/admin/email/jobs") return { jobs: [], budget: SAMPLE_BUDGET, ready: true };
-    if (path === "/api/admin/app-release") return { versionName: drop?.version ?? "", android: { told: 0, from: "code" }, ios: { told: 0, from: "code" } };
+    if (path === "/api/admin/app-release") {
+      // Once out, the update prompt names the build each store serves, as it does on the site.
+      const told = (store: Store) => (state === "along" ? 0 : Number(drop?.builds[store].build ?? 0));
+      return { versionName: drop?.version ?? "", android: { told: told("android"), from: "code" }, ios: { told: told("ios"), from: "code" } };
+    }
     return undefined;
   };
 

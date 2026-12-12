@@ -669,9 +669,11 @@ purifyapp.net
 
 ### Release cards
 
-`cards` · The cards · Instagram and TikTok, from the files · Waits
+`cards` · The cards · Instagram and TikTok, from the files · To do
 
-Waits on: the card set
+> The card set is made: tick it once the cards are posted, or skip it.
+
+The files are in `docs/brand/kit/cards` in this repository.
 
 ### Instagram caption
 

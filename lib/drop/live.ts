@@ -14,7 +14,8 @@
  * One row for each thing, told apart by its rule_key:
  *
  *   drop:<release>:m:<moment>   the day a moment is planned for
- *   drop:<release>:p:<piece>    a piece that went out, or a step that is done
+ *   drop:<release>:p:<piece>    a piece that went out, or a step that is done; or, kept as
+ *                               "skipped", a piece he set aside once the release was out
  *   drop:<release>:s:<store>    a store that is serving the build
  *   release:<version>           an update still to come, and the day it is meant for
  *
@@ -60,6 +61,12 @@ export type Plan = {
   moments: Partial<Record<Moment, string>>;
   /** Pieces marked as sent, and steps marked as done, with the day. */
   done: Record<string, { on: string; notes: string | null }>;
+  /**
+   * Pieces he skipped, not sent, with the day (his word, 2026-12-12: "v2.0 is already out and this
+   * isnt cleared"). A release that is out can be cleared honestly: a piece that will not go out says
+   * so, and is never written down as sent. Only there when one is.
+   */
+  skipped?: Record<string, { on: string }>;
   /** The day each store was marked as serving the build. */
   stores: Partial<Record<Store, string>>;
   /** Updates still to come, soonest first. */
@@ -87,6 +94,7 @@ export function readPlan(drop: Pick<Drop, "release" | "pieces">, rows: readonly 
     const id = rest.join(":");
     if (kind === "m" && (MOMENTS as readonly string[]).includes(id)) plan.moments[id as Moment] = row.due_on;
     else if (kind === "p" && pieces.has(id) && row.status === "done") plan.done[id] = { on: day(row), notes: row.notes ?? null };
+    else if (kind === "p" && pieces.has(id) && row.status === "skipped") (plan.skipped ??= {})[id] = { on: day(row) };
     else if (kind === "s" && (STORES as readonly string[]).includes(id) && row.status === "done") plan.stores[id as Store] = day(row);
   }
   plan.upcoming.sort((a, b) => (a.dueOn < b.dueOn ? -1 : a.dueOn > b.dueOn ? 1 : a.version < b.version ? -1 : 1));

@@ -105,3 +105,24 @@ His picture of 2.0's drop, "With the store submissions", and his word: "why does
 - **Done on his word:** 2.0's App Store promotional text is recorded as set, ahead of a phone walk (`node scripts/drop.mjs sent appstore-promo`, his words "you already know v2.0 is out").
 - **The fix, for every drop:** a tick this rule holds back now says so in plain words ("Not marked: no walk of this version on a phone is recorded yet.") and offers **Mark it anyway**, which records the mark as his own call; the check then says it as a warning, not a refusal. Only this rule is lifted that way; every other refusal stands. `lib/drop/live.ts` (`MARKED_ANYWAY`), `app/api/admin/drop/route.ts`, `components/admin/tabs/DropTab.tsx`; the test in `lib/drop/__tests__/dropRules.test.ts` fails on the old code.
 - **On the website (2026-12-09, about 21:00 UTC), at his word: "yes".** The fix alone, taken onto main (`76f5179c`); the whole unit suite, the website build and the push guard passed on that tree. After: the site and `/api/app/release` answer, and the drop's route stays closed signed out (403, read and write). The button itself shows only to him, signed in.
+
+## Releases: a release that is out, and cleared (2026-12-12)
+
+His word, on 2.0's page a week after both stores had it: "i need the admin panel to have better context modules. v2.0 is already out and this isnt cleared". The page still said "No drop day yet", "The check refuses one piece", Store day 6/7 and "No phone walk" under each store.
+
+Why it was not cleared, found the same day:
+
+- **The refusal.** The 2.0 note on What's New is missing one line that the file's note has: "History holds every bishop of Constantinople in turn, from Patriarch Bartholomew back to the Apostle Andrew, whom Christ called, from the Ecumenical Patriarchate's own list." It went into the file at his word on 8 December (`abae63e1`) and never into the live table (59 of the note's 60 lines show on purifyapp.net/whats-new). The release's words quote it, so the check refused that point. Readers do not see the line either. The fix is his tap: Release notes queues the file's words and he accepts. No chat holds the key to write the table, and none should.
+- **The cards.** "Release cards" still waited on "the card set", made on 8 December (`docs/brand/kit/cards/release-2.0-*.html`). The wait was never lifted, so the piece could not be ticked: Store day stayed at 6/7.
+- **The page.** It knew only the days before a release, so it said "No drop day yet" and "No phone walk" after the stores were serving the build.
+
+What changed (on the branch, drawn for his yes; the website waits for it):
+
+1. The line under the release's name says where it stands: "Out since Mon 7 Dec · 1 left", then "Out since Mon 7 Dec · Cleared" (`releaseStanding`, `lib/admin/releasePath.ts`). Out is the first day a store serves the build; cleared is out, with nothing left and nothing refused. Once out, a warning (a store text sent before a phone walk) no longer shows: it is history by then.
+2. A refusal whose fix is in a note says so in plain words, with the way there: "What's New is missing a line of the 2.0 note: ..." and **Fix in Release notes** (the finding carries its note, `lib/drop/check.ts`).
+3. **Skip**, in an open piece: a piece that will not go out is marked so, never as sent. The row says "Skipped Sat 12 Dec" with a bar across its box, and a tap on the box takes it back. Kept as a "skipped" row in `admin_tasks` (the table already allowed it, so no SQL).
+4. Stores: "No phone walk" goes once that store serves the build, and "New build 111" becomes "Build 111".
+5. A tick or a skip keeps its step on screen. The last open piece of a step used to move the page to the next step under his finger, so the change he made was never seen.
+6. 2.0's Release cards wait on nothing now: the set is made, so he ticks it once posted, or skips it.
+
+Pictures, phone first (`docs/plans/v2.0/admin-review/`): `releases-out-phone.jpg` (2.0 today), `releases-out-refusal-phone.jpg` (the refusal opened), `releases-out-skip-phone.jpg` (Release cards opened, with Skip), `releases-cleared-phone.jpg` (after the line is accepted and the cards are ticked or skipped); `releases-out-desk.jpg` and `releases-cleared-desk.jpg` at the width he works at. Drawn in `app/admin/releases-preview` (`?state=out`, `?state=cleared`), which draws 2.0 as it stood. checkMock on all four phone screens: no contrast, size, stripe, sparkle, ray or dash finding. Its palette rule flags the admin's own colours, as on every admin page (the admin does not take the app's reading palettes), and its dashed-box and mirror rules flag the preview's "Cannot tell" strip, which shows only because the preview's checks answer 403. Walked at phone size with touch: Skip marks the row, the step stays, "1 left" goes, and a tap on the box undoes it.

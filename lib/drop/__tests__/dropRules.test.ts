@@ -191,6 +191,15 @@ describe("a planted fault", () => {
     expect(found.length, JSON.stringify(run(drop), null, 1)).toBeGreaterThan(0);
   });
 
+  it("names the note when a point quotes a line the note does not show, and only then", () => {
+    // 2.0's apostolic line was in the file's note and never in the live one: the page sends him to the note.
+    const drop = clean();
+    drop.points[0].from = [{ version: "9.1", has: "A line the note never had." }];
+    const found = run(drop).filter((f) => f.rule === "D1.1");
+    expect(found.map((f) => f.note)).toEqual(["9.1"]);
+    expect(run(clean()).some((f) => f.note)).toBe(false);
+  });
+
   it("covers every rule the check has", () => {
     // A rule with no planted fault is a rule nobody has seen fire.
     const planted = new Set(FAULTS.map((f) => f[1]));

@@ -532,7 +532,8 @@
       "channel": "cards",
       "moment": "stores",
       "title": "Release cards",
-      "waits": "the card set"
+      "madeIn": "docs/brand/kit/cards",
+      "note": "The card set is made: tick it once the cards are posted, or skip it."
     },
     {
       "id": "instagram-caption",

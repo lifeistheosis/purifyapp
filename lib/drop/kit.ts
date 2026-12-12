@@ -357,7 +357,7 @@ export type Piece = {
   store?: "android" | "ios";
   /** The stores a step is done in, when it belongs to no one store: the submission hands a build to each. */
   stores?: ("android" | "ios")[];
-  /** The piece in purify-ads/ssm that holds the files (cards, a video). */
+  /** The piece in purify-ads/ssm that holds the files (cards, a video), or the folder in this repository that does ("docs/..."). */
   madeIn?: string;
   /** What it is still waiting for, in a line. A piece that waits is never sent. */
   waits?: string;

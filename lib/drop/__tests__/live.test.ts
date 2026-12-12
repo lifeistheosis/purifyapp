@@ -67,6 +67,14 @@ describe("reading the plan out of the task rows", () => {
     expect(dueOn(drop, plan, "push")).toBeNull();
   });
 
+  it("reads a piece he skipped apart from what went out, and never as sent", () => {
+    // His word, 2026-12-12: "v2.0 is already out and this isnt cleared". A release is cleared honestly.
+    const plan = readPlan(drop, [row(dropKey.piece("9.1", "push"), { status: "skipped", done_at: "2026-01-20T10:00:00.000Z" })]);
+    expect(plan.skipped).toEqual({ push: { on: "2026-01-20" } });
+    expect(plan.done).toEqual({});
+    expect(liveDrop(drop, plan, null).pieces.find((p) => p.id === "push")?.sent).toBeUndefined();
+  });
+
   it("counts nothing that is not this drop's", () => {
     const plan = readPlan(drop, [
       row(dropKey.piece("9.0", "discord-announcement"), { status: "done" }), // another release

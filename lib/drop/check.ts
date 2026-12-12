@@ -29,6 +29,12 @@ export type Finding = {
   /** The piece or the point it is about, or "the drop". */
   where: string;
   says: string;
+  /**
+   * The note whose words this is about, when the fix is in that note and not in the drop: a point
+   * quotes a line What's New does not show. The Releases page sends him to the note (2.0's apostolic
+   * line, 2026-12-12: in the file's note, never in the live one, so the check refused it for days).
+   */
+  note?: string;
 };
 
 export type DropContext = {
@@ -110,7 +116,7 @@ function checkPoints(drop: Drop, ctx: DropContext, add: (f: Finding) => void) {
     const words = notes.get(from.version);
     if (!words) add({ level: "error", rule: "D1.1", where, says: `names ${from.version}, and there is no such note` });
     else if (!from.has.trim() || !words.includes(from.has)) {
-      add({ level: "error", rule: "D1.1", where, says: `the ${from.version} note does not say "${quote(from.has)}"` });
+      add({ level: "error", rule: "D1.1", where, says: `the ${from.version} note does not say "${quote(from.has)}"`, note: from.version });
     }
   };
 

@@ -35,6 +35,9 @@ const esc = (text: string) =>
  * the week's SQL from the drop; everything else is its own text, as it goes
  * in its place (Google Play's between its language's tags: ./kit.ts inItsPlace).
  */
+/** A card set made in this repository (2.0's, in docs/brand/kit/cards) rather than in purify-ads. */
+const inRepo = (madeIn: string) => madeIn.startsWith("docs/");
+
 export function wordsOf(drop: Drop, piece: Piece, entries: Notes): string {
   if (piece.channel === "notes-all") return wholeNote(drop, entries);
   if (piece.channel === "sql") return numbersSql(drop);
@@ -117,7 +120,13 @@ function pieceRow(drop: Drop, piece: Piece, entries: Notes): string {
   const body: string[] = [];
   if (piece.waits) body.push(`<p class="hold">Waits on: ${esc(piece.waits)}</p>`);
   if (piece.note) body.push(`<p class="know">${esc(piece.note)}</p>`);
-  if (piece.madeIn) body.push(`<p class="know">The files are with the piece <b>${esc(piece.madeIn)}</b> in purify-ads.</p>`);
+  if (piece.madeIn) {
+    body.push(
+      inRepo(piece.madeIn)
+        ? `<p class="know">The files are in <b>${esc(piece.madeIn)}</b> in this repository.</p>`
+        : `<p class="know">The files are with the piece <b>${esc(piece.madeIn)}</b> in purify-ads.</p>`,
+    );
+  }
 
   if (channel.paste) {
     const fields: string[] = [];
@@ -453,7 +462,7 @@ export function renderMarkdown(drop: Drop, made?: string): string {
       lines.push("", `### ${piece.title}`, "", `\`${piece.id}\` · ${facts.filter(Boolean).join(" · ")}`);
       if (piece.waits) lines.push("", `Waits on: ${piece.waits}`);
       if (piece.note) lines.push("", `> ${piece.note}`);
-      if (piece.madeIn) lines.push("", `The files are with the piece \`${piece.madeIn}\` in purify-ads.`);
+      if (piece.madeIn) lines.push("", inRepo(piece.madeIn) ? `The files are in \`${piece.madeIn}\` in this repository.` : `The files are with the piece \`${piece.madeIn}\` in purify-ads.`);
       if (piece.sent) lines.push("", `Sent ${piece.sent.on} by ${piece.sent.by}${piece.sent.words ? `: "${piece.sent.words}"` : ""}${piece.sent.link ? ` (${piece.sent.link})` : ""}.`);
       // Words written out each time (the whole note, the week's SQL) are kept nowhere, here included.
       if (channel.writtenOut) continue;

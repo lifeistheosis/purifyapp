@@ -18,7 +18,7 @@
 
 import { isDay, shortDay } from "@/lib/drop/days";
 import { CHANNELS, MOMENTS, MOMENT_LABEL, hasOwnWords, type Drop, type Moment, type Piece } from "@/lib/drop/kit";
-import type { Plan } from "@/lib/drop/live";
+import { STORES, type Plan } from "@/lib/drop/live";
 
 export type Tone = "neutral" | "gold" | "rose" | "emerald";
 
@@ -41,9 +41,34 @@ export function standing(drop: Drop, piece: Piece, live: LiveState | null): { la
   const doing = !CHANNELS[piece.channel].paste || Boolean(CHANNELS[piece.channel].runs);
   const on = piece.sent?.on ?? live?.plan.done[piece.id]?.on;
   if (on) return { label: `${doing ? "Done" : "Sent"} ${isDay(on) ? shortDay(on) : on}`, tone: "emerald" };
+  // Skipped: it will not go out, and it says so rather than pass for sent. It no longer counts as left.
+  const aside = live?.plan.skipped?.[piece.id]?.on;
+  if (aside) return { label: `Skipped ${isDay(aside) ? shortDay(aside) : aside}`, tone: "emerald" };
   if (piece.waits) return { label: "Waits", tone: "gold" };
   if (hasOwnWords(piece) && !piece.text) return { label: "No words yet", tone: "rose" };
   return { label: doing ? "To do" : "Ready", tone: "neutral" };
+}
+
+/**
+ * Where the whole release stands, for the line under its name (his word, 2026-12-12, on 2.0 a week
+ * after both stores had it: "i need the admin panel to have better context modules. v2.0 is already
+ * out and this isnt cleared"). The page used to know only the days before a release: it said "No drop
+ * day yet" and "No phone walk" long after the stores were serving it.
+ *
+ * Out: the first day a store served the build. Left: pieces not sent, done, showing or set aside.
+ * Cleared: out, nothing left and nothing refused. A warning never holds a release open once it is out:
+ * what it warns of (a store text sent before a phone walk) is history by then.
+ */
+export type ReleaseStanding = { out: string | null; left: number; refused: number; cleared: boolean };
+
+export function releaseStanding(drop: Drop, live: LiveState | null, findings: readonly { level: "error" | "warn" }[]): ReleaseStanding {
+  const served = STORES.map((store) => drop.builds[store].served ?? live?.plan.stores[store] ?? null)
+    .filter((d): d is string => typeof d === "string" && isDay(d))
+    .sort();
+  const out = served[0] ?? null;
+  const left = drop.pieces.filter((p) => standing(drop, p, live).tone !== "emerald").length;
+  const refused = findings.filter((f) => f.level === "error").length;
+  return { out, left, refused, cleared: out !== null && left === 0 && refused === 0 };
 }
 
 /** The old tabs that land on a step. */

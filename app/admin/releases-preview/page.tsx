@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { ReleasesPreview } from "@/components/admin/releases/ReleasesPreview";
 import boardJson from "@/data/changelog/board.json";
 import { getAdminUser } from "@/lib/admin/access";
-import { SAMPLE_TODAY, samplePlan, type ReleasesSample } from "@/lib/admin/releasesPreview";
+import { previewState, samplePlan, sampleToday, type PreviewState, type ReleasesSample } from "@/lib/admin/releasesPreview";
 import { checkDrop, tally } from "@/lib/drop/check";
 import { wholeNote } from "@/lib/drop/compose";
 import { CURRENT_DROP } from "@/lib/drop/current";
 import { liveDrop } from "@/lib/drop/live";
 import { displayDateToIso } from "@/lib/whatsNew/dates";
 import { ENTRIES } from "@/lib/whatsNew/entries";
+import { itemText } from "@/lib/whatsNew/updateHierarchy";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
 // Releases on made-up marks, inside the real admin shell, openable on a dev machine: the drawing he says
@@ -25,13 +26,25 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-function sample(): ReleasesSample | null {
+/**
+ * The notes as What's New held them. "out" draws 2.0 as it stood on 2026-12-12: the table's 2.0 note
+ * without the apostolic line the file's note has, so the check refuses the point that quotes it.
+ */
+function notesAsLive(state: PreviewState): typeof ENTRIES {
+  const quoted = state === "out" ? (CURRENT_DROP?.points ?? []).find((p) => p.id === "apostolic-line")?.from[0] : undefined;
+  if (!quoted) return ENTRIES;
+  return ENTRIES.map((e) => (e.version === quoted.version ? { ...e, items: e.items.filter((item) => itemText(item) !== quoted.has) } : e));
+}
+
+function sample(state: PreviewState): ReleasesSample | null {
   const drop = CURRENT_DROP;
   if (!drop) return null;
-  const now = liveDrop(drop, samplePlan(), [drop.version]);
+  const now = liveDrop(drop, samplePlan(state), [drop.version]);
+  const entries = notesAsLive(state);
   const at = (day: string) => `${day}T12:00:00Z`;
   return {
-    findings: checkDrop(now, { entries: ENTRIES, email: RELEASE_EMAIL, today: SAMPLE_TODAY }),
+    state,
+    findings: checkDrop(now, { entries, email: RELEASE_EMAIL, today: sampleToday(state) }),
     counts: tally(now),
     whole: wholeNote(drop, ENTRIES),
     // Every note with its own words, as the table holds them; 2.0's name is the one he gave it in Admin.
@@ -60,11 +73,11 @@ function sample(): ReleasesSample | null {
   };
 }
 
-export default async function ReleasesPreviewPage() {
+export default async function ReleasesPreviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const isDev = process.env.NODE_ENV === "development";
   const admin = await getAdminUser();
   if (!isDev && !admin) notFound();
-  const s = sample();
+  const s = sample(previewState((await searchParams).state));
   if (!s) notFound();
   return <ReleasesPreview sample={s} />;
 }

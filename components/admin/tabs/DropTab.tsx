@@ -36,7 +36,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AppReleasePayload } from "@/app/api/admin/app-release/route";
 import { adminJson } from "@/lib/admin/fetchJson";
 import { promptLine, promptSummary } from "@/lib/admin/updatePrompts";
-import { openingStep, pathSteps, standing, type Focus, type LiveState, type PathStep } from "@/lib/admin/releasePath";
+import { openingStep, pathSteps, releaseStanding, standing, type Focus, type LiveState, type PathStep } from "@/lib/admin/releasePath";
 import type { Finding } from "@/lib/drop/check";
 import { CURRENT_DROP, DROPS, DROP_RELEASE } from "@/lib/drop/current";
 import { countdown, dueDays, isDay, localDay, shortDay } from "@/lib/drop/days";
@@ -281,6 +281,11 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
         ? numbersSql(here ? liveDrop(drop, here.plan, null) : drop)
         : inItsPlace(CHANNELS[piece.channel], piece.text ?? "");
 
+  const steps = pathSteps(drop, here, notes.data?.revisions ?? [], now || Date.parse(`${localDay()}T12:00:00Z`));
+  // A release with every step done opens on its last, the week's numbers.
+  const opening = openingStep(steps, focus) ?? steps[steps.length - 1]?.moment ?? null;
+  const shown = steps.find((s) => s.moment === (chosen ?? opening)) ?? steps[0];
+
   const ctx: Ctx = {
     drop,
     here,
@@ -290,16 +295,17 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
     copied,
     focus,
     wordsOf,
-    change,
+    // A tick or a skip keeps the step it was made on in view: the last open piece of a step used to move
+    // the page to the next step under his finger, so the change he made was never seen (the pre-build gate:
+    // no page jumps under the finger). The strip shows what waits next; he moves on when he chooses.
+    change: (key, body) => {
+      setChosen((c) => c ?? shown.moment);
+      return change(key, body);
+    },
     anyway: anyway ? () => void change(anyway.key, anyway.body) : null,
     copy: (key, text) => void copy(key, text),
     openRecord,
   };
-
-  const steps = pathSteps(drop, here, notes.data?.revisions ?? [], now || Date.parse(`${localDay()}T12:00:00Z`));
-  // A release with every step done opens on its last, the week's numbers.
-  const opening = openingStep(steps, focus) ?? steps[steps.length - 1]?.moment ?? null;
-  const shown = steps.find((s) => s.moment === (chosen ?? opening)) ?? steps[0];
 
   // Every message, and so not the SQL: it is run, never sent.
   const everything = drop.pieces
@@ -372,6 +378,12 @@ export function ReleasesPage({ focus = null }: { focus?: Focus | null }) {
   );
 }
 
+/** The line a note is missing, as the check quotes it ("the 2.0 note does not say "..."" gives "..."). */
+function missingLine(says: string): string {
+  const m = /does not say (".+")$/.exec(says);
+  return m ? m[1] : says;
+}
+
 /** The release, its name, its day and the check: the head, said once. */
 function Head({
   ctx,
@@ -389,7 +401,12 @@ function Head({
   const { drop, here, current } = ctx;
   const [open, setOpen] = useState(false);
   const dropDay = drop.day && isDay(drop.day) ? drop.day : null;
-  const findings = here ? [...here.findings].sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)) : [];
+  const all = here ? [...here.findings].sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)) : [];
+  // Where the release stands (his word, 2026-12-12: "v2.0 is already out and this isnt cleared"). Once a
+  // store serves it, the day it went out leads the line and only a refusal is shown: a warning (a store
+  // text sent before a phone walk) is history by then. Out with nothing left and nothing refused is cleared.
+  const stand = releaseStanding(drop, here, all);
+  const findings = stand.out ? all.filter((f) => f.level === "error") : all;
   const refused = findings.filter((f) => f.level === "error").length;
   const looks = findings.length - refused;
   const check = refused
@@ -424,9 +441,29 @@ function Head({
           name is in What the release says; the dot travels with the check, so it never ends a line. */}
       <div className="flex flex-wrap items-center gap-x-1.5 font-sans text-[13px]" style={ink3}>
         <span className="py-1">
-          {dropDay ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}${drop.occasion ? `, ${drop.occasion}` : ""}` : "No drop day yet"}
+          {stand.out
+            ? `Out since ${shortDay(stand.out)}`
+            : dropDay
+              ? `Drop day ${shortDay(dropDay)}, ${countdown(dropDay, localDay())}${drop.occasion ? `, ${drop.occasion}` : ""}`
+              : "No drop day yet"}
         </span>
-        {current ? (
+        {current && here && stand.out ? (
+          stand.cleared ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden>·</span>
+              <span className="inline-flex items-center gap-2 py-1" style={ink2}>
+                <StatusDot tone="good" />
+                Cleared
+              </span>
+            </span>
+          ) : stand.left ? (
+            <span className="inline-flex items-center gap-1.5 py-1">
+              <span aria-hidden>·</span>
+              <span style={{ ...ink, fontWeight: 600 }}>{stand.left} left</span>
+            </span>
+          ) : null
+        ) : null}
+        {current && (!here || !stand.out || refused > 0) ? (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden>·</span>
             {here && findings.length ? (
@@ -454,10 +491,33 @@ function Head({
         <ul className="space-y-2 rounded-[var(--adm-radius)] border px-3.5 py-3" style={BOX_STYLE}>
           {findings.map((f) => (
             <li key={`${f.rule}-${f.where}-${f.says}`} className={SMALL} style={ink2}>
-              <span className="font-semibold" style={ink}>
-                {f.level === "error" ? "Refused" : "Look"}, {f.where}:
-              </span>{" "}
-              {f.says}
+              {f.note ? (
+                // The fix is in the note, not in the release's words: say so, and go there in one tap.
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold" style={ink}>
+                      What&apos;s New is missing a line
+                    </span>{" "}
+                    of the {f.note} note: {missingLine(f.says)}
+                  </span>
+                  <ToolbarButton
+                    touch
+                    onClick={() => {
+                      setOpen(false);
+                      ctx.openRecord("notes");
+                    }}
+                  >
+                    Fix in Release notes
+                  </ToolbarButton>
+                </span>
+              ) : (
+                <>
+                  <span className="font-semibold" style={ink}>
+                    {f.level === "error" ? "Refused" : "Look"}, {f.where}:
+                  </span>{" "}
+                  {f.says}
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -558,8 +618,11 @@ function StepView({ ctx, step: s, notes, said }: { ctx: Ctx; step: PathStep; not
   );
 }
 
-/** The tick at the start of a row: a box, ticked once the piece is sent or done; dashed while it waits. */
-function Tick({ state, label, busy, onToggle }: { state: "done" | "waits" | "todo"; label: string; busy: boolean; onToggle?: () => void }) {
+/**
+ * The tick at the start of a row: a box, ticked once the piece is sent or done; dashed while it waits;
+ * a bar across it once he skips it, so a piece that never went out never looks sent.
+ */
+function Tick({ state, label, busy, onToggle }: { state: "done" | "skipped" | "waits" | "todo"; label: string; busy: boolean; onToggle?: () => void }) {
   const box = (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
       <rect
@@ -569,11 +632,12 @@ function Tick({ state, label, busy, onToggle }: { state: "done" | "waits" | "tod
         height="16.5"
         rx="4.5"
         fill={state === "done" ? "var(--adm-ink)" : "none"}
-        stroke={state === "done" ? "var(--adm-ink)" : state === "waits" ? "var(--adm-ink-3)" : "var(--adm-ink-2)"}
+        stroke={state === "done" ? "var(--adm-ink)" : state === "waits" || state === "skipped" ? "var(--adm-ink-3)" : "var(--adm-ink-2)"}
         strokeWidth="1.5"
         strokeDasharray={state === "waits" ? "3 2.4" : undefined}
       />
       {state === "done" ? <path d="m6 10.3 2.7 2.7 5.4-5.9" stroke="var(--adm-on-accent)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {state === "skipped" ? <path d="M6.5 10h7" stroke="var(--adm-ink-2)" strokeWidth="1.9" strokeLinecap="round" /> : null}
     </svg>
   );
   if (!onToggle) {
@@ -587,7 +651,7 @@ function Tick({ state, label, busy, onToggle }: { state: "done" | "waits" | "tod
     <button
       type="button"
       role="checkbox"
-      aria-checked={state === "done"}
+      aria-checked={state === "done" || state === "skipped"}
       aria-label={label}
       aria-busy={busy || undefined}
       disabled={busy}
@@ -620,6 +684,9 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
   const marked = Boolean(here?.plan.done[piece.id]);
   const done = state.tone === "emerald";
   const canMark = canSave && piece.channel !== "note" && !piece.waits && !piece.sent;
+  // Skipped: it will not go out, and it says so. A tap on the tick takes it back.
+  const skipped = Boolean(here?.plan.skipped?.[piece.id]) && !piece.sent && !marked;
+  const canSkip = current && canSave && piece.channel !== "note" && !piece.sent && !done;
   const sends = (channel.paste && !channel.runs) || piece.channel === "cards" || piece.channel === "video";
   const pastes = channel.paste && Boolean(words);
   // The release email goes from its row in one tap, and the letter opens in his own mail with its words
@@ -645,10 +712,10 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
     <li className="border-t first:border-t-0" style={line}>
       <div className="flex items-start gap-1 py-1 pe-2.5 ps-1">
         <Tick
-          state={done ? "done" : state.tone === "gold" ? "waits" : "todo"}
-          label={`${piece.title}: ${sends ? "sent" : "done"}`}
+          state={skipped ? "skipped" : done ? "done" : state.tone === "gold" ? "waits" : "todo"}
+          label={skipped ? `${piece.title}: skipped` : `${piece.title}: ${sends ? "sent" : "done"}`}
           busy={busy === piece.id}
-          onToggle={current && (canMark || marked) ? () => void ctx.change(piece.id, { action: "mark", piece: piece.id, done: !marked }) : undefined}
+          onToggle={current && (canMark || marked || skipped) ? () => void ctx.change(piece.id, { action: "mark", piece: piece.id, done: !(marked || skipped) }) : undefined}
         />
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detail} className="flex min-h-11 min-w-0 flex-1 items-start gap-2 py-2 text-start">
           <span className="min-w-0 flex-1">
@@ -738,7 +805,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               </ToolbarButton>
             </>
           ) : null}
-          {pastes || piece.channel === "note" || where ? (
+          {pastes || piece.channel === "note" || where || canSkip ? (
             <div className="flex flex-wrap items-center gap-2">
               {pastes && piece.subject && !(piece.channel === "push" && current) ? <CopyButton ctx={ctx} id={`s-${piece.id}`} text={piece.subject} label="Copy title" /> : null}
               {pastes && !(piece.channel === "push" && current) ? (
@@ -752,6 +819,11 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               {piece.channel === "note" ? (
                 <ToolbarButton touch onClick={() => ctx.openRecord("notes")}>
                   Open the notes
+                </ToolbarButton>
+              ) : null}
+              {canSkip ? (
+                <ToolbarButton touch loading={busy === `skip-${piece.id}`} onClick={() => void ctx.change(`skip-${piece.id}`, { action: "mark", piece: piece.id, done: true, aside: true })}>
+                  Skip
                 </ToolbarButton>
               ) : null}
               {where ? (
@@ -893,8 +965,15 @@ function Stores({ ctx }: { ctx: Ctx }) {
                     {STORE_WORD[store]}
                   </span>
                   <span className="block font-sans text-[12.5px]" style={ink3}>
-                    <span className="whitespace-nowrap">{build.build ? `New build ${build.build}` : "No build yet"}</span> ·{" "}
-                    <span className="whitespace-nowrap">{walk ? `Phone walk ${shortDay(walk.on)}` : "No phone walk"}</span>
+                    <span className="whitespace-nowrap">{build.build ? `${day ? "Build" : "New build"} ${build.build}` : "No build yet"}</span>
+                    {/* A walk is asked before a build goes to its store; once the store serves it, a missing walk is history. */}
+                    {walk || !day ? (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <span className="whitespace-nowrap">{walk ? `Phone walk ${shortDay(walk.on)}` : "No phone walk"}</span>
+                      </>
+                    ) : null}
                   </span>
                 </span>
                 {day ? (

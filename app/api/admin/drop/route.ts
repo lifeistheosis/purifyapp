@@ -27,8 +27,8 @@ export const dynamic = "force-dynamic";
  *       really showing, and what the drop's own rules say about the drop as
  *       it stands now (lib/drop/check.ts, on the file with the plan laid
  *       over it).
- * POST  one change: a day for a moment, a piece marked as sent, a store
- *       marked as serving the build, an update still to come.
+ * POST  one change: a day for a moment, a piece marked as sent or set aside,
+ *       a store marked as serving the build, an update still to come.
  *
  * It sends nothing. The release email goes through the campaign route and a
  * notification through the push route, each with its own confirm. Marking a
@@ -113,7 +113,15 @@ const Change = z.discriminatedUnion("action", [
   /** The day a moment is planned for. No day clears it. */
   z.object({ action: z.literal("plan"), moment: z.enum(MOMENTS), dueOn: z.string().regex(DAY).nullable() }),
   /** A piece that went out, or a step that is done. `done: false` takes the mark back. */
-  z.object({ action: z.literal("mark"), piece: z.string().min(1).max(80), done: z.boolean(), notes: z.string().trim().max(500).optional(), anyway: z.literal(true).optional() }),
+  /** `aside: true` with `done: true` sets the piece aside: it will not go out, and it is never written down as sent. */
+  z.object({
+    action: z.literal("mark"),
+    piece: z.string().min(1).max(80),
+    done: z.boolean(),
+    notes: z.string().trim().max(500).optional(),
+    anyway: z.literal(true).optional(),
+    aside: z.literal(true).optional(),
+  }),
   /** A store that is serving the build. */
   z.object({ action: z.literal("served"), store: z.enum(["android", "ios"]), done: z.boolean() }),
   /** An update still to come. No day removes it. */
@@ -163,7 +171,20 @@ export async function POST(req: Request) {
     if (!piece) return NextResponse.json({ error: "The drop has no such piece." }, { status: 404 });
     if (piece.channel === "note") return NextResponse.json({ error: "A note is accepted in Patch notes, and shows here by itself once it is." }, { status: 409 });
     entity = dropKey.piece(drop.release, piece.id);
-    if (change.done) {
+    if (change.done && change.aside) {
+      // Nothing went out, so no rule of the order is asked: a piece set aside is a record that it will
+      // not go, kept as "skipped" on the same row a mark would use, so a tap on the tick takes it back.
+      if (piece.sent) return NextResponse.json({ error: "Not skipped: it went out already." }, { status: 409 });
+      result = await save({
+        rule_key: entity,
+        title: `${drop.release} drop: ${piece.title}`.slice(0, 160),
+        category: piece.channel === "email" ? "email" : piece.channel === "board" ? "board" : "update",
+        due_on: plan.moments[piece.moment] ?? today(),
+        status: "skipped",
+        done_at: stamp,
+        notes: change.notes ?? "Skipped in the Drop tab: it will not go out.",
+      });
+    } else if (change.done) {
       // Try the mark on the drop as it stands, and keep it only if the rules still hold.
       // "Mark it anyway" lifts the phone-walk rule (D3.5) alone, on the record as his call.
       const notes = change.anyway ? MARKED_ANYWAY : null;
