@@ -1,0 +1,614 @@
+diff --git a/app/globals.css b/app/globals.css
+index 8de5786e0..22bf1ec28 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -14017,6 +14017,41 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
+ .chant-door-in {
+  animation: chant-door-in var(--duration-fast) var(--ease-house) backwards;
+ }
++/* The chant at the top of the Chants home (2.1, the shelves): its cover beside its name, one line
++   and what it is; Play and its page under them on a phone, and beside the cover at its foot on a
++   computer, as an album's head stands. */
++.chants-top {
++ display: grid;
++ grid-template-columns: 112px minmax(0, 1fr);
++ grid-template-areas:
++  "cover text"
++  "actions actions";
++ column-gap: 16px;
++}
++.chants-top > .chants-top-cover {
++ grid-area: cover;
++}
++.chants-top > .chants-top-text {
++ grid-area: text;
++}
++.chants-top > .chants-top-actions {
++ grid-area: actions;
++ margin-top: 16px;
++}
++@media (min-width: 768px) {
++ .chants-top {
++  grid-template-columns: 168px minmax(0, 1fr);
++  grid-template-rows: auto 1fr;
++  grid-template-areas:
++   "cover text"
++   "cover actions";
++  column-gap: 24px;
++ }
++ .chants-top > .chants-top-actions {
++  align-self: end;
++  margin-top: 12px;
++ }
++}
+ /* The player's bar (2.1, his note of 2026-12-12; was A's dock): one bar for what plays, three
+    zones, what is playing, the controls and the extras, the outer two always one width so Play
+    stands at the exact middle. Over the tab bar with the gap the sheet draws, and over the mini
+diff --git a/components/chants/ChantPlay.tsx b/components/chants/ChantPlay.tsx
+index 50be960bd..259460f5e 100644
+--- a/components/chants/ChantPlay.tsx
++++ b/components/chants/ChantPlay.tsx
+@@ -16,6 +16,7 @@ import { playChant, useChantPlayback } from "@/lib/chants/play";
+ import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
+ import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
+ import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
++import { shelfRows } from "@/lib/chants/shelves";
+ import { chantTitleKey } from "@/lib/chants/names";
+ import type { ChantIndexRow } from "@/lib/chants/types";
+ import { loadChantIndex } from "@/lib/player/chants";
+@@ -161,10 +162,11 @@ export function PlayPill({
+  * does a recording that was started and would not load (1.9).
+  */
+ /**
+- * Previous and next on the chant card: the chant before and after in the
+- * Chants list, opened and playing (lib/chants/neighbours.ts; his word of
++ * Previous and next on the chant card: the chant before and after on its
++ * shelf (2.1, his "yes play straight through" of 2026-12-12; lib/chants/
++ * shelves.ts), opened and playing (lib/chants/neighbours.ts; his word of
+  * 2026-11-30, "music player options (replay etc skip)"). Nothing at either
+- * end, and nothing until the list is read: the places are kept.
++ * end of the shelf, and nothing until the list is read: the places are kept.
+  */
+ function useChantSteps(slug: string): { previous: Step; next: Step } {
+   const { t } = useTranslate();
+@@ -180,7 +182,7 @@ function useChantSteps(slug: string): { previous: Step; next: Step } {
+   }, []);
+   return useMemo(() => {
+     if (!rows) return { previous: null, next: null };
+-    const { previous, next } = chantNeighbours(rows, slug);
++    const { previous, next } = chantNeighbours(shelfRows(rows, slug), slug);
+     const step = (row: ChantIndexRow | null, key: "player.previous" | "player.next"): Step =>
+       row ? { label: t(key, { name: t(chantTitleKey(row.key)) }), href: stepHref(row.slug) } : null;
+     return { previous: step(previous, "player.previous"), next: step(next, "player.next") };
+diff --git a/components/chants/ChantRow.tsx b/components/chants/ChantRow.tsx
+index b48934d74..50cb3714e 100644
+--- a/components/chants/ChantRow.tsx
++++ b/components/chants/ChantRow.tsx
+@@ -1,11 +1,13 @@
+ "use client";
+ 
+ import Link from "next/link";
++import type { ReactNode } from "react";
+ import { NewGlow, NewPill } from "@/components/library/NewMarks";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ import { ScrollRail } from "@/components/ui/ScrollRail";
++import { cn } from "@/lib/cn";
+ import { formatDuration } from "@/lib/chants/media";
+ import { chantLineFacts } from "@/lib/chants/lineFacts";
+ import { chantTitleKey, kindKey, traditionKey } from "@/lib/chants/names";
+@@ -22,19 +24,35 @@ const TOUR_CHANT = "agni-parthene";
+  * covers that scrolls sideways; one chant is one wide row, never a rail of
+  * one with an empty run beside it. A row with none is not drawn at all.
+  */
+-export function ChantRow({ heading, rows, id }: { heading: string; rows: ChantIndexRow[]; id: string }) {
++export function ChantRow({
++  heading,
++  rows,
++  id,
++  action,
++}: {
++  heading: string;
++  rows: ChantIndexRow[];
++  id: string;
++  /** At the heading's end: a shelf's Play all (2.1). Every heading keeps its height, so shelves line up. */
++  action?: ReactNode;
++}) {
+   if (rows.length === 0) return null;
++  // A shelf (the Chants home, 2.1) holds a place for its action, so every shelf's heading is one height.
++  const shelf = action !== undefined;
+   return (
+-    <section aria-labelledby={`chants-row-${id}`} className="mt-9">
+-      <p id={`chants-row-${id}`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
+-        {heading}
+-      </p>
++    <section aria-labelledby={`chants-row-${id}`} className={shelf ? "mt-7" : "mt-9"}>
++      <div className={cn("flex items-center justify-between gap-3", shelf && "min-h-11")}>
++        <p id={`chants-row-${id}`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
++          {heading}
++        </p>
++        {action}
++      </div>
+       {rows.length === 1 ? (
+-        <div className="mt-3">
++        <div className={shelf ? "mt-1" : "mt-3"}>
+           <ChantListItem row={rows[0]} />
+         </div>
+       ) : (
+-        <ScrollRail as="ul" className="-mx-5 mt-3" trackClassName="gap-3 px-5" snap>
++        <ScrollRail as="ul" className={cn("-mx-5", shelf ? "mt-2" : "mt-3")} trackClassName="gap-3 px-5" snap>
+           {rows.map((r) => (
+             <li key={r.slug} className="w-[148px]">
+               <ChantCard row={r} />
+diff --git a/components/chants/ChantsHome.tsx b/components/chants/ChantsHome.tsx
+index e10a7fe68..c54e1e4fc 100644
+--- a/components/chants/ChantsHome.tsx
++++ b/components/chants/ChantsHome.tsx
+@@ -7,20 +7,24 @@ import { useEffect, useMemo, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { Pause } from "@/components/ui/icons/Pause";
++import { Play } from "@/components/ui/icons/Play";
+ import { ChipScroller } from "@/components/ui/ChipScroller";
+ import { Chip } from "@/components/chants/Chip";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+ import { useTodayAtOnce } from "@/lib/calendar/useToday";
+ import { firstVersion } from "@/lib/chants/firstVersion";
+-import { chantLineKey, chantTitleKey, traditionKey } from "@/lib/chants/names";
++import { chantLineKey, chantTitleKey } from "@/lib/chants/names";
+ import { warmTiming } from "@/lib/chants/play";
+-import { chantsHome, inTradition, restingChant, traditionsIn, type HomeSection } from "@/lib/chants/select";
+-import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
++import { chantsHome, restingChant } from "@/lib/chants/select";
++import { SHELVES, baseLanguage, homeShelves, languagesIn, shelfKey, sungIn } from "@/lib/chants/shelves";
++import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
++import { LOCALES } from "@/lib/i18n/locales";
+ import { movePage } from "@/lib/ui/inPageMove";
+ 
+-import { ChantCover, languagesOf } from "./ChantCover";
++import { ChantCover } from "./ChantCover";
+ import { AvailabilityLine, PlayPill, useChantPlay } from "./ChantPlay";
+-import { ChantListItem, ChantRow, metaOf } from "./ChantRow";
++import { ChantRow, metaOf } from "./ChantRow";
+ import { ChantVersions } from "./ChantVersions";
+ 
+ /**
+@@ -46,26 +50,32 @@ import { ChantVersions } from "./ChantVersions";
+  * in it.
+  */
+ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
+-  const { t } = useTranslate();
++  const { t, locale } = useTranslate();
+   const today = useTodayAtOnce();
+   const [style] = useCalendarStyleDefault();
+-  const [tradition, setTradition] = useState<ChantTradition | null>(null);
++  // The language the library is heard in (2.1): null is every language, each chant in its first.
++  const [language, setLanguage] = useState<string | null>(null);
+ 
+   const home = useMemo(() => (today ? chantsHome(index, today, style) : null), [index, today, style]);
+   // Before the day is known, the chant the home rests on: the newest with a cover.
+-  const featured = home?.featured ?? restingChant(index);
+-  const sections = home?.sections ?? [];
+-  const traditions = traditionsIn(index);
++  const day = home?.featured ?? restingChant(index);
++  // The chant at the top is sung in the language chosen: the day's, or the first on the shelves that is.
++  const bySlug = useMemo(() => new Map(index.map((r) => [r.slug, r])), [index]);
++  const shelved = useMemo(
++    () => SHELVES.flatMap((s) => s.chants.map((c) => bySlug.get(c))).filter((r): r is ChantIndexRow => Boolean(r)),
++    [bySlug],
++  );
++  const featured = day && sungIn(day, language) ? day : (shelved.find((r) => sungIn(r, language)) ?? null);
++  const shelves = homeShelves(index, { featured: featured?.slug ?? null, language });
++  const languages = languagesIn(index, locale);
+   const one = index.length === 1;
+-  const all = index.length >= 2 ? [...inTradition(index, tradition)].sort((a, b) => a.title.localeCompare(b.title)) : null;
+-  // A tradition chosen moves as a tab does (lib/ui/inPageMove.ts), as the saints' filters do: the list as
+-  // it stood cross-fades into the list it leaves. Changed at once, the rows under the chips jumped 64 to
+-  // 255px in one frame (Gate 20's motion walk, 2026-12-05: Greek, Serbian, Arabic, Contemporary). Reduced
+-  // motion changes it at once, which is still.
+-  const chooseTradition = (next: (cur: ChantTradition | null) => ChantTradition | null) => movePage(() => setTradition(next));
++  // A language chosen moves as a tab does (lib/ui/inPageMove.ts), as the saints' filters do: the
++  // shelves as they stood cross-fade into the shelves it leaves. Reduced motion changes at once.
++  const chooseLanguage = (next: string | null) => movePage(() => setLanguage(next));
+ 
+   return (
+-    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
++    // In the app's sans, headings too (2.1: [data-sans-headings], as the player and the Calendar were redrawn).
++    <section data-sans-headings className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
+       <div className="mx-auto w-full max-w-[720px]">
+         {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
+         <ArtHead place="chants" />
+@@ -76,100 +86,123 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
+           <NewSectionLine section="chants" className="mt-2" />
+         </header>
+ 
+-        {featured ? <Featured row={featured} withVersions={one} /> : null}
++        {/* The library's languages, one choice for all of it (2.1): a small choice that filters what is
++            on the screen, where a pill belongs (CLAUDE.md, "Floating pills only where they belong"). */}
++        {languages.length >= 2 ? (
++          <ChipScroller label={t("chants.byLanguage")} className="mt-5">
++            <Chip active={language == null} onClick={() => chooseLanguage(null)}>
++              {t("common.all")}
++            </Chip>
++            {languages.map((lang) => (
++              <Chip key={lang} active={language === lang} onClick={() => chooseLanguage(language === lang ? null : lang)} dir="auto">
++                {languageName(lang, index)}
++              </Chip>
++            ))}
++          </ChipScroller>
++        ) : null}
+ 
+-        {sections.map((s) => (
+-          <ChantRow key={s.id} id={s.id} heading={sectionHeading(s, t)} rows={s.rows} />
++        {featured ? <Featured key={featured.slug} row={featured} language={language} withVersions={one} /> : null}
++
++        {/* The shelves (2.1, his yes of 2026-12-12): each chant once, the chant at the top on none of them. */}
++        {shelves.map((s) => (
++          <ChantRow
++            key={s.id}
++            id={s.id}
++            heading={t(shelfKey(s.id))}
++            rows={s.rows}
++            action={s.rows.length >= 2 ? <PlayAll row={s.rows[0]} language={language} /> : null}
++          />
+         ))}
+ 
+-        {all ? (
+-          <section aria-labelledby="chants-all" className="mt-10">
+-            <p id="chants-all" role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
+-              {t("chants.row.all")}
+-            </p>
+-            {traditions.length >= 2 ? (
+-              <ChipScroller label={t("chants.byTradition")} className="mt-3">
+-                <Chip active={tradition == null} onClick={() => chooseTradition(() => null)}>
+-                  {t("common.all")}
+-                </Chip>
+-                {traditions.map((tr) => (
+-                  <Chip key={tr} active={tradition === tr} onClick={() => chooseTradition((cur) => (cur === tr ? null : tr))}>
+-                    {t(traditionKey(tr))}
+-                  </Chip>
+-                ))}
+-              </ChipScroller>
+-            ) : null}
+-            <ul className="mt-2">
+-              {all.map((r) => (
+-                <li key={r.slug}>
+-                  <ChantListItem row={r} tradition={tradition} />
+-                </li>
+-              ))}
+-            </ul>
+-          </section>
+-        ) : null}
+-
+         {one ? <p className="mt-10 text-center font-sans text-detail text-paper/45">{t("chants.moreComing")}</p> : null}
+       </div>
+     </section>
+   );
+ }
+ 
+-function sectionHeading(s: HomeSection, t: (k: string, v?: Record<string, string | number>) => string): string {
+-  if (s.id === "tone") return t("chants.row.tone", { n: s.tone });
+-  if (s.id === "feast") return t("chants.row.feast");
+-  if (s.id === "psalms") return t("chants.row.psalms");
+-  return t("chants.row.short");
++/** A language's own name, as the language list says it (lib/i18n/locales.ts), else as a version calls itself. */
++function languageName(lang: string, index: ChantIndexRow[]): string {
++  const known = LOCALES.find((l) => l.code === lang);
++  if (known) return known.nativeLabel;
++  for (const row of index) for (const v of row.variants) if (baseLanguage(v.language) === lang) return v.label;
++  return lang;
++}
++
++/** The version a chant plays in: the language chosen, else the reader's own first (firstVersion). */
++function versionIn(row: ChantIndexRow, language: string | null, locale: string): ChantIndexVariant {
++  return (language ? row.variants.find((v) => baseLanguage(v.language) === language) : null) ?? firstVersion(row.variants, locale);
+ }
+ 
++/**
++ * A shelf's Play all, at its heading's end (2.1): the shelf from its first chant, in the language
++ * chosen. A quiet word with its mark, so the white Play of the chant at the top stays the one call.
++ */
++function PlayAll({ row, language }: { row: ChantIndexRow; language: string | null }) {
++  const { t, locale } = useTranslate();
++  const variant = versionIn(row, language, locale);
++  const { availability, playing, toggle } = useChantPlay({
++    slug: row.slug,
++    title: t(chantTitleKey(row.key)),
++    variant,
++    coverSrc: row.cover?.src,
++  });
++  return (
++    <button
++      type="button"
++      onClick={toggle}
++      disabled={!playing && availability !== "playable"}
++      aria-busy={availability === "checking" || undefined}
++      className="tap-press -me-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill px-2 font-sans text-detail font-semibold text-paper/80 motion-safe:transition-colors hover:text-paper disabled:opacity-40"
++    >
++      {playing ? <Pause size={14} /> : <Play size={14} centered />}
++      {playing ? t("prayers.pause") : t("chants.playAll")}
++    </button>
++  );
++}
+ 
+ /**
+- * The chant at the top: its cover, its name, its one line, what it is, and
+- * Play. With the library at one chant, its versions follow as rows to play;
+- * with more, the versions are a row of pills that choose what Play plays.
++ * The chant at the top, compact (2.1): its cover beside its name, its one line and what it is,
++ * then Play and its page; in the language chosen. With the library at one chant, its versions
++ * follow as rows to play.
+  */
+-function Featured({ row, withVersions }: { row: ChantIndexRow; withVersions: boolean }) {
++function Featured({ row, language, withVersions }: { row: ChantIndexRow; language: string | null; withVersions: boolean }) {
+   const { t, locale } = useTranslate();
+   const title = t(chantTitleKey(row.key));
+-  const [chosen, setChosen] = useState<string | null>(null);
+-  const variant = row.variants.find((v) => v.id === chosen) ?? firstVersion(row.variants, locale);
++  const variant = versionIn(row, language, locale);
+   const { availability, playing, toggle } = useChantPlay({ slug: row.slug, title, variant, coverSrc: row.cover?.src });
+   const href = `/chants/${row.slug}`;
+   // The timed words, asked for before the tap, so Now Playing opens on them.
+   useEffect(() => warmTiming(variant), [variant]);
+ 
+   return (
+-    <section aria-labelledby="chants-featured" className="mt-8">
+-      <Link
+-        href={href}
+-        className="press-card mx-auto block w-[min(300px,76vw)]"
+-        tabIndex={-1}
+-        aria-hidden
+-      >
+-        <ChantCover
+-          cover={row.cover}
+-          languages={languagesOf(row.variants)}
+-          size="hero"
+-          // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
+-          carryInto={row.cover?.src}
+-          className="w-full rounded-[14px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
+-        />
+-      </Link>
+-      <div className="mt-6 text-center">
+-        <h2 id="chants-featured" className="text-title-sm font-bold leading-tight text-paper">
+-          <Link href={href} className="hover:underline hover:underline-offset-4">
+-            {title}
+-          </Link>
+-        </h2>
+-        {row.originalTitle ? (
+-          <p dir="auto" className="mt-1 font-serif text-ui text-paper/60">
+-            {row.originalTitle}
+-          </p>
+-        ) : null}
+-        <p className="mx-auto mt-2 max-w-[44ch] font-sans text-detail leading-[1.55] text-paper/65">{t(chantLineKey(row.key))}</p>
+-        <p className="mt-1.5 font-sans text-caption text-paper/45">{metaOf(row, t).join(" · ")}</p>
+-
+-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
++    <section aria-labelledby="chants-featured" className="mt-6">
++      {/* Its cover beside its words; Play and its page under them on a phone, beside the cover at its
++          foot on a computer, as an album's head stands (app/globals.css, .chants-top). */}
++      <div className="chants-top">
++        <Link href={href} className="chants-top-cover press-card block" tabIndex={-1} aria-hidden>
++          <ChantCover
++            cover={row.cover}
++            size="hero"
++            // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
++            carryInto={row.cover?.src}
++            className="w-full rounded-[12px] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.7)]"
++          />
++        </Link>
++        <div className="chants-top-text min-w-0 md:pt-1">
++          <h2 id="chants-featured" className="text-title-sm font-bold leading-tight text-paper">
++            <Link href={href} className="hover:underline hover:underline-offset-4">
++              {title}
++            </Link>
++          </h2>
++          {row.originalTitle ? (
++            <p dir="auto" className="mt-0.5 font-serif text-ui text-paper/60">
++              {row.originalTitle}
++            </p>
++          ) : null}
++          <p className="mt-1.5 line-clamp-3 font-sans text-detail leading-[1.5] text-paper/65">{t(chantLineKey(row.key))}</p>
++          <p className="mt-1 font-sans text-caption text-paper/45">{metaOf(row, t).join(" · ")}</p>
++        </div>
++        <div className="chants-top-actions flex flex-wrap items-center gap-2.5">
+           <PlayPill playing={playing} availability={availability} onToggle={toggle} />
+           <Link
+             href={href}
+@@ -179,18 +212,8 @@ function Featured({ row, withVersions }: { row: ChantIndexRow; withVersions: boo
+             <ChevronRight size={15} className="text-paper/50 rtl:-scale-x-100" />
+           </Link>
+         </div>
+-        <AvailabilityLine availability={availability} reserve className="mt-2" />
+-
+-        {!withVersions && row.variants.length > 1 ? (
+-          <ChipScroller label={t("chants.tab.versions")} className="mt-3">
+-            {row.variants.map((v) => (
+-              <Chip key={v.id} active={v.id === variant.id} onClick={() => setChosen(v.id)} dir="auto">
+-                {v.label}
+-              </Chip>
+-            ))}
+-          </ChipScroller>
+-        ) : null}
+       </div>
++      <AvailabilityLine availability={availability} reserve className="mt-2" />
+ 
+       {withVersions ? (
+         <div className="mt-9">
+diff --git a/lib/chants/__tests__/shelves.test.ts b/lib/chants/__tests__/shelves.test.ts
+new file mode 100644
+index 000000000..98218d95d
+--- /dev/null
++++ b/lib/chants/__tests__/shelves.test.ts
+@@ -0,0 +1,69 @@
++// The library's shelves (2.1, his word of 2026-12-12: "use your shelves and yes play straight
++// through"): every chant on exactly one shelf, each chant once on the home, languages a choice and
++// never a shelf of their own, and previous and next along the chant's own shelf.
++import fs from "node:fs";
++import { describe, expect, it } from "vitest";
++
++import { chantNeighbours } from "@/lib/chants/neighbours";
++import { chantIndex } from "@/lib/chants/registry.server";
++import { SHELVES, baseLanguage, homeShelves, languagesIn, shelfOf, shelfRows, sungIn } from "@/lib/chants/shelves";
++
++const index = chantIndex();
++const slugs = fs
++  .readdirSync("data/chants")
++  .filter((f) => f.endsWith(".json"))
++  .map((f) => f.replace(/\.json$/, ""));
++
++describe("the shelves", () => {
++  it("hold every chant in the library, each on exactly one", () => {
++    const shelved = SHELVES.flatMap((s) => [...s.chants]);
++    for (const slug of slugs) expect(shelved.filter((c) => c === slug), slug).toHaveLength(1);
++    for (const slug of shelved) expect(slugs, `${slug} is on a shelf but not in data/chants`).toContain(slug);
++  });
++
++  it("are his five, in their order: the Mother of God, the Psalms, Pascha, Lent and the Judgement, Prayer", () => {
++    expect(SHELVES.map((s) => s.id)).toEqual(["theotokos", "psalms", "pascha", "lent", "prayer"]);
++    const en = JSON.parse(fs.readFileSync("lib/i18n/messages/en.json", "utf8")) as Record<string, string>;
++    expect(SHELVES.map((s) => en[`chants.shelf.${s.id}`])).toEqual(["Mother of God", "Psalms", "Pascha", "Lent and the Judgement", "Prayer"]);
++  });
++
++  it("say each chant once on the home: the chant at the top stands on none of them", () => {
++    for (const featured of [null, ...slugs]) {
++      const shown = homeShelves(index, { featured, language: null }).flatMap((s) => s.rows.map((r) => r.slug));
++      expect(new Set(shown).size, String(featured)).toBe(shown.length);
++      if (featured) expect(shown).not.toContain(featured);
++      expect(shown.length + (featured ? 1 : 0)).toBe(slugs.length);
++    }
++  });
++
++  it("keep only what is sung in the language chosen, and draw no shelf with nothing on it", () => {
++    for (const language of languagesIn(index, "en")) {
++      const shelves = homeShelves(index, { featured: null, language });
++      for (const s of shelves) {
++        expect(s.rows.length).toBeGreaterThan(0);
++        for (const r of s.rows) expect(r.variants.some((v) => baseLanguage(v.language) === language), `${r.slug} in ${language}`).toBe(true);
++      }
++    }
++    // Serbian in either script is one language: Psalm 135's Srpski and the Judgement's Српски.
++    expect(index.filter((r) => sungIn(r, "sr")).map((r) => r.slug).sort()).toEqual(["psalm-135", "terrifying-judgement"]);
++  });
++
++  it("offer the reader's own language first among the languages", () => {
++    expect(languagesIn(index, "en")[0]).toBe("en");
++    expect(languagesIn(index, "el")[0]).toBe("el");
++    expect(languagesIn(index, "sr-Latn")[0]).toBe("sr");
++  });
++
++  it("give previous and next along the chant's own shelf, and nothing past its ends", () => {
++    expect(shelfOf("psalm-135")).toBe("psalms");
++    const psalms = shelfRows(index, "psalm-135").map((r) => r.slug);
++    expect(psalms).toEqual(["psalm-117", "psalm-135"]);
++    const at117 = chantNeighbours(shelfRows(index, "psalm-117"), "psalm-117");
++    expect([at117.previous?.slug ?? null, at117.next?.slug ?? null]).toEqual([null, "psalm-135"]);
++    const at135 = chantNeighbours(shelfRows(index, "psalm-135"), "psalm-135");
++    expect([at135.previous?.slug ?? null, at135.next?.slug ?? null]).toEqual(["psalm-117", null]);
++    // A chant alone on its shelf has neither.
++    const alone = chantNeighbours(shelfRows(index, "agni-parthene"), "agni-parthene");
++    expect([alone.previous, alone.next]).toEqual([null, null]);
++  });
++});
+diff --git a/lib/chants/shelves.ts b/lib/chants/shelves.ts
+new file mode 100644
+index 000000000..9e422af6f
+--- /dev/null
++++ b/lib/chants/shelves.ts
+@@ -0,0 +1,77 @@
++import type { ChantIndexRow } from "./types";
++
++/**
++ * The library's shelves (2.1; his word of 2026-12-12, "use your shelves and yes play straight
++ * through", to docs/plans/v2.1/player-revamp/README.md): a shelf for each kind of chant, each
++ * chant on exactly one, in the order a shelf plays them. Pure, so the home, the chant card's
++ * previous and next, and the tests read one list (lib/chants/__tests__/shelves.test.ts).
++ *
++ * A chant added to the library takes its place here: the test refuses a chant on no shelf, or
++ * on two. Languages are not shelves: a chant is sung in several, and a shelf for each would show
++ * the same chant on one screen as many times (Psalm 135 five), against his rule of each thing
++ * once; the home chooses a language instead, and the shelves keep what is sung in it.
++ */
++export const SHELVES = [
++  { id: "theotokos", chants: ["agni-parthene"] },
++  { id: "psalms", chants: ["psalm-117", "psalm-135"] },
++  { id: "pascha", chants: ["paschal-canon"] },
++  { id: "lent", chants: ["terrifying-judgement"] },
++  { id: "prayer", chants: ["prayer-rope-anthem"] },
++] as const satisfies readonly { id: string; chants: readonly string[] }[];
++
++export type ShelfId = (typeof SHELVES)[number]["id"];
++
++/** The words a shelf is called by. */
++export function shelfKey(id: ShelfId): string {
++  return `chants.shelf.${id}`;
++}
++
++/** The shelf a chant stands on, or null for a chant on none. */
++export function shelfOf(slug: string): ShelfId | null {
++  return SHELVES.find((s) => (s.chants as readonly string[]).includes(slug))?.id ?? null;
++}
++
++/** A chant's shelf, in the order it plays, from the index: where previous, next and straight-through go. */
++export function shelfRows(index: readonly ChantIndexRow[], slug: string): ChantIndexRow[] {
++  const shelf = SHELVES.find((s) => (s.chants as readonly string[]).includes(slug));
++  if (!shelf) return [];
++  const bySlug = new Map(index.map((r) => [r.slug, r]));
++  return shelf.chants.map((c) => bySlug.get(c)).filter((r): r is ChantIndexRow => Boolean(r));
++}
++
++/** A version's language without its script: "sr-Latn" is Serbian. */
++export function baseLanguage(code: string): string {
++  return code.split("-")[0].toLowerCase();
++}
++
++/** Whether a chant has a version in a language (null: any). */
++export function sungIn(row: ChantIndexRow, language: string | null): boolean {
++  return language == null || row.variants.some((v) => baseLanguage(v.language) === language);
++}
++
++/** The languages the library is sung in: the reader's own first, then by how many chants, then by code. */
++export function languagesIn(index: readonly ChantIndexRow[], readerLanguage: string): string[] {
++  const count = new Map<string, number>();
++  for (const row of index) {
++    for (const lang of new Set(row.variants.map((v) => baseLanguage(v.language)))) count.set(lang, (count.get(lang) ?? 0) + 1);
++  }
++  const own = baseLanguage(readerLanguage);
++  return [...count.keys()].sort((a, b) => Number(b === own) - Number(a === own) || count.get(b)! - count.get(a)! || a.localeCompare(b));
++}
++
++/**
++ * The shelves the home shows, in their order: each chant once (the chant at the top stands on
++ * none below it), only what is sung in the language chosen, and no shelf with nothing on it.
++ */
++export function homeShelves(
++  index: readonly ChantIndexRow[],
++  { featured, language }: { featured: string | null; language: string | null },
++): { id: ShelfId; rows: ChantIndexRow[] }[] {
++  const bySlug = new Map(index.map((r) => [r.slug, r]));
++  return SHELVES.map((s) => ({
++    id: s.id,
++    rows: s.chants
++      .map((c) => bySlug.get(c))
++      .filter((r): r is ChantIndexRow => Boolean(r) && r!.slug !== featured && sungIn(r!, language)),
++  })).filter((s) => s.rows.length > 0);
++}
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 1ccac7fe3..d03e8ed8b 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -5223,6 +5223,13 @@
+   "chants.row.short": "Short chants",
+   "chants.row.all": "All chants",
+   "chants.byTradition": "By tradition",
++  "chants.byLanguage": "By language",
++  "chants.playAll": "Play all",
++  "chants.shelf.theotokos": "Mother of God",
++  "chants.shelf.psalms": "Psalms",
++  "chants.shelf.pascha": "Pascha",
++  "chants.shelf.lent": "Lent and the Judgement",
++  "chants.shelf.prayer": "Prayer",
+   "chants.tradition.greek": "Greek",
+   "chants.tradition.russian": "Russian",
+   "chants.tradition.serbian": "Serbian",
