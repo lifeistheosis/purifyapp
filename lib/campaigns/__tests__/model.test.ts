@@ -240,7 +240,7 @@ describe("the prayer each kind starts with", () => {
   it("each is there for words of its own that ask what the campaign asks, as its file has them", () => {
     // The lines put to him with the mapping (the notes, 22.2), each read from the app's file.
     const WORDS: Record<string, string[]> = {
-      healing: ["Holy God, visit and heal our infirmities, for Thy Name's sake."],
+      healing: ["Holy One, visit and heal our infirmities, for Thy Name's sake."],
       comfort: ["I am with him in affliction; and I will deliver him"],
       persecuted: ["my persecutors and mine enemies, they fainted and fell"],
       guidance: ["Teach me to do thy will", "thy good Spirit shall guide me in the straight way."],
