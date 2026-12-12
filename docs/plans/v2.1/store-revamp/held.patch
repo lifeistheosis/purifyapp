@@ -1,0 +1,792 @@
+diff --git a/app/globals.css b/app/globals.css
+index 4593fd130..0a700f38c 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -3952,6 +3952,16 @@ h6 {
+  font-weight: 600;
+ }
+ 
++/* A screen redrawn in the app's sans (2.1) leaves Lora for its headings too,
++   screen by screen, the store's front and its cards first
++   (docs/plans/v2.1/store-revamp/). Unlayered and more specific than the rule
++   above, which a `font-sans` utility cannot beat. A heading's weight is
++   --heading-weight, 600 unless it sets its own (a piece's name is 500). */
++[data-sans-headings] :is(h1, h2, h3, h4) {
++ font-family: var(--font-sans);
++ font-weight: var(--heading-weight, 600);
++}
++
+ /* No Plus pill in the first frame for a reader who holds Plus (2.1, his
+    report of 2026-12-11, "the plus shows up for a split second when the
+    website loads in"): the page's HTML is drawn before anyone is known, so the
+diff --git a/components/shop/FeastBand.tsx b/components/shop/FeastBand.tsx
+index 4a0d82063..5efdabd25 100644
+--- a/components/shop/FeastBand.tsx
++++ b/components/shop/FeastBand.tsx
+@@ -56,7 +56,7 @@ export function FeastBand({ products, className }: { products: readonly ShopProd
+             {banner.feast.name}
+           </h2>
+           <p className="mt-2 font-sans text-detail font-semibold text-paper/75">{when}</p>
+-          <p className="mt-3 font-serif text-body text-paper/65">{t("shop.feastPieces")}</p>
++          <p className="mt-3 font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">{t("shop.feastPieces")}</p>
+         </div>
+         <ul className="relative mt-5 grid grid-cols-2 gap-3 md:mt-0 md:w-[26rem] md:shrink-0">
+           {pieces.map((p) => {
+diff --git a/components/shop/FeaturedIcon.tsx b/components/shop/FeaturedIcon.tsx
+index d5f28a2b6..bc784386d 100644
+--- a/components/shop/FeaturedIcon.tsx
++++ b/components/shop/FeaturedIcon.tsx
+@@ -69,11 +69,11 @@ export function FeaturedIcon({
+           <div>
+             <h1
+               id="shop-featured"
+-              className="title-in text-balance font-heading text-[23px] font-bold leading-[1.15] tracking-[-0.01em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
++              className="title-in text-balance text-[24px] leading-[1.15] tracking-[-0.02em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
+             >
+               {t("shop.iconsForTheLifeOf")}
+             </h1>
+-            <p className="mt-2 max-w-[36ch] text-pretty font-sans text-detail leading-[1.45] text-paper/70 md:mt-4 md:font-serif md:text-lede md:leading-[1.55]">
++            <p className="mt-2 max-w-[36ch] text-pretty font-sans text-detail leading-[1.45] text-paper/70 md:mt-4 md:text-body md:leading-[1.55]">
+               {t("shop.curatedOrthodoxIconsFaithfulTo")}
+             </p>
+           </div>
+@@ -85,10 +85,12 @@ export function FeaturedIcon({
+             >
+               {t("shop.browseIcons")}
+             </Link>
++            {/* From a computer up: on a phone it fell to a row of its own
++                under Browse, and it opens the same page (2.1). */}
+             <Link
+               href="/shop/category/all"
+               aria-label={t("shop.searchTheShop")}
+-              className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-paper/20 text-paper/75 transition-colors hover:border-paper/45 hover:text-paper md:size-12"
++              className="tap-press hidden size-11 shrink-0 items-center justify-center rounded-full border border-paper/20 text-paper/75 transition-colors hover:border-paper/45 hover:text-paper md:inline-flex md:size-12"
+             >
+               <Search size={18} />
+             </Link>
+diff --git a/components/shop/NewPiecesSignup.tsx b/components/shop/NewPiecesSignup.tsx
+index 2ccf210ec..216b1e038 100644
+--- a/components/shop/NewPiecesSignup.tsx
++++ b/components/shop/NewPiecesSignup.tsx
+@@ -68,7 +68,7 @@ export function NewPiecesSignup({ className }: { className?: string }) {
+     <section aria-labelledby="shop-new-pieces" className={className}>
+       <div className="flex flex-col gap-5 rounded-2xl border border-paper/12 bg-paper/[0.04] p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8">
+         <div className="max-w-[52ch]">
+-          <h2 id="shop-new-pieces" className="text-title-sm text-paper">
++          <h2 id="shop-new-pieces" className="text-lede leading-snug text-paper md:text-title-sm">
+             {t("shop.exitTitle")}
+           </h2>
+           <p className="mt-2 font-sans text-ui leading-[1.55] text-paper/70" aria-live="polite">
+diff --git a/components/shop/PrayerCornerSet.tsx b/components/shop/PrayerCornerSet.tsx
+index 8cf35ca28..5c74cda27 100644
+--- a/components/shop/PrayerCornerSet.tsx
++++ b/components/shop/PrayerCornerSet.tsx
+@@ -107,17 +107,42 @@ export function PrayerCornerSet({
+       aria-labelledby={compact ? "set-compact" : "set-band"}
+       className={cn(
+         "rounded-2xl border border-paper/10 bg-night-soft/50",
+-        compact ? "p-4 md:p-5" : "p-5 md:p-8",
++        // The band beside its words on a computer since 2.1: across the whole
++        // page its three pictures stood at 337px, larger than every card on
++        // the page (docs/plans/v2.1/store-revamp/).
++        compact ? "p-4 md:p-5" : "p-4 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:p-8",
+         className,
+       )}
+     >
+-      <h2 id={compact ? "set-compact" : "set-band"} className={cn("text-paper", compact ? "text-lede" : "text-title-sm md:text-title")}>
+-        {compact ? t("shop.setComplete") : t("shop.setTitle")}
+-      </h2>
+-      <p className="mt-1.5 font-serif text-body leading-[1.55] text-paper/65">{t("shop.setBody")}</p>
++      <div className={cn(!compact && "md:col-start-1 md:row-start-1 md:self-end")}>
++        <h2
++          id={compact ? "set-compact" : "set-band"}
++          className={cn("text-paper", compact ? "text-lede" : "text-title-sm leading-tight tracking-[-0.01em] md:text-title")}
++        >
++          {compact ? t("shop.setComplete") : t("shop.setTitle")}
++        </h2>
++        <p
++          className={cn(
++            "mt-1.5",
++            compact
++              ? "font-serif text-body leading-[1.55] text-paper/65"
++              : "font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]",
++          )}
++        >
++          {t("shop.setBody")}
++        </p>
++      </div>
+ 
+-      {/* --g is the gap, so the plus between two pieces sits in the middle of it. */}
+-      <ul className={cn("mt-5 grid grid-cols-3 items-start gap-(--g)", compact ? "[--g:0.625rem]" : "[--g:0.75rem] md:[--g:1.5rem]")}>
++      {/* --g is the gap, so the plus between two pieces sits in the middle of it.
++          On a phone the band's pieces are rows, each name whole beside its
++          picture: three across, a name ran to four lines under a picture of 93px. */}
++      <ul
++        className={cn(
++          compact
++            ? "mt-5 grid grid-cols-3 items-start gap-(--g) [--g:0.625rem]"
++            : "mt-5 flex flex-col gap-3 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:grid md:grid-cols-3 md:items-start md:gap-(--g) md:self-center md:[--g:1.5rem]",
++        )}
++      >
+         {set.pieces.map((p, i) => {
+           const image = p.media[0];
+           return (
+@@ -125,35 +150,70 @@ export function PrayerCornerSet({
+               {i > 0 ? (
+                 <span
+                   aria-hidden
+-                  className="absolute start-[calc(var(--g)/-2)] top-[38%] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2"
++                  className={cn(
++                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2",
++                    compact ? "flex" : "hidden md:flex",
++                  )}
+                 >
+                   <Plus size={12} />
+                 </span>
+               ) : null}
+-              <Link href={productHref(p.slug, native)} className="group block">
+-                <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
++              <Link href={productHref(p.slug, native)} className={cn("group", compact ? "block" : "flex items-center gap-3 md:block")}>
++                <div
++                  className={cn(
++                    "shop-vitrine relative overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30",
++                    compact ? "aspect-[4/5]" : "h-20 w-16 shrink-0 md:aspect-[4/5] md:h-auto md:w-full",
++                  )}
++                >
+                   {image ? (
+                     // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
+                     <div data-carry={pieceCarry(p.slug)} className="absolute inset-0">
+-                      <Image src={image.media_url} alt={image.alt_text} fill sizes="(min-width: 768px) 20vw, 30vw" className="object-contain p-2.5 md:p-4" />
++                      <Image
++                        src={image.media_url}
++                        alt={image.alt_text}
++                        fill
++                        sizes={compact ? "(min-width: 768px) 20vw, 30vw" : "(min-width: 768px) 200px, 64px"}
++                        className={cn("object-contain md:p-4", compact ? "p-2.5" : "p-1.5")}
++                      />
+                     </div>
+                   ) : null}
+                 </div>
+-                <p className="mt-2 font-sans text-caption leading-snug text-paper/75 group-hover:text-paper md:text-detail">
+-                  {p.title}
+-                </p>
+-                <p className="mt-0.5 font-sans text-caption font-semibold tabular-nums text-paper md:text-detail">
+-                  {formatPrice(p.price_cents, p.currency)}
+-                </p>
++                <div className="min-w-0">
++                  <p
++                    className={cn(
++                      "font-sans leading-snug",
++                      compact
++                        ? "mt-2 text-caption text-paper/75 group-hover:text-paper md:text-detail"
++                        : "text-ui text-paper group-hover:text-paper/80 md:mt-3",
++                    )}
++                  >
++                    {p.title}
++                  </p>
++                  <p
++                    className={cn(
++                      "mt-0.5 font-sans font-semibold tabular-nums text-paper",
++                      compact ? "text-caption md:text-detail" : "text-ui",
++                    )}
++                  >
++                    {formatPrice(p.price_cents, p.currency)}
++                  </p>
++                </div>
+               </Link>
+             </li>
+           );
+         })}
+       </ul>
+ 
+-      <div className="mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
++      <div
++        className={cn(
++          "mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4",
++          compact
++            ? "sm:flex-row sm:items-center sm:justify-between"
++            : "md:col-start-1 md:row-start-2 md:mt-6 md:self-start md:border-t-0 md:pt-0",
++        )}
++      >
+         <div>
+-          <p className="font-sans text-ui text-paper/75">
++          <p className={cn("font-sans text-paper/75", compact ? "text-ui" : "text-[15px] md:text-body")}>
+             {offPercent > 0 ? (
+               <span className="mr-2 tabular-nums text-paper/45 line-through">{formatPrice(priced.listCents, currency)}</span>
+             ) : null}
+@@ -184,6 +244,7 @@ export function PrayerCornerSet({
+           disabled={complete && !justAdded}
+           className={cn(
+             "tap-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill px-6 font-sans text-ui font-semibold transition-colors",
++            !compact && "md:self-start",
+             complete || justAdded
+               ? "border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
+               : "bg-paper text-night hover:bg-paper/90",
+diff --git a/components/shop/ProductCard.tsx b/components/shop/ProductCard.tsx
+index 54166310b..6087037cc 100644
+--- a/components/shop/ProductCard.tsx
++++ b/components/shop/ProductCard.tsx
+@@ -57,6 +57,11 @@ const DOT: Record<ShopInventoryStatus, string> = {
+  * The card is a plain container (not an <a>) so the heart and the add button
+  * stay truly interactive; a stretched Link sits beneath them and carries the
+  * rest of the surface into the product page.
++ *
++ * Its words are the app's sans since 2.1 (docs/plans/v2.1/store-revamp/): the
++ * name at 15px on a phone and 16px on a computer, in a medium weight, the
++ * price beside the cart at the same size, and the line under the name at 13px
++ * on a computer, where 12px read small under a picture of 264px.
+  */
+ export function ProductCard({
+   product,
+@@ -98,6 +103,7 @@ export function ProductCard({
+       // h-full: fill the (equal-height) grid or rail cell so the mt-auto
+       // price row lands on one baseline across a row of cards.
+       className={cn("group relative isolate flex h-full flex-col", className)}
++      data-sans-headings=""
+     >
+       <div
+         className={cn(
+@@ -161,11 +167,11 @@ export function ProductCard({
+       <div className="flex flex-1 flex-col px-0.5 pt-3">
+         {/* Two lines held open even for a short title, so a row of cards
+             keeps one baseline. */}
+-        <h3 className="line-clamp-2 min-h-[2.6em] font-heading text-ui leading-[1.3] text-paper transition-colors group-hover:text-paper/80 md:text-lede md:leading-[1.3]">
++        <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 md:text-[16px]">
+           {product.title}
+         </h3>
+ 
+-        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60">
++        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
+           <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
+           <span className="truncate">
+             {t(INVENTORY_LABEL_KEYS[product.inventory_status])}
+@@ -183,13 +189,13 @@ export function ProductCard({
+             <RatingStars avg={rating.avg} count={rating.count} />
+           </div>
+         ) : sold ? (
+-          <p className="mt-1.5 font-sans text-caption text-paper/50">
++          <p className="mt-1.5 font-sans text-caption text-paper/50 md:text-detail">
+             {tn("shop.soldCount", product.units_sold ?? 0)}
+           </p>
+         ) : null}
+ 
+         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+-          <p className="font-sans text-ui font-semibold tabular-nums text-paper md:text-lede">{priceLabel}</p>
++          <p className="font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">{priceLabel}</p>
+           {!soldOut ? (
+             <button
+               type="button"
+diff --git a/components/shop/SectionHead.tsx b/components/shop/SectionHead.tsx
+new file mode 100644
+index 000000000..df72b4967
+--- /dev/null
++++ b/components/shop/SectionHead.tsx
+@@ -0,0 +1,33 @@
++import Link from "next/link";
++import type { ReactNode } from "react";
++
++/**
++ * A section's head on the store's front (2.1, his word of 2026-12-12: "revamp
++ * the stores design and fix the optimizations on size. certain parts are extra
++ * small and some are extra big"): one heading size for every section, 22px on
++ * a phone and 28px on a computer, in the app's sans, with what opens the whole
++ * of it on the far side. New in stood at 20px and the collection at 32px on
++ * the same page (docs/plans/v2.1/store-revamp/).
++ */
++export function SectionHead({ id, title, end }: { id?: string; title: ReactNode; end?: ReactNode }) {
++  return (
++    <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
++      <h2 id={id} className="text-title-sm leading-tight tracking-[-0.01em] text-paper md:text-title">
++        {title}
++      </h2>
++      {end}
++    </div>
++  );
++}
++
++/** The quiet link at a section head's far side ("See all"), one look for every section. */
++export function SeeAll({ href, children }: { href: string; children: ReactNode }) {
++  return (
++    <Link
++      href={href}
++      className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/60 transition-colors hover:text-paper motion-reduce:transition-none"
++    >
++      {children}
++    </Link>
++  );
++}
+diff --git a/components/shop/ShopBySaint.tsx b/components/shop/ShopBySaint.tsx
+index f12ae084c..82a84b9d3 100644
+--- a/components/shop/ShopBySaint.tsx
++++ b/components/shop/ShopBySaint.tsx
+@@ -4,6 +4,7 @@ import Link from "next/link";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { SaintAvatar } from "@/components/shop/SaintAvatar";
++import { SectionHead, SeeAll } from "@/components/shop/SectionHead";
+ import { ScrollRail } from "@/components/ui/ScrollRail";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { cn } from "@/lib/cn";
+@@ -55,17 +56,11 @@ export function ShopBySaint({
+ 
+   return (
+     <section aria-labelledby="shop-by-saint" className={className}>
+-      <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
+-        <h2 id="shop-by-saint" className="font-heading text-[20px] font-semibold leading-tight text-paper md:text-title">
+-          {t("shop.shopBySaint")}
+-        </h2>
+-        <Link
+-          href="/shop/category/saints"
+-          className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/55 transition-colors hover:text-paper motion-reduce:transition-none"
+-        >
+-          {t("common.seeAll")}
+-        </Link>
+-      </div>
++      <SectionHead
++        id="shop-by-saint"
++        title={t("shop.shopBySaint")}
++        end={<SeeAll href="/shop/category/saints">{t("common.seeAll")}</SeeAll>}
++      />
+ 
+       <ScrollRail as="ul" arrows={saints.length > 4} trackClassName="gap-3 px-5 pb-1 md:gap-5 md:px-0">
+         {saints.map((saint) => (
+diff --git a/components/shop/ShopHomeClient.tsx b/components/shop/ShopHomeClient.tsx
+index f0b684c66..9c42b7ae7 100644
+--- a/components/shop/ShopHomeClient.tsx
++++ b/components/shop/ShopHomeClient.tsx
+@@ -9,6 +9,7 @@ import { FeaturedIcon } from "@/components/shop/FeaturedIcon";
+ import { NewPiecesSignup } from "@/components/shop/NewPiecesSignup";
+ import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
+ import { ProductCard } from "@/components/shop/ProductCard";
++import { SectionHead, SeeAll } from "@/components/shop/SectionHead";
+ import { ShopBySaint } from "@/components/shop/ShopBySaint";
+ import { ShopError, ShopGridSkeleton } from "@/components/shop/ShopStates";
+ import { StoreDoor } from "@/components/shop/StoreDoor";
+@@ -66,6 +67,13 @@ import type { ShopCategory, ShopProductFull } from "@/lib/shop/types";
+  * Each piece still appears once: the collection leaves out what the featured
+  * icon and New in already show. Every section renders only with real
+  * content: no fabricated counts, no empty shells.
++ *
++ * One size scale since 2.1 (his word, 2026-12-12: "certain parts are extra
++ * small and some are extra big. ensure it fits the users screen"), in the
++ * app's sans: every section's head at one size (SectionHead), every piece at
++ * a card's size, the row looked at before too, the prayer corner set beside
++ * its words on a computer, and the reasons to buy across the page's width
++ * (docs/plans/v2.1/store-revamp/).
+  */
+ 
+ /** In hand first, then made to order, then coming, then gone. */
+@@ -166,7 +174,7 @@ export function ShopHomeClient() {
+   const threshold = config?.freeShippingThresholdCents ?? null;
+ 
+   return (
+-    <div className="mx-auto w-full max-w-[1200px] md:px-8">
++    <div data-sans-headings="" className="mx-auto w-full max-w-[1200px] md:px-8">
+       {/* ── One featured icon ──────────────────────────────────────────── */}
+       <FeaturedIcon icon={featured} waiting={!settled} unreachable={Boolean(error)} className="mx-5 mt-3 md:mx-0 md:mt-10" />
+ 
+@@ -183,17 +191,11 @@ export function ShopHomeClient() {
+       {/* ── New in ────────────────────────────────────────────────────── */}
+       {settled && fresh.length > 0 ? (
+         <section aria-labelledby="shop-new-in" className="mt-5 md:mt-14">
+-          <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
+-            <h2 id="shop-new-in" className="font-heading text-[20px] font-semibold leading-tight text-paper md:text-title">
+-              {t("shop.newIn")}
+-            </h2>
+-            <Link
+-              href="/shop/category/all"
+-              className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/55 transition-colors hover:text-paper motion-reduce:transition-none"
+-            >
+-              {t("common.seeAll")}
+-            </Link>
+-          </div>
++          <SectionHead
++            id="shop-new-in"
++            title={t("shop.newIn")}
++            end={<SeeAll href="/shop/category/all">{t("common.seeAll")}</SeeAll>}
++          />
+           <ul className="mt-1 grid grid-cols-2 gap-x-3.5 gap-y-8 px-5 md:gap-x-6 md:px-0 lg:grid-cols-4">
+             {fresh.map((p) => (
+               <li key={p.id}>
+@@ -209,23 +211,24 @@ export function ShopHomeClient() {
+           live shop setting, checkout is Stripe's hosted page, and every
+           seller is approved by hand. It stood under the masthead's buttons
+           until 1.8; the featured card holds only its promise now. */}
+-      <ul className="mx-5 mt-10 grid max-w-[560px] grid-cols-3 gap-3 border-y border-paper/10 py-4 md:mx-0 md:mt-14">
++      {/* Across the page's width since 2.1: held to 560px it stood in the
++          left half of a computer's page in small print. */}
++      <ul className="mx-5 mt-10 grid grid-cols-3 gap-3 border-y border-paper/10 py-4 md:mx-0 md:mt-14 md:gap-8 md:py-5">
+         {threshold && threshold > 0 ? (
+-          <TrustItem icon={<Truck size={18} />}>
++          <TrustItem icon={<Truck size={20} />}>
+             {t("shop.freeShippingOver", { amount: formatPrice(threshold) })}
+           </TrustItem>
+         ) : configLoading ? (
+           // Its place is held while the shop's settings are read. Without
+           // this the other two stood in the first two columns and jumped
+           // one to the right when this arrived.
+-          <li aria-hidden className="flex flex-col gap-1.5">
+-            <span className="size-[18px] animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
+-            <span className="h-3 w-4/5 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
+-            <span className="h-3 w-1/2 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
++          <li aria-hidden className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
++            <span className="size-5 shrink-0 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none" />
++            <span className="h-3 w-4/5 animate-pulse rounded bg-paper/[0.06] motion-reduce:animate-none md:w-1/2" />
+           </li>
+         ) : null}
+-        <TrustItem icon={<Lock size={18} />}>{t("shop.trustStripeCheckout")}</TrustItem>
+-        <TrustItem icon={<Seal size={18} />}>{t("shop.trustSellersReviewed")}</TrustItem>
++        <TrustItem icon={<Lock size={20} />}>{t("shop.trustStripeCheckout")}</TrustItem>
++        <TrustItem icon={<Seal size={20} />}>{t("shop.trustSellersReviewed")}</TrustItem>
+       </ul>
+ 
+       {/* ── A feast coming, when the shop has its icon (lib/shop/feasts.ts) ── */}
+@@ -233,22 +236,27 @@ export function ShopHomeClient() {
+ 
+       {/* ── Where they left off ─────────────────────────────────────── */}
+       {viewed.length > 0 ? (
+-        <section aria-label={t("shop.recentlyViewed")} className="mt-12 md:mt-16">
+-          <div className="mb-3 flex items-baseline justify-between gap-4 px-5 md:px-0">
+-            <h2 className="font-heading text-title-sm text-paper">{t("shop.recentlyViewed")}</h2>
+-            {savedCount > 0 ? (
+-              <Link
+-                href="/saved"
+-                className="inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+-              >
+-                {t("common.saved")}
+-                <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
+-              </Link>
+-            ) : null}
+-          </div>
+-          <ScrollRail as="ul" snap trackClassName="scroll-px-5 gap-3 px-5 md:scroll-px-0 md:px-0">
++        <section aria-label={t("shop.recentlyViewed")} className="mt-12 md:mt-20">
++          <SectionHead
++            title={t("shop.recentlyViewed")}
++            end={
++              savedCount > 0 ? (
++                <Link
++                  href="/saved"
++                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
++                >
++                  {t("common.saved")}
++                  <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
++                </Link>
++              ) : undefined
++            }
++          />
++          {/* A card's size since 2.1: four to a computer's row, as New in's
++              are, and two and a part on a phone, so the row reads as one to
++              swipe. It was 136px beside cards of 264px. */}
++          <ScrollRail as="ul" snap arrows={viewed.length > 4} trackClassName="mt-1 scroll-px-5 gap-3 px-5 md:scroll-px-0 md:gap-6 md:px-0">
+             {viewed.map((p) => (
+-              <li key={p.id} className="w-[7.25rem] md:w-[8.5rem]">
++              <li key={p.id} className="w-[42%] md:w-[30%] lg:w-[calc((100%-4.5rem)/4)]">
+                 <Thumb product={p} />
+               </li>
+             ))}
+@@ -263,17 +271,9 @@ export function ShopHomeClient() {
+               New in already show is left out. */}
+           {collection.length > 0 ? (
+             <section id="collection" aria-labelledby="shop-collection" className="mt-12 md:mt-20">
+-              <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
+-                <h2 id="shop-collection" className="font-heading text-title text-paper md:text-heading">
+-                  {t("shop.theCollection")}
+-                </h2>
+-                <Link
+-                  href="/shop/category/all"
+-                  className="hit-44 inline-flex min-h-11 items-center font-sans text-detail font-medium text-paper/60 hover:text-paper"
+-                >
+-                  {t("common.seeAll")}
+-                </Link>
+-              </div>
++              {/* No "See all" since 2.1: the kinds' first, Everything, is the
++                  same door, just under the heading. */}
++              <SectionHead id="shop-collection" title={t("shop.theCollection")} />
+ 
+               {/* Browse by kind: only kinds with something in them, each
+                   with how many pieces it holds. The wrapper carries the
+@@ -299,11 +299,11 @@ export function ShopHomeClient() {
+             products={collection}
+             thresholdCents={threshold}
+             promotions={config?.promotions}
+-            className="mx-5 mt-14 md:mx-0 md:mt-20"
++            className="mx-5 mt-12 md:mx-0 md:mt-20"
+           />
+ 
+           {/* ── New pieces, by email ───────────────────────────────────── */}
+-          <NewPiecesSignup className="mt-14 px-5 md:mt-20 md:px-0" />
++          <NewPiecesSignup className="mt-12 px-5 md:mt-20 md:px-0" />
+ 
+           {/* ── The stores ─────────────────────────────────────────────── */}
+           {/* Every live store, oldest first, so EIKON keeps the front position
+@@ -312,14 +312,18 @@ export function ShopHomeClient() {
+               half a minute after a deploy a browser can still be holding the
+               previous shape. */}
+           {(data.stores ?? []).length > 0 ? (
+-            <section aria-label={t("shop.theStores")} className="mt-16 px-5 md:mt-24 md:px-0">
++            <section aria-label={t("shop.theStores")} className="mt-12 px-5 md:mt-20 md:px-0">
+               <ul className={cn("grid gap-4", (data.stores ?? []).length > 1 && "md:grid-cols-2")}>
+                 {(data.stores ?? []).slice(0, 4).map((s) => (
+                   <li key={s.id}>
++                    {/* One store alone: its door says who it is and opens
++                        it, without its pieces and its line, which the page
++                        has shown above (each thing once, 2.1). */}
+                     <StoreDoor
+                       store={s}
+                       pieces={doorPieces(s.slug)}
+                       wide={(data.stores ?? []).length === 1}
++                      compact={(data.stores ?? []).length === 1}
+                     />
+                   </li>
+                 ))}
+@@ -342,11 +346,11 @@ export function ShopHomeClient() {
+       {/* ── Request, and sell (static; always available) ─────────────── */}
+       <section
+         aria-label={t("shop.requestAnIcon")}
+-        className="mx-5 mt-16 grid border-y border-paper/10 md:mx-0 md:mt-24 md:grid-cols-2"
++        className="mx-5 mt-12 grid border-y border-paper/10 md:mx-0 md:mt-20 md:grid-cols-2"
+       >
+         <Link href="/shop/request" className="group block py-7 md:py-9 md:pe-10">
+-          <h2 className="font-heading text-title-sm text-paper">{t("shop.lookingForASaintYou")}</h2>
+-          <p className="mt-2 max-w-[44ch] font-serif text-body leading-[1.6] text-paper/65">
++          <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.lookingForASaintYou")}</h2>
++          <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
+             {t("shop.tellUsWhoYouRe")}
+           </p>
+           <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
+@@ -359,8 +363,8 @@ export function ShopHomeClient() {
+           data-mock-allow="stripe" data-mock-why="the line between the shop's two columns on a wide screen"
+           className="group block border-t border-paper/10 py-7 md:border-s md:border-t-0 md:py-9 md:ps-10"
+         >
+-          <h2 className="font-heading text-title-sm text-paper">{t("shop.doYouMakeOrSell")}</h2>
+-          <p className="mt-2 max-w-[44ch] font-serif text-body leading-[1.6] text-paper/65">
++          <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.doYouMakeOrSell")}</h2>
++          <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
+             {t("shop.purifyIsOpeningACuratedX")}
+           </p>
+           <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
+@@ -380,8 +384,8 @@ export function ShopHomeClient() {
+ 
+ function TrustItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+   return (
+-    <li className="flex flex-col gap-1.5 font-sans text-caption leading-[1.35] text-paper/65 md:text-detail">
+-      <span className="text-paper">{icon}</span>
++    <li className="flex flex-col gap-1.5 font-sans text-detail leading-[1.35] text-paper/70 md:flex-row md:items-center md:gap-3 md:text-ui">
++      <span className="shrink-0 text-paper">{icon}</span>
+       {children}
+     </li>
+   );
+@@ -397,26 +401,26 @@ function NewInBones() {
+   );
+ }
+ 
+-/** A small piece in the "where you left off" row: the photograph and the
+- *  price, the title in the link's name. */
++/** A piece in the "where you left off" row: the photograph, the name and
++ *  the price, at a card's size since 2.1. */
+ function Thumb({ product }: { product: ShopProductFull }) {
+   const native = useIsNative();
+   const image = product.media[0];
+   return (
+     <Link href={productHref(product.slug, native)} className="group block" aria-label={product.title}>
+-      <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
++      <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
+         {image ? (
+           // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
+           <div data-carry={pieceCarry(product.slug)} className="absolute inset-0">
+-            <VitrineImage src={image.media_url} alt="" fill sizes="136px" className="object-contain p-2.5" />
++            <VitrineImage src={image.media_url} alt="" fill sizes="(min-width: 1024px) 270px, (min-width: 768px) 30vw, 42vw" className="object-contain p-3.5 md:p-5" />
+           </div>
+         ) : null}
+       </div>
+       {/* Whole, on as many lines as it takes: cut by an ellipsis at a phone's
+           width, "Orthodox Cross Beanie" was a link's name not read whole
+           (checkMock, Updates 46). */}
+-      <p className="mt-2 font-sans text-caption text-paper/70">{product.title}</p>
+-      <p className="font-sans text-caption font-semibold tabular-nums text-paper">
++      <p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>
++      <p className="mt-1 font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">
+         {formatPrice(product.price_cents, product.currency)}
+       </p>
+     </Link>
+diff --git a/components/shop/StoreDoor.tsx b/components/shop/StoreDoor.tsx
+index 1e98ae1a3..5f7dd213e 100644
+--- a/components/shop/StoreDoor.tsx
++++ b/components/shop/StoreDoor.tsx
+@@ -28,22 +28,31 @@ import type { ShopProductFull, ShopStore } from "@/lib/shop/types";
+  * `details` adds where the store ships from and who runs it, for the
+  * directory: a list of stores that does not say who runs each one is where
+  * "sold by Purify" quietly becomes the assumption.
++ *
++ * `compact` is one store alone on the shop's front (2.1): its name, its words
++ * and its link in one band, without its pieces and its line. With one store
++ * every piece on the front is its own, so the door's three pictures were New
++ * in's again, and its line was the front's own title (each thing once,
++ * docs/plans/v2.1/store-revamp/).
+  */
+ export function StoreDoor({
+   store,
+   pieces,
+   wide,
+   details = false,
++  compact = false,
+ }: {
+   store: ShopStore;
+   pieces: ShopProductFull[];
+   /** One store alone: the words beside the pieces on md+, not above them. */
+   wide: boolean;
+   details?: boolean;
++  /** One store alone on the shop's front: no pieces, no line, in one band. */
++  compact?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const eikon = isEikonStore(store);
+-  const shown = pieces.filter((p) => p.media.length > 0).slice(0, 3);
++  const shown = compact ? [] : pieces.filter((p) => p.media.length > 0).slice(0, 3);
+   // The room is read as its door is shown, so it opens whole and its first
+   // piece's picture is there to take the door's: a room read only after it
+   // opened stood in its outline at the switch, and the picture had nowhere to
+@@ -52,37 +61,57 @@ export function StoreDoor({
+   useEffect(() => {
+     fetchShopStore(store.slug).catch(() => {});
+   }, [store.slug]);
++  const visit = (
++    <p
++      className={cn(
++        "flex items-center gap-1 font-sans text-detail font-semibold",
++        "text-paper/80 group-hover:text-paper",
++        compact ? "mt-4 shrink-0 md:mt-0" : "mt-5",
++      )}
++    >
++      {t("shop.visitTheStore")}
++      <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
++    </p>
++  );
+   return (
+     <Link
+       href={`/shop/${store.slug}`}
+       className={cn(
+-        "group relative block h-full overflow-hidden rounded-2xl p-6 transition-[box-shadow] duration-500 md:p-10",
++        "group relative block h-full overflow-hidden rounded-2xl transition-[box-shadow] duration-500",
++        compact ? "p-6 md:flex md:items-center md:justify-between md:gap-10 md:px-10 md:py-8" : "p-6 md:p-10",
+         eikon
+           ? "shop-feature text-paper ring-1 ring-inset ring-paper/12 hover:ring-paper/30"
+           : "bg-night-soft/60 ring-1 ring-inset ring-paper/10 hover:ring-paper/25",
+-        wide && "md:grid md:grid-cols-12 md:items-center md:gap-10",
++        wide && !compact && "md:grid md:grid-cols-12 md:items-center md:gap-10",
+       )}
+     >
+-      <div className={cn("relative", wide && "md:col-span-5")}>
++      <div className={cn("relative", wide && !compact && "md:col-span-5")}>
+         {/* A heading, so Lora (app/globals.css sets every h1 to h6 in it,
+             unlayered): EIKON's name in capitals reads as an inscription. */}
+-        <h2 className={cn("text-title", "text-paper")}>
++        <h2 className={cn(compact ? "text-title-sm tracking-[0.04em] md:text-title" : "text-title", "text-paper")}>
+           {store.public_name}
+         </h2>
+-        {eikon ? (
++        {eikon && !compact ? (
+           <div
+             aria-hidden
+             className="mt-4 h-px w-28"
+             style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--color-paper) 55%, transparent), color-mix(in srgb, var(--color-paper) 28%, transparent) 50%, transparent)" }}
+           />
+         ) : null}
+-        {store.tagline ? (
++        {store.tagline && !compact ? (
+           <p className={cn("mt-4 font-serif text-lede italic", eikon ? "text-paper/80" : "text-paper/70")}>
+             {store.tagline}
+           </p>
+         ) : null}
+         {store.description ? (
+-          <p className="mt-3 line-clamp-3 max-w-[46ch] font-serif text-body leading-[1.65] text-paper/70">
++          <p
++            className={cn(
++              "line-clamp-3 text-paper/70",
++              compact
++                ? "mt-2 max-w-[60ch] font-sans text-ui leading-[1.55] md:line-clamp-2 md:text-[15px]"
++                : "mt-3 max-w-[46ch] font-serif text-body leading-[1.65]",
++            )}
++          >
+             {store.description}
+           </p>
+         ) : null}
+@@ -102,16 +131,9 @@ export function StoreDoor({
+             <p>{store.ownership_disclosure}</p>
+           </div>
+         ) : null}
+-        <p
+-          className={cn(
+-            "mt-5 flex items-center gap-1 font-sans text-detail font-semibold",
+-            "text-paper/80 group-hover:text-paper",
+-          )}
+-        >
+-          {t("shop.visitTheStore")}
+-          <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+-        </p>
++        {compact ? null : visit}
+       </div>
++      {compact ? visit : null}
+       {shown.length > 0 ? (
+         <ul aria-hidden className={cn("relative mt-7 grid grid-cols-3 gap-2.5 md:gap-4", wide && "md:col-span-7 md:mt-0")}>
+           {shown.map((p, i) => (
+diff --git a/lib/shop/__tests__/shopHomeCarry.test.ts b/lib/shop/__tests__/shopHomeCarry.test.ts
+index 540b5c453..7760ef098 100644
+--- a/lib/shop/__tests__/shopHomeCarry.test.ts
++++ b/lib/shop/__tests__/shopHomeCarry.test.ts
+@@ -134,7 +134,7 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
+     // checkMock on the export at 390 (Updates 46): "Orthodox Cross Beanie" ended by an ellipsis in the row.
+     const home = read(HOME);
+     const thumb = home.slice(home.indexOf("function Thumb("));
+-    expect(thumb).toContain('<p className="mt-2 font-sans text-caption text-paper/70">{product.title}</p>');
++    expect(thumb).toContain('<p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>');
+     expect(thumb.slice(0, thumb.indexOf("</Link>"))).not.toMatch(/\btruncate\b|line-clamp/);
+   });
+ 
+diff --git a/lib/shop/__tests__/shopScreensHeld.test.ts b/lib/shop/__tests__/shopScreensHeld.test.ts
+index 706a340cd..fa756bb31 100644
+--- a/lib/shop/__tests__/shopScreensHeld.test.ts
++++ b/lib/shop/__tests__/shopScreensHeld.test.ts
+@@ -28,6 +28,7 @@ const read = (f: string) => fs.readFileSync(path.join(process.cwd(), "components
+ const set = read("PrayerCornerSet.tsx");
+ const home = read("ShopHomeClient.tsx");
+ const bySaint = read("ShopBySaint.tsx");
++const sectionHead = read("SectionHead.tsx");
+ const chips = read("CategoryChips.tsx");
+ const card = read("ProductCard.tsx");
+ const signals = read("CartSignals.tsx");
+@@ -86,9 +87,13 @@ describe("the shop's greens on a light ground", () => {
+ 
+ describe("the shop's targets", () => {
+   it("every See all reaches 44 by 44", () => {
+-    const links = [...`${home}\n${bySaint}`.matchAll(/className="([^"]+)"\s*>\s*\{t\("common\.seeAll"\)\}/g)].map((m) => m[1]);
+-    expect(links.length).toBe(3);
+-    for (const l of links) expect(l).toMatch(/\bhit-44\b/);
++    // One look for every section's See all since 2.1 (SectionHead.tsx's SeeAll), and
++    // the collection's left out: its first kind, Everything, is the same door.
++    expect(/export function SeeAll[\s\S]*?className="([^"]+)"/.exec(sectionHead)?.[1]).toMatch(/\bhit-44\b/);
++    const both = `${home}\n${bySaint}`;
++    const uses = [...both.matchAll(/\{t\("common\.seeAll"\)\}/g)].length;
++    expect(uses).toBe(2);
++    expect([...both.matchAll(/<SeeAll href="[^"]+">\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
+   });
+   it("the buy bar's box has a 44 by 44 reach inside its label, said to checkMock", () => {
+     const reach = /<span className="([^"]+)">\s*<input\s+ref=\{agreeRef\}[\s\S]*?\/>\s*<\/span>/.exec(bar);
+@@ -106,7 +111,7 @@ describe("the shop's targets", () => {
+ 
+ describe("the shop's names, whole", () => {
+   it("the set's piece names are not clamped", () => {
+-    const name = /<p className="([^"]+)">\s*\{p\.title\}/.exec(set)?.[1];
++    const name = /<p\s+className=\{cn\(([\s\S]*?)\)\}\s*>\s*\{p\.title\}/.exec(set)?.[1];
+     expect(name).toBeTruthy();
+     expect(name).not.toMatch(/line-clamp|truncate/);
+   });
+@@ -121,7 +126,7 @@ describe("the shop in Arabic", () => {
+   it("the save heart stands at the card's end, and the set's plus signs at each piece's start", () => {
+     expect(card).toMatch(/className="absolute end-2 top-2 [^"]*"/);
+     expect(card).not.toMatch(/className="absolute right-2 top-2/);
+-    const plus = /<span\s+aria-hidden\s+className="(absolute [^"]+)"\s*>\s*<Plus/.exec(set)?.[1];
++    const plus = /<span\s+aria-hidden\s+className=\{cn\(\s*"(absolute [^"]+)"[\s\S]*?\)\}\s*>\s*<Plus/.exec(set)?.[1];
+     expect(plus).toMatch(/\bstart-\[/);
+     expect(plus).toMatch(/\brtl:translate-x-1\/2\b/);
+     expect(plus).not.toMatch(/\bleft-\[/);
