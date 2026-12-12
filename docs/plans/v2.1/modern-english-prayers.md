@@ -45,3 +45,34 @@ their originals, for his look and the clergy's reading. Then the rest in batches
 Size and risk: a major job (about 150 prayers). The risk is in the wording, since the words of prayers carry
 doctrine; the clergy's reading of every prayer before it goes live is the safeguard, and the Traditional English
 stays as it is for readers who keep it.
+
+## Examples: the second way, drafts for his look (2026-12-12, his question "example of make one?")
+
+From the Morning prayers (`data/prayers/rules/morning.json`), as the app has them now and as the second way would
+render them. Drafts only: none goes to readers before the clergy read it.
+
+**O Heavenly King.** Now: "O Heavenly King, the Comforter, the Spirit of Truth, who art everywhere present and
+fillest all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain,
+and save our souls, O Good One." Modern: "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere
+present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every
+stain, and save our souls, O Good One."
+
+**Rising from Sleep.** Now: "Rising from sleep, I thank Thee, O Holy Trinity, for through Thy great goodness and
+patience Thou wast not wroth with me, an idle and sinful one, neither hast Thou destroyed me with my iniquities, but
+hast shown Thy customary love for mankind, and hast raised me up as I lay in heedlessness, that I might sing my
+morning hymn and glorify Thy might. Do Thou now enlighten the eyes of my mind, open my mouth to meditate on Thy
+words, to understand Thy commandments, to do Thy will, to sing to Thee in confession of heart, and to praise Thy most
+holy Name: of the Father, and of the Son, and of the Holy Spirit, now and ever, and unto ages of ages. Amen."
+Modern: "Rising from sleep, I thank You, O Holy Trinity, for in Your great goodness and patience You were not angry
+with me, idle and sinful as I am, nor did You destroy me in my sins, but showed me Your love for mankind as You
+always do, and raised me up as I lay in carelessness, so that I might sing my morning hymn and glorify Your power.
+Now enlighten the eyes of my mind, open my mouth to meditate on Your words, to understand Your commandments, to do
+Your will, to sing to You, confessing You with all my heart, and to praise Your most holy Name: of the Father, and of
+the Son, and of the Holy Spirit, now and ever, and to the ages of ages. Amen."
+
+**To the Theotokos.** Now: "It is truly meet to bless thee, O Theotokos, ever-blessed and most pure, and the Mother
+of our God. More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, who without
+corruption gavest birth to God the Word: true Theotokos, we magnify thee." Modern: "It is truly right to bless you,
+O Theotokos, ever-blessed and most pure, and the Mother of our God. More honorable than the Cherubim, and more
+glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we
+magnify you."
