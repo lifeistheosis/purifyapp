@@ -59,5 +59,5 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 The Old Testament's English in `data/bible/` came in from a scan, and the slips found in the Hours' Psalms are not the
 only ones: "thou has" for "thou hast" stands 78 times in 56 chapters (Psalms, Job, Habakkuk and others), and there are
 misread words beside it ("a byword amount the nations" for among; "thou has hast numbered", Job 39:2). The verses the
-Hours pray were corrected with the Hours; the rest of the Bible is a cleaning of its own, by the printed page, which
-waits for his word.
+Hours pray were corrected with the Hours; the rest of the Bible is a cleaning of its own, by the printed page.
+Done at his word the same day ("yes clean up the bible errors too"): `docs/plans/v2.1/brenton-cleanup/README.md`.
