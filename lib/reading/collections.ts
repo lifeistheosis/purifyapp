@@ -181,7 +181,7 @@ export const PASSAGES: Readonly<Record<CollectionSlug, readonly Passage[]>> = {
   ],
   envy: [
     s("wisdom", 2, [23, 24],
-      "For God created man to be immortal, and made him to be an image of his own eternity. Nevertheless through envy of the devil came death into the world: and they that do hold of his side do find it."),
+      "For God created man to be immortal, and made him to be an image of his own eternity. Nevertheless through envy of the devil came death into the world: and they that are of his side do find it."),
     s("proverbs", 27, [4],
       "Wrath is merciless, and anger sharp: but envy can bear nothing."),
     f("john-of-damascus/exact-exposition-of-the-orthodox-faith", 28, 0,
