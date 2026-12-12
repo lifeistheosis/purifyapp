@@ -174,5 +174,9 @@ His "B" was taken as his yes to the player with B, and said so to him; the websi
 - Checked: typecheck and lint clean; the full suite, 17,355 passed and none failed; the export; the walk on it (a
   phone at rest and singing, three short phones at rest and singing, a computer at the head and with About read
   down): every check passed, checkMock on every scene.
+- On the website from `dfaad1a4` (deployed 21:57 UTC), at his word ("yes push it to the website"). Checked on
+  purifyapp.net: the bar 96px across a laptop's foot, Play 0px from its middle, the bar saying what plays, its edges
+  0px from the site bar's, the name in DM Sans, and on a 360 by 640 phone the name 63px clear of the top bar's
+  buttons. The apps take it with the next store build.
 - Next: the library's shelves (his two answers under "For his word" are still open), and this bar for the read-aloud
   and the ambience.
