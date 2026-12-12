@@ -1074,6 +1074,15 @@ secret. This replaces V1 to V4 above; a chat does V5 and V6. Two steps are
 yours, about 10 minutes, once. No key, number or account id goes in a chat, a
 file or a message: only into the two pages named below.
 
+### Voices in 2.1: the steps as they stand (2026-12-12)
+
+His word of 2026-12-11 brought back voices beyond Heart, for Plus ("yes the voices should be plus"), recorded on GitHub's free runners. So V10 to V12 below are replaced by these, and V13 stands. Runs 2 to 4 found none of the secrets in the repository's Actions secrets (the plan job names what is missing; `docs/plans/v2.1/voices.md`).
+
+- **The private bucket is made**: `purify-plus-voices`, with no public address, made from the chat on 2026-12-11. Nothing to do.
+- **Cloudflare, one key** (R2 Object Storage, Account Details, API Tokens, Manage; Create Account API token): name `purify-voices-github`, permission **Object Read & Write**, **specific buckets only**: `purify-audio` and `purify-plus-voices`. Keep the Access Key ID and the Secret Access Key (shown once).
+- **GitHub, five repository secrets** (the repository's Settings, Secrets and variables, Actions, the Secrets tab, **New repository secret**; not a variable, not an environment's): `R2_ENDPOINT` (`https://<account id>.r2.cloudflarestorage.com`), `R2_BUCKET` (`purify-audio`), `R2_PLUS_BUCKET` (`purify-plus-voices`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
+- Then "secrets in", names only, never a value.
+
 ### V10. No private bucket (nothing to do)
 
 The second bucket was only for the Plus voices, which are dropped. Make
