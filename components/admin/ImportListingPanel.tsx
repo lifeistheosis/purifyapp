@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { draftAge } from "@/lib/admin/productDrafts";
 import { challengeIn, parseListing, type ParsedListing } from "@/lib/shop/importListing";
 import { centsOf, cleanTitle, hidByTemu, inferKind, priceTiers, SALE_PERCENT, shopDomain, type Kind, type TierId } from "@/lib/shop/importAuto";
-import { HANDOFF_ASK, HANDOFF_MARK, handoffOf, type Handoff } from "@/lib/shop/importHandoff";
+import { HANDOFF_ASK, HANDOFF_MARK, HANDOFF_READ_MARK, handoffErrorOf, handoffOf, readAsk, readsInChrome, type Handoff } from "@/lib/shop/importHandoff";
 import { cutDone, keptUrls, makeCover, setOut, shotsFrom, shotsOf, undoCut, type Shot } from "@/lib/shop/importShots";
 import { unitEconomics } from "@/lib/shop/pricing";
 import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
@@ -108,10 +108,12 @@ type Source = { kind: "link" } | { kind: "page"; html: string } | { kind: "brows
  */
 function watchExtension(changed: () => void) {
   const watch = new MutationObserver(changed);
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: [HANDOFF_MARK] });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: [HANDOFF_MARK, HANDOFF_READ_MARK] });
   return () => watch.disconnect();
 }
 const extensionHere = () => document.documentElement.hasAttribute(HANDOFF_MARK);
+/** From 1.6.0 it also reads a Temu link by itself (HANDOFF_READ_MARK). */
+const readsHere = () => document.documentElement.hasAttribute(HANDOFF_READ_MARK);
 
 function readScanRaw(): string {
   try {
@@ -248,10 +250,14 @@ export function ImportListingPanel({
   const [cutNote, setCutNote] = useState<{ text: string; error: boolean } | null>(null);
   const [source, setSource] = useState<Source | null>(null);
   const [copying, setCopying] = useState(false);
+  // Chrome is reading a Temu link in a tab beside this one (the extension, from 1.6.0), and how long it may take.
+  const [chromeReading, setChromeReading] = useState(false);
+  const readTimer = useRef<number | null>(null);
   // The raw string is the store's snapshot (a stable primitive); parsed below.
   const storedRaw = useSyncExternalStore(subscribeScan, readScanRaw, () => "");
   const stored = result ? null : parseScan(storedRaw);
   const extension = useSyncExternalStore(watchExtension, extensionHere, () => false);
+  const canRead = useSyncExternalStore(watchExtension, readsHere, () => false);
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
     writeScan(stamped({ url, retail, copyImages, name, category, classification, cost: costText, tier, shots, videoOut, ...next }));
@@ -350,9 +356,47 @@ export function ImportListingPanel({
 
   const scan = (html?: string) => read(html ? { kind: "page", html } : { kind: "link" }, copyImages);
 
+  /** Stops waiting for Chrome's read: its answer came, or did not in time. */
+  function stopReading() {
+    if (readTimer.current !== null) window.clearTimeout(readTimer.current);
+    readTimer.current = null;
+    setChromeReading(false);
+  }
+
+  /**
+   * Asks the extension to open the link in a tab beside this one, read it once loaded and close it (from 1.6.0; his
+   * word, 2026-12-12: "i want the extension to automatically do this job seemlessly"). The answer comes back as a
+   * hand-over, read here like Send to Purify's, or as the extension's own words when it could not.
+   */
+  function readInChrome(at: string) {
+    stopReading();
+    setError(null);
+    setBlocked(null);
+    setSourceOpen(false);
+    setChromeReading(true);
+    readTimer.current = window.setTimeout(() => {
+      readTimer.current = null;
+      setChromeReading(false);
+      setError("Chrome did not answer in time. Press Send to Purify on the listing's tab, or paste the page source.");
+    }, 70_000);
+    window.postMessage(readAsk(at), window.location.origin);
+  }
+
+  /** Import: a Temu link is read in his Chrome when the extension reads by itself; any other link by the server. */
+  function importLink() {
+    const at = url.trim();
+    if (!at) {
+      setError("Paste the link first.");
+      return;
+    }
+    if (readsInChrome(at, canRead)) readInChrome(at);
+    else void scan();
+  }
+
   // A listing the extension read in his own browser (lib/shop/importHandoff.ts): read here, and only its fields
   // go on to the server. Asked for once, when the card opens; the extension answers only when one is waiting.
   const takeHandoff = useEffectEvent((h: Handoff) => {
+    stopReading();
     setUrl(h.url);
     setSourceOpen(false);
     const listing = parseListing(h.html, h.url);
@@ -367,11 +411,20 @@ export function ImportListingPanel({
     }
     void read({ kind: "browser", listing }, copyImages, h.url);
   });
+  const takeReadError = useEffectEvent((said: string) => {
+    stopReading();
+    setError(said);
+  });
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.source !== window || e.origin !== window.location.origin) return;
       const handed = handoffOf(e.data);
-      if (handed) takeHandoff(handed);
+      if (handed) {
+        takeHandoff(handed);
+        return;
+      }
+      const said = handoffErrorOf(e.data);
+      if (said) takeReadError(said);
     };
     window.addEventListener("message", on);
     window.postMessage(HANDOFF_ASK, window.location.origin);
@@ -525,7 +578,7 @@ export function ImportListingPanel({
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !busy) void scan();
+            if (e.key === "Enter" && !busy && !chromeReading) importLink();
           }}
           placeholder="Paste a product link"
           aria-label="Product link"
@@ -538,11 +591,18 @@ export function ImportListingPanel({
             Clear
           </ToolbarButton>
         ) : (
-          <ToolbarButton touch variant="primary" loading={busy} onClick={() => void scan()}>
+          <ToolbarButton touch variant="primary" loading={busy || chromeReading} onClick={importLink}>
             Import
           </ToolbarButton>
         )}
       </div>
+
+      {chromeReading ? (
+        // Chrome is reading the Temu link in a tab beside this one; it closes by itself once read.
+        <p className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }} aria-live="polite">
+          Reading it in your Chrome
+        </p>
+      ) : null}
 
       {result ? null : (
         // The whole line is the tick, so a finger finds it (44px), and the box is drawn, not the browser's.
@@ -660,11 +720,18 @@ export function ImportListingPanel({
                   {temuHid
                     ? source?.kind === "browser"
                       ? "That tab was not the product's own page. Open the product on Temu, then press Send to Purify again."
-                      : extension
-                        ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
-                        : "Paste the page source to bring them in."
+                      : canRead
+                        ? "Your Chrome can read it for you, or paste the page source."
+                        : extension
+                          ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
+                          : "Paste the page source to bring them in."
                     : "Add them in More details."}
                 </p>
+                {temuHid && canRead && source?.kind !== "browser" ? (
+                  <ToolbarButton touch variant="primary" loading={chromeReading} onClick={() => readInChrome(url.trim())}>
+                    Read it in Chrome
+                  </ToolbarButton>
+                ) : null}
                 {temuHid ? (
                   <>
               {sourceOpen ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { handoffOf } from "@/lib/shop/importHandoff";
+import { handoffErrorOf, handoffOf, readAsk, readsInChrome } from "@/lib/shop/importHandoff";
 import { coverAt, cutDone, keptUrls, makeCover, MAX_SHOTS, setOut, shotsFrom, shotsOf, undoCut } from "@/lib/shop/importShots";
 
 // The import card's photos as he sets them (his yes, 2026-12-12, docs/plans/v2.1/import-next.md): Make cover,
@@ -65,3 +65,24 @@ describe("the extension's hand-over", () => {
     expect(handoffOf({ purifyImportExt: true, kind: "listing", url: "https://a.com/p", html: 5 })).toBeNull();
   });
 });
+
+// From 1.6.0 Import reads a Temu link in his Chrome by itself (his word, 2026-12-12: "i want the extension to
+// automatically do this job seemlessly").
+describe("a Temu link read in his Chrome", () => {
+  it("is asked for on a Temu link, a share link too, when the extension reads", () => {
+    expect(readsInChrome("https://www.temu.com/cross-g-601099.html", true)).toBe(true);
+    expect(readsInChrome("https://share.temu.com/abc123", true)).toBe(true);
+    expect(readsInChrome("https://share.temu.com/abc123", false)).toBe(false);
+    expect(readsInChrome("https://www.aliexpress.us/item/1.html", true)).toBe(false);
+    expect(readsInChrome("not a link", true)).toBe(false);
+  });
+
+  it("asks in its own words and takes only the extension's answer", () => {
+    expect(readAsk("https://share.temu.com/abc123")).toEqual({ purifyImport: "read", url: "https://share.temu.com/abc123" });
+    expect(handoffErrorOf({ purifyImportExt: true, kind: "readError", error: "Temu showed a check in the new tab." })).toBe("Temu showed a check in the new tab.");
+    expect(handoffErrorOf({ purifyImportExt: true, kind: "listing", url: "https://a.com/p", html: "x" })).toBeNull();
+    expect(handoffErrorOf({ kind: "readError", error: "x" })).toBeNull();
+    expect(handoffErrorOf({ purifyImportExt: true, kind: "readError", error: "y".repeat(900) })).toHaveLength(300);
+  });
+});
+
