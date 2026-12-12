@@ -4,13 +4,18 @@
 // text has slips the printed book does not have, and it overwrites the chapter
 // files. Eleven verses were put right against the page in October 2026: Job
 // 1:1 had reached readers as "and than man was true", and Psalm 118:99 as
-// "thy testimonies are my medication". Two things can undo them,
-// and both are quiet: a re-run of the ingest without the corrections, and an
-// edit to the list of them (scripts/lib/brenton-corrections.mjs).
+// "thy testimonies are my medication". On 2026-12-12 the whole Old Testament
+// was read against the page's text layer and 1,279 more were put right ("thou
+// has", "an" for "and", names and numbers in the Apocrypha). Two things can
+// undo them, and both are quiet: a re-run of the ingest without the
+// corrections, and an edit to the list of them (scripts/lib/
+// brenton-corrections.mjs and its .json).
 //
-// So the readings are typed out here, apart from the list, and the list is
-// held to them. The ingest itself is not run: it needs the network and it
-// rewrites the corpus. What is tested is the step it calls.
+// So the readings are written out apart from the list, and the list is held to
+// them: the October verses whole, below, and the December words in
+// brenton-printed.json beside this file. The ingest itself is not run: it
+// needs the network and it rewrites the corpus. What is tested is the step it
+// calls.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +24,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   BRENTON_CORRECTIONS,
+  BRENTON_FOUND,
+  BRENTON_READ,
   PRINTED_BOOK,
   applyBrentonCorrections,
   correctionsLeftOver,
@@ -26,11 +33,15 @@ import {
 } from "@/scripts/lib/brenton-corrections.mjs";
 
 type Chapter = { book: string; chapter: number; source: string; verses: { n: number; text: string }[] };
+type Correction = (typeof BRENTON_CORRECTIONS)[number];
 
 const DATA = path.join(process.cwd(), "data", "bible");
 
+const chapters = new Map<string, Chapter>();
 function chapter(book: string, n: number): Chapter {
-  return JSON.parse(fs.readFileSync(path.join(DATA, book, `${n}.json`), "utf8")) as Chapter;
+  const k = `${book}/${n}`;
+  if (!chapters.has(k)) chapters.set(k, JSON.parse(fs.readFileSync(path.join(DATA, book, `${n}.json`), "utf8")) as Chapter);
+  return chapters.get(k)!;
 }
 
 function verse(book: string, ch: number, n: number): string {
@@ -70,7 +81,33 @@ const PRINTED = [
   ["1-maccabees", 1, 63, "Wherefore they chose rather to die, that they might not be defiled with meats, and that they might not profane the holy covenant: so then they died."],
 ] as const;
 
+/**
+ * The December list's readings, written apart from it the day it was made:
+ * [book, chapter, verse, the printed words, and "start" or "end" where the
+ * entry is held to the verse's edge]. Each was read on the page's text layer
+ * at its entry's leaf; the record of how is docs/plans/v2.1/brenton-cleanup/.
+ * The words, not the whole verse: the rest of a verse was not read for them.
+ */
+const FOUND_PINNED = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "lib", "bible", "__tests__", "brenton-printed.json"), "utf8"),
+) as [string, number, number, string, ("start" | "end")?][];
+
 const key = (book: string, ch: number, n: number) => `${book} ${ch}:${n}`;
+const where = (c: Correction) => key(c.book, c.chapter, c.verse);
+
+/** Does the verse hold the words where the entry says: once, or at its start or end? */
+function holds(text: string, words: string, at?: "start" | "end"): boolean {
+  if (at === "start") return text.startsWith(words);
+  if (at === "end") return text.endsWith(words);
+  return text.split(words).length - 1 === 1;
+}
+
+/** One verse put back as the source serves it: the entry undone. */
+function undo(text: string, c: Correction): string {
+  if (c.at === "start") return c.wrong + text.slice(c.printed.length);
+  if (c.at === "end") return text.slice(0, text.length - c.printed.length) + c.wrong;
+  return text.split(c.printed).join(c.wrong);
+}
 
 /** A pinned verse by its place. */
 function printed(book: string, ch: number, n: number): string {
@@ -85,30 +122,42 @@ describe("the printed readings in data/bible", () => {
   });
 
   it("has every correction on the list applied, and none of the wrong words left", () => {
+    const offenders: string[] = [];
     for (const c of BRENTON_CORRECTIONS) {
       const text = verse(c.book, c.chapter, c.verse);
-      expect(text.split(c.printed).length - 1, `${key(c.book, c.chapter, c.verse)}: "${c.printed}"`).toBe(1);
-      expect(text, key(c.book, c.chapter, c.verse)).not.toContain(c.wrong);
+      if (!holds(text, c.printed, c.at)) offenders.push(`${where(c)}: no "${c.printed}"${c.at ? ` at its ${c.at}` : " once"}`);
+      if (c.at ? holds(text, c.wrong, c.at) : text.includes(c.wrong)) offenders.push(`${where(c)}: still "${c.wrong}"`);
     }
+    expect(offenders, offenders.slice(0, 20).join("\n")).toEqual([]);
   });
 });
 
 describe("the list of corrections", () => {
-  it("has a pin above for every entry, and an entry for every pin", () => {
+  it("has a pin for every entry, and an entry for every pin", () => {
     // A correction nobody pinned can be lost to a re-ingest unseen; a pin with
     // no correction is a reading the next re-ingest will overwrite.
-    const listed = BRENTON_CORRECTIONS.map((c) => key(c.book, c.chapter, c.verse));
+    const listed = BRENTON_READ.map(where);
     const pinned = PRINTED.map(([book, ch, n]) => key(book, ch, n));
     expect([...listed].sort()).toEqual([...pinned].sort());
-    expect(new Set(listed).size, "one entry a verse").toBe(listed.length);
+    expect(new Set(listed).size, "one October entry a verse").toBe(listed.length);
+    for (const c of BRENTON_READ) expect(printed(c.book, c.chapter, c.verse), where(c)).toContain(c.printed);
+
+    const found = BRENTON_FOUND.map((c) => JSON.stringify(c.at ? [c.book, c.chapter, c.verse, c.printed, c.at] : [c.book, c.chapter, c.verse, c.printed]));
+    const pins = FOUND_PINNED.map((p) => JSON.stringify(p));
+    expect([...found].sort()).toEqual([...pins].sort());
+  });
+
+  it("keeps the October entries first, so the later ones meet the text those leave", () => {
+    expect(BRENTON_CORRECTIONS.slice(0, BRENTON_READ.length)).toEqual(BRENTON_READ);
+    expect(BRENTON_CORRECTIONS.length).toBe(BRENTON_READ.length + BRENTON_FOUND.length);
   });
 
   it("only names Brenton's text, and says where each reading was read", () => {
     for (const c of BRENTON_CORRECTIONS) {
-      const where = key(c.book, c.chapter, c.verse);
-      expect(chapter(c.book, c.chapter).source, where).toBe("brenton-lxx-pd");
-      expect(Number.isInteger(c.leaf) && c.leaf > 0, where).toBe(true);
-      expect(pageUrl(c), where).toBe(
+      expect(chapter(c.book, c.chapter).source, where(c)).toBe("brenton-lxx-pd");
+      expect(Number.isInteger(c.leaf) && c.leaf > 0, where(c)).toBe(true);
+      expect(c.crop, where(c)).toMatch(/^x\d+_y\d+$/);
+      expect(pageUrl(c), where(c)).toBe(
         `https://archive.org/download/${PRINTED_BOOK}/page/leaf${c.leaf}_${c.crop}_w1450_h520.jpg`,
       );
     }
@@ -116,11 +165,19 @@ describe("the list of corrections", () => {
 
   it("can tell a corrected verse from an uncorrected one", () => {
     // If one string held the other, "already corrected" and "still wrong"
-    // would look the same to the ingest, and to the test above.
+    // would look the same to the ingest, and to the test above. At the
+    // verse's edge, an entry held there by `at` is told apart by where its
+    // words stand instead, and only such an entry carries it.
     for (const c of BRENTON_CORRECTIONS) {
-      const where = key(c.book, c.chapter, c.verse);
-      expect(c.printed.includes(c.wrong), where).toBe(false);
-      expect(c.wrong.includes(c.printed), where).toBe(false);
+      if (c.at === "start") {
+        expect(c.printed.startsWith(c.wrong) || c.wrong.startsWith(c.printed), where(c)).toBe(false);
+      } else if (c.at === "end") {
+        expect(c.printed.endsWith(c.wrong) || c.wrong.endsWith(c.printed), where(c)).toBe(false);
+      } else {
+        expect(c.printed.includes(c.wrong), where(c)).toBe(false);
+        expect(c.wrong.includes(c.printed), where(c)).toBe(false);
+      }
+      if (c.at) expect(c.printed.includes(c.wrong) || c.wrong.includes(c.printed), `${where(c)} needs no "at"`).toBe(true);
     }
   });
 });
@@ -135,7 +192,7 @@ describe("applying the corrections to a fetched chapter", () => {
 
   it("puts the printed words in, and touches nothing else", () => {
     const verses = served();
-    const applied = applyBrentonCorrections("job", 1, verses);
+    const applied = applyBrentonCorrections("job", 1, verses, BRENTON_READ);
     expect(applied.map((c) => c.verse)).toEqual([1, 16]);
     expect(verses[0].text).toBe(printed("job", 1, 1));
     expect(verses[1].text).toBe("And he had seven sons and three daughters.");
@@ -143,24 +200,30 @@ describe("applying the corrections to a fetched chapter", () => {
   });
 
   it("rebuilds every corrected chapter in data/bible from what the source serves", () => {
-    // The source's chapter is ours with the slips put back.
-    const chapters = new Map(BRENTON_CORRECTIONS.map((c) => [`${c.book} ${c.chapter}`, c]));
-    for (const [id, { book, chapter: ch }] of chapters) {
+    // The source's chapter is ours with the slips put back, each entry undone
+    // in the reverse of the order the ingest applies them.
+    const ids = [...new Set(BRENTON_CORRECTIONS.map((c) => `${c.book} ${c.chapter}`))];
+    const offenders: string[] = [];
+    for (const id of ids) {
+      const [book, chs] = id.split(" ");
+      const ch = Number(chs);
       const ours = chapter(book, ch).verses;
       const fetched = ours.map((v) => ({ ...v }));
-      for (const c of BRENTON_CORRECTIONS.filter((x) => x.book === book && x.chapter === ch)) {
+      const mine = BRENTON_CORRECTIONS.filter((x) => x.book === book && x.chapter === ch);
+      for (const c of [...mine].reverse()) {
         const v = fetched.find((x) => x.n === c.verse)!;
-        v.text = v.text.split(c.printed).join(c.wrong);
+        v.text = undo(v.text, c);
       }
-      expect(fetched, id).not.toEqual(ours);
+      if (JSON.stringify(fetched) === JSON.stringify(ours)) offenders.push(`${id}: undoing changed nothing`);
       applyBrentonCorrections(book, ch, fetched);
-      expect(fetched, id).toEqual(ours);
+      if (JSON.stringify(fetched) !== JSON.stringify(ours)) offenders.push(`${id}: not rebuilt`);
     }
+    expect(offenders, offenders.slice(0, 20).join("\n")).toEqual([]);
   });
 
   it("leaves a chapter the list does not name alone", () => {
     const verses = served();
-    expect(applyBrentonCorrections("job", 2, verses)).toEqual([]);
+    expect(applyBrentonCorrections("job", 2, verses, BRENTON_READ)).toEqual([]);
     expect(applyBrentonCorrections("matthew", 1, verses)).toEqual([]);
     expect(verses).toEqual(served());
   });
@@ -169,26 +232,44 @@ describe("applying the corrections to a fetched chapter", () => {
     // Changed to something else: read the page, do not guess.
     const changed = served();
     changed[0].text = changed[0].text.replace("and than man", "and this man");
-    expect(() => applyBrentonCorrections("job", 1, changed)).toThrow(/job 1:1: .*0 times, not once.*leaf677_/);
+    expect(() => applyBrentonCorrections("job", 1, changed, BRENTON_READ)).toThrow(/job 1:1: .*0 times, not once.*leaf677_/);
 
     // Corrected upstream: still a stop, so a person takes the entry off.
     const corrected = served();
     corrected[0].text = corrected[0].text.replace("and than man", "and that man");
-    expect(() => applyBrentonCorrections("job", 1, corrected)).toThrow(/job 1:1: .*already has the printed words/);
+    expect(() => applyBrentonCorrections("job", 1, corrected, BRENTON_READ)).toThrow(/job 1:1: .*already has the printed words/);
   });
 
   it("stops when the wrong words stand twice, or the verse is gone", () => {
     const twice = served();
     twice[2].text += " and devoured the shepherds like wise";
-    expect(() => applyBrentonCorrections("job", 1, twice)).toThrow(/job 1:16: .*2 times, not once/);
+    expect(() => applyBrentonCorrections("job", 1, twice, BRENTON_READ)).toThrow(/job 1:16: .*2 times, not once/);
 
     const short = served().filter((v) => v.n !== 16);
-    expect(() => applyBrentonCorrections("job", 1, short)).toThrow(/job 1:16: .*no verse 16/);
+    expect(() => applyBrentonCorrections("job", 1, short, BRENTON_READ)).toThrow(/job 1:16: .*no verse 16/);
+  });
+
+  it("holds an entry at the verse's edge to that edge", () => {
+    // Psalm 36:8 as the source serves it: "ease from anger", where the page has "Cease".
+    const edge = [{ book: "psalms", chapter: 36, verse: 8, wrong: "ease from anger,", printed: "Cease from anger,", leaf: 731, crop: "x100_y1", at: "start" as const }];
+    const served36 = () => [{ n: 8, text: "ease from anger, and forsake wrath: fret not thyself so as to do evil." }];
+    const verses = served36();
+    expect(applyBrentonCorrections("psalms", 36, verses, edge)).toEqual(edge);
+    expect(verses[0].text).toBe("Cease from anger, and forsake wrath: fret not thyself so as to do evil.");
+    // Run again on the mended verse: it no longer opens with the wrong words, and says it has the printed ones.
+    expect(() => applyBrentonCorrections("psalms", 36, verses, edge)).toThrow(/psalms 36:8: .*does not open with the wrong words.*already opens with the printed words/);
+    // The words elsewhere in the verse are not the verse's start.
+    const inside = [{ n: 8, text: "And so, ease from anger, and forsake wrath." }];
+    expect(() => applyBrentonCorrections("psalms", 36, inside, edge)).toThrow(/does not open with the wrong words/);
+    const end = [{ ...edge[0], wrong: "Pause. (Psalm 9a )", printed: "Pause.", at: "end" as const }];
+    const nine = [{ n: 8, text: "let the heathen know that they are men. Pause. (Psalm 9a )" }];
+    applyBrentonCorrections("psalms", 36, nine, end);
+    expect(nine[0].text).toBe("let the heathen know that they are men. Pause.");
   });
 
   it("names the corrections a run never reached", () => {
-    const job = applyBrentonCorrections("job", 1, served());
-    const left = correctionsLeftOver(job).map((c) => key(c.book, c.chapter, c.verse));
+    const job = applyBrentonCorrections("job", 1, served(), BRENTON_READ);
+    const left = correctionsLeftOver(job, BRENTON_READ).map((c) => key(c.book, c.chapter, c.verse));
     expect(left).toEqual([
       "genesis 40:8",
       "1-samuel 24:7",

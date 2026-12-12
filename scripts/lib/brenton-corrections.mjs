@@ -22,20 +22,59 @@
 // the address. The two archive.org items dated 1851 are uploads of the
 // electronic text, slips included. They are not evidence.
 //
+// Two lists
+//
+// The eleven below were read on the page by eye in October 2026, one by one.
+// The 1,279 in brenton-corrections.json were found on 2026-12-12 by comparing
+// every verse of the Old Testament with ebible.org's Brenton (eng-Brenton,
+// typed from the same 1851 text) and reading each difference on this scan's
+// own text layer (the archive.org OCR of the 1900 page, word by word with its
+// place): an entry stands where the page's words between the two neighbours
+// both texts share are ebible's and not the source's, with at least three
+// words of the page agreeing on either side. Each was then made a change to
+// the one verse, and the whole list was proved on the source itself: fetched
+// again from bolls.life and run through the ingest's steps, it gives every
+// verse it touches as data/bible has it (seven of them but for their dashes,
+// which data/bible holds as hyphens and the source as dashes).
+// By eye on the page, the same day: 13 places, one of each common kind; the
+// 27 deletions that fall at a line's end, where the scan could have dropped a
+// word; 24 more, chosen for being unusual or at random; and the 46 entries
+// written by hand (the verses a single substring could not mend, the Psalms
+// of the Hours mended earlier that day without an entry, the last eight
+// "thou has", which the scan's text misreads, and Ruth 2:17's "barley").
+// One reading
+// the page did not support was found that way, Sirach 19:20, and the check
+// that would have let it through was tightened before the list was written.
+// Every one of the 1,279 has its leaf and crop, so any of them can be read.
+//
+// What the list does not hold: places where the page could not be read
+// (smudged, split, or a footnote in the way), whole verses or long phrases
+// the source has and Brenton does not (Sirach's lines from the King James
+// Apocrypha, the Psalms' titles), verse and chapter numbering, punctuation
+// alone, and dashes. The record is docs/plans/v2.1/brenton-cleanup/README.md.
+//
 // To add an entry
 //
 // Read the verse on the page first. `wrong` is what the source serves and
 // `printed` is what the page has, each with enough words around it to stand
-// exactly once in the verse. Then pin the reading in
-// lib/bible/__tests__/brentonCorrections.test.ts, which refuses a correction
-// that has no pin. An entry that no longer fits the source stops the ingest:
-// read the page again, then change the entry or take it off.
+// exactly once in the verse. Where one holds the other at the verse's edge
+// ("And" put back before its first word, "ease" mended to "Cease"), words
+// alone cannot tell a mended verse from one still wrong: such an entry
+// carries `at: "start"` or `at: "end"`, and its wrong words must then open or
+// close the verse. Then pin the reading in lib/bible/__tests__/
+// (brentonCorrections.test.ts for one read by eye, brenton-printed.json for
+// the list), which refuses a correction that has no pin. An entry that no
+// longer fits the source stops the ingest: read the page again, then change
+// the entry or take it off.
+
+import fs from "node:fs";
 
 /**
  * @typedef {{
  *   book: string, chapter: number, verse: number,
  *   wrong: string, printed: string,
  *   leaf: number, crop: string,
+ *   at?: "start" | "end",
  * }} BrentonCorrection
  */
 
@@ -43,11 +82,19 @@
 export const PRINTED_BOOK = "septuagintversio1900bren";
 
 /**
- * In the order of the printed book.
+ * The corrections found by comparison and read on the page's text layer, in
+ * the order of the printed book (see "Two lists" above).
  *
  * @type {BrentonCorrection[]}
  */
-export const BRENTON_CORRECTIONS = [
+export const BRENTON_FOUND = JSON.parse(fs.readFileSync(new URL("./brenton-corrections.json", import.meta.url), "utf8"));
+
+/**
+ * Read on the page by eye, in the order of the printed book.
+ *
+ * @type {BrentonCorrection[]}
+ */
+export const BRENTON_READ = [
   {
     book: "genesis", chapter: 40, verse: 8,
     wrong: "through god? tell them than to me",
@@ -119,6 +166,14 @@ export const BRENTON_CORRECTIONS = [
 ];
 
 /**
+ * Every correction, the October ones first: an entry found later for a verse
+ * that has one of them was made on the text that entry leaves.
+ *
+ * @type {BrentonCorrection[]}
+ */
+export const BRENTON_CORRECTIONS = [...BRENTON_READ, ...BRENTON_FOUND];
+
+/**
  * The lines on the printed page, as a picture: 1450 by 520 cut from a page
  * of 3005 by 3968.
  *
@@ -135,7 +190,8 @@ export function pageUrl(c) {
  *
  * Throws, which stops the ingest before the chapter is written, when an entry
  * no longer fits what the source serves: the verse is gone, or the wrong
- * words do not stand in it exactly once. That is the point of it. A source
+ * words do not stand in it exactly once (or, for an entry `at` the verse's
+ * start or end, do not open or close it). That is the point of it. A source
  * that has changed is read against the page again, never patched blind, and
  * that holds even when the source now has the printed words: the entry is
  * then taken off by a person who has looked.
@@ -155,6 +211,22 @@ export function applyBrentonCorrections(book, chapter, verses, corrections = BRE
     const verse = verses.find((v) => v.n === c.verse);
     if (!verse) {
       throw new Error(`Brenton correction for ${where}: the source has no verse ${c.verse} in this chapter. ${reread}`);
+    }
+    if (c.at === "start" || c.at === "end") {
+      const has = (x) => (c.at === "start" ? verse.text.startsWith(x) : verse.text.endsWith(x));
+      if (!has(c.wrong)) {
+        const found = has(c.printed)
+          ? `It already ${c.at === "start" ? "opens" : "closes"} with the printed words "${c.printed}", so the source may have been corrected.`
+          : `It reads: "${verse.text}"`;
+        throw new Error(
+          `Brenton correction for ${where}: the source's verse does not ${c.at === "start" ? "open" : "close"} with the wrong words "${c.wrong}". ${found} ${reread}`,
+        );
+      }
+      verse.text = c.at === "start"
+        ? c.printed + verse.text.slice(c.wrong.length)
+        : verse.text.slice(0, verse.text.length - c.wrong.length) + c.printed;
+      applied.push(c);
+      continue;
     }
     const hits = verse.text.split(c.wrong).length - 1;
     if (hits !== 1) {
