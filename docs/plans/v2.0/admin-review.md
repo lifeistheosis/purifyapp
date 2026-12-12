@@ -145,3 +145,15 @@ What changed (on the branch, drawn for his yes; the website waits for it):
 Pictures (`docs/plans/v2.0/admin-review/`): `import-empty-phone.jpg`, `import-card-phone.jpg`, `import-card-desk.jpg`. Drawn in `app/admin/import-preview`, on his example with a made-up seller price and the shop's own cross photo; nothing is fetched or written there. checkMock on both phone screens: clean. Walked at phone size with touch: Import fills the card, and Save as draft saves.
 
 A risk named to him: some regional versions of Temu's terms of use say the service is for personal, non-commercial use (Cyprus, Georgia); the US version was not confirmed. Buying from Temu to resell can mean cancelled orders or a closed account, and the risk is his to weigh.
+
+### The import's three prices (2026-12-12)
+
+His word, on his second import, where Temu hid its price and he typed his cost into the price box: "If the price doesn't actually show on the page, I type in the price after shipping, and then you're going to do a cheap ... moderate ... and then a premium price ... and you allow me to choose which one ... and you're gonna include the discounted price ... just in case we do discounts."
+
+- **Cost with shipping**, its own box on the card: the page's price when Temu shows one (he adds shipping), empty when it hides it. It is saved as the piece's cost, so the Catalogue's "keeps" stays true.
+- **Three prices** from it (`priceTiers`, `lib/shop/importAuto.ts`): Standard at his usual margin, Moderate ten points under, Premium five over (near the top, five points is already a much higher price), each ending in .99, each with what it keeps and its price at 20% off and what that still keeps. 20% is the deeper of his own "fifteen or twenty percent" for the shop's standing offers (`lib/shop/promotions.ts`). His $3.31: Moderate $13.99 (keeps 71%; $11.19 on sale, 65%), Standard $21.99 (81%; $17.59, 77%), Premium $29.99 (85%; $23.99, 82%).
+- A first cost picks Standard; a tap picks another; **Or your own price** takes any other, with what it keeps and keeps on sale.
+- **Temu's wall, said once:** when Temu hides its price and photos, the card says so and opens the paste-the-source step in place; the reader's two notes that said the same are not repeated.
+- Pictures: `docs/plans/v2.0/admin-review/import-prices-1-cost.jpg`, `import-prices-2-pick.jpg`. checkMock clean on both screens in a fresh page (a full-page screenshot taken first leaves the page measuring as if a mouse were used, which once read the menus as 39px; on a touch screen they are 46.8px). Walked at phone size with touch: a typed cost picks Standard, Premium sets $29.99, a price of his own unpicks the three, the source box opens, Save saves.
+
+The listing's video, his second system, is planned and waits for his yes to its SQL: `docs/plans/v2.1/listing-video.md`.

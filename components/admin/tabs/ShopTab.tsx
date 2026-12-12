@@ -916,7 +916,8 @@ function draftFromImport(req: ImportDraftRequest, takenSlugs: string[]): Importe
     },
     sourcing: {
       supplier_sku: l.sku,
-      supplier_cost_cents: l.priceCents,
+      // What it costs him with shipping, as he typed it on the card; the page's price when he did not.
+      supplier_cost_cents: req.costCents !== undefined ? req.costCents : l.priceCents,
       supplier_url: imported.supplierUrl,
       stock_status: l.availability,
       // Ticking "copy the photos" in the import panel IS the rights claim, so

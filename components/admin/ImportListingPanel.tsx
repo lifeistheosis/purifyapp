@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { draftAge } from "@/lib/admin/productDrafts";
 import type { ParsedListing } from "@/lib/shop/importListing";
-import { cleanTitle, inferKind, suggestPrice, type Kind } from "@/lib/shop/importAuto";
+import { centsOf, cleanTitle, inferKind, priceTiers, SALE_PERCENT, type Kind, type TierId } from "@/lib/shop/importAuto";
 import { unitEconomics } from "@/lib/shop/pricing";
 import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
 import { Select, ToolbarButton, type SelectOption } from "./primitives";
@@ -53,6 +53,8 @@ export type ImportDraftRequest = {
    * it takes to ship (null for a seller he has not listed from yet).
    */
   title?: string;
+  /** What the piece costs him with shipping, as he typed it or as the page said; null when neither. */
+  costCents?: number | null;
   category?: ShopCategory | null;
   classification?: ShopClassification | null;
   dispatch?: { min: number; max: number } | null;
@@ -80,6 +82,8 @@ type StoredScan = {
   name?: string;
   category?: ShopCategory | null;
   classification?: ShopClassification | null;
+  cost?: string;
+  tier?: TierId | null;
 };
 
 function readScanRaw(): string {
@@ -98,6 +102,11 @@ function writeScan(scan: StoredScan | null) {
     /* storage refused: the scan simply is not kept */
   }
   window.dispatchEvent(new CustomEvent(SCAN_EVENT));
+}
+
+/** A scan as it is kept, with the moment it was kept. Outside the component: the clock is not read in a render. */
+function stamped(scan: Omit<StoredScan, "savedAt">): StoredScan {
+  return { ...scan, savedAt: Date.now() };
 }
 
 function subscribeScan(cb: () => void) {
@@ -145,10 +154,21 @@ function firstGuess(imported: ImportedListing, margin: number | null | undefined
     category: fromName.category ?? fromText.category,
     classification: fromName.classification ?? fromText.classification,
   };
-  // His usual margin once he has one; half, as before, while he has too few listings to tell.
-  const price = l.priceCents !== null ? suggestPrice(l.priceCents, margin ?? 0.5) : null;
-  return { name: named.title, dropped: named.dropped, kind, retail: price !== null ? (price / 100).toFixed(2) : "" };
+  // The page's price is the cost to start from; he adds shipping. Standard is his usual margin.
+  const cost = l.priceCents !== null ? (l.priceCents / 100).toFixed(2) : "";
+  const standard = l.priceCents !== null ? priceTiers(l.priceCents, margin).find((t) => t.id === "standard") : undefined;
+  return {
+    name: named.title,
+    dropped: named.dropped,
+    kind,
+    cost,
+    tier: standard ? ("standard" as TierId) : null,
+    retail: standard ? (standard.priceCents / 100).toFixed(2) : "",
+  };
 }
+
+/** The reader's own notes that the card already says in its place: the cost line, and the Temu step. */
+const SAID_ON_THE_CARD = ["No price found on the page.", "No pictures found."];
 
 export function ImportListingPanel({
   onDraft,
@@ -185,12 +205,15 @@ export function ImportListingPanel({
   const [dropped, setDropped] = useState<string[]>([]);
   const [category, setCategory] = useState<ShopCategory | null>(null);
   const [classification, setClassification] = useState<ShopClassification | null>(null);
+  const [costText, setCostText] = useState("");
+  const [tier, setTier] = useState<TierId | null>(null);
+  const [sourceOpen, setSourceOpen] = useState(false);
   // The raw string is the store's snapshot (a stable primitive); parsed below.
   const storedRaw = useSyncExternalStore(subscribeScan, readScanRaw, () => "");
   const stored = result ? null : parseScan(storedRaw);
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
-    writeScan({ url, retail, copyImages, savedAt: Date.now(), name, category, classification, ...next });
+    writeScan(stamped({ url, retail, copyImages, name, category, classification, cost: costText, tier, ...next }));
   }
 
   /** Lays a scan out on the card: what it guessed, or what he had already changed on it. */
@@ -202,6 +225,9 @@ export function ImportListingPanel({
     setCategory(kept?.category !== undefined ? kept.category : guess.kind.category);
     setClassification(kept?.classification !== undefined ? kept.classification : guess.kind.classification);
     setRetail(kept?.retail ?? guess.retail);
+    setCostText(kept?.cost ?? guess.cost);
+    setTier(kept?.tier !== undefined ? kept.tier : guess.tier);
+    setSourceOpen(false);
     return guess;
   }
 
@@ -245,7 +271,7 @@ export function ImportListingPanel({
       const guess = lay(imported);
       setBlocked(null);
       setPasted("");
-      keep({ result: imported, retail: guess.retail, url: url.trim(), name: guess.name, category: guess.kind.category, classification: guess.kind.classification });
+      keep({ result: imported, retail: guess.retail, url: url.trim(), name: guess.name, category: guess.kind.category, classification: guess.kind.classification, cost: guess.cost, tier: guess.tier });
     } catch {
       setError("The network dropped. Try again.");
     } finally {
@@ -264,6 +290,9 @@ export function ImportListingPanel({
     setDropped([]);
     setCategory(null);
     setClassification(null);
+    setCostText("");
+    setTier(null);
+    setSourceOpen(false);
     writeScan(null);
   }
 
@@ -275,10 +304,23 @@ export function ImportListingPanel({
     setError(null);
   }
 
-  const cost = result?.listing.priceCents ?? null;
+  const pagePrice = result?.listing.priceCents ?? null;
+  const cost = centsOf(costText);
+  const tiers = cost !== null ? priceTiers(cost, usualMargin) : [];
   const retailCents = Math.round(Number.parseFloat(retail || "0") * 100);
   const priced = Number.isFinite(retailCents) && retailCents > 0;
   const kept = priced && cost !== null ? unitEconomics(retailCents, cost).marginPct : null;
+  const keptOnSale = priced && cost !== null ? unitEconomics(Math.round((retailCents * (100 - SALE_PERCENT)) / 100), cost).marginPct : null;
+  // Temu answers our server with a sign-in wall: its price and photos come only from the page's source.
+  const temuHid = Boolean(result && /(^|\.)temu\.com$/i.test(result.supplierHost) && pagePrice === null && (result.images.length ? result.images : result.listing.images).length === 0);
+
+  function choose(id: TierId, cents: number) {
+    if (!result) return;
+    const text = (cents / 100).toFixed(2);
+    setTier(id);
+    setRetail(text);
+    keep({ result, tier: id, retail: text });
+  }
   const ships = result ? (shippingFor?.(result.supplierHost) ?? null) : null;
   const request = (): ImportDraftRequest | null =>
     result
@@ -287,6 +329,7 @@ export function ImportListingPanel({
           retailCents,
           ownsImages: result.images.length > 0,
           title: name.trim(),
+          costCents: cost,
           category,
           classification,
           dispatch: ships,
@@ -294,6 +337,8 @@ export function ImportListingPanel({
       : null;
   const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
   const pictures = result ? (result.images.length ? result.images.map((i) => i.url) : result.listing.images).slice(0, 4) : [];
+  // Each thing once: a note the card already says in its place (the cost line, the Temu step) is not said again.
+  const notes = result ? result.warnings.filter((w) => !SAID_ON_THE_CARD.some((said) => w.startsWith(said) && (said !== "No pictures found." || temuHid))) : [];
   // Words alone in the card's menus: the editor's section marks are typed glyphs, not icons.
   const sections = categoryOptions.map((o) => ({ ...o, icon: undefined }));
 
@@ -390,7 +435,7 @@ export function ImportListingPanel({
             {blocked.message} It is {blocked.challenge}, and clearing it is yours to do, not
             something this server will try.
           </p>
-          <ol className="ml-4 list-decimal space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+          <ol className="ms-4 list-decimal space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
             <li>
               <a
                 href={url}
@@ -456,21 +501,122 @@ export function ImportListingPanel({
             ) : null}
           </label>
 
+          {temuHid ? (
+            // Temu shows our server a sign-in wall, so its price, photos and video come from the page's source.
+            <div className="space-y-2 rounded-[var(--adm-radius-sm)] border p-3" style={{ borderColor: "var(--adm-line)" }}>
+              <p className="font-sans text-caption" style={{ color: "var(--adm-ink)" }}>
+                Temu hid its price and photos from us. Paste the page&apos;s source to bring them in.
+              </p>
+              {sourceOpen ? (
+                <>
+                  <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+                    Open the page, press Ctrl+U, then Ctrl+A and Ctrl+C, and paste it here.
+                  </p>
+                  <textarea
+                    value={pasted}
+                    onChange={(e) => setPasted(e.target.value)}
+                    rows={3}
+                    placeholder="Paste the page source here"
+                    aria-label="The page source"
+                    className={`${field} font-mono text-[11px]`}
+                    spellCheck={false}
+                  />
+                  <ToolbarButton touch loading={busy} disabled={pasted.trim().length < 50} onClick={() => void scan(pasted)}>
+                    Read the page
+                  </ToolbarButton>
+                </>
+              ) : (
+                <ToolbarButton touch onClick={() => setSourceOpen(true)}>
+                  Paste the page source
+                </ToolbarButton>
+              )}
+            </div>
+          ) : null}
+
           <label className="block space-y-1">
-            <span className={label}>Price</span>
+            <span className={label}>Cost with shipping</span>
+            <input
+              value={costText}
+              onChange={(e) => {
+                const text = e.target.value;
+                setCostText(text);
+                // A first cost picks Standard, his usual margin; a new cost moves the chosen tier's price with
+                // it; a price of his own stays his.
+                const next = centsOf(text);
+                const want = tier ?? (retail.trim() === "" ? "standard" : null);
+                const picked = next !== null && want ? priceTiers(next, usualMargin).find((t) => t.id === want) : undefined;
+                if (picked) {
+                  setTier(picked.id);
+                  setRetail((picked.priceCents / 100).toFixed(2));
+                }
+                keep({ result, cost: text, ...(picked ? { tier: picked.id, retail: (picked.priceCents / 100).toFixed(2) } : {}) });
+              }}
+              inputMode="decimal"
+              placeholder="What you pay"
+              className={`${field} min-h-11 max-w-40 tabular-nums`}
+            />
+            <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+              {pagePrice !== null ? `${sellerName(result.supplierHost)} ${money(pagePrice)} on the page, before shipping` : `${sellerName(result.supplierHost)}'s price was not on the page`}
+            </span>
+          </label>
+
+          {tiers.length ? (
+            <div role="radiogroup" aria-labelledby="import-price" className="space-y-2">
+              <span id="import-price" className={label}>
+                Price
+              </span>
+              {tiers.map((t) => {
+                const on = tier === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => choose(t.id, t.priceCents)}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[var(--adm-radius-sm)] border px-3 py-2.5 text-start"
+                    style={on ? { borderColor: "var(--adm-ink)", background: "var(--adm-panel-2)" } : { borderColor: "var(--adm-line)" }}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-sans text-detail font-semibold" style={{ color: "var(--adm-ink)" }}>
+                        {t.label}
+                      </span>
+                      <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                        Keeps {t.keeps}% · {SALE_PERCENT}% off {money(t.sale.priceCents)}, keeps {t.sale.keeps}%
+                      </span>
+                    </span>
+                    <span className="font-sans text-detail font-semibold tabular-nums" style={{ color: "var(--adm-ink)" }}>
+                      {money(t.priceCents)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+              Type your cost to see three prices.
+            </p>
+          )}
+
+          <label className="block space-y-1">
+            <span className={label}>{tiers.length ? "Or your own price" : "Price"}</span>
             <input
               value={retail}
               onChange={(e) => {
-                setRetail(e.target.value);
-                keep({ result, retail: e.target.value });
+                const text = e.target.value;
+                setRetail(text);
+                const match = tiers.find((t) => t.priceCents === Math.round(Number.parseFloat(text || "0") * 100));
+                setTier(match ? match.id : null);
+                keep({ result, retail: text, tier: match ? match.id : null });
               }}
               inputMode="decimal"
               className={`${field} min-h-11 max-w-40 tabular-nums`}
             />
-            <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-              {kept !== null ? `Keeps ${Math.round(kept * 100)}% · ` : ""}
-              {cost !== null ? `${sellerName(result.supplierHost)} ${money(cost)}` : `${sellerName(result.supplierHost)}'s price was not on the page`}
-            </span>
+            {!tier && kept !== null && keptOnSale !== null ? (
+              <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                Keeps {Math.round(kept * 100)}% · {SALE_PERCENT}% off, keeps {Math.round(keptOnSale * 100)}%
+              </span>
+            ) : null}
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -513,9 +659,9 @@ export function ImportListingPanel({
             {ships ? `, as your other ${sellerName(result.supplierHost)} pieces` : ""}
           </p>
 
-          {result.warnings.length ? (
-            <ul className="ml-4 list-disc space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
-              {result.warnings.map((w) => (
+          {notes.length ? (
+            <ul className="ms-4 list-disc space-y-1 font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
+              {notes.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>

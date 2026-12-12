@@ -38,6 +38,23 @@ const SAMPLE: ImportedListing = {
   warnings: [],
 };
 
+/** His second import (2026-12-12): Temu showed our server its sign-in wall, so no price and no photos. */
+const HIDDEN: ImportedListing = {
+  ...SAMPLE,
+  listing: {
+    ...SAMPLE.listing,
+    title: "1pc Orthodox Cross Pendant Christian Symbol 304 Stainless Steel - Temu",
+    priceCents: null,
+    images: [],
+  },
+  slug: "1pc-orthodox-cross-pendant-christian-symbol-304-stainless-steel-temu",
+  warnings: [
+    "No price found on the page. Put the distributor's cost in yourself.",
+    "No pictures found. Add them by hand.",
+    "Copy the Item ID from Temu's Share menu into Supplier SKU.",
+  ],
+};
+
 function install() {
   const w = window as Window & { __importPreview?: boolean };
   if (w.__importPreview) return;
@@ -46,7 +63,8 @@ function install() {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
     const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
-    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") return answer({ ok: true, ...SAMPLE });
+    const sample = new URLSearchParams(window.location.search).get("sample") === "hidden" ? HIDDEN : SAMPLE;
+    if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/import") return answer({ ok: true, ...sample });
     if (url.origin === window.location.origin && url.pathname === "/api/admin/shop/products") return answer({ ok: true });
     return real(input, init);
   };

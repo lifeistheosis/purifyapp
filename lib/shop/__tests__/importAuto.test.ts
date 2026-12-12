@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanTitle, hostOf, inferKind, suggestPrice, usualMargin, usualShipping } from "../importAuto";
+import { centsOf, cleanTitle, hostOf, inferKind, priceTiers, SALE_PERCENT, suggestPrice, usualMargin, usualShipping } from "../importAuto";
 import { unitEconomics } from "../pricing";
 
 /**
@@ -82,5 +82,36 @@ describe("the shipping time", () => {
     expect(usualShipping(rows, "shein.com")).toBeNull();
     expect(hostOf("https://www.temu.com/goods.html?x=1")).toBe("temu.com");
     expect(hostOf("not a link")).toBeNull();
+  });
+});
+
+describe("three prices from his cost", () => {
+  // His second import (2026-12-12): Temu hid its price, so he typed his cost with shipping, $3.31.
+  it("gives a moderate, a standard and a premium price, each ending in .99 and keeping at least its margin", () => {
+    const tiers = priceTiers(331, 0.8);
+    expect(tiers.map((t) => [t.id, t.priceCents])).toEqual([
+      ["moderate", 1399],
+      ["standard", 2199],
+      ["premium", 2999],
+    ]);
+    for (const t of tiers) {
+      expect(t.priceCents % 100).toBe(99);
+      expect(t.keeps).toBeGreaterThanOrEqual(Math.round(t.margin * 100));
+    }
+  });
+
+  it("shows each at the sale it would face, and what it still keeps there", () => {
+    const standard = priceTiers(331, 0.8).find((t) => t.id === "standard")!;
+    expect(SALE_PERCENT).toBe(20);
+    expect(standard.sale.priceCents).toBe(1759);
+    expect(standard.sale.keeps).toBe(Math.round((unitEconomics(1759, 331).marginPct as number) * 100));
+    expect(standard.sale.keeps).toBeGreaterThan(70);
+  });
+
+  it("follows his usual margin, and has nothing to say without a cost", () => {
+    expect(priceTiers(331, 0.83).find((t) => t.id === "standard")!.margin).toBeCloseTo(0.83, 5);
+    expect(priceTiers(0, 0.8)).toEqual([]);
+    expect(centsOf("$3.31")).toBe(331);
+    expect(centsOf("abc")).toBeNull();
   });
 });

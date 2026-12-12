@@ -214,6 +214,63 @@ export function suggestPrice(costCents: number, margin: number): number | null {
   return Math.ceil((floor + 1) / 100) * 100 - 1;
 }
 
+// ── Three prices to choose from ─────────────────────────────────────────────
+
+/**
+ * The share off the sale price is shown at: his own "fifteen or twenty percent" for the shop's standing
+ * offers (lib/shop/promotions.ts), the deeper of the two, so a tier is judged on the sale it would face.
+ */
+export const SALE_PERCENT = 20;
+
+export type TierId = "moderate" | "standard" | "premium";
+
+export type PriceTier = {
+  id: TierId;
+  label: string;
+  /** The margin the tier is priced for, after the seller and the card fee. */
+  margin: number;
+  priceCents: number;
+  /** What it keeps at that price, whole percent. */
+  keeps: number;
+  /** The same piece at SALE_PERCENT off: its price and what it still keeps. */
+  sale: { priceCents: number; keeps: number };
+};
+
+const TIER_STEPS: { id: TierId; label: string; points: number }[] = [
+  { id: "moderate", label: "Moderate", points: -0.1 },
+  { id: "standard", label: "Standard", points: 0 },
+  { id: "premium", label: "Premium", points: 0.05 },
+];
+
+/**
+ * Three prices for a piece from what it costs him, shipping in (his word, 2026-12-12: "I type in the price
+ * after shipping, and then you're going to do a cheap ... moderate ... and then a premium price ... and you
+ * allow me to choose which one ... and you're gonna include the discounted price ... just in case we do
+ * discounts"). Standard keeps his usual margin (80% until he has one), Moderate ten points under it,
+ * Premium five over: near the top, five points of margin is already a much higher price. Each is shown with
+ * the price it would sell at in a sale and what it still keeps, so a discount never goes under cost.
+ */
+export function priceTiers(costCents: number, usual: number | null | undefined, salePercent: number = SALE_PERCENT): PriceTier[] {
+  if (!(costCents > 0)) return [];
+  const base = usual ?? 0.8;
+  const out: PriceTier[] = [];
+  for (const step of TIER_STEPS) {
+    const margin = Math.min(0.92, Math.max(0.5, base + step.points));
+    const priceCents = suggestPrice(costCents, margin);
+    if (priceCents === null) continue;
+    const saleCents = Math.round((priceCents * (100 - salePercent)) / 100);
+    const keep = (price: number) => Math.round((unitEconomics(price, costCents).marginPct ?? 0) * 100);
+    out.push({ id: step.id, label: step.label, margin, priceCents, keeps: keep(priceCents), sale: { priceCents: saleCents, keeps: keep(saleCents) } });
+  }
+  return out;
+}
+
+/** A price typed as dollars ("3.31", "$3.31") in cents, or null when it is not one. */
+export function centsOf(text: string): number | null {
+  const n = Number.parseFloat(text.replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+}
+
 // ── The shipping time ───────────────────────────────────────────────────────
 
 /** The shipping time he gives most often to listings from the same seller, or null for a new seller. */
