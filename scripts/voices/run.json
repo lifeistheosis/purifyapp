@@ -1,5 +1,5 @@
 {
- "run": 3,
+ "run": 4,
  "mode": "full",
  "model": "kokoro-v1.0.fp16.onnx",
  "rtf": 3.3,
