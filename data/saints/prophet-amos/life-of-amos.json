@@ -1,0 +1,55 @@
+{
+  "saint": "prophet-amos",
+  "slug": "life-of-amos",
+  "title": "The Life of the Prophet Amos",
+  "subtitle": "From his own book and the Acts",
+  "source": "Amos 1, 5, 7 and 9; the Acts 15. Scripture is Brenton's English Septuagint (1851) for the Old Testament and the King James Version for the New, as the app's Bible carries them, word for word; public domain. The section titles name the place in each book.",
+  "originalLanguage": "grc",
+  "sections": [
+    {
+      "n": 1,
+      "title": "Amos 1:1",
+      "voice": "scripture",
+      "citation": "Amos 1:1 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "The words of Amos which came to him in Accarim out of Thecue, which he saw concerning Jerusalem, in the days of Ozias king of Juda, and in the days of Jeroboam the son of Joas king of Israel, two years before the earthquake."
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Amos 7:10-15",
+      "voice": "scripture",
+      "citation": "Amos 7:10-15 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "Then Amasias the priest of Bethel sent to Jeroboam king of Israel, saying, Amos is forming conspiracies against thee in the midst of the house of Israel: the land will be utterly unable to bear all his words. For thus says Amos, Jeroboam shall die by the sword, and Israel shall be led away captive from his land. And Amasias said to Amos, Go, seer, remove thou into the land of Juda, and live there, and thou shalt prophesy there: but thou shalt no longer prophesy at Bethel: for it is the king's sanctuary, and it is the royal house. And Amos answered, and said to Amasias, I was not a prophet, nor the son of a prophet; but I was a herdman, and a gatherer of sycamore fruits. And the Lord took me from the sheep, and the Lord said to me, Go, and prophesy to my people Israel."
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Amos 5:21-24",
+      "voice": "scripture",
+      "citation": "Amos 5:21-24 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "I hate, I reject your feasts, and I will not smell your meat-offerings in your general assemblies. Wherefore if ye should bring me your whole-burnt-sacrifices and meat-offerings, I will not accept them: neither will I have respect to your grand peace-offerings. Remove from me the sound of thy songs, and I will not hear the music of thine instruments. But let judgment roll down as water, and righteousness as an impassable torrent."
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Amos 9:11-12",
+      "voice": "scripture",
+      "citation": "Amos 9:11-12 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "In that day I will raise up the tabernacle of David that is fallen, and will rebuild the ruins of it, and will set up the parts thereof that have been broken down, and will build it up as in the ancient days: that the remnant of men, and all the Gentiles upon whom my name is called, may earnestly seek me, saith the Lord who does all these things."
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Acts 15:13-17",
+      "voice": "scripture",
+      "citation": "Acts 15:13-17 (King James Version)",
+      "paragraphs": [
+        "And after they had held their peace, James answered, saying, Men and brethren, hearken unto me: Simeon hath declared how God at the first did visit the Gentiles, to take out of them a people for his name. And to this agree the words of the prophets; as it is written, After this I will return, and will build again the tabernacle of David, which is fallen down; and I will build again the ruins thereof, and I will set it up: That the residue of men might seek after the Lord, and all the Gentiles, upon whom my name is called, saith the Lord, who doeth all these things."
+      ]
+    }
+  ]
+}

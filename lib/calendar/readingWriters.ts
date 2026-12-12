@@ -1,14 +1,14 @@
 // Who wrote each book the Church reads at the Liturgy and, in Lent, at the Hours and Vespers, by the saint's page
 // in the app: the Calendar shows each reading with its writer's icon (2.1, his wish of 2026-12-11 for the
 // readings, "I want it to also include the image", his yes of 2026-12-12 to the three saints it needed,
-// docs/plans/v2.1/calendar-revamp/, and his word the same day for the Old Testament's, "add moses isaiah and
-// solomon too").
+// docs/plans/v2.1/calendar-revamp/, and his words the same day for the Old Testament's, "add moses isaiah and
+// solomon too" and "add ezekiel jeremiah zechariah joel and amos too").
 //
 // The Gospels by their Evangelists, the Acts by St. Luke, the Epistles by their Apostles, as the Church receives
 // them (the Epistle to the Hebrews among St. Paul's fourteen); the five books of the Law by Moses, and each
-// prophet's book by its prophet, as the app's read-aloud covers give them (lib/readAloud/covers.ts). A book with
-// no writer here (Job, Jeremiah, Ezekiel, Joel, Zechariah and the other books whose writers have no page yet)
-// shows no picture: never another saint's face over a name.
+// prophet's book by its prophet (Lamentations and the Epistle of Jeremiah by Jeremiah), as the app's read-aloud
+// covers give them (lib/readAloud/covers.ts). A book with no writer here (Job, Baruch, Joshua, Judges, Jonah and
+// the other books whose writers have no page yet) shows no picture: never another saint's face over a name.
 
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
@@ -21,13 +21,20 @@ export const READING_WRITER: Readonly<Record<string, string>> = {
   numbers: "prophet-moses",
   deuteronomy: "prophet-moses",
   isaiah: "prophet-isaiah",
+  jeremiah: "prophet-jeremiah",
+  lamentations: "prophet-jeremiah",
+  "epistle-of-jeremiah": "prophet-jeremiah",
+  ezekiel: "prophet-ezekiel",
   daniel: "prophet-daniel",
+  joel: "prophet-joel",
+  amos: "prophet-amos",
   obadiah: "prophet-obadiah",
   micah: "prophet-micah",
   nahum: "prophet-nahum",
   habakkuk: "prophet-habakkuk",
   zephaniah: "prophet-zephaniah",
   haggai: "prophet-haggai",
+  zechariah: "prophet-zechariah",
   malachi: "prophet-malachi",
   matthew: "apostle-matthew",
   mark: "apostle-mark",

@@ -1,0 +1,46 @@
+{
+  "saint": "prophet-joel",
+  "slug": "life-of-joel",
+  "title": "The Life of the Prophet Joel",
+  "subtitle": "From his own book and the Acts",
+  "source": "Joel 1 and 2; the Acts 2. Scripture is Brenton's English Septuagint (1851) for the Old Testament and the King James Version for the New, as the app's Bible carries them, word for word; public domain. The section titles name the place in each book.",
+  "originalLanguage": "grc",
+  "sections": [
+    {
+      "n": 1,
+      "title": "Joel 1:1",
+      "voice": "scripture",
+      "citation": "Joel 1:1 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "The word of the Lord which came to Joel the son of Bathuel."
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Joel 2:12-13",
+      "voice": "scripture",
+      "citation": "Joel 2:12-13 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "Now therefore, saith the Lord your God, turn to me with all your heart, and with fasting, and with weeping, and with lamentation: and rend your hearts, and not your garments, and turn to the Lord your God: for he is merciful and compassionate, long-suffering, and plenteous in mercy, and repents of evils."
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Joel 2:28-32",
+      "voice": "scripture",
+      "citation": "Joel 2:28-32 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "And it shall come to pass afterward, that I will pour out of my Spirit upon all flesh; and your sons and your daughters shall prophesy, and your old men shall dream dreams, and your young men shall see visions. And on my servants and on my handmaids in those days will I pour out of my Spirit. And I will shew wonders in heaven, and upon the earth, blood, and fire, and vapor of smoke. The sun shall be turned into darkness, and the moon into blood, before the great and glorious day of the Lord come. And it shall come to pass that whosoever shall call on the name of the Lord shall be saved: for in mount Sion and in Jerusalem shall the saved one be as the Lord has said, and they that have glad tidings preached to them, whom the Lord has called."
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Acts 2:14-21",
+      "voice": "scripture",
+      "citation": "Acts 2:14-21 (King James Version)",
+      "paragraphs": [
+        "But Peter, standing up with the eleven, lifted up his voice, and said unto them, Ye men of Judaea, and all ye that dwell at Jerusalem, be this known unto you, and hearken to my words: For these are not drunken, as ye suppose, seeing it is but the third hour of the day. But this is that which was spoken by the prophet Joel; And it shall come to pass in the last days, saith God, I will pour out of my Spirit upon all flesh: and your sons and your daughters shall prophesy, and your young men shall see visions, and your old men shall dream dreams: And on my servants and on my handmaidens I will pour out in those days of my Spirit; and they shall prophesy: And I will shew wonders in heaven above, and signs in the earth beneath; blood, and fire, and vapour of smoke: The sun shall be turned into darkness, and the moon into blood, before that great and notable day of the Lord come: And it shall come to pass, that whosoever shall call on the name of the Lord shall be saved."
+      ]
+    }
+  ]
+}

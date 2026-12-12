@@ -235,9 +235,15 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "prophet-zephaniah": { traditions: [] },
   "prophet-haggai": { traditions: [] },
   "prophet-daniel": { traditions: [] },
-  // The Prophets Moses and Isaiah (2.1, 2026-12-12), before the apostles as the prophets above.
+  // The Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos (2.1, 2026-12-12), before the apostles
+  // as the prophets above.
   "prophet-moses": { traditions: [] },
   "prophet-isaiah": { traditions: [] },
+  "prophet-jeremiah": { traditions: [] },
+  "prophet-ezekiel": { traditions: [] },
+  "prophet-zechariah": { traditions: [] },
+  "prophet-joel": { traditions: [] },
+  "prophet-amos": { traditions: [] },
   "sosthenes-apollos-cephas-and-tychicus": { traditions: [], era: "apostolic" },
   "holy-innocents": { traditions: [], era: "apostolic" },
   "stephen-the-protomartyr": { traditions: [], era: "apostolic" },
@@ -1306,6 +1312,11 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   // The Prophets Moses and Isaiah, in Scripture's words (2.1, 2026-12-12).
   "prophet-moses/life-of-moses": { by: null, about: "prophet-moses", form: "life", scope: "selections", themes: [], review: R },
   "prophet-isaiah/life-of-isaiah": { by: null, about: "prophet-isaiah", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-jeremiah/life-of-jeremiah": { by: null, about: "prophet-jeremiah", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-ezekiel/life-of-ezekiel": { by: null, about: "prophet-ezekiel", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-zechariah/life-of-zechariah": { by: null, about: "prophet-zechariah", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-joel/life-of-joel": { by: null, about: "prophet-joel", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-amos/life-of-amos": { by: null, about: "prophet-amos", form: "life", scope: "selections", themes: [], review: R },
   // December's Lives in Alban Butler's words (2026-11-10).
   "barbara-the-great-martyr/martyrdom-of-barbara": { by: null, about: "barbara-the-great-martyr", form: "life", scope: "complete", themes: [], review: R },
   "sabbas-the-sanctified/life-of-sabbas": { by: null, about: "sabbas-the-sanctified", form: "life", scope: "complete", themes: [], review: R },

@@ -323,6 +323,11 @@
     {
       "name": "Great-martyr Theodore Stratelates",
       "note": "general and martyr, +319"
+    },
+    {
+      "name": "Prophet Zechariah the Sickle-Seer",
+      "slug": "prophet-zechariah",
+      "note": "of the Twelve, 6th c. BC"
     }
   ],
   "02-09": [
@@ -855,6 +860,7 @@
   "05-01": [
     {
       "name": "Prophet Jeremiah",
+      "slug": "prophet-jeremiah",
       "note": "+6th c. BC"
     },
     {
@@ -1378,6 +1384,7 @@
   "06-15": [
     {
       "name": "Prophet Amos",
+      "slug": "prophet-amos",
       "note": "the shepherd of Tekoa"
     },
     {
@@ -1760,6 +1767,7 @@
   "07-21": [
     {
       "name": "Prophet Ezekiel",
+      "slug": "prophet-ezekiel",
       "note": "+6th c. BC"
     },
     {
@@ -2741,6 +2749,7 @@
   "10-19": [
     {
       "name": "Prophet Joel",
+      "slug": "prophet-joel",
       "note": "of the Twelve, +9th c. BC"
     },
     {

@@ -5948,7 +5948,7 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/prophet-moses.jpg",
     byname: "Moses the God-seer",
     name: "The Prophet Moses",
-    epithet: "The Lawgiver · The prophet who led Israel out of Egypt",
+    epithet: "The Lawgiver",
     reposed: "1531 BC (the land of Moab)",
     feastDays: ["September 4"],
     pronoun: "his",
@@ -5975,7 +5975,7 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/prophet-isaiah.jpg",
     byname: "Esaias the son of Amos",
     name: "The Prophet Isaiah",
-    epithet: "Prophet at Jerusalem · He saw the Lord on His throne",
+    epithet: "Prophet at Jerusalem",
     reposed: "8th century BC",
     feastDays: ["May 9"],
     pronoun: "his",
@@ -5992,6 +5992,142 @@ export const SAINTS: Saint[] = [
         year: "Before Christ to the 1st century",
         blurb:
           "The opening of his book, his vision of the Lord on His throne and the seraph's coal, the sign of the virgin given to Achaz, his word to Ezekias in the siege and the shadow turned back on the dial, Sirach's praise of him, and the Gospels' witness: the Lord reading his book at Nazareth, and St. John's word that he saw His glory. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  // Five more of the Old Testament's writers (2.1, his word of 2026-12-12, "add ezekiel jeremiah zechariah joel and
+  // amos too"), the books of Lent's lessons that wore no icon. As Moses and Isaiah: the facts and each Life in
+  // Scripture's own words (scripts/menologion/five-prophets-lives.mjs); icons cut from their read-aloud covers.
+  {
+    slug: "prophet-jeremiah",
+    iconUrl: "/saints/icons/prophet-jeremiah.jpg",
+    byname: "Jeremias the son of Chelcias",
+    name: "The Prophet Jeremiah",
+    epithet: "Prophet at Jerusalem in its fall",
+    reposed: "6th century BC",
+    feastDays: ["May 1"],
+    pronoun: "his",
+    shortBio:
+      "Jeremias the son of Chelcias, of the priests in Anathoth in the land of Benjamin, appointed a prophet to the nations while he was still a child: “Before I formed thee in the belly, I knew thee.” He prophesied in the last years of Jerusalem, was cast into the dungeon and drawn out by Abdemelech the Ethiopian, lamented the city made desolate, and was carried down into Egypt with the remnant of Juda.",
+    entrySource:
+      "The books of Jeremiah and Lamentations and 2 Maccabees, in Brenton's Septuagint (1851); the Gospel of St. Matthew (King James Version)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-jeremiah",
+        title: "The Life of the Prophet Jeremiah",
+        subtitle: "From his own books, the Maccabees and the Gospel",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "His calling while still a child, the word that was a burning fire flaming in his bones, the dungeon and Abdemelech who drew him out, his going down into Egypt with the remnant of Juda, his lamentation over Jerusalem, the tabernacle and the ark he hid in a cave of the mountain, and the vision of Judas Maccabeus, who saw him as one who prays much for the people; then the Gospel's word of Rachel weeping for her children. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  {
+    slug: "prophet-ezekiel",
+    iconUrl: "/saints/icons/prophet-ezekiel.jpg",
+    byname: "Jezekiel the son of Buzi",
+    name: "The Prophet Ezekiel",
+    epithet: "Prophet among the captives in Babylon",
+    reposed: "6th century BC",
+    feastDays: ["July 21"],
+    pronoun: "his",
+    shortBio:
+      "Jezekiel the priest, the son of Buzi, among the captives of Juda by the river of Chobar in the land of the Chaldeans, where the heavens were opened and he saw visions of God. He was given a volume to eat that was in his mouth as sweet as honey, was shown the valley of dry bones that the breath entered, and the outer gate of the sanctuary that is shut, for the Lord God of Israel shall enter by it.",
+    entrySource:
+      "The Book of Ezekiel and Sirach 49, in Brenton's Septuagint (1851)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-ezekiel",
+        title: "The Life of the Prophet Ezekiel",
+        subtitle: "From his own book and Sirach",
+        year: "Before Christ",
+        blurb:
+          "The heavens opened by the river of Chobar and the likeness of the glory of the Lord upon the throne, the volume he was given to eat, the valley of dry bones that the breath entered, the gate that is shut, and Sirach's word of the vision shown him upon the chariot of the cherubims. In Brenton's Septuagint.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  {
+    slug: "prophet-zechariah",
+    iconUrl: "/saints/icons/prophet-zechariah.jpg",
+    byname: "Zechariah the Sickle-seer",
+    name: "The Prophet Zechariah",
+    epithet: "One of the Twelve Minor Prophets",
+    feastDays: ["February 8"],
+    pronoun: "his",
+    shortBio:
+      "Zacharias the son of Barachias, the son of Addo, who prophesied with Aggaeus in the second year of Darius, when the house of God at Jerusalem was begun again. He saw a flying sickle, and foretold the King coming to Sion, just, and a Saviour, meek and riding on an ass.",
+    entrySource:
+      "The books of Zechariah and Ezra, in Brenton's Septuagint (1851); the Gospel of St. Matthew (King James Version); his day, February 8, as the Orthodox Church in America's calendar keeps it",
+    life: [],
+    works: [
+      {
+        slug: "life-of-zechariah",
+        title: "The Life of the Prophet Zechariah",
+        subtitle: "From his own book, Ezra and the Gospel",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "The word of the Lord that came to him in the second year of Darius, his prophesying with Aggaeus when the house of God was begun again, the flying sickle he saw, and the King coming to Sion meek and riding on an ass, which the Gospel tells fulfilled. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  {
+    slug: "prophet-joel",
+    iconUrl: "/saints/icons/prophet-joel.jpg",
+    byname: "Joel the son of Bathuel",
+    name: "The Prophet Joel",
+    epithet: "One of the Twelve Minor Prophets",
+    reposed: "9th century BC",
+    feastDays: ["October 19"],
+    pronoun: "his",
+    shortBio:
+      "Joel the son of Bathuel, one of the Twelve, who called the people to turn to the Lord with all their heart, with fasting and weeping, and to rend their hearts and not their garments, and foretold that the Lord would pour out of His Spirit upon all flesh. On the day of Pentecost St. Peter declared it fulfilled.",
+    entrySource:
+      "The Book of Joel, in Brenton's Septuagint (1851); the Acts of the Apostles (King James Version)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-joel",
+        title: "The Life of the Prophet Joel",
+        subtitle: "From his own book and the Acts",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "The word of the Lord that came to him, his call to turn to the Lord with fasting and to rend the heart and not the garments, the promise of the Spirit poured out upon all flesh, and St. Peter's sermon at Pentecost that names him. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  {
+    slug: "prophet-amos",
+    iconUrl: "/saints/icons/prophet-amos.jpg",
+    byname: "Amos of Thecue",
+    name: "The Prophet Amos",
+    epithet: "One of the Twelve Minor Prophets",
+    feastDays: ["June 15"],
+    pronoun: "his",
+    shortBio:
+      "A herdman and gatherer of sycamore fruits of Thecue, whom the Lord took from the sheep to prophesy to Israel in the days of Ozias king of Juda and Jeroboam king of Israel. He called for judgment to roll down as water and righteousness as an impassable torrent, and foretold that the Lord would raise up the tabernacle of David that is fallen; St. James cited it at the council of the apostles in Jerusalem.",
+    entrySource:
+      "The Book of Amos, in Brenton's Septuagint (1851); the Acts of the Apostles (King James Version)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-amos",
+        title: "The Life of the Prophet Amos",
+        subtitle: "From his own book and the Acts",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "The words that came to him out of Thecue, the herdman the Lord took from the sheep, his word against feasts without judgment, the tabernacle of David to be raised again, and St. James's word at the council in Jerusalem that cites it. In Brenton's Septuagint and the King James Version.",
         topics: ["Scripture", "Prophecy", "Faith"],
       },
     ],

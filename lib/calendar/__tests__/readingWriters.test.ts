@@ -21,10 +21,11 @@ const NEW_TESTAMENT = [
   "hebrews", "james", "1-peter", "2-peter", "1-john", "2-john", "3-john", "jude", "revelation",
 ];
 
-/** The Old Testament books with a writer's page: the Law, Isaiah, and the prophets the app has. */
+/** The Old Testament books with a writer's page: the Law, the prophets the app has, and Jeremiah's other two. */
 const OLD_TESTAMENT = [
   "genesis", "exodus", "leviticus", "numbers", "deuteronomy", "isaiah",
-  "daniel", "obadiah", "micah", "nahum", "habakkuk", "zephaniah", "haggai", "malachi",
+  "jeremiah", "lamentations", "epistle-of-jeremiah", "ezekiel", "daniel",
+  "joel", "amos", "obadiah", "micah", "nahum", "habakkuk", "zephaniah", "haggai", "zechariah", "malachi",
 ];
 
 const bibleHas = (book: string) => fs.existsSync(path.join(process.cwd(), "data", "bible", book));
@@ -58,6 +59,14 @@ describe("each reading's writer", () => {
     expect(writerOf("isaiah")?.slug).toBe("prophet-isaiah");
   });
 
+  it("gives Lent's other lessons their prophets: Jeremiah with Lamentations, Ezekiel, Zechariah, Joel and Amos", () => {
+    for (const book of ["jeremiah", "lamentations", "epistle-of-jeremiah"]) expect(writerOf(book)?.slug, book).toBe("prophet-jeremiah");
+    expect(writerOf("ezekiel")?.slug).toBe("prophet-ezekiel");
+    expect(writerOf("zechariah")?.slug).toBe("prophet-zechariah");
+    expect(writerOf("joel")?.slug).toBe("prophet-joel");
+    expect(writerOf("amos")?.slug).toBe("prophet-amos");
+  });
+
   it("gives Solomon's four books his icon, with no page, its rights recorded and the file on disk", () => {
     expect(Object.keys(READING_ICON_ONLY).sort()).toEqual(["ecclesiastes", "proverbs", "song-of-solomon", "wisdom"]);
     for (const book of Object.keys(READING_ICON_ONLY)) {
@@ -74,7 +83,8 @@ describe("each reading's writer", () => {
 
   it("shows no one for a book with no writer", () => {
     expect(writerOf("job")).toBeNull();
-    expect(writerOf("jeremiah")).toBeNull();
+    expect(writerOf("baruch")).toBeNull();
+    expect(writerOf("jonah")).toBeNull();
     expect(writerOf("psalms")).toBeNull();
   });
 });

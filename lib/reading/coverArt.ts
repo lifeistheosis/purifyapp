@@ -166,9 +166,15 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "prophet-zephaniah": bundled("prophet-zephaniah.jpg", 24),
   "prophet-haggai": bundled("prophet-haggai.jpg", 20),
   "prophet-daniel": bundled("prophet-daniel.jpg", 21),
-  // The Prophets Moses and Isaiah (2.1, 2026-12-12), cut from their read-aloud covers as the five above.
+  // The Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos (2.1, 2026-12-12), cut from their
+  // read-aloud covers as the five above.
   "prophet-moses": bundled("prophet-moses.jpg", 34),
   "prophet-isaiah": bundled("prophet-isaiah.jpg", 24),
+  "prophet-jeremiah": bundled("prophet-jeremiah.jpg", 24),
+  "prophet-ezekiel": bundled("prophet-ezekiel.jpg", 26),
+  "prophet-zechariah": bundled("prophet-zechariah.jpg", 45),
+  "prophet-joel": bundled("prophet-joel.jpg", 22),
+  "prophet-amos": bundled("prophet-amos.jpg", 26),
   "ambrose-of-milan": bundled("ambrose-of-milan.jpg", 30),
   "martyrs-of-nicomedia": bundled("martyrs-of-nicomedia.v3.jpg", 45),
   "melania-the-younger": bundled("melania-the-younger.jpg", 27),

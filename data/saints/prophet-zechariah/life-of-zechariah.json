@@ -1,0 +1,55 @@
+{
+  "saint": "prophet-zechariah",
+  "slug": "life-of-zechariah",
+  "title": "The Life of the Prophet Zechariah",
+  "subtitle": "From his own book, Ezra and the Gospel",
+  "source": "Zechariah 1, 5 and 9 and Ezra 5; St. Matthew 21. Scripture is Brenton's English Septuagint (1851) for the Old Testament and the King James Version for the New, as the app's Bible carries them, word for word; public domain. The section titles name the place in each book.",
+  "originalLanguage": "grc",
+  "sections": [
+    {
+      "n": 1,
+      "title": "Zechariah 1:1",
+      "voice": "scripture",
+      "citation": "Zechariah 1:1 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "In the eighth month, in the second year of the reign of Darius, the word of the Lord came to Zacharias, the son of Barachias, the son of Addo, the prophet, saying,"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Ezra 5:1-2",
+      "voice": "scripture",
+      "citation": "Ezra 5:1-2 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "And Aggaeus the prophet, and Zacharias the son of Addo, prophesied a prophesy to the Jews in Juda and Jerusalem in the name of the God of Israel, even to them. Then rose up Zorobabel the son of Salathiel, and Jesus the son of Josedec, and began to build the house of God that was in Jerusalem: and with them were the prophets of God assisting them."
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Zechariah 5:1-2",
+      "voice": "scripture",
+      "citation": "Zechariah 5:1-2 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "And I turned, and lifted up mine eyes, and looked and behold a flying sickle. And he said to me, What seest thou? And I said, I see a flying sickle, of the length of twenty cubits, and of the breadth of ten cubits."
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Zechariah 9:9",
+      "voice": "scripture",
+      "citation": "Zechariah 9:9 (Brenton's Septuagint, 1851)",
+      "paragraphs": [
+        "Rejoice greatly, O daughter of Sion; proclaim it aloud, O daughter of Jerusalem; behold, the King is coming to thee, just, and a Saviour; he is meek and riding on an ass, and a young foal."
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Matthew 21:4-5",
+      "voice": "scripture",
+      "citation": "Matthew 21:4-5 (King James Version)",
+      "paragraphs": [
+        "All this was done, that it might be fulfilled which was spoken by the prophet, saying, Tell ye the daughter of Sion, Behold, thy King cometh unto thee, meek, and sitting upon an ass, and a colt the foal of an ass."
+      ]
+    }
+  ]
+}

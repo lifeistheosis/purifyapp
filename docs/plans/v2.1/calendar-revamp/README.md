@@ -83,7 +83,8 @@ Built, on the branch, for his yes to the pictures:
   Haggai, Malachi.
 - Still without a picture, because their writers have no page: in Lent, Ezekiel, Jeremiah, Zechariah, Joel and Amos
   (about a dozen lessons in 2027); in the table's other books, Baruch, Job, Joshua, Judges and Jonah. The read-aloud
-  covers have Jeremiah, Ezekiel, Job, Joel, Zechariah and Jonah already, so each could be added the same way.
+  covers have Jeremiah, Ezekiel, Job, Joel, Zechariah and Jonah already, so each could be added the same way. (Lent's
+  five were added the same day: below.)
 
 Left out, and why:
 
@@ -91,6 +92,28 @@ Left out, and why:
   with a wooden saw"), the one early witness in the volumes the app reads from: it is said against Trypho's people
   and goes on to call the death "a mysterious type of Christ being about to cut your nation in two". Isaiah's Life
   is Scripture alone.
+
+## Lent's other prophets: his word, 2026-12-12 ("add ezekiel jeremiah zechariah joel and amos too")
+
+Built, on the branch, for his yes to the pictures: **the Prophets Jeremiah** (May 1), **Ezekiel** (July 21),
+**Zechariah** (February 8), **Joel** (October 19) and **Amos** (June 15), as Moses and Isaiah were: the facts and a
+Life in Scripture's own words (`scripts/menologion/five-prophets-lives.mjs`), and the icon of each one's read-aloud
+cover (four from the Kirillo-Belozersky prophets' row of 1497, Zechariah from the mosaic in the Pammakaristos,
+CC0). With them every Old Testament lesson the Calendar shows in Lent wears its writer's icon.
+
+- **Zechariah's day.** The app's calendar had no row for him (its only Zechariah, September 5, is the Forerunner's
+  father). He is kept on February 8, "the Prophet Zachariah the Sickle-Seer, the eleventh of the twelve Minor
+  Prophets", as the Orthodox Church in America's calendar has it (oca.org, read 2026-12-12), so his row is added
+  there after St. Theodore Stratelates. The other four days were in the calendar already and now open the pages.
+- **Jeremiah's numbering.** The app's Bible numbers Jeremiah as the Septuagint does, so his Life cites the
+  dungeon as chapter 45 and the going down into Egypt as chapter 50 (the King James Version's 38 and 43).
+  Lamentations, whose Septuagint opening names him ("Jeremias sat weeping"), and the Epistle of Jeremiah wear his
+  icon, as the read-aloud covers give them; Baruch does not, as the read-aloud gives it no figure.
+- **The epithets** of these five and of Moses and Isaiah are the first part only ("One of the Twelve Minor
+  Prophets", as Habakkuk's): the saints' brief (`data/calendar/profiled-saints.json`, loaded on every open) must
+  stay under a tenth of the registry (`lib/saints/__tests__/brief.test.ts`), and a saint's page shows only that
+  part beside the feast. After them the brief is 59 bytes under its ceiling, so the next saint needs room made
+  first.
 
 For the clergy, if he wants Solomon to have a page:
 
