@@ -7,6 +7,8 @@ import type { ParsedListing } from "@/lib/shop/importListing";
 import { centsOf, cleanTitle, inferKind, priceTiers, SALE_PERCENT, type Kind, type TierId } from "@/lib/shop/importAuto";
 import { unitEconomics } from "@/lib/shop/pricing";
 import type { ShopCategory, ShopClassification } from "@/lib/shop/types";
+import { ProductVideo } from "@/components/shop/ProductVideo";
+
 import { Select, ToolbarButton, type SelectOption } from "./primitives";
 
 /**
@@ -493,16 +495,9 @@ export function ImportListingPanel({
             // The video it brought, kept in our own storage: shown still, played only when tapped.
             <div className="space-y-1">
               <span className={label}>Video</span>
-              <video
-                src={result.video.url}
-                controls
-                muted
-                playsInline
-                preload="metadata"
-                aria-label="The listing's video"
-                className="h-40 max-w-full rounded-[var(--adm-radius-sm)] border"
-                style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}
-              />
+              <div className="aspect-square w-48 overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}>
+                <ProductVideo src={result.video.url} poster={pictures[0] ?? null} />
+              </div>
             </div>
           ) : result.listing.videos?.length ? (
             <p className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }}>
