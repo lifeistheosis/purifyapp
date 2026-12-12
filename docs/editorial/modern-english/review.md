@@ -1,6 +1,6 @@
 # Modern English: the review
 
-Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Draft, 2026-12-12, for the owner's read. Awaiting clergy review.
+Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (since 2026-12-12).
 
 Each prayer is shown in modern English with its changes in bold, then the changes one by one. The rules: README.md.
 

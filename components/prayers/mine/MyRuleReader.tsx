@@ -8,8 +8,11 @@ import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
 import { RecordPrayerOpened } from "@/components/prayers/RecordPrayerOpened";
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { libraryRule } from "@/lib/prayers/library";
+import { libraryRules } from "@/lib/prayers/library";
+import { applyModern } from "@/lib/prayers/modern";
 import { MY_RULE_IDS, composeRule, type MyRulePart } from "@/lib/prayers/myRule";
+import { getRuleMeta } from "@/lib/prayers/rules";
+import { useModernOverlays } from "@/lib/prayers/useModernRule";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { useIntentions } from "@/lib/prayers/storage";
 import { useMounted } from "@/lib/useMounted";
@@ -35,13 +38,21 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
   const living = useIntentions("living");
   const departed = useIntentions("departed");
   const titleKey = TITLE_KEY[part];
+  // A prayer brought from a rule in English is prayed in the English the
+  // reader picked in Settings, Prayers (2.1, lib/prayers/modern.ts).
+  const overlays = useModernOverlays();
 
   const composed = useMemo(
     () =>
       composeRule(
         part,
         mine[part],
-        (id) => libraryRule(id, locale),
+        (id) => {
+          const entry = libraryRules(locale).find((r) => r.id === id);
+          if (!entry) return null;
+          const overlay = entry.lang === "en" ? overlays[getRuleMeta(id)?.file ?? ""] : undefined;
+          return overlay ? applyModern(entry.rule, overlay) : entry.rule;
+        },
         { living, departed },
         {
           title: t(titleKey),
@@ -52,7 +63,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
           departed: t("prayers.diptychs.reposedHeading"),
         },
       ),
-    [part, mine, locale, living, departed, t, titleKey],
+    [part, mine, locale, overlays, living, departed, t, titleKey],
   );
 
   // Your rule today on Prayers (components/prayers/RuleToday.tsx, 1.8) opens

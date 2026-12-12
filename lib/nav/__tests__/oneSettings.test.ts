@@ -127,6 +127,7 @@ describe("the one Settings", () => {
       "SpaceSection",
       "TestersSection", // 1.8, admins alone: lib/onboarding/__tests__/testers.test.ts
       "Section", // Reading
+      "Section", // Prayers (2.1): the English a reader prays in, traditional or modern
       "Section", // The calendar
       "MotionSection",
       "Section", // Language

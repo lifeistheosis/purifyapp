@@ -2,6 +2,7 @@
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useInReadersLanguage, type Loaders } from "@/components/i18n/useInReadersLanguage";
+import { useModernRule } from "@/lib/prayers/useModernRule";
 
 import { PrayerRuleReader, type Rule } from "./PrayerRuleReader";
 
@@ -29,9 +30,22 @@ export const RULE_FILES: Readonly<Record<string, Loaders<Rule>>> = {
  * (`contentLocale`, components/prayers/service/ServiceHeader.tsx). While the
  * reader's own file is on its way, a moment, the English stands without
  * saying so, and the rule is drawn anew in its language when it comes.
+ *
+ * English words are prayed in the English the reader picked in Settings,
+ * Prayers (2.1): the traditional text, or its modern English where the rule
+ * has it (lib/prayers/modern.ts), drawn anew when it comes in the same way.
  */
 export function RuleInReadersLanguage({ rule, file, ruleHref, titleKey }: { rule: Rule; file: string; ruleHref: string; titleKey: string }) {
   const { locale } = useTranslate();
   const { value, lang, coming } = useInReadersLanguage<Rule>(rule, RULE_FILES[file] ?? {}, file);
-  return <PrayerRuleReader key={lang} rule={value} ruleHref={ruleHref} titleKey={titleKey} contentLocale={coming ? locale : lang} />;
+  const shown = useModernRule(value, file, coming ? "" : lang);
+  return (
+    <PrayerRuleReader
+      key={shown.modern ? `${lang}-modern` : lang}
+      rule={shown.rule}
+      ruleHref={ruleHref}
+      titleKey={titleKey}
+      contentLocale={coming ? locale : lang}
+    />
+  );
 }

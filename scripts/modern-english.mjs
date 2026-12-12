@@ -2,10 +2,12 @@
 // Modern English for the prayers.
 //
 // Applies docs/editorial/modern-english/changes.json to the app's own text
-// (data/prayers/<file>.json), checks the result, and writes beside the changes
-// an overlay per file (only the fields that change, keyed by prayer id, ready
-// for the app to read when a reader chooses Modern English) and review.md (each
-// modern text with its changes in bold, for the owner and the clergy).
+// (data/prayers/<file>.json), checks the result, and writes an overlay per file
+// to data/prayers/modern/<file>.json (only the fields that change, keyed by
+// prayer id, which the app lays over the traditional text when a reader picks
+// Modern in Settings, Prayers: lib/prayers/modern.ts) and, beside the changes,
+// review.md (each modern text with its changes in bold, for the owner and the
+// clergy).
 //
 //   node scripts/modern-english.mjs           write the overlays and the review
 //   node scripts/modern-english.mjs --check   write nothing; fail if they are stale
@@ -13,8 +15,8 @@
 // It refuses a change that matches nothing, an old form left in a modern text,
 // and a prayer whose paragraphs would change in number. The rules the changes
 // follow: docs/editorial/modern-english/README.md.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname, basename } from "node:path";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -176,9 +178,11 @@ if (errors.length) {
   process.exit(1);
 }
 
-// The overlays: only what changes, by prayer id.
+// The overlays, where the app reads them (lib/prayers/modern.ts): only what
+// changes, by prayer id, the source line a reader sees under Sources, and the
+// review mark.
 const outputs = new Map();
-for (const { file, prayers } of results) {
+for (const { file, rule, prayers } of results) {
   const changed = {};
   for (const { id, before, after } of prayers) {
     const fields = {};
@@ -187,12 +191,11 @@ for (const { file, prayers } of results) {
   }
   const overlay = {
     basis: `data/prayers/${file}.json`,
-    status: spec.status,
-    source:
-      "Modern English by Purify from the app's public-domain text: old forms changed, nothing added or left out (docs/editorial/modern-english/README.md).",
+    source: `${spec.sourceLead} ${rule.source}`,
+    review: spec.review,
     prayers: changed,
   };
-  outputs.set(join(DIR, `${basename(file)}.json`), `${JSON.stringify(overlay, null, 2)}\n`);
+  outputs.set(join(ROOT, "data/prayers/modern", `${file}.json`), `${JSON.stringify(overlay, null, 2)}\n`);
 }
 
 // The review.
@@ -264,7 +267,10 @@ for (const [path, content] of outputs) {
   if (CHECK) {
     console.error(`modern-english: ${path.slice(ROOT.length + 1)} is stale; run node scripts/modern-english.mjs`);
     stale++;
-  } else writeFileSync(path, content);
+  } else {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
 }
 if (stale) process.exit(1);
 console.log(

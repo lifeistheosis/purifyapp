@@ -25,8 +25,8 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 - `changes.json`: the source. Every change is an exact pair on the app's own text (`data/prayers/<file>.json`).
 - `review.md`: made from it. Each prayer in modern English with its changes in bold, then the changes one by one, and
   what is for the clergy or for the owner to decide.
-- `morning.json`, `evening.json`: made from it. What the app would read when a reader chooses Modern English: only the
-  fields that change, by prayer id.
+- `data/prayers/modern/<file>.json`: made from it, the overlays the app reads (`lib/prayers/modern.ts`): only the
+  fields that change, by prayer id, the source line a reader sees under Sources, and the review mark.
 - `node scripts/modern-english.mjs` writes them. With `--check` it writes nothing and fails if they are stale; either
   way it fails on a change that matches nothing and on any old form left in a modern text.
 
@@ -37,8 +37,11 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 - His two calls are made (2026-12-12): the modern Lord's Prayer ("modern lords prayer"), and the traditional text's
   "Holy God, visit and heal" corrected to "Holy One", as its own source prints it ("yes fix holy one and push it").
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
-  item 8). On his word the modern text ships as that note's other work does: marked awaiting clergy review, a new item
-  in that queue, and a test running `--check`.
-- Before any reader sees it, the reader's choice (Traditional or Modern English, in Settings and at the top of a
-  prayer) is drawn for his yes, and the app learns to read the overlays. The German texts are not touched.
+  item 8), so the modern text is marked awaiting clergy review: item 37 of that queue, and
+  `lib/prayers/__tests__/modernEnglish.test.ts`, which runs `--check` and holds the Church's own words.
+- His word on where the choice goes (2026-12-12): "add it in the settings of the prayers". Settings has a Prayers
+  group, after Reading: English, Traditional or Modern, with the line "Modern English is in the Morning and Evening
+  prayers." Traditional until a reader picks (`lib/prayers/english.ts`, on the device). The Morning and Evening pages
+  and Your rule read it, over English words alone; the German texts are not touched. Built on the branch; it reaches
+  the website at his yes to the pictures.
 - Then the rest in batches (about 150 prayers in 25 files), each read before it goes live.

@@ -1,7 +1,11 @@
 {
   "basis": "data/prayers/rules/morning.json",
-  "status": "Draft, 2026-12-12, for the owner's read. Awaiting clergy review.",
-  "source": "Modern English by Purify from the app's public-domain text: old forms changed, nothing added or left out (docs/editorial/modern-english/README.md).",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Common Orthodox prayer book (PD English; the Jordanville, St. Tikhon's, and Hapgood Service Book traditions all carry these prayers in nearly identical form).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
   "prayers": {
     "glory-to-thee": {
       "title": "Glory to You, our God",

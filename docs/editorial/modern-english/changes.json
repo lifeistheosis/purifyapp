@@ -1,6 +1,12 @@
 {
-  "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes review.md and the overlays beside this file. Edit this file, never the outputs.",
-  "status": "Draft, 2026-12-12, for the owner's read. Awaiting clergy review.",
+  "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes the overlays the app reads (data/prayers/modern/) and review.md beside this file. Edit this file, never the outputs.",
+  "status": "Awaiting clergy review (since 2026-12-12).",
+  "sourceLead": "Modern English by Purify, only the old forms changed. The traditional text:",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
   "files": [
     "rules/morning",
     "rules/evening"
