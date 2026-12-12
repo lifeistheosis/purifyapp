@@ -10,7 +10,7 @@ design. They have playlists and they have distinct category playlists. We need t
 consistent throughout the whole thing, and it's repeatable insofar as the music player and the chant players ...
 also for mobile, and we have to ensure the system that we have is smooth."
 
-Nothing here is built. This is the study and the plan; the drawing comes next, and nothing ships before his yes.
+Nothing here is built. This is the study, the plan and, at the end, the drawing of the player (the shelves come after it); nothing ships before his yes.
 
 ## What stands now (purifyapp.net, 2026-12-12; the pictures beside this file)
 
@@ -21,7 +21,7 @@ Measured on Agni Parthene, Words open, nothing playing.
 | Above the words | 430px of 768: the site's bar, the icon (200px), the name, the share button, the doors, the script switch | 400px of 844: the icon (334px, two fifths of the screen) with the name on it, the doors, the switch |
 | The words | about 170px: two lines and a half before the player covers them | about 300px |
 | The player at the foot | 122px tall, 544px wide | 122px tall |
-| Play | 44px left of the player's middle: Repeat alone on the left, the volume and its slider on the right | in the middle |
+| Play | 44px left of the player's middle: Repeat alone on the left, the volume and its slider on the right | 27px right of the player's middle: Repeat alone on the left, nothing on the right (this cell said "in the middle" until the drawing's walk measured it) |
 | Share | a lone ringed circle under the name, unlike any other button on the page | in the bar at the top |
 
 The chants home (`now-home-laptop.jpg`, `now-home-phone.jpg`) is one large chant of the day (300px wide on a computer,
@@ -66,3 +66,87 @@ checkMock on the five palettes, phone first, each thing once on a screen.
 - The shelves to start with: the ones above, or his own list.
 - A shelf plays straight through (next goes to the next chant on the shelf): yes or no.
 - Then one drawing, phone and computer, each choice with its reason, for his yes. It takes an export and stills.
+
+## Drawn (2026-12-12), for his yes
+
+He said "draw the player" the same day, before answering the two questions above, so this drawing is the player
+alone: a chant's page and its bar. The shelves come after his word on it.
+
+Drawn from the app's own components on the export (`node scripts/gate/export.mjs`) and walked by
+`scripts/mock-player-bar.mjs`: a phone at rest and singing, a computer at the head and with About read down.
+checkMock passes on every scene with pixels on (contrast on the five palettes, 44px targets, rays, stripes, sparkle,
+em dashes, mirroring), and the walk proves the computer's two new rules (2 and 3 below) and that what plays steps
+away with the bar under a phone's keyboard (that check fails on the first version of rule 3, which said it visible
+of itself; the stylesheet's guards caught the same). On the About scene checkMock reads the bar alone: About is not
+part of the drawing, and its sources' links are their line's height to a mouse by their own rule (44px to a finger,
+`components/chants/ChantAbout.tsx`), on the website today, which checkMock excuses only for a link written inline.
+The pictures are
+`player-computer-before-after.jpg` and `player-phone-before-after.jpg`. The code is held in `held.patch` beside
+this file; none of it is in the app until his yes.
+
+| | Today | Drawn |
+|---|---|---|
+| Laptop, 1366 by 768: the words | about 170px | 405px |
+| Laptop: the bar | 122px, floating 12px over the foot | 96px, across the foot |
+| Laptop: Play against the bar's middle | 44px left | at the middle |
+| Phone: the words | about 300px | 368px at rest, 418px singing |
+| Phone: the bar | 122px | 109px |
+| Phone: Play against the bar's middle | 27px right | at the middle |
+
+The phone's "Today" is the website on a phone, and its drawing is the app, with the tab bar under the player: its
+words are measured with less of the screen, not more.
+
+Each choice, and why:
+
+1. **One bar, three zones, Play at the exact middle.** What plays, the controls, the extras; the two outer zones
+   are always one width, so Play stands in the middle on every screen. Repeat stands in the end zone on every
+   screen, beside the volume on a computer. *Why:* his note, Play where the eye looks for it; and one system, the
+   same parts in the same places on a phone and a computer.
+2. **On a computer the bar runs across the window's foot, 96px.** At its start, what plays; in the middle the chant
+   before, back 15, Play, forward 15 and the chant after, with the line and its two times under them; at its end
+   Repeat and the volume. Its content stands between the site bar's own edges: the cover under the name Purify,
+   the volume ending under Plus. *Why:* the floating panel and its margin cost the words their room, and the foot of
+   the window is where a computer's player is looked for. Not the 72px the plan guessed: every control keeps its 44px.
+3. **What plays is said once.** While the page's head is in sight, the bar's first zone stands empty; once the head
+   has gone up under the site bar, the bar's cover and name come in softly, and leave again on the way back (still
+   under reduced motion). With Words open the page is the screen and only the words scroll, so the head stays and
+   the bar never says it twice; About and Versions run longer, and there the head goes up. A screen reader hears it
+   once, from the bar's own name. *Why:* his rule, each thing once on a screen (the first drawing broke it: the name
+   and icon stood in the head and again in the bar, and it was redrawn before it was sent), and a reader far down
+   About still sees what plays.
+4. **A compact head on a computer.** The icon at 96px (was 200) beside the name; the name and the page's headings
+   (About's too) are in the app's sans, as on the redrawn store and Calendar, while the words sung and About's prose
+   keep their faces. Share is a quiet icon at the head's end, 44px, with no ring. Play is not in the head: the bar
+   holds it. *Why:* "the top is super big", and the ringed circle alone under the name "just looks off".
+5. **On a phone the icon folds.** It takes three tenths of the screen at rest (was two fifths) and folds to a quarter
+   while it sings, in the house's motion (still under reduced motion). The bar is 109px: the line with its two times
+   at its ends on one row, then the controls. *Why:* the coming lines; the icon is what the page is, so it stays,
+   smaller.
+6. **What stays as it is:** the colours, the covers and icons, the controls' marks, the doors (Words, About,
+   Versions), the switch between the script, its sound in Latin letters and both, the light on the sung word, Share
+   in the phone's top bar, and the chant before and after.
+
+Two trades named:
+
+- From 768 to 1023px (a tablet, or a narrow window on a computer) the bar is the phone's panel, centred, and the
+  volume slider shows only from 1024px (it showed from 768). The device's own volume still works.
+- The bar stays the chant column's last part, as today's panel is: a reader who scrolls the window itself to the
+  site's footer sees the bar end the column above the footer, now as a band the window's width rather than a card.
+  The other way, the bar fixed to the window's foot with the footer passing above it, is a larger change (the whole
+  page keeps the bar's room) and is his choice if he wants it.
+
+### When he says yes
+
+- Apply `held.patch` (`git apply docs/plans/v2.1/player-revamp/held.patch`).
+- Six tests hold today's bar and are rewritten to the new one, each to the same intent:
+  `lib/chants/__tests__/chantPage.test.ts` (four: the bar's own comment, its margin, the order of its controls, the
+  icon's 40vh), `lib/player/__tests__/volume.test.ts` (the volume from 1024px), and
+  `lib/ui/__tests__/gateConfirmRun.test.ts` (the name in the app's sans).
+- The order a keyboard and a screen reader meet the bar's parts: in the held code the controls come first; at the
+  apply the line comes first, as the phone draws it and as today's bar has it. The computer places each zone by
+  name, so the pictures do not change.
+- New tests: Play's two outer zones one width; the bar's first zone out of sight while the head is in sight, and
+  inherited, so it leaves with the bar.
+- The full suite, both exports and the walk, then the website at his word.
+- Next drawing: the library's shelves (his two answers above are still open), and this bar for the read-aloud and
+  the ambience.
