@@ -2,10 +2,10 @@
 
 import type { MonthCell } from "@/lib/calendar/orthodox";
 import { Cross } from "@/components/ui/icons/Cross";
-import { Grapes } from "@/components/ui/icons/Grapes";
-import { Fish } from "@/components/ui/icons/Fish";
-import { Wheat } from "@/components/ui/icons/Wheat";
-import { Lampada } from "@/components/ui/icons/Lampada";
+import { Drop } from "@/components/ui/icons/Drop";
+import { FishSimple } from "@/components/ui/icons/FishSimple";
+import { NoMeals } from "@/components/ui/icons/NoMeals";
+import { Restaurant } from "@/components/ui/icons/Restaurant";
 import { CalendarCell } from "./CalendarCell";
 import { FAST_META } from "./fastMeta";
 import type { FastKind } from "@/lib/calendar/orthodox";
@@ -16,11 +16,11 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
  * them through the year. Icons and hues come from FAST_META; only the order
  * and the label keys live here. The phone's month (PhoneCalendar.tsx) reads
  * the same list. */
-export const LEGEND: { kind: FastKind; Icon: typeof Wheat; labelKey: string }[] = [
-  { kind: "strict", Icon: Wheat, labelKey: "calendar.fastShort.strict" },
-  { kind: "wine-oil", Icon: Grapes, labelKey: "calendar.fastShort.wine-oil" },
-  { kind: "fish", Icon: Fish, labelKey: "calendar.fastShort.fish" },
-  { kind: "fast-free", Icon: Lampada, labelKey: "calendar.fastShort.fast-free" },
+export const LEGEND: { kind: FastKind; Icon: typeof NoMeals; labelKey: string }[] = [
+  { kind: "strict", Icon: NoMeals, labelKey: "calendar.fastShort.strict" },
+  { kind: "wine-oil", Icon: Drop, labelKey: "calendar.fastShort.wine-oil" },
+  { kind: "fish", Icon: FishSimple, labelKey: "calendar.fastShort.fish" },
+  { kind: "fast-free", Icon: Restaurant, labelKey: "calendar.fastShort.fast-free" },
 ];
 
 /** Sunday-first short weekday names in the active locale (Jan 2023
