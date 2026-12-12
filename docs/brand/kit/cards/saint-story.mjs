@@ -24,9 +24,29 @@ const DANIEL = pic("/saints/icons/daniel-the-stylite.jpg", 323, 420, "A monk wit
 const SYMEON = pic("/saints/icons/symeon-the-stylite.jpg", 315, 420, "An elderly monk with a white beard in a black hood, hands raised palm outward in prayer, standing inside a red pillar enclosure with arched panels, on a plain gold ground");
 const CITY = pic("/history/media/fall-of-constantinople-buondelmonti.v1.jpg", 801, 1200, "A hand-drawn map: the walled City with the dome of Hagia Sophia and the great columns among its houses, the land walls down its left side, and Pera across the blue water of the Golden Horn");
 
+const SPYRIDON = pic("/saints/icons/spyridon-of-trimythous.v2.jpg", 315, 420, "An old bishop with a long grey beard in his woven shepherd's hat, red phelonion and white omophorion, blessing and holding a jewelled Gospel, seated on a gold throne with his name in red across the top");
+const NICAEA = pic("/history/media/first-council-of-nicaea.v1.jpg", 941, 1200, "Icon of the First Ecumenical Council: the emperor Constantine enthroned among the bishops in their patterned vestments, the Gospel on a throne at the centre, and Arius below, bowed under an arch");
+const NICAEA_HAT = { ...NICAEA, alt: "A detail of the icon of the First Ecumenical Council: a bishop in a woven shepherd's hat among the Fathers in their patterned vestments" };
+
 // Each beat: its pictures (one, or two side by side), the line, and a quiet line under it. The last card names the
 // saint and says where his life is read.
 export const STORIES = {
+  // His word, 2026-12-12, 3:30 am: "that's the saint that takes place today ... post it now". The words are the app's own
+  // life of him (lib/saints/saints.ts), shortened; the council's picture is the app's own (Michael Damaskinos, 1591,
+  // public domain, docs/licensing/HISTORY_MEDIA.md), its caption brief (CLAUDE.md, "Captions in advertising: brief").
+  "spyridon-of-trimythous": {
+    name: "St Spyridon of Trimythous",
+    day: "12 December",
+    cards: [
+      { pics: [SPYRIDON], mark: true, line: "He was a shepherd before he was a bishop.", quiet: "St Spyridon of Trimythous · 12 December" },
+      { pics: [SPYRIDON], line: "In the great persecution he lost his right eye.", quiet: "A Confessor, bishop of Trimythous in Cyprus" },
+      { pics: [{ ...NICAEA_HAT, caption: "The Council of Nicaea, 325 · Michael Damaskinos, 1591 (detail)", crop: { x: 0, y: 520, w: 470, h: 560 } }], line: "At the Council of Nicaea he came in his shepherd's clothes.", quiet: "Some of the learned bishops looked down on him" },
+      { pics: [{ ...NICAEA, caption: "The Council of Nicaea, 325 · Michael Damaskinos, 1591" }], line: "He took a brick into his hand and made the sign of the Cross." },
+      { pics: [SPYRIDON], line: "Fire shot up, water dripped down, and clay stayed in his palm.", quiet: "Three natures, held in one substance" },
+      { pics: [{ ...NICAEA_HAT, caption: "Michael Damaskinos, 1591 (detail)", crop: { x: 0, y: 560, w: 310, h: 420 } }], line: "His relics rest on Corfu, incorrupt to this day." },
+      { pics: [SPYRIDON], mark: true, end: true },
+    ],
+  },
   "daniel-the-stylite": {
     name: "St Daniel the Stylite",
     day: "11 December",
