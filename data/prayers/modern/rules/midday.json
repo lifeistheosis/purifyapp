@@ -1,0 +1,33 @@
+{
+  "basis": "data/prayers/rules/midday.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Horologion, the Sixth Hour (PD English; common to the Jordanville and Hapgood Service Book traditions).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "glory-to-thee": {
+      "title": "Glory to You, our God",
+      "text": "Glory to You, our God, glory to You.",
+      "cross": [
+        "Glory to You, our God"
+      ]
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nMost Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for Your Name's sake.\n\nLord, have mercy. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "sixth-hour-troparion": {
+      "text": "O You who on the sixth day and hour nailed to the Cross the sin which rebellious Adam committed in Paradise: tear asunder also the bond of our iniquities, O Christ our God, and save us."
+    },
+    "theotokos-hymn": {
+      "text": "It is truly right to bless you, O Theotokos, ever-blessed and most blameless, and the Mother of our God. More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, who without corruption gave birth to God the Word: true Theotokos, we magnify you."
+    },
+    "dismissal": {
+      "text": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (3x) Bless.\n\nThrough the prayers of our holy fathers, O Lord Jesus Christ our God, have mercy on us. Amen."
+    }
+  }
+}

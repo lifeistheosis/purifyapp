@@ -6,6 +6,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import type { CarriedCampaign } from "@/lib/campaigns/carried";
 import { campaignPrayer } from "@/lib/campaigns/model";
+import { modernFileFor } from "@/lib/prayers/modern";
+import { useModernOverlays } from "@/lib/prayers/useModernRule";
 import type { CampaignPrayerText } from "@/lib/campaigns/prayerTexts";
 import { dayText, prayerName, setIn } from "@/lib/campaigns/words";
 
@@ -47,6 +49,9 @@ export function CampaignPrayerSteps({
     if (!wanted.some((w) => w.key === key)) wanted.push({ key, campaign: c });
   }
   const keys = wanted.map((w) => w.key).join(" ");
+  // A prayer from the prayer book in the English the reader picked in Settings,
+  // Prayers (2.1, lib/prayers/modern.ts); a psalm from the Bible keeps the Bible's.
+  const overlays = useModernOverlays(contentLang === "en" ? wanted.map((w) => modernFileFor(w.key.split("/")[0])) : []);
   const [loaded, setLoaded] = useState<{ keys: string; psalms: Record<string, CampaignPrayerText | null> } | null>(null);
 
   useEffect(() => {
@@ -76,6 +81,9 @@ export function CampaignPrayerSteps({
         // psalm itself, under its own rule, as a step brought from another
         // rule is saved (PrayerStep).
         const home = { ruleId: key.split("/")[0], prayerId: psalm.prayer.id };
+        const file = psalm.ref.rule === "psalter" ? undefined : modernFileFor(home.ruleId);
+        const modern = file ? overlays[file] : undefined;
+        const words = modern?.prayers[psalm.prayer.id];
         return (
           <PrayerStep
             key={key}
@@ -84,7 +92,7 @@ export function CampaignPrayerSteps({
             // book's id. And its own printing, which the step says under its
             // words: the page's foot names the printing of the rule being
             // prayed, which is not this psalm's.
-            prayer={{ ...psalm.prayer, id: `campaign-${psalm.prayer.id}`, source: psalm.source, origin: psalm.prayer.origin ?? home }}
+            prayer={{ ...psalm.prayer, ...words, id: `campaign-${psalm.prayer.id}`, source: words ? modern!.source : psalm.source, origin: psalm.prayer.origin ?? home }}
             title={prayerName(psalm.entry, t)}
             // A psalm read from the Bible's file has no place in the prayer
             // book to be saved under: it is kept from the Bible, where it lives.

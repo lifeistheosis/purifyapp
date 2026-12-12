@@ -1,0 +1,34 @@
+{
+  "basis": "data/prayers/hours/first-hour.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Common Orthodox Horologion. The opening prayers in the words of the Morning Rule (the common Orthodox prayer book's public-domain English). Psalms from Brenton's public-domain Septuagint; troparia in the public-domain liturgical English of the older service books.",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "heavenly-king": {
+      "text": "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain, and save our souls, O Good One."
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nMost Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for Your Name's sake.\n\nLord, have mercy. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "psalm-5": {
+      "text": "Listen to my words, O Lord, attend to my cry.\nAttend to the voice of my supplication, my King, and my God: for to you, O Lord, will I pray.\nIn the morning you shall hear my voice: in the morning will I wait upon you, and will look up.\nFor you are not a god that desires iniquity; neither shall the worker of wickedness dwell with you.\nNeither shall the transgressors continue in your sight: you hate, O Lord, all those who work iniquity.\nYou will destroy all that speak falsehood: the Lord abhors the bloody and deceitful man.\nBut I will enter into your house in the multitude of your mercy: I will worship in your fear toward your holy temple.\nLead me, O Lord, in your righteousness because of my enemies; make my way plain before your face.\nFor there is no truth in their mouth; their heart is vain; their throat is an open sepulchre; with their tongues they have used deceit.\nJudge them, O God; let them fail of their counsels: cast them out according to the abundance of their ungodliness; for they have provoked you, O Lord.\nBut let all that trust on you be glad in you: they shall exult for ever, and you shall dwell among them; and all that love your name shall rejoice in you.\nFor you, Lord, shall bless the righteous: you have encompassed us as with a shield of favour."
+    },
+    "psalm-89": {
+      "instruction": "Lord, You have been our refuge. Septuagint numbering; Brenton's translation.",
+      "text": "Lord, you have been our refuge in all generations.\nBefore the mountains existed, and before the earth and the world were formed, even from age to age, You are.\nDo not turn man back to his low place, whereas you said, Return, you sons of men?\nFor a thousand years in your sight are as the yesterday which is past, and as a watch in the night.\nYears shall be vanity to them: let the morning pass away as grass.\nIn the morning let it flower, and pass away: in the evening let it droop, let it be withered and dried up.\nFor we have perished in your anger, and in your wrath we have been troubled.\nYou have set our transgressions before you: our age is in the light of your countenance.\nFor all our days are gone, and we have passed away in your wrath: our years have spun out their tale as a spider.\nAs for the days of our years, in them are seventy years; and if men should be in strength, eighty years: and the greater part of them would be labour and trouble; for weakness overtakes us, and we shall be chastened.\nWho knows the power of your wrath?\nand who knows how to number his days because of the fear of your wrath? So manifest your right hand, and those that are instructed in wisdom in the heart.\nReturn, O Lord, how long? and be entreated concerning your servants.\nWe have been satisfied in the morning with your mercy; and we did exult and rejoice:\nlet us rejoice in all our days, in return for the days wherein you afflicted us, the years wherein we saw evil.\nAnd look upon your servants, and upon your works; and guide their children.\nAnd let the brightness of the Lord our God be upon us: and direct for us the works of our hands."
+    },
+    "psalm-100": {
+      "instruction": "Mercy and judgment will I sing to You, O Lord. Septuagint numbering; Brenton's translation.",
+      "text": "A Psalm of David. I will sing to you, O Lord, of mercy and judgment; I will sing a psalm,\nand I will be wise in a blameless way. When will you come to me? I walked in the innocence of my heart, in the midst of my house.\nI have not set before my eyes any unlawful thing; I have hated transgressors.\nA perverse heart has not cleaved to me; I have not known an evil man, forasmuch as he turns away from me.\nHim who secretly speaks against his neighbour, him have I driven from me: he that is proud in look and insatiable in heart, with him I have not eaten.\nMy eyes shall be upon the faithful of the land, that they may dwell with me: he that walked in a perfect way, the same ministered to me.\nThe proud doer did not dwell in the midst of my house; the unjust speaker did not prosper in my sight.\nEarly did I slay all the sinners of the land, that I might destroy out of the city of the Lord all that work iniquity."
+    },
+    "dismissal": {
+      "text": "O Christ the true Light, who enlighten and sanctify every man that comes into the world: let the light of Your countenance be signed upon us, that in it we may behold the unapproachable Light, and direct our steps in the doing of Your commandments, through the prayers of Your most pure Mother and of all the saints. Amen."
+    }
+  }
+}

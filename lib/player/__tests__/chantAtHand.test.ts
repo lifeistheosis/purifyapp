@@ -174,8 +174,9 @@ describe("every prayer page hands its bar the chant", () => {
   }
 
   it("wherever the prayer reader is shown, with Pray with at its head", () => {
-    // The reader itself, and the two that wrap it (a rule in the reader's language, a reader's own rule).
-    const readers = /<(?:PrayerRuleReader|RuleInReadersLanguage|MyRuleReader)\b/;
+    // The reader itself, and the three that wrap it (a rule in the reader's language, a rule in the English
+    // the reader picked, 2.1, and a reader's own rule).
+    const readers = /<(?:PrayerRuleReader|RuleInReadersLanguage|RuleInChosenEnglish|MyRuleReader)\b/;
     const withReader = pages("app").filter((f) => readers.test(code(f)));
     // Six in 2026-11: morning, evening, an hour, an akathist, a part of a reader's own rule, a prayer by its id.
     expect(withReader.length).toBeGreaterThanOrEqual(6);

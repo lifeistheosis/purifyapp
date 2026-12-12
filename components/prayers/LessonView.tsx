@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import type { PrayerLesson } from "@/lib/prayers/learning";
 import { lessonBlocks, lessonPlace, type Block, type LessonPlace } from "@/lib/prayers/lessonText";
 import { CROSS_FIGURE_LESSON } from "@/lib/prayers/signOfTheCross";
+import { useModernLessonPrayer } from "@/lib/prayers/useModernRule";
 
 import { LessonEnd } from "./LessonEnd";
 import { SignOfTheCrossFigure } from "./SignOfTheCrossFigure";
@@ -82,8 +83,10 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
     () => ({ de: async () => lessonPlace(await LESSON_FILES.de!(), id) ?? english }),
     [id, english],
   );
-  const { value: place, lang } = useInReadersLanguage(english, loaders, id);
+  const { value: place, lang, coming } = useInReadersLanguage(english, loaders, id);
   const { lesson, prev, next, ids } = place;
+  // Its quoted prayer in the English the reader picked in Settings, Prayers (2.1); the lesson's own words never change.
+  const modernPrayer = useModernLessonPrayer(lesson.id, coming ? "" : lang);
   const introBlocks = lessonBlocks(lesson.intro);
   const firstHeading = introBlocks.findIndex((b) => b.kind === "heading");
   const figureAt = firstHeading < 0 ? introBlocks.length : firstHeading;
@@ -119,7 +122,7 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
             <T k="footer.prayer" />
           </h2>
           <div lang={lang} dir={textDir(lang)} className="mt-4 whitespace-pre-line font-serif text-lede leading-[1.75] text-paper">
-            {lesson.prayer}
+            {modernPrayer ?? lesson.prayer}
           </div>
         </section>
       ) : null}

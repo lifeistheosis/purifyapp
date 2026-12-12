@@ -1,6 +1,6 @@
 {
   "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes the overlays the app reads (data/prayers/modern/) and review.md beside this file. Edit this file, never the outputs.",
-  "status": "Awaiting clergy review (since 2026-12-12).",
+  "status": "Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read).",
   "sourceLead": "Modern English by Purify, only the old forms changed. The traditional text:",
   "review": {
     "status": "awaiting-clergy-review",
@@ -9,36 +9,685 @@
   },
   "files": [
     "rules/morning",
-    "rules/evening"
+    "rules/evening",
+    "rules/midday",
+    "rules/upon-waking",
+    "rules/before-meals",
+    "rules/after-meals",
+    "rules/before-sleep",
+    "rules/protection",
+    "rules/repentance",
+    "rules/lent-ephrem",
+    "rules/pascha",
+    "rules/creed",
+    "rules/pre-communion",
+    "hours/first-hour",
+    "hours/third-hour",
+    "hours/sixth-hour",
+    "hours/ninth-hour",
+    "hours/compline",
+    "akathists/theotokos",
+    {
+      "file": "learning/lessons",
+      "shape": "lessons"
+    }
   ],
   "everywhere": [
     [
-      "Thee",
-      "You"
+      "unto ages of ages",
+      "to the ages of ages"
     ],
     [
-      "Thy",
-      "Your"
+      "Our Father, who art in heaven",
+      "Our Father in heaven"
+    ],
+    [
+      "and lead us not into temptation",
+      "and do not lead us into temptation"
+    ],
+    [
+      "neither hast Thou destroyed me",
+      "nor have You destroyed me"
+    ],
+    [
+      "Do Thou now enlighten",
+      "Now enlighten"
+    ],
+    [
+      "It is truly meet",
+      "It is truly right"
+    ],
+    [
+      "grant unto me life eternal",
+      "grant me eternal life"
+    ],
+    [
+      "heedlessness",
+      "carelessness"
+    ],
+    [
+      "am not meet",
+      "am not fit"
+    ],
+    [
+      "Why seek ye",
+      "Why do you seek"
+    ],
+    [
+      "I had given it",
+      "I would have given it"
+    ],
+    [
+      "doth render",
+      "renders"
+    ],
+    [
+      "doth give",
+      "gives"
+    ],
+    [
+      "For lo!",
+      "For behold!"
+    ],
+    [
+      "Lo",
+      "Behold"
+    ],
+    [
+      "Then shalt Thou be pleased",
+      "Then You shall be pleased"
+    ],
+    [
+      "Then shalt thou be pleased",
+      "Then you shall be pleased"
+    ],
+    [
+      "Thou God of my salvation",
+      "God of my salvation"
+    ],
+    [
+      "Do Thou bless me, do Thou have mercy on me",
+      "Bless me, have mercy on me"
+    ],
+    [
+      "do Thou bless me, do Thou have mercy on me",
+      "bless me, have mercy on me"
+    ],
+    [
+      "do Thou, as good and the Lover of mankind,",
+      "as You are good and the Lover of mankind,"
+    ],
+    [
+      "Do thou accept",
+      "Accept"
+    ],
+    [
+      "do thou now humble thyself",
+      "now humble yourself"
+    ],
+    [
+      "and do thou direct",
+      "and direct"
+    ],
+    [
+      "do thou also be merciful",
+      "also be merciful"
+    ],
+    [
+      "take thou my heavy burden",
+      "take my heavy burden"
+    ],
+    [
+      "show thou mercy",
+      "show mercy"
+    ],
+    [
+      "Sanctify thou my soul",
+      "Sanctify my soul"
+    ],
+    [
+      "renew thou me",
+      "renew me"
+    ],
+    [
+      "Be thou my helper",
+      "Be my helper"
+    ],
+    [
+      "be thou my helper",
+      "be my helper"
+    ],
+    [
+      "receive thou my prayer",
+      "receive my prayer"
+    ],
+    [
+      "receive thou me",
+      "receive me"
+    ],
+    [
+      "mankind, — then be thou unto me a Saviour",
+      "mankind, then be a Saviour to me"
+    ],
+    [
+      "turn thou me again",
+      "turn me again"
+    ],
+    [
+      "be thou my defender",
+      "be my defender"
+    ],
+    [
+      "deliver thou my soul",
+      "deliver my soul"
+    ],
+    [
+      "the thief, — open thou unto me also",
+      "the thief: open to me also"
+    ],
+    [
+      "accept thou me, who am come",
+      "accept me, who have come"
+    ],
+    [
+      "accept thou me",
+      "accept me"
+    ],
+    [
+      "Look thou upon me",
+      "Look upon me"
+    ],
+    [
+      "And — O marvellous wonder! — I am",
+      "And (O marvellous wonder!) I am"
+    ],
+    [
+      "saidst",
+      "said"
+    ],
+    [
+      "desiredst",
+      "desired"
+    ],
+    [
+      "accursed though I be",
+      "accursed though I am"
+    ],
+    [
+      "remove not thy holy Spirit",
+      "do not remove thy holy Spirit"
+    ],
+    [
+      "enter not into judgment",
+      "do not enter into judgment"
+    ],
+    [
+      "disregard not my supplication",
+      "do not disregard my supplication"
+    ],
+    [
+      "take not Thy Holy Spirit",
+      "do not take Thy Holy Spirit"
+    ],
+    [
+      "thou that savest",
+      "you who save"
+    ],
+    [
+      "them that",
+      "those who"
+    ],
+    [
+      "like to",
+      "like"
+    ],
+    [
+      "intreated",
+      "entreated"
+    ],
+    [
+      "be builded",
+      "be built"
+    ],
+    [
+      "the bones that be humbled",
+      "the bones that are humbled"
+    ],
+    [
+      "they that",
+      "those who"
+    ],
+    [
+      "compassed about my soul",
+      "encompassed my soul"
+    ],
+    [
+      "compassed",
+      "encompassed"
+    ],
+    [
+      "Cast me not away",
+      "Do not cast me away"
+    ],
+    [
+      "Convict me not",
+      "Do not convict me"
+    ],
+    [
+      "Deliver me not over",
+      "Do not deliver me over"
+    ],
+    [
+      "Deprive us not of",
+      "Do not deprive us of"
+    ],
+    [
+      "Enter thou not into judgment",
+      "Do not enter into judgment"
+    ],
+    [
+      "Mysteries be not unto me for condemnation",
+      "Mysteries not be to me for condemnation"
+    ],
+    [
+      "Remember not the sins",
+      "Do not remember the sins"
+    ],
+    [
+      "Turn not man back",
+      "Do not turn man back"
+    ],
+    [
+      "Turn not thy face away from me, turn not thou away from thy servant",
+      "Do not turn your face away from me, do not turn away from your servant"
+    ],
+    [
+      "turn not away thy face from me",
+      "do not turn away your face from me"
+    ],
+    [
+      "chastise me not",
+      "do not chastise me"
+    ],
+    [
+      "delay not",
+      "do not delay"
+    ],
+    [
+      "despise thou not me",
+      "do not despise me"
+    ],
+    [
+      "The proud doer dwelt not",
+      "The proud doer did not dwell"
+    ],
+    [
+      "speaker prospered not",
+      "speaker did not prosper"
+    ],
+    [
+      "forsake me not",
+      "do not forsake me"
+    ],
+    [
+      "give me not the spirit",
+      "do not give me the spirit"
+    ],
+    [
+      "habits have not I been",
+      "habits have I not been"
+    ],
+    [
+      "sins have not I defiled",
+      "sins have I not defiled"
+    ],
+    [
+      "judge me not",
+      "do not judge me"
+    ],
+    [
+      "loathe thou not",
+      "do not loathe"
+    ],
+    [
+      "overlook me not",
+      "do not overlook me"
+    ],
+    [
+      "that my steps slip not",
+      "that my steps do not slip"
+    ],
+    [
+      "take Him not from us",
+      "do not take Him from us"
+    ],
+    [
+      "didst afflict",
+      "afflicted"
+    ],
+    [
+      "didst hear",
+      "heard"
+    ],
+    [
+      "didst taste",
+      "tasted"
+    ],
+    [
+      "didst nail",
+      "nailed"
+    ],
+    [
+      "didst send",
+      "sent"
+    ],
+    [
+      "didst accept",
+      "accepted"
+    ],
+    [
+      "didst come",
+      "came"
+    ],
+    [
+      "didst humble",
+      "humbled"
+    ],
+    [
+      "didst feel",
+      "felt"
+    ],
+    [
+      "didst receive",
+      "received"
+    ],
+    [
+      "didst justify",
+      "justified"
+    ],
+    [
+      "didst show",
+      "showed"
+    ],
+    [
+      "didst open",
+      "opened"
+    ],
+    [
+      "didst not",
+      "did not"
+    ],
+    {
+      "pattern": "\\bmine (?=[aeiouhAEIOUH])",
+      "to": "my "
+    },
+    {
+      "pattern": "\\bMine (?=[aeiouhAEIOUH])",
+      "to": "My "
+    },
+    [
+      "hearkened",
+      "listened"
+    ],
+    [
+      "Hearken",
+      "Listen"
+    ],
+    [
+      "hearken",
+      "listen"
+    ],
+    [
+      "nigh",
+      "near"
+    ],
+    [
+      "yea",
+      "yes"
+    ],
+    [
+      "Yea",
+      "Yes"
+    ],
+    [
+      "Shew",
+      "Show"
+    ],
+    [
+      "shew",
+      "show"
+    ],
+    [
+      "Wherefore",
+      "Therefore"
+    ],
+    [
+      "spake",
+      "spoke"
+    ],
+    [
+      "wroth",
+      "angry"
+    ],
+    [
+      "thyself",
+      "yourself"
+    ],
+    [
+      "Thee",
+      "You"
     ],
     [
       "thee",
       "you"
     ],
     [
-      "unto ages of ages",
-      "to the ages of ages"
+      "Thou",
+      "You"
+    ],
+    [
+      "thou",
+      "you"
+    ],
+    [
+      "Thy",
+      "Your"
+    ],
+    [
+      "thy",
+      "your"
+    ],
+    [
+      "Thine",
+      "Your"
+    ],
+    [
+      "thine",
+      "your"
+    ],
+    [
+      "ye",
+      "you"
+    ],
+    [
+      "art",
+      "are"
+    ],
+    [
+      "hast",
+      "have"
+    ],
+    [
+      "hadst",
+      "had"
+    ],
+    [
+      "wast",
+      "were"
+    ],
+    [
+      "dost",
+      "do"
+    ],
+    [
+      "doest",
+      "do"
+    ],
+    [
+      "hath",
+      "has"
+    ],
+    [
+      "shalt",
+      "shall"
+    ],
+    [
+      "wilt",
+      "will"
+    ],
+    [
+      "mayest",
+      "may"
+    ],
+    [
+      "mightest",
+      "might"
+    ],
+    [
+      "shouldest",
+      "should"
+    ],
+    [
+      "Wouldest",
+      "Would"
+    ],
+    [
+      "gavest",
+      "gave"
+    ],
+    [
+      "lovest",
+      "love"
+    ],
+    [
+      "fillest",
+      "fill"
+    ],
+    [
+      "seest",
+      "see"
+    ],
+    [
+      "knowest",
+      "know"
+    ],
+    [
+      "enlightenest",
+      "enlighten"
+    ],
+    [
+      "hatest",
+      "hate"
+    ],
+    [
+      "sanctifiest",
+      "sanctify"
+    ],
+    [
+      "heardest",
+      "heard"
+    ],
+    [
+      "camest",
+      "came"
+    ],
+    [
+      "healest",
+      "heal"
+    ],
+    [
+      "invitest",
+      "invite"
+    ],
+    [
+      "givest",
+      "give"
+    ],
+    [
+      "beholdest",
+      "behold"
+    ],
+    [
+      "hearest",
+      "hear"
+    ],
+    [
+      "cleansest",
+      "cleanse"
+    ],
+    [
+      "makest",
+      "make"
+    ],
+    [
+      "sitteth",
+      "sits"
+    ],
+    [
+      "proceedeth",
+      "proceeds"
+    ],
+    [
+      "dwelleth",
+      "dwells"
+    ],
+    [
+      "abideth",
+      "abides"
+    ],
+    [
+      "eateth",
+      "eats"
+    ],
+    [
+      "drinketh",
+      "drinks"
+    ],
+    [
+      "cometh",
+      "comes"
+    ],
+    [
+      "vanisheth",
+      "vanishes"
+    ],
+    [
+      "melteth",
+      "melts"
+    ],
+    [
+      "saveth",
+      "saves"
+    ],
+    [
+      "illumineth",
+      "illumines"
+    ],
+    [
+      "Unto",
+      "To"
+    ],
+    [
+      "willest",
+      "will"
+    ],
+    [
+      "unto",
+      "to"
     ]
   ],
   "prayers": {
-    "heavenly-king": {
-      "changes": [
-        [
-          "who art everywhere present and fillest all things",
-          "who are everywhere present and fill all things"
-        ]
-      ]
-    },
-    "trisagion": {
+    "rules/morning#trisagion": {
       "note": "Until 2026-12-12 the app's text read \"Holy God, visit and heal\". At the owner's word (\"yes fix holy one and push it\") it reads \"Holy One\" in the traditional text too, as Hapgood, the app's own source, prints it (docs/editorial/ingest-review/hapgood-matins.md, line 48) and the Greek has it."
     },
     "our-father": {
@@ -72,28 +721,6 @@
       "note": "Three verb forms, nothing else. Kept as the Creed's own words: \"shall\", \"for us men\" (the Greek says men, human beings), \"Light of Light\", \"of one essence\" and \"catholic\" (whole, universal)."
     },
     "rising-from-sleep": {
-      "changes": [
-        [
-          "Thou wast not wroth with me",
-          "You were not angry with me"
-        ],
-        [
-          "neither hast Thou destroyed me",
-          "nor have You destroyed me"
-        ],
-        [
-          "but hast shown",
-          "but have shown"
-        ],
-        [
-          "and hast raised me up as I lay in heedlessness",
-          "and have raised me up as I lay in carelessness"
-        ],
-        [
-          "Do Thou now enlighten",
-          "Now enlighten"
-        ]
-      ],
       "note": "Closer to the old text than the example in the plan: \"through\", \"an idle and sinful one\", \"iniquities\", \"customary\" and \"might\" are kept.",
       "clergy": "\"Heedlessness\" is given its plain meaning, \"carelessness\"; the clergy can check the word against the Greek. \"In confession of heart\" is kept word for word: plainer English would have to choose a meaning, and that is the clergy's to choose."
     },
@@ -110,29 +737,208 @@
       ],
       "note": "\"Meet\" meant right and fitting. \"Most holy Theotokos, save us\" is kept: it is the Church's own prayer to her."
     },
-    "evening-petition": {
+    "rules/pre-communion#pre-communion-i": {
       "changes": [
         [
-          "for Thou art good and lovest mankind",
-          "for You are good and love mankind"
+          "for that thou didst, at every moment, await",
+          "because you, at every moment, awaited"
         ],
         [
-          "For Thou art the Guardian",
-          "For You are the Guardian"
+          "neither desirest thou",
+          "nor do you desire"
         ],
         [
-          "and unto Thee we ascribe glory",
-          "and to You we ascribe glory"
+          "the Father which hath no beginning",
+          "the Father who has no beginning"
+        ],
+        [
+          "endued flesh",
+          "put on flesh"
+        ],
+        [
+          "which was become corrupt",
+          "which had become corrupt"
+        ],
+        [
+          "I desire not the death",
+          "I do not desire the death"
+        ],
+        [
+          "I despair not of",
+          "I do not despair of"
+        ]
+      ],
+      "clergy": "\"Endued flesh\" (put on flesh, as a garment) is given as \"put on flesh\".",
+      "note": "The traditional prayers before Communion were corrected on the owner's word (2026-12-12, \"fix the errors too\") to Hapgood's printed page (the Cornell scan, pages 572 to 574): the import had taken the scan's misreadings (\"wiliest\" for willest, \"EstabHsh\", \"humUity\", \"Partakinig\", \"boldest\" for holdest, \"thou. Lord ... stand.'\"), each prayer's end had taken the next prayer's number, and lines broke where the pages break. \"The woman of Cana\" in prayer V is as Hapgood printed it (page 574), and stays: the Canaanite woman of Matthew 15 is meant. The Psalms' slips (\"thou has\", \"sold\", \"god\", \"ting\", \"gain saying\") were corrected the same day, in the Hours and in the Bible's Psalms they were copied from."
+    },
+    "rules/pre-communion#pre-communion-iii": {
+      "changes": [
+        [
+          "Like as I were",
+          "As if I were"
+        ],
+        [
+          "ere that day of my condemnation be come",
+          "before that day of my condemnation comes"
+        ],
+        [
+          "If it be possible",
+          "If it is possible"
+        ],
+        [
+          "are gone over my head",
+          "have gone over my head"
         ]
       ]
     },
-    "into-thy-hands": {
+    "rules/pre-communion#pre-communion-iv": {
       "changes": [
         [
-          "grant unto me life eternal",
-          "grant me eternal life"
+          "which quicken and refresh every man who eateth and drinketh thereof",
+          "which give life and refreshment to every man who eats and drinks thereof"
+        ],
+        [
+          "thou ofttimes holdest converse",
+          "you often converse"
+        ],
+        [
+          "and despise not my words",
+          "and do not despise my words"
+        ],
+        [
+          "sinned above the sinning woman",
+          "sinned more than the sinning woman"
+        ],
+        [
+          "wrought such deeds",
+          "done such deeds"
+        ],
+        [
+          "to usward",
+          "toward us"
         ]
       ]
+    },
+    "hours/compline#psalm-142": {
+      "changes": [
+        [
+          "shalt quicken me",
+          "shall give me life"
+        ]
+      ]
+    },
+    "hours/ninth-hour#psalm-84": {
+      "changes": [
+        [
+          "wilt turn and quicken us",
+          "will turn and give us life"
+        ]
+      ]
+    },
+    "akathists/theotokos#kontakion-1": {
+      "changes": [
+        [
+          "warrest for us",
+          "fight for us"
+        ],
+        [
+          "Do thou also",
+          "You also"
+        ]
+      ],
+      "clergy": "\"Who as a victorious Chieftain warrest for us\" is given as \"fight for us\", and \"Do thou also ... free us\" as \"You also ... free us\". Kept as they stand: \"might invincible\" and \"in that\" (since)."
+    },
+    "rules/pre-communion#pre-communion-ii": {
+      "changes": [
+        [
+          "sinning woman which kissed",
+          "sinning woman who kissed"
+        ],
+        [
+          "I be not seized",
+          "I may not be seized"
+        ],
+        [
+          "dumb beasts",
+          "speechless beasts"
+        ],
+        [
+          "my dumb soul",
+          "my speechless soul"
+        ],
+        [
+          "sit at meat",
+          "sit at table"
+        ]
+      ],
+      "clergy": "\"Dumb\" (beasts, and my soul) is given as \"speechless\", its old meaning, since \"dumb\" now reads as a slight; the Greek may mean \"without reason\". \"My belly and my reins\" is kept word for word."
+    },
+    "rules/pre-communion#pre-communion-v": {
+      "changes": [
+        [
+          "yet refrain not from",
+          "yet do not refrain from"
+        ]
+      ]
+    },
+    "hours/ninth-hour#psalm-83": {
+      "changes": [
+        [
+          "an abject in the house",
+          "an outcast in the house"
+        ]
+      ],
+      "clergy": "\"An abject\" (one cast aside) is given as \"an outcast\"."
+    },
+    "hours/first-hour#psalm-100": {
+      "changes": [
+        [
+          "Him that privily speaks",
+          "Him who secretly speaks"
+        ]
+      ]
+    },
+    "hours/third-hour#psalm-16": {
+      "changes": [
+        [
+          "prevent them",
+          "confront them"
+        ],
+        [
+          "They laid wait for me",
+          "They lay in wait for me"
+        ]
+      ],
+      "clergy": "Brenton's \"prevent them\" (its old sense: go to meet them) is given as \"confront them\"."
+    },
+    "hours/third-hour#psalm-24": {
+      "changes": [
+        [
+          "in any wise",
+          "in any way"
+        ]
+      ]
+    },
+    "hours/sixth-hour#psalm-54": {
+      "changes": [
+        [
+          "gainsaying",
+          "dispute"
+        ],
+        [
+          "vauntingly",
+          "boastfully"
+        ],
+        [
+          "would have hid myself",
+          "would have hidden myself"
+        ],
+        [
+          "he shall never suffer the righteous",
+          "he shall never allow the righteous"
+        ]
+      ],
+      "clergy": "\"Gainsaying\" is given as \"dispute\". \"Suffer\" (allow) is given as \"allow\"."
     }
   }
 }

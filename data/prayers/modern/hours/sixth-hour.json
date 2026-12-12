@@ -1,0 +1,38 @@
+{
+  "basis": "data/prayers/hours/sixth-hour.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Common Orthodox Horologion. The opening prayers in the words of the Morning Rule (the common Orthodox prayer book's public-domain English). Psalms from Brenton's public-domain Septuagint; troparia in the public-domain liturgical English of the older service books.",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-12",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "heavenly-king": {
+      "text": "O Heavenly King, the Comforter, the Spirit of Truth, who are everywhere present and fill all things, Treasury of good things and Giver of life: come and abide in us, cleanse us from every stain, and save our souls, O Good One."
+    },
+    "trisagion": {
+      "text": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen.\n\nMost Holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, pardon our iniquities. Holy One, visit and heal our infirmities, for Your Name's sake.\n\nLord, have mercy. (3x)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and to the ages of ages. Amen."
+    },
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    },
+    "psalm-53": {
+      "instruction": "O God, in Your name save me. Septuagint numbering; Brenton's translation.",
+      "text": "Save me, O God, by your name, and judge me by your might.\nO God, hear my prayer; listen to the words of my mouth.\nFor strangers have risen up against me, and mighty men have sought my life: they have not set God before them. Pause.\nFor behold! God assists me; and the Lord is the helper of my soul.\nHe shall return evil to my enemies; utterly destroy them in your truth.\nI will willingly sacrifice to you: I will give thanks to your name, O Lord; for it is good.\nFor you have delivered me out of all affliction, and my eye has seen my desire upon my enemies."
+    },
+    "psalm-54": {
+      "instruction": "Give ear, O God, to my prayer. Septuagint numbering; Brenton's translation.",
+      "text": "Listen, O God, to my prayer; and do not disregard my supplication.\nAttend to me, and listen to me: I was grieved in my meditation, and troubled;\nbecause of the voice of the enemy, and because of the oppression of the sinner: for they brought iniquity against me, and were wrathfully angry with me.\nMy heart was troubled within me; and the fear of death fell upon me.\nFear and trembling came upon me, and darkness covered me.\nAnd I said, O that I had wings as those of a dove! then would I flee away, and be at rest.\nBehold! I have fled afar off, and lodged in the wilderness. Pause.\nI waited for him that should deliver me from distress of spirit and tempest.\nDestroy, O Lord, and divide their tongues: for I have seen iniquity and dispute in the city.\nDay and night he shall go round about it upon its walls: iniquity and sorrow and unrighteousness are in the midst of it;\nand usury and craft have not failed from its streets.\nFor if an enemy had reproached me, I would have endured it; and if one who hated me had spoken boastfully against me, I would have hidden myself from him.\nBut you, O man like minded, my guide, and my acquaintance,\nwho in companionship with me sweetened our food: we walked in the house of God in concord.\nLet death come upon them, and let them go down alive into Hades, for iniquity is in their dwellings, in the midst of them.\nI cried to God, and the Lord listened to me.\nEvening, and morning, and at noon I will declare and make known my wants: and he shall hear my voice.\nHe shall deliver my soul in peace from those who draw near to me: for they were with me in many cases.\nGod shall hear, and bring them low, even he that has existed from eternity. Pause. For they suffer no reverse, and therefore they have not feared God.\nHe has reached forth his hand for retribution; they have profaned his covenant.\nThey were scattered at the anger of his countenance, and his heart drew near them. His words were smoother than oil, yet are they darts.\nCast your care upon the Lord, and he shall sustain you; he shall never allow the righteous to be moved.\nBut you, O God, shall bring them down to the pit of destruction; bloody and crafty men shall not live out half their days; but I will hope in you, O Lord."
+    },
+    "psalm-90": {
+      "instruction": "He that dwells in the help of the Most High. Septuagint numbering; Brenton's translation.",
+      "text": "He that dwells in the help of the Highest, shall sojourn under the shelter of the God of heaven.\nHe shall say to the Lord, You are my helper and my refuge: my God; I will hope in him.\nFor he shall deliver you from the snare of the hunters, from every troublesome matter.\nHe shall overshadow you with his shoulders, and you shall trust under his wings: his truth shall cover you with a shield.\nYou shall not be afraid of terror by night; nor of the arrow flying by day;\nnor of the evil thing that walks in darkness; nor of calamity, and the evil spirit at noon-day.\nA thousand shall fall at your side, and ten thousand at your right hand; but it shall not come near you.\nOnly with your eyes shall you observe and see the reward of sinners.\nFor you, O Lord, are my hope: you, my soul, have made the Most High your refuge.\nNo evils shall come upon you, and no scourge shall draw near to your dwelling.\nFor he shall give his angels charge concerning you, to keep you in all your ways.\nThey shall bear you up on their hands, lest at any time you dash your foot against a stone.\nYou shall tread on the asp and basilisk: and you shall trample on the lion and dragon.\nFor he has hoped in me, and I will deliver him: I will protect him, because he has known my name.\nHe shall call upon me, and I will listen to him: I am with him in affliction; and I will deliver him, and glorify him.\nI will satisfy him with length of days, and show him my salvation."
+    },
+    "troparion": {
+      "text": "O You who on the sixth day and the sixth hour nailed to the Cross the daring sin of Adam in paradise: tear asunder also the bond of our transgressions, O Christ God, and save us."
+    },
+    "dismissal": {
+      "text": "Through the prayers of Your most pure Mother and of all the saints, have mercy on us and save us. Amen."
+    }
+  }
+}

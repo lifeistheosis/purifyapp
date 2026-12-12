@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ChantInBar } from "@/components/player/ChantInBar";
-import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
+import { RuleInChosenEnglish } from "@/components/prayers/RuleInChosenEnglish";
 import { RecordPrayerOpened } from "@/components/prayers/RecordPrayerOpened";
 import { akathistTitleKey, getAkathist, listAkathists } from "@/lib/prayers/akathists";
 
@@ -45,7 +45,8 @@ export default async function AkathistPage({
       <MobileTopBar titleKey={titleKey} back backFallback="/prayers" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
         <RecordPrayerOpened id={akathist.id} titleKey={titleKey} href={href} />
-        <PrayerRuleReader rule={akathist} ruleHref={href} titleKey={titleKey} />
+        {/* In the English the reader picked in Settings, Prayers (2.1, lib/prayers/modern.ts). */}
+        <RuleInChosenEnglish file={`akathists/${slug}.json`} rule={akathist} ruleHref={href} titleKey={titleKey} />
       </section>
     </>
   );

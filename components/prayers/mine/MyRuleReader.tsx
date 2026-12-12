@@ -9,9 +9,8 @@ import { RecordPrayerOpened } from "@/components/prayers/RecordPrayerOpened";
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { libraryRules } from "@/lib/prayers/library";
-import { applyModern } from "@/lib/prayers/modern";
+import { applyModern, modernFileFor } from "@/lib/prayers/modern";
 import { MY_RULE_IDS, composeRule, type MyRulePart } from "@/lib/prayers/myRule";
-import { getRuleMeta } from "@/lib/prayers/rules";
 import { useModernOverlays } from "@/lib/prayers/useModernRule";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { useIntentions } from "@/lib/prayers/storage";
@@ -40,7 +39,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
   const titleKey = TITLE_KEY[part];
   // A prayer brought from a rule in English is prayed in the English the
   // reader picked in Settings, Prayers (2.1, lib/prayers/modern.ts).
-  const overlays = useModernOverlays();
+  const overlays = useModernOverlays(mine[part].map((item) => (item.kind === "prayer" ? modernFileFor(item.rule) : undefined)));
 
   const composed = useMemo(
     () =>
@@ -50,7 +49,8 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
         (id) => {
           const entry = libraryRules(locale).find((r) => r.id === id);
           if (!entry) return null;
-          const overlay = entry.lang === "en" ? overlays[getRuleMeta(id)?.file ?? ""] : undefined;
+          const file = entry.lang === "en" ? modernFileFor(id) : undefined;
+          const overlay = file ? overlays[file] : undefined;
           return overlay ? applyModern(entry.rule, overlay) : entry.rule;
         },
         { living, departed },
