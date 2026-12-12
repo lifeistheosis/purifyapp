@@ -28,8 +28,14 @@ import { ImportMedia, type Picked } from "./shop/ImportMedia";
  * copy the page source, paste it here, and the same reader runs on it. There is
  * no solver anywhere in this, by design.
  *
+ * The card saves itself as a draft once it has a name, a price, a section and
+ * what it is, and again after each change, to the same draft; it stays open for
+ * his touches (his word, 2026-12-12: "i paste in the link and click import
+ * products and it already does al of it ... no need to the extra 2 clicks").
+ *
  * PHOTOS STAY ON THE DISTRIBUTOR'S SERVER unless the box is ticked, because
- * they are the distributor's photos. lib/shop/imageRights.ts keeps a listing
+ * they are the distributor's photos. The box is on until he turns it off, kept
+ * on this device (the same word): his claim, made once and kept. lib/shop/imageRights.ts keeps a listing
  * out of the storefront while its main picture is on a supplier CDN, and that
  * gate reads the host, so copying the file into our bucket would hide the
  * problem rather than solve it. Ticking the box is a claim that the supplier
@@ -65,6 +71,9 @@ export type ImportDraftRequest = {
   videoUrl?: string | null;
   /** The photos as he set them on the card, in the shop's order: cover first, cut-outs in place, left-out ones gone. */
   photos?: string[];
+  /** The draft the card already saved, and its address: a later save updates it in place, never a second draft. */
+  productId?: string;
+  slug?: string;
   category?: ShopCategory | null;
   classification?: ShopClassification | null;
   dispatch?: { min: number; max: number } | null;
@@ -98,6 +107,37 @@ type StoredScan = {
   shots?: Shot[];
   videoOut?: boolean;
 };
+
+/**
+ * "Copy the photos and video" as he last set it, on this device, and on until he turns it off (his word,
+ * 2026-12-12: "i paste in the link and click import products and it already does al of it and imports everything
+ * cleanly"). Still his claim, made once and kept, that the sellers he imports from let resellers use their photos.
+ */
+const COPY_KEY = "purify:admin.importCopy.v1";
+const COPY_EVENT = "purify:admin-import-copy";
+function readCopy(): boolean {
+  try {
+    return window.localStorage.getItem(COPY_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+function writeCopy(on: boolean) {
+  try {
+    window.localStorage.setItem(COPY_KEY, on ? "1" : "0");
+  } catch {
+    /* storage refused: the tick holds for this visit only */
+  }
+  window.dispatchEvent(new CustomEvent(COPY_EVENT));
+}
+function subscribeCopy(cb: () => void) {
+  window.addEventListener(COPY_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(COPY_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
 
 /** Where the last import was read from, so "Copy to our storage" can read it again with the photos copied. */
 type Source = { kind: "link" } | { kind: "page"; html: string } | { kind: "browser"; listing: ParsedListing };
@@ -207,6 +247,7 @@ function shotsOfResult(imported: ImportedListing): Shot[] {
 export function ImportListingPanel({
   onDraft,
   onSave,
+  onOpenSaved,
   busyLabel,
   usualMargin,
   shippingFor,
@@ -215,8 +256,13 @@ export function ImportListingPanel({
 }: {
   /** More details: the full editor, every field, with what the card holds already in. */
   onDraft: (req: ImportDraftRequest) => void;
-  /** Save as draft from the card. Answers null when saved, or the line to show when it was not. */
-  onSave?: (req: ImportDraftRequest) => Promise<string | null>;
+  /**
+   * Saves the card as a draft: a new one, or the one it saved before (req.productId). Answers the draft's id and
+   * address, or the line to show when it did not save. The card calls it by itself once it has what a draft needs.
+   */
+  onSave?: (req: ImportDraftRequest) => Promise<{ id: string; slug: string } | { error: string }>;
+  /** More details once the card has saved: the editor on that draft, never a second one. */
+  onOpenSaved?: (id: string) => void;
   /** Shown on the button while the parent is opening the editor. */
   busyLabel?: string;
   /** The margin his listings keep (lib/shop/importAuto.ts, usualMargin); null while too few to tell. */
@@ -232,7 +278,14 @@ export function ImportListingPanel({
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
   const [pasted, setPasted] = useState("");
-  const [copyImages, setCopyImages] = useState(false);
+  const copyImages = useSyncExternalStore(subscribeCopy, readCopy, () => true);
+  const setCopyImages = writeCopy;
+  // The draft the card saved (it saves by itself), the last state it tried to save, and whether that failed.
+  const [saved, setSaved] = useState<{ id: string; slug: string } | null>(null);
+  const [lastKey, setLastKey] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
+  // The link the card last imported: a new one pasted over it makes the button Import again, without Clear.
+  const [triedUrl, setTriedUrl] = useState("");
   const [result, setResult] = useState<ImportedListing | null>(null);
   const [retail, setRetail] = useState<string>("");
   const [name, setName] = useState("");
@@ -260,6 +313,7 @@ export function ImportListingPanel({
   const canRead = useSyncExternalStore(watchExtension, readsHere, () => false);
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
+    if (saved) return;
     writeScan(stamped({ url, retail, copyImages, name, category, classification, cost: costText, tier, shots, videoOut, ...next }));
   }
 
@@ -389,6 +443,9 @@ export function ImportListingPanel({
       setError("Paste the link first.");
       return;
     }
+    // A new link pasted over the last one: a new card, and a new draft when it saves.
+    if (result || blocked) clearCard();
+    setTriedUrl(at);
     if (readsInChrome(at, canRead)) readInChrome(at);
     else void scan();
   }
@@ -398,6 +455,8 @@ export function ImportListingPanel({
   const takeHandoff = useEffectEvent((h: Handoff) => {
     stopReading();
     setUrl(h.url);
+    // The address Chrome landed on (a share link's product page) is the one imported: Clear, not Import, beside it.
+    setTriedUrl(h.url);
     setSourceOpen(false);
     const listing = parseListing(h.html, h.url);
     if (!listing.title && listing.priceCents === null && listing.images.length === 0) {
@@ -470,11 +529,16 @@ export function ImportListingPanel({
   }
 
   function reset() {
+    clearCard();
+    setUrl("");
+  }
+
+  /** Everything the card holds but the link: what a new import starts from. */
+  function clearCard() {
     setResult(null);
     setBlocked(null);
     setPasted("");
     setError(null);
-    setUrl("");
     setRetail("");
     setName("");
     setDropped([]);
@@ -488,13 +552,16 @@ export function ImportListingPanel({
     setPicked(0);
     setCutNote(null);
     setSource(null);
+    setSaved(null);
+    setLastKey("");
+    setSaveFailed(false);
+    setTriedUrl("");
     writeScan(null);
   }
 
   function restoreScan(scan: StoredScan) {
     setUrl(scan.url);
     lay(scan.result, scan);
-    setCopyImages(scan.copyImages);
     setBlocked(null);
     setError(null);
   }
@@ -532,6 +599,7 @@ export function ImportListingPanel({
           category,
           classification,
           dispatch: ships,
+          ...(saved ? { productId: saved.id, slug: saved.slug } : {}),
         }
       : null;
   const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
@@ -542,16 +610,37 @@ export function ImportListingPanel({
   // Words alone in the card's menus: the editor's section marks are typed glyphs, not icons.
   const sections = categoryOptions.map((o) => ({ ...o, icon: undefined }));
 
+  // What a draft would hold now. The card saves itself when this changes and it has a name, a price, a section and
+  // what it is (his word, 2026-12-12: "no need to the extra 2 clicks after i click import"); each state once.
+  const draftKey =
+    result && ready && onSave
+      ? JSON.stringify([name.trim(), retailCents, cost, category, classification, keptUrls(shots), videoOut ? null : (result.video?.url ?? null), ships])
+      : "";
+
   async function save() {
     const req = request();
     if (!req || !onSave) return;
     setSaving(true);
+    setLastKey(draftKey);
     setError(null);
-    const said = await onSave(req);
+    const out = await onSave(req);
     setSaving(false);
-    if (said) setError(said);
-    else writeScan(null);
+    if ("error" in out) {
+      setSaveFailed(true);
+      setError(out.error);
+      return;
+    }
+    setSaveFailed(false);
+    setSaved(out);
+    // From here the draft holds it; the card's copy on this device would only offer it twice.
+    writeScan(null);
   }
+  const saveNow = useEffectEvent(() => void save());
+  useEffect(() => {
+    if (!draftKey || draftKey === lastKey || saving || busy || copying || cutting !== null) return;
+    const t = window.setTimeout(() => saveNow(), 900);
+    return () => window.clearTimeout(t);
+  }, [draftKey, lastKey, saving, busy, copying, cutting]);
 
   return (
     <div className="space-y-4">
@@ -586,7 +675,7 @@ export function ImportListingPanel({
           spellCheck={false}
           inputMode="url"
         />
-        {result || blocked ? (
+        {(result || blocked) && url.trim() === triedUrl ? (
           <ToolbarButton touch onClick={reset}>
             Clear
           </ToolbarButton>
@@ -916,7 +1005,7 @@ export function ImportListingPanel({
             ) : null}
 
             <div className="flex flex-wrap items-center gap-2">
-              {onSave ? (
+              {onSave && saveFailed ? (
                 <ToolbarButton touch variant="primary" loading={saving} disabled={!ready} onClick={() => void save()}>
                   Save as draft
                 </ToolbarButton>
@@ -925,6 +1014,11 @@ export function ImportListingPanel({
                 touch
                 disabled={!priced}
                 onClick={() => {
+                  // Saved: the editor on that draft. Not yet: the editor with what the card holds, as before.
+                  if (saved && onOpenSaved) {
+                    onOpenSaved(saved.id);
+                    return;
+                  }
                   const req = request();
                   if (!req) return;
                   onDraft(req);
@@ -934,6 +1028,11 @@ export function ImportListingPanel({
               >
                 {busyLabel ?? "More details"}
               </ToolbarButton>
+              {onSave && !saveFailed && (saving || saved) ? (
+                <span className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }} aria-live="polite">
+                  {saving ? "Saving" : "Saved as a draft"}
+                </span>
+              ) : null}
               {!ready && priced && (!category || !classification) ? (
                 <span className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
                   Pick its section and what it is to save
