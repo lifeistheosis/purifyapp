@@ -1,16 +1,34 @@
-// Who wrote each book the Church reads at the Liturgy, by the saint's page in the app: the Calendar shows each
-// reading with its writer's icon (2.1, his wish of 2026-12-11 for the readings, "I want it to also include the
-// image", and his yes of 2026-12-12 to the three saints it needed: docs/plans/v2.1/calendar-revamp/).
+// Who wrote each book the Church reads at the Liturgy and, in Lent, at the Hours and Vespers, by the saint's page
+// in the app: the Calendar shows each reading with its writer's icon (2.1, his wish of 2026-12-11 for the
+// readings, "I want it to also include the image", his yes of 2026-12-12 to the three saints it needed,
+// docs/plans/v2.1/calendar-revamp/, and his word the same day for the Old Testament's, "add moses isaiah and
+// solomon too").
 //
 // The Gospels by their Evangelists, the Acts by St. Luke, the Epistles by their Apostles, as the Church receives
-// them (the Epistle to the Hebrews among St. Paul's fourteen). A book with no writer's page here (the Old
-// Testament's, whose prophets mostly have none yet) shows no picture: never another saint's face over a name.
+// them (the Epistle to the Hebrews among St. Paul's fourteen); the five books of the Law by Moses, and each
+// prophet's book by its prophet, as the app's read-aloud covers give them (lib/readAloud/covers.ts). A book with
+// no writer here (Job, Jeremiah, Ezekiel, Joel, Zechariah and the other books whose writers have no page yet)
+// shows no picture: never another saint's face over a name.
 
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 
-/** The app's book slug (data/bible/kjv) to the slug of its writer's page. */
+/** The app's book slug (data/bible) to the slug of its writer's page. */
 export const READING_WRITER: Readonly<Record<string, string>> = {
+  genesis: "prophet-moses",
+  exodus: "prophet-moses",
+  leviticus: "prophet-moses",
+  numbers: "prophet-moses",
+  deuteronomy: "prophet-moses",
+  isaiah: "prophet-isaiah",
+  daniel: "prophet-daniel",
+  obadiah: "prophet-obadiah",
+  micah: "prophet-micah",
+  nahum: "prophet-nahum",
+  habakkuk: "prophet-habakkuk",
+  zephaniah: "prophet-zephaniah",
+  haggai: "prophet-haggai",
+  malachi: "prophet-malachi",
   matthew: "apostle-matthew",
   mark: "apostle-mark",
   luke: "apostle-luke",
@@ -40,11 +58,34 @@ export const READING_WRITER: Readonly<Record<string, string>> = {
   revelation: "apostle-john",
 };
 
+/**
+ * A writer with no page in the app whose books still wear his icon: King Solomon, for Proverbs, Ecclesiastes,
+ * the Song and Wisdom (Proverbs at Vespers on nearly every weekday of Lent). The calendar keeps no day of his own and every
+ * saint's page carries one, so he has no page until the clergy say what day it is; his icon is the cut of his
+ * read-aloud cover, its rights in lib/saints/iconRights.ts.
+ */
+export const ICON_ONLY_WRITER: Readonly<Record<string, { name: string; iconUrl: string }>> = {
+  solomon: { name: "King Solomon", iconUrl: "/saints/icons/king-solomon.jpg" },
+};
+
+/** The app's book slug to an icon-only writer of ICON_ONLY_WRITER. */
+export const READING_ICON_ONLY: Readonly<Record<string, string>> = {
+  proverbs: "solomon",
+  ecclesiastes: "solomon",
+  "song-of-solomon": "solomon",
+  wisdom: "solomon",
+};
+
+/** A reading's writer: his page's slug where he has one, his name, and his icon. */
+export type ReadingWriter = { slug: string | null; name: string; iconUrl: string };
+
 const BY_SLUG = new Map((profiledSaints as SaintBrief[]).map((s) => [s.slug, s]));
 
-/** The writer of a reading's book, when his page is in the app and wears an icon; otherwise null. */
-export function writerOf(book: string): SaintBrief | null {
+/** The writer of a reading's book, when his page is in the app and wears an icon or his icon stands alone; otherwise null. */
+export function writerOf(book: string): ReadingWriter | null {
   const slug = READING_WRITER[book];
   const saint = slug ? BY_SLUG.get(slug) : undefined;
-  return saint?.iconUrl ? saint : null;
+  if (saint?.iconUrl) return { slug: saint.slug, name: saint.name, iconUrl: saint.iconUrl };
+  const alone = ICON_ONLY_WRITER[READING_ICON_ONLY[book] ?? ""];
+  return alone ? { slug: null, ...alone } : null;
 }

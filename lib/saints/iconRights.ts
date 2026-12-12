@@ -1988,6 +1988,42 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_04._Daniel,_David,_Solomon.jpg",
   },
+  // The writers of the Old Testament readings the Church reads most (2.1, his word of 2026-12-12, "add moses
+  // isaiah and solomon too"): cut, as the five prophets above, from their read-aloud covers. Solomon's books
+  // wear his (lib/calendar/readingWriters.ts) though he has no page: the calendar keeps no day of his own.
+  "prophet-moses.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-12",
+    alt: "The face of a man with thick, unruly dark hair and a short beard, his eyes wide and looking straight out, inside a thin red halo on a burnished orange ground: a cut of the Sinai icon.",
+    work: "Moses, detail of an icon at St Catherine's Monastery, Sinai (his read-aloud cover, lib/readAloud/covers.ts)",
+    artist: "Unknown",
+    workDate: "Third quarter of the 13th century",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Moses_Icon_Sinai_13th_century_detail.jpg",
+  },
+  "prophet-isaiah.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-12",
+    alt: "An icon of a man with long dark hair and a long beard, one hand raised, in a dark blue tunic and a red mantle, beside an unrolled scroll of Slavonic writing, on a worn gold ground: a cut of the Kirillo-Belozersky board.",
+    work: "Prophets row of the Kirillo-Belozersky iconostasis, the Prophet Isaiah (his read-aloud cover, lib/readAloud/covers.ts)",
+    artist: "Anonymous Russian icon painters",
+    workDate: "1497",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_05._Ezekiel,_Isaiah,_Jacob.jpg",
+  },
+  "king-solomon.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-12",
+    alt: "An icon of a young beardless king with curly dark hair under a tall jewelled crown, his head bowed, in a red cloak edged with pearls, one hand raised in blessing, on a worn gold ground: a cut of the Kirillo-Belozersky board.",
+    work: "Prophets row of the Kirillo-Belozersky iconostasis, King Solomon (his read-aloud cover, lib/readAloud/covers.ts)",
+    artist: "Anonymous Russian icon painters",
+    workDate: "1497",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_04._Daniel,_David,_Solomon.jpg",
+  },
   // St Nicholas's new icon (his old file carried a contemporary painter's mark
   // and is off the app): cut from his page's large picture, as the Archangel's.
   "nicholas-the-wonderworker.v2.jpg": {

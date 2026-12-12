@@ -235,6 +235,9 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "prophet-zephaniah": { traditions: [] },
   "prophet-haggai": { traditions: [] },
   "prophet-daniel": { traditions: [] },
+  // The Prophets Moses and Isaiah (2.1, 2026-12-12), before the apostles as the prophets above.
+  "prophet-moses": { traditions: [] },
+  "prophet-isaiah": { traditions: [] },
   "sosthenes-apollos-cephas-and-tychicus": { traditions: [], era: "apostolic" },
   "holy-innocents": { traditions: [], era: "apostolic" },
   "stephen-the-protomartyr": { traditions: [], era: "apostolic" },
@@ -1300,6 +1303,9 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "apostle-mark/life-of-mark": { by: null, about: "apostle-mark", form: "life", scope: "selections", themes: [], review: R },
   "apostle-luke/life-of-luke": { by: null, about: "apostle-luke", form: "life", scope: "selections", themes: [], review: R },
   "apostle-james-brother-of-the-lord/life-of-james-the-just": { by: null, about: "apostle-james-brother-of-the-lord", form: "life", scope: "selections", themes: [], review: R },
+  // The Prophets Moses and Isaiah, in Scripture's words (2.1, 2026-12-12).
+  "prophet-moses/life-of-moses": { by: null, about: "prophet-moses", form: "life", scope: "selections", themes: [], review: R },
+  "prophet-isaiah/life-of-isaiah": { by: null, about: "prophet-isaiah", form: "life", scope: "selections", themes: [], review: R },
   // December's Lives in Alban Butler's words (2026-11-10).
   "barbara-the-great-martyr/martyrdom-of-barbara": { by: null, about: "barbara-the-great-martyr", form: "life", scope: "complete", themes: [], review: R },
   "sabbas-the-sanctified/life-of-sabbas": { by: null, about: "sabbas-the-sanctified", form: "life", scope: "complete", themes: [], review: R },

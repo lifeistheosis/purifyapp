@@ -259,9 +259,10 @@ function FastFact({ fast }: { fast: FastingStatus }) {
 }
 
 /** A reading's writer, in the frame the day's saints wear: the Evangelist of a
- * Gospel, the Apostle of an Epistle (lib/calendar/readingWriters.ts). The row's
- * words name the reading; the picture is the writer's icon, and says nothing a
- * screen reader needs. Nothing where the book's writer has no page. */
+ * Gospel, the Apostle of an Epistle, Moses for the Law, the prophet of his book,
+ * Solomon for his (lib/calendar/readingWriters.ts). The row's words name the
+ * reading; the picture is the writer's icon, and says nothing a screen reader
+ * needs. Nothing where the book's writer has no icon in the app. */
 function WriterPicture({ book }: { book: string }) {
   const writer = writerOf(book);
   const { ref, onArrive } = useArrivingImage(writer?.iconUrl ?? null);

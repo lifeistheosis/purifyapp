@@ -5940,6 +5940,63 @@ export const SAINTS: Saint[] = [
     works: [],
   },
 
+  // The writers of the Old Testament readings the Church reads most (2.1, his word of 2026-12-12, "add moses
+  // isaiah and solomon too"), so the Calendar's readings wear their icons (lib/calendar/readingWriters.ts). No
+  // life of ours: the facts, and each Life in Scripture's own words (scripts/menologion/moses-isaiah-lives.mjs).
+  {
+    slug: "prophet-moses",
+    iconUrl: "/saints/icons/prophet-moses.jpg",
+    byname: "Moses the God-seer",
+    name: "The Prophet Moses",
+    epithet: "The Lawgiver · The prophet who led Israel out of Egypt",
+    reposed: "1531 BC (the land of Moab)",
+    feastDays: ["September 4"],
+    pronoun: "his",
+    shortBio:
+      "Of the tribe of Levi, put by his mother in an ark by the river and taken up by the daughter of Pharao, who called him Moses. The Lord spoke to him from the bush that burned and was not consumed and sent him to bring Israel out of Egypt; he received the Law on mount Sina, and died in the land of Moab, within sight of the land of promise.",
+    entrySource:
+      "Exodus, Numbers and Deuteronomy, in Brenton's Septuagint (1851); the Gospel of St. Matthew and the Epistle to the Hebrews (King James Version)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-moses",
+        title: "The Life of the Prophet Moses",
+        subtitle: "From the books of the Law, the Gospel and the Epistle to the Hebrews",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "His birth and his flight, his calling at the bush, the crossing of the sea, the forty days on the mountain and his glorified face, the Lord's word that He speaks with him mouth to mouth, and his death on the mount of Nabau; then the Transfiguration, where he appeared with Elias, and the faith of Moses in the Epistle to the Hebrews. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
+  {
+    slug: "prophet-isaiah",
+    iconUrl: "/saints/icons/prophet-isaiah.jpg",
+    byname: "Esaias the son of Amos",
+    name: "The Prophet Isaiah",
+    epithet: "Prophet at Jerusalem · He saw the Lord on His throne",
+    reposed: "8th century BC",
+    feastDays: ["May 9"],
+    pronoun: "his",
+    shortBio:
+      "Esaias the son of Amos, who prophesied at Jerusalem in the reigns of Ozias, Joatham, Achaz and Ezekias, kings of Juda. In the year king Ozias died he saw the Lord on a high throne among the seraphs, and one of them touched his lips with a coal from the altar; he gave king Achaz the sign of the virgin who shall conceive and bring forth a son, and stood with Ezekias when the Assyrians came against Jerusalem.",
+    entrySource:
+      "The Book of Isaiah and Sirach 48, in Brenton's Septuagint (1851); the Gospels of St. Luke and St. John (King James Version)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-isaiah",
+        title: "The Life of the Prophet Isaiah",
+        subtitle: "From his own book, Sirach and the Gospels",
+        year: "Before Christ to the 1st century",
+        blurb:
+          "The opening of his book, his vision of the Lord on His throne and the seraph's coal, the sign of the virgin given to Achaz, his word to Ezekias in the siege and the shadow turned back on the dial, Sirach's praise of him, and the Gospels' witness: the Lord reading his book at Nazareth, and St. John's word that he saw His glory. In Brenton's Septuagint and the King James Version.",
+        topics: ["Scripture", "Prophecy", "Faith"],
+      },
+    ],
+  },
+
   {
     slug: "saint-george",
     iconUrl: "/saints/icons/saint-george.jpg",
