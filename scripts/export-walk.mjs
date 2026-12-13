@@ -10805,7 +10805,7 @@ await section(70, async () => {
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
   const throughTheBoard = async (page) => {
-    const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0 };
+    const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
       const r = document.querySelector("[data-journey]").getBoundingClientRect();
       return { top: window.scrollY + r.top, bottom: window.scrollY + r.bottom };
@@ -10850,6 +10850,18 @@ await section(70, async () => {
           };
         }),
       );
+      // The step's words, at the board's foot, against the tab bar's pill: how far under it they reach.
+      const foot = await page.evaluate(() => {
+        const card = [...document.querySelectorAll("[data-journey-card] > div")].find((d) => getComputedStyle(d).visibility === "visible");
+        const bar = document.querySelector("[data-tab-bar]");
+        const pill = bar?.querySelector(".pointer-events-auto") ?? bar;
+        if (!card || !pill || !pill.getClientRects().length) return null;
+        return Math.round(card.getBoundingClientRect().bottom - pill.getBoundingClientRect().top);
+      });
+      if (foot !== null) {
+        seen.cards++;
+        seen.under = Math.max(seen.under, foot);
+      }
       for (const p of now) {
         seen.plates++;
         if (p.loaded) seen.pictures.add(p.src.replace(/^.*\//, ""));
@@ -10887,6 +10899,9 @@ await section(70, async () => {
     must(ownGot.length === own.length, `its ground and its reliefs are the app's own files (${ownGot.length} of ${own.length}${own.filter((f) => !ownGot.includes(f)).map((f) => `, not ${f}`).join("")})`);
     // Eight of its eleven steps have a picture (lib/history/events.ts, each by its step's date line), as the Thread had them.
     must(seen.pictures.size === 8 && seen.uncredited === 0 && seen.broken === 0, `its eight pictures come onto the board from the website at their steps, each with its credit (${seen.pictures.size} pictures, ${seen.uncredited} without a credit, ${seen.broken} broken)`);
+    // The tab bar floats over the screen's foot in the apps: the board stops above it (app/globals.css,
+    // --board-foot), so the step's words are never under it (the first export's picture had them there).
+    must(seen.cards > 0 && seen.under <= 0, `each step's words stand above the tab bar (${seen.cards} cards seen, ${seen.under > 0 ? `${seen.under}px under it at most` : `the lowest ${-seen.under}px above it`})`);
     // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
     const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
     must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);

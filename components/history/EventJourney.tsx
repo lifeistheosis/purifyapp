@@ -190,7 +190,10 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
     // in the room beside it at every computer's width.
     <div
       data-journey=""
-      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top))] md:-mx-8 lg:mx-[calc((100%-100vw)/4+1.5rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem)]"
+      // --board-foot is 0 on the website; in the apps it is the room the tab bar and the mini player
+      // take at the screen's foot (app/globals.css), so the board, and the words card at its foot,
+      // stop above them (2.1).
+      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top)-var(--board-foot,0px))] md:-mx-8 lg:mx-[calc((100%-100vw)/4+1.5rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem-var(--board-foot,0px))]"
     >
       <JourneyStage
         journey={journey}
@@ -775,7 +778,7 @@ function JourneyStage({
         ref={card}
         aria-hidden
         data-journey-card=""
-        className="pointer-events-none absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] grid lg:bottom-5 lg:start-5 lg:end-auto lg:w-[26rem]"
+        className="pointer-events-none absolute inset-x-3 bottom-[calc(0.75rem+var(--board-card-inset,env(safe-area-inset-bottom,0px)))] grid lg:bottom-5 lg:start-5 lg:end-auto lg:w-[26rem]"
       >
         {journey.steps.map((s, i) => (
           <div

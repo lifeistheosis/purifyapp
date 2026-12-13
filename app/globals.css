@@ -391,6 +391,16 @@ html.is-native {
  --inset-top: env(safe-area-inset-top, 0px);
  --inset-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* The History journey's board in the apps (2.1, docs/plans/v2.1/SCOPE.md B1):
+   the tab bar and the mini player float over the screen's foot there, so the
+   board stops above them, and the words card at its foot is never under them
+   (the first export's phone picture had the step's words behind the tab bar).
+   The safe area is in that room already, so the card does not add it again.
+   On the website both stay unset: the board is the whole screen under the bar. */
+html.is-native [data-journey] {
+ --board-foot: calc(var(--tab-bar-h) + var(--inset-bottom) + var(--now-playing-h));
+ --board-card-inset: 0px;
+}
 /* The actual app-shell padding only applies inside the native shell.
    It makes room for the mini player too (--now-playing-h, 0 when none is
    showing): until build 80 it made room for the tab bar alone, so the
