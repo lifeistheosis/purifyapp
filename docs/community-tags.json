@@ -10,19 +10,19 @@
     {
       "post": "c6db2640-c01d-4604-84a6-e4d35cb46db2",
       "on": "2026-12-13",
-      "what": "Czech saints: St Ludmila, St Wenceslas and St Ivan of Bohemia added as saints, each with a page, a picture (Ivan's waits on a permission) and a day on the calendar. On the branch for 2.1; the website at his word.",
+      "what": "Czech saints: St Ludmila, St Wenceslas and St Ivan of Bohemia added as saints, each with a page, a picture (Ivan's waits on a permission) and a day on the calendar. On the website since 2026-12-13 (main ad93137b); in the apps with 2.1.",
       "commit": "6d59df8f5"
     },
     {
       "post": "0485e2b4-ded3-4c57-9260-0e734e9b3452",
       "on": "2026-12-13",
-      "what": "St Christopher of Lycia added as a saint (his picture, his day May 9), so he can be chosen as a patron. On the branch for 2.1; the website at his word.",
+      "what": "St Christopher of Lycia added as a saint (his picture, his day May 9), so he can be chosen as a patron. On the website since 2026-12-13 (main ad93137b); in the apps with 2.1.",
       "commit": "6d59df8f5"
     },
     {
       "post": "0605a827-85c8-4702-b4e6-50d4f8590d67",
       "on": "2026-12-13",
-      "what": "The list of Fathers: the seven not yet in Purify added (Symeon of Thessalonica, Dionysius the Areopagite, Innocent of Kherson, Athanasius of Brest, Ignatius Brianchaninov, Philaret of Moscow, the Optina Elders); the rest were already in. The five not glorified as saints are not on the saints list (docs/plans/v2.1/SCOPE.md, A1). On the branch for 2.1; the website at his word.",
+      "what": "The list of Fathers: the seven not yet in Purify added (Symeon of Thessalonica, Dionysius the Areopagite, Innocent of Kherson, Athanasius of Brest, Ignatius Brianchaninov, Philaret of Moscow, the Optina Elders); the rest were already in. The five not glorified as saints are not on the saints list (docs/plans/v2.1/SCOPE.md, A1). On the website since 2026-12-13 (main ad93137b); in the apps with 2.1.",
       "commit": "b7e9815da"
     }
   ]
