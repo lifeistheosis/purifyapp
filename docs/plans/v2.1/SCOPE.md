@@ -8,7 +8,7 @@ Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard,
 
 "yes measure and see what you can optimize and then we will add stuff optimally". The scope stands as written, and the size comes first: measured the same day, with what can come off, in `size.md` beside this file. The branch's export was already over its ceiling (85.3 MB packed of 85.0), so the size work is the first piece of 2.1, before anything is added.
 
-**Done the same day at his word, "do those fixes"** (`6c5de47d`): 85.3 to 74.8 MB packed, 10.2 MB of room under the ceiling (`size.md`, "Built"). Found on the way: 27 checks of the export walk fail on the branch as it was, before the fixes (sections 30, 33 and 48: the bell's board message, Genesis 1's first verse, Prayers' Practices). They are 2.1's to mend before any test build (`size.md`, "Found on the way").
+**Done the same day at his word, "do those fixes"** (`6c5de47d`): 85.3 to 74.8 MB packed, 10.2 MB of room under the ceiling (`size.md`, "Built"). Found on the way: 27 checks of the export walk fail on the branch as it was, before the fixes (sections 30, 33 and 48: the bell's board message, Genesis 1's first verse, Prayers' Practices). Mended at his word "fix those" and walked green (`a9f3ed19`, `a2665477`, `11af452c`; `size.md`, "Read and mended"), and walked green again on 2026-12-13 on the branch's head with the eleven new saints (`73a129c5`: sections 30, 33 and 48, 9, 95 and 86 checks, every one passed).
 
 ## A. His asks for 2.1
 
