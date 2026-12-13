@@ -32,12 +32,19 @@ Found in his screenshots, then in the code (`components/admin/tabs/TrafficViews.
 1. **The count says what "now" means: "5 on the site now", then "A page open in the last 90 seconds".** It is the one fact the screen rests on, said once, in the text standard: one line and one quiet line.
 2. **A failing read says so.** The quiet line becomes "Not updated since 6:25 PM · trying again", and the live dot goes plain grey. Before, a failed read showed an empty site, and old rows looked live.
 3. **A row:**
-   - **The country once.** Its mark stays at the left ("GR"), and the place beside it is the city and its region ("Athens, Attica"), without the country again.
+   - **The country once, as its flag** (his word, 2026-12-13: "on mobile it shows their country flag, but on desktop it just shows a acronym. So add their flag"). The flag stands at the left where the letters "GR" stood, named with the country for a screen reader. The place beside it is the city and its region ("Athens, Attica"), without the country again.
+     - Windows draws a flag emoji as its two letters, so the admin carries its own flag face: `app/admin/fonts/TwemojiCountryFlags.woff2`, from the `country-flag-emoji-polyfill` package, unchanged.
+     - Its range is the flags' own characters, so no other letter changes and the file is fetched only when a flag is on screen.
+     - It heads the admin's sans, so every flag in the admin, the activity feed's too, is drawn the same on every device.
+     - It lives with the admin, so the apps never carry it.
+     - The flag art is Twemoji's, CC-BY 4.0; its credit is in `app/admin/fonts/LICENSE.md`.
    - **How they came, in plain words:** "came straight in", "opened the app" or "from Google", after what they read on.
    - **The page by its name:** "Reading: John 3". The old "On:" read like the device before it.
    - **The time as a stay:** "for 29 min" or "just arrived", so it cannot be read as "last seen".
    - **Newest arrival first**, so a row stays put while its reader reads.
 4. **A reader's card:**
+   - **The country's flag in its heading**, in place of the letters.
+   - **No line at its foot** (his word, 2026-12-13: "Remove that header in the bottom. The pages opened or counted, blah, blah, blah. Remove that.").
    - **"How they came: Straight in"** in place of "Came from: Direct".
    - **"Here for: 29 min"** in place of "On Purify for: just now".
    - **"The pages, in order"** in the admin's quiet label, not capitals; each page by its name; and the reader's points without the line down the side.

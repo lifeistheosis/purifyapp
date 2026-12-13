@@ -54,6 +54,7 @@ import {
 import { useLiveData } from "@/lib/admin/useLiveData";
 import { byArrival, cameValue, cameWords, clockWords, forWords, pageHref, pageName, placeFull, placeNear, stayWords } from "@/lib/admin/liveWords";
 import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+import { flagFor } from "@/lib/admin/activity";
 
 import { BarChart, Donut, SERIES_COLORS } from "../charts";
 import { Bars, FigureCard, LiveDot, Panel, PanelLink, Quiet, Segmented, TrendLine } from "../daily/parts";
@@ -906,6 +907,19 @@ export function ScreensView() {
 // ── Live: who is on the site now ──────────────────────────────────────────
 
 /**
+ * A reader's country as its flag (his word, 2026-12-13: "on desktop it just shows a acronym. So add their flag"),
+ * drawn the same on every device by the admin's flag face (app/admin/admin-theme.css), and named for a screen reader,
+ * since the place beside it no longer says the country. A globe when no country was told.
+ */
+function Flag({ code, country, size, className = "" }: { code: string | null; country: string | null; size: number; className?: string }) {
+  return (
+    <span role="img" aria-label={country ?? "Somewhere not told"} className={`inline-block shrink-0 text-center leading-none ${className}`} style={{ fontSize: size, width: size + 6 }}>
+      {flagFor(code)}
+    </span>
+  );
+}
+
+/**
  * The reader's card: a sheet over a phone's bar, a card in the middle of a desktop (his pick A on sheet r3-38). Its
  * words since 2026-12-13 (lib/admin/liveWords.ts): how they came in plain words, how long they have been here as a
  * length, and each page by its name.
@@ -938,9 +952,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
       >
         <div aria-hidden className="mx-auto mb-2.5 h-1 w-10 rounded-full lg:hidden" style={{ background: "var(--adm-line-strong)" }} />
         <div className="flex items-center gap-2.5">
-          <span className="grid h-[22px] min-w-[30px] place-items-center rounded-[5px] border px-1 font-mono text-[10.5px] font-semibold" style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}>
-            {s.countryCode ?? "?"}
-          </span>
+          <Flag code={s.countryCode} country={s.country} size={20} />
           <p className="min-w-0 flex-1 font-sans text-[15px] font-semibold" style={{ color: "var(--adm-ink)" }}>
             A reader in {placeFull(s)}
           </p>
@@ -1014,9 +1026,6 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
           })}
         </ol>
         {trail.length === 0 ? <Quiet className="mt-1">The pages before it were not read.</Quiet> : null}
-        <p className="mt-3 font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-          Pages opened are counted, not button presses, and never a name.
-        </p>
       </div>
     </>
   );
@@ -1108,12 +1117,7 @@ export function TrafficLiveTab() {
                   className="adm-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-[6px] px-2 py-2.5 text-start"
                   style={{ "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
                 >
-                  <span
-                    className="mt-0.5 grid min-w-[28px] place-items-center rounded-[5px] border px-1 font-mono text-[10px] font-semibold leading-[18px]"
-                    style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}
-                  >
-                    {s.countryCode ?? "?"}
-                  </span>
+                  <Flag code={s.countryCode} country={s.country} size={18} className="mt-px" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-sans text-[13.5px] font-medium" style={{ color: "var(--adm-ink)" }}>
                       {placeNear(s)}
