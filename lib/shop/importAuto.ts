@@ -301,9 +301,10 @@ export function hostOf(url: string | null | undefined): string | null {
 }
 
 /**
- * Whether Temu showed our server its sign-in page in place of the product: Temu's own domain, no price, and at
- * most one photo (its cover, from the page's preview tags). His share link (2026-12-12) came in that way as one
- * photo and looked complete, so the card offered nothing; the cover is no longer read as the gallery.
+ * Whether Temu kept the listing from us: Temu's own domain, no price, and at most one photo. Our server's read of
+ * Temu keeps no photo at all (lib/shop/importListing.ts, temuServerRead): the one picture his share link brought
+ * (2026-12-12) was Temu's share preview, not the product's (2026-12-13). A page source with a single photo and no
+ * price is held the same way.
  */
 export function hidByTemu(supplierHost: string, priceCents: number | null, photos: number): boolean {
   return shopDomain(supplierHost) === "temu.com" && priceCents === null && photos <= 1;

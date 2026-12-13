@@ -11,6 +11,8 @@ import {
   parseShopifyProduct,
   shopifyProductJsonUrl,
   slugify,
+  temuProductPage,
+  temuServerRead,
   type ParsedListing,
 } from "@/lib/shop/importListing";
 import { shopDomain } from "@/lib/shop/importAuto";
@@ -350,6 +352,19 @@ export async function POST(req: Request) {
       }
       landedAt = got.finalUrl;
       listing = parseListing(got.text, got.finalUrl);
+      // Temu shows a server only its page for search engines: the name is kept, the rest is Temu's own
+      // (temuServerRead), and a link that lands anywhere but a product's page is said so.
+      if (shopDomain(new URL(landedAt).hostname) === "temu.com") {
+        if (!temuProductPage(landedAt)) {
+          return NextResponse.json({
+            ok: false,
+            blocked: false,
+            url: pageUrl,
+            message: "That Temu link did not open a product. Copy the link again from the listing.",
+          });
+        }
+        listing = temuServerRead(listing);
+      }
     }
   }
 

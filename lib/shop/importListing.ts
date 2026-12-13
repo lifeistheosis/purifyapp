@@ -613,6 +613,45 @@ export function parseListing(html: string, baseUrl: string): ParsedListing {
   return out;
 }
 
+/**
+ * What our server keeps of a Temu page it read itself: the name and the address, nothing else. Temu never shows a
+ * server the listing. Asked as a computer or as a phone, it answers with the page it makes for search engines
+ * (checked 2026-12-13): no photo, no price, no product data. What that page does carry is Temu's own: a share link's
+ * landing names Temu's share preview as its picture (the photo inside an orange card with Temu's name, the price and
+ * "View now"), which came in as the cover on his phone (2026-12-13: "update mobile parsing its not right"); without
+ * one, the reader's last resort found Temu's own logos in the markup; the description is Temu's line for search
+ * engines ("Find ... at Temu"); and the site's name, "temu", stood as the maker. The photos, the price and the rest
+ * come from his own browser instead: the extension, or a page source he pastes.
+ */
+export function temuServerRead(listing: ParsedListing): ParsedListing {
+  return {
+    ...listing,
+    description: null,
+    priceCents: null,
+    currency: null,
+    brand: null,
+    availability: null,
+    material: null,
+    dimensions: null,
+    images: [],
+    videos: [],
+  };
+}
+
+/**
+ * Whether an address on Temu is one product's own page: "...-g-<id>.html", or goods.html with its goods_id. A share
+ * link that has run out lands on Temu's home page, whose name would otherwise come in as the product's.
+ */
+export function temuProductPage(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (/-g-\d{6,}\.html$/i.test(u.pathname)) return true;
+    return /\/goods\.html$/i.test(u.pathname) && /^\d{6,}$/.test(u.searchParams.get("goods_id") ?? "");
+  } catch {
+    return false;
+  }
+}
+
 /* ── the bare page ───────────────────────────────────────────────────────── */
 
 // Small distributors run carts that emit none of the above: no JSON-LD, no

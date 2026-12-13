@@ -156,6 +156,18 @@ const extensionHere = () => document.documentElement.hasAttribute(HANDOFF_MARK);
 /** From 1.6.0 it also reads a Temu link by itself (HANDOFF_READ_MARK). */
 const readsHere = () => document.documentElement.hasAttribute(HANDOFF_READ_MARK);
 
+/**
+ * A phone or a tablet: no extension runs there and no page source can be copied out of one, so Temu's box says
+ * what does work instead (his phone import, 2026-12-13: "update mobile parsing its not right").
+ */
+const TOUCH = "(pointer: coarse)";
+function watchTouch(changed: () => void) {
+  const query = window.matchMedia(TOUCH);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
+const touchHere = () => window.matchMedia(TOUCH).matches;
+
 function readScanRaw(): string {
   try {
     return window.localStorage.getItem(SCAN_KEY) ?? "";
@@ -315,6 +327,9 @@ export function ImportListingPanel({
   const stored = result ? null : parseScan(storedRaw);
   const extension = useSyncExternalStore(watchExtension, extensionHere, () => false);
   const canRead = useSyncExternalStore(watchExtension, readsHere, () => false);
+  const touch = useSyncExternalStore(watchTouch, touchHere, () => false);
+  // Temu's photos and price come only from a browser: on a phone, without the extension, from the computer's.
+  const temuOnComputer = touch && !extension;
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
     if (saved) return;
@@ -810,7 +825,9 @@ export function ImportListingPanel({
                         ? "Your Chrome can read it for you, or paste the page source."
                         : extension
                           ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
-                          : "Paste the page source to bring them in."
+                          : temuOnComputer
+                            ? "Import this link on your computer: the extension there reads Temu's photos and price for you."
+                            : "Paste the page source to bring them in."
                     : "Add them in More details."}
                 </p>
                 {temuHid && canRead && source?.kind !== "browser" ? (
@@ -818,7 +835,7 @@ export function ImportListingPanel({
                     Read it in Chrome
                   </ToolbarButton>
                 ) : null}
-                {temuHid ? (
+                {temuHid && !temuOnComputer ? (
                   <>
               {sourceOpen ? (
                 <>
@@ -889,9 +906,12 @@ export function ImportListingPanel({
                 placeholder="What you pay"
                 className={`${field} min-h-11 max-w-40 tabular-nums`}
               />
-              <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-                {pagePrice !== null ? `${sellerName(result.supplierHost)} ${money(pagePrice)} on the page, before shipping` : `${sellerName(result.supplierHost)}'s price was not on the page`}
-              </span>
+              {/* Temu's box above already says its price was hidden: said once (his rule, 2026-11-22). */}
+              {pagePrice !== null || !temuHid ? (
+                <span className="block font-sans text-caption tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                  {pagePrice !== null ? `${sellerName(result.supplierHost)} ${money(pagePrice)} on the page, before shipping` : `${sellerName(result.supplierHost)}'s price was not on the page`}
+                </span>
+              ) : null}
             </label>
 
             {tiers.length ? (

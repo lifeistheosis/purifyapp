@@ -64,11 +64,14 @@ const HIDDEN: ImportedListing = {
   ],
 };
 
-/** His share link (2026-12-12): Temu's sign-in page gave its title and its cover, copied in, and no price. */
+/**
+ * His share link read by our server, as on his phone: Temu's page for search engines gives the name alone. Its one
+ * picture was Temu's share preview, not the product's (2026-12-13), and is no longer kept (temuServerRead).
+ */
 const SHARE: ImportedListing = {
   ...HIDDEN,
-  listing: { ...HIDDEN.listing, title: "vintage orthodox cross pendant necklace men women silvery - Temu", images: ["/shop/media/cross-necklace.jpg"] },
-  images: [{ sourceUrl: "/shop/media/cross-necklace.jpg", url: "/shop/media/cross-necklace.jpg" }],
+  listing: { ...HIDDEN.listing, title: "vintage orthodox cross pendant necklace men women silvery - Temu", images: [] },
+  images: [],
   slug: SAMPLE.slug,
 };
 
