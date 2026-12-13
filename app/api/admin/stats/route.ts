@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin/access";
 import { arrivalOf } from "@/lib/admin/arrivals";
 import { trailsOf, type TrailStep } from "@/lib/admin/liveTrail";
+import { pageNamer } from "@/lib/admin/pageNames";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSaint } from "@/lib/saints/saints";
 
@@ -71,20 +72,27 @@ export async function GET() {
     trails = trailsOf(pv ?? [], now);
   }
 
-  const sessions = live.map((r) => ({
-    id: r.session_id,
-    city: r.city,
-    region: r.region,
-    country: r.country,
-    countryCode: r.country_code,
-    lat: r.lat,
-    lng: r.lng,
-    path: latestPath.get(r.session_id) ?? null,
-    lastSeen: r.last_seen,
-    firstSeen: r.first_seen,
-    trail: trails.get(r.session_id) ?? [],
-    ...arrivalOf(r.referrer, r.user_agent),
-  }));
+  // Each page by its name, the one they are on and those before it (lib/admin/pageNames.ts; his word, 2026-12-13:
+  // "do the page names"). A page with no name has none here, and Live reads its address.
+  const nameOf = await pageNamer();
+  const sessions = live.map((r) => {
+    const path = latestPath.get(r.session_id) ?? null;
+    return {
+      id: r.session_id,
+      city: r.city,
+      region: r.region,
+      country: r.country,
+      countryCode: r.country_code,
+      lat: r.lat,
+      lng: r.lng,
+      path,
+      title: nameOf(path),
+      lastSeen: r.last_seen,
+      firstSeen: r.first_seen,
+      trail: (trails.get(r.session_id) ?? []).map((t) => ({ ...t, title: nameOf(t.path) })),
+      ...arrivalOf(r.referrer, r.user_agent),
+    };
+  });
 
   // Today's totals.
   const [
