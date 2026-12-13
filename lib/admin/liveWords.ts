@@ -1,6 +1,8 @@
 /**
- * Live's words (his word, 2026-12-13, on Traffic's Live: "lets revamp this systems design"): each reader in plain
- * words, each fact said once. Pure, so the list, the map and the tests read the same lines.
+ * Live's words (his word, 2026-12-13, on Traffic's Live: "lets revamp this systems design", then "keep the ui in the
+ * same areas. but you can change the specific design of the things within those areas"): the map above, the list
+ * under it and the reader's card stay where they were; what each says is said plainly, and each fact once. Pure, so
+ * the list, the card and the tests read the same lines.
  */
 
 export type LiveReader = {
@@ -56,37 +58,52 @@ export function pageName(path: string | null | undefined, title?: string | null)
   return `${titleCase(parts[parts.length - 1]!)} · ${titleCase(parts[parts.length - 2]!)}`;
 }
 
-/** Where a reader is, short for the row: a city and its state in the United States, a city and its country elsewhere. */
-export function placeShort(r: Pick<LiveReader, "city" | "region" | "country" | "countryCode">): string {
-  const us = r.countryCode?.toUpperCase() === "US";
-  const wider = us ? (r.region ?? r.country) : (r.country ?? r.region);
-  const parts = [r.city, wider && wider !== r.city ? wider : null].filter(Boolean);
-  return parts.length ? parts.join(", ") : "Somewhere not told";
+/**
+ * Where a reader is, for the row beside its country's mark: the city and its region, without the country the mark
+ * already says ("Miami, Florida" beside "US"); the country's name only when nothing nearer was told.
+ */
+export function placeNear(r: Pick<LiveReader, "city" | "region" | "country">): string {
+  const near = [r.city, r.region && r.region !== r.city ? r.region : null].filter(Boolean).join(", ");
+  return near || r.country || "Somewhere not told";
 }
 
-/** Where a reader is, in full, for the opened row: said only when it adds to the short one. */
+/** Where a reader is, in full, for the card's heading: "Miami, Florida, United States". */
 export function placeFull(r: Pick<LiveReader, "city" | "region" | "country">): string {
-  return [r.city, r.region && r.region !== r.city ? r.region : null, r.country].filter(Boolean).join(", ");
+  return [r.city, r.region && r.region !== r.city ? r.region : null, r.country].filter(Boolean).join(", ") || "Somewhere not told";
 }
 
-/** How long a reader has been here, said as such: "just arrived", "for 12 min", "for 1 h 12 min", "for 2 days". */
-export function forWords(firstSeen: string | undefined, now: number): string {
+/** How long a reader has been here, as a length: "just arrived", "12 min", "1 h 12 min", "2 days". */
+export function stayWords(firstSeen: string | undefined, now: number): string {
   if (!firstSeen) return "";
   const m = Math.floor((now - Date.parse(firstSeen)) / 60_000);
   if (!Number.isFinite(m)) return "";
   if (m < 1) return "just arrived";
-  if (m < 60) return `for ${m} min`;
-  if (m < 24 * 60) return `for ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
+  if (m < 60) return `${m} min`;
+  if (m < 24 * 60) return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
   const days = Math.floor(m / (24 * 60));
-  return `for ${days} day${days === 1 ? "" : "s"}`;
+  return `${days} day${days === 1 ? "" : "s"}`;
 }
 
-/** How a reader came: "Came straight in" for a typed address or a bookmark, "Opened the app", "Came from Google". */
-export function cameWords(from: string | undefined): string | null {
-  if (!from) return null;
+/** The same, said as a stay where it stands alone (a row's right edge): "for 12 min", "just arrived". */
+export function forWords(firstSeen: string | undefined, now: number): string {
+  const stay = stayWords(firstSeen, now);
+  return !stay || stay === "just arrived" ? stay : `for ${stay}`;
+}
+
+/** How a reader came, inside a line: "came straight in" for a typed address or a bookmark, "opened the app", "from Google". */
+export function cameWords(from: string | undefined): string {
+  if (!from) return "";
+  if (from === "Opened the app") return "opened the app";
+  if (from === "Direct") return "came straight in";
+  return `from ${from}`;
+}
+
+/** How a reader came, as a value under "How they came", on the card and the map's: "Straight in", "Opened the app", "From Google". */
+export function cameValue(from: string | undefined): string {
+  if (!from) return "Not told";
   if (from === "Opened the app") return "Opened the app";
-  if (from === "Direct") return "Came straight in";
-  return `Came from ${from}`;
+  if (from === "Direct") return "Straight in";
+  return `From ${from}`;
 }
 
 /** A clock time, as the admin writes it: "12:46 PM". */
@@ -98,22 +115,4 @@ export function clockWords(iso: string): string {
 export function byArrival<T extends Pick<LiveReader, "id" | "firstSeen" | "lastSeen">>(readers: readonly T[]): T[] {
   const at = (r: T) => Date.parse(r.firstSeen ?? r.lastSeen) || 0;
   return [...readers].sort((a, b) => at(b) - at(a) || a.id.localeCompare(b.id));
-}
-
-/**
- * Where everyone is, in one line: "United States 2 · Italy 1 · South Africa 1", most first, and the readers no
- * place was told for, so the line adds up to the count (they had no point on the map and no mention anywhere).
- */
-export function countryLine(readers: readonly Pick<LiveReader, "country">[]): string {
-  const counts = new Map<string, number>();
-  let nowhere = 0;
-  for (const r of readers) {
-    if (r.country) counts.set(r.country, (counts.get(r.country) ?? 0) + 1);
-    else nowhere += 1;
-  }
-  const line = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([name, n]) => `${name} ${n}`);
-  if (nowhere) line.push(`${nowhere} with no place`);
-  return line.join(" · ");
 }
