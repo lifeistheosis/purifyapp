@@ -9,6 +9,7 @@ import { isOurVideo } from "@/lib/shop/shopVideo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { scheduleBackInStock } from "@/lib/email/stockAlerts";
+import { blocksPublish, NO_PRICE_TO_PUBLISH } from "@/lib/shop/priceGate";
 
 /**
  * Admin product management. Service-role throughout; this is the ONLY surface
@@ -201,6 +202,10 @@ export async function POST(req: Request) {
       { error: "Dispatch max must be at least dispatch min." },
       { status: 400 },
     );
+  }
+  // Nothing goes live without a price (lib/shop/priceGate.ts).
+  if (blocksPublish(p.status, p.priceCents)) {
+    return NextResponse.json({ error: NO_PRICE_TO_PUBLISH }, { status: 400 });
   }
 
   const admin = createAdminClient();

@@ -33,6 +33,8 @@
  * for text a human is about to edit anyway.
  */
 
+import { temuGoodsId } from "./importAuto";
+
 export type ParsedListing = {
   title: string | null;
   /** Plain text, paragraphs kept. The owner edits this before it ships. */
@@ -643,13 +645,7 @@ export function temuServerRead(listing: ParsedListing): ParsedListing {
  * link that has run out lands on Temu's home page, whose name would otherwise come in as the product's.
  */
 export function temuProductPage(url: string): boolean {
-  try {
-    const u = new URL(url);
-    if (/-g-\d{6,}\.html$/i.test(u.pathname)) return true;
-    return /\/goods\.html$/i.test(u.pathname) && /^\d{6,}$/.test(u.searchParams.get("goods_id") ?? "");
-  } catch {
-    return false;
-  }
+  return temuGoodsId(url) !== null;
 }
 
 /* ── the bare page ───────────────────────────────────────────────────────── */

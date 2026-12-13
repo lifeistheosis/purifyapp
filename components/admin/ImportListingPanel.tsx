@@ -168,6 +168,16 @@ function watchTouch(changed: () => void) {
 }
 const touchHere = () => window.matchMedia(TOUCH).matches;
 
+/**
+ * Whether Temu's photos and price must come from his computer: a phone or a tablet, where no extension runs.
+ * The card's Temu box and the Shop's To finish both ask (his pick A, 2026-12-13).
+ */
+export function useTemuOnComputer(): boolean {
+  const extension = useSyncExternalStore(watchExtension, extensionHere, () => false);
+  const touch = useSyncExternalStore(watchTouch, touchHere, () => false);
+  return touch && !extension;
+}
+
 function readScanRaw(): string {
   try {
     return window.localStorage.getItem(SCAN_KEY) ?? "";
@@ -267,7 +277,16 @@ export function ImportListingPanel({
   shippingFor,
   categoryOptions,
   classificationOptions,
+  finish,
+  findListing,
 }: {
+  /**
+   * Finish (the Shop's To finish; his pick A, 2026-12-13): a draft saved where Temu kept its photos and price (his
+   * phone), read now in this Chrome as Import reads, and saved over itself.
+   */
+  finish?: { id: string; slug: string; url: string };
+  /** The shop's own piece for a listing, if it has one: a draft takes the card's saves, a piece in the shop is said. */
+  findListing?: (url: string) => { id: string; slug: string; title: string; draft: boolean } | null;
   /** More details: the full editor, every field, with what the card holds already in. */
   onDraft: (req: ImportDraftRequest) => void;
   /**
@@ -288,7 +307,7 @@ export function ImportListingPanel({
   categoryOptions: readonly SelectOption<ShopCategory>[];
   classificationOptions: readonly SelectOption<ShopClassification>[];
 }) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(finish?.url ?? "");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -297,11 +316,13 @@ export function ImportListingPanel({
   const copyImages = useSyncExternalStore(subscribeCopy, readCopy, () => true);
   const setCopyImages = writeCopy;
   // The draft the card saved (it saves by itself), the last state it tried to save, and whether that failed.
-  const [saved, setSaved] = useState<{ id: string; slug: string } | null>(null);
+  const [saved, setSaved] = useState<{ id: string; slug: string } | null>(finish ? { id: finish.id, slug: finish.slug } : null);
   const [lastKey, setLastKey] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
+  // A listing the shop already sells: named on the card, and no second piece is saved for it.
+  const [already, setAlready] = useState<string | null>(null);
   // The link the card last imported: a new one pasted over it makes the button Import again, without Clear.
-  const [triedUrl, setTriedUrl] = useState("");
+  const [triedUrl, setTriedUrl] = useState(finish?.url ?? "");
   const [result, setResult] = useState<ImportedListing | null>(null);
   const [retail, setRetail] = useState<string>("");
   const [name, setName] = useState("");
@@ -324,12 +345,12 @@ export function ImportListingPanel({
   const readTimer = useRef<number | null>(null);
   // The raw string is the store's snapshot (a stable primitive); parsed below.
   const storedRaw = useSyncExternalStore(subscribeScan, readScanRaw, () => "");
-  const stored = result ? null : parseScan(storedRaw);
+  // Not while finishing a draft: the card is on that draft, not on the last import.
+  const stored = result || finish ? null : parseScan(storedRaw);
   const extension = useSyncExternalStore(watchExtension, extensionHere, () => false);
   const canRead = useSyncExternalStore(watchExtension, readsHere, () => false);
-  const touch = useSyncExternalStore(watchTouch, touchHere, () => false);
   // Temu's photos and price come only from a browser: on a phone, without the extension, from the computer's.
-  const temuOnComputer = touch && !extension;
+  const temuOnComputer = useTemuOnComputer();
 
   function keep(next: Partial<StoredScan> & { result: ImportedListing }) {
     if (saved) return;
@@ -416,6 +437,11 @@ export function ImportListingPanel({
         return;
       }
       const guess = lay(imported);
+      // The same listing again, by its link or another (lib/shop/importAuto.ts, listingKey): a draft it already is
+      // takes this card's saves, never a second draft; a piece already in the shop is named, and nothing is saved.
+      const known = findListing?.(imported.supplierUrl) ?? findListing?.(at) ?? null;
+      if (known?.draft) setSaved((s) => s ?? { id: known.id, slug: known.slug });
+      else if (known) setAlready(known.title);
       setBlocked(null);
       setPasted("");
       keep({ result: imported, retail: guess.retail, url: at, name: guess.name, category: guess.kind.category, classification: guess.kind.classification, cost: guess.cost, tier: guess.tier, shots: shotsOfResult(imported), videoOut: false });
@@ -509,6 +535,17 @@ export function ImportListingPanel({
     return () => window.removeEventListener("message", on);
   }, []);
 
+  // Finish: the card starts on the draft (its link, and the draft its saves go to), and the link is read once, as
+  // Import reads it: in this Chrome from the extension, else by the server.
+  const finishStarted = useRef(false);
+  const startFinish = useEffectEvent(() => {
+    if (!finish || finishStarted.current) return;
+    finishStarted.current = true;
+    if (readsInChrome(finish.url, canRead)) readInChrome(finish.url);
+    else void read({ kind: "link" }, copyImages, finish.url);
+  });
+  useEffect(() => queueMicrotask(() => startFinish()), []);
+
   /** Copies the photos and video in (his claim that the seller lets resellers use them), keeping what he set. */
   function copyIn() {
     if (!result) return;
@@ -567,6 +604,7 @@ export function ImportListingPanel({
     setSaved(null);
     setLastKey("");
     setSaveFailed(false);
+    setAlready(null);
     setTriedUrl("");
     writeScan(null);
   }
@@ -614,7 +652,10 @@ export function ImportListingPanel({
           ...(saved ? { productId: saved.id, slug: saved.slug } : {}),
         }
       : null;
-  const ready = Boolean(result && name.trim().length >= 3 && priced && category && classification);
+  // On a phone Temu keeps its photos and price from us: the draft saves without them, at 0, for his computer to
+  // finish (his pick A, 2026-12-13); nothing at 0 can go live (app/api/admin/shop/products, listings).
+  const waitsForComputer = Boolean(result && temuHid && temuOnComputer);
+  const ready = Boolean(result && !already && name.trim().length >= 3 && (priced || waitsForComputer) && category && classification);
   // Each thing once: a note the card already says in its place (the cost line, the photos' column) is not said again.
   const notes = result ? result.warnings.filter((w) => !SAID_ON_THE_CARD.some((said) => w.startsWith(said))) : [];
   // The page had a video that was not copied in (the copy is the rights claim, so it waits for him).
@@ -826,7 +867,7 @@ export function ImportListingPanel({
                         : extension
                           ? "On the listing's tab, press Send to Purify in the extension, or paste the page source."
                           : temuOnComputer
-                            ? "Import this link on your computer: the extension there reads Temu's photos and price for you."
+                            ? "On your computer, press Finish on it in the Shop, and Chrome reads them there."
                             : "Paste the page source to bring them in."
                     : "Add them in More details."}
                 </p>
@@ -1029,7 +1070,7 @@ export function ImportListingPanel({
               ) : null}
               <ToolbarButton
                 touch
-                disabled={!priced}
+                disabled={!priced && !saved}
                 onClick={() => {
                   // Saved: the editor on that draft. Not yet: the editor with what the card holds, as before.
                   if (saved && onOpenSaved) {
@@ -1050,9 +1091,14 @@ export function ImportListingPanel({
                   {saving ? "Saving" : "Saved as a draft"}
                 </span>
               ) : null}
-              {!ready && priced && (!category || !classification) ? (
+              {!ready && !already && (priced || waitsForComputer) && (!category || !classification) ? (
                 <span className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
                   Pick its section and what it is to save
+                </span>
+              ) : null}
+              {already ? (
+                <span className="font-sans text-caption" style={{ color: "var(--adm-ink-2)" }} aria-live="polite">
+                  {already} is in the shop already, so nothing new is saved
                 </span>
               ) : null}
             </div>

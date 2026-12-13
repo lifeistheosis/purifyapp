@@ -301,6 +301,53 @@ export function hostOf(url: string | null | undefined): string | null {
 }
 
 /**
+ * The product number in a Temu address: "...-g-<id>.html", or goods.html with its goods_id. A share link carries none
+ * until it is followed; the page it lands on, its canonical address and the extension's read all do.
+ */
+export function temuGoodsId(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (shopDomain(u.hostname) !== "temu.com") return null;
+    const slug = /-g-(\d{6,})\.html$/i.exec(u.pathname)?.[1];
+    if (slug) return slug;
+    const id = u.searchParams.get("goods_id") ?? "";
+    return /\/goods\.html$/i.test(u.pathname) && /^\d{6,}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The listing a link names, to know it again: Temu's by its product number, any other shop's by its address
+ * without the query. Importing a listing that is already a draft updates that draft, never a second (his pick A,
+ * 2026-12-13: a draft started on his phone is finished on his computer, by the same link or another).
+ */
+export function listingKey(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const temu = temuGoodsId(url);
+  if (temu) return `temu.com:${temu}`;
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return null;
+    const host = shopDomain(u.hostname);
+    if (host === "temu.com") return null;
+    return `${host}${u.pathname.replace(/\/+$/, "").toLowerCase()}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A draft that waits for his computer's Chrome: Temu kept its photos and price from where it was imported (his
+ * phone, where no extension runs), so it is a Temu draft with no photo yet. Finish reads it in Chrome and fills the
+ * same draft (his pick A, 2026-12-13).
+ */
+export function toFinish(p: { status: string; photos: number; supplierUrl: string | null | undefined }): boolean {
+  return p.status === "draft" && p.photos === 0 && hostOf(p.supplierUrl) === "temu.com";
+}
+
+/**
  * Whether Temu kept the listing from us: Temu's own domain, no price, and at most one photo. Our server's read of
  * Temu keeps no photo at all (lib/shop/importListing.ts, temuServerRead): the one picture his share link brought
  * (2026-12-12) was Temu's share preview, not the product's (2026-12-13). A page source with a single photo and no
