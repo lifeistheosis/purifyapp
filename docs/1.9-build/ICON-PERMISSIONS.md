@@ -716,6 +716,20 @@ Added for 2.1 on 2026-12-13, one of the saints readers asked for.
   CC BY-SA 3.0. The icon tool takes only public-domain pictures, so it is
   not staged; it waits for a look and the owner's word.
 
+## St The Holy Elders of Optina (the Synaxis, October 11)
+
+Added for 2.1 on 2026-12-13, one of the saints readers asked for. (The
+heading reads as the test reads it; the page is "The Holy Elders of Optina".)
+
+- **The icon:** an icon of the fourteen together, the Synaxis of the Elders
+  of Optina. The elders were glorified from 1996, so every such icon is
+  modern; none has been found on Commons with its painter named.
+- **To write to:** the Optina Monastery (Vvedensky Optina Pustyn), Kozelsk;
+  its address to be confirmed from its own site before a letter goes.
+- **Another route:** a photograph of one elder taken before 1929 would be
+  free, but the page is for the fourteen together, and one elder's face
+  would stand over the names of thirteen others.
+
 ## Synod of Jerusalem (1672)
 
 - **The picture:** not found. Only portraits of Dositheos, its president

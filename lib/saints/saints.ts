@@ -9716,6 +9716,90 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+
+  {
+    slug: "athanasius-of-brest",
+    iconUrl: "/saints/icons/athanasius-of-brest.jpg",
+    name: "St. Athanasius of Brest",
+    epithet: "Abbot of Brest",
+    born: "c. 1597",
+    reposed: "September 5, 1648 (Brest)",
+    feastDays: ["September 5"],
+    pronoun: "his",
+    shortBio:
+      "Athanasius Philippovich, born about 1597 into a pious Belorussian family, was tonsured at the Monastery of the Holy Spirit in Vilna in 1627 and ordained hieromonk in 1632. As abbot of the Simeonov monastery at Brest from 1638 to 1648 he contended for Orthodoxy against the Union, suffered abuse and was three times imprisoned. Condemned to death at last, he died a martyr on the night of September 4 to 5, 1648.",
+    entrySource: "The Orthodox Church in America, Lives of the Saints, September 5",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "ignatius-brianchaninov",
+    iconUrl: "/saints/icons/ignatius-brianchaninov.jpg",
+    name: "St. Ignatius Brianchaninov",
+    epithet: "Bishop of the Caucasus",
+    born: "February 6, 1807 (Vologda province)",
+    reposed: "April 30, 1867 (the Nicholas-Babaev Monastery)",
+    feastDays: ["April 30"],
+    see: "The Caucasus and Stavropol",
+    pronoun: "his",
+    shortBio:
+      "Born Demetrios Brianchaninov in 1807 in the province of Vologda and sent to the school of military engineers at St. Petersburg, he took his discharge in 1827 and was tonsured Ignatius in 1831. From 1834 he was superior of the St. Sergius Hermitage near St. Petersburg, and in 1857 he was consecrated Bishop of the Caucasus. He retired in 1861 to the Nicholas-Babaev Monastery, where he reposed in 1867. He was glorified in 1988.",
+    entrySource: "The Orthodox Church in America, Lives of the Saints, April 30",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "innocent-of-kherson",
+    iconUrl: "/saints/icons/innocent-of-kherson.jpg",
+    name: "St. Innocent of Kherson",
+    epithet: "Archbishop of Kherson",
+    born: "December 27, 1800 (Elets)",
+    reposed: "1857 (Odesa)",
+    feastDays: ["May 25"],
+    see: "Kherson and Tavriia",
+    pronoun: "his",
+    shortBio:
+      "Ivan Borisov, born at Elets in the province of Orel in 1800, studied at the Kyiv Theological Academy and was its rector from 1830 to 1836. He was bishop of Chyhyryn from 1836, archbishop of Kharkiv from 1843 and of Kherson and Tavriia from 1847, and was famous as a preacher; his sermons and other works were published in twelve volumes in 1901. He died at Odesa in 1857.",
+    entrySource:
+      "The Encyclopedia of Ukraine I (1984), under Borisov, Innokentii; the Church's calendar, May 25, as the Russian Orthodox Church keeps it (St. Innocent (Borisov), archbishop of Kherson, 1857)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "philaret-of-moscow",
+    iconUrl: "/saints/icons/philaret-of-moscow.jpg",
+    name: "St. Philaret of Moscow",
+    epithet: "Metropolitan of Moscow",
+    born: "1782 (Kolomna)",
+    reposed: "November 19, 1867 (Moscow)",
+    feastDays: ["November 19"],
+    see: "Moscow",
+    pronoun: "his",
+    shortBio:
+      "Vasily Drozdov, born at Kolomna in 1782 and educated at the seminaries of Kolomna and the Lavra of St. Sergius, became a monk as Philaret, was translated to Moscow as its archbishop in 1821, became its Metropolitan in 1826, and held the see until he died. He was counted one of the leading preachers of his time, took a prominent part in preparing a Russian translation of the Bible, and wrote the Christian Catechism of 1823.",
+    entrySource:
+      "The New Schaff-Herzog Encyclopedia of Religious Knowledge IX (1911), under Philaret; the Orthodox Church in America, Lives of the Saints, November 19",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "optina-elders",
+    name: "The Holy Elders of Optina",
+    epithet: "Synaxis",
+    reposed: "1841 to 1938",
+    feastDays: ["October 11"],
+    pronoun: "their",
+    shortBio:
+      "The fourteen elders of the Optina Monastery, whom the Church remembers together on October 11, each with the year of his repose: Leonid (1841), Makarios (1860), Moses (1862), Anthony (1865), Hilarion (1873), Ambrose (1891), Anatole I (1894), Isaac I (1894), Joseph (1911), Barsanuphios (1913), Anatole II (1922), Nektarios (1928), Nikon (1931) and Isaac II (1938).",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, October 11 (the Synaxis of the Venerable Fathers of Optina)",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

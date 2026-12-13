@@ -335,5 +335,10 @@
   {"slug":"wenceslas-of-bohemia","name":"St. Wenceslas of Bohemia","epithet":"Prince of Bohemia","feastDays":["September 28"],"iconUrl":"/saints/icons/wenceslas-of-bohemia.jpg","readMinutes":2},
   {"slug":"ivan-of-bohemia","name":"St. Ivan of Bohemia","epithet":"Hermit","feastDays":["June 24"],"readMinutes":2},
   {"slug":"dionysius-the-areopagite","name":"St. Dionysius the Areopagite","epithet":"First bishop of Athens","feastDays":["October 3"],"iconUrl":"/saints/icons/dionysius-the-areopagite.jpg","readMinutes":2},
-  {"slug":"symeon-of-thessalonica","name":"St. Symeon of Thessalonica","epithet":"Archbishop of Thessalonica","feastDays":["September 15"],"iconUrl":"/saints/icons/symeon-of-thessalonica.jpg","readMinutes":2}
+  {"slug":"symeon-of-thessalonica","name":"St. Symeon of Thessalonica","epithet":"Archbishop of Thessalonica","feastDays":["September 15"],"iconUrl":"/saints/icons/symeon-of-thessalonica.jpg","readMinutes":2},
+  {"slug":"athanasius-of-brest","name":"St. Athanasius of Brest","epithet":"Abbot of Brest","feastDays":["September 5"],"iconUrl":"/saints/icons/athanasius-of-brest.jpg","readMinutes":2},
+  {"slug":"ignatius-brianchaninov","name":"St. Ignatius Brianchaninov","epithet":"Bishop of the Caucasus","feastDays":["April 30"],"iconUrl":"/saints/icons/ignatius-brianchaninov.jpg","readMinutes":2},
+  {"slug":"innocent-of-kherson","name":"St. Innocent of Kherson","epithet":"Archbishop of Kherson","feastDays":["May 25"],"iconUrl":"/saints/icons/innocent-of-kherson.jpg","readMinutes":2},
+  {"slug":"philaret-of-moscow","name":"St. Philaret of Moscow","epithet":"Metropolitan of Moscow","feastDays":["November 19"],"iconUrl":"/saints/icons/philaret-of-moscow.jpg","readMinutes":2},
+  {"slug":"optina-elders","name":"The Holy Elders of Optina","epithet":"Synaxis","feastDays":["October 11"],"readMinutes":2}
 ]

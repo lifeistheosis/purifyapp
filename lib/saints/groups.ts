@@ -456,6 +456,11 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "ivan-of-bohemia": ["desert-monastics"],
   "dionysius-the-areopagite": ["apostolic-fathers", "hierarchs", "martyrs"],
   "symeon-of-thessalonica": ["hierarchs"],
+  "athanasius-of-brest": ["martyrs", "desert-monastics"],
+  "ignatius-brianchaninov": ["hierarchs", "desert-monastics"],
+  "innocent-of-kherson": ["hierarchs"],
+  "philaret-of-moscow": ["hierarchs"],
+  "optina-elders": ["desert-monastics"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

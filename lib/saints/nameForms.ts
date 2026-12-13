@@ -57,6 +57,8 @@ export const KNOWN_FORMS: Record<string, string[]> = {
   "wenceslas-of-bohemia": ["Wenceslaus of Bohemia", "Wenceslaus, Prince of Bohemia"],
   "symeon-of-thessalonica": ["Symeon, Archbishop of Thessalonica"],
   "ivan-of-bohemia": ["Ivan the Hermit"],
+  "philaret-of-moscow": ["Philaret Drozdov"],
+  "optina-elders": ["Optina Elders", "Elders of Optina"],
 };
 
 /**
