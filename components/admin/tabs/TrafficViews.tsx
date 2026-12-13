@@ -52,7 +52,8 @@ import {
   type Tally,
 } from "@/lib/admin/trafficFigures";
 import { useLiveData } from "@/lib/admin/useLiveData";
-import { byArrival, cameValue, cameWords, clockWords, forWords, pageName, placeFull, placeNear, stayWords } from "@/lib/admin/liveWords";
+import { byArrival, cameValue, cameWords, clockWords, forWords, pageHref, pageName, placeFull, placeNear, stayWords } from "@/lib/admin/liveWords";
+import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
 
 import { BarChart, Donut, SERIES_COLORS } from "../charts";
 import { Bars, FigureCard, LiveDot, Panel, PanelLink, Quiet, Segmented, TrendLine } from "../daily/parts";
@@ -918,6 +919,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   const trail = s.trail ?? [];
+  const pages: { path: string | null; at: string | null; title?: string | null }[] = trail.length ? trail : [{ path: s.path, at: null, title: s.title }];
   const facts: [string, string][] = [
     ["Reading on", s.on ?? "Not told"],
     ["How they came", cameValue(s.from)],
@@ -960,34 +962,58 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
             </div>
           ))}
         </dl>
-        <p className="mb-1.5 mt-4 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+        <p className="mb-1 mt-4 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
           The pages, in order
         </p>
-        {trail.length === 0 ? (
-          <Quiet>{pageName(s.path, s.title)}, now. The pages before it were not read.</Quiet>
-        ) : (
-          <ol className="space-y-0.5">
-            {trail.map((t, i) => {
-              const current = i === trail.length - 1;
-              return (
-                <li key={`${t.at}-${i}`} className="flex items-baseline gap-2.5 py-1 font-sans text-[13px]" style={{ color: current ? "var(--adm-ink)" : "var(--adm-ink-2)" }}>
-                  <span
-                    aria-hidden
-                    className="h-[7px] w-[7px] shrink-0 self-center rounded-full"
-                    style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { border: "1.5px solid var(--adm-ink-3)" }}
-                  />
-                  <span className="w-[62px] shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                    {clockWords(t.at)}
-                  </span>
-                  <span className={current ? "font-medium" : ""}>
-                    {pageName(t.path, t.title)}
-                    {current ? ", now" : ""}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
+        {/* Each page opens, in a new tab so the card stays (his word, 2026-12-13: "Make it so that the page that
+            they're on in their previous pages can be selected on"). A page the tracker could not have sent from
+            this site (lib/admin/liveWords.ts, pageHref) stays words. */}
+        <ol className="-mx-2" data-live-reader-pages>
+          {pages.map((t, i) => {
+            const current = i === pages.length - 1;
+            const name = pageName(t.path, t.title);
+            const href = pageHref(t.path, window.location.origin);
+            const inner = (
+              <>
+                <span
+                  aria-hidden
+                  className="h-[7px] w-[7px] shrink-0 rounded-full"
+                  style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { border: "1.5px solid var(--adm-ink-3)" }}
+                />
+                <span className="w-[62px] shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+                  {t.at ? clockWords(t.at) : ""}
+                </span>
+                <span className={`min-w-0 flex-1 ${current ? "font-medium" : ""}`}>
+                  {name}
+                  {current ? ", now" : ""}
+                  {href ? <span className="sr-only">, opens in a new tab</span> : null}
+                </span>
+                {href ? <ArrowUpRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" style={{ color: "var(--adm-ink-3)" }} /> : null}
+              </>
+            );
+            const look = { color: current ? "var(--adm-ink)" : "var(--adm-ink-2)" };
+            return (
+              <li key={`${t.at ?? "now"}-${i}`}>
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="adm-control flex min-h-11 items-center gap-2.5 rounded-[6px] px-2 py-1.5 font-sans text-[13px]"
+                    style={{ ...look, "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <div className="flex min-h-11 items-center gap-2.5 px-2 py-1.5 font-sans text-[13px]" style={look}>
+                    {inner}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {trail.length === 0 ? <Quiet className="mt-1">The pages before it were not read.</Quiet> : null}
         <p className="mt-3 font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
           Pages opened are counted, not button presses, and never a name.
         </p>

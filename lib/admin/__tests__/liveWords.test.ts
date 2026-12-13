@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { byArrival, cameValue, cameWords, forWords, pageName, placeFull, placeNear, stayWords } from "../liveWords";
+import { byArrival, cameValue, cameWords, forWords, pageHref, pageName, placeFull, placeNear, stayWords } from "../liveWords";
 
 /**
  * Live's words (his word, 2026-12-13, with screenshots of Traffic's Live: "lets revamp this systems design", then
@@ -91,5 +91,25 @@ describe("the list's order", () => {
     // A newer ping changes nothing.
     rows[0]!.lastSeen = "2026-12-13T12:47:00Z";
     expect(byArrival(rows).map((r) => r.id)).toEqual(["b", "c", "a"]);
+  });
+});
+
+describe("a page opened from the reader's card", () => {
+  const site = "https://purifyapp.net";
+  it("opens the reader's own page on this site", () => {
+    expect(pageHref("/bible/john/3", site)).toBe("/bible/john/3");
+    expect(pageHref("/", site)).toBe("/");
+    expect(pageHref("/saints/victorinus-of-pettau", site)).toBe("/saints/victorinus-of-pettau");
+  });
+
+  it("never opens an address that would leave the site, or the admin", () => {
+    // The tracker holds a path to "/", not "//", no "..": a backslash still passed it, and opens elsewhere.
+    expect(pageHref("/\\evil.example", site)).toBeNull();
+    expect(pageHref("//evil.example/x", site)).toBeNull();
+    expect(pageHref("javascript:alert(1)", site)).toBeNull();
+    expect(pageHref("https://evil.example/", site)).toBeNull();
+    expect(pageHref("/admin", site)).toBeNull();
+    expect(pageHref("/admin/live-preview", site)).toBeNull();
+    expect(pageHref(null, site)).toBeNull();
   });
 });

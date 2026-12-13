@@ -106,6 +106,25 @@ export function cameValue(from: string | undefined): string {
   return `From ${from}`;
 }
 
+/**
+ * A page's own address on this site, to open it from the reader's card (his word, 2026-12-13: "Make it so that the
+ * page that they're on in their previous pages can be selected on"); null for anything that would leave the site.
+ * The address comes from the visit tracker, which anyone can send to: it holds a path to "/", but a backslash
+ * passes it, and "/\evil.com" opens as "//evil.com". So the address is resolved on this site's own origin and kept
+ * only if it stays there; the admin's own pages are never named by the tracker, so none is opened from here.
+ */
+export function pageHref(path: string | null | undefined, origin: string): string | null {
+  if (!path || !path.startsWith("/")) return null;
+  try {
+    const home = new URL(origin);
+    const u = new URL(path, home);
+    if (u.origin !== home.origin || u.pathname === "/admin" || u.pathname.startsWith("/admin/")) return null;
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return null;
+  }
+}
+
 /** A clock time, as the admin writes it: "12:46 PM". */
 export function clockWords(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
