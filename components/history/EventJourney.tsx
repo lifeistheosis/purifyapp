@@ -994,6 +994,9 @@ function StagePlate({
     };
     const map = new Image();
     map.decoding = "async";
+    // In the apps the map is the website's (lib/history/media.ts), and WebGL takes a picture
+    // from another address only when it came as one it may read: the website says it may.
+    map.crossOrigin = "anonymous";
     const build = () => {
       if (!live || scene) return;
       const k = Math.min(2, window.devicePixelRatio || 1);
@@ -1041,6 +1044,10 @@ function StagePlate({
           {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
           <img
             ref={img}
+            // The scene draws this picture with WebGL (./depthScene.ts); in the apps it is the
+            // website's, which WebGL reads only when it came as shared, as the website allows.
+            // Before its address, so it is asked for once, already as shared.
+            crossOrigin={depth ? "anonymous" : undefined}
             src={picture.src}
             alt={picture.alt}
             width={picture.width}

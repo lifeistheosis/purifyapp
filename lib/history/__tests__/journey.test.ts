@@ -101,11 +101,15 @@ describe("the ground", () => {
     expect(ground.size[1]).toBeGreaterThan(5);
   });
 
-  it("is the website's, fetched, and the apps' export leaves it out until 2.1", () => {
-    expect(read("scripts/native-build.mjs")).toContain('["app", "history-grounds.json"]');
+  it("is fetched, never handed over, and the apps carry it from 2.1 as they carry the journey", () => {
+    // The website's until 2.1; from 2.1 the apps carry the journey (docs/plans/v2.1/SCOPE.md, B1),
+    // so their export no longer sets its ground aside.
+    expect(read("scripts/native-build.mjs")).not.toContain('["app", "history-grounds.json"]');
     expect(code("components/history/EventJourney.tsx")).toContain('fetch("/history-grounds.json")');
-    // The journey itself is the website's: the apps keep the Thread.
-    expect(code("components/history/EventArticle.tsx")).toContain("IS_STATIC_EXPORT ? null : eventJourney(");
+    expect(code("app/history-grounds.json/route.ts")).toContain('export const dynamic = "force-static";');
+    // The journey is every reader's where an event has one, in the apps as on the website.
+    expect(code("components/history/EventArticle.tsx")).toContain("const journey = eventJourney(meta.slug, body.chronology);");
+    expect(code("components/history/EventArticle.tsx")).not.toContain("IS_STATIC_EXPORT ? null : eventJourney(");
   });
 });
 

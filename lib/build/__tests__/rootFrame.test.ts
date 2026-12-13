@@ -130,8 +130,9 @@ describe("the head an app's page carries", () => {
     // the line of Constantinople's bishops back to Christ, the website's
     // until the apps carried it with 2.0 (his word, 2026-12-05), so its slot
     // stands retired (lib/history/succession.ts); and the cities' grounds for the
-    // Step by step journey, the website's until 2.1 as the journey is
-    // (lib/history/journey.ts), with their reliefs for its Plus look.
+    // Step by step journey, with their reliefs for its Plus look, the website's
+    // until the apps carried the journey with 2.1 (docs/plans/v2.1/SCOPE.md, B1),
+    // so their two slots stand retired too (lib/history/journey.ts).
     expect(entries.slice(-10)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
@@ -141,8 +142,8 @@ describe("the head an app's page carries", () => {
       "public/audio/listen",
       "app/(app)/give",
       "(retired)",
-      "app/history-grounds.json",
-      "app/history-relief",
+      "(retired)",
+      "(retired)",
     ]);
     for (const entry of entries.slice(-22).filter((e) => e !== "(retired)")) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);

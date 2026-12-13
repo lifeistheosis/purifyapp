@@ -254,14 +254,16 @@ const STASH_PATHS = [
   // (scripts/lib/export-stash.mjs; lib/build/__tests__/stashOrder.test.ts).
   null,
   // The cities' own grounds for the Step by step journey on an event's page
-  // (2.0, docs/plans/v2.0/history-journey.md): the website's until 2.1, as the
-  // journey is (components/history/EventArticle.tsx, IS_STATIC_EXPORT); the
-  // apps keep the Thread and its map. Appended, for the slot-index reason above.
-  ["app", "history-grounds.json"],
+  // (2.0, docs/plans/v2.0/history-journey.md), the website's until 2.1, as the
+  // journey was: the apps carry the journey from 2.1 (docs/plans/v2.1/SCOPE.md,
+  // B1), and its ground with it (36 KB). The slot stays, empty, so every entry
+  // after it keeps its place.
+  null,
   // The cities' reliefs for the journey's Plus look (2.0, the same plan): the
   // land's relief and the sea's depth in greys, as pictures, the website's
-  // until 2.1 as the journey is. Appended, for the slot-index reason above.
-  ["app", "history-relief"],
+  // until 2.1 as the journey was; carried from 2.1 with it (151 KB). The slot
+  // stays, empty, for the same reason.
+  null,
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

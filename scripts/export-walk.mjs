@@ -10706,7 +10706,7 @@ await section(69, async () => {
 });
 
 await section(70, async () => {
-  console.log("\n70. An event's steps: the click as each comes to the reading place, each year said once, the map named, the event's pictures under their steps (build 93 note 5)");
+  console.log("\n70. An event's steps: the click as each comes to the reading place, each year said once, the map named (build 93 note 5); the Fall of Constantinople's journey, in the apps from 2.1 (B1)");
   // His words: "add haptic feedback and make the design more... I feel like
   // you can make the design better on this." His screenshot was 1054's Story:
   // "867" beside a step and "867" again over it, a map with an unnamed dot,
@@ -10792,50 +10792,119 @@ await section(70, async () => {
     await ctx.close();
   }
 
-  // The Fall of Constantinople: the event's pictures under the steps they
-  // show. Served here from the repository, as the website serves them...
+  // The Fall of Constantinople, the one event with a journey: in the apps from
+  // 2.1 as on the website (docs/plans/v2.1/SCOPE.md, B1), the Step by step
+  // board in the Thread's place. Its pictures and their depth maps are the
+  // website's, served here from the repository under the website's own headers
+  // (next.config.ts, streamedMediaHeaders), which let a page draw a picture
+  // from another address with WebGL; its ground and its reliefs are the apps'
+  // own files. The walk's phone has the Plus look (nothing is locked before
+  // both stores enforce it), with the motion on.
+  const MEDIA_TYPES = { ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png" };
+  // Down the whole journey, from just above its board to its end, a short
+  // scroll at a time, noting each picture on the board as it comes: a fixed
+  // number of scrolls stopped five steps short (2026-12-13).
+  const throughTheBoard = async (page) => {
+    const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0 };
+    const span = await page.evaluate(() => {
+      const r = document.querySelector("[data-journey]").getBoundingClientRect();
+      return { top: window.scrollY + r.top, bottom: window.scrollY + r.bottom };
+    });
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.max(0, span.top - 200));
+    await page.waitForTimeout(400);
+    for (let k = 0; k < 240; k++) {
+      const y = await page.evaluate(() => window.scrollY + window.innerHeight);
+      if (y >= span.bottom + 200) break;
+      // Less than the third of a step a picture holds the screen for (lib/history/board.ts,
+      // ART_HOLDS), so no picture's moment is scrolled over (280 skipped the second step's).
+      await page.evaluate(() => window.scrollBy({ top: 180, behavior: "instant" }));
+      await page.waitForTimeout(320);
+      // As a reader stops at a picture: until each picture on the board has come (or, with no
+      // signal, failed), then a moment for its scene, which is built only once it has come.
+      await page
+        .waitForFunction(
+          () =>
+            [...document.querySelectorAll("[data-journey-plate]")].every((f) => {
+              const main = [...f.querySelectorAll("img")].find((i) => !i.src.startsWith("data:"));
+              return !main || main.complete;
+            }),
+          null,
+          { timeout: 2500 },
+        )
+        .catch(() => {});
+      await page.waitForTimeout(250);
+      const now = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-journey-plate]")].map((f) => {
+          const imgs = [...f.querySelectorAll("img")];
+          const main = imgs.find((i) => !i.src.startsWith("data:"));
+          const preview = imgs.find((i) => i.src.startsWith("data:"));
+          const canvas = f.querySelector("canvas");
+          const seenOn = (el) => !!el && getComputedStyle(el).opacity !== "0";
+          return {
+            src: main ? main.currentSrc || main.src : "",
+            loaded: !!main && main.complete && main.naturalWidth > 0,
+            broken: !!main && main.complete && main.naturalWidth === 0 && seenOn(main),
+            coloured: !!preview && preview.naturalWidth > 0,
+            credit: f.querySelector("figcaption")?.textContent?.trim() ?? "",
+            scene: !!canvas && canvas.width > 0 && seenOn(canvas),
+          };
+        }),
+      );
+      for (const p of now) {
+        seen.plates++;
+        if (p.loaded) seen.pictures.add(p.src.replace(/^.*\//, ""));
+        if (!p.credit) seen.uncredited++;
+        if (p.broken) seen.broken++;
+        if (!p.loaded && !p.coloured) seen.empty++;
+        if (p.scene) seen.scenes++;
+      }
+    }
+    return seen;
+  };
   {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    const { ctx, page, errors, asked, missing } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "on" } });
+    const fromWebsite = [];
     await ctx.route(/\/history\/media\/[^?]+/, (route) => {
-      const file = path.resolve("public", new URL(route.request().url()).pathname.slice(1));
-      return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
+      const url = new URL(route.request().url());
+      fromWebsite.push(url.pathname);
+      const file = path.resolve("public", url.pathname.slice(1));
+      if (!fs.existsSync(file)) return route.abort();
+      return route.fulfill({
+        path: file,
+        contentType: MEDIA_TYPES[path.extname(file)] ?? "application/octet-stream",
+        headers: { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" },
+      });
     });
     await go(page, "/");
     await go(page, "/history/fall-of-constantinople/");
-    await page.waitForSelector("[data-event-thread] li[data-step]", { timeout: 20000 });
-    // Through the steps, so each picture is asked for.
-    for (let k = 0; k < 16; k++) {
-      await page.evaluate(() => window.scrollBy({ top: 380, behavior: "instant" }));
-      await page.waitForTimeout(250);
-    }
-    await page.waitForTimeout(1500);
-    const rows = await rowsOf(page);
-    const at = rows.map((r, i) => (r.plate ? i : -1)).filter((i) => i >= 0).join(",");
-    must(at === "0,1,3,4,5,7,8,9", `eight of its pictures stand under the steps they show (${at || "none"})`);
-    const tall = rows.filter((r) => r.plate > 201);
-    must(tall.length === 0 && rows.filter((r) => r.plate).every((r) => r.credit.length > 0), `each no taller than 200px, its credit under it (${rows.filter((r) => r.plate).map((r) => r.plate).join(", ")})`);
+    await page.waitForSelector("[data-journey]", { timeout: 20000 });
+    const kind = await page.evaluate(() => ({ journey: !!document.querySelector("[data-journey]"), thread: !!document.querySelector("[data-event-thread]") }));
+    must(kind.journey && !kind.thread, `the Fall of Constantinople is the journey in the apps, as on the website (${kind.journey ? "the journey" : "no journey"}${kind.thread ? ", and a Thread too" : ""})`);
+    const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+    const seen = await throughTheBoard(page);
+    const own = ["/history-grounds.json", "/history-relief/constantinople-relief-land.webp", "/history-relief/constantinople-relief-sea.webp"];
+    const ownGot = own.filter((f) => asked.includes(f) && !missing.includes(f));
+    must(ownGot.length === own.length, `its ground and its reliefs are the app's own files (${ownGot.length} of ${own.length}${own.filter((f) => !ownGot.includes(f)).map((f) => `, not ${f}`).join("")})`);
+    // Eight of its eleven steps have a picture (lib/history/events.ts, each by its step's date line), as the Thread had them.
+    must(seen.pictures.size === 8 && seen.uncredited === 0 && seen.broken === 0, `its eight pictures come onto the board from the website at their steps, each with its credit (${seen.pictures.size} pictures, ${seen.uncredited} without a credit, ${seen.broken} broken)`);
+    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
+    const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
+    must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
+    must(!webgl || seen.scenes > 0, webgl ? `and a picture moves as a scene with the reader's scroll, drawn from the website's picture (${seen.scenes} times seen)` : "the walk's browser has no WebGL, so the scene is not judged here (a phone's has)");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
-  // ...and with no signal, as the apps may be: no empty box is left. Each
-  // plate stays on its picture's own colours (Gate 4, EventPlate.tsx).
+  // ...and with no signal, as the apps may be: the board stands on its own
+  // files, and no empty box is left; each plate stays on its picture's own
+  // colours (Gate 4).
   {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    const { ctx, page, errors, asked, missing } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "on" } });
     await go(page, "/");
     await go(page, "/history/fall-of-constantinople/");
-    await page.waitForSelector("[data-event-thread] li[data-step]", { timeout: 20000 });
-    for (let k = 0; k < 16; k++) {
-      await page.evaluate(() => window.scrollBy({ top: 380, behavior: "instant" }));
-      await page.waitForTimeout(250);
-    }
-    await page.waitForTimeout(1500);
-    const left = await page.evaluate(() => {
-      const plates = [...document.querySelectorAll("[data-event-thread] [data-event-plate]")];
-      const coloured = plates.filter((p) => [...p.querySelectorAll("img")].some((i) => i.src.startsWith("data:") && i.naturalWidth > 0 && getComputedStyle(i).opacity !== "0"));
-      const broken = [...document.querySelectorAll("[data-event-thread] img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0 && getComputedStyle(i).opacity !== "0");
-      return { plates: plates.length, empty: plates.length - coloured.length, broken: broken.length };
-    });
-    must(left.plates > 0 && left.empty === 0 && left.broken === 0, `with no signal each picture stays on its own colours, no empty box and nothing broken (${left.plates} plates, ${left.empty} empty, ${left.broken} broken)`);
+    await page.waitForSelector("[data-journey]", { timeout: 20000 });
+    const seen = await throughTheBoard(page);
+    const ground = asked.includes("/history-grounds.json") && !missing.includes("/history-grounds.json");
+    must(ground && seen.plates > 0 && seen.empty === 0 && seen.broken === 0, `with no signal the board stands on its own ground, and each picture stays on its own colours: no empty box, nothing broken (${ground ? "its ground" : "no ground"}, ${seen.plates} plates seen, ${seen.empty} empty, ${seen.broken} broken)`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
