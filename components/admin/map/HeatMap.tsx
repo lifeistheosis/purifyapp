@@ -126,7 +126,7 @@ function CardBody({
   live,
   periodWord,
   placesWord,
-  quiet = false,
+  liveNow = false,
 }: {
   place: Place | null;
   total: number;
@@ -134,20 +134,20 @@ function CardBody({
   periodWord: string;
   placesWord: string;
   /** Live's card: its visits are the readers here now, so they are said once (they stood as two equal figures). */
-  quiet?: boolean;
+  liveNow?: boolean;
 }) {
   const visits = place?.visits ?? 0;
   const share = total > 0 && visits > 0 ? Math.max(1, Math.round((visits / total) * 100)) : 0;
   return (
     <>
       <div className="mt-1.5 flex gap-5">
-        {quiet ? (
+        {liveNow ? (
           <div>
             <Figure size={21} lit={live > 0}>
               {live.toLocaleString("en-US")}
             </Figure>
             <p className="mt-1 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-              {live === 0 ? "no one reading now" : `reading now, ${share}% of all`}
+              {live === 0 ? "no one on the site now" : `on the site now, ${share}% of all`}
             </p>
           </div>
         ) : (
@@ -180,7 +180,7 @@ function CardBody({
             </>
           ) : null}
           <dt className="mt-2 text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-            Arrived from
+            {liveNow ? "How they came" : "Arrived from"}
           </dt>
           <dd>{countsLine(place.from)}</dd>
           <dt className="mt-2 text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
@@ -217,11 +217,11 @@ export type HeatMapProps = {
   /** A tap on a reader's point opens that reader (Traffic's Live view); without it the points are only drawn. */
   onLive?: (id: string) => void;
   /**
-   * Live's map (his word, 2026-12-13: "lets revamp this systems design"): the readers' points alone. No steps of
-   * visits, since each reader is already a point and the steps said the same count again; no legend for them; and
-   * the card's one figure. The other maps keep their steps.
+   * Live's map (his word, 2026-12-13: "keep the ui in the same areas. but you can change the specific design of the
+   * things within those areas"): its steps count the readers here now, so the legend says Readers, not Visits, and a
+   * country's card says its count once, where it stood as two equal figures.
    */
-  quiet?: boolean;
+  liveNow?: boolean;
 };
 
 /**
@@ -244,7 +244,7 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach: 
 const MAX_ZOOM = 12;
 type ViewBox = [number, number, number, number];
 
-export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, quiet = false }: HeatMapProps) {
+export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, liveNow = false }: HeatMapProps) {
   const world = useWorld();
   const regionShapes = useRegions(zoom);
   const [hover, setHover] = useState<(Box & { key: string }) | null>(null);
@@ -455,7 +455,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
       live={liveOf(key)}
       periodWord={periodWord}
       placesWord={drawn ? "Top cities" : "Top regions"}
-      quiet={quiet}
+      liveNow={liveNow}
     />
   );
   const openRegions = (key: string) => (
@@ -553,7 +553,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
               <path
                 key={`${s.key}-${i}`}
                 d={s.d}
-                data-step={quiet ? 0 : heatStep(visitsOf(s.key), thresholds)}
+                data-step={heatStep(visitsOf(s.key), thresholds)}
                 className="cursor-pointer"
                 onPointerMove={(e) => {
                   if (e.pointerType !== "mouse") return;
@@ -681,9 +681,9 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
         </div>
       ) : null}
 
-      {!quiet && (!zoomed || drawn) ? (
+      {!zoomed || drawn ? (
         <div className="mt-2.5">
-          <HeatLegend thresholds={thresholds} />
+          <HeatLegend thresholds={thresholds} head={liveNow ? "Readers" : "Visits"} />
         </div>
       ) : null}
     </div>
