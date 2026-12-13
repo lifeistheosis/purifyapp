@@ -1,3 +1,15 @@
+/* Country flags on every computer (his word, 2026-12-13: "on mobile it shows their country flag, but on desktop it
+   just shows a acronym. So add their flag"). Windows draws a flag emoji as its two letters; this face draws the flag.
+   Its range is the flags' own characters, so no other letter changes and the file is fetched only when a flag is on
+   screen; it heads the admin's sans (below), so every flag in the admin is drawn the same on every device. The font
+   and its credit: app/admin/fonts/LICENSE.md (Twemoji, CC-BY 4.0). */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  src: url("./fonts/TwemojiCountryFlags.woff2") format("woff2");
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  font-display: swap;
+}
+
 /* Purify admin, operator theme.
  *
  * Scoped to .adm so none of it leaks into the reader app, and so the admin
@@ -62,7 +74,7 @@
 
      The reader's per-script fallbacks stay behind the Plex faces, because a
      customer's name can be Arabic or Georgian and Plex has neither. */
-  --font-sans: var(--adm-font-sans, "IBM Plex Sans"), var(--font-noto-sans-x),
+  --font-sans: "Twemoji Country Flags", var(--adm-font-sans, "IBM Plex Sans"), var(--font-noto-sans-x),
     var(--font-noto-sans-arabic), var(--font-noto-sans-georgian),
     var(--font-noto-sans-devanagari), system-ui, -apple-system, "Segoe UI",
     Helvetica, Arial, sans-serif;
