@@ -50,7 +50,15 @@ export const REGION_SHAPES: Record<string, () => Promise<RegionsFile>> = {
 /** Whether a country opens into its drawn regions. */
 export const opensRegions = (code: string): boolean => Object.prototype.hasOwnProperty.call(REGION_SHAPES, code);
 
-export type LivePoint = { id: string; lat: number | null; lng: number | null; code: string | null; region: string | null };
+export type LivePoint = {
+  id: string;
+  lat: number | null;
+  lng: number | null;
+  code: string | null;
+  region: string | null;
+  /** What a screen reader hears for the point ("A reader in Miami, Florida"); every point said the same before. */
+  label?: string;
+};
 
 let worldCache: Shape[] | null = null;
 const regionCache = new Map<string, Shape[]>();
@@ -118,18 +126,32 @@ function CardBody({
   live,
   periodWord,
   placesWord,
+  quiet = false,
 }: {
   place: Place | null;
   total: number;
   live: number;
   periodWord: string;
   placesWord: string;
+  /** Live's card: its visits are the readers here now, so they are said once (they stood as two equal figures). */
+  quiet?: boolean;
 }) {
   const visits = place?.visits ?? 0;
   const share = total > 0 && visits > 0 ? Math.max(1, Math.round((visits / total) * 100)) : 0;
   return (
     <>
       <div className="mt-1.5 flex gap-5">
+        {quiet ? (
+          <div>
+            <Figure size={21} lit={live > 0}>
+              {live.toLocaleString("en-US")}
+            </Figure>
+            <p className="mt-1 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
+              {live === 0 ? "no one reading now" : `reading now, ${share}% of all`}
+            </p>
+          </div>
+        ) : (
+        <>
         <div>
           <Figure size={21}>{visits.toLocaleString("en-US")}</Figure>
           <p className="mt-1 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
@@ -144,6 +166,8 @@ function CardBody({
             on the site now
           </p>
         </div>
+        </>
+        )}
       </div>
       {place && place.visits > 0 ? (
         <dl className="mt-1 font-sans text-[12px]" style={{ color: "var(--adm-ink-2)" }}>
@@ -192,6 +216,12 @@ export type HeatMapProps = {
   onChoose: (key: string | null) => void;
   /** A tap on a reader's point opens that reader (Traffic's Live view); without it the points are only drawn. */
   onLive?: (id: string) => void;
+  /**
+   * Live's map (his word, 2026-12-13: "lets revamp this systems design"): the readers' points alone. No steps of
+   * visits, since each reader is already a point and the steps said the same count again; no legend for them; and
+   * the card's one figure. The other maps keep their steps.
+   */
+  quiet?: boolean;
 };
 
 /**
@@ -214,7 +244,7 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach: 
 const MAX_ZOOM = 12;
 type ViewBox = [number, number, number, number];
 
-export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive }: HeatMapProps) {
+export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, quiet = false }: HeatMapProps) {
   const world = useWorld();
   const regionShapes = useRegions(zoom);
   const [hover, setHover] = useState<(Box & { key: string }) | null>(null);
@@ -356,12 +386,12 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
       if (zoomed) {
         if (!drawn || (p.code ?? "").toUpperCase() !== zoom) return null;
         const xy = zoom === "US" ? projectUs(p.lng, p.lat) : null;
-        return xy ? { id: p.id, x: xy[0], y: xy[1] } : null;
+        return xy ? { id: p.id, x: xy[0], y: xy[1], label: p.label } : null;
       }
       const xy = projectWorld(p.lng, p.lat);
-      return xy ? { id: p.id, x: xy[0], y: xy[1] } : null;
+      return xy ? { id: p.id, x: xy[0], y: xy[1], label: p.label } : null;
     })
-    .filter((p): p is { id: string; x: number; y: number } => p !== null);
+    .filter((p): p is { id: string; x: number; y: number; label: string | undefined } => p !== null);
 
   const label = drawn
     ? `Visits by region in ${byCode.get(zoom!)?.name ?? zoom}, ${periodWord}: ${(regions ?? [])
@@ -425,6 +455,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
       live={liveOf(key)}
       periodWord={periodWord}
       placesWord={drawn ? "Top cities" : "Top regions"}
+      quiet={quiet}
     />
   );
   const openRegions = (key: string) => (
@@ -493,6 +524,9 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
         <div
           ref={frame}
           className="relative select-none"
+          // A map keeps the world's own way round in any language: its places, points and zoom stand where they are.
+          data-mock-allow="mirror"
+          data-mock-why="a map: its places and points stand where the world puts them"
           style={{ aspectRatio: `${view[0]} / ${view[1]}`, touchAction: scale > 1.001 ? "none" : "pan-y" }}
           onPointerDown={onFramePointerDown}
           onPointerMove={onFramePointerMove}
@@ -519,7 +553,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
               <path
                 key={`${s.key}-${i}`}
                 d={s.d}
-                data-step={heatStep(visitsOf(s.key), thresholds)}
+                data-step={quiet ? 0 : heatStep(visitsOf(s.key), thresholds)}
                 className="cursor-pointer"
                 onPointerMove={(e) => {
                   if (e.pointerType !== "mouse") return;
@@ -544,7 +578,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
               <button
                 key={p.id}
                 type="button"
-                aria-label="A reader on the site now"
+                aria-label={p.label ?? "A reader on the site now"}
                 onClick={() => onLive(p.id)}
                 className="hit-44 absolute grid h-4 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center"
                 style={style}
@@ -647,7 +681,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
         </div>
       ) : null}
 
-      {!zoomed || drawn ? (
+      {!quiet && (!zoomed || drawn) ? (
         <div className="mt-2.5">
           <HeatLegend thresholds={thresholds} />
         </div>
