@@ -78,6 +78,10 @@ const WAITING: Record<string, string> = {
   "epiphanius-of-constantinople": "search: no public-domain icon of him found yet",
   "john-scholasticus-of-constantinople": "search: no public-domain icon of him found yet",
   "cyriacus-of-constantinople": "search: no public-domain icon of him found yet",
+  // The saints readers asked for (2.1, 2026-12-13). St Ivan's one icon is a
+  // modern one: Commons carries it as a ninth-century work in the public
+  // domain, which it plainly is not, so it was not taken.
+  "ivan-of-bohemia": "permission: the Orthodox Church in the Czech Lands (the icon of him on its calendar, kalendar.or.cz; its painter not named)",
   "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",

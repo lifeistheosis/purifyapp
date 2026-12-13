@@ -244,6 +244,8 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "prophet-zechariah": { traditions: [] },
   "prophet-joel": { traditions: [] },
   "prophet-amos": { traditions: [] },
+  // St. Dionysius the Areopagite (2.1, 2026-12-13), whom St. Paul taught at Athens.
+  "dionysius-the-areopagite": { traditions: ["greek"], era: "apostolic" },
   "sosthenes-apollos-cephas-and-tychicus": { traditions: [], era: "apostolic" },
   "holy-innocents": { traditions: [], era: "apostolic" },
   "stephen-the-protomartyr": { traditions: [], era: "apostolic" },
@@ -1317,6 +1319,8 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "prophet-zechariah/life-of-zechariah": { by: null, about: "prophet-zechariah", form: "life", scope: "selections", themes: [], review: R },
   "prophet-joel/life-of-joel": { by: null, about: "prophet-joel", form: "life", scope: "selections", themes: [], review: R },
   "prophet-amos/life-of-amos": { by: null, about: "prophet-amos", form: "life", scope: "selections", themes: [], review: R },
+  // St. Dionysius the Areopagite, in the words of Acts and of Eusebius (2.1, 2026-12-13).
+  "dionysius-the-areopagite/life-of-dionysius-the-areopagite": { by: null, about: "dionysius-the-areopagite", form: "life", scope: "selections", themes: [], review: R },
   // December's Lives in Alban Butler's words (2026-11-10).
   "barbara-the-great-martyr/martyrdom-of-barbara": { by: null, about: "barbara-the-great-martyr", form: "life", scope: "complete", themes: [], review: R },
   "sabbas-the-sanctified/life-of-sabbas": { by: null, about: "sabbas-the-sanctified", form: "life", scope: "complete", themes: [], review: R },

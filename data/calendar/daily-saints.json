@@ -974,6 +974,7 @@
     },
     {
       "name": "Martyr Christopher of Lycia",
+      "slug": "christopher-of-lycia",
       "note": "+ca. 250"
     }
   ],
@@ -1482,6 +1483,11 @@
     {
       "name": "Nativity of the Honored Forerunner John the Baptist",
       "kind": "feast"
+    },
+    {
+      "name": "St. Ivan the Hermit, of Bohemia",
+      "slug": "ivan-of-bohemia",
+      "note": "+904"
     }
   ],
   "06-25": [
@@ -2393,6 +2399,7 @@
     },
     {
       "name": "St. Symeon, Archbishop of Thessalonica",
+      "slug": "symeon-of-thessalonica",
       "note": "+1429"
     }
   ],
@@ -2404,6 +2411,7 @@
     },
     {
       "name": "St. Ludmila of Bohemia",
+      "slug": "ludmila-of-bohemia",
       "note": "grandmother of St. Wenceslaus, +927"
     }
   ],
@@ -2523,6 +2531,7 @@
     },
     {
       "name": "St. Wenceslaus, Prince of Bohemia",
+      "slug": "wenceslas-of-bohemia",
       "note": "martyr, +935"
     }
   ],
@@ -2575,6 +2584,7 @@
   "10-03": [
     {
       "name": "Hieromartyr Dionysius the Areopagite",
+      "slug": "dionysius-the-areopagite",
       "note": "bishop of Athens, +96"
     },
     {

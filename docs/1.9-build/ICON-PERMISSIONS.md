@@ -698,6 +698,24 @@ St Caesarius of Arles his face (Callot's etching, the Met's CC0 scan).
   Avignon, for its maker and date. A maker dead more than seventy years needs
   no letter: the window goes on with its record.
 
+## St Ivan of Bohemia (died 845 or 904)
+
+Added for 2.1 on 2026-12-13, one of the saints readers asked for.
+
+- **The icon:** a modern icon of him as St John of Bohemia (its inscription
+  "Свт. Ио[анн] Чешский"), which Wikimedia Commons carries as
+  "File:Saint Ivan.jpg", taken from the calendar of the Orthodox Church in
+  the Czech Lands (http://kalendar.or.cz/icons.pl?id=166&year=2015). Commons
+  calls it a ninth-century work in the public domain, which its painting
+  plainly is not, so it was not taken.
+- **Made by:** not named.
+- **To write to:** the keepers of kalendar.or.cz, or the Orthodox Church in
+  the Czech Lands; no address confirmed from its own site yet.
+- **Another route:** a photograph of a picture of him at his hermitage,
+  Svatý Jan pod Skalou ("File:Svatý Ivan, Svatý Jan pod Skalou.jpg"), is
+  CC BY-SA 3.0. The icon tool takes only public-domain pictures, so it is
+  not staged; it waits for a look and the owner's word.
+
 ## Synod of Jerusalem (1672)
 
 - **The picture:** not found. Only portraits of Dositheos, its president
