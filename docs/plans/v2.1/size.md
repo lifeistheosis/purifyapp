@@ -124,6 +124,8 @@ Each is either a fault or a walk that did not follow a change made on purpose in
 
 **Walked on the export cut from `a9f3ed19`** (74.8 MB packed): sections 21, 30 and 48 passed whole (12, 9 and 86 checks: the Prayers page as he approved it, the Hours sharp at 9:41, 12:30, 15:30 and 21:30 at 1.39 to 1.40, a tablet at 0.95 to 1.13 at its own density, the bell with no weekly note); section 33 passed whole once its new check read the first verse's first line rather than its whole box, which holds the Greek and Hebrew rows (94 checks; Genesis 1 with the originals on: the first verse at 537 of 780 and 568 of 844, over the pill; with them off: 411 and 462, in the top three fifths). The before and after of the Hours' tile, from the app's own screens: `hours-tile-sharp.jpg` beside this file.
 
+**Walked again on 2026-12-13** (asked from another chat, with his allow: "fix the 27 failing click-through checks ... before more new content goes in"): the export cut from `73a129c5` (the branch's head, with the eleven new saints; 76.4 MB packed), sections 30, 33 and 48: 9, 95 and 86 checks, every one passed. The 27 stay mended; nothing to fix. (A cloud session's browser is named to the walk in `PW_CHROMIUM=/opt/pw-browsers/chromium`.)
+
 ## The order from here
 
 1. ~~The 27 walk checks above~~ mended and walked.
