@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAdminUser } from "@/lib/admin/access";
 import { logActivity } from "@/lib/admin/activityLog";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { blocksPublish, NO_PRICE_TO_PUBLISH } from "@/lib/shop/priceGate";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,15 @@ export async function PATCH(req: Request) {
         { error: "This listing has no photos; it can't be published." },
         { status: 400 },
       );
+    }
+    // Nor without a price (lib/shop/priceGate.ts).
+    const { data: row } = await admin
+      .from("shop_products")
+      .select("price_cents")
+      .eq("id", parsed.data.productId)
+      .maybeSingle();
+    if (!row || blocksPublish("published", row.price_cents)) {
+      return NextResponse.json({ error: NO_PRICE_TO_PUBLISH }, { status: 400 });
     }
   }
 

@@ -16,11 +16,12 @@
  * (lib/shop/cutter.ts), for a test that hands it the cutter's files and keeps what it uploads.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import type { CutterStep } from "@/lib/shop/cutter";
 
-import { ImportListingPanel, type ImportedListing } from "../ImportListingPanel";
+import { ImportListingPanel, useTemuOnComputer, type ImportedListing } from "../ImportListingPanel";
+import { ImportWaiting, type WaitingPiece } from "./ImportWaiting";
 import { CATEGORY_OPTIONS, CLASSIFICATION_OPTIONS } from "../tabs/ShopTab";
 
 const SAMPLE: ImportedListing = {
@@ -159,12 +160,33 @@ function install() {
   };
 }
 
+/** The address does not change under the preview: nothing to watch. */
+const noChange = () => () => {};
+
+/** ?sample=waiting: a draft his phone saved, waiting for the computer's Chrome (his pick A, 2026-12-13). */
+const WAITING: WaitingPiece = {
+  id: "00000000-0000-4000-8000-0000000000aa",
+  slug: "orthodox-cross-pendant-necklace-silver-tone",
+  title: "Orthodox Cross Pendant Necklace, Silver-tone",
+  url: "https://www.temu.com/vintage-orthodox-cross-pendant-necklace-g-606428324580774.html",
+};
+
 export function ImportPreview() {
   useState(() => {
     if (typeof window !== "undefined") install();
     return true;
   });
   const [saved, setSaved] = useState<string | null>(null);
+  // Read after hydration (the server has no address to read), so the server's page and the first client page agree.
+  const waiting = useSyncExternalStore(
+    noChange,
+    () => new URLSearchParams(window.location.search).get("sample") === "waiting",
+    () => false,
+  );
+  const [finishing, setFinishing] = useState<WaitingPiece | null>(null);
+  // ?known=draft|live: the link is a piece the shop has already, a draft or one on sale.
+  const [known] = useState(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("known") : null));
+  const canFinish = !useTemuOnComputer();
   // ?cutter=real: the card's own cutter, for the test that runs it.
   const [realCutter] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("cutter") === "real");
 
@@ -184,18 +206,30 @@ export function ImportPreview() {
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
       <main className="mx-auto w-full max-w-[1040px] px-4 pb-16 pt-6 font-sans" data-import-preview>
         <h1 className="font-sans text-[20px] font-[650] leading-tight tracking-[-0.015em]" style={{ color: "var(--adm-ink)" }}>
-          Import a product
+          {finishing ? "Finish a product" : "Import a product"}
         </h1>
         <p className="mb-5 mt-1 font-sans text-[13.5px]" style={{ color: "var(--adm-ink-3)" }}>
-          Paste its link. It fills itself in for you to check.
+          {finishing ? "Chrome reads its photos and price into the draft." : "Paste its link. It fills itself in for you to check."}
         </p>
+        {waiting && !finishing ? (
+          <div className="mb-5">
+            <ImportWaiting pieces={[WAITING]} canFinish={canFinish} onFinish={setFinishing} />
+          </div>
+        ) : null}
         {saved ? (
           <p className="mb-3 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }} data-preview-saves>
             {saved}
           </p>
         ) : null}
-        {
+        {waiting && !finishing ? null : (
           <ImportListingPanel
+            key={finishing?.id ?? "new"}
+            finish={finishing ?? undefined}
+            findListing={
+              known === "draft" || known === "live"
+                ? () => ({ id: "00000000-0000-4000-8000-0000000000bb", slug: "orthodox-cross-pendant-necklace", title: "Orthodox Cross Pendant Necklace", draft: known === "draft" })
+                : undefined
+            }
             onDraft={() => {}}
             // The save is answered here: a draft id, the same one after the first, so the drawing shows the card saving itself.
             onSave={async (req) => {
@@ -208,7 +242,7 @@ export function ImportPreview() {
             categoryOptions={CATEGORY_OPTIONS}
             classificationOptions={CLASSIFICATION_OPTIONS}
           />
-        }
+        )}
       </main>
     </div>
   );

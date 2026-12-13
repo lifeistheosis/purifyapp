@@ -23,10 +23,11 @@ import { CATEGORY_LABELS, CLASSIFICATION_LABELS, INVENTORY_LABELS } from "@/lib/
 import type { ShopCategory, ShopClassification, ShopInventoryStatus } from "@/lib/shop/types";
 import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
-import { hostOf, usualMargin, usualShipping } from "@/lib/shop/importAuto";
+import { hostOf, listingKey, toFinish, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
 import { ProductVideo } from "@/components/shop/ProductVideo";
-import { ImportListingPanel, type ImportDraftRequest } from "../ImportListingPanel";
+import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
+import { ImportWaiting, type WaitingPiece } from "../shop/ImportWaiting";
 import { Btn, Icon, Segmented } from "../needed/parts";
 import { LowStockCard } from "../shop/LowStockCard";
 import { ShelfCard } from "../shop/ShelfCard";
@@ -459,6 +460,9 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<ShelfView | "deleted">("live");
   const [importOpen, setImportOpen] = useState(false);
+  // Finish: the To finish draft the import is open on (his pick A, 2026-12-13); null for a new import.
+  const [finishing, setFinishing] = useState<WaitingPiece | null>(null);
+  const canFinish = !useTemuOnComputer();
   // The extension's Send to Purify opens the admin at ?import=1#tab=shop (lib/shop/importHandoff.ts): the import
   // opens by itself to take the listing, and the address drops the mark so a reload does not open it again.
   useEffect(() => {
@@ -522,6 +526,21 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   }
 
   const sourcingOf = (id: string) => sourcing.find((x) => x.product_id === id);
+  // The Temu drafts that wait for his computer's Chrome (lib/shop/importAuto.ts, toFinish).
+  const waiting: WaitingPiece[] = products.flatMap((p) => {
+    const url = sourcingOf(p.id)?.supplier_url ?? null;
+    return url && toFinish({ status: p.status, photos: p.media.length, supplierUrl: url })
+      ? [{ id: p.id, slug: p.slug, title: p.title, url }]
+      : [];
+  });
+  // The shop's own piece for a listing, by its link or another (listingKey): a draft takes the import's saves,
+  // a piece on sale or hidden is named; an archived one is let go, so it can come back as a new draft.
+  const findListing = (url: string) => {
+    const key = listingKey(url);
+    if (!key) return null;
+    const hit = products.find((p) => p.status !== "archived" && listingKey(sourcingOf(p.id)?.supplier_url) === key);
+    return hit ? { id: hit.id, slug: hit.slug, title: hit.title, draft: hit.status === "draft" } : null;
+  };
 
   // Published in the DB but filtered out of the storefront by the
   // supplier-image rights gate: "published" must never overcount what a
@@ -638,6 +657,15 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
           </Btn>
         </div>
       </div>
+
+      <ImportWaiting
+        pieces={waiting}
+        canFinish={canFinish}
+        onFinish={(piece) => {
+          setFinishing(piece);
+          setImportOpen(true);
+        }}
+      />
 
       {unsaved.length > 0 ? (
         <Card
@@ -763,10 +791,22 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
           and this owns the one thing it must not: turning what was read into a
           product the editor can save. */}
       {importOpen ? (
-        <Modal title="Import a product" subtitle="Paste its link. It fills itself in for you to check." onClose={() => setImportOpen(false)} wide>
+        <Modal
+          title={finishing ? "Finish a product" : "Import a product"}
+          subtitle={finishing ? "Chrome reads its photos and price into the draft." : "Paste its link. It fills itself in for you to check."}
+          onClose={() => {
+            setImportOpen(false);
+            setFinishing(null);
+          }}
+          wide
+        >
           <ImportListingPanel
+            key={finishing?.id ?? "new"}
+            finish={finishing ?? undefined}
+            findListing={findListing}
             onDraft={(req) => {
               setImportOpen(false);
+              setFinishing(null);
               setDraft(draftFromImport(req, takenSlugs));
             }}
             onSave={saveImport}
@@ -777,6 +817,7 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
                 return;
               }
               setImportOpen(false);
+              setFinishing(null);
               openProduct(p);
             }}
             usualMargin={margin}

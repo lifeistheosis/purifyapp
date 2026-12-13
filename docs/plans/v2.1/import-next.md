@@ -96,3 +96,10 @@ Nothing below is on the main web or in his Chrome yet.
 | Risk | Safe | Some risk: Chrome's background checks to be proved on his computer |
 
 **Not done, and why.** Reading Temu from the server by passing as a search engine or by getting round Temu's checks: against Temu's terms, unreliable, and it could get the server's address blocked. Taking the photo out of the share preview: too small for the shop.
+
+**His pick: A** (2026-12-13, "A"). Built on the branch:
+- **The phone.** A Temu link that Temu kept from us saves as a draft at 0 once it has its name, section and what it is (`waitsForComputer` in `components/admin/ImportListingPanel.tsx`), and the box says what comes next: "On your computer, press Finish on it in the Shop, and Chrome reads them there." More details opens the saved draft.
+- **The Shop's To finish** (`components/admin/shop/ImportWaiting.tsx`): each Temu draft with no photo yet (`toFinish` in `lib/shop/importAuto.ts`). On a computer, Finish opens the import on that draft ("Finish a product"), reads it as Import does (in Chrome, from the extension) and saves over the same draft; on a phone the list stands without the button.
+- **The same listing twice**, by any of its links (`listingKey`: Temu's product number, any other shop's address without its query): a draft takes the card's saves, never a second draft; a piece on sale or hidden is named on the card and nothing is saved; an archived one is let go, to come back as a new draft.
+- **Nothing goes live without a price** (`lib/shop/priceGate.ts`), on the editor's save and on the shelf's switch. Checkout charges the price on the row and the database allows 0, so a draft waiting at 0 could otherwise have gone live for nothing.
+- Tests: `lib/shop/__tests__/importFinish.test.ts` (its shelf's-switch test fails on the old route). Walked in the preview with real taps (`?sample=share` on a phone, `?sample=waiting`, `?known=draft` and `?known=live`): checkMock clean at phone width; on a computer the only flags are the admin's 34px mouse-size buttons.
