@@ -53,12 +53,19 @@ describe("data/calendar/profiled-saints.json", () => {
     }
   });
 
-  it("stays a fraction of the registry", () => {
+  it("stays light for each saint", () => {
     const brief = fs.statSync(path.join(ROOT, "data/calendar/profiled-saints.json")).size;
-    const registry = fs.statSync(path.join(ROOT, REGISTRY)).size;
-    // 36 KB against 484 KB when this was written. A field added to the brief
-    // is paid for on every cold open, so a tenth is the ceiling, not a target.
-    expect(brief).toBeLessThan(registry / 10);
+    // Every byte here is paid for on every cold open. This was held to a
+    // tenth of the registry (36 KB against 484 KB when it was written), but
+    // the Lives have since left the registry for data/saints/, so a new
+    // saint's entry is a few lines and his row in brief can be a quarter of
+    // it: by 2026-12-13 the tenth stood 59 bytes off, and every saint added
+    // after it would have failed, while each update must add ten to twenty
+    // (lib/release/updateMinimum.ts). What the tenth was there to catch is a
+    // heavy row: the fields are held to the six by the test above, and this
+    // holds their length. 211 bytes a saint on average that day; a long
+    // epithet or name across the rows, or a seventh field, passes 230.
+    expect(brief / rows.length).toBeLessThan(230);
   });
 });
 

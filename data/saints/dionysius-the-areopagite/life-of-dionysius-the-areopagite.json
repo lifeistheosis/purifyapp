@@ -1,0 +1,39 @@
+{
+  "saint": "dionysius-the-areopagite",
+  "slug": "life-of-dionysius-the-areopagite",
+  "title": "The Life of St. Dionysius the Areopagite",
+  "subtitle": "From the Acts of the Apostles, and Eusebius with Dionysius of Corinth",
+  "source": "Scripture is the King James Version, as the app's Bible carries it, word for word. Eusebius, Church History III.4.11 and IV.23.3, tr. Arthur Cushman McGiffert (NPNF II 1, 1890); public domain. CCEL's transcription of each volume read word for word against archive.org's scans of the same printing; where they differ, the printed page is followed. The editions' footnotes, page numbers and running heads, and their marks in the text, are left out; the paragraphs and the numbers at their heads are as printed. The section titles name the place in each book.",
+  "originalLanguage": "grc",
+  "sections": [
+    {
+      "n": 1,
+      "title": "Acts 17:16-34",
+      "voice": "scripture",
+      "citation": "Acts 17:16-34 (King James Version)",
+      "paragraphs": [
+        "Now while Paul waited for them at Athens, his spirit was stirred in him, when he saw the city wholly given to idolatry. Therefore disputed he in the synagogue with the Jews, and with the devout persons, and in the market daily with them that met with him. Then certain philosophers of the Epicureans, and of the Stoicks, encountered him. And some said, What will this babbler say? other some, He seemeth to be a setter forth of strange gods: because he preached unto them Jesus, and the resurrection. And they took him, and brought him unto Areopagus, saying, May we know what this new doctrine, whereof thou speakest, is? For thou bringest certain strange things to our ears: we would know therefore what these things mean. (For all the Athenians and strangers which were there spent their time in nothing else, but either to tell, or to hear some new thing.) Then Paul stood in the midst of Mars' hill, and said, Ye men of Athens, I perceive that in all things ye are too superstitious. For as I passed by, and beheld your devotions, I found an altar with this inscription, TO THE UNKNOWN GOD. Whom therefore ye ignorantly worship, him declare I unto you. God that made the world and all things therein, seeing that he is Lord of heaven and earth, dwelleth not in temples made with hands; Neither is worshipped with men's hands, as though he needed any thing, seeing he giveth to all life, and breath, and all things; And hath made of one blood all nations of men for to dwell on all the face of the earth, and hath determined the times before appointed, and the bounds of their habitation; That they should seek the Lord, if haply they might feel after him, and find him, though he be not far from every one of us: For in him we live, and move, and have our being; as certain also of your own poets have said, For we are also his offspring. Forasmuch then as we are the offspring of God, we ought not to think that the Godhead is like unto gold, or silver, or stone, graven by art and man's device. And the times of this ignorance God winked at; but now commandeth all men every where to repent: Because he hath appointed a day, in the which he will judge the world in righteousness by that man whom he hath ordained; whereof he hath given assurance unto all men, in that he hath raised him from the dead. And when they heard of the resurrection of the dead, some mocked: and others said, We will hear thee again of this matter. So Paul departed from among them. Howbeit certain men clave unto him, and believed: among the which was Dionysius the Areopagite, and a woman named Damaris, and others with them."
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Church History III.4.11",
+      "voice": "witness",
+      "voiceAuthor": "Eusebius of Caesarea",
+      "citation": "Eusebius, Church History III.4.11, tr. Arthur Cushman McGiffert (NPNF II 1, 1890)",
+      "paragraphs": [
+        "11. Besides these, that Areopagite, named Dionysius, who was the first to believe after Paul's address to the Athenians in the Areopagus (as recorded by Luke in the Acts) is mentioned by another Dionysius, an ancient writer and pastor of the parish in Corinth, as the first bishop of the church at Athens."
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Church History IV.23.3",
+      "voice": "witness",
+      "voiceAuthor": "Eusebius of Caesarea, with Dionysius of Corinth",
+      "citation": "Eusebius, Church History IV.23.3, tr. Arthur Cushman McGiffert (NPNF II 1, 1890)",
+      "paragraphs": [
+        "He records, moreover, that Dionysius the Areopagite, who was converted to the faith by the apostle Paul, according to the statement in the Acts of the Apostles, first obtained the episcopate of the church at Athens."
+      ]
+    }
+  ]
+}

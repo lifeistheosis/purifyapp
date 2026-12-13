@@ -9605,6 +9605,117 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+
+  // The saints readers asked for (2.1; his yes of 2026-12-13 to the list in
+  // docs/plans/v2.1/SCOPE.md, item A1, from his Community tags).
+  {
+    slug: "christopher-of-lycia",
+    iconUrl: "/saints/icons/christopher-of-lycia.jpg",
+    name: "St. Christopher of Lycia",
+    epithet: "Martyr",
+    reposed: "250 (Lycia)",
+    feastDays: ["May 9"],
+    pronoun: "his",
+    shortBio:
+      "A convert to Christianity, baptised by St. Babylas of Antioch, and put to death for the faith in the persecution ordered by the Emperor Decius in 250. He suffered somewhere in the province of Lycia in Asia Minor. He was a popular saint in the Middle Ages, and many legends grew up around his memory.",
+    entrySource: "The Book of Saints (1921), under Christopher; the Church's calendar, May 9",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "ludmila-of-bohemia",
+    iconUrl: "/saints/icons/ludmila-of-bohemia.jpg",
+    name: "St. Ludmila of Bohemia",
+    epithet: "Duchess of Bohemia",
+    born: "c. 860 (Mielnik)",
+    reposed: "September 15, 921 (Tetin, near Beraun)",
+    feastDays: ["September 16"],
+    pronoun: "her",
+    shortBio:
+      "Wife of Boriwoi, the first Christian Duke of Bohemia, baptized with him, probably by St. Methodius, in 871. Her grandson St. Wenceslas lived with her at Tetin. Jealous of her influence over him, his mother Drahomira had two noblemen murder her in 921; she is said to have been strangled with her veil. Her remains were later taken to the church of St. George at Prague, and she is venerated as one of the patrons of Bohemia.",
+    entrySource:
+      "The Catholic Encyclopedia IX (1910), under St. Ludmilla; the Church's calendar, September 16",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "wenceslas-of-bohemia",
+    iconUrl: "/saints/icons/wenceslas-of-bohemia.jpg",
+    name: "St. Wenceslas of Bohemia",
+    epithet: "Prince of Bohemia",
+    born: "c. 903",
+    reposed: "September 28, 935 (Alt-Bunzlau)",
+    feastDays: ["September 28"],
+    pronoun: "his",
+    shortBio:
+      "Duke of Bohemia, the son of Duke Wratislaw, given a good Christian education by his grandmother, St. Ludmila. When his mother Drahomira, ruling as regent, opposed Christianity, the people urged him to take up the government. At her instigation he was murdered by his brother Boleslaw in 935, and buried where he fell; three years later Boleslaw, repenting of the deed, had his body taken to the Church of St. Vitus in Prague.",
+    entrySource:
+      "The Catholic Encyclopedia XV (1912), under St. Wenceslaus; the Church's calendar, September 28",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "ivan-of-bohemia",
+    byname: "John the Hermit",
+    name: "St. Ivan of Bohemia",
+    epithet: "Hermit",
+    reposed: "845 or 904 (Bohemia)",
+    feastDays: ["June 24"],
+    pronoun: "his",
+    shortBio:
+      "A holy hermit in Bohemia who preferred his solitary cell to the position offered him at court. St. Ludmila, Duchess of Bohemia, saw to it that he was reverently buried near his hermitage. The Book of Saints gives the year of his death as 845; the Church's calendar, which keeps him as John the Hermit of Bohemia, gives 904.",
+    entrySource:
+      "The Book of Saints (1921), under Ivan; the Church's calendar, June 24, as the Russian Orthodox Church keeps it (St. John the Hermit, of Bohemia, 904)",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "dionysius-the-areopagite",
+    iconUrl: "/saints/icons/dionysius-the-areopagite.jpg",
+    name: "St. Dionysius the Areopagite",
+    epithet: "First bishop of Athens",
+    reposed: "1st century",
+    feastDays: ["October 3"],
+    see: "Athens",
+    pronoun: "his",
+    shortBio:
+      "One of the men of Athens who believed when St. Paul preached there on Mars' hill (Acts 17:34). Dionysius, bishop of Corinth in the second century, records that he was the first bishop of the church at Athens. A Greek tradition holds that he was burned alive under Domitian.",
+    entrySource:
+      "The Acts of the Apostles 17 (King James Version); Eusebius, Church History III.4 and IV.23 (NPNF II 1, 1890); The Book of Saints (1921), under Dionysius (October 9); the Church's calendar, October 3",
+    life: [],
+    works: [
+      {
+        slug: "life-of-dionysius-the-areopagite",
+        title: "The Life of St. Dionysius the Areopagite",
+        subtitle: "From the Acts of the Apostles, and Eusebius with Dionysius of Corinth",
+        year: "1st to 4th century",
+        blurb:
+          "St. Paul's words on Mars' hill and the few who believed, Dionysius the Areopagite among them, in the Acts of the Apostles; and from Eusebius's Church History, that he was the first bishop of Athens, as Dionysius of Corinth wrote in the second century. In the King James Version and the Nicene and Post-Nicene Fathers (1890).",
+        topics: ["Scripture", "Mission", "Episcopate"],
+      },
+    ],
+  },
+
+  {
+    slug: "symeon-of-thessalonica",
+    iconUrl: "/saints/icons/symeon-of-thessalonica.jpg",
+    name: "St. Symeon of Thessalonica",
+    epithet: "Archbishop of Thessalonica",
+    reposed: "Probably 1428",
+    feastDays: ["September 15"],
+    see: "Thessalonica",
+    pronoun: "his",
+    shortBio:
+      "Archbishop of Thessalonica in the early fifteenth century. He held the see before 1423, when the Venetians bought the city from the Despot Andronikos Palaiologos, and he stayed loyal to them against the efforts of Sultan Murad II to have the Greeks surrender it to the Turks. His writings on the faith and on the rites and mysteries of the Church, with his defence of the hesychasts, were used and even copied by many later writers.",
+    entrySource:
+      "The New Schaff-Herzog Encyclopedia of Religious Knowledge X (1911), under Simeon of Thessalonica; the Church's calendar, September 15",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

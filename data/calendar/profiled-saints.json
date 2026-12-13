@@ -329,5 +329,11 @@
   {"slug":"callistus-i-of-constantinople","name":"St. Callistus I of Constantinople","epithet":"Patriarch","feastDays":["June 20"],"iconUrl":"/saints/icons/callistus-i-of-constantinople.jpg","readMinutes":2},
   {"slug":"philotheus-kokkinos-of-constantinople","name":"St. Philotheus Kokkinos of Constantinople","epithet":"Patriarch","feastDays":["October 11"],"readMinutes":2},
   {"slug":"dionysius-i-of-constantinople","name":"St. Dionysius I of Constantinople","epithet":"Patriarch","feastDays":["November 23"],"readMinutes":2},
-  {"slug":"niphon-ii-of-constantinople","name":"St. Niphon II of Constantinople","epithet":"Patriarch","feastDays":["August 11"],"iconUrl":"/saints/icons/niphon-ii-of-constantinople.jpg","readMinutes":2}
+  {"slug":"niphon-ii-of-constantinople","name":"St. Niphon II of Constantinople","epithet":"Patriarch","feastDays":["August 11"],"iconUrl":"/saints/icons/niphon-ii-of-constantinople.jpg","readMinutes":2},
+  {"slug":"christopher-of-lycia","name":"St. Christopher of Lycia","epithet":"Martyr","feastDays":["May 9"],"iconUrl":"/saints/icons/christopher-of-lycia.jpg","readMinutes":2},
+  {"slug":"ludmila-of-bohemia","name":"St. Ludmila of Bohemia","epithet":"Duchess of Bohemia","feastDays":["September 16"],"iconUrl":"/saints/icons/ludmila-of-bohemia.jpg","readMinutes":2},
+  {"slug":"wenceslas-of-bohemia","name":"St. Wenceslas of Bohemia","epithet":"Prince of Bohemia","feastDays":["September 28"],"iconUrl":"/saints/icons/wenceslas-of-bohemia.jpg","readMinutes":2},
+  {"slug":"ivan-of-bohemia","name":"St. Ivan of Bohemia","epithet":"Hermit","feastDays":["June 24"],"readMinutes":2},
+  {"slug":"dionysius-the-areopagite","name":"St. Dionysius the Areopagite","epithet":"First bishop of Athens","feastDays":["October 3"],"iconUrl":"/saints/icons/dionysius-the-areopagite.jpg","readMinutes":2},
+  {"slug":"symeon-of-thessalonica","name":"St. Symeon of Thessalonica","epithet":"Archbishop of Thessalonica","feastDays":["September 15"],"iconUrl":"/saints/icons/symeon-of-thessalonica.jpg","readMinutes":2}
 ]

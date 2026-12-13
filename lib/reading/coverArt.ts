@@ -175,6 +175,8 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "prophet-zechariah": bundled("prophet-zechariah.jpg", 45),
   "prophet-joel": bundled("prophet-joel.jpg", 22),
   "prophet-amos": bundled("prophet-amos.jpg", 26),
+  // St. Dionysius the Areopagite (2.1, 2026-12-13): his icon by Emmanuel Tzanes, the face a fifth of the way down.
+  "dionysius-the-areopagite": bundled("dionysius-the-areopagite.jpg", 22),
   "ambrose-of-milan": bundled("ambrose-of-milan.jpg", 30),
   "martyrs-of-nicomedia": bundled("martyrs-of-nicomedia.v3.jpg", 45),
   "melania-the-younger": bundled("melania-the-younger.jpg", 27),
