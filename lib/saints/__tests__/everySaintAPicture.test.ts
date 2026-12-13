@@ -82,6 +82,9 @@ const WAITING: Record<string, string> = {
   // modern one: Commons carries it as a ninth-century work in the public
   // domain, which it plainly is not, so it was not taken.
   "ivan-of-bohemia": "permission: the Orthodox Church in the Czech Lands (the icon of him on its calendar, kalendar.or.cz; its painter not named)",
+  // The Elders of Optina were glorified from 1996, and every icon of the
+  // fourteen together is modern.
+  "optina-elders": "permission: the Optina Monastery (Vvedensky Optina Pustyn), for its icon of the Synaxis",
   "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",

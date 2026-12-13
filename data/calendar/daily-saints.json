@@ -855,6 +855,11 @@
       "kind": "feast",
       "note": "first apostle to be martyred, +44",
       "slug": "apostle-james-zebedee"
+    },
+    {
+      "name": "St. Ignatius Brianchaninov, Bishop of the Caucasus",
+      "slug": "ignatius-brianchaninov",
+      "note": "+1867"
     }
   ],
   "05-01": [
@@ -1165,6 +1170,11 @@
     {
       "name": "Hieromartyr Therapon, Bishop of Sardis",
       "note": "+259"
+    },
+    {
+      "name": "St. Innocent, Archbishop of Kherson",
+      "slug": "innocent-of-kherson",
+      "note": "+1857"
     }
   ],
   "05-26": [
@@ -2300,6 +2310,11 @@
     {
       "name": "Martyrs Urban, Theodore, and companions of Nicomedia",
       "note": "+370"
+    },
+    {
+      "name": "Hieromartyr Athanasius, Abbot of Brest",
+      "slug": "athanasius-of-brest",
+      "note": "+1648"
     }
   ],
   "09-06": [
@@ -2685,6 +2700,10 @@
       "name": "St. Nectarius, Archbishop of Constantinople",
       "note": "+397; presider of the Second Ecumenical Council",
       "slug": "nectarius-of-constantinople"
+    },
+    {
+      "name": "Synaxis of the Holy Elders of Optina",
+      "slug": "optina-elders"
     }
   ],
   "10-12": [
@@ -3129,6 +3148,11 @@
       "name": "Sts. Barlaam and Josaphat of India",
       "slug": "barlaam-and-josaphat",
       "note": "and Abenner the King"
+    },
+    {
+      "name": "St. Philaret, Metropolitan of Moscow",
+      "slug": "philaret-of-moscow",
+      "note": "+1867"
     }
   ],
   "11-20": [

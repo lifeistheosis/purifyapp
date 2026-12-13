@@ -22,7 +22,7 @@ const root = join(__dirname, "..", "..", "..");
 function namesMore(name: string): boolean {
   return (
     /^(Sts\.|Saints) /.test(name) ||
-    /\b(Martyrs|Sleepers|Innocents|Youths|Companions|Women|Fathers)\b/.test(name) ||
+    /\b(Martyrs|Sleepers|Innocents|Youths|Companions|Women|Fathers|Elders)\b/.test(name) ||
     // The Holy Twelve Apostles (2.0); never one saint "Equal-to-the-Apostles".
     /(?<!the[- ])\bApostles\b/.test(name)
   );
