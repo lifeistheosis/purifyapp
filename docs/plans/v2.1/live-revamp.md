@@ -41,6 +41,7 @@ Found in his screenshots, then in the code (`components/admin/tabs/TrafficViews.
    - **"How they came: Straight in"** in place of "Came from: Direct".
    - **"Here for: 29 min"** in place of "On Purify for: just now".
    - **"The pages, in order"** in the admin's quiet label, not capitals; each page by its name; and the reader's points without the line down the side.
+   - **Each page opens** (his word, 2026-12-13: "Make it so that the page that they're on in their previous pages can be selected on"). The page they are on and every page before it is a row that opens that page, in a new tab so the card stays, with an arrow at its end. A page the tracker took that would open another site stays words: the tracker holds a path to "/", but a backslash passed it, and "/\evil.com" opens as "//evil.com" (`pageHref` in `lib/admin/liveWords.ts`, and the preview's `?state=forged`).
 5. **A country's card says its count once: "2 · on the site now, 40% of all"**, with its regions, how they came (in the rows' own words) and what they read on. The legend says Readers.
 6. **Each point on the map has its reader's place as its name**, so a screen reader can tell them apart.
 

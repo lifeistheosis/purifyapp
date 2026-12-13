@@ -11,7 +11,7 @@ import { TrafficLiveTab } from "../tabs/TrafficViews";
  * point at someone); their pages are the kind his screenshots showed, with the page names the server is to give
  * (lib/admin/liveWords.ts reads an address that has none). The stats read is answered here, in the browser:
  * nothing is fetched or stored. ?state=stale answers once and then fails, to show what a failing read says;
- * ?state=empty answers that no one is here.
+ * ?state=empty answers that no one is here; ?state=forged gives a reader a page that would open another site.
  */
 const MIN = 60_000;
 
@@ -129,6 +129,11 @@ function install() {
         return new Response(JSON.stringify({ error: "The stats could not be read." }), { status: 503, headers: { "Content-Type": "application/json" } });
       }
       const body = state === "empty" ? { liveCount: 0, sessions: [], today: { visitors: 37, views: 140, signups: 2 } } : sample(Date.now());
+      // ?state=forged: a page the tracker took that would open another site, to show it stays words on the card.
+      if (state === "forged") {
+        const dallas = body.sessions.find((r) => r.id === "dallas");
+        if (dallas?.trail) dallas.trail.unshift({ path: "/\\evil.example", at: dallas.trail[0]!.at, title: null as unknown as string });
+      }
       return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     return real(input, init);
