@@ -8,8 +8,8 @@ import { TrafficLiveTab } from "../tabs/TrafficViews";
  * Traffic's Live on made-up readers, for the drawing he says yes or no to (app/admin/live-preview; his word,
  * 2026-12-13, with three screenshots: "lets revamp this systems design"). The readers are made up, in large cities,
  * never the readers his screenshots showed (the repository is public, and a small town beside what was read could
- * point at someone); their pages are the kind his screenshots showed, with the page names the server is to give
- * (lib/admin/liveWords.ts reads an address that has none). The stats read is answered here, in the browser:
+ * point at someone); their pages are the kind his screenshots showed, with the names the server gives them
+ * (lib/admin/pageNames.ts; a page it cannot name has none, and lib/admin/liveWords.ts reads its address). The stats read is answered here, in the browser:
  * nothing is fetched or stored. ?state=stale answers once and then fails, to show what a failing read says;
  * ?state=empty answers that no one is here; ?state=forged gives a reader a page that would open another site.
  */
@@ -27,13 +27,13 @@ function sample(now: number) {
       lat: 41.88,
       lng: -87.63,
       path: "/prayers/personal/morning",
-      title: "Your own rule · Morning",
+      title: "Your rule · Morning",
       firstSeen: at(3),
       lastSeen: at(0.1),
       trail: [
         { path: "/", at: at(3), title: "The front page" },
-        { path: "/prayers", at: at(2.4), title: "Prayers" },
-        { path: "/prayers/personal/morning", at: at(1.6), title: "Your own rule · Morning" },
+        { path: "/prayers", at: at(2.4), title: null },
+        { path: "/prayers/personal/morning", at: at(1.6), title: "Your rule · Morning" },
       ],
       from: "Opened the app",
       on: "Android app",
@@ -47,13 +47,13 @@ function sample(now: number) {
       lat: 37.98,
       lng: 23.73,
       path: "/saints/victorinus-of-pettau/on-the-creation-of-the-world",
-      title: "On the Creation of the World · Victorinus of Pettau",
+      title: "On the Creation of the World · St. Victorinus of Pettau",
       firstSeen: at(30),
       lastSeen: at(0.3),
       trail: [
         { path: "/saints", at: at(30), title: "Saints" },
-        { path: "/saints/victorinus-of-pettau", at: at(28), title: "Victorinus of Pettau" },
-        { path: "/saints/victorinus-of-pettau/on-the-creation-of-the-world", at: at(25), title: "On the Creation of the World · Victorinus of Pettau" },
+        { path: "/saints/victorinus-of-pettau", at: at(28), title: "St. Victorinus of Pettau" },
+        { path: "/saints/victorinus-of-pettau/on-the-creation-of-the-world", at: at(25), title: "On the Creation of the World · St. Victorinus of Pettau" },
       ],
       from: "Direct",
       on: "Website, computer",
@@ -71,7 +71,7 @@ function sample(now: number) {
       firstSeen: at(31),
       lastSeen: at(0.2),
       trail: [
-        { path: "/bible", at: at(31), title: "The Bible" },
+        { path: "/bible", at: at(31), title: null },
         { path: "/bible/john/1", at: at(30), title: "John 1" },
         { path: "/bible/john/3", at: at(12), title: "John 3" },
       ],

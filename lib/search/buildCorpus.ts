@@ -59,7 +59,8 @@ function said(key: string, fallback: string): { label: string; labelKey: string 
   return { label: say(key, fallback), labelKey: key };
 }
 
-const STATIC_PAGES: SearchItem[] = [
+/** The fixed pages by their own names; the admin's Live names a reader's page from them first (lib/admin/pageNames.ts). */
+export const STATIC_PAGES: SearchItem[] = [
   { id: "page-calendar", label: "The Church calendar", href: "/calendar", group: "Other" },
   { id: "page-discover", ...said("nav.discover", "Discover"), href: "/discover", group: "Other" },
   { id: "page-reading", ...said("nav.reading", "Reading"), href: "/reading", group: "Other" },
