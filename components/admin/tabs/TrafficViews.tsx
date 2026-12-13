@@ -52,10 +52,13 @@ import {
   type Tally,
 } from "@/lib/admin/trafficFigures";
 import { useLiveData } from "@/lib/admin/useLiveData";
+import { countryLine, placeShort } from "@/lib/admin/liveWords";
 
 import { BarChart, Donut, SERIES_COLORS } from "../charts";
-import { Bars, FigureCard, LiveDot, Panel, PanelLink, Quiet, Segmented, TrendLine } from "../daily/parts";
+import { Bars, FigureCard, Panel, PanelLink, Quiet, Segmented, TrendLine } from "../daily/parts";
 import { HeatMap, opensRegions, type LivePoint } from "../map/HeatMap";
+import { LiveReaders } from "../live/LiveReaders";
+import { Head } from "../money/Head";
 import { DataTable, Disclosure } from "../primitives";
 import { EngagementTab } from "./EngagementTab";
 import { ScreensTab } from "./ScreensTab";
@@ -69,10 +72,12 @@ type Session = {
   lat: number | null;
   lng: number | null;
   path: string | null;
+  /** The page's own name, when the server could name it (lib/admin/liveWords.ts reads the address otherwise). */
+  title?: string | null;
   lastSeen: string;
   firstSeen?: string;
   /** The pages opened in the last hours, oldest first (lib/admin/liveTrail.ts). */
-  trail?: { path: string; at: string }[];
+  trail?: { path: string; at: string; title?: string | null }[];
   from?: string;
   fromKind?: string;
   on?: string;
@@ -207,7 +212,7 @@ function useMapData(period: Period, zoom: string | null, sessions: Session[] | n
 }
 
 function livePoints(sessions: Session[] | null): LivePoint[] {
-  return (sessions ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, code: s.countryCode, region: s.region }));
+  return (sessions ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, code: s.countryCode, region: s.region, label: `A reader in ${placeShort(s)}` }));
 }
 
 /** The period switch: on the desktop at the page's right, on a phone the full width. */
@@ -899,139 +904,14 @@ export function ScreensView() {
   );
 }
 
-// ── Live: who is on the site now ──────────────────────────────────────────
-
-/** A page's address in words: "/saints/nicholas" reads "Saints / nicholas". */
-function pageWords(path: string | null | undefined): string {
-  if (!path || path === "/") return "The front page";
-  const parts = path
-    .split("?")[0]
-    .split("/")
-    .filter(Boolean)
-    .map((p) => {
-      try {
-        return decodeURIComponent(p).replace(/-/g, " ");
-      } catch {
-        return p;
-      }
-    });
-  if (!parts.length) return "The front page";
-  parts[0] = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
-  return parts.join(" / ");
-}
-
-/** How long a reader has been here: "just now", "6 min", "1 h 12 min". */
-function stayWords(iso: string | undefined, now: number): string {
-  if (!iso) return "";
-  const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
-  if (!Number.isFinite(m)) return "";
-  if (m < 1) return "just now";
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
-}
-
-/** "from Instagram", or "opened the app" when the app was simply opened. */
-const fromWords = (from?: string) => (!from ? "" : from === "Opened the app" ? "opened the app" : `from ${from}`);
-
-const placeOf = (s: Session) =>
-  [s.city, s.region && s.region !== s.city ? s.region : null, s.country].filter(Boolean).join(", ") || "Somewhere not told";
-
-const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
-/** The reader's card: a sheet over a phone's bar, a card in the middle of a desktop (his pick A on sheet r3-38). */
-function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  const trail = s.trail ?? [];
-  const facts: [string, string][] = [
-    ["Reading on", s.on ?? "Not told"],
-    ["Came from", s.from ?? "Not told"],
-    ["On Purify for", stayWords(s.firstSeen, now) || "Not told"],
-    ["Pages this visit", trail.length ? String(trail.length) : "1"],
-  ];
-  return (
-    <>
-      <button type="button" aria-label="Close the reader" onClick={onClose} className="fixed inset-0 z-[69] h-full w-full cursor-default" style={{ background: "var(--adm-scrim)" }} />
-      <div
-        role="dialog"
-        aria-label={`A reader in ${placeOf(s)}`}
-        className="fixed inset-x-0 bottom-0 z-[70] max-h-[85vh] overflow-y-auto rounded-t-[18px] border px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
-        style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
-      >
-        <div aria-hidden className="mx-auto mb-2.5 h-1 w-10 rounded-full lg:hidden" style={{ background: "var(--adm-line-strong)" }} />
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-[22px] min-w-[30px] place-items-center rounded-[5px] border px-1 font-mono text-[10.5px] font-semibold" style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}>
-            {s.countryCode ?? "?"}
-          </span>
-          <p className="min-w-0 flex-1 font-sans text-[15px] font-semibold" style={{ color: "var(--adm-ink)" }}>
-            A reader in {placeOf(s)}
-          </p>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid min-h-11 min-w-11 place-items-center rounded-full" style={{ color: "var(--adm-ink-2)" }}>
-            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
-            </svg>
-          </button>
-        </div>
-        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {facts.map(([k, v]) => (
-            <div key={k}>
-              <dt className="font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                {k}
-              </dt>
-              <dd className="mt-0.5 font-sans text-[13.5px] font-medium" style={{ color: "var(--adm-ink)" }}>
-                {v}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mb-1.5 mt-4 font-sans text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--adm-ink-3)" }}>
-          The pages, in order
-        </p>
-        {trail.length === 0 ? (
-          <Quiet>On {pageWords(s.path)}. The pages before it were not read.</Quiet>
-        ) : (
-          <ol className="relative pl-5">
-            <span aria-hidden className="absolute bottom-2 left-[5px] top-2 w-px" style={{ background: "var(--adm-line-strong)" }} />
-            {trail.map((t, i) => {
-              const current = i === trail.length - 1;
-              return (
-                <li key={`${t.at}-${i}`} className="relative flex gap-2.5 py-1.5 font-sans text-[13px]" style={{ color: current ? "var(--adm-ink)" : "var(--adm-ink-2)" }}>
-                  <span
-                    aria-hidden
-                    className="absolute -left-[18px] top-[11px] h-[7px] w-[7px] rounded-full"
-                    style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { background: "var(--adm-sheet)", border: "1.5px solid var(--adm-ink-3)" }}
-                  />
-                  <span className="w-[62px] shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                    {clock(t.at)}
-                  </span>
-                  <span className={current ? "font-medium" : ""}>
-                    {pageWords(t.path)}
-                    {current ? ", now" : ""}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        <p className="mt-3 font-sans text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-          Pages opened are counted, not button presses, and never a name.
-        </p>
-      </div>
-    </>
-  );
-}
+// ── Live: who is reading now ──────────────────────────────────────────────
 
 /**
- * Live, who is on the site now (his pick A on sheet r3-38, with the map shown
- * above the list, 2026-11-04). The old Traffic hub had this list; the revamp
- * dropped it. The map is the zoomable heat map with the readers as green
- * points (r3-37), and a tap on a point opens the same card as a row: where
- * they are, what they read on, how they found Purify, how long they have
- * been here, and the pages they opened this visit, in order.
+ * Live, who is reading now (his word, 2026-12-13, with three screenshots: "lets revamp this systems design";
+ * before it, his pick A on sheet r3-38 with the map above the list). The readers come first, each in words
+ * (components/admin/live/LiveReaders.tsx), and the map beside them on a computer, below them on a phone. The
+ * map's points are the same readers: a tap on one opens that reader's row; a country's card says how many read
+ * there now and how they came. The heading says what "now" means, and a read that fails says so.
  */
 export function TrafficLiveTab() {
   const stats = useLiveData<Stats>("/api/admin/stats", NOW_POLL);
@@ -1045,23 +925,32 @@ export function TrafficLiveTab() {
     const id = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(id);
   }, []);
-  const list = (sessions ?? []).slice().sort((a, b) => Date.parse(b.lastSeen) - Date.parse(a.lastSeen));
-  const open = list.find((s) => s.id === reader) ?? null;
-  const count = stats.data?.liveCount;
+  const where = sessions && sessions.length ? countryLine(sessions) : "";
+  // A point on the map opens its reader's row, brought into view (still, when he asks for less motion).
+  const openFromMap = (id: string) => {
+    setReader(id);
+    requestAnimationFrame(() => {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(`live-reader-${id}`)?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    });
+  };
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-3.5 lg:space-y-0">
+      <LiveReaders
+        readers={sessions}
+        count={stats.data?.liveCount}
+        loading={stats.loading}
+        failing={stats.failing}
+        lastSynced={stats.lastSynced}
+        now={now}
+        open={reader}
+        onOpen={setReader}
+      />
       <Panel pad="px-3 pt-3 pb-3 md:px-4">
-        <div className="mb-2.5 flex flex-wrap items-center gap-2">
-          <LiveDot />
-          <span className="font-sans text-[13.5px]" style={{ color: "var(--adm-ink)" }}>
-            <b className="font-mono font-medium">{typeof count === "number" ? n(count) : stats.loading ? "…" : "?"}</b> on the site now
-          </span>
-          <span className="ml-auto font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-            Zoom with + or two fingers
-          </span>
-        </div>
+        <Head title="Where" desc={where || undefined} />
         <HeatMap
+          quiet
           countries={data.countries}
           total={data.total}
           live={livePoints(sessions)}
@@ -1075,53 +964,9 @@ export function TrafficLiveTab() {
           zoomTotal={data.zoomTotal}
           chosen={chosen}
           onChoose={setChosen}
-          onLive={setReader}
+          onLive={openFromMap}
         />
       </Panel>
-
-      <Panel title="Who is on the site now" pad="px-3 pt-3.5 pb-1.5 md:px-4">
-        {!sessions ? (
-          <Quiet className="pb-2.5">{stats.loading ? "Reading who is here." : "Who is here could not be read just now."}</Quiet>
-        ) : list.length === 0 ? (
-          <Quiet className="pb-2.5">No one is on the site right now.</Quiet>
-        ) : (
-          <ul className="divide-y" style={{ borderColor: "var(--adm-line)" }}>
-            {list.map((s) => (
-              <li key={s.id} className="border-[color:var(--adm-line)]">
-                <button
-                  type="button"
-                  onClick={() => setReader(s.id)}
-                  className="adm-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-[6px] px-2 py-2.5 text-left"
-                  style={{ "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
-                >
-                  <span
-                    className="mt-0.5 grid min-w-[28px] place-items-center rounded-[5px] border px-1 font-mono text-[10px] font-semibold leading-[18px]"
-                    style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}
-                  >
-                    {s.countryCode ?? "?"}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-sans text-[13.5px] font-medium" style={{ color: "var(--adm-ink)" }}>
-                      {placeOf(s)}
-                    </span>
-                    <span className="mt-0.5 block truncate font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-                      {[s.on, fromWords(s.from)].filter(Boolean).join(" · ")}
-                    </span>
-                    <span className="mt-0.5 block truncate font-sans text-[12px]" style={{ color: "var(--adm-ink-2)" }}>
-                      On: {pageWords(s.path)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                    {stayWords(s.firstSeen, now)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      {open ? <ReaderCard s={open} now={now} onClose={() => setReader(null)} /> : null}
     </div>
   );
 }
