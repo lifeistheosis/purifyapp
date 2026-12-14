@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { TrafficLiveTab } from "../tabs/TrafficViews";
+import { TrafficLiveTab, TrafficMapTab } from "../tabs/TrafficViews";
 
 /**
  * Traffic's Live on made-up readers, for the drawing he says yes or no to (app/admin/live-preview; his word,
@@ -12,6 +12,8 @@ import { TrafficLiveTab } from "../tabs/TrafficViews";
  * (lib/admin/pageNames.ts; a page it cannot name has none, and lib/admin/liveWords.ts reads its address). The stats read is answered here, in the browser:
  * nothing is fetched or stored. ?state=stale answers once and then fails, to show what a failing read says;
  * ?state=empty answers that no one is here; ?state=forged gives a reader a page that would open another site.
+ * ?tab=map shows the Map view instead, whose Now list is Live's own (his word, 2026-12-14: "merge the live lists");
+ * its other reads (the visits by period, who the readers are) are answered as not read, so choose Now.
  */
 const MIN = 60_000;
 
@@ -123,12 +125,17 @@ function install() {
   let answered = 0;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
+    if (url.origin === window.location.origin && (url.pathname === "/api/admin/traffic/map" || url.pathname === "/api/admin/audience")) {
+      return new Response(JSON.stringify({ error: "Not drawn in the preview." }), { status: 503, headers: { "Content-Type": "application/json" } });
+    }
     if (url.origin === window.location.origin && url.pathname === "/api/admin/stats") {
       answered += 1;
       if (state === "stale" && answered > 1) {
         return new Response(JSON.stringify({ error: "The stats could not be read." }), { status: 503, headers: { "Content-Type": "application/json" } });
       }
-      const body = state === "empty" ? { liveCount: 0, sessions: [], today: { visitors: 37, views: 140, signups: 2 } } : sample(Date.now());
+      const full = state === "empty" ? { liveCount: 0, sessions: [], today: { visitors: 37, views: 140, signups: 2 } } : sample(Date.now());
+      // `?part=live` is answered as the route answers it: who is here, without the day's figures.
+      const body = url.searchParams.get("part") === "live" ? { liveCount: full.liveCount, sessions: full.sessions, generatedAt: new Date().toISOString() } : full;
       // ?state=forged: a page the tracker took that would open another site, to show it stays words on the card.
       if (state === "forged") {
         const dallas = body.sessions.find((r) => r.id === "dallas");
@@ -140,7 +147,7 @@ function install() {
   };
 }
 
-export function LivePreview() {
+export function LivePreview({ tab = "live" }: { tab?: "live" | "map" }) {
   useState(() => {
     if (typeof window !== "undefined") install();
     return true;
@@ -163,12 +170,12 @@ export function LivePreview() {
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
       <main className="mx-auto w-full max-w-[1180px] px-4 pb-16 pt-6 font-sans" data-live-preview>
         <h1 className="font-sans text-[20px] font-[650] leading-tight tracking-[-0.015em]" style={{ color: "var(--adm-ink)" }}>
-          Live
+          {tab === "map" ? "Map" : "Live"}
         </h1>
         <p className="mb-5 mt-1 font-sans text-[13.5px]" style={{ color: "var(--adm-ink-3)" }}>
-          Who is on the site now, and what they are reading.
+          {tab === "map" ? "Where readers are, by country and by region." : "Who is on the site now, and what they are reading."}
         </p>
-        <TrafficLiveTab />
+        {tab === "map" ? <TrafficMapTab /> : <TrafficLiveTab />}
       </main>
     </div>
   );
