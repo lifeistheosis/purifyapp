@@ -93,7 +93,7 @@ export function AppNav() {
     ...(shopEnabled() ? ["/shop"] : []),
     ...SECONDARY.map((it) => it.href),
     "/account",
-    "/premium",
+    "/pricing",
   ]);
   function isActive(href: string) {
     return lit === href;
@@ -273,7 +273,7 @@ export function AppNav() {
           )}
           {holdsPlus ? null : (
             <span data-plus-pill="" className="contents">
-              <PremiumNavCta active={isActive("/premium")} />
+              <PremiumNavCta active={isActive("/pricing")} />
             </span>
           )}
         </div>
@@ -328,7 +328,7 @@ export function AppNav() {
               <div data-plus-pill="" className="mt-4">
                 <PremiumNavCta
                   fullWidth
-                  active={isActive("/premium")}
+                  active={isActive("/pricing")}
                   onClick={() => setOpen(false)}
                 />
               </div>

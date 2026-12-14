@@ -190,17 +190,23 @@ describe("what each specimen shows is the app's own", () => {
   });
 });
 
-describe("one Plus page in the apps", () => {
+describe("one Plus page, in the apps and on the website", () => {
   it("sends a reader with no plan from Your plan to the page their Plus button opens", () => {
     const plan = code("components/premium/PlanScreen.tsx");
-    expect(plan).toContain('return isNativeClient() ? "/pricing" : "/premium";');
+    expect(plan).toContain('return "/pricing";');
     expect(plan).toContain("const NO_PLAN = noPlan();");
     expect(plan).toContain("router.replace(NO_PLAN)");
-    // The same two places the header's button leads.
-    expect(code("components/nav/MobilePremiumButton.tsx")).toContain('isNative ? "/pricing" : "/premium"');
+    // The same place the header's buttons lead, the phone's and the computer's.
+    expect(code("components/nav/MobilePremiumButton.tsx")).toContain('href={activated ? "/plan" : "/pricing"}');
+    expect(code("components/nav/PremiumNavCta.tsx")).toContain('href={activated ? "/plan" : "/pricing"}');
   });
 
-  it("keeps the older page for the website", () => {
+  it("links every Plus door on the website to /pricing too (2.1, his yes of 2026-12-14: \"point all Plus links to one page\")", () => {
+    for (const file of ["components/nav/MobilePremiumButton.tsx", "components/nav/PremiumNavCta.tsx", "components/premium/PlanScreen.tsx", "components/layout/Footer.tsx", "components/nav/AppNav.tsx", "components/nav/SiteMenuButton.tsx"]) {
+      expect(code(file), file).not.toMatch(/["'`]\/premium["'`]/);
+    }
+    expect(code("components/layout/Footer.tsx")).toContain('{ label: "Purify Plus", href: "/pricing" }');
+    // The older page stays for the links already out in the world.
     expect(fs.existsSync(path.join(process.cwd(), "app/(app)/premium/page.tsx"))).toBe(true);
   });
 });

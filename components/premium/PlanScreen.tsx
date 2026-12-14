@@ -25,7 +25,6 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FeatureShowcase, type ShowcaseItem } from "@/components/premium/FeatureShowcase";
 import { PREMIUM_CTA, PREMIUM_GHOST } from "@/components/premium/PremiumUI";
 import { deviceDateLocale } from "@/lib/i18n/deviceDates";
-import { isNativeClient } from "@/lib/platform/native";
 
 // How the plan came, and when it renews, in the reader's language (the Plus
 // page and Your plan in all twenty-one languages, 2026-11-10). The stores keep
@@ -83,14 +82,14 @@ const FREE: ClientPlan = {
 
 /**
  * Where a reader without Plus is sent from this screen: the page their Plus
- * button opens (components/nav/MobilePremiumButton.tsx). In the apps that is
- * /pricing, the one Plus page (round 3 of the fifteen screens): this screen
- * was the only thing in the apps that still opened /premium, the older table
- * of plans with its list of ticks. The website keeps /premium, where its own
- * Plus button leads.
+ * button opens (components/nav/MobilePremiumButton.tsx), /pricing, the one
+ * Plus page. The apps have opened it alone since round 3 of the fifteen
+ * screens; the website's Plus links led to /premium, the older table of plans
+ * with its list of ticks, until 2.1 (his yes of 2026-12-14 to the minimalist
+ * batch, 7: "point all Plus links to one page").
  */
 function noPlan(): string {
-  return isNativeClient() ? "/pricing" : "/premium";
+  return "/pricing";
 }
 
 export function PlanScreen() {

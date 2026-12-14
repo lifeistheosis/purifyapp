@@ -28,7 +28,7 @@ export function SiteMenuButton() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   // One place lit, the nearest root, as the website's bar (lib/nav/litPlace.ts): Today alone on Today.
-  const lit = litPlace(pathname, [...menu.map((it) => it.href), "/premium"]);
+  const lit = litPlace(pathname, [...menu.map((it) => it.href), "/pricing"]);
   const isActive = (href: string) => lit === href;
 
   return (
@@ -70,7 +70,7 @@ export function SiteMenuButton() {
           })}
         </nav>
         <div className="mt-4">
-          <PremiumNavCta fullWidth active={isActive("/premium")} onClick={close} />
+          <PremiumNavCta fullWidth active={isActive("/pricing")} onClick={close} />
         </div>
       </Sheet>
     </>

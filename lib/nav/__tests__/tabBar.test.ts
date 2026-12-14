@@ -129,8 +129,9 @@ describe("Discover, where the two went", () => {
     expect(shop).toContain('href: "/shop"');
   });
 
-  it("has a Chat door under the name its tab had, with the unread dot on it", () => {
-    const chat = entries.slice(entries.indexOf('label: <T k="nav.chat" />'));
+  it("has a Community door, under the name its screen wears (2.1: no longer \"Chat\"), with the unread dot on it", () => {
+    expect(entries).not.toContain('label: <T k="nav.chat" />');
+    const chat = entries.slice(entries.indexOf('label: <T k="nav.community" />'));
     expect(chat).toContain('href: "/community"');
     expect(chat.slice(0, chat.indexOf("\n    },"))).toContain("badge: <UnreadDot />");
     expect(discover).toContain('import { UnreadDot } from "@/components/community/NotificationsInbox";');

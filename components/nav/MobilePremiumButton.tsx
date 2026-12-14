@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { useIsNative } from "@/lib/platform/native";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 
@@ -36,12 +35,12 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
  * Selling, a tap opens the upgrade sheet, so a reader is never taken out of
  * what they were reading. The link stays for a reader who already holds a
  * plan (their plan, not a pitch) and for a mount with no UpgradeModalProvider
- * above it, where the per-platform destination still applies (native to
- * /pricing for the store's paywall, web to the /premium showcase).
+ * above it: /pricing, the one Plus page, the store's paywall in the apps and
+ * the website's own (2.1, his yes of 2026-12-14 to the minimalist batch, 7;
+ * the website's led to the older /premium showcase until then).
  */
 export function MobilePremiumButton() {
   const { t } = useTranslate();
-  const isNative = useIsNative();
   const tier = usePremiumTier();
   const upgrade = useUpgradeModal();
   const activated = tier === "plus" || tier === "pro";
@@ -79,7 +78,7 @@ export function MobilePremiumButton() {
   }
 
   return (
-    <Link href={activated ? "/plan" : isNative ? "/pricing" : "/premium"} aria-label={said} className={box}>
+    <Link href={activated ? "/plan" : "/pricing"} aria-label={said} className={box}>
       {pill}
     </Link>
   );

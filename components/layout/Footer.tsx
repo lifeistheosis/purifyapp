@@ -27,17 +27,13 @@ export function Footer() {
     { label: t("common.search"), href: "/bible" },
    ],
   },
-  {
-   heading: t("footer.saints"),
-   links: [
-    { label: t("footer.saints"), href: "/saints" },
-    { label: t("footer.theFathers"), href: "/saints" },
-    { label: t("saints.writings"), href: "/saints" },
-   ],
-  },
+  // Each place once (2.1, his yes of 2026-12-14 to the minimalist batch, 7): Saints, the Fathers and
+  // Writings were three links to /saints, and This month, Pascha and the Fasts three to /calendar. The
+  // saints go in the Library; the calendar keeps Today, the calendar and the Fast, three places.
   {
    heading: t("footer.library"),
    links: [
+    { label: t("footer.saints"), href: "/saints" },
     { label: t("nav.reading"), href: "/reading" },
     { label: t("nav.discover"), href: "/discover" },
     { label: t("discover.tile.councils"), href: "/councils" },
@@ -55,14 +51,12 @@ export function Footer() {
     // you to the calendar rather then the today screen").
     { label: t("nav.today"), href: "/prayers/today" },
     { label: t("footer.thisMonth"), href: "/calendar" },
-    { label: t("calendar.pascha"), href: "/calendar" },
-    { label: t("footer.theFasts"), href: "/calendar" },
+    { label: t("footer.theFasts"), href: "/fasting" },
    ],
   },
   {
    heading: t("footer.prayer"),
    links: [
-    { label: t("prayers.openTodaysPrayer"), href: "/prayers/today" },
     { label: t("prayers.morningRule"), href: "/prayers/morning" },
     { label: t("prayers.eveningRule"), href: "/prayers/evening" },
     { label: t("prayers.jesusPrayer"), href: "/prayers/jesus-prayer" },
@@ -87,7 +81,7 @@ export function Footer() {
  return (
   <footer className="bg-night border-t border-white/8">
    <div className="mx-auto max-w-[1240px] px-5 md:px-8 pt-6 pb-10 md:py-20">
-    {/* Phones: the six groups as headings in two columns that open on a
+    {/* Phones: the groups as headings in two columns that open on a
         tap, so the whole footer fits one screen (the owner, 2026-09-30: "too
         cluttered", "make sure each section fits"). The same links as the
         columns below. */}
@@ -123,7 +117,7 @@ export function Footer() {
       </details>
      ))}
     </div>
-    <div className="hidden md:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10">
+    <div className="hidden md:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
      {cols.map((col) => (
       <div key={col.heading}>
        <h4 className="font-sans text-caption font-semibold text-paper/55 mb-5">
