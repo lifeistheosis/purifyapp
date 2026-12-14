@@ -333,11 +333,9 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
           {lead}
           <ContinueExploring slug={continueAt} onGo={jumpToEvent} />
 
-          {/* A phone: the field opens the one search on History, Filter beside it. */}
-          <div className="mt-5 flex items-center gap-2 md:hidden">
-            <HistorySearchInline short className="min-w-0 flex-1" />
-            {filterButton}
-          </div>
+          {/* A phone: Filter. The bar's magnifier is the one search, opened on History, as on Prayers;
+              the field that stood here opened the same search (2.1, the fifty, 10: one search on a screen). */}
+          <div className="mt-5 flex items-center gap-2 md:hidden">{filterButton}</div>
           {/* A tablet: the field, the eras and the filters beside it. */}
           <div className="mt-6 hidden items-center gap-2 md:flex xl:hidden">
             <HistorySearchInline className="min-w-0 flex-1" />

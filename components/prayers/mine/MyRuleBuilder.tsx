@@ -24,6 +24,7 @@ import {
   type MyRuleItem,
   type MyRulePart,
 } from "@/lib/prayers/myRule";
+import { sourceOnce } from "@/lib/prayers/sourceOnce";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { useIntentions } from "@/lib/prayers/storage";
 import { readMyRule, useMyRule, writeMyRule } from "@/lib/prayers/useMyRule";
@@ -235,8 +236,10 @@ export function MyRuleBuilder() {
   // The names the step will read: the living, then the reposed.
   const groups = [living, departed].map((list) => list.map((n) => n.name.trim()).filter(Boolean)).filter((g) => g.length > 0);
   const namesLine = groups.length ? groups.map((g) => listed(g, locale)).join(locale === "ar" || locale === "ur" ? "؛ " : "; ") : t("prayers.mine.namesSub");
-  const rowsOf = (p: MyRulePart): ReorderRow[] =>
-    rule[p].map((item) => {
+  const rowsOf = (p: MyRulePart): ReorderRow[] => {
+    // Where a prayer comes from, said on the first of its run alone (the fifty, 26).
+    const says = sourceOnce(rule[p].map((item) => (item.kind === "prayer" ? item.rule : null)));
+    return rule[p].map((item, i) => {
       if (item.kind === "names") {
         return { key: itemKey(item), title: t("prayers.mine.names"), meta: namesLine, lit: true };
       }
@@ -245,12 +248,13 @@ export function MyRuleBuilder() {
       return {
         key: itemKey(item),
         title: prayer?.title ?? t("prayers.mine.missing"),
-        meta: [t("prayers.mine.fromRule", { rule: ruleNameOf(item.rule) }), prayer ? t("today.minRead", { count: partMinutes([item], lookup) }) : null]
+        meta: [says[i] ? t("prayers.mine.fromRule", { rule: ruleNameOf(item.rule) }) : null, prayer ? t("today.minRead", { count: partMinutes([item], lookup) }) : null]
           .filter(Boolean)
           .join(" · "),
         lang: from?.lang,
       };
     });
+  };
 
   function remove(p: MyRulePart, index: number) {
     const item = rule[p][index];

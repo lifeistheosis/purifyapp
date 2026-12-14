@@ -85,7 +85,6 @@ import { nameColorClass } from "@/lib/profile/nameColor";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { Book } from "@/components/ui/icons/Book";
 import { Cross as CrossIcon } from "@/components/ui/icons/Cross";
-import { Quill } from "@/components/ui/icons/Quill";
 import { Share } from "@/components/ui/icons/Share";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -1297,9 +1296,11 @@ function Composer({
   );
 
   // Folded, one line with no box around it (1.8, r3-02 B): the reader's
-  // picture, a field set into the page, and Share a line beside it. Each
-  // opens the page inside the tap, so the page can hand its field the focus
-  // there, where a phone raises its keyboard for it.
+  // picture and a field set into the page. It opens the page inside the tap,
+  // so the page can hand its field the focus there, where a phone raises its
+  // keyboard for it. The page holds the three kinds (a discussion, Ask a
+  // Priest, Share a line), so the Share a line pill that stood beside the
+  // field was a second way in (2.1, the fifty, 34, his yes of 2026-12-14).
   return (
     <div data-composer="">
       <div className="flex items-center gap-2.5">
@@ -1332,15 +1333,6 @@ function Composer({
           className="community-well min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
         >
           {fieldAsks ? t("community.askPrompt") : groupId ? t("community.composePromptGroup") : t("community.composePrompt")}
-        </button>
-        <button
-          type="button"
-          data-compose-open="share"
-          onClick={() => flushSync(() => show({ from: "share" }))}
-          className="tap-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[14px] border border-paper/10 bg-gradient-to-b from-paper/[0.08] to-paper/[0.03] px-3 font-sans text-detail font-semibold text-paper/80 transition-colors hover:border-paper/30 hover:text-paper"
-        >
-          <Quill size={16} className="shrink-0" />
-          {t("community.shareALine")}
         </button>
       </div>
       {avatarError ? <p className="mt-2 font-sans text-detail text-rose-300">{avatarError}</p> : null}

@@ -16,6 +16,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 import { todayRuleCard } from "@/lib/prayers/myRule";
 import { EVENING_FROM_HOUR, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { useMyRule } from "@/lib/prayers/useMyRule";
+import { useNativityFastDay } from "@/lib/reading/useNativityFastDay";
 import {
   dayLead,
   dayMarks,
@@ -48,9 +49,10 @@ import { Prayed, useKeptToday } from "./PrayNowCard";
  * wrong, and is reserved with a non-breaking space so nothing shifts.
  *
  * Every reader's dateline ends with Pascha's count (1.8, round 3 r3-21, the
- * owner's pick A): "Friday, November 13 · Friday fast · 170 days until
- * Pascha". It was a row of The Church today, a seventh thing to read on a
- * saint's day (lib/today/greeting.ts, paschaCount).
+ * owner's pick A): "Friday, March 5 · Friday fast · 58 days until Pascha".
+ * It was a row of The Church today, a seventh thing to read on a saint's day
+ * (lib/today/greeting.ts, paschaCount). From the Triodion alone since 2.1 (the
+ * fifty, 12): seventy days out, when the Church begins to count.
  */
 export function GreetingHeader({ verses, star }: { verses: HourVerses | null; star?: ReactNode }) {
   const { locale, t, tn } = useTranslate();
@@ -105,13 +107,17 @@ export function GreetingHeader({ verses, star }: { verses: HourVerses | null; st
   const kept = useKeptToday();
   const prayed = mounted && kept(card ? card.id : ruleId);
   const marks = kind === "lead" && lead && day ? dayMarks(lead, day.fast, fasting) : null;
+  // While the Nativity star stands in the lead's sky, the fast is the Church today's Fast's to say,
+  // with what the day allows: it stood under the star, here and in The Fast (2.1, the fifty, 11).
+  const starDay = useNativityFastDay();
+  const starSaysFast = star != null && starDay !== null;
   // The small line is the date (and a feast's rank); the fast and the count
   // to Pascha stand under the saint's name, so no word is left alone on a line.
   const line = [date, marks?.feast === "great" ? t("today.greet.greatFeast") : marks?.feast === "feast" ? t("calendar.feastAria") : null, marks ? null : pascha]
     .filter(Boolean)
     .join(" · ");
   const under = marks
-    ? [marks.fast ? (marks.fast.kind === "plain" ? t("today.fastPlain.label") : t(`calendar.fast.${marks.fast.ruleId}.label`)) : null, pascha].filter(Boolean).join(" · ")
+    ? [marks.fast && !starSaysFast ? (marks.fast.kind === "plain" ? t("today.fastPlain.label") : t(`calendar.fast.${marks.fast.ruleId}.label`)) : null, pascha].filter(Boolean).join(" · ")
     : "";
   const now = prayer.minutes ? `${t("prayers.timeline.now")} · ${t("today.minRead", { count: prayer.minutes })}` : t("prayers.timeline.now");
 

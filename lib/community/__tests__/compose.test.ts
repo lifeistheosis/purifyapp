@@ -80,7 +80,9 @@ describe("the four ways in", () => {
     // the tap, so the page can hand its field the focus there.
     expect(client).toContain('<div data-composer="">');
     expect(client).toMatch(/data-compose-open="field"\s+onClick=\{\(\) => flushSync\(\(\) => show\(\{ from: "field" \}\)\)\}/);
-    expect(client).toMatch(/data-compose-open="share"\s+onClick=\{\(\) => flushSync\(\(\) => show\(\{ from: "share" \}\)\)\}/);
+    // One way in at the top of the feed (the fifty, 34, his yes of 2026-12-14): the page holds the
+    // three kinds, so the Share a line pill beside the field went.
+    expect(client).not.toContain('data-compose-open="share"');
     expect(client).toContain("composeOpening(way, { inGroup: groupId !== null, asking })");
     expect(client).toMatch(/<ComposePage\s+open=\{open\}\s+request=\{request\}/);
     // The old form is gone from the feed: no title field or body in a card above the posts.
@@ -274,7 +276,7 @@ describe("the walk", () => {
     const at = walk.indexOf("await section(47, async () => {");
     expect(at).toBeGreaterThan(-1);
     const section = walk.slice(at, walk.indexOf("\n});", at));
-    for (const way of ['[data-compose-open="field"]', '[data-compose-open="share"]', '[data-feed-tab="questions"]', "/community/#group-", 'a[href*="about=john"]']) {
+    for (const way of ['[data-compose-open="field"]', '[data-compose-door="share"]', '[data-feed-tab="questions"]', "/community/#group-", 'a[href*="about=john"]']) {
       expect(section, way).toContain(way);
     }
     expect(section).toContain("nothing moves as the keyboard comes");

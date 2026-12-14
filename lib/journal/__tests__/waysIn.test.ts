@@ -11,7 +11,9 @@ import { describe, expect, it } from "vitest";
  *
  * The arbiter's word on how: two rows on You, always there, and the same two
  * rows in Settings itself, since he named the settings page. A setting that
- * chooses what You shows is not what he asked.
+ * chooses what You shows is not what he asked. In 2.1 his yes to the fifty's
+ * 28 took them out of Settings again: Settings holds settings, and You keeps
+ * the two rows.
  *
  * Before: the journal's one door on You was a cover on the shelf, drawn only
  * once something was written, and wearing a Plus lock though writing is free;
@@ -93,39 +95,25 @@ describe("on You: two rows, always there (build 93 note 9)", () => {
   });
 });
 
-describe("in Settings: the same two rows, under the account (build 93 note 9)", () => {
+describe("not in Settings since 2.1: Settings holds settings (the fifty, 28, his yes of 2026-12-14)", () => {
+  // Build 93 note 9 put the two rows in Settings as well as on You. His later yes: "Your journal" and
+  // "Your Florilegium" are things a reader keeps, not settings, and they stood in both places.
   const settings = code("components/settings/SettingsClient.tsx");
-  const section = settings.slice(settings.indexOf("function JournalSection("), settings.indexOf("function DataSection("));
 
-  it("they stand right under the account, with no heading over them", () => {
-    expect(settings).toMatch(/<AccountSection reader=\{reader\} \/>\s*<JournalSection \/>\s*<SpaceSection \/>/);
-    expect(section).toContain('<Section id="journal">');
-  });
-
-  it("the same names and lines as on You", () => {
-    expect(section).toMatch(/<LinkRow href="\/journal" icon=\{<Pen size=\{17\} \/>\} label=\{t\("journal\.title"\)\} description=\{t\("you\.journalHint"\)\} \/>/);
-    expect(section).toContain('href="/florilegium"');
-    expect(section).toContain('{t("community.yourFlorilegium")}');
-    expect(section).toContain('description={t("study.florilegium.lead")}');
-  });
-
-  it("without Plus the Florilegium's row wears the mark beside its name, as Candlelight at Vespers does", () => {
-    expect(section).toContain("const plusLocked = usePlusFeatures() === false;");
-    expect(section).toMatch(/\{t\("community\.yourFlorilegium"\)\}\s*\{plusLocked \? <PlusMark \/> : null\}/);
+  it("draws neither row in Settings", () => {
+    expect(settings).not.toContain("function JournalSection(");
+    expect(settings).not.toContain("<JournalSection");
+    expect(settings).not.toContain('href="/journal"');
+    expect(settings).not.toContain('href="/florilegium"');
   });
 });
 
-describe("in the app-wide search: both are found under Settings", () => {
+describe("in the app-wide search: each is found as its own page", () => {
   const corpus = read("lib/search/buildCorpus.ts");
 
-  it("each has a row that opens Settings where the two stand", () => {
-    expect(corpus).toMatch(/\{ id: "setting-journal", \.\.\.said\("journal\.title", "Your journal"\), sublabel: IN_SETTINGS, sublabelKey: "nav\.settings", href: "\/settings#journal", group: "Settings"/);
-    expect(corpus).toMatch(/\{ id: "setting-florilegium", \.\.\.said\("community\.yourFlorilegium", "Your Florilegium"\), sublabel: IN_SETTINGS, sublabelKey: "nav\.settings", href: "\/settings#journal", group: "Settings"/);
-    expect(read("components/settings/SettingsClient.tsx")).toContain('id="journal"');
-  });
-
-  it("the pages themselves are still found by their names", () => {
+  it("opens the journal and the Florilegium themselves, not Settings", () => {
     expect(corpus).toContain('{ id: "page-journal", ...said("journal.title", "Your journal"), href: "/journal"');
     expect(corpus).toContain('{ id: "page-florilegium", label: "Florilegium", href: "/florilegium"');
+    expect(corpus).not.toContain('"/settings#journal"');
   });
 });

@@ -91,6 +91,7 @@ export function MobileTopBar({
   plates = false,
   searchPlace,
   beforeSearch,
+  ownSearch = false,
 }: {
   title?: string;
   /**
@@ -135,6 +136,12 @@ export function MobileTopBar({
   searchPlace?: string;
   /** A button that comes and goes, before search; it keeps its own place while hidden. Not drawn with `plates`. */
   beforeSearch?: React.ReactNode;
+  /**
+   * The page searches its own list in a field of its own (the reading room, the journal, Saved), so
+   * the bar draws no magnifier: one search on a screen (2.1, the fifty, 10, his yes of 2026-12-14).
+   * A page whose field only opened the one search drops the field instead, as Prayers did.
+   */
+  ownSearch?: boolean;
 }) {
   const router = useRouter();
   const { t, locale } = useTranslate();
@@ -335,10 +342,12 @@ export function MobileTopBar({
           for. It is not part of the `trailing` fallback chain on purpose: a
           page that passes its own trailing action (a translation switcher,
           say) must not thereby lose the only way a phone has to open the
-          palette. The menu closes the row on the web. */}
+          palette. The one exception is a page that searches its own list in
+          a field of its own (`ownSearch`): one search on a screen. The menu
+          closes the row on the web. */}
       <div className="flex shrink-0 items-center gap-0.5">
         {beforeSearch}
-        {searchPlace ? (
+        {ownSearch ? null : searchPlace ? (
           <button
             type="button"
             onClick={() => {

@@ -794,9 +794,10 @@ describe("touch targets", () => {
     expect(writtenSmall('className="h-[2.5rem]"')).toBe(true);
     expect(writtenSmall('className="min-h-[44px]"')).toBe(false);
     expect(writtenSmall('className="max-h-[30px]"')).toBe(false);
-    // The three found on 2026-11-10 are 44 now.
+    // The three found on 2026-11-10 are 44 now; the composer's Share a line pill, one of them, went
+    // in 2.1 (the fifty, 34: one way to write at the top of the feed).
     const composer = readFileSync(join(ROOT, "components/community/CommunityClient.tsx"), "utf8");
-    expect((composer.match(/min-h-\[44px\]/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect((composer.match(/min-h-\[44px\]/g) ?? []).length).toBeGreaterThanOrEqual(1);
     expect(composer).not.toContain("min-h-[42px]");
     expect(readFileSync(join(ROOT, "components/search/SearchRows.tsx"), "utf8")).toContain('className="search-row flex min-h-[44px] ');
   });

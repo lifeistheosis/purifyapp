@@ -1833,7 +1833,8 @@ await section(23, async () => {
     must(bands.read, "the readings card opens 1 Thessalonians 5 and Luke 13");
     must(bands.fold?.line === `${en["bible.readForCommemoration"]} · 2 more` && bands.fold.open === "false", `his two readings are one line, shut ("${bands.fold?.line ?? "none"}")`);
     must(bands.all?.words === "Read all 4" && bands.all.href.includes("/bible/1-thessalonians/5") && bands.listen, `Read all 4 walks from the day's Epistle, and Listen is beside it (${bands.all?.words ?? "none"}, ${bands.all?.href ?? ""})`);
-    must(bands.under.endsWith("170 days until Pascha"), `Pascha's count is under the saint's name ("${bands.under}")`);
+    // 170 days out: no count before the Triodion (2.1, the fifty, 12, his yes of 2026-12-14).
+    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha under the saint's name 170 days out, before the Triodion ("${bands.under}")`);
     // The readings band's start corners are as dark as its shade, with no
     // line of the manuscript round them: the shade lay over the page and was
     // clipped to the curve on its own (found with the owner's build 80 note
@@ -3725,7 +3726,8 @@ await section(33, async () => {
           };
         });
         const has = (start, holds = "") => Boolean(more) && more.rows.some((t) => t.startsWith(start) && t.includes(holds));
-        must(Boolean(more) && more.search && Boolean(more.current) && more.current.text === "1" && more.current.inView, `${where}: ••• opens a sheet with the search and the chapters, the one being read in view (${more ? `search ${more.search}, current ${more.current ? more.current.text : "none"}` : "no sheet"})`);
+        // No row of chapters since 2.1 (the fifty, 21, his yes of 2026-12-14): the title opens them as a grid.
+        must(Boolean(more) && more.search && !more.current, `${where}: ••• opens a sheet with the search, and no row of chapters (${more ? `search ${more.search}, a chapter row ${more.current ? `lit at ${more.current.text}` : "none"}` : "no sheet"})`);
         const firstRow = more ? more.rows.filter(Boolean)[0] ?? "" : "";
         must(firstRow.endsWith(names.settings), `${where}: the reader's settings are its first row, over the search ("${firstRow}")`);
         must(has(en["bible.translationLabel"], "KJV") && has(en["bible.interlinearGreek"]) && has(en["bible.bookmarkThisChapter"]), `${where}: and the translation, the Greek and the bookmark (${more ? more.rows.filter(Boolean).slice(0, 8).join(" | ") : "no sheet"})`);
@@ -7639,13 +7641,17 @@ await section(47, async () => {
     must(await page.evaluate(() => !document.querySelector("[data-compose-page]")), `${where}: Escape closes it too`);
 
     if (width === 390) {
-      // Share a line: the newest line gathered stands as the card it becomes in the feed.
-      await tap(page.locator('[data-compose-open="share"]'));
+      // Share a line: the newest line gathered stands as the card it becomes in the feed. One way in
+      // at the top of the feed since 2.1 (the fifty, 34): the field, then the page's Share a line.
+      must(await page.evaluate(() => !document.querySelector('[data-compose-open="share"]')), "the top of the feed has one way to write, the field");
+      await tap(page.locator('[data-compose-open="field"]'));
       await opened(page);
+      await tap(page.locator('[data-compose-door="share"]'));
+      await page.waitForTimeout(400);
       const share = await measure(page);
       must(
         share?.kind === "share" && share.title === en["community.shareALine"] && share.picture === "/premium/scribe.v1.webp" && share.doors === "discussion question share*",
-        `the feed's Share a line opens on Share a line, under St Prochorus writing (${share ? `${share.kind}, ${share.picture}, ${share.doors}` : "no page"})`,
+        `the page's Share a line turns it to Share a line, under St Prochorus writing (${share ? `${share.kind}, ${share.picture}, ${share.doors}` : "no page"})`,
       );
       must(Boolean(share?.card.includes(JOHN_3_16.slice(0, 40)) && share.card.includes("John 3:16")) && share.sendOn, `the newest line stands as its card, Post lit ("${share?.card.slice(0, 50) ?? ""}")`);
       await tap(page.locator('[data-compose-line="walk-gal-6-2"]'));
@@ -11554,6 +11560,81 @@ await section(77, async () => {
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+});
+
+// Section 78: each thing once on a screen (2.1, the fifty, 47 and 10, his yes of 2026-12-14). His rule
+// of 2026-11-22 ("multiplicity optimization ... the screens we have know it shows the same stuff twice
+// which ruins immersion") had no check: Today said the Nativity Fast three times (the star, the lead,
+// The Fast), and Discover, History and the reading room each showed two searches.
+await section(78, async () => {
+  const en = words("en");
+  // Every place a phrase is drawn and can be seen: text a screen reader alone hears does not count.
+  const seen = (scope, phrase) =>
+    scope.evaluate((root, words) => {
+      const places = new Set();
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!(node.textContent ?? "").includes(words)) continue;
+        const el = node.parentElement;
+        if (!el || el.closest("[aria-hidden=true], .sr-only") || el.getClientRects().length === 0) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        places.add(el);
+      }
+      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("header[data-day-lead]") ? "lead" : el.tagName.toLowerCase())));
+    }, phrase);
+
+  // Today on a day of the Nativity Fast: 14 December 2026, its thirtieth day.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await page.clock.setFixedTime(new Date("2026-12-14T10:30:00"));
+    await go(page, "/");
+    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] .day-lead-star") && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const content = page.locator("[data-route-content]").first();
+    const fast = await seen(content, "Nativity Fast");
+    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast once, in The Fast (${fast.join(", ") || "nowhere"})`);
+    const star = ((await page.locator("header[data-day-lead] .day-lead-star").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
+    must(star.startsWith(en["plans.dayOf"].replace("{day}", "30").replace("{total}", "40")), `the star counts the day, "Day 30 of 40" ("${star.slice(0, 60)}")`);
+    const lead = ((await page.locator("header[data-day-lead]").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ");
+    must(!lead.includes("until Pascha"), "no count to Pascha in December, before the Triodion");
+    // The generic check: no line of three words or more stands twice on the screen's lead and its Church today.
+    const lines = await page.evaluate(() =>
+      [...document.querySelectorAll("header[data-day-lead], [data-church-today]")]
+        .flatMap((el) => (el instanceof HTMLElement ? el.innerText : "").split("\n"))
+        .map((l) => l.replace(/\s+/g, " ").trim())
+        .filter((l) => l.split(" ").length >= 3),
+    );
+    const twice = [...new Set(lines.filter((l, i) => lines.indexOf(l) !== i))];
+    must(lines.length > 4 && twice.length === 0, `no line says the same thing twice on Today (${twice.join(" | ") || `${lines.length} lines, each once`})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // One search on a phone's screen.
+  const searchesOn = async (to, wait) => {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, to);
+    await page.waitForSelector(wait, { timeout: 20000, state: "attached" }).catch(() => {});
+    await page.waitForTimeout(900);
+    const count = await page.evaluate((label) => {
+      const shown = (el) => el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0;
+      const main = document.querySelector("[data-route-content]") ?? document.body;
+      return {
+        bar: [...main.querySelectorAll(`[data-tab-topbar] button[aria-label="${label}"], [data-mobile-topbar] button[aria-label="${label}"]`)].filter(shown).length,
+        page: [...main.querySelectorAll("[data-search-door], input[type=search]")].filter((el) => shown(el) && !el.closest("[data-tab-topbar], [data-mobile-topbar]")).length,
+      };
+    }, en["search.open"]);
+    must(errors.length === 0, `${to}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+    return count;
+  };
+  const discover = await searchesOn("/discover/", "[data-tab-topbar]");
+  must(discover.bar === 1 && discover.page === 0, `Discover: one search, the bar's magnifier (bar ${discover.bar}, page ${discover.page})`);
+  const history = await searchesOn("/history/", ".history-cv");
+  must(history.bar === 1 && history.page === 0, `History: one search, the bar's magnifier, opened on History (bar ${history.bar}, page ${history.page})`);
+  const room = await searchesOn("/reading/", "[data-reading-home]");
+  must(room.bar === 0 && room.page === 1, `the reading room: one search, the room's own field (bar ${room.bar}, page ${room.page})`);
 });
 
 await browser.close();

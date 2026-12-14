@@ -42,7 +42,6 @@ const DOORS: Record<string, string> = {
   "components/prayers/PrayerSearch.tsx": 'place="prayers"',
   "components/dictionary/Dictionary.tsx": 'place="dictionary"',
   "components/theology/TheologySearch.tsx": 'openSearch("theology")',
-  "components/mobile/DiscoverMobile.tsx": '<SearchDoor placeholderKey="search.ariaLabel"',
 };
 /** The places that filter their own list: they keep filtering in place, in the same field. */
 const IN_PLACE = [
@@ -106,9 +105,9 @@ describe("the one field", () => {
     expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-row \{\s*transition: none;/);
   });
 
-  it("is the only search input in the fourteen places", () => {
+  it("is the only search input in the thirteen places", () => {
     const places = [...Object.keys(DOORS), ...IN_PLACE, SCREEN];
-    expect(places).toHaveLength(14);
+    expect(places).toHaveLength(13);
     for (const file of places) {
       const src = code(file);
       expect(src, file).not.toMatch(/<input[^>]*type="search"/);
@@ -134,7 +133,6 @@ describe("each field's line", () => {
   // line put back here has to be measured again first.
   const LINES: Record<string, string[]> = {
     "components/search/CommandPalette.tsx": ['placeholder={t("search.ariaLabel")}'],
-    "components/mobile/DiscoverMobile.tsx": ['placeholderKey="search.ariaLabel"'],
     "components/bible/BibleSearch.tsx": ['placeholderKey="bible.searchAria"'],
     "components/saints/SaintSearch.tsx": ['placeholderKey="settings.discordFavoriteSearch"'],
     "components/history/HistorySearch.tsx": ['short ? "search.open" : "study.history.searchChurchHistory"'],
@@ -152,10 +150,11 @@ describe("each field's line", () => {
     for (const [file, lines] of Object.entries(LINES)) {
       for (const line of lines) expect(code(file), file).toContain(line);
     }
-    // History's long line only where a tablet's row has room for it.
+    // History's long line only where a tablet's row has room for it; the computer's column has the
+    // short one, and a phone none (the fifty, 10).
     const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page.match(/<HistorySearchInline short\b/g)).toHaveLength(2);
-    expect(page.match(/<HistorySearchInline\b/g)).toHaveLength(3);
+    expect(page.match(/<HistorySearchInline short\b/g)).toHaveLength(1);
+    expect(page.match(/<HistorySearchInline\b/g)).toHaveLength(2);
     // No English typed into a field's line.
     expect(code("components/shop/StoreClient.tsx")).not.toContain("searchPlaceholder={`Search");
   });
@@ -277,5 +276,27 @@ describe("the screen holds still as it opens (build 87, the owner's note 83)", (
     expect(keyframes).toMatch(/from \{ opacity: 0; \}/);
     expect(keyframes).not.toContain("transform");
     expect(screen).toContain('className="search-in flex min-h-0 flex-1 flex-col overflow-y-auto');
+  });
+});
+
+// The fifty, 10 (his yes of 2026-12-14): Discover, History and the reading room each showed the bar's
+// magnifier and a search field of their own on a phone. One search on a screen: where the page's
+// field opened the same search, the field went, as on Prayers; where it searches the page's own list,
+// the bar draws no magnifier.
+describe("one search on a phone's screen", () => {
+  it("leaves Discover the tab bar's magnifier alone", () => {
+    const discover = code("components/mobile/DiscoverMobile.tsx");
+    expect(discover).toContain('<MobileHeader titleKey="nav.discover" />');
+    expect(discover).not.toMatch(/<SearchDoor\b|<SearchField\b/);
+  });
+
+  it("leaves History's phone row Filter alone", () => {
+    const page = code("components/history/HistoryTimelinePage.tsx");
+    expect(page).toContain('<div className="mt-5 flex items-center gap-2 md:hidden">{filterButton}</div>');
+  });
+
+  it("draws no magnifier in the reading room's bar, whose field searches the room", () => {
+    expect(code("app/(app)/reading/page.tsx")).toMatch(/<MobileTopBar[^>]*\bownSearch\b/);
+    expect(code("components/nav/MobileTopBar.tsx")).toContain("{ownSearch ? null : searchPlace ? (");
   });
 });

@@ -123,11 +123,19 @@ export function dayMarks(lead: DayLead | null, fast: FastingStatus, rule: Fastin
  * Pascha's count on the date line (1.8, round 3 r3-21, the owner's pick A):
  * it left The Church today's rows, where it was a seventh thing to read, for
  * the line every reader has at the top of Today, written as the Prayers day
- * card writes it: "170 days until Pascha", and on the day itself "Pascha is
+ * card writes it: "50 days until Pascha", and on the day itself "Pascha is
  * today". The count is always to the next Pascha (lib/calendar/orthodox.ts,
  * paschaInfo), so it is never behind.
+ *
+ * From the Triodion alone (2.1, the fifty, 12, his yes of 2026-12-14: "keep it
+ * simplified, better on the eyes"): from the Sunday of the Publican and the
+ * Pharisee, seventy days out, when the Church itself begins to count toward
+ * Pascha. "139 days until Pascha" in December was noise in the lead.
  */
-export function paschaCount(daysAway: number): { key: "calendar.daysUntilPascha"; count: number } | { key: "prayers.paschaToday" } {
+export const TRIODION_DAYS = 70;
+
+export function paschaCount(daysAway: number): { key: "calendar.daysUntilPascha"; count: number } | { key: "prayers.paschaToday" } | null {
+  if (daysAway > TRIODION_DAYS) return null;
   return daysAway > 0 ? { key: "calendar.daysUntilPascha", count: daysAway } : { key: "prayers.paschaToday" };
 }
 

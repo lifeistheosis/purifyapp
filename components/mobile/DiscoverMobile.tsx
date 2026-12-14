@@ -3,7 +3,6 @@ import { isValidElement, type ReactNode } from "react";
 import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
 import { DoorOrder } from "@/components/discover/DoorOrder";
-import { SearchDoor } from "@/components/search/SearchField";
 import { DiscoverDoors } from "@/components/art/DiscoverDoors";
 import { GalleryBand } from "@/components/ui/GalleryBand";
 import { orderPrepaint } from "@/lib/discover/doorOrder";
@@ -264,12 +263,10 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
 
   return (
     // The tab bar every tab wears (1.7): the same search and bell on the
-    // right as on the other four, the owner's "same design on all". The
-    // field under the title stays too: it says what the search finds.
+    // right as on the other four, the owner's "same design on all". Its
+    // magnifier is the one search; the field that stood under it opened the
+    // same search (2.1, the fifty, 10: one search on a screen, as on Prayers).
     <MobileShell header={<MobileHeader titleKey="nav.discover" />}>
-      {/* The one search, opened on Everything (1.8, r3-12), under the line
-          that fits a 360px phone in every language, "Search Purify". */}
-      <SearchDoor placeholderKey="search.ariaLabel" className="mb-4" />
 
       {/* One child of the shell's cascade, as the list alone was. */}
       <div>

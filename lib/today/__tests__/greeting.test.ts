@@ -12,6 +12,7 @@ import {
   hourPrayer,
   learningLineKey,
   paschaCount,
+  TRIODION_DAYS,
   type DayLead,
 } from "../greeting";
 import { loadHourVerses } from "../hourVerse.server";
@@ -159,14 +160,26 @@ describe("the new reader's verse for the hour", () => {
 
 // Pascha's count on the date line (round 3 r3-21, the owner's pick A).
 describe("Pascha's count on the date line", () => {
-  it("counts the days to the next Pascha, and says so on the day itself", () => {
-    expect(paschaCount(170)).toEqual({ key: "calendar.daysUntilPascha", count: 170 });
+  it("counts the days to the next Pascha from the Triodion, and says so on the day itself", () => {
+    expect(paschaCount(70)).toEqual({ key: "calendar.daysUntilPascha", count: 70 });
     expect(paschaCount(1)).toEqual({ key: "calendar.daysUntilPascha", count: 1 });
     expect(paschaCount(0)).toEqual({ key: "prayers.paschaToday" });
-    // The count is always to the next Pascha: the day after this one counts to next year's.
+    expect(paschaInfo(civil(2026, 11, 13)).daysAway).toBe(170);
+  });
+
+  // The fifty, 12 (his yes of 2026-12-14, "keep it simplified, better on the eyes"): "139 days until
+  // Pascha" in December was noise in the lead.
+  it("says nothing before the Sunday of the Publican and the Pharisee, seventy days out", () => {
+    expect(TRIODION_DAYS).toBe(70);
+    expect(paschaCount(71)).toBeNull();
+    expect(paschaCount(139)).toBeNull();
+    // The day after Pascha counts to next year's, so it says nothing either.
     const after = paschaInfo(civil(2027, 5, 3));
     expect(after.daysAway).toBeGreaterThan(300);
-    expect(paschaCount(after.daysAway)).toMatchObject({ key: "calendar.daysUntilPascha" });
-    expect(paschaInfo(civil(2026, 11, 13)).daysAway).toBe(170);
+    expect(paschaCount(after.daysAway)).toBeNull();
+    // The Triodion opens on the Sunday the calendar names: Pascha 2027 is May 2, the Publican on February 21.
+    expect(paschaInfo(civil(2027, 2, 21)).daysAway).toBe(70);
+    expect(paschaCount(paschaInfo(civil(2027, 2, 21)).daysAway)).not.toBeNull();
+    expect(paschaCount(paschaInfo(civil(2027, 2, 20)).daysAway)).toBeNull();
   });
 });

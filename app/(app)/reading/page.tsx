@@ -41,7 +41,7 @@ export default function ReadingPage() {
   // (fresh eyes M3: a tab's bar stood under the apps' back bar, two bars).
   return (
     <>
-      <MobileTopBar titleKey="nav.reading" back backFallback="/discover" />
+      <MobileTopBar titleKey="nav.reading" back backFallback="/discover" ownSearch />
       <ReadingRoom room={buildRoom(IS_STATIC_EXPORT)} library={library} />
     </>
   );

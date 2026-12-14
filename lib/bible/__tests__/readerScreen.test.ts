@@ -251,14 +251,16 @@ describe("the chapter opens like a book", () => {
 describe("the ••• sheet: the reader's settings, and what stood above the title and in the bar, one tap away", () => {
   const more = code(MORE);
 
-  it("holds the one search, the book's chapters, the translation, the Greek and the bookmark, in that order", () => {
+  it("holds the one search, the translation, the Greek and the bookmark, in that order", () => {
     expect(more).toContain("<BibleSearch layer onNavigate={onClose} />");
-    expect(more).toContain("<MobileChapterStrip book={bibleBook} current={chapter} onPick={onClose} />");
+    // No row of chapters (the fifty, 21, his yes of 2026-12-14): the title opens them as a grid, the
+    // pill turns them, and the strip here was a third way to do one thing.
+    expect(more).not.toContain("<MobileChapterStrip");
     // What the chapter is read in: the English's name, or a downloaded Bible's (1.9).
     expect(more).toMatch(/<SheetRow label=\{t\("bible\.translationLabel"\)\} value=\{label\} onClick=\{openTranslations\} \/>/);
     expect(more).toMatch(/\{showInterlinear \? \(\s*<ToggleRow on=\{greek\} touch label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
     expect(more).toMatch(/<ToggleRow on=\{saved\} touch label=\{t\("bible\.bookmarkThisChapter"\)\} onClick=\{toggleSaved\} \/>/);
-    const order = ["<BibleSearch layer", "<MobileChapterStrip", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
+    const order = ["<BibleSearch layer", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
     expect(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), order.join(", ")).toBe(true);
     // The bookmark is the same one the computer's Save writes.
     expect(more).toMatch(/kind: "bible-chapter",\s*book,\s*bookName,\s*chapter,/);
@@ -297,15 +299,10 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     }
   });
 
-  it("lights what is on white: a switch that is on, and the chapter being read", () => {
+  it("lights what is on white: a switch that is on", () => {
     const settings = code("components/bible/ReaderSettingsMenu.tsx");
     expect(settings).toContain('"reader-lit border-paper bg-paper text-night"');
     expect(settings).not.toMatch(/border-gold text-night bg-gold/);
-    const strip = code("components/bible/MobileChapterStrip.tsx");
-    expect(strip).toMatch(/<ChipScroller\b[^>]*bleed="phone"/);
-    expect(strip).toMatch(/aria-current=\{active \? "page" : undefined\}/);
-    expect(strip).toContain('"reader-lit bg-paper font-semibold text-night"');
-    expect(strip).not.toMatch(/\bborder\b/);
     expect(rules()).toMatch(/\.reader-lit \{\s*box-shadow: 0 0 14px -2px rgb\(255 255 255 \/ 0\.42\);/);
   });
 

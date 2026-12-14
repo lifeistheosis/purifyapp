@@ -45,7 +45,9 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
     // Today: the Nativity Fast's path band, which names the fast and counts its days (found on the export's walk).
     expect(read("components/today/ChurchTodayRail.tsx")).toContain("const path = nativity && fastApplies");
     // Today: the Nativity Fast's count of days.
-    expect(read("components/today/NativityStarCard.tsx")).toContain("const shown = fastApplies && n !== null && n <= days.length;");
+    // Since 2.1 (the fifty, 11) the day is counted by one hook, which the lead reads too.
+    expect(read("components/today/NativityStarCard.tsx")).toContain("const n = useNativityFastDay();");
+    expect(read("lib/reading/useNativityFastDay.ts")).toContain("if (!today || !fastApplies) return null;");
     // Prayers: the date line's register, its tone, the day card, and the fast day's prayer.
     expect(read("components/prayers/TodayMasthead.tsx")).toContain("{!fastApplies ? null : day ? (");
     expect(read("components/prayers/PrayersTodayClient.tsx")).toContain('fast: fastApplies ? day.fast.kind : "normal",');
