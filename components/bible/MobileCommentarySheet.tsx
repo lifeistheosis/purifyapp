@@ -367,7 +367,7 @@ export function MobileCommentarySheet({
   commentary: ChapterCommentary;
   onClose: () => void;
 }) {
-  const { t } = useTranslate();
+  const { t, tn } = useTranslate();
   const reduced = useReducedMotion();
   const { mounted, panelRef, scrimRef, bodyRef, grab, expand } = useDraggableSheet({
     open: verse !== null,
@@ -470,11 +470,17 @@ export function MobileCommentarySheet({
               <p className="font-sans text-caption font-semibold text-paper/55">
                 {t("bible.patristicCommentary")}
               </p>
-              <p id={titleId} className="mt-0.5 truncate font-serif text-body text-paper">
-                {lastHeading ?? `${bookName} ${chapter}:${shownVerse}`}
+              {/* The verse alone names the sheet; its count stands beside it, said in words to a screen
+                  reader. Inside the name, "John 1:1" and its 27 read as "John 1:127" (2.1, the minimalist
+                  batch, 11). */}
+              <p className="mt-0.5 flex min-w-0 items-center gap-2">
+                <span id={titleId} className="truncate font-serif text-body text-paper">
+                  {lastHeading ?? `${bookName} ${chapter}:${shownVerse}`}
+                </span>
                 {notes.length > 0 ? (
-                  <span className="ms-2 rounded-full bg-paper/10 px-1.5 py-0.5 align-middle font-sans text-eyebrow font-semibold tabular-nums text-paper/55">
-                    {notes.length}
+                  <span data-commentary-count="" className="shrink-0 rounded-full bg-paper/10 px-1.5 py-0.5 font-sans text-eyebrow font-semibold tabular-nums text-paper/55">
+                    <span aria-hidden>{notes.length}</span>
+                    <span className="sr-only">{tn("bible.commentariesCount", notes.length)}</span>
                   </span>
                 ) : null}
               </p>

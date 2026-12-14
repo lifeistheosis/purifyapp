@@ -196,7 +196,7 @@ function VerseSection({
  notes: Note[];
  anchorIds: boolean;
 }) {
-  const { t } = useTranslate();
+  const { t, tn } = useTranslate();
  const [open, setOpen] = useState(true);
  const notesId = useId();
  return (
@@ -221,9 +221,11 @@ function VerseSection({
  >
  <ChevronDown size={12} className="block" />
  </span>
- <span>{t("bible.verseN", { verse })}</span>
- <span className="rounded-full bg-paper/10 px-1.5 py-0.5 text-eyebrow font-semibold tabular-nums text-paper/55 group-hover/vs:bg-paper/15 group-hover/vs:text-paper/75 transition-colors">
- {notes.length}
+ <span>{t("bible.verseN", { verse })}</span>{" "}
+ {/* Its count beside it, said in words to a screen reader: run together, "Verse 1" and 27 read as "Verse 127" (2.1). */}
+ <span data-commentary-count="" className="rounded-full bg-paper/10 px-1.5 py-0.5 text-eyebrow font-semibold tabular-nums text-paper/55 group-hover/vs:bg-paper/15 group-hover/vs:text-paper/75 transition-colors">
+ <span aria-hidden>{notes.length}</span>
+ <span className="sr-only">{tn("bible.commentariesCount", notes.length)}</span>
  </span>
  </button>
  <a
