@@ -36,6 +36,8 @@ export const SECTION_FAQ: Record<SectionId, readonly SectionQuestion[]> = {
     { q: "sectionFaq.saints.owners.q", a: ["sectionFaq.saints.owners.a"] },
   ],
   calendar: [
+    // The two reckonings are said here, behind the calendar's (i), and not again at the page's foot (his
+    // minimalist batch of 2026-12-14, 5).
     { q: "faq.calendar.q", a: ["ui.theDefaultIsTheNew"] },
     { q: "faq.fasting.q", a: ["ui.trustYourPriestTheFasting"] },
     { q: "faq.jurisdiction.q", a: ["ui.noneInParticularWeTry"] },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/lib/i18n/messages/en.json";
 import { fastingStatus, type FastKind } from "../orthodox";
-import { fastNotAllowedKey } from "../fastFoods";
+import { fastNotAllowedKey, ruleRestatesLabel } from "../fastFoods";
 
 // The catalog is flat: one dotted key per line.
 const english = (key: string): string | undefined => (en as Record<string, string>)[key];
@@ -43,3 +43,19 @@ describe("what a fast day leaves out", () => {
     }
   });
 });
+
+describe("the day's fast, said once (his minimalist batch, 5)", () => {
+  const m = en as Record<string, string>;
+  const ids = [...new Set(Object.keys(m).filter((k) => /^calendar\.fast\.[a-zA-Z-]+\.label$/.test(k)).map((k) => k.split(".")[2]))];
+
+  it("leaves out a rule line that only says the label again, and keeps every other", () => {
+    const repeats = ids.filter((id) => ruleRestatesLabel(m[`calendar.fast.${id}.label`], m[`calendar.fast.${id}.rule`] ?? ""));
+    // "Nativity Fast, fish allowed" over "Nativity Fast. Fish allowed on weekdays...": the label is the day's own rule.
+    expect(repeats.sort()).toEqual(["apostlesWeekday", "nativityWeekday"]);
+    // A rule that tells more than its label stands: the Twelve Days' end, Bright Week's Wednesday and Friday.
+    expect(ruleRestatesLabel(m["calendar.fast.twelveDays.label"], m["calendar.fast.twelveDays.rule"])).toBe(false);
+    expect(ruleRestatesLabel(m["calendar.fast.brightWeek.label"], m["calendar.fast.brightWeek.rule"])).toBe(false);
+    expect(ruleRestatesLabel("", "")).toBe(false);
+  });
+});
+

@@ -47,7 +47,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Cross } from "@/components/ui/icons/Cross";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
-import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+import { fastNotAllowedKey, ruleRestatesLabel } from "@/lib/calendar/fastFoods";
 import { writerOf } from "@/lib/calendar/readingWriters";
 import {
   formatLongDateDual,
@@ -234,6 +234,8 @@ function FastFact({ fast }: { fast: FastingStatus }) {
   const meta = FAST_META[fast.kind];
   const Icon = meta.Icon;
   const not = fastNotAllowedKey(fast.kind);
+  const label = t(`calendar.fast.${fast.ruleId}.label`);
+  const rule = t(`calendar.fast.${fast.ruleId}.rule`);
   return (
     <div className="mt-4 flex items-start gap-3">
       {Icon ? (
@@ -247,11 +249,10 @@ function FastFact({ fast }: { fast: FastingStatus }) {
       ) : null}
       <div className={cn("min-w-0", Icon && "pt-0.5")}>
         <p className="font-sans text-ui font-semibold leading-snug text-paper">
-          {t(`calendar.fast.${fast.ruleId}.label`)}
+          {label}
         </p>
-        <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">
-          {t(`calendar.fast.${fast.ruleId}.rule`)}
-        </p>
+        {/* The rule, unless it only says the label again (lib/calendar/fastFoods.ts, ruleRestatesLabel). */}
+        {ruleRestatesLabel(label, rule) ? null : <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{rule}</p>}
         {not ? <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{t(not)}</p> : null}
       </div>
     </div>
@@ -649,7 +650,9 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         </div>
       </section>
 
-      {/* The two reckonings and the fast, said plainly, then the closing prayer. */}
+      {/* On the Old Calendar, why two dates stand; the fast, said plainly; then the closing prayer. The two
+          reckonings are said behind the page's (i) (lib/faq/sectionFaq.ts, the calendar's first question), not
+          again here (his yes of 2026-12-14 to the minimalist batch, 5). */}
       <section
         data-cal-section="notes"
         className="mx-5 mt-10 border-t border-paper/10 pt-6 lg:col-span-2 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[720px]"
@@ -657,8 +660,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         {style === "old" ? (
           <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.julianNote")}</p>
         ) : null}
-        <p className="font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.reckoningsNote")}</p>
-        <p className="mt-3 font-sans text-caption leading-[1.6] text-paper/70 lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
+        <p className="font-sans text-caption leading-[1.6] text-paper/70 lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
 
         {/* The closing prayer in the app's sans, one line, upright (2.1). Glory to God for all
             things is the website's own last line, in its footer, so the page does not say it twice;

@@ -4,11 +4,9 @@ import type { Saint } from "@/lib/saints/saints";
 import { NewOnPage } from "@/components/library/NewMarks";
 import { heroTitle } from "@/lib/saints/page";
 import { cn } from "@/lib/cn";
-import { T } from "@/components/i18n/T";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { BookmarkSaintButton } from "./BookmarkSaintButton";
 import { BumpButton } from "./BumpButton";
-import { FeastDays } from "./FeastDays";
 import { SaintHeroPicture } from "./SaintHeroPicture";
 import { SaintHeroTitle } from "./SaintInReadersLanguage";
 
@@ -64,19 +62,13 @@ export function SaintHero({ saint, hero, bump }: Props) {
           <h1 id="saint-name" lang="en" dir="ltr" className="text-title leading-[1.1] text-balance text-paper md:text-display">
             {saint.name}
           </h1>
-          <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
-            {title ? (
-              <>
-                <SaintHeroTitle english={title} />
-                <span aria-hidden className="mx-1.5">
-                  ·
-                </span>
-              </>
-            ) : null}
-            <span className="whitespace-nowrap">
-              <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} />
-            </span>
-          </p>
+          {/* His title alone under his name: the feast days are said once, in the facts of his Life and the
+              computer's rail (his yes of 2026-12-14 to the minimalist batch, 5). */}
+          {title ? (
+            <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
+              <SaintHeroTitle english={title} />
+            </p>
+          ) : null}
         </div>
         <div className="saint-head-in mt-5" style={{ "--i": 2 } as CSSProperties}>
           <BumpButton

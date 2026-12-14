@@ -31,3 +31,18 @@ export function fastNotAllowedKey(kind: FastKind): FastNotAllowedKey | null {
       return null;
   }
 }
+
+/**
+ * Whether a fast's rule line opens by saying its label again ("Nativity Fast.
+ * Fish allowed on weekdays..." under "Nativity Fast, fish allowed"): the day's
+ * card then shows the label alone, since the day's own rule is the label (his
+ * yes of 2026-12-14 to the minimalist batch, 5: the fast said once). Read in
+ * the reader's language: the label's words before its first comma against the
+ * rule's first sentence.
+ */
+export function ruleRestatesLabel(label: string, rule: string): boolean {
+  const lead = label.split(/[,،，]/)[0]?.trim().toLocaleLowerCase() ?? "";
+  const first = rule.split(/[.。]\s/)[0]?.replace(/[.。]$/, "").trim().toLocaleLowerCase() ?? "";
+  return lead.length > 0 && lead === first;
+}
+
