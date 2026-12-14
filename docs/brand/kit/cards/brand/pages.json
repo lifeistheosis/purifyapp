@@ -1,0 +1,74 @@
+[
+  {
+    "page": "brand/highlights/saints",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: Saints"
+  },
+  {
+    "page": "brand/highlights/explained",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: Explained"
+  },
+  {
+    "page": "brand/highlights/app",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: App"
+  },
+  {
+    "page": "brand/highlights/development",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: Development"
+  },
+  {
+    "page": "brand/highlights/support",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: Support"
+  },
+  {
+    "page": "brand/highlights/announcement",
+    "W": 1080,
+    "H": 1920,
+    "title": "Highlight cover: Announcement"
+  },
+  {
+    "page": "brand/story/saints-1",
+    "W": 1080,
+    "H": 1920,
+    "title": "Story, first card: Saints"
+  },
+  {
+    "page": "brand/covers/reel-two-words",
+    "W": 1080,
+    "H": 1920,
+    "title": "Video cover: Jesus said He was God in two words"
+  },
+  {
+    "page": "brand/covers/youtube-two-words",
+    "W": 1280,
+    "H": 720,
+    "title": "YouTube thumbnail: Jesus said He was God in two words"
+  },
+  {
+    "page": "brand/posts/saints-1",
+    "W": 1080,
+    "H": 1350,
+    "title": "Post, slide 1: Saints"
+  },
+  {
+    "page": "brand/posts/saints-3",
+    "W": 1080,
+    "H": 1350,
+    "title": "Post, slide 3: Saints"
+  },
+  {
+    "page": "brand/posts/saints-8",
+    "W": 1080,
+    "H": 1350,
+    "title": "Post, last slide: Saints"
+  }
+]
