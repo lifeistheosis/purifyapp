@@ -18,6 +18,14 @@ Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard,
 
 4. **The minimalist batch** (his yes of 2026-12-14, "yes to all", through the arbiter's session: build before the Dec 16 freeze, 9 to 11 dropped first if time runs short). **1 to 8 and 11's label built on the branch, 2026-12-14**, each with its test; the export walked in 21 sections, 709 checks, none failed. 9 (onboarding to two or three steps), 10 (the phone menu's five and More) and 11's grouping by Father are held. The record and its pictures: `minimal-batch/`.
 
+5. **The fifty's 43 yes** (his word, 2026-12-14, "Put all 43 in 2.1", over the recommendation to keep the redesigns and new features for 2.2). So the Dec 16 freeze no longer holds and 2.1's day moves (D4). The fifty, his answers and his notes: `docs/plans/suggestions/2026-12-14-fifty.md`. In this order:
+   - **Fixes**, each built with its test and walked, then shown to him before and after: the website's routes and links (2, 3, 19, 45); each thing once (10, 11, 21, 26, 28, 34, and 47's walk check); readable at every size (4, 9, 38, and 48's walk check); calm (7, 12, 14, 36); You and Community (30, 31, 32, 33); the price where Plus is sold (40, 41).
+   - **Words for his yes** before they are built: 37 (what happens to an ask), 44 (the library stays free).
+   - **Drawn for his yes** before they are built: 5, 6, 8, 13, 15, 18, 29, 39, 50, and 20 (a maybe he asked to see drawn first).
+   - **Majors**, each planned here before it is built: 16 (listen to today's readings), 17 (a feast's eve), 23 (a chapter's own conversations), 46 (one Today), 49 (the app's size, into packs).
+   - **Measured**: 42 (the Plus pill on the reading screens) and 43 (Plus after the one-bar change).
+   Not in 2.1: 35 (his no) and the maybes 22, 25 and 27. Open: 1 and 24, his answers awaited.
+
 **His other tags of 2026-12-10** (`docs/community-tags.md`; by post id alone):
 
 - `fa326b4a`, the iPhone widget's patron picture stretched: **done before the tag.** Mended in 2.0 (`d87b6115a`, 2026-11-29: cut to its frame at the face, never blown up), which the App Store serves from 2026-12-08; the post was written on 1.9.
@@ -57,6 +65,7 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 1. His lists (saints, chants) and his four calls on the life of Christ.
 2. ~~The size (D2)~~ done 2026-12-09: 74.8 MB packed of 85. ~~The 27 walk checks that failed on the branch~~ mended the same day (`size.md`). Then B1 and B2 (promised; small).
 3. Saints and chants as his lists and recordings arrive, a few at a time.
+3b. The fifty's 43 (A5): the words and drawings sent to him first, so his yes comes back while the fixes are built; the majors after.
 4. The life of Christ: the list, the still, the build.
 5. C1 the jurisdictions' calendars, C2 reminders, C5 the plans table; the rest of C as his word says.
 6. The freeze, the note, the gate, the store builds, the drop.
