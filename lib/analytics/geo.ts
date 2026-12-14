@@ -32,10 +32,17 @@ function isPrivate(ip: string): boolean {
 }
 
 /**
- * Best-effort coarse geolocation. Tries ipwho.is first, then
- * ip-api.com as a fallback when the primary returns null. Never
- * throws, returns null only when both providers fail or the IP is
- * private / missing.
+ * Best-effort coarse geolocation by IP, over https to ipwho.is alone.
+ * Never throws; returns null when it fails or the IP is private or
+ * missing, and the visit is kept without a place.
+ *
+ * Only a fallback: Cloudflare's headers place a visit first, with no
+ * outside call (geoForRequest). ip-api.com, the second fallback, is gone
+ * at his word (2026-12-14: "yes drop ip-api.com"): its free tier answers
+ * only over plain http, so a reader's internet address crossed the
+ * network unencrypted, and the privacy page names ipwho.is alone. When
+ * ipwho.is fails, fewer visits are placed: the risk named to him.
+ * lib/analytics/__tests__/geoNoPlainHttp.test.ts holds it.
  */
 export async function geolocate(ip: string): Promise<Geo | null> {
   if (isPrivate(ip)) return null;
@@ -44,10 +51,8 @@ export async function geolocate(ip: string): Promise<Geo | null> {
   const failed = failCache.get(ip);
   if (failed && failed > Date.now()) return null;
 
-  // Provider chain. Each is independent, if the first returns a
-  // partial result we don't second-guess it.
-  let geo = await tryIpwhois(ip);
-  if (!geo) geo = await tryIpApi(ip);
+  // A partial answer is kept as it is: we don't second-guess it.
+  const geo = await tryIpwhois(ip);
 
   if (geo) {
     cache.set(ip, { geo, exp: Date.now() + TTL });
@@ -80,35 +85,6 @@ async function tryIpwhois(ip: string): Promise<Geo | null> {
   }
 }
 
-async function tryIpApi(ip: string): Promise<Geo | null> {
-  try {
-    // ip-api.com free tier returns country/region/city, no auth needed.
-    // Only the http endpoint is free; https requires a paid key. Render's
-    // server-to-server traffic over http to ip-api is fine (no client
-    // exposure), but we still gate behind a short timeout.
-    const res = await fetch(
-      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,countryCode,regionName,city,lat,lon`,
-      {
-        signal: AbortSignal.timeout(6000),
-        headers: { "user-agent": "purify-analytics/1.0" },
-      },
-    );
-    if (!res.ok) return null;
-    const j = await res.json();
-    if (!j || j.status !== "success") return null;
-    return {
-      country: typeof j.country === "string" ? j.country : null,
-      country_code: typeof j.countryCode === "string" ? j.countryCode : null,
-      region: typeof j.regionName === "string" ? j.regionName : null,
-      city: typeof j.city === "string" ? j.city : null,
-      lat: typeof j.lat === "number" ? j.lat : null,
-      lng: typeof j.lon === "number" ? j.lon : null,
-    };
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The visitor's place as Cloudflare tells it, with no outside call.
  *
@@ -116,8 +92,8 @@ async function tryIpApi(ip: string): Promise<Geo | null> {
  * setting is on, every request carries `cf-ipcountry`; with the "Add
  * visitor location headers" managed transform also on, it carries
  * `cf-region`, `cf-ipcity` and `cf-iplatitude` / `cf-iplongitude` too.
- * Read first, so the free lookup services (whose free tiers are for
- * non-commercial use and cap requests per server address) are only a
+ * Read first, so the free lookup service (whose free tier is for
+ * non-commercial use and caps requests per server address) is only a
  * fallback. Returns null when Cloudflare sent no usable country, and the
  * caller falls back exactly as before.
  */
@@ -150,8 +126,8 @@ export function geoFromCloudflare(headers: Headers): Geo | null {
 }
 
 /**
- * Where a request comes from: Cloudflare's headers first, then the
- * lookup services by IP (geolocate). Never throws.
+ * Where a request comes from: Cloudflare's headers first, then
+ * ipwho.is by IP (geolocate). Never throws.
  */
 export async function geoForRequest(headers: Headers): Promise<Geo | null> {
   return geoFromCloudflare(headers) ?? (await geolocate(clientIp(headers)));
