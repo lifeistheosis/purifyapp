@@ -254,7 +254,10 @@ describe("search and the bell", () => {
     expect(bell).toContain('<Bell size={24} filled={lit} />');
     expect(bell).toContain('(lit ? "text-paper" : "text-paper/80")');
     expect(bell).toContain("const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;");
-    expect(bell).toMatch(/\{lit && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
+    // For a reader signed in alone (2.1, his yes of 2026-12-14 to the minimalist batch, 2: no red "1" for a
+    // visitor signed out); signed out, the bell is still drawn filled.
+    expect(bell).toContain("const counted = mounted && readLocalSessionUser() !== null;");
+    expect(bell).toMatch(/\{lit && counted && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
     expect(bell).toMatch(/data-bell-count=""\s+className="[^"]*\bbg-crimson\b[^"]*\btext-white\b[^"]*"/);
     expect(bell).toContain('{count > 9 ? "9+" : count}');
     // No second poller: the tab bar's badge keeps the one store fresh.

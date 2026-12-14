@@ -702,6 +702,39 @@ html.is-native .below-topbar {
  }
 }
 
+/* ── One bar on a phone's browser, the tabs too (2.1) ──
+   His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
+   row with Plus/search/bell". On a phone's browser the tabs (Prayers, the
+   Bible, Discover, You, Reading) drew their own bar, the title with the
+   section's "i", Plus, search and the bell, under the website's header: two
+   bars. The website's header is the one bar now: the "i", search and, for a
+   reader signed in, the bell stand in it beside the menu, Plus in the menu
+   (components/nav/AppNav.tsx, data-appnav-phone). The tab's own bar keeps
+   its name for a screen reader, the page's one h1, and draws nothing; its
+   buttons are not drawn at all, so a keyboard never lands on one unseen. The
+   pictures that ran up under it (Prayers' Pantocrator, You's Ladder) start
+   under the header. The apps keep the tab's bar, their one bar. */
+@media (max-width: 767.98px) {
+ html:not(.is-native) [data-tab-topbar] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+ }
+ html:not(.is-native) [data-tab-topbar] :is(button, a, [data-tab-actions]) {
+  display: none;
+ }
+ html:not(.is-native) .you-hero,
+ html:not(.is-native) .prayers-hero {
+  --hero-top: 0px;
+ }
+}
+
 /* ── A page bar over a picture (1.7) ──
    A saint's page on a phone (the owner's note 19 of 2026-10-16, and the iOS
    artist page he pointed at): the saint's icon fills the top of the screen,
@@ -2416,10 +2449,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
- }
- html:not(.is-native):has(.you-hero) [data-tab-topbar],
- html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {
-  position: relative;
  }
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-held],

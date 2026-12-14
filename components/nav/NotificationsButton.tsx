@@ -98,6 +98,9 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   // How many things are new, each counted once: the inbox's unread rows, this release's notes, each
   // download's end not seen, and each order newly moved (2.0, the red circle).
   const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;
+  // The red circle is for a reader signed in alone (2.1, his yes of 2026-12-14 to the minimalist batch, 2:
+  // no red "1" for a visitor signed out). Signed out, the bell is still drawn filled when something is new.
+  const counted = mounted && readLocalSessionUser() !== null;
 
   function openSheet() {
     haptic("light");
@@ -151,7 +154,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
       >
         <span className="relative inline-flex">
           <Bell size={24} filled={lit} />
-          {lit && count > 0 ? (
+          {lit && counted && count > 0 ? (
             <span
               aria-hidden
               data-bell-count=""

@@ -99,7 +99,10 @@ describe("the head of Prayers", () => {
     // Clear from the first paint while the picture is on the page, solid once it has gone.
     expect(phones).toContain("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {");
     expect(phones).toContain("background-color: transparent;");
-    expect(phones).toContain("html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {");
+    // On a phone's browser the tab's bar is not drawn (2.1, his yes of 2026-12-14 to the minimalist batch, 2):
+    // the picture starts under the website's header, which is the one bar there.
+    expect(phones).not.toContain("html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {");
+    expect(css).toMatch(/html:not\(\.is-native\) \.you-hero,\s*html:not\(\.is-native\) \.prayers-hero \{\s*--hero-top: 0px;/);
     // Pulled up by the bar's own height, the inset with it in the apps.
     expect(css).toMatch(/\.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px\);/);
     expect(css).toMatch(/html\.is-native \.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px \+ var\(--inset-top\)\);/);
