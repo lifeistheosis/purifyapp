@@ -92,7 +92,10 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     expect(css).toMatch(/\.you-hero,\s*\.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px\);/);
     expect(css).toMatch(/html\.is-native \.you-hero,\s*html\.is-native \.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px \+ var\(--inset-top\)\);/);
     expect(css).toMatch(/html:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-topbar\],\s*html:has\(\.prayers-hero\):not\(\[data-bar-solid\]\) \[data-tab-topbar\] \{\s*background-color: transparent;/);
-    expect(css).toMatch(/html:not\(\.is-native\):has\(\.you-hero\) \[data-tab-topbar\],/);
+    // On a phone's browser the tab's bar is not drawn and the Ladder starts under the website's header, the one
+    // bar there (2.1, his yes of 2026-12-14 to the minimalist batch, 2; lib/nav/__tests__/phoneWebOneBar.test.ts).
+    expect(css).not.toMatch(/html:not\(\.is-native\):has\(\.you-hero\) \[data-tab-topbar\],/);
+    expect(css).toMatch(/html:not\(\.is-native\) \.you-hero,\s*html:not\(\.is-native\) \.prayers-hero \{\s*--hero-top: 0px;/);
     expect(css).toMatch(/html:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-actions\] > button,/);
     expect(css).toMatch(/\.you-hero-picture \{\s*height: calc\(var\(--hero-top\) \+ 16rem\);/);
     // Faded by a mask, so the page's own ground shows through on every palette.
