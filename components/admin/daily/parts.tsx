@@ -38,7 +38,12 @@ export function Segmented<T extends string>({
   scroll?: boolean;
   /** Fill the width, each segment an equal share (the phone's period switch). */
   stretch?: boolean;
-  /** 38px segments, for a thumb. */
+  /**
+   * 44px segments on a touch screen, the admin's thumb target: the period switches on a phone, and the phone menu's
+   * Operations | Owner (his word, 2026-12-14: "yes make the period buttons 44px"). Set by `adm-seg-tall` in
+   * app/admin/admin-theme.css: that sheet is unlayered, so its own heights beat a utility class, and the `min-h-11`
+   * this once asked for never applied (the switch measured 38px on a phone, 27px with a mouse).
+   */
   tall?: boolean;
 }) {
   const group = (
@@ -53,7 +58,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={"adm-seg-btn font-sans" + (stretch ? " flex-1" : "") + (tall ? " min-h-11 px-[13px] text-[13.5px]" : "")}
+          className={"adm-seg-btn font-sans" + (stretch ? " flex-1" : "") + (tall ? " adm-seg-tall" : "")}
         >
           {text}
         </button>
