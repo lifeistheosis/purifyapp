@@ -45,10 +45,10 @@ describe("the head of You: the Ladder, and the reader on it", () => {
   it("is the section's own Ladder, under the one tab bar, with the reader and then the rope at its foot", () => {
     const page = code(PAGE);
     expect(page).toContain('header={<MobileHeader titleKey="nav.you" />} hero={hero}');
-    // Round 3 of the fifteen screens: the rope and the week's line are one piece on the page, and
-    // with no day kept one invitation stands in its place.
-    expect(page).toMatch(/<YouHero who=\{reader\}>\s*(?:\{\}\s*)?<LifeKept invite feed=\{feed\} journal=\{journal\} \/>\s*<\/YouHero>/);
-    expect(code(LIFE)).toMatch(/<StreakRope className="you-rope" invite=\{invite\}>\s*<WeekLine className="mt-1\.5" feed=\{feed\} journal=\{journal\} \/>\s*<\/StreakRope>/);
+    // Round 3 of the fifteen screens: the rope and the week's line are one piece on the page; with no
+    // day kept nothing stands in its place (2.1, his yes of 2026-12-14: no "Start your streak").
+    expect(page).toMatch(/<YouHero who=\{reader\}>\s*(?:\{\}\s*)?<LifeKept feed=\{feed\} journal=\{journal\} \/>\s*<\/YouHero>/);
+    expect(code(LIFE)).toMatch(/<StreakRope className="you-rope">\s*<WeekLine className="mt-1\.5" feed=\{feed\} journal=\{journal\} \/>\s*<\/StreakRope>/);
     // The plate it stood on, and the red flame card, are gone from the tab.
     for (const gone of ["<SectionMasthead", "<StreakCard", "eyebrow="]) expect(page, gone).not.toContain(gone);
     const hero = code(HERO);
@@ -162,7 +162,7 @@ describe("the day, under the Ladder", () => {
     expect(rows).toContain("rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]");
   });
 
-  it("shows a new reader one invitation, and nothing empty under it (round 3)", () => {
+  it("shows a new reader nothing empty: no invitation, and no card under it (round 3; 2.1)", () => {
     const page = code(PAGE);
     // With nowhere left off and no verse kept or chosen, neither card is drawn, nor the shelf's line.
     expect(page).toContain("const nothingYet = pickUp.length === 0 && !chosen && !verseToday;");
@@ -171,13 +171,12 @@ describe("the day, under the Ladder", () => {
     expect(page).toMatch(/<KeptShelf [^>]*quiet=\{nothingYet\} \/>/);
     expect(code(VERSE)).toMatch(/if \(!item\) \{\s*if \(quiet\) return null;/);
     expect(code(SHELF)).toMatch(/if \(rows\.length === 0 && !newestNote\) \{\s*if \(quiet\) return null;/);
-    // The invitation is the streak's own line, in the rope's place (lib/streak/__tests__/ropeRender.test.ts).
-    expect(code("components/today/StreakRow.tsx")).toContain("return invite ? <RopeInvite className={className} /> : null;");
-    // A new reader's first way in stays (round 3 apply B): the invitation is a link to the hour's prayer, a
-    // thumb's height. "What will you learn?" comes back with the first thing left off, kept or chosen.
-    expect(code("components/today/StreakRow.tsx")).toMatch(
-      /<Link href=\{keepDayLinks\(\)\.pray\} data-rope-invite="" className=\{cn\("tap-press flex min-h-11 /,
-    );
+    // Round 3 apply B put one invitation in the rope's place, a link to the hour's prayer. His yes of
+    // 2026-12-14 to the minimalist batch (2.1, 1) took it out: with no day kept, nothing stands there
+    // (lib/streak/__tests__/ropeRender.test.ts draws it).
+    const rope = code("components/today/StreakRow.tsx");
+    expect(rope).toContain("if (view.best === 0 && !view.keptToday) return null;");
+    for (const gone of ["data-rope-invite", "RopeInvite", 't("streak.start")', "invite"]) expect(rope, gone).not.toContain(gone);
   });
 });
 

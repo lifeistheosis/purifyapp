@@ -151,17 +151,17 @@ describe("the rope on You, drawn", () => {
     expect(draw(StreakRope)).toBe("");
   });
 
-  it("gives its place to one invitation in words where You asks for it: no zero, no open knots (round 3)", () => {
+  it("puts nothing in its place on You, not even an invitation: no zero, no open knots, no \"Start your streak\" (2.1)", () => {
+    // His yes of 2026-12-14 to the minimalist batch, 1. Round 3 of the fifteen screens put one
+    // invitation in words here ("Start your streak today: one prayer or one chapter.").
     live.view = view({});
     live.dayOne = false;
-    const out = draw(StreakRope, { className: "you-rope", invite: true });
-    expect(out).toContain(en["streak.start"]);
-    expect(out).toMatch(/<a [^>]*href="\/prayers\/(?:morning|evening)"/);
-    expect(knots(out)).toBe(0);
-    expect(out).not.toMatch(/\b0 days\b/);
-    expect(out).not.toMatch(RED);
-    // From the first day kept it is the rope, invitation or not.
+    const out = draw(StreakRope, { className: "you-rope" });
+    expect(out).toBe("");
+    expect(out).not.toContain(en["streak.start"]);
+    // From the first day kept it is the rope.
     live.view = view({ current: 1, best: 1, keptToday: true });
-    expect(knots(draw(StreakRope, { invite: true }))).toBe(7);
+    expect(knots(draw(StreakRope, {}))).toBe(7);
+    expect(draw(StreakRope, {})).not.toMatch(RED);
   });
 });

@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PrayerRope } from "@/components/streak/PrayerRope";
-import { StreakSheet, keepDayLinks } from "@/components/streak/StreakSheet";
+import { StreakSheet } from "@/components/streak/StreakSheet";
 import { cn } from "@/lib/cn";
 import { useStreakWaits } from "@/lib/onboarding/useDayOne";
 import { todayKey } from "@/lib/rhythm/dayKey";
@@ -53,29 +52,20 @@ export function StreakRow({ className }: { className?: string }) {
  * Since round 3 of the fifteen screens (build 98 note 11) it stands on the
  * page there too, without a box, as one piece with what the week held
  * (`children`, components/you/LifeKept.tsx): the streak is said once on the
- * screen. And with no day kept yet, `invite` puts one invitation in words in
- * its place, the way to the hour's prayer: never "0 days", never seven open
- * knots.
+ * screen. With no day kept yet nothing stands in its place: never "0 days",
+ * never seven open knots, and since 2.1 no "Start your streak" either (his yes
+ * of 2026-12-14 to the minimalist batch, 1). It was one invitation in words,
+ * the way to the hour's prayer (round 3 of the fifteen screens); the hour's
+ * prayer is a tap away on Prayers and Today.
  */
-export function StreakRope({ className, invite = false, children }: { className?: string; invite?: boolean; children?: ReactNode }) {
+export function StreakRope({ className, children }: { className?: string; children?: ReactNode }) {
   const view = useStreak();
   if (!view.ready) return <RopeHold className={className} />;
-  if (view.best === 0 && !view.keptToday) return invite ? <RopeInvite className={className} /> : null;
+  if (view.best === 0 && !view.keptToday) return null;
   return (
     <Rope view={view} className={className}>
       {children}
     </Rope>
-  );
-}
-
-/** No day kept yet: the invitation, in the words the streak's sheet has always used, and the way to the hour's prayer. */
-function RopeInvite({ className }: { className?: string }) {
-  const { t } = useTranslate();
-  return (
-    <Link href={keepDayLinks().pray} data-rope-invite="" className={cn("tap-press flex min-h-11 w-full items-center gap-2.5 px-1 py-1 text-start", className)}>
-      <span className="min-w-0 flex-1 font-sans text-ui leading-snug text-paper/85">{t("streak.start")}</span>
-      <Chevron />
-    </Link>
   );
 }
 

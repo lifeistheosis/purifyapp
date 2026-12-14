@@ -9,9 +9,9 @@
 // It was two things on You: the rope in a card of its own and the week's
 // line loose under it, and fresh eyes met "0 days" there right after meeting
 // it on Today. The streak is said once now, on the page, and a reader with
-// no day kept yet is not shown a count at all: on You one invitation in words
-// stands in the piece's place (`invite`), the only empty thing on the screen,
-// and on Profile nothing does.
+// no day kept yet is not shown a count at all, nor anything in the piece's
+// place: on You it was one invitation in words, "Start your streak", until
+// his yes of 2026-12-14 to the minimalist batch (2.1, 1).
 
 import { useMemo } from "react";
 
@@ -29,19 +29,16 @@ import { useSavedPassages, useSavedWords } from "@/lib/saved/passages";
 export function LifeKept({
   feed,
   journal,
-  invite = false,
   className,
 }: {
   /** What the reader has kept and written, as the screen has already read it off the device. */
   feed: readonly SavedItem[];
   journal: readonly JournalItem[];
-  /** With no day kept yet: the invitation in the piece's place, or nothing. */
-  invite?: boolean;
   className?: string;
 }) {
   return (
     <div data-life-kept="" className={cn("empty:hidden", className)}>
-      <StreakRope className="you-rope" invite={invite}>
+      <StreakRope className="you-rope">
         <WeekLine className="mt-1.5" feed={feed} journal={journal} />
       </StreakRope>
     </div>

@@ -26,7 +26,8 @@
 //      (../you/YouHero, ../you/YouIdentity).
 //   2. The life kept, one piece on the page: the prayer rope from Today and
 //      under its knots one quiet line of what this week held
-//      (../you/LifeKept); with no day kept yet, one invitation in its place.
+//      (../you/LifeKept); with no day kept yet, nothing (2.1, his yes of
+//      2026-12-14: no "Start your streak").
 //   3. Where you left off: one lit card, the newest place large with its
 //      cover and how far in, the two after it small (../you/PickUpCard).
 //   4. A verse you kept, in the Light of Today's verse, with Learn by heart
@@ -282,8 +283,8 @@ export function YouMobile() {
   const hero = (
     <YouHero who={reader}>
       {/* For everyone: a reader keeps a streak on this device before they
-          ever sign in. With no day kept yet, the one invitation. */}
-      <LifeKept invite feed={feed} journal={journal} />
+          ever sign in. With no day kept yet, nothing. */}
+      <LifeKept feed={feed} journal={journal} />
     </YouHero>
   );
 

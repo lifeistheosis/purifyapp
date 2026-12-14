@@ -13,16 +13,17 @@ const FLAME: Record<StripDay["state"], FlameState> = {
   today: "pending",
 };
 
-const LABEL: Record<StripDay["state"], string> = {
+// A day not kept is named by its day alone (2.1, his yes of 2026-12-14 to the
+// minimalist batch, 1: no "missed" labels); its empty outline says the rest.
+const LABEL: Record<Exclude<StripDay["state"], "missed">, string> = {
   kept: "streak.dayKept",
   saved: "streak.daySaved",
-  missed: "streak.dayMissed",
   today: "streak.dayToday",
 };
 
 /**
  * The last seven days under the flame: a lit flame for a day kept, an ember
- * for a day a save held, an empty outline for a day missed, and today's
+ * for a day a save held, an empty outline for a day not kept, and today's
  * dashed outline until it is kept.
  */
 export function WeekStrip({ strip, className }: { strip: StripDay[]; className?: string }) {
@@ -53,7 +54,7 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
               "flex flex-col items-center gap-1.5 rounded-xl py-2",
               last && "bg-paper/[0.05] ring-1 ring-inset ring-paper/10",
             )}
-            aria-label={t(LABEL[d.state], { day: longDay(d.date) })}
+            aria-label={d.state === "missed" ? longDay(d.date) : t(LABEL[d.state], { day: longDay(d.date) })}
           >
             <span aria-hidden className={cn("font-sans text-caption font-semibold", last ? "text-paper" : "text-paper/50")}>
               {weekday(d.date)}

@@ -2906,8 +2906,9 @@ await section(46, async () => {
             : null;
         })(),
         badges: [...document.querySelectorAll("[data-you-badges] [role=img]")].map((li) => ({ label: li.getAttribute("aria-label") ?? "", color: getComputedStyle(li).color })),
-        // With no day kept, one invitation in the rope's place (round 3 of the fifteen screens).
+        // With no day kept, nothing in the rope's place (2.1; round 3 of the fifteen screens put an invitation there).
         invite: (hero?.querySelector("[data-rope-invite]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        text: (route.innerText ?? "").replace(/\s+/g, " "),
         rope: rope ? { box: box(rope), knots: rope.querySelectorAll("span.rounded-full").length, says: rope.getAttribute("aria-label") ?? "" } : null,
         // The old card's red: its classes, and the flame's own.
         red: /\b(?:text|bg|border|ring|from|to)-(?:streak|crimson)\b|streak-pulse|streak-flicker/.test(route.innerHTML),
@@ -2967,7 +2968,8 @@ await section(46, async () => {
       `signed out, Sign in stands on the picture where the name stands (${m.signIn ? `"${m.signIn.text}" at ${Math.round(m.signIn.box.top)}` : "none"})`,
     );
     must(m.who.includes(en["ui.privateOnThisDeviceNo"]), "with the line on where things are kept over it");
-    must(!m.rope && m.invite === en["streak.start"], `no day kept yet, so one invitation stands at the picture's foot, and no rope of open knots ("${m.invite}"${m.rope ? `, and a rope of ${m.rope.knots} knots` : ""})`);
+    // 2.1, his yes of 2026-12-14 to the minimalist batch (1): no "Start your streak" either.
+    must(!m.rope && !m.invite && !m.text.includes(en["streak.start"]), `no day kept yet, so nothing stands at the picture's foot: no invitation, no rope of open knots (${m.invite ? `"${m.invite}"` : "no invitation"}${m.rope ? `, a rope of ${m.rope.knots} knots` : ""})`);
     must(!m.red, "and no red and no flame anywhere on the tab");
     must(!m.premium && m.pill === en["nav.premium"] && en["nav.premium"] === "Plus", `one name for the subscription: the pill says Plus and nothing says Premium (pill "${m.pill}")`);
     must(
