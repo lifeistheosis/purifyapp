@@ -11593,8 +11593,12 @@ await section(78, async () => {
     await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] .day-lead-star") && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const content = page.locator("[data-route-content]").first();
-    const fast = await seen(content, "Nativity Fast");
-    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast once, in The Fast (${fast.join(", ") || "nowhere"})`);
+    // His rule counts places on the screen: one place for the fast. Inside The Fast its title and the
+    // rule under it each say the name ("Nativity Fast, fish allowed", "Nativity Fast. Fish allowed on
+    // weekdays..."), as the Fast screen and the calendar do; that wording waits for his word
+    // (docs/plans/suggestions/2026-12-14-fifty.md, "Found on the export").
+    const fast = [...new Set(await seen(content, "Nativity Fast"))];
+    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast in one place, The Fast (${fast.join(", ") || "nowhere"})`);
     const star = ((await page.locator("header[data-day-lead] .day-lead-star").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
     must(star.startsWith(en["plans.dayOf"].replace("{day}", "30").replace("{total}", "40")), `the star counts the day, "Day 30 of 40" ("${star.slice(0, 60)}")`);
     const lead = ((await page.locator("header[data-day-lead]").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ");
