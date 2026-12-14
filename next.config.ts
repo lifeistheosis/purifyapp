@@ -227,6 +227,13 @@ const nextConfig: NextConfig = isNative
           // /trapeza, are not sent anywhere: they show the not-found page,
           // the owner's word of 2026-10-16.)
           { source: "/prayers/anthem", destination: "/chants/prayer-rope-anthem", permanent: true },
+          // 2.1 (the fifty, 3, his yes of 2026-12-14): every Plus link has opened /pricing since the
+          // minimalist batch's item 7, and search results still sent readers to the older page.
+          { source: "/premium", destination: "/pricing", permanent: true },
+          // 2.1 (the fifty, 2): Today and You are tabs in the apps, so readers type these on the
+          // website. Not permanent: one Today (the fifty, 46) may give /today a page of its own.
+          { source: "/today", destination: "/prayers/today", permanent: false },
+          { source: "/you", destination: "/account", permanent: false },
         ];
       },
       async headers() {

@@ -9,6 +9,7 @@ import { Reddit } from "@/components/ui/icons/Reddit";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { shopEnabled } from "@/lib/shop/flags";
+import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import { COPYRIGHT_LINE } from "@/lib/legal/entity";
 import { TEST_WEB_LABEL, isTestWeb } from "@/lib/testWeb";
@@ -21,10 +22,12 @@ export function Footer() {
  const cols: { heading: string; links: LinkItem[] }[] = [
   {
    heading: t("footer.bible"),
+   // One link to the books, and the column's other places real ones (2.1, the fifty, 45, his yes of
+   // 2026-12-14): the Old Testament, the New Testament and Search all opened /bible.
    links: [
-    { label: t("footer.oldTestament"), href: "/bible#ot" },
-    { label: t("footer.newTestament"), href: "/bible#nt" },
-    { label: t("common.search"), href: "/bible" },
+    { label: t("bible.allBooks"), href: "/bible" },
+    { label: t("plans.title"), href: "/plans" },
+    ...(walkthroughsEnabled() ? [{ label: t("walk.hubTitle"), href: "/walkthroughs" }] : []),
    ],
   },
   // Each place once (2.1, his yes of 2026-12-14 to the minimalist batch, 7): Saints, the Fathers and
@@ -59,7 +62,7 @@ export function Footer() {
    links: [
     { label: t("prayers.morningRule"), href: "/prayers/morning" },
     { label: t("prayers.eveningRule"), href: "/prayers/evening" },
-    { label: t("prayers.jesusPrayer"), href: "/prayers/jesus-prayer" },
+    { label: t("prayers.jesusPrayer"), href: "/prayers/learning/jesus-prayer" },
     { label: t("prayers.learnToPray"), href: "/prayers/learning" },
    ],
   },

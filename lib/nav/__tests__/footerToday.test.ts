@@ -13,6 +13,20 @@ describe("each place once in the footer (2.1, his yes of 2026-12-14 to the minim
     expect(hrefs.length).toBeGreaterThan(20);
     expect(hrefs.filter((h, i) => hrefs.indexOf(h) !== i)).toEqual([]);
   });
+
+  // The fifty, 45 (his yes of 2026-12-14): the Old Testament, the New Testament and Search were three
+  // addresses and one page (/bible#ot, /bible#nt, /bible), which the line above let through.
+  it("opens no page twice, a place on a page counting as the page", () => {
+    const pages = [...read("components/layout/Footer.tsx").matchAll(/\{ label: [^}]*?, href: "([^"]+)"/g)].map((m) => m[1].split("#")[0]);
+    expect(pages.filter((p, i) => pages.indexOf(p) !== i)).toEqual([]);
+  });
+
+  it("sends no link through a forward", () => {
+    const hrefs = [...read("components/layout/Footer.tsx").matchAll(/\{ label: [^}]*?, href: "([^"]+)"/g)].map((m) => m[1]);
+    const forwards = [...read("next.config.ts").matchAll(/\{\s*source: "([^"]+)",\s*destination: "[^"]+"/g)].map((m) => m[1]);
+    expect(forwards.length).toBeGreaterThan(3);
+    expect(hrefs.filter((h) => forwards.includes(h))).toEqual([]);
+  });
 });
 
 describe("Today in the footer", () => {

@@ -1,6 +1,7 @@
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { PrayersTodayClient } from "@/components/prayers/PrayersTodayClient";
 import { VerseOfDayCard } from "@/components/today/VerseOfDayCard";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 
 export const metadata = {
   title: "Today's prayer",
@@ -44,8 +45,16 @@ export default function PrayersTodayPage() {
   return (
     <>
       {/* A phone's own bar (1.7): the day's name arrives in it once the
-          dateline has scrolled away, and back leads to Prayers. */}
-      <MobileTopBar titleKey="prayers.tabs.today" back backFallback="/prayers" revealTitleOn="today-dateline" />
+          dateline has scrolled away. In the apps this page is opened from
+          Prayers, so back leads there; on the website Today is a place of
+          the top bar, as the apps' tabs are, with no way back (2.1, the
+          fifty, 19, his yes of 2026-12-14). */}
+      <MobileTopBar
+        titleKey="prayers.tabs.today"
+        back={IS_STATIC_EXPORT || undefined}
+        backFallback="/prayers"
+        revealTitleOn="today-dateline"
+      />
       <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" />} />
     </>
   );
