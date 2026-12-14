@@ -6903,7 +6903,9 @@ await section(44, async () => {
   await page.screenshot({ path: path.join(SHOTS, "search-saints-412.png") });
   await closeSearch();
 
-  // The ••• sheet's chapters: on the one being read, at the end, the middle and the start of John.
+  // The ••• sheet over John 21, 15 and 2. It held a row of chapters, opened on the one being read; from 2.1
+  // (the fifty, 21, his yes of 2026-12-14) one way to change the chapter: the title's picker and the pill's
+  // arrows stay, and the sheet holds no row of chapters.
   const opened = (want) => page.waitForFunction((w) => (document.getElementById("chapter-title")?.querySelector("h1")?.textContent ?? "").replace(/\s+/g, " ").trim() === w, want, { timeout: 20000 }).catch(() => {});
   const moreSheet = async (chapter) => {
     await tap(page.getByRole("button", { name: en["bible.moreActions"] }));
@@ -6911,20 +6913,11 @@ await section(44, async () => {
     await page.waitForTimeout(800);
     return page.evaluate((label) => {
       const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === label);
-      const row = d?.querySelector("[role=group]");
-      const lit = row?.querySelector('a[aria-current="page"]');
-      if (!d || !row || !lit) return null;
-      const r = row.getBoundingClientRect();
-      const c = lit.getBoundingClientRect();
+      if (!d) return null;
       return {
         doors: [...d.querySelectorAll("[data-search-door]")].map((b) => b.getAttribute("data-search-door")),
         rows: [...d.querySelectorAll("button")].map((b) => (b.innerText ?? "").replace(/\s+/g, " ").trim()).filter(Boolean),
-        lit: lit.textContent.trim(),
-        inView: c.left >= r.left - 0.5 && c.right <= r.right + 0.5,
-        offMiddle: Math.round((c.left + c.right) / 2 - (r.left + r.right) / 2),
-        chip: Math.round(c.width),
-        at: Math.round(row.scrollLeft),
-        end: row.scrollWidth - row.clientWidth,
+        chapters: d.querySelectorAll('a[href*="/bible/john/"]').length,
       };
     }, `John ${chapter}`);
   };
@@ -6933,9 +6926,7 @@ await section(44, async () => {
     await opened(`John Chapter ${chapter}`);
     await page.waitForTimeout(1200);
     const s = await moreSheet(chapter);
-    const where = chapter === 21 ? "the row at its end" : chapter === 15 ? "in the middle" : "the row at its start";
-    const placed = !s ? false : chapter === 21 ? s.at >= s.end - 1 : chapter === 15 ? Math.abs(s.offMiddle) <= s.chip : s.at === 0;
-    must(Boolean(s) && s.lit === String(chapter) && s.inView && placed, `John ${chapter}: the ••• sheet's chapters open on ${chapter}, lit and in view, ${where} (${s ? `${s.lit} lit, scrolled ${s.at} of ${s.end}, ${s.offMiddle}px from the middle` : "no strip"})`);
+    must(Boolean(s) && s.chapters === 0, `John ${chapter}: the ••• sheet opens with no row of chapters (${s ? `${s.chapters} chapter links` : "no sheet"})`);
     if (chapter !== 2) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(700);
