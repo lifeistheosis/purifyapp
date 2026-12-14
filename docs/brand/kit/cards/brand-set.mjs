@@ -1,4 +1,5 @@
-// Purify's brand set for Instagram, YouTube and TikTok: one design of each, drawn for his yes.
+// Purify's brand set for Instagram, YouTube and TikTok: one design of each. His yes, 2026-12-14: "yes to all four"
+// (reviewed at https://claude.ai/artifact/CCCyMQtbXCysFsNwCNL9Yi); its style card is purify-ads ssm/styles/CARD-KIT.md.
 //
 //   node docs/brand/kit/cards/brand-set.mjs                       writes the pages to brand/, and brand/pages.json
 //   node docs/brand/kit/cards/render.mjs brand/<kind>/<page> <out.png> <W>x<H>
@@ -44,7 +45,7 @@ const PANTOCRATOR = pic("/icons/prayer/christ-pantocrator.v2.jpg", 392, 766, "Th
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const u = (n) => `calc(${Math.round(n)} * var(--u))`;
 // A group's icon at a size, in the ink given; the App's is the mark, never larger than 1.25 times its own size.
-function glyph(g, px, ink = "var(--k-ink)") {
+export function glyph(g, px, ink = "var(--k-ink)") {
   const G = GROUPS[g];
   if (G.mark) {
     const h = Math.min(px, MARK.h * 1.25), w = (h * MARK.w) / MARK.h;
@@ -52,7 +53,7 @@ function glyph(g, px, ink = "var(--k-ink)") {
   }
   return `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${G.sw}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(G.name)}" style="width:${u(px)};height:${u(px)};color:${ink}">${G.svg}</svg>`;
 }
-const groupLine = (g) => `<p class="group">${glyph(g, 40, "var(--k-ink-2)")}<span>${esc(GROUPS[g].name)}</span></p>`;
+export const groupLine = (g) => `<p class="group">${glyph(g, 40, "var(--k-ink-2)")}<span>${esc(GROUPS[g].name)}</span></p>`;
 // A picture on its plate, never larger than 1.25 times its own size (or the part of it shown), within the room given.
 function plate(p, maxW, maxH) {
   const w = p.crop ? p.crop.w : p.w, h = p.crop ? p.crop.h : p.h;

@@ -12,12 +12,19 @@
 // his yes of 2026-12-02): DM Sans, the app's Dark ground and ink, the mark at the top of the first and last card, no
 // parchment, nothing laid over a picture, and everything between 276 and 1660 px, clear of a story's own controls.
 // The pages go to stories/<slug>/NN.html; draw each with render.mjs, check each with ../check.mjs.
+//
+// From 2026-12-14 (his "yes to all four" on the brand set, brand-set.mjs): a story with a `group` (one of the six
+// content groups) opens its first card with the group's icon and name, and is also written as a post, its slides at
+// 1080 x 1350 in posts/<slug>/NN.html (draw with render.mjs posts/<slug>/NN <out.png> 1080x1350), the mark on the first
+// and last slide. The stories made before then have no group, and their pages stay as they were sent.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { groupLine } from "./brand-set.mjs";
+
 const here = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC = "../../../../../../public"; // from stories/<slug>/ to the app's public/
+const PUBLIC = "../../../../../../public"; // from stories/<slug>/ (and posts/<slug>/) to the app's public/
 
 const pic = (src, w, h, alt, caption = "", crop = null) => ({ src, w, h, alt, caption, crop });
 const DANIEL = pic("/saints/icons/daniel-the-stylite.jpg", 323, 420, "A monk with a long white beard in a dark hood marked with red crosses and a deep red mantle, holding a gold blessing cross and raising his left hand, standing in a pale octagonal pillar enclosure on a gold ground");
@@ -87,16 +94,19 @@ export const STORIES = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // A plate's size: the picture's own (or the part of it shown), at most 1.25 times it, no taller than the room the
 // card has for it.
-function size(p, n) {
+function size(p, n, post = false, end = false) {
   const w = p.crop ? p.crop.w : p.w, h = p.crop ? p.crop.h : p.h;
-  const most = n === 1 ? (h > w ? 840 : 560) : 420;
+  // A post's last slide keeps its picture a little lower, for the name and the app under it (brand-set.mjs).
+  const most = post ? (n === 1 ? (h > w ? (end ? 520 : 560) : 420) : 360) : n === 1 ? (h > w ? 840 : 560) : 420;
   const k = Math.min(1.25, most / h, (n === 1 ? 900 : 440) / w);
   return { w: Math.round(w * k), h: Math.round(h * k), k };
 }
 
-function page(story, card, i, total) {
+// A card of a Story (1080 x 1920), or a slide of a post (1080 x 1350).
+export function page(story, card, i, total, post = false) {
+  const H = post ? 1350 : 1920;
   const pics = card.pics.map((p) => {
-    const s = size(p, card.pics.length);
+    const s = size(p, card.pics.length, post, !!card.end);
     // A part of a picture: the whole picture at the plate's scale, moved so that part fills the plate.
     const img = p.crop
       ? `<img class="part" src="${PUBLIC}${p.src}" alt="${esc(p.alt)}" style="width:calc(${Math.round(p.w * s.k)} * var(--u));height:calc(${Math.round(p.h * s.k)} * var(--u));left:calc(${-Math.round(p.crop.x * s.k)} * var(--u));top:calc(${-Math.round(p.crop.y * s.k)} * var(--u))">`
@@ -111,7 +121,7 @@ function page(story, card, i, total) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(story.name)}, ${i + 1} of ${total}</title>
+<title>${esc(story.name)}, ${post ? "slide" : "card"} ${i + 1} of ${total}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -140,12 +150,12 @@ function page(story, card, i, total) {
   --k-mark-filter: invert(1) brightness(0.35);
 }
 html, body { margin: 0; padding: 0; }
-body { width: 100vw; height: calc(1920 * var(--u)); overflow: hidden; background: var(--k-ground); color: var(--k-ink); font-family: var(--k-font); -webkit-font-smoothing: antialiased; }
+body { width: 100vw; height: calc(${H} * var(--u)); overflow: hidden; background: var(--k-ground); color: var(--k-ink); font-family: var(--k-font); -webkit-font-smoothing: antialiased; }
 .card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
-.mark { position: absolute; top: calc(316 * var(--u)); inset-inline: 0; display: flex; justify-content: center; }
+.mark { position: absolute; top: calc(${post ? 88 : 316} * var(--u)); inset-inline: 0; display: flex; justify-content: center; }
 .mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
 /* The beat, centred in the room the story's controls leave: 276 to 1660, below the mark when there is one. */
-.stack { position: absolute; top: calc(${card.mark ? 400 : 276} * var(--u)); bottom: calc(260 * var(--u)); inset-inline: calc(72 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.stack { position: absolute; top: calc(${post ? (card.mark ? 170 : 80) : card.mark ? 400 : 276} * var(--u)); bottom: calc(${post ? 80 : 260} * var(--u)); inset-inline: calc(72 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .pics { display: flex; gap: calc(40 * var(--u)); align-items: flex-end; justify-content: center; }
 figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
 .plate { position: relative; border-radius: calc(28 * var(--u)); overflow: hidden; border: 1px solid var(--k-line); }
@@ -155,6 +165,10 @@ figcaption { margin-top: calc(20 * var(--u)); font-size: calc(24 * var(--u)); co
 h2 { margin: calc(72 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em; color: var(--k-ink); text-wrap: balance; }
 h1 { margin: calc(64 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(72 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); text-wrap: balance; }
 .quiet { margin: calc(28 * var(--u)) 0 0; font-size: calc(30 * var(--u)); font-weight: 500; color: var(--k-ink-2); }
+/* The group's icon and name, on the first card (brand-set.mjs, his yes of 2026-12-14). */
+.group { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); margin: 0 0 calc(36 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 600; color: var(--k-ink-2); }
+img.glyph { display: block; filter: var(--k-mark-filter); }
+svg.glyph { display: block; flex: none; }
 .site { margin: calc(40 * var(--u)) 0 0; font-size: calc(30 * var(--u)); color: var(--k-ink-2); }
 .site b { color: var(--k-ink); font-weight: 600; }
 </style>
@@ -162,7 +176,7 @@ h1 { margin: calc(64 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size
 <body>
 <div class="card">
   ${card.mark ? `<div class="mark"><img src="${PUBLIC}/purify-cross-mark.png" alt="Purify"></div>` : ""}
-  <div class="stack"><div class="pics">${pics}</div>${words}</div>
+  <div class="stack">${story.group && i === 0 ? groupLine(story.group) : ""}<div class="pics">${pics}</div>${words}</div>
 </div>
 </body>
 </html>
@@ -173,8 +187,10 @@ const slug = process.argv[2];
 if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1] || "")) {
   const story = STORIES[slug];
   if (!story) { console.error(`usage: node saint-story.mjs <${Object.keys(STORIES).join(" | ")}>`); process.exit(2); }
-  const dir = path.join(here, "stories", slug);
-  fs.mkdirSync(dir, { recursive: true });
-  story.cards.forEach((c, i) => fs.writeFileSync(path.join(dir, `${String(i + 1).padStart(2, "0")}.html`), page(story, c, i, story.cards.length)));
-  console.log(`${story.cards.length} cards: ${path.relative(process.cwd(), dir)}`);
+  for (const [kind, post] of story.group ? [["stories", false], ["posts", true]] : [["stories", false]]) {
+    const dir = path.join(here, kind, slug);
+    fs.mkdirSync(dir, { recursive: true });
+    story.cards.forEach((c, i) => fs.writeFileSync(path.join(dir, `${String(i + 1).padStart(2, "0")}.html`), page(story, c, i, story.cards.length, post)));
+    console.log(`${story.cards.length} ${post ? "slides" : "cards"}: ${path.relative(process.cwd(), dir)}`);
+  }
 }
