@@ -8,6 +8,7 @@ import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
 import { goBack } from "@/lib/nav/goBack";
 import { leaveBy, type Room } from "@/lib/nav/readerWay";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { PurifyMark } from "@/components/ui/PurifyMark";
 import { Search } from "@/components/ui/icons/Search";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { openSearch } from "@/lib/search/open";
@@ -92,6 +93,7 @@ export function MobileTopBar({
   searchPlace,
   beforeSearch,
   ownSearch = false,
+  brand = false,
 }: {
   title?: string;
   /**
@@ -142,6 +144,11 @@ export function MobileTopBar({
    * A page whose field only opened the one search drops the field instead, as Prayers did.
    */
   ownSearch?: boolean;
+  /**
+   * With no way back: the Purify mark at the start, home, as the website's own bar has it on every
+   * other page (2.1, the fifty, 19: the website's Today lost its back arrow and its corner stood empty).
+   */
+  brand?: boolean;
 }) {
   const router = useRouter();
   const { t, locale } = useTranslate();
@@ -223,6 +230,17 @@ export function MobileTopBar({
 
   const backClass = `${TOP_PLATE} text-paper/80 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
 
+  const brandControl =
+    brand && !back ? (
+      <Link
+        href="/"
+        aria-label="Purify"
+        data-topbar-brand=""
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-gold-pale transition-colors hover:text-paper"
+      >
+        <PurifyMark size={22} />
+      </Link>
+    ) : null;
   const backControl = back ? (
     back === true ? (
       <button
@@ -308,8 +326,8 @@ export function MobileTopBar({
         "bg-night/95 backdrop-blur border-b border-white/8",
       )}
     >
-      {backControl}
-      <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && "pl-3")}>
+      {backControl ?? brandControl}
+      <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>
         {center ? (
           <div className="flex min-w-0 justify-center">{center}</div>
         ) : revealTitleOn ? (

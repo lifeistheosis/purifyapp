@@ -70,7 +70,7 @@ describe("the upgrade sheet", () => {
     expect(sheet).toMatch(/className=\{allParts \? undefined : "min-h-\[100dvh\]"\}/);
   });
 
-  it("is held to the lists' own counts: both slice by upTo, and the line under them comes with the last", () => {
+  it("is held to the lists' own counts: both slice by upTo, with no line of their own under them", () => {
     for (const [file, name] of [
       ["components/billing/PlusParts.tsx", "PlusParts"],
       ["components/billing/KeptPaywall.tsx", "PlusFeatureRows"],
@@ -78,7 +78,8 @@ describe("the upgrade sheet", () => {
       const list = fn(file, name);
       expect(list, name).toMatch(/const all = upTo === undefined \|\| upTo >= rows\.length;/);
       expect(list, name).toMatch(/\(all \? rows : rows\.slice\(0, upTo\)\)\.map\(/);
-      expect(list, name).toMatch(/all \? <p [^>]*>\{t\("plus\.general\.keep"\)\}<\/p> : null/);
+      // What stays free moved to the dock, just above Join Plus, and is said once there (2.1, the fifty, 44).
+      expect(list, name).not.toContain('t("plus.general.keep")');
     }
   });
 });

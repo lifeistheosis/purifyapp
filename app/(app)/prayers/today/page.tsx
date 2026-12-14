@@ -47,11 +47,13 @@ export default function PrayersTodayPage() {
       {/* A phone's own bar (1.7): the day's name arrives in it once the
           dateline has scrolled away. In the apps this page is opened from
           Prayers, so back leads there; on the website Today is a place of
-          the top bar, as the apps' tabs are, with no way back (2.1, the
-          fifty, 19, his yes of 2026-12-14). */}
+          the top bar, as the apps' tabs are, with no way back, and the Purify
+          mark in its corner as on the website's other pages (2.1, the fifty,
+          19, his yes of 2026-12-14 and his word "do recommended"). */}
       <MobileTopBar
         titleKey="prayers.tabs.today"
         back={IS_STATIC_EXPORT || undefined}
+        brand={!IS_STATIC_EXPORT}
         backFallback="/prayers"
         revealTitleOn="today-dateline"
       />

@@ -306,7 +306,6 @@ export function PlusFeatureRows({
           );
         })}
       </ul>
-      {!ledBy && all ? <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
     </div>
   );
 }
@@ -599,6 +598,18 @@ export function PlansDock({
         ) : null}
 
         {note}
+
+        {/* What stays free, said once where Plus is sold (2.1, the fifty, 44, his word "do recommended"):
+            the line that stood faint at the foot of the list, in its own words, just above the button. */}
+        <p
+          data-dock-keep=""
+          className={cn(
+            "text-center font-sans text-[13px] leading-[1.45] text-paper/65",
+            (plans.length > 1 || life || (!lifeOn && chosen && billed) || note) && "mt-3.5",
+          )}
+        >
+          {t("plus.general.keep")}
+        </p>
 
         {href ? (
           <Link href={href} onClick={onNavigate} className={action}>

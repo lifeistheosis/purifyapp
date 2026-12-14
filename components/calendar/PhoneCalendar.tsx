@@ -47,7 +47,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Cross } from "@/components/ui/icons/Cross";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
-import { fastNotAllowedKey, ruleRestatesLabel } from "@/lib/calendar/fastFoods";
+import { fastNotAllowedKey, fastRuleKey, ruleRestatesLabel } from "@/lib/calendar/fastFoods";
 import { writerOf } from "@/lib/calendar/readingWriters";
 import {
   formatLongDateDual,
@@ -235,7 +235,8 @@ function FastFact({ fast }: { fast: FastingStatus }) {
   const Icon = meta.Icon;
   const not = fastNotAllowedKey(fast.kind);
   const label = t(`calendar.fast.${fast.ruleId}.label`);
-  const rule = t(`calendar.fast.${fast.ruleId}.rule`);
+  const ruleKey = fastRuleKey(fast.ruleId);
+  const rule = ruleKey ? t(ruleKey) : "";
   return (
     <div className="mt-4 flex items-start gap-3">
       {Icon ? (
@@ -252,7 +253,7 @@ function FastFact({ fast }: { fast: FastingStatus }) {
           {label}
         </p>
         {/* The rule, unless it only says the label again (lib/calendar/fastFoods.ts, ruleRestatesLabel). */}
-        {ruleRestatesLabel(label, rule) ? null : <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{rule}</p>}
+        {!ruleKey || ruleRestatesLabel(label, rule) ? null : <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{rule}</p>}
         {not ? <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{t(not)}</p> : null}
       </div>
     </div>

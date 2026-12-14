@@ -33,6 +33,7 @@ describe("today leads, on the night", () => {
     expect(page).toContain("<FastGlyph kind={todayFast.kind} size={22} />");
     // The day's own words, as the calendar has them, and what the day keeps from.
     expect(page).toContain("t(`calendar.fast.${todayFast.ruleId}.rule`)");
+    expect(page).toContain("{fastRuleKey(todayFast.ruleId) ? <p");
     expect(page).toContain("fastNotAllowedKey(todayFast.kind)");
   });
 

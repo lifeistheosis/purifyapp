@@ -33,6 +33,19 @@ export function fastNotAllowedKey(kind: FastKind): FastNotAllowedKey | null {
 }
 
 /**
+ * The fast days whose title says all their line would (2.1, the fifty, found on the export; his word "do
+ * recommended"): "Apostles' Fast, wine and oil" over "Wine and oil allowed.", "No fast" over "No fast
+ * scheduled for this day." No line is drawn under them, on Today, the Fast screen or the calendar. Every
+ * other day's line says only what its title does not, in every catalog (lib/calendar/__tests__/fastFoods.test.ts).
+ */
+export const TITLE_SAYS_ALL: ReadonlySet<string> = new Set(["apostlesWedFri", "dormitionWineOil", "lentWineOil", "noFast"]);
+
+/** The key of the line under a fast day's title, or null where the title says it all. */
+export function fastRuleKey(ruleId: string): `calendar.fast.${string}.rule` | null {
+  return TITLE_SAYS_ALL.has(ruleId) ? null : `calendar.fast.${ruleId}.rule`;
+}
+
+/**
  * Whether a fast's rule line opens by saying its label again ("Nativity Fast.
  * Fish allowed on weekdays..." under "Nativity Fast, fish allowed"): the day's
  * card then shows the label alone, since the day's own rule is the label (his

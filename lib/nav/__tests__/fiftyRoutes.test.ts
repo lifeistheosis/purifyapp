@@ -43,6 +43,11 @@ describe("Today on the website is a place, not a page of Prayers", () => {
   it("draws its way back in the apps alone", () => {
     const page = code("app/(app)/prayers/today/page.tsx");
     expect(page).toContain("back={IS_STATIC_EXPORT || undefined}");
+    // Its corner keeps the website's mark, home, as every other page of the site has it (his word "do recommended").
+    expect(page).toContain("brand={!IS_STATIC_EXPORT}");
+    const bar = read("components/nav/MobileTopBar.tsx");
+    expect(bar).toContain("brand && !back ? (");
+    expect(bar).toContain("{backControl ?? brandControl}");
     expect(page).not.toMatch(/<MobileTopBar[^>]*\sback\s/);
   });
 });

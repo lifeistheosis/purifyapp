@@ -19,6 +19,6 @@ describe("the calendar, each thing once", () => {
   });
 
   it("gives the day's fast its rule line only where the rule tells more than the label", () => {
-    expect(page).toContain("ruleRestatesLabel(label, rule) ? null :");
+    expect(page).toContain("{!ruleKey || ruleRestatesLabel(label, rule) ? null :");
   });
 });

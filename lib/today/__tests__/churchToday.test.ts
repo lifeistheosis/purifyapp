@@ -369,7 +369,8 @@ describe("The Church today, on a day with no fast", () => {
   it("says the rule in words and draws no marks", () => {
     expect(fastingStatus(OCT_25, "new").kind).toBe("normal");
     expect(text).toContain(en["calendar.fast.noFast.label"]);
-    expect(text).toContain(en["calendar.fast.noFast.rule"]);
+    // "No fast" says it all: no line repeats it under the title (2.1, the fifty, found on the export).
+    expect(text).not.toContain(en["calendar.fast.noFast.rule"]);
     expect(out).not.toContain("data-fast-mark");
   });
 

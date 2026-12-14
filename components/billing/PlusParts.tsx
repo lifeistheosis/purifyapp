@@ -117,7 +117,6 @@ export function PlusParts({
           <PlusPart key={row.id} row={row} onTry={onTry ? () => onTry(row.id) : undefined} />
         ))}
       </ul>
-      {all ? <p className="mt-1 border-t border-paper/10 pt-4 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
     </div>
   );
 }

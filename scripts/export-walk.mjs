@@ -11595,12 +11595,10 @@ await section(78, async () => {
     await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] .day-lead-star") && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const content = page.locator("[data-route-content]").first();
-    // His rule counts places on the screen: one place for the fast. Inside The Fast its title and the
-    // rule under it each say the name ("Nativity Fast, fish allowed", "Nativity Fast. Fish allowed on
-    // weekdays..."), as the Fast screen and the calendar do; that wording waits for his word
-    // (docs/plans/suggestions/2026-12-14-fifty.md, "Found on the export").
-    const fast = [...new Set(await seen(content, "Nativity Fast"))];
-    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast in one place, The Fast (${fast.join(", ") || "nowhere"})`);
+    // Once, and in one place: The Fast's title. The line under it says only what the title does not
+    // ("On weekdays, except Wednesday and Friday."), his word "do recommended" on the walk's own finding.
+    const fast = await seen(content, "Nativity Fast");
+    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast once, in The Fast's title (${fast.join(", ") || "nowhere"})`);
     const star = ((await page.locator("header[data-day-lead] .day-lead-star").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
     must(star.startsWith(en["plans.dayOf"].replace("{day}", "30").replace("{total}", "40")), `the star counts the day, "Day 30 of 40" ("${star.slice(0, 60)}")`);
     const lead = ((await page.locator("header[data-day-lead]").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ");
@@ -11634,6 +11632,27 @@ await section(78, async () => {
     must(/^\/saints\/john-chrysostom\/?$/.test(first.href ?? "") && first.before, `the Saints page opens on the saint of the day, St John Chrysostom, before the Theotokos (${first.href ?? "no card"})`);
     must(first.his === 1, `and he stands once on the page, out of the grid below (${first.his} cards)`);
     must(first.line.includes(en["saints.readHisLife"]) && !first.line.includes(en["saints.readHerLife"]), `his card says "${en["saints.readHisLife"]}", not the Theotokos' "${en["saints.readHerLife"]}"`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // The Plus sheet says what stays free once, where Plus is sold: just above Join Plus (the fifty, 44).
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/discover/");
+    await page.waitForTimeout(2500);
+    await tap(page.getByRole("button", { name: /Plus/ }).first());
+    await page.waitForFunction(() => !!document.querySelector("[role=dialog] [data-plans-dock]"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const keep = await page.evaluate((words) => {
+      const d = document.querySelector("[role=dialog]");
+      const said = [...(d?.querySelectorAll("p") ?? [])].filter((p) => p.textContent.trim() === words);
+      const dock = d?.querySelector("[data-plans-dock]");
+      const line = dock?.querySelector("[data-dock-keep]");
+      const join = [...(dock?.querySelectorAll("button, a") ?? [])].find((b) => b.textContent.trim() === "Join Plus");
+      return { count: said.length, inDock: !!line && said[0] === line, above: !!line && !!join && Boolean(line.compareDocumentPosition(join) & Node.DOCUMENT_POSITION_FOLLOWING) };
+    }, en["plus.general.keep"]);
+    must(keep.count === 1 && keep.inDock && keep.above, `the Plus sheet says what stays free once, just above Join Plus (${keep.count} said, ${keep.inDock ? "in the dock" : "not in the dock"}, ${keep.above ? "above" : "not above"} the button)`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }

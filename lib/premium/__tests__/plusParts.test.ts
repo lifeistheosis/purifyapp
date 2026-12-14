@@ -75,8 +75,13 @@ describe("the parts of Plus, each shown as it looks", () => {
     expect(parts).toContain("data-plus-feature={row.id}");
     // A specimen is a picture of the part: unseen by a screen reader, and never in the way of the tap.
     expect(parts).toMatch(/<span aria-hidden data-plus-specimen=\{id\} className="pointer-events-none/);
-    // What stays free is still said under the list.
-    expect(parts).toContain('t("plus.general.keep")');
+    // What stays free is said once, where Plus is sold: just above Join Plus in the dock, and no longer
+    // faint at the foot of the list (2.1, the fifty, 44, his word "do recommended").
+    expect(parts).not.toContain('t("plus.general.keep")');
+    const kept = code("components/billing/KeptPaywall.tsx");
+    expect(kept.match(/t\("plus\.general\.keep"\)/g)).toHaveLength(1);
+    expect(kept.indexOf('t("plus.general.keep")')).toBeGreaterThan(kept.indexOf("export function PlansDock"));
+    expect(kept).toContain('data-dock-keep=""');
   });
 
   it("stands on the Plus page in the apps and on the website", () => {

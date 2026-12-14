@@ -19,7 +19,7 @@ import { useToday } from "@/lib/calendar/useToday";
 import { useFastCheckins, dayKey, isFastingDay } from "@/lib/fasting/tracker";
 import { type CheckinStatus, localDayToUtcNoon } from "@/lib/fasting/streak";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+import { fastNotAllowedKey, fastRuleKey } from "@/lib/calendar/fastFoods";
 import { movePage } from "@/lib/ui/inPageMove";
 
 /**
@@ -192,7 +192,8 @@ export function FastingTrackerClient() {
             <FastGlyph kind={todayFast.kind} size={22} />
             <span className="min-w-0">{todayLabel}</span>
           </h2>
-          <p className="mt-2.5 font-sans text-ui leading-relaxed text-paper/75">{t(`calendar.fast.${todayFast.ruleId}.rule`)}</p>
+          {/* The day's own words, as the calendar has them: only what the title does not say (lib/calendar/fastFoods.ts). */}
+          {fastRuleKey(todayFast.ruleId) ? <p className="mt-2.5 font-sans text-ui leading-relaxed text-paper/75">{t(`calendar.fast.${todayFast.ruleId}.rule`)}</p> : null}
           {/* What the day keeps from, beside what it allows (1.7). */}
           {notAllowed ? <p className="mt-0.5 font-sans text-ui leading-relaxed text-paper/75">{t(notAllowed)}</p> : null}
           {todayIsFast ? (
