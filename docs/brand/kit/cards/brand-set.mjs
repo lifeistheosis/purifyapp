@@ -15,9 +15,9 @@
 //
 // The six content groups are his (2026-12-14: "explanatory content, saints, app, development, support,
 // announcement"). Each has one icon from the app's own set (components/ui/icons, each drawing copied as it is there),
-// and the App's is Purify's own mark. The icon fills its Highlight cover, and stands small with its name on the first
+// and the App's is Purify's own mark. The icon stands small with its name on the first
 // card of a Story, the first slide of a post and a video's cover, so a viewer knows the kind of thing at once and
-// finds more of it under the Highlight with the same icon.
+// finds more of it under the Highlight of that name, which wears the group's picture (below).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -131,11 +131,26 @@ ${body}
 const pages = [];
 const add = (kind, name, W, H, title, body, css) => pages.push({ kind, name, W, H, title, html: page({ title, W, H, body, css }) });
 
-// 1. Highlight covers (1080 x 1920): the group's icon alone, at the middle of the circle Instagram shows. No word:
-// Instagram writes the Highlight's name under the circle, and a word inside a circle that small cannot be read.
+// 1. Highlight covers (1080 x 1080). His word on the icon covers, 2026-12-14, seeing them full size on his phone: "find
+// better icon images (do not draw)". Each group's cover is a picture of Purify's own (Silver Night, the app's pictures
+// for its places, each his pick of 2026-11-27: docs/brand/art/PICKED.md), cut to a square around its subject and
+// nothing in it redrawn; Instagram shows the circle inside the square. Where the app has a picture for the same thing,
+// it is that one. A cover is shown about a fingertip wide, so the square is enlarged past the kit's 1.25 times: the
+// masters are 1024 wide. No word inside: Instagram writes the Highlight's name under the circle.
+const ART = "../../../../art/mist/picked"; // from brand/highlights/ to docs/brand/art/mist/picked
+export const HIGHLIGHT_ART = {
+  saints: { file: "discover-saints.jpg", w: 1024, h: 572, x: 520, y: 80, s: 420, alt: "Saints with soft halos walking in a line along a misty ridge at dusk" },
+  explained: { file: "discover-theology.jpg", w: 1024, h: 572, x: 316, y: 0, s: 400, alt: "A stone dome seen from below, a stair winding up to the round window of light at its top" },
+  app: { file: "discover-start.jpg", w: 1024, h: 765, x: 235, y: 40, s: 600, alt: "An arched door in a stone chapel standing open, light spilling down its steps into the mist" },
+  development: { file: "plus-library.jpg", w: 1024, h: 572, x: 260, y: 10, s: 560, alt: "A long vaulted library hall, lamps hanging down its length and a monk walking towards the light" },
+  support: { file: "discover-chat.jpg", w: 1024, h: 572, x: 320, y: 10, s: 560, alt: "People sitting and talking on benches under a great tree at night, a lantern hanging from its branch" },
+  announcement: { file: "email-release.jpg", w: 1024, h: 506, x: 375, y: 50, s: 400, alt: "The domes and crosses of a monastery rising out of a sea of mist" },
+};
 for (const g of Object.keys(GROUPS)) {
-  add("highlights", g, 1080, 1920, `Highlight cover: ${GROUPS[g].name}`,
-    `<div class="stack" style="inset:0">${glyph(g, 400)}</div>`);
+  const a = HIGHLIGHT_ART[g], k = 1080 / a.s;
+  add("highlights", g, 1080, 1080, `Highlight cover: ${GROUPS[g].name}`,
+    `<img class="art" src="${ART}/${a.file}" alt="${esc(a.alt)}" style="width:${u(a.w * k)};height:${u(a.h * k)};left:${u(-a.x * k)};top:${u(-a.y * k)}">`,
+    `.art { position: absolute; max-width: none; display: block; }`);
 }
 
 // 2. A Story's first card (1080 x 1920): the saint story look he said yes to, with the group's icon and name above
