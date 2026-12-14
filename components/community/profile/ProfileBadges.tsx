@@ -277,7 +277,7 @@ export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; i
                 )}
               >
                 <Medal id={b.id} size={58} lit={on} />
-                <span className="mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-[12.5px] font-semibold leading-tight text-paper/90">
+                <span className="mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-[13px] font-semibold leading-tight text-paper/90">
                   {t(`profile.badge.${b.id}`)}
                 </span>
                 {b.since ? (

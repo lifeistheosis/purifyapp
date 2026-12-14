@@ -355,7 +355,7 @@ export function EikonBoxClient() {
                         {fields.state} {fields.postalCode}
                       </p>
                       {state.suggestedAddress && !state.savedAddress && (
-                        <p className="mt-1 font-sans text-[11px] text-paper/55">
+                        <p className="mt-1 font-sans text-[13px] text-paper/55">
                           From your last EIKON order
                         </p>
                       )}

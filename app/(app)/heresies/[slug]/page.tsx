@@ -137,7 +137,7 @@ export default async function HeresyProfilePage({
         <dl data-heresy-facts="" className="theology-tray mt-6 grid grid-cols-1 divide-y divide-paper/8 rounded-[16px] font-sans">
           {facts.map((f) => (
             <div key={f.key} className="min-w-0 px-3.5 py-2.5">
-              <dt className="text-[11.5px] font-semibold text-paper/55">
+              <dt className="text-[13px] font-semibold text-paper/55">
                 <T k={f.key} />
               </dt>
               <dd lang="en" dir="ltr" className="mt-0.5 text-[13.5px] font-semibold leading-snug text-paper">

@@ -235,7 +235,7 @@ export function PlusTryHead({ name, onBack, onClose }: { name: string; onBack: (
       </button>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 font-sans text-ui font-semibold leading-tight text-paper">{name}</p>
-        <span className="mt-0.5 block font-sans text-[12.5px] font-medium leading-tight text-paper/50">{t("profile.previewing")}</span>
+        <span className="mt-0.5 block font-sans text-[13px] font-medium leading-tight text-paper/50">{t("profile.previewing")}</span>
       </div>
       {onClose ? (
         <button
@@ -291,21 +291,21 @@ export function PlusTryPage({
           // The sound's line in the room of the longest: every sound's line stands in the same place,
           // unseen, so a name that takes two lines where Rain's took one grows nothing as it begins (the
           // strip's tile moved 13.3px under the finger at 390 as the sea began; Updates 28's walk).
-          <p data-try-sound-line="" className="grid min-w-0 font-sans text-[12.5px] leading-[1.4] text-paper/60">
+          <p data-try-sound-line="" className="grid min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">
             <span className="col-start-1 row-start-1">
               <SoundLine fallback={sound} />
             </span>
             <SoundLineRoom />
           </p>
         ) : (
-          <p className="min-w-0 font-sans text-[12.5px] leading-[1.4] text-paper/60">{row.keep ? t(row.keep) : null}</p>
+          <p className="min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">{row.keep ? t(row.keep) : null}</p>
         )}
         {next ? (
           <button
             type="button"
             onClick={() => onNext(next.id)}
             data-plus-try-next={next.id}
-            className="tap-press -my-3 inline-flex min-h-11 shrink-0 items-center gap-0.5 font-sans text-[12.5px] font-semibold text-paper"
+            className="tap-press -my-3 inline-flex min-h-11 shrink-0 items-center gap-0.5 font-sans text-[13px] font-semibold text-paper"
           >
             {t("plus.try.next", { feature: t(next.name) })}
             <ChevronRight size={13} className="rtl:-scale-x-100" />

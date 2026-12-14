@@ -190,7 +190,7 @@ export function MessageThread({
                     )}
                   >
                     <p className="select-text whitespace-pre-wrap font-sans text-[15px] leading-[1.45]">{m.body}</p>
-                    <p className="mt-1 text-end font-sans text-[11px] text-paper/50">
+                    <p className="mt-1 text-end font-sans text-[13px] text-paper/50">
                       {mine ? timeOf(m.created_at) : `${counterpartyName} · ${timeOf(m.created_at)}`}
                     </p>
                     {reacted ? (
@@ -223,7 +223,7 @@ export function MessageThread({
                     ) : null}
                     {receipt ? (
                       <span
-                        className="font-sans text-[11px] font-medium tabular-nums text-paper/50"
+                        className="font-sans text-[13px] font-medium tabular-nums text-paper/50"
                         aria-label={receipt === "read" ? t("shop.messageReadAria") : t("shop.messageDeliveredAria")}
                       >
                         {receipt === "read" ? t("shop.receiptRead") : t("shop.receiptDelivered")}

@@ -167,9 +167,9 @@ export function RequestIconForm({
         <div className="shop-raise shop-arrive flex items-center gap-3.5 rounded-[20px] p-3.5" data-chosen>
           <RequestIcon src={chosen.saint?.icon ?? null} width={66} height={88} className="rounded-[10px]" />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-[11.5px] text-paper/60">{t("shop.saintOrSubject")}</p>
+            <p className="font-sans text-[13px] text-paper/60">{t("shop.saintOrSubject")}</p>
             <p className="mt-0.5 font-heading text-[19px] font-semibold leading-[1.25] text-paper">{chosen.subject}</p>
-            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-[12.5px] text-paper/60">{chosen.saint.line}</p> : null}
+            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-[13px] text-paper/60">{chosen.saint.line}</p> : null}
           </div>
           <button
             type="button"
@@ -178,7 +178,7 @@ export function RequestIconForm({
               setChosen(null);
               requestAnimationFrame(() => inputRef.current?.focus());
             }}
-            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-[12.5px] font-semibold text-paper/80 hover:text-paper"
+            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-[13px] font-semibold text-paper/80 hover:text-paper"
           >
             {t("shop.requestChange")}
           </button>

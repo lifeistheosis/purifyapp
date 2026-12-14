@@ -130,7 +130,7 @@ export default function TryProfile({ row }: TryProps) {
             <TryTile key={d} on={decoration === d} onClick={() => setDecoration(decoration === d ? null : d)}>
               {/* Its own solid ground, as over a banner: on the chosen tile's paper its faint tint and its initial vanished. */}
               <CommunityAvatar name={name} url={avatar} size={34} decoration={d} ring={1} />
-              <span className="block font-sans text-[12px] font-semibold leading-[1.15]">{t(`profile.frameName.${d}`)}</span>
+              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.frameName.${d}`)}</span>
             </TryTile>
           ))}
         </TryStrip>
@@ -141,7 +141,7 @@ export default function TryProfile({ row }: TryProps) {
               <span aria-hidden className="relative block h-[34px] w-full overflow-hidden rounded-md bg-night">
                 <ProfileEffect effect={fx} />
               </span>
-              <span className="block font-sans text-[12px] font-semibold leading-[1.15]">{t(`profile.effectName.${fx}`)}</span>
+              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.effectName.${fx}`)}</span>
             </TryTile>
           ))}
         </TryStrip>
@@ -154,7 +154,7 @@ export default function TryProfile({ row }: TryProps) {
                 className="block h-7 w-7 rounded-full ring-1 ring-inset ring-white/20"
                 style={{ background: `linear-gradient(180deg, ${th.primary} 0%, ${th.primary} 50%, ${th.accent} 50%, ${th.accent} 100%)` }}
               />
-              <span className="block font-sans text-[12px] font-semibold leading-[1.15]">{t(`profile.theme.${th.id}`)}</span>
+              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.theme.${th.id}`)}</span>
             </TryTile>
           ))}
         </TryStrip>

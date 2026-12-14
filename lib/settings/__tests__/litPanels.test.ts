@@ -339,11 +339,11 @@ describe("first focus", () => {
   it("stands every line of a name on paper on Light and every light look, over the darkest picture", () => {
     const drawn = draw(createElement(FirstFocus, { intent: null, level: null, again: false, label: "First focus", onPick: () => {} }));
     expect([...drawn.matchAll(/<span aria-hidden="true" class="set-focus-wash [^"]*to-night\/90"/g)]).toHaveLength(INTENTS.length);
-    // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot.
+    // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot. A label inside its
+    // picture, it keeps 12px under the 13px floor of 2.1 (lib/ui/__tests__/textFloor.test.ts).
     const names = [...drawn.matchAll(/<span class="(absolute inset-x-2\.5 bottom-2 [^"]*)">/g)].map((m) => m[1].split(" "));
     expect(names).toHaveLength(INTENTS.length);
-    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["bottom-2", "text-caption", "leading-[1.2]"]));
-    expect(THEME["--text-caption"]).toBe("12px");
+    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["bottom-2", "text-[12px]", "leading-[1.2]"]));
     const height = parseFloat(decls(".set-focus-card").height);
     const top = (height - 8 - 3 * 12 * 1.2) / height;
 

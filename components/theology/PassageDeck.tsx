@@ -87,7 +87,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-serif text-[18px] font-bold leading-tight text-paper">{t("study.theology.fromTheFathers")}</h3>
         <span className="flex items-center gap-1">
-          <span aria-live="polite" className="font-sans text-[12.5px] tabular-nums text-paper/55">
+          <span aria-live="polite" className="font-sans text-[13px] tabular-nums text-paper/55">
             {t("readingsFlow.of", { n: Math.min(at, passages.length - 1) + 1, total: passages.length })}
           </span>
           {/* On a computer, where a deck is not swiped. */}
@@ -167,13 +167,13 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
                     )}
                   </p>
                   {p.work || p.place ? (
-                    <p lang="en" dir="ltr" className="mt-[3px] font-sans text-[11px] leading-[1.35] text-paper/50">
+                    <p lang="en" dir="ltr" className="mt-[3px] font-sans text-[13px] leading-[1.35] text-paper/50">
                       {p.work}
                       {p.work && p.place ? <br /> : null}
                       {p.place}
                     </p>
                   ) : null}
-                  {p.inexact ? <p className="mt-1 font-sans text-[10.5px] text-paper/45">{t("cite.inexact")}</p> : null}
+                  {p.inexact ? <p className="mt-1 font-sans text-[13px] text-paper/45">{t("cite.inexact")}</p> : null}
                 </div>
               </article>
             </li>
@@ -211,7 +211,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
           <ReadSource
             source={current.source}
             className={cn(
-              "tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-start whitespace-nowrap font-sans text-[12.5px] font-semibold text-paper/82 hover:text-paper",
+              "tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-start whitespace-nowrap font-sans text-[13px] font-semibold text-paper/82 hover:text-paper",
               stacked && "col-span-2",
             )}
           >
@@ -231,7 +231,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
           type="button"
           data-quote-share=""
           onClick={() => setSharing(true)}
-          className="reader-lit tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-end whitespace-nowrap rounded-pill bg-paper px-3 font-sans text-[12.5px] font-semibold text-night"
+          className="reader-lit tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-end whitespace-nowrap rounded-pill bg-paper px-3 font-sans text-[13px] font-semibold text-night"
         >
           <Share size={14} />
           {t("common.share")}

@@ -154,7 +154,7 @@ describe("the chant's button in the bar", () => {
   it("stands before search by start and end, so it mirrors in Arabic", () => {
     const bar = code(BAR);
     // First in the row that ends the bar: the row is laid by the page's own direction.
-    expect(bar).toMatch(/<div className="flex shrink-0 items-center gap-0\.5">\s*\{beforeSearch\}\s*\{searchPlace \? \(/);
+    expect(bar).toMatch(/<div className="flex shrink-0 items-center gap-0\.5">\s*\{beforeSearch\}\s*\{ownSearch \? null : searchPlace \? \(/);
     // Nothing in the button or its styles names a side.
     const sides = /(?:^|[\s"'`:])-?(?:left|right|ml|mr|pl|pr)-(?:\d|\[|px\b|auto\b)/;
     expect(inBar).not.toMatch(sides);

@@ -62,7 +62,8 @@ describe("the reading room", () => {
     // One bar, the page's own, Back to Discover (fresh eyes M3: a tab's bar
     // stood under the apps' back bar, two bars).
     expect(code("components/reading/ReadingRoom.tsx")).not.toContain("MobileHeader");
-    expect(page).toContain('<MobileTopBar titleKey="nav.reading" back backFallback="/discover" />');
+    // The room's own field is its search, so the bar draws no magnifier (the fifty, 10).
+    expect(page).toContain('<MobileTopBar titleKey="nav.reading" back backFallback="/discover" ownSearch />');
   });
 
   it("keeps its search in the address without asking the server for the page again", () => {

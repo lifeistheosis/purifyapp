@@ -123,7 +123,7 @@ export function TheologyHub({
           <h2 id="theology-path" className="font-serif text-[17px] font-bold leading-tight text-paper">
             {t("study.theology.byFaith")}
           </h2>
-          {walked > 0 ? <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/55">{of}</span> : null}
+          {walked > 0 ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{of}</span> : null}
         </div>
         <p className="sr-only">{t("study.theology.byFaithLead")}</p>
         <PathPlates steps={steps} states={states} className="mt-3" />
@@ -135,7 +135,7 @@ export function TheologyHub({
         <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
           {t("study.apologetics.goDeeper")}
         </h2>
-        <p className="mt-1.5 max-w-[60ch] font-sans text-[12.5px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
+        <p className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
         <div className="mt-3.5">{slots.waysRows}</div>
         {slots.councils}
         {slots.more}

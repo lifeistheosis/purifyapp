@@ -125,7 +125,7 @@ export function PageBlocks({
         <figure data-page-cover="" className="mb-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server */}
           <img src={cover.src} alt={cover.alt} className="block h-44 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-[12px] text-paper/70">{cover.credit}</figcaption>
+          <figcaption className="mt-1.5 px-1 font-sans text-[13px] text-paper/70">{cover.credit}</figcaption>
         </figure>
       ) : null}
       <label className="block">
@@ -1044,7 +1044,7 @@ function Tool({ icon, label, pressed, onClick }: { icon: ReactNode; label: strin
       // The keyboard stays up: a tool takes no focus from the words.
       onPointerDown={(e) => e.preventDefault()}
       className={cn(
-        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-[12px] font-semibold leading-none motion-safe:transition-colors",
+        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-[13px] font-semibold leading-none motion-safe:transition-colors",
         pressed ? "bg-paper text-night" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
       )}
     >

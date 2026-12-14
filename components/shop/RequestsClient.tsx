@@ -129,7 +129,7 @@ export function RequestsClient() {
         {wide ? (
           <aside className="shop-raise hidden rounded-[22px] p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
             <h2 className="font-heading text-[18px] font-semibold leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
-            <p className="mt-1 font-sans text-[12.5px] leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
+            <p className="mt-1 font-sans text-[13px] leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
             <div className="mt-3.5">
               <RequestIconForm signedIn onSent={reload} />
             </div>
@@ -168,7 +168,7 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
               {t(REQUEST_WORD_KEY[life.word])}
             </span>
           </p>
-          <p className="mt-[3px] font-sans text-[11.5px] text-paper/60">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
+          <p className="mt-[3px] font-sans text-[13px] text-paper/60">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
         </div>
       </div>
       {life.door === "icons" && saint ? (
@@ -181,7 +181,7 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
         </Link>
       ) : null}
       {life.door === "email" && email ? (
-        <p className="flex items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-[12.5px] text-paper/70">
+        <p className="flex items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-[13px] text-paper/70">
           <MailGlyph size={16} className="shrink-0" />
           <span className="min-w-0 break-words">{t("shop.requestAnswerInEmail", { address: email })}</span>
         </p>

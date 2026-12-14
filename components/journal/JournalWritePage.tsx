@@ -236,7 +236,7 @@ function Writing({ first }: { first: JournalDraft }) {
                 data-mock-allow="cut"
                 data-mock-why="a picture's credit, kept to one small line under the cover; the whole of it is in the cover's own list"
                 title={cover.credit}
-                className="truncate px-5 pt-1.5 font-sans text-[12px] text-paper/70 md:px-1"
+                className="truncate px-5 pt-1.5 font-sans text-[13px] text-paper/70 md:px-1"
               >
                 {cover.credit}
               </figcaption>

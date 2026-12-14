@@ -605,7 +605,7 @@ export function ComposePage({
                             >
                               <span className="min-w-0 flex-1">
                                 <FoldedLine text={item.text} on={on} />
-                                <span className="mt-1 block truncate font-sans text-[11.5px] text-paper/50">{shareSource(item)}</span>
+                                <span className="mt-1 block truncate font-sans text-[13px] text-paper/50">{shareSource(item)}</span>
                               </span>
                               <span
                                 aria-hidden
@@ -667,7 +667,7 @@ export function ComposePage({
                 post"). In the feed only, and only where campaigns are open to them. */}
             {campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}
 
-            <p className="mt-8 font-sans text-[11.5px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
+            <p className="mt-8 font-sans text-[13px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
           </div>
           </div>
         </div>
@@ -683,7 +683,7 @@ export function ComposePage({
             </p>
           ) : null}
           <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[12.5px] text-paper/66">
+            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[13px] text-paper/66">
               {audience.mark === "church" ? <Church size={15} className="shrink-0 text-paper/70" /> : <Globe />}
               <span className="truncate">{t(audience.key)}</span>
             </p>

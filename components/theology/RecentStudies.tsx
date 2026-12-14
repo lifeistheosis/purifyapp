@@ -36,7 +36,7 @@ export function RecentStudies({ studies }: { studies: RecentStudy[] }) {
                 {s.title}
               </span>
               {s.minutes ? (
-                <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/55">{t("bible.minRead", { minutes: s.minutes })}</span>
+                <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{t("bible.minRead", { minutes: s.minutes })}</span>
               ) : null}
             </Link>
           </li>

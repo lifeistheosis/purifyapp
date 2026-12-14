@@ -180,9 +180,13 @@
  var(--font-noto-naskh), var(--font-noto-serif-georgian),
  var(--font-noto-sans-devanagari), Georgia, serif;
 
- /* Type scale — size only (line-height stays per-element via leading-*). */
- --text-eyebrow: 11px;       /* labels, kickers, micro-UI            */
- --text-caption: 12px;       /* captions, meta, dense UI             */
+ /* Type scale — size only (line-height stays per-element via leading-*).
+    Nothing a reader reads is smaller than 13px (2.1, the fifty, 4, his yes of
+    2026-12-14: "Nothing smaller than 13px"): the eyebrow and the caption keep
+    their names and their place, and are quieter by tone and weight, not size.
+    lib/ui/__tests__/textFloor.test.ts holds the floor and its few exceptions. */
+ --text-eyebrow: 13px;       /* labels, kickers, micro-UI            */
+ --text-caption: 13px;       /* captions, meta, dense UI             */
  --text-detail: 13px;        /* secondary body, list detail          */
  --text-ui: 14px;            /* default UI text, buttons, nav        */
  --text-body: 17px;          /* reading body                         */

@@ -2163,7 +2163,7 @@ function PostCardInner({
             {removed ? (
               <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 font-sans leading-tight">
                 <span className="text-[14.5px] text-paper/70">{t("community.removedByAuthor")}</span>
-                <span className="text-[12.5px] text-paper/50">· {timeAgo(post.created_at)}</span>
+                <span className="text-[13px] text-paper/50">· {timeAgo(post.created_at)}</span>
               </p>
             ) : (
             <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 leading-tight">
@@ -2189,7 +2189,7 @@ function PostCardInner({
                   Outside the name's button (1.9): a tap on the cross says what
                   it means, and a tap on the name still opens the profile. */}
               <SupporterMarkButton tier={post.author_mark} />
-              <span className="font-sans text-[12.5px] text-paper/50">
+              <span className="font-sans text-[13px] text-paper/50">
                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
                 {/* Changed since it was written: said once, as quietly as when. */}
                 {view.edited_at ? ` · ${t("community.edited")}` : null}

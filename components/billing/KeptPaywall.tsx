@@ -233,7 +233,7 @@ export function FeatureRow({
           {name}
           {soon ? <SoonPill label={soon} /> : null}
         </p>
-        <p className="mt-0.5 font-sans text-[12.5px] leading-[1.4] text-paper/60">{body}</p>
+        <p className="mt-0.5 font-sans text-[13px] leading-[1.4] text-paper/60">{body}</p>
         {children}
         {keep ? <p className="mt-1.5 font-sans text-caption leading-[1.45] text-paper/45">{keep}</p> : null}
         {onTry ? (
@@ -342,7 +342,7 @@ export function PlusReviews({ className }: { className?: string }) {
               <blockquote lang="en" dir="ltr" className="mt-1.5 font-serif text-[13.5px] leading-[1.5] text-paper/75">
                 {`“${r.quote}”`}
               </blockquote>
-              <figcaption className="mt-1.5 font-sans text-[11.5px] leading-snug text-paper/45">
+              <figcaption className="mt-1.5 font-sans text-[13px] leading-snug text-paper/45">
                 <span lang="en" dir="ltr" className="font-semibold text-paper/65">
                   {r.name}
                 </span>
@@ -465,7 +465,7 @@ function LifePlan({ quote }: { quote: LifetimeQuote }) {
           {t("plus.life.once", { price: dollars(quote.youPay) })}
         </p>
         {founding ? (
-          <p className="shrink-0 font-sans text-[12.5px] text-paper/65 tabular-nums">
+          <p className="shrink-0 font-sans text-[13px] text-paper/65 tabular-nums">
             {t("plus.life.left", { left: quote.foundingLeft, places: quote.foundingPlaces })}
           </p>
         ) : null}
@@ -587,7 +587,7 @@ export function PlansDock({
             <div className={cn("flex items-baseline justify-between gap-3", plans.length > 1 && "mt-3")}>
               <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">{billed}</p>
               {yearly && chosen.perMonth ? (
-                <p className="shrink-0 font-sans text-[12.5px] text-paper/55 tabular-nums">{t("plus.perMonth", { price: chosen.perMonth })}</p>
+                <p className="shrink-0 font-sans text-[13px] text-paper/55 tabular-nums">{t("plus.perMonth", { price: chosen.perMonth })}</p>
               ) : null}
             </div>
             <p className="mt-0.5 font-sans text-[13px] leading-snug text-paper/70">
@@ -623,14 +623,14 @@ export function PlansDock({
             read 4.37. The words are the same. */}
         {lifeOn ? (
           // One payment: nothing renews, so no renewal line; what it is, and who bills it.
-          <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
+          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
         ) : terms || cancel ? (
-          <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">
+          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">
             {[terms, renews, cancel].filter(Boolean).join(" ")}
           </p>
         ) : null}
 
-        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-4 font-sans text-[11.5px] font-semibold text-paper/55">
+        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-4 font-sans text-[13px] font-semibold text-paper/55">
           {onRestore ? (
             <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
               {busy === "restore" ? t("plus.restoring") : t("plus.restore")}

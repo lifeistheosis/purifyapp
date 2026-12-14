@@ -128,7 +128,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           {words}
         </blockquote>
         {who ? <p className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">{who}</p> : null}
-        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[12.5px]", side === "left" && "pr-8")} /> : null}
+        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[13px]", side === "left" && "pr-8")} /> : null}
       </div>
 
       <button

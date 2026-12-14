@@ -143,7 +143,7 @@ export function Thread({ steps, home, pictures = [] }: { steps: ThreadStep[]; ho
               className="grid grid-cols-[58px_22px_minmax(0,1fr)] pe-1"
             >
               {/* The year where the years change; the steps after it in the same year leave it to the one above. */}
-              <span data-step-year="" className="pe-2 pt-px text-end font-sans text-[12.5px] font-semibold whitespace-nowrap tabular-nums text-paper/60">
+              <span data-step-year="" className="pe-2 pt-px text-end font-sans text-[13px] font-semibold whitespace-nowrap tabular-nums text-paper/60">
                 {s.mark ?? ""}
               </span>
               <span aria-hidden className="relative">

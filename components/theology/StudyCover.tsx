@@ -17,7 +17,7 @@ import { WholeIcon } from "./WholeIcon";
 import { useFolds } from "./useFolds";
 
 const PILL =
-  "tap-press hit-44 inline-flex h-[34px] items-center gap-[7px] rounded-pill border border-paper/22 bg-night/45 px-3 font-sans text-[12.5px] font-semibold text-paper";
+  "tap-press hit-44 inline-flex h-[34px] items-center gap-[7px] rounded-pill border border-paper/22 bg-night/45 px-3 font-sans text-[13px] font-semibold text-paper";
 
 /**
  * A doctrine's cover (1.8, round 3 r3-13, B's "a Father's words as the
@@ -95,13 +95,13 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
               )}
             </span>
             {passage.work || passage.place ? (
-              <span lang="en" dir="ltr" className="mt-1 block font-sans text-[11px] leading-[1.35] text-paper/55">
+              <span lang="en" dir="ltr" className="mt-1 block font-sans text-[13px] leading-[1.35] text-paper/55">
                 {passage.work}
                 {passage.work && passage.place ? <br /> : null}
                 {passage.place}
               </span>
             ) : null}
-            {passage.inexact ? <span className="mt-1 block font-sans text-[10.5px] text-paper/45">{t("cite.inexact")}</span> : null}
+            {passage.inexact ? <span className="mt-1 block font-sans text-[13px] text-paper/45">{t("cite.inexact")}</span> : null}
           </figcaption>
           <div data-quote-tools="" className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {passage.source ? (

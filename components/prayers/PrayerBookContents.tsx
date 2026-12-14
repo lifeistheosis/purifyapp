@@ -277,7 +277,7 @@ function Chapter({
           <span className="min-w-0 flex-1">
             <span className={cn("block text-[17.5px] leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>{t(chapter.nameKey)}</span>
             {isOpen ? null : (
-              <span className="mt-[3px] line-clamp-2 font-sans text-[12.5px] font-normal leading-[1.42] text-paper/48">{preview}</span>
+              <span className="mt-[3px] line-clamp-2 font-sans text-[13px] font-normal leading-[1.42] text-paper/48">{preview}</span>
             )}
           </span>
           <ChevronDown size={17} className="book-turn mt-[3px] shrink-0 text-paper/50" />
@@ -307,7 +307,7 @@ function Leader({ href, title, length }: { href: string; title: string; length: 
         <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
           <span className="min-w-0 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
           <span aria-hidden className="book-leader h-1 min-w-3.5 flex-1" />
-          {length ? <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/55">{length}</span> : null}
+          {length ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}
         </span>
         <ChevronRight size={13} className="shrink-0 text-paper/34 rtl:-scale-x-100" />
       </Link>

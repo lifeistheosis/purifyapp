@@ -141,7 +141,7 @@ export function KeptVerse({
               </span>
               {/* Quiet (the arbiter, 2026-11-11): no badge and no new colour. Choosing is open to every reader; the
                   practise sheet it leads to wears the Plus mark, as Remember the verse always has. */}
-              <p id="you-verse-title" className="mt-2 font-sans text-[12.5px] font-semibold leading-snug text-paper/60">{t("you.verse.learn")}</p>
+              <p id="you-verse-title" className="mt-2 font-sans text-[13px] font-semibold leading-snug text-paper/60">{t("you.verse.learn")}</p>
             </div>
             {/* The one way in, as the bar at the card's foot. */}
             <div className="you-verse-foot mt-3.5 flex border-t border-paper/[0.08]">
@@ -165,7 +165,7 @@ export function KeptVerse({
       <span aria-hidden className="verse-cross-lit inline-flex text-paper">
         <Cross size={24} />
       </span>
-      <span id="you-verse-title" className="mt-2 block font-sans text-[12.5px] font-semibold leading-snug text-paper/60">
+      <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
         {t(chosen ? "learn.learning" : "you.verse.title")}
       </span>
       {words ? (

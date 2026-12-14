@@ -427,7 +427,7 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
         <span className={cn(EYEBROW, "block")}>{t("profile.patronSaint")}</span>
         <span className="mt-1 block font-serif text-[17px] font-semibold leading-snug text-paper">{patron.name}</span>
         {/* Its line is kept while the name day is read, so nothing moves when it comes. */}
-        <span className="mt-[3px] block min-h-[1.25em] font-sans text-[12.5px] leading-tight text-paper/55">
+        <span className="mt-[3px] block min-h-[1.25em] font-sans text-[13px] leading-tight text-paper/55">
           {facts?.nameDay ? t("profile.patronNameDay", { date: facts.nameDay }) : null}
         </span>
       </span>
@@ -540,7 +540,7 @@ export function VerseCard({
       ) : null}
       {/* The two round buttons 44px apart, centre to centre, so their reach never overlaps. */}
       <div className="relative mt-2.5 flex items-center gap-3">
-        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-[12.5px] text-paper/55">
+        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-[13px] text-paper/55">
           <span className="font-semibold text-paper/90">{reference}</span>
           <span>{edition}</span>
         </p>

@@ -89,7 +89,7 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
                 </span>
                 <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
-              <span className="block truncate font-sans text-[11.5px] text-paper/50">
+              <span className="block truncate font-sans text-[13px] text-paper/50">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>
               </span>
             </span>
@@ -155,7 +155,7 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
         <h3 id="theology-councils" className="font-serif text-[17px] font-bold leading-tight text-paper">
           <T k="study.theology.ecumenicalCouncils" />
         </h3>
-        <span className="flex shrink-0 items-center gap-1 font-sans text-[12.5px] tabular-nums text-paper/50">
+        <span className="flex shrink-0 items-center gap-1 font-sans text-[13px] tabular-nums text-paper/50">
           {councils.length}
           <ChevronRight size={13} className="rtl:-scale-x-100" />
         </span>
@@ -182,7 +182,7 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
                 <span className="block font-serif text-[14.5px] font-bold leading-tight text-paper">
                   {NUMERALS[c.ordinal] ?? ""} · <span className="tabular-nums">{c.year}</span>
                 </span>
-                <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-[10.5px] leading-[1.3] text-paper/72">
+                <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-[13px] leading-[1.3] text-paper/72">
                   {c.byname}
                 </span>
               </span>

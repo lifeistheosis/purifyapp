@@ -143,7 +143,7 @@ function TicketMessages({ thread, name }: { thread: TicketThreadData; name: stri
                 )}
               >
                 <p className="whitespace-pre-wrap font-sans text-[15px] leading-[1.45]">{m.body}</p>
-                <p className="mt-1 text-end font-sans text-[11px] text-paper/50">
+                <p className="mt-1 text-end font-sans text-[13px] text-paper/50">
                   {mine ? timeOf(m.created_at) : `${name} · ${timeOf(m.created_at)}`}
                 </p>
               </div>

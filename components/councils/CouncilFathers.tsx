@@ -65,7 +65,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
       {/* A Father's name, byname and part in the council are English (build 90 note 4). */}
       <span lang="en" dir="ltr" className="block min-w-0 flex-1">
         <span className="block font-serif text-[16px] font-semibold leading-[1.2] text-paper">{f.name}</span>
-        {f.byname ? <span className="mt-0.5 block font-sans text-[11.5px] leading-snug text-paper/50">{f.byname}</span> : null}
+        {f.byname ? <span className="mt-0.5 block font-sans text-[13px] leading-snug text-paper/50">{f.byname}</span> : null}
         <span className="mt-2 block font-sans text-caption leading-[1.45] text-paper/80">{f.role}</span>
       </span>
     </span>

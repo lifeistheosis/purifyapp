@@ -22,7 +22,10 @@
 //      the address names (lib/nav/entry.ts), and
 //   6. says on the page when one of its fields has the on-screen keyboard
 //      (lib/ui/keyboardFlag.ts), so nothing fixed at the foot of the screen
-//      stands over the keyboard (app/globals.css, "The reader's own keyboard").
+//      stands over the keyboard (app/globals.css, "The reader's own keyboard"),
+//   7. and on an iPhone or iPad scales the app's text to the size the reader
+//      chose in iOS Settings, as Android's WebView does by itself
+//      (lib/ui/phoneTextSize.ts).
 //
 // The @capacitor/* JS proxies are safe to import in the web bundle, but
 // every call is gated on isNativeClient() because their web fallbacks
@@ -39,6 +42,7 @@ import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from
 import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
 import { createClient } from "@/lib/supabase/client";
 import { followKeyboard } from "@/lib/ui/keyboardFlag";
+import { followPhoneTextSize } from "@/lib/ui/phoneTextSize";
 
 import { followStatusBar } from "./statusBar";
 
@@ -170,6 +174,13 @@ export function NativeBridge() {
       }
     });
     return () => data.subscription.unsubscribe();
+  }, []);
+
+  // The phone's own text size on an iPhone or iPad: Android's WebView follows it by itself
+  // (lib/ui/phoneTextSize.ts; 2.1, the fifty, 9).
+  useEffect(() => {
+    if (nativePlatform() !== "ios") return;
+    return followPhoneTextSize();
   }, []);
 
   useEffect(() => {

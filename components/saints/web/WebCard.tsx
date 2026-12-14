@@ -430,12 +430,15 @@ export function WebCard({
               {name}
             </span>
             {/* At 75, a step under the name as the web's own lines under a name are: at 60 it read 3.45:1 on Candlelight over a bright icon's light. */}
-            <span className="mt-[5px] block truncate font-sans text-[12px] font-medium leading-4 text-paper/75">
+            {/* On a phone the folded card says the years alone: the years and the kinds ran past its
+                edge at 360 ("c. 361–c. 408 · History · In…", 2.1, the fifty, 38), and the tall card
+                and the web's own key name the kinds. A saint with no years keeps the kinds here. */}
+            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/75">
               {years ? <span>{years}</span> : null}
               {/* The dot takes the line's own ink: at 30 percent it read 1.76:1 on Light and no more than 2.2 anywhere. */}
-              {years && kinds.length ? <span aria-hidden className="mx-[7px]">·</span> : null}
+              {years && kinds.length ? <span aria-hidden className="mx-[7px] max-md:hidden">·</span> : null}
               {kinds.map((k, i) => (
-                <span key={k} className={cn("whitespace-nowrap", i > 0 && "ms-[9px]")}>
+                <span key={k} className={cn("whitespace-nowrap", i > 0 && "ms-[9px]", years && "max-md:hidden")}>
                   <WebLineMark line={FILTER_LINE[k]} className="me-[5px] text-paper/70" />
                   {t(FILTER_LABEL[k])}
                 </span>
@@ -460,7 +463,7 @@ export function WebCard({
               <WebAvatar node={node} size={54} className="saint-web-card-face" />
               <div className="min-w-0 flex-1">
                 <h2 lang="en" dir="ltr" className="font-serif text-[19px] font-bold leading-[1.22] text-paper">{name}</h2>
-                {years ? <p className="mt-[5px] font-sans text-[12.5px] font-medium text-paper/60">{years}</p> : null}
+                {years ? <p className="mt-[5px] font-sans text-[13px] font-medium text-paper/60">{years}</p> : null}
               </div>
               <button
                 ref={lessRef}
@@ -497,13 +500,13 @@ export function WebCard({
                         <Link
                           href={href}
                           prefetch={false}
-                          className="hit-44 flex items-start gap-2 font-sans text-[12.5px] font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
+                          className="hit-44 flex items-start gap-2 font-sans text-[13px] font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
                         >
                           {head}
                           <ChevronRight size={11} className="mt-0.5 shrink-0 text-paper/35 rtl:-scale-x-100" />
                         </Link>
                       ) : (
-                        <p className="flex items-start gap-2 font-sans text-[12.5px] font-semibold leading-4 text-paper/60">{head}</p>
+                        <p className="flex items-start gap-2 font-sans text-[13px] font-semibold leading-4 text-paper/60">{head}</p>
                       )
                     ) : null}
                     <p
@@ -583,7 +586,7 @@ export function WebCard({
       >
         <span aria-hidden className="saint-web-grab saint-web-grab-small" />
         <WebAvatar node={node} size={18} className="saint-web-handle-face" />
-        <span lang="en" dir="ltr" className="min-w-0 font-sans text-[12.5px] font-semibold leading-[1.2] text-paper">{short}</span>
+        <span lang="en" dir="ltr" className="min-w-0 font-sans text-[13px] font-semibold leading-[1.2] text-paper">{short}</span>
         <ChevronDown size={14} className="shrink-0 rotate-180 text-paper/50" />
       </button>
     </>

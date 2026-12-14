@@ -46,7 +46,7 @@ export function WebKey({
           className="saint-web-key-part tap-press flex min-w-11 flex-[1_0_auto] flex-col items-center justify-center gap-[5px] rounded-[13px] px-2"
         >
           {f === "all" ? <Graph size={14} strokeWidth={2} /> : <WebLineMark line={FILTER_LINE[f]} width={18} />}
-          <span className="flex items-baseline gap-1 whitespace-nowrap font-sans text-[12.5px] font-semibold leading-none">
+          <span className="flex items-baseline gap-1 whitespace-nowrap font-sans text-[13px] font-semibold leading-none">
             <span className="saint-web-key-word">{t(FILTER_LABEL[f])}</span>
             <span className="saint-web-key-count shrink-0 font-medium">{counts[f]}</span>
           </span>

@@ -172,7 +172,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         <figure data-shared-cover="">
           {/* eslint-disable-next-line @next/next/no-img-element -- a file of the site's own */}
           <img src={cover.src} alt={cover.alt} className="block h-48 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-[12px] text-paper/70">{cover.credit}</figcaption>
+          <figcaption className="mt-1.5 px-1 font-sans text-[13px] text-paper/70">{cover.credit}</figcaption>
         </figure>
       ) : null}
       <p className="mt-6 font-sans text-caption text-paper/70">{[when, church.headline].filter(Boolean).join(" · ")}</p>

@@ -71,7 +71,7 @@ export function SectionMasthead({
 
   const credit = (where?: string) => (
     // The picture's credit is written as its record has it, in English (build 90 note 4).
-    <figcaption lang="en" dir="ltr" className={cn(where, "font-sans text-[10px] leading-snug text-paper/50")}>
+    <figcaption lang="en" dir="ltr" className={cn(where, "font-sans text-[13px] leading-snug text-paper/50")}>
       {media.work} · {media.artist} · {media.license}
     </figcaption>
   );

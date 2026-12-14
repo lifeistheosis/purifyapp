@@ -66,7 +66,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
         {end.passages > 0 ? (
           <li data-part-state="end" className="relative flex min-h-[44px] items-center gap-[13px] py-1.5">
             <span aria-hidden className="w-[22px] shrink-0" />
-            <span className="min-w-0 flex-1 font-sans text-[12.5px] text-paper/55">{t("study.theology.fromTheFathers")}</span>
+            <span className="min-w-0 flex-1 font-sans text-[13px] text-paper/55">{t("study.theology.fromTheFathers")}</span>
             <Faces fathers={end.fathers} count={end.passages} />
           </li>
         ) : null}
@@ -93,7 +93,7 @@ function Faces({ fathers, count }: { fathers: ContentsFather[]; count: number })
           <FatherFace key={f.key} father={f} size={26} />
         ))}
       </span>
-      <span className="font-sans text-[12px] font-semibold tabular-nums text-paper/55">{count}</span>
+      <span className="font-sans text-[13px] font-semibold tabular-nums text-paper/55">{count}</span>
       <span lang="en" dir="ltr" className="sr-only">
         {fathers.map((f) => f.name).join(", ")}
       </span>

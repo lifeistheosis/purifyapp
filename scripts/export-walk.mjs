@@ -11567,7 +11567,7 @@ await section(77, async () => {
 // which ruins immersion") had no check: Today said the Nativity Fast three times (the star, the lead,
 // The Fast), and Discover, History and the reading room each showed two searches.
 await section(78, async () => {
-  const en = words("en");
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   // Every place a phrase is drawn and can be seen: text a screen reader alone hears does not count.
   const seen = (scope, phrase) =>
     scope.evaluate((root, words) => {
@@ -11635,6 +11635,36 @@ await section(78, async () => {
   must(history.bar === 1 && history.page === 0, `History: one search, the bar's magnifier, opened on History (bar ${history.bar}, page ${history.page})`);
   const room = await searchesOn("/reading/", "[data-reading-home]");
   must(room.bar === 0 && room.page === 1, `the reading room: one search, the room's own field (bar ${room.bar}, page ${room.page})`);
+
+  // Spoken names that run together (the fifty, 48): "John 1:1" and its "27" commentaries were two runs of
+  // words, set apart on the screen and read as "John 1:127". A name a screen reader says is its text runs
+  // joined as written, so a run ending in a digit met by one starting with a digit, with nothing between,
+  // is a number glued to another.
+  for (const to of ["/", "/prayers/", "/discover/", "/bible/john/1/", "/saints/john-chrysostom/", "/calendar/", "/account/"]) {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, to);
+    await page.waitForTimeout(2200);
+    const glued = await page.evaluate(() => {
+      const found = [];
+      const named = document.querySelectorAll("button, a[href], [role=button], [role=dialog], [role=tab], h1, h2, h3, label");
+      for (const el of named) {
+        if (el.hasAttribute("aria-label") || el.closest("[aria-hidden=true]") || el.getClientRects().length === 0) continue;
+        const runs = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (n.parentElement?.closest("[aria-hidden=true]") && !n.parentElement?.closest(".sr-only")) continue;
+          if ((n.textContent ?? "") !== "") runs.push(n.textContent);
+        }
+        for (let i = 1; i < runs.length; i++) {
+          if (/\d$/.test(runs[i - 1]) && /^\d/.test(runs[i])) found.push(`${runs[i - 1].trim().slice(-20)}|${runs[i].trim().slice(0, 12)}`);
+        }
+      }
+      return [...new Set(found)].slice(0, 6);
+    });
+    must(glued.length === 0, `${to}: no spoken name runs two numbers together (${glued.join(", ") || "none"})`);
+    must(errors.length === 0, `${to}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 
 await browser.close();

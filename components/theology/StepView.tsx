@@ -95,7 +95,7 @@ export function StepView({
               <h2 className="flex min-h-[22px] items-center justify-between gap-3 font-sans text-caption font-semibold text-paper/55">
                 <span>{tn(LABEL[part.kind], part.items.length)}</span>
                 {part.kind === "question" ? null : (
-                  <span className="text-[11.5px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
+                  <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
                 )}
               </h2>
               {part.kind === "question" ? (
@@ -150,7 +150,7 @@ export function StepView({
                             {read.title}
                           </span>
                         </span>
-                        <span className="shrink-0 whitespace-nowrap font-sans text-[12.5px] tabular-nums text-paper/52">
+                        <span className="shrink-0 whitespace-nowrap font-sans text-[13px] tabular-nums text-paper/52">
                           <ReadMeta read={read} progress={progress} />
                         </span>
                         {s === "read" ? (

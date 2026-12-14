@@ -49,7 +49,7 @@ export function ReaderPartLine({ total }: { total: number }) {
   const { t } = useTranslate();
   const part = usePart(total);
   return (
-    <p aria-live="polite" className="truncate font-sans text-[11.5px] font-medium leading-tight text-paper/55">
+    <p aria-live="polite" className="truncate font-sans text-[13px] font-medium leading-tight text-paper/55">
       {t("paths.part", { n: part, total })}
     </p>
   );

@@ -73,7 +73,7 @@ export function OrdersClient() {
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8">
       <header className="pt-6 md:pt-14">
         <h1 className="font-heading text-[30px] font-semibold leading-[1.12] tracking-[-0.2px] text-paper">{t("shop.yourOrders")}</h1>
-        <p className="mt-1.5 font-sans text-[12.5px] leading-snug text-paper/60">{t("shop.ordersLede")}</p>
+        <p className="mt-1.5 font-sans text-[13px] leading-snug text-paper/60">{t("shop.ordersLede")}</p>
       </header>
       <OrdersList orders={orders} now={now} onChanged={reload} className="mt-6" />
     </div>
@@ -205,10 +205,10 @@ function OrderCard({ order, now, rail, current }: { order: BuyerOrder; now: numb
             {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
           </Link>
         </p>
-        <p className="mt-[3px] font-sans text-[11.5px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
+        <p className="mt-[3px] font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
           {orderConfirmationNumber(order.id)}
         </p>
-        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-paper/80", rail ? "text-caption" : "text-[12.5px]")}>{line}</p> : null}
+        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-paper/80", rail ? "text-caption" : "text-[13px]")}>{line}</p> : null}
       </div>
       {!rail ? <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" /> : null}
     </li>

@@ -617,7 +617,7 @@ function LayoutTile({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "tap-press flex h-[58px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-2 font-sans text-[12.5px] font-semibold",
+        "tap-press flex h-[58px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-2 font-sans text-[13px] font-semibold",
         on ? "reader-lit border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
       )}
     >
@@ -672,7 +672,7 @@ function Choice({ on, disabled = false, onClick, children }: { on: boolean; disa
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "tap-press hit-44 h-9 rounded-pill border px-3 font-sans text-[12.5px] disabled:opacity-40",
+        "tap-press hit-44 h-9 rounded-pill border px-3 font-sans text-[13px] disabled:opacity-40",
         on ? "border-paper/60 bg-paper/10 text-paper" : "border-paper/20 text-paper/80",
       )}
     >

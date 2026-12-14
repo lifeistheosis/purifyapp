@@ -323,7 +323,7 @@ function SoundsSpecimen() {
         // Upright, as the sheet's tiles are: the picture over the name, which keeps two lines' room so a long one is whole.
         <span key={track.id} className="flex h-[112px] min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-paper/[0.05] ring-1 ring-inset ring-paper/10">
           <AmbiencePhoto track={track} className="" />
-          <span className="block min-h-[2.3em] px-2.5 pb-2.5 pt-1 font-sans text-[12.5px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{t(track.labelKey)}</span>
+          <span className="block min-h-[2.3em] px-2.5 pb-2.5 pt-1 font-sans text-[13px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{t(track.labelKey)}</span>
         </span>
       ))}
     </span>
