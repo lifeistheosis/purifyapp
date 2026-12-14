@@ -105,7 +105,7 @@ describe("the 2.0 tour as data", () => {
     // The Bible's own top bar carries its i; John 1 has Listen; Theology draws the four ways once;
     // the chant is in this build's library; Reading mode is where the season's look is chosen.
     expect(at("section-info").route).toBe("/bible");
-    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" />');
+    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
     expect(at("listen").route).toBe("/bible/john/1");
     expect(at("ways").route).toBe("/theology");
     expect(read("app/(app)/theology/page.tsx")).toContain("<WaysRows counts={counts} />");
