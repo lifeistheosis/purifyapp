@@ -9,6 +9,16 @@ import { byPronoun } from "@/lib/saints/pronoun";
  *  pinned above the saints grid, and for the saint of the day above her
  *  (2.1, the fifty, 36), named by its eyebrow. */
 export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: { saint: Saint; eyebrowKey?: string }) {
+  // The byname stands once (his rule of 2026-11-22): above the name, and not again in the line under
+  // it, where the registry's epithet repeats it ("Archbishop of Constantinople · Golden-Mouth").
+  const byname = saint.byname?.trim().toLowerCase();
+  const epithet = byname
+    ? saint.epithet
+        .split("·")
+        .map((part) => part.trim())
+        .filter((part) => part && part.toLowerCase() !== byname)
+        .join(" · ")
+    : saint.epithet;
   return (
     <Link
       href={`/saints/${saint.slug}`}
@@ -32,9 +42,11 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
           <h3 lang="en" dir="ltr" className="font-sans text-title md:text-heading font-bold text-paper leading-[1.05] tracking-[-0.02em]">
             {saint.name}
           </h3>
-          <p lang="en" dir="ltr" className="font-sans text-ui text-paper/60 mt-1.5">
-            {saint.epithet}
-          </p>
+          {epithet ? (
+            <p lang="en" dir="ltr" className="font-sans text-ui text-paper/60 mt-1.5">
+              {epithet}
+            </p>
+          ) : null}
           <p lang="en" dir="ltr" className="mt-4 max-w-[640px] font-sans text-ui text-paper/75 leading-relaxed">
             {saint.shortBio}
           </p>

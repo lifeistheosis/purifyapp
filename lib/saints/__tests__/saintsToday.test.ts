@@ -31,4 +31,11 @@ describe("the Saints page opens on the saint of the day", () => {
     expect(card).toContain('byPronoun(saint.pronoun, { his: "saints.readHisLife", her: "saints.readHerLife", their: "saints.readTheirLife" })');
     expect(card).not.toContain('<T k="saints.readHerLife" />');
   });
+
+  it("says the byname once: above the name, and not again in the line under it", () => {
+    const card = read("components/saints/FeaturedSaintCard.tsx");
+    expect(card).toContain(".filter((part) => part && part.toLowerCase() !== byname)");
+    expect(card).toContain("{epithet}");
+    expect(card).not.toContain("{saint.epithet}");
+  });
 });
