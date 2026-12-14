@@ -51,7 +51,8 @@ describe("the phone's tab bar", () => {
       expect(bars.length, file).toBeGreaterThan(0);
       // Prayers and the Bible carry their section's "i" beside the title (2.0, his yes of 2026-11-30 to the drawings).
       const info = INFO[file];
-      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}"` : ""} />`);
+      // And the same two draw the Plus pill quiet (2.1, the fifty, 42): the tabs for reading and prayer.
+      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}" quietPlus` : ""} />`);
     }
     // Today's own bar is gone, so nothing can draw it again.
     expect(existsSync(join(root, "components/today/MobileTopTabs.tsx"))).toBe(false);
@@ -233,7 +234,7 @@ describe("search and the bell", () => {
     // Still wrapped, so the plates over Prayers' picture (globals.css,
     // `[data-tab-actions] > button`) leave the pill its own silver.
     // The pill for a reader who does not hold Plus alone (2.1, docs/plans/v2.1/topbar-revamp/).
-    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
+    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton quiet=\{quietPlus\} \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
     // No margin on any of the three, so the one gap is all the room between them.
     const margin = /(?:^|[\s"'`:])-?m[sexylrtb]?-(?:\d|\[|px\b|auto\b)/;
     const cluster = bar.slice(bar.indexOf("data-tab-actions"), bar.indexOf("</header>"));

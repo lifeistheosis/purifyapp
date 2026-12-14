@@ -49,6 +49,7 @@ import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/
 import {
   getWebPlusPackages,
   getWebProPackages,
+  getWebVisitorPackages,
   isWebPlusActive,
   isWebProActive,
   purchaseWebPlus,
@@ -57,6 +58,7 @@ import {
   webOffer,
   type WebPlusPackages,
 } from "@/lib/billing/revenuecatWeb";
+import { markAccountFrom } from "@/lib/analytics/moreCount";
 import { cn } from "@/lib/cn";
 import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
@@ -108,6 +110,14 @@ export function WebPaywall() {
       // getUser(), which can hang on a jammed auth lock and strand the page.
       const user = readLocalSessionUser();
       if (!user) {
+        // The price first, before any sign-in (2.1, the fifty, 41): the plans as the checkout offers
+        // them, read for a visitor; signing in is asked when the reader chooses to join.
+        const visitor = await getWebVisitorPackages();
+        const plusV = offersOf(visitor.plus);
+        const proV = offersOf(visitor.pro);
+        setPlusOffers(plusV);
+        setProOffers(proV);
+        setSelected(firstPlan(plusV) ?? firstPlan(proV) ?? "yearly");
         setPhase("signed-out");
         return;
       }
@@ -296,6 +306,25 @@ export function WebPaywall() {
       <PaywallFoot>
         <div aria-hidden className="h-[50px] w-full animate-pulse rounded-pill bg-paper/[0.06] motion-reduce:animate-none" />
       </PaywallFoot>
+    );
+  } else if (phase === "signed-out" && firstPlan(tier === "pro" ? proOffers : plusOffers)) {
+    // The plans and their prices, and the button asks for the sign-in at the moment of buying.
+    bottom = (
+      <ReadyBottom
+        place="web"
+        tier={tier}
+        offers={tier === "pro" ? proOffers : plusOffers}
+        selected={selected}
+        onSelect={setSelected}
+        plusOwned={false}
+        busy={busy}
+        note={note}
+        onSubscribe={() => {
+          markAccountFrom("plus");
+          router.push("/signin?next=/pricing");
+        }}
+        onManage={onManage}
+      />
     );
   } else if (phase === "signed-out") {
     bottom = <SignedOutFoot place="web" />;

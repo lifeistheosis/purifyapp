@@ -61,6 +61,7 @@ export function MobileHeader({
   titleKey,
   sticky = true,
   info,
+  quietPlus = false,
 }: {
   title?: string;
   /** Catalog key resolved client-side; wins over title. */
@@ -72,6 +73,8 @@ export function MobileHeader({
    * already holds Plus, search and the bell. None on Today or You.
    */
   info?: SectionId;
+  /** The tabs for reading and prayer draw the Plus pill quiet (MobilePremiumButton; the fifty, 42). */
+  quietPlus?: boolean;
 }) {
   const { t } = useTranslate();
   const resolvedTitle = titleKey ? t(titleKey) : title;
@@ -151,7 +154,7 @@ export function MobileHeader({
               computer's bar: docs/plans/v2.1/topbar-revamp/). */}
           {holds ? null : (
             <span data-plus-pill="" className="inline-flex">
-              <MobilePremiumButton />
+              <MobilePremiumButton quiet={quietPlus} />
             </span>
           )}
           <SearchTrigger iconSize={24} className="text-paper/80" tour="search" />

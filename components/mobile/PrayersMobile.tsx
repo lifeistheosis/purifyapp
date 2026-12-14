@@ -85,7 +85,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
 
   return (
     <MobileShell
-      header={<MobileHeader titleKey="nav.prayers" info="prayers" />}
+      header={<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />}
       hero={
         <PrayersHero>
           <RuleToday hourPart={hourPart} />

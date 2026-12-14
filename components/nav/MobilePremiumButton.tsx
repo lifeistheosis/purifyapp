@@ -39,7 +39,14 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
  * the website's own (2.1, his yes of 2026-12-14 to the minimalist batch, 7;
  * the website's led to the older /premium showcase until then).
  */
-export function MobilePremiumButton() {
+/**
+ * `quiet` on the tabs for reading and prayer, the Bible and Prayers (2.1, the
+ * fifty, 42, his yes of 2026-12-14): the selling pill there is the held one's
+ * graphite, with no silver and no glow, in the same place, so the bar is the
+ * same on every tab and the page under it is the thing lit. Today, Discover
+ * and You keep the silver.
+ */
+export function MobilePremiumButton({ quiet = false }: { quiet?: boolean } = {}) {
   const { t } = useTranslate();
   const tier = usePremiumTier();
   const upgrade = useUpgradeModal();
@@ -60,7 +67,7 @@ export function MobilePremiumButton() {
       data-pill-held={activated ? "" : undefined}
       className={cn(
         "inline-flex h-9 items-center whitespace-nowrap rounded-pill px-3 font-sans text-caption font-semibold min-[380px]:px-3.5 min-[380px]:text-ui transition-[background,border-color,color] duration-150 motion-reduce:transition-none",
-        activated
+        activated || quiet
           ? "border border-paper/15 bg-paper/[0.05] text-paper/90 group-hover:border-paper/30 group-hover:bg-paper/10"
           : "premium-pill",
       )}
