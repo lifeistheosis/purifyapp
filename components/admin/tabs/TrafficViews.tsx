@@ -113,6 +113,14 @@ type MapData = {
 
 const NOW_POLL = 5_000;
 
+/**
+ * Who is here and nothing else (app/api/admin/stats/route.ts, `?part=live`): Live and the Map view read it, every
+ * five seconds while they show now, where the whole read also counted today's figures and the saints' bumps that
+ * neither shows. It answers 502 when who is here could not be read, so the screen keeps what it had and says so.
+ */
+const LIVE_URL = "/api/admin/stats?part=live";
+type LiveStats = Pick<Stats, "liveCount" | "sessions">;
+
 function open(tab: string) {
   window.location.hash = `tab=${tab}`;
 }
@@ -700,23 +708,22 @@ const LANG_NAMES: Record<string, string> = {
   ar: "Arabic",
 };
 
-function ago(iso: string): string {
-  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  return `${Math.round(s / 60)}m ago`;
-}
-
 /**
  * The Map view: the period, the map with its zoom, every country (or the
  * open country's regions) as a table to export, the readers on the site now
  * when the period is Now, and who the readers are (Audience, folded in).
+ * The readers are Live's own list and card (his word, 2026-12-14: "merge the
+ * live lists"), and a reader's point on the map opens the card, as on Live.
  */
 export function TrafficMapTab() {
   const [period, setPeriod] = useState<Period>("30d");
   const [zoom, setZoom] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const stats = useLiveData<Stats>("/api/admin/stats", period === "now" ? NOW_POLL : 20_000);
+  const [reader, setReader] = useState<string | null>(null);
+  const stats = useLiveData<LiveStats>(LIVE_URL, period === "now" ? NOW_POLL : 20_000);
   const sessions = stats.data?.sessions ?? null;
+  const now = useStayClock();
+  const open = sessions?.find((s) => s.id === reader) ?? null;
   const data = useMapData(period, zoom, sessions);
   const [audience, setAudience] = useState<Audience | null>(null);
   useEffect(() => {
@@ -764,6 +771,7 @@ export function TrafficMapTab() {
             zoomTotal={data.zoomTotal}
             chosen={chosen}
             onChoose={setChosen}
+            onLive={setReader}
           />
         )}
       </Panel>
@@ -809,27 +817,18 @@ export function TrafficMapTab() {
       </Panel>
 
       {period === "now" ? (
-        <Panel title={`On the site now: ${sessions ? n(sessions.length) : "reading"}`} pad="px-4 pt-3.5 pb-2">
-          {sessions && sessions.length === 0 ? <Quiet className="pb-2">No one on the site right now.</Quiet> : null}
-          <ul className="max-h-[420px] divide-y overflow-y-auto">
-            {(sessions ?? []).map((s) => (
-              <li key={s.id} className="flex min-h-[48px] items-center gap-3 border-[color:var(--adm-line)] py-1.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-sans text-[13px]" style={{ color: "var(--adm-ink)" }}>
-                    {[s.city, s.region, s.country].filter(Boolean).join(", ") || "Somewhere not named"}
-                  </span>
-                  <span className="mt-0.5 block truncate font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-                    {[s.path, s.from && s.on ? `${s.from}, ${s.on}` : null].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span className="shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                  {ago(s.lastSeen)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        // The count is in the heading here, since the Map view has none above its map as Live has.
+        <LiveReaderList
+          title={sessions ? `Who is on the site now · ${n(sessions.length)}` : "Who is on the site now"}
+          sessions={sessions}
+          loading={stats.loading}
+          now={now}
+          onOpen={setReader}
+          note={notUpdated(stats)}
+        />
       ) : null}
+
+      {open ? <ReaderCard s={open} now={now} onClose={() => setReader(null)} /> : null}
 
       {/* Audience, folded in: who the readers are, over 30 days. */}
       {audience?.unavailable ? (
@@ -1031,6 +1030,91 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
   );
 }
 
+/** How old what shows is while the reads fail, or null while they work (it showed as an empty site). */
+function notUpdated(stats: { failing: boolean; lastSynced: Date | null }): string | null {
+  if (!stats.failing) return null;
+  return stats.lastSynced ? `Not updated since ${clockWords(stats.lastSynced.toISOString())} · trying again` : "Who is here could not be read · trying again";
+}
+
+/** The time a stay is read against, every half minute: a stay is told in minutes, so the rows need no faster clock. */
+function useStayClock(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+/**
+ * Who is on the site now, a row per reader: the flag, the place, what they read on and how they came, the page by its
+ * name and how long they have been here. One list (his word, 2026-12-14: "merge the live lists"): Live shows it under
+ * its map, and the Map view when its period is Now, where it had a list of its own that gave the address, "Direct,
+ * Website, phone" and the seconds since the last ping. Newest arrival first: ordered by the last ping, the rows moved
+ * every 20 seconds. A row opens the reader's card.
+ */
+function LiveReaderList({
+  title,
+  sessions,
+  loading,
+  now,
+  onOpen,
+  note = null,
+}: {
+  title: string;
+  sessions: Session[] | null;
+  loading: boolean;
+  now: number;
+  onOpen: (id: string) => void;
+  /** Said over the rows while the reads fail, where no count above says it (the Map view). */
+  note?: string | null;
+}) {
+  const list = byArrival(sessions ?? []);
+  return (
+    <Panel title={title} pad="px-3 pt-3.5 pb-1.5 md:px-4">
+      {note && sessions ? (
+        <p className="mb-1.5 font-sans text-[11.5px]" style={{ color: "var(--adm-warn)" }} role="status">
+          {note}
+        </p>
+      ) : null}
+      {!sessions ? (
+        <Quiet className="pb-2.5">{loading ? "Reading who is here." : "Who is here could not be read just now."}</Quiet>
+      ) : list.length === 0 ? (
+        <Quiet className="pb-2.5">No one is on the site right now.</Quiet>
+      ) : (
+        <ul className="divide-y" style={{ borderColor: "var(--adm-line)" }} data-live-readers>
+          {list.map((s) => (
+            <li key={s.id} id={`live-reader-${s.id}`} className="border-[color:var(--adm-line)]">
+              <button
+                type="button"
+                onClick={() => onOpen(s.id)}
+                className="adm-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-[6px] px-2 py-2.5 text-start"
+                style={{ "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
+              >
+                <Flag code={s.countryCode} country={s.country} size={18} className="mt-px" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-sans text-[13.5px] font-medium" style={{ color: "var(--adm-ink)" }}>
+                    {placeNear(s)}
+                  </span>
+                  <span className="mt-0.5 block font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+                    {[s.on, cameWords(s.from)].filter(Boolean).join(" · ")}
+                  </span>
+                  <span className="mt-0.5 block font-sans text-[12px]" style={{ color: "var(--adm-ink-2)" }}>
+                    Reading: {pageName(s.path, s.title)}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+                  {forWords(s.firstSeen, now)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 /**
  * Live, who is on the site now (his pick A on sheet r3-38, with the map shown above the list, 2026-11-04). The map
  * is the zoomable heat map with the readers as green points (r3-37), and a tap on a point opens the same card as a
@@ -1041,7 +1125,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
  * arrival first; and a country's card says its count once.
  */
 export function TrafficLiveTab() {
-  const stats = useLiveData<Stats>("/api/admin/stats", NOW_POLL);
+  const stats = useLiveData<LiveStats>(LIVE_URL, NOW_POLL);
   const sessions = stats.data?.sessions ?? null;
   const [zoom, setZoom] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -1049,22 +1133,11 @@ export function TrafficLiveTab() {
   // The map's card says how they came in the list's own words ("Straight in", not "Direct").
   const forMap = useMemo(() => sessions?.map((s) => ({ ...s, from: s.from ? cameValue(s.from) : s.from })) ?? null, [sessions]);
   const data = useMapData("now", zoom, forMap);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  // Newest arrival first: ordered by the last ping, the rows moved every 20 seconds.
-  const list = byArrival(sessions ?? []);
-  const open = list.find((s) => s.id === reader) ?? null;
+  const now = useStayClock();
+  const open = sessions?.find((s) => s.id === reader) ?? null;
   const count = stats.data?.liveCount;
   // What "now" means, or how old what shows is while the reads fail (it showed as an empty site).
-  const line =
-    stats.failing && stats.lastSynced
-      ? `Not updated since ${clockWords(stats.lastSynced.toISOString())} · trying again`
-      : stats.failing
-        ? "Who is here could not be read · trying again"
-        : "A page open in the last 90 seconds";
+  const line = notUpdated(stats) ?? "A page open in the last 90 seconds";
 
   return (
     <div className="space-y-3.5">
@@ -1102,42 +1175,7 @@ export function TrafficLiveTab() {
         />
       </Panel>
 
-      <Panel title="Who is on the site now" pad="px-3 pt-3.5 pb-1.5 md:px-4">
-        {!sessions ? (
-          <Quiet className="pb-2.5">{stats.loading ? "Reading who is here." : "Who is here could not be read just now."}</Quiet>
-        ) : list.length === 0 ? (
-          <Quiet className="pb-2.5">No one is on the site right now.</Quiet>
-        ) : (
-          <ul className="divide-y" style={{ borderColor: "var(--adm-line)" }} data-live-readers>
-            {list.map((s) => (
-              <li key={s.id} id={`live-reader-${s.id}`} className="border-[color:var(--adm-line)]">
-                <button
-                  type="button"
-                  onClick={() => setReader(s.id)}
-                  className="adm-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-[6px] px-2 py-2.5 text-start"
-                  style={{ "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
-                >
-                  <Flag code={s.countryCode} country={s.country} size={18} className="mt-px" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-sans text-[13.5px] font-medium" style={{ color: "var(--adm-ink)" }}>
-                      {placeNear(s)}
-                    </span>
-                    <span className="mt-0.5 block font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-                      {[s.on, cameWords(s.from)].filter(Boolean).join(" · ")}
-                    </span>
-                    <span className="mt-0.5 block font-sans text-[12px]" style={{ color: "var(--adm-ink-2)" }}>
-                      Reading: {pageName(s.path, s.title)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
-                    {forWords(s.firstSeen, now)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <LiveReaderList title="Who is on the site now" sessions={sessions} loading={stats.loading} now={now} onOpen={setReader} />
 
       {open ? <ReaderCard s={open} now={now} onClose={() => setReader(null)} /> : null}
     </div>

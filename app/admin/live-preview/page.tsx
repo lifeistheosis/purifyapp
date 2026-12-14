@@ -15,9 +15,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LivePreviewPage() {
+export default async function LivePreviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const isDev = process.env.NODE_ENV === "development";
   const admin = await getAdminUser();
   if (!isDev && !admin) notFound();
-  return <LivePreview />;
+  // ?tab=map: the Map view, whose Now list is Live's own.
+  const { tab } = await searchParams;
+  return <LivePreview tab={tab === "map" ? "map" : "live"} />;
 }

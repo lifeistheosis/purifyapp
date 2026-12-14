@@ -11,7 +11,16 @@ export const dynamic = "force-dynamic";
 
 const LIVE_WINDOW_MS = 90_000; // a session is "live" if seen in the last 90s
 
-export async function GET() {
+/**
+ * `?part=live` (his word, 2026-12-14: "do the faster refresh and merge the live lists"): Live and the Map view's Now
+ * ask every five seconds for who is here, and only that. The whole read also counts today's visitors, views and
+ * sign-ups, every reader and yesterday by now, and reads the saints' bumps twice, none of which they show: seven
+ * reads more on each ask. The light read is the live readers and their pages, and it fails out loud: when either
+ * read fails it answers 502, so the screen keeps what it had and says it is not updated, where an empty list read as
+ * an empty site. lib/admin/__tests__/statsLiveRoute.test.ts holds both.
+ */
+export async function GET(req: Request) {
+  const liveOnly = new URL(req.url).searchParams.get("part") === "live";
   const admin = await getAdminUser();
   if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -60,12 +69,16 @@ export async function GET() {
     // which is among its newest views. A session whose latest view is older
     // than the newest thousand shows no page, which is what the map draws
     // for a null path.
-    const { data: pv } = await supa
+    const { data: pv, error: pvErr } = await supa
       .from("analytics_pageviews")
       .select("session_id, path, ts")
       .in("session_id", ids)
       .order("ts", { ascending: false })
       .limit(1000);
+    if (pvErr) {
+      console.warn("[admin/stats] live pages read failed", pvErr.message);
+      if (liveOnly) return NextResponse.json({ error: "The pages being read could not be read." }, { status: 502 });
+    }
     for (const row of pv ?? []) {
       if (!latestPath.has(row.session_id)) latestPath.set(row.session_id, row.path);
     }
@@ -93,6 +106,14 @@ export async function GET() {
       ...arrivalOf(r.referrer, r.user_agent),
     };
   });
+
+  if (liveOnly) {
+    if (liveErr) return NextResponse.json({ error: "Who is here could not be read." }, { status: 502 });
+    return NextResponse.json(
+      { liveCount: sessions.length, sessions, generatedAt: new Date().toISOString() },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   // Today's totals.
   const [
