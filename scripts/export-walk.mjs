@@ -474,8 +474,12 @@ await section(8, async () => {
   const { ctx, page } = await open({ width: 360, height: 740, phone: true });
   await go(page, "/saints/john-chrysostom/");
   await page.waitForTimeout(2000);
-  // The explainer is a round "i" from 1.7, a drawn icon with no words on it.
-  const explain = page.locator("[data-saint-explainer]").first();
+  // The explainer is a round "i" from 1.7, a drawn icon with no words on it; since 2.1 in the Writings.
+  if (await page.locator("#saint-door-writings").count()) {
+    await tap(page.locator("#saint-door-writings"));
+    await page.waitForTimeout(800);
+  }
+  const explain = page.locator("[data-saint-explainer]:visible").first();
   if (await explain.count()) {
     await explain.scrollIntoViewIfNeeded();
     await tap(explain);
@@ -4440,6 +4444,7 @@ await section(36, async () => {
       const hero = document.querySelector("[data-saint-hero]");
       const h1 = document.querySelector("h1#saint-name");
       const pill = [...document.querySelectorAll("a, button")].find((b) => (b.textContent ?? "").trim() === labels.ask);
+      const actions = document.querySelector("[data-saint-actions]");
       const title = bar?.querySelector("[data-topbar-title]");
       const group = [...document.querySelectorAll("[role=group]")].find((g) => g.getAttribute("aria-label") === labels.doors);
       const tabs = group ? [...group.children].map((t) => (t.textContent ?? "").trim()) : [];
@@ -4451,7 +4456,9 @@ await section(36, async () => {
         hero: hero ? { kind: hero.getAttribute("data-saint-hero"), left: Math.round(r(hero).left), right: Math.round(r(hero).right), top: Math.round(r(hero).top) } : null,
         vw,
         h1: h1 ? Math.round(r(h1).bottom) : null,
-        pill: pill ? Math.round(r(pill).bottom) : null,
+        // 2.1 (his yes of 2026-12-14, the minimalist batch, 6): the request is in the Writings, not under the name.
+        askInHead: Boolean(pill?.closest("header")) || Boolean(document.querySelector("header [data-saint-explainer]")),
+        actions: actions ? Math.round(r(actions).bottom) : null,
         vh,
         title: title ? getComputedStyle(title).opacity : null,
         tabs,
@@ -4460,7 +4467,8 @@ await section(36, async () => {
     }, { ask: en["saints.ask.label"], doors: en["saints.sectionSwitcher"] });
     must(top.bars === 1 && !top.backBar, `${size.width}px: one bar, the page's own (${top.bars} bar${top.bars === 1 ? "" : "s"}${top.backBar ? ", and the back bar" : ""})`);
     must(top.overlay && Boolean(top.hero) && top.hero.kind === "picture" && top.hero.left === 0 && top.hero.right === top.vw && top.hero.top <= 0, `${size.width}px: the picture spans the screen from its top, under the clear bar (${top.hero ? `${top.hero.left}..${top.hero.right} of ${top.vw}, top ${top.hero.top}` : "no picture"})`);
-    must(top.h1s === 1 && top.h1 !== null && top.h1 < top.vh && top.pill !== null && top.pill < top.vh, `${size.width}px: the name and the pill are on the first screen, and the name is the one heading (name ends ${top.h1}, pill ends ${top.pill}, of ${top.vh})`);
+    must(top.h1s === 1 && top.h1 !== null && top.h1 < top.vh && top.actions !== null && top.actions < top.vh, `${size.width}px: the name and Share are on the first screen, and the name is the one heading (name ends ${top.h1}, Share ends ${top.actions}, of ${top.vh})`);
+    must(!top.askInHead, `${size.width}px: no request for his writings under his name (it is in the Writings)`);
     must(top.title === "0", `${size.width}px: the bar keeps its name back at the top (opacity ${top.title})`);
     must(top.tabs.join(",") === [en["saints.tab.life"], en["saints.writings"], en["saints.door.web"]].join(","), `${size.width}px: St John Chrysostom has three doors, Life, Writings and Web (${top.tabs.join(", ") || "no doors"})`);
     await page.screenshot({ path: path.join(SHOTS, `saint-top-${size.width}.png`) });
@@ -4485,6 +4493,21 @@ await section(36, async () => {
       return { rows: rows.length, lifeHidden: life ? life.hidden : null, hash: location.hash };
     });
     must(writings.rows === 19 && writings.lifeHidden === true && writings.hash === "#writings", `${size.width}px: Writings shows the nineteen works as rows and puts the Life away (${writings.rows} rows, Life hidden ${writings.lifeHidden}, ${writings.hash || "no #"})`);
+    // The request for more of his writings, at their foot (2.1): after the last work, a thumb's height.
+    const ask = await page.evaluate((label) => {
+      const panel = document.querySelector("#saint-panel-writings");
+      const at = panel?.querySelector("[data-saint-ask]");
+      const works = panel ? [...panel.querySelectorAll("a[href^='/saints/john-chrysostom/']")].filter((a) => a.getClientRects().length > 0) : [];
+      const pill = at ? [...at.querySelectorAll("a, button")].find((b) => (b.textContent ?? "").trim() === label) : null;
+      const last = works.at(-1);
+      return {
+        here: Boolean(at),
+        afterWorks: Boolean(at && last && last.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING),
+        pill: pill ? Math.round(pill.getBoundingClientRect().height) : null,
+        explain: Boolean(at?.querySelector("[data-saint-explainer]")),
+      };
+    }, en["saints.ask.label"]);
+    must(ask.here && ask.afterWorks && ask.pill !== null && ask.pill >= 44 && ask.explain, `${size.width}px: the request for more of his writings stands at their foot, with what asking means (${ask.here ? `${ask.afterWorks ? "after the works" : "not after the works"}, pill ${ask.pill ?? "none"}px, i ${ask.explain}` : "not in the Writings"})`);
     await page.screenshot({ path: path.join(SHOTS, `saint-writings-${size.width}.png`) });
     const text = await page.evaluate(() => document.body.innerText);
     const drawn = GLYPHS.filter((g) => text.includes(g));
@@ -4542,7 +4565,14 @@ await section(36, async () => {
       miracles: !!document.querySelector("#saint-panel-life #miracles h2"),
     }));
     must(!parts.doors.includes(en["saints.miracles"]) && parts.miracles, `St Anthony's Miracles are at the end of his Life, not a door (${parts.doors.join(", ")}; in the Life: ${parts.miracles})`);
-    await tap(page.locator("[data-saint-explainer]").first());
+    // Since 2.1 the request is in the Writings (at the foot of the Life where there are none).
+    if (await page.locator("#saint-door-writings").count()) {
+      await tap(page.locator("#saint-door-writings"));
+      await page.waitForTimeout(800);
+    }
+    const shown = page.locator("[data-saint-explainer]:visible").first();
+    await shown.scrollIntoViewIfNeeded();
+    await tap(shown);
     await page.waitForTimeout(900);
     const sheet = await page.evaluate((title) => {
       const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === title);

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SAINTS, getSaint } from "@/lib/saints/saints";
 import { createClient } from "@/lib/supabase/server";
 import { getEffectiveComplete } from "@/lib/admin/saintOverrides";
+import { BumpButton } from "@/components/saints/BumpButton";
 import { SaintHero } from "@/components/saints/SaintHero";
 import { SaintStudyRail } from "@/components/saints/SaintStudyRail";
 import { ContentShell } from "@/components/layout/ContentShell";
@@ -147,13 +148,31 @@ export default async function SaintPage({ params }: { params: Params }) {
     web: hasWeb(saint.slug),
     hymns: hymnsOf(saint.slug).length + listAkathists().filter((a) => a.slug === saint.slug).length,
   });
+  // Asking for more of his writings, under what is here (2.1, his yes of 2026-12-14 to the minimalist
+  // batch, 6: it stood in the row under his name): at the foot of the Writings, or of his Life where he
+  // has no Writings yet, so the ask is never lost. Fully published, it says so instead.
+  const ask = (
+    <div data-saint-ask="">
+      <BumpButton
+        slug={saint.slug}
+        saintName={saint.name}
+        initialBumped={bump.bumped}
+        initialTotal={bump.total}
+        signedIn={bump.signedIn}
+        complete={effectiveSaint.complete}
+      />
+    </div>
+  );
   const panel = {
     life: () => (
-      <SaintLife
-        saint={effectiveSaint}
-        events={eventsForSaint(saint.slug)}
-        miracles={saint.hasMiracles ? <MiraclesSection slug={saint.slug} /> : undefined}
-      />
+      <>
+        <SaintLife
+          saint={effectiveSaint}
+          events={eventsForSaint(saint.slug)}
+          miracles={saint.hasMiracles ? <MiraclesSection slug={saint.slug} /> : undefined}
+        />
+        {doors.includes("writings") ? null : <div className="mt-12">{ask}</div>}
+      </>
     ),
     writings: () => (
       <div className="space-y-12">
@@ -176,6 +195,7 @@ export default async function SaintPage({ params }: { params: Params }) {
           })}
         />
         <LicensedWorksSection works={licensedWorks} />
+        {ask}
       </div>
     ),
     hymns: () => <HymnsSection slug={saint.slug} />,
@@ -213,7 +233,7 @@ export default async function SaintPage({ params }: { params: Params }) {
       <section className="bg-night px-5 md:px-8">
         <SaintInReadersLanguage slug={saint.slug}>
         <div className="mx-auto w-full max-w-[1100px]">
-          <SaintHero saint={effectiveSaint} hero={heroPicture} bump={bump} />
+          <SaintHero saint={effectiveSaint} hero={heroPicture} />
           <SaintNotInLanguage />
           <ContentShell rail={<SaintStudyRail saint={effectiveSaint} />}>
             <SaintDoors
