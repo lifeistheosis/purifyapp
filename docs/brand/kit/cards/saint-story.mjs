@@ -28,9 +28,30 @@ const SPYRIDON = pic("/saints/icons/spyridon-of-trimythous.v2.jpg", 315, 420, "A
 const NICAEA = pic("/history/media/first-council-of-nicaea.v1.jpg", 941, 1200, "Icon of the First Ecumenical Council: the emperor Constantine enthroned among the bishops in their patterned vestments, the Gospel on a throne at the centre, and Arius below, bowed under an arch");
 const NICAEA_HAT = { ...NICAEA, alt: "A detail of the icon of the First Ecumenical Council: a bishop in a woven shepherd's hat among the Fathers in their patterned vestments" };
 
+const PHILEMON = pic("/saints/icons/philemon-apollonius-and-arrianus.jpg", 315, 420, "A black and white print of two young men standing side by side, each within a plain halo, the first in a light robe and dark mantle holding a small axe, the second in a dark mantle holding a small cross and a book, on a stippled grey ground");
+
 // Each beat: its pictures (one, or two side by side), the line, and a quiet line under it. The last card names the
-// saint and says where his life is read.
+// saint and says where his life is read (`endWords` for saints spoken of together).
 export const STORIES = {
+  // His word, 2026-12-14: "send me all the cards ... from now on, just send me the photos and I'm gonna post it ...
+  // because I can add audio." Of the day's two commemorations in the app (data/calendar/daily-saints.json, 12-14), these
+  // are the ones with a story to tell: the words are the app's own (lib/saints/saints.ts, and Alban Butler's account in
+  // data/saints/philemon-apollonius-and-arrianus, public domain), shortened, the quotations as Butler gives them.
+  "philemon-apollonius-and-arrianus": {
+    name: "Sts Philemon, Apollonius and Arrianus",
+    day: "14 December",
+    endWords: "Their story is in Purify",
+    cards: [
+      { pics: [PHILEMON], mark: true, line: "A famous musician came to mock a Christian in chains.", quiet: "Sts Philemon, Apollonius and Arrianus · 14 December" },
+      { pics: [PHILEMON], line: "The prisoner was Apollonius, taken at Antinoe in Egypt.", quiet: "In the persecution of Diocletian" },
+      { pics: [PHILEMON], line: "“My son, may God have mercy on thee, and not lay these reproaches to thy charge.”", quiet: "Apollonius's only answer" },
+      { pics: [PHILEMON], line: "Moved by his meekness, Philemon confessed himself a Christian." },
+      { pics: [PHILEMON], line: "At the fire, Apollonius prayed, and a cloud of dew put it out.", quiet: "They had been condemned to be burnt alive" },
+      { pics: [PHILEMON], line: "Arrianus, the judge who had tortured them, believed.", quiet: "“The God of the Christians is the great and only God”" },
+      { pics: [PHILEMON], line: "The prefect had all three thrown into the sea at Alexandria.", quiet: "Their bodies were found on the shore, and laid in one tomb" },
+      { pics: [PHILEMON], mark: true, end: true },
+    ],
+  },
   // His word, 2026-12-12, 3:30 am: "that's the saint that takes place today ... post it now". The words are the app's own
   // life of him (lib/saints/saints.ts), shortened; the council's picture is the app's own (Michael Damaskinos, 1591,
   // public domain, docs/licensing/HISTORY_MEDIA.md), its caption brief (CLAUDE.md, "Captions in advertising: brief").
@@ -83,7 +104,7 @@ function page(story, card, i, total) {
     return `<figure><div class="plate" style="width:calc(${s.w} * var(--u));height:calc(${s.h} * var(--u))">${img}</div>${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`;
   }).join("");
   const words = card.end
-    ? `<h1>${esc(story.name)}</h1><p class="quiet">${esc(story.day)} · His life is in Purify</p><p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>`
+    ? `<h1>${esc(story.name)}</h1><p class="quiet">${esc(story.day)} · ${esc(story.endWords || "His life is in Purify")}</p><p class="site"><b>Purify: Orthodox Hub</b> · Out now on iOS and Android</p>`
     : `<h2>${esc(card.line)}</h2>${card.quiet ? `<p class="quiet">${esc(card.quiet)}</p>` : ""}`;
   return `<!doctype html>
 <html lang="en">
@@ -132,7 +153,7 @@ figure { margin: 0; display: flex; flex-direction: column; align-items: center; 
 .plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
 figcaption { margin-top: calc(20 * var(--u)); font-size: calc(24 * var(--u)); color: var(--k-ink-3); }
 h2 { margin: calc(72 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em; color: var(--k-ink); text-wrap: balance; }
-h1 { margin: calc(64 * var(--u)) 0 0; font-size: calc(72 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); }
+h1 { margin: calc(64 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(72 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); text-wrap: balance; }
 .quiet { margin: calc(28 * var(--u)) 0 0; font-size: calc(30 * var(--u)); font-weight: 500; color: var(--k-ink-2); }
 .site { margin: calc(40 * var(--u)) 0 0; font-size: calc(30 * var(--u)); color: var(--k-ink-2); }
 .site b { color: var(--k-ink); font-weight: 600; }
