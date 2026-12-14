@@ -10995,7 +10995,10 @@ await section(72, async () => {
         words: end?.querySelector("[data-rule-complete-words]")?.textContent?.trim() ?? "",
         lamp: !!end?.querySelector(".rule-complete-lamp svg"),
         moment: end?.hasAttribute("data-moment") ?? false,
-        reset: !!end?.querySelector("button"),
+        // 2.1 (the fifty, 7, his yes of 2026-12-14): Reset left the end, one stray tap from undoing
+        // the day, for a small place beside "Prayed today" at the top of the rule.
+        resetAtEnd: !!end?.querySelector("button"),
+        resetBySign: !!document.querySelector("[data-rule-reset]"),
         running: anims.filter((a) => a.playState === "running").length,
         forever: anims.filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length,
         names: anims.map((a) => a.animationName ?? "").filter(Boolean),
@@ -11031,7 +11034,8 @@ await section(72, async () => {
       last = y;
     }
     const during = await endState(page);
-    must(during.words === en["prayers.reader.complete"] && during.lamp && during.moment && during.reset, `${w}: reaching the end completes the rule, and the end answers with the lampada, the closing line and Reset ("${during.words}")`);
+    must(during.words === en["prayers.reader.complete"] && during.lamp && during.moment, `${w}: reaching the end completes the rule, and the end answers with the lampada and the closing line ("${during.words}")`);
+    must(!during.resetAtEnd && during.resetBySign, `${w}: and Reset stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? "one at the top" : "none at the top"})`);
     await page.waitForTimeout(2200);
     const after = await endState(page);
     must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${[...new Set(during.names)].join(", ")})`);
