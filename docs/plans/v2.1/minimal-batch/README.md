@@ -17,7 +17,7 @@ fails on the old code.
 | 8 | Bible: "Before you read" and the red-dot note the first time alone | A book's introduction the first time that book is opened; the red verse numbers' line on the first chapter that has them. Read before the first paint, so neither is drawn and then taken away. | e35a6701 |
 | 9 | Onboarding: about ten steps to two or three, the account optional | Held: the first to drop, and the largest. |  |
 | 10 | Phone menu: five items and More, one header | One header done with 2; the menu's five-and-More is held. |  |
-| 11 | Commentary: by Father, one line each, quotes on tap; the "John 1:127" label | The label first (see below); the grouping is held. |  |
+| 11 | Commentary: by Father, one line each, quotes on tap; the "John 1:127" label | The label: the verse alone names the sheet and the count stands beside it, said in words to a screen reader (the computer's rail read "Verse 127" the same way). The grouping is held. | 0152dfa0 |
 
 ## Why each looks as it does
 
@@ -37,7 +37,18 @@ fails on the old code.
 - **8.** Read before paint as the streak's pre-paint does, so a returning reader never sees the words
   flash and vanish.
 
-## Not yet run
+## Checked
 
-- The export walk over the changed screens (sections 8, 20, 25, 32, 33, 36, 46, 48): after the export.
-- The website's own pages were seen run locally (320, 360, 390, 1280) for item 2.
+- Each item's own test fails on the old code; typecheck, eslint and the push guard's tests passed on every push.
+- The export (the gate's Android export of 93179cc9, 76.5 MB packed, every guard passed) walked in 21 sections
+  (1 to 4, 7 to 9, 13, 20, 22, 25, 27, 29, 32, 33, 36, 39, 42, 45, 46, 48): **709 checks, none failed**, the new
+  ones among them (You shows nothing in the rope's place for a new reader; a saint's name and Share on the first
+  screen with no request under it; the request at the Writings' foot with what asking means; Discover's
+  Community door; the Fathers' sheet centred on a tablet).
+- The website's phone header (item 2) was seen run locally at 320, 360 and 390 (Prayers, Discover, the Bible,
+  the account) and at 1280: one bar, nothing wider than the screen.
+- `screens.jpg`: the export at 390 (a saint's page and his Writings' foot; You for a new reader; Genesis 1 the
+  first time and again) and the website's phone header.
+
+Not in the walked export: item 11's label (0152dfa0, after it). Its markup moved the count out of the sheet's
+name; the next export's walk (section 33) covers it.
