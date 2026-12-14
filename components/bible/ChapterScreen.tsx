@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { BibleFirstTime } from "@/components/bible/BibleFirstTime";
 import { BibleLanguageOffer } from "@/components/bible/BibleLanguageOffer";
 import { BibleSearch } from "@/components/bible/BibleSearch";
 import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
@@ -185,6 +186,8 @@ export function ChapterScreen({
   // A Bible numbered as the Hebrew (the Van Dyck, the Reina-Valera, the
   // Serbian) is where most Bibles are already, so its page says nothing.
   const psalmLine = slug === "psalms" && downloaded?.bible.psalms !== "hebrew" ? hebrewLine(chapter) : null;
+  // The line that says the red verse numbers open the Fathers, where they do (the first time alone, 2.1).
+  const showsHint = hasChapterCommentary && !usingLicensed && (!downloaded || downloaded.bible.id === "en-web");
   const verses = downloaded?.text.state === "ready" && downloaded.text.page.last ? downloaded.text.page.last : totalVerses;
   // Listen, wherever the page shows words a voice may read (1.9): not a
   // licensed translation, nor a downloaded page that only says where its verses stand.
@@ -394,7 +397,7 @@ export function ChapterScreen({
                     book is buggy"); folded by their own height, they pushed the chapter down 64px in one
                     frame at a phone's speed (Gate 20's motion walk, 2026-12-05). */}
                 {intro && introFacts ? (
-                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">
+                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="" data-before-you-read="">
                     <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/intro:text-paper/90 [&::-webkit-details-marker]:hidden">
                       <T k="bible.beforeYouRead" />
                       <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/intro:rotate-180 motion-reduce:transition-none">
@@ -432,7 +435,7 @@ export function ChapterScreen({
                   </details>
                 ) : null}
                 {intro && !introFacts && (
-                  <details className="page-open-after mb-6 group rounded-md border border-paper/10 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors">
+                  <details className="page-open-after mb-6 group rounded-md border border-paper/10 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors" data-before-you-read="">
                     <summary className="cursor-pointer list-none px-6 py-4 flex items-center justify-between">
                       <span className="font-sans text-caption font-semibold text-paper/55 group-open:text-paper/75 transition-colors">
                         <T k="bible.aboutThisBook" />
@@ -448,14 +451,19 @@ export function ChapterScreen({
                   </details>
                 )}
 
+                {/* "Before you read" and the line under it, the first time alone (2.1, his yes of 2026-12-14 to
+                    the minimalist batch, 8): what this device has seen is read before the page paints, and
+                    app/globals.css keeps them away from then on (lib/bible/firstTime.ts). */}
+                <BibleFirstTime book={slug} chapter={chapter} intro={Boolean(intro)} hint={showsHint} />
+
                 {/* Commentary discoverability. The desktop study rail (lg+) is always
                     visible; below lg, and on a tablet in the apps, the Fathers open by
                     tapping a marked verse number, which first-time readers don't discover
                     (community, #purify-suggestions: "How am I able to read his
                     commentary?"). This names the affordance, as one plain line: it was a
                     red-tinted box until 1.7. */}
-                {hasChapterCommentary && !usingLicensed && (!downloaded || downloaded.bible.id === "en-web") && (
-                  <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70">
+                {showsHint && (
+                  <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70" data-bible-hint="">
                     <span className="font-semibold text-paper"><T k="bible.readWithFathers" /></span>{" "}
                     <T k="bible.commentaryHint1" />{" "}
                     <span className="font-semibold text-comment"><T k="bible.commentaryHintRed" /></span>{" "}

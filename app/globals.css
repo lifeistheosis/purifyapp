@@ -702,6 +702,19 @@ html.is-native .below-topbar {
  }
 }
 
+/* ── The Bible's first-time words (2.1) ──
+   His yes of 2026-12-14 to the minimalist batch, 8: a book's "Before you
+   read" at the head of its first chapter, and the line that says the red
+   verse numbers open the Fathers, the first time alone. lib/bible/firstTime.ts
+   marks <html> before the page paints with what this device has seen
+   (BIBLE_PREPAINT, and BibleFirstTime on a page change), so they are never
+   drawn and then taken away. The element names lift these over the apps'
+   own `native-md-block`. */
+html[data-bible-intro-seen] details[data-before-you-read],
+html[data-bible-hint-seen] p[data-bible-hint] {
+ display: none;
+}
+
 /* ── One bar on a phone's browser, the tabs too (2.1) ──
    His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
    row with Plus/search/bell". On a phone's browser the tabs (Prayers, the

@@ -22,6 +22,7 @@ import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
 import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
 import { PLUS_PREPAINT } from "@/lib/entitlements/plusPrepaint";
+import { BIBLE_PREPAINT } from "@/lib/bible/firstTime";
 import { doorPrepaint } from "@/lib/campaigns/doorPrepaint";
 import { LANGUAGE_PREPAINT } from "@/lib/i18n/languagePrepaint";
 import { serverOpening } from "@/lib/campaigns/opening";
@@ -326,6 +327,15 @@ export default async function RootLayout({
  nonce={nonce}
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: PLUS_PREPAINT }}
+ />
+ {/* What the Bible's first-time words this device has shown, before a chapter paints: sets
+     data-bible-hint-seen and data-bible-intro-seen on <html>, so "Before you read" and the line on
+     the red verse numbers stand the first time alone and are never drawn and then taken away (2.1,
+     his yes of 2026-12-14). lib/bible/firstTime.ts. */}
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: BIBLE_PREPAINT }}
  />
  {/* The reader's language, before the launch slate paints: sets lang and
      dir on <html> from the language this device last applied, else from the

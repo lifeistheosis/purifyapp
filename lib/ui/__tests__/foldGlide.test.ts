@@ -129,7 +129,7 @@ describe("a fold that glides", () => {
 describe("a chapter's Before you read and About this book", () => {
   it("glide, and are neither pictured nor left out of the in-page move", () => {
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('<details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">');
+    expect(screen).toContain('<details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="" data-before-you-read="">');
     expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
     expect(screen).not.toMatch(/intro-fold|data-in-page-still/);
   });
