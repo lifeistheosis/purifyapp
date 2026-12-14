@@ -20,6 +20,7 @@ import { useNewMarks } from "@/lib/library/newMarks";
 import { CenturyTimeline } from "./CenturyTimeline";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { cn } from "@/lib/cn";
 import { movePage } from "@/lib/ui/inPageMove";
 
@@ -67,6 +68,12 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   const onlyNew = wantNew && newCount > 0;
 
   const featured = useMemo(() => saints.filter((s) => s.featured), [saints]);
+  // The saint of the day first, from the reader's own calendar (2.1, the fifty, 36, his yes of
+  // 2026-12-14): the page opened on the same card whatever the day. Only a saint with a page here,
+  // and not the Theotokos again on her own feasts: she stands pinned under it.
+  const day = useChurchDay();
+  const todaySlug = day?.headlineSaint?.slug ?? null;
+  const todays = useMemo(() => (todaySlug ? (saints.find((s) => s.slug === todaySlug && !s.featured) ?? null) : null), [saints, todaySlug]);
   const rest = useMemo(() => saints.filter((s) => !s.featured), [saints]);
 
   const isFiltering = activeGroup != null || activeCentury != null || onlyNew;
@@ -125,6 +132,11 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
 
   return (
     <>
+      {todays ? (
+        <div className="mt-10" data-saints-today="">
+          <FeaturedSaintCard saint={todays} eyebrowKey="today.saintEyebrow" />
+        </div>
+      ) : null}
       {featured.map((s) => (
         <div key={s.slug} className="mt-10">
           <FeaturedSaintCard saint={s} />

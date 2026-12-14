@@ -11611,6 +11611,22 @@ await section(78, async () => {
     await ctx.close();
   }
 
+  // The Saints page opens on the saint of the day (the fifty, 36): St John Chrysostom on 13 November.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await page.clock.setFixedTime(new Date("2026-11-13T10:30:00"));
+    await go(page, "/saints/");
+    await page.waitForFunction(() => !!document.querySelector("[data-saints-today] a"), null, { timeout: 15000 }).catch(() => {});
+    const first = await page.evaluate(() => {
+      const today = document.querySelector("[data-saints-today] a");
+      const pinned = [...document.querySelectorAll("a[href^='/saints/']")].find((a) => /theotokos/.test(a.getAttribute("href") ?? ""));
+      return { href: today?.getAttribute("href") ?? null, before: Boolean(today && pinned && today.compareDocumentPosition(pinned) & Node.DOCUMENT_POSITION_FOLLOWING) };
+    });
+    must(/^\/saints\/john-chrysostom\/?$/.test(first.href ?? "") && first.before, `the Saints page opens on the saint of the day, St John Chrysostom, before the Theotokos (${first.href ?? "no card"})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
   // One search on a phone's screen.
   const searchesOn = async (to, wait) => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });

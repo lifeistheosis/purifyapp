@@ -23,10 +23,19 @@ describe("the streak at the top right", () => {
 
   it("is the flame of the reader's tier and the day's count, a 44px target that opens the streak's sheet", () => {
     expect(STREAK).toContain("<StreakFlame size={20} state={state} tier={tierLevel(view.current)} />");
-    expect(STREAK).toContain('aria-label={tn("streak.count", view.current)}');
+    expect(STREAK).toContain('aria-label={view.current > 0 ? tn("streak.count", view.current) : t("streak.title")}');
     expect(STREAK).toContain('aria-haspopup="dialog"');
     expect(STREAK).toMatch(/className="[^"]*\bh-11 min-w-11\b[^"]*"/);
     expect(STREAK).toContain("<StreakSheet open={open} onClose={() => setOpen(false)} />");
+  });
+
+  // The fifty, 14 (his yes of 2026-12-14): a lapsed reader saw "0" beside the flame and "0 days in a row"
+  // in its sheet. The grey flame alone, and the sheet says how to begin again.
+  it("shows no zero once a streak has lapsed, by the flame or in its sheet", () => {
+    expect(STREAK).toContain('{view.current > 0 ? <span className={view.keptToday ? "text-paper" : "text-paper/75"}>{view.current}</span> : null}');
+    const sheet = read("components/streak/StreakSheet.tsx");
+    expect(sheet).toMatch(/\{view\.current > 0 \? \(\s*<>\s*<p className="relative mt-3[^"]*">\{view\.current\}<\/p>/);
+    expect(sheet).toContain('view.current > 0 ? t("streak.notYet") : t("streak.start")');
   });
 
   it("is lit once today is kept, waits while the streak is going, and is out once it is gone; nothing before a first day", () => {

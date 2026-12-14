@@ -43,16 +43,15 @@ export function StreakHero({ view, size = 84 }: { view: StreakView; size?: numbe
         </span>
       </FlameStage>
       {/* relative: the number and its label are drawn over the glow's lower
-          edge, never under it. */}
-      <p
-        className={cn(
-          "relative mt-3 font-sans text-display-sm font-bold leading-none tabular-nums",
-          view.current > 0 ? "text-streak" : "text-paper/45",
-        )}
-      >
-        {view.current}
-      </p>
-      <p className="relative mt-1.5 font-sans text-ui font-semibold text-paper">{tn("streak.daysInARow", view.current)}</p>
+          edge, never under it. A streak that has lapsed shows no zero: the
+          grey flame, and the line under it says how to begin again (2.1, the
+          fifty, 14, his yes of 2026-12-14). */}
+      {view.current > 0 ? (
+        <>
+          <p className="relative mt-3 font-sans text-display-sm font-bold leading-none tabular-nums text-streak">{view.current}</p>
+          <p className="relative mt-1.5 font-sans text-ui font-semibold text-paper">{tn("streak.daysInARow", view.current)}</p>
+        </>
+      ) : null}
     </div>
   );
 }

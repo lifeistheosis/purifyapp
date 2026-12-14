@@ -5,8 +5,9 @@ import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 /** Distinguished full-width card for the featured saint (the Theotokos),
- *  pinned above the saints grid. */
-export function FeaturedSaintCard({ saint }: { saint: Saint }) {
+ *  pinned above the saints grid, and for the saint of the day above her
+ *  (2.1, the fifty, 36), named by its eyebrow. */
+export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: { saint: Saint; eyebrowKey?: string }) {
   return (
     <Link
       href={`/saints/${saint.slug}`}
@@ -20,7 +21,7 @@ export function FeaturedSaintCard({ saint }: { saint: Saint }) {
         />
         <div className="min-w-0 flex-1">
           <p className="font-sans text-caption font-semibold text-gold mb-2">
-            <T k="saints.motherOfGod" />
+            <T k={eyebrowKey} />
           </p>
           {saint.byname && (
             <p lang="en" dir="ltr" className="font-serif text-ui italic text-gold/90 mb-1">

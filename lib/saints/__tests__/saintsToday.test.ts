@@ -1,0 +1,27 @@
+// The fifty, 36 (his yes of 2026-12-14): the Saints page opened on a paragraph, a search and the Mother of
+// God's card, the same whatever the day. It opens on the saint of the day, from the reader's calendar, with
+// the Theotokos pinned under it and then the list.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+
+describe("the Saints page opens on the saint of the day", () => {
+  const browser = read("components/saints/SaintsBrowser.tsx");
+
+  it("finds the day's saint on the reader's own calendar, a saint with a page here and not the Theotokos twice", () => {
+    expect(browser).toContain("const day = useChurchDay();");
+    expect(browser).toContain("const todaySlug = day?.headlineSaint?.slug ?? null;");
+    expect(browser).toContain("saints.find((s) => s.slug === todaySlug && !s.featured)");
+  });
+
+  it("draws it first, named as Today's Saint, before the pinned card and the list", () => {
+    const at = (s: string) => browser.indexOf(s);
+    expect(browser).toContain('<FeaturedSaintCard saint={todays} eyebrowKey="today.saintEyebrow" />');
+    expect(at("data-saints-today")).toBeGreaterThan(-1);
+    expect(at("data-saints-today")).toBeLessThan(at("{featured.map((s) => ("));
+    expect(read("components/saints/FeaturedSaintCard.tsx")).toContain('eyebrowKey = "saints.motherOfGod"');
+  });
+});

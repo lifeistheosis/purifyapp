@@ -42,8 +42,8 @@ describe("the end of a rule", () => {
     expect(READER).toMatch(/if \(completes\) \{\s*if \(felt\) softTick\(\);\s*setMoment\(true\);/);
     expect(READER.match(/setMoment\(true\)/g)).toHaveLength(1);
     expect(READER).toContain("const [moment, setMoment] = useState(false);");
-    // Reset takes the day back and the moment with it.
-    expect(READER).toMatch(/onReset=\{\(\) => \{\s*window\.clearTimeout\(letGo\.current\);\s*setMoment\(false\);\s*persist\(new Set\(\)\);/);
+    // Reset takes the day back and the moment with it, from beside the day's mark at the head (the fifty, 7).
+    expect(READER).toMatch(/onReset=\{\s*hydrated\s*\?\s*\(\) => \{\s*window\.clearTimeout\(letGo\.current\);\s*setMoment\(false\);\s*persist\(new Set\(\)\);/);
     expect(END).toContain('data-moment={moment ? "" : undefined}');
   });
 
@@ -65,12 +65,17 @@ describe("the end of a rule", () => {
     );
   });
 
-  it("draws the lampada from the house's icons in a soft pool, the closing line, and Reset", () => {
+  it("draws the lampada from the house's icons in a soft pool and the closing line, and no Reset under it", () => {
     expect(END).toContain('import { Lampada } from "@/components/ui/icons/Lampada";');
     expect(END).toContain('<div aria-hidden className="rule-complete-lamp">');
     expect(END).toContain('<div className="rule-complete-pool" />');
     expect(END).toContain('t("prayers.reader.complete")');
-    expect(END).toContain('t("prayers.rope.reset")');
+    // The fifty, 7 (his yes of 2026-12-14): one stray tap under the closing line undid the day. Reset
+    // stands beside the day's mark at the head of the page.
+    expect(END).not.toContain('t("prayers.rope.reset")');
+    const head = fs.readFileSync(path.join(process.cwd(), "components/prayers/service/ServiceHeader.tsx"), "utf8");
+    expect(head).toMatch(/\{t\("shop\.prayedToday"\)\}\s*\{onReset \? \(/);
+    expect(head).toContain('data-rule-reset=""');
     // Its height kept from the first paint, so nothing under it moves when its words come.
     expect(END).toContain("min-h-[15rem]");
   });

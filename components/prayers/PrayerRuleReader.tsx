@@ -348,6 +348,17 @@ export function PrayerRuleReader({
           bookmarked={ruleBookmarked}
           onBookmark={ruleHref ? () => toggleRuleBookmark(rule.id, title, ruleHref) : undefined}
           onBegin={begin}
+          // Beside the day's mark, not under the end (the fifty, 7).
+          onReset={
+            hydrated
+              ? () => {
+                  window.clearTimeout(letGo.current);
+                  setMoment(false);
+                  persist(new Set());
+                  if (wallIds.length > 0) updateWallNames((list) => unmarkWallPrayed(list, wallIds));
+                }
+              : undefined
+          }
           contentLang={contentLocale}
           notInYourLanguage={locale !== "en" && locale !== contentLocale}
         />
@@ -384,13 +395,6 @@ export function PrayerRuleReader({
             complete={allDone}
             moment={moment}
             wallLeft={commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null}
-            onReset={() => {
-              window.clearTimeout(letGo.current);
-              setMoment(false);
-              persist(new Set());
-              if (wallIds.length > 0) updateWallNames((list) => unmarkWallPrayed(list, wallIds));
-            }}
-            resetDisabled={!hydrated}
           />
 
           {/* Where the words come from, once, at the end, closed until the reader asks (his word,

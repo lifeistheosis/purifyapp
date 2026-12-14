@@ -18,12 +18,14 @@ import { useStreak } from "@/lib/streak/useStreak";
  *
  * Lit once today is kept; waiting, dark red, while the streak is going and
  * today is not kept yet; grey once it is out. Nothing before a first day is
- * kept (no zero as a first sight, 1.9). Until the streak is read it holds its
+ * kept (no zero as a first sight, 1.9), and no zero once a streak has lapsed
+ * either: the grey flame alone (2.1, the fifty, 14, his yes of 2026-12-14; the
+ * sheet it opens says how to begin again). Until the streak is read it holds its
  * room where the device keeps a kept day (data-kept, set before the first
  * paint by lib/streak/streakPrepaint.ts), so the title beside it never moves.
  */
 export function TopBarStreak() {
-  const { tn } = useTranslate();
+  const { t, tn } = useTranslate();
   const view = useStreak();
   const [open, setOpen] = useState(false);
   if (!view.ready) return <span aria-hidden data-bar-streak-hold="" className="hidden h-11 w-[52px] [html[data-kept]_&]:inline-block" />;
@@ -35,12 +37,12 @@ export function TopBarStreak() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={tn("streak.count", view.current)}
+        aria-label={view.current > 0 ? tn("streak.count", view.current) : t("streak.title")}
         data-bar-streak={state}
         className="tap-press inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-1.5 font-sans text-ui font-semibold tabular-nums"
       >
         <StreakFlame size={20} state={state} tier={tierLevel(view.current)} />
-        <span className={view.keptToday ? "text-paper" : "text-paper/75"}>{view.current}</span>
+        {view.current > 0 ? <span className={view.keptToday ? "text-paper" : "text-paper/75"}>{view.current}</span> : null}
       </button>
       <StreakSheet open={open} onClose={() => setOpen(false)} />
     </>

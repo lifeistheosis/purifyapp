@@ -50,6 +50,7 @@ export function ServiceHeader({
   bookmarked,
   onBookmark,
   onBegin,
+  onReset,
   contentLang,
   notInYourLanguage,
 }: {
@@ -63,6 +64,12 @@ export function ServiceHeader({
   /** Absent where the page cannot be kept whole in Saved. */
   onBookmark?: () => void;
   onBegin: () => void;
+  /**
+   * Takes back the day's mark, beside the mark itself: it stood under "The rule is complete for
+   * today", where a thumb rests after the last prayer, one stray tap from undoing the day (2.1, the
+   * fifty, 7, his yes of 2026-12-14). Absent before the page knows the day's marks.
+   */
+  onReset?: () => void;
   /** The language the prayers' words are in. */
   contentLang: string;
   /** The reader's language has no wording of these prayers yet. */
@@ -95,6 +102,19 @@ export function ServiceHeader({
         <p className="mt-2 inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-paper/80">
           <Check size={14} className="shrink-0" />
           {t("shop.prayedToday")}
+          {onReset ? (
+            <>
+              <span aria-hidden className="text-paper/40">·</span>
+              <button
+                type="button"
+                onClick={onReset}
+                data-rule-reset=""
+                className="tap-press hit-44 font-medium text-paper/55 hover:text-paper"
+              >
+                {t("prayers.rope.reset")}
+              </button>
+            </>
+          ) : null}
         </p>
       ) : null}
 
