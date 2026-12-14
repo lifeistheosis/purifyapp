@@ -1372,8 +1372,9 @@ await section(20, async () => {
   // 1.7: the library first (the owner's pick of 2026-10-15). The plate's
   // sentence, the History band and the reading-room card left the screen;
   // the search field and the Reading and Walkthroughs tiles came.
+  // 2.1 (the fifty, 10): the search field left Discover; the bar's search is its one search.
   const discover = await read(page, "/discover/", [
-    "search.ariaLabel", "discover.tile.saints", "discover.tile.reading", "discover.tile.history", "discover.tile.councils",
+    "discover.tile.saints", "discover.tile.reading", "discover.tile.history", "discover.tile.councils",
     "discover.tile.theology", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "discover.tile.startBlurb",
     "discover.tile.parishes", "discover.tile.parishesBlurb", "nav.shop", "nav.community",
   ]);
@@ -1404,7 +1405,7 @@ await section(20, async () => {
     await page.waitForFunction((w) => document.body.innerText.includes(w), en["discover.tile.saints"], { timeout: 20000 }).catch(() => {});
     const text = await page.evaluate(() => document.body.innerText);
     // 1.7: the library first (the owner's pick of 2026-10-15).
-    const lines = ["search.ariaLabel", "discover.tile.saints", "discover.tile.reading", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "nav.community"];
+    const lines = ["discover.tile.saints", "discover.tile.reading", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "nav.community"];
     const there = lines.filter((k) => text.toLowerCase().includes(en[k].toLowerCase()));
     must(there.length === lines.length, `a phone set to English: Discover reads as it should (${there.length} of ${lines.length} lines)`);
     // The History band and the reading room's card left the screen: History
@@ -1731,8 +1732,11 @@ await section(22, async () => {
     must(await screenReads(page, "Friday · November 13, 2026"), 'the calendar\'s date reads "Friday · November 13, 2026"');
     await go(page, "/saints/");
     await page.waitForFunction(() => document.querySelectorAll('a[href^="/saints/"]').length > 50, null, { timeout: 20000 }).catch(() => {});
-    const card = await page.evaluate(() => (document.querySelector('a[href="/saints/john-chrysostom/"], a[href="/saints/john-chrysostom"]')?.textContent ?? "").replace(/\s+/g, " "));
-    must(card.includes(`${en["saints.feastLabel"]} ${chrysostom.feastDays[0]}`), `and a saint's card reads "${en["saints.feastLabel"]} ${chrysostom.feastDays[0]}"`);
+    // 2.1 (the fifty, 36): on November 13 St John Chrysostom leads the page as the saint of the day and
+    // leaves the grid, so the grid's card read is St Basil's.
+    const basil = briefs.find((b) => b.slug === "basil-the-great");
+    const card = await page.evaluate(() => (document.querySelector('a[href="/saints/basil-the-great/"], a[href="/saints/basil-the-great"]')?.textContent ?? "").replace(/\s+/g, " "));
+    must(card.includes(`${en["saints.feastLabel"]} ${basil.feastDays[0]}`), `and a saint's card reads "${en["saints.feastLabel"]} ${basil.feastDays[0]}"`);
     await ctx.close();
   }
 });
@@ -2773,12 +2777,11 @@ await section(28, async () => {
     must(ids[0] === "account" && ids.slice(-3).join(" ") === "data storage about" && ["space", "reading", "calendar", "language"].every((id) => ids.includes(id)), `Settings is the account, then the device's settings, then data, what this device keeps, and Purify (${ids.join(", ")})`);
     const account = set.groups.find((g) => g.id === "account");
     must(!!account && account.heading === en["settings.account"] && account.rows.length === 1 && bare(account.rows[0].href) === "/signin?next=/settings" && account.rows[0].label === en["common.signIn"], "signed out, the account is one row: Sign in");
-    // 1.9, build 93 note 9 (his words: "available to be chosen on the settings page"): the same two rows You carries, under the account.
+    // 1.9, build 93 note 9 put the journal and the Florilegium under the account here as well as on You.
+    // 2.1 (the fifty, 28, his yes of 2026-12-14, the newer word): Settings holds settings; the two are on You alone.
     const journal = set.groups.find((g) => g.id === "journal");
-    must(
-      ids[1] === "journal" && !!journal && !journal.heading && journal.rows.map((r) => bare(r.href)).join(" ") === "/journal /florilegium" && journal.rows[0].label === en["journal.title"] && journal.rows[1].label.startsWith(en["community.yourFlorilegium"]),
-      `under the account, the journal and the Florilegium are there to choose (${journal?.rows.map((r) => r.label).join(", ") ?? "no such group"})`,
-    );
+    const kept = set.groups.flatMap((g) => g.rows).filter((r) => ["/journal", "/florilegium"].includes(bare(r.href)));
+    must(!journal && kept.length === 0, `Settings holds settings: the journal and the Florilegium are on You alone (${kept.map((r) => r.label).join(", ") || "none here"})`);
     const data = set.groups.find((g) => g.id === "data");
     must(!!data && data.heading === en["account.tabs.data"] && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export", "Data is Export your library, with nothing to delete");
     const about = set.groups.find((g) => g.id === "about");
@@ -4012,7 +4015,10 @@ await section(34, async () => {
   if (home.featured?.title === anthemTitle) must(["English", "Français", "العربية"].every((l) => home.featured.buttons.includes(l)), "with the Anthem's three versions to choose between");
   must(home.text.includes(en["chants.needsConnection"]), "and with no signal it says they play with a connection");
   must(home.rows.length > 0 && home.rows.every((r) => r.chants > 0), `every row drawn holds a chant, none empty (${home.rows.map((r) => `${r.heading} ${r.chants}`).join(", ") || "no rows"})`);
-  must(home.all === library.length, `All chants lists every chant (${home.all} of ${library.length})`);
+  // 2.1 (the shelves, his yes of 2026-12-12): the All chants list left; each chant stands once, the one at
+  // the top on no shelf (components/chants/ChantsHome.tsx).
+  const placed = home.rows.reduce((n, r) => n + r.chants, 0) + (home.featured ? 1 : 0);
+  must(home.all === 0 && placed === library.length, `every chant stands once, the one at the top and the shelves (${placed} of ${library.length}${home.all ? `; and an All chants list of ${home.all}` : ""})`);
   must(home.covers.length > 0 && home.covers.every(Boolean), `no cover is an empty box: each is an icon or the plate's cross (${home.covers.filter(Boolean).length} of ${home.covers.length})`);
   await page.screenshot({ path: path.join(SHOTS, "chants-home-phone.png"), fullPage: true });
 
@@ -11617,12 +11623,16 @@ await section(78, async () => {
     await page.clock.setFixedTime(new Date("2026-11-13T10:30:00"));
     await go(page, "/saints/");
     await page.waitForFunction(() => !!document.querySelector("[data-saints-today] a"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelectorAll('a[href^="/saints/"]').length > 50, null, { timeout: 20000 }).catch(() => {});
     const first = await page.evaluate(() => {
       const today = document.querySelector("[data-saints-today] a");
       const pinned = [...document.querySelectorAll("a[href^='/saints/']")].find((a) => /theotokos/.test(a.getAttribute("href") ?? ""));
-      return { href: today?.getAttribute("href") ?? null, before: Boolean(today && pinned && today.compareDocumentPosition(pinned) & Node.DOCUMENT_POSITION_FOLLOWING) };
+      const his = [...document.querySelectorAll("a")].filter((a) => /^\/saints\/john-chrysostom\/?$/.test(a.getAttribute("href") ?? "")).length;
+      return { href: today?.getAttribute("href") ?? null, before: Boolean(today && pinned && today.compareDocumentPosition(pinned) & Node.DOCUMENT_POSITION_FOLLOWING), his, line: (today?.innerText ?? "").replace(/\s+/g, " ") };
     });
     must(/^\/saints\/john-chrysostom\/?$/.test(first.href ?? "") && first.before, `the Saints page opens on the saint of the day, St John Chrysostom, before the Theotokos (${first.href ?? "no card"})`);
+    must(first.his === 1, `and he stands once on the page, out of the grid below (${first.his} cards)`);
+    must(first.line.includes(en["saints.readHisLife"]) && !first.line.includes(en["saints.readHerLife"]), `his card says "${en["saints.readHisLife"]}", not the Theotokos' "${en["saints.readHerLife"]}"`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }

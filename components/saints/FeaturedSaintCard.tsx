@@ -3,6 +3,7 @@ import type { Saint } from "@/lib/saints/saints";
 import { SaintIcon } from "./SaintIcon";
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { byPronoun } from "@/lib/saints/pronoun";
 
 /** Distinguished full-width card for the featured saint (the Theotokos),
  *  pinned above the saints grid, and for the saint of the day above her
@@ -52,7 +53,8 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
             </ul>
           ) : null}
           <p className="mt-5 flex items-center gap-1 font-sans text-ui font-medium text-gold group-hover:text-gold/80 transition-colors duration-150">
-            <T k="saints.readHerLife" />
+            {/* The card was the Theotokos' alone; the saint of the day may be a man or a pair. */}
+            <T k={byPronoun(saint.pronoun, { his: "saints.readHisLife", her: "saints.readHerLife", their: "saints.readTheirLife" })} />
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           </p>
         </div>

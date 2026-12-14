@@ -74,7 +74,9 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   const day = useChurchDay();
   const todaySlug = day?.headlineSaint?.slug ?? null;
   const todays = useMemo(() => (todaySlug ? (saints.find((s) => s.slug === todaySlug && !s.featured) ?? null) : null), [saints, todaySlug]);
-  const rest = useMemo(() => saints.filter((s) => !s.featured), [saints]);
+  // Each thing once (his rule of 2026-11-22): the day's saint leaves the grid below while it leads the
+  // page, as the Theotokos does, and folds back in when a filter is on.
+  const rest = useMemo(() => saints.filter((s) => !s.featured && s.slug !== todays?.slug), [saints, todays]);
 
   const isFiltering = activeGroup != null || activeCentury != null || onlyNew;
 

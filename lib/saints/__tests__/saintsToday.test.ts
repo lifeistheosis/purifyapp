@@ -24,4 +24,11 @@ describe("the Saints page opens on the saint of the day", () => {
     expect(at("data-saints-today")).toBeLessThan(at("{featured.map((s) => ("));
     expect(read("components/saints/FeaturedSaintCard.tsx")).toContain('eyebrowKey = "saints.motherOfGod"');
   });
+
+  it("stands once: out of the grid while it leads, and its line says his, her or their life", () => {
+    expect(browser).toContain("saints.filter((s) => !s.featured && s.slug !== todays?.slug)");
+    const card = read("components/saints/FeaturedSaintCard.tsx");
+    expect(card).toContain('byPronoun(saint.pronoun, { his: "saints.readHisLife", her: "saints.readHerLife", their: "saints.readTheirLife" })');
+    expect(card).not.toContain('<T k="saints.readHerLife" />');
+  });
 });
