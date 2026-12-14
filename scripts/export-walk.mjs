@@ -1702,7 +1702,9 @@ await section(22, async () => {
     const text = await page.evaluate(() => [...document.querySelectorAll('a[href^="/saints/"]')].map((a) => (a.textContent ?? "").replace(/\s+/g, " ")).join("\n"));
     const bare = text.match(/\bM\d\d \d{1,2}\b/g) ?? [];
     must(text.includes(ka["saints.feastLabel"]) && bare.length === 0, `and no saint's feast day is a bare pattern${bare.length ? ": " + bare.slice(0, 3).join(", ") : ""}`);
-    if (!knows) must(text.includes(`${ka["saints.feastLabel"]} ${chrysostom.feastDays[0]}`), `it keeps the English there: "${ka["saints.feastLabel"]} ${chrysostom.feastDays[0]}"`);
+    // On November 13 St John Chrysostom leads the page and leaves the list (the fifty, 36): St Basil's card is read.
+    const basilKa = briefs.find((b) => b.slug === "basil-the-great");
+    if (!knows) must(text.includes(`${ka["saints.feastLabel"]} ${basilKa.feastDays[0]}`), `it keeps the English there: "${ka["saints.feastLabel"]} ${basilKa.feastDays[0]}"`);
     // The screens with no English of their own to keep hand the device a
     // language it can write (dateLocale, lib/i18n/deviceDates.ts). Before,
     // this phone read "M11 13, FRI" on Today, "FRI · 2026 M11 13" on the
