@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} mambabasa ang humiling",
   "saints.ask.count.other": "{count} na mambabasa ang humiling",
   "saints.ask.first": "Maging unang humiling",
+  "saints.ask.order": "Isinasalin ang mga akda ayon sa pagkakasunod ng hiling ng mga mambabasa.",
   "saints.ask.signInAria": "Mag-sign in para humingi pa ng akda ni {name}",
   "saints.iconAlt": "Ikono ni {name}",
   "saints.door.web": "Ugnayan",

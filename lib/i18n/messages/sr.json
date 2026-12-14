@@ -4023,6 +4023,7 @@
   "saints.ask.count.few": "{count} читаоца су затражила",
   "saints.ask.count.other": "{count} читалаца је затражило",
   "saints.ask.first": "Будите први који ће затражити",
+  "saints.ask.order": "Списи се преводе редом којим их читаоци траже.",
   "saints.ask.signInAria": "Пријавите се да бисте затражили још списа аутора {name}",
   "saints.iconAlt": "Икона: {name}",
   "saints.door.web": "Везе",

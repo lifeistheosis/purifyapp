@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} читател поиска",
   "saints.ask.count.other": "{count} читатели поискаха",
   "saints.ask.first": "Бъдете първият, който ще поиска",
+  "saints.ask.order": "Творенията се превеждат в реда, в който читателите ги поискат.",
   "saints.ask.signInAria": "Влезте, за да поискате още творения от {name}",
   "saints.iconAlt": "Икона на {name}",
   "saints.door.web": "Връзки",

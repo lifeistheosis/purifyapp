@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} olvasó kérte",
   "saints.ask.count.other": "{count} olvasó kérte",
   "saints.ask.first": "Kérd elsőként",
+  "saints.ask.order": "Az írásokat abban a sorrendben fordítjuk le, ahogyan az olvasók kérik.",
   "saints.ask.signInAria": "Jelentkezz be {name} további írásainak kéréséhez",
   "saints.iconAlt": "{name} ikonja",
   "saints.door.web": "Háló",

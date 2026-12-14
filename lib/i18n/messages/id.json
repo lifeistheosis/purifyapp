@@ -3958,6 +3958,7 @@
   "saints.ask.count.one": "{count} pembaca sudah meminta",
   "saints.ask.count.other": "{count} pembaca sudah meminta",
   "saints.ask.first": "Jadilah yang pertama meminta",
+  "saints.ask.order": "Tulisan diterjemahkan sesuai urutan permintaan pembaca.",
   "saints.ask.signInAria": "Masuk untuk meminta tulisan lainnya dari {name}",
   "saints.iconAlt": "Ikon {name}",
   "saints.door.web": "Jaringan",

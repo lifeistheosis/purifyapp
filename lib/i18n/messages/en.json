@@ -3980,6 +3980,7 @@
   "saints.ask.count.one": "{count} reader asked",
   "saints.ask.count.other": "{count} readers asked",
   "saints.ask.first": "Be the first to ask",
+  "saints.ask.order": "Writings are translated in the order readers ask.",
   "saints.ask.signInAria": "Sign in to ask for more writings by {name}",
   "saints.iconAlt": "Icon of {name}",
   "saints.door.web": "Web",

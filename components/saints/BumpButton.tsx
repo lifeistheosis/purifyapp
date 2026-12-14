@@ -94,11 +94,14 @@ function ActionRow({
   main,
   trailing,
   note,
+  why,
 }: {
   explain: ReactNode;
   main: ReactNode;
   trailing?: ReactNode;
   note?: ReactNode;
+  /** What an ask does, one quiet line under its count (2.1, the fifty, 37, his yes of 2026-12-14). */
+  why?: ReactNode;
 }) {
   return (
     <div className="w-full max-w-[420px]">
@@ -112,6 +115,7 @@ function ActionRow({
           {note}
         </p>
       ) : null}
+      {why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-paper/55">{why}</p> : null}
     </div>
   );
 }
@@ -280,6 +284,7 @@ export function BumpButton({
           </Link>
         }
         note={count}
+        why={t("saints.ask.order")}
       />
     );
   }
@@ -342,6 +347,7 @@ export function BumpButton({
           count
         )
       }
+      why={t("saints.ask.order")}
     />
   );
 }

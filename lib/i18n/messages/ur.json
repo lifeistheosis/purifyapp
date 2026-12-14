@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} قاری نے درخواست کی",
   "saints.ask.count.other": "{count} قارئین نے درخواست کی",
   "saints.ask.first": "سب سے پہلے درخواست کریں",
+  "saints.ask.order": "تحریروں کا ترجمہ اسی ترتیب سے ہوتا ہے جس ترتیب سے قارئین مانگتے ہیں۔",
   "saints.ask.signInAria": "{name} کی مزید تحریریں مانگنے کے لیے سائن ان کریں",
   "saints.iconAlt": "{name} کی شبیہ",
   "saints.door.web": "رشتے",

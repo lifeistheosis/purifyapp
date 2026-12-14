@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} მკითხველმა ითხოვა",
   "saints.ask.count.other": "{count} მკითხველმა ითხოვა",
   "saints.ask.first": "იყავით პირველი, ვინც ითხოვს",
+  "saints.ask.order": "ნაწერები ითარგმნება იმ რიგით, რა რიგითაც მკითხველები ითხოვენ.",
   "saints.ask.signInAria": "შედით, რომ ითხოვოთ {name}-ის მეტი ნაწერი",
   "saints.iconAlt": "{name}-ის ხატი",
   "saints.door.web": "ქსელი",

@@ -4082,6 +4082,7 @@
   "saints.ask.count.many": "{count} czytelników poprosiło",
   "saints.ask.count.other": "{count} czytelnika poprosiło",
   "saints.ask.first": "Bądź pierwszą osobą, która poprosi",
+  "saints.ask.order": "Pisma tłumaczymy w kolejności, w jakiej proszą o nie czytelnicy.",
   "saints.ask.signInAria": "Zaloguj się, aby poprosić o więcej pism: {name}",
   "saints.iconAlt": "Ikona: {name}",
   "saints.door.web": "Sieć",

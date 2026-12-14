@@ -4079,6 +4079,7 @@
   "saints.ask.count.many": "{count} читачів попросили",
   "saints.ask.count.other": "{count} читача попросили",
   "saints.ask.first": "Станьте першим, хто попросить",
+  "saints.ask.order": "Твори перекладаються в тому порядку, в якому їх просять читачі.",
   "saints.ask.signInAria": "Увійдіть, щоб попросити більше творів святого {name}",
   "saints.iconAlt": "Ікона: {name}",
   "saints.door.web": "Зв’язки",

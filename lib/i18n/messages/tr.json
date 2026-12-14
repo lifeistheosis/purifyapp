@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} okur istedi",
   "saints.ask.count.other": "{count} okur istedi",
   "saints.ask.first": "İlk isteyen siz olun",
+  "saints.ask.order": "Yazılar, okurların istediği sırayla çevrilir.",
   "saints.ask.signInAria": "{name} için daha fazla yazı istemek üzere giriş yapın",
   "saints.iconAlt": "{name} ikonası",
   "saints.door.web": "Ağ",

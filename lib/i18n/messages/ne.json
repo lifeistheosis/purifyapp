@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} पाठकले माग्नुभयो",
   "saints.ask.count.other": "{count} पाठकहरूले माग्नुभयो",
   "saints.ask.first": "माग्ने पहिलो व्यक्ति बन्नुहोस्",
+  "saints.ask.order": "लेखहरू पाठकहरूले मागेको क्रममा अनुवाद गरिन्छन्।",
   "saints.ask.signInAria": "{name} का थप लेखहरू माग्न साइन इन गर्नुहोस्",
   "saints.iconAlt": "{name} को आइकन",
   "saints.door.web": "सञ्जाल",

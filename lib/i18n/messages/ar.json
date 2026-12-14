@@ -4180,6 +4180,7 @@
   "saints.ask.count.many": "طلب {count} قارئًا",
   "saints.ask.count.other": "طلب {count} قارئ",
   "saints.ask.first": "كن أول من يطلب",
+  "saints.ask.order": "تُترجَم الكتابات بالترتيب الذي يطلبه القرّاء.",
   "saints.ask.signInAria": "سجّل الدخول لتطلب المزيد من كتابات {name}",
   "saints.iconAlt": "أيقونة {name}",
   "saints.door.web": "الشبكة",

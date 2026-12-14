@@ -4080,6 +4080,7 @@
   "saints.ask.count.many": "{count} читателей попросили",
   "saints.ask.count.other": "{count} читателя попросили",
   "saints.ask.first": "Станьте первым, кто попросит",
+  "saints.ask.order": "Творения переводятся в том порядке, в каком их просят читатели.",
   "saints.ask.signInAria": "Войдите, чтобы попросить ещё творений: {name}",
   "saints.iconAlt": "Икона: {name}",
   "saints.door.web": "Связи",

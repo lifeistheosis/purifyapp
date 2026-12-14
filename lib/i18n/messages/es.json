@@ -3969,6 +3969,7 @@
   "saints.ask.count.one": "{count} lector lo pidió",
   "saints.ask.count.other": "{count} lectores lo pidieron",
   "saints.ask.first": "Sé el primero en pedirlo",
+  "saints.ask.order": "Los escritos se traducen en el orden en que los piden los lectores.",
   "saints.ask.signInAria": "Inicia sesión para pedir más escritos de {name}",
   "saints.iconAlt": "Icono de {name}",
   "saints.door.web": "Red",

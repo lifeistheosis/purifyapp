@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} Leser hat darum gebeten",
   "saints.ask.count.other": "{count} Leser haben darum gebeten",
   "saints.ask.first": "Sei die erste Stimme dafür",
+  "saints.ask.order": "Die Schriften werden in der Reihenfolge übersetzt, in der Leser darum bitten.",
   "saints.ask.signInAria": "Melde dich an, um mehr Schriften von {name} zu erbitten",
   "saints.iconAlt": "Ikone von {name}",
   "saints.door.web": "Netz",

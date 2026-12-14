@@ -3960,6 +3960,7 @@
   "saints.ask.count.one": "{count} αναγνώστης το ζήτησε",
   "saints.ask.count.other": "{count} αναγνώστες το ζήτησαν",
   "saints.ask.first": "Γίνετε ο πρώτος που θα το ζητήσει",
+  "saints.ask.order": "Τα έργα μεταφράζονται με τη σειρά που τα ζητούν οι αναγνώστες.",
   "saints.ask.signInAria": "Συνδεθείτε για να ζητήσετε κι άλλα έργα του/της {name}",
   "saints.iconAlt": "Εικόνα: {name}",
   "saints.door.web": "Δίκτυο",

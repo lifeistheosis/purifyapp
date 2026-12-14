@@ -3983,6 +3983,7 @@
   "saints.ask.count.one": "{count} lecteur l'a demandé",
   "saints.ask.count.other": "{count} lecteurs l'ont demandé",
   "saints.ask.first": "Soyez le premier à le demander",
+  "saints.ask.order": "Les écrits sont traduits dans l'ordre où les lecteurs les demandent.",
   "saints.ask.signInAria": "Connectez-vous pour demander d'autres écrits de {name}",
   "saints.iconAlt": "Icône de {name}",
   "saints.door.web": "Réseau",

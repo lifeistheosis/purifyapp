@@ -4031,6 +4031,7 @@
   "saints.ask.count.few": "{count} cititori au cerut",
   "saints.ask.count.other": "{count} de cititori au cerut",
   "saints.ask.first": "Fii primul care cere",
+  "saints.ask.order": "Scrierile sunt traduse în ordinea în care le cer cititorii.",
   "saints.ask.signInAria": "Conectează-te pentru a cere mai multe scrieri ale lui {name}",
   "saints.iconAlt": "Icoană: {name}",
   "saints.door.web": "Rețea",
