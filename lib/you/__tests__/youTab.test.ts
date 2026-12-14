@@ -79,7 +79,9 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     expect(who).toContain("useMyBadges(id)");
     expect(who).toContain('href="/signin?next=/account"');
     expect(who).toContain('t("common.signIn")');
-    expect(who).toContain('t("common.optional")');
+    // What signing in adds, where "Optional" stood (the fifty, 30, his yes of 2026-12-14).
+    expect(who).toContain('t("ui.yourReadingOnEveryDevice")');
+    expect(who).not.toContain('t("common.optional")');
     expect(who).toContain('t("ui.privateOnThisDeviceNo")');
     // The badges are the house greys: never a badge's own colour, and the Pro
     // cross's red ring is the ink.

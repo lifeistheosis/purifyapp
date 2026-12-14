@@ -104,7 +104,7 @@ export function ServiceHeader({
           {t("shop.prayedToday")}
           {onReset ? (
             <>
-              <span aria-hidden className="text-paper/40">·</span>
+              <span aria-hidden className="text-paper/55">·</span>
               <button
                 type="button"
                 onClick={onReset}

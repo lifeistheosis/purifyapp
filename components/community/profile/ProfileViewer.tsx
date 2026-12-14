@@ -653,7 +653,7 @@ export function ProfileViewer({
                     label={t("profile.sections")}
                     panels={{
                       about: <ProfileAboutDoor profile={profile} onNavigate={onClose} onPicture={onPicture} inCommon={inCommon} />,
-                      badges: <MedalCase badges={profile.badges} />,
+                      badges: <MedalCase badges={profile.badges} toEarn={mine} />,
                       posts: postList,
                       campaigns: campaigns.length > 0 ? <ProfileCampaigns campaigns={campaigns} onOpen={onClose} /> : undefined,
                     }}

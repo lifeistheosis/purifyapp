@@ -78,7 +78,8 @@ export function YouIdentity({ who }: { who: YouWho }) {
         <span className="min-w-0">
           <span className={NAME}>{local ? local.name : t("common.signIn")}</span>
           <span className={UNDER}>
-            {local ? t("common.signIn") : t("common.optional")}
+            {/* What signing in adds, not that it is optional: the line over it says that (2.1, the fifty, 30). */}
+            {local ? t("common.signIn") : t("ui.yourReadingOnEveryDevice")}
             <Chevron />
           </span>
         </span>

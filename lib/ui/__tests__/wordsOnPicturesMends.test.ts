@@ -116,7 +116,7 @@ describe("words over pictures, mended", () => {
     // floor) it read 4.23 to 4.37:1 by the pixels on Dark, True black, Candlelight and Monastery (build 95, the Discover
     // walk; the arbiter's word of 2026-11-13). At 62 Candlelight still read 4.37; at 65 every palette and look passed.
     const src = read("components/billing/KeptPaywall.tsx");
-    expect(src).toContain('<p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">');
+    expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
   });
 
   it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the scribe's foot (Arabic)", () => {

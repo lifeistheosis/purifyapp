@@ -1686,8 +1686,8 @@ html.foot-handover::view-transition-old(foot-player) {
     48 to 52px at once as a chapter arrived with its line open (Gate 2.0,
     2026-11-13, the span under the pill). The same look at rest, open or
     closed. */
- height: calc(146px + 4.125rem + var(--pill-lift, 12px));
- transform: translateY(calc(4.125rem - 18px));
+ height: calc(149px + 4.125rem + var(--pill-lift, 12px));
+ transform: translateY(calc(4.125rem - 15px));
  background: linear-gradient(to bottom, transparent, var(--color-night) 127px);
 }
 /* The running line over the pill ("v 7 of 38 · 3 min left", "Hymn I of 19 ·
@@ -1696,8 +1696,8 @@ html.foot-handover::view-transition-old(foot-player) {
    stands, and a verse showed on either side of its words. While the line is
    open the fade is solid up to its top with 4px to spare, and the words above
    it go quiet over the same 127px as before. The open line and the pill under
-   it: 11px at 1.35 and 0.25rem of padding, the 0.375rem gap, the pill's
-   3.5rem. A look with a picture at its foot lifts the foot instead
+   it: 13px at 1.35 (the 13px floor of 2.1, the fifty, 4) and 0.25rem of
+   padding, the 0.375rem gap, the pill's 3.5rem. A look with a picture at its foot lifts the foot instead
    (--foot-raise, below). lib/bible/__tests__/runningLineGround.test.ts holds
    the sum; scripts measure it on the export. */
 [data-screen-edge="bottom"]:has(> [data-running-line][data-open]) > .pill-fade {
@@ -14483,7 +14483,7 @@ html[data-look]:has([data-no-room]) body::after {
  initial-value: 0px;
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]):has([data-running-line][data-open]) body::after {
- --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 31px + 4.125rem - var(--foot-solid)));
+ --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-solid)));
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
  transition: --foot-raise 300ms var(--ease-house);

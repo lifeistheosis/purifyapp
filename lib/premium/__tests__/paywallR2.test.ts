@@ -200,7 +200,7 @@ describe("the plans, held at the bottom", () => {
   it("make the billed price the big number and the month it comes to the small one", () => {
     const dock = bare("components/billing/KeptPaywall.tsx");
     expect(dock).toMatch(/text-\[20px\] font-bold[^>]*>\{billed\}/);
-    expect(dock).toMatch(/text-\[12\.5px\][^>]*>\{t\("plus\.perMonth", \{ price: chosen\.perMonth \}\)\}/);
+    expect(dock).toMatch(/text-\[13px\][^>]*>\{t\("plus\.perMonth", \{ price: chosen\.perMonth \}\)\}/);
     // Both the store's: the price it bills, and the month as it works it out.
     expect(bare("lib/billing/revenuecat.ts")).toContain("pkg.product.pricePerMonthString");
     expect(bare("lib/billing/revenuecatWeb.ts")).toContain("base?.pricePerMonth?.formattedPrice");

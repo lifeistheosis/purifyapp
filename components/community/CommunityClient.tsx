@@ -36,6 +36,8 @@ import {
   type CommunityHalf,
   type FeedFilter,
 } from "@/lib/community/halves";
+import { tabsWithClergy } from "@/lib/community/clergyActive";
+import { useClergyActive } from "./useClergyActive";
 import { useCampaignsAnswerForSwitch } from "@/lib/campaigns/useCampaignsOpen";
 import { PostCampaignCard } from "@/components/community/PostCampaignCard";
 import { runningCampaign } from "@/lib/community/runningCampaign";
@@ -408,6 +410,13 @@ function CommunityScreen({
   const [viewing, setViewing] = useState<{ handle: string; seed: ProfileSeed | null } | null>(null);
   const [hovered, setHovered] = useState<HoverTarget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  // Ask a Priest only while verified clergy answer (2.1, the fifty, 32): undefined while asked.
+  const clergy = useClergyActive();
+  useEffect(() => {
+    // Once it is known that no clergy answer, a reader left on Ask a Priest (its tab gone) is put back on All.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (clergy === 0 && filter === "questions") setFilter("all");
+  }, [clergy, filter]);
   const [followingFeed, setFollowingFeed] = useState<PostsResult | undefined>(undefined);
   // Ask a Priest reads its own list: questions are fewer than the feed's fifty.
   const [questionsFeed, setQuestionsFeed] = useState<PostsResult | undefined>(undefined);
@@ -911,7 +920,7 @@ function CommunityScreen({
                 the sliders (FeedTabs). The feed is fifty posts, already here,
                 so a kind filters on the device and asks nothing of the server.
                 Following and Ask a Priest ask: each is its own list. */}
-            {result === undefined ? (
+            {result === undefined || clergy === undefined ? (
               // As tall as the tabs that take its place (FeedTabs: a tab's
               // min-h-11 and the 1px line under the row), so the sign-in under
               // it does not step down a pixel as the posts arrive (1.9,
@@ -923,12 +932,18 @@ function CommunityScreen({
               </div>
             ) : (
               <FeedTabs
-                tabs={feedTabs(Boolean(groupId))}
+                tabs={tabsWithClergy(feedTabs(Boolean(groupId)), clergy)}
                 sliders={feedSliders({ signedIn: Boolean(me), inGroup: Boolean(groupId) })}
                 filter={filter}
                 onFilter={setFilter}
               />
             )}
+            {/* Who answers here, said where the questions are (the fifty, 32). */}
+            {filter === "questions" && typeof clergy === "number" && clergy > 0 ? (
+              <p data-clergy-active="" className="mt-3 font-sans text-caption text-paper/60">
+                {t("community.clergyActive", { count: clergy })}
+              </p>
+            ) : null}
 
             <div className="mt-3.5">
               {authSettled && me ? (

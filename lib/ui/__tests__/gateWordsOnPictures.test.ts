@@ -62,7 +62,7 @@ describe("the Bible hub's picture credit", () => {
     expect(credit).toBeGreaterThan(img);
     expect(html.slice(img, credit)).toMatch(/^<img [^>]*\/><\/div>$/);
     // In the plate's flow at its foot, over the ground, not laid over the picture.
-    expect(classOf(html, "<figcaption")).toBe("relative px-4 pb-3 font-sans text-[10px] leading-snug text-paper/50");
+    expect(classOf(html, "<figcaption")).toBe("relative px-4 pb-3 font-sans text-[13px] leading-snug text-paper/50");
     // The picture itself and its fade as they were (lib/ui/__tests__/pictureCorners.test.ts holds those).
     expect(classOf(html, "<img")).toBe("masthead-picture absolute inset-0 h-full w-full object-cover");
   });

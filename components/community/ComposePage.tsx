@@ -39,6 +39,8 @@ import {
   shareSource,
   type ComposeKind,
 } from "@/lib/community/compose";
+import { kindsWithClergy } from "@/lib/community/clergyActive";
+import { useClergyActive } from "./useClergyActive";
 import { useFlorilegia, type FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
@@ -149,7 +151,9 @@ export function ComposePage({
     if (request.chapter) setChapter(request.chapter);
   }
 
-  const kinds = composeKinds(inGroup);
+  // No door to ask while no verified clergy answer (2.1, the fifty, 32); while unknown, it stands.
+  const clergy = useClergyActive();
+  const kinds = kindsWithClergy(composeKinds(inGroup), clergy ?? null);
   const kind = composeKindIn(chosen, inGroup);
   const head = composeHead(kind, { inGroup, chapter });
   const about = composeAbout(kind, chapter);

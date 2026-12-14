@@ -17,17 +17,17 @@ import {
 } from "@/lib/community/reactions";
 
 /**
- * Like and dislike, on a post or a reply.
+ * Like, on a post or a reply.
  *
- * ── The dislike count is stored and not shown ───────────────────────────
+ * ── No dislike button since 2.1 ──────────────────────────────────────────
  *
- * Both buttons work and both are recorded, so moderation has the signal. Only
- * the like total is rendered. A visible dislike tally on a prayer request
- * invites the pile-on it measures, and it is the hard thing to walk back once
- * people have seen it: you cannot un-show a number. This is also what
- * "standard" means now, since YouTube removed public dislike counts in 2021.
- *
- * SHOW_DISLIKE_COUNT is the whole switch if that call changes.
+ * Its count was stored and not shown from the start (a visible tally on a
+ * prayer request invites the pile-on it measures). The button stayed, and a
+ * thumbs-down under a prayer request or a grief post still read as rejection,
+ * so it went (2.1, the fifty, 33, his yes of 2026-12-14). Report stays in a
+ * post's ··· menu. The server still takes a dislike, so the 1.9 and 2.0 apps
+ * that send one keep working, and a dislike already given stays recorded; a
+ * like pressed over it replaces it as before (lib/community/reactions.ts).
  *
  * ── Optimistic, then corrected ──────────────────────────────────────────
  *
@@ -74,8 +74,6 @@ import {
  * what a second press will do, so it reads in a glance and reads without
  * colour alone.
  */
-
-const SHOW_DISLIKE_COUNT = false;
 
 type Props = {
   postId?: string;
@@ -207,7 +205,6 @@ export function ReactionButtons({
   const rest = "text-paper/60 hover:text-paper";
   const iconSize = compact ? 12 : 15;
   const liked = state === 1;
-  const disliked = state === -1;
 
   return (
     // NO TOP MARGIN. This sits inside the post's action row, which is already
@@ -236,26 +233,6 @@ export function ReactionButtons({
           <span className="tabular-nums">{counts.like}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => press(-1)}
-          disabled={!canReact}
-          aria-pressed={disliked}
-          aria-label={disliked ? t("community.dislikeRemove") : t("community.dislike")}
-          title={
-            canReact
-              ? disliked
-                ? t("community.dislikeRemove")
-                : t("community.dislike")
-              : t("community.signInToReact")
-          }
-          className={cn(base, disliked ? held : rest)}
-        >
-          <ThumbIcon filled={disliked} size={iconSize} />
-          {SHOW_DISLIKE_COUNT ? (
-            <span className="tabular-nums">{counts.dislike}</span>
-          ) : null}
-        </button>
       </div>
 
       {error ? (
