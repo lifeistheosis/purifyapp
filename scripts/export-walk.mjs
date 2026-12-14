@@ -7908,9 +7908,8 @@ await section(48, async () => {
       !!iv &&
         iv.height > 150 &&
         iv.rows.map((r) => bare(r.href)).join(" ") === "/prayers/repentance /prayers/protection /prayers/pre-communion" &&
-        (iv.planned ?? "").startsWith(en["study.planned"]) &&
-        (iv.planned ?? "").includes(en["prayers.rule.psalms-needs.title"]),
-      `${w}: Devotional's page is Psalm 50, the prayers of protection and before Communion, then what is planned; the akathist stands above, in Practices (${iv?.rows.map((r) => bare(r.href)).join(", ")}; "${iv?.planned ?? ""}")`,
+        iv.planned === null,
+      `${w}: Devotional's page is Psalm 50, the prayers of protection and before Communion, and names nothing planned; the akathist stands above, in Practices (${iv?.rows.map((r) => bare(r.href)).join(", ")}${iv?.planned ? `; "${iv.planned}"` : ""})`,
     );
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-book-devotional-390.png") });
 

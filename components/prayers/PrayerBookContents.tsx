@@ -223,13 +223,8 @@ export function PrayerBookContents({
                 ),
               )}
             </ul>
-            {chapter.planned.length > 0 ? (
-              <p className="px-3 pb-2 pt-2 font-sans text-caption leading-[1.55] text-paper/45">
-                <span className="font-semibold text-paper/55">{t("study.planned")}</span>
-                {" · "}
-                {chapter.planned.map(title).join(", ")}
-              </p>
-            ) : null}
+            {/* What is planned stays in the book's data (lib/prayers/book.ts) and is not named on the page:
+                a reader is shown what there is to pray (his yes of 2026-12-14 to the minimalist batch, 3). */}
           </Chapter>
         ))}
       </div>

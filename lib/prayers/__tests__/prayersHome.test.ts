@@ -405,7 +405,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     for (const c of book) for (const l of c.lines) if (l.kind === "prayer") expect(hours.has(l.rule.id), l.rule.id).toBe(false);
   });
 
-  it("closes Devotional on the akathists, names what is planned at each page's foot, and leaves Your rule's names to its tile", () => {
+  it("closes Devotional on the akathists, keeps what is planned in its data alone, and leaves Your rule's names to its tile", () => {
     expect(kinds(1)).toEqual(["upon-waking", "before-meals", "after-meals", "before-sleep"]);
     expect(kinds(2)).toEqual(["lent-ephrem", "pascha"]);
     expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "akathists"]);
@@ -426,7 +426,8 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     expect(src).toContain('t("notFound.todaysPrayer")');
     expect(src).toContain('line={hourNow ? `${t(`prayers.rule.${hourNow}.title`)} · ${t("prayers.hoursIndex.nowMark")}` : t("ui.sanctifyTheDay")}');
     expect(src).toContain("lit={hourNow !== null}");
-    expect(src).toContain('t("study.planned")');
+    // What is planned is not named on the page (his yes of 2026-12-14, the minimalist batch, 3): no "Planned ·" line.
+    expect(src).not.toContain('t("study.planned")');
     const css = read(CSS);
     expect(css).toMatch(/\.book-leader \{\s*background: radial-gradient\(circle at 1\.5px 2px, rgb\(255 255 255 \/ 0\.3\) 1px, transparent 1\.25px\) 0 0 \/ 6px 4px repeat-x;/);
   });
