@@ -155,3 +155,20 @@ What the stock sizes change (the fit rules run again):
 Why not cheaper: factories in China go below these prices only at 500 to 1,000 and more, with four to eight weeks of lead time, variance from batch to batch, and import duties that have kept changing since 2025. Temu and AliExpress are not consistent from one batch to the next for anything a buyer sees. Look again when a run of 500 would be used within six months.
 
 Before ordering: check each live price; one sample of each custom item (EK-2, the foil lid, the seal) before its run; the mark goes to the printers as a vector file, traced from `public/purify-cross-mark.png`.
+
+### His choice (2026-12-15): "Temu plus Uline"
+
+Temu for the pieces inside the box, Uline for the mailers and the paper, one custom maker for the wall cross's box. Every Temu link below was opened on 2026-12-15 and its page is live; Temu builds its pages in the browser, so their prices and sizes are read on the page before buying. Three Temu links given to him earlier the same day (round stickers, crinkle paper, a foam roll) were already discontinued when opened again, which is the risk named to him: a Temu listing can vanish between orders.
+
+| Piece | Where | Check on arrival |
+|---|---|---|
+| EK-1, the jewel box | [Temu, 24 black boxes with a black sponge, listed 3.54 × 2.72 × 1.06](https://www.temu.com/24pcs-cardboard-sponge-inside-jewelry-set-boxes--rectangle-3-54x2-72x1-06inch-for-jewelry-packaging-display-storage-gift-boxes-small-business-supplies-g-601099533827027.html) | Inside size; the pendant keeps 0.5 to 1.0 on length; the stack under the lid |
+| The seal | [Temu, custom round logo labels, matte, 1,000](https://www.temu.com/1000pcs-personalized-custom-round-logo-stickers-suitable-for-small-shops-matte-matte-labels-with--film-for-branding-wedding-decorations-gift-tags-business-packaging-black-white-minimalist-for-handmade-products-g-605931970594764.html); if its size or finish is wrong, Vistaprint's 1.5 round | Black with the white cross; matte, not holographic |
+| C2 foam | [Temu, black EVA foam sheets](https://www.temu.com/high-density-eva-foam-sheets-black-white-sustainable-shock-absorbing-sponge-pads-for-diy-crafts-cosplay-props-and-office-supplies-g-601099678216707.html), cut by hand for EK-2 | Black, 6 mm or more |
+| EK-S, EK-M mailers | Uline S-419 and S-15098, a bundle of 100 each | As listed (inside sizes) |
+| EK-L mailer | Uline S-9855, only when two rigid boxes ship in one order | |
+| C1 tissue | Uline S-7097W, 480 sheets | |
+| C4 fill | Uline S-7645, white crinkle paper (no white paper crinkle was live on Temu) | |
+| EK-2 | A quote and one sample from Packaging Vista or Custom Box Printing (both foil in white) | Fit of the wall cross; the drop test |
+
+The new EK-1 fits the 6 × 4 × 2 mailer twice side by side (5.44 of 6 on length, 3.54 of 4 across), so two jewel boxes ride in EK-S again. The seal is printed from the mark as a file at print size, made before the order.
