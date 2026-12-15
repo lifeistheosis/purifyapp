@@ -73,27 +73,29 @@ export const hold = (t) => t && HOLD.reduce((acc, n) => acc.split(n).join(n.repl
 
 /**
  * A week's posts as jobs for draw.mjs: { slug: [{ head, day, end, endPicture }, [[design, options], ...]] }. The last
- * slide (END, the saint's icon and where the whole story is) is added to each. Refuses a post that does not open on a
- * cover, a slide with no art, and two slides in a row in one design.
+ * slide (END, the saint's icon and where the whole story is) is added to each. A slide's `story` options (a design, a
+ * picture) stand in its Story: a wide painting is a thin strip at the top of a tall Story, so there it goes on the Page.
+ * Refuses a post that does not open on a cover, a slide with no art, and two slides in a row in one design, in either shape.
  */
 export function jobsOf(week, only = null) {
   const jobs = [];
   for (const [slug, [post, slides]] of Object.entries(week)) {
     if (only && !only.includes(slug)) continue;
     const all = [...slides, ["END", { text: post.end, picture: post.endPicture }]];
-    const designs = all.map(([d]) => d);
-    if (!COVERS.includes(designs[0])) throw new Error(`${slug}: the cover is ${designs[0]}, not a picture with its hook`);
-    all.forEach(([d, o], i) => {
-      if (!ART.includes(d)) throw new Error(`${slug}, slide ${i + 1}: ${d} carries no art`);
-      if (!o.picture && !(d === "FACE" && o.slug)) throw new Error(`${slug}, slide ${i + 1}: no picture`);
-      if (i && designs[i - 1] === d) throw new Error(`${slug}, slides ${i} and ${i + 1}: both ${d}`);
-    });
-    all.forEach(([d, o], i) => {
-      for (const shape of ["post", "story"]) {
+    for (const shape of ["post", "story"]) {
+      const these = all.map(([d, o]) => (shape === "story" && o.story ? [o.story.design ?? d, { ...o, ...o.story }] : [d, o]));
+      const designs = these.map(([d]) => d);
+      if (!COVERS.includes(designs[0])) throw new Error(`${slug} (${shape}): the cover is ${designs[0]}, not a picture with its hook`);
+      these.forEach(([d, o], i) => {
+        if (!ART.includes(d)) throw new Error(`${slug} (${shape}), slide ${i + 1}: ${d} carries no art`);
+        if (!o.picture && !(d === "FACE" && o.slug)) throw new Error(`${slug} (${shape}), slide ${i + 1}: no picture`);
+        if (i && designs[i - 1] === d) throw new Error(`${slug} (${shape}), slides ${i} and ${i + 1}: both ${d}`);
+      });
+      these.forEach(([d, o], i) => {
         const j = slide(d, { head: post.head, day: post.day, ...o, text: hold(o.text), shape, who: o.who ?? o.ref });
         jobs.push({ name: `${slug}/${shape}-${String(i + 1).padStart(2, "0")}-${d.toLowerCase()}`, ...j });
-      }
-    });
+      });
+    }
   }
   return jobs;
 }

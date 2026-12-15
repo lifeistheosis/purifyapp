@@ -50,6 +50,20 @@ const patch = (file, from, to, times) => {
 patch("verseCard.ts", 'text.replace(/\\s+/g, " ")', 'text.replace(/[ \\t\\n\\r\\f\\v]+/g, " ")', 5);
 patch("verseCard.ts", "if (/\\p{L}/u.test(first)) {", "if (false && /\\p{L}/u.test(first)) {", 1);
 patch("verseCard.ts", "if (lines.length > 2 || lines.length * lineHeight > maxHeight", "if (lines.length > 6 || lines.length * lineHeight > maxHeight", 1);
+// Set for a phone's feed (his word, 2026-12-15: "optimize all of them"). A post is seen at about a third of its size, so
+// the small lines the editor sets for a shared picture (a source, a byline, a running head) are set larger, to read there.
+patch("verseCard.ts", "export const REFERENCE = { size: k(11), tracking: 0.16, min: 24,", "export const REFERENCE = { size: k(13), tracking: 0.14, min: 28,", 1);
+patch("verseCard.ts", "  const hs = W * 0.0195;", "  const hs = W * 0.024;", 1); // the Portrait's head
+patch("verseCard.ts", "  const bs = W * 0.0195;", "  const bs = W * 0.027;", 1); // the Portrait's byline
+patch("verseCard.ts", "  const ss = W * 0.0158;", "  const ss = W * 0.024;", 2); // the Portrait's and the Seal's source
+patch("verseCard.ts", "  const bs = W * 0.0205;", "  const bs = W * 0.027;", 1); // the Seal's byline
+patch("verseCard.ts", "  const hs = W * 0.0165;", "  const hs = W * 0.022;", 1); // the Page's running head
+patch("verseCard.ts", "  const ns = W * 0.031;\n  const ss = W * 0.0195;", "  const ns = W * 0.036;\n  const ss = W * 0.027;", 1); // the Page's name and line
+// Balanced, not top-heavy: the Page's picture and words stand in the middle of the room below its head, and under a
+// picture that stands above them, the words stand in the middle of the room the picture leaves, not on its floor.
+patch("verseCard.ts", "  const pTop = top0 + Math.max(0, avail - group) * 0.4;", "  const pTop = top0 + Math.max(0, avail - group) * 0.5;", 1);
+patch("verseCard.ts", "  const top = icon\n    ? areaBottom - group\n",
+  "  const top = icon\n    ? Math.round(Math.min(areaBottom - group, Math.max(areaTop, (Math.round(height * iconPlace.height) + areaBottom - group) / 2)))\n", 1);
 // A picture of the posts' own as the editor's picture look (BLEED), carried in its id as a portrait is.
 patch("verseCard.ts", "  const portrait = /^portrait:(0(?:\\.\\d+)?|1):(.+)$/.exec(id);",
   "  const own = /^picture:([\\d.]+):([\\d.]+):(.+)$/.exec(id);\n  if (own) return { id, kind: \"picture\", src: own[3], focus: [Number(own[1]), Number(own[2])] };\n  const portrait = /^portrait:(0(?:\\.\\d+)?|1):(.+)$/.exec(id);", 1);
@@ -150,12 +164,15 @@ for (const job of jobs) {
   // A picture that stands above the words (the icon look) must fill the width it stands in, or the slide is a small
   // picture over an empty field (his word, 2026-12-15, on two such slides: "these are just terribly designed").
   const wide = Math.max(0, ...pics.map((d) => d.width ?? 0));
+  // And it stands at least two fifths of the slide's height: a wide painting at the top of a tall Story is a thin strip.
+  const tall = Math.max(0, ...pics.map((d) => d.height ?? 0));
   const stands = /-(scene|scene_left)$/.test(job.name);
   fs.mkdirSync(path.dirname(path.join(outDir, job.name + ".png")), { recursive: true });
   fs.writeFileSync(path.join(outDir, job.name + ".png"), Buffer.from(url.split(",")[1], "base64"));
   if (wanted && !pics.length) { console.log("NO PICTURE ", job.name); faults++; }
   else if (worst > 1.15 + 1e-6) { console.log("ENLARGED   ", job.name, worst.toFixed(2)); faults++; }
   else if (stands && wide < 0.8 * 1080) { console.log("TOO SMALL  ", job.name, `${Math.round(wide)} of 1080 wide`); faults++; }
+  else if (stands && tall < 0.4 * (job.style.shape === "story" ? 1920 : 1350)) { console.log("TOO SHORT  ", job.name, `${Math.round(tall)} tall`); faults++; }
   else console.log("drawn      ", job.name, pics.length ? `picture at ${worst.toFixed(2)}` : "words");
 }
 await browser.close();

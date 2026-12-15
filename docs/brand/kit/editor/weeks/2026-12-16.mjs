@@ -11,11 +11,11 @@ const S = { head: "Saint of the day" };
 
 export const WEEK = {
   "theophano-the-empress": [{ ...S, day: "16 December", end: "Her life is in the app.", endPicture: ICON("theophano-the-empress.jpg") }, [
-    ["SCENE", { text: "An empress who never remembered an injury.", ref: "St Theophano the Empress · 16 December", picture: KIT + "theophano-menologion.jpg", focus: 0.45 }],
+    ["SCENE", { text: "An empress who never remembered an injury.", ref: "St Theophano the Empress · 16 December", picture: KIT + "theophano-menologion.jpg", focus: 0.45, story: { design: "COVER_PLATE", who: "St Theophano the Empress", point: [0.5, 0.45] } }],
     ["PLATE", { text: "She was the wife of the emperor Leo VI, the Wise.", who: "St Theophano the Empress", quiet: "Crowned by his father, Basil the Macedonian", picture: ICON("theophano-the-empress.jpg") }],
     ["SCENE_LEFT", { text: "She was charitable and devout, and free of jealousy.", picture: KIT + "theophano-mid.jpg", focus: 0.4 }],
     ["PLATE_CAPS", { text: "Miracles began a few days after her death.", who: "St Theophano the Empress", quiet: "She died about 894", picture: KIT + "theophano-palace.jpg", point: [0.4, 0.5] }],
-    ["SCENE", { text: "Leo built a church in her honour.", ref: "An emperor offers his church · Hagia Sophia, mosaic of about 1000", picture: SITE + "/history/media/foundation-of-constantinople.v1.jpg", focus: 0.4 }],
+    ["SCENE", { text: "Leo built a church in her honour.", ref: "An emperor offers his church · Hagia Sophia, mosaic of about 1000", picture: SITE + "/history/media/foundation-of-constantinople.v1.jpg", focus: 0.4, story: { design: "PLATE", who: "St Theophano the Empress", quiet: "An emperor offers his church · Hagia Sophia, mosaic of about 1000", point: [0.5, 0.45] } }],
   ]],
   "alaska-mission": [{ head: "Explained", day: "24 September 1794", end: "Its story is in the app.", endPicture: ICON("herman-of-alaska.jpg") }, [
     ["SCENE", { text: "In 1794 a mission of monks landed in Alaska. One of them became St Herman.", ref: "The chapel of Sts Sergius and Herman, Spruce Island", picture: SITE + "/history/media/alaska-mission.v1.jpg", focus: 0.5 }],
@@ -31,7 +31,7 @@ export const WEEK = {
     ["PLATE_FIRE", { text: "They were cast into the burning fiery furnace.", who: "Ananias, Azarias and Misael", quiet: "The Three Holy Youths · icon, 16th century", picture: SITE + "/covers/feelings/fear.v1.jpg", point: [0.5, 0.4] }],
     ["PLATE", { text: "“I see four men loose, and walking in the midst of the fire.”", who: "The king, at the furnace", quiet: "Daniel 3:92", picture: KIT + "youths-angel.jpg", point: [0.5, 0.4] }],
     ["PLATE_CAPS", { text: "The angel of the Lord had come down to them.", who: "The Three Holy Youths", quiet: "Icon, 16th century", picture: KIT + "youths-angel-top.jpg", point: [0.5, 0.4] }],
-    ["SCENE_LEFT", { text: "Daniel, a governor under Darius the Mede, was cast to the lions.", ref: "And he was delivered", picture: KIT + "daniel-lower.jpg", focus: 0.4 }],
+    ["SCENE_LEFT", { text: "Daniel, a governor under Darius the Mede, was cast to the lions.", ref: "And he was delivered", picture: KIT + "daniel-lower.jpg", focus: 0.4, story: { picture: SITE + "/covers/daniel.v1.jpg", focus: 0.4 } }],
   ]],
   "sebastian-and-companions": [{ ...S, day: "18 December", end: "His life is in the app.", endPicture: ICON("sebastian-and-companions.jpg") }, [
     ["SCENE", { text: "Shot with arrows and left for dead, he was found alive.", ref: "Martyr Sebastian of Rome · 18 December", picture: KIT + "sebastian-print.jpg", focus: 0.2 }],
@@ -45,7 +45,7 @@ export const WEEK = {
   "boniface-of-tarsus": [{ ...S, day: "19 December", end: "His life is in the app.", endPicture: ICON("boniface-of-tarsus.jpg") }, [
     ["SCENE", { text: "He went east to bring back a martyr's relics. He came back as one.", ref: "Martyr Boniface of Tarsus · 19 December", picture: KIT + "boniface-korin.jpg", focus: 0.25 }],
     ["PLATE", { text: "He was steward to Aglaë, a rich lady of Rome, and they lived in sin.", who: "Martyr Boniface of Tarsus", quiet: "About the beginning of the fourth century", picture: ICON("boniface-of-tarsus.jpg") }],
-    ["SCENE_LEFT", { text: "Yet he was known for his hospitality, liberality and compassion.", picture: KIT + "boniface-lower.jpg", focus: 0.4 }],
+    ["SCENE_LEFT", { text: "Yet he was known for his hospitality, liberality and compassion.", picture: KIT + "boniface-lower.jpg", focus: 0.4, story: { picture: KIT + "boniface-korin.jpg", focus: 0.25 } }],
     ["PLATE_CAPS", { text: "Touched by grace, Aglaë sent him east for the relics of martyrs.", who: "Martyr Boniface of Tarsus", picture: KIT + "boniface-cross.jpg", point: [0.5, 0.4] }],
     ["SEAL", { text: "…what if my own body should be brought to you for that of a martyr?", who: "Martyr Boniface of Tarsus", cite: "His jest, as he left Rome", picture: KIT + "boniface-face.jpg", point: [0.5, 0.42], ring: "Martyr Boniface of Tarsus · 19 December" }],
     ["FACE", { text: "All the long way east, he ate no meat and drank no wine.", who: "Martyr Boniface of Tarsus", quiet: "He was now entirely a new man", picture: KIT + "boniface-korin.jpg", point: [0.5, 0.28] }],
@@ -64,7 +64,7 @@ export const WEEK = {
     ["PLATE", { text: "She was born of heathen parents.", who: "Virgin-martyr Juliana of Nicomedia", picture: ICON("juliana-of-nicomedia.jpg") }],
     ["BLEED", { text: "She would not marry the prefect Eleusius.", picture: KIT + "juliana-whole.jpg", focus: 0.15 }],
     ["PLATE_CAPS", { text: "After many torments, she was beheaded at Nicomedia.", who: "Virgin-martyr Juliana of Nicomedia", quiet: "Under Galerius, in the persecution of Diocletian", picture: KIT + "juliana-face.jpg", point: [0.5, 0.4] }],
-    ["SCENE_LEFT", { text: "A hundred and thirty other Christians are said to have died with her.", ref: "The 20,000 martyrs of Nicomedia · Menologion of Basil II, about 985", picture: SITE + "/history/media/great-persecution.v1.jpg", focus: 0.5 }],
+    ["SCENE_LEFT", { text: "A hundred and thirty other Christians are said to have died with her.", ref: "The 20,000 martyrs of Nicomedia · Menologion of Basil II, about 985", picture: SITE + "/history/media/great-persecution.v1.jpg", focus: 0.5, story: { design: "PLATE", who: "The 20,000 martyrs of Nicomedia", quiet: "Menologion of Basil II, about 985", point: [0.5, 0.5] } }],
     ["FACE", { text: "In the sixth century, her relics were taken to Puteoli, near Naples.", who: "Virgin-martyr Juliana of Nicomedia", picture: KIT + "juliana-whole.jpg", point: [0.5, 0.12] }],
   ]],
   "anastasia-the-pharmakolytria": [{ ...S, day: "22 December", end: "Her life is in the app.", endPicture: ICON("anastasia-the-pharmakolytria.jpg") }, [
@@ -72,6 +72,6 @@ export const WEEK = {
     ["SCENE_LEFT", { text: "Her teacher in the faith was St Chrysogonus.", picture: KIT + "chrysogonus-print.jpg", focus: 0.2 }],
     ["PLATE", { text: "When he was taken away a prisoner, she followed him.", who: "St Chrysogonus", quiet: "Her teacher, taken prisoner", picture: ICON("chrysogonus.jpg") }],
     ["PLATE_FIRE", { text: "She was seized, tortured, and burned alive.", who: "Great-martyr Anastasia", quiet: "In 304, under Diocletian", picture: ICON("anastasia-the-pharmakolytria.jpg") }],
-    ["FACE", { text: "Her relics were brought to Constantinople.", who: "Constantinople", quiet: "Buondelmonti's map, 1420s", picture: SITE + "/history/media/fall-of-constantinople-buondelmonti.v1.jpg", point: [0.5, 0.4] }],
+    ["SCENE", { text: "Her relics were brought to Constantinople.", ref: "Constantinople · Buondelmonti's map, 1420s", picture: SITE + "/history/media/fall-of-constantinople-buondelmonti.v1.jpg", focus: 0.4 }],
   ]],
 };
