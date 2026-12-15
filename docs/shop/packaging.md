@@ -172,3 +172,5 @@ Temu for the pieces inside the box, Uline for the mailers and the paper, one cus
 | EK-2 | A quote and one sample from Packaging Vista or Custom Box Printing (both foil in white) | Fit of the wall cross; the drop test |
 
 The new EK-1 fits the 6 × 4 × 2 mailer twice side by side (5.44 of 6 on length, 3.54 of 4 across), so two jewel boxes ride in EK-S again. The seal is printed from the mark as a file at print size, made before the order.
+
+The seal's print files (his "Make the sticker file", 2026-12-15) are in `packaging-look/seal/`, made by its `make-seal.mjs`: a black circle 1.5 in across with the cross 0.70 in tall in white, as `eikon-seal.svg` and `eikon-seal.pdf` (1.625 in square, black to every edge round the cut) and as 2,000 px images (`eikon-seal-round.png` for an upload that wants the circle, `eikon-seal-square.png` black to the edges). The cross is `purify-cross-mark.svg`, traced from `public/purify-cross-mark.png` and matching it at IoU 0.991; it is also the vector for a foil plate later.
