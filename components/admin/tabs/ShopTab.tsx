@@ -2025,13 +2025,11 @@ function ProductEditor({
       </label>
 
       <div className="mt-4 space-y-1">
-        <span className={labelCls}>
-          Images (the first is the cover shoppers see; saving updates the
-          storefront within seconds)
-        </span>
+        <span className={labelCls}>Photos</span>
         <ProductMediaManager
           rows={p.media}
           onChange={(rows) => set("media", rows)}
+          defaultAlt={p.title}
         />
       </div>
 
