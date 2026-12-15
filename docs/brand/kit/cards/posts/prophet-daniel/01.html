@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Prophet Daniel, slide 1 of 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* The Prophet Daniel, card 1 of 8: made by saint-story.mjs (see its head for why each choice). */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #101013;
+  --k-ink-base: #ffffff;
+  --k-ink-2-share: 75%;
+  --k-ink-3-share: 55%;
+  --k-line-share: 10%;
+  --k-mark-filter: none;
+  --k-ink: var(--k-ink-base);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-ink-3: color-mix(in srgb, var(--k-ink-base) var(--k-ink-3-share), transparent);
+  --k-line: color-mix(in srgb, var(--k-ink-base) var(--k-line-share), transparent);
+  --k-font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-theme="light"], :root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-ink-base: #49424e;
+  --k-ink-2-share: 90%;
+  --k-ink-3-share: 80%;
+  --k-line-share: 16%;
+  --k-mark-filter: invert(1) brightness(0.35);
+}
+html, body { margin: 0; padding: 0; }
+body { width: 100vw; height: calc(1350 * var(--u)); overflow: hidden; background: var(--k-ground); color: var(--k-ink); font-family: var(--k-font); -webkit-font-smoothing: antialiased; }
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+.mark { position: absolute; top: calc(88 * var(--u)); inset-inline: 0; display: flex; justify-content: center; }
+.mark img { height: calc(50 * var(--u)); width: auto; display: block; filter: var(--k-mark-filter); }
+/* The beat, centred in the room the story's controls leave: 276 to 1660, below the mark when there is one. */
+.stack { position: absolute; top: calc(170 * var(--u)); bottom: calc(80 * var(--u)); inset-inline: calc(72 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pics { display: flex; gap: calc(40 * var(--u)); align-items: flex-end; justify-content: center; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.plate { position: relative; border-radius: calc(28 * var(--u)); overflow: hidden; border: 1px solid var(--k-line); }
+.plate img.part { position: absolute; max-width: none; object-fit: fill; }
+.plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
+figcaption { margin-top: calc(20 * var(--u)); font-size: calc(24 * var(--u)); color: var(--k-ink-3); }
+h2 { margin: calc(72 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em; color: var(--k-ink); text-wrap: balance; }
+h1 { margin: calc(64 * var(--u)) 0 0; max-width: calc(880 * var(--u)); font-size: calc(72 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); text-wrap: balance; }
+.quiet { margin: calc(28 * var(--u)) 0 0; font-size: calc(30 * var(--u)); font-weight: 500; color: var(--k-ink-2); }
+/* The group's icon and name, on the first card (brand-set.mjs, his yes of 2026-12-14). */
+.group { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); margin: 0 0 calc(36 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 600; color: var(--k-ink-2); }
+img.glyph { display: block; filter: var(--k-mark-filter); }
+svg.glyph { display: block; flex: none; }
+.site { margin: calc(40 * var(--u)) 0 0; font-size: calc(30 * var(--u)); color: var(--k-ink-2); }
+.site b { color: var(--k-ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><img src="../../../../../../public/purify-cross-mark.png" alt="Purify"></div>
+  <div class="stack"><p class="group"><svg class="glyph" viewBox="0 0 256 256" fill="currentColor" role="img" aria-label="Saints" style="width:calc(40 * var(--u));height:calc(40 * var(--u));color:var(--k-ink-2)"><path d="M180,56c-17.74,0-33.21,6.48-44,17.16V40h16a8,8,0,0,0,0-16H136V8a8,8,0,0,0-16,0V24H104a8,8,0,0,0,0,16h16V73.16C109.21,62.48,93.74,56,76,56a60.07,60.07,0,0,0-60,60c0,29.86,14.54,48.85,26.73,59.52A90.48,90.48,0,0,0,64,189.34V208a16,16,0,0,0,16,16h96a16,16,0,0,0,16-16V189.34a90.48,90.48,0,0,0,21.27-13.82C225.46,164.85,240,145.86,240,116A60.07,60.07,0,0,0,180,56Zm1.47,120.41A8,8,0,0,0,176,184v24H80V184a8,8,0,0,0-5.47-7.59C74.1,176.27,32,161.7,32,116A44.05,44.05,0,0,1,76,72c25.5,0,44,16.82,44,40v64a8,8,0,0,0,16,0V112c0-23.18,18.5-40,44-40a44.05,44.05,0,0,1,44,44C224,161.4,183.18,175.83,181.47,176.41Z"/></svg><span>Saints</span></p><div class="pics"><figure><div class="plate" style="width:calc(394 * var(--u));height:calc(525 * var(--u))"><img src="../../../../../../public/saints/icons/prophet-daniel.jpg" alt="An icon of the Prophet Daniel"></div></figure></div><h2>Cast into a den of lions, he was delivered.</h2><p class="quiet">The Prophet Daniel · 17 December</p></div>
+</div>
+</body>
+</html>

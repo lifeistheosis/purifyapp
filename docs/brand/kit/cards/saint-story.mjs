@@ -37,9 +37,146 @@ const NICAEA_HAT = { ...NICAEA, alt: "A detail of the icon of the First Ecumenic
 
 const PHILEMON = pic("/saints/icons/philemon-apollonius-and-arrianus.jpg", 315, 420, "A black and white print of two young men standing side by side, each within a plain halo, the first in a light robe and dark mantle holding a small axe, the second in a dark mantle holding a small cross and a book, on a stippled grey ground");
 
+// Week one of the posts plan (docs/plans/posts/2026-12-16.md; his "Start week one", 2026-12-15). The words are the
+// app's own, shortened, with nothing added: each saint's life in lib/saints/saints.ts, and where the app holds a fuller
+// public-domain account (Alban Butler, data/saints/<slug>/), that account; Scripture in the app's Brenton; the mission
+// to Alaska from the app's History (data/history/alaska-mission.json). Pictures are the app's own, with their rights on
+// record (lib/saints/iconRights.ts, docs/licensing/HISTORY_MEDIA.md), their captions brief.
+const THEOPHANO = pic("/saints/icons/theophano-the-empress.jpg", 315, 420, "An icon of St Theophano the Empress, crowned, in imperial robes");
+const DANIEL_P = pic("/saints/icons/prophet-daniel.jpg", 315, 420, "An icon of the Prophet Daniel");
+const SEBASTIAN = pic("/saints/icons/sebastian-and-companions.jpg", 267, 356, "An icon of the Martyr Sebastian");
+const BONIFACE = pic("/saints/icons/boniface-of-tarsus.jpg", 315, 420, "An icon of the Martyr Boniface of Tarsus");
+const IGNATIUS = pic("/saints/icons/ignatius-of-antioch.v2.jpg", 315, 420, "An icon of St Ignatius of Antioch, a bishop in his omophorion");
+const RELICS = pic("/history/media/martyrdom-of-ignatius.v1.jpg", 1200, 800, "Miniature from the Menologion of Basil II: St Ignatius's relics carried in a casket on the shoulders of two men, a bishop with the Gospel and others with candles following, towards the gate of a walled city");
+const JULIANA = pic("/saints/icons/juliana-of-nicomedia.jpg", 273, 364, "An icon of the Virgin-martyr Juliana of Nicomedia");
+const NICOMEDIA = pic("/history/media/great-persecution.v1.jpg", 1200, 675, "Byzantine miniature: a church with a tiled roof stands in a ring of flames, the faces of the martyrs gathered inside looking out from its arches");
+const ANASTASIA = pic("/saints/icons/anastasia-the-pharmakolytria.jpg", 315, 420, "An icon of the Great-martyr Anastasia, Deliverer from Poisons");
+const CHRYSOGONUS = pic("/saints/icons/chrysogonus.jpg", 288, 384, "An icon of the Martyr Chrysogonus");
+const HERMAN = pic("/saints/icons/herman-of-alaska.jpg", 252, 420, "An icon of St Herman of Alaska");
+const CHAPEL = pic("/history/media/alaska-mission.v1.jpg", 760, 1200, "Black and white photograph of a small white wooden chapel with a pointed roof and a cross, wooden steps up to its door, among tall spruce trees");
+
 // Each beat: its pictures (one, or two side by side), the line, and a quiet line under it. The last card names the
 // saint and says where his life is read (`endWords` for saints spoken of together).
 export const STORIES = {
+  "theophano-the-empress": {
+    name: "St Theophano the Empress",
+    day: "16 December",
+    group: "saints",
+    endWords: "Her life is in Purify",
+    cards: [
+      { pics: [THEOPHANO], mark: true, line: "An empress who never remembered an injury.", quiet: "St Theophano the Empress · 16 December" },
+      { pics: [THEOPHANO], line: "She was the wife of the emperor Leo VI, the Wise.", quiet: "Crowned by his father, Basil the Macedonian" },
+      { pics: [THEOPHANO], line: "She was charitable and devout, and free of jealousy." },
+      { pics: [THEOPHANO], line: "Miracles began a few days after her death.", quiet: "She died about 894" },
+      { pics: [THEOPHANO], line: "Leo built a church in her honour." },
+      { pics: [THEOPHANO], mark: true, end: true },
+    ],
+  },
+  "prophet-daniel": {
+    name: "The Prophet Daniel",
+    day: "17 December",
+    group: "saints",
+    cards: [
+      { pics: [DANIEL_P], mark: true, line: "Cast into a den of lions, he was delivered.", quiet: "The Prophet Daniel · 17 December" },
+      { pics: [DANIEL_P], line: "He was carried to Babylon, and taught the learning of the Chaldeans.", quiet: "With Ananias, Azarias and Misael, of the children of Juda" },
+      { pics: [DANIEL_P], line: "His three companions would not worship the king's golden image." },
+      { pics: [DANIEL_P], line: "They were cast into the burning fiery furnace." },
+      { pics: [DANIEL_P], line: "“I see four men loose, and walking in the midst of the fire.”", quiet: "The king, at the furnace · Daniel 3:92" },
+      { pics: [DANIEL_P], line: "The angel of the Lord had come down to them." },
+      { pics: [DANIEL_P], line: "Daniel, a governor under Darius the Mede, was cast to the lions.", quiet: "And he was delivered" },
+      { pics: [DANIEL_P], mark: true, end: true },
+    ],
+  },
+  "sebastian-and-companions": {
+    name: "Martyr Sebastian of Rome",
+    day: "18 December",
+    group: "saints",
+    cards: [
+      { pics: [SEBASTIAN], mark: true, line: "Shot with arrows and left for dead, he was found alive.", quiet: "Martyr Sebastian of Rome · 18 December" },
+      { pics: [SEBASTIAN], line: "A soldier of Milan, he commanded the first cohort.", quiet: "Martyred at Rome under Diocletian" },
+      { pics: [SEBASTIAN], line: "Zoë, who had lost her speech for six years, spoke when he signed her mouth with the cross." },
+      { pics: [SEBASTIAN], line: "Her husband Nicostratus believed, and was martyred too." },
+      { pics: [SEBASTIAN], line: "Diocletian gave him to archers to be shot to death." },
+      { pics: [SEBASTIAN], line: "A pious woman, Irene, found him alive and healed him." },
+      { pics: [SEBASTIAN], line: "Arrested again, he was beaten to death with clubs.", quiet: "In the Hippodrome" },
+      { pics: [SEBASTIAN], line: "The matron Lucina buried him in the catacombs." },
+      { pics: [SEBASTIAN], mark: true, end: true },
+    ],
+  },
+  "boniface-of-tarsus": {
+    name: "Martyr Boniface of Tarsus",
+    day: "19 December",
+    group: "saints",
+    cards: [
+      { pics: [BONIFACE], mark: true, line: "He went east to bring back a martyr's relics. He came back as one.", quiet: "Martyr Boniface of Tarsus · 19 December" },
+      { pics: [BONIFACE], line: "He was steward to Aglaë, a rich lady of Rome, and they lived in sin.", quiet: "About the beginning of the fourth century" },
+      { pics: [BONIFACE], line: "Yet he was known for his hospitality, liberality and compassion." },
+      { pics: [BONIFACE], line: "Touched by grace, Aglaë sent him east for the relics of martyrs." },
+      { pics: [BONIFACE], line: "“…what if my own body should be brought to you for that of a martyr?”", quiet: "His jest, as he left Rome" },
+      { pics: [BONIFACE], line: "All the long way east, he ate no meat and drank no wine.", quiet: "He was now entirely a new man" },
+      { pics: [BONIFACE], line: "At Tarsus he was tortured, and beheaded for Christ.", quiet: "Under the governor Simplicius" },
+      { pics: [BONIFACE], line: "Aglaë met his body half a mile out of Rome, with tapers.", quiet: "She lived in penance fifteen years more" },
+      { pics: [BONIFACE], mark: true, end: true },
+    ],
+  },
+  "ignatius-of-antioch": {
+    name: "St Ignatius of Antioch",
+    day: "20 December",
+    group: "saints",
+    cards: [
+      { pics: [IGNATIUS], mark: true, line: "Taken in chains to Rome, to be thrown to wild beasts.", quiet: "St Ignatius of Antioch · 20 December" },
+      { pics: [IGNATIUS], line: "He was a disciple of the Apostle John.", quiet: "And the second bishop of Antioch" },
+      { pics: [IGNATIUS], line: "Along the road, he wrote seven letters.", quiet: "They have shaped the Church ever since" },
+      { pics: [IGNATIUS], line: "“I am the wheat of God, and let me be ground by the teeth of the wild beasts,”" },
+      { pics: [IGNATIUS], line: "“that I may be found the pure bread of Christ.”", quiet: "St Ignatius, Letter to the Romans 4" },
+      { pics: [{ ...RELICS, caption: "The translation of St Ignatius's relics · Menologion of Basil II, about 985" }], line: "By the end of the fourth century, his relics rested again in Antioch.", quiet: "St John Chrysostom preached on his feast" },
+      { pics: [IGNATIUS], mark: true, end: true },
+    ],
+  },
+  "juliana-of-nicomedia": {
+    name: "Virgin-martyr Juliana of Nicomedia",
+    day: "21 December",
+    group: "saints",
+    endWords: "Her life is in Purify",
+    cards: [
+      { pics: [JULIANA], mark: true, line: "A Christian maiden who would not marry a heathen.", quiet: "Virgin-martyr Juliana of Nicomedia · 21 December" },
+      { pics: [JULIANA], line: "She was born of heathen parents." },
+      { pics: [JULIANA], line: "She would not marry the prefect Eleusius." },
+      { pics: [JULIANA], line: "After many torments, she was beheaded at Nicomedia.", quiet: "Under Galerius, in the persecution of Diocletian" },
+      { pics: [{ ...NICOMEDIA, caption: "The 20,000 martyrs of Nicomedia · Menologion of Basil II, about 985" }], line: "A hundred and thirty other Christians are said to have died with her." },
+      { pics: [JULIANA], line: "In the sixth century, her relics were taken to Puteoli, near Naples." },
+      { pics: [JULIANA], mark: true, end: true },
+    ],
+  },
+  "anastasia-the-pharmakolytria": {
+    name: "Great-martyr Anastasia",
+    day: "22 December",
+    group: "saints",
+    endWords: "Her life is in Purify",
+    cards: [
+      { pics: [ANASTASIA], mark: true, line: "They call her the Deliverer from Poisons.", quiet: "Great-martyr Anastasia · 22 December" },
+      { pics: [{ ...CHRYSOGONUS, caption: "St Chrysogonus" }], line: "Her teacher in the faith was St Chrysogonus." },
+      { pics: [{ ...CHRYSOGONUS, caption: "Chrysogonus" }, { ...ANASTASIA, caption: "Anastasia" }], line: "When he was taken away a prisoner, she followed him." },
+      { pics: [ANASTASIA], line: "She was seized, tortured, and burned alive.", quiet: "In 304, under Diocletian" },
+      { pics: [ANASTASIA], line: "Her relics were brought to Constantinople." },
+      { pics: [ANASTASIA], mark: true, end: true },
+    ],
+  },
+  // The Explained post for 16 December: the mission to Alaska, from the app's History, its two pictures the app's own.
+  "alaska-mission": {
+    name: "The mission to Alaska",
+    day: "24 September 1794",
+    group: "explained",
+    endWords: "Its story is in Purify",
+    cards: [
+      { pics: [{ ...CHAPEL, caption: "The chapel of Sts Sergius and Herman, Spruce Island", crop: { x: 0, y: 230, w: 760, h: 760 } }], mark: true, line: "In 1794 a mission of monks landed in Alaska. One of them became St Herman.", quiet: "The mission to Alaska · 1794" },
+      { pics: [{ ...CHAPEL, caption: "Spruce Island, Alaska" }], line: "In 1793 Catherine II granted a request for missionaries.", quiet: "Abbot Nazarius of Valaam chose them" },
+      { pics: [{ ...CHAPEL, caption: "Spruce Island, Alaska" }], line: "They crossed Siberia to Irkutsk and Okhotsk.", quiet: "March to July 1794" },
+      { pics: [{ ...CHAPEL, caption: "Spruce Island, Alaska" }], line: "On 24 September 1794, they landed on Kodiak." },
+      { pics: [{ ...HERMAN, caption: "St Herman of Alaska" }], line: "Herman outlived them all, on Spruce Island." },
+      { pics: [{ ...CHAPEL, caption: "Spruce Island, Alaska" }], mark: true, end: true },
+    ],
+  },
   // His word, 2026-12-14: "send me all the cards ... from now on, just send me the photos and I'm gonna post it ...
   // because I can add audio." Of the day's two commemorations in the app (data/calendar/daily-saints.json, 12-14), these
   // are the ones with a story to tell: the words are the app's own (lib/saints/saints.ts, and Alban Butler's account in
