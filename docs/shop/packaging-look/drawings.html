@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EIKON box drawings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* The EIKON boxes, drawn for the owner's yes (docs/shop/packaging.md, the six sizes he
+   approved on 2026-12-15). Each box is drawn at true scale inside its own figure: every
+   length is inches times that figure's scale, from the outside sizes in packaging.md.
+   The mark is the app's cross (public/purify-cross-mark.png) and EIKON in DM Sans, the
+   gift card's mark with its serif gone (his rule of 2026-11-20). No gold, by the kit:
+   white foil on black, black ink on white and on the frosted pouch. The stage is the
+   app's dark with a soft pool of light: no rays, no sparkle, no stripes.
+   draw.mjs injects --mark, --pendant and --flag as data addresses and photographs each
+   .draw at twice its size. */
+:root { --mark: none; --pendant: none; --flag: none; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; font-family: "DM Sans", system-ui, sans-serif; }
+.draw {
+  position: relative; width: 720px; overflow: hidden;
+  background: radial-gradient(ellipse 72% 62% at 50% 40%, #34343a 0%, #222227 52%, #17171a 100%);
+}
+.cross { display: block; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+.lock { display: flex; align-items: center; justify-content: center; line-height: 1; }
+.lock.stacked { flex-direction: column; }
+.word { font-weight: 500; letter-spacing: 0.32em; margin-right: -0.32em; }
+.abs { position: absolute; }
+.shadow { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.scene { position: absolute; transform-style: preserve-3d; }
+.face { position: absolute; transform-origin: 0 0; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
+.label { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14); padding: 8% 9%; display: flex; flex-direction: column; gap: 7%; }
+.label i { display: block; height: 7%; background: #9a9ba1; border-radius: 1px; }
+.label b { display: block; margin-top: auto; height: 26%; background: repeating-linear-gradient(90deg, #1d1d1f 0 1.4px, transparent 1.4px 3.2px, #1d1d1f 3.2px 4px, transparent 4px 5.6px); }
+</style>
+</head>
+<body>
+<div id="drawings"></div>
+<script>
+const IN_CROSS_W = 177 / 311; // the mark's own width to height
+
+function el(tag, cls, css, parent) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) e.style.cssText = css;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/** The mark. Stacked for a lid (c: the cross's height), in a row for a front (h). */
+function lockup({ stacked, size, color }) {
+  const l = el("div", "lock" + (stacked ? " stacked" : ""), `color:${color}`);
+  el("span", "cross", `height:${size}px;width:${size * IN_CROSS_W}px`, l);
+  const w = el("span", "word", stacked ? `font-size:${size * 0.26}px;margin-top:${size * 0.3}px` : `font-size:${size * 0.42}px;margin-left:${size * 0.36}px`, l);
+  w.textContent = "EIKON";
+  return l;
+}
+
+function figure(id, height) {
+  const d = el("div", "draw", `height:${height}px`, document.getElementById("drawings"));
+  d.id = id;
+  return d;
+}
+
+/** A box seen from above and in front, at true scale: L x W x H in inches, s px to the inch. */
+function box(scene, { L, W, H, s, x = 0, y = 0, z = 0, top, front, right }) {
+  const [l, w, h, X, Y, Z] = [L * s, W * s, H * s, x * s, y * s, z * s];
+  const t = el("div", "face", `left:${X}px;top:${Y}px;width:${l}px;height:${w}px;transform:translateZ(${Z + h}px);background:${top}`, scene);
+  const f = el("div", "face", `left:${X}px;top:${Y + w}px;width:${l}px;height:${h}px;transform:translateZ(${Z + h}px) rotateX(-90deg);background:${front}`, scene);
+  el("div", "face", `left:${X + l}px;top:${Y}px;width:${h}px;height:${w}px;transform:translateZ(${Z + h}px) rotateY(90deg);background:${right}`, scene);
+  return { top: t, front: f };
+}
+
+function scene(parent, { cx, cy, w, h, rx = 56, rz = 22 }) {
+  const wrap = el("div", "abs shadow", `left:0;top:0;width:720px;height:100%`, parent);
+  return el("div", "scene", `left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:rotateX(${rx}deg) rotateZ(${rz}deg)`, wrap);
+}
+
+const BLACK = {
+  top: "radial-gradient(ellipse 80% 90% at 28% 22%, #2a2a2e 0%, #19191c 48%, #131316 100%)",
+  front: "linear-gradient(#141417, #0d0d0f)",
+  right: "linear-gradient(90deg, #0b0b0d, #08080a)",
+};
+const WHITE = {
+  top: "radial-gradient(ellipse 85% 95% at 28% 22%, #ffffff 0%, #f7f7f9 55%, #f0f0f3 100%)",
+  front: "linear-gradient(#eeeef1, #e5e5e9)",
+  right: "linear-gradient(90deg, #dadbe0, #d1d2d7)",
+};
+const FOIL = "#efeff1";
+const INK = "#141416";
+
+// 1. The mark: stacked in white foil on black, in a row in black on white.
+{
+  const d = figure("mark", 380);
+  const a = el("div", "abs shadow", "left:30px;top:40px;width:320px;height:300px", d);
+  const at = el("div", "", "width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:" + BLACK.top, a);
+  at.appendChild(lockup({ stacked: true, size: 118, color: FOIL }));
+  const b = el("div", "abs shadow", "left:370px;top:40px;width:320px;height:300px", d);
+  const bt = el("div", "", "width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:" + WHITE.top, b);
+  bt.appendChild(lockup({ stacked: false, size: 60, color: INK }));
+}
+
+// 2. EK-2 closed: 9.15 x 5.40 x 1.75 outside, black, the stacked mark (cross 0.85 in) in white foil.
+{
+  const s = 56, d = figure("ek2", 520);
+  const sc = scene(d, { cx: 352, cy: 262, w: 9.15 * s, h: 5.4 * s });
+  const b = box(sc, { L: 9.15, W: 5.4, H: 1.75, s, ...BLACK });
+  b.top.style.boxShadow = "inset 0 -1.5px 0 rgba(255,255,255,0.14), inset -1.5px 0 0 rgba(255,255,255,0.08)";
+  b.front.style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.05)";
+  b.top.appendChild(lockup({ stacked: true, size: 0.85 * s, color: FOIL }));
+}
+
+// 3. EK-1 closed and open, from above: 2.90 x 3.90 lid; base 2.68 x 3.68 with a 2.50 x 3.50 inside,
+//    the black foam pad, the bail slot 0.30 in down, the pendant (2.76 in tall) on it.
+{
+  const s = 105, d = figure("ek1", 520);
+  const lid = el("div", "abs shadow", `left:44px;top:${(520 - 3.9 * s) / 2}px;width:${2.9 * s}px;height:${3.9 * s}px`, d);
+  const lt = el("div", "", `width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${BLACK.top};box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07)`, lid);
+  lt.appendChild(lockup({ stacked: true, size: 0.45 * s, color: FOIL }));
+  const bx = 720 - 44 - 2.68 * s, by = (520 - 3.68 * s) / 2;
+  const base = el("div", "abs shadow", `left:${bx}px;top:${by}px;width:${2.68 * s}px;height:${3.68 * s}px;background:#121215;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06)`, d);
+  const pad = el("div", "abs", `left:${0.09 * s}px;top:${0.09 * s}px;width:${2.5 * s}px;height:${3.5 * s}px;background:radial-gradient(ellipse 90% 70% at 50% 35%, #202024, #17171a);box-shadow:inset 0 1px 6px rgba(0,0,0,0.85)`, base);
+  el("div", "abs", `left:${(2.5 - 0.5) / 2 * s}px;top:${0.3 * s - 2}px;width:${0.5 * s}px;height:4px;border-radius:2px;background:#060607;box-shadow:0 1px 0 rgba(255,255,255,0.06)`, pad);
+  const ph = 2.76 * s, pw = ph * (545 / 886);
+  el("div", "abs", `left:${(2.5 * s - pw) / 2}px;top:${0.3 * s - 6}px;width:${pw}px;height:${ph}px;background:var(--pendant) center / contain no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7))`, pad);
+}
+
+// 4. EK-2 open, from above: the base (8.93 x 5.18), white tissue folded over, one black seal
+//    (1.5 in) with the cross in white foil.
+{
+  const s = 72, d = figure("open", 480);
+  const W = 8.93 * s, H = 5.18 * s;
+  const base = el("div", "abs shadow", `left:${(720 - W) / 2}px;top:${(480 - H) / 2}px;width:${W}px;height:${H}px;background:#121215;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06)`, d);
+  const inner = el("div", "abs", `left:${0.09 * s}px;top:${0.09 * s}px;width:${8.75 * s}px;height:${5 * s}px;overflow:hidden;background:#0c0c0e`, base);
+  const iw = 8.75 * s, ih = 5 * s;
+  el("div", "abs", `left:0;top:0;width:${iw * 0.58}px;height:${ih}px;background:linear-gradient(90deg,#e9e9ec 0%,#f6f6f8 30%,#fbfbfc 70%,#f1f1f4 100%)`, inner);
+  el("div", "abs", `left:${iw * 0.44}px;top:0;width:${iw * 0.56}px;height:${ih}px;background:linear-gradient(90deg,#fdfdfe 0%,#f7f7f9 40%,#eeeef1 85%,#e6e6ea 100%);box-shadow:-6px 0 10px rgba(0,0,0,0.10)`, inner);
+  el("div", "abs", `left:0;top:0;width:100%;height:100%;box-shadow:inset 0 3px 8px rgba(0,0,0,0.35)`, inner);
+  const r = 1.5 * s;
+  const seal = el("div", "abs", `left:${0.09 * s + iw * 0.44 - r / 2}px;top:${0.09 * s + ih / 2 - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%, #26262a, #121214 70%);box-shadow:0 2px 4px rgba(0,0,0,0.35)`, base);
+  el("span", "cross", `color:${FOIL};height:${0.7 * s}px;width:${0.7 * s * IN_CROSS_W}px`, seal);
+}
+
+// 5. EK-3, the frosted pouch, from above: 9.75 x 5.50 outside, the zip in its 0.30 in head,
+//    the flag folded 4 x 5 (8.86 x 4.72) inside, the mark in a row (cross 0.50 in) in black.
+{
+  const s = 66, d = figure("pouch", 470);
+  const W = 9.75 * s, H = 5.5 * s;
+  const p = el("div", "abs shadow", `left:${(720 - W) / 2}px;top:${(470 - H) / 2}px;width:${W}px;height:${H}px;border-radius:3px;overflow:hidden;background:#dfe2e6`, d);
+  el("div", "abs", `left:${(0.25 + (9.25 - 8.86) / 2) * s}px;top:${(0.3 + (5 - 4.72) / 2) * s}px;width:${8.86 * s}px;height:${4.72 * s}px;background:linear-gradient(90deg, transparent 88%, rgba(0,0,0,0.16) 100%), linear-gradient(transparent 90%, rgba(0,0,0,0.10) 100%), var(--flag) center / cover;filter:blur(1.6px) saturate(0.9)`, p);
+  el("div", "abs", `inset:0;background:linear-gradient(160deg, rgba(250,250,252,0.58) 0%, rgba(240,241,244,0.46) 55%, rgba(246,247,249,0.54) 100%)`, p);
+  el("div", "abs", `left:0;top:0;width:100%;height:${0.3 * s}px;background:rgba(248,249,250,0.55)`, p);
+  el("div", "abs", `left:0;top:${0.13 * s}px;width:100%;height:${0.06 * s}px;background:rgba(180,183,190,0.7)`, p);
+  el("div", "abs", `left:0;bottom:0;width:100%;height:${0.2 * s}px;background:rgba(248,249,250,0.55)`, p);
+  el("div", "abs", `left:0;top:0;width:${0.25 * s}px;height:100%;background:rgba(248,249,250,0.55)`, p);
+  el("div", "abs", `right:0;top:0;width:${0.25 * s}px;height:100%;background:rgba(248,249,250,0.55)`, p);
+  const m = el("div", "abs", "inset:0;display:flex;align-items:center;justify-content:center", p);
+  m.appendChild(lockup({ stacked: false, size: 0.5 * s, color: INK }));
+}
+
+// 6. The mailers, plain white, stacked at true scale: EK-L 10.25 x 6.00 x 5.50, EK-M 10.25 x 6.00
+//    x 2.75, EK-S 6.375 x 4.375 x 1.875 outside. The same mark (cross 0.40 in) on every front;
+//    EK-S's lid carries the 4 x 6 label.
+{
+  const s = 31, d = figure("mailers", 600);
+  const sc = scene(d, { cx: 352, cy: 418, w: 10.25 * s, h: 6 * s, rx: 58, rz: 24 });
+  const L = box(sc, { L: 10.25, W: 6, H: 5.5, s, ...WHITE });
+  const M = box(sc, { L: 10.25, W: 6, H: 2.75, s, z: 5.5, ...WHITE });
+  const S = box(sc, { L: 6.375, W: 4.375, H: 1.875, s, x: 1.2, y: 0.6, z: 8.25, ...WHITE });
+  for (const b of [L, M, S]) b.front.appendChild(lockup({ stacked: false, size: 0.4 * s, color: INK }));
+  // Where one box sits on another: a hairline at the foot of the upper box, and its soft contact shadow.
+  for (const b of [M, S]) b.front.style.boxShadow = "inset 0 -1px 0 rgba(0,0,0,0.16)";
+  el("div", "abs", `left:${1.2 * s}px;top:${0.6 * s}px;width:${6.375 * s}px;height:${4.375 * s}px;background:rgba(0,0,0,0.22);filter:blur(5px)`, M.top);
+  const lab = el("div", "label", `width:${6 * s}px;height:${4 * s}px`, null);
+  for (const w of [46, 62, 38]) el("i", "", `width:${w}%`, lab);
+  el("b", "", "", lab);
+  S.top.appendChild(lab);
+}
+</script>
+</body>
+</html>
