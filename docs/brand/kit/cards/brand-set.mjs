@@ -14,10 +14,11 @@
 // case).
 //
 // The six content groups are his (2026-12-14: "explanatory content, saints, app, development, support,
-// announcement"). Each has one icon from the app's own set (components/ui/icons, each drawing copied as it is there),
-// and the App's is Purify's own mark. The icon stands small with its name on the first
-// card of a Story, the first slide of a post and a video's cover, so a viewer knows the kind of thing at once and
-// finds more of it under the Highlight of that name, which wears the group's picture (below).
+// announcement"). Each has one icon, drawn by no one here: Development, Support and Announcement from the app's own set
+// (components/ui/icons, each drawing copied as it is there), Saints and Explained premade symbols from Phosphor and
+// Lucide (2026-12-15, below), and the App's Purify's own mark. The icon fills its Highlight cover, and stands small with
+// its name on the first card of a Story, the first slide of a post and a video's cover, so a viewer knows the kind of
+// thing at once and finds more of it under the Highlight with the same icon.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +29,13 @@ const MARK = { src: `${PUBLIC}/purify-cross-mark.png`, w: 177, h: 311 };
 
 // The groups, in his words, and their icons as components/ui/icons draws them (viewBox 24, its own stroke).
 export const GROUPS = {
-  saints: { name: "Saints", icon: "HaloedHead", sw: 1.6, svg: '<circle cx="12" cy="8.5" r="4.7" stroke-opacity="0.55"/><circle cx="12" cy="8.5" r="2.7"/><path d="M5.4 20.5 C6.6 16.4 17.4 16.4 18.6 20.5"/>' },
-  explained: { name: "Explained", icon: "Codex", sw: 1.6, svg: '<rect x="5" y="3.5" width="14" height="17" rx="0.6"/><line x1="5" y1="6" x2="19" y2="6"/><line x1="12" y1="8.5" x2="12" y2="17"/><line x1="10" y1="10" x2="14" y2="10"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="10.5" y1="15" x2="13.5" y2="14"/><line x1="9" y1="20.5" x2="9" y2="22.3"/><line x1="13.2" y1="20.5" x2="13.2" y2="22.7"/>' },
+  // Saints and Explained are premade symbols from two open icon libraries, as their makers drew them, in our ink (his
+  // word, 2026-12-15, on the app's HaloedHead and Codex, which he saw as a face and a board: "find premade symbols for
+  // the other two and match it with our colors"). Their notices are in licenses/.
+  // Phosphor Icons, crown-cross, regular (MIT, Copyright (c) 2023 Phosphor Icons): the saints' crown, with the cross.
+  saints: { name: "Saints", icon: "Phosphor crown-cross", vb: "0 0 256 256", fill: true, svg: '<path d="M180,56c-17.74,0-33.21,6.48-44,17.16V40h16a8,8,0,0,0,0-16H136V8a8,8,0,0,0-16,0V24H104a8,8,0,0,0,0,16h16V73.16C109.21,62.48,93.74,56,76,56a60.07,60.07,0,0,0-60,60c0,29.86,14.54,48.85,26.73,59.52A90.48,90.48,0,0,0,64,189.34V208a16,16,0,0,0,16,16h96a16,16,0,0,0,16-16V189.34a90.48,90.48,0,0,0,21.27-13.82C225.46,164.85,240,145.86,240,116A60.07,60.07,0,0,0,180,56Zm1.47,120.41A8,8,0,0,0,176,184v24H80V184a8,8,0,0,0-5.47-7.59C74.1,176.27,32,161.7,32,116A44.05,44.05,0,0,1,76,72c25.5,0,44,16.82,44,40v64a8,8,0,0,0,16,0V112c0-23.18,18.5-40,44-40a44.05,44.05,0,0,1,44,44C224,161.4,183.18,175.83,181.47,176.41Z"/>' },
+  // Lucide, book-open-text (ISC, Copyright (c) 2026 Lucide Icons and Contributors): an open book, at our line's weight.
+  explained: { name: "Explained", icon: "Lucide book-open-text", sw: 1.7, svg: '<path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/>' },
   app: { name: "App", mark: true },
   development: { name: "Development", icon: "Hourglass", sw: 1.6, svg: '<path d="M6 3 H18"/><path d="M6 21 H18"/><path d="M7.5 3 C7.5 8, 10.5 10, 12 12 C10.5 14, 7.5 16, 7.5 21"/><path d="M16.5 3 C16.5 8, 13.5 10, 12 12 C13.5 14, 16.5 16, 16.5 21"/><path d="M9.8 19 C10.5 17.8, 13.5 17.8, 14.2 19"/><path d="M12 13.5 v0.01"/><path d="M12 15.5 v0.01"/>' },
   support: { name: "Support", icon: "ChatBubble", sw: 1.6, svg: '<path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5h-6.2L7.5 19.8V16H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z"/>' },
@@ -51,7 +57,9 @@ export function glyph(g, px, ink = "var(--k-ink)") {
     const h = Math.min(px, MARK.h * 1.25), w = (h * MARK.w) / MARK.h;
     return `<img class="glyph" src="${MARK.src}" alt="${esc(G.name)}" style="width:${u(w)};height:${u(h)}">`;
   }
-  return `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${G.sw}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(G.name)}" style="width:${u(px)};height:${u(px)};color:${ink}">${G.svg}</svg>`;
+  // A filled drawing (Phosphor's, its line already shaped) takes our ink as its fill; a stroked one as its line.
+  const paint = G.fill ? 'fill="currentColor"' : `fill="none" stroke="currentColor" stroke-width="${G.sw}" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg class="glyph" viewBox="${G.vb || "0 0 24 24"}" ${paint} role="img" aria-label="${esc(G.name)}" style="width:${u(px)};height:${u(px)};color:${ink}">${G.svg}</svg>`;
 }
 export const groupLine = (g) => `<p class="group">${glyph(g, 40, "var(--k-ink-2)")}<span>${esc(GROUPS[g].name)}</span></p>`;
 // A picture on its plate, never larger than 1.25 times its own size (or the part of it shown), within the room given.
@@ -131,26 +139,13 @@ ${body}
 const pages = [];
 const add = (kind, name, W, H, title, body, css) => pages.push({ kind, name, W, H, title, html: page({ title, W, H, body, css }) });
 
-// 1. Highlight covers (1080 x 1080). His word on the icon covers, 2026-12-14, seeing them full size on his phone: "find
-// better icon images (do not draw)". Each group's cover is a picture of Purify's own (Silver Night, the app's pictures
-// for its places, each his pick of 2026-11-27: docs/brand/art/PICKED.md), cut to a square around its subject and
-// nothing in it redrawn; Instagram shows the circle inside the square. Where the app has a picture for the same thing,
-// it is that one. A cover is shown about a fingertip wide, so the square is enlarged past the kit's 1.25 times: the
-// masters are 1024 wide. No word inside: Instagram writes the Highlight's name under the circle.
-const ART = "../../../../art/mist/picked"; // from brand/highlights/ to docs/brand/art/mist/picked
-export const HIGHLIGHT_ART = {
-  saints: { file: "discover-saints.jpg", w: 1024, h: 572, x: 520, y: 80, s: 420, alt: "Saints with soft halos walking in a line along a misty ridge at dusk" },
-  explained: { file: "discover-theology.jpg", w: 1024, h: 572, x: 316, y: 0, s: 400, alt: "A stone dome seen from below, a stair winding up to the round window of light at its top" },
-  app: { file: "discover-start.jpg", w: 1024, h: 765, x: 235, y: 40, s: 600, alt: "An arched door in a stone chapel standing open, light spilling down its steps into the mist" },
-  development: { file: "plus-library.jpg", w: 1024, h: 572, x: 260, y: 10, s: 560, alt: "A long vaulted library hall, lamps hanging down its length and a monk walking towards the light" },
-  support: { file: "discover-chat.jpg", w: 1024, h: 572, x: 320, y: 10, s: 560, alt: "People sitting and talking on benches under a great tree at night, a lantern hanging from its branch" },
-  announcement: { file: "email-release.jpg", w: 1024, h: 506, x: 375, y: 50, s: 400, alt: "The domes and crosses of a monastery rising out of a sea of mist" },
-};
+// 1. Highlight covers (1080 x 1920): the group's icon alone, at the middle of the circle Instagram shows. No word:
+// Instagram writes the Highlight's name under the circle, and a word inside a circle that small cannot be read. His word,
+// 2026-12-15, on the six: "stick with these covers" (App, Development, Support, Announcement), with Saints and Explained
+// the premade symbols above. The Silver Night picture covers tried on 2026-12-14 are in the Vault (commit a5f7c7814).
 for (const g of Object.keys(GROUPS)) {
-  const a = HIGHLIGHT_ART[g], k = 1080 / a.s;
-  add("highlights", g, 1080, 1080, `Highlight cover: ${GROUPS[g].name}`,
-    `<img class="art" src="${ART}/${a.file}" alt="${esc(a.alt)}" style="width:${u(a.w * k)};height:${u(a.h * k)};left:${u(-a.x * k)};top:${u(-a.y * k)}">`,
-    `.art { position: absolute; max-width: none; display: block; }`);
+  add("highlights", g, 1080, 1920, `Highlight cover: ${GROUPS[g].name}`,
+    `<div class="stack" style="inset:0">${glyph(g, 400)}</div>`);
 }
 
 // 2. A Story's first card (1080 x 1920): the saint story look he said yes to, with the group's icon and name above
