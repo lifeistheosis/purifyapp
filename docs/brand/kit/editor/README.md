@@ -1,0 +1,32 @@
+# Posts in the picture editor's designs
+
+Every post's slides are drawn by the app's own picture editor (Share, the picture: `lib/share/drawVerseCard.ts`, `lib/share/verseCard.ts`), so a post looks like what a reader makes and shares in the app.
+
+His words, 2026-12-15, in order:
+
+- "use the designs we use on the photo editor on purify"
+- "we dont need a first capitalization on every screen. and i need every screen to be different. to tell a unqirue story. with good designs"
+- "always include a photo in the cover with a hook tittle"
+- and his yes to week one drawn this way: "Yes send all photos"
+
+## The rules the files hold
+
+- **Every cover is a picture with the hook as its title** (`SCENE`, or `COVER_PLATE` where the app has only a small icon). `jobsOf` refuses a post that opens on anything else.
+- **No design stands twice in one post.** `jobsOf` refuses it. Each slide's design is chosen for its moment: fire only where the story has fire, the Seal only for words someone said, the soft light for grace or a miracle.
+- **No large first letter.** The editor's Page sets one; the posts' copy of the editor does not (`draw.mjs`).
+- **Every word in DM Sans.** The editor sets a saying's name in the reading serif; the posts point the serif at the sans.
+- **Every picture sharp.** No picture is drawn past the editor's own limit (`MAX_ENLARGE`, 1.15); `draw.mjs` exits 1 if one is, or if a slide's picture is not drawn. A cover that needs more than the app carries takes a larger copy of the same public-domain work (`pictures/`, with `pictures/SOURCES.md`).
+- **The words are the story cards' own** (`docs/brand/kit/cards/saint-story.mjs`), never written here afresh. A painting of an event keeps its short caption: what happens, the artwork, the year.
+
+## The designs
+
+`designs.mjs` names them: `SCENE`, `COVER_PLATE`, `PLATE`, `TITLE`, `TITLE_LEFT`, `LEFT`, `FRAME`, `LIGHT`, `FIRE`, `SEAL`, `FACE`, `END`. All are the editor's own looks and layouts on its dark grounds; none is drawn by hand. The editor's light paper looks are not used (no parchment, his rule), nor its space horizon (no galaxy band).
+
+## Making a week
+
+1. Write the week's file in `weeks/`, one post per day, from the story cards' words.
+2. `npm run build:android` once, so `out/` carries the app's fonts.
+3. `node docs/brand/kit/editor/draw.mjs docs/brand/kit/editor/weeks/<date>.mjs <out dir>` draws every slide as a PNG, the post (1080 × 1350) and the Story (1080 × 1920).
+4. Send him the slides as photos, a card a day with its caption, and a zip; he posts them himself.
+
+The PNGs are not kept in the repository (a week is about 70 MB); the week's file redraws them.
