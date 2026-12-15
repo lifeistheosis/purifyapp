@@ -1,281 +1,571 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import {
+  DndContext,
+  DragOverlay,
+  MeasuringStrategy,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Plus } from "@/components/ui/icons/Plus";
+import { cutAndStore, cutterLine, type CutterStep } from "@/lib/shop/cutter";
 import { isSupplierImageUrl } from "@/lib/shop/imageRights";
-import { cutAndStore, cutterLine } from "@/lib/shop/cutter";
 import { ourPhotoPath } from "@/lib/shop/ourPhoto";
+import { PHOTO_TYPES, moveItem, photoFiles, photoKeys, photoLink } from "@/lib/shop/photoInput";
+
+import { ToolbarButton } from "./primitives";
 
 export type ProductMediaRow = { media_url: string; alt_text: string };
 
+type Cutter = (photoUrl: string, onStep?: (s: CutterStep) => void) => Promise<{ url: string } | { error: string }>;
+type Note = { text: string; error?: boolean; undo?: () => void };
+
 /**
- * Visual media editor for a product listing. The FIRST row is the cover the
- * storefront shows everywhere; "Make cover" reorders instead of asking the
- * admin to retype URLs. Images arrive by URL or by file upload (stored in
- * the public shop-media bucket via /api/admin/shop/media, so a swap needs
- * no deploy and reaches the storefront within seconds of saving). Covers
- * still on a supplier CDN are flagged inline, because the rights gate hides
- * those listings from shoppers.
+ * The product editor's photos (his word, 2026-12-15, on the editor's long rows of addresses: "can you make this
+ * design better. allow me to easily paste in photos or drag in photos (multiple if available) and a simple
+ * reorganize image system and a easy photo as a cover ... no long unneccesary sections").
  *
- * Remove background (his word, 2026-12-12: "add remove background to the product editor too"): on a photo in
- * our own storage, the cut-out takes its place, made in this browser by the free cutter (lib/shop/cutter.ts),
- * the photo kept beside it for Undo while the editor is open; the editor's Save keeps it. A supplier's photo is
- * not cut: copying it in is the import's rights claim (lib/shop/ourPhoto.ts).
+ * One row of squares, each photo in the shop's own lit vitrine, as the import card draws them
+ * (components/admin/shop/ImportMedia.tsx, his yes of 2026-12-12). The first is the cover the storefront shows
+ * everywhere, and says so. Photos come in every way at once: Add (the picker, several at a time), pasted anywhere
+ * while the editor is open (a photo, several, or a photo's link), or dropped anywhere on the page. They move by
+ * dragging with a mouse, or by holding a finger on one on a phone (a quick swipe still scrolls). The picked photo
+ * has its actions under the row: Make cover, Earlier and Later (the way to move one without dragging), Remove
+ * background (or Undo cut-out), Remove (with Undo), and its alt text. The editor's Save keeps it all.
  *
- * Thumbnails render unoptimized on purpose: supplier URLs come from
- * arbitrary hosts that are not in next/image's remotePatterns, and this is
- * an admin-only surface where optimization buys nothing.
+ * Remove background (his word, 2026-12-12): on a photo in our own storage, the cut-out takes its place, made in
+ * this browser by the free cutter (lib/shop/cutter.ts), the photo kept for Undo while the editor is open. A
+ * supplier's photo is not cut: copying it in is the import's rights claim (lib/shop/ourPhoto.ts). A cover still on
+ * a supplier's server is said, because the storefront hides that listing (lib/shop/imageRights.ts).
+ *
+ * Photos render as plain images on purpose: a supplier's address is on a host next/image does not know, and this
+ * is an admin surface where optimising buys nothing.
  */
 export function ProductMediaManager({
   rows,
   onChange,
+  defaultAlt = "",
+  cutter = cutAndStore,
+  isOurs,
 }: {
   rows: ProductMediaRow[];
   onChange: (rows: ProductMediaRow[]) => void;
+  /** What a new photo is said to show until it is told otherwise: the product's title. */
+  defaultAlt?: string;
+  /** Remove background; the preview hands in one of its own (app/admin/photos-preview). */
+  cutter?: Cutter;
+  /** Whether a photo is in our own storage; the preview's photos are the shop's own files. */
+  isOurs?: (url: string) => boolean;
 }) {
-  const [url, setUrl] = useState("");
-  const [alt, setAlt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  // Remove background: the row being cut, each cut-out's original (for Undo), and what the cut said.
-  const [cutting, setCutting] = useState<number | null>(null);
+  // The rows as they last were, for work that lands later (an upload, a cut-out): it adds to what is there then,
+  // not to what was there when it started, so a photo moved or removed meanwhile stays moved or removed.
+  const latest = useRef(rows);
+  useEffect(() => {
+    latest.current = rows;
+  }, [rows]);
+  const commit = (next: ProductMediaRow[]) => {
+    latest.current = next;
+    onChange(next);
+  };
+
+  const keys = photoKeys(rows.map((r) => r.media_url));
+  const rowOf = new Map(keys.map((k, i) => [k, rows[i]!]));
+  const [picked, setPicked] = useState<string | null>(null);
+  const pickedKey = picked && rowOf.has(picked) ? picked : (keys[0] ?? null);
+  const at = pickedKey ? keys.indexOf(pickedKey) : -1;
+  const pickedRow = at >= 0 ? rows[at]! : null;
+
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ key: string; preview: string }[]>([]);
+  const [note, setNote] = useState<Note | null>(null);
+  const [cutting, setCutting] = useState<string | null>(null);
   const [cutFrom, setCutFrom] = useState<Record<string, string>>({});
-  const [cutNote, setCutNote] = useState<{ text: string; error: boolean } | null>(null);
-  const ours = (u: string) => ourPhotoPath(u, process.env.NEXT_PUBLIC_SUPABASE_URL) !== null;
+  const [filesOver, setFilesOver] = useState(false);
+  // Where the drag's spoken lines live (they are never seen): a home of their own, so the photos stay checked.
+  const [voice, setVoice] = useState<HTMLDivElement | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const ours = isOurs ?? ((u: string) => ourPhotoPath(u, process.env.NEXT_PUBLIC_SUPABASE_URL) !== null);
+  const still = cutting !== null;
 
-  const field =
-    "w-full rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-2 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40";
-  const smallBtn =
-    "rounded-pill border border-paper/20 px-3 py-1 font-sans text-eyebrow font-semibold text-paper/70 hover:text-paper disabled:opacity-50 min-h-11 pointer-fine:min-h-0";
+  /** Photos uploaded one after another, each in its place as soon as it is stored. */
+  async function upload(files: File[]) {
+    const { photos, refused } = photoFiles(files);
+    setNote(
+      refused.length
+        ? { text: `Not added: ${refused.join(", ")} · photos only, JPEG, PNG, WebP or AVIF, up to 25 MB`, error: true }
+        : null,
+    );
+    if (!photos.length) return;
+    const waiting = photos.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, preview: URL.createObjectURL(f) }));
+    setPending((p) => [...p, ...waiting]);
+    const failed: string[] = [];
+    for (const [i, file] of photos.entries()) {
+      const name = file.name || "a pasted photo";
+      try {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/admin/shop/media", { method: "POST", body });
+        const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+        if (res.ok && data.url) commit([...latest.current, { media_url: data.url, alt_text: defaultAlt }]);
+        else failed.push(`${name}, ${data.error ?? `the upload failed (${res.status})`}`);
+      } catch {
+        failed.push(`${name}, the network dropped`);
+      }
+      const done = waiting[i]!;
+      setPending((p) => p.filter((w) => w.key !== done.key));
+      URL.revokeObjectURL(done.preview);
+    }
+    if (failed.length) setNote({ text: `Not uploaded: ${failed.join(" · ")}`, error: true });
+  }
 
-  const setRow = (i: number, patch: Partial<ProductMediaRow>) =>
-    onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const makeCover = (i: number) =>
-    onChange([rows[i], ...rows.filter((_, j) => j !== i)]);
-  const removeRow = (i: number) => onChange(rows.filter((_, j) => j !== i));
+  /** A photo by its address: a pasted or dropped link. */
+  function addLink(link: string) {
+    if (latest.current.some((r) => r.media_url === link)) {
+      setNote({ text: "That photo is already here" });
+      return;
+    }
+    commit([...latest.current, { media_url: link, alt_text: defaultAlt }]);
+    setNote(null);
+  }
 
-  /** The photo's cut-out in its place; the photo kept for Undo. Every row holds still until it lands. */
-  async function cut(i: number) {
-    const from = rows[i]?.media_url;
-    if (!from) return;
-    setCutting(i);
-    setCutNote(null);
-    const out = await cutAndStore(from, (step) => setCutNote({ text: cutterLine(step), error: false }));
+  // Pasted or dropped anywhere while the editor is open. The listeners are set once and call the newest handlers.
+  const handlers = useRef({ upload, addLink, still });
+  useEffect(() => {
+    handlers.current = { upload, addLink, still };
+  });
+  useEffect(() => {
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    let depth = 0;
+    const onPaste = (e: ClipboardEvent) => {
+      const h = handlers.current;
+      const data = e.clipboardData;
+      if (!data || h.still) return;
+      const files = Array.from(data.files ?? []);
+      if (files.length) {
+        e.preventDefault();
+        void h.upload(files);
+        return;
+      }
+      // A link pasted into a field is that field's: only a paste outside one adds a photo.
+      const where = e.target instanceof Element ? e.target : null;
+      if (where?.closest("input, textarea, select, [contenteditable]")) return;
+      const link = photoLink(data.getData("text/plain"));
+      if (link) {
+        e.preventDefault();
+        h.addLink(link);
+      }
+    };
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth += 1;
+      setFilesOver(true);
+    };
+    // Every drag of files over the page is ours to take: a drop outside the photos would otherwise open the file
+    // in the tab, and the editor's unsaved changes with it.
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setFilesOver(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      const types = Array.from(e.dataTransfer?.types ?? []);
+      if (!types.includes("Files") && !types.includes("text/uri-list")) return;
+      e.preventDefault();
+      depth = 0;
+      setFilesOver(false);
+      const h = handlers.current;
+      if (h.still) return;
+      const files = Array.from(e.dataTransfer?.files ?? []);
+      if (files.length) {
+        void h.upload(files);
+        return;
+      }
+      const link = photoLink(e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain") || "");
+      if (link) h.addLink(link);
+    };
+    document.addEventListener("paste", onPaste);
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      document.removeEventListener("paste", onPaste);
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+
+  const move = (from: number, to: number) => {
+    commit(moveItem(rows, from, to));
+    setNote(null);
+  };
+  const setAlt = (i: number, alt_text: string) => commit(rows.map((r, j) => (j === i ? { ...r, alt_text } : r)));
+
+  function remove(i: number) {
+    const gone = rows[i]!;
+    commit(rows.filter((_, j) => j !== i));
+    setPicked(keys[i + 1] ?? keys[i - 1] ?? null);
+    setNote({
+      text: "Photo removed",
+      undo: () => {
+        const now = latest.current;
+        commit([...now.slice(0, i), gone, ...now.slice(i)]);
+        setPicked(null);
+        setNote(null);
+      },
+    });
+  }
+
+  /** The photo's cut-out in its place; the photo kept for Undo. Every photo holds still until it lands. */
+  async function cut(from: string) {
+    setCutting(from);
+    setNote(null);
+    const out = await cutter(from, (step) => setNote({ text: cutterLine(step) }));
     setCutting(null);
     if ("error" in out) {
-      setCutNote({ text: out.error, error: true });
+      setNote({ text: out.error, error: true });
       return;
     }
     const to = out.url;
-    onChange(rows.map((r, j) => (j === i ? { ...r, media_url: to } : r)));
+    commit(latest.current.map((r) => (r.media_url === from ? { ...r, media_url: to } : r)));
     setCutFrom((m) => ({ ...m, [to]: m[from] ?? from }));
-    setCutNote(null);
+    setPicked(to);
+    setNote(null);
   }
 
-  function undoCut(i: number) {
-    const now = rows[i]?.media_url;
-    const was = now ? cutFrom[now] : undefined;
-    if (!now || !was) return;
-    onChange(rows.map((r, j) => (j === i ? { ...r, media_url: was } : r)));
+  function undoCut(now: string) {
+    const was = cutFrom[now];
+    if (!was) return;
+    commit(latest.current.map((r) => (r.media_url === now ? { ...r, media_url: was } : r)));
     setCutFrom((m) => {
       const rest = { ...m };
       delete rest[now];
       return rest;
     });
-    setCutNote(null);
+    setPicked(was);
+    setNote(null);
   }
 
-  function addByUrl() {
-    const u = url.trim();
-    if (!u) return;
-    onChange([...rows, { media_url: u, alt_text: alt.trim() }]);
-    setUrl("");
-    setAlt("");
-  }
-
-  // Several at once: a product is usually four or five photos, taken
-  // together on a phone. Uploaded one after another and added in one change,
-  // because onChange replaces the list and each call would otherwise start
-  // from the same stale `rows` and keep only the last photo.
-  async function upload(files: File[]) {
-    setBusy(true);
-    setError(null);
-    const added: ProductMediaRow[] = [];
-    const failed: string[] = [];
-    // try/finally: a thrown fetch (flaky network) must never strand the
-    // manager on "Uploading…" with no visible error.
-    try {
-      for (const file of files) {
-        try {
-          const body = new FormData();
-          body.append("file", file);
-          const res = await fetch("/api/admin/shop/media", { method: "POST", body });
-          const data = (await res.json().catch(() => ({}))) as {
-            url?: string;
-            error?: string;
-          };
-          if (res.ok && data.url) {
-            const cleanAlt = file.name
-              .replace(/\.[a-z0-9]+$/i, "")
-              .replace(/[-_]+/g, " ")
-              .trim();
-            added.push({ media_url: data.url, alt_text: cleanAlt });
-          } else {
-            failed.push(`${file.name}: ${data.error ?? `upload failed (${res.status})`}`);
-          }
-        } catch {
-          failed.push(`${file.name}: network dropped`);
-        }
-      }
-    } finally {
-      if (added.length) onChange([...rows, ...added]);
-      if (failed.length) setError(`Not uploaded. ${failed.join(". ")}. Try again.`);
-      setBusy(false);
+  // Dragging: a mouse moves a photo once it has gone a few pixels; a finger once it has held still a moment, so a
+  // swipe across the photos still scrolls the page.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
+  );
+  const shown = order ?? keys;
+  const place = (key: string) => shown.indexOf(key) + 1;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Moving photo ${place(String(active.id))}.`,
+    onDragOver: ({ over }) => (over ? `Over place ${place(String(over.id))}.` : undefined),
+    onDragEnd: ({ active }) => (place(String(active.id)) === 1 ? "Put first: it is the cover." : `Put in place ${place(String(active.id))}.`),
+    onDragCancel: () => "Put back where it was.",
+  };
+  const onDragStart = (e: DragStartEvent) => {
+    setMoving(String(e.active.id));
+    setPicked(String(e.active.id));
+    setOrder(keys);
+  };
+  const onDragOver = (e: DragOverEvent) => {
+    const a = String(e.active.id);
+    const o = e.over ? String(e.over.id) : null;
+    if (!o || o === a) return;
+    setOrder((list) => {
+      const now = list ?? keys;
+      return moveItem(now, now.indexOf(a), now.indexOf(o));
+    });
+  };
+  const onDragEnd = () => {
+    if (order && order.join("\n") !== keys.join("\n")) {
+      commit(order.map((k) => rowOf.get(k)).filter((r): r is ProductMediaRow => Boolean(r)));
+      setNote(null);
     }
-  }
+    setOrder(null);
+    setMoving(null);
+  };
+  const onDragCancel = () => {
+    setOrder(null);
+    setMoving(null);
+  };
+  const movingRow = moving ? rowOf.get(moving) : undefined;
+
+  const field =
+    "min-h-11 min-w-0 flex-1 basis-[220px] rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-1.5 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40 pointer-fine:min-h-[34px]";
+  const coverOnSeller = rows[0] ? isSupplierImageUrl(rows[0].media_url) : false;
 
   return (
-    <div className="space-y-3">
-      {rows.length === 0 ? (
-        <p className="font-sans text-caption text-paper/45">
-          No images yet; the first one you add is the cover.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {rows.map((m, i) => (
-            <li
-              key={`${m.media_url}-${i}`}
-              className="flex items-center gap-3 rounded-[var(--adm-radius)] border border-white/8 bg-night-soft/40 p-2.5"
-            >
-              <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[var(--adm-radius-sm)] border border-white/8 bg-night">
-                <Image
-                  src={m.media_url}
-                  alt=""
-                  fill
-                  sizes="56px"
-                  unoptimized
-                  className="object-cover"
-                />
+    <div className="space-y-2.5" data-photos>
+      <p className="font-sans text-caption" style={{ color: filesOver ? "var(--adm-ink)" : "var(--adm-ink-3)" }}>
+        {filesOver ? (
+          "Drop the photos to add them"
+        ) : rows.length === 0 ? (
+          "No photos yet · the first you add is the cover"
+        ) : (
+          <>
+            The first is the cover ·{" "}
+            <span className="pointer-coarse:hidden">drag to reorder · paste or drop to add</span>
+            <span className="hidden pointer-coarse:inline">hold a photo to move it</span>
+          </>
+        )}
+      </p>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
+        accessibility={{
+          container: voice ?? undefined,
+          announcements,
+          screenReaderInstructions: {
+            draggable:
+              "Press to pick this photo. Drag it with a mouse, or hold it with a finger, to move it; or pick it and use Earlier and Later.",
+          },
+        }}
+      >
+        <ul
+          className="flex flex-wrap gap-2 rounded-[10px]"
+          aria-label="Photos"
+          style={filesOver ? { outline: "2px solid var(--adm-ink)", outlineOffset: 4 } : undefined}
+        >
+          {shown.map((k, i) => {
+            const r = rowOf.get(k);
+            if (!r) return null;
+            return (
+              <Tile
+                key={k}
+                id={k}
+                url={r.media_url}
+                label={i === 0 ? "Cover photo" : `Photo ${i + 1}`}
+                cover={i === 0}
+                picked={k === pickedKey}
+                lifted={k === moving}
+                disabled={still}
+                onPick={() => {
+                  setPicked(k);
+                  setNote((n) => (n?.error ? n : null));
+                }}
+              />
+            );
+          })}
+          {pending.map((w) => (
+            <li key={w.key}>
+              <span
+                role="img"
+                aria-label="A photo uploading"
+                className="shop-vitrine relative block size-[72px] overflow-hidden rounded-lg border sm:size-24"
+                style={{ borderColor: "var(--adm-line)" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={w.preview} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain p-1.5 opacity-40" />
+                <span className="absolute inset-x-0 bottom-0 bg-night/80 py-[3px] text-center font-sans text-[11px] font-medium text-paper">
+                  Uploading
+                </span>
               </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  {i === 0 ? (
-                    <span className="rounded-full border border-gold/40 bg-gold/[0.08] px-2 py-0.5 font-sans text-caption font-medium tracking-[1px] text-gold-pale">
-                      Cover
-                    </span>
-                  ) : null}
-                  {isSupplierImageUrl(m.media_url) ? (
-                    <span
-                      title="Supplier's photo: while it is the cover, shoppers cannot see the listing."
-                      className="rounded-full border border-[color-mix(in_oklab,var(--adm-warn),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-warn),transparent_94%)] px-2 py-0.5 font-sans text-caption font-medium tracking-[1px] text-[color:var(--adm-warn)]"
-                    >
-                      Supplier image
-                    </span>
-                  ) : null}
-                  <span className="min-w-0 truncate font-sans text-eyebrow text-paper/45">
-                    {m.media_url}
-                  </span>
-                </div>
-                <input
-                  value={m.alt_text}
-                  onChange={(e) => setRow(i, { alt_text: e.target.value })}
-                  placeholder="Alt text (what the image shows)"
-                  aria-label={`Alt text for image ${i + 1}`}
-                  // 44px under a finger, compact under a mouse, like the admin's other fields (checkMock, 2026-12-12).
-                  className={field + " !py-1.5 min-h-11 pointer-fine:min-h-0"}
-                />
-              </div>
-              <div className="flex shrink-0 flex-col gap-1.5">
-                {i > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => makeCover(i)}
-                    disabled={cutting !== null}
-                    className={smallBtn}
-                  >
-                    Make cover
-                  </button>
-                ) : null}
-                {cutFrom[m.media_url] ? (
-                  <button type="button" onClick={() => undoCut(i)} disabled={cutting !== null} className={smallBtn}>
-                    Undo cut-out
-                  </button>
-                ) : ours(m.media_url) ? (
-                  <button type="button" onClick={() => void cut(i)} disabled={cutting !== null} className={smallBtn}>
-                    {cutting === i ? "Cutting out" : "Remove background"}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  disabled={cutting !== null}
-                  onClick={() => removeRow(i)}
-                  className={
-                    "rounded-pill border border-[color-mix(in_oklab,var(--adm-critical),transparent_60%)] bg-[color-mix(in_oklab,var(--adm-critical),transparent_94%)] px-3 py-1 font-sans text-eyebrow font-semibold text-[color:var(--adm-critical)] hover:bg-[color-mix(in_oklab,var(--adm-critical),transparent_88%)] disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
-                  }
-                >
-                  Remove
-                </button>
-              </div>
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={still}
+              className="adm-control grid size-[72px] place-items-center rounded-lg border disabled:opacity-45 sm:size-24"
+              style={
+                {
+                  "--_bg": "var(--adm-control)",
+                  "--_bg-hover": "var(--adm-hover)",
+                  borderColor: "var(--adm-line-strong)",
+                  color: "var(--adm-ink-2)",
+                } as CSSProperties
+              }
+            >
+              <span className="flex flex-col items-center gap-1 font-sans text-[12.5px] font-medium">
+                <Plus size={18} />
+                Add
+              </span>
+            </button>
+          </li>
         </ul>
-      )}
+        <DragOverlay dropAnimation={null}>
+          {movingRow ? <Face url={movingRow.media_url} cover={false} lifted /> : null}
+        </DragOverlay>
+      </DndContext>
 
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="min-w-[220px] flex-1 space-y-1">
-          <span className="font-sans text-caption text-paper/55">Image URL</span>
+      {pickedRow && at >= 0 ? (
+        <div className="flex flex-wrap items-center gap-2" data-photo-actions>
+          {at > 0 ? (
+            <ToolbarButton touch disabled={still} onClick={() => move(at, 0)}>
+              Make cover
+            </ToolbarButton>
+          ) : null}
+          <ToolbarButton touch disabled={still || at === 0} onClick={() => move(at, at - 1)}>
+            <ChevronLeft size={14} className="rtl:-scale-x-100" />
+            Earlier
+          </ToolbarButton>
+          <ToolbarButton touch disabled={still || at === rows.length - 1} onClick={() => move(at, at + 1)}>
+            Later
+            <ChevronRight size={14} className="rtl:-scale-x-100" />
+          </ToolbarButton>
+          {cutFrom[pickedRow.media_url] ? (
+            <ToolbarButton touch disabled={still} onClick={() => undoCut(pickedRow.media_url)}>
+              Undo cut-out
+            </ToolbarButton>
+          ) : ours(pickedRow.media_url) ? (
+            <ToolbarButton touch loading={cutting === pickedRow.media_url} disabled={still} onClick={() => void cut(pickedRow.media_url)}>
+              Remove background
+            </ToolbarButton>
+          ) : null}
+          <ToolbarButton touch variant="danger" disabled={still} onClick={() => remove(at)}>
+            Remove
+          </ToolbarButton>
           <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://…"
+            value={pickedRow.alt_text}
+            onChange={(e) => setAlt(at, e.target.value)}
+            placeholder="Alt text: what the photo shows"
+            aria-label={at === 0 ? "Alt text of the cover photo" : `Alt text of photo ${at + 1}`}
             className={field}
           />
-        </label>
-        <label className="min-w-[160px] flex-1 space-y-1">
-          <span className="font-sans text-caption text-paper/55">Alt text</span>
-          <input
-            value={alt}
-            onChange={(e) => setAlt(e.target.value)}
-            className={field}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={addByUrl}
-          disabled={!url.trim()}
-          className={smallBtn + " !py-2"}
-        >
-          Add URL
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy || cutting !== null}
-          className="rounded-pill border adm-outline bg-[var(--adm-control)] px-3 py-2 font-sans text-eyebrow font-semibold text-gold-pale disabled:opacity-50 min-h-11 pointer-fine:min-h-0"
-        >
-          {busy ? "Uploading…" : "Upload images"}
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            const files = Array.from(e.target.files ?? []);
-            if (files.length) void upload(files);
-            e.target.value = "";
-          }}
-        />
-      </div>
-      {error ? (
-        <p className="font-sans text-caption text-[color:var(--adm-critical)]">{error}</p>
+        </div>
       ) : null}
-      {cutNote ? (
-        <p className={`font-sans text-caption ${cutNote.error ? "text-[color:var(--adm-critical)]" : "text-paper/55"}`}>{cutNote.text}</p>
+
+      {coverOnSeller ? (
+        <p className="font-sans text-caption" style={{ color: "var(--adm-warn)" }}>
+          The cover is on the seller&rsquo;s server · the shop hides this listing until the cover is ours
+        </p>
       ) : null}
+      {note ? (
+        <p
+          className="font-sans text-caption"
+          style={{ color: note.error ? "var(--adm-critical)" : "var(--adm-ink-3)" }}
+          aria-live="polite"
+        >
+          {note.text}
+          {note.undo ? (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={note.undo}
+                className="hit-44 rounded-[4px] font-medium underline decoration-[var(--adm-line-strong)] underline-offset-[3px] hover:decoration-[var(--adm-ink-2)]"
+                style={{ color: "var(--adm-ink)" }}
+              >
+                Undo
+              </button>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
+      <div
+        ref={setVoice}
+        data-mock-allow="mirror"
+        data-mock-why="the lines a screen reader hears while a photo moves: never seen, so the side they sit on is no matter"
+      />
+      <input
+        ref={fileRef}
+        type="file"
+        accept={PHOTO_TYPES.join(",")}
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          if (files.length) void upload(files);
+          e.target.value = "";
+        }}
+      />
     </div>
+  );
+}
+
+/** A photo's square: the photo in the shop's own lit vitrine, the cover saying so. */
+function Face({ url, cover, lifted = false }: { url: string; cover: boolean; lifted?: boolean }) {
+  return (
+    <span
+      className="shop-vitrine relative block size-[72px] overflow-hidden rounded-lg border sm:size-24"
+      style={{ borderColor: "var(--adm-line)", boxShadow: lifted ? "var(--adm-shadow-pop)" : undefined }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        draggable={false}
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain p-1.5"
+      />
+      {cover ? (
+        <span className="absolute inset-x-0 bottom-0 bg-night/80 py-[3px] text-center font-sans text-[11px] font-semibold text-paper">
+          Cover
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** One photo: picked by a press, moved by a drag (or a held finger), a place for another to land. */
+function Tile({
+  id,
+  url,
+  label,
+  cover,
+  picked,
+  lifted,
+  disabled,
+  onPick,
+}: {
+  id: string;
+  url: string;
+  label: string;
+  cover: boolean;
+  picked: boolean;
+  lifted: boolean;
+  disabled: boolean;
+  onPick: () => void;
+}) {
+  const { setNodeRef, attributes, listeners } = useDraggable({ id, disabled });
+  const { setNodeRef: setDropRef } = useDroppable({ id });
+  return (
+    <li ref={setDropRef}>
+      <button
+        ref={setNodeRef}
+        {...attributes}
+        {...listeners}
+        type="button"
+        onClick={onPick}
+        aria-label={label}
+        aria-pressed={picked}
+        className="relative block select-none rounded-lg"
+        style={{
+          boxShadow: picked ? "0 0 0 2px var(--adm-ink)" : undefined,
+          opacity: lifted ? 0.35 : 1,
+          touchAction: "manipulation",
+          WebkitTouchCallout: "none",
+          cursor: disabled ? "default" : "grab",
+        }}
+      >
+        <Face url={url} cover={cover} />
+      </button>
+    </li>
   );
 }
