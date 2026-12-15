@@ -1,0 +1,105 @@
+# The shop's variants: one product, several types
+
+His word, 2026-12-15: "we will now add variants. variants is going to be a same product but different type. (i.e
+colors, size, laminated etc)", with a picture of a choice as a shop shows it: "Color: Light Grey" over two pictures of
+the same framed icon, each type shown by its own picture.
+
+Nothing here is built. This page is the plan, his calls, and the order of the work after his yes.
+
+## What it is
+
+A product keeps one page, one link and one set of reviews. Its types (a "variant" each) are the ways it comes: a
+colour, a size, laminated or not. Each type can have its own price, stock, picture and SKU. The buyer picks the type
+on the product's page, and the cart, checkout, order, emails and packing slip carry it, so the right one is charged
+and shipped.
+
+## The shop as it is (mapped 2026-12-15)
+
+- **A product is one of everything.** `shop_products` holds one `price_cents`, one stock (`inventory_status`,
+  `quantity_available`, null meaning not counted) and one set of photos (`shop_product_media`)
+  (`supabase/migrations/20260704000000_shop_phase1.sql`). Its `classification` is its kind (`printed_mounted`,
+  `laminated`, `wooden`, ...), which sets read for their roles (`lib/shop/sets.ts`). Nothing anywhere knows a type.
+- **The cart** is lines in the browser keyed by the product's slug alone (`lib/shop/cart.ts`), and the server's copy
+  for reminders is the same (`shop_carts`, `lib/shop/cartSync.ts`).
+- **Checkout** takes `{productSlug, quantity}` per line (`lib/security/schemas.ts`); the server reads each product again
+  and prices it itself (`lib/shop/checkout.ts`); each order line copies the title, the unit price and the quantity
+  (`shop_order_items`).
+- **When it is paid** the webhook checks the money and the totals (F-01, F-03), and `shop_apply_paid_inventory` lowers
+  each product's stock, sold out at zero (`lib/shop/webhookSettlement.ts`).
+- **Where products are made:** the admin's product editor (`components/admin/tabs/ShopTab.tsx`, `ProductEditor`,
+  through `app/api/admin/shop/products`), and the sellers' own form (`components/shop/seller/ListingForm.tsx`).
+- **The apps in readers' hands** (1.9 and 2.0, `data/release/live-apps.json`) run the same cart and checkout code as
+  today: they send a slug and a quantity, keep slug-keyed carts, and show no choice. Fields added to an answer are
+  ignored by them; a field renamed or removed breaks them (CLAUDE.md, "The website runs 2.0 in silence").
+
+## The plan, recommended
+
+### The data: one migration, its SQL to him before anything runs
+
+- **`shop_product_variants`**: its product, its place in the list, its choices (`{"Color": "Light Grey"}`), its name
+  as shown ("Light Grey", "8 x 10 in · Laminated"), its price (none means the product's), its stock (as products
+  have it), its SKU, its picture (one of the product's own photos), which one is the main type, on or off. Read by
+  anyone where its product is public; written by the server's service role alone, as products are.
+- **`shop_products.options`**: the choices in their order with their values (Color: Light Grey, Dark Brown).
+- **`shop_order_items`**: the type sold (`variant_id`, kept if the type is deleted later as a null) and its name
+  copied at the sale (`variant_label`), as the title is.
+- **`shop_apply_paid_inventory`**: a line with a type lowers that type's stock (sold out at zero); the product is
+  sold out only when all its types are. Lines with no type do what they do now.
+- Written to run twice, named by the folder's rule, and nothing reaches production until main moves at his word.
+
+### The money path, each step with its test
+
+- Checkout takes an optional type per line. **The server prices the type itself**, never the buyer's page: a type
+  that is not the product's, or is off, is refused; a sold-out type is refused as a sold-out product is.
+- A product with types bought with no type named (the 1.9 and 2.0 apps) **buys its main type**, at the product's own
+  price, which is always the main type's. So what those apps show is what they charge.
+- The Stripe line reads "Title · Light Grey" with the type's picture; the webhook's totals check is unchanged.
+- Tests: priced from the type; a wrong or switched-off type refused; the old request buys the main type at the price
+  it showed; stock lowered on the type sold and on no other; the paid totals still match.
+
+### The pages
+
+- **The product page**, as in his picture: under the title, each choice with its chosen value ("Color: Light Grey"),
+  then the types: their pictures where each has its own, else their words (sizes, laminated or not). A choice
+  switches the picture, the price and the stock shown; Add to cart and Buy now carry it; the page's link keeps it, so
+  a shared link opens that type. The price stands once, where it stands now (each thing once on a screen).
+- **The type after the title** wherever a sold line is shown: the cart, the order page, the confirmation email, the
+  seller's order and, above all, the packing slip, so the right one is packed.
+- **The shop's cards**: "From $X" where a product's types cost different amounts.
+- **The admin's product editor**: a Types section: the choices and their values, then one row per type with its
+  price, stock, SKU, picture, on or off, and which is the main one.
+
+### Not in the first step (each later at his word)
+
+- The sellers' own form (the admin first).
+- "Tell me when it's back" for one type (it stays per product: it fires when the product as a whole is back).
+- Importing a listing's types (the import takes the first type, as now).
+- Deals and sets priced per type: a type's line counts as its product for sets and deals, at the type's own price,
+  and a test proves no deal prices a type wrong.
+
+### The apps
+
+The 1.9 and 2.0 apps keep working as they are: they show a product with types at its main type's picture and price,
+and buy the main type. The choice reaches the apps with their next store build.
+
+## Size, difficulty, risk
+
+A major change; hard in places (the money path and the migration). Some risk, and its reason: a mistake there could
+charge or ship the wrong type. It is held by a test on every money step, by his yes on the SQL, and by the main web
+moving only at his word (the migration runs in production when main moves).
+
+## His calls
+
+1. **One choice per product, or several together?** Recommended: up to three (say Size and Laminated on one print),
+   each mix its own type with its own price, stock and picture.
+2. **The 1.9 and 2.0 apps buy the main type** until their next update. Recommended: yes.
+3. **The admin first, the sellers' form later.** Recommended: yes.
+4. **The first product to get types** (the framed icon in his picture?), so the drawings show a real one.
+
+## The order, after his yes
+
+1. Drawn for his yes, phone first, from the app's own components and passing `checkMock`: the product page's choice,
+   and the editor's Types section.
+2. The migration's SQL, for his yes.
+3. Built with its tests: the server and the money path first, then the pages.
+4. Walked on the website build; the main web at his word; the apps in their next batch.
