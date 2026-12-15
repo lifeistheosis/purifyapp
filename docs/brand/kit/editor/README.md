@@ -8,7 +8,7 @@ His words, 2026-12-15, in order:
 - "we dont need a first capitalization on every screen. and i need every screen to be different. to tell a unqirue story. with good designs"
 - "always include a photo in the cover with a hook tittle"
 - "make every photo has a image/art"
-- and his yes to week one drawn this way: "Yes send all photos"
+- and his yes to week one drawn this way: "Yes send all photos", and to it set for a phone: "Looks good"
 
 ## The rules the files hold
 
