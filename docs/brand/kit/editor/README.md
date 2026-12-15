@@ -17,7 +17,7 @@ His words, 2026-12-15, in order:
 - **Every screen different.** No two slides in a row share a design (`jobsOf` refuses it); a layout comes back in a long post only with other art. Each slide's design is chosen for its moment: fire only where the story has fire, the Seal only for words someone said.
 - **No large first letter.** The editor's Page sets one; the posts' copy of the editor does not (`draw.mjs`).
 - **Every word in DM Sans.** The editor sets a saying's name in the reading serif; the posts point the serif at the sans.
-- **Every picture sharp.** No picture is drawn past the editor's own limit (`MAX_ENLARGE`, 1.15); `draw.mjs` exits 1 if one is, or if a slide's picture is not drawn. A cover that needs more than the app carries takes a larger copy of the same public-domain work (`pictures/`, with `pictures/SOURCES.md`).
+- **Every picture sharp.** No picture is drawn past the editor's own limit (`MAX_ENLARGE`, 1.15); `draw.mjs` exits 1 if one is, or if a slide's picture is not drawn. A picture standing above the words (`SCENE`, `SCENE_LEFT`) fills at least four fifths of the width, or `draw.mjs` refuses it (his word, 2026-12-15, on two slides with a small picture over an empty field: "these are just terribly designed"); a small picture goes on the Page's plate instead. A cover that needs more than the app carries takes a larger copy of the same public-domain work (`pictures/`, with `pictures/SOURCES.md`).
 - **The words are the story cards' own** (`docs/brand/kit/cards/saint-story.mjs`), never written here afresh. A painting of an event keeps its short caption: what happens, the artwork, the year.
 
 ## The designs

@@ -11,17 +11,18 @@ Larger copies of works whose rights the app already records in `lib/saints/iconR
 
 ## Details
 
-Close crops of the same public-domain works, for the slides inside a post (his word, 2026-12-15: "make every photo has a image/art"). Each is cut at the size it is drawn, so none is enlarged past the editor's limit.
+Close crops of the same public-domain works, for the slides inside a post (his word, 2026-12-15: "make every photo has a image/art"). Each is cut at the size it is drawn, so none is enlarged past the editor's limit, and below a face rather than through it.
 
 | File | Cut from | Rights |
 |---|---|---|
-| `theophano-figure.jpg`, `theophano-palace.jpg` | `theophano-menologion.jpg`: her figure; the palace on the left | as the miniature |
-| `boniface-face.jpg`, `boniface-cross.jpg`, `boniface-hand.jpg` | `boniface-korin.jpg`: his face; his hand with the cross; his hand on his breast | as the painting |
+| `theophano-mid.jpg`, `theophano-palace.jpg` | `theophano-menologion.jpg`: her figure between the walls; the palace on the left | as the miniature |
+| `boniface-face.jpg`, `boniface-cross.jpg`, `boniface-hand.jpg`, `boniface-lower.jpg` | `boniface-korin.jpg`: his face; his hand with the cross; his hand on his breast; the painting below his face | as the painting |
 | `juliana-whole.jpg`, `juliana-face.jpg`, `juliana-hands.jpg` | the print above at 960 wide, head to foot without its caption; the face; the hands | as the print |
 | `sebastian-whole.jpg`, `sebastian-face.jpg`, `sebastian-hands.jpg` | the same for St Sebastian | as the print |
-| `daniel-face.jpg`, `daniel-scroll.jpg` | the app's `/covers/daniel.v1.jpg` (the Kirillo-Belozersky icon): his face; the scroll | Public domain (`prophet-daniel.jpg` in iconRights) |
+| `daniel-face.jpg`, `daniel-scroll.jpg`, `daniel-lower.jpg` | the app's `/covers/daniel.v1.jpg` (the Kirillo-Belozersky icon, 1497): his face; the scroll; the icon below his face | Public domain (`prophet-daniel.jpg` in iconRights) |
 | `youths-angel.jpg`, `youths-angel-top.jpg` | the app's `/covers/feelings/fear.v1.jpg`: the angel over the youth; the angel | Public domain (16th-century icon from the Levant; `lib/reading/authorCovers.ts`, `fear`) |
-| `alaska-roof.jpg`, `alaska-door.jpg` | the app's `/history/media/alaska-mission.v1.jpg`: the roof and its cross; the door and steps | Public domain (Historic American Buildings Survey) |
+| `alaska-roof.jpg`, `alaska-steps.jpg` | the app's `/history/media/alaska-mission.v1.jpg`: the roof and its cross; the steps across the photograph's width | Public domain (Historic American Buildings Survey) |
+| `chrysogonus-print.jpg` | `File:Жития_Святых_(1903-1911)_-_икона_04222_Хрисогон.png` at 1280 wide, head to waist | Public domain (the same volume; `chrysogonus.jpg` in iconRights) |
 
 ## The app's own
 

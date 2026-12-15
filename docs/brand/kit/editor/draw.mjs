@@ -86,7 +86,7 @@ await ctx.addInitScript(() => {
       let sw = img.naturalWidth, sh = img.naturalHeight, dw = sw, dh = sh;
       if (a.length === 4) [dw, dh] = [a[2], a[3]];
       else if (a.length === 8) [sw, sh, dw, dh] = [a[2], a[3], a[6], a[7]];
-      if (sw > 0 && sh > 0) window.__drawn.push({ src: (img.currentSrc || img.src).replace(/^.*?\/\/[^/]+/, ""), enlarge: Math.max(dw / sw, dh / sh) });
+      if (sw > 0 && sh > 0) window.__drawn.push({ src: (img.currentSrc || img.src).replace(/^.*?\/\/[^/]+/, ""), enlarge: Math.max(dw / sw, dh / sh), width: dw, height: dh });
     }
     return orig.call(this, img, ...a);
   };
@@ -147,10 +147,15 @@ for (const job of jobs) {
   let pics = wanted ? drawn.filter((d) => d.src.includes(wanted.replace(/^https:\/\/[^/]+/, ""))) : [];
   if (wanted && !pics.length) pics = drawn.filter((d) => !/cross-mark|flowers|grain|\/share\//.test(d.src));
   const worst = Math.max(0, ...pics.map((d) => d.enlarge));
+  // A picture that stands above the words (the icon look) must fill the width it stands in, or the slide is a small
+  // picture over an empty field (his word, 2026-12-15, on two such slides: "these are just terribly designed").
+  const wide = Math.max(0, ...pics.map((d) => d.width ?? 0));
+  const stands = /-(scene|scene_left)$/.test(job.name);
   fs.mkdirSync(path.dirname(path.join(outDir, job.name + ".png")), { recursive: true });
   fs.writeFileSync(path.join(outDir, job.name + ".png"), Buffer.from(url.split(",")[1], "base64"));
   if (wanted && !pics.length) { console.log("NO PICTURE ", job.name); faults++; }
   else if (worst > 1.15 + 1e-6) { console.log("ENLARGED   ", job.name, worst.toFixed(2)); faults++; }
+  else if (stands && wide < 0.8 * 1080) { console.log("TOO SMALL  ", job.name, `${Math.round(wide)} of 1080 wide`); faults++; }
   else console.log("drawn      ", job.name, pics.length ? `picture at ${worst.toFixed(2)}` : "words");
 }
 await browser.close();
