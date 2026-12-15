@@ -2,42 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=390">
 <title>EIKON box drawings</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
 <style>
 /* The EIKON boxes, drawn for the owner's yes (docs/shop/packaging.md, the six sizes he
-   approved on 2026-12-15). Each box is drawn at true scale inside its own figure: every
-   length is inches times that figure's scale, from the outside sizes in packaging.md.
+   approved on 2026-12-15), with a line pointing to each detail and a few words on it (his
+   word the same day: "make each part detailed with lines that point and describe the
+   details"). Phone first: every figure is 390 wide, the width it is read at, so the words
+   on it read at a phone's size. Each box is at true scale inside its figure: every length
+   is inches times that figure's scale, from the outside sizes in packaging.md.
    The mark is the app's cross (public/purify-cross-mark.png) and EIKON in DM Sans, the
    gift card's mark with its serif gone (his rule of 2026-11-20). No gold, by the kit:
    white foil on black, black ink on white and on the frosted pouch. The stage is the
    app's dark with a soft pool of light: no rays, no sparkle, no stripes.
-   draw.mjs injects --mark, --pendant and --flag as data addresses and photographs each
-   .draw at twice its size. */
+   draw.mjs injects --mark, --pendant and --flag as data addresses, calls drawCallouts()
+   once the faces are set, and photographs each .draw at three times its size. */
 :root { --mark: none; --pendant: none; --flag: none; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #000; font-family: "DM Sans", system-ui, sans-serif; }
 .draw {
-  position: relative; width: 720px; overflow: hidden;
-  background: radial-gradient(ellipse 72% 62% at 50% 40%, #34343a 0%, #222227 52%, #17171a 100%);
+  position: relative; width: 390px; overflow: hidden;
+  background: radial-gradient(ellipse 78% 58% at 50% 50%, #34343a 0%, #222227 55%, #17171a 100%);
 }
-.cross { display: block; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+.cross { position: relative; display: block; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
 .lock { display: flex; align-items: center; justify-content: center; line-height: 1; }
 .lock.stacked { flex-direction: column; }
-.word { font-weight: 500; letter-spacing: 0.32em; margin-right: -0.32em; }
+.word { position: relative; font-weight: 500; letter-spacing: 0.32em; margin-right: -0.32em; }
 .abs { position: absolute; }
-.shadow { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.pin { position: absolute; width: 0; height: 0; }
+.shadow { filter: drop-shadow(0 9px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 .scene { position: absolute; transform-style: preserve-3d; }
 .face { position: absolute; transform-origin: 0 0; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
-.label { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14); padding: 8% 9%; display: flex; flex-direction: column; gap: 7%; }
+.label { background: #fff; box-shadow: 0 0 0 0.6px rgba(0, 0, 0, 0.16); padding: 8% 9%; display: flex; flex-direction: column; gap: 7%; }
 .label i { display: block; height: 7%; background: #9a9ba1; border-radius: 1px; }
-.label b { display: block; margin-top: auto; height: 26%; background: repeating-linear-gradient(90deg, #1d1d1f 0 1.4px, transparent 1.4px 3.2px, #1d1d1f 3.2px 4px, transparent 4px 5.6px); }
+.label b { display: block; margin-top: auto; height: 26%; background: repeating-linear-gradient(90deg, #1d1d1f 0 0.8px, transparent 0.8px 1.9px, #1d1d1f 1.9px 2.4px, transparent 2.4px 3.3px); }
+.callout { position: absolute; z-index: 4; line-height: 1.25; }
+.callout b, .callout span { display: block; width: fit-content; max-width: 100%; }
+.callout.right b, .callout.right span { margin-left: auto; text-align: right; }
+.callout b { font-size: 15px; font-weight: 500; color: #f4f4f6; }
+.callout span { margin-top: 2px; font-size: 13px; color: #a9abb2; }
+.lines { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
 </style>
 </head>
 <body>
 <div id="drawings"></div>
 <script>
-const IN_CROSS_W = 177 / 311; // the mark's own width to height
+const CROSS_W = 177 / 311; // the mark's own width to height
+const NS = "http://www.w3.org/2000/svg";
 
 function el(tag, cls, css, parent) {
   const e = document.createElement(tag);
@@ -47,12 +59,12 @@ function el(tag, cls, css, parent) {
   return e;
 }
 
-/** The mark. Stacked for a lid (c: the cross's height), in a row for a front (h). */
+/** The mark. Stacked for a lid (size: the cross's height), in a row for a front. */
 function lockup({ stacked, size, color }) {
   const l = el("div", "lock" + (stacked ? " stacked" : ""), `color:${color}`);
-  el("span", "cross", `height:${size}px;width:${size * IN_CROSS_W}px`, l);
-  const w = el("span", "word", stacked ? `font-size:${size * 0.26}px;margin-top:${size * 0.3}px` : `font-size:${size * 0.42}px;margin-left:${size * 0.36}px`, l);
-  w.textContent = "EIKON";
+  l.cross = el("span", "cross", `height:${size}px;width:${size * CROSS_W}px`, l);
+  l.word = el("span", "word", stacked ? `font-size:${size * 0.26}px;margin-top:${size * 0.3}px` : `font-size:${size * 0.42}px;margin-left:${size * 0.36}px`, l);
+  l.word.textContent = "EIKON";
   return l;
 }
 
@@ -62,17 +74,65 @@ function figure(id, height) {
   return d;
 }
 
+/** A point on a part, for a line to end on: x and y within it, as lengths or shares. */
+const pin = (parent, x, y) => el("i", "pin", `left:${x};top:${y}`, parent);
+
+/** A few words on a detail, at (x, y) in the figure, and a line from them to the detail. */
+const CALLOUTS = [];
+function callout(fig, target, { x, y, align = "left", w = 190, title, detail }) {
+  const lab = el("div", `callout ${align}`, `left:${align === "right" ? x - w : x}px;top:${y}px;width:${w}px`, fig);
+  el("b", "", "", lab).textContent = title;
+  if (detail) el("span", "", "", lab).textContent = detail;
+  CALLOUTS.push({ fig, target, lab });
+}
+
+/** The lines: a hairline along the words on the side that faces the detail, then straight to it, and a dot. */
+window.drawCallouts = () => {
+  const svgs = new Map();
+  for (const c of CALLOUTS) {
+    if (!svgs.has(c.fig)) {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "lines");
+      svg.setAttribute("width", c.fig.clientWidth);
+      svg.setAttribute("height", c.fig.clientHeight);
+      c.fig.appendChild(svg);
+      svgs.set(c.fig, svg);
+    }
+    const svg = svgs.get(c.fig);
+    const f = c.fig.getBoundingClientRect();
+    const t = c.target.getBoundingClientRect();
+    const tx = t.left + t.width / 2 - f.left, ty = t.top + t.height / 2 - f.top;
+    const parts = [...c.lab.children].map((ch) => ch.getBoundingClientRect());
+    const left = Math.min(...parts.map((r) => r.left)) - f.left;
+    const right = Math.max(...parts.map((r) => r.right)) - f.left;
+    const top = Math.min(...parts.map((r) => r.top)) - f.top;
+    const bottom = Math.max(...parts.map((r) => r.bottom)) - f.top;
+    const sy = ty > bottom ? bottom + 5 : top - 5;
+    const sx = tx < (left + right) / 2 ? left : right;
+    const line = (x1, y1, x2, y2) => {
+      const l = document.createElementNS(NS, "line");
+      Object.entries({ x1, y1, x2, y2, stroke: "#a3a5ac", "stroke-width": 1, "stroke-linecap": "round" }).forEach(([k, v]) => l.setAttribute(k, v));
+      svg.appendChild(l);
+    };
+    line(left, sy, right, sy);
+    line(sx, sy, tx, ty);
+    const dot = document.createElementNS(NS, "circle");
+    Object.entries({ cx: tx, cy: ty, r: 2.6, fill: "#ffffff", stroke: "#1c1c20", "stroke-width": 1.4 }).forEach(([k, v]) => dot.setAttribute(k, v));
+    svg.appendChild(dot);
+  }
+};
+
 /** A box seen from above and in front, at true scale: L x W x H in inches, s px to the inch. */
 function box(scene, { L, W, H, s, x = 0, y = 0, z = 0, top, front, right }) {
   const [l, w, h, X, Y, Z] = [L * s, W * s, H * s, x * s, y * s, z * s];
   const t = el("div", "face", `left:${X}px;top:${Y}px;width:${l}px;height:${w}px;transform:translateZ(${Z + h}px);background:${top}`, scene);
   const f = el("div", "face", `left:${X}px;top:${Y + w}px;width:${l}px;height:${h}px;transform:translateZ(${Z + h}px) rotateX(-90deg);background:${front}`, scene);
-  el("div", "face", `left:${X + l}px;top:${Y}px;width:${h}px;height:${w}px;transform:translateZ(${Z + h}px) rotateY(90deg);background:${right}`, scene);
-  return { top: t, front: f };
+  const r = el("div", "face", `left:${X + l}px;top:${Y}px;width:${h}px;height:${w}px;transform:translateZ(${Z + h}px) rotateY(90deg);background:${right}`, scene);
+  return { top: t, front: f, right: r };
 }
 
 function scene(parent, { cx, cy, w, h, rx = 56, rz = 22 }) {
-  const wrap = el("div", "abs shadow", `left:0;top:0;width:720px;height:100%`, parent);
+  const wrap = el("div", "abs shadow", `left:0;top:0;width:100%;height:100%`, parent);
   return el("div", "scene", `left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:rotateX(${rx}deg) rotateZ(${rz}deg)`, wrap);
 }
 
@@ -91,90 +151,125 @@ const INK = "#141416";
 
 // 1. The mark: stacked in white foil on black, in a row in black on white.
 {
-  const d = figure("mark", 380);
-  const a = el("div", "abs shadow", "left:30px;top:40px;width:320px;height:300px", d);
+  const d = figure("mark", 340);
+  const a = el("div", "abs shadow", "left:22px;top:96px;width:166px;height:150px", d);
   const at = el("div", "", "width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:" + BLACK.top, a);
-  at.appendChild(lockup({ stacked: true, size: 118, color: FOIL }));
-  const b = el("div", "abs shadow", "left:370px;top:40px;width:320px;height:300px", d);
+  const stacked = lockup({ stacked: true, size: 58, color: FOIL });
+  at.appendChild(stacked);
+  const b = el("div", "abs shadow", "left:202px;top:96px;width:166px;height:150px", d);
   const bt = el("div", "", "width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:" + WHITE.top, b);
-  bt.appendChild(lockup({ stacked: false, size: 60, color: INK }));
+  const row = lockup({ stacked: false, size: 30, color: INK });
+  bt.appendChild(row);
+  callout(d, pin(stacked.cross, "0%", "42%"), { x: 22, y: 16, w: 168, title: "Stacked, for lids", detail: "White foil on black" });
+  callout(d, pin(row.word, "100%", "50%"), { x: 368, y: 16, align: "right", w: 168, title: "In a row, for fronts", detail: "Black ink on white" });
+  callout(d, pin(stacked.word, "-7%", "50%"), { x: 22, y: 270, w: 168, title: "EIKON in DM Sans", detail: "Wide letter spacing" });
+  callout(d, pin(row.cross, "50%", "100%"), { x: 368, y: 270, align: "right", w: 168, title: "The app's cross", detail: "As on the thank-you card" });
 }
 
 // 2. EK-2 closed: 9.15 x 5.40 x 1.75 outside, black, the stacked mark (cross 0.85 in) in white foil.
 {
-  const s = 56, d = figure("ek2", 520);
-  const sc = scene(d, { cx: 352, cy: 262, w: 9.15 * s, h: 5.4 * s });
+  const s = 30, d = figure("ek2", 440);
+  const sc = scene(d, { cx: 195, cy: 222, w: 9.15 * s, h: 5.4 * s });
   const b = box(sc, { L: 9.15, W: 5.4, H: 1.75, s, ...BLACK });
-  b.top.style.boxShadow = "inset 0 -1.5px 0 rgba(255,255,255,0.14), inset -1.5px 0 0 rgba(255,255,255,0.08)";
+  b.top.style.boxShadow = "inset 0 -1px 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(255,255,255,0.08)";
   b.front.style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.05)";
-  b.top.appendChild(lockup({ stacked: true, size: 0.85 * s, color: FOIL }));
+  const mark = lockup({ stacked: true, size: 0.85 * s, color: FOIL });
+  b.top.appendChild(mark);
+  callout(d, mark.cross, { x: 20, y: 16, title: "White foil mark", detail: "Cross 0.85 in tall" });
+  callout(d, pin(b.top, "84%", "22%"), { x: 370, y: 16, align: "right", title: "Soft-touch black paper", detail: "Matte, velvet to the touch" });
+  callout(d, pin(b.front, "24%", "60%"), { x: 20, y: 364, title: "Full-depth lid", detail: "Double walls of 2 mm board" });
+  callout(d, pin(b.front, "100%", "100%"), { x: 370, y: 364, align: "right", title: "9.15 × 5.40 × 1.75 in", detail: "EK-2, outside" });
 }
 
-// 3. EK-1 closed and open, from above: 2.90 x 3.90 lid; base 2.68 x 3.68 with a 2.50 x 3.50 inside,
-//    the black foam pad, the bail slot 0.30 in down, the pendant (2.76 in tall) on it.
+// 3. EK-1 closed and open, from above: a 2.90 x 3.90 lid; a 2.68 x 3.68 base with a 2.50 x 3.50
+//    inside, the black foam pad, the bail slot 0.30 in down, the pendant (2.76 in tall) on it.
 {
-  const s = 105, d = figure("ek1", 520);
-  const lid = el("div", "abs shadow", `left:44px;top:${(520 - 3.9 * s) / 2}px;width:${2.9 * s}px;height:${3.9 * s}px`, d);
-  const lt = el("div", "", `width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${BLACK.top};box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07)`, lid);
-  lt.appendChild(lockup({ stacked: true, size: 0.45 * s, color: FOIL }));
-  const bx = 720 - 44 - 2.68 * s, by = (520 - 3.68 * s) / 2;
-  const base = el("div", "abs shadow", `left:${bx}px;top:${by}px;width:${2.68 * s}px;height:${3.68 * s}px;background:#121215;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06)`, d);
-  const pad = el("div", "abs", `left:${0.09 * s}px;top:${0.09 * s}px;width:${2.5 * s}px;height:${3.5 * s}px;background:radial-gradient(ellipse 90% 70% at 50% 35%, #202024, #17171a);box-shadow:inset 0 1px 6px rgba(0,0,0,0.85)`, base);
-  el("div", "abs", `left:${(2.5 - 0.5) / 2 * s}px;top:${0.3 * s - 2}px;width:${0.5 * s}px;height:4px;border-radius:2px;background:#060607;box-shadow:0 1px 0 rgba(255,255,255,0.06)`, pad);
+  const s = 46, d = figure("ek1", 470);
+  const lw = 2.9 * s, lh = 3.9 * s, ly = 140;
+  const lid = el("div", "abs shadow", `left:34px;top:${ly}px;width:${lw}px;height:${lh}px`, d);
+  const lt = el("div", "", `width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${BLACK.top};box-shadow:inset 0 0 0 0.6px rgba(255,255,255,0.07)`, lid);
+  const mark = lockup({ stacked: true, size: 0.45 * s, color: FOIL });
+  lt.appendChild(mark);
+  const bw = 2.68 * s, bh = 3.68 * s, bx = 390 - 34 - bw, by = ly + (lh - bh) / 2;
+  const base = el("div", "abs shadow", `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:#121215;box-shadow:inset 0 0 0 0.6px rgba(255,255,255,0.06)`, d);
+  const pad = el("div", "abs", `left:${0.09 * s}px;top:${0.09 * s}px;width:${2.5 * s}px;height:${3.5 * s}px;background:radial-gradient(ellipse 90% 70% at 50% 35%, #202024, #17171a);box-shadow:inset 0 1px 4px rgba(0,0,0,0.85)`, base);
+  const slot = el("div", "abs", `left:${(2.5 - 0.5) / 2 * s}px;top:${0.3 * s - 1}px;width:${0.5 * s}px;height:2.2px;border-radius:1.1px;background:#060607;box-shadow:0 0.6px 0 rgba(255,255,255,0.06)`, pad);
   const ph = 2.76 * s, pw = ph * (545 / 886);
-  el("div", "abs", `left:${(2.5 * s - pw) / 2}px;top:${0.3 * s - 6}px;width:${pw}px;height:${ph}px;background:var(--pendant) center / contain no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7))`, pad);
+  el("div", "abs", `left:${(2.5 * s - pw) / 2}px;top:${0.3 * s - 3}px;width:${pw}px;height:${ph}px;background:var(--pendant) center / contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.7))`, pad);
+  callout(d, mark.cross, { x: 20, y: 16, title: "White foil mark", detail: "Cross 0.45 in tall" });
+  callout(d, slot, { x: 370, y: 16, align: "right", title: "Bail slot", detail: "Holds the cross upright" });
+  callout(d, pin(lid, "8%", "100%"), { x: 20, y: 394, title: "Lift-off lid", detail: "2.90 × 3.90 in outside" });
+  callout(d, pin(pad, "16%", "92%"), { x: 370, y: 394, align: "right", title: "Black foam pad", detail: "The chain wraps behind it" });
 }
 
-// 4. EK-2 open, from above: the base (8.93 x 5.18), white tissue folded over, one black seal
-//    (1.5 in) with the cross in white foil.
+// 4. EK-2 open, from above: the base (8.93 x 5.18), white tissue folded over from both sides,
+//    one black seal (1.5 in) with the cross in white foil.
 {
-  const s = 72, d = figure("open", 480);
+  const s = 38, d = figure("open", 420);
   const W = 8.93 * s, H = 5.18 * s;
-  const base = el("div", "abs shadow", `left:${(720 - W) / 2}px;top:${(480 - H) / 2}px;width:${W}px;height:${H}px;background:#121215;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06)`, d);
-  const inner = el("div", "abs", `left:${0.09 * s}px;top:${0.09 * s}px;width:${8.75 * s}px;height:${5 * s}px;overflow:hidden;background:#0c0c0e`, base);
-  const iw = 8.75 * s, ih = 5 * s;
-  el("div", "abs", `left:0;top:0;width:${iw * 0.58}px;height:${ih}px;background:linear-gradient(90deg,#e9e9ec 0%,#f6f6f8 30%,#fbfbfc 70%,#f1f1f4 100%)`, inner);
-  el("div", "abs", `left:${iw * 0.44}px;top:0;width:${iw * 0.56}px;height:${ih}px;background:linear-gradient(90deg,#fdfdfe 0%,#f7f7f9 40%,#eeeef1 85%,#e6e6ea 100%);box-shadow:-6px 0 10px rgba(0,0,0,0.10)`, inner);
-  el("div", "abs", `left:0;top:0;width:100%;height:100%;box-shadow:inset 0 3px 8px rgba(0,0,0,0.35)`, inner);
+  const base = el("div", "abs shadow", `left:${(390 - W) / 2}px;top:${(420 - H) / 2}px;width:${W}px;height:${H}px;background:#121215;box-shadow:inset 0 0 0 0.6px rgba(255,255,255,0.06)`, d);
+  const iw = 8.75 * s, ih = 5 * s, o = 0.09 * s;
+  const inner = el("div", "abs", `left:${o}px;top:${o}px;width:${iw}px;height:${ih}px;overflow:hidden;background:#0c0c0e`, base);
+  const leftFlap = el("div", "abs", `left:0;top:0;width:${iw * 0.58}px;height:${ih}px;background:linear-gradient(90deg,#e9e9ec 0%,#f6f6f8 30%,#fbfbfc 70%,#f1f1f4 100%)`, inner);
+  el("div", "abs", `left:${iw * 0.44}px;top:0;width:${iw * 0.56}px;height:${ih}px;background:linear-gradient(90deg,#fdfdfe 0%,#f7f7f9 40%,#eeeef1 85%,#e6e6ea 100%);box-shadow:-3px 0 6px rgba(0,0,0,0.10)`, inner);
+  el("div", "abs", `left:0;top:0;width:100%;height:100%;box-shadow:inset 0 2px 5px rgba(0,0,0,0.35)`, inner);
   const r = 1.5 * s;
-  const seal = el("div", "abs", `left:${0.09 * s + iw * 0.44 - r / 2}px;top:${0.09 * s + ih / 2 - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%, #26262a, #121214 70%);box-shadow:0 2px 4px rgba(0,0,0,0.35)`, base);
-  el("span", "cross", `color:${FOIL};height:${0.7 * s}px;width:${0.7 * s * IN_CROSS_W}px`, seal);
+  const seal = el("div", "abs", `left:${o + iw * 0.44 - r / 2}px;top:${o + ih / 2 - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%, #26262a, #121214 70%);box-shadow:0 1px 3px rgba(0,0,0,0.35)`, base);
+  el("span", "cross", `color:${FOIL};height:${0.7 * s}px;width:${0.7 * s * CROSS_W}px`, seal);
+  callout(d, seal, { x: 20, y: 16, title: "One black seal", detail: "1.5 in, the cross in white" });
+  callout(d, pin(base, `${o + iw * 0.44}px`, "16%"), { x: 370, y: 16, align: "right", title: "Folded from both sides", detail: "Meets under the seal" });
+  callout(d, pin(leftFlap, "26%", "72%"), { x: 20, y: 346, title: "Acid-free tissue", detail: "White, so no colour bleeds" });
+  callout(d, pin(base, `${W - o / 2}px`, "78%"), { x: 370, y: 346, align: "right", title: "Black inside", detail: "The same paper as outside" });
 }
 
 // 5. EK-3, the frosted pouch, from above: 9.75 x 5.50 outside, the zip in its 0.30 in head,
 //    the flag folded 4 x 5 (8.86 x 4.72) inside, the mark in a row (cross 0.50 in) in black.
 {
-  const s = 66, d = figure("pouch", 470);
+  const s = 34, d = figure("pouch", 420);
   const W = 9.75 * s, H = 5.5 * s;
-  const p = el("div", "abs shadow", `left:${(720 - W) / 2}px;top:${(470 - H) / 2}px;width:${W}px;height:${H}px;border-radius:3px;overflow:hidden;background:#dfe2e6`, d);
-  el("div", "abs", `left:${(0.25 + (9.25 - 8.86) / 2) * s}px;top:${(0.3 + (5 - 4.72) / 2) * s}px;width:${8.86 * s}px;height:${4.72 * s}px;background:linear-gradient(90deg, transparent 88%, rgba(0,0,0,0.16) 100%), linear-gradient(transparent 90%, rgba(0,0,0,0.10) 100%), var(--flag) center / cover;filter:blur(1.6px) saturate(0.9)`, p);
+  const p = el("div", "abs shadow", `left:${(390 - W) / 2}px;top:${(420 - H) / 2}px;width:${W}px;height:${H}px;border-radius:2px;overflow:hidden;background:#dfe2e6`, d);
+  const flag = el("div", "abs", `left:${(0.25 + (9.25 - 8.86) / 2) * s}px;top:${(0.3 + (5 - 4.72) / 2) * s}px;width:${8.86 * s}px;height:${4.72 * s}px;background:linear-gradient(90deg, transparent 88%, rgba(0,0,0,0.16) 100%), linear-gradient(transparent 90%, rgba(0,0,0,0.10) 100%), var(--flag) center / cover;filter:blur(0.9px) saturate(0.9)`, p);
   el("div", "abs", `inset:0;background:linear-gradient(160deg, rgba(250,250,252,0.58) 0%, rgba(240,241,244,0.46) 55%, rgba(246,247,249,0.54) 100%)`, p);
   el("div", "abs", `left:0;top:0;width:100%;height:${0.3 * s}px;background:rgba(248,249,250,0.55)`, p);
-  el("div", "abs", `left:0;top:${0.13 * s}px;width:100%;height:${0.06 * s}px;background:rgba(180,183,190,0.7)`, p);
+  const zip = el("div", "abs", `left:0;top:${0.13 * s}px;width:100%;height:${0.06 * s}px;background:rgba(180,183,190,0.7)`, p);
   el("div", "abs", `left:0;bottom:0;width:100%;height:${0.2 * s}px;background:rgba(248,249,250,0.55)`, p);
-  el("div", "abs", `left:0;top:0;width:${0.25 * s}px;height:100%;background:rgba(248,249,250,0.55)`, p);
+  const seam = el("div", "abs", `left:0;top:0;width:${0.25 * s}px;height:100%;background:rgba(248,249,250,0.55)`, p);
   el("div", "abs", `right:0;top:0;width:${0.25 * s}px;height:100%;background:rgba(248,249,250,0.55)`, p);
   const m = el("div", "abs", "inset:0;display:flex;align-items:center;justify-content:center", p);
-  m.appendChild(lockup({ stacked: false, size: 0.5 * s, color: INK }));
+  const mark = lockup({ stacked: false, size: 0.5 * s, color: INK });
+  m.appendChild(mark);
+  callout(d, pin(zip, "18%", "50%"), { x: 20, y: 16, title: "Press zip", detail: "Closes again after use" });
+  callout(d, pin(flag, "82%", "30%"), { x: 370, y: 16, align: "right", title: "Flag folded 4 × 5", detail: "8.86 × 4.72 in" });
+  callout(d, pin(seam, "50%", "70%"), { x: 20, y: 346, title: "Frosted EVA, 6 mil", detail: "Sealed edges keep off damp" });
+  callout(d, mark.cross, { x: 370, y: 346, align: "right", title: "Mark in black", detail: "Cross 0.50 in tall" });
 }
 
 // 6. The mailers, plain white, stacked at true scale: EK-L 10.25 x 6.00 x 5.50, EK-M 10.25 x 6.00
 //    x 2.75, EK-S 6.375 x 4.375 x 1.875 outside. The same mark (cross 0.40 in) on every front;
 //    EK-S's lid carries the 4 x 6 label.
 {
-  const s = 31, d = figure("mailers", 600);
-  const sc = scene(d, { cx: 352, cy: 418, w: 10.25 * s, h: 6 * s, rx: 58, rz: 24 });
+  const s = 18, d = figure("mailers", 560);
+  const sc = scene(d, { cx: 160, cy: 340, w: 10.25 * s, h: 6 * s, rx: 58, rz: 24 });
   const L = box(sc, { L: 10.25, W: 6, H: 5.5, s, ...WHITE });
   const M = box(sc, { L: 10.25, W: 6, H: 2.75, s, z: 5.5, ...WHITE });
   const S = box(sc, { L: 6.375, W: 4.375, H: 1.875, s, x: 1.2, y: 0.6, z: 8.25, ...WHITE });
-  for (const b of [L, M, S]) b.front.appendChild(lockup({ stacked: false, size: 0.4 * s, color: INK }));
-  // Where one box sits on another: a hairline at the foot of the upper box, and its soft contact shadow.
-  for (const b of [M, S]) b.front.style.boxShadow = "inset 0 -1px 0 rgba(0,0,0,0.16)";
-  el("div", "abs", `left:${1.2 * s}px;top:${0.6 * s}px;width:${6.375 * s}px;height:${4.375 * s}px;background:rgba(0,0,0,0.22);filter:blur(5px)`, M.top);
+  const marks = [L, M, S].map((b) => {
+    const k = lockup({ stacked: false, size: 0.4 * s, color: INK });
+    b.front.appendChild(k);
+    return k;
+  });
+  for (const b of [M, S]) b.front.style.boxShadow = "inset 0 -0.6px 0 rgba(0,0,0,0.16)";
+  el("div", "abs", `left:${1.2 * s}px;top:${0.6 * s}px;width:${6.375 * s}px;height:${4.375 * s}px;background:rgba(0,0,0,0.22);filter:blur(3px)`, M.top);
   const lab = el("div", "label", `width:${6 * s}px;height:${4 * s}px`, null);
   for (const w of [46, 62, 38]) el("i", "", `width:${w}%`, lab);
   el("b", "", "", lab);
   S.top.appendChild(lab);
+  callout(d, lab, { x: 20, y: 16, title: "4 × 6 label", detail: "The lid stays clear for it" });
+  callout(d, pin(S.right, "50%", "55%"), { x: 370, y: 16, align: "right", w: 150, title: "EK-S", detail: "E-flute, 32 ECT" });
+  callout(d, pin(M.right, "50%", "50%"), { x: 374, y: 236, align: "right", w: 100, title: "EK-M", detail: "B-flute, 32 ECT" });
+  callout(d, pin(L.right, "50%", "50%"), { x: 374, y: 356, align: "right", w: 100, title: "EK-L", detail: "B-flute, 44 ECT" });
+  callout(d, marks[1].cross, { x: 20, y: 484, title: "Small mark, 0.40 in", detail: "The same on every front" });
+  callout(d, pin(L.front, "78%", "80%"), { x: 370, y: 484, align: "right", title: "Plain white", detail: "Nothing names what is inside" });
 }
 </script>
 </body>

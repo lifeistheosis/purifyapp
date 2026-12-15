@@ -2,7 +2,8 @@
 //
 //   node docs/shop/packaging-look/draw.mjs
 //
-// Photographs each figure of drawings.html at twice its size into pictures/, then
+// Photographs each figure of drawings.html (390 wide, a phone's width) at three times
+// its size into pictures/, its lines to each detail drawn first, then
 // writes index.html: the board, a page made from the design kit (its head is the kit
 // template's own, tokens, pieces and the app's cross as written), holding the pictures
 // in the kit's figures. Check the board with
@@ -25,20 +26,21 @@ const vars = {
 };
 
 const FIGURES = [
-  { id: "mark", heading: "The mark", alt: "The cross and EIKON stacked in white on black, and in a row in black on white", caption: "The app's cross and EIKON in DM Sans: the gift card's mark, in one face. Stacked on a lid, in a row on a front." },
-  { id: "ek2", heading: "The rigid boxes", alt: "EK-2 closed: a black box with the mark in white on its lid", caption: "EK-2, 9.15 × 5.40 × 1.75 in outside. Black soft-touch paper, the mark in white foil, 0.85 in tall." },
-  { id: "ek1", alt: "EK-1 closed, and open with the pendant on black foam", caption: "EK-1, closed and open. The pendant hangs from a slot in black foam, its chain behind the pad." },
-  { id: "open", heading: "Opening it", alt: "EK-2 open: white tissue folded over, closed with a round black seal", caption: "White acid-free tissue, closed with one black seal. Nothing is printed inside: the thank-you card says the words." },
-  { id: "pouch", heading: "The pouch", alt: "EK-3: a frosted pouch with a folded flag inside and the mark in black", caption: "EK-3, frosted, the mark in black. The folded flag shows softly through." },
-  { id: "mailers", heading: "The mailers", alt: "EK-L, EK-M and EK-S stacked, plain white, the mark small on each front", caption: "EK-L, EK-M and EK-S in plain white, the same small mark on every front. The lid stays clear for the 4 × 6 label, and nothing outside names what is inside." },
+  { id: "mark", heading: "The mark", alt: "The cross and EIKON stacked in white on black, and in a row in black on white", caption: "The mark, on a lid and on a front." },
+  { id: "ek2", heading: "The rigid boxes", alt: "EK-2 closed: a black box with the mark in white on its lid", caption: "EK-2, the box for the wall cross and the icon, closed." },
+  { id: "ek1", alt: "EK-1 closed, and open with the pendant on black foam", caption: "EK-1, the jewellery box, closed and open with the pendant." },
+  { id: "open", heading: "Opening it", alt: "EK-2 open: white tissue folded over, closed with a round black seal", caption: "EK-2 open: what a buyer sees first. Nothing is printed inside, as the thank-you card says the words." },
+  { id: "pouch", heading: "The pouch", alt: "EK-3: a frosted pouch with a folded flag inside and the mark in black", caption: "EK-3, the pouch for the flags and the beanie." },
+  { id: "mailers", heading: "The mailers", alt: "EK-L, EK-M and EK-S stacked, plain white, the mark small on each front", caption: "EK-L, EK-M and EK-S, the boxes every order travels in." },
 ];
 
 const browser = await chromium.launch(fs.existsSync("/opt/pw-browsers/chromium") ? { executablePath: "/opt/pw-browsers/chromium" } : {});
-const page = await browser.newPage({ viewport: { width: 720, height: 900 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 3 });
 await page.goto(pathToFileURL(path.join(HERE, "drawings.html")).href);
 await page.addStyleTag({ content: `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}}` });
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
+await page.evaluate(() => window.drawCallouts());
 fs.mkdirSync(path.join(HERE, "pictures"), { recursive: true });
 const sizes = {};
 for (const f of FIGURES) {
@@ -46,7 +48,7 @@ for (const f of FIGURES) {
   const box = await node.boundingBox();
   if (!box) throw new Error(`no figure ${f.id}`);
   await node.screenshot({ path: path.join(HERE, "pictures", `${f.id}.jpg`), type: "jpeg", quality: 90 });
-  sizes[f.id] = { w: Math.round(box.width * 2), h: Math.round(box.height * 2) };
+  sizes[f.id] = { w: Math.round(box.width * 3), h: Math.round(box.height * 3) };
 }
 await browser.close();
 
