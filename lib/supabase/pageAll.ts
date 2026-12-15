@@ -51,6 +51,45 @@ export async function pageAll<T>(
 }
 
 /**
+ * pageAll for a read too long to walk one page after another (the owner,
+ * 2026-12-15, on the Sources panel: "all time option caps the 40k"). The rows
+ * are counted in the database first, then their pages are fetched `lanes` at a
+ * time and put back in order, so a long window costs the time of a few pages,
+ * not of all of them in a line.
+ *
+ * Pages read side by side are only right on a window that cannot move while it
+ * is read: bound the query on both sides with a time taken once (.gte and
+ * .lte), so a row that arrives meanwhile is outside it, and give it a total
+ * order, so every offset names the same row on every request. `cap` is a stop,
+ * as in pageAll: past it the read ends, and `counted` says how many there were.
+ */
+export async function pageAllCounted<T>(
+  count: () => PromiseLike<{ count: number | null; error: { message: string } | null }>,
+  fetch: (from: number, to: number) => PromiseLike<Page<T>>,
+  { cap = 250_000, lanes = 8 }: { cap?: number; lanes?: number } = {},
+): Promise<{ rows: T[]; counted: number }> {
+  const head = await count();
+  if (head.error) throw new Error(head.error.message, { cause: head.error });
+  const counted = head.count ?? 0;
+  const want = Math.min(counted, cap);
+  const starts: number[] = [];
+  for (let from = 0; from < want; from += PAGE) starts.push(from);
+  const pages: T[][] = [];
+  let next = 0;
+  const lane = async () => {
+    while (next < starts.length) {
+      const i = next++;
+      const from = starts[i];
+      const { data, error } = await fetch(from, Math.min(from + PAGE, want) - 1);
+      if (error) throw new Error(error.message, { cause: error });
+      pages[i] = data ?? [];
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(lanes, starts.length) }, lane));
+  return { rows: pages.flat(), counted };
+}
+
+/**
  * pageAll for an .in() filter over a list that may be long.
  *
  * The list travels in the address of the request, and an address has a length

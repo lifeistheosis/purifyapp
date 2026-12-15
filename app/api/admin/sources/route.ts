@@ -5,7 +5,7 @@ import { allTimeDays } from "@/lib/admin/allTime";
 import { rollupArrivals } from "@/lib/admin/arrivals";
 import { windowStart } from "@/lib/admin/dayWindow";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { pageAll } from "@/lib/supabase/pageAll";
+import { pageAllCounted } from "@/lib/supabase/pageAll";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,16 +30,21 @@ export const dynamic = "force-dynamic";
  * The rows are counted here, not in the database, because the rules are a
  * table of names in TypeScript that a SQL copy would have to be kept in step
  * with. Thirty days was about 14,000 sessions on 2026-10-03, fourteen pages.
- * If that grows past what a request should carry, the answer says the count
- * is partial instead of passing a short one off as whole.
+ *
+ * ALL OF THEM, AND QUICKLY. Up to 2026-12-15 one read stopped at 40,000 rows
+ * and All time said 40,000 (the owner: "all time option caps the 40k"). The
+ * sessions are now counted in the database first and their pages read eight
+ * at a time (pageAllCounted), in a window frozen at the moment of asking, so a
+ * visit that starts meanwhile cannot shift a page. Past MOST_ROWS the answer
+ * still says the count is partial instead of passing a short one off as whole.
  */
 
 const RANGES = { "1d": 1, "7d": 7, "30d": 30 } as const;
 /** A window of days, or "all": All time, from the first session (the owner, 2026-11-11). */
 type Range = keyof typeof RANGES | "all";
 
-/** The most sessions one answer reads. */
-const MOST_ROWS = 40_000;
+/** The most sessions one answer reads: All time whole, with room to grow. */
+const MOST_ROWS = 250_000;
 
 const NO_STORE = { headers: { "Cache-Control": "no-store" } };
 
@@ -54,18 +59,28 @@ export async function GET(req: Request) {
   const windowDays = range === "all" ? await allTimeDays(supa, "analytics_sessions", "first_seen") : RANGES[range];
   const since = windowStart(windowDays);
 
+  // The window ends now, once: a visit that starts during the read is outside it.
+  const until = new Date().toISOString();
   let rows: { referrer: string | null; user_agent: string | null }[];
+  let counted: number;
   try {
-    rows = await pageAll(
+    ({ rows, counted } = await pageAllCounted(
+      () =>
+        supa
+          .from("analytics_sessions")
+          .select("session_id", { count: "exact", head: true })
+          .gte("first_seen", since)
+          .lte("first_seen", until),
       (from, to) =>
         supa
           .from("analytics_sessions")
           .select("referrer, user_agent")
           .gte("first_seen", since)
+          .lte("first_seen", until)
           .order("session_id")
           .range(from, to),
-      MOST_ROWS,
-    );
+      { cap: MOST_ROWS },
+    ));
   } catch (e) {
     console.warn("[admin/sources] sessions read failed", (e as Error).message);
     // 200 with a reason, not a 500: adminJson turns a failed status into null
@@ -79,7 +94,7 @@ export async function GET(req: Request) {
       windowDays,
       since,
       ...rollupArrivals(rows),
-      partial: rows.length >= MOST_ROWS ? { rows: rows.length } : null,
+      partial: counted > MOST_ROWS ? { rows: rows.length } : null,
       generatedAt: new Date().toISOString(),
     },
     NO_STORE,
