@@ -116,3 +116,36 @@ Before a bulk order:
 ## The system fix, for the owner's yes
 
 Size and weight as numbers on each product, and the box IDs printed on the 4 × 6 packing slip, would let the label printer tell the packer which box to use for every order. That needs a migration, so it waits for the owner's yes.
+
+## 4. Where to buy it (proposed 2026-12-15, for his yes)
+
+His word: "this is good in theory but we need a cheap reliable distributer to get this". Three US suppliers at low minimums: stock sizes wherever a stock size passes the fit rules, one custom box where none does. Prices are the suppliers' own listings as a search cached them on 2026-12-15, not estimates; check the live page before ordering.
+
+| Item | Supplier and item | Minimum | Listed |
+|---|---|---|---|
+| EK-S mailer | Uline White Indestructo Mailer, 6 × 4 × 2 (S-419) | Bundles | 0.76 each at 100, 0.58 at 1,000+ |
+| EK-M mailer | Uline White Indestructo Mailer, 10 × 6 × 3 (S-15098) | Bundles of 100 | 1.51 each at 100, 1.19 at 1,000+ |
+| EK-L mailer | Uline White Indestructo Mailer, 10 × 6 × 6 (S-9855) | Bundles | Not captured |
+| EK-1, with the foil mark | Nashville Wraps matte black two-piece box, base 3-1/2 × 3-1/2 × 7/8, made in the USA, their custom hot stamp on the lid | 100 per foil colour | A one-time plate (95); 4 to 5 weeks after the art is approved |
+| EK-2 | Custom, 8.75 × 5.00 × 1.50 inside, lift-off lid, foil: Custom Box Printing (Connecticut, from 100, no setup charges), Packaging Vista (from 100), Rush Custom Boxes (from 50) | 50 to 100 | Quote |
+| C1 tissue | Uline Acid-Free Tissue Paper Sheets, 20 × 30 (S-23030) | Ream | Not captured |
+| C3 height pads | Uline corrugated pads, 6 × 9, 150 lb, 1/8 thick (S-13339) | 100 | Not captured |
+| C4 side fill | Uline Crinkle Paper, 10 lb, white (S-7645) | Carton | Not captured |
+| The seal | Vistaprint round stickers, 1.5, black with the white mark | From 25 | Quote |
+| C2 foam inserts | Ponoko, black EVA (2, 3 or 6 mm), laser-cut from an uploaded file | None stated | Quote |
+
+Strength: Uline sells its Indestructo mailers for fragile goods, 200 lb test board folded into triple-wall sides and a double-wall front and bottom (its 10 × 6 × 4 page). That covers the 32 ECT asked of EK-S and EK-M; EK-L's 44 ECT is checked in the drop test.
+
+What the stock sizes change (the fit rules run again):
+
+- EK-S becomes 6 × 4 × 2 inside and holds one jewel box (the new EK-1 is 3-5/8 square outside). Two jewel boxes ride side by side in EK-M. The 4 × 6 slip lies flat with no margin, or folds once.
+- EK-M becomes 10 × 6 × 3 and EK-L 10 × 6 × 6, so their stack budgets rise to 2.75 and 5.75. A rigid box with a jewel box (2.69) or with a flag (2.75), and THE SET with the pendant (2.69), now fit EK-M. EK-L is left for two rigid boxes in one order: THE SET with the wall cross (4.44).
+- EK-1 becomes the stock square, 3.50 × 3.50 × 0.875 inside. The pendant keeps 0.74 on length; its width is over the rule by design and the foam pad holds it; the cross with its coiled chain must stack 0.625 at most (measure).
+- EK-3 is set aside for now: no reliable US source makes a frosted pouch at this size in small numbers. Flags and the beanie go in acid-free tissue closed with the seal, both already on the list.
+- EK-2 stays as approved: no stock box fits the wall cross by the rule.
+
+Why not cheaper: factories in China go below these prices only at 500 to 1,000 and more, with four to eight weeks of lead time, variance from batch to batch, and import duties that have kept changing since 2025. Temu and AliExpress are not consistent from one batch to the next for anything a buyer sees. Look again when a run of 500 would be used within six months.
+
+Before ordering: check each live price; one sample of each custom item (EK-2, the foil lid, the seal) before its run; the mark goes to the printers as a vector file, traced from `public/purify-cross-mark.png`.
+
+Sources: [Uline 6 × 4 × 2](https://www.uline.com/Product/Detail/S-419/Indestructo-and-Literature-Mailers/6-x-4-x-2-White-Indestructo-Mailers), [Uline 10 × 6 × 3](https://www.uline.com/Product/Detail/S-15098/Indestructo-and-Literature-Mailers/10-x-6-x-3-White-Indestructo-Mailers), [Uline 10 × 6 × 6](https://www.uline.com/Product/Detail/S-9855/Indestructo-and-Literature-Mailers/10-x-6-x-6-White-Indestructo-Mailers), [Uline 10 × 6 × 4](https://www.uline.com/Product/Detail/S-10702/Indestructo-and-Literature-Mailers/10-x-6-x-4-White-Indestructo-Mailers), [Uline acid-free tissue](https://www.uline.com/Product/Detail/S-23030/Specialty-Paper/Acid-Free-Tissue-Paper-Sheets-20-x-30), [Uline white crinkle paper](https://www.uline.com/Product/Detail/S-7645/Retail-Cushioning/Crinkle-Paper-10-lb-White), [Uline 6 × 9 pads](https://www.uline.com/Product/Detail/S-13339/Corrugated-Pads/6-x-9-150-lb-Corrugated-Pads), [Nashville Wraps black boxes](https://nashvillewraps.com/boxes/black-boxes/p-325), [Nashville Wraps 3-1/2 square](https://nashvillewraps.com/p/325/18bk), [Nashville Wraps jewelry box printing](https://www.nashvillewraps.com/custom-print/boxes/jewelry), [Nashville Wraps printing FAQ](https://nashvillewraps.com/printed-packaging/customprintfaq), [Custom Box Printing lid-off boxes](https://customboxprinting.com/custom-lid-off-boxes), [Packaging Vista rigid boxes](https://packagingvista.com/rigid-boxes), [Rush Custom Boxes lift-off lid](https://www.rushcustomboxes.com/rigid-boxes/lift-off-lid-boxes), [Vistaprint circle stickers](https://www.vistaprint.com/labels-stickers/circle-stickers), [Ponoko black EVA](https://www.ponoko.com/materials/black-eva-foam).
