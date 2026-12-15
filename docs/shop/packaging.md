@@ -2,6 +2,8 @@
 
 The owner's ask, 2026-12-15: audit the shop's catalog and build one standard, modular packaging system matched to each item's size, weight and fragility, from the data on file only. Nothing here is a measurement made up to fill a gap: where the data has none, the product is marked to measure, and the box sets the window it must fit.
 
+**His yes, 2026-12-15: "Approve the sizes".** The six sizes below stand. Still open before any order: the measurements (section 3), EK-2's final height and the provisional products that wait on them, and the boxes' colour and mark, which are drawn for his yes.
+
 Read on 2026-12-15 from the live catalog (`/api/shop/catalog/products`: 9 published products), each product's page, its photos, and the code (`lib/print/label.ts` for the 4 × 6 in packing slip, `lib/shop/promotions.ts` and `lib/shop/sets.ts` for the mixed carts the shop sells). All sizes in inches.
 
 ## The data on file
