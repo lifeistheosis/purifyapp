@@ -7,12 +7,14 @@ His words, 2026-12-15, in order:
 - "use the designs we use on the photo editor on purify"
 - "we dont need a first capitalization on every screen. and i need every screen to be different. to tell a unqirue story. with good designs"
 - "always include a photo in the cover with a hook tittle"
+- "make every photo has a image/art"
 - and his yes to week one drawn this way: "Yes send all photos"
 
 ## The rules the files hold
 
 - **Every cover is a picture with the hook as its title** (`SCENE`, or `COVER_PLATE` where the app has only a small icon). `jobsOf` refuses a post that opens on anything else.
-- **No design stands twice in one post.** `jobsOf` refuses it. Each slide's design is chosen for its moment: fire only where the story has fire, the Seal only for words someone said, the soft light for grace or a miracle.
+- **Every slide carries art.** The saint's own icon or painting, whole or a close detail of it, or a picture the app already has of the person or place the line names (St John for St Ignatius's teacher, the Three Holy Youths for Daniel's furnace); a picture that is not the saint says what it is in its quiet line. `jobsOf` refuses a slide with no picture.
+- **Every screen different.** No two slides in a row share a design (`jobsOf` refuses it); a layout comes back in a long post only with other art. Each slide's design is chosen for its moment: fire only where the story has fire, the Seal only for words someone said.
 - **No large first letter.** The editor's Page sets one; the posts' copy of the editor does not (`draw.mjs`).
 - **Every word in DM Sans.** The editor sets a saying's name in the reading serif; the posts point the serif at the sans.
 - **Every picture sharp.** No picture is drawn past the editor's own limit (`MAX_ENLARGE`, 1.15); `draw.mjs` exits 1 if one is, or if a slide's picture is not drawn. A cover that needs more than the app carries takes a larger copy of the same public-domain work (`pictures/`, with `pictures/SOURCES.md`).
@@ -20,7 +22,7 @@ His words, 2026-12-15, in order:
 
 ## The designs
 
-`designs.mjs` names them: `SCENE`, `COVER_PLATE`, `PLATE`, `TITLE`, `TITLE_LEFT`, `LEFT`, `FRAME`, `LIGHT`, `FIRE`, `SEAL`, `FACE`, `END`. All are the editor's own looks and layouts on its dark grounds; none is drawn by hand. The editor's light paper looks are not used (no parchment, his rule), nor its space horizon (no galaxy band).
+`designs.mjs` names them: `SCENE`, `SCENE_LEFT`, `BLEED`, `COVER_PLATE`, `PLATE`, `PLATE_CAPS`, `PLATE_FIRE`, `FACE`, `FIRE`, `SEAL`, `END`. All are the editor's own looks and layouts on its dark grounds, each with its picture; none is drawn by hand. The editor's light paper looks are not used (no parchment, his rule), nor its space horizon (no galaxy band).
 
 ## Making a week
 

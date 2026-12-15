@@ -5,12 +5,13 @@
 //   npm run build:android      (once: the export in out/ carries the fonts)
 //   node docs/brand/kit/editor/draw.mjs docs/brand/kit/editor/weeks/2026-12-16.mjs <out dir> [slug,slug]
 //
-// The editor is drawn from a copy of lib/share with three changes for the posts alone, each refused loudly if the app's
+// The editor is drawn from a copy of lib/share with four changes for the posts alone, each refused loudly if the app's
 // code moves under it:
 //   1. a no-break space survives, so a name ("Leo VI") is never broken across lines;
 //   2. the Page sets no large first letter (his word, 2026-12-15: "we dont need a first capitalization on every screen"),
 //      and its words may run to six lines without one;
-//   3. (at run time) the reading serif is pointed at the sans, so every word is DM Sans, his rule for every design.
+//   3. the picture look takes a picture of the posts' own (BLEED), as the sheet takes a reader's photo;
+//   4. (at run time) the reading serif is pointed at the sans, so every word is DM Sans, his rule for every design.
 // Exits 1 when a picture is enlarged past the editor's own limit (MAX_ENLARGE, 1.15) or a slide's picture is not drawn.
 import fs from "node:fs";
 import os from "node:os";
@@ -49,6 +50,9 @@ const patch = (file, from, to, times) => {
 patch("verseCard.ts", 'text.replace(/\\s+/g, " ")', 'text.replace(/[ \\t\\n\\r\\f\\v]+/g, " ")', 5);
 patch("verseCard.ts", "if (/\\p{L}/u.test(first)) {", "if (false && /\\p{L}/u.test(first)) {", 1);
 patch("verseCard.ts", "if (lines.length > 2 || lines.length * lineHeight > maxHeight", "if (lines.length > 6 || lines.length * lineHeight > maxHeight", 1);
+// A picture of the posts' own as the editor's picture look (BLEED), carried in its id as a portrait is.
+patch("verseCard.ts", "  const portrait = /^portrait:(0(?:\\.\\d+)?|1):(.+)$/.exec(id);",
+  "  const own = /^picture:([\\d.]+):([\\d.]+):(.+)$/.exec(id);\n  if (own) return { id, kind: \"picture\", src: own[3], focus: [Number(own[1]), Number(own[2])] };\n  const portrait = /^portrait:(0(?:\\.\\d+)?|1):(.+)$/.exec(id);", 1);
 fs.writeFileSync(path.join(work, "harness.ts"), `
 import { renderQuoteCard, renderVerseCard } from "./share/drawVerseCard";
 import { QUOTE_STYLE, DEFAULT_STYLE } from "./share/verseCard";
@@ -136,10 +140,12 @@ for (const job of jobs) {
     return await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
   }, job);
   if (!url) { console.log("NOT DRAWN  ", job.name); faults++; continue; }
-  const lookSrc = /^portrait:[\d.]+:(.+)$/.exec(job.style?.look ?? "")?.[1];
+  const lookSrc = /^(?:portrait:[\d.]+:|picture:[\d.]+:[\d.]+:)(.+)$/.exec(job.style?.look ?? "")?.[1];
   const wanted = job.subject?.face?.src ?? lookSrc ?? (job.subject && job.subject.face === undefined ? "/covers/" : null);
   const drawn = await page.evaluate(() => window.__drawn);
-  const pics = wanted ? drawn.filter((d) => d.src.includes(wanted.replace(/^https:\/\/[^/]+/, ""))) : [];
+  // The picture asked for, or the larger copy of it the editor fetches instead (lib/share/largePictures.ts).
+  let pics = wanted ? drawn.filter((d) => d.src.includes(wanted.replace(/^https:\/\/[^/]+/, ""))) : [];
+  if (wanted && !pics.length) pics = drawn.filter((d) => !/cross-mark|flowers|grain|\/share\//.test(d.src));
   const worst = Math.max(0, ...pics.map((d) => d.enlarge));
   fs.mkdirSync(path.dirname(path.join(outDir, job.name + ".png")), { recursive: true });
   fs.writeFileSync(path.join(outDir, job.name + ".png"), Buffer.from(url.split(",")[1], "base64"));
