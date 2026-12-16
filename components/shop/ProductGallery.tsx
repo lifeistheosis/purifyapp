@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Cross } from "@/components/ui/icons/Cross";
 import { Play } from "@/components/ui/icons/Play";
@@ -29,8 +29,14 @@ export function ProductGallery({
   representative,
   isIcon = true,
   carry,
+  focusId = null,
 }: {
   media: ShopProductMedia[];
+  /**
+   * The photo to show: the chosen type's picture (components/shop/VariantPicker.tsx). The gallery moves to it when
+   * it changes, at once when the page opens on it.
+   */
+  focusId?: string | null;
   /** The listing's video in our own storage, or null. */
   video?: string | null;
   /** The name the first picture takes the card's by, and goes back into it by (lib/ui/routeMotion.ts). */
@@ -45,6 +51,18 @@ export function ProductGallery({
   const { t } = useTranslate();
   const [idx, setIdx] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const focused = useRef(false);
+
+  // The chosen type's picture: moved to when the choice changes; at once (no glide) when the page opens on it.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !focusId) return;
+    const at = media.findIndex((m) => m.id === focusId);
+    if (at < 0) return;
+    const i = at === 0 || !video ? at : at + 1;
+    track.scrollTo({ left: i * track.clientWidth, behavior: focused.current ? scrollBehavior() : "auto" });
+    focused.current = true;
+  }, [focusId, media, video]);
 
   if (media.length === 0) {
     return (

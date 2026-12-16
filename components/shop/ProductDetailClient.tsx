@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { apiFetch } from "@/lib/api/client";
@@ -16,6 +16,7 @@ import { ReviewsSection } from "@/components/shop/ReviewsSection";
 import { ShopDetailSkeleton, ShopError } from "@/components/shop/ShopStates";
 import { EikonStory } from "@/components/shop/eikon/EikonStory";
 import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
+import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Calendar } from "@/components/ui/icons/Calendar";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Lock } from "@/components/ui/icons/Lock";
@@ -35,6 +36,8 @@ import { rememberViewed } from "@/lib/shop/recentlyViewed";
 import { stockUrgency } from "@/lib/shop/stock";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import { useCartInsights } from "@/lib/shop/useCartInsights";
+import { hasTypes, shownFor, typeById, typedTitle } from "@/lib/shop/variants";
+import { scrollBehavior } from "@/lib/ui/motion";
 import type { ShopInventoryStatus, ShopProductDetail, ShopProductFull } from "@/lib/shop/types";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SourceLine } from "@/components/citations/SourceLine";
@@ -120,6 +123,9 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   // before the early returns below because it is a hook; it renders nothing
   // until there is a real count above zero.
   const { insights } = useCartInsights([slug]);
+  // The chosen type (docs/plans/v2.1/shop-variants.md): its id, or null for the main type. A hook, so above the
+  // early returns.
+  const [typeId, setTypeId] = useState<string | null>(null);
   const { data, error, loading, reload } = useAsyncData<Loaded>(async () => {
     const [detail, config, pro, catalogue] = await Promise.all([
       fetchShopProduct(slug).catch((e: unknown) => {
@@ -192,7 +198,12 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   const { product, related, chips, saint, storeShippingMd, storeReturnMd } =
     detail;
 
-  const priceLabel = formatPrice(product.price_cents, product.currency);
+  // A product with types shows the chosen one's price, stock and picture; one of a single type, its own.
+  const typed = hasTypes(product);
+  const chosen = typed ? typeById(product, typeId) : null;
+  const shown = shownFor(product, chosen);
+  const inventoryStatus = shown.inventoryStatus;
+  const priceLabel = formatPrice(shown.priceCents, product.currency);
   const shippingLabel = pro
     ? t("shop.freeShippingWithPurifyPro")
     : t("shop.standardShippingFreeWithPro", {
@@ -204,13 +215,13 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     product.dispatch_min_days,
     product.dispatch_max_days,
   );
-  const primaryImage = product.media[0];
+  const primaryImage = shown.picture ?? product.media[0];
   const rating = productRating(product);
   const sold = unitsSoldLabel(product.units_sold);
   // The card already says "Only 2 left"; the product page, where the decision
   // is actually made, did not. Same derivation, so it is exactly as true as
   // the stock count (lib/shop/stock.ts).
-  const urgency = stockUrgency(product);
+  const urgency = stockUrgency({ inventory_status: inventoryStatus, quantity_available: shown.quantityAvailable });
   const urgencyLabel = urgency.label
     ? urgency.level === "last"
       ? t("shop.lastOne")
@@ -250,6 +261,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             video={product.video_url ?? null}
             representative={product.image_is_representative}
             isIcon={ICON_CLASSIFICATIONS.has(product.classification)}
+            focusId={shown.picture?.id ?? null}
           />
 
           <header className="mt-6 md:mt-8">
@@ -298,6 +310,11 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 ) : null}
               </div>
             ) : null}
+            {/* The choice, on a phone: under the title, near the pictures it switches. On md+ it stands in the
+                purchase column beside the price instead, so the screen shows it once. */}
+            {typed && chosen ? (
+              <VariantPicker product={product} chosen={chosen} onChoose={(v) => setTypeId(v.id)} className="mt-5 md:hidden" />
+            ) : null}
             {/* What a phone's slim buy bar leaves out, said once here:
                 what shipping costs, when it leaves, and who takes the card.
                 The sidebar says the same on md+. */}
@@ -308,11 +325,11 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               </li>
               <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
                 <Calendar size={18} className="shrink-0 text-paper" />
-                {t(INVENTORY_LABEL_KEYS[product.inventory_status])} · {dispatchLabel}
+                {t(INVENTORY_LABEL_KEYS[inventoryStatus])} · {dispatchLabel}
               </li>
               {/* True as written: Buy now and the cart both open Stripe's
                   hosted checkout (components/shop/SecureCheckoutNote.tsx). */}
-              {purchasable(product.inventory_status) && checkoutEnabled ? (
+              {purchasable(inventoryStatus) && checkoutEnabled ? (
                 <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
                   <Lock size={18} className="shrink-0 text-paper" />
                   {t("shop.trustStripeCheckout")}
@@ -372,7 +389,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               <Fact term={t("shop.productionMethod")} value={product.production_method} />
               <Fact term={t("shop.madeBy")} value={product.maker_name} />
               <Fact term={t("shop.countryOfOrigin")} value={product.country_of_origin} />
-              <Fact term={t("shop.availability")} value={t(INVENTORY_LABEL_KEYS[product.inventory_status])} />
+              <Fact term={t("shop.availability")} value={t(INVENTORY_LABEL_KEYS[inventoryStatus])} />
               <Fact term={t("shop.estimatedDispatch")} value={dispatchLabel} />
             </dl>
           </section>
@@ -445,23 +462,31 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             that stays in view beside the details, the reviews and the
             policies as they scroll. */}
         <aside className="md:sticky md:top-24 md:self-start md:pt-1">
+          {typed && chosen ? (
+            <VariantPicker product={product} chosen={chosen} onChoose={(v) => setTypeId(v.id)} className="mb-6 hidden md:block" />
+          ) : null}
           <BuyBar
             productSlug={product.slug}
-            title={product.title}
-            priceCents={product.price_cents}
+            title={typedTitle(product.title, chosen)}
+            priceCents={shown.priceCents}
             currency={product.currency}
             imageUrl={primaryImage?.media_url}
             imageAlt={primaryImage?.alt_text}
             priceLabel={priceLabel}
             shippingLabel={shippingLabel}
             dispatchLabel={dispatchLabel}
-            inventoryLabel={t(INVENTORY_LABEL_KEYS[product.inventory_status])}
+            inventoryLabel={t(INVENTORY_LABEL_KEYS[inventoryStatus])}
             urgencyLabel={urgencyLabel}
-            purchasable={purchasable(product.inventory_status)}
+            purchasable={purchasable(inventoryStatus)}
             checkoutOn={checkoutEnabled}
             subjectForRequest={product.title}
+            typeLabel={typed && chosen ? chosen.label : null}
+            variantId={chosen?.id ?? null}
+            onTypeTap={() =>
+              document.querySelector("header [data-variant-picker]")?.scrollIntoView({ behavior: scrollBehavior(), block: "center" })
+            }
           />
-          {product.inventory_status === "out_of_stock" ? <BackInStockButton productId={product.id} /> : null}
+          {inventoryStatus === "out_of_stock" ? <BackInStockButton productId={product.id} /> : null}
         </aside>
       </div>
 

@@ -12,6 +12,7 @@ import { Truck } from "@/components/ui/icons/Truck";
 import { cn } from "@/lib/cn";
 import { useIsNative } from "@/lib/platform/native";
 import { addToCart, openCartDrawer, useCart } from "@/lib/shop/cart";
+import { cartLineOf } from "@/lib/shop/variants";
 import { isEikonProduct } from "@/lib/shop/eikon";
 import { formatPrice } from "@/lib/shop/format";
 import { pieceCarry, productHref } from "@/lib/shop/productHref";
@@ -87,15 +88,7 @@ export function PrayerCornerSet({
 
   function addSet() {
     for (const p of missing) {
-      const image = p.media[0];
-      addToCart({
-        slug: p.slug,
-        title: p.title,
-        priceCents: p.price_cents,
-        currency: p.currency,
-        imageUrl: image?.media_url,
-        imageAlt: image?.alt_text,
-      });
+      addToCart(cartLineOf(p)); // its main type, named, where it has types (lib/shop/variants.ts)
     }
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1800);

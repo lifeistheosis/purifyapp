@@ -135,8 +135,38 @@ export type ShopProduct = {
   created_at: string;
 };
 
+/**
+ * A product's choice and its values, in their order ("Color": "Light Grey", "Dark Brown"). The shop's variants
+ * (his word, 2026-12-15: "variants is going to be a same product but different type. (i.e colors, size, laminated
+ * etc)"; docs/plans/v2.1/shop-variants.md).
+ */
+export type ShopProductOption = { name: string; values: string[] };
+
+/** One type of a product: one value of each of its choices, with its own price, stock, picture and SKU. */
+export type ShopProductVariant = {
+  id: string;
+  /** Its value for each of the product's choices ({ "Color": "Light Grey" }). */
+  options: Record<string, string>;
+  /** Its name as shown after the product's ("Light Grey", "8 x 10 in · Laminated"). */
+  label: string;
+  /** Its own price, or null for the product's. */
+  price_cents: number | null;
+  inventory_status: ShopInventoryStatus;
+  quantity_available: number | null;
+  sku: string | null;
+  /** Its picture: one of the product's own photos (ShopProductMedia.id), or null. */
+  media_id: string | null;
+  /** The main type: what a buyer gets who names none (the 1.9 and 2.0 apps), at the product's own price. */
+  is_default: boolean;
+  position: number;
+};
+
 /** Product joined with its media, subjects, and selling store. */
 export type ShopProductFull = ShopProduct & {
+  /** Its choices, in order; absent or empty for a product of one type (and in answers from before its SQL). */
+  options?: ShopProductOption[] | null;
+  /** Its types, in order; absent or empty for a product of one type. */
+  variants?: ShopProductVariant[];
   media: ShopProductMedia[];
   subjects: ShopProductSubject[];
   store: Pick<ShopStore, "slug" | "public_name" | "ownership_disclosure">;

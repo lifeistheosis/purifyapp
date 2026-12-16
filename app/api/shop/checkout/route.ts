@@ -51,7 +51,14 @@ async function handlePOST(req: Request) {
   const items =
     "items" in parsed.data
       ? parsed.data.items
-      : [{ productSlug: parsed.data.productSlug, quantity: parsed.data.quantity }];
+      : [
+          {
+            productSlug: parsed.data.productSlug,
+            quantity: parsed.data.quantity,
+            // The type chosen, only where one was (docs/plans/v2.1/shop-variants.md): the apps' requests pass as before.
+            ...(parsed.data.variantId ? { variantId: parsed.data.variantId } : {}),
+          },
+        ];
 
   // NOT the raw request origin: behind Render's proxy that is
   // http://localhost:10000, which strands buyers after Stripe returns.

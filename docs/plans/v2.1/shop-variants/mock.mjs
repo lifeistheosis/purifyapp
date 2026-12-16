@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The shop's variants, drawn for his yes (2026-12-16): a product's choice on its own page, from the app's own
-// product page on the native export, with the change held in held.patch here applied for that one export. His word,
+// product page on the native export (first with the change held in a patch, applied for one export; built since his
+// "love it puish it out" of the same day). His word,
 // 2026-12-15: "we will now add variants. variants is going to be a same product but different type. (i.e colors,
 // size, laminated etc)", with a picture of a shop's choice ("Color: Light Grey" over two pictures of a framed icon);
 // his yes to the plan's calls 1 to 3, 2026-12-16: "Yes to all three" (docs/plans/v2.1/shop-variants.md).

@@ -7,6 +7,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { useIsNative } from "@/lib/platform/native";
 import { addToCart } from "@/lib/shop/cart";
+import { cartLineOf } from "@/lib/shop/variants";
 import { formatPrice } from "@/lib/shop/format";
 import { pieceCarry, productHref } from "@/lib/shop/productHref";
 import type { ShopProductFull } from "@/lib/shop/types";
@@ -39,14 +40,7 @@ export function OrderBump({
   const image = product.media[0];
 
   function add() {
-    addToCart({
-      slug: product.slug,
-      title: product.title,
-      priceCents: product.price_cents,
-      currency: product.currency ?? "usd",
-      imageUrl: image?.media_url,
-      imageAlt: image?.alt_text,
-    });
+    addToCart(cartLineOf(product)); // its main type, named, where it has types (lib/shop/variants.ts)
     onAdded?.();
   }
 

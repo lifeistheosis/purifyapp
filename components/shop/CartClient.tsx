@@ -16,6 +16,7 @@ import { hasActiveProClient } from "@/lib/entitlements/client";
 import { useIsNative } from "@/lib/platform/native";
 import {
   clearCart,
+  lineKey,
   removeFromCart,
   setCartQuantity,
   useCart,
@@ -166,7 +167,7 @@ export function CartClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map((i) => ({ productSlug: i.slug, quantity: i.quantity })),
+          items: items.map((i) => ({ productSlug: i.slug, quantity: i.quantity, ...(i.variantId ? { variantId: i.variantId } : {}) })),
           termsAccepted: true,
           // Names this device's cart so checkout can honour a cart deal. It
           // carries no price; the server recomputes every deal itself.
@@ -234,7 +235,7 @@ export function CartClient() {
               const listTotal = item.priceCents * item.quantity;
               const lineTotal = segments.reduce((n, s) => n + s.unitCents * s.quantity, 0);
               return (
-                <li key={item.slug} className="flex gap-4 py-4">
+                <li key={lineKey(item)} className="flex gap-4 py-4">
                   <Link
                     href={productHref(item.slug, native)}
                     className="shop-vitrine relative h-24 w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] md:h-28 md:w-24"
@@ -285,7 +286,7 @@ export function CartClient() {
                         <button
                           type="button"
                           aria-label={t("shop.reduceQuantityOf", { title: item.title })}
-                          onClick={() => setCartQuantity(item.slug, item.quantity - 1)}
+                          onClick={() => setCartQuantity(lineKey(item), item.quantity - 1)}
                           className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-s-pill text-paper/70 hover:text-paper"
                         >
                           <Minus size={16} />
@@ -296,7 +297,7 @@ export function CartClient() {
                         <button
                           type="button"
                           aria-label={t("shop.increaseQuantityOf", { title: item.title })}
-                          onClick={() => setCartQuantity(item.slug, item.quantity + 1)}
+                          onClick={() => setCartQuantity(lineKey(item), item.quantity + 1)}
                           className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-e-pill text-paper/70 hover:text-paper"
                         >
                           <Plus size={16} />
@@ -304,7 +305,7 @@ export function CartClient() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeFromCart(item.slug)}
+                        onClick={() => removeFromCart(lineKey(item))}
                         className="hit-44 inline-flex min-h-11 items-center font-sans text-caption font-medium text-paper/50 underline underline-offset-4 hover:text-paper"
                       >
                         {t("prayers.diptychs.remove")}

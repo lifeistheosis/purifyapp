@@ -8,6 +8,7 @@ import type {
   ShopCategory,
   ShopInventoryStatus,
   ShopProductFull,
+  ShopProductVariant,
   ShopStore,
   ShopSubjectType,
 } from "./types";
@@ -78,6 +79,44 @@ function storeIsPublic(p: { store?: { status?: string } | null }): boolean {
  */
 function notDeleted(p: { deleted_at?: string | null }): boolean {
   return p.deleted_at == null;
+}
+
+/** What a type shows the public: everything but its product (it hangs on its product) and whether it is on. */
+const TYPE_SELECT = "id, product_id, options, label, price_cents, inventory_status, quantity_available, sku, media_id, is_default, position";
+
+/**
+ * Each product with choices gets its types, in order (the shop's variants, docs/plans/v2.1/shop-variants.md). A
+ * separate read, never an embed in PRODUCT_SELECT: on a database where the variants' SQL has not run, an embed would
+ * fail every catalogue read, where this finds nothing to add. A product's `options` say it has types; when its types
+ * cannot be read it keeps no `variants` at all, and checkout refuses it rather than sell it without its type
+ * (lib/shop/checkout.ts). A product of one type is left exactly as it was.
+ */
+async function withTypes(
+  supabase: ReturnType<typeof createClient>,
+  products: ShopProductFull[],
+): Promise<ShopProductFull[]> {
+  const typed = products.filter((p) => Array.isArray(p.options) && p.options.length > 0);
+  if (typed.length === 0) return products;
+  try {
+    const { data, error } = await supabase
+      .from("shop_product_variants")
+      .select(TYPE_SELECT)
+      .in("product_id", typed.map((p) => p.id))
+      .order("position", { ascending: true });
+    if (error) {
+      console.warn("[shop] types read failed", error.message);
+      return products;
+    }
+    const by = new Map<string, ShopProductVariant[]>();
+    for (const row of (data ?? []) as (ShopProductVariant & { product_id: string })[]) {
+      const { product_id, ...type } = row;
+      by.set(product_id, [...(by.get(product_id) ?? []), type]);
+    }
+    return products.map((p) => (typed.includes(p) ? { ...p, variants: by.get(p.id) ?? [] } : p));
+  } catch (e) {
+    console.warn("[shop] types read threw", e instanceof Error ? e.message : e);
+    return products;
+  }
 }
 
 function orderMedia(p: ShopProductFull): ShopProductFull {
@@ -216,7 +255,7 @@ async function listProductsInner(
   const visible = (live as unknown as ShopProductFull[])
     .map(orderMedia)
     .filter((p) => !hasSupplierImage(p.media));
-  return visible.slice(offset, offset + want);
+  return withTypes(supabase, visible.slice(offset, offset + want));
 }
 
 export async function getProduct(slug: string): Promise<ShopProductFull | null> {
@@ -244,7 +283,9 @@ export async function getProduct(slug: string): Promise<ShopProductFull | null> 
     }
     // Don't serve a product page for a listing still on a supplier's image.
     if (hasSupplierImage(product.media)) return null;
-    return product;
+    // Its types, where it has any: checkout prices the one chosen from these.
+    const [whole] = await withTypes(supabase, [product]);
+    return whole;
   } catch (e) {
     console.warn("[shop] getProduct threw", e instanceof Error ? e.message : e);
     return null;

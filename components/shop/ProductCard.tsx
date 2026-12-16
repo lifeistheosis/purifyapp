@@ -13,6 +13,7 @@ import { Check } from "@/components/ui/icons/Check";
 import { Cross } from "@/components/ui/icons/Cross";
 import { useIsNative } from "@/lib/platform/native";
 import { addToCart } from "@/lib/shop/cart";
+import { hasTypes } from "@/lib/shop/variants";
 import { formatPrice, productRating, unitsSoldLabel } from "@/lib/shop/format";
 import { pieceCarry, productHref } from "@/lib/shop/productHref";
 import { stockUrgency } from "@/lib/shop/stock";
@@ -82,6 +83,7 @@ export function ProductCard({
   const soldOut = product.inventory_status === "out_of_stock";
   const urgency = stockUrgency(product);
   const priceLabel = formatPrice(product.price_cents, product.currency);
+  const typed = hasTypes(product);
   const [added, setAdded] = useState(false);
 
   function quickAdd() {
@@ -196,7 +198,8 @@ export function ProductCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <p className="font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">{priceLabel}</p>
-          {!soldOut ? (
+          {/* A product with types has no quick add: its type is chosen on its own page (lib/shop/variants.ts). */}
+          {!soldOut && !typed ? (
             <button
               type="button"
               onClick={quickAdd}

@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { scheduleBackInStock } from "@/lib/email/stockAlerts";
 import { blocksPublish, NO_PRICE_TO_PUBLISH } from "@/lib/shop/priceGate";
+import { bestStatus, MAX_CHOICES, MAX_TYPES, MAX_VALUES, typesProblem, type EditType } from "@/lib/shop/typeEditor";
 
 /**
  * Admin product management. Service-role throughout; this is the ONLY surface
@@ -98,6 +99,33 @@ const productSchema = z.object({
     )
     .max(6)
     .default([]),
+  /**
+   * The product's choices and its types (the shop's variants, docs/plans/v2.1/shop-variants.md). Absent from every
+   * save that does not touch them, so a save never names the columns before their SQL has run and an older editor
+   * never wipes a product's types; null or empty takes the types away.
+   */
+  options: z
+    .array(z.object({ name: z.string().min(1).max(40), values: z.array(z.string().min(1).max(60)).min(1).max(MAX_VALUES) }))
+    .max(MAX_CHOICES)
+    .nullable()
+    .optional(),
+  variants: z
+    .array(
+      z.object({
+        id: z.string().uuid().optional(),
+        options: z.record(z.string(), z.string()),
+        label: z.string().min(1).max(120),
+        priceCents: z.number().int().min(100).max(5_000_000).nullable(),
+        inventoryStatus: z.enum(["ready_to_ship", "special_order", "coming_soon", "out_of_stock"]),
+        quantityAvailable: z.number().int().min(0).nullable(),
+        sku: z.string().max(120).nullable(),
+        pictureUrl: z.string().max(1000).nullable(),
+        isDefault: z.boolean(),
+        active: z.boolean(),
+      }),
+    )
+    .max(MAX_TYPES)
+    .optional(),
   sourcing: z
     .object({
       supplierName: z.string().max(200).optional().nullable(),
@@ -168,6 +196,35 @@ export async function GET() {
       .range(from, to),
   );
 
+  // Each product's types (the shop's variants), with each type's picture as its photo's address, which is how the
+  // editor holds it. A database without the variants' SQL answers with none, never a 500.
+  const typeRows = await pageAllSettled((from, to) =>
+    admin.from("shop_product_variants").select("*").order("product_id").order("position").range(from, to),
+  );
+  if (!typeRows.error && (typeRows.data ?? []).length > 0) {
+    const byProduct = new Map<string, Record<string, unknown>[]>();
+    for (const t of (typeRows.data ?? []) as Record<string, unknown>[]) {
+      const key = String(t.product_id);
+      byProduct.set(key, [...(byProduct.get(key) ?? []), t]);
+    }
+    for (const prod of live as unknown as { id: string; media?: { id: string; media_url: string }[]; variants?: EditType[] }[]) {
+      const rows = byProduct.get(prod.id);
+      if (!rows) continue;
+      prod.variants = rows.map((t) => ({
+        id: t.id as string,
+        options: (t.options ?? {}) as Record<string, string>,
+        label: t.label as string,
+        price_cents: (t.price_cents as number | null) ?? null,
+        inventory_status: t.inventory_status as EditType["inventory_status"],
+        quantity_available: (t.quantity_available as number | null) ?? null,
+        sku: (t.sku as string | null) ?? null,
+        picture_url: prod.media?.find((m) => m.id === t.media_id)?.media_url ?? null,
+        is_default: Boolean(t.is_default),
+        active: t.active !== false,
+      }));
+    }
+  }
+
   return NextResponse.json({
     products: live,
     deleted,
@@ -208,6 +265,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: NO_PRICE_TO_PUBLISH }, { status: 400 });
   }
 
+  // The product's types, where the save carries them: checked as the editor checks them, and the product's own
+  // availability taken from them (sold out only when every type is), its own count left to its types.
+  const typesSent = p.options !== undefined;
+  const choices = p.options ?? [];
+  const types: EditType[] = (p.variants ?? []).map((v) => ({
+    id: v.id,
+    options: v.options,
+    label: v.label,
+    price_cents: v.priceCents,
+    inventory_status: v.inventoryStatus,
+    quantity_available: v.quantityAvailable,
+    sku: v.sku,
+    picture_url: v.pictureUrl,
+    is_default: v.isDefault,
+    active: v.active,
+  }));
+  if (typesSent && choices.length > 0) {
+    const problem = typesProblem(choices, types);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+  }
+  const typed = typesSent && choices.length > 0;
+  const inventoryStatus = typed ? bestStatus(types) : p.inventoryStatus;
+
   const admin = createAdminClient();
 
   // The named store, or the oldest one. Ordering by created_at rather than
@@ -244,8 +324,8 @@ export async function POST(req: Request) {
     price_cents: p.priceCents,
     category: p.category,
     classification: p.classification,
-    inventory_status: p.inventoryStatus,
-    quantity_available: p.quantityAvailable ?? null,
+    inventory_status: inventoryStatus,
+    quantity_available: typed ? null : (p.quantityAvailable ?? null),
     dispatch_min_days: p.dispatchMinDays,
     dispatch_max_days: p.dispatchMaxDays,
     materials: p.materials ?? null,
@@ -256,6 +336,7 @@ export async function POST(req: Request) {
     image_is_representative: p.imageIsRepresentative,
     status: p.status,
     ...(p.videoUrl !== undefined ? { video_url: p.videoUrl } : {}),
+    ...(typesSent ? { options: typed ? choices : null } : {}),
     updated_at: new Date().toISOString(),
   };
 
@@ -277,7 +358,7 @@ export async function POST(req: Request) {
       .update(productRow)
       .eq("id", productId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    if (wasOutOfStock && p.inventoryStatus !== "out_of_stock" && p.status === "published") {
+    if (wasOutOfStock && inventoryStatus !== "out_of_stock" && p.status === "published") {
       scheduleBackInStock(productId);
     }
   } else {
@@ -301,18 +382,59 @@ export async function POST(req: Request) {
   }
 
   // Replace media + subjects wholesale: small sets, simplest correct thing.
+  // The photos' new ids by their addresses, for the types' pictures below.
+  const photoIds = new Map<string, string>();
   await admin.from("shop_product_media").delete().eq("product_id", productId);
   if (p.media.length > 0) {
-    const { error } = await admin.from("shop_product_media").insert(
-      p.media.map((m, i) => ({
-        product_id: productId,
-        media_url: m.mediaUrl,
-        alt_text: m.altText,
-        sort_order: i,
-        is_primary: i === 0,
-      })),
-    );
+    const { data: photos, error } = await admin
+      .from("shop_product_media")
+      .insert(
+        p.media.map((m, i) => ({
+          product_id: productId,
+          media_url: m.mediaUrl,
+          alt_text: m.altText,
+          sort_order: i,
+          is_primary: i === 0,
+        })),
+      )
+      .select("id, media_url");
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    for (const ph of (photos ?? []) as { id: string; media_url: string }[]) photoIds.set(ph.media_url, ph.id);
+  }
+
+  // The types, where the save carries them. Each keeps its id (a cart holds it), so a type changed is updated in
+  // place, a new one added, and one gone deleted (its sold lines keep its name in their title). The main type is
+  // let go first, so the one-main rule holds at every step.
+  if (typesSent) {
+    const keep = types.filter((t) => t.id).map((t) => t.id as string);
+    const gone = admin.from("shop_product_variants").delete().eq("product_id", productId);
+    const { error: goneErr } = typed && keep.length > 0 ? await gone.not("id", "in", `(${keep.join(",")})`) : await gone;
+    if (goneErr) return NextResponse.json({ error: goneErr.message }, { status: 500 });
+    if (typed) {
+      await admin.from("shop_product_variants").update({ is_default: false }).eq("product_id", productId);
+      const row = (t: EditType, i: number) => ({
+        product_id: productId,
+        position: i,
+        options: t.options,
+        label: t.label,
+        price_cents: t.price_cents,
+        inventory_status: t.inventory_status,
+        quantity_available: t.quantity_available,
+        sku: t.sku,
+        media_id: (t.picture_url && photoIds.get(t.picture_url)) || null,
+        is_default: t.is_default,
+        active: t.active,
+        updated_at: new Date().toISOString(),
+      });
+      // Every type but the main one first, then the main one, so two are never main at once.
+      const ordered = types.map((t, i) => ({ t, i })).sort((a, b) => Number(a.t.is_default) - Number(b.t.is_default));
+      for (const { t, i } of ordered) {
+        const { error } = t.id
+          ? await admin.from("shop_product_variants").update(row(t, i)).eq("id", t.id).eq("product_id", productId)
+          : await admin.from("shop_product_variants").insert(row(t, i));
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+    }
   }
 
   await admin.from("shop_product_subjects").delete().eq("product_id", productId);

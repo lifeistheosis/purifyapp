@@ -65,7 +65,8 @@ and shipped.
   a shared link opens that type. The price stands once, where it stands now (each thing once on a screen).
 - **The type after the title** wherever a sold line is shown: the cart, the order page, the confirmation email, the
   seller's order and, above all, the packing slip, so the right one is packed.
-- **The shop's cards**: "From $X" where a product's types cost different amounts.
+- **The shop's cards**: a product with types shows its main type's price and has no quick add: its type is chosen
+  on its page. ("From $X" where types cost different amounts waits: its words in the app's 21 languages first.)
 - **The admin's product editor**: a Types section: the choices and their values, then one row per type with its
   price, stock, SKU, picture, on or off, and which is the main one.
 
@@ -98,6 +99,27 @@ His answer to 1 to 3, 2026-12-16: "Yes to all three".
 3. **The admin first, the sellers' form later.** His yes.
 4. **The first product to get types** (the framed icon in his picture?), so the drawings show a real one. Not yet
    answered: the first drawing uses one of the shop's own products.
+
+## Built (2026-12-16, his word: "love it puish it out")
+
+On the branch, nothing on the main web until his yes to the SQL:
+
+- **The SQL**: `supabase/migrations/20261216194124_shop_variants.sql` (written to run twice; nothing dropped or
+  rewritten, no row changed).
+- **The money path**: the catalog gives each product with choices its types, read apart so a missing table or a
+  failed read never breaks the shop (`lib/shop/catalog.ts`); checkout prices the type from the database, buys the
+  main type where a line names none, refuses a wrong type, a sold-out one or a product whose types could not be read,
+  and saves the type in each sold line's title so the email, the order pages, the packing slip and the label say it
+  (`lib/shop/checkout.ts`); stock is lowered per type when an order is paid (the SQL's function).
+- **The pages**: the product page's choice as drawn (`components/shop/VariantPicker.tsx`, the bar's name in
+  `components/shop/BuyBar.tsx`); the cart keeps each type its own line (`lib/shop/cart.ts`); sets and add-ons put the
+  main type in the cart by name (`cartLineOf`, `lib/shop/variants.ts`).
+- **The admin**: the product editor's Types section (`components/admin/shop/ProductTypes.tsx`, its rules in
+  `lib/shop/typeEditor.ts`, the save in `app/api/admin/shop/products/route.ts`); drawn in `shop-variants/` (pictures
+  4 and 5) from its preview, `app/admin/types-preview`.
+- **Tests**: `lib/shop/__tests__/variantsCheckout.test.ts` (8), `variants.test.ts` (6), `typeEditor.test.ts` (5),
+  `catalogTypes.test.ts` (3), `cartTypes.test.ts` (2), `adminTypesSave.test.ts` (4); the buyer's walk on the export,
+  `shop-variants/walk.mjs`.
 
 ## The order, after his yes
 

@@ -12,6 +12,7 @@ import { closeNativeCheckout, openStripe } from "@/lib/shop/openStripe";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SecureCheckoutNote } from "./SecureCheckoutNote";
 import { LegalLink } from "@/components/legal/LegalLink";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 /**
  * Sticky mobile purchase bar (static sidebar block on md+). Three
@@ -49,6 +50,9 @@ export function BuyBar({
   purchasable,
   checkoutOn,
   subjectForRequest,
+  typeLabel = null,
+  onTypeTap,
+  variantId = null,
 }: {
   productSlug: string;
   /** Cart line data (display only; the server re-prices at checkout). */
@@ -67,6 +71,14 @@ export function BuyBar({
   purchasable: boolean;
   checkoutOn: boolean;
   subjectForRequest: string;
+  /**
+   * The chosen type's name, for a product with types (docs/plans/v2.1/shop-variants.md): on a phone the bar says
+   * which type it buys, under the price, and a tap on it goes to the choice. On md+ the choice stands just above.
+   */
+  typeLabel?: string | null;
+  onTypeTap?: () => void;
+  /** The chosen type's id, carried into the cart and to checkout, which prices it itself. */
+  variantId?: string | null;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -87,7 +99,7 @@ export function BuyBar({
   const agreeRef = useRef<HTMLInputElement | null>(null);
 
   function handleAddToCart() {
-    addToCart({ slug: productSlug, title, priceCents, currency, imageUrl, imageAlt });
+    addToCart({ slug: productSlug, ...(variantId ? { variantId } : {}), title, priceCents, currency, imageUrl, imageAlt });
     setAdded(true);
     openCartDrawer();
     setTimeout(() => setAdded(false), 1800);
@@ -110,7 +122,7 @@ export function BuyBar({
         headers: { "Content-Type": "application/json" },
         // The cart token lets checkout honour a cart deal on this product if
         // it has one; it names a cart, never a price.
-        body: JSON.stringify({ productSlug, quantity: 1, termsAccepted: true, cartToken: getCartToken() }),
+        body: JSON.stringify({ productSlug, ...(variantId ? { variantId } : {}), quantity: 1, termsAccepted: true, cartToken: getCartToken() }),
       });
       const data = (await res.json()) as { url?: string; orderId?: string; error?: string };
       if (res.ok && data.url) {
@@ -162,6 +174,16 @@ export function BuyBar({
             <span className="max-md:hidden"> · {dispatchLabel}</span>
           </p>
         </div>
+        {typeLabel ? (
+          <button
+            type="button"
+            onClick={onTypeTap}
+            className="hit-44 tap-press mt-0.5 inline-flex max-w-full items-center gap-1 self-start font-sans text-caption text-paper/70 hover:text-paper md:hidden"
+          >
+            <span className="truncate">{typeLabel}</span>
+            <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+          </button>
+        ) : null}
         <p className="mt-1 font-sans text-detail font-medium text-emerald-300/90 max-md:hidden [html[data-reading-mode=parchment]_&]:text-emerald-200">{shippingLabel}</p>
 
         {purchasable && checkoutOn ? (

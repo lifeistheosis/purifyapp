@@ -10,6 +10,8 @@ import { discountNote, multiBuyMinFor, NO_PROMOTIONS, priceCart } from "./promot
 import { roleOf } from "./sets";
 import { promotionsOf, readShopSettings } from "./settings";
 import { getStorePayouts, recordOrderFee } from "./payouts";
+import type { ShopProductVariant } from "./types";
+import { hasTypes, mainType, pictureOf, typedTitle, typesMissing, typesOf } from "./variants";
 import { FULFILLMENT_ON_PAID_KEY } from "./webhookSettlement";
 import { fulfillmentPathFor, initialFulfillmentStatus } from "./sellerOrders";
 import { TERMS_VERSION } from "@/lib/legal/version";
@@ -60,7 +62,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * nothing throws, nothing 500s.
  */
 
-export type CheckoutItemInput = { productSlug: string; quantity: number };
+/**
+ * A line as the buyer asks for it: the product, how many, and for a product with types the type (its id). A request
+ * that names no type (the 1.9 and 2.0 apps, which show no choice) buys the product's main type, at the product's own
+ * price, which is the main type's (docs/plans/v2.1/shop-variants.md).
+ */
+export type CheckoutItemInput = { productSlug: string; quantity: number; variantId?: string | null };
 
 export type CheckoutResult =
   | { ok: true; url: string; orderId: string }
@@ -126,23 +133,51 @@ export async function createCheckout(
 
   // Re-resolve every line from the database; reject the whole checkout on
   // the first problem so the buyer fixes the cart instead of part-paying.
-  const lines: { product: NonNullable<Awaited<ReturnType<typeof getProduct>>>; quantity: number }[] = [];
+  //
+  // A product with types is priced, checked for stock and shown by the TYPE the line names, from the database: the
+  // line's product carries the type's price and stock from here on, so every rule below (deals, sets, the threshold,
+  // the amount check at the webhook) reads the type's numbers without knowing types exist. A type that is not the
+  // product's, or is off, is refused; a product whose types cannot be read is refused, never sold without its type.
+  const lines: {
+    product: NonNullable<Awaited<ReturnType<typeof getProduct>>>;
+    variant: ShopProductVariant | null;
+    quantity: number;
+  }[] = [];
   for (const input of itemInputs) {
-    const product = await getProduct(input.productSlug);
-    if (!product || product.status !== "published") {
+    const found = await getProduct(input.productSlug);
+    if (!found || found.status !== "published") {
       return { ok: false, reason: "An item in your cart isn't available any more." };
     }
+    if (typesMissing(found)) {
+      return { ok: false, reason: `"${found.title}" can't be purchased right now. Please try again.` };
+    }
+    let variant: ShopProductVariant | null = null;
+    if (hasTypes(found)) {
+      variant = input.variantId ? typesOf(found).find((v) => v.id === input.variantId) ?? null : mainType(found);
+      if (!variant) {
+        return { ok: false, reason: `"${found.title}" has changed. Please choose its type again.` };
+      }
+    }
+    const product = variant
+      ? {
+          ...found,
+          price_cents: variant.price_cents ?? found.price_cents,
+          inventory_status: variant.inventory_status,
+          quantity_available: variant.quantity_available,
+        }
+      : found;
+    const name = typedTitle(product.title, variant);
     if (!purchasable(product.inventory_status)) {
-      return { ok: false, reason: `"${product.title}" can't be purchased yet.` };
+      return { ok: false, reason: `"${name}" can't be purchased yet.` };
     }
     if (
       product.inventory_status === "ready_to_ship" &&
       product.quantity_available != null &&
       product.quantity_available < input.quantity
     ) {
-      return { ok: false, reason: `Not enough stock of "${product.title}".` };
+      return { ok: false, reason: `Not enough stock of "${name}".` };
     }
-    lines.push({ product, quantity: input.quantity });
+    lines.push({ product, variant, quantity: input.quantity });
   }
 
   // One store, one currency per order (EIKON is the only store today; the
@@ -211,7 +246,7 @@ export async function createCheckout(
   // take the set price and the rest do not (two icons, one rope, one cross),
   // and then each part is its own Stripe line and its own order row, so every
   // row's unit_price_cents is exactly what that unit cost.
-  const charged = priced.segments.map((s) => ({ ...s, product: lines[s.line].product }));
+  const charged = priced.segments.map((s) => ({ ...s, product: lines[s.line].product, variant: lines[s.line].variant }));
 
   const itemsTotal = priced.itemsCents;
   const proShipping = await hasProShipping(user.id);
@@ -265,14 +300,19 @@ export async function createCheckout(
   // unit_price_cents is what is CHARGED, discount or not, so the webhook's
   // amount check, refunds and earnings all keep reading one column. The two
   // discount columns ride only on a line that has one, so an order with none
-  // never names a column the database might not have yet.
+  // never names a column the database might not have yet. The type sold rides
+  // the same way: only on a line that has one, which exists only where the
+  // variants' SQL has run. Its name is also in the line's title, copied at the
+  // sale ("Christ Flag · Greek · 60 x 90 cm"), so every reader of an order (the
+  // email, the order pages, the packing slip, the label) shows the type sold.
   const itemRows = (withDiscounts: boolean) =>
     charged.map((s) => ({
       order_id: orderId,
       product_id: s.product.id,
-      title: s.product.title,
+      title: typedTitle(s.product.title, s.variant),
       unit_price_cents: s.unitCents,
       quantity: s.quantity,
+      ...(s.variant ? { variant_id: s.variant.id, variant_label: s.variant.label } : {}),
       ...(withDiscounts && s.kind ? { list_price_cents: s.listCents, discount_kind: s.kind } : {}),
     }));
   let { error: itemsErr } = await admin.from("shop_order_items").insert(itemRows(true));
@@ -325,14 +365,15 @@ export async function createCheckout(
       client_reference_id: orderId,
       customer_email: user.email ?? undefined,
       line_items: charged.map((s) => {
-        const image = s.product.media[0]?.media_url;
+        // The type's own picture, where it has one, and its name after the product's.
+        const image = pictureOf(s.product, s.variant)?.media_url ?? s.product.media[0]?.media_url;
         return {
           quantity: s.quantity,
           price_data: {
             currency: s.product.currency,
             unit_amount: s.unitCents,
             product_data: {
-              name: s.product.title,
+              name: typedTitle(s.product.title, s.variant),
               // A discount is said on the Stripe page too, with the price it
               // came off, so the buyer sees the same saving they were shown.
               description:
