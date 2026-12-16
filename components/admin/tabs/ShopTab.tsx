@@ -20,11 +20,13 @@ import {
 import { draftStorage, notifyDraftsChanged, useProductDrafts } from "@/lib/admin/useProductDrafts";
 import { invalidateShopCatalog } from "@/lib/shop/catalogClient";
 import { CATEGORY_LABELS, CLASSIFICATION_LABELS, INVENTORY_LABELS } from "@/lib/shop/format";
-import type { ShopCategory, ShopClassification, ShopInventoryStatus } from "@/lib/shop/types";
+import type { ShopCategory, ShopClassification, ShopInventoryStatus, ShopProductOption } from "@/lib/shop/types";
 import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
 import { hostOf, listingKey, toFinish, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
+import { ProductTypes } from "../shop/ProductTypes";
+import type { EditType } from "@/lib/shop/typeEditor";
 import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
 import { ImportWaiting, type WaitingPiece } from "../shop/ImportWaiting";
@@ -112,6 +114,14 @@ type AdminProduct = {
   sold_elsewhere?: number | null;
   media: MediaRow[];
   subjects: SubjectRow[];
+  /**
+   * Its choices and its types (the shop's variants, docs/plans/v2.1/shop-variants.md): undefined until their SQL has
+   * run, null or absent for a product of one type. `types_touched` is the editor's own: a save carries the types
+   * only when they were changed or the product has some, so no save names the columns before their SQL has run.
+   */
+  options?: ShopProductOption[] | null;
+  variants?: EditType[];
+  types_touched?: boolean;
 };
 
 /** A soft-deleted product, as the admin GET returns it (lib/shop/catalog.ts
@@ -175,6 +185,8 @@ type AppNote = {
 const field =
   "w-full rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-2 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40";
 const labelCls = "font-sans text-caption text-paper/55";
+/** The editor's field and label looks, for its parts drawn on their own (components/admin/shop/TypesPreview.tsx). */
+export { field as EDITOR_FIELD, labelCls as EDITOR_LABEL };
 
 const REQUEST_STATUSES = ["new", "reviewing", "sourced", "contacted", "closed"];
 const APPLICATION_STATUSES = [
@@ -907,6 +919,24 @@ function toPayload(p: AdminProduct, s: Sourcing | null | undefined) {
     status: p.status,
     // Sent only when the product has the field: a save never names the column before its SQL has run.
     ...(p.video_url !== undefined ? { videoUrl: p.video_url } : {}),
+    // The types, only when they were changed or the product has some (the same rule, for the variants' SQL).
+    ...(p.types_touched || (p.options?.length ?? 0) > 0
+      ? {
+          options: p.options?.length ? p.options : null,
+          variants: (p.options?.length ? p.variants ?? [] : []).map((t) => ({
+            ...(t.id ? { id: t.id } : {}),
+            options: t.options,
+            label: t.label,
+            priceCents: t.is_default ? null : t.price_cents,
+            inventoryStatus: t.inventory_status,
+            quantityAvailable: t.quantity_available,
+            sku: t.sku,
+            pictureUrl: t.picture_url,
+            isDefault: t.is_default,
+            active: t.active,
+          })),
+        }
+      : {}),
     media: p.media.map((m) => ({ mediaUrl: m.media_url, altText: m.alt_text })),
     subjects: p.subjects.map((x) => ({
       subjectType: x.subject_type,
@@ -1908,6 +1938,13 @@ function ProductEditor({
             menuMinWidth={300}
           />
         </div>
+        {(p.options?.length ?? 0) > 0 ? (
+          // A product with types: its availability and count are each type's, set under Types below.
+          <div className="space-y-1">
+            <span className={labelCls}>Availability</span>
+            <p className="flex min-h-[38px] items-center font-sans text-detail text-paper/70">Each type has its own, under Types.</p>
+          </div>
+        ) : (
         <div className="space-y-1">
           <span id={`${draftId}-availability`} className={labelCls}>
             Availability
@@ -1920,6 +1957,8 @@ function ProductEditor({
             menuMinWidth={280}
           />
         </div>
+        )}
+        {(p.options?.length ?? 0) > 0 ? null : (
         <label className="space-y-1">
           <span className={labelCls}>Quantity on hand (ready-to-ship)</span>
           <input
@@ -1931,6 +1970,7 @@ function ProductEditor({
             className={field}
           />
         </label>
+        )}
         <label className="space-y-1">
           <span className={labelCls}>Dispatch min (days)</span>
           <input
@@ -2046,6 +2086,22 @@ function ProductEditor({
           </ToolbarButton>
         </div>
       ) : null}
+
+      {/* The product's types (docs/plans/v2.1/shop-variants.md): a color, a size, laminated or not, each its own. */}
+      <ProductTypes
+        options={p.options}
+        types={p.variants}
+        photos={p.media}
+        priceCents={p.price_cents}
+        inventoryStatus={p.inventory_status as ShopInventoryStatus}
+        onChange={(options, types) => {
+          set("options", options);
+          set("variants", types);
+          set("types_touched", true);
+        }}
+        fieldClass={field}
+        labelClass={labelCls}
+      />
 
       <label className="mt-4 block space-y-1">
         <span className={labelCls}>

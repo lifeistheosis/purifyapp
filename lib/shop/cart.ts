@@ -13,6 +13,11 @@ const MAX_QTY = 10;
 
 export type CartItem = {
   slug: string;
+  /**
+   * The type chosen, for a product with types (docs/plans/v2.1/shop-variants.md). Absent on a product of one type,
+   * and on every line a cart held before types existed: those buy as they always did.
+   */
+  variantId?: string;
   title: string;
   priceCents: number;
   currency: string;
@@ -41,6 +46,11 @@ function write(items: CartItem[]) {
   window.dispatchEvent(new CustomEvent(EVENT));
 }
 
+/** A line's own key: its product, and its type where it has one, so two types of one product are two lines. */
+export function lineKey(i: Pick<CartItem, "slug" | "variantId">): string {
+  return i.variantId ? `${i.slug}#${i.variantId}` : i.slug;
+}
+
 export function getCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   return read();
@@ -48,7 +58,7 @@ export function getCart(): CartItem[] {
 
 export function addToCart(item: Omit<CartItem, "quantity">, quantity = 1) {
   const items = read();
-  const existing = items.find((i) => i.slug === item.slug);
+  const existing = items.find((i) => lineKey(i) === lineKey(item));
   if (existing) {
     existing.quantity = Math.min(existing.quantity + quantity, MAX_QTY);
   } else {
@@ -57,19 +67,20 @@ export function addToCart(item: Omit<CartItem, "quantity">, quantity = 1) {
   write(items);
 }
 
-export function setCartQuantity(slug: string, quantity: number) {
+/** `key` is a line's lineKey: its slug for a product of one type, as every caller passed before types. */
+export function setCartQuantity(key: string, quantity: number) {
   let items = read();
   if (quantity < 1) {
-    items = items.filter((i) => i.slug !== slug);
+    items = items.filter((i) => lineKey(i) !== key);
   } else {
-    const it = items.find((i) => i.slug === slug);
+    const it = items.find((i) => lineKey(i) === key);
     if (it) it.quantity = Math.min(quantity, MAX_QTY);
   }
   write(items);
 }
 
-export function removeFromCart(slug: string) {
-  write(read().filter((i) => i.slug !== slug));
+export function removeFromCart(key: string) {
+  write(read().filter((i) => lineKey(i) !== key));
 }
 
 export function clearCart() {

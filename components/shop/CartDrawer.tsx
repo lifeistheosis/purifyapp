@@ -25,6 +25,7 @@ import { useIsNative } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import {
   cartCount,
+  lineKey,
   removeFromCart,
   setCartQuantity,
   subscribeCartOpen,
@@ -186,7 +187,7 @@ export function CartDrawer() {
                   const lineTotal = segments.reduce((n, s) => n + s.unitCents * s.quantity, 0);
                   return (
                     <li
-                      key={item.slug}
+                      key={lineKey(item)}
                       className="flex gap-3 rounded-xl border border-paper/10 bg-night-soft/60 p-3"
                     >
                       {/* Its picture stays (no data-carry): the drawer starts sliding away on the tap, before
@@ -241,7 +242,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label={t("shop.reduceQuantityOf", { title: item.title })}
-                              onClick={() => setCartQuantity(item.slug, item.quantity - 1)}
+                              onClick={() => setCartQuantity(lineKey(item), item.quantity - 1)}
                               className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-s-pill text-paper/70 hover:text-paper"
                             >
                               <Minus size={14} />
@@ -252,7 +253,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label={t("shop.increaseQuantityOf", { title: item.title })}
-                              onClick={() => setCartQuantity(item.slug, item.quantity + 1)}
+                              onClick={() => setCartQuantity(lineKey(item), item.quantity + 1)}
                               className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-e-pill text-paper/70 hover:text-paper"
                             >
                               <Plus size={14} />
@@ -260,7 +261,7 @@ export function CartDrawer() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => removeFromCart(item.slug)}
+                            onClick={() => removeFromCart(lineKey(item))}
                             className="hit-44 font-sans text-eyebrow font-medium text-paper/45 underline underline-offset-4 hover:text-paper"
                           >
                             {t("prayers.diptychs.remove")}

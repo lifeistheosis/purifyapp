@@ -188,6 +188,9 @@ const shopCheckoutItem = z.object({
     .max(120)
     .regex(/^[a-z0-9-]+$/, "slug format"),
   quantity: z.number().int().min(1).max(10).default(1),
+  /** The type chosen, for a product with types (docs/plans/v2.1/shop-variants.md). Never a price: the server prices
+   *  the type from the database. Absent from the 1.9 and 2.0 apps, whose lines buy the main type. */
+  variantId: z.string().uuid().optional().nullable(),
 });
 
 /** The device's cart token (lib/shop/cartSync.ts). It names a cart, never a
