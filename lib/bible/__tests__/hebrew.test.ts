@@ -136,8 +136,10 @@ describe("on the page", () => {
     expect(row).toMatch(/<p\s+lang="hbo"\s+dir="rtl"/);
     expect(row).toContain('<sup lang="en" dir="ltr"');
     expect(row).toContain("<HebrewWords text={hebrew[1]} />");
-    // Cardo carries Hebrew too, as its own comment always said it would.
-    expect(code("app/layout.tsx")).toContain('subsets: ["latin", "greek", "greek-ext", "hebrew"]');
+    // Cardo carries Hebrew too, as its own comment always said it would (its options in the faces' list since
+    // 2026-12-16, and its Hebrew part kept in the project with the rest).
+    expect(code("scripts/fonts/google-fonts.mjs")).toContain('subsets: ["latin", "greek", "greek-ext", "hebrew"]');
+    expect(JSON.parse(code("app/fonts/google/fonts.json")).faces.find((f: { family: string }) => f.family === "Cardo").parts.some((p: { subset: string }) => p.subset === "hebrew")).toBe(true);
   });
 
   // 2.1, his yes of 2026-12-10: the note over the chapter says what the

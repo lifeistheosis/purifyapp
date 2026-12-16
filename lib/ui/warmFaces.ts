@@ -38,7 +38,7 @@ export function partsText(texts: Iterable<string | null | undefined>, limit = 20
 }
 
 /**
- * A family list as next/font names it on <html> (app/layout.tsx): each
+ * A family list as the faces name it on :root (app/fonts/google/faces.css): each
  * variable's own list ("--font-lora" is "'Lora', 'Lora Fallback'"), joined in
  * the order given, so the serif's Greek and Cyrillic in Noto Serif are asked
  * for with Lora as the page draws them.
