@@ -106,10 +106,10 @@ His yes to the SQL and the push the same day ("Settings and variants"): the chan
 (code, migration and tests; these docs stay on the branch), past the push guard (typecheck, eslint, the related unit
 tests, and `apps-compat`: the 1.9 and 2.0 store builds still served). The migration ran on production with it (the
 Supabase Preview check: success, 21:19 UTC), and the live database answers for `shop_product_variants`,
-`shop_products.options` and `shop_order_items.variant_id`. Render had not put the new site up an hour later (the site
-still served `260c0aad2` at 22:17 UTC); the same commit builds clean here (`npm run build`), so the deploy is his to
-look at on Render. Until it is up, nothing changes for a buyer: the old site never reads the new table, and the
-inventory function treats a line with no type as before.
+`shop_products.options` and `shop_order_items.variant_id`. Render's first build failed (it could not fetch Google
+Fonts at build time; his log), though the same commit builds clean here; his redeploy put it live at 22:28:49 UTC.
+Checked live: the catalog gives `options` on every product (none has types yet), a product's API and page answer
+200, and the Types preview is a 404 to a visitor.
 
 What was built:
 
@@ -137,5 +137,5 @@ What was built:
    (**drawn 2026-12-16**, pictures 4 and 5). **Done.**
 2. The migration's SQL, for his yes. **Done** (his yes, 2026-12-16; run on production with `abe57df44`).
 3. Built with its tests: the server and the money path first, then the pages. **Done.**
-4. Walked on the website build; the main web at his word (**pushed 2026-12-16**; Render's deploy of it to be looked
-   at); the apps in their next batch.
+4. Walked on the website build; the main web at his word (**live 2026-12-16**, 22:28 UTC); the apps in their next
+   batch.
