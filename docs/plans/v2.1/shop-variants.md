@@ -90,16 +90,20 @@ moving only at his word (the migration runs in production when main moves).
 
 ## His calls
 
-1. **One choice per product, or several together?** Recommended: up to three (say Size and Laminated on one print),
-   each mix its own type with its own price, stock and picture.
-2. **The 1.9 and 2.0 apps buy the main type** until their next update. Recommended: yes.
-3. **The admin first, the sellers' form later.** Recommended: yes.
-4. **The first product to get types** (the framed icon in his picture?), so the drawings show a real one.
+His answer to 1 to 3, 2026-12-16: "Yes to all three".
+
+1. **Several choices together, up to three** (say Size and Laminated on one print), each mix its own type with its
+   own price, stock and picture. His yes.
+2. **The 1.9 and 2.0 apps buy the main type** until their next update. His yes.
+3. **The admin first, the sellers' form later.** His yes.
+4. **The first product to get types** (the framed icon in his picture?), so the drawings show a real one. Not yet
+   answered: the first drawing uses one of the shop's own products.
 
 ## The order, after his yes
 
-1. Drawn for his yes, phone first, from the app's own components and passing `checkMock`: the product page's choice,
-   and the editor's Types section.
+1. Drawn for his yes, phone first, from the app's own components and passing `checkMock`: the product page's choice
+   (**drawn 2026-12-16**: `shop-variants/README.md`, its pictures and reasons, the change held in `held.patch`), and
+   the editor's Types section (next, after his word on the page).
 2. The migration's SQL, for his yes.
 3. Built with its tests: the server and the money path first, then the pages.
 4. Walked on the website build; the main web at his word; the apps in their next batch.
