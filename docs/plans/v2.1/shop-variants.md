@@ -102,7 +102,16 @@ His answer to 1 to 3, 2026-12-16: "Yes to all three".
 
 ## Built (2026-12-16, his word: "love it puish it out")
 
-On the branch, nothing on the main web until his yes to the SQL:
+His yes to the SQL and the push the same day ("Settings and variants"): the change went to main alone as `abe57df44`
+(code, migration and tests; these docs stay on the branch), past the push guard (typecheck, eslint, the related unit
+tests, and `apps-compat`: the 1.9 and 2.0 store builds still served). The migration ran on production with it (the
+Supabase Preview check: success, 21:19 UTC), and the live database answers for `shop_product_variants`,
+`shop_products.options` and `shop_order_items.variant_id`. Render had not put the new site up an hour later (the site
+still served `260c0aad2` at 22:17 UTC); the same commit builds clean here (`npm run build`), so the deploy is his to
+look at on Render. Until it is up, nothing changes for a buyer: the old site never reads the new table, and the
+inventory function treats a line with no type as before.
+
+What was built:
 
 - **The SQL**: `supabase/migrations/20261216194124_shop_variants.sql` (written to run twice; nothing dropped or
   rewritten, no row changed).
@@ -124,8 +133,9 @@ On the branch, nothing on the main web until his yes to the SQL:
 ## The order, after his yes
 
 1. Drawn for his yes, phone first, from the app's own components and passing `checkMock`: the product page's choice
-   (**drawn 2026-12-16**: `shop-variants/README.md`, its pictures and reasons, the change held in `held.patch`), and
-   the editor's Types section (next, after his word on the page).
-2. The migration's SQL, for his yes.
-3. Built with its tests: the server and the money path first, then the pages.
-4. Walked on the website build; the main web at his word; the apps in their next batch.
+   (**drawn 2026-12-16**: `shop-variants/README.md`, its pictures and reasons), and the editor's Types section
+   (**drawn 2026-12-16**, pictures 4 and 5). **Done.**
+2. The migration's SQL, for his yes. **Done** (his yes, 2026-12-16; run on production with `abe57df44`).
+3. Built with its tests: the server and the money path first, then the pages. **Done.**
+4. Walked on the website build; the main web at his word (**pushed 2026-12-16**; Render's deploy of it to be looked
+   at); the apps in their next batch.
