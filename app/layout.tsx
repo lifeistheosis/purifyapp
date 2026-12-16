@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import {
- Cardo,
- DM_Sans,
- DM_Serif_Display,
- Lora,
- Noto_Naskh_Arabic,
- Noto_Sans,
- Noto_Sans_Arabic,
- Noto_Sans_Devanagari,
- Noto_Sans_Georgian,
- Noto_Serif,
- Noto_Serif_Georgian,
-} from "next/font/google";
 import { headers } from "next/headers";
+// The website's faces (DM Sans, DM Serif Display, Lora, the Noto faces of the other scripts, and Cardo for the
+// interlinear's Greek and Hebrew), kept in the project and set by next/font/local with Google's own rules, so a build
+// never asks Google for them (his word, 2026-12-16: "Fix the fonts", after Render's build failed twice fetching Lora).
+// Each face's variable (--font-dm-sans and the rest) is set on :root; which face is preloaded and why is said beside
+// each in scripts/fonts/google-fonts.mjs, which writes app/fonts/google.
+import "./fonts/google";
 import "./globals.css";
 import { RootFrame } from "@/components/layout/RootFrame";
 import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
@@ -34,104 +27,6 @@ import { NONCE_HEADER } from "@/lib/security/headers";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { isTestWeb } from "@/lib/testWeb";
 import { ART_LIVE } from "@/lib/art/art";
-
-const dmSans = DM_Sans({
- variable: "--font-dm-sans",
- subsets: ["latin", "latin-ext"],
- display: "swap",
-});
-
-const dmSerif = DM_Serif_Display({
- variable: "--font-dm-serif",
- subsets: ["latin", "latin-ext"],
- weight: "400",
- display: "swap",
-});
-
-const lora = Lora({
- variable: "--font-lora",
- subsets: ["latin", "latin-ext"],
- display: "swap",
- // Variable font, pulls 400 / 500 / 600 / 700 + italics.
-});
-
-// Beta 2.3 language patch: per-script fallbacks for the 21-locale UI.
-// latin-ext above covers Turkish, Polish, Hungarian, Romanian diacritics.
-// Everything below is preload: false on purpose: next/font still emits
-// @font-face rules with unicode-range, so browsers download a script's
-// files only when a page actually renders that script. Latin-script
-// visitors pay nothing; the Android export bundles them all for offline.
-const notoSansX = Noto_Sans({
- variable: "--font-noto-sans-x",
- subsets: ["cyrillic", "cyrillic-ext", "greek"],
- display: "swap",
- preload: false,
-});
-
-const notoSerifX = Noto_Serif({
- variable: "--font-noto-serif-x",
- subsets: ["cyrillic", "cyrillic-ext", "greek"],
- display: "swap",
- preload: false,
-});
-
-const notoSansArabic = Noto_Sans_Arabic({
- variable: "--font-noto-sans-arabic",
- subsets: ["arabic"],
- display: "swap",
- preload: false,
-});
-
-// Naskh (not Nastaliq) for Arabic and Urdu prose: Nastaliq's tall line
-// boxes break the reader layout and its files are several times larger.
-const notoNaskh = Noto_Naskh_Arabic({
- variable: "--font-noto-naskh",
- subsets: ["arabic"],
- display: "swap",
- preload: false,
-});
-
-const notoSansGeorgian = Noto_Sans_Georgian({
- variable: "--font-noto-sans-georgian",
- subsets: ["georgian"],
- display: "swap",
- preload: false,
-});
-
-const notoSerifGeorgian = Noto_Serif_Georgian({
- variable: "--font-noto-serif-georgian",
- subsets: ["georgian"],
- display: "swap",
- preload: false,
-});
-
-const notoSansDevanagari = Noto_Sans_Devanagari({
- variable: "--font-noto-sans-devanagari",
- subsets: ["devanagari"],
- display: "swap",
- preload: false,
-});
-
-// Cardo: a serif designed for biblical scholarship, covers polytonic Greek
-// (U+1F00 to 1FFF) and Hebrew. Used only for the interlinear column.
-//
-// preload: false since 1.9. Left to its default it was preloaded on every
-// page of the website and at every start of the apps: 9 files, 108 KB, for a
-// column most readers never open (the optimization audit of 2026-11-10,
-// docs/1.9-build/notes/optimization-fable.md, item 2). Its @font-face rules
-// are still written, so the files are fetched the first time Greek is drawn
-// in it, and `swap` shows the fallback face until they arrive.
-const cardo = Cardo({
- variable: "--font-greek",
- // Hebrew from 1.9: the Old Testament's Hebrew stands under the Greek in the
- // same face (lib/bible/hebrewText.ts). Its files too are fetched only when
- // Hebrew is drawn (each subset's unicode-range).
- subsets: ["latin", "greek", "greek-ext", "hebrew"],
- weight: ["400", "700"],
- style: ["normal", "italic"],
- display: "swap",
- preload: false,
-});
 
 // The website's head: what a search engine, a link preview and a home-screen
 // install read. The apps get APP_METADATA below.
@@ -257,7 +152,8 @@ export default async function RootLayout({
  // hatch for exactly that pattern, and it reaches this element's own
  // attributes only, never its subtree.
  suppressHydrationWarning
- className={`${dmSans.variable} ${dmSerif.variable} ${lora.variable} ${cardo.variable} ${notoSansX.variable} ${notoSerifX.variable} ${notoSansArabic.variable} ${notoNaskh.variable} ${notoSansGeorgian.variable} ${notoSerifGeorgian.variable} ${notoSansDevanagari.variable} h-full antialiased`}
+ // (the faces' variables are on :root, from app/fonts/google/faces.css)
+ className="h-full antialiased"
  >
  <body className="min-h-full flex flex-col">
  {/* Every pre-paint script carries suppressHydrationWarning: browsers hide a

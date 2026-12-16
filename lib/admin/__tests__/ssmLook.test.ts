@@ -13,8 +13,12 @@ const THEME = read("app/admin/admin-theme.css");
 describe("the admin in the SSM board's look", () => {
   it("is set in the board's face, Inter, with Plex Mono for figures", () => {
     const layout = read("app/admin/layout.tsx");
-    expect(layout).toContain('import { IBM_Plex_Mono, Inter, Noto_Emoji } from "next/font/google";');
-    expect(layout).toContain("`--adm-font-sans:${boardSans.style.fontFamily};`");
+    // The faces kept in the project since 2026-12-16 (his word: "Fix the fonts"), set by next/font/local.
+    expect(layout).toContain('import { ADMIN_FACES } from "./fonts/google";');
+    expect(layout).toContain("`--adm-font-sans:${ADMIN_FACES.sans};`");
+    const faces = read("app/admin/fonts/google/index.ts");
+    expect(faces).toContain('sans: "\\"Inter\\", \\"Inter Fallback\\""');
+    expect(faces).toContain('mono: "\\"IBM Plex Mono\\", \\"IBM Plex Mono Fallback\\""');
   });
 
   it("has the board's rail: 252px, a shade off the ground, the open page on a quiet fill", () => {

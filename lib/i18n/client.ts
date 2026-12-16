@@ -84,7 +84,7 @@ export async function loadClientCatalog(code: LocaleCode): Promise<Messages> {
 /** The longest a language's words wait for their faces. */
 export const FACES_WAIT_MS = 1500;
 
-/** The faces the chrome is drawn in, as next/font names them on <html> (app/layout.tsx). */
+/** The faces the chrome is drawn in, as they are named on :root (app/fonts/google/faces.css). */
 export const FACE_VARIABLES = [
   "--font-dm-sans",
   "--font-dm-serif",

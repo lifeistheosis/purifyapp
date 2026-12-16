@@ -1,0 +1,27 @@
+/* Written by scripts/fonts/google-fonts.mjs from Google Fonts' own stylesheets: run it again rather than edit this file.
+   The fallback each face is measured against while its file loads (the sizes next/font/google wrote, from Next's own
+   metrics), and each face's variable, as next/font/google set them on <html>. */
+@font-face { font-family: "DM Sans Fallback"; src: local("Arial"); ascent-override: 94.90%; descent-override: 29.66%; line-gap-override: 0.00%; size-adjust: 104.53%; }
+@font-face { font-family: "DM Serif Display Fallback"; src: local("Times New Roman"); ascent-override: 94.37%; descent-override: 30.51%; line-gap-override: 0.00%; size-adjust: 109.78%; }
+@font-face { font-family: "Lora Fallback"; src: local("Times New Roman"); ascent-override: 87.33%; descent-override: 23.78%; line-gap-override: 0.00%; size-adjust: 115.20%; }
+@font-face { font-family: "Noto Sans Fallback"; src: local("Arial"); ascent-override: 100.54%; descent-override: 27.56%; line-gap-override: 0.00%; size-adjust: 106.33%; }
+@font-face { font-family: "Noto Serif Fallback"; src: local("Times New Roman"); ascent-override: 90.29%; descent-override: 24.75%; line-gap-override: 0.00%; size-adjust: 118.40%; }
+@font-face { font-family: "Noto Sans Arabic Fallback"; src: local("Arial"); ascent-override: 113.22%; descent-override: 60.81%; line-gap-override: 0.00%; size-adjust: 121.35%; }
+@font-face { font-family: "Noto Naskh Arabic Fallback"; src: local("Times New Roman"); ascent-override: 91.43%; descent-override: 54.22%; line-gap-override: 0.00%; size-adjust: 116.92%; }
+@font-face { font-family: "Noto Sans Georgian Fallback"; src: local("Arial"); ascent-override: 100.45%; descent-override: 27.46%; line-gap-override: 0.00%; size-adjust: 106.33%; }
+@font-face { font-family: "Noto Serif Georgian Fallback"; src: local("Times New Roman"); ascent-override: 90.20%; descent-override: 24.66%; line-gap-override: 0.00%; size-adjust: 118.40%; }
+@font-face { font-family: "Noto Sans Devanagari Fallback"; src: local("Arial"); ascent-override: 84.27%; descent-override: 38.37%; line-gap-override: 0.00%; size-adjust: 106.33%; }
+@font-face { font-family: "Cardo Fallback"; src: local("Times New Roman"); ascent-override: 94.16%; descent-override: 34.59%; line-gap-override: 0.00%; size-adjust: 105.17%; }
+:root {
+  --font-dm-sans: "DM Sans", "DM Sans Fallback";
+  --font-dm-serif: "DM Serif Display", "DM Serif Display Fallback";
+  --font-lora: "Lora", "Lora Fallback";
+  --font-noto-sans-x: "Noto Sans", "Noto Sans Fallback";
+  --font-noto-serif-x: "Noto Serif", "Noto Serif Fallback";
+  --font-noto-sans-arabic: "Noto Sans Arabic", "Noto Sans Arabic Fallback";
+  --font-noto-naskh: "Noto Naskh Arabic", "Noto Naskh Arabic Fallback";
+  --font-noto-sans-georgian: "Noto Sans Georgian", "Noto Sans Georgian Fallback";
+  --font-noto-serif-georgian: "Noto Serif Georgian", "Noto Serif Georgian Fallback";
+  --font-noto-sans-devanagari: "Noto Sans Devanagari", "Noto Sans Devanagari Fallback";
+  --font-greek: "Cardo", "Cardo Fallback";
+}

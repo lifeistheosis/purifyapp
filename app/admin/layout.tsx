@@ -1,43 +1,29 @@
-import { IBM_Plex_Mono, Inter, Noto_Emoji } from "next/font/google";
 import { headers } from "next/headers";
 import { NONCE_HEADER } from "@/lib/security/headers";
+import { ADMIN_FACES } from "./fonts/google";
 import "./admin-theme.css";
 
-// The panel's two faces, the same pair the SSM board is set in. Loaded here
+// The panel's two faces, the same pair the SSM board is set in, and its markers' face. Loaded here
 // and not in app/layout.tsx so that only /admin routes carry them: a reader
 // never downloads a font the reader app does not use, and the native export
 // never bundles one, because scripts/native-build.mjs stashes this tree.
 //
-// Inter, like Plex Sans before it, is a variable font, so one file covers every weight the panel
-// sets (400 to 700). Plex Mono is not, and the panel only ever sets it at
-// regular and medium. `subsets` names what is PRELOADED; the other scripts
-// Plex covers (Greek and Cyrillic, which a customer's name can be in) still
-// get their @font-face rule and load on first use.
 // Inter since 2026-12-02, the SSM board's own face now (his word: its design 1:1); Plex Mono stays
-// for the figures and handles, as on the board.
-const boardSans = Inter({ subsets: ["latin"], display: "swap" });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
-
-// The panel's markers, drawn in one ink.
+// for the figures and handles, as on the board. `subsets` names what is PRELOADED; the other scripts
+// a face covers (Greek and Cyrillic, which a customer's name can be in) still get their @font-face
+// rule and load on first use.
 //
-// The tabs use emoji as markers: a category in the shop pickers, a stage in
-// Fulfillment, a kind of task on the week's board. On a panel with no hue
-// they were the only colour left on the page, and a row of them read louder
-// than the status beside it. This is the outline cut of the same set, a font
-// like any other, so each marker takes the colour and the weight of the text
-// it sits in, in both themes and on the filled card.
+// The markers, drawn in one ink: the tabs use emoji as markers (a category in the shop pickers, a
+// stage in Fulfillment, a kind of task on the week's board), and on a panel with no hue a row of them
+// read louder than the status beside it. Noto Emoji is the outline cut of the same set, so each
+// marker takes the colour and the weight of the text it sits in. It is applied to markers only, by
+// components/admin/Mark.tsx and the .adm-mark class, and is not in the panel's font stack: an emoji
+// someone typed, or one in copy about to be sent, stays as written. preload: false, since most admin
+// screens show no marker, and its file is cut into ranges.
 //
-// It is applied to markers only, by components/admin/Mark.tsx and the
-// .adm-mark class, and is not in the panel's font stack: an emoji someone
-// typed, or one in copy about to be sent, stays as written.
-//
-// preload: false. Most admin screens show no marker at all, and the file is
-// cut into ranges, so a screen fetches only the slice its own markers are in.
-const notoEmoji = Noto_Emoji({ subsets: ["emoji"], display: "swap", preload: false });
+// All three are kept in the project and set by next/font/local with Google's own rules, so a build
+// never asks Google for them (his word, 2026-12-16: "Fix the fonts"): app/admin/fonts/google,
+// written by scripts/fonts/google-fonts.mjs, where each face's options are.
 
 // The family names, handed to admin-theme.css as custom properties on :root.
 //
@@ -47,13 +33,13 @@ const notoEmoji = Noto_Emoji({ subsets: ["emoji"], display: "swap", preload: fal
 // .adm, but none sits inside anything this layout renders, so a variable set
 // on a wrapper would reach the shell and miss every dialog.
 //
-// A string built at module scope from next/font's own output, never from a
-// request.
+// A string built at module scope from the faces' own family lists (each face, then its fallback),
+// never from a request.
 const ADM_FONT_VARS =
   ":root{" +
-  `--adm-font-sans:${boardSans.style.fontFamily};` +
-  `--adm-font-mono:${plexMono.style.fontFamily};` +
-  `--adm-font-emoji:${notoEmoji.style.fontFamily}` +
+  `--adm-font-sans:${ADMIN_FACES.sans};` +
+  `--adm-font-mono:${ADMIN_FACES.mono};` +
+  `--adm-font-emoji:${ADMIN_FACES.emoji}` +
   "}";
 
 // Owns three things for every page under /admin: the theme stylesheet, the

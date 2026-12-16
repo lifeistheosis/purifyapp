@@ -1,0 +1,6 @@
+/* Written by scripts/fonts/google-fonts.mjs from Google Fonts' own stylesheets: run it again rather than edit this file.
+   The fallback each face is measured against while its file loads (the sizes next/font/google wrote, from Next's own
+   metrics). */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0.00%; size-adjust: 107.12%; }
+@font-face { font-family: "IBM Plex Mono Fallback"; src: local("Arial"); ascent-override: 76.16%; descent-override: 20.43%; line-gap-override: 0.00%; size-adjust: 134.59%; }
+@font-face { font-family: "Noto Emoji Fallback"; src: local("Arial"); ascent-override: 66.59%; descent-override: 17.52%; line-gap-override: 0.00%; size-adjust: 139.32%; }
