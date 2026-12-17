@@ -40,6 +40,16 @@ the app's other screens, and his money (the LLC chat).
   Chrome, Pair. Pairing it makes it the Chrome that posts.
 - **Variants** live on the website since 2026-12-16 (`abe57df44`); call 4, which product gets types first, is his.
 - **The fonts** kept in the project, live since 2026-12-17 (`9c0ef8e69`), so no website build asks Google.
+- **The editor's Settings** (his Sound editor; the Sound editor chat's area, built here at his word, 2026-12-17, "Build
+  it" to its drawing): a gear beside the menu's button with Preview (what plays, Auto/1080p/720p/480p, the full film,
+  Add), Sound (Input, Output with Test) and Recording (the recorder's window moved in; the arrow beside Record opens it
+  at Sound). Live on the board since 2026-12-17 (purify-ads `21d7720`, `083f22f`); his PC takes it with its next
+  update. Sizes are real copies of the full film (`tools/ssm-local/film-copies.mjs`); no 60 fps, since the films are
+  made at 24 or 30. Records: purify-ads `tools/ssm-local/README.md` (Settings) and `ssm/server/README.md`.
+- **The board's disk is nearly full:** 105 MB free of 1,946 MB on 2026-12-17, under the 300 MB it keeps for posting,
+  so no full film or preview copy can go up. 546 MB is the Nigeria film's full film of its old 14:52 cut, which the
+  12:28 cut does not use; the 12:28 cut's full film is not on the board. His calls: a bigger disk on Render, or that
+  old film moved off (nothing is deleted without his word), and where the 12:28 full film is.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.

@@ -67,3 +67,14 @@ Plain words; no em dashes; phone first; no side stripes, sparkle stars or light 
 ## Report
 
 To the arbiter with `send_message` to `session_01VuYTwc1qekL8Gg5GoJmqaf` if you have that tool. If not, write the report to a file in purify-ads and say so in your chat; the arbiter reads your chat. First report: what you found in step 0 (paths, how the two modes work today), then the plan.
+
+## Added 2026-12-17 by the autoposter's chat, at his word: the editor's Settings
+
+His words, with a picture of the editor: "allow 1080p/720p/480p 30/60 fps preview so a quality and fps button for
+previews", "allow a input and output also for the tab (in settings) and allow a settings button in the editor", then
+"Build it" to its drawing. A gear beside the menu's button opens one window (`tools/ssm-local/editor-set.js`):
+Preview, Sound (Input, Output) and Recording. The recorder's microphone window is now its Sound and Recording parts
+(`editor-rec.js` gives Settings its `mic`, `hear` and `nudge`; the phone's sheet is unchanged), and the arrow beside
+Record opens it at Sound. Quality sizes are copies made from the full film (`film-copies.mjs`): on his PC from the
+render (`server.mjs`, `/_edit/film`), on the board from its full film (`/api/editor/film`). Pull purify-ads
+`ssm-online` before changing any of these files. The record: purify-ads `tools/ssm-local/README.md`, "Settings".
