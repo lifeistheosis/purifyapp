@@ -46,6 +46,13 @@ the app's other screens, and his money (the LLC chat).
   at Sound). Live on the board since 2026-12-17 (purify-ads `21d7720`, `083f22f`); his PC takes it with its next
   update. Sizes are real copies of the full film (`tools/ssm-local/film-copies.mjs`); no 60 fps, since the films are
   made at 24 or 30. Records: purify-ads `tools/ssm-local/README.md` (Settings) and `ssm/server/README.md`.
+- **Poster 1.9.3** (his word, 2026-12-17: "make this show in the same window not a seperate window ... this posting
+  animation should astay on my screen", and "Ship it" to its drawing): the Posting screen is a card at the foot of
+  the page he is looking at (`ssm/extension/card.js`, `posting.html?card=1`), following him from tab to tab; the only
+  window of the poster's own is the run's, minimized. It runs on every site for this (it reads nothing of a page).
+  Committed on purify-ads `ssm-online` as `e4a590f`, held from the push until the X/Threads and YouTube end-to-ends
+  pass; his Chrome then takes it with Update (Settings, Your Chrome). Proof so far: `extension-card.e2e.mjs` 19 of 19
+  and `extension.e2e.mjs` 38 of 38. The Chrome end-to-ends pair from Settings now.
 - **The board's disk is nearly full:** 105 MB free of 1,946 MB on 2026-12-17, under the 300 MB it keeps for posting,
   so no full film or preview copy can go up. 546 MB is the Nigeria film's full film of its old 14:52 cut, which the
   12:28 cut does not use; the 12:28 cut's full film is not on the board. His calls: a bigger disk on Render, or that
