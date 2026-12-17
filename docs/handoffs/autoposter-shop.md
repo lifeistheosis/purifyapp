@@ -9,8 +9,11 @@ His word (2026-12-17): "remember this chat is for the autoposter and extension w
    (`ssm/live/publish.mjs`, its walks in `ssm/live/walks/`, what each holds in `ssm/live/POSTS-INTENT.md`).
 2. **The poster extension:** the Chrome extension that posts from his Chrome (purify-ads `ssm/extension/`, its
    README), its pairing with the board and its updates.
-3. **The shop:** purifyapp's shop (`lib/shop/`, `components/shop/`, `app/api/shop/`, the admin's Shop tab and
-   `app/api/admin/shop/`), its money path and its migrations; the variants first (`docs/plans/v2.1/shop-variants.md`).
+3. **The content and video it posts** (his word, 2026-12-17: "the SSM auto poster is going to be about the content
+   and video generation and autoposting on the extension").
+
+**The shop moved** (his word, 2026-12-17: "you will be working on the eikon shop more directively"): it is the EIKON
+shop chat's (session_01VuYTwdaausMGwfmRDYZdV3), baton `docs/handoffs/eikon-shop.md`. Hand it any shop work.
 
 **Read first:** `CLAUDE.md`, `docs/NOW.md`, this baton; for the board, purify-ads `ssm/live/POSTS-INTENT.md`.
 
