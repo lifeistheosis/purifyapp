@@ -1,0 +1,95 @@
+/**
+ * The Churches a reader can choose as their own (his word, 2026-12-17: "add all", then "All at once"; the plan is
+ * docs/plans/jurisdictions.md, step 2). Each is named as it names itself, and the list is in the order of the
+ * alphabet: it takes no side where Churches are in dispute (Ukraine's two, Ohrid). Choosing one sets the calendar the
+ * reader follows (lib/calendar/styleDefault.ts) and the order of the daily course they read (lib/calendar/course.ts).
+ *
+ * Pure: no window.
+ */
+import type { CourseOrder } from "./course";
+
+export type ChurchId =
+  | "albania"
+  | "alexandria"
+  | "antioch"
+  | "antiochian-north-america"
+  | "athos"
+  | "bulgaria"
+  | "constantinople"
+  | "cyprus"
+  | "czech-slovakia"
+  | "estonia"
+  | "finland"
+  | "georgia"
+  | "goa"
+  | "greece"
+  | "jerusalem"
+  | "oca"
+  | "ohrid"
+  | "poland"
+  | "romania"
+  | "rocor"
+  | "russia"
+  | "serbia"
+  | "ukraine-ocu"
+  | "ukraine-uoc";
+
+/**
+ * Whose list a Church's readings are proved against: its own, or a sister Church's that keeps the same Typikon (named,
+ * and named to him), or none yet.
+ */
+export type Proof = "own" | { kin: ChurchId } | null;
+
+export type Church = {
+  id: ChurchId;
+  /** Its own name, in English. */
+  name: string;
+  /** The calendar its fixed feasts keep. */
+  calendar: "new" | "old";
+  /** The order of the daily course it reads. */
+  order: CourseOrder;
+  /** Pascha by the Orthodox reckoning, or the Western (Finland's). */
+  pascha: "orthodox" | "western";
+  /** Whose list its readings are proved against (docs/plans/jurisdictions.md, step 2). */
+  proof: Proof;
+};
+
+/**
+ * The setting opens for readers only when every Church below has its proof (his word, 2026-12-17: "All at once"; his
+ * yes to the picker the same day: "Yes to the picker"). lib/calendar/__tests__/churches.test.ts refuses it open sooner.
+ */
+export const CHURCH_SETTING_OPEN = false;
+
+const LIST: Church[] = [
+  { id: "antiochian-north-america", name: "Antiochian Orthodox Christian Archdiocese of North America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "bulgaria", name: "Bulgarian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "cyprus", name: "Church of Cyprus", calendar: "new", order: "greek", pascha: "orthodox", proof: "own" },
+  { id: "greece", name: "Church of Greece", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "constantinople", name: "Ecumenical Patriarchate of Constantinople", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "greek", pascha: "western", proof: null },
+  { id: "finland", name: "Finnish Orthodox Church", calendar: "new", order: "greek", pascha: "western", proof: null },
+  { id: "georgia", name: "Georgian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "goa", name: "Greek Orthodox Archdiocese of America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "alexandria", name: "Greek Orthodox Patriarchate of Alexandria", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "antioch", name: "Greek Orthodox Patriarchate of Antioch", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "jerusalem", name: "Greek Orthodox Patriarchate of Jerusalem", calendar: "old", order: "greek", pascha: "orthodox", proof: null },
+  { id: "ohrid", name: "Macedonian Orthodox Church (Archdiocese of Ohrid)", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "athos", name: "Mount Athos", calendar: "old", order: "greek", pascha: "orthodox", proof: null },
+  { id: "albania", name: "Orthodox Autocephalous Church of Albania", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
+  { id: "oca", name: "Orthodox Church in America", calendar: "new", order: "slavic", pascha: "orthodox", proof: "own" },
+  { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "russia", name: "Russian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: "own" },
+  { id: "rocor", name: "Russian Orthodox Church Outside of Russia", calendar: "old", order: "slavic", pascha: "orthodox", proof: { kin: "russia" } },
+  { id: "serbia", name: "Serbian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "ukraine-uoc", name: "Ukrainian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+];
+
+/** Every Church, in the order of the alphabet by its own name. */
+export const CHURCHES: readonly Church[] = [...LIST].sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+export function churchById(id: string | null | undefined): Church | null {
+  return CHURCHES.find((c) => c.id === id) ?? null;
+}
