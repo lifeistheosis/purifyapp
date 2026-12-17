@@ -21,11 +21,17 @@ import { cn } from "@/lib/cn";
 
 import { Row } from "./LitPanel";
 
-/** What a Church keeps, in one quiet line: its calendar, and a Western Pascha where it keeps one. */
+/**
+ * What a Church keeps, in one quiet line: its calendar, a Western Pascha where it keeps one, and where its own books'
+ * winter weeks follow no rule the course knows, that its winter readings may differ (his word, 2026-12-17: "do
+ * recommended"; lib/calendar/churches.ts, `winter`).
+ */
 function Keeps({ church }: { church: Church }) {
   const { t } = useTranslate();
-  const calendar = church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar");
-  return <>{church.pascha === "western" ? `${calendar} · ${t("settings.churchWesternPascha")}` : calendar}</>;
+  const parts = [church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar")];
+  if (church.pascha === "western") parts.push(t("settings.churchWesternPascha"));
+  if (church.winter) parts.push(t("settings.churchWinterDiffers"));
+  return <>{parts.join(" · ")}</>;
 }
 
 /**

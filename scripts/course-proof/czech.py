@@ -34,14 +34,27 @@ BOOKS = {
 }
 NAMES = "|".join(sorted((re.escape(k) for k in BOOKS), key=len, reverse=True))
 # Book, an optional section number, chapter,verse, and where it ends: a verse, or another chapter's verse.
-REF = re.compile(r"(?<![A-Za-zÀ-ž.])(" + NAMES + r")\s*(?:\[\d+[a-z]?\]\s*)?(\d+),\s*(\d+)(?:\s*[–-]\s*(\d+)(?:,\s*(\d+))?)?")
+REF = re.compile(r"(?<![A-Za-zÀ-ž.])(" + NAMES + r")\s*(?:\[[^\]]*\]\s*)?(\d+),\s*(\d+)(?:\s*[–-]\s*(\d+)(?:,\s*(\d+))?)?")
+# A pericope in pieces goes on after a semicolon or "a" (and): "Mat 8,18–22; 28– 9,1", "Efez 5,5 a 8 –19",
+# "1.Petr 1,1–2; 10–12; 2,6–10". A piece with a comma names its own chapter.
+MORE = re.compile(r"\s*(?:;|\ba\b)\s*(?:\[[^\]]*\]\s*)?(\d+)(?:,\s*(\d+))?\s*[–-]\s*(\d+)(?:,\s*(\d+))?")
 WEEKDAY = {"Po", "Út", "St", "Èt", "Čt", "Pá", "So", "Ne"}
 
 
-def reference(m):
+def references(line, m):
+    """The reference a match begins, and the further pieces of the same pericope after it."""
     book, chapter, verse, to, to_verse = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
     end = f"-{to}:{to_verse}" if to_verse else (f"-{to}" if to else "")
-    return f"{BOOKS[book]} {int(chapter)}:{int(verse)}{end}"
+    refs = [f"{BOOKS[book]} {int(chapter)}:{int(verse)}{end}"]
+    at, current = m.end(), int(to) if to_verse else int(chapter)
+    while (piece := MORE.match(line, at)) and not REF.match(line, at + len(piece.group(0)) - len(piece.group(0).lstrip())):
+        a, b, c, e = piece.groups()
+        first = (int(a), int(b)) if b else (current, int(a))
+        last = f"-{int(c)}:{int(e)}" if e else f"-{int(c)}"
+        refs.append(f"{BOOKS[book]} {first[0]}:{first[1]}{last}")
+        current = int(c) if e else first[0]
+        at = piece.end()
+    return refs
 
 
 def read(pdf, year):
@@ -56,9 +69,10 @@ def read(pdf, year):
             for x, w in words:
                 if 80 < x < 100 and re.fullmatch(r"\d{1,2}\.", w) and any(abs(y - z) <= 4 for z in weekday_lines):
                     rows.append((page, y, int(w[:-1])))
-            line = " ".join(w for _, w in sorted(words))
+            # "2. Kor 1,8–11" as "2.Kor 1,8–11".
+            line = re.sub(r"\b([123])\. (?=[A-ZØŘŽ])", r"\1.", " ".join(w for _, w in sorted(words)))
             for m in REF.finditer(line):
-                found.append((page, y, reference(m)))
+                found.extend((page, y, ref) for ref in references(line, m))
     rows.sort()
     day, dated = dt.date(year, 1, 14), []
     for page, y, number in rows:

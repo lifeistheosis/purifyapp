@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+
+import czech from "@/data/calendar/course-proof-czech.json";
+import ocu from "@/data/calendar/course-proof-ocu.json";
+import { courseListing, type CourseOrder, type CourseStyle } from "@/lib/calendar/course";
+import { CHURCHES } from "@/lib/calendar/churches";
+import { orthodoxPascha } from "@/lib/calendar/pascha";
+
+/**
+ * The two orders built from a Church's own books (his word, 2026-12-17: "do recommended"; docs/plans/jurisdictions.md):
+ * the Orthodox Church of Ukraine's (its calendars and directives, 2023 to 2026) and the Church of the Czech Lands and
+ * Slovakia's (its yearly books, 2025 to 2027). Every reading the course gives a day as its own is among the readings the
+ * book gives in that day's week: the books read a lesson a feast puts aside on the day before or after it, and the
+ * OCU's 2025 and 2026 directives print a few days' readings together. What the books do that no rule found explains is
+ * named, with the reason, and the course reads the nearest proved order's there.
+ */
+
+const OWN = /^(Epistle|Gospel|6th Hour|Vespers, (1st|2nd) reading)$/;
+// Book, chapter and first verse; a book may begin a pericope a verse or two from the course's count.
+const start = (ref: string) => /^((?:[123] )?[A-Za-z][A-Za-z ]*?)\s+(\d+):(\d+)/.exec(ref);
+const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+function compare(days: Record<string, string[]>, style: CourseStyle, order: CourseOrder, set: (date: string) => boolean) {
+  const weeks = new Map<string, Set<string>>();
+  const mondayOf = (date: string) => iso(new Date(at(date).getTime() - ((at(date).getUTCDay() + 6) % 7) * 86_400_000));
+  for (const [date, refs] of Object.entries(days)) {
+    const week = weeks.get(mondayOf(date)) ?? new Set<string>();
+    for (const m of refs.map(start)) if (m) week.add(`${m[1]}|${m[2]}|${m[3]}`);
+    weeks.set(mondayOf(date), week);
+  }
+  const off: string[] = [];
+  let agree = 0;
+  for (const [date, refs] of Object.entries(days).sort()) {
+    if (refs.length === 0 || set(date)) continue;
+    const have = weeks.get(mondayOf(date))!;
+    const near = (m: RegExpExecArray) => [-2, -1, 0, 1, 2].some((dv) => have.has(`${m[1]}|${m[2]}|${Number(m[3]) + dv}`));
+    const ours = courseListing(at(date), style, order).filter(([, label]) => OWN.test(label)).map(([ref]) => ref);
+    // The Czech books print a Lenten weekday's Vespers lessons, not the Sixth Hour's.
+    if (ours.some((ref) => { const m = start(ref); return m !== null && !near(m) && !/^(Isaiah|Genesis|Proverbs)\b/.test(ref); })) off.push(date);
+    else agree++;
+  }
+  return { agree, off };
+}
+
+describe("the Orthodox Church of Ukraine's order", () => {
+  const days = Object.fromEntries((ocu.days as { date: string; own: string[]; saints: string[] }[]).map((d) => [d.date, [...d.own, ...d.saints]]));
+  // Its winters keep their own: 2025's read again the weeks the 2024 jump had passed over (the 14th to the 18th),
+  // the last such jump (it made none from 2025); 2026's read the 29th week and Sunday between Theophany's week and the
+  // 32nd. The course reads the OCA's turn there.
+  const SET: [string, string, string][] = [
+    ["2024-12-30", "2025-02-01", "the weeks the 2024 jump passed over, read again"],
+    ["2026-01-12", "2026-01-18", "the 29th week and Sunday, read again"],
+  ];
+  const set = (date: string) => SET.some(([a, b]) => date >= a && date <= b);
+
+  it("gives every day the books' own readings, outside two named winter weeks", () => {
+    const { agree, off } = compare(days, "new", "ocu", set);
+    expect(agree).toBeGreaterThan(800);
+    // A day a saint's or a feast's reading takes alone, or one the directives print without its Gospel.
+    expect(off.length).toBeLessThan(agree / 18);
+    // The OCA's order agrees far less: the OCU turns to Luke when the count reaches it, and reads its Sundays by it.
+    expect(compare(days, "new", "slavic", set).off.length).toBeGreaterThan(off.length * 3);
+  });
+
+  it("turns to Luke with the count from the 2025 books, and as the OCA before them", () => {
+    const gospel = (date: string) => courseListing(at(date), "new", "ocu").find(([, label]) => label === "Gospel")?.[0];
+    expect(gospel("2023-09-18")).toBe("Luke 3:19-22");
+    expect(gospel("2024-09-16")).toBe("Luke 3:19-22");
+    expect(gospel("2025-09-29")).toMatch(/^Mark /);
+    expect(gospel("2025-10-06")).toBe("Luke 3:19-22");
+    expect(gospel("2026-09-28")).toBe("Luke 3:19-22");
+  });
+
+  it("reads the great supper in its turn, and the Forefathers' Gospel with the Sunday's own Epistle", () => {
+    expect(courseListing(at("2023-12-03"), "new", "ocu").map(([ref]) => ref)).toEqual(["Ephesians 5:9-19", "Luke 14:16-24"]);
+    expect(courseListing(at("2023-12-17"), "new", "ocu").map(([ref]) => ref)).toEqual(["Colossians 1:12-18", "Luke 14:16-24"]);
+    expect(courseListing(at("2024-12-15"), "new", "ocu").map(([ref]) => ref)).toEqual(["Ephesians 4:1-6", "Luke 14:16-24"]);
+  });
+});
+
+describe("the Church of the Czech Lands and Slovakia's order", () => {
+  const days = czech.days as Record<string, string[]>;
+  // From 20 December to the Publican its books keep an order no rule found in three years explains (2025 reads the
+  // 16th and 15th weeks again, 2026-27 the 29th and 30th the other way about and then the 17th, 16th, 24th and 16th).
+  const winter = (date: string) => {
+    const d = at(date);
+    const year = d.getUTCMonth() === 11 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
+    const publican = new Date(orthodoxPascha(year).getTime() - 70 * 86_400_000);
+    return (d.getUTCMonth() === 11 && d.getUTCDate() >= 20) || (d.getUTCMonth() <= 2 && d < publican);
+  };
+  // Where Matthew's weeks run out before the turn to Luke (2026) its books read the 12th week and the 17th Sunday,
+  // and the Russian Church's the 11th: one year, no rule. Two days more: the Thursday's lessons read on the Wednesday
+  // before the Transfiguration (2027-08-18), a saint's Epistle on the Sunday before the Forefathers (2027-12-19).
+  const OWN_DAYS: Record<string, string> = {
+    "2027-08-18": "the Thursday's lessons, read before the Transfiguration",
+    "2027-12-19": "St Daniel's Epistle on the Sunday before the Forefathers",
+  };
+  const set = (date: string) => winter(date) || (date >= "2026-09-28" && date <= "2026-10-04");
+
+  it("gives every day the books' own readings, outside the winter and the days named", () => {
+    const { agree, off } = compare(days, "old", "czech", set);
+    expect(agree).toBeGreaterThan(900);
+    expect(off).toEqual(Object.keys(OWN_DAYS));
+    // The Russian order, which turns only the Gospel to Luke, agrees far less.
+    expect(compare(days, "old", "slavic", set).off.length).toBeGreaterThan(200);
+  });
+
+  it("turns the Epistle to Luke's weeks with the Gospel", () => {
+    expect(courseListing(at("2025-09-29"), "old", "czech").slice(0, 2).map(([ref]) => ref)).toEqual(["Ephesians 4:25-32", "Luke 3:19-22"]);
+    expect(courseListing(at("2025-10-06"), "old", "czech").slice(0, 2).map(([ref]) => ref)).toEqual(["Philippians 1:1-7", "Luke 4:37-44"]);
+  });
+
+  it("gives the 28th week's Sunday the first of Luke's no later Sunday before the Forefathers reads", () => {
+    const gospel = (date: string) => courseListing(at(date), "old", "czech").find(([, label]) => label === "Gospel")?.[0];
+    expect(gospel("2025-12-14")).toBe("Luke 18:18-27");
+    expect(gospel("2025-12-21")).toBe("Luke 17:12-19");
+    expect(gospel("2026-12-20")).toBe("Luke 17:12-19");
+    expect(gospel("2027-12-19")).toBe("Luke 17:12-19");
+  });
+
+  it("is the one Church whose picker line says its winter readings may differ", () => {
+    expect(CHURCHES.filter((c) => c.winter).map((c) => c.id)).toEqual(["czech-slovakia"]);
+  });
+});

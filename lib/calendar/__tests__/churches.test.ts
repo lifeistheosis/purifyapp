@@ -44,6 +44,7 @@ describe("the Churches in every language", () => {
     "settings.churchNewCalendar",
     "settings.churchOldCalendar",
     "settings.churchWesternPascha",
+    "settings.churchWinterDiffers",
     ...CHURCHES.map((c) => `church.${c.id}`),
   ];
 
