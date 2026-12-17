@@ -21,7 +21,7 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 // this file in plain Node (scripts/lib/alias-hooks.mjs), which resolves the
 // alias with its extension guessed but a bare relative path not at all.
 import { orthodoxPascha } from "@/lib/calendar/pascha";
-import { courseListing, type CourseOrder } from "@/lib/calendar/course";
+import { courseListing, coursePosition, type CourseOrder } from "@/lib/calendar/course";
 import { readCourseOrder } from "@/lib/calendar/churchChoice";
 import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
@@ -878,7 +878,11 @@ export function dayReadings(date: Date, { official = true, style = "new", order 
  if (offset >= -90 && offset <= 90 && !(order === "greek" && offset === -77)) {
  const movable = MOVABLE[String(offset)];
  if (movable) {
- return { source: movable.readings.length > 0 ? "paschal" : null, readings: movable.readings, ordinary: [], commemoration: [] };
+ // On the Old calendar the Sunday after Theophany can be Zacchaeus' own, and the Russian Church reads its pair
+ // beside his (azbyka.ru, 2026-01-25; next in 2042).
+ const pos = style === "old" && order === "slavic" ? coursePosition(date, style, order) : null;
+ const beside = pos?.region === "weeks" && pos.kind === "sunday-after-theophany" ? (courseAnswerOn(date, style, order)?.proper ?? []) : [];
+ return { source: movable.readings.length > 0 ? "paschal" : null, readings: movable.readings, ordinary: [], commemoration: beside };
  }
  }
  // The menaion moves with the reader's calendar; see ReadingsOptions.style.
