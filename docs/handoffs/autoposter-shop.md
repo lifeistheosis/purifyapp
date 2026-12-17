@@ -54,10 +54,17 @@ the app's other screens, and his money (the LLC chat).
   latest poster, and his Chrome (on 1.9.2) takes it with Update (Settings, Your Chrome). Proof: `extension-card.e2e.mjs`
   19 of 19, `extension.e2e.mjs` 38 of 38, `extension-social.e2e.mjs` 27 of 27 (the card in the page in sight, never in
   a run's window), `extension-youtube.e2e.mjs` 11 of 11, `extension-hidden.e2e.mjs` 12 of 12. The Chrome end-to-ends pair from Settings now.
-- **The board's disk is nearly full:** 105 MB free of 1,946 MB on 2026-12-17, under the 300 MB it keeps for posting,
-  so no full film or preview copy can go up. 546 MB is the Nigeria film's full film of its old 14:52 cut, which the
-  12:28 cut does not use; the 12:28 cut's full film is not on the board. His calls: a bigger disk on Render, or that
-  old film moved off (nothing is deleted without his word), and where the 12:28 full film is.
+- **The storage keeper** (his word, 2026-12-17: "why are we hitting limits? can you ensure this process always stays
+  optimized?", then "built it and cleanse impurities"): purify-ads `ssm/server/keeper.mjs`, daily at 4:10 am New York
+  and early when under 400 MB free. It never touches his takes, originals, named files or archives; it compresses old
+  page versions, clears sent posts' copies (remade when needed) and moves unnamed files to a 14-day trash. First run,
+  read first and each file matched on the old claude.ai board: the disk went from 114 to 365 MB free; the trash lets go
+  of 369 MB more on 2026-12-31. Settings, Board, Storage shows it. Record: purify-ads `ssm/server/README.md`.
+- **1080p of the Nigeria film on the board** (his ask, 2026-12-17): not yet. The 12:28 cut's full film is not on the
+  board (only its 640 by 360 light copy; the cloud chat that cut it sent only that), and a full film needs about
+  470 MB while the board keeps 300 MB for posting. The old 14:52 cut's full film (546 MB) is archived there. His calls:
+  a bigger Render disk or that archive let go, and the 12:28 film at 1080p (his PC, or a new render by the chat that
+  cut it), then Settings, Preview, Full film, Add.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
