@@ -31,7 +31,18 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- Nothing from this chat, as of 2026-12-17 19:15 UTC.
+- **Three admin faults on a phone, checked 2026-12-17 at the overseer's ask** (`docs/plans/v2.1/overseer-ui-10.md`,
+  the end), measured on the dev preview with the answers the live admin gives where they come from the site's own
+  files (every saint, the committed ratings, the review queue) and the live probes' names:
+  - **Content slides sideways**: on a 390 phone the page is 457px wide. The desk's grid gives a phone one column
+    sized to its widest row ("Asked for next", 440px); held to the screen (`minmax(0,1fr)`), it fits (measured 390).
+  - **Services lists Render twice**: "Heartbeat (Render cron)" is keyed as Render by `serviceKey`
+    (`lib/admin/services.ts`), so the heartbeat shows as a second "Render" row saying "the latest deploy is live",
+    with React's duplicate key warning. The fix: the heartbeat its own row and words.
+  - **Clergy review draws 1,462 rows at once** (143,358px tall): commentary 1,317, history 36 and the rest. The fix
+    proposed: each area one line with its count, opened one at a time, 25 rows at a time.
+  - **Email** is long by his own ask of 2026-12-08 (the letter drawn whole as a reader gets it; the frame stops at
+    9,000px). Not a fault; folding it is his call.
 
 ## Done, his to act on (no code)
 
