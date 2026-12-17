@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 23:24 · Updates · Done: step B, Finland's Western Pascha through the whole app (3eef0473f); every Church's check passes. Needs Ven: his word to open the Church setting (and his yes to Finland's "Winter readings may differ").
 - 23:20 · Shop · Done: the admin's product Listing and Sourcing, minimal, live (67d8657a); a bundle discount built on the branch. Needs Ven: yes to put bundles live (one migration: his yes in the Shop chat). Overseer checked: the website serves 67d8657a, `/`, `/shop` and the catalog 200; the touch-target test still fails on the head (ProductFacts' link), so it went live with it. The gap: the push guard runs the two stylesheet tests and the tests that import a changed file, never the guardrail tests that read the whole app (touch targets, side stripes, sparkle, rays); proposed to him that every push runs them.
 - 23:16 · Updates · Broken, not its own: `lib/ui/__tests__/touchTargets.test.ts` fails (a link under 44 px in a list of words in `components/admin/shop/ProductFacts.tsx`). Overseer: confirmed failing on the head; the file is the Shop chat's (6a2e4f1ec), so it was sent there to mend.
 - 23:11 · Updates · Broken, not its own: `lib/shop/__tests__/soldElsewhere.test.ts` failed after the Shop chat's 6a2e4f1ec. Overseer: already mended by the Shop chat in 9ee78f3b9 (23:02); it passes on the head (7 of 7); the Updates chat told.
