@@ -64,7 +64,7 @@ function CalendarCellImpl({
  return (
  <div
  aria-hidden
- className="aspect-square md:min-h-[84px] border-r border-b border-paper/8 bg-paper/[0.012]"
+ className="aspect-square md:aspect-auto md:min-h-[84px] border-r border-b border-paper/8 bg-paper/[0.012]"
  />
  );
  }
@@ -75,8 +75,12 @@ function CalendarCellImpl({
  const label = cell.headlineName ? shortName(cell.headlineName) : "";
  const toneStyle = TONE_STYLE[tone];
 
+ // Square on a phone; on a computer as wide as its column and at least 84px
+ // tall. Square with that floor, a 77px column (1032 wide) drew 84px tiles
+ // that spilled 7px into the next and stood off the weekday heads (his
+ // word, 2026-12-17). lib/ui/__tests__/calendarCellFits.test.ts.
  const baseClasses =
- "group relative aspect-square md:min-h-[84px] flex flex-col justify-center md:justify-start p-1.5 overflow-hidden border-r border-b transition-colors duration-150";
+ "group relative aspect-square md:aspect-auto md:min-h-[84px] flex flex-col justify-center md:justify-start p-1.5 overflow-hidden border-r border-b transition-colors duration-150";
 
  return (
  <Link
