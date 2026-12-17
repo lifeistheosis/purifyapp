@@ -67,7 +67,17 @@ type MovingDocument = Document & { startViewTransition?: (update: () => unknown)
 export type MoveParts = {
   grows?: (Element | null | undefined)[];
   glides?: Element[];
+  /**
+   * "still": the rest of the page does not cross-fade; what changed there is shown at once, and the parts named
+   * move in the fast duration (app/globals.css, REST_ATTR). For a change whose words are all in one part, with only
+   * a mark changing elsewhere: a day chosen on the computer's month, whose ring moves at once while the day's panel
+   * cross-fades (his word, 2026-12-17: "can we optimize the switching between days on the calendar?").
+   */
+  rest?: "still";
 };
+
+/** On the root while a move whose rest stands still is pictured (MoveParts.rest). */
+export const REST_ATTR = "data-in-page-rest";
 
 let moving = false;
 let worn: HTMLElement[] = [];
@@ -280,12 +290,14 @@ function undress(): void {
   worn = [];
   restoreBars();
   document.documentElement.removeAttribute(IN_PAGE_ATTR);
+  document.documentElement.removeAttribute(REST_ATTR);
   moving = false;
 }
 
 function picture(update: () => unknown, parts: MoveParts, fallback: () => void): void {
   moving = true;
   document.documentElement.setAttribute(IN_PAGE_ATTR, "");
+  if (parts.rest === "still") document.documentElement.setAttribute(REST_ATTR, "still");
   wear(parts);
   quietBarsUnderLayer();
   let transition: Transition;
