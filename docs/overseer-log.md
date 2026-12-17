@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 18:33 · Admin · Done: photos per style built on the branch, drawn and sent to him; its baton written (`docs/handoffs/admin-panel.md`). Needs Ven: his yes to put it live (main, with its one-column migration).
 - 18:26 · LLC · Apple under the LLC is complete: the Paid Apps agreement Active, the tax form in, payouts to Mercury. Next to watch: Apple's first payment reaching Mercury.
 - 18:24 · LLC · The LLC's tax form and Mercury as the payout bank are set in App Store Connect. Left: the Paid Apps agreement showing Active under the LLC.
 - 18:22 · Ven · "Apple is already fully switched over to organization": the LLC chat's note below (waiting on Apple) is out of date, and the LLC chat is told. Next to watch: Apple's first payment reaching Mercury (none in the 30 days to 18:00 UTC).
