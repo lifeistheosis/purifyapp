@@ -63,9 +63,10 @@ the app's other screens, and his money (the LLC chat).
 - **1080p of the Nigeria film on the board** (his ask, 2026-12-17): it cannot be had as it stands. The 12:28 cut was
   made in the chat "SSM New Videos", which sent the board only its 640 by 360 copy; its full film and the whole folder
   it was made in (`/home/user/purify-nigeria`, in no repository) lived only in that chat's machine, which was wiped
-  when the chat was closed that day. The old 14:52 cut's full film (546 MB, `em46252c7c6be17e30e1653a33`) is still on
-  the board: he said "Remove old 14:52 film", but it is now the only full-size Nigeria film anywhere, so it waits for
-  his word again. His choices for the 12:28 at 1080p: rebuild it from that chat's record (its renderer was written
+  when the chat was closed that day. The old 14:52 cut's full film (546 MB, `em46252c7c6be17e30e1653a33`) was deleted
+  for good at his word ("Remove old 14:52 film", then, told it was the last full-size Nigeria film, "Delete 14:52
+  film"), with the board's new `DELETE /api/assets/<id>?for=good` (key only, refused while anything names the file);
+  its archive record says so and keeps the rest. The disk: 910 MB free of 1,946. His choices for the 12:28 at 1080p: rebuild it from that chat's record (its renderer was written
   there and its pictures' sources are named; a major job for a video chat, his yes first), an AI upscale of the light
   copy (a paid job, soft), or the light copy as it is.
 - **Never again** (his word, 2026-12-17: "look at our other chats. ensure this never happens again"): CLAUDE.md,
