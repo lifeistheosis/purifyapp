@@ -4,6 +4,8 @@
 
 import type { CourseOrder } from "./course";
 import { CHURCH_SETTING_OPEN, churchById, type ChurchId } from "./churches";
+import { paschaReckoningFor, type PaschaReckoning } from "./pascha";
+import { readCalendarStyleDefault } from "./styleDefault";
 
 export const CHURCH_KEY = "purify:church";
 /** Fired in this tab when the choice changes, so subscribers refresh without waiting on the cross-tab `storage` event. */
@@ -29,4 +31,13 @@ export function courseOrderOf(id: ChurchId | null): CourseOrder {
 
 export function readCourseOrder(): CourseOrder {
   return courseOrderOf(readChurch());
+}
+
+/**
+ * The Pascha the reader keeps (lib/calendar/course.ts, paschaReckoningFor): the Western for the Orthodox Church of
+ * Finland on the New calendar, the Orthodox for everyone else, and for every reader while the setting is shut. A
+ * component reads it live with usePaschaReckoning (lib/calendar/useChurch.ts).
+ */
+export function readPaschaReckoning(): PaschaReckoning {
+  return paschaReckoningFor(readCourseOrder(), readCalendarStyleDefault());
 }

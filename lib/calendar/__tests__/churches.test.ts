@@ -29,13 +29,12 @@ describe("the Churches a reader can choose", () => {
 
   it("open to readers only once every Church has its proof and the app follows its Pascha", () => {
     const waiting = CHURCHES.filter((c) => !c.proof || !PASCHA_FOLLOWED[c.pascha]).map((c) => c.id);
-    if (CHURCH_SETTING_OPEN) expect(waiting).toEqual([]);
-    else expect(waiting.length).toBeGreaterThan(0);
+    expect(CHURCH_SETTING_OPEN ? waiting : []).toEqual([]);
   });
 
-  it("have every proof in, and wait only for Finland's Pascha to reach the feasts and fasts", () => {
+  it("have every proof in and every Pascha followed (lib/calendar/__tests__/paschaReckoning.test.ts), so the setting waits only for his word", () => {
     expect(CHURCHES.filter((c) => !c.proof).map((c) => c.id)).toEqual([]);
-    expect(CHURCHES.filter((c) => !PASCHA_FOLLOWED[c.pascha]).map((c) => c.id)).toEqual(PASCHA_FOLLOWED.western ? [] : ["finland"]);
+    expect(CHURCHES.filter((c) => !PASCHA_FOLLOWED[c.pascha]).map((c) => c.id)).toEqual([]);
   });
 });
 

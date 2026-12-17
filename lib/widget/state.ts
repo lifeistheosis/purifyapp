@@ -55,6 +55,16 @@ export function calendarStyleEntry(style: unknown): "new" | "old" {
   return style === "old" ? "old" : "new";
 }
 
+/**
+ * The side of the day table a widget reads: the reader's calendar, and on the New calendar with the Western Pascha
+ * (the Orthodox Church of Finland's; lib/calendar/pascha.ts, paschaReckoningFor) the table's "west", which a widget
+ * reads as "new" where a day has none. A build from before 2.1 reads anything but "old" as "new".
+ */
+export function widgetSideEntry(style: unknown, pascha: unknown): "new" | "old" | "west" {
+  const calendar = calendarStyleEntry(style);
+  return calendar === "new" && pascha === "western" ? "west" : calendar;
+}
+
 // ── The streak ──────────────────────────────────────────────────────────────
 
 export type StreakFacts = Pick<StreakView, "ready" | "current" | "keptToday" | "strip">;
@@ -227,6 +237,8 @@ export type WidgetState = {
   /** The reader's civil day, from todayKey(). */
   today: DayKey;
   calendarStyle: unknown;
+  /** The Pascha the reader keeps (lib/calendar/churchChoice.ts, readPaschaReckoning); the Orthodox when absent. */
+  pascha?: unknown;
   labels: WidgetLabels | null;
   streak: StreakFacts | null;
   prayed: { morning: readonly unknown[]; evening: readonly unknown[] };
@@ -241,7 +253,7 @@ export type WidgetState = {
 /** Every entry the plugin takes, from the app's state. */
 export function widgetEntries(state: WidgetState): WidgetEntries {
   return {
-    calendarStyle: calendarStyleEntry(state.calendarStyle),
+    calendarStyle: widgetSideEntry(state.calendarStyle, state.pascha),
     labels: state.labels ? JSON.stringify(state.labels) : undefined,
     streak: streakEntry(state.streak, state.today),
     prayed: realDay(state.today) ? prayedEntry(state.prayed.morning, state.prayed.evening, state.today) : undefined,

@@ -105,8 +105,10 @@ describe("the journal is headed by the Church's day", () => {
   });
 
   it("each past day: its weekday in Lora, then its date, feast and fast", () => {
-    expect(feed).toContain("churchDayLine(date, style)");
+    // On the reader's calendar and Pascha (the Western for the Orthodox Church of Finland).
+    expect(feed).toContain("churchDayLine(date, style, reckoning)");
     expect(feed).toContain("useCalendarStyleDefault()");
+    expect(feed).toContain("usePaschaReckoning()");
     expect(feed).toMatch(/data-journal-day="" className="font-serif/);
     expect(feed).toContain("data-journal-day-line");
     // Today's line is on today's page; the list does not say it twice.

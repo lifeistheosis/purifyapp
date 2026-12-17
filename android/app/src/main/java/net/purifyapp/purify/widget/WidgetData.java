@@ -57,9 +57,14 @@ public final class WidgetData {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** "new" or "old", the app's own default of New Calendar until the app says otherwise. */
+    /**
+     * "new", "old" or "west" (the New Calendar as the Orthodox Church of Finland keeps its
+     * movable feasts, which the table works out), the app's own default of New Calendar until
+     * the app says otherwise.
+     */
     static String style(Context context) {
-        return "old".equals(prefs(context).getString("calendarStyle", "new")) ? "old" : "new";
+        String style = prefs(context).getString("calendarStyle", "new");
+        return "old".equals(style) ? "old" : "west".equals(style) ? "west" : "new";
     }
 
     /** A civil day's entry (both reckonings, and the verse), or null. */
@@ -69,10 +74,16 @@ public final class WidgetData {
         return days == null ? null : days.optJSONObject(dayKey);
     }
 
-    /** A civil day in the reader's own reckoning, or null. */
+    /**
+     * A civil day in the reader's own reckoning, or null. The table keeps the "west" side only on
+     * the days it differs from the New Calendar's, so a day without one reads "new".
+     */
     static JSONObject day(Context context, String dayKey) {
         JSONObject e = entry(context, dayKey);
-        return e == null ? null : e.optJSONObject(style(context));
+        if (e == null) return null;
+        String side = style(context);
+        JSONObject day = e.optJSONObject(side);
+        return day == null && "west".equals(side) ? e.optJSONObject("new") : day;
     }
 
     /**

@@ -15,6 +15,8 @@ import {
   type FastKind,
 } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
+import type { PaschaReckoning } from "@/lib/calendar/pascha";
 import { useToday } from "@/lib/calendar/useToday";
 import { useFastCheckins, dayKey, isFastingDay } from "@/lib/fasting/tracker";
 import { type CheckinStatus, localDayToUtcNoon } from "@/lib/fasting/streak";
@@ -34,8 +36,8 @@ import { movePage } from "@/lib/ui/inPageMove";
  * day and moves only its fixed dates (2026-10-29: handing it a day already
  * moved back 13 days put the weekly fast on Tuesday and Thursday).
  */
-const ruleFor = (d: Date, style: CalStyle) =>
-  fastingStatus(localDayToUtcNoon(d), style);
+const ruleFor = (d: Date, style: CalStyle, reckoning: PaschaReckoning) =>
+  fastingStatus(localDayToUtcNoon(d), style, reckoning);
 
 /**
  * The fasting tracker: today's rule, a gentle check-in, the days kept, and a
@@ -94,6 +96,8 @@ function MarkSwitch({ value, onSet, label }: { value?: CheckinStatus; onSet: (s:
 export function FastingTrackerClient() {
   const { locale, t, tn } = useTranslate();
   const [style] = useCalendarStyleDefault();
+  // The Pascha the reader keeps (the Western for the Orthodox Church of Finland): Lent and the Apostles' fast move with it.
+  const reckoning = usePaschaReckoning();
   // useToday() is the tick, not the value: it re-fires at local midnight and
   // on visibilitychange/focus. The previous `useMemo(() => new Date(), [])`
   // froze at mount, so the native app left open overnight kept showing
@@ -113,13 +117,13 @@ export function FastingTrackerClient() {
         : new Date(),
     [tick],
   );
-  const kindOf = useCallback((d: Date) => ruleFor(d, style).kind, [style]);
+  const kindOf = useCallback((d: Date) => ruleFor(d, style, reckoning).kind, [style, reckoning]);
   const { byDay, streak, summary, mark, clear } = useFastCheckins(kindOf, today);
   // Every day kept, whole or in part: the number on the second card, and what its line is counted by.
   const keptInAll = summary.kept + summary.partial;
 
   const todayKey = dayKey(today);
-  const todayFast = ruleFor(today, style);
+  const todayFast = ruleFor(today, style, reckoning);
   const todayIsFast = isFastingDay(todayFast.kind);
   const todayMark = byDay.get(todayKey)?.status;
 
@@ -133,7 +137,7 @@ export function FastingTrackerClient() {
     const cursor = localDayToUtcNoon(today);
     for (let i = 0; i < 60 && out.length < 16; i++) {
       const local = new Date(cursor.getUTCFullYear(), cursor.getUTCMonth(), cursor.getUTCDate());
-      const fs = ruleFor(local, style);
+      const fs = ruleFor(local, style, reckoning);
       if (isFastingDay(fs.kind)) {
         out.push({ key: dayKey(local), date: local, kind: fs.kind, ruleId: fs.ruleId });
       }

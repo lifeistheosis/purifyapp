@@ -20,8 +20,8 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 // Through the "@/" alias, never "./pascha": the native build's scripts import
 // this file in plain Node (scripts/lib/alias-hooks.mjs), which resolves the
 // alias with its extension guessed but a bare relative path not at all.
-import { orthodoxPascha } from "@/lib/calendar/pascha";
-import { courseListing, coursePosition, paschaFor, type CourseOrder } from "@/lib/calendar/course";
+import { orthodoxPascha, paschaOf, paschaReckoningFor, type PaschaReckoning } from "@/lib/calendar/pascha";
+import { courseListing, coursePosition, type CourseOrder } from "@/lib/calendar/course";
 import { readCourseOrder } from "@/lib/calendar/churchChoice";
 import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
@@ -31,7 +31,7 @@ import { writesDatesIn } from "@/lib/i18n/deviceDates";
 
 // The computation lives in ./pascha.ts, import-free, so a client page can
 // have it without this module's data files. Re-exported here unchanged.
-export { orthodoxPascha };
+export { orthodoxPascha, paschaOf, paschaReckoningFor, type PaschaReckoning };
 
 // ----- Calendar style ----------------------------------------------------
 // Fixed-cycle commemorations + the fast table are keyed by Gregorian
@@ -183,13 +183,14 @@ type PaschalAnchors = {
  twelfthNightNext: Date;
 };
 
-const PASCHAL_ANCHORS = new Map<number, PaschalAnchors>();
+const PASCHAL_ANCHORS = new Map<string, PaschalAnchors>();
 
-function paschalAnchors(year: number): PaschalAnchors {
- const hit = PASCHAL_ANCHORS.get(year);
+function paschalAnchors(year: number, reckoning: PaschaReckoning = "orthodox"): PaschalAnchors {
+ const cacheKey = `${year}:${reckoning}`;
+ const hit = PASCHAL_ANCHORS.get(cacheKey);
  if (hit) return hit;
 
- const pascha = orthodoxPascha(year);
+ const pascha = paschaOf(year, reckoning);
  const allSaintsSunday = addDays(pascha, 56);
  const publicanFeast = addDays(pascha, -70); // approx Sunday of Publican & Pharisee
  const anchors: PaschalAnchors = {
@@ -213,7 +214,7 @@ function paschalAnchors(year: number): PaschalAnchors {
  publicanFreeEnd: addDays(publicanFeast, 7),
  twelfthNightNext: new Date(Date.UTC(year + 1, 0, 4, 12)),
  };
- PASCHAL_ANCHORS.set(year, anchors);
+ PASCHAL_ANCHORS.set(cacheKey, anchors);
  return anchors;
 }
 
@@ -237,7 +238,7 @@ function paschalAnchors(year: number): PaschalAnchors {
  * ("The fast days on my Android always show on Tuesday and Thursday"). So the
  * function takes the civil day and the style, and moves only what moves.
  */
-export function fastingStatus(date: Date, style: CalStyle): FastingStatus {
+export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): FastingStatus {
  // The civil day: its weekday, and the Paschal cycle.
  const d = startOfDayUtc(date);
  const dow = d.getUTCDay(); // 0 = Sunday
@@ -256,7 +257,7 @@ export function fastingStatus(date: Date, style: CalStyle): FastingStatus {
  apostlesFastStart,
  publicanFeast,
  publicanFreeEnd,
- } = paschalAnchors(d.getUTCFullYear());
+ } = paschalAnchors(d.getUTCFullYear(), reckoning);
  // The fixed anchors of the fixed calendar's year, which for an Old
  // Calendar reader is the year before from January 1 to 13.
  const {
@@ -269,7 +270,7 @@ export function fastingStatus(date: Date, style: CalStyle): FastingStatus {
  nativityEnd,
  christmasFreeStart,
  twelfthNightNext,
- } = paschalAnchors(f.getUTCFullYear());
+ } = paschalAnchors(f.getUTCFullYear(), reckoning);
 
  // ----- Fast-free windows -----
  if (
@@ -602,11 +603,11 @@ const MOVABLE: Record<string, MovableEntry> = (
 ).offsets;
 
 /**
- * Number of days from Pascha (negative = before, 0 = Pascha, positive = after), by the Pascha the reader's order keeps
- * (the Western for the Orthodox Church of Finland's; lib/calendar/course.ts, paschaFor).
+ * Number of days from Pascha (negative = before, 0 = Pascha, positive = after), by the Pascha the reader keeps (the
+ * Western for the Orthodox Church of Finland's on the New calendar; lib/calendar/course.ts, paschaReckoningFor).
  */
-function daysFromPascha(date: Date, order: CourseOrder = "slavic"): number {
- const pascha = order === "finland" ? paschaFor(date.getUTCFullYear(), order) : orthodoxPascha(date.getUTCFullYear());
+function daysFromPascha(date: Date, reckoning: PaschaReckoning = "orthodox"): number {
+ const pascha = paschaOf(date.getUTCFullYear(), reckoning);
  // Both at UTC noon to dodge DST; diffDays is integer-rounded.
  return diffDays(date, pascha);
 }
@@ -873,7 +874,7 @@ export function dayReadings(date: Date, { official = true, style = "new", order 
  // calendar reaches the Sunday of All Saints (+56) on one side and the
  // pre-Triodion Sunday of Zacchaeus (−77) on the other without bleeding
  // into the next/prior year's cycle.
- const offset = daysFromPascha(date, order);
+ const offset = daysFromPascha(date, paschaReckoningFor(order, style));
  // In the Greek order the Sunday before the Publican is the course's (the Canaanite woman in most years, Zacchaeus
  // in the shortest), not the Paschal table's Zacchaeus (lib/calendar/course.ts).
  if (offset >= -90 && offset <= 90 && !(order === "greek" && offset === -77)) {
@@ -946,8 +947,8 @@ export function readingsSourceOn(date: Date, options?: ReadingsOptions): Reading
  * If the day is a named Pascha-cycle Sunday, return its display label.
  * Useful for headers ("Sunday of the Paralytic") and the calendar grid.
  */
-export function movableLabelOn(date: Date): string | null {
- const offset = daysFromPascha(date);
+export function movableLabelOn(date: Date, reckoning: PaschaReckoning = "orthodox"): string | null {
+ const offset = daysFromPascha(date, reckoning);
  if (offset < -90 || offset > 90) return null;
  return MOVABLE[String(offset)]?.label ?? null;
 }
@@ -1018,6 +1019,7 @@ export function monthGrid(
  month: number,
  today: Date,
  style: CalStyle,
+ reckoning: PaschaReckoning = "orthodox",
 ): MonthCell[] {
  const first = new Date(Date.UTC(year, month, 1, 12));
  const startDow = first.getUTCDay(); // 0 = Sun
@@ -1041,7 +1043,7 @@ export function monthGrid(
  isToday: sameDay(d, today),
  hasFeast: !!feast,
  headlineName: (feast ?? commemorations[0])?.name,
- fast: fastingStatus(d, style).kind,
+ fast: fastingStatus(d, style, reckoning).kind,
  });
  }
  return cells;
@@ -1056,11 +1058,11 @@ export type PaschaInfo = {
  label: string;
 };
 
-export function paschaInfo(today: Date): PaschaInfo {
+export function paschaInfo(today: Date, reckoning: PaschaReckoning = "orthodox"): PaschaInfo {
  const t = startOfDayUtc(today);
  const year = t.getUTCFullYear();
- const thisYear = orthodoxPascha(year);
- const nextYear = orthodoxPascha(year + 1);
+ const thisYear = paschaOf(year, reckoning);
+ const nextYear = paschaOf(year + 1, reckoning);
  // If this year's Pascha has passed, use next year's.
  const target = diffDays(t, thisYear) <= 0 ? thisYear : nextYear;
  const daysAway = diffDays(target, t);
@@ -1194,14 +1196,14 @@ export function formatMonthYear(year: number, month: number, locale?: string): s
  * repentance" in Great Lent. Falls back to the standard everyday
  * Orthodox greeting in ordinary time.
  */
-export function liturgicalGreeting(date: Date): string {
+export function liturgicalGreeting(date: Date, reckoning: PaschaReckoning = "orthodox"): string {
  const d = startOfDayUtc(date);
  const year = d.getUTCFullYear();
  const month = d.getUTCMonth();
  const day = d.getUTCDate();
 
- const pascha = orthodoxPascha(year);
- const previousPascha = orthodoxPascha(year - 1);
+ const pascha = paschaOf(year, reckoning);
+ const previousPascha = paschaOf(year - 1, reckoning);
  const ascension = addDays(pascha, 39);
  const pentecost = addDays(pascha, 49);
  const palmSunday = addDays(pascha, -7);
@@ -1266,7 +1268,7 @@ export type SeasonInfo = {
  * Apostles' Fast, the Dormition and Nativity fasts, the Twelve Days) from
  * the reader's own calendar.
  */
-export function currentSeason(date: Date, style: CalStyle): SeasonInfo | null {
+export function currentSeason(date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): SeasonInfo | null {
  const d = startOfDayUtc(date);
  const year = d.getUTCFullYear();
  const dow = d.getUTCDay();
@@ -1275,8 +1277,8 @@ export function currentSeason(date: Date, style: CalStyle): SeasonInfo | null {
  const month = f.getUTCMonth();
  const day = f.getUTCDate();
 
- const pascha = orthodoxPascha(year);
- const previousPascha = orthodoxPascha(year - 1);
+ const pascha = paschaOf(year, reckoning);
+ const previousPascha = paschaOf(year - 1, reckoning);
  const palmSunday = addDays(pascha, -7);
  const cleanMonday = addDays(pascha, -48);
  const holySaturday = addDays(pascha, -1);

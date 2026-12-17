@@ -46,7 +46,7 @@
 // the same for a reader on the old calendar and on the new, but for the one
 // fixed feast it knows, the Annunciation.
 
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 
 /**
  * The mark a clergy review looks for. It stays here and in the admin's queue: a
@@ -232,9 +232,12 @@ const LENT_AT: Partial<Record<HourId, QuoteId>> = {
 const DAY = 86_400_000;
 const noon = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
 
-/** Days from Pascha of the date's own year (a calendar day at noon UTC, as lib/calendar gives it). */
-export function daysFromPascha(day: Date): number {
-  return Math.round((noon(day) - noon(orthodoxPascha(day.getUTCFullYear()))) / DAY);
+/**
+ * Days from Pascha of the date's own year (a calendar day at noon UTC, as lib/calendar gives it), by the Pascha the
+ * reader keeps (the Western for the Orthodox Church of Finland).
+ */
+export function daysFromPascha(day: Date, reckoning: PaschaReckoning = "orthodox"): number {
+  return Math.round((noon(day) - noon(paschaOf(day.getUTCFullYear(), reckoning))) / DAY);
 }
 
 export type MetanyToday =
@@ -251,10 +254,10 @@ export type MetanyToday =
  * day keep it on Sunday, and Compline on Saturday and not on Sunday. The days
  * of Pentecost run the same way, from Pascha to Pentecost Sunday.
  */
-export function metanyFor(hour: HourId, day: Date, style: "new" | "old" = "new"): MetanyToday {
+export function metanyFor(hour: HourId, day: Date, style: "new" | "old" = "new", reckoning: PaschaReckoning = "orthodox"): MetanyToday {
   const evening = hour === "compline";
   const weekday = day.getUTCDay(); // 0 is Sunday
-  const p = daysFromPascha(day);
+  const p = daysFromPascha(day, reckoning);
 
   if (evening && weekday === 6) return { rule: "lordsDay", line: LORDS_DAY_EVE, quote: QUOTES.saturdayToSunday };
   if (!evening && weekday === 0) return ruled("lordsDay");

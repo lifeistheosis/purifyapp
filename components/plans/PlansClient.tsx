@@ -11,6 +11,7 @@ import { PREMIUM_CHIP } from "@/components/premium/PremiumUI";
 import { localBookNames } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { dateLocale } from "@/lib/i18n/deviceDates";
@@ -67,8 +68,9 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
     }).sort((a, b) => lastRead(progressOf(b.id)).localeCompare(lastRead(progressOf(a.id))))[0] ?? null;
   // The season's plan, unless it is the one under way, which Continue shows.
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const today = useToday();
-  const season = today ? seasonNow(today, style) : null;
+  const season = today ? seasonNow(today, style, reckoning) : null;
   const seasonPlan = season && season.planId !== current?.id ? (getPlan(season.planId) ?? null) : null;
   const tiles = READING_PLANS.filter((p) => p.id !== current?.id && p.id !== seasonPlan?.id);
 

@@ -19,8 +19,9 @@ import { useMemo, useState } from "react";
 import type { TryProps } from "@/components/billing/PlusTry";
 import { DiscordPreviewCard } from "@/components/desktop/DiscordPreviewCard";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf } from "@/lib/calendar/pascha";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { cn } from "@/lib/cn";
 import { DEFAULT_PREFS, SEASON_COLORS, buildPresence, type SeasonColor } from "@/lib/desktop/presenceModes";
 import { liturgicalColorOn } from "@/lib/desktop/seasonColor";
@@ -44,11 +45,12 @@ export default function TryDiscord({ row }: TryProps) {
   const { t } = useTranslate();
   const [styleDefault] = useCalendarStyleDefault();
   const style: "new" | "old" = styleDefault === "old" ? "old" : "new";
+  const reckoning = usePaschaReckoning();
   const [now] = useState(() => new Date());
   // Today in the church year, by the reader's own calendar day.
   const today = useMemo(
-    () => liturgicalColorOn(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12)), style, orthodoxPascha),
-    [now, style],
+    () => liturgicalColorOn(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12)), style, (year) => paschaOf(year, reckoning)),
+    [now, style, reckoning],
   );
   const [chosen, setChosen] = useState<SeasonColor | null>(null);
   const [gilded, setGilded] = useState(DEFAULT_PREFS.gilded);

@@ -54,7 +54,7 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
     const card = read("components/prayers/PrayersDayCard.tsx");
     expect(card).toContain("{fastApplies ? <span aria-hidden className={`inline-block h-1.5 w-1.5");
     expect(card).toMatch(/\{fastApplies \? \(\s*<>\s*\{t\(`calendar\.fast\.\$\{day\.fast\.ruleId\}\.label`\)\}/);
-    expect(read("components/prayers/PrayNow.tsx")).toContain("isFast: fastApplies && isFastDay(today, style),");
+    expect(read("components/prayers/PrayNow.tsx")).toContain("isFast: fastApplies && isFastDay(today, style, reckoning),");
     // The journal's day lines.
     expect(read("components/journal/TodayPage.tsx")).toContain("const fasting = fastApplies && (");
     expect(read("components/journal/JournalFeed.tsx")).toContain("const fast = fastApplies && church.fast ?");

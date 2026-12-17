@@ -31,6 +31,7 @@ import { Flower } from "@/components/ui/icons/Flower";
 import { Search } from "@/components/ui/icons/Search";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { gatheringHref } from "@/lib/florilegium/href";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { churchDayLine, dayFromKey } from "@/lib/journal/churchDay";
@@ -147,6 +148,7 @@ export function JournalFeed({
   const yesterday = localDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12).toISOString());
 
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   // Each past day's line: its date, then what the Church keeps on it.
   const lines = useMemo(() => {
     const out = new Map<string, string>();
@@ -163,12 +165,12 @@ export function JournalFeed({
       } catch {
         when = g.day;
       }
-      const church = churchDayLine(date, style);
+      const church = churchDayLine(date, style, reckoning);
       const fast = fastApplies && church.fast ? t(`calendar.fast.${church.fast.ruleId}.label`) : null;
       out.set(g.day, [when, church.headline, fast].filter(Boolean).join(" · "));
     }
     return out;
-  }, [groups, today, locale, now, style, t, fastApplies]);
+  }, [groups, today, locale, now, style, reckoning, t, fastApplies]);
 
   const weekdayOf = (day: string) => {
     const date = dayFromKey(day);

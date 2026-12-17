@@ -80,7 +80,9 @@
  * Pure: no window, no filesystem.
  */
 import table from "@/data/calendar/course-readings.json";
-import { orthodoxPascha, westernPascha } from "./pascha";
+import { paschaOf, paschaReckoningFor } from "./pascha";
+
+export { paschaReckoningFor };
 
 export type CourseStyle = "new" | "old";
 
@@ -115,8 +117,8 @@ const noon = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d, 12)
 const atNoon = (d: Date) => noon(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
 const daysBetween = (a: Date, b: Date) => Math.round((a.getTime() - b.getTime()) / DAY);
-/** Pascha for an order: the Orthodox Church of Finland keeps the Western date, every other order the Orthodox. */
-export const paschaFor = (year: number, order: CourseOrder = "slavic") => atNoon(order === "finland" ? westernPascha(year) : orthodoxPascha(year));
+/** Pascha for an order and a calendar (lib/calendar/pascha.ts, paschaReckoningFor). */
+export const paschaFor = (year: number, order: CourseOrder = "slavic", style: CourseStyle = "new") => atNoon(paschaOf(year, paschaReckoningFor(order, style)));
 
 /** A fixed feast's civil date in the reader's reckoning: the Old calendar keeps it 13 days later (1900 to 2099). */
 export function fixedOn(year: number, month: number, day: number, style: CourseStyle): Date {
@@ -182,21 +184,21 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   // when it reaches the 18th (a Serbian publisher's calendar, 2025-10-06 and 2025-12-17; the Archdiocese of Ohrid's
   // Sundays, 2026-10-04 the 18th, 2026-12-06 the 27th).
   const serbia = order === "serbia";
-  const paschaOf = (y: number) => paschaFor(y, order);
+  const paschaIn = (y: number) => paschaFor(y, order, style);
   const year = d.getUTCFullYear();
-  const thisPascha = paschaOf(year);
+  const thisPascha = paschaIn(year);
   const offset = daysBetween(d, thisPascha);
   if (offset >= -70 && offset <= 56) return { region: "triodion", offset };
 
   // The weeks after the Pentecost before this day, and the Triodion after it.
-  const pascha = offset > 56 ? thisPascha : paschaOf(year - 1);
+  const pascha = offset > 56 ? thisPascha : paschaIn(year - 1);
   // The Orthodox Church of Finland's books read the Greek order's Sundays from the weeks after the Pentecost of 2026
   // (ort.fi: 2026-10-11 the sower with the Fathers, 2026-10-18 the widow's son, 2026-11-01 the rich man and Lazarus,
   // 2026-11-29 the rich young ruler, 2026-12-06 the bent woman); its 2025 book read each Sunday's own week's (2025-10-12
   // the widow's son with the Fathers, 2025-11-30 the bent woman, 2025-12-07 the ten lepers).
   const finnishGreek = finland && pascha.getUTCFullYear() >= FINNISH_GREEK_FROM;
   const pentecost = addDays(pascha, 49);
-  const publican = addDays(paschaOf(pascha.getUTCFullYear() + 1), -70);
+  const publican = addDays(paschaIn(pascha.getUTCFullYear() + 1), -70);
   const weekOf = (x: Date) => Math.floor((daysBetween(x, pentecost) - 1) / 7) + 1;
   const forward = weekOf(d);
   // Counted back from the Triodion: the week before the Publican is the 33rd.

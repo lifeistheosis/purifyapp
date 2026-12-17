@@ -40,6 +40,8 @@ import { useEffect, useRef } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { apiFetch } from "@/lib/api/client";
 import { useBookmarks, type Bookmark } from "@/lib/bookmarks";
+import { CHURCH_EVENT, readCourseOrder } from "@/lib/calendar/churchChoice";
+import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import { CALENDAR_STYLE_EVENT, readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { savedPacks, subscribePacks } from "@/lib/packs/store";
@@ -169,6 +171,7 @@ function WidgetSync() {
           state.widgetEntries({
             today,
             calendarStyle: style,
+            pascha: paschaReckoningFor(readCourseOrder(), style),
             labels,
             streak: view,
             prayed: {
@@ -224,6 +227,7 @@ function WidgetSync() {
     }, SETTLE_MS);
     window.addEventListener(PRAYER_EVENT, onChange);
     window.addEventListener(CALENDAR_STYLE_EVENT, onChange);
+    window.addEventListener(CHURCH_EVENT, onChange);
     window.addEventListener(REMEMBER_EVENT, onChange);
     window.addEventListener(PATRON_EVENT, onPatron);
     const stopPacks = subscribePacks(onChange);
@@ -236,6 +240,7 @@ function WidgetSync() {
       window.clearTimeout(timer);
       window.removeEventListener(PRAYER_EVENT, onChange);
       window.removeEventListener(CALENDAR_STYLE_EVENT, onChange);
+      window.removeEventListener(CHURCH_EVENT, onChange);
       window.removeEventListener(REMEMBER_EVENT, onChange);
       window.removeEventListener(PATRON_EVENT, onPatron);
       stopPacks();

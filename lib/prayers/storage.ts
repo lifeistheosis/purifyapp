@@ -20,7 +20,8 @@
 
 import { useSyncExternalStore } from "react";
 
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { readPaschaReckoning } from "@/lib/calendar/churchChoice";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 
 export const PRAYER_EVENT = "purify:prayer-completed";
@@ -326,20 +327,21 @@ export function memorialDayOf(repose: string, today: Date = new Date()): Memoria
  * The Saturdays of the Souls in a year, as local YYYY-MM-DD: Meatfare
  * Saturday, the second, third and fourth Saturdays of Great Lent, and the
  * Saturday before Pentecost. All hang on Pascha, which both calendars keep
- * on the same civil day, so they are the same for every reader. Pure.
+ * on the same civil day; the Orthodox Church of Finland keeps the Western
+ * Pascha, so its reader's fall with that. Pure.
  */
-export function soulSaturdays(year: number): string[] {
-  const pascha = orthodoxPascha(year);
+export function soulSaturdays(year: number, reckoning: PaschaReckoning = "orthodox"): string[] {
+  const pascha = paschaOf(year, reckoning);
   return [-57, -36, -29, -22, 48].map((offset) => {
     const d = new Date(pascha.getTime() + offset * DAY_MS);
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
   });
 }
 
-/** Whether a local day is a Saturday of the Souls. Pure. */
-export function isSoulSaturday(today: Date = new Date()): boolean {
+/** Whether a local day is a Saturday of the Souls, in a reckoning (the reader's own as this device keeps it). */
+export function isSoulSaturday(today: Date = new Date(), reckoning: PaschaReckoning = readPaschaReckoning()): boolean {
   const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  return soulSaturdays(today.getFullYear()).includes(key);
+  return soulSaturdays(today.getFullYear(), reckoning).includes(key);
 }
 
 /**

@@ -21,6 +21,7 @@ import { CARD, CARD_BG } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
 import { useSpace } from "@/lib/onboarding/useSpace";
@@ -46,6 +47,7 @@ export function PrayNow({
   const mounted = useMounted();
   const today = useToday();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   // No fast set on a Catholic's or a Protestant's day (lib/onboarding/road.ts, fastApplies).
   const { fastApplies } = useSpace();
   const recents = useRecentPrayers();
@@ -89,8 +91,8 @@ export function PrayNow({
   }
   for (const r of suggestRules({
     tod: timeOfDayAt(new Date()),
-    season: seasonFor(today),
-    isFast: fastApplies && isFastDay(today, style),
+    season: seasonFor(today, reckoning),
+    isFast: fastApplies && isFastDay(today, style, reckoning),
     max: SLOTS - cards.length,
     exclude: new Set([...cards.map((c) => c.id), ...leaveOut]),
   })) {

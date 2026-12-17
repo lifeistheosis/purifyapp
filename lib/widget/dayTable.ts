@@ -3,10 +3,11 @@ import {
   currentSeason,
   fastingStatus,
   movableLabelOn,
-  orthodoxPascha,
+  paschaOf,
   shiftForStyle,
   type FastKind,
   type FastRuleId,
+  type PaschaReckoning,
 } from "@/lib/calendar/orthodox";
 
 /**
@@ -113,6 +114,12 @@ export type WidgetDayEntry = {
   new: WidgetDay;
   /** What an Old (Julian) Calendar reader sees on the same civil day. */
   old: WidgetDay;
+  /**
+   * What a New Calendar reader on the Western Pascha (the Orthodox Church of Finland's; lib/calendar/pascha.ts,
+   * paschaReckoningFor) sees, kept only on the days it differs from `new`: a widget asked for this side reads `new`
+   * where it is absent. Builds from before 2.1 do not know it and read `new` for such a reader.
+   */
+  west?: WidgetDay;
   /** The Verse of the Day, the same in both reckonings, as the app shows it. */
   verse?: WidgetVerse;
 };
@@ -140,9 +147,9 @@ function monthDay(d: Date): string {
   return `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-/** Days from this civil day's Pascha (negative before it). */
-function fromPascha(civil: Date): number {
-  return between(civil, orthodoxPascha(civil.getUTCFullYear()));
+/** Days from this civil day's Pascha (negative before it), in a reckoning. */
+function fromPascha(civil: Date, reckoning: PaschaReckoning): number {
+  return between(civil, paschaOf(civil.getUTCFullYear(), reckoning));
 }
 
 // The fixed great feasts, by the calendar date the app looks them up on. Their
@@ -177,15 +184,15 @@ const MOVABLE_GREAT_FEASTS: Record<number, string> = {
 // feasts 13 days late.
 
 /** The great feast on this civil day in this reckoning, or null. */
-function greatFeastOn(civil: Date, style: "new" | "old"): string | null {
+function greatFeastOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): string | null {
   const lookup = shiftForStyle(civil, style);
   const md = monthDay(lookup);
   if (FIXED_GREAT_FEASTS[md]) {
     const feast = commemorationsOn(lookup).find((c) => c.kind === "feast");
     return feast?.name ?? FIXED_GREAT_FEASTS[md];
   }
-  const off = fromPascha(civil);
-  if (MOVABLE_GREAT_FEASTS[off]) return movableLabelOn(civil) ?? MOVABLE_GREAT_FEASTS[off];
+  const off = fromPascha(civil, reckoning);
+  if (MOVABLE_GREAT_FEASTS[off]) return movableLabelOn(civil, reckoning) ?? MOVABLE_GREAT_FEASTS[off];
   return null;
 }
 
@@ -193,27 +200,27 @@ function greatFeastOn(civil: Date, style: "new" | "old"): string | null {
 const FAST_SEASONS = new Set(["Nativity Fast", "Great Lent", "Apostles' Fast", "Dormition Fast"]);
 
 /** The fast season this civil day is in, in this reckoning, or null. */
-function fastSeasonOn(civil: Date, style: "new" | "old"): string | null {
-  const label = currentSeason(civil, style)?.label ?? null;
+function fastSeasonOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): string | null {
+  const label = currentSeason(civil, style, reckoning)?.label ?? null;
   return label && FAST_SEASONS.has(label) ? label : null;
 }
 
 /** Does a fast season begin on this civil day? Its name, or null. */
-function fastBeginsOn(civil: Date, style: "new" | "old"): string | null {
-  const today = fastSeasonOn(civil, style);
+function fastBeginsOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): string | null {
+  const today = fastSeasonOn(civil, style, reckoning);
   if (!today) return null;
   const before = new Date(civil.getTime() - DAY_MS);
-  return fastSeasonOn(before, style) === today ? null : today;
+  return fastSeasonOn(before, style, reckoning) === today ? null : today;
 }
 
 /** The Mosaic season worn on this civil day, or undefined. */
-function seasonOn(civil: Date, style: "new" | "old"): WidgetSeason | undefined {
-  const off = fromPascha(civil);
+function seasonOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): WidgetSeason | undefined {
+  const off = fromPascha(civil, reckoning);
   // Pascha to the eve of the Ascension: forty days of "Christ is risen!".
   if (off >= 0 && off <= 38) return { theme: "pascha", title: "Christ is risen!", line: "Truly He is risen!" };
-  const season = currentSeason(civil, style);
+  const season = currentSeason(civil, style, reckoning);
   if (season?.label === "Great Lent") {
-    const day = Math.min(40, between(civil, new Date(orthodoxPascha(civil.getUTCFullYear()).getTime() - 48 * DAY_MS)) + 1);
+    const day = Math.min(40, between(civil, new Date(paschaOf(civil.getUTCFullYear(), reckoning).getTime() - 48 * DAY_MS)) + 1);
     return { theme: "lent", title: "Great Lent", line: `Day ${day} of 40` };
   }
   if (season?.label === "Holy Week" || season?.label === "Palm Sunday") {
@@ -233,14 +240,14 @@ type DayFacts = {
 };
 
 /** One reckoning's answer for a civil day, before the countdowns. */
-function factsFor(civil: Date, style: "new" | "old"): DayFacts {
+function factsFor(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): DayFacts {
   const lookup = shiftForStyle(civil, style);
   const commemorations = commemorationsOn(lookup);
   // Same rule as useChurchDay: the feast if the day has one, else the first.
   const headline =
     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
-  const fast = fastingStatus(civil, style);
-  const season = seasonOn(civil, style);
+  const fast = fastingStatus(civil, style, reckoning);
+  const season = seasonOn(civil, style, reckoning);
   return {
     day: {
       // Every one of the 366 fixed dates carries a commemoration, but a fold-in
@@ -253,8 +260,8 @@ function factsFor(civil: Date, style: "new" | "old"): DayFacts {
       fastRule: fast.ruleId,
       ...(season ? { season } : {}),
     },
-    fastBegins: fastBeginsOn(civil, style),
-    feast: greatFeastOn(civil, style),
+    fastBegins: fastBeginsOn(civil, style, reckoning),
+    feast: greatFeastOn(civil, style, reckoning),
   };
 }
 
@@ -283,9 +290,9 @@ export function buildDayTable(
 
   // Every day's facts once, the table's days and a horizon past them, then one
   // pass backwards to find, for each day, the next fast and feast from it.
-  const byStyle = (style: "new" | "old") => {
+  const byStyle = (style: "new" | "old", reckoning: PaschaReckoning = "orthodox") => {
     const facts: DayFacts[] = [];
-    for (let i = 0; i < n + HORIZON; i++) facts.push(factsFor(civil(i), style));
+    for (let i = 0; i < n + HORIZON; i++) facts.push(factsFor(civil(i), style, reckoning));
     const out: WidgetDay[] = new Array(n);
     let nextFast: number | null = null;
     let nextFeast: number | null = null;
@@ -308,11 +315,14 @@ export function buildDayTable(
 
   const newDays = byStyle("new");
   const oldDays = byStyle("old");
+  // The Western Pascha's side, on the New calendar only (the Old reckons Pascha by the Julian Paschalion).
+  const westDays = byStyle("new", "western");
   const out: Record<string, WidgetDayEntry> = {};
   for (let i = 0; i < n; i++) {
     const k = key(civil(i));
     const verse = verses?.[k];
-    out[k] = { new: newDays[i], old: oldDays[i], ...(verse ? { verse } : {}) };
+    const west = JSON.stringify(westDays[i]) === JSON.stringify(newDays[i]) ? null : westDays[i];
+    out[k] = { new: newDays[i], old: oldDays[i], ...(west ? { west } : {}), ...(verse ? { verse } : {}) };
   }
 
   return { version: 3, from: key(from), days: out };

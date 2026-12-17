@@ -89,8 +89,13 @@ export async function seasonToday(
   style: "new" | "old",
   now = new Date(),
 ): Promise<{ color: SeasonColor; reason: SeasonReason }> {
-  const { orthodoxPascha } = await import("@/lib/calendar/orthodox");
-  return liturgicalColorOn(localDay(now), style, orthodoxPascha);
+  // The Pascha the reader keeps: the Western for the Orthodox Church of Finland on the New calendar.
+  const [{ paschaOf, paschaReckoningFor }, { readCourseOrder }] = await Promise.all([
+    import("@/lib/calendar/pascha"),
+    import("@/lib/calendar/churchChoice"),
+  ]);
+  const reckoning = paschaReckoningFor(readCourseOrder(), style);
+  return liturgicalColorOn(localDay(now), style, (year) => paschaOf(year, reckoning));
 }
 
 /** Where Discord fetches the pictures from, whatever page the app shows

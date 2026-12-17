@@ -1,4 +1,4 @@
-import { orthodoxPascha } from "./pascha";
+import { paschaOf, type PaschaReckoning } from "./pascha";
 
 /**
  * The tone of the week: which of the eight tones of the Octoechos the
@@ -15,8 +15,9 @@ import { orthodoxPascha } from "./pascha";
  * hymns of the Passion, so the week has no tone.
  *
  * Pascha is reckoned alike on both calendars (both keep the Julian Paschalion,
- * lib/calendar/pascha.ts), so the tone is the same for every reader and needs
- * no calendar style.
+ * lib/calendar/pascha.ts), so the tone needs no calendar style; it needs the
+ * reader's Pascha, which for the Orthodox Church of Finland is the Western
+ * (lib/calendar/course.ts, paschaReckoningFor).
  *
  * A day is a Date in the UTC-noon frame the calendar uses
  * (startOfDayLocal, lib/calendar/orthodox.ts): its UTC year, month and date
@@ -35,21 +36,21 @@ function dayNumber(d: Date): number {
   return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / DAY_MS);
 }
 
-function thomasSunday(year: number): number {
-  return dayNumber(orthodoxPascha(year)) + 7;
+function thomasSunday(year: number, reckoning: PaschaReckoning): number {
+  return dayNumber(paschaOf(year, reckoning)) + 7;
 }
 
-export function toneOfWeek(date: Date): WeekTone | null {
+export function toneOfWeek(date: Date, reckoning: PaschaReckoning = "orthodox"): WeekTone | null {
   const day = dayNumber(date);
   const year = date.getUTCFullYear();
-  const sincePascha = day - dayNumber(orthodoxPascha(year));
+  const sincePascha = day - dayNumber(paschaOf(year, reckoning));
   if (sincePascha >= 0 && sincePascha <= 6) return { tone: BRIGHT_WEEK[sincePascha], bright: true };
   // Palm Sunday (seven days before Pascha) through Holy Saturday.
   if (sincePascha >= -7 && sincePascha <= -1) return null;
   // 1 January 1970 was a Thursday, so a day's weekday is (day + 4) mod 7,
   // Sunday 0. The Sunday on or before the day sets the week.
   const sunday = day - (((day + 4) % 7) + 7) % 7;
-  const start = sunday >= thomasSunday(year) ? thomasSunday(year) : thomasSunday(year - 1);
+  const start = sunday >= thomasSunday(year, reckoning) ? thomasSunday(year, reckoning) : thomasSunday(year - 1, reckoning);
   const weeks = Math.floor((sunday - start) / 7);
   return { tone: (((weeks % 8) + 8) % 8) + 1 };
 }

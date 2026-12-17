@@ -4,6 +4,7 @@ import {
   shiftForStyle,
   type CalStyle,
   type FastKind,
+  type PaschaReckoning,
 } from "./orthodox";
 
 /**
@@ -61,10 +62,10 @@ export function modeFor(opts: {
  * the civil day and the style, and moves only its fixed dates.
  * lib/calendar/__tests__/oneReckoning.test.ts holds both.
  */
-export function resolveMode(date: Date, style: CalStyle = "new"): LiturgicalMode {
+export function resolveMode(date: Date, style: CalStyle = "new", reckoning: PaschaReckoning = "orthodox"): LiturgicalMode {
   const lookup = shiftForStyle(date, style);
   return modeFor({
     hasFeast: commemorationsOn(lookup).some((c) => c.kind === "feast"),
-    fast: fastingStatus(date, style).kind,
+    fast: fastingStatus(date, style, reckoning).kind,
   });
 }

@@ -1,4 +1,4 @@
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 
 import type { SeasonId } from "./catalog";
 
@@ -10,7 +10,9 @@ import type { SeasonId } from "./catalog";
  * The fixed feasts follow the reader's calendar (Settings, lib/calendar/
  * styleDefault.ts): on the Old Calendar, the Nativity is kept on the civil
  * 7 January, thirteen days after the New. The seasons that hang on Pascha
- * are the same in both, since both keep the Orthodox Pascha.
+ * are the same in both, since both keep the Orthodox Pascha; they move with
+ * the reader's Pascha where it is the Western (the Orthodox Church of
+ * Finland's; lib/calendar/pascha.ts, paschaReckoningFor).
  *
  * `day` is a calendar day at noon UTC (lib/calendar/useToday.ts). Pure, so
  * lib/reading/__tests__/seasons.test.ts walks a year of it.
@@ -25,8 +27,8 @@ type Span = { id: SeasonId; start: number; end: number };
 
 const at = (year: number, month: number, day: number) => Date.UTC(year, month - 1, day, 12);
 
-function spans(year: number, style: CalendarStyle): Span[] {
-  const p = orthodoxPascha(year).getTime();
+function spans(year: number, style: CalendarStyle, reckoning: PaschaReckoning): Span[] {
+  const p = paschaOf(year, reckoning).getTime();
   const shift = style === "old" ? OLD_OFFSET * DAY : 0;
   const fixed = (y: number, m: number, d: number) => at(y, m, d) + shift;
   return [
@@ -45,10 +47,10 @@ function spans(year: number, style: CalendarStyle): Span[] {
 }
 
 /** The season the day is in, if any, and the next one to begin after it. */
-export function readingSeason(day: Date, style: CalendarStyle): { current: SeasonId | null; next: SeasonId } {
+export function readingSeason(day: Date, style: CalendarStyle, reckoning: PaschaReckoning = "orthodox"): { current: SeasonId | null; next: SeasonId } {
   const t = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12);
   const year = day.getUTCFullYear();
-  const all = [...spans(year, style), ...spans(year + 1, style)];
+  const all = [...spans(year, style, reckoning), ...spans(year + 1, style, reckoning)];
   const current = all.find((s) => t >= s.start && t <= s.end)?.id ?? null;
   const next = all.filter((s) => s.start > t).sort((a, b) => a.start - b.start)[0].id;
   return { current, next };

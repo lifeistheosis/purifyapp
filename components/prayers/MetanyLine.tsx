@@ -7,6 +7,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { startOfDayLocal } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { citeOf, HOUR_IDS, metanyFor, WORDS, type HourId } from "@/lib/prayers/metanies";
 
 export const METANY_GUIDE_HREF = "/prayers/bows";
@@ -25,10 +26,11 @@ const noop = () => () => {};
 export function MetanyLine({ hour }: { hour: string }) {
   const { t } = useTranslate();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const onDevice = useSyncExternalStore(noop, () => true, () => false);
   if (!onDevice || !(HOUR_IDS as readonly string[]).includes(hour)) return null;
 
-  const today = metanyFor(hour as HourId, startOfDayLocal(new Date()), style);
+  const today = metanyFor(hour as HourId, startOfDayLocal(new Date()), style, reckoning);
   const quotes = today.rule ? [today.quote, ...(today.also ? [today.also] : [])] : [];
 
   return (

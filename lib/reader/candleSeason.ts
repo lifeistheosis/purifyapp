@@ -23,7 +23,7 @@
 // ground; lib/reader/__tests__/candleSeason.test.ts does the sums, and says
 // why two of the calendar's seasons that are green are not here.
 
-import { currentSeason, type CalStyle } from "@/lib/calendar/orthodox";
+import { currentSeason, type CalStyle, type PaschaReckoning } from "@/lib/calendar/orthodox";
 
 /** "0" while a reader has turned it off. On for everyone else. */
 export const CANDLE_SEASON_KEY = "purify.reader.candleSeason";
@@ -73,8 +73,8 @@ export const SEASON_LIGHT: Record<string, CandleSeason | null> = {
 };
 
 /** The candle's light on a day, in the reader's reckoning. Null is its own white. */
-export function candleLight(date: Date, style: CalStyle): CandleLight | null {
-  const season = currentSeason(date, style);
+export function candleLight(date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): CandleLight | null {
+  const season = currentSeason(date, style, reckoning);
   const id = season ? SEASON_LIGHT[season.label] : null;
   return id ? CANDLE_LIGHTS[id] : null;
 }

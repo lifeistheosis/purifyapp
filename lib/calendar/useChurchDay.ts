@@ -43,6 +43,7 @@ import type { SaintBrief } from "@/lib/saints/brief";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useCourseOrder } from "@/lib/calendar/useChurch";
 import type { CourseOrder } from "@/lib/calendar/course";
+import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import { useToday, useTodayAtOnce } from "@/lib/calendar/useToday";
 
 export type ChurchDay = {
@@ -81,6 +82,8 @@ export type ChurchDay = {
  */
 export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {
   const lookup = shiftForStyle(today, style);
+  // The Pascha the reader keeps: the Western for the Orthodox Church of Finland on the New calendar.
+  const reckoning = paschaReckoningFor(order, style);
   // On the civil day, as before: both calendars reckon Pascha alike, so
   // shifting the readings would move the Paschal cycle twice. The official
   // list is a New Calendar one and is kept from an Old Calendar reader.
@@ -95,11 +98,11 @@ export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "
     headlineSaint: headline?.saint ?? null,
     commemorations,
     // The civil day and the style: the rule moves only its fixed dates.
-    fast: fastingStatus(today, style),
+    fast: fastingStatus(today, style, reckoning),
     readings: appointed.readings,
     ordinaryReadings: appointed.ordinary,
     commemorationReadings: appointed.commemoration,
-    pascha: paschaInfo(today),
+    pascha: paschaInfo(today, reckoning),
   };
 }
 

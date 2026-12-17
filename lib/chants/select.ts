@@ -1,5 +1,5 @@
 import { toneOfWeek } from "@/lib/calendar/octoechos";
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 
 import { CHANT_TRADITIONS, type ChantIndexRow, type ChantTradition, type ChantWhen, type ChantWindow } from "./types";
 
@@ -37,9 +37,9 @@ function monthDayNumber(year: number, mmdd: string): number {
 }
 
 /** A window's days in one year of the reader's civil calendar, first and last. */
-function windowSpan(w: ChantWindow, year: number, style: CalStyle): [number, number] {
+function windowSpan(w: ChantWindow, year: number, style: CalStyle, reckoning: PaschaReckoning): [number, number] {
   if ("paschal" in w) {
-    const pascha = dayNumber(orthodoxPascha(year));
+    const pascha = dayNumber(paschaOf(year, reckoning));
     return [pascha + w.paschal[0], pascha + w.paschal[1]];
   }
   const shift = style === "old" ? JULIAN_OFFSET_DAYS : 0;
@@ -51,14 +51,14 @@ function windowSpan(w: ChantWindow, year: number, style: CalStyle): [number, num
 }
 
 /** Whether a chant is due on `date`, or within `ahead` days after it. */
-export function isDue(when: ChantWhen, date: Date, style: CalStyle, ahead = 0): boolean {
+export function isDue(when: ChantWhen, date: Date, style: CalStyle, ahead = 0, reckoning: PaschaReckoning = "orthodox"): boolean {
   if (!when.windows?.length) return false;
   const first = dayNumber(date);
   const last = first + ahead;
   const year = date.getUTCFullYear();
   return when.windows.some((w) =>
     [year - 1, year, year + 1].some((y) => {
-      const [from, to] = windowSpan(w, y, style);
+      const [from, to] = windowSpan(w, y, style, reckoning);
       return from <= last && to >= first;
     }),
   );
@@ -115,9 +115,9 @@ export function inTradition(index: ChantIndexRow[], tradition: ChantTradition | 
   return tradition ? index.filter((r) => r.traditions.includes(tradition)) : index;
 }
 
-export function chantsHome(index: ChantIndexRow[], date: Date, style: CalStyle): ChantsHome {
-  const tone = toneOfWeek(date)?.tone ?? null;
-  const feast = index.filter((r) => isDue(r.when, date, style, FEAST_AHEAD_DAYS));
+export function chantsHome(index: ChantIndexRow[], date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): ChantsHome {
+  const tone = toneOfWeek(date, reckoning)?.tone ?? null;
+  const feast = index.filter((r) => isDue(r.when, date, style, FEAST_AHEAD_DAYS, reckoning));
   const toned = tone ? index.filter((r) => r.tone === tone) : [];
   // A feast's chant opens the home in its own season, picture or not (the
   // Paschal Canon from Palm Sunday through Bright Week). Out of season the
