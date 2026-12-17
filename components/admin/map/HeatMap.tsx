@@ -107,7 +107,7 @@ export function HeatLegend({ thresholds, head = "Visits" }: { thresholds: readon
         {thresholds.map((t, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
             <i className="adm-map-swatch block h-[9px] w-[26px] rounded-[2px]" data-step={i + 1} />
-            <em className="font-mono text-[9.5px] not-italic">{t.toLocaleString("en-US")}+</em>
+            <em className="font-sans tabular-nums text-[9.5px] not-italic">{t.toLocaleString("en-US")}+</em>
           </div>
         ))}
       </div>
@@ -143,7 +143,7 @@ function CardBody({
       <div className="mt-1.5 flex gap-5">
         {liveNow ? (
           <div>
-            <Figure size={21} lit={live > 0}>
+            <Figure size={21}>
               {live.toLocaleString("en-US")}
             </Figure>
             <p className="mt-1 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
@@ -159,7 +159,7 @@ function CardBody({
           </p>
         </div>
         <div>
-          <Figure size={21} lit={live > 0}>
+          <Figure size={21}>
             {live.toLocaleString("en-US")}
           </Figure>
           <p className="mt-1 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>

@@ -167,10 +167,10 @@ export function UsageTab() {
                     <span className="block h-2 overflow-hidden rounded-full" style={{ background: "var(--adm-panel-2)" }} aria-hidden>
                       <span className="block h-full rounded-full" style={{ width: `${top ? Math.max(2, (p.ms / top) * 100) : 0}%`, background: "var(--adm-ink)" }} />
                     </span>
-                    <span className="text-right font-mono text-[12px]" style={ink2}>
+                    <span className="text-right font-sans tabular-nums text-[12px]" style={ink2}>
                       {durationWords(p.ms)}
                     </span>
-                    <span className="font-mono text-[11.5px]" style={ink3}>
+                    <span className="font-sans tabular-nums text-[11.5px]" style={ink3}>
                       {p.visits} {p.visits === 1 ? "visit" : "visits"}
                     </span>
                   </li>
@@ -256,7 +256,7 @@ export function UsageTab() {
                     <span className="truncate">
                       {viewLabel(p.from)} then {viewLabel(p.to)}
                     </span>
-                    <span className="font-mono" style={ink3}>
+                    <span className="font-sans tabular-nums" style={ink3}>
                       {p.count}
                     </span>
                   </li>
@@ -271,7 +271,7 @@ export function UsageTab() {
                 {data.actions.map((a) => (
                   <li key={`${a.tab}:${a.label}`} className="flex justify-between gap-3">
                     <span className="truncate">{a.label}</span>
-                    <span className="font-mono" style={ink3}>
+                    <span className="font-sans tabular-nums" style={ink3}>
                       {a.count}
                     </span>
                   </li>

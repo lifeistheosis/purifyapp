@@ -332,7 +332,7 @@ function NavItem({
         ) : null}
         {figure ? (
           <span
-            className={"shrink-0 whitespace-nowrap font-mono text-[11.5px] font-medium " + (figure.sensitive ? SENSITIVE : "")}
+            className={"shrink-0 whitespace-nowrap font-sans tabular-nums text-[11.5px] font-medium " + (figure.sensitive ? SENSITIVE : "")}
             style={{ color: "var(--adm-ink-3)" }}
             title={figure.title}
           >
@@ -340,7 +340,7 @@ function NavItem({
           </span>
         ) : badge ? (
           <span
-            className="shrink-0 font-mono text-[11.5px] font-medium"
+            className="shrink-0 font-sans tabular-nums text-[11.5px] font-medium"
             style={{ color: "var(--adm-ink-3)" }}
             title={badge.title}
           >
@@ -362,7 +362,7 @@ function NavItem({
                 >
                   <span className="min-w-0 flex-1 truncate">{v.label}</span>
                   {b ? (
-                    <span className="font-mono text-[11px] font-medium" style={{ color: "var(--adm-ink-3)" }} title={b.title}>
+                    <span className="font-sans tabular-nums text-[11px] font-medium" style={{ color: "var(--adm-ink-3)" }} title={b.title}>
                       {b.count}
                     </span>
                   ) : null}
@@ -951,14 +951,12 @@ export function AdminShell({
 
   const Current = current.component;
 
-  // The phone's sheet: the rail's groups, each page with its sentence and
-  // whoever waits behind it.
+  // The phone's sheet: the rail's groups, each page with whoever waits behind it.
   const mobileGroups: MobileNavGroup[] = visiblePageGroups.map((g) => ({
     group: g.group,
-    quiet: g.quiet,
     tabs: g.pages.map((p) => {
       const b = pageBadge(p);
-      return { id: p.id, label: p.label, sentence: p.sentence, badge: b ? { count: b.count, title: b.title } : null };
+      return { id: p.id, label: p.label, badge: b ? { count: b.count, title: b.title } : null };
     }),
   }));
 

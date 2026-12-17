@@ -62,7 +62,7 @@ export function MemberCounts({ data }: { data: MemberCountsData | null }) {
           Paying members
         </p>
         <p className="mt-1 flex items-baseline gap-2">
-          <Figure size={34} lit>
+          <Figure size={34}>
             {data ? n.format(data.paidPlus) : "?"}
           </Figure>
           <span className="font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>

@@ -108,7 +108,7 @@ export function ReaderPane({
                 {order.items.map((i) => i.title).join(", ") || "No pieces recorded"}
               </p>
               <p className="font-sans text-[11.5px]" style={ink3}>
-                <span className="font-mono">{orderConfirmationNumber(order.id)}</span> · {dollars(order.total_cents)} · paid{" "}
+                <span className="font-sans tabular-nums">{orderConfirmationNumber(order.id)}</span> · {dollars(order.total_cents)} · paid{" "}
                 {shortDay(order.paid_at ?? order.created_at)}
               </p>
             </div>
@@ -132,7 +132,7 @@ export function ReaderPane({
             </p>
           ) : null}
           <div className="mt-2.5 flex items-center justify-between gap-2 border-t pt-2 font-sans text-[11.5px]" style={{ borderColor: "var(--adm-line)", color: "var(--adm-ink-2)" }}>
-            <span className="truncate font-mono">{order.outbound_tracking ?? "No tracking yet"}</span>
+            <span className="truncate font-sans tabular-nums">{order.outbound_tracking ?? "No tracking yet"}</span>
             {link ? (
               <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 underline underline-offset-[3px]">
                 {link.carrier ?? "Track"} <Icon name="ext" size={11} />
@@ -149,7 +149,7 @@ export function ReaderPane({
         <ul className="mt-2 space-y-1">
           {others.slice(0, 4).map((o) => (
             <li key={o.id} className="flex items-center justify-between gap-2 font-sans text-[11.5px]" style={ink3}>
-              <span className="font-mono">{orderConfirmationNumber(o.id)}</span>
+              <span className="font-sans tabular-nums">{orderConfirmationNumber(o.id)}</span>
               <span className="truncate">{stageWord(o)}</span>
             </li>
           ))}
@@ -225,7 +225,7 @@ export function OrderStrip({
         <Thumb src={img} size={38} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-sans text-[13px] font-medium" style={{ color: "var(--adm-ink)" }}>
-            <span className="font-mono">{orderConfirmationNumber(order.id)}</span> · {first?.title ?? "order"}
+            <span className="font-sans tabular-nums">{orderConfirmationNumber(order.id)}</span> · {first?.title ?? "order"}
           </span>
           <span className="mt-0.5 block font-sans text-[11.5px]" style={{ color: "var(--adm-ink-2)" }}>
             {orderLine(order)}

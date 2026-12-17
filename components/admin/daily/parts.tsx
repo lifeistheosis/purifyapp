@@ -146,28 +146,22 @@ export function LiveDot({ className = "" }: { className?: string }) {
 }
 
 /**
- * A figure in the mono face. `lit` gives it the glow, for the one that needs
- * him; `sensitive` blurs it under streamer mode (money, always).
+ * A figure in the words' face, its digits even, never glowing (his word, 2026-12-17: "10, yes");
+ * `sensitive` blurs it under streamer mode (money, always).
  */
 export function Figure({
   children,
   size = 27,
-  lit = false,
   sensitive = false,
   className = "",
 }: {
   children: ReactNode;
   size?: number;
-  lit?: boolean;
   sensitive?: boolean;
   className?: string;
 }) {
   return (
-    <span
-      className={`adm-fig ${sensitive ? SENSITIVE : ""} ${className}`}
-      data-lit={lit || undefined}
-      style={{ fontSize: size }}
-    >
+    <span className={`adm-fig ${sensitive ? SENSITIVE : ""} ${className}`} style={{ fontSize: size }}>
       {children}
     </span>
   );
@@ -196,7 +190,6 @@ export function FigureCard({
   value,
   sub,
   live = false,
-  lit = false,
   sensitive = false,
   unread = false,
   extra,
@@ -205,7 +198,6 @@ export function FigureCard({
   value: ReactNode;
   sub: ReactNode;
   live?: boolean;
-  lit?: boolean;
   sensitive?: boolean;
   /** The value is a word ("Not measured"), not a number: set it small. */
   unread?: boolean;
@@ -216,7 +208,7 @@ export function FigureCard({
       className="relative min-w-0 rounded-[8px] border px-4 pb-3 pt-3.5"
       style={{ background: "var(--adm-panel)", borderColor: "var(--adm-line)" }}
     >
-      {live ? <LiveDot className="absolute right-4 top-[18px]" /> : null}
+      {live ? <LiveDot className="absolute end-4 top-[18px]" /> : null}
       <p className="truncate font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
         {label}
       </p>
@@ -226,7 +218,7 @@ export function FigureCard({
             {value}
           </span>
         ) : (
-          <Figure lit={lit} sensitive={sensitive}>
+          <Figure sensitive={sensitive}>
             {value}
           </Figure>
         )}
@@ -277,7 +269,7 @@ export function Bars({
             />
           </span>
           <span
-            className={"shrink-0 text-right font-mono text-[12px] font-medium " + (sensitive ? SENSITIVE : "")}
+            className={"shrink-0 text-right font-sans tabular-nums text-[12px] font-medium " + (sensitive ? SENSITIVE : "")}
             style={{ width: numberWidth, color: "var(--adm-ink)" }}
           >
             {r.shown ?? r.value.toLocaleString("en-US")}
@@ -521,7 +513,7 @@ export function TrendLine({
           <span
             key={`median:${drawKey}`}
             aria-hidden
-            className={`absolute left-0 -translate-y-full rounded-[4px] px-1 pb-0.5 font-mono text-[10.5px]${reduced ? "" : " adm-trend-late"}`}
+            className={`absolute left-0 -translate-y-full rounded-[4px] px-1 pb-0.5 font-sans tabular-nums text-[10.5px]${reduced ? "" : " adm-trend-late"}`}
             style={{ top: y(median.value), color: "var(--adm-ink-2)", background: "var(--adm-sheet)" }}
           >
             {median.text}
@@ -578,7 +570,7 @@ export function TrendLine({
           </>
         ) : null}
       </div>
-      <div aria-hidden className="mt-1.5 flex justify-between font-mono text-[10.5px]" style={{ color: "var(--adm-ink-3)" }}>
+      <div aria-hidden className="mt-1.5 flex justify-between font-sans tabular-nums text-[10.5px]" style={{ color: "var(--adm-ink-3)" }}>
         {marks.map((m, i) => (
           <span key={i}>{m}</span>
         ))}
@@ -766,7 +758,7 @@ export function StackedColumns({
         {ticks.length > 0 ? (
           <span
             aria-hidden
-            className="absolute left-0 -translate-y-full rounded-[4px] px-1 pb-0.5 font-mono text-[10.5px]"
+            className="absolute left-0 -translate-y-full rounded-[4px] px-1 pb-0.5 font-sans tabular-nums text-[10.5px]"
             // Its own ground, except over the wash, where a chip of the card's ground would stand out.
             style={{ top: zero - ticks[ticks.length - 1] * px, color: "var(--adm-ink-3)", background: fromAt === null ? "var(--adm-panel)" : "transparent" }}
           >
@@ -833,7 +825,7 @@ export function StackedColumns({
           </span>
         ) : null}
       </div>
-      <div aria-hidden className="mt-1.5 flex justify-between font-mono text-[10.5px]" style={{ color: "var(--adm-ink-3)" }}>
+      <div aria-hidden className="mt-1.5 flex justify-between font-sans tabular-nums text-[10.5px]" style={{ color: "var(--adm-ink-3)" }}>
         {marks.map((m, i) => (
           <span key={i}>{m}</span>
         ))}
@@ -844,7 +836,7 @@ export function StackedColumns({
             <li key={s.key} className="flex items-center gap-1.5">
               <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.color }} />
               <span style={{ color: "var(--adm-ink-2)" }}>{s.label}</span>
-              <span className="font-mono text-[11.5px]" style={{ color: "var(--adm-ink)" }}>
+              <span className="font-sans tabular-nums text-[11.5px]" style={{ color: "var(--adm-ink)" }}>
                 {said(totals[k], s)}
               </span>
             </li>

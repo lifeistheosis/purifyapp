@@ -161,11 +161,11 @@ function GoalRow({ goal, minutes }: { goal: Goal; minutes: number }) {
     <div className="min-w-0 py-2.5">
       <div className="flex items-baseline gap-2 font-sans text-[13px]">
         <span style={{ color: "var(--adm-ink)" }}>{GOAL_LABEL[goal.metric]}</span>
-        <span className={"ml-auto font-mono text-[12.5px] " + (money ? SENSITIVE : "")} style={{ color: "var(--adm-ink)" }}>
+        <span className={"ml-auto font-sans tabular-nums text-[12.5px] " + (money ? SENSITIVE : "")} style={{ color: "var(--adm-ink)" }}>
           {shown(value)}
         </span>
         {target ? (
-          <span className={"font-mono text-[11.5px] " + (money ? SENSITIVE : "")} style={{ color: "var(--adm-ink-3)" }}>
+          <span className={"font-sans tabular-nums text-[11.5px] " + (money ? SENSITIVE : "")} style={{ color: "var(--adm-ink-3)" }}>
             of {shown(target)}
           </span>
         ) : null}
@@ -234,7 +234,7 @@ function WeekColumns({ days }: { days: { day: string; cents: number }[] }) {
                 boxShadow: today ? "var(--adm-lit-soft)" : undefined,
               }}
             />
-            <span className="font-mono text-[9.5px]" style={{ color: "var(--adm-ink-3)" }}>
+            <span className="font-sans tabular-nums text-[9.5px]" style={{ color: "var(--adm-ink-3)" }}>
               {weekday(d.day).slice(0, 1)}
             </span>
           </div>
@@ -271,7 +271,7 @@ function MoneyLead({
           {unread ? (
             <Quiet className="py-2">{revenue}</Quiet>
           ) : (
-            <Figure size={42} lit sensitive>
+            <Figure size={42} sensitive>
               {revenue}
             </Figure>
           )}
@@ -298,7 +298,7 @@ function MoneyLead({
       >
         <LiveDot />
         <span className="font-sans text-[13.5px]" style={{ color: "var(--adm-ink)" }}>
-          <b className="font-mono font-medium">{live}</b> on the site now
+          <b className="font-sans tabular-nums font-medium">{live}</b> on the site now
         </span>
         <span className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
           {visitorsToday} today
@@ -405,7 +405,6 @@ export function HomeTab() {
         </p>
       ) : null,
       live: true,
-      lit: true,
     },
     {
       key: "readers",
@@ -492,7 +491,6 @@ export function HomeTab() {
             value={n.value}
             sub={n.sub}
             live={n.live}
-            lit={n.lit}
             sensitive={n.sensitive}
             unread={n.value === NOT_MEASURED || n.value === LOADING}
             extra={n.spark ? <div className={n.sensitive ? SENSITIVE : ""}>{n.spark}</div> : <div className="h-[26px]" />}
@@ -519,7 +517,7 @@ export function HomeTab() {
                 {n.value}
               </span>
             ) : (
-              <Figure size={22} lit={n.lit} sensitive={n.sensitive}>
+              <Figure size={22} sensitive={n.sensitive}>
                 {n.value}
               </Figure>
             )}
@@ -642,7 +640,7 @@ export function HomeTab() {
                               />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+                              <span className="block font-sans tabular-nums text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
                                 {clockOf(new Date(e.at))}
                                 {e.mark === "wait" ? " · waits on you" : ""}
                               </span>

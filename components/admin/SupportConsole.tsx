@@ -382,7 +382,7 @@ export function SupportConsole({
         >
           <Icon name="back" size={18} />
           Messages
-          {selected ? <span className="ml-2 font-mono text-[11px]" style={ink3}>{ticketNumber(selected.id)}</span> : null}
+          {selected ? <span className="ml-2 font-sans tabular-nums text-[11px]" style={ink3}>{ticketNumber(selected.id)}</span> : null}
         </button>
 
         {newFor ? (
@@ -407,7 +407,7 @@ export function SupportConsole({
                 <p className="mt-1 font-sans text-[12px]" style={ink3}>
                   <Sensitive value={selected.name} fallback="" />
                   {selected.name ? " · " : ""}
-                  <span className="font-mono">{ticketNumber(selected.id)}</span> · {fromForm ? "from the contact form" : "started by you"}
+                  <span className="font-sans tabular-nums">{ticketNumber(selected.id)}</span> · {fromForm ? "from the contact form" : "started by you"}
                 </p>
               </div>
               {state ? (

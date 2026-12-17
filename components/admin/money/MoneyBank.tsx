@@ -86,7 +86,7 @@ export function BankLead({ s, now = new Date() }: { s: BankState; now?: Date }) 
       <div className="min-w-0">
         <Head title="Full balance" desc={`Mercury, read at ${read}`} />
         <div className="mb-2 flex min-h-[48px] items-center">
-          <Figure size={44} lit sensitive>
+          <Figure size={44} sensitive>
             {usd(total)}
           </Figure>
         </div>
@@ -114,7 +114,7 @@ export function BankLead({ s, now = new Date() }: { s: BankState; now?: Date }) 
               {a.name}
               {a.kind ? <span style={{ color: "var(--adm-ink-3)" }}>, {a.kind}</span> : null}
             </span>
-            <span className={"font-mono text-[13px] " + SENSITIVE} style={{ color: inkOf(a.balance ?? 0) }}>
+            <span className={"font-sans tabular-nums text-[13px] " + SENSITIVE} style={{ color: inkOf(a.balance ?? 0) }}>
               {usd(a.balance ?? 0)}
             </span>
           </li>
@@ -155,7 +155,7 @@ export function BankMonth({ s, now = new Date() }: { s: BankState; now?: Date })
                   <span className="min-w-0 flex-1 truncate" style={{ color: "var(--adm-ink-2)" }}>
                     {kind}
                   </span>
-                  <span className={"font-mono text-[13px] " + SENSITIVE} style={{ color: inkOf(v) }}>
+                  <span className={"font-sans tabular-nums text-[13px] " + SENSITIVE} style={{ color: inkOf(v) }}>
                     {signed(v)}
                   </span>
                 </li>
@@ -178,7 +178,7 @@ export function BankMonth({ s, now = new Date() }: { s: BankState; now?: Date })
                     {t.who}
                     <span style={{ color: "var(--adm-ink-3)" }}>, {t.category}</span>
                   </span>
-                  <span className={"font-mono text-[13px] " + SENSITIVE} style={{ color: inkOf(t.amount) }}>
+                  <span className={"font-sans tabular-nums text-[13px] " + SENSITIVE} style={{ color: inkOf(t.amount) }}>
                     {signed(t.amount)}
                   </span>
                   <span className="w-[58px] shrink-0 text-end text-[12px]" style={{ color: "var(--adm-ink-3)" }}>

@@ -208,7 +208,7 @@ export function OrdersTab() {
                     <Thumb src={img} size={34} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-[12px]" style={{ color: "var(--adm-ink)" }}>
+                        <span className="font-sans tabular-nums text-[12px]" style={{ color: "var(--adm-ink)" }}>
                           {orderConfirmationNumber(o.id)}
                         </span>
                         <span className="shrink-0 font-sans text-[11px]" style={ink3}>

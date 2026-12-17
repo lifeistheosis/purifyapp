@@ -215,7 +215,7 @@ function RefundBody({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="12.00"
-            className="mt-1 w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-mono text-[13px] outline-none"
+            className="mt-1 w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans tabular-nums text-[13px] outline-none"
             style={fieldLook}
           />
         </label>
@@ -590,7 +590,7 @@ export function StoreRefundSheet({
               <Btn primary lit wide icon="ext" onClick={onPutPage}>
                 Put {rule.page.label} in my reply
               </Btn>
-              <p className="mt-1.5 text-center font-mono text-[11px]" style={ink3}>
+              <p className="mt-1.5 text-center font-sans tabular-nums text-[11px]" style={ink3}>
                 {new URL(rule.page.url).host}
               </p>
             </>
@@ -737,7 +737,7 @@ export function TrackingSheet({
         </div>
       ) : null}
       <div className="mt-3 flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate rounded-[var(--adm-radius-sm)] border px-3 py-2 font-mono text-[11.5px]" style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}>
+        <span className="min-w-0 flex-1 truncate rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans tabular-nums text-[11.5px]" style={{ borderColor: "var(--adm-line-strong)", color: "var(--adm-ink-2)" }}>
           {order.outbound_tracking ?? "No tracking yet"}
         </span>
         <Btn icon="ext" href={link?.url ?? null} disabled={!link}>

@@ -578,7 +578,7 @@ function MonthCard({
               <Mark kind={kind} />
               {label}
             </span>
-            <span className="mt-1 block font-mono text-[22px]" style={{ color: "var(--adm-ink)" }}>
+            <span className="mt-1 block font-sans tabular-nums text-[22px]" style={{ color: "var(--adm-ink)" }}>
               {n}
             </span>
           </li>

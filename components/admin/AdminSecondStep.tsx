@@ -171,7 +171,7 @@ export function AdminSecondStep({ mode, email, optional = false }: { mode: Mode;
               {setup ? (
                 <p className="mt-2 text-center text-[12.5px]" style={ink3}>
                   Can&apos;t scan it? Add this key by hand:{" "}
-                  <span className="select-all font-mono" style={ink2}>
+                  <span className="select-all font-sans tabular-nums" style={ink2}>
                     {groupKey(setup.secret)}
                   </span>
                 </p>
@@ -198,7 +198,7 @@ export function AdminSecondStep({ mode, email, optional = false }: { mode: Mode;
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={!ready || busy}
-            className="min-h-12 w-full rounded-[var(--adm-radius-sm)] border px-3 text-center font-mono text-[22px] tracking-[0.3em] outline-none"
+            className="min-h-12 w-full rounded-[var(--adm-radius-sm)] border px-3 text-center font-sans tabular-nums text-[22px] tracking-[0.3em] outline-none"
             style={{ borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" }}
             aria-describedby={problem ? "admin-code-problem" : undefined}
           />

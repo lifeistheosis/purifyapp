@@ -121,7 +121,8 @@
 .stepDate {
   display: block;
   margin-top: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--adm-ink-3);
 }
@@ -196,7 +197,8 @@
   color: var(--adm-ink-3);
 }
 .rungDate {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   white-space: nowrap;
   color: var(--adm-ink-3);
@@ -334,7 +336,8 @@
   right: 10px;
   bottom: 4px;
   z-index: 1;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--adm-ink-3);
 }

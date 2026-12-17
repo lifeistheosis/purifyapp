@@ -144,10 +144,14 @@ describe("the Tools line", () => {
 
   // Since 2026-12-02 the rail is the SSM board's (his word: "copy the design assets that our SSM board
   // has ... 1:1"): every page a row with its mark, Tools as well, under its name in small capitals.
-  it("is drawn as rows in the rail, as the SSM board draws every part, and as quiet rows on the phone", () => {
+  // On the phone, since 2026-12-17 (his word: "9, yes", docs/plans/v2.1/overseer-ui-10.md), More is one list: every
+  // group's pages as the same rows, a glyph, a name and a count, never the Tools' grid of bare words.
+  it("is drawn as rows in the rail, as the SSM board draws every part, and as the same rows on the phone", () => {
     expect(SHELL).not.toContain("<ToolsLine");
     expect(SHELL).toContain("{ADMIN_TAB_ICONS[page.id] ?? ADMIN_TAB_ICON_FALLBACK}");
-    expect(MOBILE).toMatch(/g\.quiet \?/);
+    expect(MOBILE).not.toMatch(/g\.quiet/);
+    expect(MOBILE).not.toContain("grid-cols-2");
+    expect(MOBILE).toContain("{ADMIN_TAB_ICONS[t.id] ?? ADMIN_TAB_ICON_FALLBACK}");
   });
 });
 

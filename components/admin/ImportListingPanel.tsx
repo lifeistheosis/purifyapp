@@ -805,7 +805,7 @@ export function ImportListingPanel({
             onChange={(e) => setPasted(e.target.value)}
             rows={4}
             placeholder="Paste the page source here"
-            className={`${field} font-mono text-[11px]`}
+            className={`${field} font-sans tabular-nums text-[11px]`}
             spellCheck={false}
           />
           <ToolbarButton touch loading={busy} disabled={pasted.trim().length < 50} onClick={() => void scan(pasted)}>
@@ -889,7 +889,7 @@ export function ImportListingPanel({
                     rows={3}
                     placeholder="Paste the page source here"
                     aria-label="The page source"
-                    className={`${field} font-mono text-[11px]`}
+                    className={`${field} font-sans tabular-nums text-[11px]`}
                     spellCheck={false}
                   />
                   <ToolbarButton touch loading={busy} disabled={pasted.trim().length < 50} onClick={() => void scan(pasted)}>

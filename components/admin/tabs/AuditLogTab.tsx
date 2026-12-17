@@ -134,7 +134,7 @@ export function AuditLogTab() {
                         className="grid min-h-11 w-full grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 text-left font-sans text-[13px] md:grid-cols-[3rem_9rem_minmax(0,1fr)_auto_14px]"
                         style={isOpen ? { background: "var(--adm-panel-2)" } : undefined}
                       >
-                        <span className="font-mono text-[12px]" style={ink3}>
+                        <span className="font-sans tabular-nums text-[12px]" style={ink3}>
                           {new Date(r.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false })}
                         </span>
                         <span className="hidden truncate font-semibold md:block" style={ink}>
@@ -157,7 +157,7 @@ export function AuditLogTab() {
                         </span>
                       </button>
                       {isOpen ? (
-                        <dl className="adm-sensitive grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 pb-3 pt-1 font-mono text-[11.5px] md:pl-[13.5rem]" style={{ background: "var(--adm-panel-2)" }}>
+                        <dl className="adm-sensitive grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 pb-3 pt-1 font-sans tabular-nums text-[11.5px] md:pl-[13.5rem]" style={{ background: "var(--adm-panel-2)" }}>
                           {r.detail.length === 0 ? (
                             <dd className="col-span-2" style={ink3}>
                               Nothing more was recorded.

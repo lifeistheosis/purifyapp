@@ -163,7 +163,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
           <label className="block">
             <span className="mb-1 flex font-sans text-[11.5px]" style={ink3}>
               Title
-              <span className="ml-auto font-mono">
+              <span className="ml-auto font-sans tabular-nums">
                 {title.trim().length} of {MAX_TITLE}
               </span>
             </span>
@@ -172,7 +172,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
           <label className="block">
             <span className="mb-1 flex font-sans text-[11.5px]" style={ink3}>
               Body
-              <span className="ml-auto font-mono">
+              <span className="ml-auto font-sans tabular-nums">
                 {body.trim().length} of {MAX_BODY}
               </span>
             </span>

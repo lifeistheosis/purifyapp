@@ -209,7 +209,7 @@ function ClearedForm({
         <span className={labelCls} style={ink3}>
           Their word timing (JSON)
         </span>
-        <textarea className={`${fieldCls} py-2 font-mono text-[11.5px]`} style={fieldStyle} rows={4} value={timing} onChange={(e) => setTiming(e.target.value)} />
+        <textarea className={`${fieldCls} py-2 font-sans tabular-nums text-[11.5px]`} style={fieldStyle} rows={4} value={timing} onChange={(e) => setTiming(e.target.value)} />
       </label>
       <label className="block">
         <span className={labelCls} style={ink3}>

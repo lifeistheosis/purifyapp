@@ -106,11 +106,11 @@ export function ErrorsCard() {
                 label: "Where",
                 render: (g) => (
                   <span className="flex flex-col">
-                    <span className="font-mono text-[12px]" style={ink2}>
+                    <span className="font-sans tabular-nums text-[12px]" style={ink2}>
                       {g.page ?? "unknown page"}
                     </span>
                     {g.route ? (
-                      <span className="font-mono text-[11px]" style={ink3}>
+                      <span className="font-sans tabular-nums text-[11px]" style={ink3}>
                         {g.route}
                       </span>
                     ) : null}
