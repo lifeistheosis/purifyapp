@@ -26,7 +26,7 @@ import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
 import { hostOf, listingKey, toFinish, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
-import { ProductTypes } from "../shop/ProductTypes";
+import { TypeCards } from "../shop/TypeCards";
 import type { EditType } from "@/lib/shop/typeEditor";
 import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
@@ -1798,8 +1798,18 @@ function ProductEditor({
 
   async function save() {
     // An import that could not tell its section leaves it empty: say so here, not in the route's words.
-    if (!p.category || !p.classification || (kindsFor(p.category).length > 0 && !isShopKind(p.kind))) {
-      setError("Pick its section and what it is first.");
+    // Say exactly what is missing, beside which field (his word, 2026-12-17, on "Pick its section and what it is first").
+    const kinds = kindsFor(p.category);
+    if (!p.category) {
+      setError("Pick its Section first.");
+      return;
+    }
+    if (kinds.length > 0 ? !isShopKind(p.kind) : !p.classification) {
+      setError(
+        kinds.length > 0
+          ? `Pick "What it is", beside Section: ${kinds.map((k) => SHOP_KINDS[k].label).join(", ")}.`
+          : `Pick "What it is", beside Section.`,
+      );
       return;
     }
     setBusy(true);
@@ -2103,7 +2113,8 @@ function ProductEditor({
           rows={p.media}
           onChange={(rows) => set("media", rows)}
           defaultAlt={p.title}
-          options={p.options}
+          // A photo is given to a type inside its card (Types, below), so the photo list carries no style picker.
+          options={null}
         />
       </div>
 
@@ -2121,18 +2132,22 @@ function ProductEditor({
         </div>
       ) : null}
 
-      {/* The product's types (docs/plans/v2.1/shop-variants.md): a color, a size, laminated or not, each its own. */}
-      <ProductTypes
-        options={p.options}
-        types={p.variants}
-        photos={p.media}
+      {/* The product's types as cards, each with its photos (docs/plans/shop/types-cards.md, his yes of 2026-12-17). */}
+      <TypeCards
+        apart={p.options?.[0]?.name || "Color"}
+        types={p.variants ?? []}
+        photos={p.media.map((m) => ({ media_url: m.media_url, alt_text: m.alt_text, option_value: m.option_value ?? null }))}
         priceCents={p.price_cents}
         inventoryStatus={p.inventory_status as ShopInventoryStatus}
-        onChange={(options, types) => {
-          set("options", options);
-          set("variants", types);
-          set("types_touched", true);
-        }}
+        onChange={({ apart, types, photos }) =>
+          setP((prev) => ({
+            ...prev,
+            options: types.length ? [{ name: apart, values: types.map((t) => t.options[apart] ?? t.label) }] : null,
+            variants: types,
+            media: prev.media.map((m, i) => ({ ...m, option_value: photos[i]?.option_value ?? null })),
+            types_touched: true,
+          }))
+        }
         fieldClass={field}
         labelClass={labelCls}
       />

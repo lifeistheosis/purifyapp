@@ -118,3 +118,15 @@ export function typesProblem(options: ShopProductOption[], types: EditType[]): s
   if (types.some((t) => (t.sku ?? "").length > 120)) return "A SKU is 120 letters at most.";
   return null;
 }
+
+/**
+ * What is wrong with the types as cards (docs/plans/shop/types-cards.md): one choice, each type a name under it. Each
+ * named, each name once, then the same rules as every type; null when they can be saved.
+ */
+export function cardsProblem(apart: string, types: EditType[]): string | null {
+  if (types.length === 0) return null;
+  const names = types.map((t) => (t.options[apart] ?? "").trim());
+  if (names.some((n) => !n)) return `Name each type (its ${apart.toLowerCase()}).`;
+  if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return "Two types have the same name.";
+  return typesProblem([{ name: apart, values: names }], types.map((t, i) => ({ ...t, options: { [apart]: names[i] } })));
+}
