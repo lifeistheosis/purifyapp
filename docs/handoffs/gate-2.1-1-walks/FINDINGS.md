@@ -3,9 +3,10 @@
 The gate runs after test build 112, by his word ("run the apk then do the checks"); each finding here is mended in
 the next test build, with a test that fails on build 112's code, and named to him.
 
-## 1. "Try again" with no connection changes nothing (tap walk, English, chunk 2)
+## 1. "Try again" with no connection changes nothing (tap walk, English, chunks 2 and 6)
 
-`/campaigns/detail/`, `/campaigns/mine/`, `/campaigns/new/`, `/campaigns/rules/` and `/community/moderate/`: each
+`/campaigns/detail/`, `/campaigns/mine/`, `/campaigns/new/`, `/campaigns/rules/`, `/community/moderate/` (chunk 2),
+`/shop/` and `/shop/ambassador/` (chunk 6): each
 reads the main web, and with no network shows its error with a "Try again" button
 (`components/campaigns/CampaignsClosed.tsx` and the other campaign screens, `askCampaignsAgain`;
 `components/community/moderation/ModerationClient.tsx`). Tapped with the network still away, the retry fails at once
