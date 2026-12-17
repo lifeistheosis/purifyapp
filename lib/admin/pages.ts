@@ -135,7 +135,8 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
         id: "overview",
         label: "Money",
         sentence: "What came in, what went out, and who pays for Plus.",
-        figure: "revenue",
+        // No figure in the rail: his word, 2026-12-17, "remove the $ counter on
+        // the "Money" on the left tab button". The page itself says the money.
         views: [
           { tab: "overview", label: "Overview" },
           // One entry for Money (his yes, 2026-11-24, step 2 of
