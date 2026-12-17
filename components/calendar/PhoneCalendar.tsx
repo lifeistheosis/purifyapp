@@ -159,12 +159,13 @@ function stayInPlace(e: React.MouseEvent<HTMLAnchorElement>) {
 const DAY_ARRIVED = "calendar-day";
 
 /**
- * A day chosen, or a month turned, moves as a tab between pages does (the
- * owner's ruling of 2026-11-13: in-page changes that move content move as
- * page switches do). The address changes inside the move, and the screen as
- * it stood is held until the new day's panel has drawn (DAY_ARRIVED): the
- * day's fast, saints and readings cross-fade, and the fast's line no longer
- * lands 56px sideways a frame after the panel (Gate 2.0's run, eleven taps).
+ * A month turned, Today or the reckoning moves as a tab between pages does
+ * (the owner's ruling of 2026-11-13: in-page changes that move content move
+ * as page switches do): the whole month changes. The address changes inside
+ * the move, and the screen as it stood is held until the new day's panel has
+ * drawn (DAY_ARRIVED), so the fast's line never lands 56px sideways a frame
+ * after the panel (Gate 2.0's run, eleven taps). A day chosen moves its
+ * panel alone (chooseDayHere).
  */
 function turnTo(href: string) {
   if (href === `${window.location.pathname}${window.location.search}`) return;
@@ -172,13 +173,14 @@ function turnTo(href: string) {
 }
 
 /**
- * A day chosen on the computer's month moves the day's panel alone (his word, 2026-12-17: "can we optimize the
- * switching between days on the calendar?"). Pictured as a page switch, every click dissolved the whole page into
- * itself, the month, its marks and the bar over it, and the page settled 0.4s after the click (measured on build
- * 112's export at 1440 wide: 389 to 419ms) to move one ring and one panel. Now the month stands still and the ring
- * is on the chosen day at once; the panel's words cross-fade in the fast duration, pictured whole so nothing in it
- * lands sideways (Gate 2.0: a day with no fast has no icon, and its line stood 56px to the left). A month turned,
- * Today and the reckoning still move the page (turnTo). lib/calendar/__tests__/daySwitch.test.ts.
+ * A day chosen on the month moves the day's panel alone, on a computer (his word, 2026-12-17: "can we optimize the
+ * switching between days on the calendar?") and on a phone (the same day: "do the same for the phone calendar").
+ * Pictured as a page switch, every click dissolved the whole page into itself, the month, its marks and the bar over
+ * it, and the page settled 0.4s after the click (measured on build 112's export at 1440 wide: 389 to 419ms) to move
+ * one mark and one panel. Now the month stands still and the chosen day is marked at once; the panel's words change
+ * through in the fast duration, pictured whole so nothing in it lands sideways (Gate 2.0: a day with no fast has no
+ * icon, and its line stood 56px to the left), and what follows it glides to its place. A month turned, Today and the
+ * reckoning still move the page (turnTo). lib/calendar/__tests__/daySwitch.test.ts.
  */
 function chooseDayHere(e: React.MouseEvent<HTMLAnchorElement>) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -216,7 +218,7 @@ const DayCell = memo(function DayCell({
       href={href}
       replace
       scroll={false}
-      onClick={stayInPlace}
+      onClick={chooseDayHere}
       // The month is on the device already; there is nothing to fetch ahead
       // for forty-two links of which one is tapped (CalendarCell.tsx).
       prefetch={false}
