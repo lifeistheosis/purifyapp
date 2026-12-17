@@ -50,9 +50,10 @@ the app's other screens, and his money (the LLC chat).
   animation should astay on my screen", and "Ship it" to its drawing): the Posting screen is a card at the foot of
   the page he is looking at (`ssm/extension/card.js`, `posting.html?card=1`), following him from tab to tab; the only
   window of the poster's own is the run's, minimized. It runs on every site for this (it reads nothing of a page).
-  Committed on purify-ads `ssm-online` as `e4a590f`, held from the push until the X/Threads and YouTube end-to-ends
-  pass; his Chrome then takes it with Update (Settings, Your Chrome). Proof so far: `extension-card.e2e.mjs` 19 of 19
-  and `extension.e2e.mjs` 38 of 38. The Chrome end-to-ends pair from Settings now.
+  Pushed at his word ("do the push") as purify-ads `e4a590f`, 2026-12-17 16:03 UTC; the board offers it as the
+  latest poster, and his Chrome (on 1.9.2) takes it with Update (Settings, Your Chrome). Proof: `extension-card.e2e.mjs`
+  19 of 19, `extension.e2e.mjs` 38 of 38, `extension-social.e2e.mjs` 27 of 27 (the card in the page in sight, never in
+  a run's window), `extension-youtube.e2e.mjs` 11 of 11. The Chrome end-to-ends pair from Settings now.
 - **The board's disk is nearly full:** 105 MB free of 1,946 MB on 2026-12-17, under the 300 MB it keeps for posting,
   so no full film or preview copy can go up. 546 MB is the Nigeria film's full film of its old 14:52 cut, which the
   12:28 cut does not use; the 12:28 cut's full film is not on the board. His calls: a bigger disk on Render, or that
