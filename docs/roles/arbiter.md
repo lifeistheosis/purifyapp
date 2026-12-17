@@ -33,3 +33,4 @@ His words, 2026-12-17 about 17:58 UTC, to this session (session_01VuYTwc1qekL8Gg
 - **The numbers first.** Each pass starts from `node scripts/owner-report.mjs` and `node scripts/community-tags.mjs`, and weighs the work against his goal (`docs/plans/goal-5k.md`).
 - **Brand advice:** a verdict, its risk and the move, ranked by what it brings. A design, a price or a legal call stays his.
 - **Routes, never orders:** a note to a chat is one message per round, sent with priority "later" unless something is breaking. His word decides.
+- **A note to a chat is the simplest form of his ask** (his word, 2026-12-17 about 18:14 UTC: "In the scenario that I say something in this chat and you need to send it to another chat, make sure the message you do send is super simplified. It is the most simplified version of whatever I ask."): his ask in a line, in his words where they fit, marked as his ("Ven: ..."), nothing added.
