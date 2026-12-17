@@ -1,4 +1,64 @@
-# Baton: Admin panel 3 (the admin panel's side of the Admin role)
+# Baton: the admin panel (session_01VuYTwctVARf1vpxtfHD7NW, from 2026-12-09)
+
+Written 2026-12-17, about 18:45 UTC, by the admin panel chat at the overseer's ask (CLAUDE.md, "Nothing lives only in
+a chat's machine"). The older baton of an earlier admin chat follows below, kept for its gotchas.
+
+## Role and scope
+
+- The admin panel's pages and look, web only: `app/admin`, `components/admin`, `lib/admin` and their API. Branch
+  `ccr-07896cf2-bo0afd`. A change goes live "taken alone" at his word: cherry-picked onto main alone, pushed through
+  the guard, main merged back into the branch, the deploy watched, `docs/NOW.md` written.
+- The roster, from 2026-12-17 (the overseer): once photos per style is done, new shop features belong to the EIKON
+  shop chat (session_01VuYTwdaausMGwfmRDYZdV3, `docs/handoffs/eikon-shop.md`). The admin's look stays here.
+- His standing rules for this chat: simplified mode (short, plain, each item says what and why), every design
+  justified and answered yes or no, no em dashes, nothing changes without his yes.
+
+## Live on main (this chat's, newest first)
+
+- `22dcc404` (2026-12-17): the rail shows no dollar figure on Money.
+- `260c0aad` (2026-12-15): Sources counts every visit for All time, not the first 40,000 (`pageAllCounted`,
+  `lib/supabase/pageAll.ts`).
+- `442de7cb` (2026-12-15): the product editor's Photos: paste, drop, drag, one cover.
+- `27400664` (2026-12-14): ip-api.com dropped; a reader's address goes to ipwho.is alone, over https.
+- `ce2dfc73` (2026-12-14): the period switches are 44px on a phone.
+- `76e70984` and the Live commits before it (2026-12-13): the Live screen redrawn at his yes.
+- Before those: the Strategy page and the update minimum, the import of a Temu listing (photos, video, prices), the
+  listing video and its player, the packing slip. Their records are in `git log origin/main`.
+
+## Built on the branch, waiting for his word
+
+- **Photos per style** (his ask 2026-12-17; his yes to the plan and its SQL: "Yes, build it"): `ae52767f`
+  (the migration `supabase/migrations/20261217175238_shop_media_option_value.sql`, the catalog's read, the editor,
+  the product page, tests), `6fa3b75d` (the style under each photo), `db61f1e1` (the drawings). The pictures were
+  sent to him about 18:30 UTC with their reasons (`docs/plans/v2.1/shop-variants/README.md`, "Photos per style"),
+  asking to put it live. Live means main, which runs the migration on production (read the Supabase Preview check
+  after the push). The website is safe before the column exists: the read of styles fails alone and every photo
+  shows. After it is live, shop features pass to the EIKON shop chat.
+
+## Done, his to act on (no code)
+
+- **EIKON packaging**: `docs/shop/packaging.md` (six sizes, his yes; where to buy, his choice "Temu plus Uline", with
+  links checked live 2026-12-15), the box look `docs/shop/packaging-look/`, the seal sticker's print files
+  `docs/shop/packaging-look/seal/`. Ordering is his.
+- **Week one's posts**: `docs/brand/kit/editor/` (drawn by the app's share renderer).
+
+## Gotchas found this round
+
+- A drawing of a shop page on the native export needs the export cut as the store build cuts it:
+  `node scripts/gate/export.mjs` does that (the public key, and every NEXT_PUBLIC switch the workflow writes).
+  Built without `NEXT_PUBLIC_SHOP_ENABLED`, every `/shop` page is a 404 in the export; without
+  `NEXT_PUBLIC_SITE_URL`, the export calls purifyapp.onrender.com (`lib/site.ts`).
+- On the export a product is `/shop/icons/detail/?slug=<slug>`, the slash before the query included.
+- The admin previews on `next dev` need the public key too (the proxy makes a Supabase client), and never while a
+  native build runs (it sets `app/admin` and `app/api` aside).
+- After `next dev` and a native build, the guard's typecheck can fail on stale `.next/dev/types`:
+  `rm -rf .next && npx next typegen`, then push.
+- `lib/build/__tests__/androidOptimization.test.ts` had two failures on 2026-12-17 with or without this chat's
+  changes (Android sign-in and resource keep rules): not this lane's, named here so no one takes them for it.
+
+---
+
+# Earlier: Admin panel 3 (the admin panel's side of the Admin role, 2026-11-13)
 
 Written 2026-11-13, about 05:50 UTC, by session_01VuYTwdp6mhe99XWbxc6bLH, and brought up to date about 06:30 UTC after the arbiter's second round. The job (sections 2 and 3 of `docs/plans/owner-desk.md`, then the kit's look in the letters) is pushed; the next admin-panel job starts from here.
 
