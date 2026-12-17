@@ -1,7 +1,8 @@
 # Switching days on the computer's calendar (built for his yes, 2026-12-17)
 
 His word, 2026-12-17, with a still of the website's December: "on the site can we optimize the switching between
-days on the calendar?", and at the plan: "Build it". On the branch; the website waits for his yes.
+days on the calendar?", and at the plan: "Build it", and at the stills: "Put it live". On the branch (`1aab14afc`) and on the website alone (`71c830a88`, live
+at 13:52 UTC), merged back into the branch (`4d3963949`).
 
 ## What was slow
 
