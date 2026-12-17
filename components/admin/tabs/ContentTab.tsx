@@ -216,7 +216,9 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] lg:items-start">
+      {/* A phone's one column held to the screen (minmax(0,1fr)): left to size itself, it grew to its widest row and
+          the page slid sideways, 457px on a 390 phone (the overseer's UI review, 2026-12-17; his yes to the fix). */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] lg:items-start">
         {/* ── Asked for next ─────────────────────────────────────────── */}
         <section className={BOX} style={BOX_STYLE}>
           <div className="flex flex-wrap items-start gap-3 px-4 pb-3 pt-3.5">
