@@ -96,6 +96,11 @@ the app's other screens, and his money (the LLC chat).
   `ssm/live/walks/editor-captions.walk.mjs` (36 checks) runs on every publish. Not yet on the phone's editor. On a
   small window they take more of the picture, since they never go under 14 px. His yes to the design, seen live
   with its reasons the same day: "Keep captions".
+- **The editor's Settings window, wide enough** (his picture from his PC, 2026-12-17: "fix the design on this. its
+  not wide enough"): live (purify-ads `7d6e2c6`). His long Windows device names ran past the window's edge (names
+  cut, Test out of sight, a sideways scrollbar). Now 460 wide (was 380), nothing grows past it, a longer name ends
+  in an ellipsis, and an open list names the chosen device once. Checked live with his device names; the walk holds
+  it (eight checks with his names, which failed on the old window).
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.

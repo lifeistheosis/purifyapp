@@ -78,6 +78,10 @@ Preview, Sound (Input, Output) and Recording. The recorder's microphone window i
 Record opens it at Sound. Quality sizes are copies made from the full film (`film-copies.mjs`): on his PC from the
 render (`server.mjs`, `/_edit/film`), on the board from its full film (`/api/editor/film`). Pull purify-ads
 `ssm-online` before changing any of these files. The record: purify-ads `tools/ssm-local/README.md`, "Settings".
+Later the same day, his picture from his PC ("fix the design on this. its not wide enough"): Windows' long device
+names pushed the Sound part past the window's edge. The window is 460 wide now, a part never grows past it, a longer
+name ends in an ellipsis, and an open list names the chosen device once (purify-ads `7d6e2c6`; the walk holds it
+with his own device names).
 
 ## Added 2026-12-17 by the autoposter's chat, at his word: live captions over the picture
 
