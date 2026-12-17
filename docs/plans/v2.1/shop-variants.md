@@ -139,3 +139,33 @@ What was built:
 3. Built with its tests: the server and the money path first, then the pages. **Done.**
 4. Walked on the website build; the main web at his word (**live 2026-12-16**, 22:28 UTC); the apps in their next
    batch.
+
+## Photos per style (proposed 2026-12-17, for his yes)
+
+His word, 2026-12-17, with a picture of the editor's Photos section holding a black and a silver bracelet: "allow me to
+assign certain photo to a certain style (if there are multiple styles enabled)". Today each type has one picture and
+the product page's gallery moves to it, but every photo of every style stays in the gallery: choose Black and the
+silver ones are still there to swipe to.
+
+What it would do:
+
+- **The editor's Photos section**, only on a product with types: under each photo, one small choice, named after the
+  product's own choice ("Style"): "All" (where every photo starts) or one of its values ("Black", "Silver"). On a
+  product with two choices (Style and Size), the values of each, by name ("Style: Black", "Size: 60 x 90 cm").
+- **The product page**: choosing a type shows the photos given to its values, then the photos for "All", in his
+  order, the type's own picture first. A product with no photo given to a style shows every photo, as now.
+- **A type with no picture of its own** takes the first photo given to its style.
+- **The apps in readers' hands** (1.9 and 2.0) show every photo, as now: the new field is one they do not read.
+
+The SQL, for his yes (one column, written to run twice, nothing dropped, no row changed):
+
+```sql
+alter table public.shop_product_media
+  add column if not exists option_value jsonb;
+-- {"Style": "Silver"}: the photo shows only for the types with that value. Null: for every type.
+```
+
+The size: a medium change, and an easy one: the column, the editor's choice under each photo, the product page's
+gallery, the catalog's read and their tests, drawn from the real editor in its preview for his yes before it goes
+live. The risk is small: checkout, prices and stock do not read photos; the gallery is the one buyer-facing part
+that changes, and it falls back to every photo when nothing is given to a style.
