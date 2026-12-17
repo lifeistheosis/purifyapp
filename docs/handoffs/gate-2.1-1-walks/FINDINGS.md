@@ -63,3 +63,10 @@ from 294ms after the tap; at most 4% of that part inked): the page switch is a f
 that every page switch is a transition. The other 209 controls of the chunk passed; the shorter blanks it lists for
 the eye (one to four frames) are under the walk's line. To mend: find what the topic's page waits on before it
 paints (its picture or its data), and let the house's move carry the page in.
+
+## 6. Chants: a line of Agni Parthene's words jumps as it opens (motion walk, motion on, chunk 2)
+
+On `/chants/`, tapping "Agni Parthene" moves a line of its words ("τε") 31px in one frame, 152ms after the tap:
+something above it changed size at once, so the words under a reader's eye jump. The other 131 controls of the chunk
+passed. To mend: find what above the words takes its size late (a picture or a row without its height) and give it
+its size from the first frame.

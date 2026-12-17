@@ -131,6 +131,16 @@ The order of the work, every Church to the website together once all have passed
    and proved against a Greek Church's own list.
 3. A Western Pascha for Finland (and Estonia, if confirmed): the whole movable cycle on its own date.
 
+Where a Greek-order calendar can be read (looked for on 2026-12-17): goarch.org and greekorthodox.org.au (the Greek
+archdioceses of America and Australia, both under Constantinople) keep the day's readings on their sites but their
+robots.txt turns away Anthropic's crawlers by name, so they are not read; antiochian.org gives the day's readings only
+through a sign-in token its own pages hold, so it is not read either; the Church of Greece's sites (ecclesiagreece.gr,
+apostoliki-diakonia.gr) allow robots but publish no day-by-day list that was found; St Andrew's Theological College in
+Sydney published guides drawn from the Patriarchate's yearly directory and free to use, but their files are gone from
+its site. The rules themselves are public: the Typikon of the Great Church (Violakis, 1888) is in the public domain.
+What waits on him: a Greek Church's own list to prove against (the Patriarchate's yearly "Τυπικαί Διατάξεις" or the
+Church of Greece's "Δίπτυχα", printed each year), or a Greek archdiocese's leave to read its site.
+
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.
 
