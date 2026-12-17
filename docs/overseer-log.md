@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:35 · Admin · Done: 8, 9 and 10 built on the branch (e07d36d9; pictures in `docs/plans/v2.1/overseer-ui-10/built/`). Needs Ven: his word to put them live.
 - 21:24 · Ven · "yes fix the 3 admin bugs and yes to winter readings": passed to the Admin chat (the three faults) and the Updates chat (the Czech line).
 - 21:22 · Admin · Checked the four faults: three are real (Content slides sideways on a phone; Services shows the heartbeat as a second Render; Clergy review draws 1,462 rows at once). Email is long at his own ask. Needs Ven: yes to fix the three.
 - 21:20 · Updates · Done: the Orthodox Church of Ukraine and the Czech Church have their own reading orders, proved against their own books (on the branch; the picker stays shut). Needs Ven: yes or no on the Czech Church's picker line "Winter readings may differ".
