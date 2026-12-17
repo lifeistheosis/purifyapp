@@ -2456,8 +2456,10 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    bar's above. The pill keeps its own silver while it sells, laid over the
    same plate (the Themes chat's sweep: over the Pantocrator its word read
    3.07:1 on Candlelight and 3.49:1 on Monastery, and on the plate 5.6:1 and
-   over); held, its graphite stands on the plate (data-pill-held,
-   MobilePremiumButton).
+   over); its graphite, held or quiet, stands on the plate (data-pill-plate,
+   MobilePremiumButton). The bar's name wears the close halo while the bar is
+   clear (Gate 2.1-1, finding 2: "Prayers" read 4.33:1 on Candlelight over
+   the Pantocrator's halo, and the bare quiet pill 3.56:1).
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
    You's Ladder. */
@@ -2468,15 +2470,34 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
   border-bottom-color: transparent;
  }
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-held],
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-held],
+ html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button {
   border-radius: 9999px;
   /* For a WebView without color-mix (Android before 111). */
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
+ }
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
+ html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+  text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
+  text-shadow:
+   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
+   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
+   0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
+   0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
+ }
+ /* Paper under the ink on Light, an old WebView's too, as .words-halo's. */
+ html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
+ html[data-reading-mode="parchment"]:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+  text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
+  text-shadow:
+   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
+   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
+   0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
+   0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
 }
 :where([data-motion="full"]) [data-tab-topbar] {

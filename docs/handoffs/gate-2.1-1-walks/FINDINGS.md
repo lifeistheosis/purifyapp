@@ -27,3 +27,11 @@ On `/prayers/` at 390 by 844, the words over the head's picture (`/sections/pray
 The need is 4.5:1 on every palette (the pre-build gate's rule 2). To mend: the head's top shade darkens enough on
 the warm palettes for both lines, or the quiet Plus takes the full ink; checked by the guard walk's own measure on
 the mended export.
+
+**Mended on the branch.** The quiet pill takes the plate the bar's round buttons and the silver pill stand on
+(`data-pill-plate`, set for the held graphite and the quiet one alike, `components/nav/MobilePremiumButton.tsx`), and
+the bar's name wears the close halo while the bar is clear over the picture, paper under the ink on Light
+(`app/globals.css`, "the bar over the picture"). Measured with checkMock's own pixel measure on the branch's /prayers/
+at 390 by 844 in the app's shell: before, the gate's own numbers exactly (4.33 and 3.56 on Candlelight); after,
+"Prayers" 9.81:1 and "Plus" 7.86:1 at their least, on Candlelight. Held by `lib/ui/__tests__/wordsOnPictures.test.ts`,
+which fails on build 112's code. The bar before and after, on Candlelight: `img/finding-2-before-after.png`.
