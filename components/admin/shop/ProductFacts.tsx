@@ -201,7 +201,7 @@ export function ProductFacts({
                     <ul className="space-y-1 pb-1">
                       {n.links.map((u) => (
                         <li key={u} className="truncate font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
-                          <a href={u} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          <a href={u} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 max-w-full items-center truncate pointer-fine:min-h-0 hover:underline">
                             {u}
                           </a>
                         </li>
