@@ -9,7 +9,7 @@ import {
   type ReportItem,
   type ReportOrder,
   type ReportProduct,
-  type ReportView,
+  type ReportDay,
 } from "@/lib/owner/shopReport";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,8 +26,8 @@ export const dynamic = "force-dynamic";
  * no store build calls it.
  *
  * Light on Supabase: the paid orders (few), the month's checkouts, the
- * month's carts, the open back-in-stock sign-ups and the shop's own page
- * views of 90 days (three small columns); site visits are head counts.
+ * month's carts, the open back-in-stock sign-ups, and 90 days of the daily
+ * tallies for the shop's pages, the shop and the site (a few rows a day).
  */
 const noStore = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 
@@ -46,14 +46,14 @@ export async function GET(req: NextRequest) {
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
   const d30 = iso(now - 30 * day);
+  const d90 = iso(now - 90 * day).slice(0, 10);
   const orderCols = "id, user_id, store_id, email, total_cents, payment_status, created_at";
-  const head = { count: "exact" as const, head: true };
   // A failed read names itself (never its rows), so a 500 says which one broke.
   const part = <T,>(name: string, p: Promise<T>): Promise<T> =>
     p.catch((e: Error) => { throw new Error(`${name}: ${e.message}`); });
 
   try {
-    const [kept, recent, products, carts, alerts, views, ...weekCounts] = await Promise.all([
+    const [kept, recent, products, carts, alerts, days, countedThrough] = await Promise.all([
       part("paid orders", pageAll<ReportOrder>((a, b) =>
         admin.from("shop_orders").select(orderCols).in("payment_status", ["paid", "refunded"])
           .or(notOwnTestOrdersFilter()).order("id").range(a, b))),
@@ -68,22 +68,20 @@ export async function GET(req: NextRequest) {
           .gt("item_count", 0).order("cart_token").range(a, b))),
       part("waiting list", pageAll<ReportAlert>((a, b) =>
         admin.from("stock_alerts").select("product_id").is("notified_at", null).order("id").range(a, b))),
-      // The site's page views are many: read 90 days a week at a time, each
-      // window on the ts index, so no one read scans the whole table (the first
-      // read, one window ordered by id, ran out of time on production).
-      part("views", Promise.all(Array.from({ length: 13 }, (_, w) => {
-        const from = iso(Math.max(now - 7 * (w + 1) * day, now - 90 * day));
-        const to = iso(now - 7 * w * day);
-        return pageAll<ReportView>((a, b) =>
-          admin.from("analytics_pageviews").select("session_id, path, ts").like("path", "/shop%")
-            .gte("ts", from).lt("ts", w === 0 ? iso(now + 1) : to).order("ts").order("id").range(a, b));
-      })).then((weeks) => weeks.flat())),
-      ...[3, 2, 1, 0].map((w) => part("site visits", (async () => {
-        const { count, error } = await admin.from("analytics_sessions").select("session_id", head)
-          .gte("last_seen", iso(now - 7 * (w + 1) * day)).lt("last_seen", iso(now - 7 * w * day));
+      // Views and visits from the daily tallies the admin keeps
+      // (analytics_daily_counts, keyed by day): the shop's pages, the shop
+      // section and the whole site. Reading the raw page views of 90 days ran
+      // out of time on production, whole and a week at a time.
+      part("daily tallies", pageAll<ReportDay>((a, b) =>
+        admin.from("analytics_daily_counts").select("day, level, key, views, new_visitors")
+          .gte("day", d90)
+          .or("and(level.eq.page,key.like./shop*),and(level.eq.section,key.eq.shop),level.eq.all")
+          .order("day").order("level").order("key").range(a, b))),
+      part("counted through", (async () => {
+        const { data, error } = await admin.from("analytics_daily_state").select("closed_through").maybeSingle();
         if (error) throw new Error(error.message);
-        return count ?? 0;
-      })())),
+        return ((data as { closed_through: string | null } | null)?.closed_through ?? null);
+      })()),
     ]);
 
     const orders = [...new Map([...kept, ...recent].map((o) => [o.id, o])).values()];
@@ -98,8 +96,8 @@ export async function GET(req: NextRequest) {
       products,
       carts,
       alerts,
-      views,
-      siteVisitsByWeek: weekCounts as number[],
+      days,
+      countedThrough,
     });
     return NextResponse.json(report, { headers: noStore });
   } catch (e) {

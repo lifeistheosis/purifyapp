@@ -29,8 +29,8 @@ function base(over: Partial<ShopReportInputs> = {}): ShopReportInputs {
     products: [{ id: "p1", slug: "wall-cross", title: "Wall Cross", inventory_status: "special_order" }],
     carts: [],
     alerts: [],
-    views: [],
-    siteVisitsByWeek: [100, 100, 100, 100],
+    days: [],
+    countedThrough: "2026-12-16",
     ...over,
   };
 }
@@ -83,13 +83,17 @@ describe("the shop report", () => {
     expect(r.checkout30).toEqual({ started: 3, paid: 1, abandoned: 1, open: 1, abandonedPct: 50 });
   });
 
-  it("dates a product's views, and counts its carts and its waiting list", () => {
+  it("dates a product's views from the daily tallies, and counts its carts and its waiting list", () => {
+    const day = (days: number) => ago(days).slice(0, 10);
     const r = buildShopReport(base({
-      views: [
-        { session_id: "s1", path: "/shop/icons/wall-cross", ts: ago(1) },
-        { session_id: "s2", path: "/shop/icons/wall-cross?ref=x", ts: ago(20) },
-        { session_id: "s3", path: "/shop/icons/wall-cross", ts: ago(60) },
-        { session_id: "s4", path: "/shop", ts: ago(2) },
+      days: [
+        { day: day(1), level: "page", key: "/shop/icons/wall-cross", views: 3, new_visitors: 2 },
+        { day: day(20), level: "page", key: "/shop/icons/wall-cross", views: 2, new_visitors: 2 },
+        { day: day(60), level: "page", key: "/shop/icons/wall-cross", views: 4, new_visitors: 3 },
+        { day: day(2), level: "page", key: "/shop", views: 9, new_visitors: 5 },
+        { day: day(2), level: "section", key: "shop", views: 12, new_visitors: 6 },
+        { day: day(2), level: "all", key: "", views: 900, new_visitors: 300 },
+        { day: day(9), level: "section", key: "shop", views: 4, new_visitors: 2 },
       ],
       carts: [
         { items: [{ slug: "wall-cross", quantity: 1 }], updated_at: ago(2) },
@@ -98,10 +102,11 @@ describe("the shop report", () => {
       ],
       alerts: [{ product_id: "p1" }, { product_id: "p1" }],
     }));
-    expect(r.products[0]).toMatchObject({ views7: 1, views30: 2, views90: 3, carts30: 1, waiting: 2 });
+    expect(r.products[0]).toMatchObject({ views7: 3, views30: 5, views90: 9, carts30: 1, waiting: 2 });
     expect(r.carts).toEqual({ touched7: 1, touched30: 2 });
-    // The last week: two sessions opened a shop page, of 100 site visits.
-    expect(r.weeks.at(-1)).toMatchObject({ shopVisits: 2, siteVisits: 100, sharePct: 2 });
+    expect(r.weeks.at(-1)).toMatchObject({ shopVisits: 6, siteVisits: 300, sharePct: 2 });
+    expect(r.weeks.at(-2)).toMatchObject({ shopVisits: 2, siteVisits: 0, sharePct: null });
+    expect(r.countedThrough).toBe("2026-12-16");
   });
 
   it("never answers a name, an email or an order id", () => {
@@ -129,12 +134,10 @@ describe("the shop report", () => {
 });
 
 describe("the shop report's route", () => {
-  it("reads the site's page views a week at a time on the ts index, never in one read ordered by id", async () => {
+  it("counts views from the daily tallies, never by reading the raw page views", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync("app/api/owner/shop/route.ts", "utf8");
-    const views = src.slice(src.indexOf('part("views"'), src.indexOf("weeks.flat()"));
-    expect(views).toContain("length: 13");
-    expect(views).toContain('.order("ts")');
-    expect(views).not.toMatch(/\.like\("path", "\/shop%"\)\s*\.gte\("ts", [^)]*\)\.lte\("ts", [^)]*\)\.order\("id"\)/);
+    expect(src).toContain('from("analytics_daily_counts")');
+    expect(src).not.toContain('from("analytics_pageviews")');
   });
 });

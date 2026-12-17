@@ -23,7 +23,13 @@ export type ReportItem = { order_id: string; product_id: string | null; quantity
 export type ReportProduct = { id: string; slug: string; title: string; inventory_status: string | null };
 export type ReportCart = { items: unknown; updated_at: string };
 export type ReportAlert = { product_id: string };
-export type ReportView = { session_id: string; path: string; ts: string };
+/**
+ * One day's tally of a page, a section or the whole site
+ * (analytics_daily_counts: level 'page' keyed by its path, 'section' by its
+ * first segment, 'all' by ''). new_visitors: sessions that opened it for the
+ * first time that day.
+ */
+export type ReportDay = { day: string; level: string; key: string; views: number; new_visitors: number };
 
 export type ShopReportInputs = {
   now: number;
@@ -37,10 +43,10 @@ export type ShopReportInputs = {
   carts: ReportCart[];
   /** Back-in-stock sign-ups not yet sent. */
   alerts: ReportAlert[];
-  /** Page views of shop pages in the last 90 days. */
-  views: ReportView[];
-  /** Site visits in each of the last 4 weeks, oldest first. */
-  siteVisitsByWeek: number[];
+  /** The daily tallies of the last 90 days: shop pages, the shop section and the whole site. */
+  days: ReportDay[];
+  /** The last day the daily tallies have counted (analytics_daily_state), or null. */
+  countedThrough: string | null;
 };
 
 export type ShopReport = {
@@ -49,6 +55,8 @@ export type ShopReport = {
   buyers: { buyers: number; repeat: number; repeatPct: number | null; medianDaysToSecond: number | null };
   checkout30: { started: number; paid: number; abandoned: number; open: number; abandonedPct: number | null };
   carts: { touched7: number; touched30: number };
+  /** Views and visits are counted by day, through this day. */
+  countedThrough: string | null;
   weeks: { from: string; shopVisits: number; siteVisits: number; sharePct: number | null }[];
   products: {
     slug: string;
@@ -143,28 +151,25 @@ export function buildShopReport(input: ShopReportInputs): ShopReport {
   const carts7 = input.carts.filter((c) => at(c.updated_at) >= since(7) && cartSlugs(c.items).size > 0);
   const carts30 = input.carts.filter((c) => at(c.updated_at) >= since(30) && cartSlugs(c.items).size > 0);
 
-  // Shop visits by week: sessions that opened any shop page, last 4 weeks.
+  // Shop visits by week, from the daily tallies: sessions that opened the
+  // shop (its section), beside the site's, the last 4 weeks.
+  const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   const weeks: ShopReport["weeks"] = [];
   for (let w = 3; w >= 0; w -= 1) {
-    const from = since(7 * (w + 1));
-    const to = since(7 * w);
-    const sessions = new Set(
-      input.views.filter((v) => at(v.ts) >= from && at(v.ts) < to).map((v) => v.session_id),
-    );
-    const site = input.siteVisitsByWeek[3 - w] ?? 0;
-    weeks.push({
-      from: new Date(from).toISOString().slice(0, 10),
-      shopVisits: sessions.size,
-      siteVisits: site,
-      sharePct: pct(sessions.size, site),
-    });
+    const from = dayOf(since(7 * (w + 1)));
+    const to = dayOf(since(7 * w));
+    const inWeek = input.days.filter((d) => d.day >= from && d.day < to);
+    const shop = inWeek.filter((d) => d.level === "section" && d.key === "shop").reduce((n, d) => n + d.new_visitors, 0);
+    const site = inWeek.filter((d) => d.level === "all").reduce((n, d) => n + d.new_visitors, 0);
+    weeks.push({ from, shopVisits: shop, siteVisits: site, sharePct: pct(shop, site) });
   }
 
   // Each product.
   const paidRecentIds = new Set(recent.filter((o) => o.payment_status === "paid").map((o) => o.id));
   const products = input.products.map((p) => {
-    const views = input.views.filter((v) => productSlugOf(v.path) === p.slug);
-    const viewsSince = (days: number) => views.filter((v) => at(v.ts) >= since(days)).length;
+    const views = input.days.filter((d) => d.level === "page" && productSlugOf(d.key) === p.slug);
+    const viewsSince = (days: number) =>
+      views.filter((d) => d.day >= dayOf(since(days))).reduce((n, d) => n + d.views, 0);
     const items = input.items.filter(
       (i) => i.product_id === p.id && realIds.has(i.order_id) && paidRecentIds.has(i.order_id),
     );
@@ -200,6 +205,7 @@ export function buildShopReport(input: ShopReportInputs): ShopReport {
       abandonedPct: ab.abandonmentRate === null ? null : Math.round(ab.abandonmentRate * 1000) / 10,
     },
     carts: { touched7: carts7.length, touched30: carts30.length },
+    countedThrough: input.countedThrough,
     weeks,
     products,
     note: "Real paid orders only; his test orders left out; the products' sold counts and reviews never read.",
