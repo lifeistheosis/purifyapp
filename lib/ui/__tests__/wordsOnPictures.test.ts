@@ -193,6 +193,35 @@ describe("the Plus pill where the bar stands over a picture", () => {
     }
     expect(plates?.[2]).toMatch(/background-color: rgb\(16 16 19 \/ 0\.55\);\s*background-color: color-mix\(in srgb, var\(--color-night\) 55%, transparent\);/);
   });
+
+  // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over the Pantocrator the quiet pill of
+  // Prayers and the Bible stood bare, its word at 3.56:1 on Candlelight, and the bar's name "Prayers" read 4.33:1.
+  it("lays the graphite pill, held or quiet, on the same plate", () => {
+    const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
+      m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+    );
+    const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
+    for (const hero of [".you-hero", ".prayers-hero"]) {
+      expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]`);
+    }
+    expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
+  });
+
+  it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {
+    const close = /0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),\s*0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),/;
+    for (const hero of [".you-hero", ".prayers-hero"]) {
+      const dark = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
+        m[1].split(",").map((s) => s.trim()).includes(`html:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
+      );
+      expect(dark?.[2], hero).toMatch(close);
+      expect(dark?.[2], hero).toContain("rgb(16 16 19 / 0.95)");
+      const light = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
+        m[1].split(",").map((s) => s.trim()).includes(`html[data-reading-mode="parchment"]:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
+      );
+      expect(light?.[2], hero).toContain("rgb(241 232 212 / 0.95)");
+      expect(light?.[2], hero).toMatch(close);
+    }
+  });
 });
 
 describe("the pixel walk", () => {

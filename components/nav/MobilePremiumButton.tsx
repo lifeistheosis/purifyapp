@@ -56,9 +56,11 @@ export function MobilePremiumButton() {
   // export walk holds whole).
   const pill = (
     <span
-      // Held, over a page's picture the graphite stands on a plate as search
-      // and the bell do (app/globals.css, "the bar over the picture").
-      data-pill-held={activated ? "" : undefined}
+      // The graphite, held or quiet, stands on a plate over a page's picture
+      // as search and the bell do (app/globals.css, "the bar over the
+      // picture"). The quiet one stood bare there until Gate 2.1-1's finding
+      // 2: its word read 3.56:1 on Candlelight over the Pantocrator.
+      data-pill-plate={activated || quiet ? "" : undefined}
       className={cn(
         "inline-flex h-9 items-center whitespace-nowrap rounded-pill px-3 font-sans text-caption font-semibold min-[380px]:px-3.5 min-[380px]:text-ui transition-[background,border-color,color] duration-150 motion-reduce:transition-none",
         activated
