@@ -28,8 +28,11 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
   Canaanite woman, Zacchaeus always last); the days around Nativity and Theophany keep their own. The Old calendar
   keeps the same rule with its fixed feasts 13 days later in the civil calendar, and the Russian Church's practice
   where it differs: the twelve great feasts and the Elevation read alone, the eves' Vesperal Liturgies alone, no
-  Liturgy on the Friday of the Royal Hours, and the Lukan retreat (where Matthew's 17 weeks run out before the turn
-  to Luke, the week between reads the 11th week's Gospels again: 2026, 2029, 2034 on the Old calendar).
+  Liturgy on the Friday of the Royal Hours; the Lukan retreat (where Matthew's 17 weeks run out before the turn to
+  Luke, the weeks between read Matthew's weekday Gospels again, ending with the 11th: one week in 2026, 2029 and
+  2034, two in 2037 and 2048, as in 2010); the setback after Theophany taken by both readings together, once the
+  Gospel's count runs past the 33rd week; and, where the Forefathers fall after the 29th Sunday, the 29th reading
+  their Sunday's Epistle, since they read the 29th's as their own.
 - **The table**, `data/calendar/course-readings.json`: every reading in its place, filled from the OCA list's own days
   (references are facts, as the list already is) by the rule, which refuses a place two days fill differently
   (`lib/calendar/__tests__/courseTable.test.ts`). The 14th to 17th weeks' Gospels, which the list's 2027 never
@@ -42,10 +45,12 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
   Day follows the readings, so the 24 verses it can now choose were given their Turkish lines
   (`data/today/machine-verse/tr.json`, made the same way as the rest and under the same clergy review).
 - **The proof**: all 457 of the list's days (`course.test.ts`; the days bound to a saint's or feast's date named and
-  set aside); every collected day of the OCA's other years (`courseProof.test.ts`, `data/calendar/course-proof-oca.json`);
-  and every collected day of the Russian Church's Old calendar (`data/calendar/course-proof-russian.json`, azbyka.ru)
-  but the named days a saint or feast of vigil rank reads its own alone, where the app shows the day's first and the
-  saint's under it, as it does on the New calendar. Telling those apart needs each saint's rank (step 3). Gathered
+  set aside, and the feasts' Saturdays and Sundays named as the list names them); every collected day of the OCA's
+  other years (`courseProof.test.ts`, `data/calendar/course-proof-oca.json`: 615 days on 2026-12-17, more coming);
+  and every collected day of the Russian Church's Old calendar (`data/calendar/course-proof-russian.json`, azbyka.ru:
+  1 January 2026 to 28 February 2027, and 2010's retreat and Decembers, 450 days) but the 25 named days a saint or
+  feast of vigil rank reads its own alone, where the app shows the day's first and the saint's under it, as it does
+  on the New calendar. Telling those apart needs each saint's rank (step 3). Gathered
   politely, references only (the OCA one page every ten seconds as its robots.txt asks; azbyka.ru's day pages, which
   its robots.txt allows; ROCOR's monastery calendar asks robots to stay out, so it was not used), by
   `scripts/course-proof/`.

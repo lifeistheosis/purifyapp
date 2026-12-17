@@ -114,10 +114,11 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   const jumpMonday = addDays(sundayAfter(elevation), 1);
   const jump = 18 - weekOf(jumpMonday);
   // The Lukan retreat: where Matthew's seventeen weeks run out before the turn to Luke (on the Old calendar after an
-  // early Pascha), the weeks between read the 11th week's Gospels again, the last of Matthew's own weekday readings
-  // (azbyka.ru, 2026-09-28 to 2026-10-04: Matthew 23:13-22 on the Monday of the 18th week, the 11th Sunday's
-  // Gospel on the Sunday after the Elevation). A second such week (2037, 2048) reads the 12th's.
-  const retreat = (week: number) => (week > 17 ? 11 + (week - 18) : week);
+  // early Pascha), the weeks between read Matthew's own weekday Gospels again, the last of them the 11th week's
+  // (azbyka.ru: 2026-09-28 to 2026-10-04, one week, the 11th; 2010-09-20 to 2010-10-03, two, the 10th and 11th; the
+  // Sundays' Gospels the same weeks').
+  const lastRetreat = weekOf(jumpMonday) - 1;
+  const retreat = (week: number) => (week > 17 ? 11 - (lastRetreat - week) : week);
   const gospelForward = d >= jumpMonday ? forward + jump : retreat(forward);
 
   // The count turns in the week of Theophany, once it has reached the 33rd week (before, it runs on to the 33rd):
@@ -126,8 +127,12 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   const theophany = addDays(fixedOn(pascha.getUTCFullYear(), 11, 25, style), 12);
   const theophanyWeek = addDays(theophany, -((theophany.getUTCDay() + 6) % 7));
   const turns = (count: number) => count > 33 || (count >= 33 && d >= theophanyWeek);
-  const epistleWeek = turns(forward) ? back : forward;
-  const gospelWeek = turns(gospelForward) ? back : gospelForward;
+  // The Russian Church turns both together, once the Gospel's count has run past the 33rd week; until then an
+  // Epistle past the 33rd has none (azbyka.ru: 2026-01-20, both back to the 32nd; 2027-01-21 to 23, the Gospel
+  // still the 33rd's and no Epistle; from 2027-01-25 both back, the 30th).
+  const russianTurn = style === "old" && gospelForward > 33;
+  const epistleWeek = style === "old" ? (russianTurn ? back : forward) : turns(forward) ? back : forward;
+  const gospelWeek = style === "old" ? (russianTurn ? back : gospelForward) : turns(gospelForward) ? back : gospelForward;
   const dow = d.getUTCDay();
   const kind = winterKind(d, style);
 
@@ -158,6 +163,14 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
       let i = 0;
       for (let s = sundayAfter(addDays(jumpMonday, -1)); s < d; s = addDays(s, 7)) if (winterKind(s, style) === "week") i++;
       sundayGospel = LUKE_ORDER[i] ?? null;
+      // The Forefathers read the 29th Sunday's Epistle as their own, so where they fall later, the Russian Church
+      // reads their Sunday's Epistle on the 29th (azbyka.ru: 2026-12-20, the 30th's before the Forefathers on the
+      // 30th; 2010-12-12, the 31st's before them on the 31st).
+      if (style === "old" && forward === 29) {
+        const nativity = fixedOn(d.getUTCFullYear(), 11, 25, style);
+        const forefathers = sundayAfter(addDays(nativity, -15));
+        if (forefathers > d && weekOf(forefathers) > 29) sundayEpistleWeek = weekOf(forefathers);
+      }
     }
   }
   return { region: "weeks", epistleWeek: dow === 0 ? sundayEpistleWeek : epistleWeek, gospelWeek, dow, sundayGospel, kind };
@@ -224,7 +237,7 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
       // The Elevation: the OCA reads the day's own beside the feast's, the Russian Church the feast's alone (azbyka.ru,
       // 2026-09-27).
       if (elevationWeekend === "elevation") return style === "old" ? plain("elevation") : [...own, ...plain("elevation")];
-      if (elevationWeekend) return [...own, ...named(elevationWeekend, elevationWeekend.endsWith("before") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"))];
+      if (elevationWeekend) return [...own, ...named(elevationWeekend, elevationWeekend.includes("-before-") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"))];
       const winterSaturday = winterSaturdayOn(date, style);
       if (winterSaturday) return [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
       return [...own, ...beside];
@@ -307,10 +320,17 @@ function elevationDay(date: Date, style: CourseStyle): string | null {
 /** The Saturdays before Nativity and after Nativity and Theophany, which keep a pair beside the day's own. */
 function winterSaturdayOn(date: Date, style: CourseStyle): { key: string; whose: string } | null {
   const d = atNoon(date);
-  if (d.getUTCDay() !== 6) return null;
+  const dow = d.getUTCDay();
+  if (dow !== 6 && dow !== 5) return null;
   for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
     const nativity = fixedOn(y, 11, 25, style);
     const from = daysBetween(d, nativity);
+    // When the Saturday after Nativity is the Circumcision, its pair is read on the Friday before (the OCA's
+    // 2027-12-31).
+    if (dow === 5) {
+      if (from === 6) return { key: "saturday-after-nativity", whose: "Saturday After" };
+      continue;
+    }
     if (from >= -7 && from <= -1) return { key: "saturday-before-nativity", whose: "Saturday Before" };
     if (from >= 1 && from <= 6) return { key: "saturday-after-nativity", whose: "Saturday After" };
     const fromTheophany = daysBetween(d, addDays(nativity, 12));

@@ -48,6 +48,7 @@ describe("the OCA's other years", () => {
  * (docs/plans/jurisdictions.md, step 3). A day that leaves this list, or joins it, is a change to look at.
  */
 const RANK: Record<string, string> = {
+  "2010-10-08": "St Sergius of Radonezh (25 September)",
   "2026-01-15": "St Seraphim of Sarov (2 January), where azbyka.ru notes the day's own may be left out for the setback after Theophany",
   "2026-01-30": "St Anthony the Great (17 January)",
   "2026-02-02": "St Euthymius the Great (20 January)",
@@ -67,6 +68,11 @@ const RANK: Record<string, string> = {
   "2026-11-04": "The Kazan Icon of the Theotokos (22 October)",
   "2026-11-21": "The Synaxis of the Archangel Michael (8 November)",
   "2026-11-26": "St John Chrysostom (13 November)",
+  "2026-12-19": "St Nicholas of Myra (6 December)",
+  "2027-01-20": "The Synaxis of the Forerunner (7 January)",
+  "2027-01-30": "St Anthony the Great (17 January)",
+  "2027-02-02": "St Euthymius the Great (20 January)",
+  "2027-02-12": "The Three Holy Hierarchs (30 January)",
 };
 
 describe("the Russian Church's Old calendar", () => {
