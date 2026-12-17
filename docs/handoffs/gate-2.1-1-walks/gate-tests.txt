@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 /home/user/purifyapp
+
+
+ Test Files  67 passed (67)
+      Tests  988 passed (988)
+   Start at  13:08:27
+   Duration  14.46s (transform 9.88s, setup 0ms, import 24.63s, tests 9.24s, environment 6ms)
+
