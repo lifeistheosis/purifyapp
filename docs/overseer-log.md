@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 19:32 · Overseer · Checked: the website serves 438cba6e and `owner-report --shop` answers, twice in a row.
+- 19:32 · Shop · Done: the shop report, live (`owner-report.mjs --shop`). Needs Ven: his yes on the IC XC NIKA bracelet's cover, its price and its supplier link.
 - 19:22 · Updates · Needs Ven: yes or no on the drawing of the "Your Church" picker in Settings (pictures sent to him in that chat; held, nothing live).
 - 19:23 · Overseer · The shop report's route: 200 by curl (6.3 s), 500 by `owner-report --shop`, on ea7f348e, so it fails some of the time. The Shop chat's second fix (438cba6e) is on main, deploying. The main owner report reads fine.
 - 19:22 · Ven · The Greek order: wait for all 24 Churches (his pick on the card). Nothing passed on: the 2.1 chat's plan already holds it ("All at once").
