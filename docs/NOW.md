@@ -2,15 +2,18 @@
 
 The state of the work, in one page. Rewritten at each change of state: history goes to the log (`docs/1.9-build/HANDOFF.md`) and his words to `docs/1.9-build/BRAINSTORM.md`. The pages before this one are kept whole: `docs/1.9-build/NOW-to-2026-11-20.md` and `docs/1.9-build/NOW-to-2026-11-27.md`. Read a line of them only when a step needs it.
 
-Updated 2026-12-08 about 20:40 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJmqaf): 2.0 is out on both stores. The goal below is his of 2026-11-28 ("5k in 3 months", "5k total unspent").
+Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJmqaf): the roster under Running and the goal's live figures. 2.0 is out on both stores; 2.1 is being built. The goal below is his of 2026-11-28 ("5k in 3 months", "5k total unspent").
 
 ## The goal (his word, 2026-11-28)
 
 **$5,000 unspent in the bank by about 28 February 2027.** His words: "we have a new major goal. 5k in 3 months", then "5k total unspent". Every piece of work is weighed against it. The plan, the arithmetic and the first moves: `docs/plans/goal-5k.md`. Today Purify spends about $60 a month more than it earns, and store money lands 2 to 6 weeks late, so the cash has to come up front (founding membership, Christmas gifts) in December and January.
 
+**Where it stands** (`node scripts/owner-report.mjs`, 2026-12-17 18:00 UTC): Mercury $160.01. 26 paying Plus, MRR $275 (22 and $224 on 2026-12-09); 5 set to end; 16 turned renewal off in 30 days. Running costs $347 a month, Plus covers 73%. The web sells (Stripe is on): 2 Plus bought there and 3 gifted; no Plus for life sold; 0 shop orders in 30 days. Off pace: about $4,840 to go in ten weeks, and only money paid up front (the gift of Plus, Plus for life) lands in time.
+
 ## How we work (his word, 2026-11-20; CLAUDE.md, "The new system")
 
 - **One chat,** which is also the worker. A second only at his yes, for one named job, with a cap. Nothing is scheduled.
+- **As it runs since 2026-12-09:** several chats, each holding one lane at his word (the roster under Running), and **this chat oversees them** (his word, 2026-12-17: "YOUR JOB AS 2.1 IS is be the overseer. you will overseer all the chats. give general conclusions and advice on the brand ovverall."; `docs/roles/arbiter.md`, "The overseer"). The one-chat line above is his to restate or retire.
 - **Talk, a plan in the repo, his yes, then work.** The cost is named before anything that costs.
 - **Super simplified mode is on** (his word, 2026-11-27, about 07:33 UTC: "super simplified mode"): the fewest words, a line or two, emojis welcome, no em dashes. It replaces extra simplified mode (2026-11-20). Only the talk changes, never the work. **"es"** in his message means extremely simplified: answer in a line (his word, 2026-11-27).
 - **One branch:** `ccr-07896cf2-bo0afd`. Main is the website and moves only at his word.
@@ -56,21 +59,15 @@ Updated 2026-12-08 about 20:40 UTC by the one chat (session_01VuYTwc1qekL8Gg5GoJ
 
 | Chat | Session | State |
 |---|---|---|
-| This chat | session_01VuYTwc1qekL8Gg5GoJmqaf | The one chat: the 2.0 drop (the release email, the story cards, the Releases and Email pages) |
-| The meek edit | session_01VuYTwarkvEwcFB2CvvjsLA | Idle since 2026-11-26. It pushed to `ccr-8ee9c64a-ex1e9n`; its four commits were brought onto the branch on 2026-11-27 |
-| Store build, then edit 3 | session_01VuYTwcTkdWjfVG9Mi39XAx | Idle since 2026-11-25; the Cradle's film sent |
-| Two-week goals review | session_01VuYTwaU1wvNXTzsfDMk1iv | Idle; its report given |
-| Cloudflare and keeping members | session_01VuYTwbGuypFaiAN1DaWnZQ | Idle; done and on main |
-| Company guide | session_01VuYTwcFgb1g1Py4mRbRNrD | Archived; its role went to the LLC chat on 2026-12-04 |
-| LLC: books, receipts, taxes | session_01VuYTwcEEnLNpdfaaGUpN5p | Started 2026-12-04 at his word ("move this chat into a llc chat and lets continue working on purify"). No repository: his money stays out of this public repo. Waits on Temu's refunds; code it needs comes to this chat through him |
-| The 1453 journey board | session_01VuYTwe8mv9JDj8JN88Mbvx | Done 2026-12-07 and on the website (`e98500ac`, `2dbf45c3`): the board centred on a computer, its phone stutter measured and mended. Archived. Left: the ground redrawn in each frame of a travel, his phone walk to say if it is felt (`docs/plans/v2.0/history-journey.md`) |
-| His Sound editor, online and on his PC | session_01VuYTwdJpszuE9whEZaajU1 ("RC", on his PC) | Started 2026-12-07 at his word ("i want this whole shystem of the editor online and pc transferabble"): the October editor (on his PC only) made to work on the online board too, on one set of edits; the online board's hand edits carried into purify-ads first. Plan first, his yes before building. Baton: `docs/handoffs/sound-editor-online.md`. Online editor: https://claude.ai/artifact/JMfexNgpSMWnBVpwFt1kEk (the computer view by RC; the phone view added by the arbiter at his word, v11, checked in the viewer; RC builds on the live files) |
-| The 2.0 drop trailer | session_01VuYTwaMCRN3cBUq4rWKShZ | Started 2026-12-07 at his word ("make a new chat solely dedicated on making this new drop trailer video"): an edit, then an explanation of 2.0, premium. The Fable designer's card. Baton: `docs/handoffs/trailer-2.0.md` |
-| Purify 2.1 updates | session_01VuYTwbeHrdh46zsjppvCih | Started 2026-12-09 at his word ("make a new chat also for v2.1 updates"): 2.1 from its scope to its drop, plan first and his yes before building. Baton: `docs/handoffs/v2.1.md` |
-| The autoposter, the poster extension and the shop | session_01VuYTwZW2xxjfUsQkLPvNRK | His word, 2026-12-17: "remember this chat is for the autoposter and extension work (shop work too)": the SSM board's posting (Posts, Settings, its server and gate), the Chrome poster extension, and (his word the same day) the content and video making it posts. The shop left it for the EIKON shop chat (below). Baton: `docs/handoffs/autoposter-shop.md` |
-| The EIKON shop | session_01VuYTwdaausMGwfmRDYZdV3 | His word, 2026-12-17: "you will be working on the eikon shop more directively. its questions, its products, etc.": the shop on the website and in the apps, its products, its questions, checkout and orders, and what the admin's shop pages do (their look is the admin chat's). Baton: `docs/handoffs/eikon-shop.md` |
+| The overseer ("v2.1") | session_01VuYTwc1qekL8Gg5GoJmqaf | His word, 2026-12-17: oversees every chat and advises on the brand; keeps this page and the roster; builds nothing itself |
+| Purify 2.1 updates ("Updates") | session_01VuYTwbeHrdh46zsjppvCih | 2.1 from its scope to its drop (`docs/plans/v2.1/SCOPE.md`): Gate 2.1-1's walks, the daily course and the 24 Churches' calendars, the calendar's day switching. Baton: `docs/handoffs/v2.1.md` |
+| The autoposter ("SSM") | session_01VuYTwZW2xxjfUsQkLPvNRK | The SSM board's posting, the Chrome poster (1.9.3, pushed 2026-12-17) and the content and video it posts; rebuilding the Nigeria film's cut lost with "SSM New Videos". Baton: `docs/handoffs/autoposter-shop.md` |
+| The admin panel ("Admin") | session_01VuYTwctVARf1vpxtfHD7NW | Started 2026-12-09: the admin pages one by one. Now the shop's photos per style (`docs/plans/v2.1/shop-variants.md`; a database change, its SQL at his yes). No baton yet: asked for one on 2026-12-17 |
+| The EIKON shop ("Shop") | session_01VuYTwdaausMGwfmRDYZdV3 | Started 2026-12-17: the shop, its products, questions, checkout and orders. Waits on his yes to the shop report (`docs/plans/shop/shop-report.md`). Baton: `docs/handoffs/eikon-shop.md` |
+| LLC: books, receipts, taxes ("LLC") | session_01VuYTwcEEnLNpdfaaGUpN5p | No repository: his money stays out of this public repo. Idle; its last advice: Instagram's birthday, and Meta's business verification over Essential |
+| SSM morning line (his PC) | session_01VuYTwdqaKg2pMnTphrguu5 | A chat on his PC; idle since 15:04 UTC with a reply he has not read |
 
-An idle chat costs nothing. Each is archived at his word.
+An idle chat costs nothing. Each is archived at his word. Archived chats leave this table; their batons and the log keep their record.
 
 ## Spend
 

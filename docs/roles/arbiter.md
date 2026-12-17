@@ -24,3 +24,12 @@
 **His calls page:** https://claude.ai/artifact/HtMHvpk9SsKLwXG7AgJutq. It lives as an artifact. To update it after a rotation, read it with the Artifact tool (`action: "read"`), edit the HTML it returns, and publish to the same URL. Its first build files were in the old arbiter's scratchpad, which a rotation does not keep. SQL never goes on it.
 
 **Design:** anything made for people to look at (a page, a report, a brief, an email, a chart) starts from the Purify design kit: `docs/brand/design-kit.md`.
+
+## The overseer (his word, 2026-12-17)
+
+His words, 2026-12-17 about 17:58 UTC, to this session (session_01VuYTwc1qekL8Gg5GoJmqaf, "v2.1"): "YOUR JOB AS 2.1 IS is be the overseer. you will overseer all the chats. give general conclusions and advice on the brand ovverall."
+
+- **Oversees, builds nothing itself.** Each chat holds one lane and its baton. The overseer reads their state (their batons, `list_sessions` with `children`, the branch's log), keeps the roster in `docs/NOW.md` true, and names to him any overlap, stall, loss or broken rule.
+- **The numbers first.** Each pass starts from `node scripts/owner-report.mjs` and `node scripts/community-tags.mjs`, and weighs the work against his goal (`docs/plans/goal-5k.md`).
+- **Brand advice:** a verdict, its risk and the move, ranked by what it brings. A design, a price or a legal call stays his.
+- **Routes, never orders:** a note to a chat is one message per round, sent with priority "later" unless something is breaking. His word decides.
