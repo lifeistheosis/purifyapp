@@ -63,15 +63,15 @@ the app's other screens, and his money (the LLC chat).
   page versions, clears sent posts' copies (remade when needed) and moves unnamed files to a 14-day trash. First run,
   read first and each file matched on the old claude.ai board: the disk went from 114 to 365 MB free; the trash lets go
   of 369 MB more on 2026-12-31. Settings, Board, Storage shows it. Record: purify-ads `ssm/server/README.md`.
-- **1080p of the Nigeria film on the board** (his ask, 2026-12-17): it cannot be had as it stands. The 12:28 cut was
-  made in the chat "SSM New Videos", which sent the board only its 640 by 360 copy; its full film and the whole folder
-  it was made in (`/home/user/purify-nigeria`, in no repository) lived only in that chat's machine, which was wiped
-  when the chat was closed that day. The old 14:52 cut's full film (546 MB, `em46252c7c6be17e30e1653a33`) was deleted
-  for good at his word ("Remove old 14:52 film", then, told it was the last full-size Nigeria film, "Delete 14:52
-  film"), with the board's new `DELETE /api/assets/<id>?for=good` (key only, refused while anything names the file);
-  its archive record says so and keeps the rest. The disk: 910 MB free of 1,946. His choices for the 12:28 at 1080p: rebuild it from that chat's record (its renderer was written
-  there and its pictures' sources are named; a major job for a video chat, his yes first), an AI upscale of the light
-  copy (a paid job, soft), or the light copy as it is.
+- **1080p of the Nigeria film on the board** (his asks, 2026-12-17: "render the 1080p version", then "Start the rebuild"):
+  done. The 12:28's renderer was taken back from the closed chat's record, its 36 inputs fetched again (the VOA videos,
+  one byte-identical; the 12 short clips cut to match the board's copy frame by frame; the NPR photos matched; the
+  music from the board's sound pack), and the film rendered in the old chunks at 1920 by 1080: 96.9% of its frames match
+  the old 640 by 360 copy closely (median 44.6 dB). Chapter 5's three 2012 Patriarchate photos could not be fetched (its
+  site loops for cloud machines), so at his word three photos of the Metropolis of Nigeria's 2021 liturgy replace them,
+  credited (his yes: "Keep the replacements"). It is the Editor's full film now (281 MB; the board 579 MB free). Its
+  1080p preview copy needs room the board does not have yet (up to 423 MB, keeping 300 for posting); 720p fits. Record
+  and scripts: purify-ads branch `keep/nigeria-film2`, `nigeria/film2-v6/rebuild/RESULT.md`.
 - **Never again** (his word, 2026-12-17: "look at our other chats. ensure this never happens again"): CLAUDE.md,
   "Nothing lives only in a chat's machine". Built: the Stop hook `scripts/keep-check.mjs` (11 tests), which names what
   a machine would lose and holds the turn's end once; the board tells his phone when a cut comes in as its light copy
