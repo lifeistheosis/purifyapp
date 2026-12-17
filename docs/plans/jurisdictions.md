@@ -111,24 +111,23 @@ is a migration and waits for his yes to its SQL.
 | Georgian Orthodox Church | Old | to learn | Orthodox | to find | to check |
 | Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | to find | to check |
 | Church of the Czech Lands and Slovakia | Old | Slavic | Orthodox | to find | to check |
-| Ecumenical Patriarchate | New | Greek | Orthodox | to find | waits for the Greek order |
-| Church of Greece | New | Greek | Orthodox | to find (ecclesia.gr, apostoliki-diakonia.gr allow robots) | waits for the Greek order |
-| Church of Cyprus | New | Greek | Orthodox | its yearly directives, 2014 to 2023 (impaphou.org) | waits for the Greek order |
-| Patriarchate of Alexandria | New | Greek | Orthodox | to find | waits for the Greek order |
-| Patriarchate of Antioch | New | Greek | Orthodox | antiochian.org (its North American archdiocese; no robots rule) | waits for the Greek order |
-| Patriarchate of Jerusalem | Old | Greek | Orthodox | to find | waits for the Greek order on the Old calendar |
-| Church of Albania | New | Greek | Orthodox | to find | waits for the Greek order |
-| Mount Athos | Old | Greek | Orthodox | to find | waits for the Greek order on the Old calendar |
-| Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | waits for the Greek order |
-| Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org | waits for the Greek order |
+| Ecumenical Patriarchate | New | Greek | Orthodox | its Typikon is the one Cyprus's books follow | ready on Cyprus's proof, to name to him |
+| Church of Greece | New | Greek | Orthodox | the same Typikon (ecclesia.gr, apostoliki-diakonia.gr allow robots; no day list found) | ready on Cyprus's proof, to name to him |
+| Church of Cyprus | New | Greek | Orthodox | its yearly directives, 2015 to 2023 (impaphou.org): 1,541 weekdays, 455 Sundays | ready |
+| Patriarchate of Alexandria | New | Greek | Orthodox | the same Typikon | ready on Cyprus's proof, to name to him |
+| Patriarchate of Antioch | New | Greek | Orthodox | antiochian.org (its North American archdiocese; reads only with a sign-in token, so not used) | ready on Cyprus's proof, to name to him |
+| Patriarchate of Jerusalem | Old | Greek | Orthodox | to find | the Greek order on the Old calendar: built, not proved |
+| Church of Albania | New | Greek | Orthodox | the same Typikon | ready on Cyprus's proof, to name to him |
+| Mount Athos | Old | Greek | Orthodox | to find | the Greek order on the Old calendar: built, not proved |
+| Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | ready on Cyprus's proof, to name to him |
+| Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org (sign-in token, not used) | ready on Cyprus's proof, to name to him |
 | Finnish Orthodox Church | New | to learn | Western (Gregorian) | to find | waits for a Western Pascha |
 | Estonian Apostolic Orthodox Church | New | to learn | to confirm (Western from 1923, sources disagree on now) | to find | to learn |
 
 The order of the work, every Church to the website together once all have passed (his word: "All at once"):
 1. The Slavic Churches, which need only their own list to check against (the order is built and proved).
-2. The Greek order: the Sundays' Gospels after the turn to Luke and after Theophany, the feasts that take a Sunday's
-   readings (the Fathers' Sundays among them), and the Lukan retreat on the Old calendar (Jerusalem, Athos); built
-   and proved against a Greek Church's own list.
+2. The Greek order: built and proved on the New calendar (below, "The Greek order as built"). On the Old calendar
+   (Jerusalem, Athos) it is built, with the dates 13 days later, but not proved: no list of theirs has been found.
 3. A Western Pascha for Finland (and Estonia, if confirmed): the whole movable cycle on its own date.
 
 Where a Greek-order calendar can be read (looked for on 2026-12-17): goarch.org and greekorthodox.org.au (the Greek
@@ -143,6 +142,39 @@ Found the same day, and enough: the Church of Cyprus's own yearly directives, "Î
 2014 to 2023: each day's Apostle and Gospel in the Great Church's order on the New calendar, ten years of it. The
 Greek order is proved against them, references only. He offered to get a Greek Church's book ("send me the link and
 ill get it for you then"); with these, nothing needs buying.
+
+## The Greek order as built (2026-12-17)
+
+`lib/calendar/course.ts`, order `"greek"`; proved by `lib/calendar/__tests__/courseGreek.test.ts` against the Church of
+Cyprus's books, 2015 to 2023 (`data/calendar/course-proof-cyprus.json`, read from the books' text by
+`scripts/course-proof/cyprus.py`): every week the books name by its series, 282 weeks and 1,541 weekdays, and every
+Sunday's own Epistle and Gospel by reference, 455 Sundays. The same lessons as the Slavic order in the same weeks; the
+rules that differ, each seen in every year of the books:
+
+- Luke's Sundays are tied to dates: the 4th (the sower) to the Sunday of the Fathers of the Seventh Council, 11 to 17
+  October, with the Fathers' Epistle (Titus 3:8-15); the 5th (the rich man and Lazarus) to 30 October to 5 November;
+  the 13th to the last Sunday of November; the 14th to 1 to 3 December when a Sunday falls there; the 10th to the
+  Sunday before the Forefathers; the 1st, 2nd, 3rd, 6th, 7th, 8th and 9th in turn on the seven Sundays left.
+- After the Sunday after Theophany (8 to 14 January), by rank as many as there are Sundays: Zacchaeus, the ten lepers,
+  the Canaanite woman, the blind man of Jericho if December did not read him, then Matthew's from the 16th back; read
+  Luke's first, then Matthew's, so the Canaanite woman is the Sunday before the Publican. Each with the Epistle of the
+  Sunday its Gospel belongs to.
+- Both counts run straight on until Theophany and turn back from the Triodion the day after it.
+- A great feast's own pair, the Elevation's, and the Sundays' and Saturdays' around the feasts are read alone; the
+  Fathers of the Fourth Council (13 to 19 July) read their own pair (Titus 3:8-15, Matthew 5:14-19).
+- The 31st of December on a Sunday reads the Sunday before Theophany's pair; the 7th of January on a Sunday keeps the
+  Synaxis of the Forerunner, and the Sunday after Theophany is the 14th.
+
+Where the books differ from each other, the order keeps what most of them do, and the test names each other one with
+its reason: after Theophany the 2019 and 2022 books count back from the Triodion (the order's rule), while 2021 and 2023
+went back to Matthew's unread weeks (three weeks); the 2022 book turned its Epistles a week early (four weeks); the
+week of 1 January named the "19th of Luke" in 2018 and 2024; a handful of Sundays printed with another Sunday's
+reference (the 3rd of Luke with the 6th's in three books, and five more); Zacchaeus with the 31st Sunday's Epistle in
+2017 and 2023 (one calendar, the other four books keep the 32nd's, as the order does); the leave-taking of the Dormition
+on a Sunday in 2020.
+
+Not proved yet: the Greek order on the Old calendar (Jerusalem, Athos), and the weekdays between Theophany and the
+Publican beyond the two books that agree. Nothing of it reaches a reader until the Church setting ships ("All at once").
 
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.

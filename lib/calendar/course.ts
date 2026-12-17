@@ -29,12 +29,36 @@
  * Pascha is the same day for both. References only: the words a reader sees are always Purify's own public-domain
  * Bible.
  *
+ * THE GREEK ORDER (his word, 2026-12-17: "add all", then "All at once"; docs/plans/jurisdictions.md, step 2), kept
+ * by the Churches of Constantinople, Greece, Cyprus, Alexandria, Antioch and Jerusalem, read from the Church of
+ * Cyprus's own yearly directives, 2015 to 2023 (data/calendar/course-proof-cyprus.json), and proved against them
+ * (lib/calendar/__tests__/courseGreek.test.ts). The same lessons in the same weeks, with these differences:
+ *   - Luke's Sundays are tied to dates: the 4th (the sower) to the Sunday of the Fathers of the Seventh Council,
+ *     11 to 17 October, with the Fathers' Epistle; the 5th (the rich man and Lazarus) to 30 October to 5 November;
+ *     the 13th (the rich young ruler) to the last Sunday of November; the 14th (the blind man of Jericho) to 1 to 3
+ *     December when a Sunday falls there; the 10th (the bent woman) to the Sunday before the Forefathers; the rest
+ *     in their order on the Sundays left.
+ *   - After the Sunday after Theophany (8 to 14 January) the free Sundays read Zacchaeus (the 15th of Luke) first,
+ *     then the ten lepers (the 12th), the Canaanite woman (the 17th of Matthew), the blind man of Jericho if
+ *     December did not read him, and Matthew's last Sundays from the 16th back; in that order of rank, and read
+ *     Luke's first, then Matthew's, so the Canaanite woman is always the Sunday before the Publican. Each reads the
+ *     Epistle of the Sunday its Gospel belongs to.
+ *   - Both counts turn back from the Triodion the day after Theophany: the week before the Publican is always the
+ *     33rd and the 16th of Luke.
+ *   - A great feast's own pair, and the Elevation's, the Saturdays' and Sundays' around the feasts and the eves',
+ *     are read alone; the Sunday of the Fathers of the Fourth Council (13 to 19 July) reads the Fathers' own.
+ *   - When the 31st of December is a Sunday it reads the Sunday before Theophany's pair; when the 7th of January is,
+ *     it keeps the Synaxis of the Forerunner, and the Sunday after Theophany is the 14th.
+ *
  * Pure: no window, no filesystem.
  */
 import table from "@/data/calendar/course-readings.json";
 import { orthodoxPascha } from "./pascha";
 
 export type CourseStyle = "new" | "old";
+
+/** Whose order of the lessons: the Slavic (the OCA's and the Russian Church's) or the Greek. */
+export type CourseOrder = "slavic" | "greek";
 
 /** What a day of the course is, for the screens that say so. */
 export type CourseKind =
@@ -50,6 +74,7 @@ export type CourseKind =
   | "sunday-before-theophany"
   | "eve-of-theophany"
   | "theophany"
+  | "synaxis-of-the-forerunner"
   | "sunday-after-theophany";
 
 const DAY = 86_400_000;
@@ -79,6 +104,14 @@ const T = table as unknown as Table;
 /** Luke's Sunday Gospels in the order they are read from the jump; the 28th waits for the Forefathers. */
 const LUKE_ORDER = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31];
 
+/**
+ * The Greek order's own pairs, which the OCA's list never prints: the Fathers' Epistle, read on the Sundays of the
+ * Fathers of the Fourth Council (with their own Gospel) and of the Seventh (with the 4th of Luke), as the Church of
+ * Cyprus's books give them.
+ */
+const GREEK_FATHERS_EPISTLE = "Titus 3:8-15";
+const GREEK_FOURTH_COUNCIL_GOSPEL = "Matthew 5:14-19";
+
 /** Where a day stands in the course. Exported for the table's own derivation and its proof. */
 export type CoursePosition =
   | { region: "triodion"; offset: number }
@@ -92,8 +125,9 @@ export type CoursePosition =
       kind: CourseKind;
     };
 
-export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePosition {
+export function coursePosition(date: Date, style: CourseStyle = "new", order: CourseOrder = "slavic"): CoursePosition {
   const d = atNoon(date);
+  const greek = order === "greek";
   const year = d.getUTCFullYear();
   const thisPascha = paschaOf(year);
   const offset = daysBetween(d, thisPascha);
@@ -116,7 +150,7 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   // The Lukan retreat: where Matthew's seventeen weeks run out before the turn to Luke (on the Old calendar after an
   // early Pascha), the weeks between read Matthew's own weekday Gospels again, the last of them the 11th week's
   // (azbyka.ru: 2026-09-28 to 2026-10-04, one week, the 11th; 2010-09-20 to 2010-10-03, two, the 10th and 11th; the
-  // Sundays' Gospels the same weeks').
+  // Sundays' Gospels the same weeks'). On the New calendar the count never passes the 17th before the jump.
   const lastRetreat = weekOf(jumpMonday) - 1;
   const retreat = (week: number) => (week > 17 ? 11 - (lastRetreat - week) : week);
   const gospelForward = d >= jumpMonday ? forward + jump : retreat(forward);
@@ -130,17 +164,33 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   // The Russian Church turns both together, once the Gospel's count has run past the 33rd week; until then an
   // Epistle past the 33rd has none (azbyka.ru: 2026-01-20, both back to the 32nd; 2027-01-21 to 23, the Gospel
   // still the 33rd's and no Epistle; from 2027-01-25 both back, the 30th).
-  const russianTurn = style === "old" && gospelForward > 33;
-  const epistleWeek = style === "old" ? (russianTurn ? back : forward) : turns(forward) ? back : forward;
-  const gospelWeek = style === "old" ? (russianTurn ? back : gospelForward) : turns(gospelForward) ? back : gospelForward;
+  const russianTurn = !greek && style === "old" && gospelForward > 33;
+  // The Greek order turns both on the day after Theophany: straight on until the feast (the Church of Cyprus's
+  // books: the 32nd and the 16th of Luke the week of 2018-12-31, the 29th and the 16th the week of 2019-12-30), and
+  // after it counted back from the Triodion (the 33rd and the 16th of Luke the week before the Publican, 2019-02-11
+  // and 2022-02-07).
+  const greekTurn = greek && d > theophany;
+  const epistleWeek = greek ? (greekTurn ? back : forward) : style === "old" ? (russianTurn ? back : forward) : turns(forward) ? back : forward;
+  const gospelWeek = greek ? (greekTurn ? back : gospelForward) : style === "old" ? (russianTurn ? back : gospelForward) : turns(gospelForward) ? back : gospelForward;
   const dow = d.getUTCDay();
-  const kind = winterKind(d, style);
+  const kind = winterKind(d, style, order);
 
   let sundayGospel: number | null = null;
   let sundayEpistleWeek = epistleWeek;
-  if (dow === 0 && kind === "week") {
+  if (dow === 0 && kind === "week" && greek) {
+    // The Sunday after Theophany is the one from the 8th to the 14th of January (the 7th keeps the Synaxis of the
+    // Forerunner: the Church of Cyprus's 2018-01-07 and 2018-01-14).
+    const afterTheophany = sundayAfter(addDays(theophany, 1));
+    if (d < jumpMonday) sundayGospel = retreat(forward);
+    else if (d > afterTheophany) {
+      sundayGospel = greekWinterGospel(d, afterTheophany, publican, style);
+      // Each reads the Epistle of the Sunday its Gospel belongs to (the 12th of Luke the 29th's, Zacchaeus the 32nd's,
+      // the Canaanite woman the 17th's: 2017-01-15, 2017-01-22, 2017-01-29).
+      if (sundayGospel) sundayEpistleWeek = sundayGospel;
+    } else sundayGospel = greekAutumnGospel(d, jumpMonday, style);
+  } else if (dow === 0 && kind === "week") {
     // The Sunday after Theophany: past it the Sundays count back from the Triodion.
-    const afterTheophany = sundayAfter(addDays(fixedOn(pascha.getUTCFullYear(), 11, 25, style), 12));
+    const afterTheophany = sundayAfter(theophany);
     const zacchaeus = addDays(publican, -7);
     if (d < jumpMonday) {
       sundayGospel = retreat(forward);
@@ -155,8 +205,8 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
       for (let s = sundayAfter(addDays(jumpMonday, -1)); s < afterTheophany; s = addDays(s, 7)) if (winterKind(s, style) === "week") autumn++;
       const unread = [30, 31].filter((n) => !LUKE_ORDER.slice(0, autumn).includes(n));
       const free = Math.max(0, daysBetween(zacchaeus, afterTheophany) / 7 - 1);
-      const order = free <= unread.length ? unread.slice(unread.length - free) : [...unread, ...[14, 15, 16, 17].slice(-(free - unread.length))];
-      sundayGospel = order[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
+      const picks = free <= unread.length ? unread.slice(unread.length - free) : [...unread, ...[14, 15, 16, 17].slice(-(free - unread.length))];
+      sundayGospel = picks[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
       sundayEpistleWeek = back;
     } else {
       // From the jump to Nativity, Luke's Sundays in turn (the 28th waits for the Forefathers).
@@ -176,13 +226,58 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   return { region: "weeks", epistleWeek: dow === 0 ? sundayEpistleWeek : epistleWeek, gospelWeek, dow, sundayGospel, kind };
 }
 
+/**
+ * The Greek order's Sunday Gospel from the jump to the Sunday before the Forefathers, by the Sunday's date in the
+ * reader's reckoning: the 4th of Luke (the 21st Sunday's Gospel) on 11 to 17 October, the 5th (22nd) on 30 October to
+ * 5 November, the 13th (30th) on 24 to 30 November, the 14th (31st) on 1 to 3 December, the 10th (27th) on 4 to 10
+ * December; the 1st, 2nd, 3rd, 6th, 7th, 8th and 9th in turn on the Sundays left, of which there are always seven.
+ * The Church of Cyprus's books, 2015 to 2023, every year.
+ */
+function greekAutumnGospel(d: Date, jumpMonday: Date, style: CourseStyle): number | null {
+  const fixed = (s: Date): number | null => {
+    const md = mmddIn(s, style);
+    if (md >= "10-11" && md <= "10-17") return 21;
+    if (md >= "10-30" && md <= "11-05") return 22;
+    if (md >= "11-24" && md <= "11-30") return 30;
+    if (md >= "12-01" && md <= "12-03") return 31;
+    if (md >= "12-04" && md <= "12-10") return 27;
+    return null;
+  };
+  const rest = [18, 19, 20, 23, 24, 25, 26];
+  let i = 0;
+  for (let s = addDays(jumpMonday, 6); s <= d; s = addDays(s, 7)) {
+    const f = fixed(s);
+    if (s.getTime() === d.getTime()) return f ?? rest[i] ?? null;
+    if (f === null) i++;
+  }
+  return null;
+}
+
+/**
+ * The Greek order's Sunday Gospel after the Sunday after Theophany, until the Publican. By rank, as many as there are
+ * Sundays: Zacchaeus (32), the ten lepers (29), the Canaanite woman (17), the blind man of Jericho (31) when December
+ * did not read him, then Matthew's from the 16th back; read Luke's first, then Matthew's, each in its own order. The
+ * Church of Cyprus's books: one Sunday [32] 2018; two [29, 32] 2015; three [29, 32, 17] 2017, 2020, 2023; four
+ * [29, 31, 32, 17] 2022 and [29, 32, 16, 17] 2019; five [29, 31, 32, 16, 17] 2016 and 2021.
+ */
+function greekWinterGospel(d: Date, afterTheophany: Date, publican: Date, style: CourseStyle): number | null {
+  const free = daysBetween(publican, afterTheophany) / 7 - 1;
+  const december = afterTheophany.getUTCFullYear() - 1;
+  const read14 = [1, 2, 3].some((day) => fixedOn(december, 11, day, style).getUTCDay() === 0);
+  const rank = [32, 29, 17, ...(read14 ? [] : [31]), 16, 15, 14, 13, 12];
+  const chosen = rank.slice(0, Math.max(0, free));
+  const sequence = [...chosen.filter((n) => n >= 18).sort((a, b) => a - b), ...chosen.filter((n) => n < 18).sort((a, b) => a - b)];
+  return sequence[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
+}
+
 /** The days around Nativity and Theophany that keep their own readings, or "week" for any other day. */
-function winterKind(d: Date, style: CourseStyle): CourseKind {
+function winterKind(d: Date, style: CourseStyle, order: CourseOrder = "slavic"): CourseKind {
+  const greek = order === "greek";
   let nativity: Date | null = null;
   for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
     const n = fixedOn(y, 11, 25, style);
     const from = daysBetween(d, n);
-    if (from >= -14 && from <= 19) nativity = n;
+    if (from >= -14 && from <= 20) nativity = n;
   }
   if (!nativity) return "week";
   const from = daysBetween(d, nativity);
@@ -193,13 +288,18 @@ function winterKind(d: Date, style: CourseStyle): CourseKind {
   if (dow === 0 && from >= -7 && from <= -1) return "sunday-before-nativity";
   if (from === -1) return "eve-of-nativity";
   if (from === 0) return "nativity";
-  if (dow === 0 && from >= 1 && from <= 6) return "sunday-after-nativity";
+  // The Greek order reads the Sunday before Theophany's pair on the 31st of December (the Typikon of the Great
+  // Church, 25 December, case 4, in the Church of Cyprus's 2017 book: the Sunday after Nativity by its service).
+  if (dow === 0 && from >= 1 && from <= (greek ? 5 : 6)) return "sunday-after-nativity";
   if (from === 1) return "synaxis-of-the-theotokos";
   if (dow === 6 && toTheophany >= 1 && toTheophany <= 5) return "saturday-before-theophany";
-  if (dow === 0 && toTheophany >= 1 && toTheophany <= 5) return "sunday-before-theophany";
+  if (dow === 0 && toTheophany >= 1 && toTheophany <= (greek ? 6 : 5)) return "sunday-before-theophany";
   if (toTheophany === 1) return "eve-of-theophany";
   if (toTheophany === 0) return "theophany";
-  if (dow === 0 && toTheophany >= -7 && toTheophany <= -1) return "sunday-after-theophany";
+  // In the Greek order a Sunday on the 7th of January keeps the Synaxis of the Forerunner's own, and the Sunday after
+  // Theophany is the next (the Church of Cyprus's 2018-01-07 and 2018-01-14).
+  if (greek && dow === 0 && toTheophany === -1) return "synaxis-of-the-forerunner";
+  if (dow === 0 && toTheophany >= (greek ? -8 : -7) && toTheophany <= (greek ? -2 : -1)) return "sunday-after-theophany";
   return "week";
 }
 
@@ -210,16 +310,19 @@ function winterKind(d: Date, style: CourseStyle): CourseKind {
  * data/calendar/official-readings.json, so the same code reads both (lib/calendar/officialReadings.ts,
  * dayFromListing). Saints' pairs are not here: the app's own table by date gives those.
  */
-export function courseListing(date: Date, style: CourseStyle = "new"): [string, string][] {
-  const pos = coursePosition(date, style);
+export function courseListing(date: Date, style: CourseStyle = "new", order: CourseOrder = "slavic"): [string, string][] {
+  const greek = order === "greek";
+  const pos = coursePosition(date, style, order);
   const named = (key: string, whose: string): [string, string][] =>
     (T.pairs[key] ?? []).map(([ref, label]) => [ref, `${label}, ${whose}`] as [string, string]);
   const plain = (key: string): [string, string][] => (T.pairs[key] ?? []).map(([ref, label]) => [ref, label] as [string, string]);
   // The great feasts whose own pair the list gives beside the day's, by their date in the reader's reckoning. The
-  // Russian Church reads the feast's alone (azbyka.ru on the Circumcision, 2026-01-14).
+  // Russian Church reads the feast's alone (azbyka.ru on the Circumcision, 2026-01-14), and so does the Greek order
+  // (the Church of Cyprus's 2017-08-06, 2021-08-15, 2021-11-21, 2023-01-01), save that its Sunday before the
+  // Elevation outranks the Nativity of the Theotokos (2019-09-08).
   const feast = FEASTS[mmddIn(date, style)];
   const beside: [string, string][] = feast ? named(feast.key, feast.whose) : [];
-  if (feast && style === "old") return beside;
+  if (feast && (style === "old" || greek) && !(greek && elevationDay(date, style) === "sunday-before-elevation")) return beside;
   // The Royal Hours: on the Friday before an eve of Nativity or Theophany that falls on a Saturday or Sunday, there is
   // no Liturgy and no course (azbyka.ru, 2026-01-16).
   if (royalHoursMoved(date, style)) return [];
@@ -234,20 +337,33 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
   switch (pos.kind) {
     case "week": {
       const elevationWeekend = elevationDay(date, style);
-      // The Elevation: the OCA reads the day's own beside the feast's, the Russian Church the feast's alone (azbyka.ru,
-      // 2026-09-27).
-      if (elevationWeekend === "elevation") return style === "old" ? plain("elevation") : [...own, ...plain("elevation")];
-      if (elevationWeekend) return [...own, ...named(elevationWeekend, elevationWeekend.includes("-before-") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"))];
+      // The Elevation: the OCA reads the day's own beside the feast's, the Russian Church and the Greek order the
+      // feast's alone (azbyka.ru, 2026-09-27).
+      if (elevationWeekend === "elevation") return style === "old" || greek ? plain("elevation") : [...own, ...plain("elevation")];
+      if (elevationWeekend) {
+        const pair = named(elevationWeekend, elevationWeekend.includes("-before-") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"));
+        // The Greek order reads the Sunday's alone (the Church of Cyprus's books, every year).
+        return greek ? pair : [...own, ...pair];
+      }
       const winterSaturday = winterSaturdayOn(date, style);
-      if (winterSaturday) return [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
+      // The Greek order reads the Saturday's alone (the Church of Cyprus's 2018-01-13, the Saturday after Theophany).
+      if (winterSaturday) return greek ? named(winterSaturday.key, winterSaturday.whose) : [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
+      if (greek && pos.dow === 0) {
+        // The Fathers: of the Fourth Council, 13 to 19 July, their own pair; of the Seventh, 11 to 17 October, their
+        // Epistle with the 4th of Luke (the Church of Cyprus's books, every year).
+        const md = mmddIn(date, style);
+        if (md >= "07-13" && md <= "07-19") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], [GREEK_FOURTH_COUNCIL_GOSPEL, "Gospel, Fathers"]];
+        if (md >= "10-11" && md <= "10-17") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], ...own.filter(([, label]) => label === "Gospel")];
+      }
       return [...own, ...beside];
     }
     case "forefathers":
       return plain("forefathers");
     case "eve-of-nativity":
     case "eve-of-theophany":
-      // On a weekday the eve's Vesperal Liturgy: the OCA gives it beside the day's own, the Russian Church alone.
-      if (pos.dow >= 1 && pos.dow <= 5) return style === "old" ? plain(pos.kind) : [...own, ...plain(pos.kind)];
+      // On a weekday the eve's Vesperal Liturgy: the OCA gives it beside the day's own, the Russian Church and the
+      // Greek order alone.
+      if (pos.dow >= 1 && pos.dow <= 5) return style === "old" || greek ? plain(pos.kind) : [...own, ...plain(pos.kind)];
       return own;
     case "nativity":
       return named("nativity", "Nativity");
@@ -258,6 +374,9 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
       const saturday = winterSaturdayOn(date, style);
       return [...(saturday ? named(saturday.key, saturday.whose) : []), ...named("synaxis-of-the-theotokos", "Theotokos")];
     }
+    case "synaxis-of-the-forerunner":
+      // The Synaxis's own pair is the day's, from the app's own table by date; the course has none.
+      return [];
     case "sunday-before-nativity":
       return named(pos.kind, "Sunday Before");
     case "sunday-after-nativity":
