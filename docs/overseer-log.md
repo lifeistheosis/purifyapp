@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 19:23 · Overseer · The shop report's route: 200 by curl (6.3 s), 500 by `owner-report --shop`, on ea7f348e, so it fails some of the time. The Shop chat's second fix (438cba6e) is on main, deploying. The main owner report reads fine.
+- 19:22 · Ven · The Greek order: wait for all 24 Churches (his pick on the card). Nothing passed on: the 2.1 chat's plan already holds it ("All at once").
 - 19:11 · Overseer · Checked live: the website serves 23dbd56e; `/`, `/shop` and the apps' catalog answer 200. The shop report's own route answered 500 (his alone, readers untouched); the Shop chat's fix (ea7f348e0) is on main, deploying.
 - 19:10 · Admin · Done: photos per style live (main 23dbd56e, 19:09 UTC), its column added on production; the same push carried the shop report (535d17cb). Needs Ven: nothing.
 - 18:55 · Ven · "put the Greek order readings live": asked him first, since it would open the Church setting before all 24 Churches (his "All at once").
