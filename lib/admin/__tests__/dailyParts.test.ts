@@ -87,12 +87,13 @@ describe("the parts", () => {
     expect(html).toContain("est.");
   });
 
-  it("light a figure, mark a live one, and blur money under streamer mode", () => {
+  // A figure never glows (his word, 2026-12-17: "10, yes", docs/plans/v2.1/overseer-ui-10.md).
+  it("mark a live figure without a glow, and blur money under streamer mode", () => {
     const html = renderToStaticMarkup(
-      createElement(FigureCard, { label: "On the site now", value: "37", sub: "in the last 90 seconds", live: true, lit: true }),
+      createElement(FigureCard, { label: "On the site now", value: "37", sub: "in the last 90 seconds", live: true }),
     );
     expect(html).toContain("adm-live-dot");
-    expect(html).toContain("data-lit");
+    expect(html).not.toContain("data-lit");
     const money = renderToStaticMarkup(createElement(FigureCard, { label: "Revenue today", value: "$96", sub: "", sensitive: true }));
     expect(money).toContain("adm-sensitive");
   });

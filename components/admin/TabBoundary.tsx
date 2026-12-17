@@ -70,7 +70,7 @@ export class TabBoundary extends Component<Props, State> {
           The rest of the panel still works; signing in again usually fixes this.
         </p>
         <p
-          className="mt-3 font-mono text-[11.5px] leading-snug"
+          className="mt-3 font-sans tabular-nums text-[11.5px] leading-snug"
           style={{ color: "var(--adm-ink-3)" }}
         >
           {error.message || String(error)}

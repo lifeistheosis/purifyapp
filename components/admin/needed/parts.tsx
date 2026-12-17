@@ -202,7 +202,7 @@ export function Label({ children, count, right }: { children: ReactNode; count?:
   return (
     <div className="flex items-baseline gap-2 font-sans text-[11.5px] font-medium" style={{ color: "var(--adm-ink-3)" }}>
       <span>{children}</span>
-      {count != null ? <span className="font-mono text-[11px]" style={{ color: "var(--adm-ink-2)" }}>{count}</span> : null}
+      {count != null ? <span className="font-sans tabular-nums text-[11px]" style={{ color: "var(--adm-ink-2)" }}>{count}</span> : null}
       {right ? <span className="ml-auto">{right}</span> : null}
     </div>
   );
@@ -270,7 +270,7 @@ export function Segmented<T extends string>({
             }
           >
             {text}
-            {count != null ? <span className="font-mono text-[11px] opacity-75">{count}</span> : null}
+            {count != null ? <span className="font-sans tabular-nums text-[11px] opacity-75">{count}</span> : null}
           </button>
         );
       })}

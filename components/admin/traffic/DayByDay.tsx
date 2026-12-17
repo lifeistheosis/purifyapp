@@ -82,7 +82,7 @@ export function DayByDay({ rows, csvFilename, today }: { rows: DayRow[]; csvFile
               </span>
             </span>
             <span className="text-end">
-              <span className="block font-mono text-[15px]" style={{ color: "var(--adm-ink)" }}>
+              <span className="block font-sans tabular-nums text-[15px]" style={{ color: "var(--adm-ink)" }}>
                 {n.format(r.visitors)}
               </span>
               <span className="block font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>

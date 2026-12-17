@@ -100,13 +100,11 @@ function Money({
   cents,
   est = false,
   size = 40,
-  lit = false,
   out = false,
 }: {
   cents: number | null;
   est?: boolean;
   size?: number;
-  lit?: boolean;
   out?: boolean;
 }) {
   if (cents === null) {
@@ -117,7 +115,7 @@ function Money({
     );
   }
   return (
-    <Figure size={size} lit={lit} sensitive className={out ? "adm-fig-out" : ""}>
+    <Figure size={size} sensitive className={out ? "adm-fig-out" : ""}>
       {est ? <Est>{usd(cents)}</Est> : usd(cents)}
     </Figure>
   );
@@ -134,7 +132,7 @@ function Row({ label, cents, est = false, note }: { label: ReactNode; cents: num
           {note ?? "not known"}
         </span>
       ) : (
-        <span className={"font-mono text-[12.5px] " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
+        <span className={"font-sans tabular-nums text-[12.5px] " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
           {est ? <span className="adm-est">{usd(cents)}</span> : usd(cents)}
         </span>
       )}
@@ -316,7 +314,7 @@ export function MoneyOverviewView({
         <BigCard
           label="Kept"
           desc={p?.kept.pctOfCameIn !== null && p?.kept.pctOfCameIn !== undefined ? `${p.kept.pctOfCameIn}% of what came in` : "Share of what came in: not known"}
-          figure={p ? <Money cents={p.kept.cents} est={p.kept.estimated} lit /> : <Quiet>Reading.</Quiet>}
+          figure={p ? <Money cents={p.kept.cents} est={p.kept.estimated} /> : <Quiet>Reading.</Quiet>}
         >
           <Row
             label="Donations, not in the totals"
@@ -343,7 +341,7 @@ export function MoneyOverviewView({
             k: "kept",
             name: "Kept",
             sub: p && p.donations.cents !== null ? `Donations ${usd(p.donations.cents)}, not counted` : "Donations not counted",
-            fig: p ? <Money cents={p.kept.cents} est={p.kept.estimated} size={30} lit /> : null,
+            fig: p ? <Money cents={p.kept.cents} est={p.kept.estimated} size={30} /> : null,
           },
         ].map((r) => (
           <li key={r.k} className="flex min-h-[62px] items-center gap-3 border-[color:var(--adm-line)]">
@@ -393,7 +391,7 @@ export function MoneyOverviewView({
                   <span className="min-w-0 flex-1 truncate" style={{ color: "var(--adm-ink-2)" }}>
                     <Email value={o.email} fallback="no address" />
                   </span>
-                  <span className={"font-mono " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
+                  <span className={"font-sans tabular-nums " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
                     {usd(o.totalCents)}
                   </span>
                   <span className="w-[66px] shrink-0 text-end text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>

@@ -137,7 +137,7 @@ export function OrderStory({
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-mono text-[19px] font-semibold md:text-[19px]" style={{ color: "var(--adm-ink)" }}>
+        <h2 className="font-sans tabular-nums text-[19px] font-semibold md:text-[19px]" style={{ color: "var(--adm-ink)" }}>
           {number}
         </h2>
         <div className="hidden gap-1.5 md:flex">
@@ -188,7 +188,7 @@ export function OrderStory({
                   onChange={(e) => setTracking(e.target.value)}
                   placeholder="Paste the tracking number"
                   aria-label="Tracking number"
-                  className="min-h-[38px] min-w-0 flex-1 rounded-[var(--adm-radius-sm)] border px-3 font-mono text-[12.5px] outline-none md:w-[220px] md:flex-none"
+                  className="min-h-[38px] min-w-0 flex-1 rounded-[var(--adm-radius-sm)] border px-3 font-sans tabular-nums text-[12.5px] outline-none md:w-[220px] md:flex-none"
                   style={{ borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" }}
                 />
               ) : (
@@ -301,16 +301,16 @@ export function OrderStory({
           <Label>Money</Label>
           <div className="mt-1">
             <KV k="Paid">
-              <span className="font-mono">{money.refunded ? "refunded" : dollars(money.paidCents)}</span>
+              <span className="font-sans tabular-nums">{money.refunded ? "refunded" : dollars(money.paidCents)}</span>
             </KV>
             <KV k="Card fee, about">
-              <span className="font-mono">{dollars(money.feeCents)}</span>
+              <span className="font-sans tabular-nums">{dollars(money.feeCents)}</span>
             </KV>
             <KV k="Temu, at today's cost">
-              <span className="font-mono">{money.supplierCents === null ? "not recorded" : dollars(money.supplierCents)}</span>
+              <span className="font-sans tabular-nums">{money.supplierCents === null ? "not recorded" : dollars(money.supplierCents)}</span>
             </KV>
             <KV k="It keeps">
-              <b className="font-mono">{money.refunded ? "nothing" : money.keepsCents === null ? "not known" : dollars(money.keepsCents)}</b>
+              <b className="font-sans tabular-nums">{money.refunded ? "nothing" : money.keepsCents === null ? "not known" : dollars(money.keepsCents)}</b>
             </KV>
           </div>
           <div className="mt-3">

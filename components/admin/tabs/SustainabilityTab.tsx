@@ -255,7 +255,7 @@ export function SustainabilityTab() {
     return loadFailed ? (
       <Card title="Costs could not be loaded">
         <p className="font-sans text-detail" style={{ color: "var(--adm-ink-2)" }}>
-          <span className="font-mono">/api/admin/sustainability</span> did not answer; nothing changed, and /support is unaffected.
+          <span className="font-sans tabular-nums">/api/admin/sustainability</span> did not answer; nothing changed, and /support is unaffected.
         </p>
       </Card>
     ) : (

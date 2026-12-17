@@ -9,7 +9,6 @@ import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
 import { larpOn, setLarp } from "@/lib/admin/larp";
 
 import { ADMIN_TAB_ICONS, ADMIN_TAB_ICON_FALLBACK } from "./nav-icons";
-import { StatusDot } from "./primitives";
 import { cn } from "@/lib/cn";
 
 /**
@@ -27,10 +26,10 @@ import { cn } from "@/lib/cn";
  *
  * More used to open a grid of boxed tiles over the whole screen. It is a
  * sheet above the bar now, and the bar stays in sight under it with More lit:
- * When needed as rows, each page with what it is for and who is waiting
- * behind it; the Tools as quiet two-column rows; and You, the account, when
- * the numbers were true, the Operations | Owner switch, Settings and Sign
- * out.
+ * When needed and the Tools as one list, each page its glyph, its name and
+ * who is waiting behind it as a count (his word, 2026-12-17: "9, yes"); and
+ * You, the account, when the numbers were true, the Operations | Owner
+ * switch, Settings and Sign out.
  *
  * ── Matching the app, not inventing a second grammar ────────────────────
  *
@@ -44,16 +43,12 @@ import { cn } from "@/lib/cn";
 export type MobileNavTab = {
   id: string;
   label: string;
-  /** The page's sentence, under its name in the sheet. */
-  sentence?: string;
   /** Who is waiting behind the page, or null. */
   badge?: { count: number; title: string } | null;
 };
 export type MobileNavGroup = {
   group: string;
   tabs: MobileNavTab[];
-  /** The rail's Tools: drawn as quiet text rows in the sheet. */
-  quiet?: boolean;
 };
 
 /**
@@ -224,93 +219,48 @@ export function AdminMobileNav({
               <span className="block w-10 rounded-full" style={{ height: 4, background: "var(--adm-line-strong)" }} />
             </button>
             {sheetGroups.map((g) => (
-              <div key={g.group} className="mb-4">
+              <div key={g.group} className="mb-4" data-more-group>
                 {/* The same words, set the same way, as the rail's group names. */}
                 <p className="mb-2 px-0.5 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                   {g.group}
                 </p>
-                {g.quiet ? (
-                  // The Tools, quiet here too: two columns of text rows in one
-                  // box, each a full thumb's height.
-                  <div
-                    className="grid grid-cols-2 gap-x-3 rounded-[12px] border px-2 py-1"
-                    style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel)" }}
-                  >
-                    {g.tabs.map((t) => {
-                      const on = t.id === active;
-                      return (
+                {/* Every group one list (his word, 2026-12-17: "9, yes", docs/plans/v2.1/overseer-ui-10.md): the
+                    page's glyph, its name, and who waits behind it as a count at the right. The sentences that were
+                    cut off and the Tools' grid of bare words are gone. */}
+                <ul
+                  className="divide-y rounded-[12px] border px-3.5"
+                  style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel)" }}
+                >
+                  {g.tabs.map((t) => {
+                    const on = t.id === active;
+                    return (
+                      <li key={t.id} className="border-[color:var(--adm-line)]">
                         <button
-                          key={t.id}
                           type="button"
                           onClick={() => go(t.id)}
                           aria-current={on ? "page" : undefined}
-                          className="flex min-h-11 items-center rounded-[8px] px-2 text-left font-sans text-[13.5px]"
-                          style={{ color: on ? "var(--adm-ink)" : "var(--adm-ink-2)", fontWeight: on ? 600 : 400 }}
+                          className="flex min-h-12 w-full items-center gap-3 py-2 text-start font-sans"
                         >
-                          <span className="min-w-0 truncate">{t.label}</span>
+                          <span className="shrink-0" style={{ color: on ? "var(--adm-ink)" : "var(--adm-ink-2)" }}>
+                            {ADMIN_TAB_ICONS[t.id] ?? ADMIN_TAB_ICON_FALLBACK}
+                          </span>
+                          <span
+                            className="min-w-0 flex-1 truncate text-[13.5px]"
+                            style={{ color: "var(--adm-ink)", fontWeight: on ? 600 : 400 }}
+                          >
+                            {t.label}
+                          </span>
                           {t.badge ? (
-                            <span className="ml-1.5 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }} title={t.badge.title}>
+                            <span className="shrink-0 text-[12px] tabular-nums" style={{ color: "var(--adm-ink-3)" }} title={t.badge.title}>
                               {t.badge.count}
+                              <span className="sr-only">, {t.badge.title}</span>
                             </span>
                           ) : null}
                         </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  // When needed as rows: the page's glyph, its name and what
-                  // it is for, and who is waiting behind it as a ring and a
-                  // count at the right.
-                  <ul
-                    className="divide-y rounded-[12px] border px-3.5"
-                    style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel)" }}
-                  >
-                    {g.tabs.map((t) => {
-                      const on = t.id === active;
-                      return (
-                        <li key={t.id} className="border-[color:var(--adm-line)]">
-                          <button
-                            type="button"
-                            onClick={() => go(t.id)}
-                            aria-current={on ? "page" : undefined}
-                            className="flex min-h-[52px] w-full items-center gap-3 py-2 text-left font-sans"
-                          >
-                            <span className="shrink-0" style={{ color: on ? "var(--adm-ink)" : "var(--adm-ink-2)" }}>
-                              {ADMIN_TAB_ICONS[t.id] ?? ADMIN_TAB_ICON_FALLBACK}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span
-                                className="block truncate text-[13.5px]"
-                                style={{ color: "var(--adm-ink)", fontWeight: on ? 600 : 400 }}
-                              >
-                                {t.label}
-                              </span>
-                              {t.sentence ? (
-                                <span className="mt-0.5 block truncate text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-                                  {t.sentence}
-                                </span>
-                              ) : null}
-                            </span>
-                            {t.badge ? (
-                              <span
-                                className="flex shrink-0 items-center gap-1.5 text-[12px]"
-                                style={{ color: "var(--adm-ink-3)" }}
-                                title={t.badge.title}
-                              >
-                                <StatusDot tone="wait" />
-                                {t.badge.count} waiting
-                              </span>
-                            ) : (
-                              <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ color: "var(--adm-ink-3)" }}>
-                                <path d="M8 4.5l5.5 5.5L8 15.5" />
-                              </svg>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ))}
             {you ? (

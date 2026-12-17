@@ -40,7 +40,7 @@ export function LevelPanel({ level, onOpen, failed = false }: { level: Level | n
       ) : (
         <>
           <p className="flex items-baseline gap-2">
-            <Figure size={34} lit sensitive>
+            <Figure size={34} sensitive>
               {level.pct}%
             </Figure>
             <span className="font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>

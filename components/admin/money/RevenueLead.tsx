@@ -44,7 +44,7 @@ export function RevenueLead({ data }: { data: RevenueLeadData | null }) {
         Paid to Purify, all time
       </p>
       <p className="mt-1 flex items-baseline gap-2">
-        <Figure size={34} lit sensitive>
+        <Figure size={34} sensitive>
           {data ? data.realizedComplete ? usd(data.realizedCents) : <Est>{usd(data.realizedCents)}</Est> : "?"}
         </Figure>
         <span className="font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>

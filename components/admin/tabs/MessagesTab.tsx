@@ -302,7 +302,7 @@ export function MessagesTab() {
             <>
               Shop threads
               {openThreads ? (
-                <span className="font-mono text-[11.5px]" style={{ color: "var(--adm-ink-2)" }}>
+                <span className="font-sans tabular-nums text-[11.5px]" style={{ color: "var(--adm-ink-2)" }}>
                   {openThreads}
                 </span>
               ) : null}

@@ -570,7 +570,7 @@ function Strip({ steps, shown, onPick }: { steps: PathStep[]; shown: Moment | nu
                       <path d="M4.5 10.5l3.5 3.5 7.5-8" />
                     </svg>
                   ) : (
-                    <span aria-hidden className="font-mono text-[11.5px] leading-none" style={ink3}>
+                    <span aria-hidden className="font-sans tabular-nums text-[11.5px] leading-none" style={ink3}>
                       {done}/{total}
                     </span>
                   )}
@@ -784,7 +784,7 @@ function Task({ ctx, piece, notes, startOpen }: { ctx: Ctx; piece: Piece; notes:
               <p
                 // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls is scrolled from the keyboard, so it takes focus
                 tabIndex={0}
-                className={`max-h-[320px] overflow-y-auto overscroll-contain whitespace-pre-wrap break-words px-3 py-2.5 text-[13px] leading-[1.6] ${channel.runs ? "font-mono" : "font-sans"}`}
+                className={`max-h-[320px] overflow-y-auto overscroll-contain whitespace-pre-wrap break-words px-3 py-2.5 text-[13px] leading-[1.6] ${channel.runs ? "tabular-nums" : "font-sans"}`}
                 style={ink2}
               >
                 {words}
@@ -1034,7 +1034,7 @@ function Records({ record, figures, onOpen }: { record: RecordId | null; figures
               style={record === id ? { background: "var(--adm-panel-2)", color: "var(--adm-ink)", fontWeight: 600 } : ink2}
             >
               <span className="flex-1">{RECORD_TITLE[id]}</span>
-              <span className="font-mono text-[12px]" style={ink3}>
+              <span className="font-sans tabular-nums text-[12px]" style={ink3}>
                 {figures[id]}
               </span>
               <span style={ink3}>

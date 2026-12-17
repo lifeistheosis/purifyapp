@@ -40,14 +40,12 @@ import { useLayout } from "@/lib/admin/layoutPreference";
 import { type Place, tallyCountries, tallyRegions, type Visit } from "@/lib/admin/map/tally";
 import { CHART_RANGES, DAILY_UP_TO, byWeek, median, trafficAllUrl, trafficUrl, windowOf } from "@/lib/admin/trafficChart";
 import {
-  appsLine,
   liveFigures,
   mapTitle,
   PERIODS,
   PERIOD_WORD,
   periodSums,
   share,
-  topSearch,
   type Period,
   type Tally,
 } from "@/lib/admin/trafficFigures";
@@ -314,7 +312,7 @@ function MapCard({
                           style={{ width: `${((p.visits / Math.max(1, top)) * 100).toFixed(1)}%` }}
                         />
                       </span>
-                      <span className="w-[38px] shrink-0 text-right font-mono text-[12px] font-medium" style={{ color: "var(--adm-ink)" }}>
+                      <span className="w-[38px] shrink-0 text-right font-sans tabular-nums text-[12px] font-medium" style={{ color: "var(--adm-ink)" }}>
                         {n(p.visits)}
                       </span>
                     </button>
@@ -395,7 +393,7 @@ function TodayApart({ value, byNow, max, height, text }: { value: number | null;
           <span className="absolute left-0 w-[34px]" style={{ bottom: h(byNow), borderTop: "1.5px solid var(--adm-ink-3)" }} title="Yesterday by now" />
         ) : null}
       </div>
-      <span className="mt-1.5 font-mono text-[12px]" style={{ color: "var(--adm-ink)" }}>
+      <span className="mt-1.5 font-sans tabular-nums text-[12px]" style={{ color: "var(--adm-ink)" }}>
         {text}
       </span>
     </div>
@@ -485,14 +483,14 @@ function VisitorsChart() {
           )}
           {todayValue !== null ? (
             <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
-              <span className="font-mono text-[15px] font-medium" style={{ color: "var(--adm-ink)" }}>
+              <span className="font-sans tabular-nums text-[15px] font-medium" style={{ color: "var(--adm-ink)" }}>
                 {n(todayValue)}
               </span>
               <span>{SERIES[lead].many} today so far</span>
               {byNow !== null ? (
                 <span className="ml-auto">
                   yesterday by now{" "}
-                  <b className="font-mono font-medium" style={{ color: "var(--adm-ink)" }}>
+                  <b className="font-sans tabular-nums font-medium" style={{ color: "var(--adm-ink)" }}>
                     {n(byNow)}
                   </b>
                 </span>
@@ -563,12 +561,7 @@ export function TrafficOverviewTab() {
         : `the ${days} days to today`;
 
   const src = sources.data && !sources.data.unavailable ? sources.data : null;
-  const website = period === "now" ? lf.website : (src?.websiteSessions ?? 0);
-  const fromSearch = period === "now" ? lf.search : ((src?.websiteSources ?? src?.sources ?? []).find((s) => s.key === "search")?.count ?? 0);
-  const searchName = period === "now" ? lf.topSearch : src ? topSearch(src.places) : null;
   const all = period === "now" ? lf.total : (src?.total ?? 0);
-  const apps = period === "now" ? lf.total - lf.website : (src?.appSessions ?? 0);
-  const platforms = period === "now" ? lf.platforms : (src?.platforms ?? []);
   const known = period === "now" ? Boolean(stats.data) : Boolean(src);
   const unknownWord = period === "now" ? (stats.loading ? "…" : "Not measured") : sources.loading ? "…" : "Not measured";
 
@@ -577,32 +570,21 @@ export function TrafficOverviewTab() {
     <div className="space-y-3.5">
       <PeriodSwitch value={period} onChange={setPeriod} />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {/* The two live figures alone (his word, 2026-12-17: "8, yes", docs/plans/v2.1/overseer-ui-10.md): the share
+          from search and the share in the apps are the bars below, so their cards went. */}
+      <div className="grid grid-cols-2 gap-3">
         <FigureCard
           label="On the site now"
           value={typeof live === "number" ? n(live) : stats.loading ? "…" : "Not measured"}
           unread={typeof live !== "number"}
           sub="in the last 90 seconds"
           live
-          lit
         />
         <FigureCard
           label={period === "7d" ? "Visitors, 7 days" : period === "30d" ? "Visitors, 30 days" : "Visitors today"}
           value={visitorsValue}
           unread={visitorsValue === "…" || visitorsValue === "Not measured"}
           sub={visitorsSub}
-        />
-        <FigureCard
-          label="From search"
-          value={known ? share(fromSearch, website) : unknownWord}
-          unread={!known}
-          sub={known ? `of website visits${searchName ? `, ${searchName} most` : ""}` : "of website visits"}
-        />
-        <FigureCard
-          label="In the apps"
-          value={known ? share(apps, all) : unknownWord}
-          unread={!known}
-          sub={known ? appsLine(platforms, all) : "Android, iPhone and Windows"}
         />
       </div>
 
@@ -991,7 +973,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
                   className="h-[7px] w-[7px] shrink-0 rounded-full"
                   style={current ? { background: "var(--adm-live)", boxShadow: "var(--adm-live-glow)" } : { border: "1.5px solid var(--adm-ink-3)" }}
                 />
-                <span className="w-[62px] shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+                <span className="w-[62px] shrink-0 font-sans tabular-nums text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
                   {t.at ? clockWords(t.at) : ""}
                 </span>
                 <span className={`min-w-0 flex-1 ${current ? "font-medium" : ""}`}>
@@ -1103,7 +1085,7 @@ function LiveReaderList({
                     Reading: {pageName(s.path, s.title)}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
+                <span className="shrink-0 font-sans tabular-nums text-[11px]" style={{ color: "var(--adm-ink-3)" }}>
                   {forWords(s.firstSeen, now)}
                 </span>
               </button>
@@ -1146,7 +1128,7 @@ export function TrafficLiveTab() {
           {stats.failing ? <span aria-hidden className="adm-dot mt-[6px]" /> : <LiveDot className="mt-[6px]" />}
           <div className="min-w-0">
             <p className="font-sans text-[13.5px]" style={{ color: "var(--adm-ink)" }}>
-              <b className="font-mono font-medium">{typeof count === "number" ? n(count) : stats.loading ? "…" : "?"}</b> on the site now
+              <b className="font-sans tabular-nums font-medium">{typeof count === "number" ? n(count) : stats.loading ? "…" : "?"}</b> on the site now
             </p>
             <p className="mt-0.5 font-sans text-[11.5px]" style={{ color: stats.failing ? "var(--adm-warn)" : "var(--adm-ink-3)" }} role={stats.failing ? "status" : undefined}>
               {line}

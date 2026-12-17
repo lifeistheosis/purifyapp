@@ -46,7 +46,7 @@ export function ReviewDetail() {
                       {i.basis}
                     </p>
                   ) : null}
-                  <p className="mt-0.5 break-all font-mono text-[11px]" style={ink3}>
+                  <p className="mt-0.5 break-all font-sans tabular-nums text-[11px]" style={ink3}>
                     {i.file}
                   </p>
                 </li>

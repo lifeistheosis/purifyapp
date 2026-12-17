@@ -91,7 +91,7 @@ export function LibraryList({ data }: { data: LibraryPayload }) {
             render: (r) => (
               <span className="flex flex-col">
                 <span style={{ color: "var(--adm-ink)" }}>{r.name}</span>
-                <span className="font-mono text-[11px]" style={ink3}>
+                <span className="font-sans tabular-nums text-[11px]" style={ink3}>
                   data/saints/{r.slug}/
                 </span>
               </span>
@@ -221,11 +221,11 @@ function IconsToClear({ icons }: { icons: IconList }) {
             label: "File",
             render: (r) => (
               <span className="flex flex-col">
-                <span className="font-mono text-[12px]" style={{ color: "var(--adm-ink)" }}>
+                <span className="font-sans tabular-nums text-[12px]" style={{ color: "var(--adm-ink)" }}>
                   {r.file}
                 </span>
                 {r.size ? (
-                  <span className="font-mono text-[11px]" style={ink3}>
+                  <span className="font-sans tabular-nums text-[11px]" style={ink3}>
                     {r.size}
                   </span>
                 ) : null}

@@ -198,7 +198,7 @@ export function ReadersTab() {
                     {m[0]?.kind === "waiting" ? <StatusDot tone="wait" /> : null}
                     {planWord(r)}
                   </span>
-                  <span className="hidden font-mono text-[12px] md:block" style={{ color: "var(--adm-ink-2)" }}>
+                  <span className="hidden font-sans tabular-nums text-[12px] md:block" style={{ color: "var(--adm-ink-2)" }}>
                     {shortDate(r.joinedAt)}
                   </span>
                   <span className="hidden md:block" style={{ color: "var(--adm-ink-2)" }}>
@@ -327,7 +327,7 @@ export function ReadersTab() {
                     {g.handle ? `@${g.handle}` : (g.name ?? g.email ?? "a reader")}
                   </span>
                 </span>
-                <span className="font-mono text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
+                <span className="font-sans tabular-nums text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                   {shortDate(g.granted_at)}
                 </span>
               </li>
@@ -369,7 +369,7 @@ export function ReadersTab() {
                 className="min-w-0 flex-1 bg-transparent font-sans text-[14px] outline-none"
                 style={{ color: "var(--adm-ink)" }}
               />
-              <span className="hidden shrink-0 font-mono text-[11.5px] sm:inline" style={{ color: "var(--adm-ink-3)" }}>
+              <span className="hidden shrink-0 font-sans tabular-nums text-[11.5px] sm:inline" style={{ color: "var(--adm-ink-3)" }}>
                 {data ? `${n(data.total)} readers` : ""}
               </span>
             </label>

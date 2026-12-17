@@ -66,7 +66,7 @@ export function ShelfCard({
           {title}
         </span>
         <span className="mt-1 flex items-baseline justify-between gap-2 font-sans text-[11.5px]">
-          <span className="font-mono" style={{ color: "var(--adm-ink)" }}>
+          <span className="font-sans tabular-nums" style={{ color: "var(--adm-ink)" }}>
             {dollars(priceCents)}
           </span>
           <span style={{ color: "var(--adm-ink-3)" }}>{bar.keeps === null ? "no cost on file" : `keeps ${bar.keeps}%`}</span>
@@ -80,7 +80,7 @@ export function ShelfCard({
             "stock not counted"
           ) : (
             <>
-              <span className="font-mono" style={{ color: "var(--adm-ink)" }}>
+              <span className="font-sans tabular-nums" style={{ color: "var(--adm-ink)" }}>
                 {stock.count}
               </span>
               {stock.word}

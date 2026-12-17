@@ -223,7 +223,7 @@ export function OnboardingTab() {
               {door ? (
                 <p className="font-sans text-[13px]" style={{ color: "var(--adm-ink-2)" }}>
                   The link that brought the most:{" "}
-                  <span style={{ fontFamily: "var(--adm-font-mono)" }}>{door[0]}</span> ({door[1]}).
+                  {door[0]} ({door[1]}).
                 </p>
               ) : null}
             </div>

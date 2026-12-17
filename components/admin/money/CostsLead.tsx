@@ -18,7 +18,7 @@ export function CostsLead({ monthlyCents, activeLines }: { monthlyCents: number;
         Running costs, a month
       </p>
       <p className="mt-1">
-        <Figure size={34} lit sensitive>
+        <Figure size={34} sensitive>
           {formatPrice(monthlyCents, "usd")}
         </Figure>
       </p>

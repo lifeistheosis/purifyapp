@@ -624,7 +624,7 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                 <span className="text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                   {o.payment_status}
                 </span>
-                <span className={"ml-auto font-mono " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
+                <span className={"ml-auto font-sans tabular-nums " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
                   {formatPrice(o.total_cents, "usd")}
                 </span>
               </li>
