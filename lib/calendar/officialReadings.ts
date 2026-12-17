@@ -322,7 +322,14 @@ export function officialDates(): readonly string[] {
  * is exactly the mistake this table exists to end.
  */
 export function officialDay(date: string): OfficialDay | null {
-  const listed = TABLE[date];
+  return dayFromListing(date, TABLE[date]);
+}
+
+/**
+ * A day read from a listing in the calendar's own shape: the official list's, or the daily course worked out by
+ * Purify in the same shape (lib/calendar/course.ts, courseListing), so that both are read by the same rules.
+ */
+export function dayFromListing(date: string, listed: readonly Listed[] | undefined): OfficialDay | null {
   if (!listed || listed.length === 0 || listed.some(([, label]) => label === null)) return null;
 
   const all = listed.map(([ref, label]) => parseOfficialRef(ref, label ?? ""));
