@@ -127,3 +127,14 @@ describe("the shop report", () => {
     expect(lines.join("\n")).toContain("Wall Cross [special order]");
   });
 });
+
+describe("the shop report's route", () => {
+  it("reads the site's page views a week at a time on the ts index, never in one read ordered by id", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("app/api/owner/shop/route.ts", "utf8");
+    const views = src.slice(src.indexOf('part("views"'), src.indexOf("weeks.flat()"));
+    expect(views).toContain("length: 13");
+    expect(views).toContain('.order("ts")');
+    expect(views).not.toMatch(/\.like\("path", "\/shop%"\)\s*\.gte\("ts", [^)]*\)\.lte\("ts", [^)]*\)\.order\("id"\)/);
+  });
+});
