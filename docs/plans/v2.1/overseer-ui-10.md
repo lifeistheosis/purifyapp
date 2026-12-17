@@ -19,3 +19,9 @@ Read from pictures of every screen, at phone size (390 px) and on a computer: th
 8. **No card that the bars below already say.** Traffic's "From search 43%" and "In the apps 34%" repeat the bars under them, and their lines are cut off ("of website visits, Goog..."). The two live cards stay (on the site now, visitors today); the two that repeat go.
 9. **More in one style.** The More menu has three looks: rows whose sentences are cut off, a two-column grid of bare words, and an account card. It becomes one list: an icon, a name, a count.
 10. **One typeface for figures.** The admin sets its figures in a typewriter-style font in 82 places, some with a glow ("$62.40", "19 of 30"). Figures take the words' font with even-width digits, so columns still line up, and no glow.
+
+## The pictures (2026-12-17)
+
+Before and after, made by editing the real screens in a browser (never drawn by hand), at phone size; he has them all in the overseer's chat. The admin's five are here, on the previews' made-up data: `overseer-ui-10/06-home.jpg` to `10-figures.jpg`. The board's five hold his private content, so they are kept in purify-ads on the branch `keep/ui-review-2026-12-17`, with the board's inventory.
+
+Found on the way, in the admin's previews (the admin chat to check each against the live admin): Content is about 9 px wider than a 390 px phone and slides sideways; Services lists Render twice (React warns of a duplicate key); Clergy review opens to a page about 149,000 px tall; Email is about 23,000 px tall because the whole release email is drawn in the page.
