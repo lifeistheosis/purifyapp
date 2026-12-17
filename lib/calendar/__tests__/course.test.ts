@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import official from "@/data/calendar/official-readings.json";
+import { courseListing } from "@/lib/calendar/course";
 import { officialDates, officialDay } from "@/lib/calendar/officialReadings";
 import { courseAnswerOn, officialAnswerOn, type OfficialAnswer } from "@/lib/calendar/orthodox";
 
@@ -55,6 +57,27 @@ describe("the daily course, day for day against the OCA's own list", () => {
       const got = labels(courseAnswerOn(date, "new"));
       if (JSON.stringify(want) !== JSON.stringify(got)) off.push(`${iso}: list ${JSON.stringify(want)} | course ${JSON.stringify(got)}`);
     }
+    expect(off).toEqual([]);
+  });
+});
+
+describe("the days around a feast that keep a pair beside their own", () => {
+  // Every Saturday and Sunday before and after the Elevation, Nativity and Theophany in the list: the course gives
+  // the same pair under the same name, and the Saturday after Nativity's on the Friday before when that Saturday is
+  // the Circumcision. Until 2026-12-17 the Elevation's four were all named "After", and that Friday had none.
+  it("are named as the list names them", () => {
+    const days = (official as unknown as { days: Record<string, [string, string | null][]> }).days;
+    const SEASON = /^(Epistle|Gospel), (Saturday|Sunday) (Before|After)$/;
+    const off: string[] = [];
+    let seen = 0;
+    for (const [iso, list] of Object.entries(days)) {
+      const want = list.filter(([, label]) => SEASON.test(label ?? ""));
+      if (want.length === 0) continue;
+      seen++;
+      const got = courseListing(new Date(`${iso}T12:00:00Z`), "new").filter(([, label]) => SEASON.test(label));
+      if (JSON.stringify(got) !== JSON.stringify(want)) off.push(`${iso}: list ${JSON.stringify(want)} | course ${JSON.stringify(got)}`);
+    }
+    expect(seen).toBeGreaterThan(10);
     expect(off).toEqual([]);
   });
 });
