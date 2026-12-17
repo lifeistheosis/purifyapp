@@ -13,3 +13,17 @@ reads the main web, and with no network shows its error with a "Try again" butto
 and the screen stands as it was: "the tap changed nothing". The walk is offline this gate (the chain's header says
 why), which is how it came to light; a reader on a train meets the same dead button. To mend: the button says it is
 trying while the request runs, and a retry that fails again says so in its line under the error.
+
+## 2. Prayers' head on a phone: two lines under 4.5:1 on the warm palettes (guard walk, English, chunk 4)
+
+On `/prayers/` at 390 by 844, the words over the head's picture (`/sections/prayers.v4.jpg`, under the shade
+`prayers-hero-shade-top` in `components/mobile/PrayersHero.tsx`), measured on the pixels under their letters:
+
+- the page's title "Prayers" in the header: 4.33:1 on Candlelight (Dark 5.76, Light 5.92, Black 6.61, Monastery 4.82,
+  Councils 4.69, Cappadocian 4.65);
+- the header's quiet "Plus" (`MobileHeader ... quietPlus`, 2.1's batch 6 for a reader without Plus): 3.56:1 on
+  Candlelight, 3.91 on Monastery, 3.85 on Councils, 3.78 on Cappadocian (Dark 4.60).
+
+The need is 4.5:1 on every palette (the pre-build gate's rule 2). To mend: the head's top shade darkens enough on
+the warm palettes for both lines, or the quiet Plus takes the full ink; checked by the guard walk's own measure on
+the mended export.
