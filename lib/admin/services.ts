@@ -26,7 +26,7 @@ export type ProbeIn = {
   url?: string;
 };
 
-export type ServiceKey = "supabase" | "limiter" | "bible" | "bmc" | "ipwho" | "render" | "other";
+export type ServiceKey = "supabase" | "limiter" | "bible" | "bmc" | "ipwho" | "heartbeat" | "render" | "other";
 
 export type Problem = {
   key: ServiceKey;
@@ -63,6 +63,9 @@ export function serviceKey(service: string): ServiceKey {
   if (s.includes("api.bible")) return "bible";
   if (s.includes("buy me a coffee")) return "bmc";
   if (s.includes("ipwho")) return "ipwho";
+  // Before Render: the heartbeat's probe is "Heartbeat (Render cron)", and read as Render it stood as a second
+  // "Render" row saying the latest deploy is live (the overseer's UI review, 2026-12-17; his yes to the fix).
+  if (s.includes("heartbeat")) return "heartbeat";
   if (s.includes("render")) return "render";
   return "other";
 }
@@ -73,6 +76,7 @@ const NAME: Record<ServiceKey, string> = {
   bible: "API.Bible",
   bmc: "Buy Me a Coffee",
   ipwho: "ipwho.is",
+  heartbeat: "Heartbeat",
   render: "Render",
   other: "",
 };
@@ -86,6 +90,7 @@ const NOTE: Record<ServiceKey, string> = {
     "A call to API.Bible with the publisher key. If it fails, NKJV, NIV and NLT stop loading. It is a licensed call, so it runs once per page load and on Re-probe only.",
   bmc: "Reads the supporters list. If it fails, the Costs tab and /support show the saved figure instead.",
   ipwho: "Looks up one address. If it fails, new visits are kept without a country or region.",
+  heartbeat: "The cron job on Render that sends reminders and emails. If it stops, they stop until it runs again.",
   render: "Reads the latest deploys of the website. Off until RENDER_API_KEY and RENDER_SERVICE_ID are set.",
   other: "",
 };
@@ -96,6 +101,7 @@ const OK_SAYS: Record<ServiceKey, string> = {
   bible: "licensed Scripture answers",
   bmc: "supporters answer",
   ipwho: "lookups answer",
+  heartbeat: "beating on time",
   render: "the latest deploy is live",
   other: "answers",
 };
@@ -159,6 +165,13 @@ function problemOf(p: ProbeIn, now: number): Problem {
         box,
         title: "ipwho.is did not answer",
         body: `New visits are kept without a country or region until it does.${detail}`,
+      };
+    case "heartbeat":
+      return {
+        key,
+        box,
+        title: "The heartbeat stopped",
+        body: `Reminders and emails have stopped until it runs again. Render, the cron job, its latest run says why.${detail}`,
       };
     case "render": {
       const open = p.url ? { label: "Open Render", href: p.url } : undefined;

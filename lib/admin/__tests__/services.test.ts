@@ -94,6 +94,33 @@ describe("the Services page in words", () => {
   });
 });
 
+// The overseer's UI review, 2026-12-17, and his yes to the fix: the heartbeat's probe, "Heartbeat (Render cron)", was
+// read as Render, so Services showed two "Render" rows (one of them saying the latest deploy is live) under one key.
+describe("the heartbeat on Services", () => {
+  const heartbeat = (status: ProbeIn["status"], detail = ""): ProbeIn => ({ service: "Heartbeat (Render cron)", status, detail, latencyMs: null });
+  const renderOff: ProbeIn = { service: "Render (deploys)", status: "skipped", detail: "Off until RENDER_API_KEY and RENDER_SERVICE_ID are set.", latencyMs: null };
+
+  it("stands as its own row, never a second Render, and every row has its own key", () => {
+    const p = servicesPage([...ALL_OK, heartbeat("ok"), renderOff], NOW);
+    expect(p.lines.map((l) => [l.name, l.says])).toEqual(
+      expect.arrayContaining([
+        ["Heartbeat", "beating on time"],
+        ["Render", "off: off until RENDER_API_KEY and RENDER_SERVICE_ID are set."],
+      ]),
+    );
+    expect(p.lines.filter((l) => l.name === "Render")).toHaveLength(1);
+    const keys = p.lines.map((l) => l.key + l.name);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("says, when it stops, that reminders and emails have stopped, not that Render did not answer", () => {
+    const p = servicesPage([...ALL_OK, heartbeat("fail", "the last beat was 40 minutes ago")], NOW);
+    expect(p.problems.map((x) => [x.key, x.title])).toEqual([["heartbeat", "The heartbeat stopped"]]);
+    expect(p.problems[0]!.body).toContain("Reminders and emails have stopped");
+    expect(p.problems[0]!.body).not.toContain("Deploys");
+  });
+});
+
 describe("the library as one line", () => {
   it("sums up the list it opens", () => {
     expect(
