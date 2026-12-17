@@ -64,6 +64,9 @@ that every page switch is a transition. The other 209 controls of the chunk pass
 the eye (one to four frames) are under the walk's line. To mend: find what the topic's page waits on before it
 paints (its picture or its data), and let the house's move carry the page in.
 
+The same in chunk 3: `/dictionary/` to the Akathists, 24 blank frames (433ms), and `/discover/` to You, 267ms; the
+other 174 controls passed.
+
 ## 6. Chants: a line of Agni Parthene's words jumps as it opens (motion walk, motion on, chunk 2)
 
 On `/chants/`, tapping "Agni Parthene" moves a line of its words ("τε") 31px in one frame, 152ms after the tap:
