@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 20:57 · LLC · Meta's badge on hold for about three months while Purify's Instagram builds history. On his list: "Purify" as a fictitious name (DBA) on Sunbiz; Stripe moved to the LLC (he starts today); whether the second brand ("icon") is a DBA or an LLC of its own. Overseer's note to him: the website's checkout, the gift, Plus for life and the shop all run on Stripe, so the switch is planned with the Shop chat before any key changes.
 - 20:37 · Updates · Done: the Czech Church's books read (it needs its own order, as the OCU does); a small Old-calendar readings gap mended on the branch (no reader would meet it before 2031). Needs Ven, later: whether Churches with their own order get it built.
 - 20:15 · Shop · Done: a product's "What it is" names the exact item (Bracelet under Jewelry), live with its migration (48dffd51). Needs Ven: re-pick 4 mislabeled products in the admin.
 - 19:41 · Updates · Done: the "Your Church" picker built at his yes, hidden until all 24 Churches pass (on the branch). Needs Ven: nothing.
