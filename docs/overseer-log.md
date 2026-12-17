@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:22 · Admin · Checked the four faults: three are real (Content slides sideways on a phone; Services shows the heartbeat as a second Render; Clergy review draws 1,462 rows at once). Email is long at his own ask. Needs Ven: yes to fix the three.
 - 21:20 · Updates · Done: the Orthodox Church of Ukraine and the Czech Church have their own reading orders, proved against their own books (on the branch; the picker stays shut). Needs Ven: yes or no on the Czech Church's picker line "Winter readings may differ".
 - 21:17 · Ven · The ten: yes to 1, 3 (with his fix), 4, 5a, 5b (as a whole revamp of In the works), 8, 9, 10; no to 2, 6, 7. Passed to the Admin chat: 8, 9, 10. The board's, for the autoposter chat, go by his paste (this chat cannot reach it).
 - 21:13 · Overseer · The ten changes sent to him with before and after pictures (`docs/plans/v2.1/overseer-ui-10.md`; the board's pictures on purify-ads `keep/ui-review-2026-12-17`). Four admin faults found on the way passed to the Admin chat to check. Waits on him: which of the ten to build.
