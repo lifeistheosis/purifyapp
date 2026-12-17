@@ -36,3 +36,11 @@ justified, phone first, `checkMock` clean. Work on `ccr-07896cf2-bo0afd`; main o
 - Asked of him: the shop's lead says "inspected by hand"; true only if Special Order items pass through his hands.
 - Open findings: F-18 (shop pages ask for the sign-in too often), F-11 (Play review of in-app card checkout,
   accepted risk), F-09 (money path tests, partly done).
+
+## Noted for later (his word)
+
+- **A button to clear the inflated figures** (his word, 2026-12-17: "add a button later on to easily cleanse inflated
+  #s"). The products' sold counts (`units_sold`) and reviews are inflated, not real; he chose to keep them showing
+  for now (the risk was named to him and he set it aside). Later: one button in the admin's shop that resets them to
+  the real figures. Not designed or built yet; plan first, his yes, and the look with the admin chat. Until then the
+  shop's figures are read on views (`view_count`, real, once per visit) and the owner report's paid orders alone.
