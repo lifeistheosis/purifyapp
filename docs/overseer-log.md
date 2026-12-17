@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 18:24 · LLC · The LLC's tax form and Mercury as the payout bank are set in App Store Connect. Left: the Paid Apps agreement showing Active under the LLC.
 - 18:22 · Ven · "Apple is already fully switched over to organization": the LLC chat's note below (waiting on Apple) is out of date, and the LLC chat is told. Next to watch: Apple's first payment reaching Mercury (none in the 30 days to 18:00 UTC).
 - 18:18 · Updates · Done: the daily readings live on the website (the Old calendar's, and the days past the OCA's list) with 3 contrast mends, main 35e07196. Working: all 24 Churches, shipped together at his word ("add all"); the Greek order checked against the Church of Cyprus's yearly books. Needs Ven: nothing.
 - 18:18 · LLC · Apple's move of his developer account to the LLC submitted; waiting on Apple, then the tax form, payouts and the paid apps agreement in App Store Connect. Meta's Essential plan refused Purify's Instagram: check the account's birthday, and look for a plan that verifies the business. Temu paused until the refunds land.
