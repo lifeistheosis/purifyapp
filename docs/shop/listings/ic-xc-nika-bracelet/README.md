@@ -42,3 +42,7 @@ supplier's own full-size photo (the product link in the admin's import box bring
 - **Cover:** `cover.png`
 - **Open, his:** the price, the supplier link and cost, the materials (the picture does not say them), dispatch days,
   and whether it is Special Order.
+
+## His yes
+
+2026-12-17: "Yes both" (the cover and the size picture). Next: the listing, at his price and supplier details.
