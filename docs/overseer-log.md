@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 20:15 · Shop · Done: a product's "What it is" names the exact item (Bracelet under Jewelry), live with its migration (48dffd51). Needs Ven: re-pick 4 mislabeled products in the admin.
 - 19:41 · Updates · Done: the "Your Church" picker built at his yes, hidden until all 24 Churches pass (on the branch). Needs Ven: nothing.
 - 19:32 · Overseer · Checked: the website serves 438cba6e and `owner-report --shop` answers, twice in a row.
 - 19:32 · Shop · Done: the shop report, live (`owner-report.mjs --shop`). Needs Ven: his yes on the IC XC NIKA bracelet's cover, its price and its supplier link.
