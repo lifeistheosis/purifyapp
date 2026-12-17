@@ -29,7 +29,8 @@ conditions for both codes):
   the days either side of the chosen one, have their pictures asked for at the sizes the panel draws them
   (`components/calendar/dayPictures.ts`). The apps carry their pictures, so nothing is asked for there.
 - **A month turned, Today and the reckoning still move the page**, as a page switch: there the whole month changes.
-- **The phone does the same** (his word the same day: "do the same for the phone calendar"). A day tapped fills at
+- **The phone does the same** (his word the same day: "do the same for the phone calendar"; at its stills, "Put it
+  live": on the website alone as `0b40d43f4`, live at 14:27 UTC). A day tapped fills at
   once, the panel under the month changes through, and what follows it glides; the page stays where the thumb left
   it. On the website the days either side of the chosen one have their pictures asked for (a phone has no pointer to
   rest).
