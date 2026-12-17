@@ -47,3 +47,10 @@ production, at his yes.
 Found on the way: several live products carry a wrong "What it is" (the ring "Standard Reproduction", the wall
 cross "Wooden Icon", the beanie "Woven Textile", the Russian flag "Standard Reproduction"); each is set right by
 picking its kind once this is live.
+
+## Live (2026-12-17)
+
+At his word ("Push what it is live"): on main alone as `48dffd51` (the plan stays on the branch). The migration ran
+on production (Supabase Preview: success; `shop_products.kind` answers). Checked live: `/shop` and a product page
+200, the catalog carries `kind` on all 9 products, the admin save refuses a signed-out caller (403), apps-compat
+passed. Not yet seen with his sign-in. The way back: `7ea66727` (code; the column only adds).
