@@ -9,6 +9,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import { churchDayOf } from "@/lib/calendar/useChurchDay";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
 
 import { leadsIntoDay, stepOnDay } from "./dayStep";
@@ -126,6 +127,7 @@ export function useWeekDay(): WeekDay | null {
   // Known in the first frame wherever a page is drawn on the device, and never on the server.
   const churchDay = useTodayAtOnce();
   const [style] = useCalendarStyleDefault();
+  const order = useCourseOrder();
   return useMemo(() => {
     const cut = snap.indexOf("|");
     if (snap.slice(0, cut) !== "1") return null;
@@ -140,13 +142,13 @@ export function useWeekDay(): WeekDay | null {
     // worked out on two days of a week at most, and on no page of any other day.
     const at = waiting ?? kept;
     if (at != null && churchDay && leadsIntoDay(steps[at])) {
-      const day = churchDayOf(churchDay, style);
+      const day = churchDayOf(churchDay, style, order);
       const readings = day.readings.length + day.ordinaryReadings.length + day.commemorationReadings.length;
       steps[at] = stepOnDay(steps[at], { readings, saint: day.headlineSaint?.slug ?? null }, steps);
     }
     const closed = state.closed === true;
     const after = afterToday(state, today) ? stepAfter(steps) : null;
     return { road, steps, waiting, kept, closed, after };
-  }, [snap, background, level, intent, returning, intents, churchDay, style]);
+  }, [snap, background, level, intent, returning, intents, churchDay, style, order]);
 }
 

@@ -9,6 +9,7 @@ import { CARD_BG } from "@/components/ui/Graphite";
 import { reached } from "@/lib/ab/device";
 import { countWeekStep } from "@/lib/analytics/moreCount";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { churchDayOf } from "@/lib/calendar/useChurchDay";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
 import { dismissNudge, readWeek, wasOnboardedAgain, writeWeek } from "@/lib/onboarding/state";
@@ -81,7 +82,8 @@ export function FirstStepsNudge() {
   const readingsDay = weekStep?.key === "readings" && weekStep.kept === "walk";
   const churchDay = useTodayAtOnce();
   const [style] = useCalendarStyleDefault();
-  const walk = useMemo(() => (readingsDay && churchDay ? dayWalk(churchDayOf(churchDay, style)) : []), [readingsDay, churchDay, style]);
+  const order = useCourseOrder();
+  const walk = useMemo(() => (readingsDay && churchDay ? dayWalk(churchDayOf(churchDay, style, order)) : []), [readingsDay, churchDay, style, order]);
 
   // Kept today on its own page, by the reader's Done or by a prayer's own end: the card says so until tomorrow, in place of the step.
   if (day && day.kept != null && !week && keptOnPage(day.steps[day.kept])) {

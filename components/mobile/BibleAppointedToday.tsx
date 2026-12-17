@@ -5,6 +5,7 @@ import { Reference } from "@/components/bible/Reference";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { readingsOn, readingsOptionsFor, readingsSourceOn, type ReadingRef } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useToday } from "@/lib/calendar/useToday";
 import { IndexEyebrow, IndexList, IndexRow } from "./IndexRows";
@@ -56,13 +57,14 @@ export function BibleAppointedToday() {
   // (readingsOptionsFor). The saint's reading that sits under them on Today
   // is left off here: these rows are the way into the day's reading.
   const [style] = useCalendarStyleDefault();
+  const order = useCourseOrder();
   const fixed = useMemo(
-    () => (today ? readingsSourceOn(today, readingsOptionsFor(style)) === "fixed" : false),
-    [today, style],
+    () => (today ? readingsSourceOn(today, readingsOptionsFor(style, order)) === "fixed" : false),
+    [today, style, order],
   );
   const appointed = useMemo(() => {
     if (!today) return [];
-    const readings = readingsOn(today, readingsOptionsFor(style));
+    const readings = readingsOn(today, readingsOptionsFor(style, order));
     // Gospel, then Epistle, then Old Testament: the order this tab has
     // always given them.
     return [
@@ -70,7 +72,7 @@ export function BibleAppointedToday() {
       readings.find((r) => r.kind === "epistle"),
       readings.find((r) => r.kind === "ot"),
     ].filter(Boolean) as ReadingRef[];
-  }, [today, style]);
+  }, [today, style, order]);
 
   if (!appointed.length) return null;
 

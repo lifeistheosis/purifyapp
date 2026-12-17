@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import cyprus from "@/data/calendar/course-proof-cyprus.json";
+import { CHURCH_SETTING_OPEN } from "@/lib/calendar/churches";
 import { courseListing, coursePosition } from "@/lib/calendar/course";
+import { dayReadings, readingsOptionsFor } from "@/lib/calendar/orthodox";
 
 /**
  * The Greek order of the daily course (lib/calendar/course.ts, order "greek"), proved against the Church of Cyprus's
@@ -176,5 +178,29 @@ describe("the Greek order, against the Church of Cyprus's books", () => {
     for (const monday of Object.keys(WEEKS_OWN)) expect(weeks.has(monday), monday).toBe(true);
     const sundays = new Set(data.sundays.map((s) => s.date));
     for (const key of Object.keys(SUNDAYS_OWN)) expect(sundays.has(key.slice(0, 10)), key).toBe(true);
+  });
+});
+
+describe("the Greek order in the day's readings", () => {
+  const has = (refs: { book: string; chapter: number; from?: number }[], book: string, chapter: number) =>
+    refs.some((r) => r.book.toLowerCase().includes(book) && r.chapter === chapter);
+
+  it("is given the course in its own order, not the OCA's list", () => {
+    expect(readingsOptionsFor("new", "greek")).toEqual({ official: false, style: "new", order: "greek" });
+    expect(readingsOptionsFor("new", "slavic").official).toBe(true);
+  });
+
+  it("reads the Canaanite woman on the Sunday before the Publican where the Slavic reads Zacchaeus", () => {
+    // 2027: Pascha 2 May, the Publican 21 February; five free Sundays after Theophany, the last the Canaanite woman's.
+    const day = at("2027-02-14");
+    const greek = dayReadings(day, readingsOptionsFor("new", "greek")).readings;
+    const slavic = dayReadings(day, readingsOptionsFor("new", "slavic")).readings;
+    expect(has(greek, "matthew", 15)).toBe(true);
+    expect(has(greek, "luke", 19)).toBe(false);
+    expect(has(slavic, "luke", 19)).toBe(true);
+  });
+
+  it("follows the Slavic order for every reader while the Church setting is shut", () => {
+    expect(CHURCH_SETTING_OPEN || readingsOptionsFor("new").order === "slavic").toBe(true);
   });
 });

@@ -41,6 +41,8 @@ import {
 } from "@/lib/calendar/orthodox";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
+import type { CourseOrder } from "@/lib/calendar/course";
 import { useToday, useTodayAtOnce } from "@/lib/calendar/useToday";
 
 export type ChurchDay = {
@@ -77,12 +79,12 @@ export type ChurchDay = {
  * memo (lib/onboarding/useWeek.ts): it is still derived here and nowhere
  * else.
  */
-export function churchDayOf(today: Date, style: CalStyle): ChurchDay {
+export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {
   const lookup = shiftForStyle(today, style);
   // On the civil day, as before: both calendars reckon Pascha alike, so
   // shifting the readings would move the Paschal cycle twice. The official
   // list is a New Calendar one and is kept from an Old Calendar reader.
-  const appointed = dayReadings(today, readingsOptionsFor(style));
+  const appointed = dayReadings(today, readingsOptionsFor(style, order));
   const commemorations = commemorationsOn(lookup);
   const headline =
     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
@@ -109,7 +111,8 @@ export function churchDayOf(today: Date, style: CalStyle): ChurchDay {
 export function useChurchDay(): ChurchDay | null {
   const today = useToday();
   const [style] = useCalendarStyleDefault();
-  return useMemo(() => (today ? churchDayOf(today, style) : null), [today, style]);
+  const order = useCourseOrder();
+  return useMemo(() => (today ? churchDayOf(today, style, order) : null), [today, style, order]);
 }
 
 /**
@@ -125,5 +128,6 @@ export function useChurchDay(): ChurchDay | null {
 export function useChurchDayAtOnce(): ChurchDay | null {
   const today = useTodayAtOnce();
   const [style] = useCalendarStyleDefault();
-  return useMemo(() => (today ? churchDayOf(today, style) : null), [today, style]);
+  const order = useCourseOrder();
+  return useMemo(() => (today ? churchDayOf(today, style, order) : null), [today, style, order]);
 }
