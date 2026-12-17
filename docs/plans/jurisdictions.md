@@ -103,7 +103,7 @@ is a migration and waits for his yes to its SQL.
 | Russian Orthodox Church | Old | Russian | Orthodox | azbyka.ru, 450 days (25 vigil-rank days named) | ready |
 | Russian Church Outside Russia (ROCOR) | Old | Russian | Orthodox | its own calendar asks robots to stay out; same Typikon as Moscow's | ready on Moscow's proof, to name to him |
 | Ukrainian Orthodox Church | Old | Russian | Orthodox | to find | to check |
-| Orthodox Church of Ukraine | New (since 2023) | Slavic | Orthodox | to find | to check |
+| Orthodox Church of Ukraine | New (since 2023) | its own (below) | Orthodox | its own calendars and directives, 2023 to 2026 (pomisna.info): 895 days | its own order to build |
 | Serbian Orthodox Church | Old | Slavic | Orthodox | to find | to check |
 | Macedonian Orthodox Church (Ohrid) | Old | Slavic | Orthodox | to find | to check |
 | Bulgarian Orthodox Church | New | Slavic | Orthodox | to find | to check |
@@ -175,6 +175,26 @@ on a Sunday in 2020.
 
 Not proved yet: the Greek order on the Old calendar (Jerusalem, Athos), and the weekdays between Theophany and the
 Publican beyond the two books that agree. Nothing of it reaches a reader until the Church setting ships ("All at once").
+
+## The Orthodox Church of Ukraine's books (read 2026-12-17)
+
+Its own yearly calendars and directives, from the Kyiv Metropolis's site (pomisna.info, no robots rule; found through
+its media index): the calendar for September 2023 to December 2024, the directives for January to July 2025, and the
+calendars for 2025 and 2026. Read by `scripts/course-proof/slavic.py` into `data/calendar/course-proof-ocu.json`: 895
+days, each day's own Epistle and Gospel and its saints' apart, references only. Against the Slavic order on the New
+calendar (the OCA's), most days agree, and the rest show that the OCU keeps an order of its own:
+
+- The turn to Luke: in 2023 and 2024 on the Monday after the Sunday after the Elevation, as the OCA; in the 2025 and
+  2026 books not at all: Luke begins when the count itself reaches the 18th week (2025-10-06, 2026-09-28), Matthew's
+  weeks read through before it.
+- Sundays read their own week's Gospel by the count: the 28th, the great supper, in its turn (2023-12-03,
+  2024-12-01), not kept back for the Forefathers; the Forefathers read their Gospel with the Sunday's Epistle by the
+  count (2023-12-17 Colossians 1:12-18, 2024-12-15 Ephesians 4:1-6).
+- After Theophany both counts read the same week, and a long year goes back to weeks read before: 2025-01-06 to
+  2025-01-31 the 15th to the 18th, then the 33rd; 2026-01-12 the 29th.
+
+So the OCU cannot stand on the OCA's proof: its order is to be built as its own (the third order beside the Slavic and
+the Greek), from these books, and proved against them.
 
 ## The Church setting as built (2026-12-17, at his yes: "Yes to the picker")
 
