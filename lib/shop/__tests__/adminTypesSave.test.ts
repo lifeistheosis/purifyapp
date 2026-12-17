@@ -120,3 +120,43 @@ describe("saving a product's types", () => {
     expect(typeOps().map((o) => [o.op, o.filters])).toEqual([["delete", [["eq", "product_id", "22222222-2222-4222-8222-222222222222"]]]]);
   });
 });
+
+// A photo's style (his word, 2026-12-17: "allow me to assign certain photo to a certain style"): kept where it names
+// one of the product's choices and one of its values; the column named only when a photo has one.
+describe("saving a photo's style", () => {
+  const photoInsert = () => state.ops.find((o) => o.table === "shop_product_media" && o.op === "insert")?.values as Record<string, unknown>[];
+
+  it("keeps a style that names the product's choice and value, and every type for the rest", async () => {
+    const res = await save(
+      body({
+        ...types(),
+        media: [
+          { mediaUrl: PHOTO_G, altText: "Greek flag", optionValue: { Style: "Greek" } },
+          { mediaUrl: PHOTO_R, altText: "Russian flag" },
+        ],
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(photoInsert().map((r) => r.option_value)).toEqual([{ Style: "Greek" }, null]);
+  });
+
+  it("drops a style the product does not have, and then names no column", async () => {
+    const res = await save(
+      body({
+        ...types(),
+        media: [
+          { mediaUrl: PHOTO_G, altText: "Greek flag", optionValue: { Style: "Serbian" } },
+          { mediaUrl: PHOTO_R, altText: "Russian flag", optionValue: { Colour: "Red" } },
+        ],
+      }),
+    );
+    expect(res.status).toBe(200);
+    for (const r of photoInsert()) expect(r).not.toHaveProperty("option_value");
+  });
+
+  it("a product without types keeps no style on its photos", async () => {
+    const res = await save(body({ media: [{ mediaUrl: PHOTO_G, altText: "Greek flag", optionValue: { Style: "Greek" } }] }));
+    expect(res.status).toBe(200);
+    expect(photoInsert()[0]).not.toHaveProperty("option_value");
+  });
+});

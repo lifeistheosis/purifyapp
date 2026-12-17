@@ -51,18 +51,25 @@ export function ProductGallery({
   const { t } = useTranslate();
   const [idx, setIdx] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const focused = useRef(false);
+  const opened = useRef(false);
 
-  // The chosen type's picture: moved to when the choice changes; at once (no glide) when the page opens on it.
+  // The chosen type's picture, among the photos shown for its style (lib/shop/variants.ts, photosFor): moved to when
+  // either changes; at once (no glide) when the page opens on it; back to the first photo when a new set has none.
+  // Keyed on the photos' ids, not the list, so the page's own redraws never pull a reader back mid-swipe.
+  const focusAt = focusId ? media.findIndex((m) => m.id === focusId) : -1;
+  const mediaKey = media.map((m) => m.id).join(" ");
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || !focusId) return;
-    const at = media.findIndex((m) => m.id === focusId);
-    if (at < 0) return;
-    const i = at === 0 || !video ? at : at + 1;
-    track.scrollTo({ left: i * track.clientWidth, behavior: focused.current ? scrollBehavior() : "auto" });
-    focused.current = true;
-  }, [focusId, media, video]);
+    if (!track) return;
+    const first = !opened.current;
+    opened.current = true;
+    if (focusAt < 0) {
+      if (!first) track.scrollTo({ left: 0, behavior: scrollBehavior() });
+      return;
+    }
+    const i = focusAt === 0 || !video ? focusAt : focusAt + 1;
+    track.scrollTo({ left: i * track.clientWidth, behavior: first ? "auto" : scrollBehavior() });
+  }, [focusAt, mediaKey, video]);
 
   if (media.length === 0) {
     return (

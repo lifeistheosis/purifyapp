@@ -27,7 +27,18 @@ import { PHOTO_TYPES, moveItem, photoFiles, photoKeys, photoLink } from "@/lib/s
 
 import { ToolbarButton } from "./primitives";
 
-export type ProductMediaRow = { media_url: string; alt_text: string };
+export type ProductMediaRow = {
+  media_url: string;
+  alt_text: string;
+  /** The style the photo shows ({"Style": "Silver"}), or none: every type (docs/plans/v2.1/shop-variants.md). */
+  option_value?: Record<string, string> | null;
+};
+
+/** A product's choice, as the Types section keeps it. */
+type StyleChoice = { name: string; values: string[] };
+
+/** A style as the picker's value: the choice's name and the value, or "" for every type. */
+const styleKey = (name: string, value: string) => JSON.stringify([name, value]);
 
 type Cutter = (photoUrl: string, onStep?: (s: CutterStep) => void) => Promise<{ url: string } | { error: string }>;
 type Note = { text: string; error?: boolean; undo?: () => void };
@@ -43,7 +54,12 @@ type Note = { text: string; error?: boolean; undo?: () => void };
  * while the editor is open (a photo, several, or a photo's link), or dropped anywhere on the page. They move by
  * dragging with a mouse, or by holding a finger on one on a phone (a quick swipe still scrolls). The picked photo
  * has its actions under the row: Make cover, Earlier and Later (the way to move one without dragging), Remove
- * background (or Undo cut-out), Remove (with Undo), and its alt text. The editor's Save keeps it all.
+ * background (or Undo cut-out), Remove (with Undo), its style where the product has types, and its alt text. The
+ * editor's Save keeps it all.
+ *
+ * Its style (his word, 2026-12-17: "allow me to assign certain photo to a certain style (if there are multiple styles
+ * enabled)"): on a product whose choices have more than one value, a photo can be given to one of them, and the
+ * product page then shows it for those types alone (lib/shop/variants.ts, photosFor). Each square says its style.
  *
  * Remove background (his word, 2026-12-12): on a photo in our own storage, the cut-out takes its place, made in
  * this browser by the free cutter (lib/shop/cutter.ts), the photo kept for Undo while the editor is open. A
@@ -59,6 +75,7 @@ export function ProductMediaManager({
   defaultAlt = "",
   cutter = cutAndStore,
   isOurs,
+  options = null,
 }: {
   rows: ProductMediaRow[];
   onChange: (rows: ProductMediaRow[]) => void;
@@ -68,6 +85,8 @@ export function ProductMediaManager({
   cutter?: Cutter;
   /** Whether a photo is in our own storage; the preview's photos are the shop's own files. */
   isOurs?: (url: string) => boolean;
+  /** The product's choices, as the Types section has them now: a photo can be given to one of their values. */
+  options?: StyleChoice[] | null;
 }) {
   // The rows as they last were, for work that lands later (an upload, a cut-out): it adds to what is there then,
   // not to what was there when it started, so a photo moved or removed meanwhile stays moved or removed.
@@ -221,6 +240,25 @@ export function ProductMediaManager({
   };
   const setAlt = (i: number, alt_text: string) => commit(rows.map((r, j) => (j === i ? { ...r, alt_text } : r)));
 
+  // The choices a photo can be given to: those with more than one value (a single value is every type already).
+  const styles = (options ?? []).filter((o) => o.name.trim() !== "" && o.values.length > 1);
+  // A photo's style, where it names a value the product still has; a style renamed or gone reads as every type.
+  const styleOf = (r: ProductMediaRow): { name: string; value: string } | null => {
+    const entry = Object.entries(r.option_value ?? {})[0];
+    if (!entry) return null;
+    const [name, value] = entry;
+    return styles.some((o) => o.name === name && o.values.includes(value)) ? { name, value } : null;
+  };
+  const setStyle = (i: number, key: string) => {
+    const [name, value] = key ? (JSON.parse(key) as [string, string]) : [null, null];
+    commit(rows.map((r, j) => (j === i ? { ...r, option_value: name && value ? { [name]: value } : null } : r)));
+  };
+  // What a square says of its style: the value, with its choice's name where the product has two choices.
+  const styleWords = (r: ProductMediaRow): string | null => {
+    const st = styleOf(r);
+    return st ? (styles.length > 1 ? `${st.name}: ${st.value}` : st.value) : null;
+  };
+
   function remove(i: number) {
     const gone = rows[i]!;
     commit(rows.filter((_, j) => j !== i));
@@ -358,8 +396,8 @@ export function ProductMediaManager({
                 key={k}
                 id={k}
                 url={r.media_url}
-                label={i === 0 ? "Cover photo" : `Photo ${i + 1}`}
-                cover={i === 0}
+                label={[i === 0 ? "Cover photo" : `Photo ${i + 1}`, styleWords(r)].filter(Boolean).join(", ")}
+                band={[i === 0 ? "Cover" : null, styleWords(r)].filter(Boolean).join(" · ") || null}
                 picked={k === pickedKey}
                 lifted={k === moving}
                 disabled={still}
@@ -409,7 +447,7 @@ export function ProductMediaManager({
           </li>
         </ul>
         <DragOverlay dropAnimation={null}>
-          {movingRow ? <Face url={movingRow.media_url} cover={false} lifted /> : null}
+          {movingRow ? <Face url={movingRow.media_url} band={null} lifted /> : null}
         </DragOverlay>
       </DndContext>
 
@@ -440,6 +478,32 @@ export function ProductMediaManager({
           <ToolbarButton touch variant="danger" disabled={still} onClick={() => remove(at)}>
             Remove
           </ToolbarButton>
+          {styles.length > 0 ? (
+            <select
+              value={styleOf(pickedRow) ? styleKey(styleOf(pickedRow)!.name, styleOf(pickedRow)!.value) : ""}
+              onChange={(e) => setStyle(at, e.target.value)}
+              disabled={still}
+              aria-label={at === 0 ? "Style of the cover photo" : `Style of photo ${at + 1}`}
+              className={`${field} basis-[160px] grow-0`}
+            >
+              <option value="">{styles.length === 1 ? `Every ${styles[0]!.name.toLowerCase()}` : "Every type"}</option>
+              {styles.length === 1
+                ? styles[0]!.values.map((v) => (
+                    <option key={v} value={styleKey(styles[0]!.name, v)}>
+                      {v}
+                    </option>
+                  ))
+                : styles.map((o) => (
+                    <optgroup key={o.name} label={o.name}>
+                      {o.values.map((v) => (
+                        <option key={v} value={styleKey(o.name, v)}>
+                          {v}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+            </select>
+          ) : null}
           <input
             value={pickedRow.alt_text}
             onChange={(e) => setAlt(at, e.target.value)}
@@ -499,8 +563,8 @@ export function ProductMediaManager({
   );
 }
 
-/** A photo's square: the photo in the shop's own lit vitrine, the cover saying so. */
-function Face({ url, cover, lifted = false }: { url: string; cover: boolean; lifted?: boolean }) {
+/** A photo's square: the photo in the shop's own lit vitrine, saying whether it is the cover and its style. */
+function Face({ url, band, lifted = false }: { url: string; band: string | null; lifted?: boolean }) {
   return (
     <span
       className="shop-vitrine relative block size-[72px] overflow-hidden rounded-lg border sm:size-24"
@@ -514,9 +578,9 @@ function Face({ url, cover, lifted = false }: { url: string; cover: boolean; lif
         referrerPolicy="no-referrer"
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain p-1.5"
       />
-      {cover ? (
-        <span className="absolute inset-x-0 bottom-0 bg-night/80 py-[3px] text-center font-sans text-[11px] font-semibold text-paper">
-          Cover
+      {band ? (
+        <span className="absolute inset-x-0 bottom-0 truncate bg-night/80 px-1 py-[3px] text-center font-sans text-[11px] font-semibold text-paper">
+          {band}
         </span>
       ) : null}
     </span>
@@ -528,7 +592,7 @@ function Tile({
   id,
   url,
   label,
-  cover,
+  band,
   picked,
   lifted,
   disabled,
@@ -537,7 +601,7 @@ function Tile({
   id: string;
   url: string;
   label: string;
-  cover: boolean;
+  band: string | null;
   picked: boolean;
   lifted: boolean;
   disabled: boolean;
@@ -564,7 +628,7 @@ function Tile({
           cursor: disabled ? "default" : "grab",
         }}
       >
-        <Face url={url} cover={cover} />
+        <Face url={url} band={band} />
       </button>
     </li>
   );

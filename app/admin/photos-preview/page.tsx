@@ -15,9 +15,14 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PhotosPreviewPage() {
+export default async function PhotosPreviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const isDev = process.env.NODE_ENV === "development";
   const admin = await getAdminUser();
   if (!isDev && !admin) notFound();
-  return <PhotosPreview />;
+  const { state } = await searchParams;
+  return <PhotosPreview state={typeof state === "string" ? state : null} />;
 }
