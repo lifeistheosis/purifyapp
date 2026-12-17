@@ -94,7 +94,8 @@ the app's other screens, and his money (the LLC chat).
   (the interviews) they step aside and the coming line returns early, unlit. While he records the Script panel stays
   shut (each thing once). Settings, Preview, Captions turns them off. Checked on the live Nigeria film; the walk
   `ssm/live/walks/editor-captions.walk.mjs` (36 checks) runs on every publish. Not yet on the phone's editor. On a
-  small window they take more of the picture, since they never go under 14 px.
+  small window they take more of the picture, since they never go under 14 px. His yes to the design, seen live
+  with its reasons the same day: "Keep captions".
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
