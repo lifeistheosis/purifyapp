@@ -178,11 +178,13 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
                   <CouncilPicture src={c.picture.src} avif={c.picture.avif} credit={c.picture.credit} focus={c.picture.focus} className="absolute inset-0 h-full w-full object-cover" />
                 </span>
               ) : null}
+              {/* The house's halo under both lines (Gate 2.1-1, finding 3): over the brightest of the seven
+                  pictures the ordinal and year read 3.65 to 4.29:1 on the warm palettes with the fade alone. */}
               <span data-carry-over="" className="absolute inset-x-[9px] bottom-2 z-[1]">
-                <span className="block font-serif text-[14.5px] font-bold leading-tight text-paper">
+                <span className="words-halo block font-serif text-[14.5px] font-bold leading-tight text-paper">
                   {NUMERALS[c.ordinal] ?? ""} · <span className="tabular-nums">{c.year}</span>
                 </span>
-                <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-[10.5px] leading-[1.3] text-paper/72">
+                <span lang="en" dir="ltr" className="words-halo mt-0.5 block font-sans text-[10.5px] leading-[1.3] text-paper/72">
                   {c.byname}
                 </span>
               </span>

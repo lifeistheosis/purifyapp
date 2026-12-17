@@ -102,6 +102,9 @@ describe("the words that wear it, at the ink they were measured at", () => {
     // First focus on Settings, a card's name over its picture: "Daily quiet" in Arabic climbed above the wash's dark
     // foot at 800 and 1032 and read 4.29:1 on Candlelight with no halo (Gate 4b's fault D, mended by Updates 92).
     { file: "components/settings/FirstFocus.tsx", what: ["a card's name"], at: [100] },
+    // Theology's film of the seven councils, a card's ordinal and year over its picture: "V · 553" read 3.65:1 on
+    // Candlelight and under 4.5:1 on the four warm palettes with the card's fade alone (Gate 2.1-1, finding 3).
+    { file: "components/theology/TheologyLibrary.tsx", what: ["a council's ordinal and year", "its byname"], at: [100, 72] },
   ];
 
   for (const { file, what, at } of WORN) {
@@ -196,7 +199,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
 
   // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over the Pantocrator the quiet pill of
   // Prayers and the Bible stood bare, its word at 3.56:1 on Candlelight, and the bar's name "Prayers" read 4.33:1.
-  it("lays the graphite pill, held or quiet, on the same plate", () => {
+  it("lays the held graphite pill on the same plate", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
       m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
@@ -204,7 +207,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
     for (const hero of [".you-hero", ".prayers-hero"]) {
       expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]`);
     }
-    expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
+    expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated ? "" : undefined}');
   });
 
   it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {
