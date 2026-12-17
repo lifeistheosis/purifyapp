@@ -15,6 +15,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Live on main (this chat's, newest first)
 
+- `3adccf28` (2026-12-17, seen live 22:07 UTC, at his word "Put it all live"): the UI review's 8, 9 and 10
+  (Traffic's two live figures, More as one list, figures in the words' face with no glow) and its three faults
+  fixed (Content fits a phone, Services' heartbeat its own row, Clergy review one line an area).
 - `23dbd56e` (2026-12-17, seen live 19:09 UTC, at his word "Put it live"): photos per style. In the editor each
   photo can be given to one of a product's styles; the product page shows the chosen style's photos and those for
   every style. Its migration (`shop_product_media.option_value`) ran on production by the Supabase Preview check
@@ -31,13 +34,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- **Proposals 8, 9 and 10 of the UI review, built on the branch** (his answers: "8, yes. 9, yes. 10, yes."):
-  Traffic's two live figures alone, More as one list, figures in the words' face with no glow. Pictures and checks
-  in `docs/plans/v2.1/overseer-ui-10/built/`. Live at his word.
-- **The three admin faults of the UI review, fixed on the branch** (his word via the overseer, 21:24: "yes fix the 3
-  admin bugs"): Content fits a phone, Services shows the heartbeat as its own row, Clergy review one line an area and
-  25 texts at a time. Pictures, checks and what was seen but not changed: `docs/plans/v2.1/overseer-ui-10/fixes/`.
-  Live at his word. Email's length is his own ask of 2026-12-08, not a fault.
+- Nothing from this chat, as of 2026-12-17 22:10 UTC. Seen and named to him, each a small fix at his word: Content's
+  saint names cut short on a phone and their links 21px tall; Traffic's chart range 38px tall on a phone; More's
+  Refresh 18px tall; a few spans placed by left and right (`docs/plans/v2.1/overseer-ui-10/built/` and `fixes/`).
 
 ## Done, his to act on (no code)
 
