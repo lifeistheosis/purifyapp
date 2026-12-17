@@ -22,7 +22,7 @@ html, body { margin: 0; background: var(--card); }
   <img class="photo" id="photo" src="cover.png" alt="">
 </div>
 <script>
-// The cover (1000 square): bracelet at x 70..929; the plate's face x 224..790, y 515..690 (measured on cover.png).
+// The cover (1000 square): bracelet at x 70..929; the plate's face x 232..792, y 478..687 (measured on cover.png).
 const s = 0.80, offX = 230 - 70 * s, offY = 150;
 const photo = document.getElementById("photo");
 Object.assign(photo.style, { width: 1000 * s + "px", left: offX + "px", top: offY + "px" });
@@ -31,14 +31,14 @@ const st = document.getElementById("s");
 const add = (cls, css, html = "") => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); d.innerHTML = html; st.appendChild(d); return d; };
 const T = 2, tick = 20;
 // Width of the plate: a line under it, a tick at each end, the label below.
-const wy = Y(690) + 44;
-add("dim", { left: X(225) + "px", top: wy + "px", width: X(790) - X(225) + "px", height: T + "px" });
-for (const x of [X(225), X(790)]) add("dim", { left: x - T / 2 + "px", top: wy - tick / 2 + "px", width: T + "px", height: tick + "px" });
-add("label", { left: X(225) + "px", width: X(790) - X(225) + "px", top: wy + 26 + "px", textAlign: "center" }, "<b>4 cm</b> <span>· 1.57 in</span>");
+const wy = Y(687) + 44;
+add("dim", { left: X(232) + "px", top: wy + "px", width: X(792) - X(232) + "px", height: T + "px" });
+for (const x of [X(232), X(792)]) add("dim", { left: x - T / 2 + "px", top: wy - tick / 2 + "px", width: T + "px", height: tick + "px" });
+add("label", { left: X(232) + "px", width: X(792) - X(232) + "px", top: wy + 26 + "px", textAlign: "center" }, "<b>4 cm</b> <span>· 1.57 in</span>");
 // Height of the plate: a line to its left, ticks, the label stacked beside it.
 const hx = X(70) - 40;
-add("dim", { left: hx + "px", top: Y(515) + "px", width: T + "px", height: Y(690) - Y(515) + "px" });
-for (const y of [Y(515), Y(690)]) add("dim", { left: hx - tick / 2 + "px", top: y - T / 2 + "px", width: tick + "px", height: T + "px" });
-add("label", { left: "0px", width: hx - 26 + "px", top: (Y(515) + Y(690)) / 2 - 40 + "px", textAlign: "right" }, "<b>1 cm</b><br><span>0.39 in</span>");
+add("dim", { left: hx + "px", top: Y(478) + "px", width: T + "px", height: Y(687) - Y(478) + "px" });
+for (const y of [Y(478), Y(687)]) add("dim", { left: hx - tick / 2 + "px", top: y - T / 2 + "px", width: tick + "px", height: T + "px" });
+add("label", { left: "0px", width: hx - 26 + "px", top: (Y(478) + Y(687)) / 2 - 40 + "px", textAlign: "right" }, "<b>1 cm</b><br><span>0.39 in</span>");
 </script>
 </body></html>

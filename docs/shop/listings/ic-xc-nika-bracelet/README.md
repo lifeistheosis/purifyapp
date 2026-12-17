@@ -20,7 +20,7 @@ ground drawn once.
 
 ## The picture
 
-`cover.png`: the bracelet alone, cut out of the supplier's picture on a clear ground, 1000 by 1000, as the shop's
+`cover.png`: the bracelet alone, cut out of the supplier's picture on a clear ground with a feathered edge (a soft matte, the old grey taken out of the edge pixels, scaled up premultiplied so no halo comes back; his word, "clean us the background remove with feathering"), 1000 by 1000, as the shop's
 other covers are (the shop's card gives the dark ground; `preview-on-shop-ground.png` shows it). The supplier's
 measuring lines and words are gone; nothing on the bracelet is redrawn. Made locally, no paid tool.
 
