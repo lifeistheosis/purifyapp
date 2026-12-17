@@ -21,7 +21,8 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 // this file in plain Node (scripts/lib/alias-hooks.mjs), which resolves the
 // alias with its extension guessed but a bare relative path not at all.
 import { orthodoxPascha } from "@/lib/calendar/pascha";
-import { bookSlug, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
+import { courseListing } from "@/lib/calendar/course";
+import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
 import { writesDatesIn } from "@/lib/i18n/deviceDates";
 
@@ -747,7 +748,7 @@ const NOT_THE_LITURGY = /Blessing of Waters|^At |^After |Matins|Vespers|Presanct
  */
 const LENT_LESSON = /^(6th Hour|Vespers, (1st|2nd) reading)$/i;
 
-type OfficialAnswer = {
+export type OfficialAnswer = {
  readings: ReadingRef[];
  ordinary: ReadingRef[];
  /** The saints' and feasts' own pairs the calendar names, in its order. */
@@ -760,8 +761,8 @@ type OfficialAnswer = {
  * (`ownedBy` is set when the day's pair IS a named pair already); and on a
  * feast of the Theotokos that falls on a Sunday, when the Sunday's pair leads.
  */
-function feastThatLeads(day: OfficialDay, date: Date): ProperReadings | null {
- const feast = FEAST_LEADS[mmdd(date)];
+function feastThatLeads(day: OfficialDay, date: Date, feastDay: string = mmdd(date)): ProperReadings | null {
+ const feast = FEAST_LEADS[feastDay];
  if (!feast || day.ownedBy) return null;
  const its = day.proper.find((p) => !NOT_THE_LITURGY.test(p.whose) && p.whose === feast.whose);
  if (!its) return null;
@@ -798,8 +799,21 @@ export function leadingOfficialPair(date: Date): { epistle: OfficialReading | nu
  *    Gospel first and shows the day's Old Testament lessons after them,
  *    where until then it showed the pair and dropped the lessons.
  */
-function officialAnswerOn(date: Date): OfficialAnswer | null {
- const day = officialDay(isoDay(startOfDayUtc(date)));
+export function officialAnswerOn(date: Date): OfficialAnswer | null {
+ return answerFrom(officialDay(isoDay(startOfDayUtc(date))), date);
+}
+
+/**
+ * The daily course worked out by Purify for a date, read as an official day is (lib/calendar/course.ts): the same
+ * rules choose the day's own pair, the feast that leads and the Lenten lessons. The feasts are found by their date
+ * in the reader's reckoning.
+ */
+export function courseAnswerOn(date: Date, style: CalStyle = "new"): OfficialAnswer | null {
+ const day = dayFromListing(isoDay(startOfDayUtc(date)), courseListing(date, style));
+ return answerFrom(day, date, mmdd(shiftForStyle(startOfDayUtc(date), style)));
+}
+
+function answerFrom(day: OfficialDay | null, date: Date, feastDay: string = mmdd(date)): OfficialAnswer | null {
  if (!day) return null;
  const refs = (list: (OfficialReading | null)[]) =>
   list.flatMap((r) => (r ? [fromOfficial(r)] : [])).filter((r): r is ReadingRef => r !== null);
@@ -814,7 +828,7 @@ function officialAnswerOn(date: Date): OfficialAnswer | null {
 
  let ordinary: ReadingRef[] = [];
  let others = day.proper.filter((p) => !NOT_THE_LITURGY.test(p.whose));
- const its = feastThatLeads(day, date);
+ const its = feastThatLeads(day, date, feastDay);
  if (its && pair(its).length > 0) {
   ordinary = readings;
   readings = pair(its);

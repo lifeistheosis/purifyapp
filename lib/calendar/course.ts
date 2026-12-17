@@ -1,0 +1,282 @@
+/**
+ * The daily course: the Epistle and Gospel the Church reads on every day of the year, counted from Pascha, worked out
+ * by Purify (his word, 2026-12-17, on the calendar's line "The daily course readings, reckoned by the week after
+ * Pentecost, are not in Purify yet": "how can we fix this? is it plausible?", then "do it"; the plan is
+ * docs/plans/jurisdictions.md, step 1).
+ *
+ * WHY. Until now the course came from the Orthodox Church in America's published list, collected for 2026-10-01 to
+ * 2027-12-31 and the New calendar only (data/calendar/official-readings.json). Past it, and every day for a reader on
+ * the Old calendar, a day showed only its saints' and feasts' readings. This works the course out for any year and
+ * either calendar, in the order the OCA keeps (the Slavic order), and is proved day by day against the OCA's own
+ * list (lib/calendar/__tests__/course.test.ts).
+ *
+ * THE RULE, as the list shows it:
+ *   - From the Sunday of the Publican to the Sunday of All Saints (70 days before Pascha to 56 after) a day's
+ *     readings are fixed by its distance from Pascha: the Triodion and the Pentecostarion.
+ *   - From the Monday after All Saints, the weeks after Pentecost. The Epistle counts the weeks straight on; the
+ *     Gospel counts them too, but jumps to Luke (to the 18th week) on the Monday after the Sunday after the
+ *     Elevation of the Cross, so it runs ahead of the Epistle by as many weeks as it jumped.
+ *   - When a count would reach the 33rd week before the Triodion begins, it turns and counts back from the Triodion
+ *     instead: the week before the Sunday of the Publican is always the 33rd, the one before it the 32nd, and so on,
+ *     so a long year reads some weeks twice.
+ *   - Sundays read their own Gospels in their own order: Matthew's until the jump, then Luke's in turn (the 28th, the
+ *     great supper, kept for the Sunday of the Forefathers), then, if Sundays are left before Zacchaeus, the last of
+ *     Matthew's (ending with the Canaanite woman), and Zacchaeus always the Sunday before the Publican.
+ *   - The days of Nativity and Theophany keep their own: the Forefathers' pair, the Sundays before and after (whose
+ *     readings are given under their own names, not as the day's course), the eves' Vesperal Liturgies, the feasts.
+ *
+ * The Old calendar keeps the same order with its fixed feasts 13 days later in the civil calendar (1900 to 2099);
+ * Pascha is the same day for both. References only: the words a reader sees are always Purify's own public-domain
+ * Bible.
+ *
+ * Pure: no window, no filesystem.
+ */
+import table from "@/data/calendar/course-readings.json";
+import { orthodoxPascha } from "./pascha";
+
+export type CourseStyle = "new" | "old";
+
+/** What a day of the course is, for the screens that say so. */
+export type CourseKind =
+  | "triodion"
+  | "week"
+  | "forefathers"
+  | "sunday-before-nativity"
+  | "eve-of-nativity"
+  | "nativity"
+  | "synaxis-of-the-theotokos"
+  | "sunday-after-nativity"
+  | "saturday-before-theophany"
+  | "sunday-before-theophany"
+  | "eve-of-theophany"
+  | "theophany"
+  | "sunday-after-theophany";
+
+const DAY = 86_400_000;
+const noon = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d, 12));
+const atNoon = (d: Date) => noon(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+const daysBetween = (a: Date, b: Date) => Math.round((a.getTime() - b.getTime()) / DAY);
+const paschaOf = (year: number) => atNoon(orthodoxPascha(year));
+
+/** A fixed feast's civil date in the reader's reckoning: the Old calendar keeps it 13 days later (1900 to 2099). */
+export function fixedOn(year: number, month: number, day: number, style: CourseStyle): Date {
+  return addDays(noon(year, month, day), style === "old" ? 13 : 0);
+}
+
+/** The Sunday after a date (never the date itself). */
+const sundayAfter = (d: Date) => addDays(d, 7 - d.getUTCDay());
+
+type Table = {
+  epistle: Record<string, (string | null)[]>;
+  gospel: Record<string, (string | null)[]>;
+  sundayGospel: Record<string, string>;
+  triodion: Record<string, [string, string][]>;
+  pairs: Record<string, [string, string][]>;
+};
+const T = table as unknown as Table;
+
+/** Luke's Sunday Gospels in the order they are read from the jump to Nativity; the 28th waits for the Forefathers. */
+const LUKE_ORDER = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29];
+
+/** Where a day stands in the course. Exported for the table's own derivation and its proof. */
+export type CoursePosition =
+  | { region: "triodion"; offset: number }
+  | {
+      region: "weeks";
+      epistleWeek: number;
+      gospelWeek: number;
+      dow: number;
+      /** The Sunday whose Gospel a Sunday reads: 1 to 17 Matthew's, 18 to 32 Luke's. Null on a weekday. */
+      sundayGospel: number | null;
+      kind: CourseKind;
+    };
+
+export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePosition {
+  const d = atNoon(date);
+  const year = d.getUTCFullYear();
+  const thisPascha = paschaOf(year);
+  const offset = daysBetween(d, thisPascha);
+  if (offset >= -70 && offset <= 56) return { region: "triodion", offset };
+
+  // The weeks after the Pentecost before this day, and the Triodion after it.
+  const pascha = offset > 56 ? thisPascha : paschaOf(year - 1);
+  const pentecost = addDays(pascha, 49);
+  const publican = addDays(paschaOf(pascha.getUTCFullYear() + 1), -70);
+  const weekOf = (x: Date) => Math.floor((daysBetween(x, pentecost) - 1) / 7) + 1;
+  const forward = weekOf(d);
+  // Counted back from the Triodion: the week before the Publican is the 33rd.
+  const monday = addDays(d, -((d.getUTCDay() + 6) % 7));
+  const back = 34 - (daysBetween(publican, monday) + 1) / 7;
+
+  // The jump to Luke: the Monday after the Sunday after the Elevation of the Cross.
+  const elevation = fixedOn(pascha.getUTCFullYear(), 8, 14, style);
+  const jumpMonday = addDays(sundayAfter(elevation), 1);
+  const jump = 18 - weekOf(jumpMonday);
+  const gospelForward = d >= jumpMonday ? forward + jump : forward;
+
+  const epistleWeek = forward >= 33 ? back : forward;
+  const gospelWeek = gospelForward >= 33 ? back : gospelForward;
+  const dow = d.getUTCDay();
+  const kind = winterKind(d, style);
+
+  let sundayGospel: number | null = null;
+  let sundayEpistleWeek = epistleWeek;
+  if (dow === 0 && kind === "week") {
+    // The Sunday after Theophany: past it the Sundays count back from the Triodion.
+    const afterTheophany = sundayAfter(addDays(fixedOn(pascha.getUTCFullYear(), 11, 25, style), 12));
+    const zacchaeus = addDays(publican, -7);
+    if (d < jumpMonday) {
+      sundayGospel = forward;
+    } else if (d.getTime() === zacchaeus.getTime()) {
+      sundayGospel = 32;
+      sundayEpistleWeek = back;
+    } else if (d > afterTheophany) {
+      // The free Sundays between: Luke's two left (the 30th and 31st), the last of them when there is room for
+      // fewer; with room for more, the last of Matthew's after them, ending with the Canaanite woman (the 17th).
+      const free = Math.max(0, daysBetween(zacchaeus, afterTheophany) / 7 - 1);
+      const order = free <= 2 ? [30, 31].slice(2 - free) : [30, 31, ...[14, 15, 16, 17].slice(-(free - 2))];
+      sundayGospel = order[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
+      sundayEpistleWeek = back;
+    } else {
+      // From the jump to Nativity, Luke's Sundays in turn (the 28th waits for the Forefathers).
+      let i = 0;
+      for (let s = sundayAfter(addDays(jumpMonday, -1)); s < d; s = addDays(s, 7)) if (winterKind(s, style) === "week") i++;
+      sundayGospel = LUKE_ORDER[i] ?? null;
+    }
+  }
+  return { region: "weeks", epistleWeek: dow === 0 ? sundayEpistleWeek : epistleWeek, gospelWeek, dow, sundayGospel, kind };
+}
+
+/** The days around Nativity and Theophany that keep their own readings, or "week" for any other day. */
+function winterKind(d: Date, style: CourseStyle): CourseKind {
+  let nativity: Date | null = null;
+  for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
+    const n = fixedOn(y, 11, 25, style);
+    const from = daysBetween(d, n);
+    if (from >= -14 && from <= 19) nativity = n;
+  }
+  if (!nativity) return "week";
+  const from = daysBetween(d, nativity);
+  const theophany = addDays(nativity, 12);
+  const toTheophany = daysBetween(theophany, d);
+  const dow = d.getUTCDay();
+  if (dow === 0 && from >= -14 && from <= -8) return "forefathers";
+  if (dow === 0 && from >= -7 && from <= -1) return "sunday-before-nativity";
+  if (from === -1) return "eve-of-nativity";
+  if (from === 0) return "nativity";
+  if (dow === 0 && from >= 1 && from <= 6) return "sunday-after-nativity";
+  if (from === 1) return "synaxis-of-the-theotokos";
+  if (dow === 6 && toTheophany >= 1 && toTheophany <= 5) return "saturday-before-theophany";
+  if (dow === 0 && toTheophany >= 1 && toTheophany <= 5) return "sunday-before-theophany";
+  if (toTheophany === 1) return "eve-of-theophany";
+  if (toTheophany === 0) return "theophany";
+  if (dow === 0 && toTheophany >= -7 && toTheophany <= -1) return "sunday-after-theophany";
+  return "week";
+}
+
+/**
+ * The day's Liturgy readings as the OCA's list prints them, worked out: each a reference and its label, plain
+ * ("Epistle", "Gospel", a Lenten lesson's place) for the day's own, or with a name after it ("Epistle, Sunday Before",
+ * "Gospel, Meeting") for a pair the day keeps beside its own. The same shape as a day of
+ * data/calendar/official-readings.json, so the same code reads both (lib/calendar/officialReadings.ts,
+ * dayFromListing). Saints' pairs are not here: the app's own table by date gives those.
+ */
+export function courseListing(date: Date, style: CourseStyle = "new"): [string, string][] {
+  const pos = coursePosition(date, style);
+  const named = (key: string, whose: string): [string, string][] =>
+    (T.pairs[key] ?? []).map(([ref, label]) => [ref, `${label}, ${whose}`] as [string, string]);
+  const plain = (key: string): [string, string][] => (T.pairs[key] ?? []).map(([ref, label]) => [ref, label] as [string, string]);
+  // The great feasts whose own pair the list gives beside the day's, by their date in the reader's reckoning.
+  const feast = FEASTS[mmddIn(date, style)];
+  const beside: [string, string][] = feast ? named(feast.key, feast.whose) : [];
+  if (pos.region === "triodion") return [...(T.triodion[String(pos.offset)] ?? []).map(([ref, label]) => [ref, label] as [string, string]), ...beside];
+
+  const own: [string, string][] = [];
+  const epistle = T.epistle[String(pos.epistleWeek)]?.[pos.dow] ?? null;
+  const gospel = pos.dow === 0 ? (pos.sundayGospel ? T.sundayGospel[String(pos.sundayGospel)] ?? null : null) : T.gospel[String(pos.gospelWeek)]?.[pos.dow] ?? null;
+  if (epistle) own.push([epistle, "Epistle"]);
+  if (gospel) own.push([gospel, "Gospel"]);
+
+  switch (pos.kind) {
+    case "week": {
+      const elevationWeekend = elevationDay(date, style);
+      if (elevationWeekend === "elevation") return [...own, ...plain("elevation")];
+      if (elevationWeekend) return [...own, ...named(elevationWeekend, elevationWeekend.endsWith("before") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"))];
+      const winterSaturday = winterSaturdayOn(date, style);
+      if (winterSaturday) return [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
+      return [...own, ...beside];
+    }
+    case "forefathers":
+      return plain("forefathers");
+    case "eve-of-nativity":
+    case "eve-of-theophany":
+      return pos.dow >= 1 && pos.dow <= 5 ? [...own, ...plain(pos.kind)] : own;
+    case "nativity":
+      return named("nativity", "Nativity");
+    case "theophany":
+      return plain("theophany");
+    case "synaxis-of-the-theotokos": {
+      // On a Saturday the Saturday after Nativity's pair is the day's own, the Synaxis's beside it.
+      const saturday = winterSaturdayOn(date, style);
+      return [...(saturday ? named(saturday.key, saturday.whose) : []), ...named("synaxis-of-the-theotokos", "Theotokos")];
+    }
+    case "sunday-before-nativity":
+      return named(pos.kind, "Sunday Before");
+    case "sunday-after-nativity":
+      return named(pos.kind, "Sunday After");
+    case "saturday-before-theophany":
+      return named(pos.kind, "Saturday Before");
+    case "sunday-before-theophany":
+      return named(pos.kind, "Sunday Before");
+    case "sunday-after-theophany":
+      return named(pos.kind, "Sunday After");
+  }
+  return own;
+}
+
+/** The great feasts whose own pair the list gives beside the day's, by month and day in the reader's reckoning. */
+const FEASTS: Record<string, { key: string; whose: string }> = {
+  "01-01": { key: "circumcision", whose: "Circumcision" },
+  "02-02": { key: "meeting", whose: "Meeting" },
+  "03-25": { key: "annunciation", whose: "Theotokos" },
+  "08-06": { key: "transfiguration", whose: "Transfiguration" },
+  "08-15": { key: "dormition", whose: "Theotokos" },
+  "09-08": { key: "nativity-of-the-theotokos", whose: "Theotokos" },
+  "11-21": { key: "entry", whose: "Theotokos" },
+};
+
+/** Month and day of a civil date in the reader's reckoning (the Old calendar's date is 13 days earlier). */
+function mmddIn(date: Date, style: CourseStyle): string {
+  const d = addDays(atNoon(date), style === "old" ? -13 : 0);
+  return `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+
+/** The Elevation of the Cross and the Saturday and Sunday before and after it. */
+function elevationDay(date: Date, style: CourseStyle): string | null {
+  const d = atNoon(date);
+  const elevation = fixedOn(d.getUTCFullYear(), 8, 14, style);
+  const from = daysBetween(d, elevation);
+  const dow = d.getUTCDay();
+  if (from === 0) return "elevation";
+  if (from >= -7 && from <= -1 && dow === 6) return "saturday-before-elevation";
+  if (from >= -7 && from <= -1 && dow === 0) return "sunday-before-elevation";
+  if (from >= 1 && from <= 7 && dow === 6) return "saturday-after-elevation";
+  if (from >= 1 && from <= 7 && dow === 0) return "sunday-after-elevation";
+  return null;
+}
+
+/** The Saturdays before Nativity and after Nativity and Theophany, which keep a pair beside the day's own. */
+function winterSaturdayOn(date: Date, style: CourseStyle): { key: string; whose: string } | null {
+  const d = atNoon(date);
+  if (d.getUTCDay() !== 6) return null;
+  for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
+    const nativity = fixedOn(y, 11, 25, style);
+    const from = daysBetween(d, nativity);
+    if (from >= -7 && from <= -1) return { key: "saturday-before-nativity", whose: "Saturday Before" };
+    if (from >= 1 && from <= 6) return { key: "saturday-after-nativity", whose: "Saturday After" };
+    const fromTheophany = daysBetween(d, addDays(nativity, 12));
+    if (fromTheophany >= 1 && fromTheophany <= 7) return { key: "saturday-after-theophany", whose: "Saturday After" };
+  }
+  return null;
+}
