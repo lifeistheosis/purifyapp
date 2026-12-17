@@ -94,6 +94,8 @@ describe("the shop report", () => {
         { day: day(2), level: "section", key: "shop", views: 12, new_visitors: 6 },
         { day: day(2), level: "all", key: "", views: 900, new_visitors: 300 },
         { day: day(9), level: "section", key: "shop", views: 4, new_visitors: 2 },
+        { day: day(3), level: "page", key: "/shop/icons/detail", views: 11, new_visitors: 4 },
+        { day: day(40), level: "page", key: "/shop/icons/detail", views: 6, new_visitors: 2 },
       ],
       carts: [
         { items: [{ slug: "wall-cross", quantity: 1 }], updated_at: ago(2) },
@@ -107,6 +109,8 @@ describe("the shop report", () => {
     expect(r.weeks.at(-1)).toMatchObject({ shopVisits: 6, siteVisits: 300, sharePct: 2 });
     expect(r.weeks.at(-2)).toMatchObject({ shopVisits: 2, siteVisits: 0, sharePct: null });
     expect(r.countedThrough).toBe("2026-12-16");
+    // The apps' one product address is its own line, never a product's views.
+    expect(r.appProductViews).toEqual({ views7: 11, views30: 11, views90: 17 });
   });
 
   it("never answers a name, an email or an order id", () => {

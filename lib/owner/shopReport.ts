@@ -55,6 +55,12 @@ export type ShopReport = {
   buyers: { buyers: number; repeat: number; repeatPct: number | null; medianDaysToSecond: number | null };
   checkout30: { started: number; paid: number; abandoned: number; open: number; abandonedPct: number | null };
   carts: { touched7: number; touched30: number };
+  /**
+   * Product views in the apps, all products together: the apps open every
+   * product at /shop/icons/detail?slug=..., and the daily tallies keep the
+   * path without its query, so these cannot be told apart by product.
+   */
+  appProductViews: { views7: number; views30: number; views90: number };
   /** Views and visits are counted by day, through this day. */
   countedThrough: string | null;
   weeks: { from: string; shopVisits: number; siteVisits: number; sharePct: number | null }[];
@@ -72,6 +78,9 @@ export type ShopReport = {
   }[];
   note: string;
 };
+
+/** The one address the apps open every product at (lib/shop/productHref.ts). */
+const APP_DETAIL = "detail";
 
 const kept = (o: ReportOrder) => o.payment_status === "paid" || o.payment_status === "refunded";
 const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
@@ -188,6 +197,10 @@ export function buildShopReport(input: ShopReportInputs): ShopReport {
   });
   products.sort((a, b) => b.views30 - a.views30);
 
+  const appDays = input.days.filter((d) => d.level === "page" && productSlugOf(d.key) === APP_DETAIL);
+  const appSince = (days: number) =>
+    appDays.filter((d) => d.day >= dayOf(since(days))).reduce((n, d) => n + d.views, 0);
+
   return {
     generatedAt: new Date(now).toISOString(),
     months,
@@ -205,6 +218,7 @@ export function buildShopReport(input: ShopReportInputs): ShopReport {
       abandonedPct: ab.abandonmentRate === null ? null : Math.round(ab.abandonmentRate * 1000) / 10,
     },
     carts: { touched7: carts7.length, touched30: carts30.length },
+    appProductViews: { views7: appSince(7), views30: appSince(30), views90: appSince(90) },
     countedThrough: input.countedThrough,
     weeks,
     products,
