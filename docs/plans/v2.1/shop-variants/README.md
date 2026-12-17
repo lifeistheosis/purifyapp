@@ -59,3 +59,45 @@ Drawn by `mock-editor.mjs` from the admin's own parts in its preview (`app/admin
   Types."
 - **Checked**: every rule on a phone; on a computer every rule but 44 px, the admin's mouse-size controls there, its
   standard since the SSM board (as `docs/plans/v2.0/admin-calm.md`).
+
+## Photos per style (pictures 6 to 10, drawn 2026-12-17)
+
+His word, 2026-12-17, with a picture of the editor's Photos holding a black and a silver bracelet: "allow me to
+assign certain photo to a certain style (if there are multiple styles enabled)"; his yes to the plan and its SQL:
+"Yes, build it" (`../shop-variants.md`, "Photos per style"). Built on the branch, drawn from the real parts: the
+editor by `mock-photos-editor.mjs` (its preview, `app/admin/photos-preview?state=styles`), the product page by
+`mock-photos.mjs` on the native export. The product is the shop's own two Christ flags as one with a Style choice:
+the Greek flag's three photos given to Greek, the Russian flag's one to Russian.
+
+Pictures: `img/6-photos-editor-phone.jpg` and `img/7-photos-editor-computer.jpg` (the editor, every photo given a
+style), `img/8-photos-phone-greek.jpg` (Greek chosen: its three photos, three dots, the bar at the foot naming it),
+`img/9-photos-phone-russian.jpg` (Russian chosen: its one photo, no dots), `img/10-photos-wide.jpg` (1280 wide, Greek
+chosen: the choice beside the gallery, whose strip holds the three Greek photos and not the Russian one). The export
+was built as the store build is (the shop on, `.github/workflows/android-apk.yml`). A photo left on "Every style" is
+not drawn: each of the flags' photos shows one flag.
+
+### Each choice, and why
+
+- **The style under each photo, never on it.** Under each square, its style ("Greek", "Russian"), or "Every style",
+  quieter, for a photo given to none. Why: which photos go with which style reads at a glance. The cover keeps its
+  "Cover" band as his yes of the Photos section had it: the first drawing put both on the band and a phone's 72px
+  square cut it ("Cover · G...").
+- **One Style list, for the photo picked**, beside Earlier, Later and Remove. Why: the editor already works that way
+  (pick a photo, then act on it), and a list under every square would not fit a phone at 44px each. The plan said
+  "one small choice under each photo": the style's name takes that place, the list sets it.
+- **"Every style", not the plan's "All".** It is named after the product's own choice ("Every color" where the
+  choice is Color), so it says what it means.
+- **Only on a product with a choice of two or more.** A product of one type shows the Photos section as today.
+- **The product page shows the chosen style's photos**, then the photos for every style, in his order, the type's own
+  picture first. A style given no photo shows every photo, as before. The price, the stock and checkout read no
+  photo, so nothing else moves.
+- **The apps in readers' hands (1.9 and 2.0)** show every photo, as now: the new field is one they do not read.
+
+### Checked
+
+- `checkMock` on the editor (the admin's own palette): every rule on a phone; on a computer every rule but 44px, the
+  admin's mouse-size controls there, its standard since the SSM board (`docs/plans/v2.0/admin-calm.md`).
+- `checkMock` on the product page, at each shot: the gallery and the bar at the foot (phone), the gallery and the
+  purchase column (wide), on the five palettes and the two earned: every rule passes.
+- Typecheck, lint and the related unit tests through the push guard; `lib/shop`, `lib/admin`, `lib/supabase` and
+  `lib/ui` in full (384 files) before the drawings.

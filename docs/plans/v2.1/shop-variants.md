@@ -140,7 +140,7 @@ What was built:
 4. Walked on the website build; the main web at his word (**live 2026-12-16**, 22:28 UTC); the apps in their next
    batch.
 
-## Photos per style (proposed 2026-12-17, for his yes)
+## Photos per style (proposed 2026-12-17; his yes the same day: "Yes, build it")
 
 His word, 2026-12-17, with a picture of the editor's Photos section holding a black and a silver bracelet: "allow me to
 assign certain photo to a certain style (if there are multiple styles enabled)". Today each type has one picture and
@@ -169,3 +169,17 @@ The size: a medium change, and an easy one: the column, the editor's choice unde
 gallery, the catalog's read and their tests, drawn from the real editor in its preview for his yes before it goes
 live. The risk is small: checkout, prices and stock do not read photos; the gallery is the one buyer-facing part
 that changes, and it falls back to every photo when nothing is given to a style.
+
+### Built on the branch (2026-12-17), drawn for his yes before it goes live
+
+- The column: `supabase/migrations/20261217175238_shop_media_option_value.sql`, the SQL above, written to run twice.
+  It reaches production with main, at his word, as every migration does.
+- The catalog reads the styles apart from the photos (`lib/shop/catalog.ts`, `withPhotoStyles`), so a read that fails
+  keeps the product, its types and its photos; the product page takes its set from `photosFor`
+  (`lib/shop/variants.ts`), and a type with no picture of its own takes the first photo given to its style.
+- The editor: the style under each photo, and one Style list for the photo picked (two changes from the words above,
+  each with its reason in `shop-variants/README.md`, "Photos per style"). The save keeps only a style the product
+  still has.
+- Tests: `lib/shop/__tests__/photoStyles.test.ts`, and the save's and the catalog's own.
+- The drawings: `shop-variants/img/6` to `10`, their reasons and checks in `shop-variants/README.md`.
+
