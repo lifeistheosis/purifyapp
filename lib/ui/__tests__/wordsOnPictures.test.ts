@@ -102,6 +102,9 @@ describe("the words that wear it, at the ink they were measured at", () => {
     // First focus on Settings, a card's name over its picture: "Daily quiet" in Arabic climbed above the wash's dark
     // foot at 800 and 1032 and read 4.29:1 on Candlelight with no halo (Gate 4b's fault D, mended by Updates 92).
     { file: "components/settings/FirstFocus.tsx", what: ["a card's name"], at: [100] },
+    // Theology's film of the seven councils, a card's ordinal and year over its picture: "V · 553" read 3.65:1 on
+    // Candlelight and under 4.5:1 on the four warm palettes with the card's fade alone (Gate 2.1-1, finding 3).
+    { file: "components/theology/TheologyLibrary.tsx", what: ["a council's ordinal and year", "its byname"], at: [100, 72] },
   ];
 
   for (const { file, what, at } of WORN) {

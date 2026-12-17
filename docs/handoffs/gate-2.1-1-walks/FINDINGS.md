@@ -35,3 +35,23 @@ the bar's name wears the close halo while the bar is clear over the picture, pap
 at 390 by 844 in the app's shell: before, the gate's own numbers exactly (4.33 and 3.56 on Candlelight); after,
 "Prayers" 9.81:1 and "Plus" 7.86:1 at their least, on Candlelight. Held by `lib/ui/__tests__/wordsOnPictures.test.ts`,
 which fails on build 112's code. The bar before and after, on Candlelight: `img/finding-2-before-after.png`.
+The Arabic walk found the same on `/prayers/` (chunk 4): "الصلوات" 3.87:1 and "Plus" 3.90:1 on the four warm
+palettes; on the mended branch 10.34:1 and 7.32:1 at their least.
+
+## 3. Theology's councils: a card's ordinal and year under 4.5:1 on the warm palettes (guard walk, English, chunk 8)
+
+On `/theology/`, the film of the seven councils (`CouncilFilm`, `components/theology/TheologyLibrary.tsx`): a card's
+"II · 381", "V · 553" and "VII · 787" over its picture, with the card's fade alone under them, read 3.65:1 to 4.29:1
+on Candlelight and under 4.5:1 on Monastery, Councils and Cappadocian.
+
+**Mended on the branch.** Both lines of a card wear the house's halo (`.words-halo`), as a council's shelf in the
+reading room already does. Measured the walk's way on the branch: every word on `/theology/` at 8.1:1 or more, none
+under its need. Held by `lib/ui/__tests__/wordsOnPictures.test.ts` (its list of the words that wear it).
+
+## 4. You in Arabic: the bar's name "أنت" at 3.46:1 on Light (guard walk, Arabic, chunk 1)
+
+On `/account/` in Arabic, the bar's name over You's picture (the Ladder, `you.v2.jpg`) read 3.46:1 on Light.
+
+**Mended on the branch by finding 2's mend**: the bar's name wears the close halo while the bar is clear over either
+picture, paper under the ink on Light. Measured the walk's way on the branch: 8.91:1 on Light, none under its need.
+
