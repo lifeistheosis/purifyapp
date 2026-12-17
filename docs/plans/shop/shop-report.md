@@ -51,3 +51,13 @@ At his word ("Build shop report"): `04b882ad` on the branch. `app/api/owner/shop
 (8 tests in `lib/owner/__tests__/shopReport.test.ts`), `lib/owner/shopLines.mjs`, `owner-report.mjs --shop`. Checked:
 typecheck, eslint, the owner tests, the web build (`/api/owner/shop` in it), the push guard. Not on the website yet:
 waits for his yes to put it on main; until then `--shop` answers 404.
+
+## Live (2026-12-17)
+
+At his word ("yes push the shop report live"): on main alone as `535d17cb`, then two fixes, each alone: `ea7f348e`
+and `438cba6e` (the raw page views of 90 days could not be read in time, whole or a week at a time; views and visits
+now come from the admin's daily tallies, `analytics_daily_counts`), and `7ea66727` (the apps open every product at
+one address, `/shop/icons/detail?slug=`, and the tallies drop the query, so the apps' product views are one line of
+their own, never split by product). Checked live: 403 without the key, 200 in about 1.5 s with it, and
+`owner-report.mjs --shop` prints it. Views count through the last day the tallies have closed (shown in the report).
+The way back: `35e07196` (main before the first push).

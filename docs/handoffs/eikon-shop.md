@@ -34,7 +34,7 @@ justified, phone first, `checkMock` clean. Work on `ccr-07896cf2-bo0afd`; main o
 - Variants live since 2026-12-16 (`abe57df44`); no product has types yet. Which first is his
   (`docs/plans/v2.1/shop-variants.md`, call 4).
 - Asked of him: the shop's lead says "inspected by hand"; true only if Special Order items pass through his hands.
-- The shop report built on the branch (`docs/plans/shop/shop-report.md`); on the website at his yes.
+- The shop report is live (2026-12-17): `node scripts/owner-report.mjs --shop` (`docs/plans/shop/shop-report.md`).
 - Open findings: F-18 (shop pages ask for the sign-in too often), F-11 (Play review of in-app card checkout,
   accepted risk), F-09 (money path tests, partly done).
 
