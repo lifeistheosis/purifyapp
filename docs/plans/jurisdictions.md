@@ -124,7 +124,7 @@ is a migration and waits for his yes to its SQL.
 | Finnish Orthodox Church | New | to learn | Western (Gregorian) | to find | waits for a Western Pascha |
 | Estonian Apostolic Orthodox Church | New | to learn | to confirm (Western from 1923, sources disagree on now) | to find | to learn |
 
-The order of the work, each Church to the website when its check passes:
+The order of the work, every Church to the website together once all have passed (his word: "All at once"):
 1. The Slavic Churches, which need only their own list to check against (the order is built and proved).
 2. The Greek order: the Sundays' Gospels after the turn to Luke and after Theophany, the feasts that take a Sunday's
    readings (the Fathers' Sundays among them), and the Lukan retreat on the Old calendar (Jerusalem, Athos); built
@@ -137,7 +137,8 @@ readers will feel strongly about either way; the list takes no side.
 ## Open for him
 
 - The picker's drawing, for his yes (from the app's own sheet, phone first).
-- Shipping: each Church as its check passes (recommended), or all at once at the end.
+- Shipping: answered, 2026-12-17: "All at once". The setting goes to the website with all 24 Churches together, once
+  every one has passed its check; until then the work lands on the branch, Church by Church.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
