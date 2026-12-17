@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { CHURCH_SETTING_OPEN, CHURCHES, churchById } from "@/lib/calendar/churches";
+import { CHURCH_SETTING_OPEN, CHURCHES, churchById, PASCHA_FOLLOWED } from "@/lib/calendar/churches";
 
 /**
  * The Churches a reader can choose (lib/calendar/churches.ts; docs/plans/jurisdictions.md, step 2), and the rule that
@@ -27,10 +27,15 @@ describe("the Churches a reader can choose", () => {
     }
   });
 
-  it("open to readers only once every Church has its proof", () => {
-    const waiting = CHURCHES.filter((c) => !c.proof).map((c) => c.id);
+  it("open to readers only once every Church has its proof and the app follows its Pascha", () => {
+    const waiting = CHURCHES.filter((c) => !c.proof || !PASCHA_FOLLOWED[c.pascha]).map((c) => c.id);
     if (CHURCH_SETTING_OPEN) expect(waiting).toEqual([]);
     else expect(waiting.length).toBeGreaterThan(0);
+  });
+
+  it("have every proof in, and wait only for Finland's Pascha to reach the feasts and fasts", () => {
+    expect(CHURCHES.filter((c) => !c.proof).map((c) => c.id)).toEqual([]);
+    expect(CHURCHES.filter((c) => !PASCHA_FOLLOWED[c.pascha]).map((c) => c.id)).toEqual(PASCHA_FOLLOWED.western ? [] : ["finland"]);
   });
 });
 

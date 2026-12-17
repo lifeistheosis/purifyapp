@@ -61,8 +61,16 @@ export type Church = {
 };
 
 /**
- * The setting opens for readers only when every Church below has its proof (his word, 2026-12-17: "All at once"; his
- * yes to the picker the same day: "Yes to the picker"). lib/calendar/__tests__/churches.test.ts refuses it open sooner.
+ * Whether the app's feasts, fasts and seasons follow each reckoning of Pascha, as the daily course does. The Western
+ * (Finland's) reaches the course's readings only, until step B of docs/plans/jurisdictions.md carries it through the
+ * rest; a Church on it waits until then.
+ */
+export const PASCHA_FOLLOWED: Record<Church["pascha"], boolean> = { orthodox: true, western: false };
+
+/**
+ * The setting opens for readers only when every Church below has its proof and the app follows its Pascha (his word,
+ * 2026-12-17: "All at once"; his yes to the picker the same day: "Yes to the picker").
+ * lib/calendar/__tests__/churches.test.ts refuses it open sooner.
  */
 export const CHURCH_SETTING_OPEN = false;
 
@@ -72,8 +80,8 @@ const LIST: Church[] = [
   { id: "cyprus", name: "Church of Cyprus", calendar: "new", order: "greek", pascha: "orthodox", proof: "own" },
   { id: "greece", name: "Church of Greece", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "constantinople", name: "Ecumenical Patriarchate of Constantinople", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
-  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "greek", pascha: "orthodox", proof: null },
-  { id: "finland", name: "Finnish Orthodox Church", calendar: "new", order: "greek", pascha: "western", proof: null },
+  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "estonia", pascha: "orthodox", proof: "own" },
+  { id: "finland", name: "Finnish Orthodox Church", calendar: "new", order: "finland", pascha: "western", proof: "own", winter: "nearest" },
   { id: "georgia", name: "Georgian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: "own" },
   { id: "goa", name: "Greek Orthodox Archdiocese of America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "alexandria", name: "Greek Orthodox Patriarchate of Alexandria", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },

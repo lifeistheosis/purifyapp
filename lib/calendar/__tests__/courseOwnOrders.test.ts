@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import czech from "@/data/calendar/course-proof-czech.json";
+import estonia from "@/data/calendar/course-proof-estonia.json";
+import finland from "@/data/calendar/course-proof-finland.json";
 import georgia from "@/data/calendar/course-proof-georgia.json";
 import jerusalem from "@/data/calendar/course-proof-jerusalem.json";
 import ocu from "@/data/calendar/course-proof-ocu.json";
@@ -12,9 +14,12 @@ import { CHURCHES } from "@/lib/calendar/churches";
 import { orthodoxPascha } from "@/lib/calendar/pascha";
 
 /**
- * The two orders built from a Church's own books (his word, 2026-12-17: "do recommended"; docs/plans/jurisdictions.md):
- * the Orthodox Church of Ukraine's (its calendars and directives, 2023 to 2026) and the Church of the Czech Lands and
- * Slovakia's (its yearly books, 2025 to 2027) and the Romanian Church's (its calendar, 2015 to 2027). Every reading the course gives a day as its own is among the readings the
+ * The orders built from a Church's own books (his word, 2026-12-17: "do recommended"; docs/plans/jurisdictions.md):
+ * the Orthodox Church of Ukraine's (its calendars and directives, 2023 to 2026), the Church of the Czech Lands and
+ * Slovakia's (its yearly books, 2025 to 2027), the Romanian Church's (its calendar, 2015 to 2027), the Serbian
+ * Church's, the Orthodox Church of Finland's and the Estonian Apostolic Orthodox Church's (their calendars, 2025 and
+ * 2026); and the Greek and Russian orders held
+ * to the Churches of Jerusalem and Georgia. Every reading the course gives a day as its own is among the readings the
  * book gives in that day's week: the books read a lesson a feast puts aside on the day before or after it, and the
  * OCU's 2025 and 2026 directives print a few days' readings together. What the books do that no rule found explains is
  * named, with the reason, and the course reads the nearest proved order's there.
@@ -128,8 +133,71 @@ describe("the Church of the Czech Lands and Slovakia's order", () => {
     expect(gospel("2027-12-19")).toBe("Luke 17:12-19");
   });
 
-  it("is the one Church whose picker line says its winter readings may differ", () => {
-    expect(CHURCHES.filter((c) => c.winter).map((c) => c.id)).toEqual(["czech-slovakia"]);
+  it("is one of the two Churches whose picker line says its winter readings may differ", () => {
+    expect(CHURCHES.filter((c) => c.winter).map((c) => c.id)).toEqual(["finland", "czech-slovakia"]);
+  });
+});
+
+describe("the Orthodox Church of Finland's order", () => {
+  const days = (finland as { days: Record<string, string[]> }).days;
+  // Its 2026 winter reads the Epistle a week behind the Gospel from Theophany to the week before its Triodion (the
+  // 30th's with the 31st's Gospel, the 31st's with the 32nd's, Zacchaeus with the 30th's Epistle), as its 2025 winter
+  // does not: one winter, no rule. The course turns both counts together there.
+  const winter = (date: string) => date >= "2026-01-02" && date <= "2026-01-18";
+  // Days its pages print otherwise than the lesson, or without one.
+  const OWN_DAYS: Record<string, string> = {
+    "2025-02-01": "1 Thessalonians printed 4:14-23 for 5:14-23",
+    "2025-02-26": "the Cheesefare Wednesday's second lesson alone",
+    "2025-02-28": "the Cheesefare Friday's second lesson alone",
+    "2025-07-27": "Romans printed 13:1-7 for 15:1-7",
+    "2025-09-06": "2 Corinthians printed for 1 Corinthians",
+    "2025-09-14": "the Elevation without its Epistle",
+    "2025-10-30": "the Gospel without its Epistle",
+    "2025-11-10": "the Tuesday's Epistle printed on the Monday too",
+    "2025-12-29": "Mark printed 10:26-52 for 10:46-52",
+    "2026-02-09": "the Gospel without its Epistle",
+    "2026-02-11": "the Cheesefare Wednesday's second lesson alone",
+    "2026-02-13": "the Cheesefare Friday's second lesson alone",
+    "2026-09-05": "2 Corinthians printed for 1 Corinthians",
+    "2026-09-23": "Ephesians begun three verses before",
+  };
+  const gospel = (date: string) => courseListing(at(date), "new", "finland").find(([, label]) => label === "Gospel")?.[0];
+
+  it("gives every day its calendar's own readings, outside one winter and the days named", () => {
+    const { agree, off } = compare(days, "new", "finland", winter);
+    expect(agree).toBeGreaterThan(670);
+    expect(off).toEqual(Object.keys(OWN_DAYS));
+    // The Czech order, the nearest on the Orthodox Pascha, agrees far less.
+    expect(compare(days, "new", "czech", winter).off.length).toBeGreaterThan(200);
+  });
+
+  it("reads every Sunday's Gospel as its calendar does", () => {
+    const off = Object.keys(days).filter((date) => {
+      const ours = at(date).getUTCDay() === 0 ? gospel(date) : undefined;
+      const m = ours ? start(ours) : null;
+      return m !== null && !days[date].some((ref) => sameStart(ref, m));
+    });
+    expect(off).toEqual([]);
+  });
+
+  it("reads each Sunday's own week to its 2025 Nativity, and the Greek order's from the Pentecost of 2026", () => {
+    expect(courseListing(at("2025-10-12"), "new", "finland").map(([ref]) => ref)).toEqual(["Galatians 1:11-19", "Luke 7:11-16", "Hebrews 13:7-16", "John 17:1-13"]);
+    expect(gospel("2025-12-07")).toBe("Luke 17:12-19");
+    expect(gospel("2025-01-19")).toBe("Luke 18:18-27");
+    expect(gospel("2025-01-26")).toBe("Luke 18:35-43");
+    expect(courseListing(at("2026-10-11"), "new", "finland").map(([ref]) => ref)).toEqual(["Galatians 1:11-19", "Luke 8:5-15", "Hebrews 13:7-16", "John 17:1-13"]);
+    expect(gospel("2026-10-18")).toBe("Luke 7:11-16");
+    expect(gospel("2026-11-01")).toBe("Luke 16:19-31");
+    expect(gospel("2026-11-29")).toBe("Luke 18:18-27");
+    expect(gospel("2026-12-06")).toBe("Luke 13:10-17");
+  });
+
+  it("keeps its Triodion on the Western Pascha, and its own Saturday after the Ascension and Synaxis of the Forerunner", () => {
+    expect(courseListing(at("2026-01-25"), "new", "finland").map(([ref]) => ref)).toEqual(["2 Timothy 3:10-15", "Luke 18:10-14"]);
+    expect(courseListing(at("2026-05-16"), "new", "finland").map(([ref]) => ref)).toEqual(["Acts 1:1-12", "John 14:10-21"]);
+    expect(courseListing(at("2026-01-07"), "new", "finland")).toEqual([]);
+    expect(courseListing(at("2026-12-19"), "new", "finland").every(([, label]) => label.endsWith("Saturday Before"))).toBe(true);
+    expect(CHURCHES.find((c) => c.id === "finland")).toMatchObject({ order: "finland", pascha: "western", proof: "own", winter: "nearest" });
   });
 });
 
@@ -238,5 +306,54 @@ describe("the Serbian order", () => {
     // The Prophet Elijah (2026-08-02), the blind man of Jericho on the 28th week's Sunday (2026-12-13), and the
     // Forefathers, whose own Gospel its calendar leaves unprinted (2026-12-27).
     expect(off).toEqual(["2026-08-02", "2026-12-13", "2026-12-27"]);
+  });
+});
+
+describe("the Estonian Apostolic Orthodox Church's order", () => {
+  const days = (estonia as { days: Record<string, string[]> }).days;
+  // Days its calendar reads a saint alone, and days its pages print otherwise than the lesson.
+  const OWN_DAYS: Record<string, string> = {
+    "2025-01-08": "St Isidore and the martyrs of Yuryev, alone",
+    "2025-01-09": "a martyr, alone",
+    "2025-01-10": "a saint, alone",
+    "2025-01-14": "a hieromartyr, alone",
+    "2025-01-16": "the Chains of St Peter, alone",
+    "2025-01-17": "St Anthony the Great, alone",
+    "2025-02-01": "a saint's Gospel for the week's",
+    "2025-02-18": "the Meatfare Tuesday's Gospel printed as the Wednesday's",
+    "2025-03-01": "the Saturday of the Ascetics, alone",
+    "2025-06-25": "the Thursday's lessons printed on the Wednesday",
+    "2025-10-02": "another week's lessons printed",
+    "2025-10-03": "another week's lessons printed",
+    "2025-10-04": "another week's lessons printed",
+    "2025-10-05": "a Saturday's lessons printed on the Sunday",
+    "2026-01-08": "St Isidore and the martyrs of Yuryev, alone",
+    "2026-01-14": "a hieromartyr, alone",
+    "2026-01-16": "the Chains of St Peter, alone",
+    "2026-01-22": "the lessons put aside on the 14th, read on the 22nd",
+    "2026-02-10": "the Meatfare Tuesday's Gospel printed as the Wednesday's",
+    "2026-10-18": "Galatians printed 1:1-19 for 1:11-19",
+    "2026-10-29": "the next week's Gospel printed",
+    "2026-11-24": "1 Timothy printed 18-14 for 1:8-14",
+    "2026-12-06": "the 26th Sunday's Epistle printed again on St Nicholas's Sunday",
+  };
+
+  it("gives every day its calendar's own readings, but the days named", () => {
+    const { agree, off } = compare(days, "new", "estonia", () => false);
+    expect(agree).toBeGreaterThan(680);
+    expect(off).toEqual(Object.keys(OWN_DAYS));
+    // The Slavic order, which reads Luke's Sundays straight on and turns later, agrees less.
+    expect(compare(days, "new", "slavic", () => false).off.length).toBeGreaterThan(off.length * 2);
+  });
+
+  it("reads the Synaxis of the Forerunner alone, and Luke 14:1-11 on the Saturday before the Forefathers", () => {
+    const pair = (date: string) => courseListing(at(date), "new", "estonia").map(([ref]) => ref);
+    expect(pair("2025-01-07")).toEqual([]);
+    expect(pair("2026-01-07")).toEqual([]);
+    expect(courseListing(at("2025-12-13"), "new", "estonia").find(([, label]) => label === "Gospel")?.[0]).toBe("Luke 14:1-11");
+    expect(courseListing(at("2026-12-12"), "new", "estonia").find(([, label]) => label === "Gospel")?.[0]).toBe("Luke 14:1-11");
+    // The Greek order itself reads the week's.
+    expect(courseListing(at("2026-12-12"), "new", "greek").find(([, label]) => label === "Gospel")?.[0]).toBe("Luke 13:18-29");
+    expect(CHURCHES.find((c) => c.id === "estonia")).toMatchObject({ order: "estonia", pascha: "orthodox", proof: "own" });
   });
 });
