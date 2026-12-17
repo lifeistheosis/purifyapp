@@ -103,12 +103,14 @@ describe("admin pages", () => {
     ]);
   });
 
-  it("gives each Daily page the one figure he opens it for (sheet r3-15, pick A)", () => {
+  it("gives each Daily page the one figure he opens it for (sheet r3-15, pick A), Money none", () => {
     const daily = ADMIN_PAGE_GROUPS[0].pages;
+    // Money's dollar figure left the rail at his word, 2026-12-17: "remove the
+    // $ counter on the "Money" on the left tab button".
     expect(daily.map((p) => [p.label, p.figure])).toEqual([
       ["Home", "waiting"],
       ["Traffic", "live"],
-      ["Money", "revenue"],
+      ["Money", undefined],
       ["Readers", "signups"],
     ]);
     // Only the Daily pages carry one.
