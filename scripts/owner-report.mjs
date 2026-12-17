@@ -4,6 +4,8 @@
 //   node scripts/owner-report.mjs            the report, as text
 //   node scripts/owner-report.mjs --json     the same, as JSON
 //   node scripts/owner-report.mjs --days 90  the bank's window (default 30)
+//   node scripts/owner-report.mjs --shop     the shop report alone (--shop --json: as JSON);
+//                                            purifyapp.net/api/owner/shop, docs/plans/shop/shop-report.md
 //
 // His word, 2026-11-24: "can we setup a system so you can look at that
 // whenever", then "just finalize the tracking system". Run it when he asks
@@ -21,6 +23,7 @@
 const RC_PROJECT = "proj2ed00c93";
 
 import { categorize, summarizeBank, unnoted } from "../lib/owner/bank.mjs";
+import { shopLines } from "../lib/owner/shopLines.mjs";
 
 
 async function getJson(url) {
@@ -54,6 +57,11 @@ async function readRevenueCat() {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args.includes("--shop")) {
+    const shop = await getJson("https://purifyapp.net/api/owner/shop");
+    if (args.includes("--json")) return console.log(JSON.stringify(shop, null, 2));
+    return console.log(shopLines(shop).join("\n"));
+  }
   const days = Number(args[args.indexOf("--days") + 1]) || 30;
   const settle = (p) => p.then((v) => ({ ok: v }), (e) => ({ err: e.message }));
   const [digest, rc, bank] = await Promise.all([
