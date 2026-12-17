@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:03 · LLC · Decided: EIKON stays inside Purify Orthodox LLC under a fictitious name; the names to register are "Purify" and "EIKON". His later plan: a marketplace in the app, other sellers and a small commission (it would mean Stripe Connect, Florida's marketplace sales tax, sellers' terms and a lawyer). Nothing to build yet.
 - 20:59 · LLC · The LLC's legal name already holds "Purify", so no DBA is needed for it. He is deciding whether the EIKON shop becomes an LLC of its own or a fictitious name under the LLC; the Stripe change waits for that decision, and his CPA is asked before he files.
 - 20:57 · LLC · Meta's badge on hold for about three months while Purify's Instagram builds history. On his list: "Purify" as a fictitious name (DBA) on Sunbiz; Stripe moved to the LLC (he starts today); whether the second brand ("icon") is a DBA or an LLC of its own. Overseer's note to him: the website's checkout, the gift, Plus for life and the shop all run on Stripe, so the switch is planned with the Shop chat before any key changes.
 - 20:37 · Updates · Done: the Czech Church's books read (it needs its own order, as the OCU does); a small Old-calendar readings gap mended on the branch (no reader would meet it before 2031). Needs Ven, later: whether Churches with their own order get it built.
