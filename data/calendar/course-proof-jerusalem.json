@@ -1,0 +1,204 @@
+{
+"_comment": "The Patriarchate of Jerusalem's 2025 calendar, its Sunday table read for the daily course by scripts/course-proof/jerusalem.py: each Sunday's Apostle and Gospel, at its civil date (Old calendar). References only. Its weekdays are not printed.",
+"_source": "https://jerusalem-patriarchate.info/wp-content/uploads/2025/03/GREEK_CALENDAR_OF_PATRIARCHATE_2025_R.pdf, read 2026-12-17. Its robots.txt allows every path.",
+"days": {
+"2025-01-19": [
+"Titus 2:11-14",
+"Matthew 3:13-17"
+],
+"2025-01-26": [
+"Ephesians 4:7-13",
+"Matthew 4:12-17"
+],
+"2025-02-02": [
+"2 Corinthians 4:6-15",
+"Luke 19:1-10"
+],
+"2025-02-09": [
+"Hebrews 7:26-28",
+"Luke 18:10-14"
+],
+"2025-02-16": [
+"Hebrews 9:11-14",
+"Luke 15:11-32"
+],
+"2025-02-23": [
+"2 Timothy 2:1-10",
+"Matthew 25:31-46"
+],
+"2025-03-02": [
+"Romans 13:11",
+"Matthew 6:14-21"
+],
+"2025-03-09": [
+"Hebrews 11:24-26",
+"John 1:44-52"
+],
+"2025-03-16": [
+"Hebrews 1:10",
+"Mark 2:1-12"
+],
+"2025-03-23": [
+"Hebrews 4:14",
+"Mark 8:34"
+],
+"2025-03-30": [
+"Hebrews 6:13-20",
+"Mark 9:17-31"
+],
+"2025-04-06": [
+"Hebrews 9:11-14",
+"Mark 10:32-45"
+],
+"2025-04-13": [
+"Philippians 4:4-9",
+"John 12:1-18"
+],
+"2025-04-20": [
+"John 1:1-17"
+],
+"2025-04-27": [
+"John 20:19-31"
+],
+"2025-05-04": [
+"Mark 15:43"
+],
+"2025-05-11": [
+"John 5:1-15"
+],
+"2025-05-18": [
+"John 4:5-42"
+],
+"2025-05-25": [
+"John 9:1-38"
+],
+"2025-06-01": [
+"John 17:1-13"
+],
+"2025-06-08": [
+"John 7:37-52"
+],
+"2025-06-15": [
+"Hebrews 11:33-12"
+],
+"2025-06-22": [
+"Romans 2:10-16",
+"Matthew 4:18-23"
+],
+"2025-06-29": [
+"Romans 5:1-10",
+"Matthew 6:22-33"
+],
+"2025-07-06": [
+"Romans 6:18-23",
+"Matthew 8:5-13"
+],
+"2025-07-13": [
+"1 Corinthians 4:9-16",
+"Matthew 9:36"
+],
+"2025-07-20": [
+"Galatians 3:23-29",
+"Matthew 9:1-8"
+],
+"2025-07-27": [
+"Titus 3:8-15",
+"Matthew 5:14-19"
+],
+"2025-08-03": [
+"1 Corinthians 1:10-17",
+"Matthew 14:14-22"
+],
+"2025-08-10": [
+"1 Corinthians 3:9-17",
+"Matthew 14:22-34"
+],
+"2025-08-17": [
+"1 Corinthians 4:9-16",
+"Matthew 17:14-23"
+],
+"2025-08-24": [
+"1 Corinthians 9:2-12",
+"Matthew 18:23-35"
+],
+"2025-08-31": [
+"1 Corinthians 15:1-11",
+"Matthew 19:16-24"
+],
+"2025-09-07": [
+"1 Corinthians 16:13-24",
+"Matthew 21:33-42"
+],
+"2025-09-14": [
+"1 Timothy 2:1-7",
+"Luke 4:16-22"
+],
+"2025-09-21": [
+"Galatians 6:11-18",
+"John 3:13-17"
+],
+"2025-09-28": [
+"Galatians 2:16-20",
+"Mark 8:34"
+],
+"2025-10-05": [
+"2 Corinthians 6:16-18",
+"Luke 5:1-11"
+],
+"2025-10-12": [
+"2 Corinthians 9:6-11",
+"Luke 6:31-36"
+],
+"2025-10-19": [
+"2 Corinthians 11:31-33",
+"Luke 7:11-16"
+],
+"2025-10-26": [
+"Titus 3:8-15",
+"Luke 8:5-15"
+],
+"2025-11-02": [
+"Galatians 2:16-20",
+"Luke 8:26-39"
+],
+"2025-11-09": [
+"Galatians 6:11-18",
+"Luke 8:41-56"
+],
+"2025-11-16": [
+"Luke 16:19-31"
+],
+"2025-11-23": [
+"Ephesians 2:14-22",
+"Luke 10:25-37"
+],
+"2025-11-30": [
+"Ephesians 4:1-7",
+"Luke 12:16-21"
+],
+"2025-12-07": [
+"Ephesians 5:8-19",
+"Luke 18:18-27"
+],
+"2025-12-14": [
+"Ephesians 6:10-17",
+"Luke 18:35-43"
+],
+"2025-12-21": [
+"Colossians 1:12-18",
+"Luke 13:10-17"
+],
+"2025-12-28": [
+"Colossians 3:4-11",
+"Luke 14:16-24"
+],
+"2026-01-04": [
+"Hebrews 11:9-10",
+"Matthew 1:1-25"
+],
+"2026-01-11": [
+"Galatians 1:11-19",
+"Matthew 2:13-23"
+]
+}
+}

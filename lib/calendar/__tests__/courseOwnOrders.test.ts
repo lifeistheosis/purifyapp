@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import czech from "@/data/calendar/course-proof-czech.json";
+import jerusalem from "@/data/calendar/course-proof-jerusalem.json";
 import ocu from "@/data/calendar/course-proof-ocu.json";
 import romania from "@/data/calendar/course-proof-romania.json";
 import { courseListing, type CourseOrder, type CourseStyle } from "@/lib/calendar/course";
@@ -163,5 +164,29 @@ describe("the Romanian Church's order", () => {
       "Titus 3:8-15",
       "John 17:1-13",
     ]);
+  });
+});
+
+describe("the Patriarchate of Jerusalem's Sundays", () => {
+  // Its calendar prints only its Sundays (2025): their Gospels are the Greek order's on the Old calendar, but on two
+  // feasts read alone, the Synaxis of the Apostles (30 June) and the Church's New Year (1 September). Its Apostles are
+  // often the day's saint's, so only the Gospels are held.
+  const days = jerusalem.days as Record<string, string[]>;
+  const FEASTS = ["2025-07-13", "2025-09-14"];
+
+  it("reads the Greek order's Sunday Gospels, but on two feasts", () => {
+    const off: string[] = [];
+    let agree = 0;
+    for (const [date, refs] of Object.entries(days)) {
+      const gospel = courseListing(at(date), "old", "greek").find(([, label]) => label === "Gospel")?.[0];
+      const m = gospel ? start(gospel) : null;
+      if (!m || !refs.some((ref) => ref.startsWith(`${m[1]} ${m[2]}:`))) {
+        if (gospel && refs.length > 1) off.push(date);
+        continue;
+      }
+      agree++;
+    }
+    expect(agree).toBeGreaterThan(40);
+    expect(off).toEqual(FEASTS);
   });
 });

@@ -68,7 +68,7 @@ export const CHURCH_SETTING_OPEN = false;
 
 const LIST: Church[] = [
   { id: "antiochian-north-america", name: "Antiochian Orthodox Christian Archdiocese of North America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
-  { id: "bulgaria", name: "Bulgarian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "bulgaria", name: "Bulgarian Orthodox Church", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "cyprus", name: "Church of Cyprus", calendar: "new", order: "greek", pascha: "orthodox", proof: "own" },
   { id: "greece", name: "Church of Greece", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "constantinople", name: "Ecumenical Patriarchate of Constantinople", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
@@ -78,19 +78,19 @@ const LIST: Church[] = [
   { id: "goa", name: "Greek Orthodox Archdiocese of America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "alexandria", name: "Greek Orthodox Patriarchate of Alexandria", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "antioch", name: "Greek Orthodox Patriarchate of Antioch", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
-  { id: "jerusalem", name: "Greek Orthodox Patriarchate of Jerusalem", calendar: "old", order: "greek", pascha: "orthodox", proof: null },
+  { id: "jerusalem", name: "Greek Orthodox Patriarchate of Jerusalem", calendar: "old", order: "greek", pascha: "orthodox", proof: "own" },
   { id: "ohrid", name: "Macedonian Orthodox Church (Archdiocese of Ohrid)", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
-  { id: "athos", name: "Mount Athos", calendar: "old", order: "greek", pascha: "orthodox", proof: null },
+  { id: "athos", name: "Mount Athos", calendar: "old", order: "greek", pascha: "orthodox", proof: { kin: "jerusalem" } },
   { id: "albania", name: "Orthodox Autocephalous Church of Albania", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "oca", name: "Orthodox Church in America", calendar: "new", order: "slavic", pascha: "orthodox", proof: "own" },
   { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "czech", pascha: "orthodox", proof: "own", winter: "nearest" },
   { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "ocu", pascha: "orthodox", proof: "own" },
-  { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: { kin: "russia" } },
   { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "romania", pascha: "orthodox", proof: "own" },
   { id: "russia", name: "Russian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: "own" },
   { id: "rocor", name: "Russian Orthodox Church Outside of Russia", calendar: "old", order: "slavic", pascha: "orthodox", proof: { kin: "russia" } },
   { id: "serbia", name: "Serbian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
-  { id: "ukraine-uoc", name: "Ukrainian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "ukraine-uoc", name: "Ukrainian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: { kin: "russia" } },
 ];
 
 /** Every Church, in the order of the alphabet by its own name. */

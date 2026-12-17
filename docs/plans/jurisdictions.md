@@ -102,23 +102,23 @@ is a migration and waits for his yes to its SQL.
 | Orthodox Church in America | New | Slavic | Orthodox | oca.org, 1,203 days | ready |
 | Russian Orthodox Church | Old | Russian | Orthodox | azbyka.ru, 450 days (25 vigil-rank days named) | ready |
 | Russian Church Outside Russia (ROCOR) | Old | Russian | Orthodox | its own calendar asks robots to stay out; same Typikon as Moscow's | ready on Moscow's proof, to name to him |
-| Ukrainian Orthodox Church | Old | Russian | Orthodox | none readable: its calendar (blagovist.info) asks AI crawlers to stay out, church.ua bars every address with a query | to stand on Moscow's proof, to name to him |
+| Ukrainian Orthodox Church | Old | Russian | Orthodox | none readable: its calendar (blagovist.info) asks AI crawlers to stay out, church.ua bars every address with a query | stands on Moscow's proof (the same Typikon), named to him |
 | Orthodox Church of Ukraine | New (since 2023) | its own ("ocu", below) | Orthodox | its own calendars and directives, 2023 to 2026 (pomisna.info): 895 days | ready: 813 of 856 days, two winter weeks named |
 | Serbian Orthodox Church | Old | Slavic | Orthodox | no official list (spc.rs gives no readings); a publisher's, pravoslavno.rs, past years and 30 days ahead | to read |
 | Macedonian Orthodox Church (Ohrid) | Old | Slavic | Orthodox | mpc.org.mk, its Sundays this year only | to read |
-| Bulgarian Orthodox Church | New | to learn (its Sundays are named after the Elevation, as the Greek) | Orthodox | bg-patriarshia.bg, 2009 to 2026, its Sundays and feasts only | to read |
+| Bulgarian Orthodox Church | New | Greek | Orthodox | bg-patriarshia.bg, its Sundays and feasts only: 2019 to 2026, 341 Sundays, 329 Gospels the Greek order's (the rest winter Sundays); its Apostles often the day's saint's | stands on Cyprus's proof for its weekdays, named to him |
 | Romanian Orthodox Church | New | its own ("romania", below) | Orthodox | doxologia.ro (the Archdiocese of Iași), every day, 2015 to January 2027: 4,036 days | ready: all but its feasts read alone and 15 named days |
 | Georgian Orthodox Church | Old | to learn | Orthodox | patriarchate.ge (from 2026-12-04) and orthodoxy.ge (2026) | to read |
-| Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | none usable: cerkiew.pl's readings ask AI crawlers to stay out | to stand on a sister's proof, to name to him |
+| Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | none usable: cerkiew.pl's readings ask AI crawlers to stay out | stands on Moscow's proof, named to him |
 | Church of the Czech Lands and Slovakia | Old (some Czech parishes New) | its own ("czech", below) | Orthodox | its own yearly books, 2025 to 2027 (pravoslav.or.cz): 1,081 days | ready: 924 of 926 days outside the winter; the winter the Russian order's, said on its line |
 | Ecumenical Patriarchate | New | Greek | Orthodox | its Typikon is the one Cyprus's books follow | ready on Cyprus's proof, to name to him |
 | Church of Greece | New | Greek | Orthodox | the same Typikon (ecclesia.gr, apostoliki-diakonia.gr allow robots; no day list found) | ready on Cyprus's proof, to name to him |
 | Church of Cyprus | New | Greek | Orthodox | its yearly directives, 2015 to 2023 (impaphou.org): 1,541 weekdays, 455 Sundays | ready |
 | Patriarchate of Alexandria | New | Greek | Orthodox | the same Typikon | ready on Cyprus's proof, to name to him |
 | Patriarchate of Antioch | New | Greek | Orthodox | antiochian.org (its North American archdiocese; reads only with a sign-in token, so not used) | ready on Cyprus's proof, to name to him |
-| Patriarchate of Jerusalem | Old | Greek | Orthodox | its 2025 calendar (jerusalem-patriarchate.info), its Sundays only | the Greek order on the Old calendar: built; its Sundays to read |
+| Patriarchate of Jerusalem | Old | Greek | Orthodox | its 2025 calendar (jerusalem-patriarchate.info), its Sundays only: every Gospel the Greek order's but two feasts | ready on its own Sundays; its weekdays the Greek order's |
 | Church of Albania | New | Greek | Orthodox | the same Typikon | ready on Cyprus's proof, to name to him |
-| Mount Athos | Old | Greek | Orthodox | none found (mountathos.org behind a challenge; the rest are shops or Old Calendarist) | to stand on Jerusalem's, to name to him |
+| Mount Athos | Old | Greek | Orthodox | none found (mountathos.org behind a challenge; the rest are shops or Old Calendarist) | stands on Jerusalem's, named to him |
 | Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | ready on Cyprus's proof, to name to him |
 | Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org (sign-in token, not used) | ready on Cyprus's proof, to name to him |
 | Finnish Orthodox Church | New | to learn (its Epistle turns to Luke with the Gospel: 2026-09-21) | Western (Gregorian), its own site says so | ort.fi, every day, 2024 to 2027 | collecting; waits for a Western Pascha |
