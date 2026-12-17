@@ -5,7 +5,13 @@
 //   ro: the Romanian Orthodox Church's calendar, doxologia.ro/calendar-ortodox/YYYYMM, a month a page.
 //   fi: the Orthodox Church of Finland's, ort.fi/kirkkokalenteri/YYYYMMDD/, a day a page.
 //   ee: the Estonian Apostolic Orthodox Church's, www.eoc.ee/kalender/DD_MM_YYYY/, a day a page.
-// Usage: node scripts/course-proof/collect-days.mjs <ro|fi|ee> <out.jsonl> <from YYYY-MM-DD> <to YYYY-MM-DD>
+//   bg: the Bulgarian Patriarchate's, bg-patriarshia.bg/calendar/YYYY-MM, a month a page (its Sundays' and feasts'
+//       readings only; a weekday names its Typikon page).
+//   ge: the Georgian Church's, as orthodoxy.ge publishes it, www.orthodoxy.ge/calendar/YYYY/v2/MM/DDMM.htm, a day a
+//       page by its Julian date (2026 only); the dates given here are civil, 13 days later.
+//   rs: a Serbian Orthodox publisher's (Mikro knjiga), pravoslavno.rs/index.php?datum=YYYY-MM-DD&q=citanja, a day a
+//       page; no official day list of the Serbian Church's is published, so this one is named as a publisher's.
+// Usage: node scripts/course-proof/collect-days.mjs <ro|fi|ee|bg|ge|rs> <out.jsonl> <from YYYY-MM-DD> <to YYYY-MM-DD>
 import fs from "node:fs";
 
 const [site, out, from, to] = process.argv.slice(2);
@@ -46,6 +52,44 @@ const SITES = {
         } else if (day && /^(Ap|Ev|Par)\.\s/.test(line) && verse.test(line)) day.refs.push(line);
       }
       return days;
+    },
+  },
+  bg: {
+    pages: (a, b) => SITES.ro.pages(a, b),
+    url: (month) => `https://bg-patriarshia.bg/calendar/${month}`,
+    days(month, lines) {
+      // A day opens with its two-figure number and the weekday's letter; its readings follow "ап." and "ев.".
+      const days = [];
+      let day = null;
+      const start = lines.findIndex((l) => /^[А-Яа-я]+ - \d{4} година$/.test(l));
+      for (let i = Math.max(0, start); i < lines.length; i++) {
+        if (/^\d{2}$/.test(lines[i]) && /^[пвсчн]$/.test(lines[i + 1] ?? "")) {
+          day = { date: `${month}-${lines[i]}`, refs: [] };
+          days.push(day);
+          i++;
+        } else if (day && /(ап|ев)\.\s/.test(lines[i]) && verse.test(lines[i])) day.refs.push(lines[i]);
+      }
+      return days;
+    },
+  },
+  ge: {
+    pages: daily,
+    url: (date) => {
+      const julian = new Date(new Date(`${date}T12:00:00Z`).getTime() - 13 * 864e5);
+      const [y, m, d] = julian.toISOString().slice(0, 10).split("-");
+      return `https://www.orthodoxy.ge/calendar/${y}/v2/${m}/${d}${m}.htm`;
+    },
+    days(date, lines) {
+      return [{ date, refs: lines.filter((l) => /\d+\s*:\s*\d/.test(l)) }];
+    },
+  },
+  rs: {
+    pages: daily,
+    url: (date) => `https://pravoslavno.rs/index.php?datum=${date}&q=citanja`,
+    days(date, lines) {
+      // Each reading's head names its book, its section and its verses: "..., зачало 299 (4,9-22)"; the week's name
+      // ("Седмица 28. по Духовима") is kept with them.
+      return [{ date, refs: lines.filter((l) => /зачало\s*\d+/.test(l) || /^(Седмица|Недеља)\s/.test(l)) }];
     },
   },
   fi: {
