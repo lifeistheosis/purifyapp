@@ -50,7 +50,7 @@
  *   - When the 31st of December is a Sunday it reads the Sunday before Theophany's pair; when the 7th of January is,
  *     it keeps the Synaxis of the Forerunner, and the Sunday after Theophany is the 14th.
  *
- * TWO CHURCHES' OWN ORDERS (his word, 2026-12-17: "do recommended"), built from what their books prove and held to
+ * THE CHURCHES' OWN ORDERS (his word, 2026-12-17: "do recommended"), built from what their books prove and held to
  * them in lib/calendar/__tests__/courseOwnOrders.test.ts; where a book's winter follows no rule found, the course reads
  * the nearest order's, and the tests name the weeks.
  *   - The Orthodox Church of Ukraine ("ocu", New calendar; its calendars and directives 2023 to 2026): from its 2025
@@ -65,6 +65,17 @@
  *     its Gospel's own Epistle (the ten lepers with the 28th's), its weekdays by the count with no jump, the turn once
  *     the Sunday after Theophany is past, the Slavic order's Sundays around the feasts, and on the Fathers' Sundays
  *     the Sunday's own pair with the Fathers' beside it.
+ *   - The Serbian Church, and the Macedonian with it ("serbia", Old calendar): no jump, so Luke begins when the count
+ *     reaches the 18th week; the Epistle reads the Gospel's week; the Sundays as the Czech Church's.
+ *   - The Orthodox Church of Finland ("finland", New calendar, the Western Pascha; ort.fi, 2025 and 2026): the
+ *     Epistle reads the Gospel's week, both counts turning together at the OCA's turn. Its books changed with 2026:
+ *     before, the Sundays to the Nativity read their own week's pair as the Czech Church's do, and after Theophany
+ *     their own week's counted back; from the weeks after the Pentecost of 2026, the Greek order's Sundays. The
+ *     winter Saturdays read alone, both councils' Fathers beside the Sunday's own, the Synaxis of the Forerunner on a
+ *     weekday alone, and the Saturday after the Ascension the Ascension's Epistle.
+ *   - The Estonian Apostolic Orthodox Church ("estonia", New calendar; eoc.ee, 2025 and 2026): the Greek order, but the
+ *     Synaxis of the Forerunner on a weekday is read alone, and the Saturday before the Forefathers keeps Luke 13:18-29
+ *     for the Saturday before Nativity, reading the next week's Saturday Gospel in its place.
  *
  * Pure: no window, no filesystem.
  */
@@ -76,10 +87,11 @@ export type CourseStyle = "new" | "old";
 /**
  * Whose order of the lessons: the Slavic (the OCA's and the Russian Church's), the Greek, or a Church's own where its
  * books keep one: the Orthodox Church of Ukraine's ("ocu"), the Church of the Czech Lands and Slovakia's ("czech")
- * the Romanian Church's ("romania"), the Orthodox Church of Finland's ("finland", on the Western Pascha) and the
- * Serbian Church's, which the Macedonian keeps too ("serbia").
+ * the Romanian Church's ("romania"), the Orthodox Church of Finland's ("finland", on the Western Pascha), the
+ * Serbian Church's, which the Macedonian keeps too ("serbia"), and the Estonian Apostolic Orthodox Church's, the Greek
+ * order with two days of its own ("estonia").
  */
-export type CourseOrder = "slavic" | "greek" | "ocu" | "czech" | "romania" | "finland" | "serbia";
+export type CourseOrder = "slavic" | "greek" | "ocu" | "czech" | "romania" | "finland" | "serbia" | "estonia";
 
 /** What a day of the course is, for the screens that say so. */
 export type CourseKind =
@@ -135,6 +147,10 @@ const GREEK_FATHERS_EPISTLE = "Titus 3:8-15";
 const GREEK_FOURTH_COUNCIL_GOSPEL = "Matthew 5:14-19";
 /** The Romanian Church's Gospel of the Fathers, read beside the Sunday's own on their Sundays (the First Council's). */
 const ROMANIAN_FATHERS_GOSPEL = "John 17:1-13";
+/** The year of the Pascha from whose Pentecost the Orthodox Church of Finland's weeks read the Greek order's Sundays. */
+const FINNISH_GREEK_FROM = 2026;
+/** The Ascension's Epistle, which the Orthodox Church of Finland reads again on the Saturday after it. */
+const ASCENSION_EPISTLE = "Acts 1:1-12";
 
 /** Where a day stands in the course. Exported for the table's own derivation and its proof. */
 export type CoursePosition =
@@ -153,7 +169,7 @@ export type CoursePosition =
 
 export function coursePosition(date: Date, style: CourseStyle = "new", order: CourseOrder = "slavic"): CoursePosition {
   const d = atNoon(date);
-  const greek = order === "greek";
+  const greek = order === "greek" || order === "estonia";
   const ocu = order === "ocu";
   const czech = order === "czech";
   // The Romanian Church keeps the Greek order's Sundays and turn, its weekdays by the count alone.
@@ -174,6 +190,11 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
 
   // The weeks after the Pentecost before this day, and the Triodion after it.
   const pascha = offset > 56 ? thisPascha : paschaOf(year - 1);
+  // The Orthodox Church of Finland's books read the Greek order's Sundays from the weeks after the Pentecost of 2026
+  // (ort.fi: 2026-10-11 the sower with the Fathers, 2026-10-18 the widow's son, 2026-11-01 the rich man and Lazarus,
+  // 2026-11-29 the rich young ruler, 2026-12-06 the bent woman); its 2025 book read each Sunday's own week's (2025-10-12
+  // the widow's son with the Fathers, 2025-11-30 the bent woman, 2025-12-07 the ten lepers).
+  const finnishGreek = finland && pascha.getUTCFullYear() >= FINNISH_GREEK_FROM;
   const pentecost = addDays(pascha, 49);
   const publican = addDays(paschaOf(pascha.getUTCFullYear() + 1), -70);
   const weekOf = (x: Date) => Math.floor((daysBetween(x, pentecost) - 1) / 7) + 1;
@@ -242,7 +263,11 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
     // for the Forefathers (its 2023-12-03 and 2024-12-01), and past the turn the weeks counted back (2024-01-14 to
     // 2024-02-11, the 27th to the 31st).
     sundayGospel = gospelWeek >= 1 && gospelWeek <= 32 ? gospelWeek : null;
-  } else if (dow === 0 && kind === "week" && (czech || finland || serbia) && (d >= jumpMonday || serbia) && d < sundayAfter(theophany) && !turned) {
+  } else if (dow === 0 && kind === "week" && finland && !finnishGreek && (turned || d > sundayAfter(theophany))) {
+    // After Theophany each Sunday read its own week's pair, counted back from the Triodion once turned (ort.fi:
+    // 2025-01-19 the 30th, 2025-01-26 the 31st, 2025-02-02 Zacchaeus with the Meeting).
+    sundayGospel = gospelWeek >= 1 && gospelWeek <= 32 ? gospelWeek : null;
+  } else if (dow === 0 && kind === "week" && (czech || (finland && !finnishGreek) || serbia) && (d >= jumpMonday || serbia) && d < sundayAfter(theophany) && !turned) {
     // From the turn to Luke to the Nativity, each Sunday reads its own week's pair; the 28th's Gospel is the
     // Forefathers', so a Sunday whose week is the 28th reads the first of Luke's that no later Sunday before them
     // will (its books: 2025-12-14 the 30th's, the 29th's falling on 2025-12-21; 2026-12-20 and 2027-12-19 the 29th's,
@@ -255,10 +280,10 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
       for (let s = addDays(d, 7); s < forefathers; s = addDays(s, 7)) if (winterKind(s, style) === "week") between++;
       sundayGospel = 29 + between;
     }
-  } else if (dow === 0 && kind === "week" && (greek || romania)) {
+  } else if (dow === 0 && kind === "week" && (greek || romania || finnishGreek)) {
     // The Sunday after Theophany is the one from the 8th to the 14th of January (the 7th keeps the Synaxis of the
-    // Forerunner: the Church of Cyprus's 2018-01-07 and 2018-01-14); the Romanian Church's, from the 7th.
-    const afterTheophany = romania ? sundayAfter(theophany) : sundayAfter(addDays(theophany, 1));
+    // Forerunner: the Church of Cyprus's 2018-01-07 and 2018-01-14); the Romanian and the Finnish Churches', from the 7th.
+    const afterTheophany = greek ? sundayAfter(addDays(theophany, 1)) : sundayAfter(theophany);
     if (d < jumpMonday) sundayGospel = retreat(forward);
     else if (d > afterTheophany) {
       sundayGospel = greekWinterGospel(d, afterTheophany, publican, style);
@@ -366,7 +391,7 @@ function greekWinterGospel(d: Date, afterTheophany: Date, publican: Date, style:
 
 /** The days around Nativity and Theophany that keep their own readings, or "week" for any other day. */
 function winterKind(d: Date, style: CourseStyle, order: CourseOrder = "slavic"): CourseKind {
-  const greek = order === "greek";
+  const greek = order === "greek" || order === "estonia";
   let nativity: Date | null = null;
   for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
     const n = fixedOn(y, 11, 25, style);
@@ -405,7 +430,7 @@ function winterKind(d: Date, style: CourseStyle, order: CourseOrder = "slavic"):
  * dayFromListing). Saints' pairs are not here: the app's own table by date gives those.
  */
 export function courseListing(date: Date, style: CourseStyle = "new", order: CourseOrder = "slavic"): [string, string][] {
-  const greek = order === "greek";
+  const greek = order === "greek" || order === "estonia";
   // The OCU reads a great feast's pair alone, and the eves' and the Elevation's, as the Old calendar's Churches do
   // (its 2023-09-14, 2024-08-06).
   const romania = order === "romania";
@@ -424,13 +449,27 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
   // The Royal Hours: on the Friday before an eve of Nativity or Theophany that falls on a Saturday or Sunday, there is
   // no Liturgy and no course (azbyka.ru, 2026-01-16).
   if (royalHoursMoved(date, style)) return [];
-  if (pos.region === "triodion") return [...(T.triodion[String(pos.offset)] ?? []).map(([ref, label]) => [ref, label] as [string, string]), ...beside];
+  if (pos.region === "triodion") {
+    const day = (T.triodion[String(pos.offset)] ?? []).map(([ref, label]) => [ref, label] as [string, string]);
+    // The Orthodox Church of Finland reads the Ascension's Epistle again on the Saturday after it (ort.fi: 2025-05-31,
+    // 2026-05-16).
+    if (order === "finland" && pos.offset === 41) return [...day.map(([ref, label]) => [label === "Epistle" ? ASCENSION_EPISTLE : ref, label] as [string, string]), ...beside];
+    return [...day, ...beside];
+  }
+  // The Finnish and Estonian Churches read the Synaxis of the Forerunner alone on a weekday, from the app's own table
+  // by date (ort.fi and eoc.ee: 2025-01-07, 2026-01-07).
+  if ((order === "finland" || order === "estonia") && pos.dow >= 1 && pos.dow <= 5 && mmddIn(date, style) === "01-07") return [];
 
   const own: [string, string][] = [];
   const epistle = T.epistle[String(pos.epistleWeek)]?.[pos.dow] ?? null;
   // The 28th Sunday's Gospel, the great supper, is the Forefathers' too, and the table keeps it under their name.
   const sundays = (n: number) => T.sundayGospel[String(n)] ?? (n === 28 ? (T.pairs.forefathers?.find(([, label]) => label === "Gospel")?.[0] ?? null) : null);
-  const gospel = pos.dow === 0 ? (pos.sundayGospel ? sundays(pos.sundayGospel) : null) : T.gospel[String(pos.gospelWeek)]?.[pos.dow] ?? null;
+  let gospel = pos.dow === 0 ? (pos.sundayGospel ? sundays(pos.sundayGospel) : null) : T.gospel[String(pos.gospelWeek)]?.[pos.dow] ?? null;
+  // The Estonian Church keeps the Saturday before Nativity's Gospel for that day: where the Saturday before the
+  // Forefathers would read it, it reads the next week's Saturday Gospel (eoc.ee: 2025-12-13 and 2026-12-12, Luke
+  // 14:1-11, Luke 13:18-29 on 2025-12-20 and 2026-12-19).
+  if (order === "estonia" && pos.dow === 6 && gospel === T.pairs["saturday-before-nativity"]?.find(([, label]) => label === "Gospel")?.[0] && winterKind(addDays(atNoon(date), 1), style, order) === "forefathers")
+    gospel = T.gospel[String(pos.gospelWeek + 1)]?.[6] ?? gospel;
   if (epistle) own.push([epistle, "Epistle"]);
   if (gospel) own.push([gospel, "Gospel"]);
 
@@ -448,8 +487,9 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
       }
       const winterSaturday = winterSaturdayOn(date, style);
       // The Greek order reads the Saturday's alone (the Church of Cyprus's 2018-01-13, the Saturday after Theophany), and
-      // so does the OCU (its 2023-12-23 and 2023-12-30).
-      if (winterSaturday) return greek || order === "ocu" || romania ? named(winterSaturday.key, winterSaturday.whose) : [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
+      // so do the OCU (its 2023-12-23 and 2023-12-30) and the Orthodox Church of Finland (ort.fi: 2025-01-11,
+      // 2026-12-19; its 2025 book read the week's beside them in December, 2025-12-20 and 2025-12-27).
+      if (winterSaturday) return greek || order === "ocu" || romania || order === "finland" ? named(winterSaturday.key, winterSaturday.whose) : [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
       if (greek && pos.dow === 0) {
         // The Fathers: of the Fourth Council, 13 to 19 July, their own pair; of the Seventh, 11 to 17 October, their
         // Epistle with the 4th of Luke (the Church of Cyprus's books, every year).

@@ -27,7 +27,13 @@ BOOKS = {
                     "Kol.", "1. Tess.", "2. Tess.", "1. Tim.", "2. Tim.", "Tiit.", "Filem.", "Hepr.", "Jaak.", "1. Piet.",
                     "2. Piet.", "1. Joh.", "2. Joh.", "3. Joh.", "Juud."], NT))
     | {"Apt.": "Acts", "Ap.t.": "Acts", "1. Moos.": "Genesis", "Sananl.": "Proverbs", "Jes.": "Isaiah",
-       "Hes.": "Ezekiel", "Joel": "Joel", "Sak.": "Zechariah", "2. Moos.": "Exodus"},
+       "Hes.": "Ezekiel", "Joel": "Joel", "Sak.": "Zechariah", "Sak": "Zechariah", "2. Moos.": "Exodus"}
+    # Its pages print some books without the dot after the number or with a colon or comma for the dot, Titus short,
+    # and Hebrews once as "Herp.".
+    | {"1. Piet:": "1 Peter", "2. Piet:": "2 Peter", "Joh,": "John", "1 Kor.": "1 Corinthians", "2 Kor.": "2 Corinthians", "1 Tess.": "1 Thessalonians",
+       "2 Tess.": "2 Thessalonians", "1 Tim.": "1 Timothy", "1 Tim": "1 Timothy", "2 Tim.": "2 Timothy",
+       "1 Piet.": "1 Peter", "2 Piet.": "2 Peter", "1 Joh.": "1 John", "Tit.": "Titus", "Filemon": "Philemon",
+       "Herp.": "Hebrews"},
     "ee": dict(zip(["Mt", "Mk", "Lk", "Jh", "Ap", "Rm", "1Kr", "2Kr", "Gl", "Ef", "Fl", "Kl", "1Ts", "2Ts", "1Tm",
                     "2Tm", "Tt", "Fm", "Hb", "Jk", "1Pt", "2Pt", "1Jh", "2Jh", "3Jh", "Jd"], NT))
     | {"1Ms": "Genesis", "Õp": "Proverbs", "Js": "Isaiah", "Hs": "Ezekiel", "Jl": "Joel", "Sk": "Zechariah",
@@ -58,6 +64,9 @@ SERBIAN = [
     (r"Прва.*Солуњан", "1 Thessalonians"), (r"Друга.*Солуњан", "2 Thessalonians"), (r"Прва.*Тимотеј", "1 Timothy"),
     (r"Друга.*Тимотеј", "2 Timothy"), (r"Титу", "Titus"), (r"Филимон", "Philemon"), (r"Јевреј", "Hebrews"),
 ]
+
+
+ONE_CHAPTER = {"Philemon", "2 John", "3 John", "Jude"}
 
 
 def pieces(book, text, sep=":"):
@@ -100,6 +109,9 @@ def references(site, line):
         m = re.search(r"\((\d+\s*,\s*\d+[^)]*)\)", line)
         book = next((b for pattern, b in SERBIAN if re.search(pattern, line)), None)
         return pieces(book, m.group(1), ",") if book and m and "зачало" in line else []
+    if site == "ee":
+        # Its pages print a chapter's colon as a full stop now and then ("Hb 4.1-13").
+        line = re.sub(r"(?<=\d)\.(?=\d)", ":", line)
     books = BOOKS[site]
     names = "|".join(sorted((re.escape(k) for k in books), key=len, reverse=True))
     found = list(re.finditer(r"(?<![\w.])(" + names + r")\s*(?=\d)", line))
@@ -108,6 +120,9 @@ def references(site, line):
         stop = found[i + 1].start() if i + 1 < len(found) else len(line)
         # A page number in brackets ("(с. 185)") or a section's ("(დას. 315)") is not a verse.
         text = re.sub(r"\([^)]*\)", " ", line[m.end():stop])
+        # A book of one chapter is printed by its verses alone ("3. Joh. 1–15").
+        if books[m.group(1)] in ONE_CHAPTER and not re.match(r"\s*\d+\s*" + re.escape(":"), text):
+            text = "1:" + text.lstrip()
         refs.extend(pieces(books[m.group(1)], text.split(";")[0] if site in ("fi",) else text))
     return refs
 

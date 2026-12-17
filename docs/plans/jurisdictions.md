@@ -121,8 +121,8 @@ is a migration and waits for his yes to its SQL.
 | Mount Athos | Old | Greek | Orthodox | none found (mountathos.org behind a challenge; the rest are shops or Old Calendarist) | stands on Jerusalem's, named to him |
 | Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | ready on Cyprus's proof, to name to him |
 | Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org (sign-in token, not used) | ready on Cyprus's proof, to name to him |
-| Finnish Orthodox Church | New | to learn (its Epistle turns to Luke with the Gospel: 2026-09-21) | Western (Gregorian), its own site says so | ort.fi, every day, 2024 to 2027 | collecting; waits for a Western Pascha |
-| Estonian Apostolic Orthodox Church | New | to learn | Orthodox: its calendar keeps Pascha on 12 April 2026, the Western date only as the state holiday | eoc.ee, every day, 2015 to 2026 | collecting |
+| Finnish Orthodox Church | New | its own ("finland", below) | Western (Gregorian), its own site says so | ort.fi, every day of 2025 and 2026 (its 2024 pages print no readings): 715 days | readings ready: 685 agree, 14 named, one winter the nearest order's, said on its line; waits for its Pascha to reach the feasts and fasts (step B) |
+| Estonian Apostolic Orthodox Church | New | its own ("estonia", below: the Greek with two days) | Orthodox: its calendar keeps Pascha on 12 April 2026, the Western date only as the state holiday | eoc.ee, every day of 2025 and 2026: 715 days | ready: 692 agree, 23 named (saints read alone, page errors) |
 
 The order of the work, every Church to the website together once all have passed (his word: "All at once"):
 1. The Slavic Churches, which need only their own list to check against (the order is built and proved).
@@ -268,6 +268,31 @@ weekdays without the jump. Built as its own order at his word ("do recommended")
   apart are its feasts and saints read alone and a few misprints.
 - Bulgaria and Jerusalem print their Sundays only (above in the table).
 
+## Finland's and Estonia's calendars (read 2026-12-17)
+
+- Finland (ort.fi, every day of 2025 and 2026; the site has no robots rule): its Triodion keeps the Western Pascha
+  (the Publican 2026-01-25, ten weeks before 2026-04-05). Its weekdays read as the Czech Church's do, the Epistle with
+  the Gospel's week. Its books changed with 2026: the 2025 book reads each Sunday's own week to the Nativity (the
+  widow's son with the Fathers on 2025-10-12, the ten lepers on 2025-12-07) and after Theophany each Sunday's own week
+  counted back (2025-01-19 the 30th, 2025-01-26 the 31st); the 2026 book reads Luke's Sundays in the Greek order (the
+  sower with the Fathers on 2026-10-11, the rich man on 2026-11-01, the rich young ruler on 2026-11-29, the bent woman
+  on 2026-12-06), every one of them. Built as `order: "finland"`: the 2025 rules to the Pentecost of 2025, the Greek
+  order's Sundays from the Pentecost of 2026; the winter Saturdays read alone, the Synaxis of the Forerunner alone on
+  a weekday, and the Saturday after the Ascension the Ascension's Epistle (both years). Held by
+  `courseOwnOrders.test.ts`: 685 days agree, all 91 Sunday Gospels; the 14 named are misprints, Epistles left
+  unprinted and the Cheesefare lessons printed in part. Its 2026 winter reads the Epistle a week behind the Gospel
+  from Theophany to its Triodion, as 2025's does not: one winter, no rule, so the course turns both together there and
+  its picker line says "Winter readings may differ", as the Czech line does. The Czech order agrees on 237 fewer days.
+  Not yet seen: a year whose count passes the 17th week before the turn to Luke (2027, on its early Pascha): the course
+  reads Matthew's 11th week there, as the Russian Church does; its 2027 book will show.
+- Estonia (eoc.ee, every day of 2025 and 2026; its robots.txt bars only its shop's and admin paths): the Greek order,
+  with two days of its own that both years keep: the Synaxis of the Forerunner read alone on a weekday, and the
+  Saturday before the Forefathers reading Luke 14:1-11, keeping Luke 13:18-29 for the Saturday before Nativity (the
+  Greek order reads it on both). Built as `order: "estonia"`. Held by `courseOwnOrders.test.ts`: 692 days agree; the
+  23 named are its saints read alone (St Isidore and the martyrs of Yuryev, the Chains of St Peter, St Anthony and
+  others) and its pages' errors (2 to 5 October 2025 print other weeks' lessons). The plain Greek order agrees on 688,
+  the Slavic on 651.
+
 ## The Russian order's Sunday after Theophany (mended 2026-12-17)
 
 Reading the Czech books against the Russian Church's own days for January 2025 (azbyka.ru) showed a gap in the Russian
@@ -287,8 +312,7 @@ for the next push the website takes at his word, with nothing urgent in it.
 
 - The list: `lib/calendar/churches.ts`, the 24 by their own names in the order of the alphabet, each with its calendar,
   its order of the course and its proof (its own list, a sister Church's of the same order and calendar, or none yet).
-  Today 11 have one: the OCA, the Russian Church and Cyprus their own; ROCOR on Moscow's; the Ecumenical
-  Patriarchate, Greece, Alexandria, Antioch, Albania and the Greek and Antiochian archdioceses of America on Cyprus's.
+  All 24 have one (2026-12-17): their own, or a sister Church's of the same order and calendar (the table above).
 - The picker: "Your Church", first in Settings' calendar (`components/settings/ChurchRow.tsx`; the drawing and its
   reasons are `docs/plans/v2.1/church-picker/`). Shut: it shows nothing while `CHURCH_SETTING_OPEN` is false, and
   `lib/calendar/__tests__/churches.test.ts` refuses it open while any Church lacks its proof.
@@ -296,9 +320,21 @@ for the next push the website takes at his word, with nothing urgent in it.
   in `lib/calendar/orthodox.ts`, the order from `lib/calendar/churchChoice.ts` and `useCourseOrder`); a Greek-order
   reader is given the course in the Greek order instead of the OCA's list. While the setting is shut every reader has
   the Slavic order, so nothing a reader sees has changed.
-- Before it opens: the 13 Churches without a proof (above); Finland's and Estonia's Western Pascha, and which order
-  of the course they read (set Greek for now, to learn); Georgia's order (set Slavic, to learn). The Churches' names
-  and the picker's lines are in all 21 languages (2026-12-17).
+- Before it opens: Finland's Western Pascha carried through the feasts, the fasts and the seasons (step B, below);
+  until then `PASCHA_FOLLOWED.western` is false and the test keeps the setting shut. Every Church has its proof. The
+  Churches' names and the picker's lines are in all 21 languages (2026-12-17).
+
+## Step B: Finland's Pascha through the whole app (planned 2026-12-17)
+
+The daily course already reads Finland's on the Western Pascha. Everything else that counts from Pascha still counts
+from the Orthodox one for every reader: the movable feasts and their labels, the fasts (`fastingStatus`), the seasons
+and the greeting (`lib/calendar/orthodox.ts`), the Octoechos tone, the prayers' seasons, the chants chosen for the
+day, the reading plans' seasons, the widget's day table and the desktop's presence line. A Finnish reader would see
+the course on one Pascha and the fast on another. The work: one reckoning (Orthodox or Western) threaded through each
+of those from the chosen Church, the server's first render keeping the Orthodox; each place proved on the Western
+dates (2026: Pascha 5 April, Great Lent from 16 February). A major change across about twenty places, some risk (a
+place missed shows a Finnish reader a feast a week or five apart from its own), so each one is listed and tested
+before the setting opens.
 
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.
@@ -310,7 +346,10 @@ readers will feel strongly about either way; the list takes no side.
   every one has passed its check; until then the work lands on the branch, Church by Church.
 - The Churches whose books keep an order of their own: answered, 2026-12-17: "do recommended". Each one's proved
   rules are built as its own order; where a book's winter weeks follow no rule, the course reads the nearest order's
-  and the Church's line says so. Built for the OCU and the Czech Lands and Slovakia (above).
+  and the Church's line says so. Built for the OCU, the Czech Lands and Slovakia, Romania, Serbia, Finland and
+  Estonia (above); every Church now has its proof.
+- The two lines that say "Winter readings may differ" (the Czech Church's and Finland's), for his yes.
+- Step B (above), before the setting can open.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
