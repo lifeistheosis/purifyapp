@@ -258,6 +258,8 @@ export function ProductMediaManager({
     const st = styleOf(r);
     return st ? (styles.length > 1 ? `${st.name}: ${st.value}` : st.value) : null;
   };
+  // A photo given to no style is shown with every one, and says so (the list's first choice says it the same way).
+  const everyStyle = styles.length === 1 ? `Every ${styles[0]!.name.toLowerCase()}` : "Every type";
 
   function remove(i: number) {
     const gone = rows[i]!;
@@ -391,13 +393,17 @@ export function ProductMediaManager({
           {shown.map((k, i) => {
             const r = rowOf.get(k);
             if (!r) return null;
+            // The style under the square, never on it: a phone's square is 72px, too narrow for "Cover · Silver".
+            const words = styleWords(r);
+            const caption = styles.length > 0 ? { words: words ?? everyStyle, given: words !== null } : null;
             return (
               <Tile
                 key={k}
                 id={k}
                 url={r.media_url}
-                label={[i === 0 ? "Cover photo" : `Photo ${i + 1}`, styleWords(r)].filter(Boolean).join(", ")}
-                band={[i === 0 ? "Cover" : null, styleWords(r)].filter(Boolean).join(" · ") || null}
+                label={[i === 0 ? "Cover photo" : `Photo ${i + 1}`, caption?.words].filter(Boolean).join(", ")}
+                band={i === 0 ? "Cover" : null}
+                caption={caption}
                 picked={k === pickedKey}
                 lifted={k === moving}
                 disabled={still}
@@ -486,7 +492,7 @@ export function ProductMediaManager({
               aria-label={at === 0 ? "Style of the cover photo" : `Style of photo ${at + 1}`}
               className={`${field} basis-[160px] grow-0`}
             >
-              <option value="">{styles.length === 1 ? `Every ${styles[0]!.name.toLowerCase()}` : "Every type"}</option>
+              <option value="">{everyStyle}</option>
               {styles.length === 1
                 ? styles[0]!.values.map((v) => (
                     <option key={v} value={styleKey(styles[0]!.name, v)}>
@@ -563,7 +569,7 @@ export function ProductMediaManager({
   );
 }
 
-/** A photo's square: the photo in the shop's own lit vitrine, saying whether it is the cover and its style. */
+/** A photo's square: the photo in the shop's own lit vitrine, saying whether it is the cover. */
 function Face({ url, band, lifted = false }: { url: string; band: string | null; lifted?: boolean }) {
   return (
     <span
@@ -593,6 +599,7 @@ function Tile({
   url,
   label,
   band,
+  caption,
   picked,
   lifted,
   disabled,
@@ -602,6 +609,8 @@ function Tile({
   url: string;
   label: string;
   band: string | null;
+  /** Its style, under the square, where the product has styles; a photo given to none says so, quieter. */
+  caption: { words: string; given: boolean } | null;
   picked: boolean;
   lifted: boolean;
   disabled: boolean;
@@ -630,6 +639,16 @@ function Tile({
       >
         <Face url={url} band={band} />
       </button>
+      {caption ? (
+        // Heard in the square's own name, so not twice.
+        <span
+          aria-hidden
+          className={`mt-1 block w-[72px] break-words text-center font-sans text-[11px] leading-tight sm:w-24 ${caption.given ? "font-semibold" : ""}`}
+          style={{ color: caption.given ? "var(--adm-ink)" : "var(--adm-ink-3)" }}
+        >
+          {caption.words}
+        </span>
+      ) : null}
     </li>
   );
 }
