@@ -11477,6 +11477,56 @@ await section(79, async () => {
   }
 });
 
+// ---- 80. A day chosen on the computer's month moves its panel alone (2.1).
+// His word, 2026-12-17: "on the site can we optimize the switching between days on the calendar?". Pictured as a
+// page switch, every click dissolved the whole page into itself and settled 389 to 419ms later (build 112's export,
+// 1440 wide), two days' words read through each other in the panel and both days ringed while it moved. Now the
+// month stands still, the ring is on the day as the move begins, and the panel changes through in the fast
+// duration; a month turned still moves the page (lib/calendar/__tests__/daySwitch.test.ts).
+await section(80, async () => {
+  console.log("\n80. A day chosen on the computer's month moves its panel alone");
+  const { ctx, page, errors } = await open({ width: 1440, height: 900 });
+  await ctx.addInitScript(() => {
+    const vt = document.startViewTransition?.bind(document);
+    window.__moves = [];
+    if (vt) document.startViewTransition = (cb) => {
+      const rec = { start: performance.now() };
+      window.__moves.push(rec);
+      const t = vt(cb);
+      t.ready.then(() => {
+        rec.ready = performance.now();
+        rec.moving = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement ?? "").filter(Boolean))];
+        const ringed = [...document.querySelectorAll("[data-mock-why=\"the month grid's lines\"] a")].filter((a) => /outline-paper\/55/.test(a.className));
+        rec.ringed = ringed.map((a) => a.getAttribute("href")?.match(/d=([\d-]+)/)?.[1]);
+      }, () => {});
+      t.finished.then(() => { rec.finished = performance.now(); }, () => {});
+      return t;
+    };
+  });
+  await go(page, "/calendar/?m=2026-12&d=2026-12-15&style=new");
+  await page.waitForSelector("#cal-day", { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const click = (sel) => page.evaluate(async (sel) => {
+    window.__moves.length = 0;
+    const a = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0);
+    const t0 = performance.now();
+    a?.click();
+    await new Promise((r) => setTimeout(r, 1200));
+    const m = window.__moves[0];
+    return m ? { moving: m.moving ?? [], ringed: m.ringed ?? [], settled: m.finished ? Math.round(m.finished - t0) : null, day: document.querySelector("#cal-day")?.textContent ?? "" } : null;
+  }, sel);
+  const day = await click("[data-mock-why=\"the month grid's lines\"] a[href*='d=2026-12-18']");
+  must(!!day, "a day chosen on the month is moved, not cut");
+  must(day && day.moving.includes("::view-transition-new(in-page-grows-1)") && !day.moving.includes("::view-transition-old(root)") && !day.moving.includes("::view-transition-new(root)"), `the day's panel moves alone: the page does not dissolve (${(day?.moving ?? []).filter((x) => /root|grows/.test(x)).join(" ") || "nothing"})`);
+  must(day && day.ringed.length === 1 && day.ringed[0] === "2026-12-18", `the chosen day alone is ringed as the move begins (${(day?.ringed ?? []).join(", ") || "none"})`);
+  must(day && day.settled !== null && day.settled <= 350, `and it settles within 350ms of the click (${day?.settled}ms)`);
+  must(/18/.test(day?.day ?? ""), `the panel names the day chosen (${(day?.day ?? "").trim().slice(0, 40)})`);
+  const month = await click("a[href*='m=2027-01']");
+  must(month && month.moving.includes("::view-transition-old(root)"), `a month turned still moves the page (${(month?.moving ?? []).filter((x) => /root/.test(x)).join(" ") || "nothing"})`);
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

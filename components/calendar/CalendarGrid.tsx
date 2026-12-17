@@ -7,6 +7,7 @@ import { FishSimple } from "@/components/ui/icons/FishSimple";
 import { NoMeals } from "@/components/ui/icons/NoMeals";
 import { Restaurant } from "@/components/ui/icons/Restaurant";
 import { CalendarCell } from "./CalendarCell";
+import { preloadDayPictures } from "./dayPictures";
 import { FAST_META } from "./fastMeta";
 import type { FastKind } from "@/lib/calendar/orthodox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -65,12 +66,20 @@ export function CalendarGrid({
    * has to revive a Date on the client. */
   selectedIso: string;
   style: "new" | "old";
-  /** A day chosen without leaving the page (PhoneCalendar.tsx's stayInPlace), as on a phone (2.1). */
+  /** A day chosen without leaving the page (PhoneCalendar.tsx's chooseDayHere: the day's panel moves alone). */
   inPlace?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { locale, t } = useTranslate();
   const mm = String(month + 1).padStart(2, "0");
   const styleQS = style === "old" ? "&style=old" : "";
+
+  // A day the pointer rests on, or the keyboard reaches, has its pictures asked for, so they are there when it is
+  // chosen (dayPictures.ts; the website alone). One listener for the month, so the tiles stay as they were.
+  const askAhead = (e: React.SyntheticEvent) => {
+    const href = (e.target as Element | null)?.closest?.("a[href]")?.getAttribute("href");
+    const iso = href?.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)?.[1];
+    if (iso) preloadDayPictures(iso, style);
+  };
 
   // monthGrid always returns 6 weeks (42 cells); a 30-day month that starts
   // early needs only 5, leaving a blank trailing row. Drop any trailing
@@ -101,7 +110,7 @@ export function CalendarGrid({
         ))}
       </div>
 
-      <div data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12">
+      <div data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
         {cells.map((cell) => {
           const isSelected = cell.inMonth && cell.iso === selectedIso;
           return (

@@ -107,6 +107,21 @@ describe("a change inside a page", () => {
     expect(mod.isMovingInPage()).toBe(false);
   });
 
+  it("a move whose rest stands still says so on the root while it is pictured, and no longer", async () => {
+    const { started, attrs } = stubDocument();
+    const panel = part();
+    mod.movePage(vi.fn(), { grows: [panel], rest: "still" });
+    expect(attrs.get(mod.REST_ATTR)).toBe("still");
+    expect(panel.style.viewTransitionName).toBe(mod.GROWS[0]);
+    started[0].update();
+    started[0].finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(attrs.has(mod.REST_ATTR)).toBe(false);
+    // An ordinary move does not wear it.
+    mod.movePage(vi.fn(), { grows: [part()] });
+    expect(attrs.has(mod.REST_ATTR)).toBe(false);
+  });
+
   it("a change that comes later holds the picture until it has come, and takes its step once", async () => {
     const { started } = stubDocument();
     const step = vi.fn();
@@ -152,6 +167,8 @@ describe("the places that move", () => {
   it("the calendar's days and months: the address changes inside the move, held until the day has drawn", () => {
     const cal = read("components/calendar/PhoneCalendar.tsx");
     expect(cal).toContain('movePageUntil(() => window.history.replaceState(null, "", href), awaitArrival(DAY_ARRIVED));');
+    // A day chosen on the computer's month moves its panel alone, the rest still (2026-12-17).
+    expect(cal).toContain('movePageUntil(() => window.history.replaceState(null, "", href), awaitArrival(DAY_ARRIVED), { grows: [panel], rest: "still" });');
     expect(cal).toMatch(/shownDay\.current = selectedIso;\s*arrive\(DAY_ARRIVED\);/);
     expect(cal).toMatch(/shownMonth\.current = monthKey;\s*arrive\(DAY_ARRIVED\);/);
     expect(cal).toContain("(step: 1 | -1) => turnTo(step === 1 ? nextHref : prevHref),");
@@ -182,6 +199,13 @@ describe("the places that move", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/:root\[data-in-page\]::view-transition-group\(\*\),\s*:root\[data-in-page\]::view-transition-old\(\*\),\s*:root\[data-in-page\]::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-base\);\s*animation-timing-function: var\(--ease-house\);/);
     expect(css).toMatch(/::view-transition-group\(in-page-grows-1\),\s*::view-transition-group\(in-page-grows-2\) \{\s*overflow: clip;/);
+    // A move whose rest stands still: the page shown at once, the parts named in the fast duration.
+    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-old\(root\) \{\s*display: none;/);
+    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-new\(root\) \{\s*animation: none;/);
+    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-group\(\*\),\s*:root\[data-in-page-rest="still"\]::view-transition-old\(\*\),\s*:root\[data-in-page-rest="still"\]::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-fast\);/);
+    // Its part changes through, not across: the old out first, the new after it.
+    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-old\(in-page-grows-1\) \{\s*animation: in-page-rest-out var\(--duration-instant\) var\(--ease-house\) both;/);
+    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-new\(in-page-grows-1\) \{\s*animation: in-page-rest-in 160ms var\(--ease-house\) 60ms both;/);
   });
 });
 

@@ -10882,6 +10882,36 @@ body[data-route-exit] [data-route-content] {
 ::view-transition-group(in-page-grows-2) {
  overflow: clip;
 }
+/* A move whose rest stands still (lib/ui/inPageMove.ts, MoveParts.rest; his word, 2026-12-17: "can we optimize the
+   switching between days on the calendar?"). The page is not cross-faded: what changed outside the parts named (the
+   chosen day's ring) is shown at once, and the parts named move in the fast duration. A day chosen on the computer's
+   month took 0.4s to settle, every part of the page dissolving into itself to move a ring and one panel. */
+:root[data-in-page-rest="still"]::view-transition-old(root) {
+ display: none;
+}
+:root[data-in-page-rest="still"]::view-transition-new(root) {
+ animation: none;
+}
+:root[data-in-page-rest="still"]::view-transition-group(*),
+:root[data-in-page-rest="still"]::view-transition-old(*),
+:root[data-in-page-rest="still"]::view-transition-new(*) {
+ animation-duration: var(--duration-fast);
+}
+/* Its part changes through, not across: the old words leave in the instant duration and the new come in after
+   them, so two days' lines never stand over each other (seen in a still of the first try, 2026-12-17: the new
+   day's fast a line shorter, every line under it read twice, a line apart). */
+:root[data-in-page-rest="still"]::view-transition-old(in-page-grows-1) {
+ animation: in-page-rest-out var(--duration-instant) var(--ease-house) both;
+}
+:root[data-in-page-rest="still"]::view-transition-new(in-page-grows-1) {
+ animation: in-page-rest-in 160ms var(--ease-house) 60ms both;
+}
+@keyframes in-page-rest-out {
+ to { opacity: 0; }
+}
+@keyframes in-page-rest-in {
+ from { opacity: 0; }
+}
 /* A part that leaves (a card dismissed) folds away from its foot as what
    followed it glides up into its place, and a part that comes is let down
    from its head: wiped, on the same curve, never faded where the words below

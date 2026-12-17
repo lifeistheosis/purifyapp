@@ -38,7 +38,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 
 import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -65,6 +65,7 @@ import { arrive, awaitArrival, isMovingInPage, movePageUntil } from "@/lib/ui/in
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
 import { CalendarGrid, LEGEND, weekdayNames } from "./CalendarGrid";
+import { FIRST_SAINT_SIZES, ROW_PICTURE_SIZES, isoShift, preloadDayPictures } from "./dayPictures";
 import { FAST_META } from "./fastMeta";
 import StyleToggleLink from "./StyleToggleLink";
 import { HOUSE_EASE, motionOn, useMonthSwipe } from "./useMonthSwipe";
@@ -168,6 +169,25 @@ const DAY_ARRIVED = "calendar-day";
 function turnTo(href: string) {
   if (href === `${window.location.pathname}${window.location.search}`) return;
   movePageUntil(() => window.history.replaceState(null, "", href), awaitArrival(DAY_ARRIVED));
+}
+
+/**
+ * A day chosen on the computer's month moves the day's panel alone (his word, 2026-12-17: "can we optimize the
+ * switching between days on the calendar?"). Pictured as a page switch, every click dissolved the whole page into
+ * itself, the month, its marks and the bar over it, and the page settled 0.4s after the click (measured on build
+ * 112's export at 1440 wide: 389 to 419ms) to move one ring and one panel. Now the month stands still and the ring
+ * is on the chosen day at once; the panel's words cross-fade in the fast duration, pictured whole so nothing in it
+ * lands sideways (Gate 2.0: a day with no fast has no icon, and its line stood 56px to the left). A month turned,
+ * Today and the reckoning still move the page (turnTo). lib/calendar/__tests__/daySwitch.test.ts.
+ */
+function chooseDayHere(e: React.MouseEvent<HTMLAnchorElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const href = e.currentTarget.getAttribute("href");
+  if (!href) return;
+  e.preventDefault();
+  if (href === `${window.location.pathname}${window.location.search}`) return;
+  const panel = document.querySelector("[data-cal-day]");
+  movePageUntil(() => window.history.replaceState(null, "", href), awaitArrival(DAY_ARRIVED), { grows: [panel], rest: "still" });
 }
 
 /**
@@ -276,7 +296,7 @@ function WriterPicture({ book }: { book: string }) {
           src={writer.iconUrl}
           alt=""
           fill
-          sizes="42px"
+          sizes={ROW_PICTURE_SIZES}
           onLoad={onArrive}
           className="img-arrive object-cover object-top"
         />
@@ -310,7 +330,7 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
             src={saint.iconUrl}
             alt=""
             fill
-            sizes={first ? "(min-width: 1024px) 72px, 42px" : "42px"}
+            sizes={first ? FIRST_SAINT_SIZES : ROW_PICTURE_SIZES}
             onLoad={onArrive}
             className="img-arrive object-cover object-top"
           />
@@ -417,6 +437,22 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
     if (!motionOn() || isMovingInPage()) return;
     dayRef.current?.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: HOUSE_EASE });
   }, [selectedIso]);
+
+  // The days either side of the chosen one have their pictures asked for once the page is quiet, so the next
+  // day chosen shows its icons with its words (the website; dayPictures.ts).
+  useEffect(() => {
+    const ask = () => {
+      preloadDayPictures(isoShift(selectedIso, 1), style);
+      preloadDayPictures(isoShift(selectedIso, -1), style);
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(ask);
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(ask, 300);
+    return () => window.clearTimeout(id);
+  }, [selectedIso, style]);
 
   // monthGrid always returns six weeks; a month that needs five leaves a
   // last week wholly outside it, which is not drawn (as CalendarGrid does).
@@ -547,7 +583,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
             month={month}
             selectedIso={selectedIso}
             style={style}
-            inPlace={stayInPlace}
+            inPlace={chooseDayHere}
           />
         </div>
 
