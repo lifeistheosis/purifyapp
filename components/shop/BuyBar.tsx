@@ -43,6 +43,8 @@ export function BuyBar({
   imageUrl,
   imageAlt,
   priceLabel,
+  retailLabel = null,
+  saveLabel = null,
   shippingLabel,
   dispatchLabel,
   inventoryLabel,
@@ -62,6 +64,9 @@ export function BuyBar({
   imageUrl?: string;
   imageAlt?: string;
   priceLabel: string;
+  /** A bundle's retail, struck through beside the price, and its saving ("Save 15%"); null for every other type. */
+  retailLabel?: string | null;
+  saveLabel?: string | null;
   /** Server-decided shipping line ("Free shipping with Purify Pro" or the flat rate). */
   shippingLabel: string;
   dispatchLabel: string;
@@ -167,6 +172,12 @@ export function BuyBar({
         <div className="flex items-baseline justify-between gap-3 md:block">
           <p className="shrink-0 font-sans text-title-sm font-semibold tabular-nums text-paper md:text-heading">
             {priceLabel}
+            {retailLabel ? (
+              <span className="ms-2 font-sans text-detail font-normal text-paper/60">
+                <s aria-label={`was ${retailLabel}`}>{retailLabel}</s>
+                {saveLabel ? <span className="ms-1.5 text-paper">{saveLabel}</span> : null}
+              </span>
+            ) : null}
           </p>
           <p className="min-w-0 truncate text-end font-sans text-caption text-paper/60 md:mt-1.5 md:whitespace-normal md:text-start md:text-detail">
             {inventoryLabel}

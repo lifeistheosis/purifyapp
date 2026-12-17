@@ -28,3 +28,14 @@ bundles also. i.e you put the "retail" and then the % discount presets". Plan on
 A medium change, easy. Safe for the apps and for money (the charge is the stored price). One risk named: a struck
 "retail" must be a real price, the items' own prices on this shop; a typed retail above that reads as a made-up
 discount (the FTC's rule on former prices). Filled from the items, it is true.
+
+## Built (2026-12-17)
+
+At his yes ("Both yes"), on the branch: `shop_product_variants.compare_at_cents`
+(`supabase/migrations/20261217230316_shop_variant_compare_at.sql`); `lib/shop/bundles.ts` (retail from the items,
+the presets 10, 15, 20, 25, the saving); the type card's Bundle (Bundle of, Retail, Discount, "You save", the floor
+below cost and card fees); the save carries the retail only when the card has it and refuses a retail not above
+the price; the catalog reads it, and without its column reads the types as before; the product page's buy bar shows
+the retail struck through and "Save 15%". Checked: a walk with real taps (items in and out, presets, Bundle off and
+on; no page error), checkMock on a phone (`bundle-discount-phone.jpg`), 2,671 tests, typecheck, eslint, the
+Android export, the web build. Not on the website: the push runs the migration, at his word.

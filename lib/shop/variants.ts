@@ -122,9 +122,13 @@ export function shownFor(p: WithTypes, v: ShopProductVariant | null): {
   inventoryStatus: ShopInventoryStatus;
   quantityAvailable: number | null;
   picture: ShopProductMedia | null;
+  /** A bundle's retail, where it is above the price (docs/plans/shop/bundle-discount.md); else null. */
+  retailCents: number | null;
 } {
+  const priceCents = v?.price_cents ?? p.price_cents;
   return {
-    priceCents: v?.price_cents ?? p.price_cents,
+    retailCents: v?.compare_at_cents != null && v.compare_at_cents > priceCents ? v.compare_at_cents : null,
+    priceCents,
     inventoryStatus: v?.inventory_status ?? p.inventory_status,
     quantityAvailable: v ? v.quantity_available : p.quantity_available,
     picture: pictureOf(p, v),

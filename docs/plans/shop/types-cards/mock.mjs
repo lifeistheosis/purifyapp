@@ -24,7 +24,7 @@ const own = "/opt/pw-browsers/chromium";
 const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own } : {});
 let ok = true;
 try {
-  for (const [name, viewport, mobile] of [["phone", { width: 390, height: 1240 }, true]]) {
+  for (const [name, viewport, mobile] of [["phone", { width: 390, height: 2000 }, true]]) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, colorScheme: "dark", isMobile: mobile, hasTouch: mobile, locale: "en-US", reducedMotion: "reduce" });
     const page = await ctx.newPage();
     const errors = [];

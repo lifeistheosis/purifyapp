@@ -27,4 +27,11 @@ describe("types as cards: what cannot be saved (docs/plans/shop/types-cards.md)"
     expect(cardsProblem("Color", [t("Silver"), t("Black")])).toBe("Pick one main type.");
     expect(cardsProblem("Color", [t("Silver", true, 2999), t("Black")])).toBe("The main type sells at the product's price.");
   });
+
+  it("takes a bundle only with its own price below its retail", () => {
+    const bundle = (price: number | null, retail: number) => ({ ...t("Both", false, price), compare_at_cents: retail });
+    expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(5098, 5998)])).toBeNull();
+    expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(5998, 5998)])).toBe("A bundle's retail is above its price.");
+    expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(null, 5998)])).toBe("A bundle has its own price, below its retail.");
+  });
 });

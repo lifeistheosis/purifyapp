@@ -8,6 +8,8 @@ import { ToolbarButton, Select, type SelectOption } from "../primitives";
 import { INVENTORY_LABELS } from "@/lib/shop/format";
 import type { ShopInventoryStatus } from "@/lib/shop/types";
 import { cardsProblem, type EditType } from "@/lib/shop/typeEditor";
+import { BUNDLE_PRESETS, bundlePrice, retailOf, savingPercent } from "@/lib/shop/bundles";
+import { floorPriceCents } from "@/lib/shop/cartDeals";
 
 /**
  * A product's types as cards (docs/plans/shop/types-cards.md; his word, 2026-12-17: "One item, item 1, is one single
@@ -36,6 +38,7 @@ export function TypeCards({
   types,
   photos,
   priceCents,
+  costCents = null,
   inventoryStatus,
   onChange,
   fieldClass: field,
@@ -46,12 +49,17 @@ export function TypeCards({
   types: EditType[];
   photos: CardPhoto[];
   priceCents: number;
+  /** The supplier's cost of one item, for a bundle's floor; null when not known. */
+  costCents?: number | null;
   inventoryStatus: ShopInventoryStatus;
   onChange: (next: { apart: string; types: EditType[]; photos: CardPhoto[] }) => void;
   fieldClass: string;
   labelClass: string;
 }) {
   const [prices, setPrices] = useState<Record<number, string>>({});
+  // Which types a bundle holds, while it is set (the retail it fills is what is kept).
+  const [held, setHeld] = useState<Record<number, string[]>>({});
+  const [retails, setRetails] = useState<Record<number, string>>({});
   const nameOf = (t: EditType) => t.options[apart] ?? t.label;
   const ownerOf = (p: CardPhoto) => (p.option_value ? p.option_value[apart] ?? null : null);
 
@@ -66,6 +74,39 @@ export function TypeCards({
   function setType(i: number, patch: Partial<EditType>) {
     emit(types.map((t, j) => (j === i ? { ...t, ...patch } : patch.is_default ? { ...t, is_default: false } : t)));
   }
+  // A bundle (docs/plans/shop/bundle-discount.md): its retail is its items' own prices together, a preset takes a
+  // share off it, and the price is its own, below the retail.
+  function priceOf(name: string): number {
+    const t = types.find((x) => nameOf(x) === name);
+    return t?.is_default ? priceCents : (t?.price_cents ?? priceCents);
+  }
+  // What a bundle holds: as tapped, or, opened again, every other type when the retail is their prices together.
+  function heldOf(i: number): string[] {
+    if (held[i]) return held[i];
+    const others = types.filter((_, j) => j !== i).map(nameOf).filter(Boolean);
+    const sum = retailOf(others.map((n) => ({ price_cents: priceOf(n) })), priceCents);
+    return types[i]?.compare_at_cents === sum ? others : [];
+  }
+  function setHolds(i: number, names: string[]) {
+    setHeld({ ...held, [i]: names });
+    const retail = retailOf(names.map((n) => ({ price_cents: priceOf(n) })), priceCents);
+    setRetails((all) => {
+      const rest = { ...all };
+      delete rest[i];
+      return rest;
+    });
+    // With nothing held the retail stays as it was: only Bundle itself turns a bundle off.
+    if (names.length) setType(i, { compare_at_cents: retail });
+  }
+  function toggleBundle(i: number) {
+    if (types[i].compare_at_cents != null) {
+      setType(i, { compare_at_cents: null });
+      return;
+    }
+    const others = types.filter((_, j) => j !== i).map(nameOf).filter(Boolean);
+    setHolds(i, others);
+  }
+
   function rename(i: number, name: string) {
     const old = nameOf(types[i]);
     const nextPhotos = photos.map((p) => (ownerOf(p) === old && old !== "" ? { ...p, option_value: name ? { [apart]: name } : null } : p));
@@ -176,6 +217,87 @@ export function TypeCards({
                 </div>
               </div>
 
+              {!t.is_default && t.compare_at_cents != null ? (
+                <div data-bundle="" className="space-y-2">
+                  <span className={labelCls}>Bundle of</span>
+                  <div className="flex flex-wrap gap-2">
+                    {types
+                      .filter((_, j) => j !== i)
+                      .map(nameOf)
+                      .filter(Boolean)
+                      .map((n) => {
+                        const on = heldOf(i).includes(n);
+                        return (
+                          <ToolbarButton
+                            key={n}
+                            touch
+                            variant={on ? "chosen" : "default"}
+                            onClick={() => setHolds(i, on ? heldOf(i).filter((x) => x !== n) : [...heldOf(i), n])}
+                          >
+                            {n}
+                          </ToolbarButton>
+                        );
+                      })}
+                  </div>
+                  <label className="block space-y-1">
+                    <span className={labelCls}>Retail</span>
+                    <input
+                      type="number"
+                      min={1}
+                      step="0.01"
+                      inputMode="decimal"
+                      value={retails[i] ?? (t.compare_at_cents / 100).toFixed(2)}
+                      onChange={(e) => {
+                        setRetails({ ...retails, [i]: e.target.value });
+                        const cents = Math.round(Number(e.target.value) * 100);
+                        if (e.target.value !== "" && Number.isFinite(cents) && cents > 0) setType(i, { compare_at_cents: cents });
+                      }}
+                      className={field}
+                    />
+                  </label>
+                  <div className="space-y-1">
+                    <span className={labelCls}>Discount</span>
+                    <div className="flex flex-wrap gap-2">
+                      {BUNDLE_PRESETS.map((pct) => (
+                        <ToolbarButton
+                          key={pct}
+                          touch
+                          variant={savingPercent(t.price_cents ?? priceCents, t.compare_at_cents) === pct ? "chosen" : "default"}
+                          onClick={() => {
+                            setPrices((all) => {
+                              const rest = { ...all };
+                              delete rest[i];
+                              return rest;
+                            });
+                            setType(i, { price_cents: bundlePrice(t.compare_at_cents as number, pct) });
+                          }}
+                        >
+                          {pct}%
+                        </ToolbarButton>
+                      ))}
+                    </div>
+                  </div>
+                  {(() => {
+                    const price = t.price_cents ?? priceCents;
+                    const items = Math.max(1, heldOf(i).length);
+                    const floor = costCents != null ? floorPriceCents(costCents * items, 0) : null;
+                    if (floor != null && price < floor) {
+                      return (
+                        <p role="status" className="font-sans text-detail text-[color:var(--adm-warn)]">
+                          Below the items&apos; cost and card fees: {money(floor)} at least.
+                        </p>
+                      );
+                    }
+                    const pct = savingPercent(price, t.compare_at_cents);
+                    return pct != null ? (
+                      <p className="font-sans text-caption text-paper/55">
+                        You save {money((t.compare_at_cents as number) - price)} · {pct}%
+                      </p>
+                    ) : null;
+                  })()}
+                </div>
+              ) : null}
+
               <div className="grid grid-cols-2 gap-2">
                 <label className="space-y-1">
                   <span className={labelCls}>Price</span>
@@ -226,6 +348,11 @@ export function TypeCards({
                 <ToolbarButton touch variant={t.active ? "chosen" : "default"} onClick={() => setType(i, { active: !t.active })}>
                   {t.active ? "On sale" : "Off"}
                 </ToolbarButton>
+                {!t.is_default && types.length > 1 ? (
+                  <ToolbarButton touch variant={t.compare_at_cents != null ? "chosen" : "default"} onClick={() => toggleBundle(i)}>
+                    Bundle
+                  </ToolbarButton>
+                ) : null}
                 <ToolbarButton touch onClick={() => removeType(i)}>
                   Remove
                 </ToolbarButton>

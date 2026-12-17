@@ -84,6 +84,8 @@ function notDeleted(p: { deleted_at?: string | null }): boolean {
 
 /** What a type shows the public: everything but its product (it hangs on its product) and whether it is on. */
 const TYPE_SELECT = "id, product_id, options, label, price_cents, inventory_status, quantity_available, sku, media_id, is_default, position";
+/** With a bundle's retail (docs/plans/shop/bundle-discount.md); read first, and TYPE_SELECT alone where its SQL has not run. */
+const TYPE_SELECT_RETAIL = `${TYPE_SELECT}, compare_at_cents`;
 
 /**
  * Each product with choices gets its types, in order (the shop's variants, docs/plans/v2.1/shop-variants.md). A
@@ -99,17 +101,21 @@ async function withTypes(
   const typed = products.filter((p) => Array.isArray(p.options) && p.options.length > 0);
   if (typed.length === 0) return products;
   try {
-    const { data, error } = await supabase
-      .from("shop_product_variants")
-      .select(TYPE_SELECT)
-      .in("product_id", typed.map((p) => p.id))
-      .order("position", { ascending: true });
+    const read = (cols: string) =>
+      supabase
+        .from("shop_product_variants")
+        .select(cols)
+        .in("product_id", typed.map((p) => p.id))
+        .order("position", { ascending: true });
+    let { data, error } = await read(TYPE_SELECT_RETAIL);
+    // A database without the retail's column still sells its types, without a struck retail.
+    if (error) ({ data, error } = await read(TYPE_SELECT));
     if (error) {
       console.warn("[shop] types read failed", error.message);
       return products;
     }
     const by = new Map<string, ShopProductVariant[]>();
-    for (const row of (data ?? []) as (ShopProductVariant & { product_id: string })[]) {
+    for (const row of (data ?? []) as unknown as (ShopProductVariant & { product_id: string })[]) {
       const { product_id, ...type } = row;
       by.set(product_id, [...(by.get(product_id) ?? []), type]);
     }

@@ -32,7 +32,7 @@ const type = (name: string, main: boolean, price: number | null, sku: string): E
 });
 
 export function TypeCardsPreview() {
-  const [state, setState] = useState({ apart: "Style", types: [type("Greek", true, null, "FLAG-GR"), type("Russian", false, 2699, "FLAG-RU")], photos: START_PHOTOS });
+  const [state, setState] = useState({ apart: "Style", types: [type("Greek", true, null, "FLAG-GR"), type("Russian", false, 2699, "FLAG-RU"), { ...type("Both", false, 4419, "FLAG-2"), compare_at_cents: 5198 }], photos: START_PHOTOS });
   return (
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
       <div className="mx-auto max-w-[960px] px-4 py-6">
@@ -42,6 +42,7 @@ export function TypeCardsPreview() {
           types={state.types}
           photos={state.photos}
           priceCents={2499}
+          costCents={650}
           inventoryStatus="special_order"
           onChange={setState}
           fieldClass={EDITOR_FIELD}
