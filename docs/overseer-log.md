@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:56 · Shop · Done: a product's types as cards, each with its own photo, live (dccb96de). Needs Ven: nothing.
 - 21:46 · Admin · Done: the three admin faults fixed on the branch (Content fits a phone; Services lists the heartbeat once; Clergy review one line an area, 25 at a time). Needs Ven: his word to put them, with 8, 9 and 10, live.
 - 21:44 · SSM · Now reports here. Done: the Nigeria film's 12:28 rebuilt in 1080p, live in the board's editor; the save check at the end of every turn (`scripts/keep-check.mjs`); live scrolling captions in the board's editor, live. Needs Ven: a look at the captions, and his yes or changes.
 - 21:35 · Admin · Done: 8, 9 and 10 built on the branch (e07d36d9; pictures in `docs/plans/v2.1/overseer-ui-10/built/`). Needs Ven: his word to put them live.
