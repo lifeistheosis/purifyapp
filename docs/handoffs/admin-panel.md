@@ -31,6 +31,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
+- **Proposals 8, 9 and 10 of the UI review, built on the branch** (his answers: "8, yes. 9, yes. 10, yes."):
+  Traffic's two live figures alone, More as one list, figures in the words' face with no glow. Pictures and checks
+  in `docs/plans/v2.1/overseer-ui-10/built/`. Live at his word.
 - **Three admin faults on a phone, checked 2026-12-17 at the overseer's ask** (`docs/plans/v2.1/overseer-ui-10.md`,
   the end), measured on the dev preview with the answers the live admin gives where they come from the site's own
   files (every saint, the committed ratings, the review queue) and the live probes' names:
