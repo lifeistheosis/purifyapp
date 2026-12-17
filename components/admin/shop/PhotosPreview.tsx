@@ -9,7 +9,8 @@
  * cut-out pieces laid on white here in the browser as a seller's studio photo comes, and one marked as on a
  * seller's server. An upload is answered here with the photo itself, and Remove background with the piece's own
  * cut-out, so nothing is sent or stored. ?state=seller puts the seller's photo first, ?state=empty starts with
- * none.
+ * none. ?state=styles is a product with two styles, the shop's own two Christ flags as one (his word, 2026-12-17:
+ * "allow me to assign certain photo to a certain style"), each photo given to its flag.
  */
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,17 @@ import type { CutterStep } from "@/lib/shop/cutter";
 import { ProductMediaManager, type ProductMediaRow } from "../ProductMediaManager";
 
 const TITLE = "Orthodox Cross Pendant Necklace";
+// The shop's own two Christ flags as one product with a Style choice (docs/plans/v2.1/shop-variants.md).
+const FLAGS = "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/";
+const FLAG_TITLE = "Christ Flag";
+const STYLES = [{ name: "Style", values: ["Greek", "Russian"] }];
+// Their own photos and words, in their own order (the Greek flag's three, then the Russian's one).
+const FLAG_ROWS: ProductMediaRow[] = [
+  { media_url: `${FLAGS}1788030106175-craiyon-150113-image.png`, alt_text: "Greek Orthodox Flag", option_value: { Style: "Greek" } },
+  { media_url: `${FLAGS}1788030192048-9f51d1c7d74480d551e2d2afe5dcaf28.avif`, alt_text: "In Home", option_value: { Style: "Greek" } },
+  { media_url: `${FLAGS}1788030348612-e642ec45e8384cb3b8a2b0ac940b2f03-goods.jpg`, alt_text: "Hanged Up", option_value: { Style: "Greek" } },
+  { media_url: `${FLAGS}1789568248952-fldn3-image-removebg-preview-6.png`, alt_text: "Russian Orthodox Christ Flag", option_value: { Style: "Russian" } },
+];
 const CUTOUTS = ["/shop/media/byzantine-three-beam-wall-cross.png", "/shop/media/greek-33-knot-prayer-rope.png"];
 // Marked as on a seller's server (lib/shop/imageRights.ts reads the address), while it loads from the shop's own files.
 const ON_SELLER = "/shop/media/prayer-rope-blessing-cross-tassel.png?from=img.kwcdn.com";
@@ -76,15 +88,16 @@ function install() {
   };
 }
 
-export function PhotosPreview() {
+export function PhotosPreview({ state }: { state: string | null }) {
   useState(() => {
     if (typeof window !== "undefined") install();
     return true;
   });
-  const [rows, setRows] = useState<ProductMediaRow[] | null>(null);
+  const styled = state === "styles";
+  const [rows, setRows] = useState<ProductMediaRow[] | null>(styled ? FLAG_ROWS : null);
 
   useEffect(() => {
-    const state = new URLSearchParams(window.location.search).get("state");
+    if (styled) return;
     let alive = true;
     void Promise.all(CUTOUTS.map(layOnWhite)).then(([cross, rope]) => {
       if (!alive) return;
@@ -99,7 +112,7 @@ export function PhotosPreview() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [state, styled]);
 
   // The admin's palette follows the reading mode checkMock sets, as the other previews do.
   useEffect(() => {
@@ -118,7 +131,7 @@ export function PhotosPreview() {
     <div className="adm adm-page min-h-[100dvh]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink)" }}>
       <main className="mx-auto w-full max-w-[920px] px-4 pb-16 pt-6 font-sans" data-photos-preview>
         <h1 className="font-sans text-[20px] font-[650] leading-tight tracking-[-0.015em]" style={{ color: "var(--adm-ink)" }}>
-          {TITLE}
+          {styled ? FLAG_TITLE : TITLE}
         </h1>
         <p className="mb-5 mt-1 font-sans text-[13.5px]" style={{ color: "var(--adm-ink-3)" }}>
           The product editor&rsquo;s photos, on the shop&rsquo;s own pictures.
@@ -130,9 +143,10 @@ export function PhotosPreview() {
               <ProductMediaManager
                 rows={rows}
                 onChange={setRows}
-                defaultAlt={TITLE}
+                defaultAlt={styled ? FLAG_TITLE : TITLE}
                 cutter={previewCutter}
                 isOurs={(u) => u.startsWith("data:") || u.startsWith("blob:")}
+                options={styled ? STYLES : null}
               />
             ) : null}
           </div>

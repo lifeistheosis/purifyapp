@@ -82,6 +82,9 @@ const productSchema = z.object({
       z.object({
         mediaUrl: z.string().min(1).max(1000),
         altText: z.string().min(3).max(500),
+        // The style the photo shows ({"Style": "Silver"}; docs/plans/v2.1/shop-variants.md, "Photos per style"):
+        // kept only where it names one of the product's choices and one of its values, else every type.
+        optionValue: z.record(z.string().min(1).max(40), z.string().min(1).max(60)).nullable().optional(),
       }),
     )
     .max(15)
@@ -156,7 +159,8 @@ export async function GET() {
       admin
         .from("shop_products")
         .select(
-          "*, media:shop_product_media(id, media_url, alt_text, sort_order, is_primary), subjects:shop_product_subjects(subject_type, subject_slug)",
+          // The photos whole (*): a photo's style comes with them where its column is, and nothing breaks where not.
+          "*, media:shop_product_media(*), subjects:shop_product_subjects(subject_type, subject_slug)",
         )
         .order("created_at", { ascending: false })
         .order("id")
@@ -386,6 +390,15 @@ export async function POST(req: Request) {
   const photoIds = new Map<string, string>();
   await admin.from("shop_product_media").delete().eq("product_id", productId);
   if (p.media.length > 0) {
+    // Each photo's style, where it names one of the product's choices and one of its values. The column is named
+    // only when a photo has one, so a product without styles saves as before on a database without it.
+    const styleOf = (m: (typeof p.media)[number]): Record<string, string> | null => {
+      const kept = Object.entries(m.optionValue ?? {}).filter(([name, value]) =>
+        choices.some((c) => c.name === name && c.values.includes(value)),
+      );
+      return kept.length > 0 ? Object.fromEntries(kept) : null;
+    };
+    const styled = p.media.some((m) => styleOf(m) !== null);
     const { data: photos, error } = await admin
       .from("shop_product_media")
       .insert(
@@ -395,6 +408,7 @@ export async function POST(req: Request) {
           alt_text: m.altText,
           sort_order: i,
           is_primary: i === 0,
+          ...(styled ? { option_value: styleOf(m) } : {}),
         })),
       )
       .select("id, media_url");

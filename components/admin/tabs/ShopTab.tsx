@@ -77,6 +77,8 @@ type MediaRow = {
   id?: string;
   media_url: string;
   alt_text: string;
+  /** The style the photo shows ({"Style": "Silver"}), or none: every type (docs/plans/v2.1/shop-variants.md). */
+  option_value?: Record<string, string> | null;
   // Carried by the admin select; the rights gate needs them to find the
   // primary image the storefront would show.
   sort_order?: number | null;
@@ -937,7 +939,12 @@ function toPayload(p: AdminProduct, s: Sourcing | null | undefined) {
           })),
         }
       : {}),
-    media: p.media.map((m) => ({ mediaUrl: m.media_url, altText: m.alt_text })),
+    // A photo's style is sent only where it has one: a save never names the column before its SQL has run.
+    media: p.media.map((m) => ({
+      mediaUrl: m.media_url,
+      altText: m.alt_text,
+      ...(m.option_value ? { optionValue: m.option_value } : {}),
+    })),
     subjects: p.subjects.map((x) => ({
       subjectType: x.subject_type,
       subjectSlug: x.subject_slug,
@@ -1669,6 +1676,7 @@ function ProductEditor({
             media: orderedMedia(product.media).map((m) => ({
               media_url: m.media_url,
               alt_text: m.alt_text,
+              ...(m.option_value ? { option_value: m.option_value } : {}),
             })),
           }
         : (draft?.product ?? EMPTY_PRODUCT);
@@ -2070,6 +2078,7 @@ function ProductEditor({
           rows={p.media}
           onChange={(rows) => set("media", rows)}
           defaultAlt={p.title}
+          options={p.options}
         />
       </div>
 

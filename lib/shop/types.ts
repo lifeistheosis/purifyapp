@@ -96,6 +96,12 @@ export type ShopProductMedia = {
   alt_text: string;
   sort_order: number;
   is_primary: boolean;
+  /**
+   * The value of one of the product's choices this photo shows ({"Style": "Silver"}), or null for every type (his
+   * word, 2026-12-17: "allow me to assign certain photo to a certain style"). Read apart from the photo, with the
+   * types (lib/shop/catalog.ts), so it is absent where a product has no types.
+   */
+  option_value?: Record<string, string> | null;
 };
 
 export type ShopProductSubject = {

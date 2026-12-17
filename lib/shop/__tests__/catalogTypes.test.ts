@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   product: null as Record<string, unknown> | null,
   types: [] as Record<string, unknown>[],
   typesError: null as null | { message: string },
+  photoStyles: null as null | Record<string, unknown>[],
   asked: [] as string[],
 }));
 
@@ -17,9 +18,18 @@ vi.mock("@supabase/ssr", () => ({
       state.asked.push(table);
       const b: Record<string, unknown> = {};
       for (const m of ["select", "eq", "in", "order", "range", "limit"]) b[m] = () => b;
+      // A photo's style is read with .not(...) (lib/shop/catalog.ts); a stand-in without styles has no .not, as a
+      // read that throws, which must leave the types in place.
+      if (state.photoStyles) b.not = () => b;
       b.maybeSingle = async () => ({ data: table === "shop_products" ? state.product : null, error: null });
       b.then = (ok: (v: unknown) => unknown) =>
-        Promise.resolve(table === "shop_product_variants" ? { data: state.typesError ? null : state.types, error: state.typesError } : { data: [], error: null }).then(ok);
+        Promise.resolve(
+          table === "shop_product_variants"
+            ? { data: state.typesError ? null : state.types, error: state.typesError }
+            : table === "shop_product_media"
+              ? { data: state.photoStyles ?? [], error: null }
+              : { data: [], error: null },
+        ).then(ok);
       return b;
     },
   }),
@@ -44,6 +54,7 @@ beforeEach(() => {
     { id: "r", product_id: "p-flag", options: { Style: "Russian" }, label: "Russian", position: 1, is_default: false },
   ];
   state.typesError = null;
+  state.photoStyles = null;
   state.asked = [];
 });
 
@@ -66,5 +77,15 @@ describe("the catalog's types", () => {
     const p = await getProduct("christ-flag");
     expect(p).not.toHaveProperty("variants");
     expect(state.asked).not.toContain("shop_product_variants");
+  });
+
+  it("gives each photo its style, read apart, and keeps the types when that read throws", async () => {
+    state.photoStyles = [{ id: "m-g", option_value: { Style: "Greek" } }];
+    const p = await getProduct("christ-flag");
+    expect(p?.media[0]?.option_value).toEqual({ Style: "Greek" });
+    state.photoStyles = null;
+    const q = await getProduct("christ-flag");
+    expect(q?.variants?.map((v) => v.id)).toEqual(["g", "r"]);
+    expect(q?.media[0]).not.toHaveProperty("option_value");
   });
 });

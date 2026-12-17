@@ -53,9 +53,44 @@ export function pick(p: Pick<ShopProductFull, "variants" | "options">, from: Sho
   return same ?? all.find((v) => v.options[name] === value) ?? from;
 }
 
-/** A type's picture: one of the product's own photos. */
+/**
+ * A photo's style as kept (shop_product_media.option_value): the values of the product's choices it shows, each a
+ * non-empty name and value ({"Style": "Silver"}); anything else reads as none, the photo for every type.
+ */
+export function photoStyle(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const entries = Object.entries(raw as Record<string, unknown>).filter(
+    (e): e is [string, string] => e[0].trim() !== "" && typeof e[1] === "string" && e[1].trim() !== "",
+  );
+  return entries.length > 0 && entries.length === Object.keys(raw).length ? Object.fromEntries(entries) : null;
+}
+
+/** Whether a photo given to a style shows that type: every value it names is the type's. A photo with none fits none. */
+function fitsStyle(m: ShopProductMedia, v: ShopProductVariant): boolean {
+  const style = photoStyle(m.option_value);
+  return style != null && Object.entries(style).every(([name, value]) => v.options[name] === value);
+}
+
+/**
+ * A type's picture: one of the product's own photos, the one picked for it, or else the first photo given to its
+ * style (his word, 2026-12-17: "allow me to assign certain photo to a certain style").
+ */
 export function pictureOf(p: Pick<ShopProductFull, "media">, v: ShopProductVariant | null): ShopProductMedia | null {
-  return v?.media_id ? p.media.find((m) => m.id === v.media_id) ?? null : null;
+  if (!v) return null;
+  const picked = v.media_id ? p.media.find((m) => m.id === v.media_id) ?? null : null;
+  return picked ?? p.media.find((m) => fitsStyle(m, v)) ?? null;
+}
+
+/**
+ * The photos the product page shows for the chosen type: those given to its style and those given to none, in his
+ * order, its own picture first. Every photo, as before, where no photo is given to a style, or where none would show.
+ */
+export function photosFor(p: Pick<ShopProductFull, "media">, v: ShopProductVariant | null): ShopProductMedia[] {
+  if (!v || !p.media.some((m) => photoStyle(m.option_value))) return p.media;
+  const shown = p.media.filter((m) => !photoStyle(m.option_value) || fitsStyle(m, v));
+  if (shown.length === 0) return p.media;
+  const own = pictureOf(p, v);
+  return own && shown.includes(own) ? [own, ...shown.filter((m) => m !== own)] : own ? [own, ...shown] : shown;
 }
 
 /**

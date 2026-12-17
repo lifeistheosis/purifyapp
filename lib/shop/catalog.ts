@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 
 import { hasSupplierImage } from "./imageRights";
+import { photoStyle } from "./variants";
 import type {
   ShopCategory,
   ShopInventoryStatus,
@@ -112,11 +113,53 @@ async function withTypes(
       const { product_id, ...type } = row;
       by.set(product_id, [...(by.get(product_id) ?? []), type]);
     }
-    return products.map((p) => (typed.includes(p) ? { ...p, variants: by.get(p.id) ?? [] } : p));
+    const withVariants = products.map((p) => (typed.includes(p) ? { ...p, variants: by.get(p.id) ?? [] } : p));
+    return await withPhotoStyles(supabase, withVariants, typed.map((p) => p.id));
   } catch (e) {
     console.warn("[shop] types read threw", e instanceof Error ? e.message : e);
     return products;
   }
+}
+
+/**
+ * Each photo given to a style keeps which (his word, 2026-12-17: "allow me to assign certain photo to a certain
+ * style"; docs/plans/v2.1/shop-variants.md, "Photos per style"), on the products with types alone. A separate read,
+ * as the types are: on a database without the column it finds nothing, and every photo shows for every type.
+ */
+async function withPhotoStyles(
+  supabase: ReturnType<typeof createClient>,
+  products: ShopProductFull[],
+  ids: string[],
+): Promise<ShopProductFull[]> {
+  if (ids.length === 0) return products;
+  // Never at the types' cost: a read that fails or throws leaves the photos as they were, the types kept.
+  let rows: unknown[] | null = null;
+  try {
+    const { data, error } = await pageAllSettled((from, to) =>
+      supabase
+        .from("shop_product_media")
+        .select("id, option_value")
+        .in("product_id", ids)
+        .not("option_value", "is", null)
+        .order("id")
+        .range(from, to),
+    );
+    if (error) console.warn("[shop] photo styles read failed", error.message);
+    else rows = data;
+  } catch (e) {
+    console.warn("[shop] photo styles read threw", e instanceof Error ? e.message : e);
+  }
+  if (!rows) return products;
+  const data = rows;
+  const styleOf = new Map<string, Record<string, string>>();
+  for (const row of (data ?? []) as { id: string; option_value: unknown }[]) {
+    const tag = photoStyle(row.option_value);
+    if (tag) styleOf.set(row.id, tag);
+  }
+  if (styleOf.size === 0) return products;
+  return products.map((p) =>
+    ids.includes(p.id) ? { ...p, media: p.media.map((m) => (styleOf.has(m.id) ? { ...m, option_value: styleOf.get(m.id)! } : m)) } : p,
+  );
 }
 
 function orderMedia(p: ShopProductFull): ShopProductFull {

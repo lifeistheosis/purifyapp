@@ -36,7 +36,7 @@ import { rememberViewed } from "@/lib/shop/recentlyViewed";
 import { stockUrgency } from "@/lib/shop/stock";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import { useCartInsights } from "@/lib/shop/useCartInsights";
-import { hasTypes, shownFor, typeById, typedTitle } from "@/lib/shop/variants";
+import { hasTypes, photosFor, shownFor, typeById, typedTitle } from "@/lib/shop/variants";
 import { scrollBehavior } from "@/lib/ui/motion";
 import type { ShopInventoryStatus, ShopProductDetail, ShopProductFull } from "@/lib/shop/types";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -257,7 +257,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
         <div>
           <ProductGallery
             carry={pieceCarry(product.slug)}
-            media={product.media}
+            media={photosFor(product, chosen)}
             video={product.video_url ?? null}
             representative={product.image_is_representative}
             isIcon={ICON_CLASSIFICATIONS.has(product.classification)}
