@@ -7,7 +7,7 @@ import { Plus } from "@/components/ui/icons/Plus";
 import { ToolbarButton, Select, type SelectOption } from "../primitives";
 import { INVENTORY_LABELS } from "@/lib/shop/format";
 import type { ShopInventoryStatus } from "@/lib/shop/types";
-import type { EditType } from "@/lib/shop/typeEditor";
+import { cardsProblem, type EditType } from "@/lib/shop/typeEditor";
 
 /**
  * A product's types as cards (docs/plans/shop/types-cards.md; his word, 2026-12-17: "One item, item 1, is one single
@@ -234,6 +234,12 @@ export function TypeCards({
           );
         })}
       </ul>
+
+      {cardsProblem(apart, types) ? (
+        <p role="status" className="font-sans text-detail text-[color:var(--adm-warn)]">
+          {cardsProblem(apart, types)}
+        </p>
+      ) : null}
 
       <ToolbarButton touch onClick={addType}>
         <Plus className="h-4 w-4" aria-hidden />

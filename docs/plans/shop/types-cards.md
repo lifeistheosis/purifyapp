@@ -36,3 +36,12 @@ so nothing is lost. A product that needs both would name its types "Greek, large
 ## His call
 
 Yes to this drawing builds it into the editor (in place of today's Types), with the save message made exact.
+
+## Built (2026-12-17)
+
+At his yes ("Yes build it"): the editor shows `TypeCards` in place of `ProductTypes` (kept, with its preview, as
+the record); the photo list carries no style picker (a photo is given inside its type's card, once on the screen);
+the save message says exactly what is missing ("Pick \"What it is\", beside Section: Bracelet, Ring, ..."); the cards say
+what cannot be saved (`cardsProblem`, `lib/shop/__tests__/cardsProblem.test.ts`). Checked: a walk with real taps in
+the preview (a photo given, moved to another type, kept through a rename; a type added, named, removed; no page
+error), checkMock on a phone, 2,280 shop and admin tests, typecheck, eslint, the web build. Not on the website.
