@@ -1,0 +1,45 @@
+# Baton: the autoposter, the poster extension and the shop, a chat of its own (2026-12-17)
+
+His word (2026-12-17): "remember this chat is for the autoposter and extension work (shop work too)". This chat
+(session_01VuYTwZW2xxjfUsQkLPvNRK) holds three things, and only these three:
+
+1. **The autoposter:** the SSM board's posting at board.purifyapp.net, in purify-ads (branch `ssm-online`): Posts
+   (`ssm/board-posts.js`), the count (`ssm/board-count.js`), Settings (`ssm/skin/settings.js`, `settings.css`), the
+   rest of the board's skin (`ssm/skin/`), the board's server (`ssm/server/`), and the gate that publishes the page
+   (`ssm/live/publish.mjs`, its walks in `ssm/live/walks/`, what each holds in `ssm/live/POSTS-INTENT.md`).
+2. **The poster extension:** the Chrome extension that posts from his Chrome (purify-ads `ssm/extension/`, its
+   README), its pairing with the board and its updates.
+3. **The shop:** purifyapp's shop (`lib/shop/`, `components/shop/`, `app/api/shop/`, the admin's Shop tab and
+   `app/api/admin/shop/`), its money path and its migrations; the variants first (`docs/plans/v2.1/shop-variants.md`).
+
+**Read first:** `CLAUDE.md`, `docs/NOW.md`, this baton; for the board, purify-ads `ssm/live/POSTS-INTENT.md`.
+
+## How it works
+
+- **purify-ads:** `git pull --rebase -q origin ssm-online` before every push. A push redeploys the board's server
+  (20 to 60 seconds of 502), so first look that no post is going out (`/api/db`: no extjobs `leased` or `sharing`
+  with `until` still ahead). The board's page goes live only through the gate: `node ssm/live/publish.mjs` runs the
+  server tests and every walk on the page it builds and publishes only when all pass; a new skin file is added to
+  its SKINS (`ssm/live/skin-into-live.mjs`) and to its check list.
+- **purifyapp:** the one branch, `ccr-07896cf2-bo0afd` (CLAUDE.md, "One branch"); a change goes to main (the website)
+  alone, on main's own code in a worktree, at his word only (`PURIFY_ALLOW_MAIN=1`), then main is merged back. A
+  migration's SQL waits for his yes. Every push to main is held to the store apps (`scripts/apps-compat.mjs`).
+- **Designs:** drawn from the board's or the app's own parts, held to `checkMock`, phone first, with a reason for each
+  choice, and nothing designed ships without his yes (CLAUDE.md).
+
+## Not this chat's
+
+Releases and their drops (the 2.1 chat, `docs/handoffs/v2.1.md`; the drop kit's words, `docs/roles/ssm-board.md`),
+the app's other screens, and his money (the LLC chat).
+
+## Where it stands (2026-12-17)
+
+- **Settings** on the board, live since 2026-12-16 (page 30fc2e69e907): one page for the accounts, his Chrome's Pair
+  and Update, notifications, the pace and times, the count and Motion.
+- **His other laptop** (poster 1.2.6): Update the poster in Chrome's toolbar, then the board's Settings, Your
+  Chrome, Pair. Pairing it makes it the Chrome that posts.
+- **Variants** live on the website since 2026-12-16 (`abe57df44`); call 4, which product gets types first, is his.
+- **The fonts** kept in the project, live since 2026-12-17 (`9c0ef8e69`), so no website build asks Google.
+- **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
+  drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
+  account steps for X and Threads.
