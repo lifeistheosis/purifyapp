@@ -87,8 +87,9 @@ describe("c. the wide calendar", () => {
   it("draws the same calendar at every width, the month and the chosen day side by side on a computer", () => {
     expect(read("components/calendar/CalendarClient.tsx")).not.toMatch(/useIsPhoneWidth|FeastPanel|DayScroll/);
     expect(page).toContain("lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]");
-    // A day chosen on the computer's month moves in place, as a phone's does.
-    expect(page).toContain("inPlace={stayInPlace}");
+    // A day chosen on the computer's month moves in place, the day's panel alone, as a phone's does
+    // (chooseDayHere, the day switching of 2026-12-17: docs/plans/v2.1/day-switch/).
+    expect(page).toContain("inPlace={chooseDayHere}");
     expect(grid).toContain("replace={Boolean(inPlace)}");
   });
 
