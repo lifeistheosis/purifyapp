@@ -6,6 +6,7 @@ import { logActivity } from "@/lib/admin/activityLog";
 import { latestChecks } from "@/lib/admin/catalogue";
 import { SHOP_CATEGORIES, SHOP_CLASSIFICATIONS } from "@/lib/security/schemas";
 import { isOurVideo } from "@/lib/shop/shopVideo";
+import { SHOP_KIND_KEYS, SHOP_KINDS } from "@/lib/shop/kinds";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { scheduleBackInStock } from "@/lib/email/stockAlerts";
@@ -48,6 +49,9 @@ const productSchema = z.object({
   // `textile`. Derived now, like the seller schema, from the same label table
   // the forms render from. See lib/security/__tests__/listingVocabulary.test.ts.
   classification: z.enum(SHOP_CLASSIFICATIONS),
+  // The specific thing under its section (lib/shop/kinds.ts). Absent from a
+  // save that does not know it; the server sets the classification from it.
+  kind: z.enum(SHOP_KIND_KEYS).nullable().optional(),
   inventoryStatus: z.enum([
     "ready_to_ship",
     "special_order",
@@ -258,6 +262,9 @@ export async function POST(req: Request) {
     );
   }
   const p = parsed.data;
+  if (p.kind && SHOP_KINDS[p.kind].category !== p.category) {
+    return NextResponse.json({ error: "That kind is not in this section." }, { status: 400 });
+  }
   if (p.dispatchMaxDays < p.dispatchMinDays) {
     return NextResponse.json(
       { error: "Dispatch max must be at least dispatch min." },
@@ -327,7 +334,9 @@ export async function POST(req: Request) {
     description_md: p.descriptionMd ?? null,
     price_cents: p.priceCents,
     category: p.category,
-    classification: p.classification,
+    // A kind files under its own classification, whatever the form sent, so the installed apps read a value they know.
+    classification: p.kind ? SHOP_KINDS[p.kind].classification : p.classification,
+    ...(p.kind !== undefined ? { kind: p.kind } : {}),
     inventory_status: inventoryStatus,
     quantity_available: typed ? null : (p.quantityAvailable ?? null),
     dispatch_min_days: p.dispatchMinDays,
