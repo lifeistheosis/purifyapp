@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 19:11 · Overseer · Checked live: the website serves 23dbd56e; `/`, `/shop` and the apps' catalog answer 200. The shop report's own route answered 500 (his alone, readers untouched); the Shop chat's fix (ea7f348e0) is on main, deploying.
+- 19:10 · Admin · Done: photos per style live (main 23dbd56e, 19:09 UTC), its column added on production; the same push carried the shop report (535d17cb). Needs Ven: nothing.
+- 18:55 · Ven · "put the Greek order readings live": asked him first, since it would open the Church setting before all 24 Churches (his "All at once").
 - 18:53 · Updates · Done: the Greek order of the daily readings, built and checked against nine years of the Church of Cyprus's books (on the branch, not live). Needs Ven: nothing yet.
 - 18:40 · Admin · Held: photos per style not live yet. A website push with a database change needs his yes in the Admin chat itself; it asked him there.
 - 18:39 · Ven · "put the shop report and photos per style live": passed to Shop (the report) and Admin (photos per style, with its one-column migration).
