@@ -25,7 +25,7 @@ and, the same day, his note on the computer's month:
   the 77px columns of a 1032-wide screen every tile was 84px wide: it spilled 7px into the next, the lines doubled and
   the grid stood off the weekday heads. Held by `lib/ui/__tests__/calendarCellFits.test.ts` and walk section 79,
   which failed on the old export (84px tiles under 77px heads) and passes on this one. On the website alone first
-  (`44afb16b4`, his word above), merged back into the branch (`84b1fbc15`).
+  (`44afb16b4`, his word above; live at 12:23 UTC), merged back into the branch (`84b1fbc15`).
 
 ## Checked before it was cut
 
