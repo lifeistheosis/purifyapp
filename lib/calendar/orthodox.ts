@@ -21,7 +21,7 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 // this file in plain Node (scripts/lib/alias-hooks.mjs), which resolves the
 // alias with its extension guessed but a bare relative path not at all.
 import { orthodoxPascha } from "@/lib/calendar/pascha";
-import { courseListing, coursePosition, type CourseOrder } from "@/lib/calendar/course";
+import { courseListing, coursePosition, paschaFor, type CourseOrder } from "@/lib/calendar/course";
 import { readCourseOrder } from "@/lib/calendar/churchChoice";
 import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
@@ -602,10 +602,11 @@ const MOVABLE: Record<string, MovableEntry> = (
 ).offsets;
 
 /**
- * Number of days from Pascha (negative = before, 0 = Pascha, positive = after).
+ * Number of days from Pascha (negative = before, 0 = Pascha, positive = after), by the Pascha the reader's order keeps
+ * (the Western for the Orthodox Church of Finland's; lib/calendar/course.ts, paschaFor).
  */
-function daysFromPascha(date: Date): number {
- const pascha = orthodoxPascha(date.getUTCFullYear());
+function daysFromPascha(date: Date, order: CourseOrder = "slavic"): number {
+ const pascha = order === "finland" ? paschaFor(date.getUTCFullYear(), order) : orthodoxPascha(date.getUTCFullYear());
  // Both at UTC noon to dodge DST; diffDays is integer-rounded.
  return diffDays(date, pascha);
 }
@@ -872,7 +873,7 @@ export function dayReadings(date: Date, { official = true, style = "new", order 
  // calendar reaches the Sunday of All Saints (+56) on one side and the
  // pre-Triodion Sunday of Zacchaeus (−77) on the other without bleeding
  // into the next/prior year's cycle.
- const offset = daysFromPascha(date);
+ const offset = daysFromPascha(date, order);
  // In the Greek order the Sunday before the Publican is the course's (the Canaanite woman in most years, Zacchaeus
  // in the shortest), not the Paschal table's Zacchaeus (lib/calendar/course.ts).
  if (offset >= -90 && offset <= 90 && !(order === "greek" && offset === -77)) {

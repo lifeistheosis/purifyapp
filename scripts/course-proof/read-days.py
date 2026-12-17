@@ -1,14 +1,16 @@
 """
 Turns a Church's gathered day lines (scripts/course-proof/collect-days.mjs) into references the daily course can be
 checked against (lib/calendar/course.ts): Finland's (fi), Estonia's (ee), the Bulgarian Patriarchate's (bg), the
-Georgian Church's as orthodoxy.ge gives it (ge) and a Serbian publisher's (rs). Each prints a reading its own way:
+Georgian Church's as orthodoxy.ge gives it (ge), a Serbian publisher's (rs) and the Macedonian Church's Sundays (mk).
+Each prints a reading its own way:
 
   fi  "Ef. 4:25–32;"  "Luuk. 3:19–22;"            ee  "Ef 1:22-2:3; Lk 3:19-22"
   bg  "ап. 2 Кор. 6:16-18, 7:1 (с. 185), лит. ев. Лк 6:31-36"
   ge  "ებრ. 7: 1-6 (დას. 315). ლკ. 20: 9-18 (დას. 100)."
   rs  "Друга Посланица Светог Апостола Павла Тимотеју, зачало 299 (4,9-22)"  "Јеванђеље Лука, зачало 99. (20,1-8)"
+  mk  "Евангелие: Лука 5:1,5:11"  "Апостол: 2. Кор. 11:31,11:32;12:1,12:9" (each piece its first and last verse)
 
-  python3 -I scripts/course-proof/read-days.py <fi|ee|bg|ge|rs> <collected.jsonl> <out.json>
+  python3 -I scripts/course-proof/read-days.py <fi|ee|bg|ge|rs|mk> <collected.jsonl> <out.json>
 
 Run it with -I on gathered pages (untrusted input). References only.
 """
@@ -43,17 +45,18 @@ BOOKS = {
     "ge": dict(zip(["მთ.", "მკ.", "ლკ.", "ინ.", "საქ.", "რომ.", "1 კორ.", "2 კორ.", "გალ.", "ეფ.", "ფლპ.", "კოლ.",
                     "1 თეს.", "2 თეს.", "1 ტიმ.", "2 ტიმ.", "ტიტ.", "ფლმ.", "ებრ.", "იაკ.", "1 პეტ.", "2 პეტ.",
                     "1 ინ.", "2 ინ.", "3 ინ.", "იუდ."], NT))
-    | {"დაბ.": "Genesis", "იგავ.": "Proverbs", "ეს.": "Isaiah", "ეზეკ.": "Ezekiel", "იოელ.": "Joel"},
+    | {"საქმ.": "Acts", "დაბ.": "Genesis", "იგავ.": "Proverbs", "ეს.": "Isaiah", "ეზეკ.": "Ezekiel", "იოელ.": "Joel"},
 }
 # Serbian heads name the book in words: a Gospel by its writer, an epistle by its people or person.
 SERBIAN = [
-    (r"Јеванђеље\s+Мат", "Matthew"), (r"Јеванђеље\s+Мар", "Mark"), (r"Јеванђеље\s+Лук", "Luke"),
-    (r"Јеванђеље\s+Јов", "John"), (r"Дела", "Acts"), (r"Римљан", "Romans"), (r"Прва.*Коринћан", "1 Corinthians"),
-    (r"Друга.*Коринћан", "2 Corinthians"), (r"Галат", "Galatians"), (r"Ефес", "Ephesians"), (r"Филипља", "Philippians"),
-    (r"Колошан", "Colossians"), (r"Прва.*Солуњан", "1 Thessalonians"), (r"Друга.*Солуњан", "2 Thessalonians"),
-    (r"Прва.*Тимотеј", "1 Timothy"), (r"Друга.*Тимотеј", "2 Timothy"), (r"Титу", "Titus"), (r"Филимон", "Philemon"),
-    (r"Јевреј", "Hebrews"), (r"Јаковљ", "James"), (r"Прва.*Петров", "1 Peter"), (r"Друга.*Петров", "2 Peter"),
-    (r"Прва.*Јованов", "1 John"), (r"Друга.*Јованов", "2 John"), (r"Трећа.*Јованов", "3 John"), (r"Јудин", "Jude"),
+    (r"Јуде", "Jude"), (r"Јакова", "James"), (r"Прва.*Петра", "1 Peter"), (r"Друга.*Петра", "2 Peter"),
+    (r"Прва.*Јована Богослова", "1 John"), (r"Друга.*Јована Богослова", "2 John"), (r"Трећа.*Јована Богослова", "3 John"),
+    (r"Јеванђеље\s+Мат|од Матеја", "Matthew"), (r"Јеванђеље\s+Мар|од Марка", "Mark"),
+    (r"Јеванђеље\s+Лук|од Луке", "Luke"), (r"Јеванђеље\s+Јов|од Јована", "John"), (r"Дела", "Acts"),
+    (r"Римљан", "Romans"), (r"Прва.*Коринћан", "1 Corinthians"), (r"Друга.*Коринћан", "2 Corinthians"),
+    (r"Галат", "Galatians"), (r"Ефес", "Ephesians"), (r"Филипља", "Philippians"), (r"Колошан", "Colossians"),
+    (r"Прва.*Солуњан", "1 Thessalonians"), (r"Друга.*Солуњан", "2 Thessalonians"), (r"Прва.*Тимотеј", "1 Timothy"),
+    (r"Друга.*Тимотеј", "2 Timothy"), (r"Титу", "Titus"), (r"Филимон", "Philemon"), (r"Јевреј", "Hebrews"),
 ]
 
 
@@ -73,7 +76,26 @@ def pieces(book, text, sep=":"):
     return refs
 
 
+MACEDONIAN = dict(zip(["Мат.", "Марко", "Лука", "Јован", "Дела", "Рим.", "1. Кор.", "2. Кор.", "Гал.", "Ефес.",
+                       "Филип.", "Кол.", "1. Сол.", "2. Сол.", "1. Тим.", "2. Тим.", "Тит.", "Евр.", "Јак.", "1. Пет.",
+                       "2. Пет."], ["Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians",
+                                    "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians",
+                                    "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Hebrews",
+                                    "James", "1 Peter", "2 Peter"]))
+
+
 def references(site, line):
+    if site == "mk":
+        m = re.match(r"^(?:Евангелие|Апостол):\s*(.+?)\s*(\d+:\d+.*)$", line)
+        if not m or m.group(1) not in MACEDONIAN:
+            return []
+        book, refs = MACEDONIAN[m.group(1)], []
+        for piece in m.group(2).split(";"):
+            p = re.match(r"\s*(\d+):(\d+)\s*,\s*(\d+):(\d+)", piece)
+            if p:
+                a, b, c, d = map(int, p.groups())
+                refs.append(f"{book} {a}:{b}-" + (f"{d}" if a == c else f"{c}:{d}"))
+        return refs
     if site == "rs":
         m = re.search(r"\((\d+\s*,\s*\d+[^)]*)\)", line)
         book = next((b for pattern, b in SERBIAN if re.search(pattern, line)), None)

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import czech from "@/data/calendar/course-proof-czech.json";
+import georgia from "@/data/calendar/course-proof-georgia.json";
 import jerusalem from "@/data/calendar/course-proof-jerusalem.json";
 import ocu from "@/data/calendar/course-proof-ocu.json";
+import ohrid from "@/data/calendar/course-proof-ohrid.json";
 import romania from "@/data/calendar/course-proof-romania.json";
+import serbia from "@/data/calendar/course-proof-serbia.json";
 import { courseListing, type CourseOrder, type CourseStyle } from "@/lib/calendar/course";
 import { CHURCHES } from "@/lib/calendar/churches";
 import { orthodoxPascha } from "@/lib/calendar/pascha";
@@ -21,6 +24,10 @@ const OWN = /^(Epistle|Gospel|6th Hour|Vespers, (1st|2nd) reading)$/;
 // Book, chapter and first verse; a book may begin a pericope a verse or two from the course's count.
 const start = (ref: string) => /^((?:[123] )?[A-Za-z][A-Za-z ]*?)\s+(\d+):(\d+)/.exec(ref);
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const sameStart = (ref: string, m: RegExpExecArray) => {
+  const r = start(ref);
+  return r !== null && r[1] === m[1] && r[2] === m[2] && Math.abs(Number(r[3]) - Number(m[3])) <= 2;
+};
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 function compare(days: Record<string, string[]>, style: CourseStyle, order: CourseOrder, set: (date: string) => boolean) {
@@ -180,7 +187,7 @@ describe("the Patriarchate of Jerusalem's Sundays", () => {
     for (const [date, refs] of Object.entries(days)) {
       const gospel = courseListing(at(date), "old", "greek").find(([, label]) => label === "Gospel")?.[0];
       const m = gospel ? start(gospel) : null;
-      if (!m || !refs.some((ref) => ref.startsWith(`${m[1]} ${m[2]}:`))) {
+      if (!m || !refs.some((ref) => sameStart(ref, m))) {
         if (gospel && refs.length > 1) off.push(date);
         continue;
       }
@@ -188,5 +195,48 @@ describe("the Patriarchate of Jerusalem's Sundays", () => {
     }
     expect(agree).toBeGreaterThan(40);
     expect(off).toEqual(FEASTS);
+  });
+});
+
+describe("the Georgian Church's year", () => {
+  // orthodoxy.ge's 2026 (its Julian year): the Russian order's, the Gospel's turn to Luke and the retreat to the 11th
+  // week with it (2026-09-28 to 10-03 the 11th, 2026-10-05 Luke). The days it does not give the course's own are its
+  // feasts and saints read alone and a few misprints (2026-03-01 prints Hebrews 9 for 11).
+  const days = (georgia as { days: Record<string, string[]> }).days;
+
+  it("gives every day the Russian order's own readings, but its feasts and saints read alone", () => {
+    const { agree, off } = compare(days, "old", "slavic", () => false);
+    expect(agree).toBeGreaterThan(310);
+    expect(off.length).toBeLessThan(45);
+    expect(compare(days, "old", "serbia", () => false).off.length).toBeGreaterThan(off.length);
+  });
+});
+
+describe("the Serbian order", () => {
+  // The Serbian Church publishes no day list; a Serbian publisher's (pravoslavno.rs, 2025) gives its weekdays, and the
+  // Macedonian Church's own calendar its Sundays (2026). Neither jumps: Luke when the count reaches the 18th week.
+  const weekdays = Object.fromEntries(
+    Object.entries((serbia as { days: Record<string, string[]> }).days).filter(([date]) => at(date).getUTCDay() !== 0),
+  );
+  const sundays = (ohrid as { days: Record<string, string[]> }).days;
+
+  it("gives the publisher's weekdays their own readings, but its feasts and the pages without their Gospel", () => {
+    const { agree, off } = compare(weekdays, "old", "serbia", () => false);
+    expect(agree).toBeGreaterThan(200);
+    expect(off.length).toBeLessThan(agree / 3);
+    // The Russian order, which jumps to Luke, agrees far less.
+    expect(compare(weekdays, "old", "slavic", () => false).off.length).toBeGreaterThan(off.length * 2);
+  });
+
+  it("reads the Macedonian Church's Sunday Gospels, but on two feasts and the 28th week's Sunday", () => {
+    const off: string[] = [];
+    for (const [date, refs] of Object.entries(sundays)) {
+      const gospel = courseListing(at(date), "old", "serbia").find(([, label]) => label === "Gospel")?.[0];
+      const m = gospel ? start(gospel) : null;
+      if (m && !refs.some((ref) => sameStart(ref, m))) off.push(date);
+    }
+    // The Prophet Elijah (2026-08-02), the blind man of Jericho on the 28th week's Sunday (2026-12-13), and the
+    // Forefathers, whose own Gospel its calendar leaves unprinted (2026-12-27).
+    expect(off).toEqual(["2026-08-02", "2026-12-13", "2026-12-27"]);
   });
 });
