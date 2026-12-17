@@ -34,18 +34,10 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 - **Proposals 8, 9 and 10 of the UI review, built on the branch** (his answers: "8, yes. 9, yes. 10, yes."):
   Traffic's two live figures alone, More as one list, figures in the words' face with no glow. Pictures and checks
   in `docs/plans/v2.1/overseer-ui-10/built/`. Live at his word.
-- **Three admin faults on a phone, checked 2026-12-17 at the overseer's ask** (`docs/plans/v2.1/overseer-ui-10.md`,
-  the end), measured on the dev preview with the answers the live admin gives where they come from the site's own
-  files (every saint, the committed ratings, the review queue) and the live probes' names:
-  - **Content slides sideways**: on a 390 phone the page is 457px wide. The desk's grid gives a phone one column
-    sized to its widest row ("Asked for next", 440px); held to the screen (`minmax(0,1fr)`), it fits (measured 390).
-  - **Services lists Render twice**: "Heartbeat (Render cron)" is keyed as Render by `serviceKey`
-    (`lib/admin/services.ts`), so the heartbeat shows as a second "Render" row saying "the latest deploy is live",
-    with React's duplicate key warning. The fix: the heartbeat its own row and words.
-  - **Clergy review draws 1,462 rows at once** (143,358px tall): commentary 1,317, history 36 and the rest. The fix
-    proposed: each area one line with its count, opened one at a time, 25 rows at a time.
-  - **Email** is long by his own ask of 2026-12-08 (the letter drawn whole as a reader gets it; the frame stops at
-    9,000px). Not a fault; folding it is his call.
+- **The three admin faults of the UI review, fixed on the branch** (his word via the overseer, 21:24: "yes fix the 3
+  admin bugs"): Content fits a phone, Services shows the heartbeat as its own row, Clergy review one line an area and
+  25 texts at a time. Pictures, checks and what was seen but not changed: `docs/plans/v2.1/overseer-ui-10/fixes/`.
+  Live at his word. Email's length is his own ask of 2026-12-08, not a fault.
 
 ## Done, his to act on (no code)
 
