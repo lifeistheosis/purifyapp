@@ -113,7 +113,7 @@ is a migration and waits for his yes to its SQL.
 | Church of the Czech Lands and Slovakia | Old | Slavic | Orthodox | to find | to check |
 | Ecumenical Patriarchate | New | Greek | Orthodox | to find | waits for the Greek order |
 | Church of Greece | New | Greek | Orthodox | to find (ecclesia.gr, apostoliki-diakonia.gr allow robots) | waits for the Greek order |
-| Church of Cyprus | New | Greek | Orthodox | to find | waits for the Greek order |
+| Church of Cyprus | New | Greek | Orthodox | its yearly directives, 2014 to 2023 (impaphou.org) | waits for the Greek order |
 | Patriarchate of Alexandria | New | Greek | Orthodox | to find | waits for the Greek order |
 | Patriarchate of Antioch | New | Greek | Orthodox | antiochian.org (its North American archdiocese; no robots rule) | waits for the Greek order |
 | Patriarchate of Jerusalem | Old | Greek | Orthodox | to find | waits for the Greek order on the Old calendar |
@@ -138,8 +138,11 @@ through a sign-in token its own pages hold, so it is not read either; the Church
 apostoliki-diakonia.gr) allow robots but publish no day-by-day list that was found; St Andrew's Theological College in
 Sydney published guides drawn from the Patriarchate's yearly directory and free to use, but their files are gone from
 its site. The rules themselves are public: the Typikon of the Great Church (Violakis, 1888) is in the public domain.
-What waits on him: a Greek Church's own list to prove against (the Patriarchate's yearly "Τυπικαί Διατάξεις" or the
-Church of Greece's "Δίπτυχα", printed each year), or a Greek archdiocese's leave to read its site.
+Found the same day, and enough: the Church of Cyprus's own yearly directives, "Τυπικαί Διατάξεις Ἱερῶν Ἀκολουθιῶν"
+(the Holy Metropolis of Paphos, `impaphou.org/typikai-diataxeis/`, whose robots.txt allows it), for every year from
+2014 to 2023: each day's Apostle and Gospel in the Great Church's order on the New calendar, ten years of it. The
+Greek order is proved against them, references only. He offered to get a Greek Church's book ("send me the link and
+ill get it for you then"); with these, nothing needs buying.
 
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.
