@@ -30,7 +30,7 @@ const CAL = read("components/calendar/PhoneCalendar.tsx");
 const GRID = read("components/calendar/CalendarGrid.tsx");
 const PICS = read("components/calendar/dayPictures.ts");
 
-describe("a day chosen on the computer's month moves its panel alone", () => {
+describe("a day chosen on the month moves its panel alone, on a computer and on a phone", () => {
   it("the month's grid chooses days with chooseDayHere", () => {
     expect(CAL).toMatch(/<CalendarGrid[\s\S]{0,300}inPlace=\{chooseDayHere\}/);
   });
@@ -47,9 +47,15 @@ describe("a day chosen on the computer's month moves its panel alone", () => {
     expect(CAL).toMatch(/<section\s+ref=\{dayRef\}\s+data-cal-section="day"\s+data-cal-day/);
   });
 
-  it("a month turned, Today, the reckoning and the phone's days still move the page", () => {
+  it("the phone's days choose with chooseDayHere too (his word the same day: \"do the same for the phone calendar\")", () => {
+    const cell = CAL.slice(CAL.indexOf("const DayCell = memo("), CAL.indexOf("const DayCell = memo(") + 900);
+    expect(cell).toMatch(/replace\s*scroll=\{false\}\s*onClick=\{chooseDayHere\}/);
+  });
+
+  it("a month turned, Today and the reckoning still move the page", () => {
     expect(CAL).toContain("(step: 1 | -1) => turnTo(step === 1 ? nextHref : prevHref),");
-    expect(CAL.match(/onClick=\{stayInPlace\}/g)?.length ?? 0).toBeGreaterThanOrEqual(5);
+    // The reckoning's switch (one link drawn for each), Today, and the month's two chevrons.
+    expect(CAL.match(/onClick=\{stayInPlace\}/g)?.length ?? 0).toBe(4);
     expect(CAL).not.toContain("inPlace={stayInPlace}");
   });
 });
