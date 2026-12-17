@@ -52,3 +52,20 @@ as they do now.
 - `computer-sheet.jpg`: the same on a computer.
 
 `held.patch` is the change, held off the branch until his yes.
+
+## The winter line (2026-12-17, for his yes)
+
+At his "do recommended", two Churches' books keep winter weeks (Theophany to the Publican) that no rule found
+explains: the Czech Lands and Slovakia's (three years of books) and Finland's (its 2026 winter only). The course reads
+the nearest proved order's there, and their line under the name says so, after the calendar: "Old calendar · Winter
+readings may differ" and "New calendar · Western Pascha · Winter readings may differ".
+
+| Choice | Why | What it does for the reader |
+| --- | --- | --- |
+| Three words more on the line already there | Each thing once: the line that says what a Church keeps is where this belongs; no new row, mark or note | A reader of either Church knows, before choosing, that some winter days may not match the parish's book |
+| "may differ", not a count of days | Plain and true: some winter weekdays differ, most do not | No alarm, no false promise |
+| Only these two Churches | Every other Church's winter follows its proved rule (`courseOwnOrders.test.ts` holds that only these two carry it) | The rest stay as calm as before |
+
+The pictures are the app itself on a phone (390), the setting opened on a local copy for the picture only (it stays
+shut on the branch), and checkMock passed on the open sheet with the pixels: `winter-line-czech.jpg`,
+`winter-line-finland.jpg`. Finland's line wraps to a second line at phone width, as the longer names do.
