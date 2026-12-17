@@ -45,3 +45,10 @@ the save message says exactly what is missing ("Pick \"What it is\", beside Sect
 what cannot be saved (`cardsProblem`, `lib/shop/__tests__/cardsProblem.test.ts`). Checked: a walk with real taps in
 the preview (a photo given, moved to another type, kept through a rename; a type added, named, removed; no page
 error), checkMock on a phone, 2,280 shop and admin tests, typecheck, eslint, the web build. Not on the website.
+
+## Live (2026-12-17)
+
+At his word ("Push types live"): the six code files alone on main as `dccb96de` (the plan and drawing stay on the
+branch). Checked: the files the same as the branch's, 810 shop and admin tests and the web build on main, the guard
+with apps-compat; live: the website serves `dccb96de`, `/shop` 200, the admin and the cards preview 404 and the save
+403 signed out; Supabase Preview success (no migration). Not yet seen with his sign-in. The way back: `48dffd51`.
