@@ -1,0 +1,320 @@
+diff --git a/components/settings/ChurchRow.tsx b/components/settings/ChurchRow.tsx
+new file mode 100644
+index 000000000..becd0f218
+--- /dev/null
++++ b/components/settings/ChurchRow.tsx
+@@ -0,0 +1,127 @@
++"use client";
++
++// The reader's own Church, the first row of Settings' calendar (his word, 2026-12-17: "add all", then "All at once";
++// docs/plans/jurisdictions.md, step 2). The row shows the Church by its own name (the calendar is the next row's); a tap
++// opens the house's sheet (components/ui/Sheet.tsx) with every Church as a row, as the languages are in theirs
++// (components/i18n/LanguageSheetList.tsx): its name, the calendar under it, the reader's own in the house's fill with
++// its check and in the middle of the sheet as it opens, each row 44px to the touch. One tap chooses: the sheet
++// closes, and the calendar the reader follows, the next row, becomes the Church's own.
++
++import { useCallback, useRef, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Sheet } from "@/components/ui/Sheet";
++import { Check } from "@/components/ui/icons/Check";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { Church as ChurchIcon } from "@/components/ui/icons/Church";
++import { CHURCHES, churchById, type Church, type ChurchId } from "@/lib/calendar/churches";
++import { useChurch } from "@/lib/calendar/useChurch";
++import { cn } from "@/lib/cn";
++
++import { Row } from "./LitPanel";
++
++/** What a Church keeps, in one quiet line: its calendar, and a Western Pascha where it keeps one. */
++function Keeps({ church }: { church: Church }) {
++  const { t } = useTranslate();
++  const calendar = church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar");
++  return <>{church.pascha === "western" ? `${calendar} · ${t("settings.churchWesternPascha")}` : calendar}</>;
++}
++
++/**
++ * A Church's name (English, as each names itself) and, in the sheet, what it keeps under it; or "No Church chosen".
++ * The row in Settings shows the name alone: the calendar the reader follows is the next row's (each thing once).
++ */
++function Words({ church, keeps = true }: { church: Church | null; keeps?: boolean }) {
++  const { t } = useTranslate();
++  return (
++    <span className="min-w-0 flex-1">
++      {church ? (
++        <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
++          {church.name}
++        </span>
++      ) : (
++        <span className="block font-sans text-ui font-semibold leading-snug text-paper/80">{t("settings.churchNone")}</span>
++      )}
++      {church && keeps ? (
++        <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">
++          <Keeps church={church} />
++        </span>
++      ) : null}
++    </span>
++  );
++}
++
++export function ChurchRow() {
++  const { t } = useTranslate();
++  const [church, choose] = useChurch();
++  const [open, setOpen] = useState(false);
++  const trigger = useRef<HTMLButtonElement>(null);
++  const chosen = churchById(church);
++
++  const close = useCallback(() => {
++    setOpen(false);
++    // Back on the row that opened it, for a keyboard; the page stays where it was.
++    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
++  }, []);
++
++  function pick(id: ChurchId | null) {
++    if (id !== church) choose(id);
++    close();
++  }
++
++  // As the sheet opens, the reader's own Church in the middle of what it shows (the sheet's body, the list's parent,
++  // is what scrolls; the language sheet places the reader's language the same way).
++  const placeList = useCallback((el: HTMLUListElement | null) => {
++    const scroller = el?.parentElement;
++    const row = el?.querySelector<HTMLElement>('[aria-selected="true"]');
++    if (!scroller || !row) return;
++    const s = scroller.getBoundingClientRect();
++    const r = row.getBoundingClientRect();
++    scroller.scrollTop = Math.max(0, r.top - s.top + scroller.scrollTop - Math.max(0, (s.height - r.height) / 2));
++  }, []);
++
++  const row = (c: Church | null) => {
++    const on = (c?.id ?? null) === church;
++    return (
++      <li key={c?.id ?? "none"} role="option" aria-selected={on}>
++        <button
++          type="button"
++          data-church-row={c?.id ?? ""}
++          onClick={() => pick(c?.id ?? null)}
++          className={cn(
++            "flex min-h-11 w-full items-center gap-3 rounded-md border px-3 py-3 text-start motion-safe:transition-colors",
++            on ? "border-gold/45 bg-gold/15" : "border-transparent hover:bg-paper/[0.04] active:bg-paper/[0.04]",
++          )}
++        >
++          <Words church={c} />
++          {on ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
++        </button>
++      </li>
++    );
++  };
++
++  return (
++    <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")}>
++      <div data-settings-church="" className="mt-3">
++        <button
++          ref={trigger}
++          type="button"
++          aria-haspopup="dialog"
++          aria-expanded={open}
++          data-church-choose={church ?? "none"}
++          onClick={() => setOpen(true)}
++          className="tap-press flex min-h-11 w-full items-center gap-3 rounded-[14px] border border-paper/10 bg-paper/[0.04] px-3 py-2.5 text-start hover:border-paper/20"
++        >
++          <Words church={chosen} keeps={false} />
++          <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++        </button>
++      </div>
++      <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
++        <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
++          {row(null)}
++          {CHURCHES.map(row)}
++        </ul>
++      </Sheet>
++    </Row>
++  );
++}
+diff --git a/components/settings/SettingsClient.tsx b/components/settings/SettingsClient.tsx
+index 48b45a5aa..01842c1fc 100644
+--- a/components/settings/SettingsClient.tsx
++++ b/components/settings/SettingsClient.tsx
+@@ -141,6 +141,7 @@ import { movePage } from "@/lib/ui/inPageMove";
+ 
+ import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
+ import { ButtonRow, LinkRow, Plate, Row, Section, Switch, Track } from "./LitPanel";
++import { ChurchRow } from "./ChurchRow";
+ import { PatronRow } from "./PatronRow";
+ import { StorageSection } from "./StorageSection";
+ import { ReaderSizeRow } from "./ReaderSize";
+@@ -774,6 +775,8 @@ function Body() {
+       </Section>
+ 
+       <Section id="calendar" title={t("settings.calendar")}>
++        {/* The reader's own Church, whose calendar the next row then follows (docs/plans/jurisdictions.md). */}
++        <ChurchRow />
+         <Row icon={<Calendar size={18} />} label={t("ui.calendarReckoning")}>
+           <Track
+             value={calStyle}
+diff --git a/lib/calendar/churches.ts b/lib/calendar/churches.ts
+new file mode 100644
+index 000000000..9277dbc5c
+--- /dev/null
++++ b/lib/calendar/churches.ts
+@@ -0,0 +1,81 @@
++/**
++ * The Churches a reader can choose as their own (his word, 2026-12-17: "add all", then "All at once"; the plan is
++ * docs/plans/jurisdictions.md, step 2). Each is named as it names itself, and the list is in the order of the
++ * alphabet: it takes no side where Churches are in dispute (Ukraine's two, Ohrid). Choosing one sets the calendar the
++ * reader follows (lib/calendar/styleDefault.ts) and the order of the daily course they read (lib/calendar/course.ts).
++ *
++ * Pure: no window.
++ */
++import type { CourseOrder } from "./course";
++
++export type ChurchId =
++  | "albania"
++  | "alexandria"
++  | "antioch"
++  | "antiochian-north-america"
++  | "athos"
++  | "bulgaria"
++  | "constantinople"
++  | "cyprus"
++  | "czech-slovakia"
++  | "estonia"
++  | "finland"
++  | "georgia"
++  | "goa"
++  | "greece"
++  | "jerusalem"
++  | "oca"
++  | "ohrid"
++  | "poland"
++  | "romania"
++  | "rocor"
++  | "russia"
++  | "serbia"
++  | "ukraine-ocu"
++  | "ukraine-uoc";
++
++export type Church = {
++  id: ChurchId;
++  /** Its own name, in English. */
++  name: string;
++  /** The calendar its fixed feasts keep. */
++  calendar: "new" | "old";
++  /** The order of the daily course it reads. */
++  order: CourseOrder;
++  /** Pascha by the Orthodox reckoning, or the Western (Finland's). */
++  pascha: "orthodox" | "western";
++};
++
++const LIST: Church[] = [
++  { id: "antiochian-north-america", name: "Antiochian Orthodox Christian Archdiocese of North America", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "bulgaria", name: "Bulgarian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox" },
++  { id: "cyprus", name: "Church of Cyprus", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "greece", name: "Church of Greece", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "constantinople", name: "Ecumenical Patriarchate of Constantinople", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "greek", pascha: "western" },
++  { id: "finland", name: "Finnish Orthodox Church", calendar: "new", order: "greek", pascha: "western" },
++  { id: "georgia", name: "Georgian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "goa", name: "Greek Orthodox Archdiocese of America", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "alexandria", name: "Greek Orthodox Patriarchate of Alexandria", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "antioch", name: "Greek Orthodox Patriarchate of Antioch", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "jerusalem", name: "Greek Orthodox Patriarchate of Jerusalem", calendar: "old", order: "greek", pascha: "orthodox" },
++  { id: "ohrid", name: "Macedonian Orthodox Church (Archdiocese of Ohrid)", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "athos", name: "Mount Athos", calendar: "old", order: "greek", pascha: "orthodox" },
++  { id: "albania", name: "Orthodox Autocephalous Church of Albania", calendar: "new", order: "greek", pascha: "orthodox" },
++  { id: "oca", name: "Orthodox Church in America", calendar: "new", order: "slavic", pascha: "orthodox" },
++  { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "slavic", pascha: "orthodox" },
++  { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox" },
++  { id: "russia", name: "Russian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "rocor", name: "Russian Orthodox Church Outside of Russia", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "serbia", name: "Serbian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox" },
++  { id: "ukraine-uoc", name: "Ukrainian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox" },
++];
++
++/** Every Church, in the order of the alphabet by its own name. */
++export const CHURCHES: readonly Church[] = [...LIST].sort((a, b) => a.name.localeCompare(b.name, "en"));
++
++export function churchById(id: string | null | undefined): Church | null {
++  return CHURCHES.find((c) => c.id === id) ?? null;
++}
+diff --git a/lib/calendar/useChurch.ts b/lib/calendar/useChurch.ts
+new file mode 100644
+index 000000000..377864d20
+--- /dev/null
++++ b/lib/calendar/useChurch.ts
+@@ -0,0 +1,56 @@
++"use client";
++
++// The reader's own Church, kept on this device (as the calendar's reckoning is, lib/calendar/styleDefault.ts): read
++// and written here, and every place that shows it told at once in this tab. Choosing a Church also sets the calendar
++// it keeps; the reader may still change that after, for a parish that keeps the other.
++
++import { useCallback, useSyncExternalStore } from "react";
++
++import { churchById, type ChurchId } from "./churches";
++import { writeCalendarStyleDefault } from "./styleDefault";
++
++export const CHURCH_KEY = "purify:church";
++const CHURCH_EVENT = "purify:church";
++
++function read(): ChurchId | null {
++  if (typeof window === "undefined") return null;
++  try {
++    return churchById(window.localStorage.getItem(CHURCH_KEY))?.id ?? null;
++  } catch {
++    return null;
++  }
++}
++
++function subscribe(cb: () => void): () => void {
++  if (typeof window === "undefined") return () => {};
++  const onStorage = (e: StorageEvent) => {
++    if (e.key === CHURCH_KEY) cb();
++  };
++  window.addEventListener("storage", onStorage);
++  window.addEventListener(CHURCH_EVENT, cb);
++  return () => {
++    window.removeEventListener("storage", onStorage);
++    window.removeEventListener(CHURCH_EVENT, cb);
++  };
++}
++
++/** The reader's Church (null for none chosen), and the choosing of one. */
++export function useChurch(): readonly [ChurchId | null, (id: ChurchId | null) => void] {
++  const church = useSyncExternalStore(subscribe, read, () => null);
++  const choose = useCallback((id: ChurchId | null) => {
++    try {
++      if (id) window.localStorage.setItem(CHURCH_KEY, id);
++      else window.localStorage.removeItem(CHURCH_KEY);
++    } catch {
++      /* a device that keeps nothing keeps the choice for this visit only */
++    }
++    const chosen = churchById(id);
++    if (chosen) writeCalendarStyleDefault(chosen.calendar);
++    try {
++      window.dispatchEvent(new CustomEvent(CHURCH_EVENT));
++    } catch {
++      /* ignore */
++    }
++  }, []);
++  return [church, choose] as const;
++}
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index c168ad487..67034a545 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2699,6 +2699,12 @@
+   "settings.clicks": "Haptic feedback",
+   "settings.clicksHint": "A light click as you scroll, and when you finish a prayer rule.",
+   "settings.calendar": "The calendar",
++  "settings.church": "Your Church",
++  "settings.churchHint": "The day's readings, as your Church reads them.",
++  "settings.churchNone": "No Church chosen",
++  "settings.churchNewCalendar": "New calendar",
++  "settings.churchOldCalendar": "Old calendar",
++  "settings.churchWesternPascha": "Western Pascha",
+   "settings.calendarHint": "Which reckoning the saint of the day, the fast, and the readings follow.",
+   "settings.language": "Language",
+   "settings.account": "Your account",
