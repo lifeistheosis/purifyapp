@@ -26,19 +26,31 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
   33rd); Sundays' Gospels in their own order (Matthew's to the jump, Luke's in turn with the 28th kept for the
   Forefathers, after Theophany the 30th and 31st and, with room for more, the last of Matthew's ending with the
   Canaanite woman, Zacchaeus always last); the days around Nativity and Theophany keep their own. The Old calendar
-  keeps the same rule with its fixed feasts 13 days later in the civil calendar.
+  keeps the same rule with its fixed feasts 13 days later in the civil calendar, and the Russian Church's practice
+  where it differs: the twelve great feasts and the Elevation read alone, the eves' Vesperal Liturgies alone, no
+  Liturgy on the Friday of the Royal Hours, and the Lukan retreat (where Matthew's 17 weeks run out before the turn
+  to Luke, the week between reads the 11th week's Gospels again: 2026, 2029, 2034 on the Old calendar).
 - **The table**, `data/calendar/course-readings.json`: every reading in its place, filled from the OCA list's own days
   (references are facts, as the list already is) by the rule, which refuses a place two days fill differently
-  (`lib/calendar/__tests__/courseTable.test.ts`). The season and feast pairs are read from the list the same way.
-- **The proof so far**: the course, read by the same rules as the list, gives all 457 of the list's days its own
-  readings (`lib/calendar/__tests__/course.test.ts`; the days bound to a saint's or feast's date are named and set
-  aside); and every day collected so far of the OCA's other years matched (2026-01-01 to 2026-04-17, 108 days, a
-  short year among them). Being collected, politely, for the rest: the OCA's 2023 to 2026 and 2028 (references only,
-  one page every ten seconds as its robots.txt asks), and an Old calendar Church's for 2026 to February 2027
-  (azbyka.ru's day pages, which its robots.txt allows; ROCOR's monastery calendar asks robots to stay out, so it was
-  not used).
-- **Not yet in the app.** It answers only where the OCA list does not (the Old calendar always, the New calendar from
-  2028), and goes in once the other years and the Old calendar are proved.
+  (`lib/calendar/__tests__/courseTable.test.ts`). The 14th to 17th weeks' Gospels, which the list's 2027 never
+  reaches, come from the OCA's own pages for September 2026 and September 2010
+  (`data/calendar/course-extra-days.json`).
+- **In the readings**, `lib/calendar/orthodox.ts` `dayReadings`: after the OCA list, the course answers (source
+  `"course"`), read by the same rulings (the feast that leads, the day's pair under it, the saint's under both). So
+  an Old calendar reader is given the daily readings of their own calendar, and every reader the daily readings
+  past the list's last day (31 December 2027), where the date's table of saints answered before. The Verse of the
+  Day follows the readings, so the 24 verses it can now choose were given their Turkish lines
+  (`data/today/machine-verse/tr.json`, made the same way as the rest and under the same clergy review).
+- **The proof**: all 457 of the list's days (`course.test.ts`; the days bound to a saint's or feast's date named and
+  set aside); every collected day of the OCA's other years (`courseProof.test.ts`, `data/calendar/course-proof-oca.json`);
+  and every collected day of the Russian Church's Old calendar (`data/calendar/course-proof-russian.json`, azbyka.ru)
+  but the named days a saint or feast of vigil rank reads its own alone, where the app shows the day's first and the
+  saint's under it, as it does on the New calendar. Telling those apart needs each saint's rank (step 3). Gathered
+  politely, references only (the OCA one page every ten seconds as its robots.txt asks; azbyka.ru's day pages, which
+  its robots.txt allows; ROCOR's monastery calendar asks robots to stay out, so it was not used), by
+  `scripts/course-proof/`.
+- **The order of readings it keeps is the Slavic one** (the OCA's on the New calendar, the Russian Church's on the
+  Old). The Greek order (the Lukan jump without the retreat, other Sundays) waits for the Church setting, step 2.
 
 ## The plan, in the order it depends
 

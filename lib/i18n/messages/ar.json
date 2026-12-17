@@ -3310,7 +3310,7 @@
   "bible.commemorationGospelSub": "إنجيل تذكار اليوم",
   "bible.commemorationEpistleSub": "رسالة تذكار اليوم",
   "bible.commemorationOtSub": "قراءة العهد القديم لتذكار اليوم",
-  "calendar.readingsSourceFixed": "لقديسي اليوم وأعياده. القراءات اليومية المتتابعة، المحسوبة بأسابيع ما بعد العنصرة، ليست في Purify بعد.",
+  "calendar.readingsSourceFixed": "لقديسي اليوم وأعياده.",
   "bible.continueAtVerse": "تابع من الآية {verse}",
   "bible.continueAtVerseOf": "تابع من الآية {verse} من {total}",
   "common.passwordStrengthTooShort": "قصيرة جداً",

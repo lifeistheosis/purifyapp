@@ -3230,7 +3230,7 @@
   "bible.commemorationGospelSub": "The Gospel for today's commemoration",
   "bible.commemorationEpistleSub": "The Epistle for today's commemoration",
   "bible.commemorationOtSub": "The Old Testament reading for today's commemoration",
-  "calendar.readingsSourceFixed": "For the day's saints and feasts. The daily course readings, reckoned by the week after Pentecost, are not in Purify yet.",
+  "calendar.readingsSourceFixed": "For the day's saints and feasts.",
   "bible.continueAtVerse": "Continue at v{verse}",
   "bible.continueAtVerseOf": "Continue at v{verse} of {total}",
   "common.passwordStrengthTooShort": "Too short",

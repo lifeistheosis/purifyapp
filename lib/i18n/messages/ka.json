@@ -3214,7 +3214,7 @@
   "bible.commemorationGospelSub": "დღევანდელი ხსენების სახარება",
   "bible.commemorationEpistleSub": "დღევანდელი ხსენების სამოციქულო",
   "bible.commemorationOtSub": "დღევანდელი ხსენების ძველი აღთქმის საკითხავი",
-  "calendar.readingsSourceFixed": "დღის წმინდანთა და დღესასწაულთათვის. ყოველდღიური რიგითი საკითხავები, სულთმოფენობის შემდგომი კვირეების მიხედვით, Purify-ში ჯერ არ არის.",
+  "calendar.readingsSourceFixed": "დღის წმინდანთა და დღესასწაულთათვის.",
   "bible.continueAtVerse": "გაგრძელება მუხლიდან {verse}",
   "bible.continueAtVerseOf": "გაგრძელება მუხლიდან {verse} ({total}-დან)",
   "common.passwordStrengthTooShort": "ძალიან მოკლეა",

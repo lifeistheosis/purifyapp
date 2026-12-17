@@ -3271,7 +3271,7 @@
   "bible.commemorationGospelSub": "Євангельське читання на пам'ять дня",
   "bible.commemorationEpistleSub": "Апостольське читання на пам'ять дня",
   "bible.commemorationOtSub": "Старозавітне читання на пам'ять дня",
-  "calendar.readingsSourceFixed": "Читання святим і святам дня. Рядових читань за тижнями після П'ятидесятниці в Purify поки немає.",
+  "calendar.readingsSourceFixed": "Читання святим і святам дня.",
   "bible.continueAtVerse": "Продовжити з вірша {verse}",
   "bible.continueAtVerseOf": "Продовжити з вірша {verse} із {total}",
   "common.passwordStrengthTooShort": "Закороткий",

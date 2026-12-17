@@ -3214,7 +3214,7 @@
   "bible.commemorationGospelSub": "Das Evangelium zum heutigen Gedächtnis",
   "bible.commemorationEpistleSub": "Die Apostellesung zum heutigen Gedächtnis",
   "bible.commemorationOtSub": "Die alttestamentliche Lesung zum heutigen Gedächtnis",
-  "calendar.readingsSourceFixed": "Für die Heiligen und Feste des Tages. Die fortlaufenden Tageslesungen, gezählt nach den Wochen nach Pfingsten, gibt es in Purify noch nicht.",
+  "calendar.readingsSourceFixed": "Für die Heiligen und Feste des Tages.",
   "bible.continueAtVerse": "Weiter bei V. {verse}",
   "bible.continueAtVerseOf": "Weiter bei V. {verse} von {total}",
   "common.passwordStrengthTooShort": "Zu kurz",

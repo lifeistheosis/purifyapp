@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import fixedTable from "@/data/calendar/daily-readings.json";
 
 import { officialDates, officialDay } from "../officialReadings";
-import { dayReadings, type ReadingRef } from "../orthodox";
+import { dayReadings, readingsOptionsFor, type ReadingRef } from "../orthodox";
 
 const on = (iso: string) => dayReadings(new Date(`${iso}T12:00:00Z`));
 const labels = (refs: ReadingRef[]) => refs.map((r) => r.label);
@@ -168,12 +168,23 @@ describe("a saint's or feast's day inside Great Lent", () => {
 });
 
 describe("a reader the list is not for", () => {
-  it("sees what the app showed before: no ordinary pair and nothing under", () => {
+  // From 2.1 the daily course answers them (lib/calendar/course.ts), read by these same rulings.
+  it("is given the course by the same rulings: the feast's pair leads and the day's goes under it", () => {
     for (const d of ["2026-11-21", "2026-10-31", "2027-03-25"]) {
-      const day = dayReadings(new Date(`${d}T12:00:00Z`), { official: false });
-      expect(day.ordinary, d).toEqual([]);
-      expect(day.commemoration, d).toEqual([]);
-      expect(day.source === "official", d).toBe(false);
+      const date = new Date(`${d}T12:00:00Z`);
+      const day = dayReadings(date, { official: false });
+      const listed = dayReadings(date);
+      expect(day.source, d).toBe("course");
+      expect(labels(day.readings), d).toEqual(labels(listed.readings));
+      expect(labels(day.ordinary), d).toEqual(labels(listed.ordinary));
     }
+  });
+
+  it("and on the Old calendar a great feast's pair stands alone, as the Russian Church reads it", () => {
+    // The Transfiguration on their calendar, 19 August civil 2026: no ordinary pair under the feast's.
+    const day = dayReadings(new Date("2026-08-19T12:00:00Z"), readingsOptionsFor("old"));
+    expect(day.source).toBe("course");
+    expect(labels(day.readings)).toEqual(["2 Peter 1:10-19", "Matthew 17:1-9"]);
+    expect(day.ordinary).toEqual([]);
   });
 });

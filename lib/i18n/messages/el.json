@@ -3214,7 +3214,7 @@
   "bible.commemorationGospelSub": "Το Ευαγγέλιο της σημερινής μνήμης",
   "bible.commemorationEpistleSub": "Ο Απόστολος της σημερινής μνήμης",
   "bible.commemorationOtSub": "Το παλαιοδιαθηκικό ανάγνωσμα της σημερινής μνήμης",
-  "calendar.readingsSourceFixed": "Για τους αγίους και τις εορτές της ημέρας. Τα καθημερινά αναγνώσματα, κατά τις εβδομάδες μετά την Πεντηκοστή, δεν υπάρχουν ακόμη στο Purify.",
+  "calendar.readingsSourceFixed": "Για τους αγίους και τις εορτές της ημέρας.",
   "bible.continueAtVerse": "Συνέχεια στο εδ. {verse}",
   "bible.continueAtVerseOf": "Συνέχεια στο εδ. {verse} από {total}",
   "common.passwordStrengthTooShort": "Πολύ σύντομος",

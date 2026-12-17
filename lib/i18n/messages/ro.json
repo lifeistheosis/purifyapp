@@ -3254,7 +3254,7 @@
   "bible.commemorationGospelSub": "Evanghelia pomenirii de azi",
   "bible.commemorationEpistleSub": "Apostolul pomenirii de azi",
   "bible.commemorationOtSub": "Citirea din Vechiul Testament a pomenirii de azi",
-  "calendar.readingsSourceFixed": "Pentru sfinții și praznicele zilei. Citirile zilnice după rânduiala săptămânilor de după Rusalii nu sunt încă în Purify.",
+  "calendar.readingsSourceFixed": "Pentru sfinții și praznicele zilei.",
   "bible.continueAtVerse": "Continuă de la v{verse}",
   "bible.continueAtVerseOf": "Continuă de la v{verse} din {total}",
   "common.passwordStrengthTooShort": "Prea scurtă",

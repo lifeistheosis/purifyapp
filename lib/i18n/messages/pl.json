@@ -3274,7 +3274,7 @@
   "bible.commemorationGospelSub": "Ewangelia na dzisiejsze wspomnienie",
   "bible.commemorationEpistleSub": "Czytanie z Apostoła na dzisiejsze wspomnienie",
   "bible.commemorationOtSub": "Czytanie ze Starego Testamentu na dzisiejsze wspomnienie",
-  "calendar.readingsSourceFixed": "Na wspomnienie świętych i święta dnia. Codziennych czytań ciągłych, liczonych według tygodni po Pięćdziesiątnicy, nie ma jeszcze w Purify.",
+  "calendar.readingsSourceFixed": "Na wspomnienie świętych i święta dnia.",
   "bible.continueAtVerse": "Wróć do w. {verse}",
   "bible.continueAtVerseOf": "Wróć do w. {verse} z {total}",
   "common.passwordStrengthTooShort": "Za krótkie",

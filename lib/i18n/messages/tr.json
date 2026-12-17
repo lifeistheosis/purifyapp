@@ -3214,7 +3214,7 @@
   "bible.commemorationGospelSub": "Bugünün anma günü için İncil",
   "bible.commemorationEpistleSub": "Bugünün anma günü için Mektup",
   "bible.commemorationOtSub": "Bugünün anma günü için Eski Ahit okuması",
-  "calendar.readingsSourceFixed": "Günün azizleri ve bayramları için. Pentekost'tan sonraki haftalara göre sayılan günlük sıralı okumalar henüz Purify'da yok.",
+  "calendar.readingsSourceFixed": "Günün azizleri ve bayramları için.",
   "bible.continueAtVerse": "{verse}. ayetten devam et",
   "bible.continueAtVerseOf": "{total} ayetin {verse}. ayetinden devam et",
   "common.passwordStrengthTooShort": "Çok kısa",

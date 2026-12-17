@@ -3272,7 +3272,7 @@
   "bible.commemorationGospelSub": "Евангельское чтение на память дня",
   "bible.commemorationEpistleSub": "Апостольское чтение на память дня",
   "bible.commemorationOtSub": "Ветхозаветное чтение на память дня",
-  "calendar.readingsSourceFixed": "Чтения святым и праздникам дня. Рядовых чтений по неделям по Пятидесятнице в Purify пока нет.",
+  "calendar.readingsSourceFixed": "Чтения святым и праздникам дня.",
   "bible.continueAtVerse": "Продолжить со ст. {verse}",
   "bible.continueAtVerseOf": "Продолжить со ст. {verse} из {total}",
   "common.passwordStrengthTooShort": "Слишком короткий",

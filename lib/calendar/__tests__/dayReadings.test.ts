@@ -12,11 +12,13 @@ import {
 /**
  * Which readings a day is given, and from which table.
  *
- * Three tables can answer: the app's own Paschal one, an official calendar's
- * list, and the app's own date table of saints and feasts. The owner's
- * rulings of 2026-10-10 are what these hold: the day's readings follow the
- * official list, and the saint's reading stays under them, said to be whose
- * it is.
+ * Four can answer: the app's own Paschal table, an official calendar's list,
+ * the daily course Purify works out where the list does not reach (past its
+ * last day, and on the Old calendar; lib/calendar/course.ts, the owner's word
+ * of 2026-12-17), and the app's own date table of saints and feasts. The
+ * owner's rulings of 2026-10-10 are what these hold: the day's readings
+ * follow the list, or the course, and the saint's reading stays under them,
+ * said to be whose it is.
  */
 
 /** A civil date in the frame every lookup here expects: UTC noon. */
@@ -58,11 +60,14 @@ describe("a reader the official list is not for", () => {
     expect(readingsOptionsFor("new")).toEqual({ official: true, style: "new" });
   });
 
-  it("and sees the date's own table, the menaion on their date, with nothing under it", () => {
+  it("and is given the daily course on their own calendar, with the menaion on their date under it", () => {
+    // Saturday 10 October 2026. Their turn to Luke follows their Elevation, 27 September civil, so it is the first
+    // Saturday of Luke for them while the New Calendar's list reads its third. The Epistle is the same for both.
     const day = dayReadings(at("2026-10-10"), readingsOptionsFor("old"));
-    expect(day.source).toBe("fixed");
-    expect(day.readings.map((r) => r.label)).toEqual(["Luke 21:12-19"]);
-    expect(day.commemoration).toEqual([]);
+    expect(day.source).toBe("course");
+    expect(day.readings.map((r) => r.label)).toEqual(["1 Corinthians 15:58-16:3", "Luke 4:31-36"]);
+    expect(day.commemoration.map((r) => r.label)).toEqual(["Luke 21:12-19"]);
+    expect(dayReadings(at("2026-10-10")).readings.map((r) => r.label)).toEqual(["1 Corinthians 15:58-16:3", "Luke 5:27-32"]);
   });
 });
 
@@ -77,15 +82,17 @@ describe("the days the other two tables answer", () => {
     }
   });
 
-  it("past the list's last day the date's own table answers, as it always did", () => {
+  it("past the list's last day the daily course answers, with the date's own table under it", () => {
+    // Tuesday 10 October 2028: the Epistle of the 19th week after Pentecost and the Gospel of the 4th week of Luke.
+    // Until 2.1 the date's own table answered here, and the saint's Gospel was shown as the day's.
     const day = dayReadings(at("2028-10-10"));
-    expect(day.source).toBe("fixed");
-    expect(day.readings.map((r) => r.label)).toEqual(["Luke 21:12-19"]);
-    expect(day.commemoration).toEqual([]);
+    expect(day.source).toBe("course");
+    expect(day.readings.map((r) => r.label)).toEqual(["Philippians 1:8-14", "Luke 8:1-3"]);
+    expect(day.commemoration.map((r) => r.label)).toEqual(["Luke 21:12-19"]);
   });
 
   it("and before its first", () => {
-    expect(dayReadings(at("2026-09-30")).source).not.toBe("official");
+    expect(dayReadings(at("2026-09-30")).source).toBe("course");
   });
 });
 
