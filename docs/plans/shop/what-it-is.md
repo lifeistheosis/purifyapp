@@ -33,3 +33,17 @@ Size: a small change, easy. Risk: safe for the installed apps (they keep their k
 production's database is the migration, at his yes.
 
 Until it is built, the bracelet can be saved with "What it is" = Jewelry, and given Bracelet when this lands.
+
+## Built (2026-12-17)
+
+At his word ("Build what it is"), on the branch: `lib/shop/kinds.ts` (the kinds, each with its section and the
+classification it files under), `shop_products.kind` (`supabase/migrations/20261217194727_shop_product_kind.sql`),
+the editor's "What it is" listing a section's kinds (and a save in such a section needing one), the save route
+setting the classification from the kind and refusing a kind from another section, the product page showing the
+kind (`whatItIsKey`), the English labels. Checked: 6 new tests, 2,659 in shop, i18n, security, admin and components,
+typecheck, eslint, the Android export, the web build. Not on the website: the push to main runs the migration on
+production, at his yes.
+
+Found on the way: several live products carry a wrong "What it is" (the ring "Standard Reproduction", the wall
+cross "Wooden Icon", the beanie "Woven Textile", the Russian flag "Standard Reproduction"); each is set right by
+picking its kind once this is live.

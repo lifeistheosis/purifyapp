@@ -20,6 +20,7 @@ import {
 import { draftStorage, notifyDraftsChanged, useProductDrafts } from "@/lib/admin/useProductDrafts";
 import { invalidateShopCatalog } from "@/lib/shop/catalogClient";
 import { CATEGORY_LABELS, CLASSIFICATION_LABELS, INVENTORY_LABELS } from "@/lib/shop/format";
+import { SHOP_KINDS, isShopKind, kindsFor, type ShopKind } from "@/lib/shop/kinds";
 import type { ShopCategory, ShopClassification, ShopInventoryStatus, ShopProductOption } from "@/lib/shop/types";
 import { hasSupplierImage, orderedMedia } from "@/lib/shop/imageRights";
 import { slugify, uniqueSlug } from "@/lib/shop/importListing";
@@ -95,6 +96,8 @@ type AdminProduct = {
   price_cents: number;
   category: string;
   classification: string;
+  /** The specific thing under its section (lib/shop/kinds.ts); undefined until its SQL has run. */
+  kind?: string | null;
   inventory_status: string;
   quantity_available: number | null;
   dispatch_min_days: number;
@@ -295,6 +298,11 @@ export const CATEGORY_OPTIONS: SelectOption<ShopCategory>[] = PRODUCT_CATEGORIES
   hint: CATEGORY_META[c]?.hint,
   group: CATEGORY_META[c]?.group,
 }));
+
+/** The specific kinds of a section, for "What it is" (lib/shop/kinds.ts). */
+function kindOptions(category: string): SelectOption<ShopKind>[] {
+  return kindsFor(category).map((k) => ({ value: k, label: SHOP_KINDS[k].label, group: CATEGORY_LABELS[SHOP_KINDS[k].category] }));
+}
 
 export const CLASSIFICATION_OPTIONS: SelectOption<ShopClassification>[] = [
   ...CLASSIFICATION_ORDER.filter((c) => c in CLASSIFICATION_LABELS),
@@ -908,6 +916,8 @@ function toPayload(p: AdminProduct, s: Sourcing | null | undefined) {
     priceCents: p.price_cents,
     category: p.category,
     classification: p.classification,
+    // Sent only when it has one or had one: a save never names the column before its SQL has run.
+    ...(p.kind !== undefined ? { kind: p.kind } : {}),
     inventoryStatus: p.inventory_status,
     quantityAvailable: p.quantity_available,
     dispatchMinDays: p.dispatch_min_days,
@@ -1788,7 +1798,7 @@ function ProductEditor({
 
   async function save() {
     // An import that could not tell its section leaves it empty: say so here, not in the route's words.
-    if (!p.category || !p.classification) {
+    if (!p.category || !p.classification || (kindsFor(p.category).length > 0 && !isShopKind(p.kind))) {
       setError("Pick its section and what it is first.");
       return;
     }
@@ -1929,7 +1939,10 @@ function ProductEditor({
           <Select
             ariaLabelledBy={`${draftId}-category`}
             value={p.category as ShopCategory}
-            onChange={(v) => set("category", v)}
+            onChange={(v) =>
+              // A kind belongs to its section: moving the product to another section lets it go.
+              setP((prev) => ({ ...prev, category: v, ...(prev.kind && !kindsFor(v).includes(prev.kind as ShopKind) ? { kind: null } : {}) }))
+            }
             options={CATEGORY_OPTIONS}
             menuMinWidth={280}
           />
@@ -1938,13 +1951,25 @@ function ProductEditor({
           <span id={`${draftId}-classification`} className={labelCls}>
             What it is
           </span>
-          <Select
-            ariaLabelledBy={`${draftId}-classification`}
-            value={p.classification as ShopClassification}
-            onChange={(v) => set("classification", v)}
-            options={CLASSIFICATION_OPTIONS}
-            menuMinWidth={300}
-          />
+          {kindsFor(p.category).length > 0 ? (
+            // A section with kinds names the specific thing (Bracelet under Jewelry), and files it under
+            // the broad classification the installed apps know (lib/shop/kinds.ts).
+            <Select
+              ariaLabelledBy={`${draftId}-classification`}
+              value={(isShopKind(p.kind) && SHOP_KINDS[p.kind].category === p.category ? p.kind : "") as ShopKind}
+              onChange={(v) => setP((prev) => ({ ...prev, kind: v, classification: SHOP_KINDS[v].classification }))}
+              options={kindOptions(p.category)}
+              menuMinWidth={300}
+            />
+          ) : (
+            <Select
+              ariaLabelledBy={`${draftId}-classification`}
+              value={p.classification as ShopClassification}
+              onChange={(v) => setP((prev) => ({ ...prev, classification: v, ...(prev.kind ? { kind: null } : {}) }))}
+              options={CLASSIFICATION_OPTIONS}
+              menuMinWidth={300}
+            />
+          )}
         </div>
         {(p.options?.length ?? 0) > 0 ? (
           // A product with types: its availability and count are each type's, set under Types below.

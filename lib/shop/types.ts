@@ -121,6 +121,8 @@ export type ShopProduct = {
   currency: string;
   category: ShopCategory;
   classification: ShopClassification;
+  /** The specific thing under its section (lib/shop/kinds.ts); absent until its SQL has run. */
+  kind?: string | null;
   fulfillment_type: ShopFulfillmentType;
   inventory_status: ShopInventoryStatus;
   quantity_available: number | null;

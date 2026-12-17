@@ -22,6 +22,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Truck } from "@/components/ui/icons/Truck";
 import { isEikonProduct } from "@/lib/shop/eikon";
+import { whatItIsKey } from "@/lib/shop/kinds";
 import { hasActiveProClient } from "@/lib/entitlements/client";
 import { fetchShopConfig, fetchShopProduct, fetchShopProducts, peekPiecePicture } from "@/lib/shop/catalogClient";
 import { pieceCarry } from "@/lib/shop/productHref";
@@ -283,7 +284,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               <p className="mt-2 font-serif text-lede text-paper/70">{product.subtitle}</p>
             ) : null}
             <p className="mt-2.5 font-sans text-detail text-paper/60">
-              {t(`shop.classification.${product.classification}`)}
+              {t(whatItIsKey(product))}
               {" · "}
               {t("shop.soldByX")}{" "}
               <Link
@@ -383,7 +384,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               {t("shop.details")}
             </h2>
             <dl className="mt-3">
-              <Fact term={t("shop.classificationLabel")} value={t(`shop.classification.${product.classification}`)} />
+              <Fact term={t("shop.classificationLabel")} value={t(whatItIsKey(product))} />
               <Fact term={t("shop.dimensions")} value={product.dimensions} />
               <Fact term={t("shop.materials")} value={product.materials} />
               <Fact term={t("shop.productionMethod")} value={product.production_method} />
