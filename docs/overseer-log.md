@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:13 · Overseer · The ten changes sent to him with before and after pictures (`docs/plans/v2.1/overseer-ui-10.md`; the board's pictures on purify-ads `keep/ui-review-2026-12-17`). Four admin faults found on the way passed to the Admin chat to check. Waits on him: which of the ten to build.
 - 21:03 · LLC · Decided: EIKON stays inside Purify Orthodox LLC under a fictitious name; the names to register are "Purify" and "EIKON". His later plan: a marketplace in the app, other sellers and a small commission (it would mean Stripe Connect, Florida's marketplace sales tax, sellers' terms and a lawyer). Nothing to build yet.
 - 20:59 · LLC · The LLC's legal name already holds "Purify", so no DBA is needed for it. He is deciding whether the EIKON shop becomes an LLC of its own or a fictitious name under the LLC; the Stripe change waits for that decision, and his CPA is asked before he files.
 - 20:57 · LLC · Meta's badge on hold for about three months while Purify's Instagram builds history. On his list: "Purify" as a fictitious name (DBA) on Sunbiz; Stripe moved to the LLC (he starts today); whether the second brand ("icon") is a DBA or an LLC of its own. Overseer's note to him: the website's checkout, the gift, Plus for life and the shop all run on Stripe, so the switch is planned with the Shop chat before any key changes.
