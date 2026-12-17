@@ -230,9 +230,9 @@ describe("where the day is read", () => {
 
   it("the Church's day is derived in its one place, never worked out again here", () => {
     expect(hook).toContain('import { churchDayOf } from "@/lib/calendar/useChurchDay";');
-    expect(hook).toContain("const day = churchDayOf(churchDay, style);");
+    expect(hook).toContain("const day = churchDayOf(churchDay, style, order);");
     expect(hook).not.toMatch(/commemorationsOn|dayReadings|shiftForStyle/);
-    expect(flat("lib/calendar/useChurchDay.ts")).toContain("export function churchDayOf(today: Date, style: CalStyle): ChurchDay {");
+    expect(flat("lib/calendar/useChurchDay.ts")).toContain('export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {');
   });
 
   it("the card opens the first of the day's readings and starts their walk at the tap, before the page opens", () => {
@@ -241,7 +241,7 @@ describe("where the day is read", () => {
     expect(card).toContain("href={walk.length ? hrefOf(walk[0]) : step.href}");
     expect(card).toMatch(/walk\.length \? \(\) => \{ startReadingsFlow\(walk\); open\(\); \} : open/);
     // The walk is the one Today's own Read all walks.
-    expect(card).toContain("dayWalk(churchDayOf(churchDay, style))");
+    expect(card).toContain("dayWalk(churchDayOf(churchDay, style, order))");
   });
 
   it("the card writes nothing at the tap on such a day, and says the day is kept once it is", () => {

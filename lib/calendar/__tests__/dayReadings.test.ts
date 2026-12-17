@@ -56,8 +56,9 @@ describe("a reader the official list is not for", () => {
   it("an Old Calendar reader is not handed the New Calendar list", () => {
     // The style rides along for the date's own table, the menaion, which
     // moves 13 days for them (lib/calendar/__tests__/oldCalendar.test.ts).
-    expect(readingsOptionsFor("old")).toEqual({ official: false, style: "old" });
-    expect(readingsOptionsFor("new")).toEqual({ official: true, style: "new" });
+    // The order is the reader's Church's: the Slavic, the list's own, for every reader while the setting is shut.
+    expect(readingsOptionsFor("old", "slavic")).toEqual({ official: false, style: "old", order: "slavic" });
+    expect(readingsOptionsFor("new", "slavic")).toEqual({ official: true, style: "new", order: "slavic" });
   });
 
   it("and is given the daily course on their own calendar, with the menaion on their date under it", () => {

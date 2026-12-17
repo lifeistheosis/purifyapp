@@ -21,7 +21,8 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 // this file in plain Node (scripts/lib/alias-hooks.mjs), which resolves the
 // alias with its extension guessed but a bare relative path not at all.
 import { orthodoxPascha } from "@/lib/calendar/pascha";
-import { courseListing } from "@/lib/calendar/course";
+import { courseListing, type CourseOrder } from "@/lib/calendar/course";
+import { readCourseOrder } from "@/lib/calendar/churchChoice";
 import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
 import { writesDatesIn } from "@/lib/i18n/deviceDates";
@@ -636,11 +637,19 @@ export type ReadingsOptions = {
   * different halves.
   */
  style?: CalStyle;
+ /**
+  * The order of the daily course the reader's Church reads (lib/calendar/course.ts): the Slavic, which the official
+  * list keeps, or the Greek, which is given the course worked out in its own order instead of the list.
+  */
+ order?: CourseOrder;
 };
 
-/** The options for a reader's calendar. One place, so no surface decides alone. */
-export function readingsOptionsFor(style: CalStyle): ReadingsOptions {
- return { official: style !== "old", style };
+/**
+ * The options for a reader's calendar and Church. One place, so no surface decides alone. The order is the reader's
+ * Church's as this device keeps it (the Slavic until the setting opens); a component passes its own live one.
+ */
+export function readingsOptionsFor(style: CalStyle, order: CourseOrder = readCourseOrder()): ReadingsOptions {
+ return { official: style !== "old" && order === "slavic", style, order };
 }
 
 export type ReadingsSource = "paschal" | "official" | "course" | "fixed";
@@ -815,8 +824,8 @@ export function officialAnswerOn(date: Date): OfficialAnswer | null {
  * rules choose the day's own pair, the feast that leads and the Lenten lessons. The feasts are found by their date
  * in the reader's reckoning.
  */
-export function courseAnswerOn(date: Date, style: CalStyle = "new"): OfficialAnswer | null {
- const day = dayFromListing(isoDay(startOfDayUtc(date)), courseListing(date, style));
+export function courseAnswerOn(date: Date, style: CalStyle = "new", order: CourseOrder = "slavic"): OfficialAnswer | null {
+ const day = dayFromListing(isoDay(startOfDayUtc(date)), courseListing(date, style, order));
  return answerFrom(day, date, mmdd(shiftForStyle(startOfDayUtc(date), style)));
 }
 
@@ -858,13 +867,15 @@ function answerFrom(day: OfficialDay | null, date: Date, feastDay: string = mmdd
  * other day it holds. Past its last day, and for a reader it is not for
  * (ReadingsOptions), the date's own table answers as it always did.
  */
-export function dayReadings(date: Date, { official = true, style = "new" }: ReadingsOptions = {}): DayReadings {
+export function dayReadings(date: Date, { official = true, style = "new", order = "slavic" }: ReadingsOptions = {}): DayReadings {
  // Movable cycle: a window of ±90 days around Pascha so the Paschal
  // calendar reaches the Sunday of All Saints (+56) on one side and the
  // pre-Triodion Sunday of Zacchaeus (−77) on the other without bleeding
  // into the next/prior year's cycle.
  const offset = daysFromPascha(date);
- if (offset >= -90 && offset <= 90) {
+ // In the Greek order the Sunday before the Publican is the course's (the Canaanite woman in most years, Zacchaeus
+ // in the shortest), not the Paschal table's Zacchaeus (lib/calendar/course.ts).
+ if (offset >= -90 && offset <= 90 && !(order === "greek" && offset === -77)) {
  const movable = MOVABLE[String(offset)];
  if (movable) {
  return { source: movable.readings.length > 0 ? "paschal" : null, readings: movable.readings, ordinary: [], commemoration: [] };
@@ -889,7 +900,7 @@ export function dayReadings(date: Date, { official = true, style = "new" }: Read
  // Past the official list, and on the Old calendar, the daily course worked out by Purify (his word, 2026-12-17:
  // "how can we fix this? is it plausible?", then "do it"; lib/calendar/course.ts), read by the same rules, with the
  // pairs the day keeps beside its own and the app's date table under it.
- const course = courseAnswerOn(date, style);
+ const course = courseAnswerOn(date, style, order);
  if (course && (course.readings.length > 0 || course.ordinary.length > 0)) {
  const same = (a: ReadingRef, b: ReadingRef) => a.book === b.book && a.chapter === b.chapter && a.from === b.from;
  const shown = [...course.readings, ...course.ordinary];

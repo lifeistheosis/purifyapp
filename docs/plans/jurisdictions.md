@@ -176,6 +176,23 @@ on a Sunday in 2020.
 Not proved yet: the Greek order on the Old calendar (Jerusalem, Athos), and the weekdays between Theophany and the
 Publican beyond the two books that agree. Nothing of it reaches a reader until the Church setting ships ("All at once").
 
+## The Church setting as built (2026-12-17, at his yes: "Yes to the picker")
+
+- The list: `lib/calendar/churches.ts`, the 24 by their own names in the order of the alphabet, each with its calendar,
+  its order of the course and its proof (its own list, a sister Church's of the same order and calendar, or none yet).
+  Today 11 have one: the OCA, the Russian Church and Cyprus their own; ROCOR on Moscow's; the Ecumenical
+  Patriarchate, Greece, Alexandria, Antioch, Albania and the Greek and Antiochian archdioceses of America on Cyprus's.
+- The picker: "Your Church", first in Settings' calendar (`components/settings/ChurchRow.tsx`; the drawing and its
+  reasons are `docs/plans/v2.1/church-picker/`). Shut: it shows nothing while `CHURCH_SETTING_OPEN` is false, and
+  `lib/calendar/__tests__/churches.test.ts` refuses it open while any Church lacks its proof.
+- The readings: the chosen Church's order reaches every place that reads the day (`readingsOptionsFor(style, order)`
+  in `lib/calendar/orthodox.ts`, the order from `lib/calendar/churchChoice.ts` and `useCourseOrder`); a Greek-order
+  reader is given the course in the Greek order instead of the OCA's list. While the setting is shut every reader has
+  the Slavic order, so nothing a reader sees has changed.
+- Before it opens: the 13 Churches without a proof (above); the Churches' names and the six new lines in the app's
+  other languages; Finland's and Estonia's Western Pascha, and which order of the course they read (set Greek for now,
+  to learn); Georgia's order (set Slavic, to learn).
+
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.
 

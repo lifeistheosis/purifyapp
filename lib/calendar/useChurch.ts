@@ -1,25 +1,15 @@
 "use client";
 
-// The reader's own Church, kept on this device (as the calendar's reckoning is, lib/calendar/styleDefault.ts): read
-// and written here, and every place that shows it told at once in this tab. Choosing a Church also sets the calendar
-// it keeps; the reader may still change that after, for a parish that keeps the other.
+// The reader's own Church, kept on this device (lib/calendar/churchChoice.ts): read and written here, and every place
+// that shows it told at once in this tab. Choosing a Church also sets the calendar it keeps; the reader may still
+// change that after, for a parish that keeps the other.
 
 import { useCallback, useSyncExternalStore } from "react";
 
+import type { CourseOrder } from "./course";
+import { CHURCH_EVENT, CHURCH_KEY, courseOrderOf, readChurch } from "./churchChoice";
 import { churchById, type ChurchId } from "./churches";
 import { writeCalendarStyleDefault } from "./styleDefault";
-
-export const CHURCH_KEY = "purify:church";
-const CHURCH_EVENT = "purify:church";
-
-function read(): ChurchId | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return churchById(window.localStorage.getItem(CHURCH_KEY))?.id ?? null;
-  } catch {
-    return null;
-  }
-}
 
 function subscribe(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
@@ -36,7 +26,7 @@ function subscribe(cb: () => void): () => void {
 
 /** The reader's Church (null for none chosen), and the choosing of one. */
 export function useChurch(): readonly [ChurchId | null, (id: ChurchId | null) => void] {
-  const church = useSyncExternalStore(subscribe, read, () => null);
+  const church = useSyncExternalStore(subscribe, readChurch, () => null);
   const choose = useCallback((id: ChurchId | null) => {
     try {
       if (id) window.localStorage.setItem(CHURCH_KEY, id);
@@ -53,4 +43,10 @@ export function useChurch(): readonly [ChurchId | null, (id: ChurchId | null) =>
     }
   }, []);
   return [church, choose] as const;
+}
+
+/** The order of the daily course the reader's Church reads, live (the Slavic until the setting opens). */
+export function useCourseOrder(): CourseOrder {
+  const church = useSyncExternalStore(subscribe, readChurch, () => null);
+  return courseOrderOf(church);
 }

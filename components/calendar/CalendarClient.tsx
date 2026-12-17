@@ -42,6 +42,7 @@ import {
 } from "@/lib/calendar/orthodox";
 import { useToday } from "@/lib/calendar/useToday";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { PhoneCalendar } from "@/components/calendar/PhoneCalendar";
 import { DayEnd } from "@/components/onboarding/DayFrame";
@@ -79,6 +80,7 @@ export function CalendarClient() {
   // this component exists to fix.
   const today = useToday();
   const [persistedStyle] = useCalendarStyleDefault();
+  const order = useCourseOrder();
 
   // The URL wins when it names a reckoning; a link someone shared (or
   // StyleToggleLink.tsx's own links, which always name one) is never turned
@@ -115,7 +117,7 @@ export function CalendarClient() {
     // answers a New Calendar reader (1.6); an Old Calendar reader is not
     // handed it (readingsOptionsFor), and which readings they should be shown
     // is still an editorial question.
-    const selectedAppointed = dayReadings(selectedDay, readingsOptionsFor(style));
+    const selectedAppointed = dayReadings(selectedDay, readingsOptionsFor(style, order));
     return {
       day,
       year,
@@ -130,7 +132,7 @@ export function CalendarClient() {
       selectedCommemoration: selectedAppointed.commemoration,
       selectedSource: selectedAppointed.source,
     };
-  }, [today, mParam, dParam, style]);
+  }, [today, mParam, dParam, style, order]);
 
   if (!view) return <CalendarSkeleton />;
 

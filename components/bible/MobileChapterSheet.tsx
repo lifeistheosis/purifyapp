@@ -15,6 +15,7 @@ import { bibleCanon, getBook, type BibleBook } from "@/lib/bible/books";
 import { BOOKS_OPEN_EVENT, booksViewOf, configuredTranslations, type BooksView } from "@/lib/bible/booksSheet";
 import { dayReadings, readingsOptionsFor } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
 import { hrefOf, rangesOf, startReadingsFlow, type FlowItem } from "@/lib/readings/flow";
@@ -358,11 +359,12 @@ function BooksDoors({ onClose }: { onClose: () => void }) {
   const { t } = useTranslate();
   const today = useToday();
   const [style] = useCalendarStyleDefault();
+  const order = useCourseOrder();
   // The day's own readings, then the day's under a great feast's, then the
   // saints': all of them, as Today's walk takes them.
   const walk = useMemo<FlowItem[]>(() => {
     if (!today) return [];
-    const day = dayReadings(today, readingsOptionsFor(style));
+    const day = dayReadings(today, readingsOptionsFor(style, order));
     return [...day.readings, ...day.ordinary, ...day.commemoration].map((r) => ({
       book: r.book,
       chapter: r.chapter,
@@ -370,7 +372,7 @@ function BooksDoors({ onClose }: { onClose: () => void }) {
       label: r.label,
       kind: r.kind,
     }));
-  }, [today, style]);
+  }, [today, style, order]);
   const door =
     "flex min-h-11 min-w-0 flex-1 flex-col items-center gap-[5px] px-0.5 pb-1 pt-2 text-center font-sans text-caption font-semibold leading-[1.15] text-paper/80 transition-colors motion-reduce:transition-none active:text-paper";
   const icon = "shrink-0 text-paper/85";
