@@ -72,7 +72,8 @@ the app's other screens, and his money (the LLC chat).
   credited (his yes: "Keep the replacements"). It is the Editor's full film now (281 MB; the board 579 MB free). Its
   1080p preview copy needed room, so at his word ("Empty the trash now") the keeper's
   trash was emptied early (82 entries, 369 MB; `POST /api/keeper/purge`, key only, read first with `&dry=1`): the board
-  went to 948 MB free and makes the 1080p copy. Read first, the trash turned out to hold `trash/docs.jsonl`, the log of
+  went to 948 MB free and made the 1080p copy (240 MB; 708 MB free after). His word, "make it live": the live
+  editor plays it on its own (Auto), checked in a browser: "Playing 1080p · 24 fps", full film 1080p. Read first, the trash turned out to hold `trash/docs.jsonl`, the log of
   every document taken off the board, which the keeper had indexed as trash and would have emptied on Dec 31; it is now
   never indexed or emptied (purify-ads `5840fa9`, tested). Record
   and scripts: purify-ads branch `keep/nigeria-film2`, `nigeria/film2-v6/rebuild/RESULT.md`.
