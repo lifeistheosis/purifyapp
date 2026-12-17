@@ -25,3 +25,11 @@ Read from pictures of every screen, at phone size (390 px) and on a computer: th
 Before and after, made by editing the real screens in a browser (never drawn by hand), at phone size; he has them all in the overseer's chat. The admin's five are here, on the previews' made-up data: `overseer-ui-10/06-home.jpg` to `10-figures.jpg`. The board's five hold his private content, so they are kept in purify-ads on the branch `keep/ui-review-2026-12-17`, with the board's inventory.
 
 Found on the way, in the admin's previews (the admin chat to check each against the live admin): Content is about 9 px wider than a 390 px phone and slides sideways; Services lists Render twice (React warns of a duplicate key); Clergy review opens to a page about 149,000 px tall; Email is about 23,000 px tall because the whole release email is drawn in the page.
+
+## His answers (2026-12-17 about 21:17 UTC)
+
+His words: "For number 1, yes. Number 2, no. Number 3, yes. But the text on the buttons are too high, so I'd say revamp that so it actually fits. And it looks like it gets cut off on the right side. On the images, on the logo, etc. So fix that optimization. For yes. $5A, yes. $5B, yes, but I just revamped that whole thing entirely, honestly. In the works, I just revamp it. Like, it was a good suggestion, but I want the whole thing revamped. 6, no. 7, no. 8, yes. 9, yes. 10, yes." ("For yes" read as four, yes; "$5A" and "$5B" as 5a and 5b.)
+
+- **Yes, the board (the autoposter chat builds them):** 1 (five tabs); 3 (Ideas as rows), with his fix: the words sit in the middle of every button and chip, and nothing is cut off at the right edge (the chips' row, the pictures, the platform logos); 4 (a title is its tab's name, four sizes of type); 5a (Rules at full width); 5b becomes a whole revamp of In the works, drawn for his yes before it is built.
+- **Yes, the admin (the admin chat builds them):** 8 (Traffic without its two repeating cards), 9 (More as one list), 10 (figures in the words' font, no glow).
+- **No:** 2 (the board's Today stays), 6 (Home stays), 7 (Traffic's chart keeps its own range).
