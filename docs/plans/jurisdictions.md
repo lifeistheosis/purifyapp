@@ -84,10 +84,60 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
   (`docs/editorial-standards.md`).
 - No Church's own words are copied: references and dates are facts.
 
+## Step 2: every Church (his word, 2026-12-17: "add all")
+
+Asked which Churches the setting should offer first, he answered "add all". So the setting lists every Church, and
+each is turned on when its own days have been checked against its own published calendar, as "What binds it" says:
+a Church shown with the wrong readings costs more trust than one that is not there yet. Step 1 went to the website
+the same day (main `35e07196`), so 2.1 carries it.
+
+What a Church sets: its calendar (New or Old; the reader can still switch, as today), its order of readings, and, for
+two of them, the date of Pascha. The saints and the fasts stay the app's own for every Church until steps 3 and 4,
+and the screen says so in one plain line. The choice is kept on the device, as the calendar's New or Old is today;
+keeping it with the reader's account needs `profiles.calendar_tradition` widened (its check allows six names), which
+is a migration and waits for his yes to its SQL.
+
+| Church | Calendar | Order of readings | Pascha | Checked against | Where it stands |
+|---|---|---|---|---|---|
+| Orthodox Church in America | New | Slavic | Orthodox | oca.org, 1,203 days | ready |
+| Russian Orthodox Church | Old | Russian | Orthodox | azbyka.ru, 450 days (25 vigil-rank days named) | ready |
+| Russian Church Outside Russia (ROCOR) | Old | Russian | Orthodox | its own calendar asks robots to stay out; same Typikon as Moscow's | ready on Moscow's proof, to name to him |
+| Ukrainian Orthodox Church | Old | Russian | Orthodox | to find | to check |
+| Orthodox Church of Ukraine | New (since 2023) | Slavic | Orthodox | to find | to check |
+| Serbian Orthodox Church | Old | Slavic | Orthodox | to find | to check |
+| Macedonian Orthodox Church (Ohrid) | Old | Slavic | Orthodox | to find | to check |
+| Bulgarian Orthodox Church | New | Slavic | Orthodox | to find | to check |
+| Romanian Orthodox Church | New | Slavic numbering | Orthodox | to find | to check |
+| Georgian Orthodox Church | Old | to learn | Orthodox | to find | to check |
+| Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | to find | to check |
+| Church of the Czech Lands and Slovakia | Old | Slavic | Orthodox | to find | to check |
+| Ecumenical Patriarchate | New | Greek | Orthodox | to find | waits for the Greek order |
+| Church of Greece | New | Greek | Orthodox | to find (ecclesia.gr, apostoliki-diakonia.gr allow robots) | waits for the Greek order |
+| Church of Cyprus | New | Greek | Orthodox | to find | waits for the Greek order |
+| Patriarchate of Alexandria | New | Greek | Orthodox | to find | waits for the Greek order |
+| Patriarchate of Antioch | New | Greek | Orthodox | antiochian.org (its North American archdiocese; no robots rule) | waits for the Greek order |
+| Patriarchate of Jerusalem | Old | Greek | Orthodox | to find | waits for the Greek order on the Old calendar |
+| Church of Albania | New | Greek | Orthodox | to find | waits for the Greek order |
+| Mount Athos | Old | Greek | Orthodox | to find | waits for the Greek order on the Old calendar |
+| Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | waits for the Greek order |
+| Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org | waits for the Greek order |
+| Finnish Orthodox Church | New | to learn | Western (Gregorian) | to find | waits for a Western Pascha |
+| Estonian Apostolic Orthodox Church | New | to learn | to confirm (Western from 1923, sources disagree on now) | to find | to learn |
+
+The order of the work, each Church to the website when its check passes:
+1. The Slavic Churches, which need only their own list to check against (the order is built and proved).
+2. The Greek order: the Sundays' Gospels after the turn to Luke and after Theophany, the feasts that take a Sunday's
+   readings (the Fathers' Sundays among them), and the Lukan retreat on the Old calendar (Jerusalem, Athos); built
+   and proved against a Greek Church's own list.
+3. A Western Pascha for Finland (and Estonia, if confirmed): the whole movable cycle on its own date.
+
+Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
+readers will feel strongly about either way; the list takes no side.
+
 ## Open for him
 
-- Which Churches first. His list was cut off at "(i.e".
-- Step 1 in 2.1 (the Old calendar readers see the line now) or the update after.
+- The picker's drawing, for his yes (from the app's own sheet, phone first).
+- Shipping: each Church as its check passes (recommended), or all at once at the end.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
