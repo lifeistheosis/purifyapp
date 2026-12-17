@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 23:16 · Updates · Broken, not its own: `lib/ui/__tests__/touchTargets.test.ts` fails (a link under 44 px in a list of words in `components/admin/shop/ProductFacts.tsx`). Overseer: confirmed failing on the head; the file is the Shop chat's (6a2e4f1ec), so it was sent there to mend.
 - 23:11 · Updates · Broken, not its own: `lib/shop/__tests__/soldElsewhere.test.ts` failed after the Shop chat's 6a2e4f1ec. Overseer: already mended by the Shop chat in 9ee78f3b9 (23:02); it passes on the head (7 of 7); the Updates chat told.
 - 23:07 · SSM · Done: the editor's Settings window is wider, so his long device names fit; live. Needs Ven: a refresh on his PC.
 - 22:57 · LLC · A new Stripe account opened under Purify Orthodox LLC (prebuilt checkout, Stripe Tax on, payouts to Mercury), still being verified by Stripe. Then the website's checkout moves to it; the old account stays open until then; keys go in by him alone. Overseer: the Shop chat asked to plan the switch (shop, gift, Plus for life, the web Plus subscribers, webhooks), nothing built until Stripe verifies and he says go.
