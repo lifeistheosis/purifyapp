@@ -104,11 +104,11 @@ is a migration and waits for his yes to its SQL.
 | Russian Church Outside Russia (ROCOR) | Old | Russian | Orthodox | its own calendar asks robots to stay out; same Typikon as Moscow's | ready on Moscow's proof, to name to him |
 | Ukrainian Orthodox Church | Old | Russian | Orthodox | none readable: its calendar (blagovist.info) asks AI crawlers to stay out, church.ua bars every address with a query | stands on Moscow's proof (the same Typikon), named to him |
 | Orthodox Church of Ukraine | New (since 2023) | its own ("ocu", below) | Orthodox | its own calendars and directives, 2023 to 2026 (pomisna.info): 895 days | ready: 813 of 856 days, two winter weeks named |
-| Serbian Orthodox Church | Old | Slavic | Orthodox | no official list (spc.rs gives no readings); a publisher's, pravoslavno.rs, past years and 30 days ahead | to read |
-| Macedonian Orthodox Church (Ohrid) | Old | Slavic | Orthodox | mpc.org.mk, its Sundays this year only | to read |
+| Serbian Orthodox Church | Old | its own ("serbia", below) | Orthodox | no official list (spc.rs gives no readings); a Serbian publisher's, pravoslavno.rs, 2025: 214 weekdays agree | ready on the publisher's weekdays and Ohrid's Sundays, named to him |
+| Macedonian Orthodox Church (Ohrid) | Old | the Serbian ("serbia") | Orthodox | mpc.org.mk, its 2026 Sundays: every Gospel the Serbian order's but two | ready |
 | Bulgarian Orthodox Church | New | Greek | Orthodox | bg-patriarshia.bg, its Sundays and feasts only: 2019 to 2026, 341 Sundays, 329 Gospels the Greek order's (the rest winter Sundays); its Apostles often the day's saint's | stands on Cyprus's proof for its weekdays, named to him |
 | Romanian Orthodox Church | New | its own ("romania", below) | Orthodox | doxologia.ro (the Archdiocese of Iași), every day, 2015 to January 2027: 4,036 days | ready: all but its feasts read alone and 15 named days |
-| Georgian Orthodox Church | Old | to learn | Orthodox | patriarchate.ge (from 2026-12-04) and orthodoxy.ge (2026) | to read |
+| Georgian Orthodox Church | Old | Russian | Orthodox | orthodoxy.ge, every day of 2026 (it matches patriarchate.ge's own from 2026-12-04) | ready: the Russian order's, its feasts read alone apart |
 | Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | none usable: cerkiew.pl's readings ask AI crawlers to stay out | stands on Moscow's proof, named to him |
 | Church of the Czech Lands and Slovakia | Old (some Czech parishes New) | its own ("czech", below) | Orthodox | its own yearly books, 2025 to 2027 (pravoslav.or.cz): 1,081 days | ready: 924 of 926 days outside the winter; the winter the Russian order's, said on its line |
 | Ecumenical Patriarchate | New | Greek | Orthodox | its Typikon is the one Cyprus's books follow | ready on Cyprus's proof, to name to him |
@@ -252,6 +252,21 @@ weekdays without the jump. Built as its own order at his word ("do recommended")
   December the Sunday after Nativity, the 7th of January the Sunday after Theophany).
 - Named: its feasts read alone (14 dates, St Parascheva of Iași and St Andrew among them); the week of Theophany in
   four years, which reads a week of its own choosing; the winter of 2019's Sundays; Cheesefare Friday's Sixth Hour.
+
+## The Serbian order, Georgia, and the Sundays-only calendars (read 2026-12-17)
+
+- The Serbian Church publishes no day list of its own; a Serbian publisher's (pravoslavno.rs, 2025) gives the
+  readings by day, and the Macedonian Church's calendar (mpc.org.mk, 2026) its Sundays. Neither jumps to Luke: the
+  weekdays and the Sundays read the count's own week, Luke when it reaches the 18th (2025-10-06; Ohrid's 2026-10-04
+  the 18th Sunday). Built as `order: "serbia"` (the Russian turn and winter otherwise), held by
+  `courseOwnOrders.test.ts`: 214 of the publisher's weekdays agree (the Russian order: far fewer), the rest its feasts
+  read alone and Paschal-season pages that leave out their Gospel; the publisher shows each Sunday's readings on the
+  Monday after, so its Sundays are not held. Ohrid's Sunday Gospels all agree but the Prophet Elijah and the
+  Forefathers, whose Gospel its calendar leaves unprinted. Serbia's proof rests on a publisher's list: named to him.
+- Georgia (orthodoxy.ge, every day of 2026, matching the Patriarchate's own site where it has readings): the Russian
+  order's, the retreat to the 11th week and the Gospel's turn to Luke on the same days as azbyka.ru's; the 30-odd days
+  apart are its feasts and saints read alone and a few misprints.
+- Bulgaria and Jerusalem print their Sundays only (above in the table).
 
 ## The Russian order's Sunday after Theophany (mended 2026-12-17)
 

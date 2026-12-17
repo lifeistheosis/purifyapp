@@ -11,7 +11,10 @@
 //       page by its Julian date (2026 only); the dates given here are civil, 13 days later.
 //   rs: a Serbian Orthodox publisher's (Mikro knjiga), pravoslavno.rs/index.php?datum=YYYY-MM-DD&q=citanja, a day a
 //       page; no official day list of the Serbian Church's is published, so this one is named as a publisher's.
-// Usage: node scripts/course-proof/collect-days.mjs <ro|fi|ee|bg|ge|rs> <out.jsonl> <from YYYY-MM-DD> <to YYYY-MM-DD>
+//   mk: the Macedonian Orthodox Church's (Archdiocese of Ohrid), www.mpc.org.mk/Kalendar/mesec.asp?mo=M, a month a page
+//       of the current year only (over plain http: the site refuses its https); its Sundays' readings only, printed just
+//       before each Sunday's row.
+// Usage: node scripts/course-proof/collect-days.mjs <ro|fi|ee|bg|ge|rs|mk> <out.jsonl> <from YYYY-MM-DD> <to YYYY-MM-DD>
 import fs from "node:fs";
 
 const [site, out, from, to] = process.argv.slice(2);
@@ -81,6 +84,23 @@ const SITES = {
     },
     days(date, lines) {
       return [{ date, refs: lines.filter((l) => /\d+\s*:\s*\d/.test(l)) }];
+    },
+  },
+  mk: {
+    pages: (a, b) => SITES.ro.pages(a, b),
+    url: (month) => `http://www.mpc.org.mk/Kalendar/mesec.asp?mo=${Number(month.slice(5, 7))}`,
+    days(month, lines) {
+      const days = [];
+      let pending = [];
+      for (let i = 0; i < lines.length; i++) {
+        // A day's row: its weekday's letter, its civil day, its Julian day.
+        if (/^[ПВСЧН]$/.test(lines[i]) && /^\d{1,2}$/.test(lines[i + 1] ?? "") && /^\d{1,2}$/.test(lines[i + 2] ?? "")) {
+          if (lines[i] === "Н" && pending.length) days.push({ date: `${month}-${lines[i + 1].padStart(2, "0")}`, refs: pending });
+          pending = [];
+          i += 2;
+        } else if (/^(Евангелие|Апостол):/.test(lines[i]) || /седмица по Педесетница/.test(lines[i])) pending.push(lines[i]);
+      }
+      return days;
     },
   },
   rs: {

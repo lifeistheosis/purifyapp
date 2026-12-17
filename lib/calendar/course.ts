@@ -69,16 +69,17 @@
  * Pure: no window, no filesystem.
  */
 import table from "@/data/calendar/course-readings.json";
-import { orthodoxPascha } from "./pascha";
+import { orthodoxPascha, westernPascha } from "./pascha";
 
 export type CourseStyle = "new" | "old";
 
 /**
  * Whose order of the lessons: the Slavic (the OCA's and the Russian Church's), the Greek, or a Church's own where its
  * books keep one: the Orthodox Church of Ukraine's ("ocu"), the Church of the Czech Lands and Slovakia's ("czech")
- * and the Romanian Church's ("romania").
+ * the Romanian Church's ("romania"), the Orthodox Church of Finland's ("finland", on the Western Pascha) and the
+ * Serbian Church's, which the Macedonian keeps too ("serbia").
  */
-export type CourseOrder = "slavic" | "greek" | "ocu" | "czech" | "romania";
+export type CourseOrder = "slavic" | "greek" | "ocu" | "czech" | "romania" | "finland" | "serbia";
 
 /** What a day of the course is, for the screens that say so. */
 export type CourseKind =
@@ -102,7 +103,8 @@ const noon = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d, 12)
 const atNoon = (d: Date) => noon(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
 const daysBetween = (a: Date, b: Date) => Math.round((a.getTime() - b.getTime()) / DAY);
-const paschaOf = (year: number) => atNoon(orthodoxPascha(year));
+/** Pascha for an order: the Orthodox Church of Finland keeps the Western date, every other order the Orthodox. */
+export const paschaFor = (year: number, order: CourseOrder = "slavic") => atNoon(order === "finland" ? westernPascha(year) : orthodoxPascha(year));
 
 /** A fixed feast's civil date in the reader's reckoning: the Old calendar keeps it 13 days later (1900 to 2099). */
 export function fixedOn(year: number, month: number, day: number, style: CourseStyle): Date {
@@ -156,6 +158,15 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   const czech = order === "czech";
   // The Romanian Church keeps the Greek order's Sundays and turn, its weekdays by the count alone.
   const romania = order === "romania";
+  // The Orthodox Church of Finland reads as the Czech Church does, the Epistle with the Gospel's week and the Sundays
+  // by their own, on the New calendar and the Western Pascha (ort.fi: 2025-09-22, Ephesians 4:25-32 with Luke 3:19-22;
+  // 2026-01-25 the Publican, ten weeks before its Pascha of 2026-04-05).
+  const finland = order === "finland";
+  // The Serbian Church, and the Macedonian with it, never jump: weekdays and Sundays read the count's own week, Luke
+  // when it reaches the 18th (a Serbian publisher's calendar, 2025-10-06 and 2025-12-17; the Archdiocese of Ohrid's
+  // Sundays, 2026-10-04 the 18th, 2026-12-06 the 27th).
+  const serbia = order === "serbia";
+  const paschaOf = (y: number) => paschaFor(y, order);
   const year = d.getUTCFullYear();
   const thisPascha = paschaOf(year);
   const offset = daysBetween(d, thisPascha);
@@ -178,7 +189,7 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   // 2025-10-06 and 2026-09-28); its 2023 and 2024 books jump as the OCA does (2023-09-18, 2024-09-16).
   // The Romanian Church's weekdays never jump either: Luke when the count reaches the 18th week (doxologia.ro:
   // 2016-10-17, 2024-10-21, 2025-10-06), while its Sundays turn to Luke's after the Elevation.
-  const leaps = !((ocu && pascha.getUTCFullYear() >= 2025) || romania);
+  const leaps = !((ocu && pascha.getUTCFullYear() >= 2025) || romania || serbia);
   const jump = leaps ? 18 - weekOf(jumpMonday) : 0;
   // The Lukan retreat: where Matthew's seventeen weeks run out before the turn to Luke (on the Old calendar after an
   // early Pascha), the weeks between read Matthew's own weekday Gospels again, the last of them the 11th week's
@@ -215,7 +226,8 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   let turned: boolean;
   if (greek || romania) [epistleWeek, gospelWeek, turned] = greekTurn ? [back, back, true] : [forward, gospelForward, false];
   else if (ocu) [epistleWeek, gospelWeek, turned] = turns(gospelForward) ? [back, back, true] : [forward, gospelForward, false];
-  else if (czech) [epistleWeek, gospelWeek, turned] = gospelForward > 33 ? [back, back, true] : [gospelForward, gospelForward, false];
+  else if (czech || serbia) [epistleWeek, gospelWeek, turned] = gospelForward > 33 ? [back, back, true] : [gospelForward, gospelForward, false];
+  else if (finland) [epistleWeek, gospelWeek, turned] = turns(gospelForward) ? [back, back, true] : [gospelForward, gospelForward, false];
   else if (style === "old") [epistleWeek, gospelWeek, turned] = russianTurn ? [back, back, true] : [forward, gospelForward, false];
   else [epistleWeek, gospelWeek, turned] = [turns(forward) ? back : forward, turns(gospelForward) ? back : gospelForward, turns(gospelForward)];
   const dow = d.getUTCDay();
@@ -230,7 +242,7 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
     // for the Forefathers (its 2023-12-03 and 2024-12-01), and past the turn the weeks counted back (2024-01-14 to
     // 2024-02-11, the 27th to the 31st).
     sundayGospel = gospelWeek >= 1 && gospelWeek <= 32 ? gospelWeek : null;
-  } else if (dow === 0 && kind === "week" && czech && d >= jumpMonday && d < sundayAfter(theophany) && !turned) {
+  } else if (dow === 0 && kind === "week" && (czech || finland || serbia) && (d >= jumpMonday || serbia) && d < sundayAfter(theophany) && !turned) {
     // From the turn to Luke to the Nativity, each Sunday reads its own week's pair; the 28th's Gospel is the
     // Forefathers', so a Sunday whose week is the 28th reads the first of Luke's that no later Sunday before them
     // will (its books: 2025-12-14 the 30th's, the 29th's falling on 2025-12-21; 2026-12-20 and 2027-12-19 the 29th's,
@@ -275,8 +287,17 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
       // there is room for fewer; with room for more, the last of Matthew's after them, ending with the Canaanite
       // woman (the 17th): 2026 [31], 2025 [31, 17], 2027 [30, 31, 16, 17].
       let autumn = 0;
-      for (let s = sundayAfter(addDays(jumpMonday, -1)); s < afterTheophany; s = addDays(s, 7)) if (winterKind(s, style) === "week") autumn++;
-      const unread = [30, 31].filter((n) => !LUKE_ORDER.slice(0, autumn).includes(n));
+      const read = new Set<number>();
+      for (let s = sundayAfter(addDays(jumpMonday, -1)); s < afterTheophany; s = addDays(s, 7)) {
+        if (winterKind(s, style) !== "week") continue;
+        autumn++;
+        // The Czech and Finnish Sundays read their own weeks' Gospels, so what they left unread is what those were.
+        if (czech || finland || serbia) {
+          const at = coursePosition(s, style, order);
+          if (at.region === "weeks" && at.sundayGospel) read.add(at.sundayGospel);
+        }
+      }
+      const unread = [30, 31].filter((n) => !(czech || finland || serbia ? read.has(n) : LUKE_ORDER.slice(0, autumn).includes(n)));
       const free = Math.max(0, daysBetween(zacchaeus, afterTheophany) / 7 - 1);
       const picks = free <= unread.length ? unread.slice(unread.length - free) : [...unread, ...[14, 15, 16, 17].slice(-(free - unread.length))];
       sundayGospel = picks[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
@@ -388,7 +409,7 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
   // The OCU reads a great feast's pair alone, and the eves' and the Elevation's, as the Old calendar's Churches do
   // (its 2023-09-14, 2024-08-06).
   const romania = order === "romania";
-  const alone = style === "old" || greek || order === "ocu" || romania;
+  const alone = style === "old" || greek || order === "ocu" || romania || order === "finland";
   const pos = coursePosition(date, style, order);
   const named = (key: string, whose: string): [string, string][] =>
     (T.pairs[key] ?? []).map(([ref, label]) => [ref, `${label}, ${whose}`] as [string, string]);
@@ -423,7 +444,7 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
         const pair = named(elevationWeekend, elevationWeekend.includes("-before-") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"));
         // The Greek order reads the Sunday's alone (the Church of Cyprus's books, every year), and so does the OCU (its
         // 2023-09-17, 2024-09-15, 2025-09-07 and 2025-09-21).
-        return greek || order === "ocu" || romania ? pair : [...own, ...pair];
+        return greek || order === "ocu" || romania || order === "finland" ? pair : [...own, ...pair];
       }
       const winterSaturday = winterSaturdayOn(date, style);
       // The Greek order reads the Saturday's alone (the Church of Cyprus's 2018-01-13, the Saturday after Theophany), and
@@ -435,6 +456,13 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
         const md = mmddIn(date, style);
         if (md >= "07-13" && md <= "07-19") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], [GREEK_FOURTH_COUNCIL_GOSPEL, "Gospel, Fathers"]];
         if (md >= "10-11" && md <= "10-17") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], ...own.filter(([, label]) => label === "Gospel")];
+      }
+      if (order === "finland" && pos.dow === 0) {
+        // The Orthodox Church of Finland reads both councils' Fathers with the Sunday's own pair first and theirs beside,
+        // as the Slavic Churches print them (ort.fi: 2025-07-13, 2025-10-12).
+        const md = mmddIn(date, style);
+        if ((md >= "07-13" && md <= "07-19") || (md >= "10-11" && md <= "10-17"))
+          return [...own, ["Hebrews 13:7-16", "Epistle, Fathers"], [ROMANIAN_FATHERS_GOSPEL, "Gospel, Fathers"]];
       }
       if (romania && pos.dow === 0) {
         // The Romanian Church reads its Sundays of the Fathers with the Sunday's own pair first and the Fathers' Epistle
