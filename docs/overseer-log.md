@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 18:53 · Updates · Done: the Greek order of the daily readings, built and checked against nine years of the Church of Cyprus's books (on the branch, not live). Needs Ven: nothing yet.
 - 18:40 · Admin · Held: photos per style not live yet. A website push with a database change needs his yes in the Admin chat itself; it asked him there.
 - 18:39 · Ven · "put the shop report and photos per style live": passed to Shop (the report) and Admin (photos per style, with its one-column migration).
 - 18:33 · Admin · Done: photos per style built on the branch, drawn and sent to him; its baton written (`docs/handoffs/admin-panel.md`). Needs Ven: his yes to put it live (main, with its one-column migration).
