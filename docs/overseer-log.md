@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 18:40 · Admin · Held: photos per style not live yet. A website push with a database change needs his yes in the Admin chat itself; it asked him there.
 - 18:39 · Ven · "put the shop report and photos per style live": passed to Shop (the report) and Admin (photos per style, with its one-column migration).
 - 18:33 · Admin · Done: photos per style built on the branch, drawn and sent to him; its baton written (`docs/handoffs/admin-panel.md`). Needs Ven: his yes to put it live (main, with its one-column migration).
 - 18:26 · LLC · Apple under the LLC is complete: the Paid Apps agreement Active, the tax form in, payouts to Mercury. Next to watch: Apple's first payment reaching Mercury.
