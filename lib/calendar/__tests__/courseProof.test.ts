@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import oca from "@/data/calendar/course-proof-oca.json";
 import russian from "@/data/calendar/course-proof-russian.json";
 import { courseListing } from "@/lib/calendar/course";
+import { dayReadings } from "@/lib/calendar/orthodox";
 
 /**
  * Purify's daily course (lib/calendar/course.ts) held to two Churches' own lists, beyond the OCA's list its table is
@@ -96,5 +97,35 @@ describe("the Russian Church's Old calendar", () => {
       expect(date, whose).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(whose.length, date).toBeGreaterThan(10);
     }
+  });
+
+  // The check above holds the course's readings within the Church's; this one holds the other way on the Sunday
+  // after Theophany, where the course once gave the Sunday after Theophany's pair alone and the Russian Church
+  // reads the Sunday's own beside it (azbyka.ru's "Рядовое" and "Ряд." on each date; 2025 from its service notes).
+  it("reads the Sunday's own beside the Sunday after Theophany once the course has turned", () => {
+    const turned: Record<string, string[]> = {
+      "2014-01-26": ["1 Timothy 1:15-17", "Luke 18:35-43"],
+      "2020-01-26": ["1 Timothy 1:15-17", "Luke 18:35-43"],
+      "2025-01-26": ["1 Timothy 1:15-17", "Luke 18:35-43"],
+      "2026-01-25": ["1 Timothy 4:9-15", "Luke 19:1-10"],
+    };
+    for (const [date, pair] of Object.entries(turned)) expect(own(date, "old"), date).toEqual(pair);
+    // Not yet turned: azbyka.ru's reckoning alone gives the Publican's Gospel here, which no service notes confirm.
+    for (const date of ["2017-01-22", "2027-01-24", "2028-01-23"]) expect(own(date, "old"), date).toEqual([]);
+    // The OCA reads the Sunday after Theophany's alone (its 2025-01-12 and 2028-01-09).
+    for (const date of ["2025-01-12", "2028-01-09"]) expect(own(date, "new"), date).toEqual([]);
+    for (const date of [...Object.keys(turned), "2027-01-24"])
+      expect(courseListing(at(date), "old").filter(([, label]) => label.endsWith("Sunday After")).map(([ref]) => ref), date).toEqual([
+        "Ephesians 4:7-13",
+        "Matthew 4:12-17",
+      ]);
+  });
+
+  it("keeps the Sunday after Theophany beside Zacchaeus where the two meet", () => {
+    const beside = (iso: string, style: "new" | "old") => dayReadings(at(iso), { official: false, style }).commemoration.map((r) => `${r.book} ${r.chapter}:${r.from}`);
+    expect(dayReadings(at("2026-01-25"), { official: false, style: "old" }).readings.map((r) => r.book)).toEqual(["1-timothy", "luke"]);
+    expect(beside("2026-01-25", "old")).toEqual(["ephesians 4:7", "matthew 4:12"]);
+    expect(beside("2042-01-26", "old")).toEqual(["ephesians 4:7", "matthew 4:12"]);
+    expect(beside("2026-01-25", "new")).toEqual([]);
   });
 });

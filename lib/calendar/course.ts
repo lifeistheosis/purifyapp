@@ -385,8 +385,18 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
       return named(pos.kind, "Saturday Before");
     case "sunday-before-theophany":
       return named(pos.kind, "Sunday Before");
-    case "sunday-after-theophany":
-      return named(pos.kind, "Sunday After");
+    case "sunday-after-theophany": {
+      const after = named(pos.kind, "Sunday After");
+      // On the Old calendar, once the course has turned (both counts back from the Triodion), the Russian Church reads
+      // the Sunday's own pair beside it: the 31st's (azbyka.ru: 2014-01-26, 2020-01-26, and the 2025 service notes,
+      // 2025-01-26), Zacchaeus on his own Sunday (2026-01-25). Where it has not turned, azbyka.ru's reckoning gives the
+      // 33rd Sunday's Gospel, the Publican's, four weeks early (2017-01-22, 2027-01-24, 2028-01-23), which no service
+      // notes confirm, so the course reads the Sunday after Theophany's alone there, as the OCA always does.
+      if (style !== "old" || greek || pos.epistleWeek !== pos.gospelWeek) return after;
+      const epistle = T.epistle[String(pos.epistleWeek)]?.[0];
+      const gospel = T.sundayGospel[String(pos.gospelWeek)];
+      return [...(epistle ? [[epistle, "Epistle"] as [string, string]] : []), ...(gospel ? [[gospel, "Gospel"] as [string, string]] : []), ...after];
+    }
   }
   return own;
 }

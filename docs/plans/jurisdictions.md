@@ -110,7 +110,7 @@ is a migration and waits for his yes to its SQL.
 | Romanian Orthodox Church | New | Slavic numbering | Orthodox | to find | to check |
 | Georgian Orthodox Church | Old | to learn | Orthodox | to find | to check |
 | Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | to find | to check |
-| Church of the Czech Lands and Slovakia | Old | Slavic | Orthodox | to find | to check |
+| Church of the Czech Lands and Slovakia | Old (some Czech parishes New) | its own (below) | Orthodox | its own yearly books, 2025 to 2027 (pravoslav.or.cz): 1,081 days | close to the Russian, its own order to build (below) |
 | Ecumenical Patriarchate | New | Greek | Orthodox | its Typikon is the one Cyprus's books follow | ready on Cyprus's proof, to name to him |
 | Church of Greece | New | Greek | Orthodox | the same Typikon (ecclesia.gr, apostoliki-diakonia.gr allow robots; no day list found) | ready on Cyprus's proof, to name to him |
 | Church of Cyprus | New | Greek | Orthodox | its yearly directives, 2015 to 2023 (impaphou.org): 1,541 weekdays, 455 Sundays | ready |
@@ -196,6 +196,51 @@ calendar (the OCA's), most days agree, and the rest show that the OCU keeps an o
 So the OCU cannot stand on the OCA's proof: its order is to be built as its own (the third order beside the Slavic and
 the Greek), from these books, and proved against them.
 
+## The Church of the Czech Lands and Slovakia's books (read 2026-12-17)
+
+Its yearly "Velký pravoslavný kalendář" (Old calendar), from the Czech publisher's own site (pravoslav.or.cz, no
+robots rule): the books for 2025, 2026 and 2027, each from 14 January (1 January, Julian). Read by
+`scripts/course-proof/czech.py` into `data/calendar/course-proof-czech.json`: 1,081 days, every reading each day prints,
+references only. Against the Russian order, the course gives 673 of the 1,033 days the book prints a course reading.
+One rule explains most of the rest, and with it 909 of 1,049 agree:
+
+- The Epistle turns to Luke's weeks with the Gospel. From the Monday after the Sunday after the Elevation both read
+  the same week (2025-09-29 Ephesians 4:25-32 with Luke 3:19-22, the 18th; 2025-10-06 Philippians 1:1-7 with Luke
+  4:37-44, the 19th), and the Sundays' Epistles follow their Gospels. The Russian Church turns only the Gospel.
+
+What is left (140 days in three years) is the winter and the feasts:
+
+- From the Nativity to the Triodion the books keep their own order, which three years do not reduce to a rule: in
+  January they read again weeks left behind in the autumn (2025: the 16th, then the 15th; 2027: the 17th, the 16th,
+  the 24th, the 16th again), the Sunday after Theophany beside a Sunday of Matthew's (2025-01-26 the 15th's), the
+  29th and 30th weeks the other way about in December 2026, and the 29th and 30th Sundays' Gospels so in December 2025.
+- Where Matthew's weeks run out before the turn to Luke (2026), the week between reads the 12th (Mark's first) and its
+  Sunday the 17th, the Canaanite woman; the Russian Church the 11th.
+- The Church's own feasts read alone: Sts Cyril and Methodius (24 May), St Gorazd (4 September), and the vigil-rank
+  feasts the Russian Church reads alone too.
+- The books print a Lenten weekday's Vespers lessons, not the Sixth Hour's (so the comparison sets the Sixth Hour
+  aside).
+
+So the Czech Church cannot stand on Moscow's proof either. Its order is to be built as the Russian order with the
+Epistle turning to Luke with the Gospel, which these books prove from the Elevation to the Nativity and through the
+summer; for the winter weeks there is no rule to build from yet, so there it would read the Russian order's, which
+differs from its books on about six weeks a year. That is his to weigh (below).
+
+## The Russian order's Sunday after Theophany (mended 2026-12-17)
+
+Reading the Czech books against the Russian Church's own days for January 2025 (azbyka.ru) showed a gap in the Russian
+order, which is live on the website for Old calendar readers: on the Sunday after Theophany the course gave that
+Sunday's pair alone, and the Russian Church reads the Sunday's own beside it once the course has turned: the 31st's
+(2014-01-26, 2020-01-26, and its 2025 service notes for 2025-01-26), Zacchaeus' on his own Sunday (2026-01-25, where
+the Paschal table answered alone and the Sunday after Theophany's pair was missing). The proof had not seen it
+because it holds the course's readings within the Church's, not the other way. Mended on the branch in
+`lib/calendar/course.ts` and `dayReadings`, and held both ways by `lib/calendar/__tests__/courseProof.test.ts`. Where
+the course has not turned, azbyka.ru's reckoning gives the Publican's Gospel four weeks early (2017-01-22,
+2027-01-24, 2028-01-23), which no service notes confirm, so the course still reads the Sunday after Theophany's
+alone there. No reader sees the change before 2031: the Sundays after Theophany of 2027 to 2030 have not turned, and
+the next that have are 2031-01-26 (Zacchaeus' own), 2032-01-25 (the 29th's), 2042-01-26 and 2043-01-25. So it waits
+for the next push the website takes at his word, with nothing urgent in it.
+
 ## The Church setting as built (2026-12-17, at his yes: "Yes to the picker")
 
 - The list: `lib/calendar/churches.ts`, the 24 by their own names in the order of the alphabet, each with its calendar,
@@ -209,9 +254,9 @@ the Greek), from these books, and proved against them.
   in `lib/calendar/orthodox.ts`, the order from `lib/calendar/churchChoice.ts` and `useCourseOrder`); a Greek-order
   reader is given the course in the Greek order instead of the OCA's list. While the setting is shut every reader has
   the Slavic order, so nothing a reader sees has changed.
-- Before it opens: the 13 Churches without a proof (above); the Churches' names and the six new lines in the app's
-  other languages; Finland's and Estonia's Western Pascha, and which order of the course they read (set Greek for now,
-  to learn); Georgia's order (set Slavic, to learn).
+- Before it opens: the 13 Churches without a proof (above); Finland's and Estonia's Western Pascha, and which order
+  of the course they read (set Greek for now, to learn); Georgia's order (set Slavic, to learn). The Churches' names
+  and the picker's lines are in all 21 languages (2026-12-17).
 
 Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
 readers will feel strongly about either way; the list takes no side.
@@ -221,6 +266,11 @@ readers will feel strongly about either way; the list takes no side.
 - The picker's drawing, for his yes (from the app's own sheet, phone first).
 - Shipping: answered, 2026-12-17: "All at once". The setting goes to the website with all 24 Churches together, once
   every one has passed its check; until then the work lands on the branch, Church by Church.
+- The Churches whose books keep an order of their own (so far the OCU and the Czech Lands and Slovakia): build each
+  one's own order from its books, a major change for each, or let it stand on the nearest proved order with its
+  differences named in the app. Recommended: build the two rules the books prove (the OCU's late turn to Luke, the
+  Czech Epistle turning with the Gospel), and where a book's winter weeks follow no rule, read the nearest order's
+  and say so on the Church's line.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
