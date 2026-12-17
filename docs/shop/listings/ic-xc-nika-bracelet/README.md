@@ -1,7 +1,22 @@
 # IC XC NIKA bracelet: the listing draft (2026-12-17)
 
 His word (2026-12-17): "make a purify designed version of this and add it to the listing", with the supplier's
-picture (`supplier-original.png`).
+picture (`supplier-original.png`); then "i never said i wanted the dimensions removed. i wanted a photos with the
+dimensions outlisted in our own purify design".
+
+## The size picture
+
+`size-guide.png` (1000 square), drawn by `size-guide.html` from the kit's tokens (the card ground #1d1d20, white ink
+and its 75% and 40% shares, DM Sans) and rendered in a browser, the bracelet from `cover.png`. Why each choice:
+- **The supplier's three sizes, kept:** band length 22.2 cm, plate 4 by 1 cm, each in cm and inches.
+- **Band length as a heading and a quiet line:** a band's length runs round the wrist, so no line is drawn for it;
+  the text standard's one heading and one quiet line carry it.
+- **Fine lines with end ticks, no arrowheads:** the measure reads without drawing the eye off the bracelet.
+- **Figures in DM Sans, cm in the ink and inches quieter, set apart by a middle dot:** the text standard.
+- **The card's own ground:** it sits beside the cut-out cover in the product's pictures as one family.
+`node docs/brand/kit/check.mjs --page` passes it on contrast, em dashes, rays, sparkle, stripes and the rest; it
+flags palette, mirroring and width, which are for a page a reader sees in the app, not a picture with its own
+ground drawn once.
 
 ## The picture
 

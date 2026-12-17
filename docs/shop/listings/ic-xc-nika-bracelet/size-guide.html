@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IC XC NIKA bracelet size</title>
+<style>
+/* The design kit's tokens (docs/brand/kit/tokens.css): ground, ink, its shares, DM Sans. */
+@font-face { font-family: "DM Sans"; src: url("dm-sans-latin.woff2") format("woff2"); font-weight: 100 1000; }
+:root { --card: #1d1d20; --ink: #ffffff; --ink-2: rgb(255 255 255 / 75%); --ink-3: rgb(255 255 255 / 55%); --line: rgb(255 255 255 / 40%); }
+html, body { margin: 0; background: var(--card); }
+.stage { position: relative; width: 1000px; height: 1000px; background: var(--card); font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.photo { position: absolute; }
+.head { position: absolute; left: 0; right: 0; top: 170px; text-align: center; }
+.head h1 { margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -0.01em; }
+.head p { margin: 10px 0 0; font-size: 34px; font-weight: 400; color: var(--ink-2); }
+.dim { position: absolute; background: var(--line); }
+.label { position: absolute; font-size: 34px; line-height: 1.15; }
+.label b { font-weight: 600; color: var(--ink); }
+.label span { color: var(--ink-2); }
+</style></head>
+<body>
+<div class="stage" id="s">
+  <div class="head"><h1>Band length</h1><p>22.2 cm · 8.74 in</p></div>
+  <img class="photo" id="photo" src="cover.png" alt="">
+</div>
+<script>
+// The cover (1000 square): bracelet at x 70..929; the plate's face x 224..790, y 515..690 (measured on cover.png).
+const s = 0.80, offX = 230 - 70 * s, offY = 150;
+const photo = document.getElementById("photo");
+Object.assign(photo.style, { width: 1000 * s + "px", left: offX + "px", top: offY + "px" });
+const X = (x) => offX + x * s, Y = (y) => offY + y * s;
+const st = document.getElementById("s");
+const add = (cls, css, html = "") => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); d.innerHTML = html; st.appendChild(d); return d; };
+const T = 2, tick = 20;
+// Width of the plate: a line under it, a tick at each end, the label below.
+const wy = Y(690) + 44;
+add("dim", { left: X(225) + "px", top: wy + "px", width: X(790) - X(225) + "px", height: T + "px" });
+for (const x of [X(225), X(790)]) add("dim", { left: x - T / 2 + "px", top: wy - tick / 2 + "px", width: T + "px", height: tick + "px" });
+add("label", { left: X(225) + "px", width: X(790) - X(225) + "px", top: wy + 26 + "px", textAlign: "center" }, "<b>4 cm</b> <span>· 1.57 in</span>");
+// Height of the plate: a line to its left, ticks, the label stacked beside it.
+const hx = X(70) - 40;
+add("dim", { left: hx + "px", top: Y(515) + "px", width: T + "px", height: Y(690) - Y(515) + "px" });
+for (const y of [Y(515), Y(690)]) add("dim", { left: hx - tick / 2 + "px", top: y - T / 2 + "px", width: tick + "px", height: T + "px" });
+add("label", { left: "0px", width: hx - 26 + "px", top: (Y(515) + Y(690)) / 2 - 40 + "px", textAlign: "right" }, "<b>1 cm</b><br><span>0.39 in</span>");
+</script>
+</body></html>
