@@ -86,6 +86,15 @@ the app's other screens, and his money (the LLC chat).
   `keep/autoposter/*`. Lost for good with that machine: the Nigeria folder (renderer, reels, edits, the 12:28 full
   film), its step log `handoff.md`, and the layer system (`src/layers/`, `ssm/styles/layers/`). GitHub release files
   are refused to chats, so big media has no home beyond the board's 2 GB disk: a bigger Render disk is his call.
+- **Live captions in the editor** (his word, 2026-12-17: an overlay so captions are never re-rendered, shown while he
+  records, in the same caption style at the bottom; then "like a scroll ... the previous text and ... the text that's
+  gonna come ... caption form and it's wide ... time it good"): live (purify-ads `8e39735`). The script's lines over
+  the picture in the film's own caption (Inter, #F0F0F0 on black boxes joined row to row), above the player's bar;
+  three in view (said, being said, next), scrolling up as each line comes 0.35 s before its voice; in long pauses
+  (the interviews) they step aside and the coming line returns early, unlit. While he records the Script panel stays
+  shut (each thing once). Settings, Preview, Captions turns them off. Checked on the live Nigeria film; the walk
+  `ssm/live/walks/editor-captions.walk.mjs` (36 checks) runs on every publish. Not yet on the phone's editor. On a
+  small window they take more of the picture, since they never go under 14 px.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
