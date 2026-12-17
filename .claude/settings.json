@@ -9,6 +9,16 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/scripts/keep-check.mjs\""
+          }
+        ]
+      }
     ]
   },
   "autoCompactWindow": 1000000

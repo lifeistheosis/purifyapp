@@ -60,11 +60,23 @@ the app's other screens, and his money (the LLC chat).
   page versions, clears sent posts' copies (remade when needed) and moves unnamed files to a 14-day trash. First run,
   read first and each file matched on the old claude.ai board: the disk went from 114 to 365 MB free; the trash lets go
   of 369 MB more on 2026-12-31. Settings, Board, Storage shows it. Record: purify-ads `ssm/server/README.md`.
-- **1080p of the Nigeria film on the board** (his ask, 2026-12-17): not yet. The 12:28 cut's full film is not on the
-  board (only its 640 by 360 light copy; the cloud chat that cut it sent only that), and a full film needs about
-  470 MB while the board keeps 300 MB for posting. The old 14:52 cut's full film (546 MB) is archived there. His calls:
-  a bigger Render disk or that archive let go, and the 12:28 film at 1080p (his PC, or a new render by the chat that
-  cut it), then Settings, Preview, Full film, Add.
+- **1080p of the Nigeria film on the board** (his ask, 2026-12-17): it cannot be had as it stands. The 12:28 cut was
+  made in the chat "SSM New Videos", which sent the board only its 640 by 360 copy; its full film and the whole folder
+  it was made in (`/home/user/purify-nigeria`, in no repository) lived only in that chat's machine, which was wiped
+  when the chat was closed that day. The old 14:52 cut's full film (546 MB, `em46252c7c6be17e30e1653a33`) is still on
+  the board: he said "Remove old 14:52 film", but it is now the only full-size Nigeria film anywhere, so it waits for
+  his word again. His choices for the 12:28 at 1080p: rebuild it from that chat's record (its renderer was written
+  there and its pictures' sources are named; a major job for a video chat, his yes first), an AI upscale of the light
+  copy (a paid job, soft), or the light copy as it is.
+- **Never again** (his word, 2026-12-17: "look at our other chats. ensure this never happens again"): CLAUDE.md,
+  "Nothing lives only in a chat's machine". Built: the Stop hook `scripts/keep-check.mjs` (11 tests), which names what
+  a machine would lose and holds the turn's end once; the board tells his phone when a cut comes in as its light copy
+  alone (purify-ads `67337a8`, 5 tests); the Fable prompt `ssm/prompts/fable-purify-layers.md` taken back word for word
+  from the closed chat's record and pushed, with a note of what was lost and its "never push" line set to his new word
+  (the chat "Fable purify layers" was blocked waiting for it); this chat's three old local branches saved to
+  `keep/autoposter/*`. Lost for good with that machine: the Nigeria folder (renderer, reels, edits, the 12:28 full
+  film), its step log `handoff.md`, and the layer system (`src/layers/`, `ssm/styles/layers/`). GitHub release files
+  are refused to chats, so big media has no home beyond the board's 2 GB disk: a bigger Render disk is his call.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
