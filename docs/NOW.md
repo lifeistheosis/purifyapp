@@ -67,7 +67,7 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 | LLC: books, receipts, taxes ("LLC") | session_01VuYTwcEEnLNpdfaaGUpN5p | No repository: his money stays out of this public repo. Idle; its last advice: Instagram's birthday, and Meta's business verification over Essential |
 | SSM morning line (his PC) | session_01VuYTwdqaKg2pMnTphrguu5 | A chat on his PC; idle since 15:04 UTC with a reply he has not read |
 
-An idle chat costs nothing. Each is archived at his word. Archived chats leave this table; their batons and the log keep their record.
+An idle chat costs nothing. Each is archived at his word. Archived chats leave this table; their batons and the log keep their record. Every chat reports to the overseer in one line when something finishes (CLAUDE.md, "Every chat reports to the overseer"); the notes are `docs/overseer-log.md`.
 
 ## Spend
 
