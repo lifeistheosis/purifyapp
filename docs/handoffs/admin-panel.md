@@ -15,6 +15,10 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Live on main (this chat's, newest first)
 
+- `23dbd56e` (2026-12-17, seen live 19:09 UTC, at his word "Put it live"): photos per style. In the editor each
+  photo can be given to one of a product's styles; the product page shows the chosen style's photos and those for
+  every style. Its migration (`shop_product_media.option_value`) ran on production by the Supabase Preview check
+  (success); the column answers 200 to the anon key. From here, new shop features belong to the EIKON shop chat.
 - `22dcc404` (2026-12-17): the rail shows no dollar figure on Money.
 - `260c0aad` (2026-12-15): Sources counts every visit for All time, not the first 40,000 (`pageAllCounted`,
   `lib/supabase/pageAll.ts`).
@@ -25,15 +29,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 - Before those: the Strategy page and the update minimum, the import of a Temu listing (photos, video, prices), the
   listing video and its player, the packing slip. Their records are in `git log origin/main`.
 
-## Built on the branch, waiting for his word
+## Waiting on his word
 
-- **Photos per style** (his ask 2026-12-17; his yes to the plan and its SQL: "Yes, build it"): `ae52767f`
-  (the migration `supabase/migrations/20261217175238_shop_media_option_value.sql`, the catalog's read, the editor,
-  the product page, tests), `6fa3b75d` (the style under each photo), `db61f1e1` (the drawings). The pictures were
-  sent to him about 18:30 UTC with their reasons (`docs/plans/v2.1/shop-variants/README.md`, "Photos per style"),
-  asking to put it live. Live means main, which runs the migration on production (read the Supabase Preview check
-  after the push). The website is safe before the column exists: the read of styles fails alone and every photo
-  shows. After it is live, shop features pass to the EIKON shop chat.
+- Nothing from this chat, as of 2026-12-17 19:15 UTC.
 
 ## Done, his to act on (no code)
 

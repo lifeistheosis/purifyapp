@@ -170,7 +170,7 @@ gallery, the catalog's read and their tests, drawn from the real editor in its p
 live. The risk is small: checkout, prices and stock do not read photos; the gallery is the one buyer-facing part
 that changes, and it falls back to every photo when nothing is given to a style.
 
-### Built on the branch (2026-12-17), drawn for his yes before it goes live
+### Built (2026-12-17), drawn for his yes, live the same day at his word ("Put it live", main `23dbd56e`)
 
 - The column: `supabase/migrations/20261217175238_shop_media_option_value.sql`, the SQL above, written to run twice.
   It reaches production with main, at his word, as every migration does.
