@@ -55,3 +55,11 @@ On `/account/` in Arabic, the bar's name over You's picture (the Ladder, `you.v2
 **Mended on the branch by finding 2's mend**: the bar's name wears the close halo while the bar is clear over either
 picture, paper under the ink on Light. Measured the walk's way on the branch: 8.91:1 on Light, none under its need.
 
+
+## 5. Apologetics: a topic opens through a blank flash (motion walk, motion on, chunk 1)
+
+On `/apologetics/`, tapping "On the canon of Scripture" draws nothing where the screen changes for 7 frames (267ms,
+from 294ms after the tap; at most 4% of that part inked): the page switch is a flash, not a move, against his word
+that every page switch is a transition. The other 209 controls of the chunk passed; the shorter blanks it lists for
+the eye (one to four frames) are under the walk's line. To mend: find what the topic's page waits on before it
+paints (its picture or its data), and let the house's move carry the page in.
