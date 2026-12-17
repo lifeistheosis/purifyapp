@@ -1,8 +1,11 @@
 # Your Church: the picker in Settings (drawn for his yes)
 
 His word, 2026-12-17: "add all" (every Church in the Church setting), then "All at once" (it ships with all 24 together,
-once each has passed its check). The plan is `docs/plans/jurisdictions.md`, step 2. Nothing here ships without his yes,
-and with it the picker still waits for the last Church to pass.
+once each has passed its check). The plan is `docs/plans/jurisdictions.md`, step 2.
+
+**His yes**, 2026-12-17: "Yes to the picker". Built on the branch the same day from `held.patch`, shut: the row shows
+nothing while `CHURCH_SETTING_OPEN` (`lib/calendar/churches.ts`) is false, and `lib/calendar/__tests__/churches.test.ts`
+refuses it open until every Church has its proof (its own list, or a sister Church's of the same order and calendar).
 
 ## What it is
 

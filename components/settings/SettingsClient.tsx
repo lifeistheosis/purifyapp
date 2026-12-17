@@ -144,6 +144,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
 import { ButtonRow, LinkRow, Plate, Row, Section, Switch, Track } from "./LitPanel";
+import { ChurchRow } from "./ChurchRow";
 import { PatronRow } from "./PatronRow";
 import { StorageSection } from "./StorageSection";
 import { ReaderSizeRow } from "./ReaderSize";
@@ -810,6 +811,8 @@ function Body() {
       </Section>
 
       <Section id="calendar" title={t("settings.calendar")}>
+        {/* The reader's own Church, whose calendar the next row then follows (docs/plans/jurisdictions.md). */}
+        <ChurchRow />
         <Row icon={<Calendar size={18} />} label={t("ui.calendarReckoning")}>
           <Track
             value={calStyle}
