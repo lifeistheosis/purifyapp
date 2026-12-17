@@ -4,4 +4,5 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
-- 18:25 · Overseer · Every running chat asked to report here: Updates, SSM, Admin, Shop, LLC, and the morning line on his PC.
+- 18:30 · Overseer · SSM and the morning line on his PC could not be reached from here: both need his trusted device, and his allow on the card did not register (this chat is too long for that check). He pastes the line into those two himself.
+- 18:25 · Overseer · Every running chat asked to report here. Delivered: Updates, Admin, Shop, LLC.
