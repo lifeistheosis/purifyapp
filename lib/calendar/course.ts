@@ -61,6 +61,10 @@
  *   - The Church of the Czech Lands and Slovakia ("czech", Old calendar; its books 2025 to 2027): the Russian order,
  *     but the Epistle reads the Gospel's week all year, turning to Luke with it; the Sundays to the Nativity read their
  *     own week's pair, and the 28th week's Sunday the first of Luke's no later Sunday before the Forefathers reads.
+ *   - The Romanian Church ("romania", New calendar; its calendar 2015 to 2027): the Greek order's Sundays, each with
+ *     its Gospel's own Epistle (the ten lepers with the 28th's), its weekdays by the count with no jump, the turn once
+ *     the Sunday after Theophany is past, the Slavic order's Sundays around the feasts, and on the Fathers' Sundays
+ *     the Sunday's own pair with the Fathers' beside it.
  *
  * Pure: no window, no filesystem.
  */
@@ -71,9 +75,10 @@ export type CourseStyle = "new" | "old";
 
 /**
  * Whose order of the lessons: the Slavic (the OCA's and the Russian Church's), the Greek, or a Church's own where its
- * books keep one: the Orthodox Church of Ukraine's ("ocu") and the Church of the Czech Lands and Slovakia's ("czech").
+ * books keep one: the Orthodox Church of Ukraine's ("ocu"), the Church of the Czech Lands and Slovakia's ("czech")
+ * and the Romanian Church's ("romania").
  */
-export type CourseOrder = "slavic" | "greek" | "ocu" | "czech";
+export type CourseOrder = "slavic" | "greek" | "ocu" | "czech" | "romania";
 
 /** What a day of the course is, for the screens that say so. */
 export type CourseKind =
@@ -126,6 +131,8 @@ const LUKE_ORDER = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31];
  */
 const GREEK_FATHERS_EPISTLE = "Titus 3:8-15";
 const GREEK_FOURTH_COUNCIL_GOSPEL = "Matthew 5:14-19";
+/** The Romanian Church's Gospel of the Fathers, read beside the Sunday's own on their Sundays (the First Council's). */
+const ROMANIAN_FATHERS_GOSPEL = "John 17:1-13";
 
 /** Where a day stands in the course. Exported for the table's own derivation and its proof. */
 export type CoursePosition =
@@ -147,6 +154,8 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   const greek = order === "greek";
   const ocu = order === "ocu";
   const czech = order === "czech";
+  // The Romanian Church keeps the Greek order's Sundays and turn, its weekdays by the count alone.
+  const romania = order === "romania";
   const year = d.getUTCFullYear();
   const thisPascha = paschaOf(year);
   const offset = daysBetween(d, thisPascha);
@@ -167,7 +176,9 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   const jumpMonday = addDays(sundayAfter(elevation), 1);
   // The OCU's books from 2025 make no jump: Luke begins when the count itself reaches the 18th week (its calendars'
   // 2025-10-06 and 2026-09-28); its 2023 and 2024 books jump as the OCA does (2023-09-18, 2024-09-16).
-  const leaps = !(ocu && pascha.getUTCFullYear() >= 2025);
+  // The Romanian Church's weekdays never jump either: Luke when the count reaches the 18th week (doxologia.ro:
+  // 2016-10-17, 2024-10-21, 2025-10-06), while its Sundays turn to Luke's after the Elevation.
+  const leaps = !((ocu && pascha.getUTCFullYear() >= 2025) || romania);
   const jump = leaps ? 18 - weekOf(jumpMonday) : 0;
   // The Lukan retreat: where Matthew's seventeen weeks run out before the turn to Luke (on the Old calendar after an
   // early Pascha), the weeks between read Matthew's own weekday Gospels again, the last of them the 11th week's
@@ -191,7 +202,9 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   // books: the 32nd and the 16th of Luke the week of 2018-12-31, the 29th and the 16th the week of 2019-12-30), and
   // after it counted back from the Triodion (the 33rd and the 16th of Luke the week before the Publican, 2019-02-11
   // and 2022-02-07).
-  const greekTurn = greek && d > theophany;
+  // The Romanian Church turns once the Sunday after Theophany is past, straight on by the count until then
+  // (doxologia.ro: 2019-01-07 to 12 the 33rd, from 2019-01-14 the 29th; 2026-01-08 the 31st, 2026-01-12 the 31st again).
+  const greekTurn = (greek && d > theophany) || (romania && d > sundayAfter(theophany));
   // The OCU turns both together, when the Gospel's count turns as the OCA's does (its 2024-01-01, both back to the
   // 26th; 2026-01-19 and 26, the 32nd and 33rd).
   // The Czech Church's Epistle reads the Gospel's week all year, from the turn to Luke on (its books: 2025-09-29,
@@ -200,13 +213,15 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
   let epistleWeek: number;
   let gospelWeek: number;
   let turned: boolean;
-  if (greek) [epistleWeek, gospelWeek, turned] = greekTurn ? [back, back, true] : [forward, gospelForward, false];
+  if (greek || romania) [epistleWeek, gospelWeek, turned] = greekTurn ? [back, back, true] : [forward, gospelForward, false];
   else if (ocu) [epistleWeek, gospelWeek, turned] = turns(gospelForward) ? [back, back, true] : [forward, gospelForward, false];
   else if (czech) [epistleWeek, gospelWeek, turned] = gospelForward > 33 ? [back, back, true] : [gospelForward, gospelForward, false];
   else if (style === "old") [epistleWeek, gospelWeek, turned] = russianTurn ? [back, back, true] : [forward, gospelForward, false];
   else [epistleWeek, gospelWeek, turned] = [turns(forward) ? back : forward, turns(gospelForward) ? back : gospelForward, turns(gospelForward)];
   const dow = d.getUTCDay();
-  const kind = winterKind(d, style, order);
+  // The Romanian Church keeps the Slavic order's Sundays around the feasts: the 31st of December is the Sunday after
+  // Nativity, and the 7th of January the Sunday after Theophany (doxologia.ro: 2017-12-31, 2018-01-07, 2024-01-07).
+  const kind = winterKind(d, style, romania ? "slavic" : order);
 
   let sundayGospel: number | null = null;
   let sundayEpistleWeek = epistleWeek;
@@ -228,17 +243,24 @@ export function coursePosition(date: Date, style: CourseStyle = "new", order: Co
       for (let s = addDays(d, 7); s < forefathers; s = addDays(s, 7)) if (winterKind(s, style) === "week") between++;
       sundayGospel = 29 + between;
     }
-  } else if (dow === 0 && kind === "week" && greek) {
+  } else if (dow === 0 && kind === "week" && (greek || romania)) {
     // The Sunday after Theophany is the one from the 8th to the 14th of January (the 7th keeps the Synaxis of the
-    // Forerunner: the Church of Cyprus's 2018-01-07 and 2018-01-14).
-    const afterTheophany = sundayAfter(addDays(theophany, 1));
+    // Forerunner: the Church of Cyprus's 2018-01-07 and 2018-01-14); the Romanian Church's, from the 7th.
+    const afterTheophany = romania ? sundayAfter(theophany) : sundayAfter(addDays(theophany, 1));
     if (d < jumpMonday) sundayGospel = retreat(forward);
     else if (d > afterTheophany) {
       sundayGospel = greekWinterGospel(d, afterTheophany, publican, style);
       // Each reads the Epistle of the Sunday its Gospel belongs to (the 12th of Luke the 29th's, Zacchaeus the 32nd's,
       // the Canaanite woman the 17th's: 2017-01-15, 2017-01-22, 2017-01-29).
       if (sundayGospel) sundayEpistleWeek = sundayGospel;
-    } else sundayGospel = greekAutumnGospel(d, jumpMonday, style);
+    } else {
+      sundayGospel = greekAutumnGospel(d, jumpMonday, style);
+      // The Romanian Church's autumn Sundays read their Gospel's own Epistle too (doxologia.ro, every year).
+      if (romania && sundayGospel) sundayEpistleWeek = sundayGospel;
+    }
+    // It reads the ten lepers with the 28th Sunday's Epistle, the Forefathers having the 29th's (every year, 2015 to
+    // 2027).
+    if (romania && sundayGospel === 29) sundayEpistleWeek = 28;
   } else if (dow === 0 && kind === "week") {
     // The Sunday after Theophany: past it the Sundays count back from the Triodion.
     const afterTheophany = sundayAfter(theophany);
@@ -365,7 +387,8 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
   const greek = order === "greek";
   // The OCU reads a great feast's pair alone, and the eves' and the Elevation's, as the Old calendar's Churches do
   // (its 2023-09-14, 2024-08-06).
-  const alone = style === "old" || greek || order === "ocu";
+  const romania = order === "romania";
+  const alone = style === "old" || greek || order === "ocu" || romania;
   const pos = coursePosition(date, style, order);
   const named = (key: string, whose: string): [string, string][] =>
     (T.pairs[key] ?? []).map(([ref, label]) => [ref, `${label}, ${whose}`] as [string, string]);
@@ -400,18 +423,26 @@ export function courseListing(date: Date, style: CourseStyle = "new", order: Cou
         const pair = named(elevationWeekend, elevationWeekend.includes("-before-") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"));
         // The Greek order reads the Sunday's alone (the Church of Cyprus's books, every year), and so does the OCU (its
         // 2023-09-17, 2024-09-15, 2025-09-07 and 2025-09-21).
-        return greek || order === "ocu" ? pair : [...own, ...pair];
+        return greek || order === "ocu" || romania ? pair : [...own, ...pair];
       }
       const winterSaturday = winterSaturdayOn(date, style);
       // The Greek order reads the Saturday's alone (the Church of Cyprus's 2018-01-13, the Saturday after Theophany), and
       // so does the OCU (its 2023-12-23 and 2023-12-30).
-      if (winterSaturday) return greek || order === "ocu" ? named(winterSaturday.key, winterSaturday.whose) : [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
+      if (winterSaturday) return greek || order === "ocu" || romania ? named(winterSaturday.key, winterSaturday.whose) : [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
       if (greek && pos.dow === 0) {
         // The Fathers: of the Fourth Council, 13 to 19 July, their own pair; of the Seventh, 11 to 17 October, their
         // Epistle with the 4th of Luke (the Church of Cyprus's books, every year).
         const md = mmddIn(date, style);
         if (md >= "07-13" && md <= "07-19") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], [GREEK_FOURTH_COUNCIL_GOSPEL, "Gospel, Fathers"]];
         if (md >= "10-11" && md <= "10-17") return [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], ...own.filter(([, label]) => label === "Gospel")];
+      }
+      if (romania && pos.dow === 0) {
+        // The Romanian Church reads its Sundays of the Fathers with the Sunday's own pair first and the Fathers' Epistle
+        // and Gospel beside: the Seventh Council's, 11 to 17 October, every year; the Fourth's, 13 to 19 July, from 2025
+        // (doxologia.ro: 2015-10-11 to 2026-10-11; 2025-07-13, 2026-07-19; the Sunday's own alone 2015 to 2024).
+        const md = mmddIn(date, style);
+        const fathers: [string, string][] = [[GREEK_FATHERS_EPISTLE, "Epistle, Fathers"], [ROMANIAN_FATHERS_GOSPEL, "Gospel, Fathers"]];
+        if ((md >= "10-11" && md <= "10-17") || (md >= "07-13" && md <= "07-19" && date.getUTCFullYear() >= 2025)) return [...own, ...fathers];
       }
       return [...own, ...beside];
     }

@@ -86,7 +86,7 @@ const LIST: Church[] = [
   { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "czech", pascha: "orthodox", proof: "own", winter: "nearest" },
   { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "ocu", pascha: "orthodox", proof: "own" },
   { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
-  { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "romania", pascha: "orthodox", proof: "own" },
   { id: "russia", name: "Russian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: "own" },
   { id: "rocor", name: "Russian Orthodox Church Outside of Russia", calendar: "old", order: "slavic", pascha: "orthodox", proof: { kin: "russia" } },
   { id: "serbia", name: "Serbian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },

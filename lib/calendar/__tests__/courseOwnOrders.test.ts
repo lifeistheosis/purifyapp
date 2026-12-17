@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import czech from "@/data/calendar/course-proof-czech.json";
 import ocu from "@/data/calendar/course-proof-ocu.json";
+import romania from "@/data/calendar/course-proof-romania.json";
 import { courseListing, type CourseOrder, type CourseStyle } from "@/lib/calendar/course";
 import { CHURCHES } from "@/lib/calendar/churches";
 import { orthodoxPascha } from "@/lib/calendar/pascha";
@@ -9,7 +10,7 @@ import { orthodoxPascha } from "@/lib/calendar/pascha";
 /**
  * The two orders built from a Church's own books (his word, 2026-12-17: "do recommended"; docs/plans/jurisdictions.md):
  * the Orthodox Church of Ukraine's (its calendars and directives, 2023 to 2026) and the Church of the Czech Lands and
- * Slovakia's (its yearly books, 2025 to 2027). Every reading the course gives a day as its own is among the readings the
+ * Slovakia's (its yearly books, 2025 to 2027) and the Romanian Church's (its calendar, 2015 to 2027). Every reading the course gives a day as its own is among the readings the
  * book gives in that day's week: the books read a lesson a feast puts aside on the day before or after it, and the
  * OCU's 2025 and 2026 directives print a few days' readings together. What the books do that no rule found explains is
  * named, with the reason, and the course reads the nearest proved order's there.
@@ -121,5 +122,46 @@ describe("the Church of the Czech Lands and Slovakia's order", () => {
 
   it("is the one Church whose picker line says its winter readings may differ", () => {
     expect(CHURCHES.filter((c) => c.winter).map((c) => c.id)).toEqual(["czech-slovakia"]);
+  });
+});
+
+describe("the Romanian Church's order", () => {
+  const days = romania.days as Record<string, string[]>;
+  // The feasts its calendar reads alone, putting the day's own aside: the Synaxis of the Forerunner, the Three
+  // Hierarchs, Sts Constantine and Helen, the Nativity and the Beheading of the Forerunner, Sts Peter and Paul, the
+  // Prophet Elijah, the Protection, St Parascheva of Iași, St Demetrius, St Demetrius the New of Bucharest, the
+  // Archangels, St Andrew and St Nicholas. The course reads the day's own there, as it does for the Russian Church's.
+  const FEASTS = ["01-07", "01-30", "05-21", "06-24", "06-29", "07-20", "08-29", "10-01", "10-14", "10-26", "10-27", "11-08", "11-30", "12-06"];
+  // And these, named: the week of Theophany, where its calendar reads a week of its own choosing (2017, 2018, 2020,
+  // 2027); the winter of 2019, where it kept the blind man of Jericho for January (2019-01-27) and so Zacchaeus a
+  // week later, and the next December read Matthew's 16th on the 1st; Cheesefare Friday, whose Sixth Hour it does
+  // not print (2025-02-28).
+  const OWN_DAYS = [
+    "2017-01-02", "2017-01-03", "2017-01-04", "2018-01-02", "2018-01-03", "2018-01-04", "2019-01-27", "2019-02-03",
+    "2019-12-01", "2020-01-08", "2020-01-09", "2020-01-10", "2025-02-28", "2027-01-04", "2027-01-08",
+  ];
+  const feast = (date: string) => FEASTS.includes(date.slice(5));
+
+  it("gives every day its calendar's own readings, but its feasts and the days named", () => {
+    const { agree, off } = compare(days, "new", "romania", feast);
+    expect(agree).toBeGreaterThan(3800);
+    expect(off).toEqual(OWN_DAYS);
+    // Neither of the two orders it borrows from agrees nearly as well.
+    expect(compare(days, "new", "greek", feast).off.length).toBeGreaterThan(1000);
+    expect(compare(days, "new", "slavic", feast).off.length).toBeGreaterThan(1000);
+  });
+
+  it("reads its weekdays by the count and its Sundays as the Greek order, each with its Gospel's own Epistle", () => {
+    const pair = (date: string) => courseListing(at(date), "new", "romania").slice(0, 2).map(([ref]) => ref);
+    expect(pair("2025-09-22")).toEqual(["Galatians 4:28-5:10", "Mark 6:54-7:8"]);
+    expect(pair("2025-10-06")).toEqual(["Ephesians 4:25-32", "Luke 3:19-22"]);
+    expect(pair("2025-09-28")).toEqual(["2 Corinthians 9:6-11", "Luke 5:1-11"]);
+    expect(pair("2026-01-18")).toEqual(["Colossians 1:12-18", "Luke 17:12-19"]);
+    expect(courseListing(at("2025-10-12"), "new", "romania").map(([ref]) => ref)).toEqual([
+      "Galatians 2:16-20",
+      "Luke 8:5-15",
+      "Titus 3:8-15",
+      "John 17:1-13",
+    ]);
   });
 });
