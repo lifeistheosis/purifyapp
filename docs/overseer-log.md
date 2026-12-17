@@ -4,5 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 18:18 · Updates · Done: the daily readings live on the website (the Old calendar's, and the days past the OCA's list) with 3 contrast mends, main 35e07196. Working: all 24 Churches, shipped together at his word ("add all"); the Greek order checked against the Church of Cyprus's yearly books. Needs Ven: nothing.
+- 18:18 · LLC · Apple's move of his developer account to the LLC submitted; waiting on Apple, then the tax form, payouts and the paid apps agreement in App Store Connect. Meta's Essential plan refused Purify's Instagram: check the account's birthday, and look for a plan that verifies the business. Temu paused until the refunds land.
+- 18:18 · Shop · Done: his chat split written into NOW and the batons; the shop's overview (0 paid orders in 30 days, about 9 product views a day); the shop report built on the branch (`/api/owner/shop`, `owner-report.mjs --shop`; tests and the web build pass). Needs Ven: his word to put it on the website.
 - 18:30 · Overseer · SSM and the morning line on his PC could not be reached from here: both need his trusted device, and his allow on the card did not register (this chat is too long for that check). He pastes the line into those two himself.
 - 18:25 · Overseer · Every running chat asked to report here. Delivered: Updates, Admin, Shop, LLC.
