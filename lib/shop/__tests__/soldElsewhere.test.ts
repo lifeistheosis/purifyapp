@@ -46,8 +46,11 @@ describe("the admin's number", () => {
 
   it("is set in the Shop tab's product view, beside the site's own count", () => {
     const tab = read("components/admin/tabs/ShopTab.tsx");
-    expect(tab).toContain('<Row label="Sold on the site" value={p.units_sold ?? 0} />');
-    expect(tab).toContain('<Row label="Sold elsewhere" value={<SoldElsewhere product={p} />} />');
+    // Listing and Sourcing, minimal (docs/plans/shop/product-facts.md): one Sales row, the site's count and the editable one.
+    expect(tab).toContain("soldHere={p.units_sold ?? 0} soldElsewhere={<SoldElsewhere product={p} />}");
+    const facts = read("components/admin/shop/ProductFacts.tsx");
+    expect(facts).toContain('<Row label="Sales">');
+    expect(facts).toContain("{soldHere} on the site");
     expect(tab).toContain('fetch("/api/admin/shop/products/sold-elsewhere", {');
   });
 });
