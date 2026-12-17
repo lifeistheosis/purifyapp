@@ -107,7 +107,7 @@ is a migration and waits for his yes to its SQL.
 | Serbian Orthodox Church | Old | Slavic | Orthodox | no official list (spc.rs gives no readings); a publisher's, pravoslavno.rs, past years and 30 days ahead | to read |
 | Macedonian Orthodox Church (Ohrid) | Old | Slavic | Orthodox | mpc.org.mk, its Sundays this year only | to read |
 | Bulgarian Orthodox Church | New | to learn (its Sundays are named after the Elevation, as the Greek) | Orthodox | bg-patriarshia.bg, 2009 to 2026, its Sundays and feasts only | to read |
-| Romanian Orthodox Church | New | to learn | Orthodox | doxologia.ro (the Archdiocese of Iași), every day, 2015 to January 2027 | collecting |
+| Romanian Orthodox Church | New | its own ("romania", below) | Orthodox | doxologia.ro (the Archdiocese of Iași), every day, 2015 to January 2027: 4,036 days | ready: all but its feasts read alone and 15 named days |
 | Georgian Orthodox Church | Old | to learn | Orthodox | patriarchate.ge (from 2026-12-04) and orthodoxy.ge (2026) | to read |
 | Polish Orthodox Church | Old (some parishes New) | Slavic | Orthodox | none usable: cerkiew.pl's readings ask AI crawlers to stay out | to stand on a sister's proof, to name to him |
 | Church of the Czech Lands and Slovakia | Old (some Czech parishes New) | its own ("czech", below) | Orthodox | its own yearly books, 2025 to 2027 (pravoslav.or.cz): 1,081 days | ready: 924 of 926 days outside the winter; the winter the Russian order's, said on its line |
@@ -234,6 +234,24 @@ Matthew's weeks ran out before the turn to Luke (2026-09-28 to 10-04), the cours
 picker's line for this Church says "Winter readings may differ" (`winter: "nearest"` in `lib/calendar/churches.ts`;
 the words in all 21 languages; his yes on the words is asked with the report). The reader is
 `scripts/course-proof/czech.py`, which now also keeps a pericope's further pieces ("Mat 8,18–22; 28– 9,1").
+
+## The Romanian Church's calendar (read 2026-12-17)
+
+Its calendar as the Archdiocese of Iași publishes it (doxologia.ro, a month a page, January 2015 to January 2027;
+its robots.txt bars only its admin, search and user paths), gathered by `scripts/course-proof/collect-days.mjs ro`
+and read by `scripts/course-proof/romania.py` into `data/calendar/course-proof-romania.json`: 4,036 days. Neither
+order fits it (the Greek 2,780 days, the Slavic 2,504): it keeps the Greek order's Sundays and the Slavic order's
+weekdays without the jump. Built as its own order at his word ("do recommended"): `order: "romania"`, held by
+`lib/calendar/__tests__/courseOwnOrders.test.ts`, 3,876 days agreeing:
+
+- Weekdays by the count alone, Luke when the count reaches the 18th week (2016-10-17, 2024-10-21, 2025-10-06).
+- Sundays as the Greek order, each with its own Gospel's Epistle, the ten lepers with the 28th's (every year).
+- On the Fathers' Sundays the Sunday's own pair with the Fathers' Epistle and Gospel (John 17:1-13) beside it: the
+  Seventh Council's every year, the Fourth's from 2025.
+- The turn once the Sunday after Theophany is past; around the feasts the Slavic order's Sundays (the 31st of
+  December the Sunday after Nativity, the 7th of January the Sunday after Theophany).
+- Named: its feasts read alone (14 dates, St Parascheva of Iași and St Andrew among them); the week of Theophany in
+  four years, which reads a week of its own choosing; the winter of 2019's Sundays; Cheesefare Friday's Sixth Hour.
 
 ## The Russian order's Sunday after Theophany (mended 2026-12-17)
 
