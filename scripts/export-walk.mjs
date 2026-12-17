@@ -11441,6 +11441,42 @@ await section(77, async () => {
   }
 });
 
+// ---- 79. The computer's month: each day as wide as its column (2.1).
+// His word, 2026-12-17: "your calendar version is unoptimized? why is it so
+// bad". A day was square with an 84px floor, and a square's floor is its
+// width too, so in the 77px columns of a 1032-wide screen each tile was 84px
+// wide: it spilled into the next, the lines doubled and the grid stood off
+// the weekday heads. Each tile is measured against its head here, on a
+// laptop and on a wide screen (lib/ui/__tests__/calendarCellFits.test.ts).
+await section(79, async () => {
+  console.log("\n79. The computer's month, each day as wide as its column");
+  for (const [width, height] of [[1032, 800], [1440, 900]]) {
+    const { ctx, page, errors } = await open({ width, height });
+    await go(page, "/calendar/?m=2026-12&d=2026-12-14");
+    await page.waitForFunction(() => document.querySelectorAll("[data-mock-why=\"the month grid's lines\"] > *").length >= 28, null, { timeout: 20000 }).catch(() => {});
+    const m = await page.evaluate(() => {
+      const grid = document.querySelector("[data-mock-why=\"the month grid's lines\"]");
+      const heads = grid?.previousElementSibling ? [...grid.previousElementSibling.children] : [];
+      const tiles = grid ? [...grid.children] : [];
+      const box = (el) => el.getBoundingClientRect();
+      const off = [];
+      tiles.forEach((tile, i) => {
+        const head = heads[i % 7];
+        if (!head) return;
+        const t = box(tile), h = box(head);
+        if (Math.abs(t.left - h.left) > 1 || Math.abs(t.width - h.width) > 1) off.push(`${i}: ${Math.round(t.left)}+${Math.round(t.width)} under ${Math.round(h.left)}+${Math.round(h.width)}`);
+      });
+      const rows = new Set(tiles.map((t) => Math.round(box(t).top)));
+      return { heads: heads.length, tiles: tiles.length, rows: rows.size, off: off.slice(0, 4), offCount: off.length, column: heads[0] ? Math.round(box(heads[0]).width) : 0, tall: tiles[7] ? Math.round(box(tiles[7]).height) : 0 };
+    });
+    must(m.heads === 7 && m.tiles >= 28 && m.tiles % 7 === 0, `${width}: the month draws its 7 heads and whole weeks (${m.tiles} days in ${m.rows} rows)`);
+    must(m.offCount === 0, `${width}: every day stands exactly under its weekday head, as wide as its ${m.column}px column (${m.offCount ? m.off.join("; ") : "none off"})`);
+    must(m.tall >= 84, `${width}: and a day is at least 84px tall, so its marks have room (${m.tall}px)`);
+    must(errors.length === 0, `${width}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");
