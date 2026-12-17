@@ -52,6 +52,12 @@ export type Church = {
   pascha: "orthodox" | "western";
   /** Whose list its readings are proved against (docs/plans/jurisdictions.md, step 2). */
   proof: Proof;
+  /**
+   * Where its own books keep an order of their own in the winter weeks (20 December to the Publican) that no rule
+   * found explains, so the course reads the nearest proved order's there and the picker says so (his word,
+   * 2026-12-17: "do recommended").
+   */
+  winter?: "nearest";
 };
 
 /**
@@ -66,7 +72,7 @@ const LIST: Church[] = [
   { id: "cyprus", name: "Church of Cyprus", calendar: "new", order: "greek", pascha: "orthodox", proof: "own" },
   { id: "greece", name: "Church of Greece", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "constantinople", name: "Ecumenical Patriarchate of Constantinople", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
-  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "greek", pascha: "western", proof: null },
+  { id: "estonia", name: "Estonian Apostolic Orthodox Church", calendar: "new", order: "greek", pascha: "orthodox", proof: null },
   { id: "finland", name: "Finnish Orthodox Church", calendar: "new", order: "greek", pascha: "western", proof: null },
   { id: "georgia", name: "Georgian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
   { id: "goa", name: "Greek Orthodox Archdiocese of America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
@@ -77,8 +83,8 @@ const LIST: Church[] = [
   { id: "athos", name: "Mount Athos", calendar: "old", order: "greek", pascha: "orthodox", proof: null },
   { id: "albania", name: "Orthodox Autocephalous Church of Albania", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },
   { id: "oca", name: "Orthodox Church in America", calendar: "new", order: "slavic", pascha: "orthodox", proof: "own" },
-  { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
-  { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
+  { id: "czech-slovakia", name: "Orthodox Church of the Czech Lands and Slovakia", calendar: "old", order: "czech", pascha: "orthodox", proof: "own", winter: "nearest" },
+  { id: "ukraine-ocu", name: "Orthodox Church of Ukraine", calendar: "new", order: "ocu", pascha: "orthodox", proof: "own" },
   { id: "poland", name: "Polish Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: null },
   { id: "romania", name: "Romanian Orthodox Church", calendar: "new", order: "slavic", pascha: "orthodox", proof: null },
   { id: "russia", name: "Russian Orthodox Church", calendar: "old", order: "slavic", pascha: "orthodox", proof: "own" },
