@@ -29,7 +29,10 @@ conditions for both codes):
   the days either side of the chosen one, have their pictures asked for at the sizes the panel draws them
   (`components/calendar/dayPictures.ts`). The apps carry their pictures, so nothing is asked for there.
 - **A month turned, Today and the reckoning still move the page**, as a page switch: there the whole month changes.
-- **The phone is as it was.** Its days still move the page; the same change can follow there with his word.
+- **The phone does the same** (his word the same day: "do the same for the phone calendar"). A day tapped fills at
+  once, the panel under the month changes through, and what follows it glides; the page stays where the thumb left
+  it. On the website the days either side of the chosen one have their pictures asked for (a phone has no pointer to
+  rest).
 
 ## The numbers, the website on the branch run locally (development build, beside the gate's walks)
 
@@ -38,6 +41,8 @@ conditions for both codes):
 | The page dissolves | yes | no, the panel alone |
 | Settled after the click | 415 to 479ms | 308 to 421ms |
 | Pictures in place on arrival, after resting on the day | 2 to 4 of 5 | 5 of 5, three days of three |
+| On a phone (Pixel 7, touch, three days of February 2027): the page dissolves | yes | no, the panel alone |
+| On a phone: settled after the tap | 426 to 446ms | 326 to 373ms |
 
 The live site will be quicker on both counts: the development build is slower than the site, and the gate's walks
 were running beside it.
@@ -46,6 +51,9 @@ were running beside it.
 
 `img/now-mid.jpg`: the old switch midway, slowed eight times. `img/new-mid.jpg`: the new one at the same moment, the
 month sharp and the old day leaving. `img/new-end.jpg`: the new day in, with every picture.
+On a phone: `img/phone-now-mid.jpg` (two days' headings, fasts and saints over each other) and `img/phone-new-mid.jpg`
+(the month still, the old day leaving), and `img/phone-new-end.jpg`. The round "N" at the foot of the phone stills is
+the development server's own badge, not the app.
 
 ## Held by
 
