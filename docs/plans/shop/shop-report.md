@@ -44,3 +44,10 @@ the answer), typecheck, lint, the web build, and live: 403 without the key, 200 
 
 1. Yes to build it as above (or what to add or drop).
 2. Yes to put it on the website (main) once checked; the route does nothing until then.
+
+## Built (2026-12-17)
+
+At his word ("Build shop report"): `04b882ad` on the branch. `app/api/owner/shop/route.ts`, `lib/owner/shopReport.ts`
+(8 tests in `lib/owner/__tests__/shopReport.test.ts`), `lib/owner/shopLines.mjs`, `owner-report.mjs --shop`. Checked:
+typecheck, eslint, the owner tests, the web build (`/api/owner/shop` in it), the push guard. Not on the website yet:
+waits for his yes to put it on main; until then `--shop` answers 404.
