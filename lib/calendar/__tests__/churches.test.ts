@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { CHURCH_SETTING_OPEN, CHURCHES, churchById } from "@/lib/calendar/churches";
@@ -28,5 +31,35 @@ describe("the Churches a reader can choose", () => {
     const waiting = CHURCHES.filter((c) => !c.proof).map((c) => c.id);
     if (CHURCH_SETTING_OPEN) expect(waiting).toEqual([]);
     else expect(waiting.length).toBeGreaterThan(0);
+  });
+});
+
+describe("the Churches in every language", () => {
+  const dir = path.join(process.cwd(), "lib/i18n/messages");
+  const catalogs = fs.readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const keys = [
+    "settings.church",
+    "settings.churchHint",
+    "settings.churchNone",
+    "settings.churchNewCalendar",
+    "settings.churchOldCalendar",
+    "settings.churchWesternPascha",
+    ...CHURCHES.map((c) => `church.${c.id}`),
+  ];
+
+  it("names each Church, and says each line of the picker, in every language the app speaks", () => {
+    for (const file of catalogs) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Record<string, string>;
+      const missing = keys.filter((k) => !catalog[k]?.trim());
+      expect(missing, file).toEqual([]);
+      // Ukraine's two Churches, and every other pair, told apart in each language.
+      const names = CHURCHES.map((c) => catalog[`church.${c.id}`]);
+      expect(new Set(names).size, file).toBe(names.length);
+    }
+  });
+
+  it("keeps the English names as the list writes them", () => {
+    const en = JSON.parse(fs.readFileSync(path.join(dir, "en.json"), "utf8")) as Record<string, string>;
+    for (const c of CHURCHES) expect(en[`church.${c.id}`]).toBe(c.name);
   });
 });

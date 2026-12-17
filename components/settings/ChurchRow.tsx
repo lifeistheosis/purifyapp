@@ -3,11 +3,12 @@
 // The reader's own Church, the first row of Settings' calendar (his word, 2026-12-17: "add all", then "All at once";
 // docs/plans/jurisdictions.md, step 2). The row shows the Church by its own name (the calendar is the next row's); a tap
 // opens the house's sheet (components/ui/Sheet.tsx) with every Church as a row, as the languages are in theirs
-// (components/i18n/LanguageSheetList.tsx): its name, the calendar under it, the reader's own in the house's fill with
+// (components/i18n/LanguageSheetList.tsx): its own name in the reader's language, in the order of that language's
+// alphabet, the calendar under it, the reader's own in the house's fill with
 // its check and in the middle of the sheet as it opens, each row 44px to the touch. One tap chooses: the sheet
 // closes, and the calendar the reader follows, the next row, becomes the Church's own.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
@@ -28,17 +29,16 @@ function Keeps({ church }: { church: Church }) {
 }
 
 /**
- * A Church's name (English, as each names itself) and, in the sheet, what it keeps under it; or "No Church chosen".
- * The row in Settings shows the name alone: the calendar the reader follows is the next row's (each thing once).
+ * A Church's name (its own, in the reader's language: `church.<id>`) and, in the sheet, what it keeps under it; or "No
+ * Church chosen". The row in Settings shows the name alone: the calendar the reader follows is the next row's (each
+ * thing once).
  */
 function Words({ church, keeps = true }: { church: Church | null; keeps?: boolean }) {
   const { t } = useTranslate();
   return (
     <span className="min-w-0 flex-1">
       {church ? (
-        <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
-          {church.name}
-        </span>
+        <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t(`church.${church.id}`)}</span>
       ) : (
         <span className="block font-sans text-ui font-semibold leading-snug text-paper/80">{t("settings.churchNone")}</span>
       )}
@@ -57,11 +57,16 @@ export function ChurchRow() {
 }
 
 function ChurchChooser() {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
   const [church, choose] = useChurch();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const chosen = churchById(church);
+  // In the order of the alphabet by each Church's own name in the reader's language: the list takes no side.
+  const sorted = useMemo(
+    () => [...CHURCHES].sort((a, b) => t(`church.${a.id}`).localeCompare(t(`church.${b.id}`), locale)),
+    [t, locale],
+  );
 
   const close = useCallback(() => {
     setOpen(false);
@@ -124,7 +129,7 @@ function ChurchChooser() {
       <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
         <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
           {row(null)}
-          {CHURCHES.map(row)}
+          {sorted.map(row)}
         </ul>
       </Sheet>
     </Row>
