@@ -9,7 +9,7 @@
 // reader's calendar keeps, as Today names it (lib/calendar/useChurchDay.ts):
 // the commemorations on the shifted day, the fast on the civil day.
 
-import { commemorationsOn, fastingStatus, shiftForStyle, type CalStyle, type FastingStatus, type ReadingKind } from "@/lib/calendar/orthodox";
+import { commemorationsOn, fastingStatus, shiftForStyle, type CalStyle, type FastingStatus, type PaschaReckoning, type ReadingKind } from "@/lib/calendar/orthodox";
 
 export type ChurchDayLine = {
   /** The day's feast, else its first saint; null on a day the menologion leaves empty. */
@@ -22,10 +22,10 @@ export type ChurchDayLine = {
 const FASTING = new Set<FastingStatus["kind"]>(["strict", "wine-oil", "fish", "fast"]);
 
 /** What the Church keeps on `date`, by the reader's calendar. */
-export function churchDayLine(date: Date, style: CalStyle): ChurchDayLine {
+export function churchDayLine(date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): ChurchDayLine {
   const commemorations = commemorationsOn(shiftForStyle(date, style));
   const head = commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
-  const fast = fastingStatus(date, style);
+  const fast = fastingStatus(date, style, reckoning);
   return { headline: head?.name ?? null, fast: FASTING.has(fast.kind) ? fast : null };
 }
 

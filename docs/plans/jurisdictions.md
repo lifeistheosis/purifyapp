@@ -121,7 +121,7 @@ is a migration and waits for his yes to its SQL.
 | Mount Athos | Old | Greek | Orthodox | none found (mountathos.org behind a challenge; the rest are shops or Old Calendarist) | stands on Jerusalem's, named to him |
 | Greek Orthodox Archdiocese of America | New | Greek | Orthodox | goarch.org asks AI crawlers to stay out, so not used | ready on Cyprus's proof, to name to him |
 | Antiochian Archdiocese of North America | New | Greek | Orthodox | antiochian.org (sign-in token, not used) | ready on Cyprus's proof, to name to him |
-| Finnish Orthodox Church | New | its own ("finland", below) | Western (Gregorian), its own site says so | ort.fi, every day of 2025 and 2026 (its 2024 pages print no readings): 715 days | readings ready: 685 agree, 14 named, one winter the nearest order's, said on its line; waits for its Pascha to reach the feasts and fasts (step B) |
+| Finnish Orthodox Church | New | its own ("finland", below) | Western (Gregorian), its own site says so | ort.fi, every day of 2025 and 2026 (its 2024 pages print no readings): 715 days | ready: 685 agree, 14 named, one winter the nearest order's, said on its line; its Pascha through the whole app (step B) |
 | Estonian Apostolic Orthodox Church | New | its own ("estonia", below: the Greek with two days) | Orthodox: its calendar keeps Pascha on 12 April 2026, the Western date only as the state holiday | eoc.ee, every day of 2025 and 2026: 715 days | ready: 692 agree, 23 named (saints read alone, page errors) |
 
 The order of the work, every Church to the website together once all have passed (his word: "All at once"):
@@ -320,24 +320,38 @@ for the next push the website takes at his word, with nothing urgent in it.
   in `lib/calendar/orthodox.ts`, the order from `lib/calendar/churchChoice.ts` and `useCourseOrder`); a Greek-order
   reader is given the course in the Greek order instead of the OCA's list. While the setting is shut every reader has
   the Slavic order, so nothing a reader sees has changed.
-- Before it opens: Finland's Western Pascha carried through the feasts, the fasts and the seasons (step B, below);
-  until then `PASCHA_FOLLOWED.western` is false and the test keeps the setting shut. Every Church has its proof. The
-  Churches' names and the picker's lines are in all 21 languages (2026-12-17).
+- Before it opens: his word. Every Church has its proof, and Finland's Western Pascha reaches the feasts, the fasts
+  and the seasons (step B, below). The Churches' names and the picker's lines are in all 21 languages (2026-12-17).
 
-## Step B: Finland's Pascha through the whole app (planned 2026-12-17)
+## Step B: Finland's Pascha through the whole app (built 2026-12-17, his "Yes to both")
 
-The daily course already reads Finland's on the Western Pascha. Everything else that counts from Pascha still counts
-from the Orthodox one for every reader: the movable feasts and their labels, the fasts (`fastingStatus`), the seasons
-and the greeting (`lib/calendar/orthodox.ts`), the Octoechos tone, the prayers' seasons, the chants chosen for the
-day, the reading plans' seasons, the widget's day table and the desktop's presence line. A Finnish reader would see
-the course on one Pascha and the fast on another. The work: one reckoning (Orthodox or Western) threaded through each
-of those from the chosen Church, the server's first render keeping the Orthodox; each place proved on the Western
-dates (2026: Pascha 5 April, Great Lent from 16 February). A major change across about twenty places, some risk (a
-place missed shows a Finnish reader a feast a week or five apart from its own), so each one is listed and tested
-before the setting opens.
+The daily course already read Finland's on the Western Pascha; everything else that counts from Pascha counted from
+the Orthodox one for every reader, so a Finnish reader would have seen the course on one Pascha and the fast on
+another. Now one rule says which Pascha a reader keeps, `paschaReckoningFor(order, calendar)` in
+`lib/calendar/pascha.ts`: the Western for Finland's order on the New calendar, the Orthodox for every other order and
+for anyone on the Old calendar (which reckons Pascha by the Julian Paschalion). A component reads it live with
+`usePaschaReckoning()` (`lib/calendar/useChurch.ts`), code outside React with `readPaschaReckoning()`
+(`lib/calendar/churchChoice.ts`); on the server and in the first frame it is the Orthodox, as the order and the
+calendar are, so the export and the website's first render are unchanged.
 
-Named to him with it: the list names each Church by its own name, Ukraine's two and Ohrid's among them, which some
-readers will feel strongly about either way; the list takes no side.
+It reaches: the fasts (`fastingStatus`, the month grid, the fasting tracker, the journal's day lines), the seasons
+and their colours (`currentSeason`, the candle, the desktop's and the Plus window's colour), the movable Sundays'
+names, the Pascha countdown and the greeting, the tone of the week, Today (its day, and its lead on a movable great
+feast), the prayers (the season's suggestions, the fast, the prostrations, the Saturdays of the Souls), the chants due,
+the plans' Holy Week, the reading room's season and featured book, and the home-screen widget, whose table carries a
+third side, "west", on the days it differs (240 of 400), read by the Android and iOS widgets from the next store builds
+(a build from before 2.1 reads the New calendar's side for a Finnish reader, as it does today). Held by
+`lib/calendar/__tests__/paschaReckoning.test.ts`: the 2026 dates (Clean Monday 16 February, Palm Sunday 29 March,
+Bright Monday 6 April, the Apostles' fast from 1 June), and a guard that fails on any place a reader sees that calls
+`orthodoxPascha` itself or a Paschal function without the reader's Pascha (proved by planting one).
+`PASCHA_FOLLOWED.western` is true, so nothing but his word keeps the Church setting shut.
+
+Where the Orthodox Pascha stays, named: what the server works out, since the Church is kept on the device and not the
+account: the fast and weekly letters, the "kept Great Lent" badge and the season's frames. Keeping the Church with the
+account needs `profiles.calendar_tradition` widened, a migration that waits for his yes to its SQL. The shop's feast
+drops and the admin's release days are the house's own dates, not a reader's calendar.
+Not yet seen in a Finnish book: a year whose count passes the 17th week before the turn to Luke (2027, on its early
+Pascha); the course reads Matthew's 11th week there, as the Russian Church does.
 
 ## Open for him
 
@@ -348,8 +362,10 @@ readers will feel strongly about either way; the list takes no side.
   rules are built as its own order; where a book's winter weeks follow no rule, the course reads the nearest order's
   and the Church's line says so. Built for the OCU, the Czech Lands and Slovakia, Romania, Serbia, Finland and
   Estonia (above); every Church now has its proof.
-- The two lines that say "Winter readings may differ" (the Czech Church's and Finland's), for his yes.
-- Step B (above), before the setting can open.
+- The two lines that say "Winter readings may differ": answered, his yes to the Czech line (through the overseer)
+  and "Yes to both" (Finland's line, and step B), 2026-12-17.
+- Opening the setting: every check passes. It opens on the branch at his word, and reaches the website and the apps
+  with the next push he gives.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the

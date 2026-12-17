@@ -9,6 +9,7 @@ import { Book } from "@/components/ui/icons/Book";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { shiftForStyle } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { useReaderType } from "@/lib/onboarding/useReaderType";
@@ -57,6 +58,7 @@ export function GreetingHeader({ verses, star }: { verses: HourVerses | null; st
   const mounted = useMounted();
   const day = useChurchDay();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const type = useReaderType();
   const { fasting } = useSpace();
   const mine = useMyRule();
@@ -86,7 +88,7 @@ export function GreetingHeader({ verses, star }: { verses: HourVerses | null; st
   const toPascha = day ? paschaCount(day.pascha.daysAway) : null;
   const pascha = toPascha ? ("count" in toPascha ? tn(toPascha.key, toPascha.count) : t(toPascha.key)) : null;
 
-  const lead = day ? dayLead(day, shiftForStyle(day.today, style)) : null;
+  const lead = day ? dayLead(day, shiftForStyle(day.today, style), reckoning) : null;
   const verse = verses?.[part] ?? null;
   const kind = greetingKind(type, lead, verse !== null);
   // The one frame before the day is known: an Orthodox reader is held on a

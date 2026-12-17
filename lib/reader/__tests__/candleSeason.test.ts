@@ -216,7 +216,7 @@ describe("the veil and the switch", () => {
     // The season is said by a hook, so the prayer page can keep it too (build 90 note 8): the veil
     // always says it, the prayer page only while Candlelight is the palette worn.
     expect(veil).toContain("export function useCandleSeason(active = true): void {");
-    expect(veil).toContain("const season = active && today && on ? (candleLight(today, style)?.id ?? null) : null;");
+    expect(veil).toContain("const season = active && today && on ? (candleLight(today, style, reckoning)?.id ?? null) : null;");
     expect(veil).toMatch(/export function CandleVeil\(\) \{\s*useCandleSeason\(\);/);
     // Nothing is said while there is no season, and a page that leaves takes away only its own
     // word: a reader goes from a chapter straight to a prayer, and both say the season.

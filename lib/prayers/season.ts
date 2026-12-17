@@ -5,22 +5,26 @@
 
 import {
   fastingStatus,
-  orthodoxPascha,
+  paschaOf,
   startOfDayUtc,
   type CalStyle,
+  type PaschaReckoning,
 } from "@/lib/calendar/orthodox";
 import type { Season } from "./rules";
 
 const MS_PER_DAY = 86_400_000;
 
-/** The registry season for a date: Great Lent, Pascha–Pentecost, or "any". */
-export function seasonFor(today: Date): Season {
+/**
+ * The registry season for a date: Great Lent, Pascha–Pentecost, or "any", by the Pascha the reader keeps (the
+ * Western for the Orthodox Church of Finland; lib/calendar/pascha.ts, paschaReckoningFor).
+ */
+export function seasonFor(today: Date, reckoning: PaschaReckoning = "orthodox"): Season {
   const t = startOfDayUtc(today);
   const year = t.getUTCFullYear();
   // Check this year and last year so the paschal season (which can land in
   // either civil year relative to "now") resolves correctly.
   for (const y of [year, year - 1]) {
-    const pascha = orthodoxPascha(y);
+    const pascha = paschaOf(y, reckoning);
     const cleanMonday = new Date(pascha.getTime() - 48 * MS_PER_DAY);
     const pentecost = new Date(pascha.getTime() + 49 * MS_PER_DAY);
     if (t >= cleanMonday && t < pascha) return "lent";
@@ -46,7 +50,7 @@ export function seasonFor(today: Date): Season {
  * both reckonings compute Pascha from the same algorithm, so shifting it
  * would move the paschal cycle twice.
  */
-export function isFastDay(today: Date, style: CalStyle): boolean {
-  const kind = fastingStatus(today, style).kind;
+export function isFastDay(today: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): boolean {
+  const kind = fastingStatus(today, style, reckoning).kind;
   return kind !== "normal" && kind !== "fast-free";
 }

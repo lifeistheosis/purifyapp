@@ -12,6 +12,7 @@ import { Play } from "@/components/ui/icons/Play";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { Chip } from "@/components/chants/Chip";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
 import { firstVersion } from "@/lib/chants/firstVersion";
 import { chantLineKey, chantTitleKey } from "@/lib/chants/names";
@@ -54,10 +55,11 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
   const { t, locale } = useTranslate();
   const today = useTodayAtOnce();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   // The language the library is heard in (2.1): null is every language, each chant in its first.
   const [language, setLanguage] = useState<string | null>(null);
 
-  const home = useMemo(() => (today ? chantsHome(index, today, style) : null), [index, today, style]);
+  const home = useMemo(() => (today ? chantsHome(index, today, style, reckoning) : null), [index, today, style, reckoning]);
   // Before the day is known, the chant the home rests on: the newest with a cover.
   const day = home?.featured ?? restingChant(index);
   // The chant at the top is sung in the language chosen: the day's, or the first on the shelves that is.

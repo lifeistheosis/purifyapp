@@ -56,7 +56,8 @@ as they do now.
 ## The winter line (2026-12-17, for his yes)
 
 **His yes to the Czech line**, 2026-12-17, passed on by the overseer: yes to the Czech line, "Winter readings may
-differ". Finland's line, with the same words after "Western Pascha", waits for his own yes.
+differ". **His yes to Finland's line**, 2026-12-17: "Yes to both" (Finland's line, and step B of
+docs/plans/jurisdictions.md).
 
 At his "do recommended", two Churches' books keep winter weeks (Theophany to the Publican) that no rule found
 explains: the Czech Lands and Slovakia's (three years of books) and Finland's (its 2026 winter only). The course reads

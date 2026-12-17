@@ -36,6 +36,7 @@ import {
   fastingStatus,
   monthGrid,
   paschaInfo,
+  paschaReckoningFor,
   dayReadings,
   readingsOptionsFor,
   shiftForStyle,
@@ -118,15 +119,17 @@ export function CalendarClient() {
     // handed it (readingsOptionsFor), and which readings they should be shown
     // is still an editorial question.
     const selectedAppointed = dayReadings(selectedDay, readingsOptionsFor(style, order));
+    // The Pascha the reader keeps on this calendar: the Western for the Orthodox Church of Finland on the New.
+    const reckoning = paschaReckoningFor(order, style);
     return {
       day,
       year,
       month,
       selectedDay,
       selectedCommemorations: commemorationsOn(shiftForStyle(selectedDay, style)),
-      selectedFast: fastingStatus(selectedDay, style),
-      pascha: paschaInfo(day),
-      grid: monthGrid(year, month, day, style),
+      selectedFast: fastingStatus(selectedDay, style, reckoning),
+      pascha: paschaInfo(day, reckoning),
+      grid: monthGrid(year, month, day, style, reckoning),
       selectedRefs: selectedAppointed.readings,
       selectedOrdinary: selectedAppointed.ordinary,
       selectedCommemoration: selectedAppointed.commemoration,

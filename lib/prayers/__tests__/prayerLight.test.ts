@@ -344,7 +344,7 @@ describe("the light behind the prayer is the palette's own (1.9, build 90 note 8
     expect(light).toContain("useCandleSeason(useCandlelightWorn());");
     const veil = bare("components/reader/CandleVeil.tsx");
     expect(veil).toContain("export function useCandleSeason(active = true): void {");
-    expect(veil).toContain("const season = active && today && on ? (candleLight(today, style)?.id ?? null) : null;");
+    expect(veil).toContain("const season = active && today && on ? (candleLight(today, style, reckoning)?.id ?? null) : null;");
     // In a fast the season's light is the room's, and neither pool nor breath lies over it (the first test).
     const candle = PALETTES.find((p) => p.id === "candlelight")!;
     const { night, paper } = colours(candle);

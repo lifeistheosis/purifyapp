@@ -32,6 +32,7 @@ import { Star } from "@/components/ui/icons/Star";
 import { apiFetch } from "@/lib/api/client";
 import { highlightVars } from "@/lib/bible/highlightPalette";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { churchDayLine } from "@/lib/journal/churchDay";
@@ -50,6 +51,7 @@ const CALLOUT: Record<CalloutIcon, ReactNode> = {
 export function SharedPageView({ shared }: { shared: SharedPage }) {
   const { t, locale } = useTranslate();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const label = useVerseCardLabel();
   const { page } = shared;
   const cover = coverById(page.cover);
@@ -62,7 +64,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
   } catch {
     /* the Church's day alone */
   }
-  const church = churchDayLine(date, style);
+  const church = churchDayLine(date, style, reckoning);
 
   const block = (b: PageBlock, i: number) => {
     switch (b.type) {

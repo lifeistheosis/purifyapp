@@ -1,4 +1,4 @@
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 import { ICON_CATEGORIES } from "@/lib/shop/format";
 import type { ShopClassification, ShopProductFull } from "@/lib/shop/types";
 
@@ -56,10 +56,13 @@ export const GREAT_FEASTS: readonly GreatFeast[] = [
 
 const DAY = 86_400_000;
 
-/** The feast's day in a given year, at noon UTC like orthodoxPascha. */
-export function feastDate(feast: GreatFeast, year: number): Date {
+/**
+ * The feast's day in a given year, at noon UTC like orthodoxPascha, by a reckoning of Pascha: the shop's own drops keep
+ * the Orthodox; Today's lead passes the reader's (the Western for the Orthodox Church of Finland).
+ */
+export function feastDate(feast: GreatFeast, year: number, reckoning: PaschaReckoning = "orthodox"): Date {
   if ("fromPascha" in feast.on) {
-    return new Date(orthodoxPascha(year).getTime() + feast.on.fromPascha * DAY);
+    return new Date(paschaOf(year, reckoning).getTime() + feast.on.fromPascha * DAY);
   }
   return new Date(Date.UTC(year, feast.on.month - 1, feast.on.day, 12));
 }

@@ -24,6 +24,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { candleLight, candleSeasonOn } from "@/lib/reader/candleSeason";
 
@@ -60,8 +61,9 @@ let saying: object | null = null;
 export function useCandleSeason(active = true): void {
   const today = useToday();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const on = useCandleSeasonOn();
-  const season = active && today && on ? (candleLight(today, style)?.id ?? null) : null;
+  const season = active && today && on ? (candleLight(today, style, reckoning)?.id ?? null) : null;
   useEffect(() => {
     if (!season) return;
     const root = document.documentElement;

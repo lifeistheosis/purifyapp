@@ -7,6 +7,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import type { CourseOrder } from "./course";
+import { paschaReckoningFor, type PaschaReckoning } from "./pascha";
+import { useCalendarStyleDefault } from "./useCalendarStyleDefault";
 import { CHURCH_EVENT, CHURCH_KEY, courseOrderOf, readChurch } from "./churchChoice";
 import { churchById, type ChurchId } from "./churches";
 import { writeCalendarStyleDefault } from "./styleDefault";
@@ -49,4 +51,14 @@ export function useChurch(): readonly [ChurchId | null, (id: ChurchId | null) =>
 export function useCourseOrder(): CourseOrder {
   const church = useSyncExternalStore(subscribe, readChurch, () => null);
   return courseOrderOf(church);
+}
+
+/**
+ * The Pascha the reader keeps, live: the Western for the Orthodox Church of Finland on the New calendar, the Orthodox
+ * for everyone else. The Orthodox on the server and in the first frame, as the order and the calendar are.
+ */
+export function usePaschaReckoning(): PaschaReckoning {
+  const order = useCourseOrder();
+  const [style] = useCalendarStyleDefault();
+  return paschaReckoningFor(order, style);
 }

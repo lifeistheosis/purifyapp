@@ -62,10 +62,11 @@ export type Church = {
 
 /**
  * Whether the app's feasts, fasts and seasons follow each reckoning of Pascha, as the daily course does. The Western
- * (Finland's) reaches the course's readings only, until step B of docs/plans/jurisdictions.md carries it through the
- * rest; a Church on it waits until then.
+ * (Finland's) does since step B of docs/plans/jurisdictions.md (2026-12-17, his "Yes to both"), held by
+ * lib/calendar/__tests__/paschaReckoning.test.ts, which fails on any place a reader sees that counts from Pascha
+ * without the reader's own.
  */
-export const PASCHA_FOLLOWED: Record<Church["pascha"], boolean> = { orthodox: true, western: false };
+export const PASCHA_FOLLOWED: Record<Church["pascha"], boolean> = { orthodox: true, western: true };
 
 /**
  * The setting opens for readers only when every Church below has its proof and the app follows its Pascha (his word,

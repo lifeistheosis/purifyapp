@@ -13,6 +13,7 @@ import { SearchField } from "@/components/search/SearchField";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { avifFor } from "@/lib/media/streamed";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
@@ -147,6 +148,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   const mounted = useMounted();
   const today = useToday();
   const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
   const history = useReadingHistory();
   const progress = useReadingProgress();
   const finished = useReadToItsEnd();
@@ -218,10 +220,10 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
   };
 
   // The book at the top, for the reader's own day and calendar.
-  const featured = useMemo(() => (today ? featuredFor(room, today, style) : null), [room, today, style]);
+  const featured = useMemo(() => (today ? featuredFor(room, today, style, reckoning) : null), [room, today, style, reckoning]);
   const featuredCard = featured ? (room.cards.find((c) => c.key === featured.key) ?? null) : null;
   const featuredInfo = featured ? room.featured.find((f) => f.key === featured.key) : undefined;
-  const season = useMemo(() => (today ? readingSeason(today, style) : null), [today, style]);
+  const season = useMemo(() => (today ? readingSeason(today, style, reckoning) : null), [today, style, reckoning]);
 
   const cards = useMemo(() => new Map(room.cards.map((c) => [c.key, c])), [room.cards]);
   const keyOf = (href: string) => href.replace(/^\/saints\//, "").replace(/\/$/, "");

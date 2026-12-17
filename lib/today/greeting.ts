@@ -16,7 +16,7 @@
 // decided here. No tone of the week anywhere: the owner parked it on
 // 2026-10-15. Pure: components/today/GreetingHeader.tsx draws what this says.
 
-import type { Commemoration, FastingStatus } from "@/lib/calendar/orthodox";
+import type { Commemoration, FastingStatus, PaschaReckoning } from "@/lib/calendar/orthodox";
 import type { ReaderType } from "@/lib/onboarding/readerType";
 import { fastView, type FastingRule } from "@/lib/onboarding/space";
 import type { HourRuleId } from "@/lib/prayers/ruleForHour";
@@ -69,10 +69,10 @@ const dayOf = (d: Date) => Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth
  * thirteen days later; the feasts reckoned from Pascha fall on the same civil
  * day for both, as Pascha does.
  */
-export function greatFeastOn(civil: Date, lookup: Date): GreatFeast | null {
+export function greatFeastOn(civil: Date, lookup: Date, reckoning: PaschaReckoning = "orthodox"): GreatFeast | null {
   for (const feast of GREAT_FEASTS) {
     if ("fromPascha" in feast.on) {
-      if (dayOf(feastDate(feast, civil.getUTCFullYear())) === dayOf(civil)) return feast;
+      if (dayOf(feastDate(feast, civil.getUTCFullYear(), reckoning)) === dayOf(civil)) return feast;
     } else if (lookup.getUTCMonth() + 1 === feast.on.month && lookup.getUTCDate() === feast.on.day) {
       return feast;
     }
@@ -86,8 +86,8 @@ export function greatFeastOn(civil: Date, lookup: Date): GreatFeast | null {
  * feasts reckoned from Pascha are not in the menaion's days, so on those the
  * feast's name comes from the great feasts' list, with no icon.
  */
-export function dayLead(day: { today: Date; headline: Commemoration | undefined }, lookup: Date): DayLead | null {
-  const great = greatFeastOn(day.today, lookup);
+export function dayLead(day: { today: Date; headline: Commemoration | undefined }, lookup: Date, reckoning: PaschaReckoning = "orthodox"): DayLead | null {
+  const great = greatFeastOn(day.today, lookup, reckoning);
   if (great) return leadOf(great.name, "great-feast", day.headline?.name === great.name ? day.headline : undefined);
   const headline = day.headline;
   if (!headline) return null;

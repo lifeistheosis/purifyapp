@@ -12,7 +12,7 @@ import {
   type ThemeId,
   type TraditionId,
 } from "./catalog";
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 
 import type { CoverWindow } from "./coverWindow";
 import type { FeelingDoor } from "./feelings";
@@ -426,7 +426,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * without one, and a list with no picture at all is used as it is
  * (Confessions stood on the stage as a bare plate on 2026-10-18).
  */
-export function featuredFor(room: Room, day: Date, style: CalendarStyle): { key: string; reason: "feast" | "season" | "week" } | null {
+export function featuredFor(room: Room, day: Date, style: CalendarStyle, reckoning: PaschaReckoning = "orthodox"): { key: string; reason: "feast" | "season" | "week" } | null {
   const pool = room.featured.filter((f) => room.cards.some((c) => c.key === f.key));
   if (pool.length === 0) return null;
   const withPicture = <T extends { key: string }>(list: T[]): T[] => {
@@ -437,7 +437,7 @@ export function featuredFor(room: Room, day: Date, style: CalendarStyle): { key:
   // the day back into its own calendar.
   const own = style === "old" ? new Date(day.getTime() - 13 * DAY) : day;
   const mmdd = `${pad(own.getUTCMonth() + 1)}-${pad(own.getUTCDate())}`;
-  const fromPascha = Math.round((Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12) - orthodoxPascha(day.getUTCFullYear()).getTime()) / DAY);
+  const fromPascha = Math.round((Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12) - paschaOf(day.getUTCFullYear(), reckoning).getTime()) / DAY);
   const cards = byKey(room.cards);
   const feasts = pool.filter((f) => {
     const c = cards.get(f.key);
@@ -448,7 +448,7 @@ export function featuredFor(room: Room, day: Date, style: CalendarStyle): { key:
   });
   const feast = withPicture(feasts)[0];
   if (feast) return { key: feast.key, reason: "feast" };
-  const { current } = readingSeason(day, style);
+  const { current } = readingSeason(day, style, reckoning);
   if (current) {
     const kept = withPicture(pool.filter((f) => f.seasons?.includes(current)));
     if (kept.length) return { key: kept[Math.floor(day.getTime() / DAY) % kept.length].key, reason: "season" };

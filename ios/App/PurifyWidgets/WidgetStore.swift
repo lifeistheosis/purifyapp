@@ -24,12 +24,26 @@ struct DayTable: Decodable {
 struct DayTableEntry: Decodable {
     let newCalendar: ChurchDay?
     let oldCalendar: ChurchDay?
+    /// The New Calendar on the Western Pascha (the Orthodox Church of Finland's), kept only
+    /// on the days it differs from the New Calendar's.
+    let westCalendar: ChurchDay?
     let verse: DayVerse?
 
     enum CodingKeys: String, CodingKey {
         case newCalendar = "new"
         case oldCalendar = "old"
+        case westCalendar = "west"
         case verse
+    }
+
+    /// The day on the side the app handed ("new", "old" or "west"); "west" reads "new" where
+    /// the day has none.
+    func side(_ style: String) -> ChurchDay? {
+        switch style {
+        case "old": return oldCalendar
+        case "west": return westCalendar ?? newCalendar
+        default: return newCalendar
+        }
     }
 }
 
@@ -197,8 +211,10 @@ struct Handed {
 
     static func read() -> Handed {
         let shared = UserDefaults(suiteName: purifyAppGroup)
-        // The app's own default is the New Calendar until it says otherwise.
-        let style = shared?.string(forKey: "calendarStyle") == "old" ? "old" : "new"
+        // The app's own default is the New Calendar until it says otherwise; "west" is the New
+        // Calendar on the Western Pascha.
+        let handedStyle = shared?.string(forKey: "calendarStyle")
+        let style = handedStyle == "old" ? "old" : handedStyle == "west" ? "west" : "new"
         return Handed(
             calendarStyle: style,
             words: Words(json: shared?.string(forKey: "labels")),

@@ -59,7 +59,6 @@ struct Moment {
     static func at(_ date: Date) -> Moment {
         let table = DayTableFile.read()
         let handed = Handed.read()
-        let old = handed.calendarStyle == "old"
         let key = CivilDay.key(date)
 
         var week: [WeekDay] = []
@@ -67,7 +66,7 @@ struct Moment {
             let when = CivilDay.adding(offset, to: date)
             let whenKey = CivilDay.key(when)
             let entry = table?.days[whenKey]
-            let day = old ? entry?.oldCalendar : entry?.newCalendar
+            let day = entry?.side(handed.calendarStyle)
             week.append(WeekDay(id: whenKey, date: when, isFast: day?.isFast ?? false, isToday: offset == 0))
         }
 
@@ -76,7 +75,7 @@ struct Moment {
             date: date,
             key: key,
             words: handed.words,
-            day: old ? entry?.oldCalendar : entry?.newCalendar,
+            day: entry?.side(handed.calendarStyle),
             // In the app's language when the table carries the verse in it
             // (TEMPORARY, lib/today/machineVerse.ts), else the English.
             verse: entry?.verse?.shown(in: handed.words.table["language"]),
