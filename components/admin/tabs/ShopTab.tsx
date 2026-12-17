@@ -27,6 +27,7 @@ import { slugify, uniqueSlug } from "@/lib/shop/importListing";
 import { hostOf, listingKey, toFinish, usualMargin, usualShipping } from "@/lib/shop/importAuto";
 import { ProductMediaManager } from "../ProductMediaManager";
 import { TypeCards } from "../shop/TypeCards";
+import { ProductFacts } from "../shop/ProductFacts";
 import type { EditType } from "@/lib/shop/typeEditor";
 import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
@@ -351,14 +352,6 @@ function priceEcho(priceCents: number, costCents: number | null, supplierName: s
   const seller = supplierName ? supplierName.replace(/^www[.]/, "").split(".")[0] : "";
   const who = seller ? seller.charAt(0).toUpperCase() + seller.slice(1) : "Seller";
   return `Keeps ${Math.round(e.marginPct * 100)}% · ${who} $${((costCents ?? 0) / 100).toFixed(2)}`;
-}
-
-function supplierHost(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url.length > 32 ? `${url.slice(0, 32)}…` : url;
-  }
 }
 
 /* ── The panels ────────────────────────────────────────────────────────────
@@ -1251,16 +1244,17 @@ function ProductSheet({
  * (lib/shop/catalog.ts). Saved on its own, apart from the product form
  * (app/api/admin/shop/products/sold-elsewhere/route.ts), and logged.
  */
-function SoldElsewhere({ product: p }: { product: AdminProduct }) {
+export function SoldElsewhere({ product: p }: { product: Pick<AdminProduct, "id" | "sold_elsewhere"> }) {
   const [value, setValue] = useState(String(p.sold_elsewhere ?? 0));
   // The number last saved, so Save wakes only for a change.
   const [kept, setKept] = useState(p.sold_elsewhere ?? 0);
   const [state, setState] = useState<"idle" | "saving" | "saved" | string>("idle");
+  const [open, setOpen] = useState(false);
   const n = Number(value);
   const valid = value.trim() !== "" && Number.isInteger(n) && n >= 0 && n <= 1_000_000;
   const changed = valid && n !== kept;
-  async function save() {
-    if (!valid) return;
+  async function save(): Promise<boolean> {
+    if (!valid) return false;
     setState("saving");
     const res = await fetch("/api/admin/shop/products/sold-elsewhere", {
       method: "POST",
@@ -1270,11 +1264,24 @@ function SoldElsewhere({ product: p }: { product: AdminProduct }) {
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
       setState(data.error ?? `Save failed (${res.status}).`);
-      return;
+      return false;
     }
     setKept(n);
     invalidateShopCatalog();
     setState("saved");
+    return true;
+  }
+  // Quiet until asked (his word, 2026-12-17: "minimalize this section"): the count and Change; the box opens on Change.
+  if (!open) {
+    return (
+      <span className="inline-flex items-center gap-3">
+        <span>{kept} elsewhere</span>
+        <ToolbarButton touch onClick={() => setOpen(true)}>
+          Change
+        </ToolbarButton>
+        {state === "saved" ? <span className="font-sans text-caption text-paper/60">Saved</span> : null}
+      </span>
+    );
   }
   return (
     <span className="flex flex-col gap-1">
@@ -1290,38 +1297,35 @@ function SoldElsewhere({ product: p }: { product: AdminProduct }) {
             setValue(e.target.value);
             setState("idle");
           }}
-          aria-label="Sold elsewhere"
+          aria-label="Sold elsewhere: in person, at events, another shop"
           className={field + " max-w-[8rem]"}
         />
-        <Btn small onClick={() => void save()} disabled={!changed || state === "saving"} busy={state === "saving"}>
-          {state === "saving" ? "Saving" : "Save"}
-        </Btn>
-        {state === "saved" ? <span className="font-sans text-caption text-paper/60">Saved</span> : null}
+        <ToolbarButton
+          touch
+          variant="primary"
+          onClick={async () => {
+            if (await save()) setOpen(false);
+          }}
+          disabled={!changed || state === "saving"}
+          loading={state === "saving"}
+        >
+          Save
+        </ToolbarButton>
+        <ToolbarButton
+          touch
+          onClick={() => {
+            setValue(String(kept));
+            setState("idle");
+            setOpen(false);
+          }}
+        >
+          Cancel
+        </ToolbarButton>
       </span>
       {state !== "idle" && state !== "saving" && state !== "saved" ? (
         <span className="font-sans text-caption text-[color:var(--adm-critical)]">{state}</span>
       ) : null}
-      <span className="font-sans text-caption text-paper/50">
-        Sales off the site (in person, at events, another shop), added to the site&apos;s count.
-      </span>
     </span>
-  );
-}
-
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline gap-4 border-b border-white/5 py-1.5 last:border-0">
-      <span className="w-[42%] shrink-0 font-sans text-caption text-paper/45">
-        {label}
-      </span>
-      <span className="min-w-0 flex-1 font-sans text-detail text-paper/85">
-        {value == null || value === "" ? (
-          <span className="text-paper/25">—</span>
-        ) : (
-          value
-        )}
-      </span>
-    </div>
   );
 }
 
@@ -1526,111 +1530,8 @@ function ProductOverview({
         />
       </div>
 
-      {/* Capped and centred: at the dialog's full 1040px these two lists
-          stretched to ~490px each and the shorter Sourcing column left a large
-          void bottom-right. A reading-width block sits deliberately instead. */}
-      <div className="mx-auto grid max-w-[840px] gap-x-10 gap-y-5 md:grid-cols-2">
-        <div>
-          <p className="mb-1 font-sans text-detail font-medium text-[color:var(--adm-ink-3)]">
-            Listing
-          </p>
-          <Row
-            label="Category"
-            value={CATEGORY_LABELS[p.category as ShopCategory] ?? p.category.replace(/_/g, " ")}
-          />
-          <Row
-            label="Classification"
-            value={
-              CLASSIFICATION_LABELS[p.classification as ShopClassification] ??
-              p.classification.replace(/_/g, " ")
-            }
-          />
-          <Row
-            label="Availability"
-            value={p.inventory_status.replace(/_/g, " ")}
-          />
-          <Row label="Quantity on hand" value={p.quantity_available} />
-          <Row label="Sold on the site" value={p.units_sold ?? 0} />
-          <Row label="Sold elsewhere" value={<SoldElsewhere product={p} />} />
-          <Row
-            label="Dispatch"
-            value={`${p.dispatch_min_days}–${p.dispatch_max_days} days`}
-          />
-          <Row label="Materials" value={p.materials} />
-          <Row label="Dimensions" value={p.dimensions} />
-          <Row label="Production" value={p.production_method} />
-          <Row label="Maker" value={p.maker_name} />
-          <Row label="Origin" value={p.country_of_origin} />
-          <Row
-            label="Subjects"
-            value={
-              p.subjects.length
-                ? p.subjects.map((x) => x.subject_slug).join(", ")
-                : null
-            }
-          />
-          <Row label="Images" value={p.media.length || null} />
-        </div>
-
-        <div>
-          <p className="mb-1 font-sans text-detail font-medium text-[color:var(--adm-ink-3)]">
-            Sourcing
-          </p>
-          <Row
-            label="Supplier link"
-            value={
-              s?.supplier_url ? (
-                <a
-                  href={s.supplier_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={s.supplier_url}
-                  className="text-gold-pale hover:underline"
-                >
-                  {supplierHost(s.supplier_url)} ↗
-                </a>
-              ) : null
-            }
-          />
-          <Row label="Supplier SKU" value={s?.supplier_sku} />
-          <Row label="Supplier cost" value={cost == null ? null : money(cost)} />
-          <Row
-            label="Lead time"
-            value={s?.lead_time_days == null ? null : `${s.lead_time_days} days`}
-          />
-          <Row label="Stock status" value={s?.stock_status} />
-          <Row
-            label="Resale rights"
-            value={
-              s?.resale_rights_confirmed ? (
-                <span className="text-[color:var(--adm-good)]">Confirmed</span>
-              ) : (
-                <span className="text-[color:var(--adm-warn)]">Not confirmed</span>
-              )
-            }
-          />
-          <Row
-            label="Attribution"
-            value={s?.attribution_required ? "Required" : "Not required"}
-          />
-          {s?.packaging_notes ? (
-            <div className="mt-3">
-              <p className="font-sans text-caption text-paper/45">Packaging notes</p>
-              <p className="mt-1 whitespace-pre-wrap font-sans text-detail text-paper/75">
-                {s.packaging_notes}
-              </p>
-            </div>
-          ) : null}
-          {s?.internal_notes ? (
-            <div className="mt-3">
-              <p className="font-sans text-caption text-paper/45">Internal notes</p>
-              <p className="mt-1 whitespace-pre-wrap font-sans text-detail text-paper/75">
-                {s.internal_notes}
-              </p>
-            </div>
-          ) : null}
-        </div>
-      </div>
+      {/* Listing and Sourcing, minimal (docs/plans/shop/product-facts.md). */}
+      <ProductFacts product={p} sourcing={s} soldHere={p.units_sold ?? 0} soldElsewhere={<SoldElsewhere product={p} />} />
     </div>
   );
 }
