@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 22:30 · Updates · Done: Finland's and Estonia's readings proved and built (432e3ddf1); all 24 Churches now have a proof. Needs Ven: yes on "Winter readings may differ" for Finland too (the Czech one he said yes to at 21:24). The setting stays shut until Finland's Pascha reaches the feasts and fasts (step B).
 - 22:07 · Admin · Done: 8, 9, 10 and the three admin fixes live (main 3adccf28, 22:07 UTC), at his word in the Admin chat ("Put it all live", 21:57 UTC; checked in its record). Overseer checked live: the website serves 3adccf28; `/`, `/shop` and the apps' catalog 200; the admin's health route refuses a signed-out caller (403).
 - 22:00 · SSM · His yes to the editor's live captions ("Keep captions"), kept as they are. Needs Ven: nothing.
 - 21:56 · Shop · Done: a product's types as cards, each with its own photo, live (dccb96de). Needs Ven: nothing.
