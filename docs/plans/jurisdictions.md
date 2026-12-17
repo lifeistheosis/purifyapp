@@ -46,7 +46,7 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
   (`data/today/machine-verse/tr.json`, made the same way as the rest and under the same clergy review).
 - **The proof**: all 457 of the list's days (`course.test.ts`; the days bound to a saint's or feast's date named and
   set aside, and the feasts' Saturdays and Sundays named as the list names them); every collected day of the OCA's
-  other years (`courseProof.test.ts`, `data/calendar/course-proof-oca.json`: 615 days on 2026-12-17, more coming);
+  other years (`courseProof.test.ts`, `data/calendar/course-proof-oca.json`: 746 days on 2026-12-17, all of 2025 among them, more coming);
   and every collected day of the Russian Church's Old calendar (`data/calendar/course-proof-russian.json`, azbyka.ru:
   1 January 2026 to 28 February 2027, and 2010's retreat and Decembers, 450 days) but the 25 named days a saint or
   feast of vigil rank reads its own alone, where the app shows the day's first and the saint's under it, as it does
@@ -88,3 +88,7 @@ plausible?", and "also can we make jurisdictional based version of the calendar 
 
 - Which Churches first. His list was cut off at "(i.e".
 - Step 1 in 2.1 (the Old calendar readers see the line now) or the update after.
+
+An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
+then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
+same reader is shown St Barbara's pair alone, with the line "The daily course readings ... are not in Purify yet."
