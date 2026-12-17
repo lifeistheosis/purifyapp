@@ -76,8 +76,8 @@ type Table = {
 };
 const T = table as unknown as Table;
 
-/** Luke's Sunday Gospels in the order they are read from the jump to Nativity; the 28th waits for the Forefathers. */
-const LUKE_ORDER = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29];
+/** Luke's Sunday Gospels in the order they are read from the jump; the 28th waits for the Forefathers. */
+const LUKE_ORDER = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31];
 
 /** Where a day stands in the course. Exported for the table's own derivation and its proof. */
 export type CoursePosition =
@@ -113,10 +113,21 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
   const elevation = fixedOn(pascha.getUTCFullYear(), 8, 14, style);
   const jumpMonday = addDays(sundayAfter(elevation), 1);
   const jump = 18 - weekOf(jumpMonday);
-  const gospelForward = d >= jumpMonday ? forward + jump : forward;
+  // The Lukan retreat: where Matthew's seventeen weeks run out before the turn to Luke (on the Old calendar after an
+  // early Pascha), the weeks between read the 11th week's Gospels again, the last of Matthew's own weekday readings
+  // (azbyka.ru, 2026-09-28 to 2026-10-04: Matthew 23:13-22 on the Monday of the 18th week, the 11th Sunday's
+  // Gospel on the Sunday after the Elevation). A second such week (2037, 2048) reads the 12th's.
+  const retreat = (week: number) => (week > 17 ? 11 + (week - 18) : week);
+  const gospelForward = d >= jumpMonday ? forward + jump : retreat(forward);
 
-  const epistleWeek = forward >= 33 ? back : forward;
-  const gospelWeek = gospelForward >= 33 ? back : gospelForward;
+  // The count turns in the week of Theophany, once it has reached the 33rd week (before, it runs on to the 33rd):
+  // "the Theophany setback", the OCA's on the New calendar and the Russian Church's on the Old alike (the OCA's
+  // 2025-01-02 and 2027-01-04, azbyka.ru's 2026-01-12 and 2026-01-21).
+  const theophany = addDays(fixedOn(pascha.getUTCFullYear(), 11, 25, style), 12);
+  const theophanyWeek = addDays(theophany, -((theophany.getUTCDay() + 6) % 7));
+  const turns = (count: number) => count > 33 || (count >= 33 && d >= theophanyWeek);
+  const epistleWeek = turns(forward) ? back : forward;
+  const gospelWeek = turns(gospelForward) ? back : gospelForward;
   const dow = d.getUTCDay();
   const kind = winterKind(d, style);
 
@@ -127,15 +138,19 @@ export function coursePosition(date: Date, style: CourseStyle = "new"): CoursePo
     const afterTheophany = sundayAfter(addDays(fixedOn(pascha.getUTCFullYear(), 11, 25, style), 12));
     const zacchaeus = addDays(publican, -7);
     if (d < jumpMonday) {
-      sundayGospel = forward;
+      sundayGospel = retreat(forward);
     } else if (d.getTime() === zacchaeus.getTime()) {
       sundayGospel = 32;
       sundayEpistleWeek = back;
     } else if (d > afterTheophany) {
-      // The free Sundays between: Luke's two left (the 30th and 31st), the last of them when there is room for
-      // fewer; with room for more, the last of Matthew's after them, ending with the Canaanite woman (the 17th).
+      // The free Sundays between: Luke's left unread before Nativity (of the 30th and 31st), the last of them when
+      // there is room for fewer; with room for more, the last of Matthew's after them, ending with the Canaanite
+      // woman (the 17th): 2026 [31], 2025 [31, 17], 2027 [30, 31, 16, 17].
+      let autumn = 0;
+      for (let s = sundayAfter(addDays(jumpMonday, -1)); s < afterTheophany; s = addDays(s, 7)) if (winterKind(s, style) === "week") autumn++;
+      const unread = [30, 31].filter((n) => !LUKE_ORDER.slice(0, autumn).includes(n));
       const free = Math.max(0, daysBetween(zacchaeus, afterTheophany) / 7 - 1);
-      const order = free <= 2 ? [30, 31].slice(2 - free) : [30, 31, ...[14, 15, 16, 17].slice(-(free - 2))];
+      const order = free <= unread.length ? unread.slice(unread.length - free) : [...unread, ...[14, 15, 16, 17].slice(-(free - unread.length))];
       sundayGospel = order[daysBetween(d, afterTheophany) / 7 - 1] ?? null;
       sundayEpistleWeek = back;
     } else {
@@ -187,9 +202,14 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
   const named = (key: string, whose: string): [string, string][] =>
     (T.pairs[key] ?? []).map(([ref, label]) => [ref, `${label}, ${whose}`] as [string, string]);
   const plain = (key: string): [string, string][] => (T.pairs[key] ?? []).map(([ref, label]) => [ref, label] as [string, string]);
-  // The great feasts whose own pair the list gives beside the day's, by their date in the reader's reckoning.
+  // The great feasts whose own pair the list gives beside the day's, by their date in the reader's reckoning. The
+  // Russian Church reads the feast's alone (azbyka.ru on the Circumcision, 2026-01-14).
   const feast = FEASTS[mmddIn(date, style)];
   const beside: [string, string][] = feast ? named(feast.key, feast.whose) : [];
+  if (feast && style === "old") return beside;
+  // The Royal Hours: on the Friday before an eve of Nativity or Theophany that falls on a Saturday or Sunday, there is
+  // no Liturgy and no course (azbyka.ru, 2026-01-16).
+  if (royalHoursMoved(date, style)) return [];
   if (pos.region === "triodion") return [...(T.triodion[String(pos.offset)] ?? []).map(([ref, label]) => [ref, label] as [string, string]), ...beside];
 
   const own: [string, string][] = [];
@@ -201,7 +221,9 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
   switch (pos.kind) {
     case "week": {
       const elevationWeekend = elevationDay(date, style);
-      if (elevationWeekend === "elevation") return [...own, ...plain("elevation")];
+      // The Elevation: the OCA reads the day's own beside the feast's, the Russian Church the feast's alone (azbyka.ru,
+      // 2026-09-27).
+      if (elevationWeekend === "elevation") return style === "old" ? plain("elevation") : [...own, ...plain("elevation")];
       if (elevationWeekend) return [...own, ...named(elevationWeekend, elevationWeekend.endsWith("before") ? (elevationWeekend.startsWith("saturday") ? "Saturday Before" : "Sunday Before") : (elevationWeekend.startsWith("saturday") ? "Saturday After" : "Sunday After"))];
       const winterSaturday = winterSaturdayOn(date, style);
       if (winterSaturday) return [...own, ...named(winterSaturday.key, winterSaturday.whose), ...beside];
@@ -211,7 +233,9 @@ export function courseListing(date: Date, style: CourseStyle = "new"): [string, 
       return plain("forefathers");
     case "eve-of-nativity":
     case "eve-of-theophany":
-      return pos.dow >= 1 && pos.dow <= 5 ? [...own, ...plain(pos.kind)] : own;
+      // On a weekday the eve's Vesperal Liturgy: the OCA gives it beside the day's own, the Russian Church alone.
+      if (pos.dow >= 1 && pos.dow <= 5) return style === "old" ? plain(pos.kind) : [...own, ...plain(pos.kind)];
+      return own;
     case "nativity":
       return named("nativity", "Nativity");
     case "theophany":
@@ -250,6 +274,20 @@ const FEASTS: Record<string, { key: string; whose: string }> = {
 function mmddIn(date: Date, style: CourseStyle): string {
   const d = addDays(atNoon(date), style === "old" ? -13 : 0);
   return `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+
+/** The Friday that keeps the Royal Hours of an eve of Nativity or Theophany falling on a Saturday or Sunday. */
+function royalHoursMoved(date: Date, style: CourseStyle): boolean {
+  const d = atNoon(date);
+  if (d.getUTCDay() !== 5) return false;
+  for (const y of [d.getUTCFullYear() - 1, d.getUTCFullYear()]) {
+    const nativity = fixedOn(y, 11, 25, style);
+    for (const eve of [addDays(nativity, -1), addDays(nativity, 11)]) {
+      const away = daysBetween(eve, d);
+      if ((away === 1 && eve.getUTCDay() === 6) || (away === 2 && eve.getUTCDay() === 0)) return true;
+    }
+  }
+  return false;
 }
 
 /** The Elevation of the Cross and the Saturday and Sunday before and after it. */

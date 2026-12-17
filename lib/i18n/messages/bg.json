@@ -3218,7 +3218,7 @@
   "bible.commemorationGospelSub": "Евангелие за днешната памет",
   "bible.commemorationEpistleSub": "Апостол за днешната памет",
   "bible.commemorationOtSub": "Старозаветно четиво за днешната памет",
-  "calendar.readingsSourceFixed": "За светиите и празниците на деня. Редовните дневни четива, по седмиците след Петдесетница, още ги няма в Purify.",
+  "calendar.readingsSourceFixed": "За светиите и празниците на деня.",
   "bible.continueAtVerse": "Продължи от ст. {verse}",
   "bible.continueAtVerseOf": "Продължи от ст. {verse} от {total}",
   "common.passwordStrengthTooShort": "Твърде къса",

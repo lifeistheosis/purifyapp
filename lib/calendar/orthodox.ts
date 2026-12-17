@@ -620,8 +620,9 @@ export type ReadingsOptions = {
   * new year, because the turn to Luke hangs on the Elevation of the Cross
   * and that feast falls thirteen days later for them. Handing an Old
   * Calendar reader this list would name the wrong Gospel for months, so
-  * every surface passes `readingsOptionsFor(style)` and they keep what the
-  * app showed before, until a list for their calendar is in hand.
+  * every surface passes `readingsOptionsFor(style)`, and from 2.1 they are
+  * given the daily course worked out on their own calendar instead
+  * (lib/calendar/course.ts, source "course"), read by the same rulings.
   */
  official?: boolean;
  /**
@@ -642,7 +643,7 @@ export function readingsOptionsFor(style: CalStyle): ReadingsOptions {
  return { official: style !== "old", style };
 }
 
-export type ReadingsSource = "paschal" | "official" | "fixed";
+export type ReadingsSource = "paschal" | "official" | "course" | "fixed";
 
 export type DayReadings = {
  /**
@@ -653,6 +654,10 @@ export type DayReadings = {
   *   "official"  an official Church calendar's list for that civil date:
   *               the day's own Epistle and Gospel, or on a weekday of Great
   *               Lent its Old Testament lessons.
+  *   "course"    the daily course worked out by Purify (lib/calendar/course.ts),
+  *               past the official list's last day and on the Old calendar:
+  *               the same day's own pair the list would give, proved against
+  *               the OCA's list and an Old calendar Church's.
   *   "fixed"     the date's own table, which is a menaion: the proper of the
   *               day's saints and feasts. Where this answers, the reading is
   *               NOT the course reading a printed calendar lists first.
@@ -671,12 +676,14 @@ export type DayReadings = {
   */
  ordinary: ReadingRef[];
  /**
-  * With an official day only: the reading proper to the day's saint or
-  * feast. The owner's ruling of 2026-10-10 is that it stays, under the day's
-  * own and labelled for what it is; his ruling of 2026-10-12 is whose list
-  * it comes from: the official calendar's where it names one that day, and
-  * the app's own date table where it names none. Empty where it would
-  * repeat a reading already shown.
+  * With an official or a course day only: the reading proper to the day's
+  * saint or feast. The owner's ruling of 2026-10-10 is that it stays, under
+  * the day's own and labelled for what it is; his ruling of 2026-10-12 is
+  * whose list it comes from: the official calendar's where it names one that
+  * day, and the app's own date table where it names none. The course names
+  * no saint, so under it stand the pairs a day keeps beside its own (a
+  * Saturday or Sunday before or after a feast) and the date table's. Empty
+  * where it would repeat a reading already shown.
   */
  commemoration: ReadingRef[];
 };
@@ -876,6 +883,21 @@ export function dayReadings(date: Date, { official = true, style = "new" }: Read
  source: "official",
  readings: listed.readings,
  ordinary: listed.ordinary,
+ commemoration: under.filter((f, i) => !shown.some((l) => same(l, f)) && under.findIndex((u) => same(u, f)) === i),
+ };
+ }
+ // Past the official list, and on the Old calendar, the daily course worked out by Purify (his word, 2026-12-17:
+ // "how can we fix this? is it plausible?", then "do it"; lib/calendar/course.ts), read by the same rules, with the
+ // pairs the day keeps beside its own and the app's date table under it.
+ const course = courseAnswerOn(date, style);
+ if (course && (course.readings.length > 0 || course.ordinary.length > 0)) {
+ const same = (a: ReadingRef, b: ReadingRef) => a.book === b.book && a.chapter === b.chapter && a.from === b.from;
+ const shown = [...course.readings, ...course.ordinary];
+ const under = [...course.proper, ...fixed];
+ return {
+ source: "course",
+ readings: course.readings,
+ ordinary: course.ordinary,
  commemoration: under.filter((f, i) => !shown.some((l) => same(l, f)) && under.findIndex((u) => same(u, f)) === i),
  };
  }

@@ -3218,7 +3218,7 @@
   "bible.commemorationGospelSub": "Ang Ebanghelyo para sa paggunita ngayong araw",
   "bible.commemorationEpistleSub": "Ang Epistola para sa paggunita ngayong araw",
   "bible.commemorationOtSub": "Ang pagbasa sa Lumang Tipan para sa paggunita ngayong araw",
-  "calendar.readingsSourceFixed": "Para sa mga banal at kapistahan ng araw. Wala pa sa Purify ang tuloy-tuloy na pang-araw-araw na pagbasa, na binibilang ayon sa mga linggo pagkatapos ng Pentekostes.",
+  "calendar.readingsSourceFixed": "Para sa mga banal at kapistahan ng araw.",
   "bible.continueAtVerse": "Magpatuloy sa talata {verse}",
   "bible.continueAtVerseOf": "Magpatuloy sa talata {verse} ng {total}",
   "common.passwordStrengthTooShort": "Masyadong maikli",

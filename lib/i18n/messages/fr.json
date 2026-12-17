@@ -3223,7 +3223,7 @@
   "bible.commemorationGospelSub": "L’Évangile de la mémoire du jour",
   "bible.commemorationEpistleSub": "L’Épître de la mémoire du jour",
   "bible.commemorationOtSub": "La lecture de l’Ancien Testament de la mémoire du jour",
-  "calendar.readingsSourceFixed": "Pour les saints et les fêtes du jour. Les lectures continues quotidiennes, comptées selon les semaines après la Pentecôte, ne sont pas encore dans Purify.",
+  "calendar.readingsSourceFixed": "Pour les saints et les fêtes du jour.",
   "bible.continueAtVerse": "Reprendre au v. {verse}",
   "bible.continueAtVerseOf": "Reprendre au v. {verse} sur {total}",
   "common.passwordStrengthTooShort": "Trop court",

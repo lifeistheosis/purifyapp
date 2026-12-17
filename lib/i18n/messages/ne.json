@@ -3218,7 +3218,7 @@
   "bible.commemorationGospelSub": "आजको स्मरणको सुसमाचार",
   "bible.commemorationEpistleSub": "आजको स्मरणको पत्र पाठ",
   "bible.commemorationOtSub": "आजको स्मरणको पुरानो करारको पाठ",
-  "calendar.readingsSourceFixed": "दिनका सन्त र पर्वहरूका लागि। पेन्तिकोसपछिका हप्ताअनुसार गनिने दैनिक क्रमिक पाठहरू Purify मा अझै छैनन्।",
+  "calendar.readingsSourceFixed": "दिनका सन्त र पर्वहरूका लागि।",
   "bible.continueAtVerse": "पद {verse} बाट जारी राख्नुहोस्",
   "bible.continueAtVerseOf": "{total} मध्ये पद {verse} बाट जारी राख्नुहोस्",
   "common.passwordStrengthTooShort": "धेरै छोटो",

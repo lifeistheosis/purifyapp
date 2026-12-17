@@ -3218,7 +3218,7 @@
   "bible.commemorationGospelSub": "A mai emléknap evangéliuma",
   "bible.commemorationEpistleSub": "A mai emléknap apostoli olvasmánya",
   "bible.commemorationOtSub": "A mai emléknap ószövetségi olvasmánya",
-  "calendar.readingsSourceFixed": "A nap szentjeire és ünnepeire. A folyamatos napi olvasmányok, a pünkösd utáni hetek szerint számolva, még nincsenek benne a Purifyban.",
+  "calendar.readingsSourceFixed": "A nap szentjeire és ünnepeire.",
   "bible.continueAtVerse": "Folytatás a(z) {verse}. verstől",
   "bible.continueAtVerseOf": "Folytatás a(z) {verse}. verstől, {total} közül",
   "common.passwordStrengthTooShort": "Túl rövid",

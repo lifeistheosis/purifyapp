@@ -3250,7 +3250,7 @@
   "bible.commemorationGospelSub": "Јеванђеље за данашњи спомен",
   "bible.commemorationEpistleSub": "Апостол за данашњи спомен",
   "bible.commemorationOtSub": "Старозаветно читање за данашњи спомен",
-  "calendar.readingsSourceFixed": "За свете и празнике дана. Редовних дневних читања, по седмицама после Педесетнице, још нема у Purify-ју.",
+  "calendar.readingsSourceFixed": "За свете и празнике дана.",
   "bible.continueAtVerse": "Настави од ст. {verse}",
   "bible.continueAtVerseOf": "Настави од ст. {verse} од {total}",
   "common.passwordStrengthTooShort": "Прекратка",

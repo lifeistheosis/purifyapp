@@ -3222,7 +3222,7 @@
   "bible.commemorationGospelSub": "El Evangelio de la memoria de hoy",
   "bible.commemorationEpistleSub": "La Epístola de la memoria de hoy",
   "bible.commemorationOtSub": "La lectura del Antiguo Testamento de la memoria de hoy",
-  "calendar.readingsSourceFixed": "Para los santos y las fiestas del día. Las lecturas continuas diarias, contadas por las semanas después de Pentecostés, aún no están en Purify.",
+  "calendar.readingsSourceFixed": "Para los santos y las fiestas del día.",
   "bible.continueAtVerse": "Continuar en v{verse}",
   "bible.continueAtVerseOf": "Continuar en v{verse} de {total}",
   "common.passwordStrengthTooShort": "Demasiado corta",

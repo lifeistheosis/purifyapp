@@ -670,7 +670,9 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
             <p className="px-1 font-sans text-detail text-paper/70">{t("today.readingsEmpty")}</p>
           )}
           {/* Where these come from, on the days that is not the lectionary
-              (readingsSourceOn, 2026-09-25). */}
+              (readingsSourceOn, 2026-09-25). From 2.1 the daily course answers
+              every other day (lib/calendar/course.ts), so this is only the
+              Friday of the Royal Hours, with no Liturgy and the day's saint. */}
           {p.source === "fixed" && readingRows.length > 0 ? (
             <p className="mt-2 px-1 font-sans text-caption leading-[1.55] text-paper/70">
               {t("calendar.readingsSourceFixed")}

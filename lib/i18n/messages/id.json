@@ -3216,7 +3216,7 @@
   "bible.commemorationGospelSub": "Injil untuk peringatan hari ini",
   "bible.commemorationEpistleSub": "Surat Rasul untuk peringatan hari ini",
   "bible.commemorationOtSub": "Bacaan Perjanjian Lama untuk peringatan hari ini",
-  "calendar.readingsSourceFixed": "Untuk para kudus dan hari raya hari ini. Bacaan harian berurutan, dihitung menurut minggu-minggu sesudah Pentakosta, belum ada di Purify.",
+  "calendar.readingsSourceFixed": "Untuk para kudus dan hari raya hari ini.",
   "bible.continueAtVerse": "Lanjutkan di ay. {verse}",
   "bible.continueAtVerseOf": "Lanjutkan di ay. {verse} dari {total}",
   "common.passwordStrengthTooShort": "Terlalu pendek",

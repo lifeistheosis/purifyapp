@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import extra from "@/data/calendar/course-extra-days.json";
 import official from "@/data/calendar/official-readings.json";
 import { coursePosition, fixedOn } from "@/lib/calendar/course";
 
@@ -20,7 +21,13 @@ import { coursePosition, fixedOn } from "@/lib/calendar/course";
  */
 
 const OUT = path.join(process.cwd(), "data/calendar/course-readings.json");
-const days = (official as unknown as { days: Record<string, [string, string | null][]> }).days;
+type Listed = Record<string, [string, string | null][]>;
+// The OCA's list, and the days it never reaches that the course needs (data/calendar/course-extra-days.json):
+// the 14th to 17th weeks' Gospels, which 2027's late Pascha skips.
+const days: Listed = {
+  ...(extra as unknown as { days: Listed }).days,
+  ...(official as unknown as { days: Listed }).days,
+};
 const LENT_LESSON = /^(6th Hour|Vespers, (1st|2nd) reading)$/;
 
 function build() {
@@ -142,7 +149,7 @@ describe("the daily course's table", () => {
     expect(clashes).toEqual([]);
     const head = {
       _comment: "The daily course's readings by their place in the course (lib/calendar/course.ts): epistle and gospel by the week after Pentecost and the day (0 Sunday to 6 Saturday), Sunday Gospels by the Sunday they belong to (1 to 17 Matthew's, 18 to 32 Luke's), the Triodion and Pentecostarion by days from Pascha, and three fixed pairs. References only, as the OCA prints them; written by lib/calendar/__tests__/courseTable.test.ts.",
-      _source: "Filled from data/calendar/official-readings.json (the OCA's daily readings, references and labels only) by the rule.",
+      _source: "Filled from data/calendar/official-readings.json (the OCA's daily readings, references and labels only) and data/calendar/course-extra-days.json (the OCA's own pages for the weeks that list never reaches) by the rule.",
     };
     fs.writeFileSync(OUT, JSON.stringify({ ...head, ...table }, null, 1) + "\n");
   });
