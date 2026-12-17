@@ -1,0 +1,207 @@
+/**
+ * The shop report (docs/plans/shop/shop-report.md): what a chat needs to judge
+ * the shop, read by the owner digest's key (app/api/owner/shop/route.ts).
+ *
+ * Pure: the route reads the rows and the clock, this counts them, so the
+ * tests and the route count the same way.
+ *
+ * COUNTS ONLY. An order's email is read to tell a buyer from a buyer and his
+ * test orders from real ones, and never leaves this file: nothing in the
+ * answer is a name, an email, an address or an order id.
+ *
+ * NEVER READ: the products' units_sold and review figures, which are inflated
+ * (his word, 2026-12-17). Sales here are real paid orders alone.
+ */
+
+import { abandonmentStats, type MetricsOrder } from "@/lib/shop/commerceMetrics";
+import { isOwnTestOrder } from "@/lib/admin/testOrders";
+
+const DAY = 86_400_000;
+
+export type ReportOrder = MetricsOrder & { email: string | null };
+export type ReportItem = { order_id: string; product_id: string | null; quantity: number };
+export type ReportProduct = { id: string; slug: string; title: string; inventory_status: string | null };
+export type ReportCart = { items: unknown; updated_at: string };
+export type ReportAlert = { product_id: string };
+export type ReportView = { session_id: string; path: string; ts: string };
+
+export type ShopReportInputs = {
+  now: number;
+  /** Every paid or refunded order, all time, plus every order of the last 30 days. */
+  orders: ReportOrder[];
+  /** The items of those orders. */
+  items: ReportItem[];
+  /** The published products. */
+  products: ReportProduct[];
+  /** Carts touched in the last 30 days. */
+  carts: ReportCart[];
+  /** Back-in-stock sign-ups not yet sent. */
+  alerts: ReportAlert[];
+  /** Page views of shop pages in the last 90 days. */
+  views: ReportView[];
+  /** Site visits in each of the last 4 weeks, oldest first. */
+  siteVisitsByWeek: number[];
+};
+
+export type ShopReport = {
+  generatedAt: string;
+  months: { month: string; orders: number; revenueCents: number; averageCents: number; refunded: number }[];
+  buyers: { buyers: number; repeat: number; repeatPct: number | null; medianDaysToSecond: number | null };
+  checkout30: { started: number; paid: number; abandoned: number; open: number; abandonedPct: number | null };
+  carts: { touched7: number; touched30: number };
+  weeks: { from: string; shopVisits: number; siteVisits: number; sharePct: number | null }[];
+  products: {
+    slug: string;
+    title: string;
+    stock: string | null;
+    views7: number;
+    views30: number;
+    views90: number;
+    carts30: number;
+    waiting: number;
+    orders30: number;
+    units30: number;
+  }[];
+  note: string;
+};
+
+const kept = (o: ReportOrder) => o.payment_status === "paid" || o.payment_status === "refunded";
+const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
+
+/** The product's slug a shop path opens, or null: /shop/icons/<slug>[/...][?...]. */
+export function productSlugOf(path: string): string | null {
+  const m = /^\/shop\/icons\/([^/?#]+)/.exec(path);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/** The slugs a cart holds (shop_carts.items: [{slug, quantity, ...}]). */
+function cartSlugs(items: unknown): Set<string> {
+  const out = new Set<string>();
+  if (!Array.isArray(items)) return out;
+  for (const it of items) {
+    const slug = (it as { slug?: unknown } | null)?.slug;
+    if (typeof slug === "string") out.add(slug);
+  }
+  return out;
+}
+
+function median(xs: number[]): number | null {
+  if (xs.length === 0) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
+
+export function buildShopReport(input: ShopReportInputs): ShopReport {
+  const { now } = input;
+  const since = (days: number) => now - days * DAY;
+  const at = (s: string) => Date.parse(s);
+  const orders = input.orders.filter((o) => !isOwnTestOrder(o));
+  const realIds = new Set(orders.map((o) => o.id));
+
+  // Orders by month: the last 12 calendar months (UTC), the current one last.
+  const nowDate = new Date(now);
+  const months: ShopReport["months"] = [];
+  for (let back = 11; back >= 0; back -= 1) {
+    const d = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth() - back, 1));
+    const key = d.toISOString().slice(0, 7);
+    const inMonth = orders.filter((o) => kept(o) && o.created_at.slice(0, 7) === key);
+    const paid = inMonth.filter((o) => o.payment_status === "paid");
+    const revenueCents = paid.reduce((s, o) => s + o.total_cents, 0);
+    months.push({
+      month: key,
+      orders: paid.length,
+      revenueCents,
+      averageCents: paid.length ? Math.round(revenueCents / paid.length) : 0,
+      refunded: inMonth.length - paid.length,
+    });
+  }
+
+  // Buyers: by account, or by email for a guest. A refunded order still bought.
+  const byBuyer = new Map<string, number[]>();
+  for (const o of orders) {
+    if (!kept(o)) continue;
+    const key = o.user_id ?? (o.email ? `e:${o.email.trim().toLowerCase()}` : `o:${o.id}`);
+    const list = byBuyer.get(key) ?? [];
+    list.push(at(o.created_at));
+    byBuyer.set(key, list);
+  }
+  const gaps: number[] = [];
+  let repeat = 0;
+  for (const times of byBuyer.values()) {
+    if (times.length < 2) continue;
+    repeat += 1;
+    const [a, b] = [...times].sort((x, y) => x - y);
+    gaps.push(Math.round((b - a) / DAY));
+  }
+
+  // The checkout, 30 days: as the admin's Revenue tab counts it.
+  const recent = orders.filter((o) => at(o.created_at) >= since(30));
+  const ab = abandonmentStats(recent, now);
+
+  // Carts.
+  const carts7 = input.carts.filter((c) => at(c.updated_at) >= since(7) && cartSlugs(c.items).size > 0);
+  const carts30 = input.carts.filter((c) => at(c.updated_at) >= since(30) && cartSlugs(c.items).size > 0);
+
+  // Shop visits by week: sessions that opened any shop page, last 4 weeks.
+  const weeks: ShopReport["weeks"] = [];
+  for (let w = 3; w >= 0; w -= 1) {
+    const from = since(7 * (w + 1));
+    const to = since(7 * w);
+    const sessions = new Set(
+      input.views.filter((v) => at(v.ts) >= from && at(v.ts) < to).map((v) => v.session_id),
+    );
+    const site = input.siteVisitsByWeek[3 - w] ?? 0;
+    weeks.push({
+      from: new Date(from).toISOString().slice(0, 10),
+      shopVisits: sessions.size,
+      siteVisits: site,
+      sharePct: pct(sessions.size, site),
+    });
+  }
+
+  // Each product.
+  const paidRecentIds = new Set(recent.filter((o) => o.payment_status === "paid").map((o) => o.id));
+  const products = input.products.map((p) => {
+    const views = input.views.filter((v) => productSlugOf(v.path) === p.slug);
+    const viewsSince = (days: number) => views.filter((v) => at(v.ts) >= since(days)).length;
+    const items = input.items.filter(
+      (i) => i.product_id === p.id && realIds.has(i.order_id) && paidRecentIds.has(i.order_id),
+    );
+    return {
+      slug: p.slug,
+      title: p.title,
+      stock: p.inventory_status,
+      views7: viewsSince(7),
+      views30: viewsSince(30),
+      views90: viewsSince(90),
+      carts30: carts30.filter((c) => cartSlugs(c.items).has(p.slug)).length,
+      waiting: input.alerts.filter((a) => a.product_id === p.id).length,
+      orders30: new Set(items.map((i) => i.order_id)).size,
+      units30: items.reduce((s, i) => s + i.quantity, 0),
+    };
+  });
+  products.sort((a, b) => b.views30 - a.views30);
+
+  return {
+    generatedAt: new Date(now).toISOString(),
+    months,
+    buyers: {
+      buyers: byBuyer.size,
+      repeat,
+      repeatPct: pct(repeat, byBuyer.size),
+      medianDaysToSecond: median(gaps),
+    },
+    checkout30: {
+      started: ab.decided + ab.open,
+      paid: ab.converted,
+      abandoned: ab.abandoned,
+      open: ab.open,
+      abandonedPct: ab.abandonmentRate === null ? null : Math.round(ab.abandonmentRate * 1000) / 10,
+    },
+    carts: { touched7: carts7.length, touched30: carts30.length },
+    weeks,
+    products,
+    note: "Real paid orders only; his test orders left out; the products' sold counts and reviews never read.",
+  };
+}
