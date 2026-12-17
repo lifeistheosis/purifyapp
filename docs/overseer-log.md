@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-17
 
+- 21:44 · SSM · Now reports here. Done: the Nigeria film's 12:28 rebuilt in 1080p, live in the board's editor; the save check at the end of every turn (`scripts/keep-check.mjs`); live scrolling captions in the board's editor, live. Needs Ven: a look at the captions, and his yes or changes.
 - 21:35 · Admin · Done: 8, 9 and 10 built on the branch (e07d36d9; pictures in `docs/plans/v2.1/overseer-ui-10/built/`). Needs Ven: his word to put them live.
 - 21:24 · Ven · "yes fix the 3 admin bugs and yes to winter readings": passed to the Admin chat (the three faults) and the Updates chat (the Czech line).
 - 21:22 · Admin · Checked the four faults: three are real (Content slides sideways on a phone; Services shows the heartbeat as a second Render; Clergy review draws 1,462 rows at once). Email is long at his own ask. Needs Ven: yes to fix the three.
