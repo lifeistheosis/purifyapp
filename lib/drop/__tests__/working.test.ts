@@ -51,7 +51,8 @@ describe("the release the Releases page opens on", () => {
     expect(refused(notesWithCarried(website, drop) as typeof website)).toEqual([]);
     expect(notesWithCarried(website, drop).map((e) => e.version)).toEqual([...drop.covers, ...website.map((e) => e.version)]);
     // And where the build has it, nothing is carried twice.
-    expect(notesWithCarried(ENTRIES, drop).length).toBe(ENTRIES.length);
+    const withNote = [...drop.notes.map((n) => n.entry!), ...website];
+    expect(notesWithCarried(withNote, drop).length).toBe(withNote.length);
   });
 
   it("is what the admin's route reads its notes with", () => {
