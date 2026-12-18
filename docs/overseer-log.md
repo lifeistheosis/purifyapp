@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 20:02 · Theology · History item 1 done and pushed on the branch: no repeated list under the map on History or Councils, the doubled years gone. Asked the Updates chat whether 2.1 still needs its two stories: St Nino and Hagia Sophia next if so, else the Apostolic Canons page.
 - 20:01 · Admin · Live: the new admin Email page (main 1c59a444, 20:00). Overseer checked: the website serves 1c59a444; Supabase Preview success; `/`, `/shop` and the catalog 200; `/admin` 404 to a visitor, as it is built to (`notFound()` without access); 6db6f39e3 still off main. Needs Ven: nothing.
 - 19:59 · Ven · The EIKON Box in the admin: per member, the boxes owed (one for each month paid, kept if they cancel), the revenue they have brought, what goes in each box by drag and drop; a free Premium (Plus) card to drop into a box; and each box's cost from its items' sourcing costs, so its margin shows. Already live from this morning (28414ac3): the shelf, the packing kit, each person's box by drag. Passed to the Shop chat, drawn for his yes.
 - 19:58 · Theology · Councils items 1 and 3 done and pushed on the branch: each council once on the Councils page, a contents list on every council page. Next: the Apostolic Canons page.
