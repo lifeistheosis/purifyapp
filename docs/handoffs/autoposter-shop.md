@@ -120,6 +120,22 @@ the app's other screens, and his money (the LLC chat).
   close over the montage ends it ("as I sit on this computer in a western country ... why would the devil choose
   here?"), his film-only line after it is left out. His voice is the reel's voice on the Editor, his thirteen sentences
   its script lines; the silent full-screen cut is kept as its own board file. The clip with his voice was sent in the chat.
+  **Tightened** the same evening ("there's also a small little section in the video where there's just space, empty
+  space ... cut it and make it smooth"): 65.75 s. The near-empty dot screen after her photo and his 3.4 s pause after
+  "Samuel." are cut; the count's picture now runs 1.67 s ahead under his voice, so it climbs on "4,849". The 70 s cut
+  is kept as its own board file (`ngr-fsv70-master-7aedc1a68e9b9c81`); `reel/upload-tight.sh`.
+- **Three more Nigeria reels** (his word the same evening: "So I think that style is good. What you should do is make
+  multiple reels."): `nigeria-reel-leah` (Dapchi to "still held", her mother and father in their own words),
+  `nigeria-reel-owo` (Pentecost 2022 to the children's names on the memorial wall, "Memory eternal.") and
+  `nigeria-reel-kurmin` (the raid of 6 August 2020, then the men who guard the village, Waisiza and Nuhu in their own
+  words), each its own video on the board's Editor with its full film, his voice as its voice and the interviews on its
+  Effects row. Built from the film's own VOA footage, cut 9:16 at full height (its witness chapters are letterboxed)
+  and graded with the film's own sums; purify-ads `keep/nigeria-film2`, `nigeria/film2-v6/reels/` (its README says how).
+  His whole voice-over is heard word by word in `reel/out/vo/heard-all.txt` (not in git; `vo-mix.mjs 748` and
+  `hear.py` remake it). Two more stories wait for his word: Christmas Eve in Bokkos and the Yelwata night; "none of
+  this is new" (Stephen to Perpetua to Leah).
+- **Suggestions funnel into the chats that exist** (his word, 2026-12-18; CLAUDE.md): this chat makes no Suggested task
+  cards. Something found outside its work goes by `send_message` to the lane's chat or to the overseer.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
