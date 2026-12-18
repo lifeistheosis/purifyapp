@@ -17,7 +17,6 @@ import { useEffect, useState } from "react";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 
 import { CartDealTag, CartLadder, OfferTag } from "@/components/shop/CartSignals";
-import { SetFinish } from "@/components/shop/SetFinish";
 import { Minus } from "@/components/ui/icons/Minus";
 import { Plus } from "@/components/ui/icons/Plus";
 import { cn } from "@/lib/cn";
@@ -111,6 +110,8 @@ export function CartDrawer() {
   });
   const preview = offers.preview;
   const subtotal = preview.subtotalCents;
+  // The cart's average piece, for the one offer it names: the nearest (lib/shop/promotions.ts, nearestOffer).
+  const avgUnitCents = items.length > 0 ? Math.round(subtotal / items.reduce((n, i) => n + i.quantity, 0)) : 0;
 
   return (
     <>
@@ -272,19 +273,6 @@ export function CartDrawer() {
                   );
                 })}
               </ul>
-              {/* In the scrolling part, under the items, so the footer stays
-                  short on a small phone. */}
-              {offers.setFinish ? (
-                <SetFinish
-                  compact
-                  onOpenPiece={close}
-                  add={offers.setFinish.add}
-                  savingsCents={offers.setFinish.savingsCents}
-                  percent={promotions.setPercent ?? 0}
-                  currency={currency}
-                  className="mt-3"
-                />
-              ) : null}
             </div>
 
             {/* The drawer's own bar at the screen's foot (data-foot-bar): it
@@ -309,7 +297,8 @@ export function CartDrawer() {
               <p className="mt-1 font-sans text-caption text-paper/45">
                 {t("shop.shippingTaxesCalculatedAtCheckout")}
               </p>
-              <CartLadder ladder={offers.ladder} currency={currency} />
+              {/* One offer, the nearest (round 7, item 2: the calm cart). */}
+              <CartLadder ladder={offers.ladder} currency={currency} nearestFor={avgUnitCents} />
               <Link
                 href="/shop/cart"
                 onClick={() => setOpen(false)}

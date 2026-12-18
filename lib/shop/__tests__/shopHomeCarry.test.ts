@@ -194,8 +194,9 @@ describe("the cart drawer closes as a piece opens from it, and its pictures stay
     }
   });
 
-  it("the set it offers closes it too (it opened the piece under the open drawer), and its pictures do not travel out of it", () => {
-    expect(read(DRAWER)).toMatch(/<SetFinish\b[^>]*\bonOpenPiece=\{close\}/);
+  it("offers no set box since the calm cart (round 7, item 2), and the set's pieces, where it is offered, close a drawer and do not travel", () => {
+    // One offer, the nearest, and one place to add a piece (his yes of 2026-12-18): the drawer names the offer alone.
+    expect(read(DRAWER)).not.toContain("<SetFinish");
     const links = pieceLinks(SET);
     expect(links.length).toBeGreaterThanOrEqual(2);
     for (const l of links) expect(l.head, `${l.file}:${l.line}`).toContain("onClick={onOpenPiece}");

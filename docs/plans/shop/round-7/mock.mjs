@@ -21,6 +21,9 @@ const { chromium } = require("playwright");
 const sharp = require("sharp");
 const { checkMock, printMockCheck } = await import(pathToFileURL(path.join(ROOT, "scripts/mock-check.mjs")).href);
 
+// The Russian Christ flag as the cart keeps a line (lib/shop/cart.ts), its words and picture as the shop serves them.
+const FLAG = {"slug": "russian-christ-flag", "title": "Christ Flag, Russian", "priceCents": 2499, "currency": "usd", "imageUrl": "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1789568248952-fldn3-image-removebg-preview-6.png", "imageAlt": "Russian Orthodox Christ Flag", "quantity": 1};
+
 const own = "/opt/pw-browsers/chromium";
 const browser = await chromium.launch(fs.existsSync(own) ? { executablePath: own } : {});
 fs.mkdirSync(IMG, { recursive: true });
@@ -38,6 +41,10 @@ const check = async (page, sel, what) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark", isMobile: true, hasTouch: true, locale: "en-US" });
   const page = await ctx.newPage();
+  // The live shop's own settings (its free-shipping line, its offers, checkout open), so the pictures are the shop
+  // as a buyer meets it; a dev machine cannot read them.
+  const live = await (await fetch("https://purifyapp.net/api/shop/catalog/config")).json();
+  await page.route("**/api/shop/catalog/config", (route) => route.fulfill({ json: live }));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   // The motion notice stays closed for the pictures (the reader's own choice, kept on the device).
@@ -72,16 +79,20 @@ try {
     // A cart as a buyer's: the Russian Christ flag, as the round's walk had it.
     await page.goto(`${BASE}/shop/icons/russian-christ-flag`, { waitUntil: "load", timeout: 180000 });
     await page.locator("[data-arrival]").waitFor({ state: "visible", timeout: 120000 });
-    await page.evaluate(() => {
+    await page.evaluate((ITEM) => {
       try {
-        localStorage.setItem("purify:cart:v1", JSON.stringify({ items: [{ slug: "russian-christ-flag", quantity: 1 }] }));
+        localStorage.setItem("purify:shop.cart", JSON.stringify([ITEM]));
       } catch {}
-    });
+    }, FLAG);
     await page.goto(`${BASE}/shop/cart`, { waitUntil: "load", timeout: 180000 });
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await page.waitForTimeout(4000);
     await check(page, "main", "item 2, the cart");
     await shoot(page, "2-cart");
+    // And scrolled to its summary, where Check out is.
+    await page.getByRole("button", { name: /Check out|Checkout/ }).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(800);
+    await shoot(page, "2-cart-summary");
   }
 
   if (errors.length) {

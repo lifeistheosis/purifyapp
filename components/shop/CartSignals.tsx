@@ -8,7 +8,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { countdownLabel } from "@/lib/shop/cartDeals";
 import { formatPrice } from "@/lib/shop/format";
-import { multiBuyMinFor, type Ladder, type MultiBuyConfig, type PricedSegment } from "@/lib/shop/promotions";
+import { multiBuyMinFor, nearestOffer, type Ladder, type MultiBuyConfig, type PricedSegment } from "@/lib/shop/promotions";
 import type { ShopCartInsights } from "@/lib/shop/types";
 import { useServerClock } from "@/lib/shop/useCartInsights";
 
@@ -110,19 +110,27 @@ export function CartLadder({
   ladder,
   currency,
   showShippingDone = true,
+  nearestFor,
   className,
 }: {
   ladder: Ladder;
   currency: string;
   /** The cart's own shipping row already says it ships free. */
   showShippingDone?: boolean;
+  /**
+   * The cart's average piece, in cents: given, the ladder names one offer, the nearest (lib/shop/promotions.ts,
+   * nearestOffer; round 7, item 2, the calm cart). Left out, every rung shows, as before.
+   */
+  nearestFor?: number;
   className?: string;
 }) {
   const { t, tn } = useTranslate();
   const { shipping, multiBuy, set } = ladder;
   const rows: React.ReactNode[] = [];
+  const nearest = nearestFor == null ? null : nearestOffer(ladder, nearestFor);
+  const shows = (rung: "shipping" | "multi") => nearestFor == null || nearest === rung;
 
-  if (shipping.kind === "away") {
+  if (shipping.kind === "away" && shows("shipping")) {
     const pct = Math.round(shipping.progress * 100);
     rows.push(
       <li key="ship">
@@ -146,7 +154,7 @@ export function CartLadder({
     rows.push(<DoneRow key="ship" icon={<Truck size={15} aria-hidden />} text={t("shop.freeShippingUnlocked")} />);
   }
 
-  if (multiBuy.kind === "away") {
+  if (multiBuy.kind === "away" && shows("multi")) {
     rows.push(
       <li key="multi" className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-sans text-caption text-paper/75">
