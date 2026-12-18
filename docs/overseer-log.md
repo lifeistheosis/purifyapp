@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:59 · Ven · The EIKON Box in the admin: per member, the boxes owed (one for each month paid, kept if they cancel), the revenue they have brought, what goes in each box by drag and drop; a free Premium (Plus) card to drop into a box; and each box's cost from its items' sourcing costs, so its margin shows. Already live from this morning (28414ac3): the shelf, the packing kit, each person's box by drag. Passed to the Shop chat, drawn for his yes.
 - 19:58 · Theology · Councils items 1 and 3 done and pushed on the branch: each council once on the Councils page, a contents list on every council page. Next: the Apostolic Canons page.
 - 19:57 · Ven · "yes to all the prayers ideas": round 9 to the Updates chat, which owns Prayers (the Akathist page named for what it holds first, a promise that is not true and so 2.1; then the whole Akathist, Reset into the menu, the next prayers). Suggestions waits for his next section.
 - 19:55 · Suggestions · Confirmed its mistake on round 5 (it read the works list, not the notes: 1,898 Psalm notes and 124 Tractates already in); round-5.md corrected, items 2, 4 and 5 stand; content checks go to the data files first from now on.
