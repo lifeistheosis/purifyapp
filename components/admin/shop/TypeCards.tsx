@@ -10,7 +10,7 @@ import type { ShopInventoryStatus } from "@/lib/shop/types";
 import { cardsProblem, oneChoice, type EditType } from "@/lib/shop/typeEditor";
 import { BUNDLE_PRESETS, bundlePrice, retailOf, savingPercent } from "@/lib/shop/bundles";
 import { floorPriceCents } from "@/lib/shop/cartDeals";
-import { cutOut, cutterLine } from "@/lib/shop/cutter";
+import { cutToAddress } from "@/lib/shop/cutter";
 import { BundlePhoto } from "./BundlePhoto";
 
 /**
@@ -64,17 +64,6 @@ export function TypeCards({
   const [retails, setRetails] = useState<Record<number, string>>({});
   // The bundle photo maker, open on one bundle's card at a time (docs/plans/shop/bundle-photo.md).
   const [making, setMaking] = useState<number | null>(null);
-
-  /**
-   * A photo's background removed in the browser alone (nothing stored until the bundle's photo is saved), its
-   * progress said as it goes; a refusal thrown in a sentence.
-   */
-  async function cutHere(url: string, onStep: (line: string) => void): Promise<string> {
-    const got = await fetch(url);
-    if (!got.ok) throw new Error("That photo could not be read.");
-    const png = await cutOut(await got.blob(), (step) => onStep(cutterLine(step)));
-    return URL.createObjectURL(png);
-  }
 
   /** A bundle's photo saved to the shop's photos and given to the bundle, first of its own photos. */
   async function saveBundlePhoto(i: number, png: Blob): Promise<string | null> {
@@ -316,7 +305,7 @@ export function TypeCards({
                             const own = photos.filter((p) => ownerOf(p) === n).map((p) => p.media_url);
                             return { name: n, photos: own.length ? own : photos.map((p) => p.media_url) };
                           })}
-                          cut={cutHere}
+                          cut={cutToAddress}
                           onSave={(png) => saveBundlePhoto(i, png)}
                           labelClass={labelCls}
                         />

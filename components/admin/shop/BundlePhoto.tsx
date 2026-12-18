@@ -25,12 +25,12 @@ const LAYOUTS: { id: BundleLayout; label: string }[] = [
 ];
 
 /** A cut-out, by the name the remover saves it under (lib/shop/cutter.ts): used as it is. */
-const isCutOut = (url: string) => /cutout\.png$/i.test(url);
+export const isCutOut = (url: string) => /cutout\.png$/i.test(url);
 
 /** A piece ready to draw: its picture trimmed to what it holds, its edge feathered. */
-type Loaded = { piece: HTMLCanvasElement; w: number; h: number };
+export type Loaded = { piece: HTMLCanvasElement; w: number; h: number };
 
-async function load(url: string): Promise<Loaded> {
+export async function load(url: string): Promise<Loaded> {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.src = url;
