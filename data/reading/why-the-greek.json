@@ -1,0 +1,10 @@
+{
+  "title": "Why the Greek? (the Old Testament's interlinear)",
+  "text": "The Septuagint is the Old Testament in Greek, translated from the Hebrew before Christ. Most of the Apostles' quotations of the Old Testament follow it, the Fathers read it, and the Orthodox Church reads it in her services to this day. The Hebrew is the older text, the one the Greek was translated from, and it is here too as a study aid.",
+  "where": "lib/i18n/messages/en.json, bible.ot.whyAnswer; shown by components/bible/OtOriginalHead.tsx once this is reviewed",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-18",
+    "basis": "Ven's word of 2026-12-18: the Greek is what the Apostles used, though the Hebrew is older. Drafted by the Commentaries chat."
+  }
+}

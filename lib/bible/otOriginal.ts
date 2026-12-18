@@ -12,10 +12,10 @@ import { useSyncExternalStore } from "react";
  * Westminster Leningrad Codex, lib/bible/hebrewText.ts) is a choice, and one at a time stands beside the
  * verses. Per device, beside the interlinear's own switch (lib/bible/interlinear.ts).
  *
- * GREEK_FIRST holds it dark until his yes to the drawing (docs/plans/v2.1/greek-first/): while false the
- * chapter is drawn as before, both together.
+ * GREEK_FIRST held it dark until his yes to the drawing (docs/plans/v2.1/greek-first/), which came the
+ * same day ("Okay"). While false the chapter is drawn as before, both together.
  */
-export const GREEK_FIRST = false;
+export const GREEK_FIRST = true;
 
 export type OtOriginal = "greek" | "hebrew";
 
