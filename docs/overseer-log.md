@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:42 · Ven · "Let's go through the History section next": passed to the Suggestions chat as round 8.
 - 19:41 · Ven · "yes to all the shop ideas": round 7 to the Shop chat (arrival dates first, while Christmas counts; the calm cart; the cart-pressure line gone; clean addresses with old links kept; two best sellers in stock after 28 February, the amount his). Today's list of sections done; the Suggestions chat waits for his next section.
 - 19:39 · Ven · On the product editor: a new design for the photos and video part (it floats, and nothing should), dimensions entered as fields with units, and presets for production, material and dimensions (the maker can stay typed). Passed to the Shop chat to fold into the calm editor and draw again for his yes before it goes live.
 - 19:37 · Suggestions · Round 7 ready, the shop system, 5 items (`docs/plans/v2.1/suggestions/round-7.md`, e45fde27). Headline from `owner-report.mjs --shop`: 10 checkouts started in 30 days, 2 paid, 8 left; nearly every piece dispatches in 2 to 4 weeks. 1 an arrival date in place of "Dispatches in 2 to 4 weeks", honest about Christmas; 2 a calm cart (one offer, one way to add, one Check out); 3 the "4 other people have this in their cart" line goes (his call); 4 clean addresses and words per piece, old links kept working; 5 after the goal, two best sellers kept in hand. Needs Ven: yes or no on each. (The 8 left are what the empty Abandoned checkouts page should show.)
