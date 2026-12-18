@@ -69,3 +69,23 @@ Why each choice:
 - **Add stock** opens one line: name, Goods or Packaging, how many.
 
 Not yet: saved anywhere (the migration, at his yes); a photo for a packaging card; each month's box and each person's.
+
+## Drawing 2: this month's box and each person's (2026-12-18)
+
+At his yes ("Yes, next part"). Built as `components/admin/eikonBox/MonthBox.tsx` (logic `lib/eikonBox/contents.ts`,
+tested), drawn on sample members in `app/admin/month-box-preview` by `eikon-box-packing/mock-2.mjs`:
+`eikon-box-packing/img/phone-2.jpg`. checkMock: every rule. Walked: a rope dragged into the month (needs 9 of 4 on
+hand, short by 5), member A opened and a flag dragged into theirs (their own box), a cross tapped then Put, and
+Back to the month's box. No page error.
+
+Why each choice:
+- **The goods as chips with their photo and count**: what there is to give, at a glance; dragged, or tapped then Put.
+- **One month's box that every member gets**: most boxes are the same; set it once.
+- **What the month needs, under it**: each item needed against on hand, "short by N" in the warning ink, so the
+  order to place is plain.
+- **Each member one card**: their plan ("Yearly · 3 of 12 sent", "Monthly"), where it ships or "no address yet", and
+  "January's box" or "Own box: ..."; Change opens their box to drag into; Back puts it to the month's.
+- **Names**: samples here; the real screen shows the member's name as the roster does today.
+
+Not yet: saved (the migration, at his yes); "Pack" taking a box's goods and kit off the shelf; the yearly or
+monthly plan read from RevenueCat (part 3).
