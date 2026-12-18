@@ -51,3 +51,7 @@ His word: "B and push live". The first card is B (`look="photo"`; the drawing's 
 code's shape and were kept to what they hold: the first card's props on one line (its place held while it waits),
 the Nativity tile's class (the shop's vitrine; its new shadow, a fixed colour, taken out). Checked: the full suite
 (17,704; the known Android-sync failure alone), the Android export, typecheck, eslint.
+
+Live: on main alone as `a4721573` (2026-12-18). Checked before: 2,519 tests on main, the web build, the guard with
+apps-compat. Live: the website serves `a4721573`, `/shop` and a product 200, the page as drawn (`shop-home/live-after.png`).
+The store apps take it with their next update. The way back: `28414ac3`.
