@@ -5,7 +5,7 @@ import { getAdminUser } from "@/lib/admin/access";
 import { logActivity } from "@/lib/admin/activityLog";
 import { checkDrop, tally } from "@/lib/drop/check";
 import { wholeNote } from "@/lib/drop/compose";
-import { CURRENT_DROP } from "@/lib/drop/current";
+import { CURRENT_DROP, notesWithCarried } from "@/lib/drop/current";
 import { CHANNELS, MOMENTS, MOMENT_LABEL, type Drop } from "@/lib/drop/kit";
 import { dropKey, liveDrop, MARKED_ANYWAY, readPlan, STORE_NAME, type DropRow, type Plan } from "@/lib/drop/live";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -70,11 +70,17 @@ async function publishedVersions() {
   return { live: notes.fromFallback ? null : notes.entries.map((e) => e.version), entries: notes.entries, fromFallback: notes.fromFallback };
 }
 
-/** The notes the rules read: the published row where there is one, the committed note where there is not. */
+/**
+ * The notes the rules read: the published row where there is one, the committed note where there is not, and the
+ * note the drop carries where this build has neither (the next release's, on a website that runs the last one's).
+ */
 function notesFor(drop: Drop, published: Awaited<ReturnType<typeof publishedVersions>>) {
-  if (published.fromFallback) return ENTRIES;
+  if (published.fromFallback) return notesWithCarried(ENTRIES, drop) as typeof ENTRIES;
   const live = new Map(published.entries.map((e) => [e.version, e]));
-  return ENTRIES.map((e) => (drop.covers.includes(e.version) ? (live.get(e.version) ?? e) : e));
+  return notesWithCarried(
+    ENTRIES.map((e) => (drop.covers.includes(e.version) ? (live.get(e.version) ?? e) : e)),
+    drop,
+  ) as typeof ENTRIES;
 }
 
 function answer(drop: Drop, plan: Plan, published: Awaited<ReturnType<typeof publishedVersions>>, ready: boolean, error?: string) {

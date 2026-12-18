@@ -8,7 +8,7 @@ import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 
 import { checkDrop, type Finding } from "../check";
-import { fillDrafts } from "../compose";
+import { carryNotes, fillDrafts } from "../compose";
 import { localDay } from "../days";
 import { CURRENT_RELEASE, ROOT, dropPage, readDrop, readLf, writeDrop, writeText } from "../files";
 import { releaseOf } from "../kit";
@@ -41,7 +41,8 @@ let drop = readDrop(RELEASE);
 
 if (drop && DRAFT) {
   const drafted = fillDrafts(drop);
-  drop = drafted.drop;
+  // The note it covers goes with it, for the website's admin, which has no copy until the drop (../current.ts).
+  drop = carryNotes(drafted.drop, ENTRIES);
   writeDrop(drop);
   console.log(`Drafts: ${drafted.added.length} piece(s) added${drafted.added.length ? ` (${drafted.added.join(", ")})` : ""}, ${drafted.filled.length} filled${drafted.filled.length ? ` (${drafted.filled.join(", ")})` : ""}.`);
 }
