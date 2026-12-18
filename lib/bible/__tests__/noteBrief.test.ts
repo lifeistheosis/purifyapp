@@ -119,6 +119,8 @@ describe("a note told briefly: the cards", () => {
   it("says which words are ours and which are his, in words every language already has", () => {
     expect(brief).toContain('{t("cite.summary")}');
     expect(brief).toContain('{t("saints.inHisOwnWords")}');
+    // Round 6, item 4: the line that says the words are ours comes before them, not after.
+    expect(brief.indexOf('{t("cite.summary")}')).toBeLessThan(brief.indexOf("{digest}"));
     // His lines in English and his edition's print, as the whole of his text is.
     expect(brief).toMatch(/lang="en"\s+dir="ltr"\s+data-mock-allow="emdash"/);
     // Sans for ours, serif for his: no rule or box between them (build 89 note 1).
