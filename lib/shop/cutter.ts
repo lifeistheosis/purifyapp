@@ -1,5 +1,5 @@
 import { CUTTER_BASE, CUTTER_ENTRY, CUTTER_FILES, CUTTER_MODEL, CUTTER_SIZE } from "@/lib/shop/cutterFiles";
-import { applyAlpha, backgroundOf, maskToAlpha, toModelInput } from "@/lib/shop/cutterMath";
+import { applyAlpha, backgroundOf, featherAlpha, featherRadius, maskToAlpha, toModelInput } from "@/lib/shop/cutterMath";
 
 /**
  * Remove background in the admin's own browser (lib/shop/cutterFiles.ts says what and why). The first cut fetches
@@ -158,6 +158,8 @@ async function cutImage(ort: Ort, run: OrtSession, image: ImageBitmap): Promise<
   fg.drawImage(image, 0, 0);
   const px = fg.getImageData(0, 0, w, h);
   applyAlpha(px.data, alpha, backgroundOf(px.data, alpha));
+  // A clean, feathered edge (his word, 2026-12-18), after the colours are freed of the old ground.
+  featherAlpha(px.data, w, h, featherRadius(w, h));
   fg.putImageData(px, 0, 0);
   return full.convertToBlob({ type: "image/png" });
 }

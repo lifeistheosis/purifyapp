@@ -8,7 +8,9 @@ describe("a bundle's photo, built into its card (docs/plans/shop/bundle-photo.md
   it("offers it on a bundle that holds two or more types, with the admin's own background remover", () => {
     expect(cards).toContain("{heldOf(i).length >= 2 ? (");
     expect(cards).toContain("Make the bundle&apos;s photo");
-    expect(cards).toContain("cut={cutAndStore}");
+    // In the browser alone, with its progress (his word, 2026-12-18: "buggy"): nothing stored until Save.
+    expect(cards).toContain("cut={cutHere}");
+    expect(cards).toContain("const png = await cutOut(await got.blob(), (step) => onStep(cutterLine(step)));");
   });
   it("saves it to the shop's photos and gives it to the bundle, before the bundle's other photos", () => {
     expect(cards).toContain('await fetch("/api/admin/shop/media", { method: "POST", body })');
