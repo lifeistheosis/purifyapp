@@ -1,0 +1,41 @@
+# Suggestions, round 10: Saints, beyond rounds 1 and 2 (2026-12-18)
+
+His ask, relayed by the overseer: "next section, Saints. One round, as before, beyond what rounds 1 and 2 already settled (today's saint at the top, the kinds as picture cards, the ten saints)." Read from the app's own registry (`lib/saints/saints.ts`, read in full by script) and on purifyapp.net at 390 px. Stills in `round-10/`.
+
+What is strong: a full saint's page (St John Chrysostom: his life, "In his own words" with each line's source, his writings, the web of saints, the timeline, "Ask for more writings" with 63 readers asking) is among the best pages in the app. The gaps are in how many saints have that, and in the list.
+
+## The numbers
+
+- 343 saints.
+- **181 have one paragraph only** (their `life` is empty and the page shows the short entry): among them St Mark and St Luke the Evangelists, St James the brother of the Lord, the Prophets Moses and Isaiah, the Great Martyrs Catherine and Barbara, and St John of Kronstadt.
+- 64 have no picture: many are saints of the 20th century whose icons are modern work under copyright (St Paisios, St Porphyrios, St Silouan, St Sophrony, St Xenia, Fr Dumitru Staniloae, St Justin Popović), and a run of the early patriarchs of Constantinople.
+- The list of all saints is 104,700 px on a phone: about 124 screens of cards.
+
+Ranked:
+
+## 1. Full lives for the best-known saints with one paragraph
+
+- **Where:** e.g. `/saints/apostle-mark` (still `round-10/1-mark-life.jpg`): St Mark the Evangelist is four lines.
+- **Change:** a full life, in the shape of St John Chrysostom's, for the saints readers know best first: the Evangelists Mark and Luke, St James, Moses and Isaiah (from the Scriptures themselves, KJV, verbatim), Sts Catherine and Barbara (Baring-Gould, The Lives of the Saints, 1872 to 1877), St John of Kronstadt (his My Life in Christ, tr. Goulaeff, 1897, and the lives printed before 1929). Then the rest, in the order of readers' "Ask for more writings" counts (the admin has the tally) and the coming feasts.
+- **Why:** these are the pages people open on their feast days; one paragraph on St Mark reads as unfinished.
+- Major (a long list, worked in batches) · hard (the sources) · safe in size (text alone); doctrine to the clergy as always.
+
+## 2. Pictures for the 64 saints without one
+
+- **Change, two paths:**
+  - The early patriarchs and martyrs: public-domain miniatures from the Menologion of Basil II (about 1000) and other old manuscripts, each with its rights recorded (`lib/saints/iconRights.ts`).
+  - The saints of the 20th century: their icons are modern, so each waits on a permission (the admin's icon list already tracks them, `lib/saints/iconDebt.ts`). A short letter to the monasteries that hold them (Essex for Sts Silouan and Sophrony, Souroti for St Paisios, and so on) is the way; the letters are his to send.
+- **Why:** a saint with no face is the first thing a reader notices, and the pre-build gate already counts them (point 3).
+- Medium · medium · some risk (rights: nothing goes up without its rights recorded or a permission in hand).
+
+## 3. A shorter list: rows after the first screen
+
+- **Where:** the list of all saints (still `round-10/2-saint-cards.jpg`).
+- **Now:** every saint is a tall card (about 300 px: icon, byname, name, place, two lines, feast, works, Read); 342 of them make about 124 screens, and a reader looking for one saint scrolls or searches.
+- **Change:** the first screen keeps the cards; under them the saints become rows, the form the app already uses for the patron saint's chooser (`SaintIcon` size `xs`, 48 by 64): icon, name, feast. About a quarter of the length, the same saints in the same order, every filter and the search as now. Drawn for his yes before it is built.
+- **Why:** faster to find a saint, a lighter page on a phone, and the cards keep their weight where they lead.
+- Small to medium · easy · safe.
+
+## His answers
+
+(Recorded in his words when he gives them.)
