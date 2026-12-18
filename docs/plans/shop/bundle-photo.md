@@ -71,3 +71,8 @@ product's Save). Checked: `bundlePhotoBuild.test.ts`, 2,275 shop, admin and UI t
 build, and a walk in the Types preview (the button on the bundle card alone; the maker with Greek and Russian and
 their 3 photos; Close). Not walked here: a cut that fetches the remover's model (about 110 MB, his browser does
 it once), and the upload, which needs his sign-in.
+
+Live: on main alone as `f7dd8947` (2026-12-18), at his word ("Push it live"). Checked before: each file the same
+as the branch's, 3,748 tests on main, the web build, the guard with apps-compat. Live: the website serves `f7dd8947`,
+`/shop` 200, the photo upload 403 and the preview 404 to a signed-out caller. Not yet seen with his sign-in. The way
+back: `a4721573`.
