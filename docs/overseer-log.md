@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 21:55 · Updates · The Saints page drawn in three layers (`round-10.md`, "Item 3, the page in three layers"): today's saint; rows that scroll left to right (a new This week row, By kind, By century); the long list in form A. Stills sent to him. Also on the branch: the kinds' and the chants' rows no longer open flush to the screen's edge (02f8f3d12, with a test). Gate 2.1-3 had stopped in tap walk 5, restarted 21:49. Needs Ven: yes or no on the three layers.
 - 21:49 · SSM · His word recorded in CLAUDE.md (d8472497f, checked): suggestions funnel into the chats that exist; a yes goes through the overseer to the open chat that owns the lane, a new chat only at his own word for one, no Suggested task cards. The overseer holds every chat to it; the asked-for Saints chat falls away, and round 10's lives and pictures go to an open chat.
 - 21:31 · Ven · The Saints page in three layers: one big card at the top, then sections in rows that scroll left to right, then the list that keeps going down. Passed to the Updates chat to draw, the long list in form A unless he picks another, each thing once on the screen.
 - 20:56 · Updates · Three forms of the saints list drawn (`round-10.md`, held in `round-10/held-forms.patch`): A rows (icon, name, feast; about 33 screens), B a wall of icons (about 32 screens, no feast), C A to Z (no pictures, about 26 screens); its pick A. Stills sent to him. Needs Ven: A, B or C.
