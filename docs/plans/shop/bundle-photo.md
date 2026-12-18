@@ -86,4 +86,4 @@ His word: "incorporate clean feathering to removed backgrounded images. also the
 - Smaller: the preview is at most 320px wide.
 - Not fixable here: a supplier photo with printed text (the "4cm" mark) keeps that text; pick another photo of that kind.
 
-Picture: `bundle-photo/img/fix-2026-12-18.png`. Branch only; live at his word.
+Picture: `bundle-photo/img/fix-2026-12-18.png`. Live 2026-12-18 at his word ("Push fix live"), main 6bb5e0e98.
