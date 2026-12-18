@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 11:08 · Shop · Done on the branch: Purify's own size charts for the two live listings (`docs/shop/size-charts/`). Needs Ven: upload them in the admin (the chat holds no write key). The bundle photo fix on main (6bb5e0e98), deploying; 6db6f39e3 still off main.
 - 10:59 · Ven · "put the bundle photo fix live": passed to the Shop chat (827463ff0, no migration).
 - 10:58 · Shop · Done on the branch: the bundle photo maker mended (soft edges, smaller, steadier), 827463ff0. Needs Ven: yes to put it live.
 - 10:46 · LLC · TikTok Shop's business registration for EIKON submitted under Purify Orthodox LLC (with the IRS EIN letter); waiting on TikTok's review. Overseer's note to him: one stock count for both shops, so an icon is never sold twice.
