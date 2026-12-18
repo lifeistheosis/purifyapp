@@ -129,10 +129,10 @@ the app's other screens, and his money (the LLC chat).
   `nigeria-reel-owo` (Pentecost 2022 to the children's names on the memorial wall, "Memory eternal.") and
   `nigeria-reel-kurmin` (the raid of 6 August 2020, then the men who guard the village, Waisiza and Nuhu in their own
   words), each its own video on the board's Editor, his voice as its voice and the interviews on its Effects row. Leah
-  is on the board whole. Owo and Kurmin wait for room: the board's 2 GB disk had 303 MB free and keeps 300 free, so
-  their full films were refused; their records hold their packs and posters, hidden from his list with no film, and
-  `reels/upload.sh owo.json` and `kurmin.json` finish them once there is room (his call how: two old full-size
-  copies of reel 1 deleted, or a bigger board disk). The clips were sent in the chat. Built from the film's own VOA footage, cut 9:16 at full height (its witness chapters are letterboxed)
+  is on the board whole; Owo and Kurmin went up once there was room. The board's 2 GB disk had 303 MB free (it keeps
+  300 free), so at his word ("Delete 2 old copies") reel 1's silent full-screen cut and its 70 s cut were deleted
+  for good (72 MB; both made again from `reel/` any time). The board was left at 307 MB free: the next full film will
+  need room again, and a bigger board disk is the lasting fix (his Render setting). The clips were sent in the chat. Built from the film's own VOA footage, cut 9:16 at full height (its witness chapters are letterboxed)
   and graded with the film's own sums; purify-ads `keep/nigeria-film2`, `nigeria/film2-v6/reels/` (its README says how).
   His whole voice-over is heard word by word in `reel/out/vo/heard-all.txt` (not in git; `vo-mix.mjs 748` and
   `hear.py` remake it). Two more stories wait for his word: Christmas Eve in Bokkos and the Yelwata night; "none of
