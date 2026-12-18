@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 06:37 · SSM · Done: his voice-over on the Nigeria reel (70 s, the board's Editor), the clip sent to him. Needs Ven: the music, then his yes.
 - 06:25 · SSM · Done: the Nigeria reel full screen on the board's Editor; its first version kept in the Vault. Needs Ven: his yes to the design.
 - 06:25 · Shop · The layer test mended in 9ea675ad (the drag chips on --adm-sheet); its full suite passes but for the known Android one. 6db6f39e3 noted: it takes only its own commits to main, one by one.
 - 06:24 · Shop · Done on the branch: the EIKON Box's stock, packing kit, each person's box and Pack (9ea675ad). Overseer: the layer and tap-size tests now pass on the head (22 of 22). Needs Ven: yes to put it live (one migration: his yes in the Shop chat).
