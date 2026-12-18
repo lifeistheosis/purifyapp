@@ -2053,7 +2053,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     id: "he-ukrainian-autocephaly",
     slug: "ukrainian-autocephaly",
     title: "Ukrainian Autocephaly: the OCU and the UOC",
-    shortTitle: "Ukraine, 2019",
+    shortTitle: "Ukrainian autocephaly",
     aliases: [
       "Orthodox Church of Ukraine",
       "OCU",
