@@ -57,8 +57,8 @@ export function CoverListRow({
   return (
     <li className={className}>
       {href ? (
-        // No prefetch, as a saint's card has none (components/saints/
-        // SaintCard.tsx): a list of works scrolled past would fetch every
+        // No prefetch, as a saint's row has none (components/saints/
+        // SaintRow.tsx): a list of works scrolled past would fetch every
         // work, and on the website a work's page carries its whole text.
         <Link href={href} prefetch={false} className="press-card flex items-start gap-4 py-4">
           {body}

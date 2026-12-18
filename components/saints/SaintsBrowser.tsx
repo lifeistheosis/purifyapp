@@ -12,7 +12,8 @@ import {
   type SaintGroupId,
   groupsForSlug,
 } from "@/lib/saints/groups";
-import { SaintCard } from "./SaintCard";
+import { SaintRows } from "./SaintRow";
+import { WeekShelf, useWeekSaints } from "./WeekShelf";
 import { FeaturedSaintCard } from "./FeaturedSaintCard";
 import { MarkAllSeen } from "@/components/library/NewMarks";
 import { useNewMarks } from "@/lib/library/newMarks";
@@ -117,9 +118,9 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saints, activeGroup]);
 
-  // The grid. With no filter we show the non-featured corpus (the Theotokos is
+  // The list. With no filter we show the non-featured corpus (the Theotokos is
   // pinned above as the most perfect of the saints). Once any filter is active
-  // we fold featured saints back into the grid so they appear where they match.
+  // we fold featured saints back into the list so they appear where they match.
   const visible = useMemo(() => {
     const pool = isFiltering ? saints : rest;
     return pool.filter((s) => inGroup(s) && inCentury(s) && (!onlyNew || marks.isNew(`/saints/${s.slug}`)));
@@ -141,7 +142,9 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   // another card, so no one stands twice on the first screens (his rule of 2026-11-22). The new saints'
   // card, when there are new ones, wears a new saint's icon.
   const newSaints = onlyNew || newCount > 0 ? saints.filter((x) => marks.isNew(`/saints/${x.slug}`)) : [];
-  const faces = kindFaces(saints, rest, todays, groupPills.map((g) => g.id), newSaints);
+  // The week's saints stand on the row above the kinds, so no kind wears one of their faces.
+  const week = useWeekSaints(saints, todays?.slug ?? null);
+  const faces = kindFaces(saints, rest, todays, groupPills.map((g) => g.id), newSaints, week.flatMap((d) => d.saints.map((x) => x.slug)));
 
   return (
     <>
@@ -155,6 +158,10 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           <FeaturedSaintCard saint={s} />
         </div>
       ))}
+      {/* The page in three layers (his yes of 2026-12-18 to the drawing, "The Saints page honestly looks good. I like
+          it"): the big card above, then the rows that scroll left to right (the coming week here, the kinds below),
+          then every saint as a row. */}
+      <WeekShelf week={week} />
 
       <div className="mt-10">
         {/* The label row keeps to the label's own height; the clear button
@@ -234,9 +241,9 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
         />
       </div>
 
-      {/* The grid stands where it stands, filtered or not, and the count of a
+      {/* The list stands where it stands, filtered or not, and the count of a
           filter sits in the gap above it, out of the flow. Set above it in the
-          flow, the count pushed the grid 37px down under the finger the moment
+          flow, the count pushed the list 37px down under the finger the moment
           a filter was chosen with motion reduced, where no cross-fade hides
           the move (the gate's recording, Updates 39). The page with no filter
           is as it was. */}
@@ -247,20 +254,15 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           </p>
         ) : null}
 
-        {/* Deliberately NOT `cascade`. This grid renders the full filtered set
-            (107 cards unfiltered), and the cascade clamps its stagger at the
-            13th child — so cards 14 and up would all hold at opacity 0 for
+        {/* Deliberately NOT `cascade`. The list renders the full filtered set
+            (every saint, unfiltered), and the cascade clamps its stagger at the
+            13th child, so rows 14 and up would all hold at opacity 0 for
             910ms and then appear at once, which is worse than no animation.
-            A stagger is only worth it where the user can actually see it
-            arrive; here about three cards are above the fold and the masthead
-            cascade above already covers the entrance. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((s) => (
-            <div key={s.slug} className="cv-card">
-              <SaintCard saint={s} />
-            </div>
-          ))}
-        </div>
+            The list stands two screens down, under the big card and the rows,
+            where the masthead's cascade has long since played. */}
+        {/* The third layer (his word, 2026-12-18: "the vertical that just keeps going down"): every saint as a row
+            (./SaintRow.tsx, form A of round 10's three), the same saints in the same order. */}
+        {visible.length > 0 ? <SaintRows saints={visible} /> : null}
       </div>
 
       {onlyNew ? (
@@ -291,7 +293,8 @@ const PREFER: Record<string, string[]> = {
 
 /**
  * Each kind's face, by the kind's id ("all", "new" and the groups'): a saint of that kind with an icon, not the
- * Theotokos, not among the first four cards below or the day's saint, and on no other card. Exported for its test.
+ * Theotokos, not among the first four rows below, the day's saint or the week's on the row above, and on no other
+ * card. Exported for its test.
  */
 export function kindFaces(
   saints: readonly Saint[],
@@ -299,8 +302,9 @@ export function kindFaces(
   todays: Saint | null,
   groups: readonly SaintGroupId[],
   newSaints: readonly Saint[] = [],
+  shownAbove: readonly string[] = [],
 ): Map<string, string> {
-  const firstBelow = new Set(rest.slice(0, 4).map((x) => x.slug).concat(todays ? [todays.slug] : []));
+  const firstBelow = new Set(rest.slice(0, 4).map((x) => x.slug).concat(todays ? [todays.slug] : [], shownAbove));
   const used = new Set<string>();
   const out = new Map<string, string>();
   const ok = (x: Saint | undefined): x is Saint => !!x && !!x.iconUrl && !x.featured && !firstBelow.has(x.slug) && !used.has(x.slug);

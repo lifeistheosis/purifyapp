@@ -214,7 +214,7 @@ describe("where the marks stand", () => {
 
   it("edges and names each new thing in its list, until it is opened", () => {
     for (const f of [
-      "components/saints/SaintCard.tsx",
+      "components/saints/SaintRow.tsx",
       "components/theology/StudyShelves.tsx",
       "app/(app)/heresies/page.tsx",
       "app/(app)/topics/page.tsx",

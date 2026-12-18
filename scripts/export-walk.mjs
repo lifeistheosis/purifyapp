@@ -1587,17 +1587,18 @@ await section(22, async () => {
     const rows = await readingsOn(narrow.page, "/");
     const cutNarrow = await cutShort(narrow.page);
     must(rows.length >= 2 && cutNarrow.length === 0, `nor on a narrow phone, 360 wide (${rows.length} readings)${cutNarrow.length ? ": " + cutNarrow.join(" | ") : ""}`);
-    // On the same narrow phone a saint's card keeps its feast day on one
-    // line. With the month in full, 117 of 157 cards put it on two.
+    // On the same narrow phone a saint's row keeps its feast day on one
+    // line. With the month in full, 117 of 157 cards put it on two (the
+    // list's cards until 2026-12-18; its rows since, the page in three layers).
     await go(narrow.page, "/saints/");
-    await narrow.page.waitForFunction(() => document.querySelectorAll(".cv-card a").length > 50, null, { timeout: 20000 }).catch(() => {});
+    await narrow.page.waitForFunction(() => document.querySelectorAll(".cv-row a").length > 50, null, { timeout: 20000 }).catch(() => {});
     await narrow.page.waitForTimeout(900);
     const feastRows = await narrow.page.evaluate(() => {
       const out = { cards: 0, twoLines: [] };
-      for (const card of document.querySelectorAll(".cv-card a")) {
-        // Lay the card out though it is off the screen.
+      for (const card of document.querySelectorAll(".cv-row a")) {
+        // Lay the row out though it is off the screen.
         card.parentElement.style.contentVisibility = "visible";
-        const feast = card.lastElementChild?.firstElementChild;
+        const feast = card.querySelector("[data-saint-feast]");
         if (!feast) continue;
         out.cards += 1;
         const line = parseFloat(getComputedStyle(feast).lineHeight) || 16;
@@ -1605,7 +1606,7 @@ await section(22, async () => {
       }
       return out;
     });
-    must(feastRows.cards >= 100 && feastRows.twoLines.length === 0, `and there each saint's card keeps its feast day on one line (${feastRows.cards} cards)${feastRows.twoLines.length ? ", but " + feastRows.twoLines.length + " take two: " + feastRows.twoLines.slice(0, 2).join(" | ") : ""}`);
+    must(feastRows.cards >= 100 && feastRows.twoLines.length === 0, `and there each saint's row keeps its feast day on one line (${feastRows.cards} rows)${feastRows.twoLines.length ? ", but " + feastRows.twoLines.length + " take two: " + feastRows.twoLines.slice(0, 2).join(" | ") : ""}`);
     await narrow.ctx.close();
   }
   const bible = sorted(await readingsOn(page, "/bible/"), el);
@@ -11432,44 +11433,44 @@ await section(75, async () => {
   }
 });
 
-// 76. The saints' list is as long before its cards are drawn as after (1.9,
+// 76. The saints' list is as long before its rows are drawn as after (1.9,
 // the arbiter's word of 2026-11-11: "let the undrawn card's height follow the
 // width at the two ends (about 310), so a card that draws in never moves the
-// page"). The list draws only the cards near the screen and gives every other
-// card a height to stand in for it (app/globals.css, .cv-card). One height at
-// every width was up to 34px a card from the cards' own: before its cards
-// were drawn the list was 8,984px short of itself at 320 wide, ten screens,
-// and 7,870px long at 600. The height steps with the width now, each step the
-// mean row measured across its span. lib/saints/__tests__/cardRoom.test.ts
-// holds the steps to that measure. This takes the measure again, on this
-// export, because the numbers are the cards' of the day they were taken: a
-// card redrawn, or a hundred saints more, and this is what says so. A phone
-// of its own at each width, newly opened, so no card has been drawn before
-// the list is measured; then every card is drawn, and it is measured again.
+// page"). The list draws only the rows near the screen and gives every other
+// row a height to stand in for it (app/globals.css, .cv-row). It was a list
+// of cards until 2026-12-18, whose room stepped with the width because a card
+// was as tall as its wrapped lines; a row is one height at every width (81px,
+// measured at eight widths the day the rows came, the page in three layers),
+// and at the drawing's 68px the undrawn list was 15% short of itself. This
+// takes the measure again, on this export, because the number is the rows' of
+// the day it was taken: a row redrawn, or a name that wraps more, and this is
+// what says so. A phone of its own at each width, newly opened, so no row has
+// been drawn before the list is measured; then every row is drawn, and it is
+// measured again.
 await section(76, async () => {
   for (const width of [320, 360, 412, 600, 768, 1024, 1280]) {
     const { ctx, page, errors } = await open({ width, height: 844, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/");
     await go(page, "/saints/");
-    await page.waitForSelector(".cv-card a", { timeout: 20000, state: "attached" });
+    await page.waitForSelector(".cv-row a", { timeout: 20000, state: "attached" });
     await page.waitForTimeout(900);
     const list = () =>
       page.evaluate(() => {
-        const cards = [...document.querySelectorAll(".cv-card")];
-        // A card whose contents the browser is not drawing: its own box is there, at the height it was given.
-        const undrawn = cards.filter((c) => c.firstElementChild && !c.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).length;
-        return { cards: cards.length, undrawn, height: cards[0].parentElement.getBoundingClientRect().height, given: getComputedStyle(cards.at(-1)).containIntrinsicSize };
+        const rows = [...document.querySelectorAll(".cv-row")];
+        // A row whose contents the browser is not drawing: its own box is there, at the height it was given.
+        const undrawn = rows.filter((c) => c.firstElementChild && !c.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).length;
+        return { cards: rows.length, undrawn, height: rows[0].parentElement.getBoundingClientRect().height, given: getComputedStyle(rows.at(-1)).containIntrinsicSize };
       });
     const before = await list();
-    await page.addStyleTag({ content: ".cv-card { content-visibility: visible !important; }" });
+    await page.addStyleTag({ content: ".cv-row { content-visibility: visible !important; }" });
     await page.waitForTimeout(700);
     const after = await list();
     const off = before.height - after.height;
     const part = Math.abs(off) / after.height;
-    must(before.cards > 100 && before.undrawn >= before.cards * 0.8 && after.undrawn === 0, `at ${width} wide the list is measured before its cards are drawn (${before.undrawn} of ${before.cards} not yet drawn) and again with every one drawn`);
+    must(before.cards > 100 && before.undrawn >= before.cards * 0.8 && after.undrawn === 0, `at ${width} wide the list is measured before its rows are drawn (${before.undrawn} of ${before.cards} not yet drawn) and again with every one drawn`);
     must(
       part <= 0.05,
-      `at ${width} wide the saints' list is as long before its cards are drawn as after, within 5%: ${Math.round(before.height)}px and ${Math.round(after.height)}px, ${off >= 0 ? "+" : ""}${Math.round(off)}px (${(part * 100).toFixed(1)}%), each card not yet drawn given ${before.given}`,
+      `at ${width} wide the saints' list is as long before its rows are drawn as after, within 5%: ${Math.round(before.height)}px and ${Math.round(after.height)}px, ${off >= 0 ? "+" : ""}${Math.round(off)}px (${(part * 100).toFixed(1)}%), each row not yet drawn given ${before.given}`,
     );
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
