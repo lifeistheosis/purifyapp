@@ -73,6 +73,20 @@ export function isAbandoned(o: MetricsOrder, now: number): boolean {
   return now - Date.parse(o.created_at) > ABANDON_AFTER_MS;
 }
 
+/**
+ * The checkouts a buyer started and never paid, for the admin's Abandoned checkouts list: an unpaid order still
+ * inside Stripe's session life is in flight (its buyer may be on the payment page), one past it or cancelled is
+ * abandoned, by the same isAbandoned the rate above counts with. A cancelled order was never paid: a paid one is
+ * refunded, never cancelled (lib/shop/orderWrite.ts, canCancelPayment), and a buyer who backs out of Stripe has
+ * theirs cancelled at once (app/api/shop/checkout/cancel), as the sweep does the rest after a day
+ * (lib/shop/abandonedSweep.ts). Paid and refunded orders are not on it. Newest first, as given.
+ */
+export function unpaidCheckouts<O extends Pick<MetricsOrder, "payment_status" | "created_at">>(orders: O[], now: number): (O & { stale: boolean })[] {
+  return orders
+    .filter((o) => o.payment_status === "pending" || o.payment_status === "cancelled")
+    .map((o) => ({ ...o, stale: isAbandoned(o as unknown as MetricsOrder, now) }));
+}
+
 export function abandonmentStats(orders: MetricsOrder[], now: number): AbandonmentStats {
   let abandoned = 0;
   let converted = 0;

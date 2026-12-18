@@ -14,11 +14,10 @@ import {
 } from "@/lib/saints/groups";
 import { SaintCard } from "./SaintCard";
 import { FeaturedSaintCard } from "./FeaturedSaintCard";
-import { FilterPill } from "./FilterPill";
 import { MarkAllSeen } from "@/components/library/NewMarks";
 import { useNewMarks } from "@/lib/library/newMarks";
 import { CenturyTimeline } from "./CenturyTimeline";
-import { ChipScroller } from "@/components/ui/ChipScroller";
+import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { cn } from "@/lib/cn";
@@ -29,9 +28,12 @@ import { movePage } from "@/lib/ui/inPageMove";
  * by kind and by century filters"). They were two collapsed toggles that
  * opened into thirty-eight wrapped chips, five rows on an iPad, with the
  * first saint below them. Now they are always open and take a line each:
- * the kinds as one row that scrolls sideways (components/ui/ChipScroller),
- * the centuries as a timeline whose bars show how many saints each holds
- * (./CenturyTimeline). Counts still follow the other filter, as before.
+ * the kinds as one row that scrolls sideways, the centuries as a timeline
+ * whose bars show how many saints each holds (./CenturyTimeline). Counts still
+ * follow the other filter, as before. From 2.1 (Suggestions round 2, 2A, his
+ * yes of 2026-12-18) the kinds are picture cards, not pills: an icon says
+ * "Martyrs" or "Holy Women" faster than a word, and he was moving away from
+ * pills here (CLAUDE.md, "Floating pills only where they belong").
  *
  * Nothing moves under the finger that chooses (1.9, fresh eyes L7; his build
  * 93 note 16 kind). A kind or a century chosen used to take the pinned card
@@ -75,8 +77,10 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   const todaySlug = day?.headlineSaint?.slug ?? null;
   const todays = useMemo(() => (todaySlug ? (saints.find((s) => s.slug === todaySlug && !s.featured) ?? null) : null), [saints, todaySlug]);
   // Each thing once (his rule of 2026-11-22): the day's saint leaves the grid below while it leads the
-  // page, as the Theotokos does, and folds back in when a filter is on.
-  const rest = useMemo(() => saints.filter((s) => !s.featured && s.slug !== todays?.slug), [saints, todays]);
+  // page, and folds back in when a filter is on. One big card at the top (Suggestions round 2, 1A, his
+  // yes of 2026-12-18): with a saint of the day, the Theotokos's card gives way and she stands in the
+  // list with the rest; on a day with none here (or on her own feasts), her card leads as before.
+  const rest = useMemo(() => saints.filter((s) => (todays ? true : !s.featured) && s.slug !== todays?.slug), [saints, todays]);
 
   const isFiltering = activeGroup != null || activeCentury != null || onlyNew;
 
@@ -132,6 +136,12 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
   const chooseGroup = (next: (cur: SaintGroupId | null) => SaintGroupId | null) => movePage(() => setActiveGroup(next));
   const chooseCentury = (century: number | null) => movePage(() => setActiveCentury(century));
 
+  // Each kind's face: a saint of that kind with an icon, who is not among the first cards below nor on
+  // another card, so no one stands twice on the first screens (his rule of 2026-11-22). The new saints'
+  // card, when there are new ones, wears a new saint's icon.
+  const newSaints = onlyNew || newCount > 0 ? saints.filter((x) => marks.isNew(`/saints/${x.slug}`)) : [];
+  const faces = kindFaces(saints, rest, todays, groupPills.map((g) => g.id), newSaints);
+
   return (
     <>
       {todays ? (
@@ -139,7 +149,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           <FeaturedSaintCard saint={todays} eyebrowKey="today.saintEyebrow" />
         </div>
       ) : null}
-      {featured.map((s) => (
+      {todays ? null : featured.map((s) => (
         <div key={s.slug} className="mt-10">
           <FeaturedSaintCard saint={s} />
         </div>
@@ -172,28 +182,32 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
             {t("saints.clearFilters")}
           </button>
         </div>
-        <ChipScroller label={t("saints.byKind")}>
-          <FilterPill
+        {/* The kinds as picture cards on a sideways shelf (Suggestions round 2, 2A), drawn as Prayers'
+            Practices tiles are (components/mobile/SoftTiles.tsx, PictureTile), as buttons. The group's
+            name in the reader's language: the registry holds the catalog key beside the English
+            (lib/saints/groups.ts). */}
+        <div role="group" aria-label={t("saints.byKind")} data-kind-shelf="" className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+          <KindCard
             label={t("common.all")}
             count={activeCentury == null ? totalAll : groupAllCount}
+            picture={faces.get("all") ?? null}
             active={activeGroup == null && !onlyNew}
             onClick={() => movePage(() => { setActiveGroup(null); setWantNew(false); })}
           />
           {newCount > 0 ? (
-            <FilterPill label={t("library.new")} count={newCount} active={onlyNew} onClick={() => movePage(() => setWantNew((on) => !on))} />
+            <KindCard label={t("library.new")} count={newCount} picture={faces.get("new") ?? null} active={onlyNew} onClick={() => movePage(() => setWantNew((on) => !on))} />
           ) : null}
-          {/* The group's name in the reader's language: the registry holds the
-              catalog key beside the English (lib/saints/groups.ts). */}
           {groupPills.map((g) => (
-            <FilterPill
+            <KindCard
               key={g.id}
               label={t(g.labelKey)}
               count={g.count}
+              picture={faces.get(g.id) ?? null}
               active={activeGroup === g.id}
               onClick={() => chooseGroup((cur) => (cur === g.id ? null : g.id))}
             />
           ))}
-        </ChipScroller>
+        </div>
       </div>
 
       <div className="mt-8">
@@ -254,5 +268,67 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
         </p>
       )}
     </>
+  );
+}
+
+/** The saints each kind's card is first drawn with, when nothing names one more fitting. */
+const PREFER: Record<string, string[]> = {
+  all: ["nicholas-the-wonderworker"],
+  apostles: ["apostle-peter", "apostle-andrew"],
+  "desert-monastics": ["mary-of-egypt"],
+  cappadocians: ["gregory-of-nyssa"],
+  "church-fathers": ["john-chrysostom"],
+  hierarchs: ["nicholas-the-wonderworker"],
+  women: ["mary-of-egypt"],
+};
+
+/**
+ * Each kind's face, by the kind's id ("all", "new" and the groups'): a saint of that kind with an icon, not the
+ * Theotokos, not among the first four cards below or the day's saint, and on no other card. Exported for its test.
+ */
+export function kindFaces(
+  saints: readonly Saint[],
+  rest: readonly Saint[],
+  todays: Saint | null,
+  groups: readonly SaintGroupId[],
+  newSaints: readonly Saint[] = [],
+): Map<string, string> {
+  const firstBelow = new Set(rest.slice(0, 4).map((x) => x.slug).concat(todays ? [todays.slug] : []));
+  const used = new Set<string>();
+  const out = new Map<string, string>();
+  const ok = (x: Saint | undefined): x is Saint => !!x && !!x.iconUrl && !x.featured && !firstBelow.has(x.slug) && !used.has(x.slug);
+  const choose = (id: string, members: readonly Saint[]) => {
+    const pick = (PREFER[id] ?? []).map((slug) => members.find((x) => x.slug === slug)).find(ok) ?? members.find(ok);
+    if (!pick?.iconUrl) return;
+    used.add(pick.slug);
+    out.set(id, pick.iconUrl);
+  };
+  choose("all", saints);
+  if (newSaints.length) choose("new", newSaints);
+  for (const id of groups) choose(id, saints.filter((x) => groupsForSlug(x.slug).includes(id)));
+  return out;
+}
+
+/** One kind, a tall picture card: the icon above, the words on the card's own ground below it, where they read on every palette. */
+function KindCard({ label, count, picture, active, onClick }: { label: string; count: number; picture: string | null; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      data-lit={active || undefined}
+      className={cn(
+        "lm-card press-card relative flex h-[184px] w-[128px] shrink-0 snap-start flex-col overflow-hidden rounded-[22px] bg-paper/[0.05] text-start shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10",
+        active && "tile-lit",
+      )}
+    >
+      <span className="dark-island relative block h-[112px] w-full shrink-0 overflow-hidden">
+        {picture ? <ArrivingImage src={picture} loading="lazy" decoding="async" alt="" className="absolute inset-0 h-full w-full object-cover object-top" /> : null}
+      </span>
+      <span className="flex flex-1 flex-col justify-between px-3 pb-2.5 pt-2">
+        <span className="font-sans text-[14px] font-semibold leading-[1.2] text-paper [overflow-wrap:anywhere] hyphens-auto">{label}</span>
+        <span className="font-sans text-caption leading-[1.35] text-paper/75">{count}</span>
+      </span>
+    </button>
   );
 }

@@ -70,8 +70,11 @@ describe("what is over the saints' filters", () => {
   const src = code("components/saints/SaintsBrowser.tsx");
 
   it("never changes when a filter is chosen: the pinned card stays pinned", () => {
-    expect(src).toMatch(/\{featured\.map\(\(s\) => \(\s*<div key=\{s\.slug\} className="mt-10">\s*<FeaturedSaintCard saint=\{s\} \/>/);
+    // One card leads (Suggestions round 2, 1A): the day's saint, or the Theotokos on a day with none here;
+    // which one hangs on the day, never on a filter.
+    expect(src).toMatch(/\{todays \? null : featured\.map\(\(s\) => \(\s*<div key=\{s\.slug\} className="mt-10">\s*<FeaturedSaintCard saint=\{s\} \/>/);
     expect(src).not.toMatch(/!isFiltering &&\s*featured\.map/);
+    expect(src).not.toMatch(/isFiltering[^\n]*todays \?/);
     // A saint it shows is still found in the list where the filter is hers.
     expect(src).toContain("const pool = isFiltering ? saints : rest;");
   });
