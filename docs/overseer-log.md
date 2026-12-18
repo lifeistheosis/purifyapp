@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 21:31 · Ven · The Saints page in three layers: one big card at the top, then sections in rows that scroll left to right, then the list that keeps going down. Passed to the Updates chat to draw, the long list in form A unless he picks another, each thing once on the screen.
+- 20:56 · Updates · Three forms of the saints list drawn (`round-10.md`, held in `round-10/held-forms.patch`): A rows (icon, name, feast; about 33 screens), B a wall of icons (about 32 screens, no feast), C A to Z (no pictures, about 26 screens); its pick A. Stills sent to him. Needs Ven: A, B or C.
 - 20:49 · Shop · Ready to push c009a62f8 as soon as the GiftDoor (76006bccd) is on main; not yet. The overseer pings it when the Updates chat's push lands (which waits on his "put it live" there).
 - 20:49 · Ven · The EIKON Box, his point: he buys boxes, packaging, tape and goods and does not know what a whole box costs; members pay about $20 a box. Wanted: each purchase tracked (what, how many, what he paid) so each thing's unit cost is known; a box assigned its box, packaging, tape and goods with its total cost live against the $20 and the margin, so a box never goes over; and the month's shopping list (what to buy, how many, its total) inside the margin. Passed to the Shop chat to build now; the push with its migration waits for his word there.
 - 20:49 · Ven · The saints list rows: "maybe"; he wants variants to choose from. Passed to the Updates chat (two or three designs, each with its reasons). The Saints chat: "maybe", so not started.
