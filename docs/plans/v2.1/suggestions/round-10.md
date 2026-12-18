@@ -38,7 +38,7 @@ Ranked:
 
 ## His answers
 
-**2026-12-18, relayed by the overseer** (his words, 20:39 UTC: "yes to all the saints ideas"): yes to round 10. Items 1 and 2 to another chat; item 3 to the Updates chat, drawn for his yes first.
+**2026-12-18, relayed by the overseer:** yes to all of round 10. Item 3 to the Updates chat; items 1 and 2 to a Saints chat, if he says yes to starting one.
 
 ## Item 3, drawn for his yes (2026-12-18, the Updates chat)
 
