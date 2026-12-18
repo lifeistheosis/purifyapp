@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 09:31 · Shop · Done: the bundle photo maker, live (f7dd8947), at his word in the Shop chat. Needs Ven: try it on the bracelet's Bundle card.
 - 09:28 · Updates · Drawn: the notifications revamp (one swipeable list, the update and YouTube pinned, switches for Community, Shop and Updates; `docs/plans/v2.1/notifications-revamp/`), held for his yes. Needs Ven: yes or no, and the YouTube channel's link. Its pictures sent to him here too.
 - 09:12 · Shop · Done on the branch: the bundle photo maker (ba33e340). Needs Ven: yes to put it live (no migration).
 - 08:48 · Shop · Done: the shop's home optimized (compact cards, a large Nativity card, Shop by kind, first card B), live (a4721573). Needs Ven: in the admin, move the beanie to Apparel and the ring to Jewelry.
