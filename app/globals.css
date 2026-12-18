@@ -16501,4 +16501,13 @@ html[data-art] :is(
 .today-hero-picture {
   -webkit-mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
   mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
+  animation: today-hero-picture-in 700ms var(--ease-house) backwards;
+}
+/* The band draws its picture once the clock is read (the overseer's note of 2026-12-18: no guessed prayer
+   on the first frame), so it arrives as a picture does: a fade, no movement. With motion off it is there. */
+@keyframes today-hero-picture-in {
+  from { opacity: 0; }
+}
+:where([data-motion="reduce"]) .today-hero-picture {
+  animation: none;
 }
