@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:15 · Ven · Asked for an email to the Union of Orthodox Journalists (America) offering a news section in Purify and, if they like the project, a collaboration. Drafted in this chat for him to send; nothing sent.
 - 19:13 · Updates · St John Kochurov added on the branch (his page, 31 October on the calendar; overseer saw `john-kochurov` in `lib/saints/saints.ts`); his photo waits (Commons refuses this machine for now). The two email reply drafts given to Ven in the Updates chat. Needs Ven: one tap there ("put it live") for the cookie fix and St John on the website; the chat holds a website push for his own word in its chat.
 - 19:13 · Ven · "yes write it in full and replace the Apologetics canon piece": passed to the Theology chat.
 - 19:10 · Theology · The canon outline ready (`docs/plans/v2.1/theology/canon-outline.md`): a plain answer in five lines (no Ecumenical Council closed the list; the core is in every list and only the edge is open; three centuries without one list; settled slowly through synods and use; the Greek and Russian views still differ at the edge) and a study of 8 parts, about 30 minutes, under "Scripture and the Fathers". Needs Ven: yes to write it in full; yes for it to replace Apologetics' 5-minute canon piece (each thing once). It notes the app is 0.3 MB over its packed ceiling, the Updates chat's to solve.
