@@ -90,7 +90,7 @@ test that fails on build 113's code, and named to him.
   goes to the akathist itself; in the apps the old address stands in a page's outline while it sends the reader on
   (`components/layout/SendOn.tsx`), the website keeps the server's redirect.
 
-### Proved on the next export (2026-12-18, about 16:05 UTC)
+### Proved on the next export (2026-12-18, about 15:00 UTC)
 
 An export of the branch's head with the mends, `8a9025e82`, cut by `scripts/gate/export.mjs` from a worktree (the
 chain's own export stays as it is, under its walks):
