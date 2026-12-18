@@ -1,10 +1,14 @@
 "use client";
 // What the reader swiped out of the bell (2.1, his word of 2026-12-18: "you could swipe left, remove it"), kept by
-// each row's FeedItem key. His answer the same day: removed "On all their devices", which needs one small table of
-// what each reader removed (docs/plans/v2.1/notifications-revamp/, its SQL for his yes). Until that table is there,
-// the device keeps the list, and a signed-in reader's removals go up to it once it is.
+// each row's FeedItem key. His answer the same day: removed "On all their devices". The device keeps the list, so a
+// removal holds at once and offline; a signed-in reader's removals also go to their account
+// (app/api/notifications/removed), and what they removed on another device comes down once an open. Until the
+// table is there (20261218103555_notifications_revamp.sql, SQL for his yes) the device's list is all there is.
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+
+import { apiFetch } from "@/lib/api/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 export const BELL_REMOVED_KEY = "purify:bellRemoved";
 
@@ -46,9 +50,20 @@ function write(next: Removed): void {
   for (const f of listeners) f();
 }
 
+/** The account's copy, best effort: the device's list already holds it. */
+function tell(method: "POST" | "DELETE", key: string): void {
+  if (!readLocalSessionUser()) return;
+  void apiFetch("/api/notifications/removed", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key }),
+  }).catch(() => {});
+}
+
 /** Take a row out of the bell. */
 export function removeFromBell(key: string): void {
   write({ ...read(), [key]: new Date().toISOString() });
+  tell("POST", key);
 }
 
 /** Undo: put it back. */
@@ -56,6 +71,28 @@ export function restoreToBell(key: string): void {
   const next = { ...read() };
   delete next[key];
   write(next);
+  tell("DELETE", key);
+}
+
+/** Read once an open for each account: what was removed on the reader's other devices joins this one's list. */
+let synced: string | null = null;
+async function syncFromAccount(): Promise<void> {
+  const user = readLocalSessionUser()?.id ?? null;
+  if (!user || synced === user) return;
+  synced = user;
+  try {
+    const res = await apiFetch("/api/notifications/removed");
+    if (!res.ok) return;
+    const json = (await res.json()) as { keys?: unknown; kept?: boolean };
+    if (!json.kept || !Array.isArray(json.keys)) return;
+    const here = read();
+    const missing = json.keys.filter((k): k is string => typeof k === "string" && !(k in here));
+    if (missing.length === 0) return;
+    const at = new Date().toISOString();
+    write({ ...here, ...Object.fromEntries(missing.map((k) => [k, at])) });
+  } catch {
+    // Offline or signed out: the device's own list stands.
+  }
 }
 
 function subscribe(cb: () => void): () => void {
@@ -70,8 +107,11 @@ function subscribe(cb: () => void): () => void {
   };
 }
 
-/** The keys the reader removed. */
+/** The keys the reader removed, here and on their other devices. */
 export function useRemovedKeys(): ReadonlySet<string> {
   const removed = useSyncExternalStore(subscribe, read, () => EMPTY);
+  useEffect(() => {
+    void syncFromAccount();
+  }, []);
   return useMemo(() => new Set(Object.keys(removed)), [removed]);
 }

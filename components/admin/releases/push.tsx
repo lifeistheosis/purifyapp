@@ -29,13 +29,16 @@ import { DataTable, Email, Pill, ToolbarButton } from "../primitives";
 import { DeliveryStatus } from "../push/DeliveryStatus";
 import { MyDevicesTest } from "../push/MyDevicesTest";
 
-type Audience = "all" | "plus" | "pro" | "web" | "native";
+type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
 const AUDIENCES: [Audience, string][] = [
   ["all", "Everyone"],
   ["plus", "Plus subscribers"],
   ["pro", "Pro members"],
   ["web", "Web push"],
   ["native", "App (iOS and Android)"],
+  // 2.1: only the readers who turned that alert on (his answer of 2026-12-18: "You press Send in admin").
+  ["shop", "Shop alerts: readers who asked"],
+  ["updates", "Update alerts: readers who asked"],
 ];
 
 type Preview = {
