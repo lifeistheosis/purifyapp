@@ -122,7 +122,7 @@ export default function CouncilsPage() {
  </div>
 
  {/* The map alone: every council is listed above it already (2.1, round 4, each thing once). */}
- <CouncilMap {...councilMap()} introKey={null} list={false} />
+ <CouncilMap {...councilMap()} introKey={null} />
  </div>
  </section>
  </>
