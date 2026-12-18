@@ -13156,18 +13156,22 @@ html[data-intro-pace="quick"] .launch-glow {
    the text's own marks begin one (data/bible/paragraphs.json). The verse rows
    stay as they are, so highlights, numbers, notes and menus work as before;
    only how they sit changes: each row, and the boxes that hold its words,
-   go inline. Unlayered, so it outranks the rows' own spacing utilities. */
-.reading-paragraphs > [id^="v"],
-.reading-paragraphs > [id^="v"] > div:first-child,
-.reading-paragraphs > [id^="v"] > div:first-child > div:first-child,
-.reading-paragraphs > [id^="v"] > div:first-child > div:first-child > p:first-child {
+   go inline. Unlayered, so it outranks the rows' own spacing utilities.
+   Whether they run so (2.1, round 6 item 2): the reader's own choice on <html>
+   (data-paragraphs, set before the first paint), or where they never chose,
+   the book's own way (data-flow-default: the books told as stories run as
+   prose, the poetry keeps its lines; lib/reader/flowDefault.ts). */
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"],
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child,
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child,
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
   display: inline;
 }
-.reading-paragraphs > [id^="v"] {
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] {
   margin: 0;
   padding: 0.05em 0.12em;
 }
-.reading-paragraphs > [data-para-start]::before {
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [data-para-start]::before {
   content: "";
   display: block;
   height: 0.9em;

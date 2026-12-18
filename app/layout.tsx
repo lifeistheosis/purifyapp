@@ -1,3 +1,4 @@
+import { READING_FLOW_PREPAINT } from "@/lib/reader/flowDefault";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 // The website's faces (DM Sans, DM Serif Display, Lora, the Noto faces of the other scripts, and Cardo for the
@@ -222,6 +223,14 @@ export default async function RootLayout({
  nonce={nonce}
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: PLUS_PREPAINT }}
+ />
+ {/* The reader's own choice of paragraphs, before a chapter paints: sets data-paragraphs on <html>
+     where they made one, so a chapter runs as paragraphs or as lines from the first frame and never
+     turns under them (2.1, round 6 item 2). lib/reader/flowDefault.ts. */}
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: READING_FLOW_PREPAINT }}
  />
  {/* The reader's language, before the launch slate paints: sets lang and
      dir on <html> from the language this device last applied, else from the
