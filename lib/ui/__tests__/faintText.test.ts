@@ -364,6 +364,23 @@ describe("faint text on every look", () => {
     });
   }
 
+  // A light look draws every quiet share at one share of its own, as the seven
+  // light looks of the families do (72 to 78 percent). A share left out of a
+  // look's list falls back to Light's 70 percent, which was set for Light's
+  // near-black ink: 2026 Christmas left out 62, 65 and 66, and on Today's
+  // readings band, the day's ground with the Bible's picture over it, its
+  // green ink at 70 percent read 4.29:1 ("· 1 more", text-paper/65; Gate
+  // 2.1-2's light walk). The plain grounds above held it at 4.54:1, so only
+  // the walk, on the pixels, saw it.
+  it("each light look draws every quiet share the app writes from 40 up to 70 percent at one share of its own", () => {
+    const uneven: string[] = [];
+    for (const look of LOOKS.filter((l) => l.light)) {
+      const at = new Map(LOOK_SHARES.map((share) => [share, drawn("parchment", share, look.id)]));
+      if (new Set(at.values()).size !== 1) uneven.push(`${look.id}: ${[...at].map(([share, pct]) => `/${share} at ${pct}%`).join(", ")}`);
+    }
+    expect(uneven, uneven.join("\n")).toEqual([]);
+  });
+
   it("a light look's ink holds 4.5:1 at 70 percent, the share Light's own rules draw its quiet lines at", () => {
     // Light writes some of its quiet text at 70 percent of the ink in rules of
     // its own (text-paper/70 is drawn as it is). A light look takes those

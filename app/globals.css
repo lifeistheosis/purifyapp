@@ -15002,11 +15002,15 @@ html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {
  color: var(--color-festal);
 }
 
-/* The look's quiet words at 76 percent: its green ink is a little lighter than
+/* The look's quiet words at 76 percent, every share of them, as each light
+   look of the families has its own: its green ink is a little lighter than
    Light's near black, so the shares Light leaves as they are (68 among them)
-   would stand under 4.5:1 on its soft grounds (faintText.test.ts). */
+   would stand under 4.5:1 on its soft grounds, and the three Light draws at
+   its own 70 percent (62, 65 and 66, missing from this list until Gate 2.1-2)
+   did stand under it on Today's readings band, the day's ground with the
+   Bible's picture over it: "· 1 more" at 4.29:1 (faintText.test.ts). */
 @layer utilities {
- :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/68) {
+ :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
   color: color-mix(in oklab, var(--color-paper) 76%, transparent);
  }
  :where(html[data-look="christmas2026"]) .placeholder\:text-paper\/55::placeholder {

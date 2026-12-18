@@ -19,7 +19,8 @@ test that fails on build 113's code, and named to him.
   Chunk 3, 329 tapped, none failed. Chunk 4, 404, none failed. Chunk 5, 547, none failed.
   Chunk 6, 649 tapped, 1 failed: "Try again" with no connection on `/shop/ambassador/`, the same finding 1.
   Chunk 7, 224 tapped, 1 failed: "Try again" with no connection on `/shop/stores/`, the same finding 1. Chunk 8,
-  321, none failed. Part 1 in English: 3,215 controls on 133 screens, 6 failed, all of them finding 1.
+  321, none failed. Part 1 in English: 3,015 controls on 133 screens, 5 failed, all of them finding 1 (summed
+  again from the eight logs at 16:20 UTC: this line had said 3,215 and 6).
 - **Part 2, the guard walk in English at 390 by 844**: all 8 chunks, 133 screens measured, nothing failed (each
   allowed exception named by its rule: a play mark that points right in every language, a slow light that drifts,
   the constellation's pairs round the middle saint). In Arabic: all 8 chunks, 133 screens, nothing failed.
@@ -64,7 +65,23 @@ test that fails on build 113's code, and named to him.
   chain ends.
 - **Part 1, the tap walk in Arabic**: chunk 1, 307 controls, none failed. Chunk 2, 234, 1 failed: "حاول مرة أخرى"
   (Try again) with no connection on `/campaigns/mine/`, finding 1 again. Chunk 3, 329, none failed. Chunk 4, 411, none
-  failed.
+  failed. Chunk 5, 547, none failed. Chunk 6 (15:05 to 15:45 UTC), 649, 2 failed: "حاول مجددًا" (Try again) with no
+  connection on `/shop/ambassador/`, as in English, and on the shop's home, `/shop/`, which passed in English. On
+  build 113 the home's Try again asks the shop again behind the same words (`lib/shop/useAsyncData.ts`, which keeps
+  the card up on purpose), so offline nothing it draws changes; the English pass can only have been some other
+  change on the page inside the walk's wait. So the home is finding 1 too, and is walked on the next export below.
+  Chunk 7, 224, 1 failed: the same on `/shop/stores/`, as in English. Chunk 8, 321, none failed (to 16:13 UTC).
+  Part 1 in Arabic: 3,022 controls on 133 screens, 4 failed, all of them finding 1. The same the other way in chunk
+  2: `/campaigns/new/` and `/community/moderate/` failed in English and passed in Arabic. Each language's pass of a
+  Try again that changes nothing is luck, which is why the mend is walked on all six screens.
+- **Part 2, the light looks, with the season's (from 16:13 UTC)**: the first light pass on 2026 Christmas, which joined
+  the light looks on 2026-12-06; the walk refused to start from that day until its mend above. Chunk 1, 17 screens,
+  16 clean in each language: on Today (`/`), the readings band's "· 1 more" (the day's saints' readings, folded;
+  "قراءة أخرى" in Arabic) read 4.29:1 (4.36 in Arabic) at its least over the Bible's picture on 2026 Christmas, and
+  5.04 to 5.56 on the seven light looks of the families. Chunk 2 in English, 16 of 17 clean: on `/councils/`, the
+  councils' numerals over their pictures read 4.48:1 to 4.69:1 on 2026 Christmas, "III" and "VII" under 4.5:1
+  (the families 5.40 to 6.11). Both are `text-paper/65`, a share the season's look left to Light's 70 percent of its
+  own lighter ink: one cause, mended below.
 - **Read again from the records, the switches into each screen** (the logs print a tap's failure, and a switch's
   only in its screen's line, so three were missed above): with motion on, the switch from Today into
   `/chants/agni-parthene/` jumps as the tap from the library does (the same "τε", 31px; and with motion reduced too);
@@ -90,6 +107,12 @@ test that fails on build 113's code, and named to him.
   goes to the akathist itself; in the apps the old address stands in a page's outline while it sends the reader on
   (`components/layout/SendOn.tsx`), the website keeps the server's redirect.
 
+- **The season's quiet words** (`lib/ui/__tests__/faintText.test.ts`, whose new case fails on build 113's
+  stylesheet): 2026 Christmas drew `text-paper/62`, `/65` and `/66` at Light's 70 percent of its green ink, and every
+  other quiet share at its own 76. It draws all of them at 76 now (`app/globals.css`), as each light look of the
+  families draws all of its own at one share (72 to 78). From the measured 4.29:1 at 70 percent, about 5.0:1 at the
+  same pixels is expected at 76; to be measured on the next export.
+
 ### Proved on the next export (2026-12-18, about 15:00 UTC)
 
 An export of the branch's head with the mends, `8a9025e82`, cut by `scripts/gate/export.mjs` from a worktree (the
@@ -97,7 +120,9 @@ chain's own export stays as it is, under its walks):
 
 - The tap walk, offline, on the five screens of finding 1 (`/campaigns/mine/`, `/campaigns/new/`,
   `/community/moderate/`, `/shop/ambassador/`, `/shop/stores/`): 45 controls tapped, none failed
-  (`verify-next-tap-retry.json.gz`).
+  (`verify-next-tap-retry.json.gz`). And, after the Arabic walk added it, the shop's home (`/shop/`) offline in
+  Arabic and in English (16:18 UTC): 16 controls each, none failed (`verify-next-tap-shop-ar.json.gz`,
+  `verify-next-tap-shop-en.json.gz`).
 - The motion walk at CPU 4x, motion on, on every switch above: Agni Parthene from the library and from Today, the
   Dictionary's Akathists (now straight to `/prayers/akathists/theotokos/`) and its nine links to The calendar, the
   switches into `/prayers/akathists/` (the outline that sends on) and into `/fasting/`, and Theology's Repentance and
