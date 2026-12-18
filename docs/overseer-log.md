@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:51 · Ven · "yes to all the history items and the email page": the Email page to the Admin chat to put live; all of round 8, History, to the Theology chat (item 1 with the councils' same map fix; St Nino and Hagia Sophia early if 2.1 still needs its two stories; item 3 on the Commentaries chat's chapter-end design once he says yes to it). Suggestions waits for his next section. Roster updated.
 - 19:48 · Ven · "yes go in that order": passed to the Theology chat.
 - 19:46 · Theology · Round 4 received; order proposed: the councils' small pieces (each once, a contents list), then the Apostolic Canons page, then the short studies (Icons first), then the councils after 787; the two desktop designs drawn together as one still for his yes. Needs Ven: yes to this order.
 - 19:46 · Theology · The canon study written and pushed (`data/theology/the-canon-of-scripture.json`, 8 parts, about 25 minutes, marked awaiting the clergy's review; about 31 KB), and the Apologetics canon piece gone in its favour; the Updates chat told. Next: the short studies, the Holy Icons first.
