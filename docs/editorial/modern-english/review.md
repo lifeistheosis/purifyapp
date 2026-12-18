@@ -4,7 +4,7 @@ Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never 
 
 Each prayer is shown in modern English with its changes in bold, then the changes one by one. A prayer that stands in several places is shown once. The rules: README.md.
 
-Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
+Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · The Kontakion of the Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
 
 ## Morning Rule
 
@@ -648,7 +648,7 @@ Changes: Thy → Your · Do Thou bless me, do Thou → Bless me,
 
 No old forms, so unchanged: Opening blessing
 
-## Akathist to the Most Holy Theotokos
+## The Kontakion of the Akathist to the Most Holy Theotokos
 
 ### Kontakion 1
 
