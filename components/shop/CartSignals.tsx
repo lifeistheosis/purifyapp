@@ -1,6 +1,5 @@
 "use client";
 
-import { Cart } from "@/components/ui/icons/Cart";
 import { Check } from "@/components/ui/icons/Check";
 import { PrayerRope } from "@/components/ui/icons/PrayerRope";
 import { Tag } from "@/components/ui/icons/Tag";
@@ -17,7 +16,6 @@ import { useServerClock } from "@/lib/shop/useCartInsights";
  * The small live signals a shopper sees around a product and a cart. Every
  * one of them states a fact the server counted or will honour:
  *
- *   CartDemandLine    other shoppers holding this product (lib/shop/cartDemand)
  *   CartDealTag       a deal live on this cart line, with its real end time
  *   OfferTag          the set or multi-buy price on a cart line
  *   FreeShippingMeter how far the cart is from the owner's threshold
@@ -25,21 +23,6 @@ import { useServerClock } from "@/lib/shop/useCartInsights";
  *
  * None has a fallback number. Nothing counted, nothing shown.
  */
-
-export function CartDemandLine({ count }: { count: number | undefined }) {
-  const { tn } = useTranslate();
-  if (!count || count < 1) return null;
-  return (
-    <p className="inline-flex items-center gap-2 font-sans text-caption font-medium text-paper/75">
-      <span className="relative flex h-2 w-2" aria-hidden>
-        <span className="demand-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400/60 [html[data-reading-mode=parchment]_&]:bg-emerald-300/60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 [html[data-reading-mode=parchment]_&]:bg-emerald-300" />
-      </span>
-      <Cart size={14} className="text-paper/55" />
-      {tn("shop.inOtherCarts", count)}
-    </p>
-  );
-}
 
 type Deal = Pick<ShopCartInsights["deals"][string], "percent" | "endsAt">;
 

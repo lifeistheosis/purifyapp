@@ -656,21 +656,6 @@ export function GrowthPanel() {
         </div>
       </Card>
 
-      <Card
-        title="🛒 “In other carts” on product pages"
-        subtitle="Real carts this week, one per person; nothing shows at zero."
-        action={
-          <Switch
-            checked={form.showCartDemand}
-            onChange={(v) => setForm({ ...form, showCartDemand: v })}
-            label="Show cart demand"
-          />
-        }
-      >
-        <p className="font-sans text-caption text-paper/60">
-          A piece with 5 or fewer in stock already says &quot;Only 3 left&quot; from its real count.
-        </p>
-      </Card>
 
       <div className="flex flex-wrap items-center gap-3">
         <ToolbarButton variant="primary" loading={busy} onClick={() => void save()}>
