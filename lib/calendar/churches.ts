@@ -71,9 +71,9 @@ export const PASCHA_FOLLOWED: Record<Church["pascha"], boolean> = { orthodox: tr
 /**
  * The setting opens for readers only when every Church below has its proof and the app follows its Pascha (his word,
  * 2026-12-17: "All at once"; his yes to the picker the same day: "Yes to the picker").
- * lib/calendar/__tests__/churches.test.ts refuses it open sooner.
+ * lib/calendar/__tests__/churches.test.ts refuses it open sooner. Opened at his word, 2026-12-18: "Open the setting".
  */
-export const CHURCH_SETTING_OPEN = false;
+export const CHURCH_SETTING_OPEN = true;
 
 const LIST: Church[] = [
   { id: "antiochian-north-america", name: "Antiochian Orthodox Christian Archdiocese of North America", calendar: "new", order: "greek", pascha: "orthodox", proof: { kin: "cyprus" } },

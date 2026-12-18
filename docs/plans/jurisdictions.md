@@ -320,8 +320,12 @@ for the next push the website takes at his word, with nothing urgent in it.
   in `lib/calendar/orthodox.ts`, the order from `lib/calendar/churchChoice.ts` and `useCourseOrder`); a Greek-order
   reader is given the course in the Greek order instead of the OCA's list. While the setting is shut every reader has
   the Slavic order, so nothing a reader sees has changed.
-- Before it opens: his word. Every Church has its proof, and Finland's Western Pascha reaches the feasts, the fasts
-  and the seasons (step B, below). The Churches' names and the picker's lines are in all 21 languages (2026-12-17).
+- Open on the branch at his word, 2026-12-18: "Open the setting" (`CHURCH_SETTING_OPEN`). Every Church has its proof,
+  and Finland's Western Pascha reaches the feasts, the fasts and the seasons (step B, below). The Churches' names and
+  the picker's lines are in all 21 languages. Walked on a phone the same night: choosing the Finnish Church closes the
+  sheet, keeps the Church and the New calendar, and the calendar gives 16 February 2026 as Lent's strict first day and
+  6 April as Bright Monday, where a reader with no Church chosen has Cheesefare week and Holy Monday. It reaches readers
+  with the next push he gives the website, and the apps with the next store builds.
 
 ## Step B: Finland's Pascha through the whole app (built 2026-12-17, his "Yes to both")
 
@@ -364,8 +368,8 @@ Pascha); the course reads Matthew's 11th week there, as the Russian Church does.
   Estonia (above); every Church now has its proof.
 - The two lines that say "Winter readings may differ": answered, his yes to the Czech line (through the overseer)
   and "Yes to both" (Finland's line, and step B), 2026-12-17.
-- Opening the setting: every check passes. It opens on the branch at his word, and reaches the website and the apps
-  with the next push he gives.
+- Opening the setting: answered, 2026-12-18: "Open the setting". Open on the branch; the website and the apps take it
+  at his word.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the
