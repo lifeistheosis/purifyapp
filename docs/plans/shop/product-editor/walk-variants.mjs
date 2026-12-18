@@ -1,4 +1,8 @@
-const { chromium } = require('playwright');
+// Run from the repository: node docs/plans/shop/product-editor/walk-variants.mjs (a dev server on :3123). An ES module, as the
+// other drawings' scripts, so the lint's rule against require() holds here too.
+import { createRequire } from "node:module";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const run = async (variant) => {
