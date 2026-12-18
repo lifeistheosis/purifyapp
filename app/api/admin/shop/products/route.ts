@@ -123,6 +123,8 @@ const productSchema = z.object({
         options: z.record(z.string(), z.string()),
         label: z.string().min(1).max(120),
         priceCents: z.number().int().min(100).max(5_000_000).nullable(),
+        // A bundle's retail (docs/plans/shop/bundle-discount.md): absent from a save that does not know it.
+        compareAtCents: z.number().int().min(100).max(10_000_000).nullable().optional(),
         inventoryStatus: z.enum(["ready_to_ship", "special_order", "coming_soon", "out_of_stock"]),
         quantityAvailable: z.number().int().min(0).nullable(),
         sku: z.string().max(120).nullable(),
@@ -223,6 +225,7 @@ export async function GET() {
         options: (t.options ?? {}) as Record<string, string>,
         label: t.label as string,
         price_cents: (t.price_cents as number | null) ?? null,
+        ...("compare_at_cents" in t ? { compare_at_cents: (t.compare_at_cents as number | null) ?? null } : {}),
         inventory_status: t.inventory_status as EditType["inventory_status"],
         quantity_available: (t.quantity_available as number | null) ?? null,
         sku: (t.sku as string | null) ?? null,
@@ -285,6 +288,7 @@ export async function POST(req: Request) {
     options: v.options,
     label: v.label,
     price_cents: v.priceCents,
+    ...(v.compareAtCents !== undefined ? { compare_at_cents: v.compareAtCents } : {}),
     inventory_status: v.inventoryStatus,
     quantity_available: v.quantityAvailable,
     sku: v.sku,
@@ -441,6 +445,8 @@ export async function POST(req: Request) {
         options: t.options,
         label: t.label,
         price_cents: t.price_cents,
+        // Written only when the save carries it, so a save never names the column before its SQL has run.
+        ...(t.compare_at_cents !== undefined ? { compare_at_cents: t.compare_at_cents } : {}),
         inventory_status: t.inventory_status,
         quantity_available: t.quantity_available,
         sku: t.sku,

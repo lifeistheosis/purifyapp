@@ -14,6 +14,8 @@ export type EditType = {
   label: string;
   /** Its own price; null for the product's (always the main type's). */
   price_cents: number | null;
+  /** A bundle's retail, shown struck through (docs/plans/shop/bundle-discount.md); undefined before its SQL has run. */
+  compare_at_cents?: number | null;
   inventory_status: ShopInventoryStatus;
   quantity_available: number | null;
   sku: string | null;
@@ -115,6 +117,10 @@ export function typesProblem(options: ShopProductOption[], types: EditType[]): s
   if (main[0].price_cents != null) return "The main type sells at the product's price.";
   if (types.some((t) => t.price_cents != null && t.price_cents < 100)) return "A type's price is $1.00 at least.";
   if (types.some((t) => t.quantity_available != null && t.quantity_available < 0)) return "A quantity cannot be below zero.";
+  if (types.some((t) => t.compare_at_cents != null && t.compare_at_cents <= (t.price_cents ?? Infinity) && t.price_cents != null)) {
+    return "A bundle's retail is above its price.";
+  }
+  if (types.some((t) => t.compare_at_cents != null && t.price_cents == null)) return "A bundle has its own price, below its retail.";
   if (types.some((t) => (t.sku ?? "").length > 120)) return "A SKU is 120 letters at most.";
   return null;
 }

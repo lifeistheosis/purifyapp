@@ -933,6 +933,7 @@ function toPayload(p: AdminProduct, s: Sourcing | null | undefined) {
             options: t.options,
             label: t.label,
             priceCents: t.is_default ? null : t.price_cents,
+            ...(t.compare_at_cents !== undefined ? { compareAtCents: t.compare_at_cents } : {}),
             inventoryStatus: t.inventory_status,
             quantityAvailable: t.quantity_available,
             sku: t.sku,
@@ -2039,6 +2040,7 @@ function ProductEditor({
         types={p.variants ?? []}
         photos={p.media.map((m) => ({ media_url: m.media_url, alt_text: m.alt_text, option_value: m.option_value ?? null }))}
         priceCents={p.price_cents}
+        costCents={src.supplier_cost_cents ?? null}
         inventoryStatus={p.inventory_status as ShopInventoryStatus}
         onChange={({ apart, types, photos }) =>
           setP((prev) => ({

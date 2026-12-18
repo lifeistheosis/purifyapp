@@ -159,6 +159,8 @@ export type ShopProductVariant = {
   label: string;
   /** Its own price, or null for the product's. */
   price_cents: number | null;
+  /** A bundle's retail, its items' own prices together, shown struck through; absent before its SQL has run. */
+  compare_at_cents?: number | null;
   inventory_status: ShopInventoryStatus;
   quantity_available: number | null;
   sku: string | null;

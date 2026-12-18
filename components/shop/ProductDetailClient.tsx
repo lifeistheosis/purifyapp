@@ -23,6 +23,7 @@ import { Lock } from "@/components/ui/icons/Lock";
 import { Truck } from "@/components/ui/icons/Truck";
 import { isEikonProduct } from "@/lib/shop/eikon";
 import { whatItIsKey } from "@/lib/shop/kinds";
+import { savingPercent } from "@/lib/shop/bundles";
 import { hasActiveProClient } from "@/lib/entitlements/client";
 import { fetchShopConfig, fetchShopProduct, fetchShopProducts, peekPiecePicture } from "@/lib/shop/catalogClient";
 import { pieceCarry } from "@/lib/shop/productHref";
@@ -474,6 +475,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             imageUrl={primaryImage?.media_url}
             imageAlt={primaryImage?.alt_text}
             priceLabel={priceLabel}
+            retailLabel={shown.retailCents != null ? formatPrice(shown.retailCents, product.currency) : null}
+            saveLabel={shown.retailCents != null ? t("shop.savePercent", { pct: String(savingPercent(shown.priceCents, shown.retailCents)) }) : null}
             shippingLabel={shippingLabel}
             dispatchLabel={dispatchLabel}
             inventoryLabel={t(INVENTORY_LABEL_KEYS[inventoryStatus])}

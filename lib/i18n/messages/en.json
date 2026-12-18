@@ -3379,6 +3379,7 @@
   "shop.category.home_decor": "Home & Decor",
   "shop.category.books": "Books",
   "shop.freeShippingWithPurifyPro": "Free shipping with Purify Pro",
+  "shop.savePercent": "Save {pct}%",
   "shop.standardShippingFreeWithPro": "+ {price} standard shipping · free with Purify Pro",
   "shop.classificationLabel": "Classification",
   "shop.madeBy": "Made by",
