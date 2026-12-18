@@ -87,6 +87,8 @@ const schema = z
     bannerMotion: z.string().max(40).nullable().optional(),
     hiddenBadges: z.array(z.string().max(40)).max(20).optional(),
     pushCommunity: z.boolean().optional(),
+    pushShop: z.boolean().optional(),
+    pushUpdates: z.boolean().optional(),
     // 20261006000000_streaks.sql
     showStreak: z.boolean().optional(),
   })
@@ -208,6 +210,8 @@ async function handlePUT(req: Request) {
     patch.social_links = checked.links;
   }
   if (p.pushCommunity !== undefined) patch.push_community = p.pushCommunity;
+  if (p.pushShop !== undefined) patch.push_shop = p.pushShop;
+  if (p.pushUpdates !== undefined) patch.push_updates = p.pushUpdates;
   if (p.showStreak !== undefined) patch.show_streak = p.showStreak;
 
   if (p.handle !== undefined) {

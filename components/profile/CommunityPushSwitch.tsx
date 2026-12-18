@@ -31,8 +31,11 @@ export function CommunityPushSwitch({
   variant = "card",
   className,
 }: {
-  /** "card": Settings, Notifications. "row": a line among others, as beside the reminders. */
-  variant?: "card" | "row";
+  /**
+   * "card": a card of its own. "row": a line among others, as beside the reminders. "inSection": one row of
+   * Settings' card of alerts (2.1, components/profile/AlertSwitches.tsx), beside Shop and Updates.
+   */
+  variant?: "card" | "row" | "inSection";
   className?: string;
 }) {
   const { t } = useTranslate();
@@ -126,6 +129,10 @@ export function CommunityPushSwitch({
         {toggle}
       </div>
     );
+  }
+
+  if (variant === "inSection") {
+    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} />;
   }
 
   return (

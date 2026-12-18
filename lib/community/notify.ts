@@ -111,7 +111,11 @@ export type NotificationKind =
   | "answer"
   | "approved"
   // 20261211: the owner tagged the reader's post (notifyOfTag).
-  | "tagged";
+  | "tagged"
+  // 2.1, the bell's revamp (20261218103555_notifications_revamp.sql): a like (notifyOfLike), and a share, which
+  // waits on posts that can be shared.
+  | "like"
+  | "share";
 
 export type NotificationRow = {
   user_id: string;
@@ -170,7 +174,13 @@ export async function insertNotifications(admin: SupabaseClient, rows: Notificat
  * and a lock screen says only what happened.
  */
 function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
-  const pushes = rows.map((r) => ({
+  // Never a push for a like or a share: they come in bursts, and a phone that sounded for each would be noise. The
+  // bell gathers them into one row (lib/notifications/feed.ts, gatherLikes).
+  const pushable = rows.filter(
+    (r): r is NotificationRow & { kind: Exclude<NotificationKind, "like" | "share"> } => r.kind !== "like" && r.kind !== "share",
+  );
+  if (pushable.length === 0) return;
+  const pushes = pushable.map((r) => ({
     user_id: r.user_id,
     kind: r.kind,
     post_id: r.post_id ?? null,
@@ -180,6 +190,33 @@ function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
     after(() => sendCommunityPushes(admin, pushes));
   } catch {
     // Not inside a request.
+  }
+}
+
+/**
+ * A like on a reader's post (2.1, the bell's revamp; his word of 2026-12-18: "When someone likes, shares,
+ * comments"). One notice for each reader and post: a like taken back and given again writes no second one. None
+ * for liking your own post, and none from someone the author blocked. Never a push (schedulePushes). Best effort,
+ * as everything here: the like stands whether or not the notice is written.
+ */
+export async function notifyOfLike(admin: SupabaseClient, postId: string, actorId: string): Promise<boolean> {
+  try {
+    const { data: post } = await admin.from("community_posts").select("user_id").eq("id", postId).maybeSingle();
+    const author = (post?.user_id as string | undefined) ?? null;
+    if (!author || author === actorId) return false;
+    if ((await blockedBy(admin, [author], actorId)).has(author)) return false;
+    const { data: actor } = await admin.from("profiles").select("display_name, handle").eq("id", actorId).maybeSingle();
+    const handle = ((actor?.handle as string | null | undefined) ?? null) || null;
+    const name = ((actor?.display_name as string | null | undefined) ?? handle ?? "").trim();
+    if (!name) return false;
+    const seen = admin.from("community_notifications").select("id").eq("user_id", author).eq("kind", "like").eq("post_id", postId);
+    const { data: already } = await (handle ? seen.eq("actor_handle", handle) : seen.eq("actor_name", name)).limit(1);
+    if (already && already.length > 0) return false;
+    await insertNotifications(admin, [{ user_id: author, kind: "like", post_id: postId, actor_name: name, actor_handle: handle }]);
+    return true;
+  } catch (e) {
+    console.warn("[community] like notice not written", e instanceof Error ? e.message : String(e));
+    return false;
   }
 }
 

@@ -27,7 +27,22 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 export type CommunityNotification = {
   id: string;
   /** A reply was the only kind until 20261002000000_community_social.sql. */
-  kind: "reply" | "mention" | "follow" | "name_day" | "prayed" | "gift" | "question" | "answer" | "approved" | "removed" | "care" | "tagged";
+  kind:
+    | "reply"
+    | "mention"
+    | "follow"
+    | "name_day"
+    | "prayed"
+    | "gift"
+    | "question"
+    | "answer"
+    | "approved"
+    | "removed"
+    | "care"
+    | "tagged"
+    // 2.1, his word of 2026-12-18 ("When someone likes, shares, comments"): asked for with inbox=4.
+    | "like"
+    | "share";
   post_id: string | null;
   reply_id: string | null;
   actor_name: string;
@@ -125,7 +140,9 @@ async function fetchInbox(owner: string | null): Promise<Inbox> {
     // Purify took a post into account ("tagged", lib/community/notify.ts). A
     // build from before either asks without it and is never handed one it
     // would misname: the 1.9 and 2.0 apps ask with 2.
-    const res = await apiFetch("/api/community/notifications?inbox=3");
+    // "inbox=4" (2.1, the bell's revamp): and a like or a share, which an app
+    // before it would name a reply.
+    const res = await apiFetch("/api/community/notifications?inbox=4");
     if (!res.ok) return { notifications: [], unread: 0, loaded: true, owner };
     const json = (await res.json()) as {
       notifications?: CommunityNotification[];
