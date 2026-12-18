@@ -78,6 +78,12 @@ export type ProfileSettings = {
   /** Community notifications on the reader's devices (20261005). */
   pushCommunity: boolean;
   /**
+   * Alerts on the reader's devices for new pieces in the shop, and for new versions and videos (2.1,
+   * 20261218103555_notifications_revamp.sql). Null while the database cannot keep them.
+   */
+  pushShop?: boolean | null;
+  pushUpdates?: boolean | null;
+  /**
    * The streak on their profile (20261006). Read and kept for older apps,
    * which still send it; since 1.8 no profile shows a streak (refinement 4),
    * so it changes nothing.

@@ -15,10 +15,12 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { prefersReducedMotion } from "@/lib/ui/motion";
+import { useMounted } from "@/lib/useMounted";
 import { toastRises } from "@/lib/ui/overlay";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 
@@ -30,7 +32,18 @@ import type { UndoEntry } from "@/lib/ui/useUndo";
  */
 export const UNDO_LEAVE_MS = 200;
 
-export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUndo: () => void; onGo?: () => void }) {
+export function UndoBar({
+  entry,
+  onUndo,
+  onGo,
+  overSheet = false,
+}: {
+  entry: UndoEntry | null;
+  onUndo: () => void;
+  onGo?: () => void;
+  /** Over a sheet (z-[60]) rather than the page: the bell's removals (2.1). */
+  overSheet?: boolean;
+}) {
   const { t } = useTranslate();
   // The bar drawn: the live entry, or the last one while it goes.
   const [drawn, setDrawn] = useState<UndoEntry | null>(entry);
@@ -62,9 +75,17 @@ export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUn
     if (!showing) return;
     return toastRises();
   }, [showing]);
-  return (
+  // Over a sheet it is put at the page's root, beside the sheet's own layer: drawn where the sheet was opened (the
+  // tab bar's layer), it would stand under it. Only once the page is the reader's (useMounted).
+  const mounted = useMounted();
+  const root = overSheet && mounted ? document.body : null;
+  if (overSheet && !root) return null;
+  const bar = (
     <div
-      className="now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 z-[55] px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6"
+      className={cn(
+        "now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6",
+        overSheet ? "z-[65]" : "z-[55]",
+      )}
       style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
     >
       <div role="status" aria-live="polite" className="mx-auto max-w-md">
@@ -105,4 +126,5 @@ export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUn
       </div>
     </div>
   );
+  return overSheet && root ? createPortal(bar, root) : bar;
 }

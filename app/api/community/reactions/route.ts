@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { communityEnabled } from "@/lib/community/flags";
+import { notifyOfLike } from "@/lib/community/notify";
 import { isReaction, reactionWrite, type ReactionState, type ReactionWrite } from "@/lib/community/reactions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClientFromRequest } from "@/lib/supabase/server";
@@ -196,6 +197,12 @@ async function handlePOST(req: Request) {
       console.warn("[community] reaction insert failed", error.message);
       return NextResponse.json({ error: "Couldn't save that." }, { status: 500 });
     }
+  }
+
+  // A post's author is told of a new like in the bell (2.1, the bell's revamp): after the answer has gone, and
+  // never for a like they already held (lib/community/notify.ts, notifyOfLike).
+  if (postId && write.action === "set" && write.value === 1 && current !== 1) {
+    after(() => notifyOfLike(admin, postId, user.id));
   }
 
   // The counters the trigger just recomputed. Returned so the button can

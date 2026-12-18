@@ -59,10 +59,11 @@ describe("the release's picture", () => {
   });
 
   it("stands over the bell's pinned update, and carries into the head of What's new", () => {
-    const bell = read("components/nav/NotificationsSheet.tsx");
+    // The bell's pinned card (2.1, components/nav/bell/BellRows.tsx): the picture, then its words under it, never on it.
+    const bell = read("components/nav/bell/BellRows.tsx");
     expect(bell).toContain("<ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />");
-    // The words stand under the picture, never on it: the row of words is its own link after it.
-    expect(bell.indexOf("carry={{ from: BANNER_CARRY }}")).toBeLessThan(bell.indexOf('{t("whatsnew.highlights.eyebrow")}'));
+    expect(bell.indexOf("carry={{ from: BANNER_CARRY }}")).toBeLessThan(bell.indexOf("{eyebrow}</span>"));
+    expect(bell).toContain('eyebrow={t("whatsnew.highlights.eyebrow")}');
     const page = read("app/(app)/whats-new/page.tsx");
     expect(page).toContain("<ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ into: BANNER_CARRY }} label />");
     expect(page).toMatch(/<figure data-release-banner="" className="dark-island relative mb-8 w-full overflow-hidden rounded-\[22px\] bg-night-soft">/);

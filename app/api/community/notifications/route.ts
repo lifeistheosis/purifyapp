@@ -46,17 +46,25 @@ function asksForNewNotices(req: Request): boolean {
  * Which notices this inbox can draw: 1 before 1.9 (no `inbox`), 2 from 1.9
  * (`?inbox=2`, the 1.9 and 2.0 apps), 3 from 2.1 (`?inbox=3`), which can draw
  * the notice that Purify took a post into account ("tagged", lib/community/
- * notify.ts, notifyOfTag). An app asks with its own number, so the 1.9 and 2.0
- * apps, which would name a "tagged" row "replied to your post", never get one.
+ * notify.ts, notifyOfTag), and 4 from the bell's revamp (`?inbox=4`), which can
+ * draw a like and a share (docs/plans/v2.1/notifications-revamp/). An app asks
+ * with its own number, so an app that would name a row it does not know
+ * "replied to your post" never gets one: build 113, given a like, said "Maria
+ * replied to your post".
  */
 function inboxLevel(req: Request): number {
   const asked = Number(new URL(req.url).searchParams.get("inbox"));
-  return Number.isInteger(asked) && asked >= 2 ? Math.min(asked, 3) : 1;
+  return Number.isInteger(asked) && asked >= 2 ? Math.min(asked, 4) : 1;
 }
 
 /** A notice an app built before 2.1 cannot draw. */
 function isTagNotice(r: Row): boolean {
   return r.kind === "tagged";
+}
+
+/** A notice an app built before the bell's revamp cannot draw. */
+function isLikeOrShare(r: Row): boolean {
+  return r.kind === "like" || r.kind === "share";
 }
 
 /** A notice an app built before 1.9 cannot draw. */
@@ -124,7 +132,8 @@ async function handleGET(req: Request) {
 
   const asksNew = asksForNewNotices(req);
   const drawsTags = inboxLevel(req) >= 3;
-  const rows = ((data ?? []) as unknown as Row[]).filter((r) => drawsTags || !isTagNotice(r));
+  const drawsLikes = inboxLevel(req) >= 4;
+  const rows = ((data ?? []) as unknown as Row[]).filter((r) => (drawsTags || !isTagNotice(r)) && (drawsLikes || !isLikeOrShare(r)));
   const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
 
   // Count over the whole table, not over the fifty rows we just fetched.
@@ -140,8 +149,9 @@ async function handleGET(req: Request) {
   // payload. RLS still scopes it to the caller.
   const unreadQuery = () => {
     const q = supabase.from("community_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
-    // An inbox that cannot draw a "tagged" notice is not told of an unread one either.
-    return drawsTags ? q : q.neq("kind", "tagged");
+    // An inbox that cannot draw a "tagged" notice, or a like or a share, is not told of an unread one either.
+    const shown = drawsTags ? q : q.neq("kind", "tagged");
+    return drawsLikes ? shown : shown.not("kind", "in", "(like,share)");
   };
   // An inbox that cannot draw a 1.9 notice is not told of an unread one. A
   // null target_kind is every older kind, so it is kept by name.

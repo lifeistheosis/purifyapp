@@ -5,20 +5,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CommunityNotification, Inbox } from "@/lib/community/inbox";
 
 /**
- * The bell's sheet (components/nav/NotificationsSheet.tsx) has two headings:
- * "From other readers" and "From Purify". A notice Purify's moderators send
- * (a post approved, or something taken down with its reason) stands under
- * "From Purify", and never under "From other readers" (the arbiter,
- * 2026-11-10, from the removal notice's still, his call 18).
+ * Two bells. Community's (components/community/CommunityBell.tsx, NotificationsInbox) has two headings, "From
+ * other readers" and "From Purify": a notice Purify's moderators send (a post approved, or something taken down
+ * with its reason) stands under "From Purify", never under "From other readers" (the arbiter, 2026-11-10, from the
+ * removal notice's still, his call 18).
  *
- * Above them all, the release stands pinned (2.0, his word of 2026-12-05:
- * "One of the notifications that's going to be pinned at the top is going to
- * be the new update, and everything else after"), and it is the only way to
- * What's new in the sheet, so the update is said once. From Purify is drawn
- * only when Purify sent something.
+ * The tab bar's bell (components/nav/NotificationsSheet.tsx) is one list since the bell's revamp (2.1, his word of
+ * 2026-12-18: "I wanted to show the actual history and I want it to be easily swipeable"): the release pinned
+ * above it (2.0, his word of 2026-12-05: "One of the notifications that's going to be pinned at the top is going
+ * to be the new update, and everything else after"), said once, and then everything under its day, Purify's notes
+ * in their own words, never "replied to your post".
  *
- * What would go wrong if this broke: a reader reads that "other readers"
- * removed their post; or the update sinks under the rest, or is said twice.
+ * What would go wrong if this broke: a reader reads that "other readers" removed their post; or the update sinks
+ * under the rest, or is said twice.
  */
 
 /** The reader signed in as the sheet opens, whose inbox it was read for. */
@@ -50,8 +49,6 @@ const en = getMessages("en") as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const READERS = esc(en["community.notifications"]);
 const PURIFY = esc(en["notifications.fromPurify"]);
-const WHATS_NEW = esc(en["nav.whatsNew"]);
-const PINNED = esc(en["notifications.pinned"]);
 const RELEASE = esc(en["whatsnew.highlights.eyebrow"]);
 
 function notice(id: string, kind: CommunityNotification["kind"], excerpt: string, more: Partial<CommunityNotification> = {}): CommunityNotification {
@@ -64,13 +61,13 @@ function notice(id: string, kind: CommunityNotification["kind"], excerpt: string
     actor_handle: kind === "approved" || kind === "removed" ? null : "anna",
     excerpt,
     read_at: null,
-    created_at: "2026-11-10T12:00:00.000Z",
+    created_at: new Date(Date.now() - 60 * 60_000).toISOString(),
     ...more,
   };
 }
 
-/** The sheet as a string, cut at its headings: the pinned release, then what stands under each. */
-function draw(notifications: CommunityNotification[]): { pinned: string; readers: string; purify: string } {
+/** The tab bar's bell as a string: the pinned release, then the one list under its days. */
+function draw(notifications: CommunityNotification[]): { pinned: string; list: string } {
   inboxNow = { notifications, unread: notifications.length, loaded: true, owner: READER };
   const html = renderToStaticMarkup(
     createElement(
@@ -79,64 +76,14 @@ function draw(notifications: CommunityNotification[]): { pinned: string; readers
       createElement(NotificationsSheet, { open: true, onClose: () => {}, signedIn: true, account: READER, fresh: new Set<string>(), whatsNewFresh: false }),
     ),
   );
-  const pinnedAt = html.indexOf(`>${PINNED}<`);
-  const readersAt = html.indexOf(`>${READERS}<`);
-  const at = html.indexOf(`>${PURIFY}<`);
+  const pinnedAt = html.indexOf('data-bell="pinned"');
+  const listAt = html.indexOf("data-bell-day=");
   // The release is pinned first, above everything else in the sheet.
   expect(pinnedAt).toBeGreaterThan(0);
-  const before = html.slice(0, pinnedAt);
-  expect(before.match(/<section/g)?.length).toBe(1);
-  expect(before).toContain('data-bell="pinned"');
-  expect(readersAt).toBeGreaterThan(pinnedAt);
-  // Everything after the pinned release and before From Purify: praying together, then other readers.
-  const pinnedEnd = html.indexOf("<section", pinnedAt);
-  expect(pinnedEnd).toBeGreaterThan(pinnedAt);
-  return {
-    pinned: html.slice(pinnedAt, pinnedEnd),
-    readers: html.slice(pinnedEnd, at < 0 ? undefined : at),
-    purify: at < 0 ? "" : html.slice(at),
-  };
+  expect(html.slice(0, pinnedAt).match(/<section/g)?.length).toBe(1);
+  expect(listAt).toBeGreaterThan(pinnedAt);
+  return { pinned: html.slice(pinnedAt, listAt), list: html.slice(listAt) };
 }
-
-afterEach(() => {
-  inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER };
-});
-
-describe("the bell's sheet: what Purify sent stands under From Purify", () => {
-  it("puts a removal and an approval under From Purify, and a reply under From other readers", () => {
-    const { pinned, readers, purify } = draw([
-      notice("r1", "reply", "A reader's reply"),
-      notice("x1", "removed", "A removed post", { target_kind: "post", reason: "spam" }),
-      notice("a1", "approved", "An approved post"),
-    ]);
-    expect(readers).toContain("A reader&#x27;s reply");
-    expect(readers).not.toContain("A removed post");
-    expect(readers).not.toContain("An approved post");
-    expect(purify).toContain("A removed post");
-    expect(purify).toContain("An approved post");
-    // What's new is the pinned release at the top, and nowhere else.
-    expect(pinned).toContain(RELEASE);
-    expect(pinned).toContain('href="/whats-new"');
-    expect(purify).not.toContain('href="/whats-new"');
-    expect(purify).not.toContain(`>${WHATS_NEW}<`);
-    // The removal still says where to write.
-    expect(purify).toContain("support@purifyapp.net");
-  });
-
-  it("says nothing came from other readers when the only notice is Purify's", () => {
-    const { readers, purify } = draw([notice("x2", "removed", "Only a removal", { target_kind: "reply", reason: "unkind" })]);
-    expect(readers).toContain(esc(en["notifications.readersEmpty"]));
-    expect(purify).toContain("Only a removal");
-  });
-
-  it("keeps the release pinned and draws no empty From Purify when Purify sent nothing", () => {
-    const { pinned, readers, purify } = draw([notice("r2", "mention", "A mention")]);
-    expect(readers).toContain("A mention");
-    expect(pinned).toContain(RELEASE);
-    expect(pinned).not.toContain("A mention");
-    expect(purify).toBe("");
-  });
-});
 
 /** Community's bell sheet as a string (Chat's whole inbox, and the desktop bell). */
 function drawBell(notifications: CommunityNotification[]): string {
@@ -149,6 +96,34 @@ function drawBell(notifications: CommunityNotification[]): string {
     ),
   );
 }
+
+afterEach(() => {
+  inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER };
+});
+
+describe("the tab bar's bell: the release pinned, then one list", () => {
+  it("says Purify's notes and a reader's reply in the one list, each in its own words, and the release once", () => {
+    const { pinned, list } = draw([
+      notice("r1", "reply", "A reader's reply"),
+      notice("p1", "removed", "A removed post", { reason: "rules", target_kind: "post" }),
+      notice("p2", "approved", "An approved post"),
+    ]);
+    expect(list).toContain(esc(en["community.repliedToYou"]));
+    expect(list).toContain(esc(en["community.approvedYours"]));
+    // A removal is said as Purify's, with where to write.
+    expect(list).toContain("support@purifyapp.net");
+    expect(pinned).toContain(RELEASE);
+    expect(pinned).toContain('href="/whats-new"');
+    // The release is said once: pinned, and not again in the list.
+    expect(list).not.toContain(RELEASE);
+  });
+
+  it("keeps the release pinned when nothing came", () => {
+    const { pinned, list } = draw([]);
+    expect(pinned).toContain(RELEASE);
+    expect(list).not.toContain(esc(en["community.repliedToYou"]));
+  });
+});
 
 describe("Community's bell: the same two groups", () => {
   it("is titled Notifications, and puts a removal and an approval under From Purify, after what readers sent", () => {
@@ -214,13 +189,13 @@ describe("a notice about a prayer campaign, in both inboxes", () => {
   const update = () => notice("c2", "reply", "", { excerpt: null, actor_name: "Purify", actor_handle: null, target_kind: "campaign", reply_id: "upd-1", campaign_id: CAMPAIGN });
 
   it("says what happened, never \"replied to your post\", and opens the campaign's pages", () => {
-    const { readers, purify } = draw([approved(), update()]);
-    expect(purify).toContain(APPROVED);
-    expect(purify).toContain('href="/campaigns/mine"');
-    expect(readers).toContain(UPDATE);
-    expect(readers).toContain(`href="/campaigns/detail?id=${CAMPAIGN}#updates"`);
-    expect(readers + purify).not.toContain(esc(en["community.repliedToYou"]));
-    expect(readers + purify).not.toContain(esc(en["community.approvedYours"]));
+    const { list } = draw([approved(), update()]);
+    expect(list).toContain(APPROVED);
+    expect(list).toContain('href="/campaigns/mine"');
+    expect(list).toContain(UPDATE);
+    expect(list).toContain(`href="/campaigns/detail?id=${CAMPAIGN}#updates"`);
+    expect(list).not.toContain(esc(en["community.repliedToYou"]));
+    expect(list).not.toContain(esc(en["community.approvedYours"]));
   });
 
   it("Community's bell draws the same lines, as links", () => {
@@ -257,19 +232,15 @@ describe("the care note (call 26), in both inboxes", () => {
   /** The help a finger can open, as React writes each link. */
   const HELP = ['href="tel:988"', 'href="tel:116123"', 'href="https://findahelpline.com"'];
 
-  it("stands under From Purify in the bell's sheet, signed, with each piece of help a link", () => {
-    const { readers, purify } = draw([notice("r9", "reply", "A reader's reply"), care()]);
-    for (const h of HELP) {
-      expect(purify).toContain(h);
-      expect(readers).not.toContain(h);
-    }
-    expect(purify).toContain(SIGN);
-    expect(purify).not.toContain('href="/whats-new"');
-    // Never "replied to your post", and the row itself is not a link around the help:
+  it("stands in the bell's list, signed, with each piece of help a link", () => {
+    const { list } = draw([notice("r9", "reply", "A reader's reply"), care()]);
+    for (const h of HELP) expect(list).toContain(h);
+    expect(list).toContain(SIGN);
+    // Never "replied to your post" for it, and the row itself is not a link around the help:
     // from the row's start to the first number, the only link is that number's own.
-    expect(purify).not.toContain(esc(en["community.repliedToYou"]));
-    const at = purify.indexOf('href="tel:988"');
-    const row = purify.slice(purify.lastIndexOf("<li", at), at);
+    const at = list.indexOf('href="tel:988"');
+    const row = list.slice(list.lastIndexOf("<li", at), at);
+    expect(row).not.toContain(esc(en["community.repliedToYou"]));
     expect(row).toContain("<div");
     expect(row.split("<a ").length - 1).toBe(1);
   });
@@ -314,7 +285,8 @@ describe("the bell's first open after signing in (build 108 note 6)", () => {
   // His word, 2026-12-06: "opening the notifications for the first time after logging in is laggy".
   // Filmed on the export: the inbox had been read at launch, signed out, so the first open after
   // signing in said "Nothing from other readers yet", then jumped taller as the reader's rows came.
-  const EMPTY_LINE = esc(en["notifications.readersEmpty"]);
+  const CAUGHT_UP = esc(en["notifications.caughtUp"]);
+  const SKELETON = /<ul aria-hidden="true"/;
   const sheet = (account: string | null) =>
     renderToStaticMarkup(
       createElement(
@@ -327,16 +299,17 @@ describe("the bell's first open after signing in (build 108 note 6)", () => {
   it("never says there is nothing while the inbox it holds was read signed out", () => {
     inboxNow = { notifications: [], unread: 0, loaded: true, owner: null };
     const html = sheet(READER);
-    expect(html).not.toContain(EMPTY_LINE);
+    expect(html).not.toContain(CAUGHT_UP);
     // The rows stand as the skeleton until the reader's own inbox is read.
-    const readers = html.slice(html.indexOf('data-bell="readers"'));
-    expect(readers).toMatch(/<ul aria-hidden="true"/);
+    expect(html).toMatch(SKELETON);
   });
 
-  it("never shows another account's rows, and says nothing is there only for the reader's own empty inbox", () => {
+  it("never shows another account's rows, and leaves the skeleton once the reader's own inbox is read", () => {
     inboxNow = { notifications: [notice("o1", "reply", "Someone else's reply")], unread: 1, loaded: true, owner: "someone-else" };
-    expect(sheet(READER)).not.toContain("Someone else");
+    const other = sheet(READER);
+    expect(other).not.toContain("Someone else");
+    expect(other).toMatch(SKELETON);
     inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER };
-    expect(sheet(READER)).toContain(EMPTY_LINE);
+    expect(sheet(READER)).not.toMatch(SKELETON);
   });
 });

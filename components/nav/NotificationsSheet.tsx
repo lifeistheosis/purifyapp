@@ -2,31 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 
-import { InboxHeading as Heading, NoticeAppeal, NoticeLine } from "@/components/community/NotificationsInbox";
+import { InboxHeading as Heading } from "@/components/community/NotificationsInbox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { FeedRow, PinnedCards } from "@/components/nav/bell/BellRows";
 import { DownloadsSection } from "@/components/nav/DownloadsSection";
-import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
-import { Cross } from "@/components/ui/icons/Cross";
-import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/cn";
-import { aboutPrayer, fromPurify, inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
+import { UndoBar } from "@/components/ui/UndoBar";
+import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
-import { relativeTime } from "@/lib/community/relativeTime";
+import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifications/feed";
+import { useKeptNotifications } from "@/lib/notifications/kept";
 import type { OrderNotice } from "@/lib/notifications/orders";
-import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
-
-/** Rows shown here; the whole inbox is in Chat. */
-const SHOWN = 20;
+import { removeFromBell, restoreToBell, useRemovedKeys } from "@/lib/notifications/removed";
+import { pieceItems, releaseItems, reminderItems, useNewPieces, useVideos, videoItems } from "@/lib/notifications/sources";
+import { useIsNative } from "@/lib/platform/native";
+import { useUndo } from "@/lib/ui/useUndo";
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
-const ROW = "flex items-center gap-3 px-4 py-3";
+const DAY_KEYS: Record<DayKey, string> = {
+  today: "notifications.day.today",
+  yesterday: "notifications.day.yesterday",
+  week: "notifications.day.week",
+  earlier: "notifications.day.earlier",
+};
 
-/** Where a row opens: the person, or what was said. Chat opens either on load. */
+/** Where a community row opens: the person, or what was said. Chat opens either on load. */
 function hrefOf(n: CommunityNotification): string | null {
   // A notice about a prayer campaign: the campaign's own pages.
   const campaign = campaignNoticeHref(n);
@@ -37,80 +41,24 @@ function hrefOf(n: CommunityNotification): string | null {
   return null;
 }
 
-function Forward() {
-  return <ChevronLeft size={16} className="shrink-0 rotate-180 text-paper/35 rtl:rotate-0" />;
-}
-
-/** One notice as a row: what happened, when, and where it opens. */
-function NoticeRow({
-  n,
-  first,
-  fresh,
-  locale,
-  onClose,
-}: {
-  n: CommunityNotification;
-  first: boolean;
-  fresh: ReadonlySet<string>;
-  locale: string;
-  onClose: () => void;
-}) {
-  const href = hrefOf(n);
-  const isNew = fresh.has(n.id) || !n.read_at;
-  const body = (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className={cn("block font-sans text-detail leading-snug", isNew ? "text-paper" : "text-paper/70")}>
-          <NoticeLine n={n} />
-        </span>
-        <span className="mt-0.5 block truncate font-sans text-caption text-paper/45">
-          {relativeTime(n.created_at, locale)}
-          {n.excerpt ? (
-            <>
-              {" · "}
-              <span className="font-serif italic">{n.excerpt}</span>
-            </>
-          ) : null}
-        </span>
-        {n.kind === "removed" ? (
-          <span className="mt-0.5 block font-sans text-caption text-paper/60">
-            <NoticeAppeal n={n} />
-          </span>
-        ) : null}
-      </span>
-      {href ? <Forward /> : null}
-    </>
-  );
-  return (
-    <li className={first ? undefined : "border-t border-paper/[0.06]"}>
-      {href ? (
-        <Link href={href} onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
-          {body}
-        </Link>
-      ) : (
-        // Nothing left to open (a row from before profiles whose
-        // post is gone): said, but not offered as a link.
-        <div className={ROW}>{body}</div>
-      )}
-    </li>
-  );
-}
-
 /**
- * The bell's sheet, from the phone tab bar (NotificationsButton): what other
- * readers sent (replies, mentions, follows, prayers), then what Purify sent
- * (a post approved or taken down, with its reason, then What's new). One place
- * for both, where the bell used to open the patch notes and the inbox could
- * only be found inside Chat.
+ * The bell's sheet, from the phone tab bar (NotificationsButton) and the computer's top bar: one list of
+ * everything that came, with its history (2.1, his word of 2026-12-18: "I wanted to show the actual history and I
+ * want it to be easily swipeable"; docs/plans/v2.1/notifications-revamp/).
  *
- * Rows that came in since the reader last looked are written brighter. No
- * dot, and no count: the sheet is already the place the reader chose to look.
- * The inbox itself is lib/community/inbox.ts, the one store the Chat list and
- * the tab bar read too.
+ *  - Pinned: the newest update and the newest YouTube video, side by side. The update before leaves the pin for
+ *    the list on its own date ("when we move to version 2.1, the version 2.0 gets unpinned and it gets put down on
+ *    the list").
+ *  - Then, while there is one, every download on this phone with its state (DownloadsSection): a live tool, not a
+ *    history.
+ *  - Then everything else, newest first, under its day: other readers (replies, likes gathered, shares, follows,
+ *    prayers), the reader's orders, today's prayer reminders, new pieces in the shop, past updates and videos,
+ *    and what Purify's moderators sent about the reader's own posts. Never Purify's own community posts (his word).
+ *  - Each row swipes away (components/ui/SwipeRow.tsx), with Undo over the sheet; what was removed stays removed
+ *    (lib/notifications/removed.ts).
  *
- * Above both, while there is one, every download on this phone with its state
- * and its end (1.9, build 95 note 23; DownloadsSection): the app's own
- * notifications of what the reader asked for, which need no account.
+ * Rows that came in since the reader last looked are written brighter. No dot, and no count: the sheet is already
+ * the place the reader chose to look.
  */
 export function NotificationsSheet({
   open,
@@ -133,7 +81,7 @@ export function NotificationsSheet({
   /**
    * The account signed in as the sheet opened. The inbox is shown only once it has been read for
    * this account (lib/community/inbox.ts, inboxReadFor); until then its rows stand as the skeleton,
-   * never as "Nothing from other readers yet" (build 108 note 6).
+   * never as an empty list (build 108 note 6).
    */
   account?: string | null;
   /** The rows that were unread as the sheet opened. Opening marks them read. */
@@ -147,92 +95,81 @@ export function NotificationsSheet({
   /** The orders whose word was new as the sheet opened. */
   freshOrders?: ReadonlySet<string>;
 }) {
-  const { t, tn, locale } = useTranslate();
+  const { t, tn } = useTranslate();
   const pathname = usePathname() ?? "/";
   const inbox = useInbox();
   // Read for the reader now signed in, or still the skeleton (inboxReadFor).
   const ready = signedIn && inboxReadFor(inbox, account);
-  const rows = ready ? inbox.notifications.slice(0, SHOWN) : [];
-  // What Purify's moderators sent stands under "From Purify" (lib/community/inbox.ts, fromPurify).
-  // One bell for everything (2.0, his word 2026-11-28): the reader's orders,
-  // prayer (Pray together), other readers, and Purify, each under its own
-  // name, each thing once.
-  const prayer = rows.filter(aboutPrayer);
-  const fromReaders = rows.filter((n) => !fromPurify(n) && !aboutPrayer(n));
-  const purifySent = ready ? rows.filter(fromPurify) : [];
-  const shownOrders = signedIn ? orders : [];
+  const removed = useRemovedKeys();
+  const kept = useKeptNotifications();
+  const videos = useVideos();
+  const pieces = useNewPieces();
+  const native = useIsNative();
+  const { entry, offer, undo } = useUndo();
+
+  const feed = useMemo(() => {
+    const now = new Date();
+    const releases = releaseItems(whatsNewFresh);
+    const shown = videoItems(videos, null);
+    const community = ready
+      ? gatherLikes(
+          inbox.notifications.map<FeedItem>((n) => ({
+            key: `community:${n.id}`,
+            kind: "community",
+            at: n.created_at,
+            href: hrefOf(n),
+            fresh: fresh.has(n.id) || !n.read_at,
+            notice: n,
+          })),
+        )
+      : [];
+    const bought = (signedIn ? orders : []).map<FeedItem>((o) => ({
+      key: `order:${o.id}`,
+      kind: "order",
+      at: o.at,
+      href: o.href,
+      fresh: freshOrders.has(o.id),
+      title: o.more ? `${o.first} ${tn("shop.andMore", o.more)}` : o.first,
+      detail: t(o.statusKey),
+    }));
+    return buildFeed({
+      pinned: [releases.pinned, shown.pinned],
+      items: [...releases.past, ...shown.past, ...community, ...bought, ...reminderItems(kept, now), ...pieceItems(pieces, native, null)],
+      removed,
+      now,
+    });
+  }, [whatsNewFresh, videos, ready, inbox.notifications, fresh, signedIn, orders, freshOrders, kept, pieces, native, removed, t, tn]);
+
+  const update = feed.pinned.find((p) => p.kind === "update") ?? null;
+  const video = feed.pinned.find((p) => p.kind === "video") ?? null;
+
+  function remove(item: FeedItem) {
+    removeFromBell(item.key);
+    offer({ label: t("notifications.removed"), restore: () => restoreToBell(item.key) });
+  }
 
   return (
-    <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
-      {/* The release, pinned first (2.0, his word 2026-12-05): "One of the notifications that's going to be
-          pinned at the top is going to be the new update, and everything else after". It opens What's new,
-          where the tour is, and stays until the next release takes its place. */}
-      <section className="mb-6" data-bell="pinned">
-        <Heading>{t("notifications.pinned")}</Heading>
-        <ul className={cn(INDEX_LIST_LOOK, RELEASE_BANNER && "overflow-hidden")}>
-          <li>
-            {/* The release's own picture over its row (2.0, docs/plans/v2.0/update-images.md): it
-                travels into the head of What's new as the page opens. */}
-            {RELEASE_BANNER ? (
-              <Link href="/whats-new" onClick={onClose} tabIndex={-1} aria-hidden className="block dark-island">
-                <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />
-              </Link>
-            ) : null}
-            <Link href="/whats-new" onClick={onClose} className={cn(ROW, "min-h-11 transition-colors active:bg-paper/[0.04]")}>
-              {RELEASE_BANNER ? null : (
-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper/[0.07]">
-                  <Cross size={18} className="text-paper/85" />
-                </span>
-              )}
-              <span className="min-w-0 flex-1">
-                <span className={cn("block font-heading text-ui font-semibold leading-tight", whatsNewFresh ? "text-paper" : "text-paper/75")}>
-                  {t("whatsnew.highlights.eyebrow")}
-                </span>
-                <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("whatsnew.highlights.title")}</span>
-              </span>
-              <Forward />
-            </Link>
-          </li>
-        </ul>
-      </section>
-      <DownloadsSection fresh={freshDownloads} />
-      {shownOrders.length > 0 ? (
-        <section className="mb-6" data-bell="orders">
-          <Heading>{t("shop.yourOrders")}</Heading>
-          <ul className={INDEX_LIST_LOOK}>
-            {shownOrders.map((o, i) => (
-              <li key={o.id} className={i > 0 ? "border-t border-paper/[0.06]" : undefined}>
-                <Link href={o.href} onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block font-heading text-ui font-semibold leading-tight", freshOrders.has(o.id) ? "text-paper" : "text-paper/75")}>
-                      {o.first}
-                      {o.more ? <span className="font-sans font-medium text-paper/60"> {tn("shop.andMore", o.more)}</span> : null}
-                    </span>
-                    <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">
-                      {t(o.statusKey)} · {relativeTime(o.at, locale)}
-                    </span>
-                  </span>
-                  <Forward />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {ready && prayer.length > 0 ? (
-        <section className="mb-6" data-bell="prayer">
-          <Heading>{t("community.prayTogether")}</Heading>
-          <ul className={INDEX_LIST_LOOK}>
-            {prayer.map((n, i) => (
-              <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      <section data-bell="readers">
-        <Heading>{t("community.notifications")}</Heading>
+    <>
+      <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
+        {update || video ? (
+          <section className="mb-6" data-bell="pinned">
+            <Heading>{t("notifications.pinned")}</Heading>
+            <PinnedCards update={update} video={video} onOpen={onClose} />
+          </section>
+        ) : null}
+        <DownloadsSection fresh={freshDownloads} />
+        {feed.days.map(({ day, items }) => (
+          <section key={day} className="mb-5" data-bell-day={day}>
+            <Heading>{t(DAY_KEYS[day])}</Heading>
+            <ul>
+              {items.map((item) => (
+                <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
+              ))}
+            </ul>
+          </section>
+        ))}
         {!signedIn ? (
-          <div className={cn(INDEX_LIST_LOOK, "px-4 pt-3 pb-1")}>
+          <div className="px-1 pt-1" data-bell="sign-in">
             <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
             <Link
               href={`/signin?next=${pathname}`}
@@ -243,38 +180,19 @@ export function NotificationsSheet({
             </Link>
           </div>
         ) : !ready ? (
-          <ul aria-hidden className={INDEX_LIST_LOOK}>
+          <ul aria-hidden>
             {[0, 1].map((i) => (
-              <li key={i} className={cn("px-4 py-3", i > 0 && "border-t border-paper/[0.06]")}>
+              <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
                 <Skeleton className="h-3.5 w-2/3" />
                 <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
               </li>
             ))}
           </ul>
-        ) : fromReaders.length === 0 ? (
-          <p className={cn(INDEX_LIST_LOOK, "px-4 py-3 font-sans text-detail text-paper/55")}>{t("notifications.readersEmpty")}</p>
-        ) : (
-          <ul className={INDEX_LIST_LOOK}>
-            {fromReaders.map((n, i) => (
-              <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Purify's one announcement is the release's update pinned above (his word, 2026-12-05:
-          "Throw away the weekly notes"); the weekly board message no longer stands here. */}
-      {purifySent.length > 0 ? (
-      <section className="mt-6" data-bell="purify">
-        <Heading>{t("notifications.fromPurify")}</Heading>
-        <ul className={INDEX_LIST_LOOK}>
-          {/* What Purify's moderators sent this reader, newest first, above What's new. */}
-          {purifySent.map((n, i) => (
-            <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
-          ))}
-        </ul>
-      </section>
-      ) : null}
-    </Sheet>
+        ) : feed.days.length === 0 ? (
+          <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
+        ) : null}
+      </Sheet>
+      <UndoBar entry={entry} onUndo={undo} overSheet />
+    </>
   );
 }

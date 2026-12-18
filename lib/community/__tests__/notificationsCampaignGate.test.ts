@@ -38,6 +38,8 @@ vi.mock("@/lib/supabase/server", () => ({
               filters.every((filter) => {
                 const neq = /^(\w+)\.neq\.(\w+)$/.exec(filter);
                 if (neq) return r[neq[1]] !== neq[2];
+                const notIn = /^(\w+)\.not\.in\.\((.*)\)$/.exec(filter);
+                if (notIn) return !notIn[2].split(",").includes(String(r[notIn[1]]));
                 if (filter === "target_kind.is.null,target_kind.neq.campaign") return r.target_kind == null || r.target_kind !== "campaign";
                 throw new Error(`a filter the mock does not know: ${filter}`);
               });
@@ -49,6 +51,10 @@ vi.mock("@/lib/supabase/server", () => ({
               or: (filter: string) => {
                 state.unreadFilters.push(filter);
                 return counted([...filters, filter]);
+              },
+              not: (col: string, op: string, val: string) => {
+                state.unreadFilters.push(`${col}.not.${op}.${val}`);
+                return counted([...filters, `${col}.not.${op}.${val}`]);
               },
               then: (resolve: (v: unknown) => unknown) => Promise.resolve({ count: unread.filter((r) => passes(r, filters)).length, error: null }).then(resolve),
             });
@@ -99,7 +105,7 @@ describe("the notices 1.9 added: a prayer campaign's and the care note", () => {
     const body = await get("");
     expect(body.notifications.map((n) => n.id)).toEqual(["n1"]);
     expect(body.unread).toBe(1);
-    expect(state.unreadFilters).toEqual(["kind.neq.tagged", "kind.neq.care", "target_kind.is.null,target_kind.neq.campaign"]);
+    expect(state.unreadFilters).toEqual(["kind.neq.tagged", "kind.not.in.(like,share)", "kind.neq.care", "target_kind.is.null,target_kind.neq.campaign"]);
     expect(state.adminAsked).toEqual([]);
   });
 
@@ -117,8 +123,8 @@ describe("the notices 1.9 added: a prayer campaign's and the care note", () => {
     // Every other notice is untouched.
     expect(body.notifications.find((n) => n.id === "n1")).not.toHaveProperty("campaign_id");
     expect(body.unread).toBe(4);
-    // A 1.9 or 2.0 inbox: only the notice 2.1 added is left out (below).
-    expect(state.unreadFilters).toEqual(["kind.neq.tagged"]);
+    // A 1.9 or 2.0 inbox: only the notices 2.1 added are left out (below).
+    expect(state.unreadFilters).toEqual(["kind.neq.tagged", "kind.not.in.(like,share)"]);
   });
 
   it("asks the service role only for the posts this reader's own notices name", async () => {
@@ -152,6 +158,33 @@ describe("the notice that Purify took a post into account (2.1)", () => {
     const body = await get("?inbox=3");
     expect(body.notifications.map((n) => n.id)).toEqual(["n5", "n4", "n3", "n2", "n1"]);
     expect(body.unread).toBe(5);
+    expect(state.unreadFilters).toEqual(["kind.not.in.(like,share)"]);
+  });
+});
+
+// 2.1, the bell's revamp (his word of 2026-12-18: "When someone likes, shares, comments"): a like and a share. An
+// app before it names a row it does not know "replied to your post" (build 113 said "Maria replied to your post" of
+// a like), so only an inbox asking with 4 gets one.
+describe("likes and shares (2.1, the bell's revamp)", () => {
+  const like = { id: "n6", kind: "like", post_id: "p1", reply_id: null, actor_name: "Maria", excerpt: null, read_at: null, created_at: "2026-12-18T09:00:00Z", target_kind: null };
+  const share = { id: "n7", kind: "share", post_id: "p1", reply_id: null, actor_name: "Sophia", excerpt: null, read_at: null, created_at: "2026-12-18T08:00:00Z", target_kind: null };
+  beforeEach(() => {
+    state.rows = [like, share, reply];
+  });
+
+  it("are never handed to an app that asks with 3 or less, nor counted in its unread", async () => {
+    for (const q of ["", "?inbox=2", "?inbox=3"]) {
+      state.unreadFilters = [];
+      const body = await get(q);
+      expect(body.notifications.map((n) => n.id), q).toEqual(["n1"]);
+      expect(body.unread, q).toBe(1);
+    }
+  });
+
+  it("are handed to the inbox that asks with 4, and counted", async () => {
+    const body = await get("?inbox=4");
+    expect(body.notifications.map((n) => n.id)).toEqual(["n6", "n7", "n1"]);
+    expect(body.unread).toBe(3);
     expect(state.unreadFilters).toEqual([]);
   });
 });

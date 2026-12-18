@@ -31,7 +31,15 @@ export type KeptReminders =
 
 export type KeptEmail = { shopOffers: boolean; productUpdates: boolean; communityDigest?: boolean; releaseNews?: boolean; monthlyNote?: boolean };
 
-export type KeptNotifications = { user: string; reminders?: KeptReminders; community?: boolean; email?: KeptEmail };
+export type KeptNotifications = {
+  user: string;
+  reminders?: KeptReminders;
+  community?: boolean;
+  /** 2.1: alerts outside the app for new pieces in the shop, and for new versions and videos. */
+  shop?: boolean;
+  updates?: boolean;
+  email?: KeptEmail;
+};
 
 let cache: { raw: string | null; user: string | null; value: KeptNotifications | null } = { raw: null, user: null, value: null };
 const listeners = new Set<() => void>();

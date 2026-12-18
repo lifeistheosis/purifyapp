@@ -1,5 +1,5 @@
 import { PushOptIn } from "@/components/profile/PushOptIn";
-import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
+import { AlertSwitches } from "@/components/profile/AlertSwitches";
 import { EmailPreferences } from "@/components/profile/EmailPreferences";
 
 export const metadata = { title: "Notifications" };
@@ -24,7 +24,7 @@ export default function NotificationsPage() {
   return (
     <div>
       <PushOptIn />
-      <CommunityPushSwitch className="mt-7 block" />
+      <AlertSwitches className="mt-7 block" />
       <EmailPreferences />
     </div>
   );
