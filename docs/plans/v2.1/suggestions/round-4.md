@@ -54,4 +54,4 @@ What is strong: the Seven's cards, the documents themselves, the quote with Shar
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 4. Sent by the overseer to the Theology chat.
