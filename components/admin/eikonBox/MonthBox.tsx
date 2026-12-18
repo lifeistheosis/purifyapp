@@ -6,8 +6,9 @@ import { Minus } from "@/components/ui/icons/Minus";
 import { Plus } from "@/components/ui/icons/Plus";
 import { Head } from "../money/Head";
 import { ToolbarButton } from "../primitives";
-import { addLine, linesFor, monthNeeds, planLine, setLine, type BoxLine, type BoxMember } from "@/lib/eikonBox/contents";
-import type { StockItem } from "@/lib/eikonBox/stock";
+import { Check } from "@/components/ui/icons/Check";
+import { addLine, linesFor, monthNeeds, packBox, planLine, setLine, unpack, type BoxLine, type BoxMember } from "@/lib/eikonBox/contents";
+import type { KitLine, StockItem } from "@/lib/eikonBox/stock";
 
 /**
  * This month's EIKON Box and each person's (docs/plans/shop/eikon-box-packing.md, part 2; his word, 2026-12-18: "I
@@ -27,16 +28,25 @@ export function MonthBox({
   goods,
   month,
   members,
+  shelf,
+  kit,
   onChange,
+  onShelf,
 }: {
   monthName: string;
   goods: StockItem[];
   month: BoxLine[];
   members: BoxMember[];
+  /** The whole shelf (goods and packaging) and the kit, for Pack. */
+  shelf: StockItem[];
+  kit: KitLine[];
   onChange: (next: { month: BoxLine[]; members: BoxMember[] }) => void;
+  /** The shelf after a box is packed or unpacked. */
+  onShelf: (items: StockItem[]) => void;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [short, setShort] = useState<Record<string, string[]>>({});
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; over: string | null; far: boolean } | null>(null);
   const targets = useRef(new Map<string, HTMLElement>());
   const moved = useRef<{ x: number; y: number; far: boolean } | null>(null);
@@ -80,8 +90,26 @@ export function MonthBox({
     setDrag(null);
   }
 
-  const need = monthNeeds(members, month);
+  // What is still to come off the shelf: the boxes not packed yet (a packed box has taken its own already).
+  const need = monthNeeds(members.filter((m) => !m.packed), month);
   const own = members.filter((m) => m.own).length;
+  const packedCount = members.filter((m) => m.packed).length;
+
+  function pack(m: BoxMember) {
+    const r = packBox(shelf, kit, linesFor(m, month), packedCount);
+    if ("short" in r) {
+      setShort({ ...short, [m.id]: r.short });
+      return;
+    }
+    setShort({ ...short, [m.id]: [] });
+    onShelf(r.items);
+    onChange({ month, members: members.map((x) => (x.id === m.id ? { ...x, packed: { took: r.took } } : x)) });
+  }
+  function undo(m: BoxMember) {
+    if (!m.packed) return;
+    onShelf(unpack(shelf, m.packed.took));
+    onChange({ month, members: members.map((x) => (x.id === m.id ? { ...x, packed: null } : x)) });
+  }
   const noAddress = members.filter((m) => !m.place).length;
 
   const tray = (key: string, lines: BoxLine[], label: string) => (
@@ -175,7 +203,7 @@ export function MonthBox({
               const short = n - g.on_hand;
               return (
                 <li key={id} className="font-sans text-caption" style={{ color: short > 0 ? "var(--adm-warn)" : "var(--adm-ink-3)" }}>
-                  {g.name} · {n} needed · {g.on_hand} on hand{short > 0 ? ` · short by ${short}` : ""}
+                  {g.name} · {n} still needed · {g.on_hand} on hand{short > 0 ? ` · short by ${short}` : ""}
                 </li>
               );
             })}
@@ -186,7 +214,7 @@ export function MonthBox({
       <section className="space-y-3">
         <Head
           title="Members"
-          desc={[`${members.length} ${members.length === 1 ? "box" : "boxes"}`, own ? `${own} with their own` : null, noAddress ? `${noAddress} without an address` : null].filter(Boolean).join(" · ")}
+          desc={[`${members.length} ${members.length === 1 ? "box" : "boxes"}`, packedCount ? `${packedCount} packed` : null, own ? `${own} with their own` : null, noAddress ? `${noAddress} without an address` : null].filter(Boolean).join(" · ")}
         />
         <ul className="space-y-2">
           {members.map((m) => {
@@ -206,10 +234,38 @@ export function MonthBox({
                         : `${monthName}'s box`}
                     </p>
                   </div>
-                  <ToolbarButton touch variant={isOpen ? "chosen" : "default"} onClick={() => setOpen(isOpen ? null : m.id)}>
-                    {isOpen ? "Done" : "Change"}
-                  </ToolbarButton>
+                  {m.packed ? null : (
+                    <ToolbarButton touch variant={isOpen ? "chosen" : "default"} onClick={() => setOpen(isOpen ? null : m.id)}>
+                      {isOpen ? "Done" : "Change"}
+                    </ToolbarButton>
+                  )}
                 </div>
+                {m.packed ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-sans text-detail text-paper">
+                      <Check className="h-4 w-4" aria-hidden />
+                      Packed
+                    </span>
+                    <ToolbarButton touch onClick={() => undo(m)}>
+                      Undo
+                    </ToolbarButton>
+                  </div>
+                ) : isOpen ? null : (
+                  <div className="space-y-1">
+                    <ToolbarButton touch variant="primary" disabled={!m.place} onClick={() => pack(m)}>
+                      Pack
+                    </ToolbarButton>
+                    {!m.place ? (
+                      <p className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                        Packs once they add an address
+                      </p>
+                    ) : short[m.id]?.length ? (
+                      <p role="status" className="font-sans text-caption" style={{ color: "var(--adm-warn)" }}>
+                        Short on the shelf: {short[m.id].join(", ")}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
                 {isOpen ? (
                   <div className="space-y-2">
                     {tray(m.id, lines, `${m.name}'s box`)}

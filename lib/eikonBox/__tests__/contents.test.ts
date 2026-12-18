@@ -25,3 +25,26 @@ describe("each person's EIKON Box (docs/plans/shop/eikon-box-packing.md, part 2)
     expect(planLine(m("a"))).toBe("Plan not known yet");
   });
 });
+
+describe("part 3: the plan, and packing a box off the shelf", () => {
+  it("reads a year or a month from the purchase's own length", async () => {
+    const { planKind } = await import("../contents");
+    const day = 86_400_000;
+    expect(planKind(0, 365 * day)).toBe("yearly");
+    expect(planKind(0, 31 * day)).toBe("monthly");
+  });
+  it("takes a box's goods and kit off the shelf, a shared roll once every `lasts` boxes, and refuses what is short", async () => {
+    const { packBox } = await import("../contents");
+    const items = [
+      { id: "icon", name: "Icon", kind: "goods" as const, photo_url: null, on_hand: 2 },
+      { id: "box", name: "Outer box", kind: "packaging" as const, photo_url: null, on_hand: 5 },
+      { id: "tape", name: "Tape", kind: "packaging" as const, photo_url: null, on_hand: 1 },
+    ];
+    const kit = [{ item_id: "box", qty: 1, lasts: 1 }, { item_id: "tape", qty: 1, lasts: 20 }];
+    const first = packBox(items, kit, [{ item_id: "icon", qty: 1 }], 0);
+    expect("items" in first && first.items.map((i) => i.on_hand)).toEqual([1, 4, 0]);
+    const second = "items" in first ? packBox(first.items, kit, [{ item_id: "icon", qty: 1 }], 1) : null;
+    expect(second && "items" in second && second.items.map((i) => i.on_hand)).toEqual([0, 3, 0]);
+    expect(packBox(items, kit, [{ item_id: "icon", qty: 3 }], 0)).toEqual({ short: ["Icon"] });
+  });
+});

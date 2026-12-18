@@ -89,3 +89,17 @@ Why each choice:
 
 Not yet: saved (the migration, at his yes); "Pack" taking a box's goods and kit off the shelf; the yearly or
 monthly plan read from RevenueCat (part 3).
+
+## Part 3: the plan, and Pack (2026-12-18)
+
+At his yes ("Yes, next part"). Monthly or yearly is read from the Pro purchase's own length, its start to its end as
+RevenueCat sends them (`planKind`, over 60 days is yearly), so no product name is guessed; "3 of 12 sent" counts the
+boxes shipped since that purchase. Pack on each member's card takes their goods and the kit's share off the shelf
+(`packBox`: a shared roll is taken once every `lasts` boxes; refused with what is short), Undo puts it back, a
+member with no address waits, and what is "still needed" counts only the boxes not yet packed. Walked: A packed
+(cross 12 to 11, rope 4 to 3), C refused for no address, B, D and E packed (rope 0), A undone (rope 1). checkMock:
+every rule.
+
+Next, at his yes: the build for real. One migration (the shelf, the moves, the kit, each box's goods, a box's
+packed mark, and the Pro plan's length on the entitlement), the admin's routes, the RevenueCat webhook keeping the
+plan's length, and the three parts on the admin's EIKON Box page.
