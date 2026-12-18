@@ -38,6 +38,10 @@ let away: { path: string; step: number; back: boolean } | null = null;
  * opened again it carries on from where the reader left it. Under the door
  * the places are listed with their councils and events, each opening its
  * page, as before.
+ *
+ * On Councils the list is left out (2.1, round 4, his rule "each thing once
+ * on a screen"): the page lists every council above the map already, and the
+ * list under it named all nineteen a second time. History keeps it.
  */
 export function CouncilMap({
   view,
@@ -47,6 +51,7 @@ export function CouncilMap({
   steps,
   titleKey = "councils.map.title",
   introKey = "councils.map.intro",
+  list = true,
 }: {
   view: [number, number];
   land: string;
@@ -54,7 +59,10 @@ export function CouncilMap({
   beyond?: MapItem[];
   steps: MapStep[];
   titleKey?: string;
-  introKey?: string;
+  /** A null intro draws none: the intro of the list that is left out. */
+  introKey?: string | null;
+  /** The places listed under the door, each with its councils or events. */
+  list?: boolean;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -133,7 +141,7 @@ export function CouncilMap({
       <h2 id={`${id}-title`} className="font-serif text-title-sm text-paper">
         {t(titleKey)}
       </h2>
-      <p className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">{t(introKey)}</p>
+      {introKey ? <p className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">{t(introKey)}</p> : null}
 
       {n > 0 ? (
         // dark-island: the map is dark by design (his pick), on Light too.
@@ -185,6 +193,7 @@ export function CouncilMap({
         </button>
       ) : null}
 
+      {list ? (
       <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
         {/* A second place of an event (Venice for the Philokalia) is a mark with
             nothing of its own to list (1.9). */}
@@ -204,6 +213,7 @@ export function CouncilMap({
           </li>
         ) : null}
       </ul>
+      ) : null}
 
       {atlas ? (
         <MapAtlas

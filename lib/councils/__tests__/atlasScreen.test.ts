@@ -39,6 +39,16 @@ describe("the door on the page", () => {
     expect(DOOR).toContain('t("history.map.beyond")');
   });
 
+  // 2.1, round 4 (his rule, each thing once on a screen): Councils lists every council above the map,
+  // so there the map comes alone, without the list under it or the intro that pointed to it.
+  it("leaves the list out on Councils, where every council stands above the map already", () => {
+    const page = fs.readFileSync(path.join(process.cwd(), "app/(app)/councils/page.tsx"), "utf8");
+    expect(page).toContain("<CouncilMap {...councilMap()} introKey={null} list={false} />");
+    expect(DOOR).toMatch(/\{list \? \(\s*<ul/);
+    const history = fs.readFileSync(path.join(process.cwd(), "app/(app)/history/page.tsx"), "utf8");
+    expect(history).not.toContain("list={false}");
+  });
+
   // The gate's second run (2026-11-11, /history/): "Arius" 33.6, "1054" 29,
   // "1204" 28.9 and "1453" 28.1 across, each 46.8 tall.
   it("lets a finger take a short name too: each listed council or event 44 across, its year beside it unmoved", () => {
