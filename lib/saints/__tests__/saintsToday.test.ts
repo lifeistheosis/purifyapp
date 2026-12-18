@@ -21,12 +21,15 @@ describe("the Saints page opens on the saint of the day", () => {
     const at = (s: string) => browser.indexOf(s);
     expect(browser).toContain('<FeaturedSaintCard saint={todays} eyebrowKey="today.saintEyebrow" />');
     expect(at("data-saints-today")).toBeGreaterThan(-1);
-    expect(at("data-saints-today")).toBeLessThan(at("{featured.map((s) => ("));
+    // Alone at the top since Suggestions round 2, 1A (his yes, 2026-12-18): the Theotokos's card stands only
+    // on a day with no saint of the day here.
+    expect(at("data-saints-today")).toBeLessThan(at("{todays ? null : featured.map((s) => ("));
     expect(read("components/saints/FeaturedSaintCard.tsx")).toContain('eyebrowKey = "saints.motherOfGod"');
   });
 
   it("stands once: out of the grid while it leads, and its line says his, her or their life", () => {
-    expect(browser).toContain("saints.filter((s) => !s.featured && s.slug !== todays?.slug)");
+    // With a saint of the day leading, the Theotokos stands in the list with the rest (round 2, 1A).
+    expect(browser).toContain("saints.filter((s) => (todays ? true : !s.featured) && s.slug !== todays?.slug)");
     const card = read("components/saints/FeaturedSaintCard.tsx");
     expect(card).toContain('byPronoun(saint.pronoun, { his: "saints.readHisLife", her: "saints.readHerLife", their: "saints.readTheirLife" })');
     expect(card).not.toContain('<T k="saints.readHerLife" />');
