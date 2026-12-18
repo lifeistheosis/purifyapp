@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { LiveCaptions } from "@/components/player/LiveCaptions";
@@ -9,6 +9,7 @@ import type { ShownVariant } from "@/lib/chants/cleared";
 import { captionsFor, loadTiming, timingInHand, WORDS_VIEWS, type WordsView } from "@/lib/chants/media";
 import { useChantPlayback } from "@/lib/chants/play";
 import type { ChantIndexVariant, ChantTiming, ChantVariant } from "@/lib/chants/types";
+import { FACES_HOLD_MS, chantFacesHere, loadChantFaces, wordCharsOf } from "@/lib/chants/wordFaces";
 import { setWordsPrefs, useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useSungLines } from "@/lib/player/clock";
 import { getAudioSnapshot, play, seek, setTrack } from "@/lib/prayers/persistentAudioStore";
@@ -51,6 +52,10 @@ import { textDir } from "@/lib/i18n/textDir";
  * (build 86 note 78, lib/chants/cleared.ts), they come with their own
  * timing, in hand, and are shown the same way.
  */
+const noSubscribe = () => () => {};
+const onTheDevice = () => true;
+const inThePageHtml = () => false;
+
 export function ChantWords({
   variant,
   indexVariant,
@@ -68,6 +73,30 @@ export function ChantWords({
 }) {
   const prefs = useWordsPrefs();
   const { loaded } = useChantPlayback(indexVariant);
+
+  // The words wait, unseen, for the faces they are drawn in, when a page switch brings them in before those are here
+  // (Gate 2.1-1, finding 6: opened from Today or the library, Agni Parthene's lines were laid out again as Noto
+  // Serif's Greek arrived, 400 to 700ms after the tap, and a line's last word dropped to the next). The faces are
+  // asked for before a chant is opened (lib/chants/wordFaces.ts), so this rarely waits; when it does, for
+  // FACES_HOLD_MS at the most, and the words are then drawn once, in their own faces. Only for a page switch: a page
+  // woken from its HTML (the website's first load) draws as its HTML did.
+  const mounted = useSyncExternalStore(noSubscribe, onTheDevice, inThePageHtml);
+  const [bySwitch] = useState(mounted);
+  const chars = useMemo(() => wordCharsOf(variant.lines), [variant.lines]);
+  const [held, setHeld] = useState(() => bySwitch && !chantFacesHere(chars));
+  useEffect(() => {
+    if (!held) return;
+    let alive = true;
+    const show = () => {
+      if (alive) setHeld(false);
+    };
+    const bound = window.setTimeout(show, FACES_HOLD_MS);
+    void loadChantFaces(chars).then(show);
+    return () => {
+      alive = false;
+      window.clearTimeout(bound);
+    };
+  }, [held, chars]);
   const hasSound = variant.lines.some((l) => l.translit);
   // A version with no sound written out shows its words as sung, whatever
   // was chosen for another; the choice stays for that other.
@@ -130,7 +159,7 @@ export function ChantWords({
   return (
     <div className={cn("flex flex-col", className)}>
       {switchable ? <WordsViewSwitch variant={variant} view={view} disabled={!hasSound} className="shrink-0 -ms-2" /> : null}
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1" data-faces-held={held ? "" : undefined} style={held ? { visibility: "hidden" } : undefined}>
         <LiveCaptions
           source={source}
           lines={sung.lines}

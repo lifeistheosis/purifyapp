@@ -56,6 +56,50 @@ export function chantWordParts(chars: string = CHANT_WORD_CHARS): { face: (typeo
   ].filter((p) => p.text);
 }
 
+/** The face itself, the first of its list ("'Lora'" of "'Lora', 'Lora Fallback'"), not the stand-in drawn while it comes. */
+function faceOf(variable: string): string | null {
+  const list = familyOf(variable);
+  return list ? list.split(",")[0]!.trim() || null : null;
+}
+
+/** The characters past plain ASCII in some lines' words and their sounds, once each: what decides their faces' parts. */
+export function wordCharsOf(lines: readonly { text?: string; translit?: string }[]): string {
+  const seen = new Set<string>();
+  for (const line of lines) for (const s of [line.text, line.translit]) for (const ch of s ?? "") if (ch.codePointAt(0)! > 0x7e) seen.add(ch);
+  return [...seen].join("");
+}
+
+/** Whether every part these characters are drawn in is here; true when the browser cannot say, so nothing waits on it. */
+export function chantFacesHere(chars: string): boolean {
+  if (!chars || typeof document === "undefined" || !document.fonts?.check) return true;
+  try {
+    return chantWordParts(chars).every((part) => {
+      const face = faceOf(part.face);
+      return !face || document.fonts.check(`16px ${face}`, part.text);
+    });
+  } catch {
+    return true;
+  }
+}
+
+/** Ask for the parts these characters are drawn in; settles when they are here, or could not be had. Never rejects. */
+export function loadChantFaces(chars: string): Promise<void> {
+  if (!chars || typeof document === "undefined" || !document.fonts?.load) return Promise.resolve();
+  return Promise.all(
+    chantWordParts(chars).map((part) => {
+      const face = faceOf(part.face);
+      return face ? document.fonts.load(`16px ${face}`, part.text).catch(() => []) : [];
+    }),
+  ).then(() => undefined, () => undefined);
+}
+
+/**
+ * The longest a chant's words wait, unseen, for their parts when a page switch brings them in before the parts are
+ * here (components/chants/ChantWords.tsx): in the apps the parts are in the bundle and come in tens of milliseconds;
+ * past this the words are drawn as they are, as before.
+ */
+export const FACES_HOLD_MS = 450;
+
 /** Asked for in this page load: the parts are there, or on their way. */
 let asked = false;
 /** Asked for and not yet run: the way to call it off. */
@@ -72,7 +116,7 @@ export function warmChantWords({ appsOnly = false }: { appsOnly?: boolean } = {}
   const stop = whenSettled(() => {
     waiting = null;
     asked = true;
-    for (const part of chantWordParts()) warmFaces(familyOf(part.face), part.text, ["normal"]);
+    for (const part of chantWordParts()) warmFaces(faceOf(part.face), part.text, ["normal"]);
   }, 0);
   waiting = stop;
   return () => {

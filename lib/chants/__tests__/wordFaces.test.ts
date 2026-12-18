@@ -11,7 +11,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * to the next (lib/chants/wordFaces.ts). Every case here fails on build 113's code.
  */
 
-import { CHANT_WORD_CHARS, CHANT_WORD_FACES, __forgetChantWordsWarmed, chantWordParts, warmChantWords } from "@/lib/chants/wordFaces";
+import {
+  CHANT_WORD_CHARS,
+  CHANT_WORD_FACES,
+  FACES_HOLD_MS,
+  __forgetChantWordsWarmed,
+  chantFacesHere,
+  chantWordParts,
+  loadChantFaces,
+  warmChantWords,
+  wordCharsOf,
+} from "@/lib/chants/wordFaces";
 
 const ROOT = process.cwd();
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -69,9 +79,10 @@ describe("asked for once, after the page has drawn", () => {
     expect(loads).toEqual([]);
     vi.runAllTimers();
     const [lora, greek, arabic] = chantWordParts();
+    // Each face itself, not its stand-in: the stand-ins are local() faces a phone may not have, which fail the load.
     expect(loads).toEqual([
-      `16px 'Lora', 'Lora Fallback'|${[...lora.text].length}`,
-      `16px 'Noto Serif', 'Noto Serif Fallback'|${[...greek.text].length}`,
+      `16px 'Lora'|${[...lora.text].length}`,
+      `16px 'Noto Serif'|${[...greek.text].length}`,
       `16px 'Noto Naskh Arabic'|${[...arabic.text].length}`,
     ]);
   });
@@ -124,5 +135,59 @@ describe("where a reader is about to open a chant", () => {
     expect(read("components/chants/WarmChantWords.tsx")).toContain("useEffect(() => warmChantWords({ appsOnly: true }), []);");
     expect(read("components/chants/ChantsHome.tsx")).toContain("useEffect(() => warmChantWords(), []);");
     expect(read("components/chants/ChantPage.tsx")).toContain("useEffect(() => warmChantWords(), []);");
+  });
+});
+
+describe("a chant's words wait for their faces, after a page switch", () => {
+  const here = new Set<string>();
+  const asked: string[] = [];
+  beforeEach(() => {
+    here.clear();
+    asked.length = 0;
+    vi.stubGlobal("document", {
+      documentElement: {},
+      fonts: {
+        check: (font: string) => here.has(font.replace(/^16px /, "")),
+        load: (font: string) => {
+          asked.push(font);
+          here.add(font.replace(/^16px /, ""));
+          return Promise.resolve([]);
+        },
+      },
+    });
+    vi.stubGlobal("getComputedStyle", () => ({
+      getPropertyValue: (v: string) => ({ "--font-lora": "'Lora', 'Lora Fallback'", "--font-noto-serif-x": "'Noto Serif', 'Noto Serif Fallback'", "--font-noto-naskh": "'Noto Naskh Arabic'" })[v] ?? "",
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("the characters of a version's own lines decide which faces it needs", () => {
+    const chars = wordCharsOf([{ text: "Ἁγνὴ Παρθένε", translit: "Agni Parthene" }]);
+    expect(chars).not.toMatch(/[A-Za-z ]/);
+    expect(chantWordParts(chars).map((p) => p.face)).toEqual(["--font-lora", "--font-noto-serif-x"]);
+  });
+
+  it("not here until each face its characters need is here, and here once they are asked for", async () => {
+    const chars = wordCharsOf([{ text: "Ἁγνὴ Παρθένε" }, { text: "يا رب" }]);
+    expect(chantFacesHere(chars)).toBe(false);
+    await loadChantFaces(chars);
+    expect(asked).toEqual(["16px 'Lora'", "16px 'Noto Serif'", "16px 'Noto Naskh Arabic'"]);
+    expect(chantFacesHere(chars)).toBe(true);
+  });
+
+  it("English needs nothing: plain ASCII is in every page's faces already", () => {
+    expect(wordCharsOf([{ text: "O pure Virgin", translit: "" }])).toBe("");
+    expect(chantFacesHere("")).toBe(true);
+  });
+
+  it("the words' box is unseen while it waits, only after a page switch, and for FACES_HOLD_MS at the most", () => {
+    const src = read("components/chants/ChantWords.tsx");
+    expect(src).toContain("const [held, setHeld] = useState(() => bySwitch && !chantFacesHere(chars));");
+    expect(src).toContain("const bound = window.setTimeout(show, FACES_HOLD_MS);");
+    expect(src).toContain("void loadChantFaces(chars).then(show);");
+    expect(src).toContain('style={held ? { visibility: "hidden" } : undefined}');
+    // Woken from the page's HTML, it never waits: its first render matches the HTML.
+    expect(src).toMatch(/const mounted = useSyncExternalStore\(noSubscribe, onTheDevice, inThePageHtml\);\s*const \[bySwitch\] = useState\(mounted\);/);
+    expect(FACES_HOLD_MS).toBeLessThanOrEqual(500);
   });
 });

@@ -7,6 +7,9 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { SUPPORT_EMAIL } from "@/lib/legal/entity";
 import { redirect } from "next/navigation";
 
+import { SendOn } from "@/components/layout/SendOn";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+
 import { AKATHISTS_HREF, akathistTitleKey, listAkathists } from "@/lib/prayers/akathists";
 
 export const metadata = {
@@ -20,8 +23,14 @@ export const metadata = {
 // own bar takes the name once the heading has scrolled away.
 export default function AkathistsPage() {
   // While there is one akathist, it has no list of its own: the reader goes on to it (2.1, his word of
-  // 2026-12-11, lib/prayers/akathists.ts, AKATHISTS_HREF). The list stands again with the second.
-  if (AKATHISTS_HREF !== "/prayers/akathists") redirect(AKATHISTS_HREF);
+  // 2026-12-11, lib/prayers/akathists.ts, AKATHISTS_HREF). The list stands again with the second. Every door
+  // opens the akathist itself; this address is for an old link. The website sends it on with the server's
+  // redirect; the apps, which have no server, from the page, standing in a page's outline meanwhile (Gate
+  // 2.1-2: the export's redirect drew nothing for 400ms).
+  if (AKATHISTS_HREF !== "/prayers/akathists") {
+    if (!IS_STATIC_EXPORT) redirect(AKATHISTS_HREF);
+    return <SendOn to={AKATHISTS_HREF} />;
+  }
   const items = listAkathists();
   return (
     <>

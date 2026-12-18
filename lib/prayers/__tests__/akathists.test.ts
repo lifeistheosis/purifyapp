@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { DICTIONARY } from "@/lib/dictionary/terms";
 import en from "@/lib/i18n/messages/en.json";
 import { AKATHISTS_HREF, akathistTitleKey, getAkathist, listAkathists } from "@/lib/prayers/akathists";
 
@@ -77,8 +78,23 @@ describe("one akathist has no list of its own", () => {
   });
 
   it("sends a reader who comes to the list on to the akathist, and back from it goes to Prayers", () => {
-    expect(read("app/(app)/prayers/akathists/page.tsx")).toContain('if (AKATHISTS_HREF !== "/prayers/akathists") redirect(AKATHISTS_HREF);');
+    const page = read("app/(app)/prayers/akathists/page.tsx");
+    // The website with the server's redirect; the apps from the page, in an outline, never blank (Gate 2.1-2).
+    expect(page).toMatch(/if \(AKATHISTS_HREF !== "\/prayers\/akathists"\) \{\s*if \(!IS_STATIC_EXPORT\) redirect\(AKATHISTS_HREF\);\s*return <SendOn to=\{AKATHISTS_HREF\} \/>;\s*\}/);
     expect(read("app/(app)/prayers/akathists/[slug]/page.tsx")).toContain('backFallback="/prayers"');
+  });
+
+  it("in the apps the old address stands in a page's outline while it sends the reader on, in its own place in the history", () => {
+    const sendOn = read("components/layout/SendOn.tsx");
+    expect(sendOn).toContain("router.replace(to);");
+    expect(sendOn).toMatch(/<Skeleton /);
+    expect(sendOn).toContain("<SkeletonList");
+  });
+
+  it("the dictionary's Akathist links to the akathist itself, not to the address that sends on (Gate 2.1-2: 23 blank frames)", () => {
+    const akathist = DICTIONARY.find((t) => t.id === "akathist");
+    expect(akathist?.see?.map((l) => l.href)).toEqual([AKATHISTS_HREF]);
+    for (const term of DICTIONARY) for (const link of term.see ?? []) expect(link.href, term.id).not.toMatch(/^\/prayers\/akathists\/?$/);
   });
 
   it("is found in search as itself, with no row for the list", () => {
