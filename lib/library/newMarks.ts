@@ -23,6 +23,16 @@ import { readTourMark } from "@/lib/whatsNew/tourState";
  * marks. What the reader has opened is kept on this device alone, by address;
  * "Mark all as seen" clears a section at once. Nothing here asks anything of
  * the reader.
+ *
+ * Seen once is enough (his word, 2026-12-18: "the new in 2.0 and like
+ * notifications just aren't going away after I already viewed it ... those are
+ * actual like notifiers on the topics. Make sure those go away. And for the
+ * third photo, where like baptism, chrismation, etc., that can disappear
+ * also"). A new thing shown in its list is "noticed": its red "New" and edge
+ * stay while that list is on screen, so the reader sees what came, and are gone
+ * the next time; each door's number counts only what has not been shown yet.
+ * Opening a thing clears it at once, as before, and its own page says "New in
+ * 2.0" in grey (components/library/NewMarks.tsx).
  */
 
 export type LibrarySection = keyof typeof manifest.sections;
@@ -31,7 +41,8 @@ export const NEW_RELEASE: string = manifest.release;
 
 const KEY = "purify:libraryNew";
 
-type Kept = { release: string; seen: string[] };
+/** What this device keeps: the things opened, and the things already shown in a list (noticed). */
+type Kept = { release: string; seen: string[]; noticed: string[] };
 
 const SECTION_OF = new Map<string, LibrarySection>();
 for (const [section, hrefs] of Object.entries(manifest.sections) as [LibrarySection, string[]][]) {
@@ -44,15 +55,17 @@ export function plainPath(href: string): string {
   return path.length > 1 ? path.replace(/\/+$/, "") : path;
 }
 
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : []);
+
 function readKept(): Kept {
   try {
     const raw = localStorage.getItem(KEY);
     const value = raw ? (JSON.parse(raw) as Partial<Kept>) : null;
-    if (value && value.release === NEW_RELEASE && Array.isArray(value.seen)) return { release: NEW_RELEASE, seen: value.seen.filter((s) => typeof s === "string") };
+    if (value && value.release === NEW_RELEASE && Array.isArray(value.seen)) return { release: NEW_RELEASE, seen: strings(value.seen), noticed: strings(value.noticed) };
   } catch {
     // Storage refused or a broken value: nothing seen yet.
   }
-  return { release: NEW_RELEASE, seen: [] };
+  return { release: NEW_RELEASE, seen: [], noticed: [] };
 }
 
 function writeKept(kept: Kept): void {
@@ -61,12 +74,22 @@ function writeKept(kept: Kept): void {
   } catch {
     // A device that keeps nothing simply shows the marks again next time.
   }
-  version += 1;
-  for (const listener of listeners) listener();
+  changed();
 }
 
 let version = 0;
 const listeners = new Set<() => void>();
+
+function changed(): void {
+  version += 1;
+  for (const listener of listeners) listener();
+}
+
+/**
+ * The new things on screen now, in a list, each with how many marks hold it:
+ * noticed, they stay new until the last mark showing them leaves the screen.
+ */
+const held = new Map<string, number>();
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -91,10 +114,10 @@ export function knewTheLibrary(): boolean {
   return typeof created === "string" && created < manifest.since.date;
 }
 
-/** Whether this address is new to this reader and not yet opened. */
-function unseen(href: string, kept: Kept): boolean {
+/** Whether this address is new to this reader: not opened, and not shown in a list before the one on screen now. */
+function unseen(href: string, kept: Kept, holding: ReadonlySet<string>): boolean {
   const path = plainPath(href);
-  return SECTION_OF.has(path) && !kept.seen.includes(path);
+  return SECTION_OF.has(path) && !kept.seen.includes(path) && (!kept.noticed.includes(path) || holding.has(path));
 }
 
 export type NewMarks = {
@@ -107,25 +130,47 @@ export type NewMarks = {
 
 const OFF: NewMarks = { on: false, isNew: () => false, count: () => 0 };
 
-/** How many of a section's new things are not in `seen`; with `under`, only those along that way into it (build 105 note 2). */
-export function countUnseen(section: LibrarySection, seen: readonly string[], under?: string): number {
-  return manifest.sections[section].filter((href) => (!under || href.startsWith(under)) && !seen.includes(href)).length;
+/**
+ * How many of a section's new things are not in `seen` (opened), nor in `noticed` (shown in a list before) unless
+ * `holding` (on screen now); with `under`, only those along that way into it (build 105 note 2).
+ */
+export function countUnseen(
+  section: LibrarySection,
+  seen: readonly string[],
+  under?: string,
+  noticed: readonly string[] = [],
+  holding: ReadonlySet<string> = new Set(),
+): number {
+  return manifest.sections[section].filter(
+    (href) => (!under || href.startsWith(under)) && !seen.includes(href) && (!noticed.includes(href) || holding.has(href)),
+  ).length;
 }
 
-let cached: { version: number; marks: NewMarks } | null = null;
+let cached: { version: number; raw: string; marks: NewMarks } | null = null;
+
+/** What the marks are read from on this device, as it stands: a change made outside this file is seen too. */
+function rawState(): string {
+  try {
+    return `${localStorage.getItem(KEY) ?? ""}|${localStorage.getItem("purify:tour") ?? ""}`;
+  } catch {
+    return "";
+  }
+}
 
 function snapshot(): NewMarks {
-  if (cached && cached.version === version) return cached.marks;
+  const raw = rawState();
+  if (cached && cached.version === version && cached.raw === raw) return cached.marks;
   let marks = OFF;
   if (knewTheLibrary()) {
     const kept = readKept();
+    const holding = new Set(held.keys());
     marks = {
       on: true,
-      isNew: (href) => unseen(href, kept),
-      count: (section, under) => countUnseen(section, kept.seen, under),
+      isNew: (href) => unseen(href, kept, holding),
+      count: (section, under) => countUnseen(section, kept.seen, under, kept.noticed, holding),
     };
   }
-  cached = { version, marks };
+  cached = { version, raw, marks };
   return marks;
 }
 
@@ -134,20 +179,51 @@ export function useNewMarks(): NewMarks {
   return useSyncExternalStore(subscribe, snapshot, () => OFF);
 }
 
+/** The marks of this moment, outside a component (the tests read the store as a component would). */
+export function peekNewMarks(): NewMarks {
+  return snapshot();
+}
+
 /** Opened: the address leaves the marks. */
 export function markSeen(href: string): void {
   const path = plainPath(href);
   if (!SECTION_OF.has(path)) return;
   const kept = readKept();
   if (kept.seen.includes(path)) return;
-  writeKept({ release: NEW_RELEASE, seen: [...kept.seen, path] });
+  writeKept({ ...kept, seen: [...kept.seen, path] });
 }
 
 /** Every new thing in a section, or in all of them, marked seen at once. */
 export function markAllSeen(section?: LibrarySection): void {
   const kept = readKept();
   const all = section ? manifest.sections[section] : [...SECTION_OF.keys()];
-  writeKept({ release: NEW_RELEASE, seen: [...new Set([...kept.seen, ...all])] });
+  writeKept({ ...kept, seen: [...new Set([...kept.seen, ...all])] });
+}
+
+/**
+ * A new thing's mark on screen in its list: it is noticed now, and stays new while this mark shows it. Returns the
+ * release, for the mark's leaving the screen; after the last one it is no longer new, and its door's number is down.
+ */
+export function holdNew(href: string): () => void {
+  const path = plainPath(href);
+  if (!SECTION_OF.has(path)) return () => {};
+  const was = held.get(path) ?? 0;
+  held.set(path, was + 1);
+  const kept = readKept();
+  if (!kept.noticed.includes(path)) writeKept({ ...kept, noticed: [...kept.noticed, path] });
+  else if (was === 0) changed();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const n = (held.get(path) ?? 1) - 1;
+    if (n > 0) {
+      held.set(path, n);
+      return;
+    }
+    held.delete(path);
+    changed();
+  };
 }
 
 /** Whether an address is in this release's new things at all, seen or not (an item's own page says so). */
