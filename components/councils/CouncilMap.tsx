@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -39,30 +38,29 @@ let away: { path: string; step: number; back: boolean } | null = null;
  * the places are listed with their councils and events, each opening its
  * page, as before.
  *
- * On Councils the list is left out (2.1, round 4, his rule "each thing once
- * on a screen"): the page lists every council above the map already, and the
- * list under it named all nineteen a second time. History keeps it.
+ * The list under the door went in 2.1 (rounds 4 and 8, his rule "each
+ * thing once on a screen"): Councils lists every council above the map, and
+ * History every event in its timeline, and the list named them all a second
+ * time, some by their year twice ("1054 1054"). The map comes alone, and the
+ * atlas goes to each place in turn.
  */
 export function CouncilMap({
   view,
   land,
   places,
-  beyond,
   steps,
   titleKey = "councils.map.title",
   introKey = "councils.map.intro",
-  list = true,
 }: {
   view: [number, number];
   land: string;
   places: MapPlace[];
+  /** History's events beyond the map's frame (lib/history/map.ts); the atlas's steps carry them. */
   beyond?: MapItem[];
   steps: MapStep[];
   titleKey?: string;
-  /** A null intro draws none: the intro of the list that is left out. */
+  /** A null intro draws none. */
   introKey?: string | null;
-  /** The places listed under the door, each with its councils or events. */
-  list?: boolean;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -192,29 +190,6 @@ export function CouncilMap({
           </span>
         </button>
       ) : null}
-
-      {list ? (
-      <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-        {/* A second place of an event (Venice for the Philokalia) is a mark with
-            nothing of its own to list (1.9). */}
-        {places.filter((p) => p.items.length > 0).map((p) => (
-          <li key={p.id} id={`place-${p.id}`} className="scroll-mt-24">
-            {/* A place's name and its councils' and events' names are English (build 90 note 4). */}
-            <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/70">
-              {p.place}
-            </p>
-            <PlaceItems items={p.items} />
-          </li>
-        ))}
-        {beyond?.length ? (
-          <li id={`place-${id}-beyond`} className="scroll-mt-24">
-            <p className="font-sans text-caption font-semibold text-paper/70">{t("history.map.beyond")}</p>
-            <PlaceItems items={beyond} />
-          </li>
-        ) : null}
-      </ul>
-      ) : null}
-
       {atlas ? (
         <MapAtlas
           view={view}
@@ -230,24 +205,5 @@ export function CouncilMap({
         />
       ) : null}
     </section>
-  );
-}
-
-function PlaceItems({ items }: { items: MapItem[] }) {
-  return (
-    <ul className="mt-1 pointer-fine:space-y-0.5">
-      {items.map((c) => (
-        <li key={c.href}>
-          {/* 44 across to a finger too: a short name ("Arius", "1054") was as
-              narrow as its word. hit-44 reaches out round the word without
-              moving it, so its year stays beside it and the list keeps its
-              measure; the rows stand 44 apart, so no two reaches meet. */}
-          <Link href={c.href} lang="en" dir="ltr" className="hit-44 inline-flex min-h-11 items-center font-serif text-ui text-paper/85 underline-offset-4 hover:underline pointer-fine:min-h-0">
-            {c.name}
-          </Link>{" "}
-          <span className="font-sans text-caption text-paper/50">{c.year}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

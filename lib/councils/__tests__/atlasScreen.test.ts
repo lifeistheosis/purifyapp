@@ -34,27 +34,14 @@ describe("the door on the page", () => {
     expect(DOOR).toContain('t("councils.map.slider")');
   });
 
-  it("keeps the places listed under it, each opening its page", () => {
-    expect(DOOR).toMatch(/<PlaceItems items=\{p\.items\} \/>/);
-    expect(DOOR).toContain('t("history.map.beyond")');
-  });
-
-  // 2.1, round 4 (his rule, each thing once on a screen): Councils lists every council above the map,
-  // so there the map comes alone, without the list under it or the intro that pointed to it.
-  it("leaves the list out on Councils, where every council stands above the map already", () => {
+  // 2.1, rounds 4 and 8 (his rule, each thing once on a screen): Councils lists every council above the
+  // map, and History every event in its timeline, so the list under the door that named them all again
+  // (some by their year twice, "1054 1054") is gone from both. The atlas goes to each place in turn.
+  it("lists nothing under the door: every council and event stands once, above it", () => {
+    expect(DOOR).not.toContain("PlaceItems");
+    expect(DOOR).not.toMatch(/id=\{`place-/);
     const page = fs.readFileSync(path.join(process.cwd(), "app/(app)/councils/page.tsx"), "utf8");
-    expect(page).toContain("<CouncilMap {...councilMap()} introKey={null} list={false} />");
-    expect(DOOR).toMatch(/\{list \? \(\s*<ul/);
-    const history = fs.readFileSync(path.join(process.cwd(), "app/(app)/history/page.tsx"), "utf8");
-    expect(history).not.toContain("list={false}");
-  });
-
-  // The gate's second run (2026-11-11, /history/): "Arius" 33.6, "1054" 29,
-  // "1204" 28.9 and "1453" 28.1 across, each 46.8 tall.
-  it("lets a finger take a short name too: each listed council or event 44 across, its year beside it unmoved", () => {
-    expect(DOOR).toContain(
-      'className="hit-44 inline-flex min-h-11 items-center font-serif text-ui text-paper/85 underline-offset-4 hover:underline pointer-fine:min-h-0"',
-    );
+    expect(page).toContain("<CouncilMap {...councilMap()} introKey={null} />");
   });
 
   it("loads the atlas only when it is first wanted", () => {
