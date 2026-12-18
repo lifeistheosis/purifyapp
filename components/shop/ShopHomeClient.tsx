@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
-import { CategoryChips } from "@/components/shop/CategoryChips";
 import { FeastBand } from "@/components/shop/FeastBand";
 import { FeaturedIcon } from "@/components/shop/FeaturedIcon";
 import { NewPiecesSignup } from "@/components/shop/NewPiecesSignup";
@@ -13,17 +12,16 @@ import { SectionHead, SeeAll } from "@/components/shop/SectionHead";
 import { ShopBySaint } from "@/components/shop/ShopBySaint";
 import { ShopError, ShopGridSkeleton } from "@/components/shop/ShopStates";
 import { StoreDoor } from "@/components/shop/StoreDoor";
-import { VitrineImage } from "@/components/shop/VitrineImage";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Seal } from "@/components/ui/icons/Seal";
 import { Truck } from "@/components/ui/icons/Truck";
 import { ScrollRail } from "@/components/ui/ScrollRail";
+import { shelvesFor } from "@/lib/shop/shelves";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/cn";
-import { useIsNative } from "@/lib/platform/native";
 import { shopSaints } from "@/lib/shop/bySaint";
 import {
   fetchShopConfig,
@@ -34,11 +32,9 @@ import {
   peekShopProducts,
 } from "@/lib/shop/catalogClient";
 import { featuredIcon, newIn } from "@/lib/shop/featured";
-import { CATEGORY_LABELS, formatPrice } from "@/lib/shop/format";
-import { pieceCarry, productHref } from "@/lib/shop/productHref";
-import { useRecentlyViewed } from "@/lib/shop/recentlyViewed";
+import { formatPrice } from "@/lib/shop/format";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
-import type { ShopCategory, ShopProductFull } from "@/lib/shop/types";
+import type { ShopProductFull } from "@/lib/shop/types";
 
 /**
  * The shop's front page, redrawn 2026-09-30 (the owner: "revamp the entire
@@ -146,24 +142,9 @@ export function ShopHomeClient() {
     return collection.filter((p) => !above.has(p.slug));
   }, [collection, featured, fresh]);
 
-  // What this device opened before, re-read from the live catalogue so the
-  // prices and pictures are today's.
-  const recentSlugs = useRecentlyViewed();
-  const bySlug = new Map((pool ?? []).map((p) => [p.slug, p]));
-  const viewed = recentSlugs.flatMap((s) => {
-    const p = bySlug.get(s);
-    return p ? [p] : [];
-  });
   const { bookmarks } = useBookmarks();
   const savedCount = bookmarks.filter((b) => b.kind === "product").length;
 
-  // Only categories with something in them, once the home has said which.
-  // Before it answers (or from an API too old to say), every chip shows, as
-  // it always did.
-  const counts = data?.categories;
-  const categories = (Object.keys(CATEGORY_LABELS) as ShopCategory[]).filter(
-    (c) => !counts || (counts[c] ?? 0) > 0,
-  );
 
   // A store's door shows three of its own pieces, the featured icon last
   // where it has others.
@@ -176,7 +157,14 @@ export function ShopHomeClient() {
   return (
     <div data-sans-headings="" className="mx-auto w-full max-w-[1200px] md:px-8">
       {/* ── One featured icon ──────────────────────────────────────────── */}
-      <FeaturedIcon icon={featured} waiting={!settled} unreachable={Boolean(error)} className="mx-5 mt-3 md:mx-0 md:mt-10" />
+      <FeaturedIcon
+        icon={featured}
+        waiting={!settled}
+        unreachable={Boolean(error)}
+        // The two designs drawn for his pick (2026-12-18): the build chooses which until he has; then one stays.
+        look={process.env.NEXT_PUBLIC_SHOP_HERO === "photo" ? "photo" : "split"}
+        className="mx-5 mt-3 md:mx-0 md:mt-10"
+      />
 
       {/* ── Shop by saint ─────────────────────────────────────────────── */}
       {/* Its place is held while New in's bones below it stand, so the two
@@ -234,63 +222,46 @@ export function ShopHomeClient() {
       {/* ── A feast coming, when the shop has its icon (lib/shop/feasts.ts) ── */}
       {collection.length > 0 ? <FeastBand products={collection} className="mt-10 px-5 md:mt-14 md:px-0" /> : null}
 
-      {/* ── Where they left off ─────────────────────────────────────── */}
-      {viewed.length > 0 ? (
-        <section aria-label={t("shop.recentlyViewed")} className="mt-12 md:mt-20">
-          <SectionHead
-            title={t("shop.recentlyViewed")}
-            end={
-              savedCount > 0 ? (
-                <Link
-                  href="/saved"
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
-                >
-                  {t("common.saved")}
-                  <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
-                </Link>
-              ) : undefined
-            }
-          />
-          {/* A card's size since 2.1: four to a computer's row, as New in's
-              are, and two and a part on a phone, so the row reads as one to
-              swipe. It was 136px beside cards of 264px. */}
-          <ScrollRail as="ul" snap arrows={viewed.length > 4} trackClassName="mt-1 scroll-px-5 gap-3 px-5 md:scroll-px-0 md:gap-6 md:px-0">
-            {viewed.map((p) => (
-              <li key={p.id} className="w-[42%] md:w-[30%] lg:w-[calc((100%-4.5rem)/4)]">
-                <Thumb product={p} />
-              </li>
-            ))}
-          </ScrollRail>
-        </section>
-      ) : null}
-
       {data ? (
         <>
-          {/* ── The collection ─────────────────────────────────────────── */}
-          {/* The rest of the pieces, each once: what the featured icon and
-              New in already show is left out. */}
-          {collection.length > 0 ? (
-            <section id="collection" aria-labelledby="shop-collection" className="mt-12 md:mt-20">
-              {/* No "See all" since 2.1: the kinds' first, Everything, is the
-                  same door, just under the heading. */}
-              <SectionHead id="shop-collection" title={t("shop.theCollection")} />
-
-              {/* Browse by kind: only kinds with something in them, each
-                  with how many pieces it holds. The wrapper carries the
-                  page's gutter so the row can bleed to the screen's edge. */}
-              <div className="mt-3 px-5 md:px-0">
-                <CategoryChips categories={categories} counts={counts} lead />
-              </div>
-
-              {settled && rest.length > 0 ? (
-                <ul className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-8 px-5 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 md:px-0 lg:grid-cols-4">
-                  {rest.map((p) => (
-                    <li key={p.id}>
-                      <ProductCard product={p} />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+          {/* ── The shop by kind (his word, 2026-12-18: "instead of recently viewed ... do categories ... it should be
+              organized"; lib/shop/shelves.ts): one shelf for each kind with something on it, a row to swipe, each
+              piece once (what the featured icon and New in show is left out), "See all" to its section's page. */}
+          {settled && rest.length > 0 ? (
+            <section aria-labelledby="shop-kinds" className="mt-12 space-y-9 md:mt-20 md:space-y-14">
+              <SectionHead
+                id="shop-kinds"
+                title={t("shop.byKind")}
+                end={
+                  savedCount > 0 ? (
+                    <Link
+                      href="/saved"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+                    >
+                      {t("common.saved")}
+                      <span className="rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
+                    </Link>
+                  ) : undefined
+                }
+              />
+              {shelvesFor(rest).map((shelf) => (
+                <div key={shelf.id} aria-labelledby={`shelf-${shelf.id}`} role="group">
+                  <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
+                    <h3 id={`shelf-${shelf.id}`} className="font-sans text-ui font-semibold text-paper md:text-[17px]">
+                      {t(`shop.shelf.${shelf.id}`)}
+                      <span className="ms-2 font-normal tabular-nums text-paper/50">{shelf.products.length}</span>
+                    </h3>
+                    {shelf.categories.length === 1 ? <SeeAll href={`/shop/category/${shelf.categories[0]}`}>{t("common.seeAll")}</SeeAll> : null}
+                  </div>
+                  <ScrollRail as="ul" snap arrows={shelf.products.length > 4} trackClassName="mt-2 scroll-px-5 gap-3 px-5 md:scroll-px-0 md:gap-6 md:px-0">
+                    {shelf.products.map((p) => (
+                      <li key={p.id} className="w-[42%] shrink-0 md:w-[30%] lg:w-[calc((100%-4.5rem)/4)]">
+                        <ProductCard product={p} />
+                      </li>
+                    ))}
+                  </ScrollRail>
+                </div>
+              ))}
             </section>
           ) : null}
 
@@ -398,31 +369,5 @@ function NewInBones() {
       <Skeleton weight="strong" className="h-6 w-28 motion-reduce:animate-none" />
       <ShopGridSkeleton count={NEW_IN} />
     </div>
-  );
-}
-
-/** A piece in the "where you left off" row: the photograph, the name and
- *  the price, at a card's size since 2.1. */
-function Thumb({ product }: { product: ShopProductFull }) {
-  const native = useIsNative();
-  const image = product.media[0];
-  return (
-    <Link href={productHref(product.slug, native)} className="group block" aria-label={product.title}>
-      <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
-        {image ? (
-          // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
-          <div data-carry={pieceCarry(product.slug)} className="absolute inset-0">
-            <VitrineImage src={image.media_url} alt="" fill sizes="(min-width: 1024px) 270px, (min-width: 768px) 30vw, 42vw" className="object-contain p-3.5 md:p-5" />
-          </div>
-        ) : null}
-      </div>
-      {/* Whole, on as many lines as it takes: cut by an ellipsis at a phone's
-          width, "Orthodox Cross Beanie" was a link's name not read whole
-          (checkMock, Updates 46). */}
-      <p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>
-      <p className="mt-1 font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">
-        {formatPrice(product.price_cents, product.currency)}
-      </p>
-    </Link>
   );
 }

@@ -52,7 +52,7 @@ export function FeastBand({ products, className }: { products: readonly ShopProd
           lib/ui/__tests__/lookSurfaces.test.ts holds it. */}
       <div className="shop-feature relative overflow-hidden rounded-2xl p-5 text-paper ring-1 ring-inset ring-paper/15 md:flex md:items-center md:justify-between md:gap-10 md:p-8">
         <div className="relative max-w-[40ch]">
-          <h2 id="shop-feast" className="text-balance text-title-sm leading-snug text-paper md:text-title">
+          <h2 id="shop-feast" className="text-balance text-[19px] leading-snug text-paper md:text-title">
             {banner.feast.name}
           </h2>
           <p className="mt-2 font-sans text-detail font-semibold text-paper/75">{when}</p>
@@ -63,17 +63,17 @@ export function FeastBand({ products, className }: { products: readonly ShopProd
             const image = p.media[0];
             return (
               <li key={p.id} className={pieces.length === 1 ? "col-span-2" : undefined}>
-                <Link href={productHref(p.slug, native)} className="shop-vitrine group flex items-center gap-3 rounded-xl p-2.5 ring-1 ring-inset ring-paper/10 transition-[box-shadow] hover:ring-paper/30">
+                {/* Large since 2026-12-18 (his word: "make that bigger"): the feast's icon is what the card is for. */}
+                <Link href={productHref(p.slug, native)} className="shop-vitrine group block overflow-hidden rounded-xl ring-1 ring-inset ring-paper/10 transition-[box-shadow] hover:ring-paper/30">
                   {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}
-                  <div data-carry={pieceCarry(p.slug)} className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg">
-                    {image ? <Image src={image.media_url} alt={image.alt_text} fill sizes="64px" className="object-contain p-1" /> : null}
+                  <div data-carry={pieceCarry(p.slug)} className={`relative w-full ${pieces.length === 1 ? "aspect-[4/3]" : "aspect-square"}`}>
+                    {image ? <Image src={image.media_url} alt={image.alt_text} fill sizes="(min-width: 768px) 13rem, 45vw" className="object-contain p-3 drop-shadow-[0_14px_18px_rgba(0,0,0,0.4)]" /> : null}
                   </div>
-                  <div className="min-w-0">
-                    <p className="line-clamp-2 font-sans text-caption leading-snug text-paper/85 group-hover:text-paper">{p.title}</p>
-                    <p className="mt-1 font-sans text-caption font-semibold tabular-nums text-paper">
+                  <div className="min-w-0 px-3 pb-3 pt-1">
+                    <p className="line-clamp-2 font-sans text-detail leading-snug text-paper/85 group-hover:text-paper">{p.title}</p>
+                    <p className="mt-1 font-sans text-detail font-semibold tabular-nums text-paper">
                       {formatPrice(p.price_cents, p.currency)}
                     </p>
-                    <p className="mt-1 font-sans text-caption font-medium text-paper/75">{t("shop.feastSee")}</p>
                   </div>
                 </Link>
               </li>

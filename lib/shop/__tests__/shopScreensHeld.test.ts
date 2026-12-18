@@ -91,9 +91,10 @@ describe("the shop's targets", () => {
     // the collection's left out: its first kind, Everything, is the same door.
     expect(/export function SeeAll[\s\S]*?className="([^"]+)"/.exec(sectionHead)?.[1]).toMatch(/\bhit-44\b/);
     const both = `${home}\n${bySaint}`;
+    // New in's, Shop by saint's, and each one-section shelf's (2026-12-18, the shelves by kind).
     const uses = [...both.matchAll(/\{t\("common\.seeAll"\)\}/g)].length;
-    expect(uses).toBe(2);
-    expect([...both.matchAll(/<SeeAll href="[^"]+">\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
+    expect(uses).toBe(3);
+    expect([...both.matchAll(/<SeeAll href=(?:"[^"]+"|\{`[^`]+`\})>\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
   });
   it("the buy bar's box has a 44 by 44 reach inside its label, said to checkMock", () => {
     const reach = /<span className="([^"]+)">\s*<input\s+ref=\{agreeRef\}[\s\S]*?\/>\s*<\/span>/.exec(bar);

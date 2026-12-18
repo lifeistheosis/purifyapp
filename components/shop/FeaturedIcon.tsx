@@ -32,6 +32,7 @@ export function FeaturedIcon({
   icon,
   waiting,
   unreachable = false,
+  look = "split",
   className,
 }: {
   icon: ShopProductFull | null;
@@ -44,12 +45,62 @@ export function FeaturedIcon({
    * 26px in one frame at 390 wide (Updates 72).
    */
   unreachable?: boolean;
+  /**
+   * Two designs drawn for his pick (2026-12-18, "let's go through different designs for like the first card"):
+   * "split", the words beside the icon, tightened; "photo", the icon large above the words.
+   */
+  look?: "split" | "photo";
   className?: string;
 }) {
   const { t } = useTranslate();
   const native = useIsNative();
   const image = icon?.media[0];
   const side = Boolean(image) || waiting || unreachable;
+
+  if (look === "photo") {
+    return (
+      <section
+        aria-labelledby="shop-featured"
+        className={cn("shop-feature relative overflow-hidden rounded-[22px] ring-1 ring-inset ring-paper/[0.07] md:rounded-card", className)}
+      >
+        {icon && image ? (
+          <Link href={productHref(icon.slug, native)} aria-label={icon.title} className="group relative block aspect-[16/10] w-full">
+            <div data-carry={pieceCarry(icon.slug)} className="absolute inset-0">
+              <VitrineImage
+                src={image.media_url}
+                alt=""
+                fill
+                loading="eager"
+                fetchPriority="high"
+                sizes="(min-width: 768px) 60vw, 100vw"
+                className="shop-feature-icon object-contain p-4 drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-house group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+            </div>
+          </Link>
+        ) : (
+          <div aria-hidden className="aspect-[16/10] w-full p-4">
+            <div className={cn("h-full rounded-xl bg-paper/[0.05]", waiting && "animate-pulse motion-reduce:animate-none")} />
+          </div>
+        )}
+        <div className="flex items-end justify-between gap-3 px-[18px] pb-[18px] pt-1">
+          <div className="min-w-0">
+            <h1 id="shop-featured" className="title-in text-balance text-[21px] leading-[1.15] tracking-[-0.02em] text-paper md:text-display-sm">
+              {t("shop.iconsForTheLifeOf")}
+            </h1>
+            <p className="mt-1.5 text-pretty font-sans text-detail leading-[1.45] text-paper/70">{t("shop.curatedOrthodoxIconsFaithfulTo")}</p>
+          </div>
+        </div>
+        <div className="px-[18px] pb-[18px]">
+          <Link
+            href="/shop/category/all"
+            className="tap-press inline-flex min-h-11 items-center justify-center rounded-pill bg-paper px-4 py-2 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+          >
+            {t("shop.browseIcons")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -61,7 +112,7 @@ export function FeaturedIcon({
     >
       <div
         className={cn(
-          "grid min-h-[220px] md:min-h-[26rem]",
+          "grid min-h-[188px] md:min-h-[26rem]",
           side && "grid-cols-[minmax(0,1fr)_clamp(7.5rem,38%,10rem)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]",
         )}
       >
@@ -69,7 +120,7 @@ export function FeaturedIcon({
           <div>
             <h1
               id="shop-featured"
-              className="title-in text-balance text-[24px] leading-[1.15] tracking-[-0.02em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
+              className="title-in text-balance text-[21px] leading-[1.15] tracking-[-0.02em] text-paper md:text-display-sm md:leading-[1.06] lg:text-display"
             >
               {t("shop.iconsForTheLifeOf")}
             </h1>
@@ -81,7 +132,7 @@ export function FeaturedIcon({
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5">
             <Link
               href="/shop/category/all"
-              className="tap-press inline-flex min-h-11 max-w-full items-center justify-center rounded-pill bg-paper px-4 py-2 text-center font-sans text-ui font-semibold leading-tight text-night transition-colors hover:bg-paper/90 md:min-h-12 md:px-7"
+              className="tap-press inline-flex min-h-11 max-w-full items-center justify-center rounded-pill bg-paper px-4 py-2 text-center font-sans text-detail font-semibold leading-tight text-night transition-colors hover:bg-paper/90 md:min-h-12 md:px-7"
             >
               {t("shop.browseIcons")}
             </Link>

@@ -109,7 +109,7 @@ export function ProductCard({
     >
       <div
         className={cn(
-          "shop-vitrine relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
+          "shop-vitrine relative aspect-square overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
           // Sold out, the vitrine is dimmed, and its opacity makes it a
           // stacking context of its own, which put the Save heart's z-20 under
           // the stretched link's z-10 (a tap on Save opened the piece; Gate 2,
@@ -154,7 +154,7 @@ export function ProductCard({
           // processor slowed four times: 1,270 ms of drawing with the blur,
           // 633 ms without. Over the vitrine's own dark ground the two look
           // the same.
-          className="absolute end-2 top-2 z-20 h-11 w-11 bg-night/70 pointer-events-auto"
+          className="absolute end-2 top-2 z-20 h-9 w-9 bg-night/70 pointer-events-auto hit-44"
         />
       </div>
 
@@ -166,14 +166,14 @@ export function ProductCard({
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
       />
 
-      <div className="flex flex-1 flex-col px-0.5 pt-3">
+      <div className="flex flex-1 flex-col px-0.5 pt-2.5">
         {/* Two lines held open even for a short title, so a row of cards
             keeps one baseline. */}
-        <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 md:text-[16px]">
+        <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 md:text-[16px]">
           {product.title}
         </h3>
 
-        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
+        <p className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
           <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
           <span className="truncate">
             {t(INVENTORY_LABEL_KEYS[product.inventory_status])}
@@ -196,7 +196,7 @@ export function ProductCard({
           </p>
         ) : null}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <p className="font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">{priceLabel}</p>
           {/* A product with types has no quick add: its type is chosen on its own page (lib/shop/variants.ts). */}
           {!soldOut && !typed ? (
@@ -209,13 +209,13 @@ export function ProductCard({
                   : t("shop.addProductToCart", { title: product.title })
               }
               className={cn(
-                "tap-press relative z-20 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors",
+                "hit-44 tap-press relative z-20 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors",
                 added
                   ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/60 [html[data-reading-mode=parchment]_&]:text-emerald-200"
                   : "border-paper/15 bg-paper/[0.06] text-paper hover:border-paper hover:bg-paper hover:text-night",
               )}
             >
-              {added ? <Check size={18} /> : <Cart size={18} />}
+              {added ? <Check size={16} /> : <Cart size={16} />}
             </button>
           ) : null}
         </div>

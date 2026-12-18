@@ -73,14 +73,15 @@ const PICTURE = /<(Image|VitrineImage|img)\b/;
 describe("every card on /shop/ that opens a piece carries its picture into the piece's page", () => {
   const links = homeFiles().flatMap(pieceLinks);
 
-  it("finds the front page's links to a piece: the featured icon, the cards, the feast, the set, where they left off", () => {
+  // Since 2026-12-18 the front page has no row of its own ("where they left off" became the shelves by kind, his word:
+  // "instead of recently viewed ... do categories"); every piece there opens through a card, the feast or the set.
+  it("finds the front page's links to a piece: the featured icon, the cards, the feast, the set", () => {
     const files = new Set(links.map((l) => l.file));
     for (const want of [
       "components/shop/FeaturedIcon.tsx",
       "components/shop/ProductCard.tsx",
       "components/shop/FeastBand.tsx",
       "components/shop/PrayerCornerSet.tsx",
-      HOME,
     ]) {
       expect(files, want).toContain(want);
     }
@@ -88,7 +89,7 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
 
   it("a link that holds its picture names it by the piece the link opens", () => {
     const holding = links.filter((l) => !l.selfClosing && PICTURE.test(l.body));
-    expect(holding.length).toBeGreaterThanOrEqual(4);
+    expect(holding.length).toBeGreaterThanOrEqual(3);
     for (const l of holding) {
       const at = `${l.file}:${l.line}`;
       const named = /data-carry=\{pieceCarry\(([^)]+)\)\}/.exec(l.body);
@@ -130,12 +131,11 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
     expect(src).toContain("<ProductDetailClient key={slug} slug={slug} />");
   });
 
-  it("the row of pieces looked at before reads each title whole, never cut by an ellipsis", () => {
-    // checkMock on the export at 390 (Updates 46): "Orthodox Cross Beanie" ended by an ellipsis in the row.
+  it("the shelves by kind show each piece by its own card, which carries its picture", () => {
     const home = read(HOME);
-    const thumb = home.slice(home.indexOf("function Thumb("));
-    expect(thumb).toContain('<p className="mt-3 font-sans text-[15px] font-medium leading-[1.3] text-paper md:text-[16px]">{product.title}</p>');
-    expect(thumb.slice(0, thumb.indexOf("</Link>"))).not.toMatch(/\btruncate\b|line-clamp/);
+    const shelves = home.slice(home.indexOf("shelvesFor(rest).map("));
+    expect(shelves.slice(0, shelves.indexOf("</ScrollRail>"))).toContain("<ProductCard product={p} />");
+    expect(read("components/shop/ProductCard.tsx")).toContain("data-carry={pieceCarry(product.slug)}");
   });
 
   it("the piece's page takes a picture by the piece's name, while it is read and once it is", () => {
