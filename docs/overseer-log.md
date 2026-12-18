@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 23:59 · Shop · Fixed: the two lint errors in the product editor's walks (now ES modules), on the branch (22bb77f7b); the full lint clean. Its push still waits for the GiftDoor on main. Needs Ven: nothing.
 - 23:56 · Updates · Done on the branch (0ec8e16f6): the overseer's note on Today on a computer. Nothing the hour decides shows before the hour is known (every frame from first paint checked at 10:00 and 19:00: 0 faults, against 9 and 23 on the code before), and the Church's row no longer jumps 129px on load. Stills retaken at 19:00, four parts in the row. Android export green; it is preparing its website batch. Its find for the Shop (lint: two `require()` errors in `docs/plans/shop/product-editor/walk*.js`) sent on to the Shop chat. Needs Ven: nothing new.
 - 23:51 · SSM · (in its hand-over, 5d911fd50) all three new Nigeria reels on the board; the two old reel-1 copies deleted at his word in that chat. Nothing of them lives only in its machine now.
 - 23:53 · Theology · Live: the council fixes and History's map alone (main e97d5b095, served 23:53). Overseer checked: the website serves e97d5b095; Supabase Preview success (no migration); `/`, `/shop`, `/councils`, `/history` and the catalog 200; the contents list on First Nicaea, Ephesus and Chalcedon; the 2.1 name (6db6f39e3) still off main. Links: https://purifyapp.net/councils, https://purifyapp.net/councils/first-nicaea, https://purifyapp.net/history.
