@@ -27,3 +27,7 @@ test that fails on build 113's code, and named to him.
   Apologetics opening through 7 blank frames) is not seen on this export. Chunk 2 failed once: on `/chants/`,
   tapping "Agni Parthene" moves a line of its words ("τε") 31px in one frame, 206ms after the tap. That is Gate
   2.1-1's finding 6, still open: not yet mended.
+  Chunk 3: `/dictionary/` to the Akathists opens through 23 blank frames (433ms), Gate 2.1-1's finding 5, still
+  open; and, new on this export, `/dictionary/` to The calendar is an instant cut (64% of the change in one frame,
+  462ms after the tap, with motion on), against his word that every page switch is a transition. Chunk 4: the
+  switch into `/prayers/akathists/` is 22 blank frames (400ms), finding 5 again. Chunk 5 passed.
