@@ -15,6 +15,11 @@ export type StockItem = {
   /** Its picture: a shop product's photo, or one he adds; null shows the name alone. */
   photo_url: string | null;
   on_hand: number;
+  /**
+   * What one costs, exactly, in cents: a shop product's sourcing cost where the item is one, else his own figure
+   * (lib/eikonBox/ledger.ts, boxCost). Undefined or null until it is known: a box holding it shows no margin.
+   */
+  unit_cost_cents?: number | null;
 };
 
 /**

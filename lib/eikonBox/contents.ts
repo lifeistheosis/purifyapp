@@ -21,6 +21,8 @@ export type BoxMember = {
   own: BoxLine[] | null;
   /** Packed: what it took off the shelf (so Undo can put it back); absent while not packed. */
   packed?: { took: BoxLine[] } | null;
+  /** What they have paid (lib/eikonBox/ledger.ts): the boxes owed and the revenue; absent where it is not read. */
+  paid?: import("./ledger").Paid | null;
 };
 
 /** A member's goods this month. */
