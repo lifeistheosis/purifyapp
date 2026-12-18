@@ -2,6 +2,9 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-18
+
+- 00:45 · Updates · Done: the Church setting opened on the branch at his word (cc55c6e0d), walked on a phone. Needs Ven: "put it live" for the website; the apps take it with the next store builds.
 ## 2026-12-17
 
 - 23:27 · Shop · Fixed: the touch-target fault (ProductFacts' sources at 44 px), a425ff3b; overseer: the test passes on the head (18 of 18). The Stripe switch planned: `docs/plans/shop/stripe-switch.md`. Needs Ven: RevenueCat's answer on web Plus (its Web Billing runs on a Stripe account connected in RevenueCat) before any switch. Overseer: that matters only if the LLC's Stripe is a second account; his "one or two" comes first.
