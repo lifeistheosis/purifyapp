@@ -64,4 +64,4 @@ Size: medium. Hard: medium. Risk: safe (the website and the tablet; the phone un
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** "Yes to all. All of these are good." All three, with A for the desktop. Sent by the overseer to a new Theology chat (session_01VuYTwZy7tHg8CuPnRFCdAU), the canon of Scripture study first, in his words: be very real about it, how it came about through the synods, with Orthodox references and sources.

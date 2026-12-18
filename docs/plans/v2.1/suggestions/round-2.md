@@ -75,3 +75,5 @@ Why each choice:
 - **Not drawn, and kept in the build:** the "New" filter (the saints a reader has not opened since the update) becomes a card of its own when there are new ones, as its pill is today.
 
 Size: small. Hard: easy. Risk: safe (one component, `components/saints/SaintsBrowser.tsx`; the apps take it with the next store build).
+
+**2026-12-18, relayed by the overseer:** yes to the Saints pictures. Sent to the Updates chat to build.

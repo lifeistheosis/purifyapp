@@ -1000,6 +1000,18 @@
   border-color: var(--adm-accent-line);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--adm-accent), transparent 80%);
 }
+/* A Select drawn as a line under its words (Select look="line"), beside the calm fields that are lines: no box, no
+   fill, and opened by a finger or a mouse it darkens its line rather than drawing a ring round itself (his word,
+   2026-11-10: no box round a tapped field). A keyboard keeps the ring. */
+.adm-select[data-look="line"] {
+  border-width: 0 0 1px;
+  background: transparent;
+}
+.adm-select[data-look="line"]:hover:not(:disabled),
+.adm-select[data-look="line"][aria-expanded="true"] {
+  border-color: var(--adm-ink-2);
+  box-shadow: none;
+}
 .adm-select-menu {
   background: var(--adm-sheet);
   border-color: var(--adm-line-strong);
