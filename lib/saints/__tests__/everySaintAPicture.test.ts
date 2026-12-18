@@ -85,6 +85,10 @@ const WAITING: Record<string, string> = {
   // The Elders of Optina were glorified from 1996, and every icon of the
   // fourteen together is modern.
   "optina-elders": "permission: the Optina Monastery (Vvedensky Optina Pustyn), for its icon of the Synaxis",
+  // A reader asked for him (2026-12-18). Every icon of him is modern (glorified 1994); the photograph of him as a
+  // priest at Tsarskoye Selo (1916) may be free, and its rights are read on Commons, which refused this machine
+  // that day for too many requests.
+  "john-kochurov": "search: his photograph of 1916 at Tsarskoye Selo, its rights to be read on Commons",
   "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",
