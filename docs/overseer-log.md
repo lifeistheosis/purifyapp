@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:54 · Commentaries · On the branch: paragraphs by default and the summary's label above it (round 6, items 2 and 4). Found: Augustine on all 150 Psalms and his 124 Tractates on John are already whole in the commentary, so round 5's real new gain is "Where the Fathers quote this verse" (with Genesis and the Kings and prophets). The Suggestions chat told to check the app's own data first. Needs Ven: nothing yet; designs next.
 - 19:51 · Ven · "Let's go through the Prayers section next": passed to the Suggestions chat as round 9.
 - 19:51 · Ven · "yes to all the history items and the email page": the Email page to the Admin chat to put live; all of round 8, History, to the Theology chat (item 1 with the councils' same map fix; St Nino and Hagia Sophia early if 2.1 still needs its two stories; item 3 on the Commentaries chat's chapter-end design once he says yes to it). Suggestions waits for his next section. Roster updated.
 - 19:48 · Ven · "yes go in that order": passed to the Theology chat.
