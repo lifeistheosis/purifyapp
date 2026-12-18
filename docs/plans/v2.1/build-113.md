@@ -69,6 +69,7 @@ it), then install `app-release.apk` from the android-release download, and start
 ## Still open, named
 
 - **The gate**, after the build, by his word: the walks of Gate 2.1-1 run again on this export.
-- **2.1's picture**: none yet; one for his yes before the stores.
+- **2.1's picture**: the church in the mist, at his yes the same day ("Use the mist church"), built after this build
+  (`docs/plans/v2.1/banner-2.1/`); the next test build carries it.
 - **The note's words**: a draft for his read before the stores.
 - **The update minimum**: chants, history stories and prayers, 2 each, before the stores take 2.1.

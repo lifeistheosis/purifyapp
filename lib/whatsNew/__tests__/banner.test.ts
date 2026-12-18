@@ -23,6 +23,20 @@ describe("the release's picture", () => {
     const own = RELEASE_BANNERS.find((b) => b.version === RELEASE_HIGHLIGHTS.version) ?? null;
     expect(RELEASE_BANNER).toBe(own);
     expect(new Set(RELEASE_BANNERS.map((b) => b.version)).size).toBe(RELEASE_BANNERS.length);
+    // Newest first, as the list says.
+    const order = RELEASE_BANNERS.map((b) => b.version.split(".").map(Number));
+    for (let i = 1; i < order.length; i++) {
+      const [a, b] = [order[i - 1], order[i]];
+      expect(a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]), `${RELEASE_BANNERS[i - 1].version} before ${RELEASE_BANNERS[i].version}`).toBe(true);
+    }
+  });
+
+  it("is, for 2.1, the church in the mist (his yes, 2026-12-18: \"Use the mist church\")", () => {
+    const own = RELEASE_BANNERS.find((b) => b.version === "2.1");
+    expect(own?.webp).toBe("/whats-new/2.1/banner.webp");
+    expect(own?.alt).toMatch(/church/i);
+    expect(own?.alt).toMatch(/mist/i);
+    if (RELEASE_HIGHLIGHTS.version === "2.1") expect(RELEASE_BANNER).toBe(own);
   });
 
   it("each is cut to the art's 16:9 at 1600 by 900, small enough to ship inside the apps", async () => {

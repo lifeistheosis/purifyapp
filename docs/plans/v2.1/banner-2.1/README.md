@@ -28,8 +28,12 @@ of 1024) and enlarged with Lanczos to the banner's size.
 - Gemini gave it at 1024 wide, so the cut is enlarged 1.78 times: sharp on a phone, a little soft at full size on a
   large computer screen. A larger copy, if he has one, replaces it with no other change.
 
-## On his yes
+## His yes, and what was built
 
-The two files to `public/whats-new/2.1/`; a 2.1 entry in `RELEASE_BANNERS` (`lib/whatsNew/banner.ts`) whose words say
-what is in it ("An Orthodox church with onion domes and crosses rising out of a sea of mist, hills behind it under a
-pale sky."); its row in `docs/licensing/SECTION_MEDIA.md`, Silver Night; and the next test build shows it.
+His word, 2026-12-18: "Use the mist church". Built the same hour: the two files in `public/whats-new/2.1/`; the 2.1
+entry first in `RELEASE_BANNERS` (`lib/whatsNew/banner.ts`) whose words say what is in it ("An Orthodox church with
+onion domes and crosses rising out of a sea of mist, hills behind it under a pale sky."); its row in
+`docs/licensing/SECTION_MEDIA.md`, Silver Night, with the 2.0 picture's row, which was missing; and
+`lib/whatsNew/__tests__/banner.test.ts` holds it. `in-whats-new.jpg`: What's New at 390 wide on the website's
+dev server of the branch, the picture loaded from `/whats-new/2.1/banner.avif` at 1600 wide. The next test build
+carries it, where the gate measures it on the export.

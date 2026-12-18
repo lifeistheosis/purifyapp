@@ -29,6 +29,16 @@ export type ReleaseBanner = {
  */
 export const RELEASE_BANNERS: readonly ReleaseBanner[] = [
   {
+    // The Silver Night church in the mist, made for "Email, A new release" and used nowhere before
+    // (docs/plans/v2.1/banner-2.1/), at his yes of 2026-12-18: "Use the mist church".
+    version: "2.1",
+    webp: "/whats-new/2.1/banner.webp",
+    avif: "/whats-new/2.1/banner.avif",
+    width: 1600,
+    height: 900,
+    alt: "An Orthodox church with onion domes and crosses rising out of a sea of mist, hills behind it under a pale sky.",
+  },
+  {
     version: "2.0",
     webp: "/whats-new/2.0/banner.webp",
     avif: "/whats-new/2.0/banner.avif",

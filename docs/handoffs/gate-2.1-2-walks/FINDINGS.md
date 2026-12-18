@@ -13,4 +13,6 @@ test that fails on build 113's code, and named to him.
   passed at both sizes, with the moment's three animations seen. So it is counted as the walk's timing, not the
   app's; should it fail again it becomes a finding. The walk's log: `export-walk.log.gz`.
 - **Part 3, the gate's unit tests**: 67 files, 988 tests, every one passed.
-- Part 1, the tap walk in English, began at 07:06 UTC.
+- **Part 1, the tap walk in English**: chunk 1, 307 controls tapped, none failed. Chunk 2, 234 tapped, 3 failed:
+  "Try again" with no connection changes nothing on `/campaigns/mine/`, `/campaigns/new/` and `/community/moderate/`.
+  That is Gate 2.1-1's finding 1 (`docs/handoffs/gate-2.1-1-walks/FINDINGS.md`), still open: not yet mended.
