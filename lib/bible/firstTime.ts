@@ -12,6 +12,8 @@
 // before it paints (components/bible/BibleFirstTime.tsx, applySeen). The words on the page where they are
 // first shown stay until the reader leaves it; app/globals.css hides them from the next one.
 
+import { READING_FLOW_PREPAINT_LINE } from "@/lib/reader/flowDefault";
+
 export const HINT_KEY = "purify.bible.hintSeen";
 export const INTROS_KEY = "purify.bible.introsSeen";
 export const HINT_SEEN = "data-bible-hint-seen";
@@ -57,13 +59,15 @@ export function markSeen(book: string, shown: { intro: boolean; hint: boolean })
 }
 
 /**
- * The same reading as applySeen, before the first paint of a page loaded whole. No imports, so the string
+ * The same reading as applySeen, before the first paint of a page loaded whole, and the reader's choice of
+ * paragraphs (lib/reader/flowDefault.ts, a plain string). Calls nothing imported, so the string
  * depends on nothing else's bundling order (as lib/streak/streakPrepaint.ts). A chapter's address is
  * /bible/<book>/<chapter>/, the apps' with the trailing slash.
  */
 export const BIBLE_PREPAINT = [
   "(function(){try{",
   "var s=window.localStorage,d=document.documentElement;",
+  READING_FLOW_PREPAINT_LINE,
   "if(s.getItem('purify.bible.hintSeen')==='1')d.setAttribute('data-bible-hint-seen','');",
   "var m=/^\\/bible\\/([a-z0-9-]+)\\/1\\/?$/.exec(location.pathname);",
   "if(m){var a=JSON.parse(s.getItem('purify.bible.introsSeen')||'[]');",

@@ -1,15 +1,8 @@
 "use client";
 
-// Email: everything Purify sends by mail, and everything it has sent.
-//
-// Since his pick A for Releases on r3-17 (2026-10-30) the release email is
-// step 4 of the one path (the day a store has it), and the rest of the desk
-// is under the path's Records:
-//   Emails going out  the month's budget, sends too big for one day and their
-//                     controls, the daily account email, the two lists and
-//                     the terms notice.
-//   Who Purify has written to  every mailing (who got it, who never did),
-//                     and every account with the email it has had.
+// Email's shared parts: the page's read (useEmailOps), the daily account email
+// and the terms notice. The page itself, redrawn at his yes of 2026-12-18, is
+// components/admin/email/EmailDesk.tsx.
 //
 // The budget: the plan allows a fixed number of emails a month and some of
 // it is held back for mail a reader is waiting on (lib/email/budget.ts).
@@ -23,13 +16,7 @@ import type { EmailJob } from "@/lib/email/jobs";
 import type { LifecycleReport } from "@/lib/email/lifecycle";
 import { WELCOME_SENDS_PER_RUN } from "@/lib/email/lifecyclePlan";
 import { Card, Modal, Pill, ToolbarButton } from "../primitives";
-import { BudgetCard } from "../email/BudgetCard";
-import { CampaignCard } from "../email/CampaignCard";
 import { SendOrderControls } from "../email/SendOrderControls";
-import { JobsCard } from "../email/JobsCard";
-import { PeopleCard } from "../email/PeopleCard";
-import { SamplesCard } from "../email/SamplesCard";
-import { TrackingCard } from "../email/TrackingCard";
 
 type TermsPreview = {
   version: string;
@@ -120,29 +107,6 @@ export function useEmailOps() {
     void load();
   }, [load]);
   return { ops, loading, load };
-}
-
-/**
- * The Email page, its own again (his word, 2026-12-08: "the drop kit should be
- * separate than the release of the emails"). What to send first: the release
- * email and the lists, each read as the design a reader gets. Then what is
- * going out and the month's budget, the emails that go by themselves, samples
- * and the terms notice; last, who has been written to.
- */
-export function EmailDesk() {
-  const { ops, loading, load } = useEmailOps();
-  return (
-    <div className="space-y-5">
-      <CampaignCard onStarted={load} />
-      <JobsCard jobs={ops?.jobs ?? []} ready={ops?.ready ?? false} onChange={load} />
-      <BudgetCard budget={ops?.budget ?? null} jobs={ops?.jobs ?? []} onRefresh={load} refreshing={loading} />
-      <LifecycleCard />
-      <SamplesCard />
-      <TermsCard onStarted={load} />
-      <TrackingCard />
-      <PeopleCard />
-    </div>
-  );
 }
 
 export function LifecycleCard() {
