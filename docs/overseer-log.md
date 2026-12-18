@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 06:25 · Shop · The layer test mended in 9ea675ad (the drag chips on --adm-sheet); its full suite passes but for the known Android one. 6db6f39e3 noted: it takes only its own commits to main, one by one.
 - 06:24 · Shop · Done on the branch: the EIKON Box's stock, packing kit, each person's box and Pack (9ea675ad). Overseer: the layer and tap-size tests now pass on the head (22 of 22). Needs Ven: yes to put it live (one migration: his yes in the Shop chat).
 - 06:17 · Updates · Done: test build 113, named 2.1, on his download (the checks after, at his word). 6db6f39e3 (the 2.1 name) must not reach main before the drop: the Admin and Shop chats told. Broken, not its own: `lib/admin/__tests__/floatingSolid.test.ts` (BoxShelf.tsx:263 and MonthBox.tsx:286, layers on --adm-panel-2), from the Shop chat's 57d96d454: confirmed failing, sent to it. Needs Ven: walk build 113; a picture for 2.1; read the note.
 - 05:43 · SSM · Done: a 65 s vertical reel of the Nigeria film on the board's Editor ("nigeria-reel"), no sound yet. Needs Ven: his yes to the design; then he records the voice and adds the music.
