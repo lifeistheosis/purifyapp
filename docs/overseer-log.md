@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 06:17 · Updates · Done: test build 113, named 2.1, on his download (the checks after, at his word). 6db6f39e3 (the 2.1 name) must not reach main before the drop: the Admin and Shop chats told. Broken, not its own: `lib/admin/__tests__/floatingSolid.test.ts` (BoxShelf.tsx:263 and MonthBox.tsx:286, layers on --adm-panel-2), from the Shop chat's 57d96d454: confirmed failing, sent to it. Needs Ven: walk build 113; a picture for 2.1; read the note.
 - 05:43 · SSM · Done: a 65 s vertical reel of the Nigeria film on the board's Editor ("nigeria-reel"), no sound yet. Needs Ven: his yes to the design; then he records the voice and adds the music.
 - 01:24 · Shop · Done: the type-name tidy, live (c895e118). Needs Ven: open the bracelet in the admin, set "What sets them apart" to Color, save.
 - 01:10 · Updates · Live: the Church setting on the website (main 7c2b078d4, seen 01:09:14 UTC), walked on the live site. Overseer checked: the website serves 7c2b078d4; `/`, `/shop`, `/calendar` and the catalog 200. The apps take it with the next store builds.
