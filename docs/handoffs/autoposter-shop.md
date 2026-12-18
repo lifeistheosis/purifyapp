@@ -108,8 +108,13 @@ the app's other screens, and his money (the LLC chat).
   frame. The film whole across the width in the middle (a crop would cut its names, places and numbers), its title above
   in DM Sans inside the Reels safe window, on the film's own dark ground. No sound laid: a silent voice to record over,
   the ten kept lines retimed for Script and the live captions, Chandelier in its Instrumentals. The film has no recorded
-  narration yet (its voice is a silent placeholder), so he records both. Waits for his yes to the design. Record and
-  scripts: purify-ads `keep/nigeria-film2`, `nigeria/film2-v6/reel/`.
+  narration yet (its voice is a silent placeholder), so he records both. Record and scripts: purify-ads
+  `keep/nigeria-film2`, `nigeria/film2-v6/reel/`. **Made full screen the same day** at his word ("Make it full
+  screen"): 27 shots split at the film's own cuts; photos and footage cropped 9:16 onto their subject (steady pans on
+  two), the dark title and number screens kept whole and larger on the film's own dark, her name and Owo and Dapchi
+  set again in DM Sans at the film's times, the title over the opening shot only. Same Editor video (its lines and
+  pack unchanged); the first version kept as its own board file and carded in the Vault (`v-nigeria-reel-band`).
+  Waits for his yes to the full-screen design.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
