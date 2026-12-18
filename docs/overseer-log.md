@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 22:27 · Ven · "Okay" to Greek first, and the Hebrew to work like the Greek: each word tapped shows its meaning (the same word sheet). Passed to the Commentaries chat; public-domain lexicon only.
 - 22:25 · Commentaries · Greek first for the Old Testament built, held off by `GREEK_FIRST` until his yes (`docs/plans/v2.1/greek-first/`): a Greek | Hebrew switch over the chapter, Greek chosen by default, one quiet line "The Greek of the Septuagint, the Church's Old Testament", and "Why the Greek?" opening a short answer ("most of" the Apostles' quotations, not all, so as not to overstate). checkMock passes. Stills sent to him. Needs Ven: yes or no; the answer also needs the priest's read.
 - 22:21 · Ven · From now on, a change that reaches the website is reported with the link to its live page (admin tabs as `https://purifyapp.net/admin#tab=...`); app builds excepted. Recorded in CLAUDE.md ("Live means a link") and sent to every open chat the overseer can reach.
 - 22:14 · Ven · Two redesigns to see: Today on a computer; a prayer's own page (a new background and top, the reader kept as it is: its font, the title, the footnote size, which he likes). Passed to the Suggestions chat to draw for his yes; at his yes they go to the Updates chat to build.
