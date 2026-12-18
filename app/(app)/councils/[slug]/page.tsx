@@ -16,6 +16,7 @@ import { CouncilHero } from "@/components/councils/CouncilHero";
 import { CouncilFathers } from "@/components/councils/CouncilFathers";
 import { CouncilWords } from "@/components/councils/CouncilWords";
 import { DocumentsDoor } from "@/components/councils/DocumentsDoor";
+import { CouncilContents, type CouncilPart } from "@/components/councils/CouncilContents";
 import { CreedRow } from "@/components/theology/TheologyLibrary";
 import { councilBooks, shelfSize } from "@/lib/councils/books";
 import { fatherFaces } from "@/lib/councils/fathers";
@@ -104,6 +105,17 @@ export default async function CouncilProfilePage({
  ].filter((f): f is { key: string; value: string } => f !== null);
  const sideBySide = facts.length === 2 && facts.every((f) => f.value.length <= SHORT_FACT);
  const books = councilBooks(c, IS_STATIC_EXPORT);
+ const historyEvents = eventsForCouncil(c.slug);
+ // The page's parts, in its own order, for its contents (2.1, round 4, item 3).
+ const parts: CouncilPart[] = [
+ ...(books.length > 0 ? [{ id: "council-documents", k: "study.councils.readDocuments" }] : []),
+ ...(c.defined.length > 0 ? [{ id: "council-defined", k: "study.councils.defined" }] : []),
+ ...(c.condemned.length > 0 ? [{ id: "council-condemned", k: "study.councils.condemned" }] : []),
+ ...(c.life.length > 0 ? [{ id: "council-context", k: "study.councils.historicalContext" }] : []),
+ ...(c.principalOpposed?.length ? [{ id: "council-parties", k: "study.councils.opposingParties" }] : []),
+ ...(condemnedHeresies.length > 0 ? [{ id: "council-heresies", k: "study.councils.heresiesCondemned" }] : []),
+ ...(historyEvents.length > 0 ? [{ id: "council-history", k: "study.councils.inHistory" }] : []),
+ ];
  const shelf = shelfSize(books);
 
  // The council in its own words, one line of its document, to share as a
@@ -207,17 +219,22 @@ export default async function CouncilProfilePage({
  </aside>
  )}
 
+ {/* What the page holds, a tap from each part (2.1, round 4). */}
+ <CouncilContents parts={parts} />
+
  {/* The Holy Fathers principally associated, one at a time. */}
  <CouncilFathers fathers={fatherFaces(c, IS_STATIC_EXPORT)} />
 
  {/* One door to its books: its shelf in the reading room. */}
  {books.length > 0 ? (
+ <div id="council-documents" className="scroll-mt-24">
  <DocumentsDoor
   href={`/reading/councils/${c.slug}`}
   books={shelf.books}
   minutes={shelf.minutes}
   fan={books.slice(0, 3).map((b) => ({ src: b.cover?.src, focusY: b.cover?.focusY, crop: b.cover?.crop }))}
  />
+ </div>
  ) : null}
 
  {/* The two councils that gave the Creed: it line by line, marked by council (1.9, s6-07). */}
@@ -245,7 +262,7 @@ export default async function CouncilProfilePage({
 
  {/* Defined / Condemned */}
  <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
- <div>
+ <div id="council-defined" className="scroll-mt-24">
  <h2 className="font-sans text-caption font-semibold text-paper/55 mb-4">
  <T k="study.councils.defined" />
  </h2>
@@ -255,7 +272,7 @@ export default async function CouncilProfilePage({
  ))}
  </ul>
  </div>
- <div>
+ <div id="council-condemned" className="scroll-mt-24">
  <h2 className="font-sans text-caption font-semibold text-paper/55 mb-4">
  <T k="study.councils.condemned" />
  </h2>
@@ -268,7 +285,7 @@ export default async function CouncilProfilePage({
  </div>
 
  {/* Historical narrative */}
- <div className="mt-14">
+ <div id="council-context" className="mt-14 scroll-mt-24">
  <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
  <T k="study.councils.historicalContext" />
  </h2>
@@ -287,7 +304,7 @@ export default async function CouncilProfilePage({
 
  {/* Principal opposed */}
  {c.principalOpposed && c.principalOpposed.length > 0 && (
- <div className="mt-12">
+ <div id="council-parties" className="mt-12 scroll-mt-24">
  <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
  <T k="study.councils.opposingParties" />
  </h2>
@@ -317,7 +334,7 @@ export default async function CouncilProfilePage({
 
  {/* Heresies condemned */}
  {condemnedHeresies.length > 0 && (
- <div className="mt-14">
+ <div id="council-heresies" className="mt-14 scroll-mt-24">
  <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
  <T k="study.councils.heresiesCondemned" />
  </h2>
@@ -341,10 +358,12 @@ export default async function CouncilProfilePage({
  </div>
  )}
 
+ <div id="council-history" className="scroll-mt-24">
  <ViewInHistory
-  events={eventsForCouncil(c.slug)}
+  events={historyEvents}
   title={<T k="study.councils.inHistory" />}
  />
+ </div>
 
  {/* The head's picture, credited where every picture of History is. */}
  {picture ? (
