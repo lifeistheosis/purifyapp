@@ -61,6 +61,21 @@ const EXCEPTIONS: Record<string, { file: string; why: string; privacy: string[] 
   },
 };
 
+/**
+ * Hosts the website itself reads on its server and serves again from its own address, so no reader's device calls
+ * them: where each may be written (a route handler, never a page or a component) and why. Not a host a page loads
+ * from, so the privacy page has nothing to name: what a reader's phone asks for is purifyapp.net.
+ */
+const SERVED_THROUGH_OURS: Record<string, { file: string; why: string }> = {
+  "i.ytimg.com": {
+    file: "app/api/notifications/videos/thumb/[id]/route.ts",
+    why:
+      "The bell's pinned video (2.1) shows the video's picture. The website fetches it from YouTube on its own server, " +
+      "keeps it a day and serves it from purifyapp.net (the videos route hands the apps that address), so a reader's " +
+      "phone never asks YouTube for it; YouTube is reached only when a reader taps the video.",
+  },
+};
+
 const HOST = String.raw`(?:https?:)?//([a-z0-9-]+(?:\.[a-z0-9-]+)+)`;
 
 /** Rule 1: the places a page asks for something as it opens. */
@@ -138,8 +153,22 @@ describe("nothing a reader opens is fetched from another company (143)", () => {
   });
 
   it("nothing writes the address of a picture, font, style, script or sound on another host", () => {
-    const found = [...pages, ...lib].flatMap((f) => filesIn(rel(f), readFileSync(f, "utf8"))).filter(outside);
+    const served = (f: Find) => SERVED_THROUGH_OURS[f.host]?.file === f.file;
+    const found = [...pages, ...lib].flatMap((f) => filesIn(rel(f), readFileSync(f, "utf8"))).filter((f) => outside(f) && !served(f));
     expect(found).toEqual([]);
+  });
+
+  it("each host the website serves through its own address is read on its server, in the route named, and handed on as ours", () => {
+    for (const [host, { file, why }] of Object.entries(SERVED_THROUGH_OURS)) {
+      expect(why.length, host).toBeGreaterThan(40);
+      expect(file, host).toMatch(/^app\/api\/.+\/route\.ts$/);
+      const route = read(file);
+      expect(route, host).not.toMatch(/^\s*["']use client["']/m);
+      expect(route, host).toMatch(/export async function GET\(/);
+      expect(filesIn(file, route).map((f) => f.host), host).toContain(host);
+    }
+    // The bell's videos hand the apps the picture at the website's own address.
+    expect(read("app/api/notifications/videos/route.ts")).toContain("picture: `${origin}/api/notifications/videos/thumb/${v.id}`");
   });
 
   it("no picture field in data/ points at another host", () => {
