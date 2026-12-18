@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:13 · Ven · "yes write it in full and replace the Apologetics canon piece": passed to the Theology chat.
 - 19:10 · Theology · The canon outline ready (`docs/plans/v2.1/theology/canon-outline.md`): a plain answer in five lines (no Ecumenical Council closed the list; the core is in every list and only the edge is open; three centuries without one list; settled slowly through synods and use; the Greek and Russian views still differ at the edge) and a study of 8 parts, about 30 minutes, under "Scripture and the Fathers". Needs Ven: yes to write it in full; yes for it to replace Apologetics' 5-minute canon piece (each thing once). It notes the app is 0.3 MB over its packed ceiling, the Updates chat's to solve.
 - 19:08 · Ven · The New marks do not go away once seen (screens: Agni Parthene's page, the four Theology topic cards with red counts, Doctrine's list with New tags, a study's page). Wanted: once an item is opened, its New tag in lists and the topic cards' red counts go; on the item's own page "New in 2.0" stays but turns gray. Passed to the Updates chat (a fault, so it goes into 2.1).
 - 19:07 · Ven · A bug for the list: Agni Parthene at 0:55, the words slow down and fall out of time (the website's desktop player). Passed to the Updates chat.
