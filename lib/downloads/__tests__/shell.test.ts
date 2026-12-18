@@ -79,10 +79,15 @@ describe("the app's own plugin, DownloadNotice", () => {
 });
 
 describe("the bell's sheet", () => {
-  it("shows the downloads first, only when there is one, from the phone's own record", () => {
+  it("shows the downloads first, under the two pinned, only when there is one, from the phone's own record", () => {
+    // The bell redrawn for 2.1 (docs/plans/v2.1/notifications-revamp/): the newest update and the newest video
+    // pinned on top, then a download on its way, then the history, newest first, day by day.
     const sheet = read("components/nav/NotificationsSheet.tsx");
-    expect(sheet.indexOf("<DownloadsSection")).toBeGreaterThan(-1);
-    expect(sheet.indexOf("<DownloadsSection")).toBeLessThan(sheet.indexOf('t("community.notifications")'));
+    const downloads = sheet.indexOf("<DownloadsSection");
+    expect(downloads).toBeGreaterThan(-1);
+    expect(sheet.indexOf('data-bell="pinned"')).toBeGreaterThan(-1);
+    expect(downloads).toBeGreaterThan(sheet.indexOf('data-bell="pinned"'));
+    expect(downloads).toBeLessThan(sheet.indexOf("feed.days.map"));
     const section = read("components/nav/DownloadsSection.tsx");
     expect(section).toContain("useDownloads()");
     expect(section).toMatch(/if \(downloads\.length === 0\) return null;/);
