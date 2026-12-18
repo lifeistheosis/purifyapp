@@ -3,6 +3,10 @@
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { setOtOriginal, useOtOriginal, type OtOriginal } from "@/lib/bible/otOriginal";
+import whyTheGreek from "@/data/reading/why-the-greek.json";
+
+/** Our own answer, shown once a priest has read it (data/reading/why-the-greek.json, on the clergy review list). */
+const WHY_REVIEWED = whyTheGreek.review.status === "reviewed";
 
 /**
  * Over an Old Testament chapter with the interlinear on: which original stands beside the verses, the
@@ -26,6 +30,7 @@ export function OtOriginalHead() {
         {choice === "greek" ? (
           <>
             <p className="text-detail leading-[1.55] text-paper/65">{t("bible.ot.greekHead")}</p>
+            {WHY_REVIEWED ? (
             <details className="group/why" data-fold-glide="">
               <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center font-sans text-detail font-semibold text-paper/80 underline decoration-paper/30 underline-offset-4 [&::-webkit-details-marker]:hidden">
                 {t("bible.ot.why")}
@@ -34,6 +39,7 @@ export function OtOriginalHead() {
                 {t("bible.ot.whyAnswer")}
               </p>
             </details>
+            ) : null}
           </>
         ) : null}
       </div>
