@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 20:21 · Ven · "Let's go through the Saints section next": passed to the Suggestions chat as round 10, beyond what rounds 1 and 2 settled.
 - 20:20 · Ven · "yes put the shop changes live after Updates": passed to the Shop chat (c009a62f8 goes live once the Updates chat's push has put the GiftDoor, 76006bccd, on main). The Updates push still waits on his "put it live" in that chat.
 - 20:13 · Shop · Done on the branch (c009a62f8): Abandoned checkouts fixed (cancelled checkouts read too), round 1 item 3 (the Nativity card, the gift on the website) and the rope page's line to the Jesus Prayer. Needs Ven: yes to put it live; item 3 needs the Updates chat's GiftDoor (76006bccd) on main first, so it goes right after that push.
 - 20:06 · Updates · Done on the branch: the gift of Plus's door on the Plus page and its row in the bell (stills, for his yes); Agni Parthene re-timed (0:55 and two more late verses); the New marks clear once seen and "New in 2.0" turns grey. Needs Ven: one yes in the Updates chat to put these, the cookie fix and St John Kochurov live.
