@@ -41,3 +41,22 @@ on a canvas in the browser and the card's button.
 ## His call
 
 Yes to draw it (the drawing on the bracelet's own Silver and Black photos), then the build at his yes.
+
+## The drawing (2026-12-18)
+
+At his word ("Draw it"). Built as `components/admin/shop/BundlePhoto.tsx` (the layout `lib/shop/bundlePhoto.ts`,
+tested), drawn on the bracelet's own cut-out photos (Silver and Black) in `app/admin/bundle-photo-preview` by
+`bundle-photo/mock.mjs`: `bundle-photo/img/phone.jpg` and `bundle-photo/img/three-layouts.png`. checkMock: every rule.
+Walked: the three layouts each painted, a photo of Silver swapped, Save answered. Found on the way and mended: set at
+one height, the black bracelet (shot at another angle) came out half the silver's size; each piece is now given
+the same visual size (its area) before the layout.
+
+Why each choice:
+- **One photo of each item, tapped to choose:** the first is chosen; another of the same item swaps in.
+- **Backgrounds removed by the remover already on every photo:** nothing new to fetch; a cut-out is used as it is.
+- **Three layouts, each shown at once on the clear square:** Side by side, Stacked, Overlapping; wide things
+  (bracelets) read best stacked or overlapping, round or tall things side by side.
+- **The same visual size for each item:** a bundle of two shows two, not one large and one small.
+- **Save as the bundle's photo:** stored with the product's photos and given to the bundle type, first.
+
+Next, at his yes: on each bundle type's card ("Make the bundle's photo"), saving to the shop's photos.
