@@ -233,14 +233,14 @@ export function AbandonedTab() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Unpaid checkouts" value={failed ? "Unavailable" : loaded ? abandoned.length : "Loading"} />
         <StatCard
-          label="Abandoned (over a day)"
+          label="Abandoned"
           value={failed ? "Unavailable" : loaded ? abandoned.filter((a) => a.stale).length : "Loading"}
           accent
         />
       </div>
       <Card
         title="Started but unpaid"
-        subtitle="A pending order is created before Stripe, so these are real abandoned checkouts."
+        subtitle="Never paid · in flight is a buyer still on the payment page"
       >
         <DataTable<Abandoned>
           rows={abandoned}
