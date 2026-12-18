@@ -20,5 +20,6 @@ test that fails on build 113's code, and named to him.
   Chunk 6, 649 tapped, 1 failed: "Try again" with no connection on `/shop/ambassador/`, the same finding 1.
   Chunk 7, 224 tapped, 1 failed: "Try again" with no connection on `/shop/stores/`, the same finding 1. Chunk 8,
   321, none failed. Part 1 in English: 3,215 controls on 133 screens, 6 failed, all of them finding 1.
-- **Part 2, the guard walk in English at 390 by 844**: chunks 1 to 4, 68 screens measured, nothing failed (each
-  allowed exception named by its rule: a play mark that points right in every language, a slow light that drifts).
+- **Part 2, the guard walk in English at 390 by 844**: all 8 chunks, 133 screens measured, nothing failed (each
+  allowed exception named by its rule: a play mark that points right in every language, a slow light that drifts,
+  the constellation's pairs round the middle saint). In Arabic: chunk 1, 17 screens, nothing failed.
