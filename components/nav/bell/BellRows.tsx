@@ -15,6 +15,7 @@ import { KindGlyph, NoticeAppeal, NoticeLine } from "@/components/community/Noti
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Candle } from "@/components/ui/icons/Candle";
 import { Cross } from "@/components/ui/icons/Cross";
+import { Gift } from "@/components/ui/icons/Gift";
 import { Play } from "@/components/ui/icons/Play";
 import { Tag } from "@/components/ui/icons/Tag";
 import { Truck } from "@/components/ui/icons/Truck";
@@ -22,6 +23,8 @@ import { SwipeRow } from "@/components/ui/SwipeRow";
 import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/community/relativeTime";
+import { giftPrice } from "@/lib/gifts/season";
+import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FeedItem } from "@/lib/notifications/feed";
 import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 
@@ -39,6 +42,8 @@ function Mark({ item }: { item: FeedItem }) {
       <Candle size={17} />
     ) : item.kind === "shop" ? (
       <Tag size={17} />
+    ) : item.kind === "gift" ? (
+      <Gift size={17} />
     ) : (
       <Truck size={17} />
     );
@@ -66,6 +71,7 @@ function Line({ item }: { item: FeedItem }) {
   if (item.kind === "video") return <>{item.title}</>;
   if (item.kind === "reminder") return <>{t(item.title === "evening" ? "notifications.reminderEvening" : "notifications.reminderMorning")}</>;
   if (item.kind === "shop") return <>{t("notifications.newPiece", { name: item.title ?? "" })}</>;
+  if (item.kind === "gift") return <>{t("giveGift.eyebrowChristmas")}</>;
   return <>{item.title}</>;
 }
 
@@ -82,7 +88,9 @@ function Quiet({ item }: { item: FeedItem }) {
           ? t("notifications.videoOn")
           : item.kind === "order"
             ? item.detail ?? null
-            : null;
+            : item.kind === "gift"
+              ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
+              : null;
   return (
     <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
       {when}

@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
+import { Gift } from "@/components/ui/icons/Gift";
 import { Hands } from "@/components/ui/icons/Hands";
 import { Heart } from "@/components/ui/icons/Heart";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
@@ -256,15 +257,7 @@ export function KindGlyph({ kind }: { kind: string }) {
       </svg>
     );
   }
-  if (kind === "gift") {
-    return (
-      <svg {...stroke}>
-        <rect x="4" y="10" width="16" height="10" rx="1.5" />
-        <path d="M12 10v10M3 10h18v-3H3z" />
-        <path d="M12 7c-1.4-3-4.8-3.2-4.8-1.2S10 7 12 7Zm0 0c1.4-3 4.8-3.2 4.8-1.2S14 7 12 7Z" />
-      </svg>
-    );
-  }
+  if (kind === "gift") return <Gift size={18} />;
   if (kind === "question") {
     return (
       <svg {...stroke}>
