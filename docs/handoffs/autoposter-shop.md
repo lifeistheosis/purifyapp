@@ -114,7 +114,12 @@ the app's other screens, and his money (the LLC chat).
   two), the dark title and number screens kept whole and larger on the film's own dark, her name and Owo and Dapchi
   set again in DM Sans at the film's times, the title over the opening shot only. Same Editor video (its lines and
   pack unchanged); the first version kept as its own board file and carded in the Vault (`v-nigeria-reel-band`).
-  Waits for his yes to the full-screen design.
+  Waits for his yes to the full-screen design. **His voice-over laid on it** the same day ("add my voice over from the
+  project"): his chosen takes on the film's edit, mixed as Export mixes them, heard word by word to find his pauses
+  (his reading and words differ from the script's plan); the parts now follow his reading (70 s, a J-cut into Owo), his
+  close over the montage ends it ("as I sit on this computer in a western country ... why would the devil choose
+  here?"), his film-only line after it is left out. His voice is the reel's voice on the Editor, his thirteen sentences
+  its script lines; the silent full-screen cut is kept as its own board file. The clip with his voice was sent in the chat.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
