@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:48 · Ven · "yes go in that order": passed to the Theology chat.
 - 19:46 · Theology · Round 4 received; order proposed: the councils' small pieces (each once, a contents list), then the Apostolic Canons page, then the short studies (Icons first), then the councils after 787; the two desktop designs drawn together as one still for his yes. Needs Ven: yes to this order.
 - 19:46 · Theology · The canon study written and pushed (`data/theology/the-canon-of-scripture.json`, 8 parts, about 25 minutes, marked awaiting the clergy's review; about 31 KB), and the Apologetics canon piece gone in its favour; the Updates chat told. Next: the short studies, the Holy Icons first.
 - 19:44 · Suggestions · Round 8 ready, History, 3 items (`docs/plans/v2.1/suggestions/round-8.md`, 404ecbee): 1 each event once on the History page (the list under the map goes, as on the Councils; years shown twice and "Ukraine, 2019 2018" set right); 2 the next stories for the minimum and the thin centuries (St Nino and Georgia, Hagia Sophia ready now; Brest 1596, Nikon and the Old Believers, the Holy Synod 1721 on 19th-century histories; Kosmas of Aitolia, St Sava, St Tikhon once a public-domain source is found); 3 a story's end as a moment, the same design as the Bible chapter's end. Needs Ven: yes or no on each.
