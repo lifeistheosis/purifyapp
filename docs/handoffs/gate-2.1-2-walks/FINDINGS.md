@@ -90,6 +90,20 @@ test that fails on build 113's code, and named to him.
   goes to the akathist itself; in the apps the old address stands in a page's outline while it sends the reader on
   (`components/layout/SendOn.tsx`), the website keeps the server's redirect.
 
+### Proved on the next export (2026-12-18, about 16:05 UTC)
+
+An export of the branch's head with the mends, `8a9025e82`, cut by `scripts/gate/export.mjs` from a worktree (the
+chain's own export stays as it is, under its walks):
+
+- The tap walk, offline, on the five screens of finding 1 (`/campaigns/mine/`, `/campaigns/new/`,
+  `/community/moderate/`, `/shop/ambassador/`, `/shop/stores/`): 45 controls tapped, none failed
+  (`verify-next-tap-retry.json.gz`).
+- The motion walk at CPU 4x, motion on, on every switch above: Agni Parthene from the library and from Today, the
+  Dictionary's Akathists (now straight to `/prayers/akathists/theotokos/`) and its nine links to The calendar, the
+  switches into `/prayers/akathists/` (the outline that sends on) and into `/fasting/`, and Theology's Repentance and
+  Confession: 6 screens, 12 controls, every one passed (`verify-next-motion.json.gz`). The cuts into `/calendar/` and
+  `/fasting/` and the Theology blank did not come again; they are walked again in the chain's own rechecks.
+
 ## Read, not yet mended
 
 - **The cuts into `/calendar/` (from the Dictionary) and `/fasting/` (from Today), and the Theology blank.** Probed on
