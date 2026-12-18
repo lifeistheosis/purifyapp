@@ -137,6 +137,8 @@ export function ShopHomeClient() {
     () => newIn(collection, NEW_IN, featured ? [featured.slug] : []),
     [collection, featured],
   );
+  // What the featured icon and New in already show, so the feast's card below them does not show it again.
+  const feastShown = useMemo(() => [...(featured ? [featured.slug] : []), ...fresh.map((p) => p.slug)], [featured, fresh]);
   const rest = useMemo(() => {
     const above = new Set([...(featured ? [featured.slug] : []), ...fresh.map((p) => p.slug)]);
     return collection.filter((p) => !above.has(p.slug));
@@ -214,7 +216,9 @@ export function ShopHomeClient() {
       </ul>
 
       {/* ── A feast coming, when the shop has its icon (lib/shop/feasts.ts) ── */}
-      {collection.length > 0 ? <FeastBand products={collection} className="mt-10 px-5 md:mt-14 md:px-0" /> : null}
+      {collection.length > 0 ? (
+        <FeastBand products={collection} shown={feastShown} className="mt-10 px-5 md:mt-14 md:px-0" />
+      ) : null}
 
       {data ? (
         <>
