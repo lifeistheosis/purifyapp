@@ -56,3 +56,24 @@ Why each choice:
 - **Three columns of rows on a computer, two on a tablet, one on a phone.** A single row stretched across a computer's width would leave the name far from its arrow.
 - **New saints keep their marks in a row too:** the red "New" over the name and the fine edge, until seen, as in the cards.
 - **Windowed as the cards are** (`cv-row`, 68 px each), so the 339 rows cost what the cards did not.
+
+## Item 3, three forms for his pick (2026-12-18)
+
+His word on the rows above, relayed by the overseer and read in his own words (20:49 UTC): "I'd say maybe for the Saints. Let's do variant design, so we have multiple options." So three forms of the list after the first screen of cards, each drawn from the app itself with the change held in `round-10/held-forms.patch` (all three, switched by `LIST_FORM` in `SaintsBrowser.tsx`; the one he picks is built, the others left out), photographed by `round-10/draw-forms.mjs`. checkMock passes on each at 390 and 1280. The first 3 saints stay cards in all three.
+
+**A. Rows** (`A-rows-phone-list.jpg`, `A-rows-computer-list.jpg`). The icon (48 by 64), the name, the feast, an arrow; one column on a phone, three on a computer.
+- Why: the quickest to read down, and every saint keeps a picture. The patron chooser's own row, so nothing new.
+- The page on a phone: 28,091 px (about 33 screens).
+- Trade: a list, not a gallery; the icons are small.
+
+**B. A wall of icons** (`B-wall-phone-list.jpg`, `B-wall-computer-list.jpg`). The icon at the cards' size (96 by 128), three across on a phone and eight on a computer, the name under it; no feast.
+- Why: the icons lead, as on the kinds' shelf; a page you look at as much as search. Every face is a door.
+- The page on a phone: 26,927 px (about 32 screens), the same length as rows.
+- Trade: no feast day on the list; a long name takes two lines; the saints still waiting for a picture show the house's cross plate, which stands out more in a wall than in a row.
+
+**C. A to Z** (`C-index-phone-list.jpg`, `C-index-computer-list.jpg`). No pictures: the name and the feast, under a letter for each part of the alphabet (by the name the saint is known by, so "St. Basil the Great" stands under B and "Holy Apostle Andrew" under A); the letter stays at the top while its part scrolls.
+- Why: the fastest way to a saint you know by name, and the shortest page.
+- The page on a phone: 22,123 px (about 26 screens).
+- Trade: no pictures after the first three; the order becomes the alphabet, not the Church's order the list has today; search already finds a saint by name.
+
+My pick, if asked: A, for keeping a picture on every saint at the length of B, with the feast B leaves out.
