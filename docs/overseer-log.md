@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:21 · Suggestions · Round 2 drawn (7a9ad77d, `docs/plans/v2.1/suggestions/round-2/`, checkMock green on every palette): today's saint alone at the top (the Theotokos card only on a day with no saint here, and on her feasts), and the kinds as picture cards in a sideways shelf. Found: today's saint card was already on the branch from his yes of 2026-12-14, with the Theotokos card still under it. Stills sent to him. Needs Ven: yes or no on the two pictures.
 - 19:17 · Ven · The collaboration email approved as drafted; he sends it himself. The risk was named to him and the call is his. If they answer yes, the news section goes to the Updates chat to plan, its design for his yes first.
 - 19:15 · Ven · Asked for an email to the Union of Orthodox Journalists (America) offering a news section in Purify and, if they like the project, a collaboration. Drafted in this chat for him to send; nothing sent.
 - 19:13 · Updates · St John Kochurov added on the branch (his page, 31 October on the calendar; overseer saw `john-kochurov` in `lib/saints/saints.ts`); his photo waits (Commons refuses this machine for now). The two email reply drafts given to Ven in the Updates chat. Needs Ven: one tap there ("put it live") for the cookie fix and St John on the website; the chat holds a website push for his own word in its chat.
