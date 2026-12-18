@@ -47,6 +47,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Gotchas found this round
 
+- **Never take `6db6f39e3` to main before the 2.1 drop** (the overseer, 2026-12-18, `docs/overseer-log.md`): it names
+  the version 2.1 for test build 113. A live push takes this chat's own commits alone, cherry-picked onto
+  `origin/main`, never a merge of the branch.
 - A drawing of a shop page on the native export needs the export cut as the store build cuts it:
   `node scripts/gate/export.mjs` does that (the public key, and every NEXT_PUBLIC switch the workflow writes).
   Built without `NEXT_PUBLIC_SHOP_ENABLED`, every `/shop` page is a 404 in the export; without
