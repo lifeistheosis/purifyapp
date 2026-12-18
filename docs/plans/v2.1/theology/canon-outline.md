@@ -1,6 +1,6 @@
 # The canon of Scripture: the outline (round 3, item 2, study 5)
 
-Drafted 2026-12-18 by the Theology chat. Waiting on his yes before it is written in full. Everything below that explains or frames is ours and goes to the clergy check (`review.status: "awaiting-clergy-review"`); every quotation in the finished study is verbatim from a public-domain English text, cited.
+Drafted 2026-12-18 by the Theology chat. His yes, relayed the same day: "yes, write it in full, and replace the Apologetics canon piece." Written: `data/theology/the-canon-of-scripture.json` (see "Written" at the end). Everything below that explains or frames is ours and goes to the clergy check (`review.status: "awaiting-clergy-review"`); every quotation in the finished study is verbatim from a public-domain English text, cited.
 
 His ask, 2026-12-18: "in Orthodoxy, we don't have a set canon. We have an open canon ... the early church weren't unified realistically on the canon for a couple hundreds of years. So, yeah, just be very real about it, about how synodal it popped up, etc. And yeah, just look at Orthodox references and sources."
 
@@ -38,3 +38,22 @@ Each fact above is checked against its source before it is set: Philaret's exact
 ## Size
 
 The app is 0.3 MB over its packed ceiling today (`docs/plans/v2.1/size.md`). A study is about 20 to 40 KB, and the Apologetics piece it replaces gives back 8 KB, so this one is small, but the room is the Updates chat's to find.
+
+## Written (2026-12-18)
+
+`data/theology/the-canon-of-scripture.json`: 8 parts, 25 minutes, 14 passages of the Fathers, 6 councils, 5 verses. Built by a script that cuts each quotation between two anchors from the page it was read on (CCEL's NPNF, ANF and Schaff pages, and the app's own library and council documents), and stops on a missing anchor or an em dash.
+
+Changed from the outline, after reading the sources:
+
+- Philaret's catechism does not say "not in the canon": it says the other books are not in the twenty-two "because they do not exist in the Hebrew", and that St Athanasius had them read by those preparing for the Church (Questions 31 to 35). The study quotes that, and says only that Russian theologians "often called those books non-canonical".
+- Gregory the Theologian's and Amphilochius's verse lists are not quoted or described: no public-domain English was found, and the study does not need them. Trullo canon 2 names both Fathers, which the study says.
+- The Synod of Jerusalem itself grants that "not always have all been by all reckoned with the others": the study quotes it, as his ask to "be real" wanted.
+
+What a reviewer should press on first (all ours):
+
+1. Part 1: "No Ecumenical Council of the Orthodox Church has ever" closed the list, and Trullo as the root of the open canon.
+2. Part 2: the Jamnia theory called "a modern theory with little evidence behind it".
+3. Part 6: the Wisdom of Solomon at the Vespers of the saints, the Three Holy Children in the canon at Matins, and the Revelation never read at the Byzantine Divine Liturgy (true to the typikon as we know it; no public-domain printing of the lectionary was checked).
+4. Part 8: the contents of the Greek and Slavonic Bibles (1 Esdras, 3 and 4 Maccabees, the Prayer of Manasseh, Psalm 151; 2 and 3 Esdras), and the one line each on Fr Michael Pomazansky, Fr Georges Florovsky and Fr John Breck, whose books are in copyright and are described, never quoted.
+
+The house reader sets every council's words at the study's end ("From the Councils"); the parts name them where they are discussed. Changing that would be a change to the reader for every study, so it was not made here.

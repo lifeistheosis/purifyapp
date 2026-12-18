@@ -81,10 +81,18 @@ const RELATIONS: Record<string, Relation> = {
   [key("doctrine", "mark-longer-ending")]: {
     doctrine: ["comma-johanneum"],
   },
+  // 2.1, round 3: the canon study took the place of Apologetics' short answer on the canon.
+  [key("doctrine", "the-canon-of-scripture")]: {
+    apologetics: ["sola-scriptura", "the-gospels"],
+    heresies: ["marcionism"],
+  },
 
   // Apologetics → the deeper Doctrine study (go deeper, don't duplicate).
   [key("apologetics", "sola-scriptura")]: {
-    doctrine: ["papacy"],
+    doctrine: ["papacy", "the-canon-of-scripture"],
+  },
+  [key("apologetics", "the-gospels")]: {
+    doctrine: ["the-canon-of-scripture"],
   },
 
   // Heresies → the Doctrine study that answers them (councils/saints/topic

@@ -230,6 +230,8 @@ const nextConfig: NextConfig = isNative
           // 2.1 (the fifty, 3, his yes of 2026-12-14): every Plus link has opened /pricing since the
           // minimalist batch's item 7, and search results still sent readers to the older page.
           { source: "/premium", destination: "/pricing", permanent: true },
+          // 2.1: Apologetics' short answer on the canon became the full study in Doctrine.
+          { source: "/apologetics/the-canon-of-scripture", destination: "/theology/the-canon-of-scripture", permanent: true },
           // 2.1 (the fifty, 2): Today and You are tabs in the apps, so readers type these on the
           // website. Not permanent: one Today (the fifty, 46) may give /today a page of its own.
           { source: "/today", destination: "/prayers/today", permanent: false },
