@@ -76,3 +76,14 @@ Live: on main alone as `f7dd8947` (2026-12-18), at his word ("Push it live"). Ch
 as the branch's, 3,748 tests on main, the web build, the guard with apps-compat. Live: the website serves `f7dd8947`,
 `/shop` 200, the photo upload 403 and the preview 404 to a signed-out caller. Not yet seen with his sign-in. The way
 back: `a4721573`.
+
+## Fix, 2026-12-18: feathering, smaller, steadier
+
+His word: "incorporate clean feathering to removed backgrounded images. also the remove background and image stacking system is buggy and too big".
+
+- Feathering: every cut-out's edge is eased over a few pixels (`featherAlpha` in `lib/shop/cutterMath.ts`), inside the edge only, so no halo of the old background. The background remover and the bundle maker both use it.
+- Steadier: a photo's background is now removed in the browser and kept there until Save (it used to store every cut), each photo is cut once however often the layout is switched, and a progress note sits over the preview while it works. Save waits for it.
+- Smaller: the preview is at most 320px wide.
+- Not fixable here: a supplier photo with printed text (the "4cm" mark) keeps that text; pick another photo of that kind.
+
+Picture: `bundle-photo/img/fix-2026-12-18.png`. Branch only; live at his word.

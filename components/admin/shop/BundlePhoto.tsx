@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ToolbarButton } from "../primitives";
 import { layoutPieces, type BundleLayout, type Size } from "@/lib/shop/bundlePhoto";
+import { featherAlpha, featherRadius } from "@/lib/shop/cutterMath";
 
 /**
  * A bundle's photo made from its items' photos (docs/plans/shop/bundle-photo.md; his word, 2026-12-18: "remove the
@@ -26,7 +27,8 @@ const LAYOUTS: { id: BundleLayout; label: string }[] = [
 /** A cut-out, by the name the remover saves it under (lib/shop/cutter.ts): used as it is. */
 const isCutOut = (url: string) => /cutout\.png$/i.test(url);
 
-type Loaded = { img: HTMLImageElement; trim: { x: number; y: number; w: number; h: number } };
+/** A piece ready to draw: its picture trimmed to what it holds, its edge feathered. */
+type Loaded = { piece: HTMLCanvasElement; w: number; h: number };
 
 async function load(url: string): Promise<Loaded> {
   const img = new Image();
@@ -37,7 +39,13 @@ async function load(url: string): Promise<Loaded> {
   c.width = img.naturalWidth;
   c.height = img.naturalHeight;
   const g = c.getContext("2d", { willReadFrequently: true });
-  if (!g) return { img, trim: { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight } };
+  if (!g) {
+    const piece = document.createElement("canvas");
+    piece.width = img.naturalWidth;
+    piece.height = img.naturalHeight;
+    piece.getContext("2d")?.drawImage(img, 0, 0);
+    return { piece, w: piece.width, h: piece.height };
+  }
   g.drawImage(img, 0, 0);
   const { data, width, height } = g.getImageData(0, 0, c.width, c.height);
   let x0 = width, y0 = height, x1 = -1, y1 = -1;
@@ -51,7 +59,20 @@ async function load(url: string): Promise<Loaded> {
       }
     }
   }
-  return x1 < 0 ? { img, trim: { x: 0, y: 0, w: width, h: height } } : { img, trim: { x: x0, y: y0, w: x1 - x0 + 2, h: y1 - y0 + 2 } };
+  const t = x1 < 0 ? { x: 0, y: 0, w: width, h: height } : { x: x0, y: y0, w: Math.min(width - x0, x1 - x0 + 2), h: Math.min(height - y0, y1 - y0 + 2) };
+  // Its own canvas, the trimmed piece with a clean, feathered edge (his word, 2026-12-18), so a cut-out made before
+  // the remover feathered its edges sits as softly as one made after.
+  const piece = document.createElement("canvas");
+  piece.width = t.w;
+  piece.height = t.h;
+  const pg = piece.getContext("2d", { willReadFrequently: true });
+  if (pg) {
+    pg.drawImage(img, t.x, t.y, t.w, t.h, 0, 0, t.w, t.h);
+    const px = pg.getImageData(0, 0, t.w, t.h);
+    featherAlpha(px.data, t.w, t.h, featherRadius(t.w, t.h));
+    pg.putImageData(px, 0, 0);
+  }
+  return { piece, w: t.w, h: t.h };
 }
 
 export function BundlePhoto({
@@ -61,8 +82,11 @@ export function BundlePhoto({
   labelClass: labelCls,
 }: {
   pieces: BundlePiece[];
-  /** The admin's background remover: a photo's cut-out's address, or a refusal in a sentence. */
-  cut?: (url: string) => Promise<{ url: string } | { error: string }>;
+  /**
+   * The admin's background remover, in the browser alone: a photo's cut-out as an address of its own (nothing stored
+   * until Save), its progress said as it goes; a refusal is thrown in a sentence.
+   */
+  cut?: (url: string, onStep: (line: string) => void) => Promise<string>;
   /** Stores the finished picture; a sentence back is a refusal. */
   onSave: (png: Blob) => Promise<string | null>;
   labelClass: string;
@@ -72,7 +96,9 @@ export function BundlePhoto({
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const cutOf = useRef(new Map<string, string>());
+  // Each photo's cut, started once and shared: a layout tapped while a cut runs waits for the same one.
+  const cutOf = useRef(new Map<string, Promise<string>>());
+  const [working, setWorking] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -82,28 +108,32 @@ export function BundlePhoto({
         for (const u of chosen) {
           if (!u) continue;
           if (isCutOut(u) || !cut) {
-            urls.push(cutOf.current.get(u) ?? u);
+            urls.push(u);
             continue;
           }
           if (!cutOf.current.has(u)) {
-            setNote({ text: "Removing the background" });
-            const r = await cut(u);
-            if ("error" in r) throw new Error(r.error);
-            cutOf.current.set(u, r.url);
+            const run = cut(u, (line) => live && setWorking(line));
+            run.catch(() => cutOf.current.delete(u));
+            cutOf.current.set(u, run);
           }
-          urls.push(cutOf.current.get(u) as string);
+          setWorking("Removing the background");
+          urls.push(await (cutOf.current.get(u) as Promise<string>));
         }
         const loaded = await Promise.all(urls.map(load));
         if (!live || !canvas.current) return;
-        const sizes: Size[] = loaded.map((l) => ({ w: l.trim.w, h: l.trim.h }));
+        setWorking(null);
+        const sizes: Size[] = loaded.map((l) => ({ w: l.w, h: l.h }));
         const rects = layoutPieces(sizes, layout);
         const g = canvas.current.getContext("2d");
         if (!g) return;
         g.clearRect(0, 0, 1000, 1000);
-        loaded.forEach((l, i) => g.drawImage(l.img, l.trim.x, l.trim.y, l.trim.w, l.trim.h, rects[i].x, rects[i].y, rects[i].w, rects[i].h));
+        loaded.forEach((l, i) => g.drawImage(l.piece, rects[i].x, rects[i].y, rects[i].w, rects[i].h));
         setNote(null);
       } catch (e) {
-        if (live) setNote({ text: e instanceof Error ? e.message : "The photo could not be made.", error: true });
+        if (live) {
+          setWorking(null);
+          setNote({ text: e instanceof Error ? e.message : "The photo could not be made.", error: true });
+        }
       }
     })();
     return () => {
@@ -156,12 +186,18 @@ export function BundlePhoto({
         ))}
       </div>
 
-      <div className="shop-vitrine overflow-hidden rounded-[var(--adm-radius-sm)] border border-paper/12">
+      {/* A third of the dialog's width at most (his word, 2026-12-18: "too big"); what is being done said over it. */}
+      <div className="shop-vitrine relative w-full max-w-[320px] overflow-hidden rounded-[var(--adm-radius-sm)] border border-paper/12">
         <canvas ref={canvas} width={1000} height={1000} aria-label={`The bundle's photo, ${LAYOUTS.find((l) => l.id === layout)?.label.toLowerCase()}`} className="block aspect-square w-full" />
+        {working ? (
+          <p role="status" className="absolute inset-0 grid place-items-center px-4 text-center font-sans text-caption" style={{ background: "var(--adm-sheet)", color: "var(--adm-ink-2)" }}>
+            {working}
+          </p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <ToolbarButton touch variant="primary" disabled={busy || chosen.some((c) => !c)} loading={busy} onClick={save}>
+        <ToolbarButton touch variant="primary" disabled={busy || Boolean(working) || chosen.some((c) => !c)} loading={busy} onClick={save}>
           Save as the bundle&apos;s photo
         </ToolbarButton>
         {note ? (
