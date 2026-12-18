@@ -56,7 +56,7 @@ export function ChantRow({
           <ChantListItem row={rows[0]} language={language} />
         </div>
       ) : (
-        <ScrollRail as="ul" className={cn("-mx-5", shelf ? "mt-2" : "mt-3")} trackClassName="gap-3 px-5" snap>
+        <ScrollRail as="ul" className={cn("-mx-5", shelf ? "mt-2" : "mt-3")} trackClassName="gap-3 px-5 scroll-px-5" snap>
           {rows.map((r) => (
             <li key={r.slug} className="w-[148px]">
               <ChantCard row={r} language={language} />
