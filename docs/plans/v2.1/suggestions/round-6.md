@@ -44,4 +44,4 @@ What is already good: the type (a calm serif, a generous line), the Fathers one 
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 6. Rounds 5 and 6 go to a new Commentaries chat, which owns the Bible.
