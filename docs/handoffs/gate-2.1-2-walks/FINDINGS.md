@@ -1,0 +1,16 @@
+# Gate 2.1-2: what it found, to be mended in the next test build
+
+The gate runs after test build 113, by his word ("Build now, checks after"), on one export cut on 2026-12-18 from
+`e9f23d366` (the code of build 113, `6db6f39e3`, and records). Each finding is mended in the next test build with a
+test that fails on build 113's code, and named to him.
+
+## So far
+
+- **The four tools' self-tests**: each passed (06:24 to 06:26 UTC).
+- **The export's own walk**: 2,089 checks passed and 1 did not, section 72 at 390 by 844, "reaching the end completes
+  the rule, and the end answers with the lampada and the closing line": the closing line stood, but the walk saw no
+  moment on the end when it looked. Walked again alone on the same export at about 07:22 UTC, every check of section 72
+  passed at both sizes, with the moment's three animations seen. So it is counted as the walk's timing, not the
+  app's; should it fail again it becomes a finding. The walk's log: `export-walk.log.gz`.
+- **Part 3, the gate's unit tests**: 67 files, 988 tests, every one passed.
+- Part 1, the tap walk in English, began at 07:06 UTC.
