@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 
 import { ToolbarButton } from "../primitives";
 import { isCutOut, load, type Loaded } from "./BundlePhoto";
+import { Affixed, BARE_INPUT } from "./editorParts";
+import { Head } from "../money/Head";
 import {
   AROUND_NAMES,
   CHART,
@@ -232,66 +234,34 @@ export function SizeChart({
         aria-pressed={pick === u}
         aria-label={`${label} ${i + 1}`}
         onClick={() => set(u)}
-        className={`h-14 w-14 overflow-hidden rounded-[var(--adm-radius-sm)] border bg-night-soft ${pick === u ? "border-paper" : "border-paper/12"}`}
+        className="size-12 overflow-hidden rounded-[var(--adm-radius-sm)] border bg-night-soft pointer-coarse:size-14"
+        style={{ borderColor: pick === u ? "var(--adm-ink)" : "var(--adm-line)" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a product photo in the admin */}
         <img src={u} alt="" className="h-full w-full object-contain" />
       </button>
     ));
 
-  const cmField = (label: string, value: string, set: (v: string) => void) => (
-    <label className="block space-y-1">
+  /** A figure with its unit beside it, as short as the figure. */
+  const unitField = (label: string, unit: string, value: string, set: (v: string) => void) => (
+    <label className="block min-w-0">
       <span className={labelCls}>{label}</span>
-      <input type="number" min={0} step="0.1" inputMode="decimal" value={value} placeholder="cm" onChange={(e) => set(e.target.value)} className={fieldCls} />
+      <Affixed after={unit}>
+        <input type="number" min={0} step="0.1" inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} className={BARE_INPUT} />
+      </Affixed>
     </label>
   );
 
   return (
-    <div data-size-chart="" className="space-y-4">
-      <div className="space-y-0.5">
-        <span className={labelCls}>Size chart</span>
-        <p className="font-sans text-caption text-paper/55">Purify&apos;s style · inches worked out from cm</p>
+    // Two panes on a computer: the chart as it will be saved, kept in view while the sizes are typed beside it; on a
+    // phone the chart, then the sizes (docs/plans/shop/product-editor.md; his word, 2026-12-18: "massive gaps").
+    <div data-size-chart="" className="md:grid md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-x-10">
+      <div className="md:col-span-2">
+        <Head title="Size chart" desc="Purify's style · inches worked out from cm" />
       </div>
 
-      <div className="space-y-1">
-        <span className="font-sans text-caption text-paper/75">Photo</span>
-        <div className="flex flex-wrap gap-2">{thumbs(chosen, setChosen, "Draw from photo")}</div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        {cmField("Width", width, setWidth)}
-        {cmField("Height", height, setHeight)}
-      </div>
-
-      <div className="space-y-1.5">
-        <span className={labelCls}>Around</span>
-        <div className="flex flex-wrap gap-2">
-          <ToolbarButton touch variant={around === null ? "chosen" : "default"} onClick={() => setAround(null)}>
-            None
-          </ToolbarButton>
-          {AROUND_NAMES.map((n) => (
-            <ToolbarButton key={n} touch variant={around === n ? "chosen" : "default"} onClick={() => setAround(n)}>
-              {n}
-            </ToolbarButton>
-          ))}
-        </div>
-        {around ? <div className="max-w-[calc(50%-0.375rem)]">{cmField(around, aroundCm, setAroundCm)}</div> : null}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block space-y-1">
-          <span className={labelCls}>Weight</span>
-          <input type="number" min={0} step="0.1" inputMode="decimal" value={grams} placeholder="g" onChange={(e) => setGrams(e.target.value)} className={fieldCls} />
-        </label>
-        <label className="block space-y-1">
-          <span className={labelCls}>Material</span>
-          <input value={stuff} placeholder="Stainless steel" onChange={(e) => setStuff(e.target.value)} className={fieldCls} />
-        </label>
-      </div>
-
-      <div className="space-y-1">
-        <p className="font-sans text-caption text-paper/55">Drag a line&apos;s ends to the part it measures</p>
-        <div ref={frame} className="relative w-full max-w-[320px] overflow-hidden rounded-[var(--adm-radius-sm)] border border-paper/12">
+      <div className="md:sticky md:top-0">
+        <div ref={frame} className="relative w-full max-w-[21rem] overflow-hidden rounded-[var(--adm-radius)] border" style={{ borderColor: "var(--adm-line)" }}>
           <canvas ref={canvas} width={CHART} height={CHART} aria-label="The size chart, as it will be saved" className="block aspect-square w-full" />
           {!working && layout
             ? handles.map(([which, end, x, y]) => (
@@ -317,27 +287,61 @@ export function SizeChart({
             </p>
           ) : null}
         </div>
+        <p className="mt-2 font-sans text-[12px] text-[color:var(--adm-ink-3)]">Drag a line&apos;s ends to the part it measures</p>
       </div>
 
-      <div className="space-y-1">
-        <span className="font-sans text-caption text-paper/75">In place of</span>
-        <div className="flex flex-wrap gap-2">
-          <ToolbarButton touch variant={replace === null ? "chosen" : "default"} onClick={() => setReplace(null)}>
-            Add as new
-          </ToolbarButton>
-          {thumbs(replace, setReplace, "Replace photo")}
+      <div className="mt-6 space-y-5 md:mt-0">
+        <div>
+          <span className={labelCls}>Photo</span>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">{thumbs(chosen, setChosen, "Draw from photo")}</div>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <ToolbarButton touch variant="primary" disabled={busy || Boolean(working) || !spec} loading={busy} onClick={save}>
-          Save the size chart
-        </ToolbarButton>
-        {note ? (
-          <p role="status" className="font-sans text-caption" style={{ color: note.error ? "var(--adm-warn)" : "var(--adm-ink-3)" }}>
-            {note.text}
-          </p>
-        ) : null}
+        <div className="grid grid-cols-3 gap-x-5">
+          {unitField("Width", "cm", width, setWidth)}
+          {unitField("Height", "cm", height, setHeight)}
+          {unitField("Weight", "g", grams, setGrams)}
+        </div>
+
+        <div>
+          <span className={labelCls}>Around</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <ToolbarButton touch variant={around === null ? "chosen" : "default"} onClick={() => setAround(null)}>
+              None
+            </ToolbarButton>
+            {AROUND_NAMES.map((n) => (
+              <ToolbarButton key={n} touch variant={around === n ? "chosen" : "default"} onClick={() => setAround(n)}>
+                {n}
+              </ToolbarButton>
+            ))}
+          </div>
+          {around ? <div className="mt-3 w-[calc((100%-2.5rem)/3)] min-w-[6.5rem]">{unitField(around, "cm", aroundCm, setAroundCm)}</div> : null}
+        </div>
+
+        <label className="block min-w-0">
+          <span className={labelCls}>Material</span>
+          <input value={stuff} onChange={(e) => setStuff(e.target.value)} className={fieldCls} />
+        </label>
+
+        <div>
+          <span className={labelCls}>In place of</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <ToolbarButton touch variant={replace === null ? "chosen" : "default"} onClick={() => setReplace(null)}>
+              Add as new
+            </ToolbarButton>
+            {thumbs(replace, setReplace, "Replace photo")}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <ToolbarButton touch variant="primary" disabled={busy || Boolean(working) || !spec} loading={busy} onClick={save}>
+            Save the size chart
+          </ToolbarButton>
+          {note ? (
+            <p role="status" className="font-sans text-caption" style={{ color: note.error ? "var(--adm-warn)" : "var(--adm-ink-3)" }}>
+              {note.text}
+            </p>
+          ) : null}
+        </div>
       </div>
     </div>
   );

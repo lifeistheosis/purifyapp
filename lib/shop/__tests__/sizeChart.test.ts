@@ -20,8 +20,16 @@ describe("size chart", () => {
     expect(item.y).toBeGreaterThanOrEqual(0);
     expect(item.x + item.w).toBeLessThanOrEqual(CHART);
     expect(item.y + item.h).toBeLessThanOrEqual(CHART);
-    for (const ln of l.lines) for (const v of [ln.x0, ln.x1, ln.y0, ln.y1]) expect(v).toBeGreaterThan(0), expect(v).toBeLessThan(CHART);
-    for (const t of l.texts) expect(t.y).toBeGreaterThan(0), expect(t.y + 80).toBeLessThan(CHART);
+    for (const ln of l.lines) {
+      for (const v of [ln.x0, ln.x1, ln.y0, ln.y1]) {
+        expect(v).toBeGreaterThan(0);
+        expect(v).toBeLessThan(CHART);
+      }
+    }
+    for (const t of l.texts) {
+      expect(t.y).toBeGreaterThan(0);
+      expect(t.y + 80).toBeLessThan(CHART);
+    }
   };
 
   it("keeps a tall item, a wide one and every measure on the square", () => {
