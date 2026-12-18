@@ -9,6 +9,7 @@
  */
 
 import type { BoxLine } from "./contents";
+import { boxCostParts } from "./costs";
 import type { KitLine, StockItem } from "./stock";
 
 /** What a member has paid, as RevenueCat sent it. */
@@ -80,20 +81,9 @@ export function owed(paid: Paid, sent: number): { owed: number; sent: number; le
  * cost), and the postage. Null when a thing in it has no cost yet: a margin on a guess is not a margin.
  */
 export function boxCost(lines: BoxLine[], kit: KitLine[], items: StockItem[], postageCents: number | null): number | null {
-  const cost = (id: string) => items.find((i) => i.id === id)?.unit_cost_cents;
-  let cents = 0;
-  for (const l of lines) {
-    const c = cost(l.item_id);
-    if (c == null) return null;
-    cents += c * l.qty;
-  }
-  for (const k of kit) {
-    const c = cost(k.item_id);
-    if (c == null) return null;
-    cents += (c * k.qty) / Math.max(1, k.lasts);
-  }
-  if (postageCents == null) return null;
-  return Math.round(cents + postageCents);
+  // One way of counting a box for the whole page: lib/eikonBox/costs.ts.
+  const r = boxCostParts(lines, kit, items, postageCents);
+  return "missing" in r ? null : Math.round(r.parts.total);
 }
 
 /** What one box brings in (Purify's share of a month paid) against what it costs: its margin, in cents. */

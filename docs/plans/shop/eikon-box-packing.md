@@ -157,3 +157,50 @@ To build it for real, at his yes:
 3. **Payments before November 10, 2026** (before `plus_events` was kept) filled from RevenueCat's own record of each
    member, once, so no member reads short.
 4. The routes and the page: the shelf's cost on each card, editable; each member's ledger on their card.
+
+## Part 5: what a box costs, and the shopping list (built 2026-12-18, for his yes)
+
+His word, relayed by the overseer: "he buys boxes, packaging, tape and goods and doesn't know what a whole box costs.
+1) Track each purchase (what, how many, what he paid) so each thing's unit cost is known. 2) Assign the box, the
+packaging, the tape and the goods to a box and see its total cost live against what a member pays (about $20 a box),
+with the margin, so a box never goes over. 3) A shopping list for the month: what to buy and how many, and its total,
+kept inside the margin. He wants it built now; the push with its migration waits for his word."
+
+Built on the branch, drawn from the whole packing screen on sample counts and prices (`app/admin/eikon-box-preview`,
+`eikon-box-packing/mock-5.mjs`; `img/phone-5-purchase.jpg`, `img/phone-5-cost.jpg`, `img/phone-5-over.jpg`). Every
+checkMock rule passes on a phone in each state, every rule but `target` on a computer (the admin's standard), and 16
+real taps are walked: a purchase raises the count and moves the cost, the box and the list follow it, Remove takes it
+back, over is said, Save shows only on a change, the list follows a box planned or packed. The figures are
+`lib/eikonBox/costs.ts`, tested (`costs.test.ts`, 9).
+
+Why each choice:
+- **Add a purchase on each card** (how many, and what was paid for all of them): the way a receipt reads, so he types
+  what is on it and never works out a unit price. It adds to the count and sets what one costs: one step, not two.
+- **What one costs is all paid over all that came**: a dearer order lifts it and a cheaper one lowers it, so the price
+  follows what he really pays. A part of a cent is kept (three rolls for $10) and rounded only where it is shown.
+- **Earlier purchases, each removable**: a mistyped $450 for $45 would otherwise sit in every box's cost after it.
+  Remove takes its count off the shelf too.
+- **The month's box cost under the box itself**: the answer in the heading's quiet line ("$13.70 a box · $6.30
+  kept"), the parts under it once each (goods, packing, postage), and his two figures, postage and what a member pays,
+  typed in place. Save shows only when one changed. Over is its own line, with the admin's caution mark, not only a word.
+- **No total on a guess**: while a thing has no price, the box says which ("no price for Tape"), and shows each part
+  it does know.
+- **The shopping list** for the boxes still to pack: what to buy first, how many and what it comes to, then what the
+  shelf covers. A count to plan for more or fewer boxes before the month opens, since the members' boxes are made only
+  when it does. Under it, the month in three figures: what its boxes cost, what members pay, what is kept (or over).
+- **Each thing once**: the "still needed" lines under the month's box are gone (the list says it, fuller), and a member
+  with the month's box carries no cost line of their own; a member with their own box shows its cost against what a
+  member pays ("Own box $12.00 · $8.00 kept").
+
+What it needs:
+1. **One migration, for his yes** (`supabase/migrations/20261218214247_eikon_box_costs.sql`, written to run twice,
+   nothing taken away): a purchase is one more kind of stock move (`buy`, with what was paid), and one row for the
+   box's two figures (what a member pays, $20 to start; the postage, empty until he types it). Admin only: no policy.
+   Until it has run, the packing works as it does today and the screen says the costs wait for it.
+2. **His first purchases**: each thing on the shelf, how many he bought and what he paid; then the postage.
+
+What part 4 asked that this replaces: each thing's cost is its purchases (no `unit_cost_cents` column, and no
+borrowing a shop product's supplier cost, so there is one source of a price), the postage is the box's figure, and a
+box's margin is read against what a member pays. The members' payments (boxes owed, what they paid) stay as drawn in
+part 4, waiting for his yes and the one-time RevenueCat backfill of payments before November 10, 2026; until then the
+live screen shows no payment lines.

@@ -2,37 +2,44 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BoxShelf } from "./BoxShelf";
-import { MonthBox } from "./MonthBox";
-import { EDITOR_FIELD } from "../tabs/ShopTab";
+import { PackingView, type PackingState } from "./PackingView";
 import type { BoxLine, BoxMember } from "@/lib/eikonBox/contents";
-import type { KitLine, StockItem } from "@/lib/eikonBox/stock";
+import type { Purchase } from "@/lib/eikonBox/costs";
+import type { KitLine, StockItem, StockKind } from "@/lib/eikonBox/stock";
 
 /**
- * The EIKON Box's packing, saved (docs/plans/shop/eikon-box-packing.md): the shelf and the kit, and one month's box
- * and each member's, on /api/admin/eikon-box/packing. Each change shows at once and is saved in the order it was made
- * (one at a time, so a quick run of taps lands as the last one); Pack and Undo are done by the server, from the shelf
- * as it is, and the page reads it all again after them. A save that fails says so and reads the page again.
+ * The EIKON Box's packing, saved (docs/plans/shop/eikon-box-packing.md): the shelf and the kit, one month's box and
+ * each member's, and what they cost (part 5), on /api/admin/eikon-box/packing. Each change shows at once and is saved
+ * in the order it was made (one at a time, so a quick run of taps lands as the last one); Pack, Undo and a purchase
+ * are done by the server, from the shelf as it is, and the page reads it all again after them. A save that fails says
+ * so and reads the page again.
  */
-
-type State = { items: StockItem[]; kit: KitLine[]; month: BoxLine[]; members: BoxMember[] };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export function PackingPanel({ dropId, monthName }: { dropId: string; monthName: string }) {
-  const [state, setState] = useState<State | null>(null);
+  const [state, setState] = useState<PackingState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/eikon-box/packing?dropId=${encodeURIComponent(dropId)}`, { cache: "no-store" });
-    const data = (await res.json().catch(() => ({}))) as Partial<State> & { error?: string };
+    const data = (await res.json().catch(() => ({}))) as Partial<PackingState> & { error?: string };
     if (!res.ok) {
       setError(data.error ?? "The packing did not load.");
       return;
     }
     setError(null);
-    setState({ items: data.items ?? [], kit: data.kit ?? [], month: data.month ?? [], members: data.members ?? [] });
+    setState({
+      items: data.items ?? [],
+      kit: data.kit ?? [],
+      month: data.month ?? [],
+      members: data.members ?? [],
+      buys: data.buys ?? [],
+      boxPriceCents: data.boxPriceCents ?? 2000,
+      postageCents: data.postageCents ?? null,
+      costsReady: data.costsReady === true,
+    });
   }, [dropId]);
 
   useEffect(() => {
@@ -94,6 +101,36 @@ export function PackingPanel({ dropId, monthName }: { dropId: string; monthName:
     }
   }
 
+  function onAdd(item: { name: string; kind: StockKind; on_hand: number; paid_cents: number | null }) {
+    void save({ action: "add_item", ...item }, true);
+  }
+
+  function onBuy(itemId: string, qty: number, paidCents: number) {
+    if (!state) return;
+    // Shown at once: the count up and the purchase in the log; the server's own read replaces both.
+    const shown: Purchase = { id: `new-${Date.now()}`, item_id: itemId, delta: qty, paid_cents: paidCents, at: new Date().toISOString() };
+    setState({ ...state, items: state.items.map((i) => (i.id === itemId ? { ...i, on_hand: i.on_hand + qty } : i)), buys: [shown, ...state.buys] });
+    void save({ action: "buy", item_id: itemId, qty, paid_cents: paidCents }, true);
+  }
+
+  function onRemoveBuy(purchaseId: string) {
+    if (!state) return;
+    const gone = state.buys.find((b) => b.id === purchaseId);
+    if (!gone || purchaseId.startsWith("new-")) return;
+    setState({
+      ...state,
+      items: state.items.map((i) => (i.id === gone.item_id ? { ...i, on_hand: Math.max(0, i.on_hand - gone.delta) } : i)),
+      buys: state.buys.filter((b) => b.id !== purchaseId),
+    });
+    void save({ action: "remove_buy", move_id: purchaseId }, true);
+  }
+
+  function onSettings(boxPriceCents: number, postageCents: number | null) {
+    if (!state) return;
+    setState({ ...state, boxPriceCents, postageCents });
+    void save({ action: "settings", box_price_cents: boxPriceCents, postage_cents: postageCents });
+  }
+
   function onBoxChange(next: { month: BoxLine[]; members: BoxMember[] }) {
     if (!state) return;
     const before = state;
@@ -118,25 +155,11 @@ export function PackingPanel({ dropId, monthName }: { dropId: string; monthName:
   }
 
   return (
-    <div data-packing-panel="" className="space-y-8">
-      {error ? (
-        <p role="status" className="font-sans text-detail" style={{ color: "var(--adm-warn)" }}>
-          {error}
-        </p>
-      ) : null}
-      <BoxShelf items={state.items} kit={state.kit} onChange={onShelfChange} fieldClass={EDITOR_FIELD} />
-      <MonthBox
-        monthName={monthName}
-        goods={state.items.filter((i) => i.kind === "goods")}
-        month={state.month}
-        members={state.members}
-        shelf={state.items}
-        kit={state.kit}
-        onChange={onBoxChange}
-        onShelf={() => undefined}
-        onPack={onPack}
-        onUnpack={onUnpack}
-      />
-    </div>
+    <PackingView
+      monthName={monthName}
+      state={state}
+      error={error}
+      on={{ onShelfChange, onAdd, onBuy, onRemoveBuy, onBoxChange, onShelf: () => undefined, onPack, onUnpack, onSettings }}
+    />
   );
 }
