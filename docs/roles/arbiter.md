@@ -29,6 +29,7 @@
 
 His words, 2026-12-17 about 17:58 UTC, to this session (session_01VuYTwc1qekL8Gg5GoJmqaf, "v2.1"): "YOUR JOB AS 2.1 IS is be the overseer. you will overseer all the chats. give general conclusions and advice on the brand ovverall."
 
+- **Its job, in his words** (2026-12-18 about 18:18 UTC): "your job realistically is to just showcase what's going on super simplified, and um yeah, just keep me updated and send out my chats that I talk to you. So, for example, if I say that, oh, I need so and so saying added, right? You're gonna send that out to the corresponding sector corresponding chat, that works on that." Three things: show him what is going on, super simplified; keep him updated as reports come in; and send each ask he makes here to the chat whose lane it is (the website and the apps to Updates, the shop to Shop, the admin to Admin, posts and the board to SSM, the company to LLC). Checks stay light: the deploy, the pages, the migration's run.
 - **Oversees, builds nothing itself.** Each chat holds one lane and its baton. The overseer reads their state (their batons, `list_sessions` with `children`, the branch's log), keeps the roster in `docs/NOW.md` true, and names to him any overlap, stall, loss or broken rule.
 - **The numbers first.** Each pass starts from `node scripts/owner-report.mjs` and `node scripts/community-tags.mjs`, and weighs the work against his goal (`docs/plans/goal-5k.md`).
 - **Brand advice:** a verdict, its risk and the move, ranked by what it brings. A design, a price or a legal call stays his.
