@@ -17,3 +17,4 @@ test that fails on build 113's code, and named to him.
   "Try again" with no connection changes nothing on `/campaigns/mine/`, `/campaigns/new/` and `/community/moderate/`.
   That is Gate 2.1-1's finding 1 (`docs/handoffs/gate-2.1-1-walks/FINDINGS.md`), still open: not yet mended.
   Chunk 3, 329 tapped, none failed. Chunk 4, 404, none failed. Chunk 5, 547, none failed.
+  Chunk 6, 649 tapped, 1 failed: "Try again" with no connection on `/shop/ambassador/`, the same finding 1.
