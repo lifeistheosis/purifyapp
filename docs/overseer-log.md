@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 10:46 · LLC · TikTok Shop's business registration for EIKON submitted under Purify Orthodox LLC (with the IRS EIN letter); waiting on TikTok's review. Overseer's note to him: one stock count for both shops, so an icon is never sold twice.
 - 09:31 · Shop · Done: the bundle photo maker, live (f7dd8947), at his word in the Shop chat. Needs Ven: try it on the bracelet's Bundle card.
 - 09:28 · Updates · Drawn: the notifications revamp (one swipeable list, the update and YouTube pinned, switches for Community, Shop and Updates; `docs/plans/v2.1/notifications-revamp/`), held for his yes. Needs Ven: yes or no, and the YouTube channel's link. Its pictures sent to him here too.
 - 09:12 · Shop · Done on the branch: the bundle photo maker (ba33e340). Needs Ven: yes to put it live (no migration).
