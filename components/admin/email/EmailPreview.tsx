@@ -1,13 +1,13 @@
 "use client";
 
-// The Email page redrawn (components/admin/email/EmailDeskNext.tsx) on made-up figures, for his yes. The page's own
+// The Email page (components/admin/email/EmailDesk.tsx) on made-up figures, as drawn for his yes. The page's own
 // reads are answered here in the browser, so nothing is read or sent: the 2.0 release email going out as his screen
 // showed it on 2026-12-18 (3,766 have it, 3,758 on the list today, a few waiting on Apple), the month's count, and the
 // release draft that is already going out. Every figure is made up but those two, which were on his screen.
 
 import { useEffect, useState } from "react";
 
-import { EmailDeskNext } from "./EmailDeskNext";
+import { EmailDesk } from "./EmailDesk";
 
 const NOW = Date.parse("2026-12-18T19:30:00Z");
 const iso = (msAgo: number) => new Date(NOW - msAgo).toISOString();
@@ -114,7 +114,7 @@ export function EmailPreview() {
         <p className="mb-5 font-sans text-[13px]" style={{ color: "var(--adm-ink-3)" }}>
           What goes out, and what goes by itself.
         </p>
-        <EmailDeskNext />
+        <EmailDesk />
       </main>
     </div>
   );
