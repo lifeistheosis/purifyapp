@@ -77,3 +77,7 @@ Why each choice:
 Size: small. Hard: easy. Risk: safe (one component, `components/saints/SaintsBrowser.tsx`; the apps take it with the next store build).
 
 **2026-12-18, relayed by the overseer:** yes to the Saints pictures. Sent to the Updates chat to build.
+
+## Built (2026-12-18, the Updates chat)
+
+The held change, finished: `components/saints/SaintsBrowser.tsx`, its "MOCK" marks taken out, each kind's face worked out by `kindFaces` (exported for its test), and the "New" filter kept as a card of its own on the shelf while there are new saints, wearing a new saint's icon. Tests: `lib/saints/__tests__/kindShelf.test.ts` (new, fails on the old code); `saintsToday.test.ts`, `ui/underTheFinger.test.ts` and `library/newMarks.test.ts` brought to the one card at the top and the New card. Checked on the branch's own page at 390 px (`round-2/built-saints-top.jpg`): today's saint alone at the top, 15 kind cards each with its picture, no pill left, checkMock green on the shelf. The website at his word; the apps with the next store build.
