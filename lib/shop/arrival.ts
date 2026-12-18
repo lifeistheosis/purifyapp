@@ -10,8 +10,8 @@ import { christmasSeason, utcDay } from "@/lib/gifts/season";
 
 /**
  * The post, after the piece leaves: business days inside the United States, the only country checkout ships to
- * (lib/shop/checkout.ts). A shipping term, so his: proposed at USPS Ground Advantage's own published range, 2 to 5
- * business days, until he names the carrier's (docs/plans/shop/round-7.md).
+ * (lib/shop/checkout.ts). A shipping term, so his: USPS Ground Advantage's own published range, 2 to 5 business days,
+ * his choice of 2026-12-18 ("2 to 5 days"; docs/plans/shop/round-7.md).
  */
 export const POST_BUSINESS_DAYS = { min: 2, max: 5 } as const;
 
