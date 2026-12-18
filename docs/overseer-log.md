@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 09:28 · Updates · Drawn: the notifications revamp (one swipeable list, the update and YouTube pinned, switches for Community, Shop and Updates; `docs/plans/v2.1/notifications-revamp/`), held for his yes. Needs Ven: yes or no, and the YouTube channel's link. Its pictures sent to him here too.
 - 09:12 · Shop · Done on the branch: the bundle photo maker (ba33e340). Needs Ven: yes to put it live (no migration).
 - 08:48 · Shop · Done: the shop's home optimized (compact cards, a large Nativity card, Shop by kind, first card B), live (a4721573). Needs Ven: in the admin, move the beanie to Apparel and the ring to Jewelry.
 - 07:52 · Updates · Done: 2.1's picture (the church in the mist) in, on the branch, at his yes. Gate 2.1-2: the old "Try again" offline finding is still open. Needs Ven: nothing.
