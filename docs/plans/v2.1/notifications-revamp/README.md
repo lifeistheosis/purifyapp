@@ -71,6 +71,50 @@ Nothing here is built until he says yes. By "A release ships finished" it goes i
 - **Some risk.** The database changes reach production, so each waits for his yes; every alert sender must respect the
   reader's switches, each held by its own test.
 
+## His answers, 2026-12-18
+
+- **YouTube**: "Yes, I'll send the link". The bell is built for the channel; it shows the newest video once the link
+  is in.
+- **Removing**: "On all their devices". One small table of what each reader removed, its SQL for his yes.
+- **New alerts**: "Off until turned on". Shop and Updates start off, as Community did.
+- **Shop alert**: "You press Send in admin". New pieces stand in the bell by themselves; the alert to the phone goes
+  only when he sends it.
+
+## The drawing, and why each choice
+
+Drawn from the app's own export with the draft (`held.patch`, built in its own checkout), at 390 by 844, signed in
+as a stand-in reader with sample notices, a sample video (the channel is not linked yet) and a sample piece; every
+part passed checkMock (`draw.mjs`).
+
+1. **Two pinned, side by side.** The newest update and the newest video each on their own picture, words under it.
+   His word put them side by side ("pinned alongside the latest update"); two half cards keep both in the first
+   screen without pushing the list down. With no video, the update takes the whole width.
+2. **One list under day headings, on the sheet's own ground.** Today, Yesterday, This week, Earlier. No boxes and no
+   arrows: a row is a round mark, one line of what happened, and a quiet line of when. Fewer lines than today's
+   boxed sections, so more fits and it reads as one history.
+3. **A mark for each kind.** The same glyphs the inbox uses (a heart for likes, a speech bubble for replies, hands
+   for prayers), the cross for updates, a play mark for videos, a candle for prayer reminders, a tag for the shop:
+   the list can be read down its left edge.
+4. **Likes gathered.** "Maria and 2 others liked your post" is one row, so a popular post does not bury the rest.
+5. **The house's own swipe.** The same swipe as Saved and the journal: the row follows the finger, "Remove" shows on
+   a faint ground (no red), past 40 percent it goes, and Undo stands at the foot over the sheet. A Remove button
+   is there for the keyboard and a screen reader, so nothing is swipe-only.
+6. **Prayer reminders for their day only.** "Time for Morning Prayers" shows from its time that day and then leaves,
+   so two reminders a day never crowd the history.
+7. **Past updates: the two before.** 2.0 and 1.9 stand in the list on their days; patches and older releases stay
+   out, so readers who never had them are not shown a long run of old news.
+8. **Settings: one card, three switches.** Under "On your phone": Community, Shop, Updates, one short line each. The
+   bell inside the app shows everything whatever they say.
+
+## Found while drawing
+
+- **Old apps would call a like a reply.** Build 113's bell, given a "like" notice, says "Maria replied to your
+  post": its words fall back to a reply for a kind it does not know. So likes and shares go only to apps that ask
+  for them (the inbox's `inbox=4`, as `inbox=3` brought the tag notice), and the store builds in readers' hands are
+  never sent one (`scripts/apps-compat.mjs`).
+- In the drawing, Settings' Prayer reminders card says this device cannot take reminders: the drawing's browser has
+  no phone notifications. On a phone it shows the reader's times, as today.
+
 ## The order
 
 1. His answers to the questions of 2026-12-18, then a drawing of the new bell and of Settings at 390 wide, from the
