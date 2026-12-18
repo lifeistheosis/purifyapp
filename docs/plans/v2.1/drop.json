@@ -107,6 +107,26 @@
           {
             "category": "perks",
             "text": "With Purify Plus, the bars no longer show a Plus button, not even for a moment."
+          },
+          {
+            "category": "library",
+            "text": "The Gospels, the Epistles and the histories read as paragraphs, like a printed Bible. Turn it off in the reader's settings."
+          },
+          {
+            "category": "library",
+            "text": "Saints opens on the saint of the day, and its kinds are pictures."
+          },
+          {
+            "category": "library",
+            "text": "The red New marks go once you have seen them, and the topics' numbers with them."
+          },
+          {
+            "category": "fixes",
+            "text": "Agni Parthene's words keep time with the singing."
+          },
+          {
+            "category": "fixes",
+            "text": "The Akathist's page is named for what it holds, its Kontakion, until the whole hymn is in."
           }
         ]
       }
