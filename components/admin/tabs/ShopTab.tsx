@@ -28,6 +28,8 @@ import { hostOf, listingKey, toFinish, usualMargin, usualShipping } from "@/lib/
 import { ProductMediaManager } from "../ProductMediaManager";
 import { TypeCards } from "../shop/TypeCards";
 import { ProductFacts } from "../shop/ProductFacts";
+import { SizeChart } from "../shop/SizeChart";
+import { cutToAddress } from "@/lib/shop/cutter";
 import type { EditType } from "@/lib/shop/typeEditor";
 import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
@@ -1598,6 +1600,27 @@ function ProductEditor({
     return { p: p0, src: src0, supplierName: name0, key: JSON.stringify({ p: p0, src: src0, supplierName: name0 }) };
   });
   const [p, setP] = useState<AdminProduct>(initial.p);
+  const [sizeChart, setSizeChart] = useState(false);
+  /**
+   * A size chart stored with the shop's photos, then put in the place of the photo it replaces (keeping that photo's
+   * type, such as Hodegetria) or added last; the product's Save keeps it, as with every photo.
+   */
+  async function saveSizeChart(png: Blob, replace: string | null): Promise<string | null> {
+    const body = new FormData();
+    body.append("file", new File([png], "size-chart.png", { type: "image/png" }));
+    const res = await fetch("/api/admin/shop/media", { method: "POST", body });
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !data.url) return data.error ?? `The chart did not save (${res.status}).`;
+    const url = data.url;
+    setP((prev) => ({
+      ...prev,
+      media:
+        replace && prev.media.some((m) => m.media_url === replace)
+          ? prev.media.map((m) => (m.media_url === replace ? { ...m, media_url: url, alt_text: `${prev.title}, size chart` } : m))
+          : [...prev.media, { media_url: url, alt_text: `${prev.title}, size chart` }],
+    }));
+    return null;
+  }
   const [supplierName, setSupplierName] = useState(initial.supplierName);
   const [src, setSrc] = useState<Partial<Sourcing>>(initial.src);
   const [busy, setBusy] = useState(false);
@@ -2018,6 +2041,26 @@ function ProductEditor({
           // A photo is given to a type inside its card (Types, below), so the photo list carries no style picker.
           options={null}
         />
+        {/* A size chart in Purify's style, in place of the supplier's (docs/plans/shop/size-chart.md, his yes of 2026-12-18). */}
+        {p.media.length ? (
+          <div className="pt-2">
+            <ToolbarButton touch variant={sizeChart ? "chosen" : "default"} aria-expanded={sizeChart} onClick={() => setSizeChart((o) => !o)}>
+              Make a size chart
+            </ToolbarButton>
+          </div>
+        ) : null}
+        {sizeChart && p.media.length ? (
+          <div className="pt-3">
+            <SizeChart
+              photos={p.media.map((m) => m.media_url)}
+              material={p.materials}
+              cut={cutToAddress}
+              onSave={saveSizeChart}
+              labelClass={labelCls}
+              fieldClass={field}
+            />
+          </div>
+        ) : null}
       </div>
 
       {p.video_url ? (

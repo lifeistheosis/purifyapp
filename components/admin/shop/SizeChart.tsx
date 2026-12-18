@@ -221,7 +221,7 @@ export function SizeChart({
     const blob = await new Promise<Blob | null>((ok) => canvas.current?.toBlob(ok, "image/png"));
     const refused = blob ? await onSave(blob, replace) : "The chart could not be made.";
     setBusy(false);
-    setNote(refused ? { text: refused, error: true } : { text: replace ? "Saved in place of the supplier's chart" : "Saved to the photos" });
+    setNote(refused ? { text: refused, error: true } : { text: replace ? "In place of that photo now. Save the product to keep it." : "Added to the photos. Save the product to keep it." });
   }
 
   const thumbs = (pick: string | null, set: (u: string) => void, label: string) =>

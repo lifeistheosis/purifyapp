@@ -1,4 +1,4 @@
-# Size chart maker (drawn 2026-12-18, waiting for his yes)
+# Size chart maker (his yes 2026-12-18: "Build size chart maker")
 
 His word, 2026-12-18: "i want us to have our own purify inspired sizing chart style. this style will be replacing the distributers sizing chart style", then "Draw size chart maker". The style is the one he approved on the bracelet (`docs/shop/size-charts/README.md`).
 
@@ -19,3 +19,9 @@ In a product's Photos, a "Size chart" maker, as the bundle photo maker is: pick 
 
 ## At his yes
 Wire it into the product's Photos (a "Make a size chart" button under the photos), with Save storing the PNG through the shop's media route and swapping it into the chosen photo's place; a test that the button and the swap are there; walk it; then the icon and necklace charts can be made in the admin itself.
+
+## Built (2026-12-18)
+- "Make a size chart" under a product's Photos (`components/admin/tabs/ShopTab.tsx`, `saveSizeChart`): the chart is stored with the shop's photos, then put in the place of the photo it replaces (keeping that photo's type) or added last. The product's Save keeps it, as with every photo; the maker says so.
+- One in-browser cutter for both makers, `cutToAddress` in `lib/shop/cutter.ts`.
+- Held by `lib/shop/__tests__/sizeChartBuild.test.ts` and `sizeChart.test.ts`.
+- Walked on a phone with touch (the preview): a drag moves a line's end and redraws the chart, the arrow keys move it, a field redraws it, Save puts it in place. Not walked: the button inside the signed-in editor (no admin session on a dev machine); held by the test instead.

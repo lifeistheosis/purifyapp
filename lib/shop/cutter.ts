@@ -188,3 +188,14 @@ export function cutterLine(step: CutterStep | null): string {
   if (!step) return "";
   return step.stage === "fetching" ? `Getting the cutter ready, once · ${Math.round(step.share * 100)}%` : "Cutting out";
 }
+
+/**
+ * A photo's background removed in the browser alone, as an address of its own (nothing stored until the maker's
+ * Save), its progress said as it goes; a refusal thrown in a sentence. The bundle photo and the size chart share it.
+ */
+export async function cutToAddress(url: string, onStep: (line: string) => void): Promise<string> {
+  const got = await fetch(url);
+  if (!got.ok) throw new Error("That photo could not be read.");
+  const png = await cutOut(await got.blob(), (step) => onStep(cutterLine(step)));
+  return URL.createObjectURL(png);
+}
