@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 07:24 · Updates · Drawn: 2.1's update picture, the church in the mist (`docs/plans/v2.1/banner-2.1/`), held for his yes; Gate 2.1-2 running on build 113, nothing found yet. Needs Ven: yes or no on the picture (sent to him here too).
 - 06:37 · SSM · Done: his voice-over on the Nigeria reel (70 s, the board's Editor), the clip sent to him. Needs Ven: the music, then his yes.
 - 06:25 · SSM · Done: the Nigeria reel full screen on the board's Editor; its first version kept in the Vault. Needs Ven: his yes to the design.
 - 06:25 · Shop · The layer test mended in 9ea675ad (the drag chips on --adm-sheet); its full suite passes but for the known Android one. 6db6f39e3 noted: it takes only its own commits to main, one by one.
