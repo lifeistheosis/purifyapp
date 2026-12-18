@@ -128,8 +128,11 @@ the app's other screens, and his money (the LLC chat).
   multiple reels."): `nigeria-reel-leah` (Dapchi to "still held", her mother and father in their own words),
   `nigeria-reel-owo` (Pentecost 2022 to the children's names on the memorial wall, "Memory eternal.") and
   `nigeria-reel-kurmin` (the raid of 6 August 2020, then the men who guard the village, Waisiza and Nuhu in their own
-  words), each its own video on the board's Editor with its full film, his voice as its voice and the interviews on its
-  Effects row. Built from the film's own VOA footage, cut 9:16 at full height (its witness chapters are letterboxed)
+  words), each its own video on the board's Editor, his voice as its voice and the interviews on its Effects row. Leah
+  is on the board whole. Owo and Kurmin wait for room: the board's 2 GB disk had 303 MB free and keeps 300 free, so
+  their full films were refused; their records hold their packs and posters, hidden from his list with no film, and
+  `reels/upload.sh owo.json` and `kurmin.json` finish them once there is room (his call how: two old full-size
+  copies of reel 1 deleted, or a bigger board disk). The clips were sent in the chat. Built from the film's own VOA footage, cut 9:16 at full height (its witness chapters are letterboxed)
   and graded with the film's own sums; purify-ads `keep/nigeria-film2`, `nigeria/film2-v6/reels/` (its README says how).
   His whole voice-over is heard word by word in `reel/out/vo/heard-all.txt` (not in git; `vo-mix.mjs 748` and
   `hear.py` remake it). Two more stories wait for his word: Christmas Eve in Bokkos and the Yelwata night; "none of
