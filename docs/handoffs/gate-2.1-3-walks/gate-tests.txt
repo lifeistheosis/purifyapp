@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 /tmp/claude-0/s/897508986927/scratchpad/wt114
+
+
+ Test Files  67 passed (67)
+      Tests  989 passed (989)
+   Start at  19:36:44
+   Duration  16.11s (transform 11.47s, setup 0ms, import 28.19s, tests 9.97s, environment 5ms)
+
