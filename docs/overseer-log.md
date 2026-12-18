@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:29 · Ven · The admin's Email page is ugly: redesign it, drawn for his yes first. Passed to the Admin chat, with an oddity seen on his screen: the 2.0 release email reads "going out" with "3766 sent of 3758, everyone has it" (more sent than its audience), to check nobody got it twice.
+- 19:28 · Suggestions · Round 5 ready, the Commentaries, 5 items (`docs/plans/v2.1/suggestions/round-5.md`, fa57025c): 1 St Augustine on all 150 Psalms; 2 "Where the Fathers quote this verse" from the library's own 345 works, for the books with no commentary; 3 St Augustine's Tractates on John, whole; 4 Genesis whole (Gregory of Nyssa, The City of God 15 and 16); 5 the Kings and the prophets (The City of God 17, Cyril of Jerusalem). The limit: most other Fathers' commentaries in English are still in copyright. Needs Ven: yes or no on each.
 - 19:28 · Ven · The admin's Releases page is stuck on 2.0 ("1 left": the release cards; "The check refuses one piece"): move it to 2.1. Passed to the Updates chat (the drop's file is named in `lib/drop/current.ts`).
 - 19:28 · Ven · Admin, Orders, Abandoned checkouts shows no data: fix it. Overseer's read: `app/api/admin/carts/route.ts` lists only `payment_status` "pending", while `app/api/shop/checkout/cancel/route.ts` turns a checkout the buyer backs out of into "cancelled", so those never show. Passed to the Shop chat.
 - 19:26 · Ven · He sent the collaboration email himself. A reply goes to the Updates chat to plan the news section, its design for his yes first.
