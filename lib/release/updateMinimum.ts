@@ -5,7 +5,9 @@
  *
  * From 2.1, every update adds at least these, counted by id against what the last store build
  * carried (data/release/content-baseline.json, written by scripts/content-baseline.mjs). An update
- * short of them waits: lib/release/__tests__/updateMinimum.test.ts refuses its version bump.
+ * short of them waits: lib/release/__tests__/updateMinimum.test.ts refuses its store release (the update
+ * prompt raised past the last store build). A test build may carry the next version's name before then
+ * (his word, 2026-12-18: "Yes, name it 2.1").
  * The counter on the admin's Strategy reads the same sums (app/api/admin/next-update).
  */
 
@@ -58,8 +60,8 @@ export function nextVersion(shipped: string): string {
 }
 
 /**
- * Why a version bump is refused, or null. The bump is the app's version moving past the last store
- * build's; until then the update is being made and the counter only counts.
+ * Why a store release of a version is refused, or null: the version moving past the last store
+ * build's on the stores. Until then the update is being made and the counter only counts.
  */
 export function bumpRefusal(version: string, shipped: string, progress: KindProgress[]): string | null {
   if (version === shipped) return null;

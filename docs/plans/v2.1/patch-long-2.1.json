@@ -1,9 +1,33 @@
 {
-  "intro": "",
+  "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, twenty-one saints join the Lives, and the prayers can be prayed in modern English.",
   "sections": [
     {
-      "heading": "",
-      "body": ""
+      "heading": "Your Church",
+      "body": "Settings now begins its calendar with Your Church: twenty-four Churches, each by its own name. Choose yours, and the day's readings follow the order it reads, the Greek Churches' or the Slavic, or a Church's own where its books keep one, each checked against a published calendar, its own or a sister Church's that keeps the same order. Choosing a Church sets the calendar it keeps, and you can still change that for a parish that keeps the other. The Orthodox Church of Finland keeps Pascha on the Western date, and for its readers Lent, Holy Week, the feasts and the fasts move with it."
+    },
+    {
+      "heading": "The readings for every day",
+      "body": "Every day now has its Epistle and Gospel, worked out by Purify for any year and on both calendars, where before a day past the published list showed only its saints. The readings follow the weeks after Pentecost, turn to Luke after the Elevation, and keep the Sundays before and after the Nativity and Theophany as the Church does."
+    },
+    {
+      "heading": "The Calendar",
+      "body": "One calendar on a phone and a computer, in the app's new design: the month beside the day you choose, its saint, its fast and its readings. Moving from day to day is quick and smooth, and only the day's panel moves. The fast's marks are clearer, and Cheesefare Week keeps from meat alone, as the Church keeps it."
+    },
+    {
+      "heading": "Twenty-one new saints",
+      "body": "The Evangelists Mark and Luke, St James the Brother of the Lord, the Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos, and eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina. Each reading now shows the icon of the one who wrote it."
+    },
+    {
+      "heading": "Prayers in modern English",
+      "body": "In Settings, under Prayers, choose Traditional or Modern English. Modern prays every prayer of the prayer book in Purify's modern English; Traditional keeps the words as their books print them, now read against the printed page, as the Old Testament is."
+    },
+    {
+      "heading": "The chants",
+      "body": "The chant player is one bar with Play at its middle, and on a computer it runs along the foot of the window as a music app's does. The Chants library stands in shelves, and a shelf plays straight through."
+    },
+    {
+      "heading": "And more",
+      "body": "The Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale. With Purify Plus the bars no longer show a Plus button. Today, Prayers, You and Community are calmer, each thing said once and readable at every size."
     }
   ]
 }

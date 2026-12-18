@@ -33,11 +33,16 @@ const TOUR = tourFor("2.0")!;
 const GREETINGS = ["tour.welcomeBack", "tour.welcomeBackPlain"];
 
 describe("the 2.0 tour as data", () => {
-  it("is this build's own, for 2.0 and its patches, and greets the reader", () => {
+  it("is 2.0's own, for 2.0 and its patches, and greets the reader", () => {
     expect(TOUR.version).toBe("2.0");
-    expect(featureRelease(CURRENT_VERSION)).toBe("2.0");
-    expect(tourFor(CURRENT_VERSION)).toBe(TOUR);
+    expect(tourFor("2.0")).toBe(TOUR);
     expect(tourFor("2.0.1")).toBe(TOUR);
+    // A later build shows its own release's tour or none, never 2.0's (his word, 2026-12-18:
+    // "it should not show v2.0 as the latest version on the v2.1 version").
+    const release = featureRelease(CURRENT_VERSION);
+    const shown = tourFor(CURRENT_VERSION);
+    if (release === "2.0") expect(shown).toBe(TOUR);
+    else expect(shown === null || shown.version === release).toBe(true);
     expect(TOURS[0]).toBe(TOUR);
     expect(TOUR.look).toBe("welcome");
     // 1.8's and 1.9's keep the night they were shown on.

@@ -1,5 +1,90 @@
 [
   {
+    "version": "2.1",
+    "kind": "Your Church, and the readings for every day",
+    "date": "December 18, 2026",
+    "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, twenty-one saints join the Lives, and the prayers can be prayed in modern English.",
+    "items": [
+      "Your Church: choose yours in Settings from twenty-four Churches, and the day's readings follow the order it reads.",
+      "Every day now has its Epistle and Gospel, worked out by Purify for any year, on the New calendar and the Old.",
+      "The Calendar is new: one calendar on a phone and a computer, and moving from day to day is quick and smooth.",
+      "Twenty-one new saints, among them the Evangelists Mark and Luke, St James the Brother of the Lord, and the Prophets Moses and Isaiah.",
+      "The prayers in modern English, for anyone who chooses it in Settings under Prayers. The traditional words stay as their books print them.",
+      {
+        "category": "fixes",
+        "text": "Cheesefare Week keeps from meat alone, as the Church keeps it, on its Wednesday and Friday too."
+      },
+      {
+        "category": "fixes",
+        "text": "The prayer after the Trisagion reads \"Holy One, visit and heal\"."
+      },
+      {
+        "category": "fixes",
+        "text": "The prayers before Communion, the Hours' Psalms and the Old Testament read as their printed books have them."
+      },
+      {
+        "category": "fixes",
+        "text": "The fast's marks are clearer: a fork and knife struck through for the strict fast, a drop for wine and oil, and a fish for fish."
+      },
+      {
+        "category": "fixes",
+        "text": "A reader's profile no longer scrolls on past its last words."
+      },
+      {
+        "category": "fixes",
+        "text": "With the Greek and Hebrew on, the first verse of Genesis and the Old Testament stands higher, and the Hebrew's credit moves to the chapter's foot."
+      },
+      {
+        "category": "fixes",
+        "text": "Calmer screens across Today, Prayers, You and Community, each thing said once and readable at every size."
+      },
+      {
+        "category": "saints",
+        "text": "The Prophets Jeremiah, Ezekiel, Zechariah, Joel and Amos, with the books the Church reads in Lent."
+      },
+      {
+        "category": "saints",
+        "text": "Eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina."
+      },
+      {
+        "category": "saints",
+        "text": "Each reading shows the icon of the one who wrote it, from the Evangelists to the Prophets."
+      },
+      {
+        "category": "saints",
+        "text": "A saint's page closes on its petition, upright and plain."
+      },
+      {
+        "category": "library",
+        "text": "The Orthodox Church of Finland keeps Pascha on the Western date, and for its readers the fasts, the feasts and the seasons do too."
+      },
+      {
+        "category": "library",
+        "text": "The chant player is one bar, with Play at its middle, and on a computer it runs along the foot of the window."
+      },
+      {
+        "category": "library",
+        "text": "The Chants library stands in shelves, and a shelf plays straight through."
+      },
+      {
+        "category": "library",
+        "text": "The Fall of Constantinople, step by step, opens in the app as it does on the website."
+      },
+      {
+        "category": "library",
+        "text": "The Akathist opens straight from its tile."
+      },
+      {
+        "category": "shop",
+        "text": "The store reads at one size scale, on a phone and on a computer."
+      },
+      {
+        "category": "perks",
+        "text": "With Purify Plus, the bars no longer show a Plus button, not even for a moment."
+      }
+    ]
+  },
+  {
     "version": "2.0",
     "kind": "Your first weeks, kept day by day, and many more of the Fathers",
     "date": "December 4, 2026",

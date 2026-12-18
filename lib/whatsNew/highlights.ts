@@ -7,7 +7,8 @@
 // public/whats-new/<version>/. Replace the set with each release that has
 // something to show; strings are catalog keys.
 //
-// The 2.0 set has its headline and no pills, as 1.7's to 1.9's had: a pill
+// The 2.1 set, as 2.0's: its headline and no pills (his word, 2026-12-18: "it should not show v2.0 as the latest
+// version on the v2.1 version"). The 2.0 set had its headline and no pills, as 1.7's to 1.9's had: a pill
 // opens a real screenshot, taken from the live site, and 2.0's features in
 // the apps are live only once the store builds are. So the top of What's New
 // says what 2.0 is in words (its strings in all 21 languages, held by
@@ -27,7 +28,7 @@ export type Highlight = {
 };
 
 export const RELEASE_HIGHLIGHTS = {
-  version: "2.0",
+  version: "2.1",
   eyebrow: "whatsnew.highlights.eyebrow",
   title: "whatsnew.highlights.title",
   sub: "whatsnew.highlights.sub",
