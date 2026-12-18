@@ -48,7 +48,7 @@ const sendSchema = z.object({
     .startsWith("/", "Deep link must be a site path")
     .optional()
     .default("/"),
-  audience: z.enum(["all", "plus", "pro", "web", "native"]),
+  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
   confirm: z.literal(true),
 });
 

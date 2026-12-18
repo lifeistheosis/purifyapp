@@ -21,7 +21,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import type { WebSub, NativeToken } from "./send";
 
-export type Audience = "all" | "plus" | "pro" | "web" | "native";
+/**
+ * "shop" and "updates" (2.1, the bell's revamp): only the readers who turned that alert on in Settings, Notifications
+ * (profiles.push_shop, push_updates; off until turned on, his answer of 2026-12-18). Before their columns exist the
+ * audience cannot be read, and the send is refused rather than sent to everyone.
+ */
+export type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
 
 export type ResolvedAudience = {
   webSubs: WebSub[];
@@ -52,6 +57,18 @@ async function activeUserIds(
   return new Set((data ?? []).map((r) => r.user_id));
 }
 
+async function optedInIds(
+  supa: SupabaseClient,
+  column: "push_shop" | "push_updates",
+  errors: string[],
+): Promise<Set<string>> {
+  const { data, error } = await pageAllSettled<{ id: string }>((from, to) =>
+    supa.from("profiles").select("id").eq(column, true).order("id").range(from, to),
+  );
+  if (error) errors.push(`profiles.${column}: ${error.message}`);
+  return new Set((data ?? []).map((r) => r.id));
+}
+
 export async function resolveAudience(
   supa: SupabaseClient,
   audience: Audience,
@@ -69,6 +86,10 @@ export async function resolveAudience(
     allowIds = await activeUserIds(supa, "plus_until", errors);
   else if (audience === "pro")
     allowIds = await activeUserIds(supa, "pro_until", errors);
+  else if (audience === "shop")
+    allowIds = await optedInIds(supa, "push_shop", errors);
+  else if (audience === "updates")
+    allowIds = await optedInIds(supa, "push_updates", errors);
 
   if (wantWeb) {
     const { data, error } = await pageAllSettled((from, to) =>

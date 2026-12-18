@@ -57,3 +57,10 @@ create policy "notification_removals_own_delete"
   using (user_id = auth.uid());
 
 grant select, insert, delete on public.notification_removals to authenticated;
+
+-- 4. The admin's broadcast to the readers who asked for shop or update alerts (lib/push/audience.ts) is logged
+--    under its own name; every audience before them is kept, as 20260717000000_push_broadcasts.sql made them.
+alter table public.push_broadcasts drop constraint if exists push_broadcasts_audience_check;
+alter table public.push_broadcasts add constraint push_broadcasts_audience_check check (
+  audience in ('all', 'plus', 'pro', 'web', 'native', 'shop', 'updates')
+) not valid;
