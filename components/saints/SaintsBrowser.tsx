@@ -18,6 +18,7 @@ import { MarkAllSeen } from "@/components/library/NewMarks";
 import { useNewMarks } from "@/lib/library/newMarks";
 import { CenturyTimeline } from "./CenturyTimeline";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
+import { ScrollRail } from "@/components/ui/ScrollRail";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { cn } from "@/lib/cn";
@@ -186,27 +187,33 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
             Practices tiles are (components/mobile/SoftTiles.tsx, PictureTile), as buttons. The group's
             name in the reader's language: the registry holds the catalog key beside the English
             (lib/saints/groups.ts). */}
-        <div role="group" aria-label={t("saints.byKind")} data-kind-shelf="" className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-          <KindCard
-            label={t("common.all")}
-            count={activeCentury == null ? totalAll : groupAllCount}
-            picture={faces.get("all") ?? null}
-            active={activeGroup == null && !onlyNew}
-            onClick={() => movePage(() => { setActiveGroup(null); setWantNew(false); })}
-          />
-          {newCount > 0 ? (
-            <KindCard label={t("library.new")} count={newCount} picture={faces.get("new") ?? null} active={onlyNew} onClick={() => movePage(() => setWantNew((on) => !on))} />
-          ) : null}
-          {groupPills.map((g) => (
+        {/* On the house's rail (components/ui/ScrollRail.tsx): it opens at its own edge (scroll-px-5; a
+            bare snap row was pulled 21px in on load, its first card flush to the screen's edge), fades where
+            it goes on, and carries arrows for a mouse, which a computer had no other way to reach the cards
+            past the edge with. */}
+        <div data-kind-shelf="">
+          <ScrollRail role="group" label={t("saints.byKind")} snap className="-mx-5" trackClassName="gap-3 px-5 scroll-px-5 pb-1">
             <KindCard
-              key={g.id}
-              label={t(g.labelKey)}
-              count={g.count}
-              picture={faces.get(g.id) ?? null}
-              active={activeGroup === g.id}
-              onClick={() => chooseGroup((cur) => (cur === g.id ? null : g.id))}
+              label={t("common.all")}
+              count={activeCentury == null ? totalAll : groupAllCount}
+              picture={faces.get("all") ?? null}
+              active={activeGroup == null && !onlyNew}
+              onClick={() => movePage(() => { setActiveGroup(null); setWantNew(false); })}
             />
-          ))}
+            {newCount > 0 ? (
+              <KindCard label={t("library.new")} count={newCount} picture={faces.get("new") ?? null} active={onlyNew} onClick={() => movePage(() => setWantNew((on) => !on))} />
+            ) : null}
+            {groupPills.map((g) => (
+              <KindCard
+                key={g.id}
+                label={t(g.labelKey)}
+                count={g.count}
+                picture={faces.get(g.id) ?? null}
+                active={activeGroup === g.id}
+                onClick={() => chooseGroup((cur) => (cur === g.id ? null : g.id))}
+              />
+            ))}
+          </ScrollRail>
         </div>
       </div>
 
