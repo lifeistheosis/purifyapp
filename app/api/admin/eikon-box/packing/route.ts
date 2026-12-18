@@ -41,12 +41,13 @@ export async function GET(req: Request) {
         : Promise.resolve([]),
     ]);
     const claimRows = claims as { id: string; user_id: string; email: string | null; status: string; shipping_address: unknown; own_box: boolean; packed_took: BoxLine[] | null }[];
-    const plans = await planOf(admin, claimRows.map((c) => c.user_id));
+    const [plans, costs] = await Promise.all([planOf(admin, claimRows.map((c) => c.user_id)), costsOf(admin)]);
     const lineRows = lines as { claim_id: string | null; item_id: string; qty: number }[];
     const toLines = (claim: string | null): BoxLine[] => lineRows.filter((l) => l.claim_id === claim).map((l) => ({ item_id: l.item_id, qty: l.qty }));
     return NextResponse.json({
       items,
       kit,
+      ...costs,
       month: toLines(null),
       members: claimRows.map((c) => {
         const a = parseStoredAddress(c.shipping_address);
@@ -90,6 +91,34 @@ async function planOf(admin: Admin, userIds: string[]): Promise<Map<string, { ki
   return out;
 }
 
+/** The SQL that adds purchases and the box's figures; until it has run, the packing still loads and costs say so. */
+const COSTS_SQL = "20261218214247_eikon_box_costs.sql";
+const NOT_RUN = /paid_cents|eikon_box_settings|reason_check|does not exist|schema cache/i;
+
+/**
+ * Every purchase (newest first) and the box's two figures (lib/eikonBox/costs.ts). Before the costs SQL has run there
+ * are none: `costsReady` false, the box price at its default and no postage, so nothing is counted on a guess.
+ */
+async function costsOf(admin: Admin): Promise<{
+  buys: { id: string; item_id: string; delta: number; paid_cents: number | null; at: string }[];
+  boxPriceCents: number;
+  postageCents: number | null;
+  costsReady: boolean;
+}> {
+  const [buys, settings] = await Promise.all([
+    admin.from("eikon_stock_moves").select("id, item_id, delta, paid_cents, at").eq("reason", "buy").order("at", { ascending: false }),
+    admin.from("eikon_box_settings").select("box_price_cents, postage_cents").eq("id", true).maybeSingle(),
+  ]);
+  if (buys.error || settings.error) return { buys: [], boxPriceCents: 2000, postageCents: null, costsReady: false };
+  const s = settings.data as { box_price_cents: number; postage_cents: number | null } | null;
+  return {
+    buys: (buys.data ?? []) as { id: string; item_id: string; delta: number; paid_cents: number | null; at: string }[],
+    boxPriceCents: s?.box_price_cents ?? 2000,
+    postageCents: s?.postage_cents ?? null,
+    costsReady: true,
+  };
+}
+
 async function must<T>(q: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await q;
   if (error) throw new Error(error.message);
@@ -99,7 +128,18 @@ async function must<T>(q: PromiseLike<{ data: T[] | null; error: { message: stri
 const uuid = z.string().uuid();
 const lines = z.array(z.object({ item_id: uuid, qty: z.number().int().min(1).max(1000) })).max(100);
 const action = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("add_item"), name: z.string().trim().min(1).max(120), kind: z.enum(["goods", "packaging"]), on_hand: z.number().int().min(0).max(1_000_000), photo_url: z.string().max(1000).nullable().optional() }),
+  z.object({
+    action: z.literal("add_item"),
+    name: z.string().trim().min(1).max(120),
+    kind: z.enum(["goods", "packaging"]),
+    on_hand: z.number().int().min(0).max(1_000_000),
+    photo_url: z.string().max(1000).nullable().optional(),
+    /** What was paid for all of `on_hand`, when he adds a thing as he buys it: its first purchase. */
+    paid_cents: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  }),
+  z.object({ action: z.literal("buy"), item_id: uuid, qty: z.number().int().min(1).max(1_000_000), paid_cents: z.number().int().min(0).max(100_000_000) }),
+  z.object({ action: z.literal("remove_buy"), move_id: uuid }),
+  z.object({ action: z.literal("settings"), box_price_cents: z.number().int().min(0).max(1_000_000), postage_cents: z.number().int().min(0).max(1_000_000).nullable() }),
   z.object({ action: z.literal("set_on_hand"), item_id: uuid, on_hand: z.number().int().min(0).max(1_000_000) }),
   z.object({ action: z.literal("kit_set"), item_id: uuid, qty: z.number().int().min(0).max(100), lasts: z.number().int().min(1).max(10_000) }),
   z.object({ action: z.literal("box_set"), drop_id: uuid, claim_id: uuid.nullable(), lines }),
@@ -124,8 +164,40 @@ export async function POST(req: Request) {
       .select("id")
       .single();
     if (error) return fail(error.message);
-    if (p.on_hand) await admin.from("eikon_stock_moves").insert({ item_id: data.id, delta: p.on_hand, reason: "add" });
+    if (p.on_hand) {
+      const bought = p.paid_cents != null;
+      const { error: moveErr } = await admin
+        .from("eikon_stock_moves")
+        .insert({ item_id: data.id, delta: p.on_hand, reason: bought ? "buy" : "add", ...(bought ? { paid_cents: p.paid_cents } : {}) });
+      // The thing is on the shelf either way; a first purchase the costs SQL cannot hold yet says so.
+      if (moveErr && bought) return fail(NOT_RUN.test(moveErr.message) ? `Added, but its price did not save: run the costs SQL first (${COSTS_SQL}).` : moveErr.message);
+    }
     return NextResponse.json({ ok: true, id: data.id });
+  }
+
+  if (p.action === "buy") {
+    // The purchase first, so a count never rises with no price behind it; then the shelf, read fresh.
+    const { error } = await admin.from("eikon_stock_moves").insert({ item_id: p.item_id, delta: p.qty, reason: "buy", paid_cents: p.paid_cents });
+    if (error) return fail(NOT_RUN.test(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message);
+    await putBack(admin, { item_id: p.item_id, qty: p.qty }, now);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (p.action === "remove_buy") {
+    // A purchase put in by mistake: gone from the log, and its count off the shelf (never below zero).
+    const { data: move, error: readErr } = await admin.from("eikon_stock_moves").select("id, item_id, delta, reason").eq("id", p.move_id).single();
+    if (readErr) return fail(readErr.message);
+    if (move.reason !== "buy") return fail("Only a purchase can be taken back here.", 400);
+    const { error } = await admin.from("eikon_stock_moves").delete().eq("id", p.move_id).eq("reason", "buy");
+    if (error) return fail(error.message);
+    const { data: item } = await admin.from("eikon_stock_items").select("on_hand").eq("id", move.item_id).single();
+    if (item) await admin.from("eikon_stock_items").update({ on_hand: Math.max(0, (item.on_hand as number) - (move.delta as number)), updated_at: now }).eq("id", move.item_id);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (p.action === "settings") {
+    const { error } = await admin.from("eikon_box_settings").upsert({ id: true, box_price_cents: p.box_price_cents, postage_cents: p.postage_cents, updated_at: now });
+    return error ? fail(NOT_RUN.test(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message) : NextResponse.json({ ok: true });
   }
 
   if (p.action === "set_on_hand") {
