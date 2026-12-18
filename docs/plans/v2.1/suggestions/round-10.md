@@ -77,3 +77,28 @@ His word on the rows above, relayed by the overseer and read in his own words (2
 - Trade: no pictures after the first three; the order becomes the alphabet, not the Church's order the list has today; search already finds a saint by name.
 
 My pick, if asked: A, for keeping a picture on every saint at the length of B, with the feast B leaves out.
+
+## Item 3, the page in three layers (2026-12-18)
+
+His word, relayed by the overseer and read in his own message (21:31 UTC): "I also want sections where you could scroll left to right. So think of like the first 3 sections that's going to show up in the top. There's going to be one big one. There's going to be rows. And then there's going to be like the vertical that just keeps going down." Drawn from the app itself (`held-layers.patch` on the branch's head, `draw-layers.mjs`) at 390 by 844 and 1280 by 800. checkMock passed every rule on the week's row, the kinds' row and the long list, at both sizes.
+
+The page, top to bottom:
+
+1. **The big one: today's saint** (`layers-phone-1-top.jpg`, `layers-computer-1-top.jpg`). The card already on the branch, unchanged.
+2. **The rows that scroll left to right** (`layers-phone-2-shelves.jpg`, `layers-computer-2-shelves.jpg`). This week, then By kind (the picture cards already on the branch), then By century as it is.
+3. **The vertical** (`layers-phone-3-list.jpg`, `layers-computer-3-list.jpg`). Every saint as a row (form A): one column on a phone, three on a computer.
+
+Why each choice:
+
+- **This week is the one new row.** It answers who is coming, which the page did not, and gives a reason to open it each day. Six days, not seven: a seventh is today's weekday again and would read as today.
+- **Each day named once.** "Saturday" stands over its saints, not under each one, so a day with two saints does not say it twice and the names line up under the pictures. The day is in the reader's own language.
+- **Faces only.** The row shows saints with an icon. A saint still waiting on an icon's permission keeps their place in the list and on their day in the Calendar; in the first drawing St. Elias of Murom's empty plate read as a hole in a row of faces.
+- **Each saint once on a screen.** Today's saint is only the big card, and the week's saints are not on the kinds' cards. The first drawing had St. Ignatius twice on one computer screen: on Sunday, and as the face of Apostolic Fathers.
+- **The house's rail** (`components/ui/ScrollRail.tsx`). It opens at the page's edge, fades where it goes on, has arrows for a mouse, and Back finds it where the reader left it. The icon carries into the saint's page.
+- **The list on the page's edge.** Its pictures line up with the headings and the rows above it.
+- **No heading over the list.** It is what the kinds and centuries above have chosen, and their count shows over it when a filter is on. A heading would say 343 a second time on a screen that shows "All 343".
+- **Unchanged:** the page's head, the search, the big card, the kinds' cards, By century and every filter.
+
+Found while drawing, mended on the branch (`02f8f3d12`): the kinds' row opened 21 px scrolled, its first card flush against the screen's edge, and on a computer it had no arrows. It is on the house's rail now. `lib/ui/__tests__/railEdges.test.ts` holds every snapping row to its scroll padding; the chants' rows had the same recipe and were padded too.
+
+For his pick: the long list can still be B (a wall) or C (A to Z), one line in the patch (`LIST_FORM`).
