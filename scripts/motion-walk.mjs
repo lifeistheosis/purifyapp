@@ -836,7 +836,10 @@ async function loadedTour() {
       if (!(await until(soundButton, 15000))) throw new Error("no sound button on the Bible's pill");
       await sleep(600);
       await tapWhere(soundButton);
-      const aSound = centre("[role='dialog'] button[aria-pressed='false']");
+      // A sound's own tile: since the ambience's revamp (2.0) the sleep timer's four choices stand
+      // in the sheet before the tiles, folded and inert until a sound plays, and the first button
+      // not pressed was "15 min", out of reach, so no sound began (Gate 2.1-2, 2026-12-18).
+      const aSound = centre("[role='dialog'] button[data-ambience-tile][aria-pressed='false']");
       if (!(await until(aSound, 8000))) throw new Error("no sound in the ambience sheet");
       await sleep(500);
       await tapWhere(aSound);

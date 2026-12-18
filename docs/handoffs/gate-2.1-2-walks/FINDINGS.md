@@ -31,3 +31,36 @@ test that fails on build 113's code, and named to him.
   open; and, new on this export, `/dictionary/` to The calendar is an instant cut (64% of the change in one frame,
   462ms after the tap, with motion on), against his word that every page switch is a transition. Chunk 4: the
   switch into `/prayers/akathists/` is 22 blank frames (400ms), finding 5 again. Chunk 5 passed.
+  Chunk 6 (12:08 to 12:20 UTC), 215 controls and 2 gestures, and chunk 7 (to 12:28), 164 controls: nothing failed.
+  Chunk 8 (to 12:38), 218 controls, 1 failed: on `/theology/baptism-and-chrismation/`, "Repentance and Confession
+  5 min" opens through 1 blank frame held for 217ms, 229ms after the tap: finding 5's kind (a page switch through
+  blank), here on Theology. To be walked again alone after the chain, as finding 5 was. Part 2 with motion on: 133
+  screens, 8 chunks, 5 findings, all of them on page switches or Agni Parthene (findings 5 and 6, and the new cut).
+- **Part 2, the light looks (16 runs, 12:38 UTC)**: none ran. The guard walk refused to start: "the registry has 8
+  light looks ... not seven". The season's look, 2026 Christmas, joined the light looks in 2.0, and the walk asked
+  for exactly seven. The walk's fault, not the app's: mended in `scripts/guardrail-walk.mjs` (the seven of the
+  families are still asked for, any other count is said, and the season's look is walked with them, named). The
+  light pass is walked again when the chain ends, all eight looks.
+- **Part 2, the motion walk with motion reduced (12:38 to 13:17 UTC)**: 133 screens, 585 controls and 4 gestures,
+  19 failed, none of them a fault by his ruling, each read control by control against the walk with motion on,
+  where all 19 passed.
+  16 are changes made at once, as his ruling of 2026-11-13 has a reduced page make them (Gate 2.0's second gate,
+  `docs/plans/v2.0/gate-2.md`, "The motion walk, reduced", ruled the same 13): Today's and Sign out's Dismiss
+  (178px), the calendar's Old (26px), the canons of Ancyra's Next (270px), two days of the fast (67px), Privacy's
+  Contents (561px), three of Settings' reading choices (26 to 45px), Sign up's field (28px), the first liturgy's two
+  answers (77px) and What's new's month (255px); and, new since 2.0 because the control is new, the chants' language
+  choice, English (289px) and Arabic (145px), which glides with motion on.
+  3 are "something drawn for 2 frames and gone" on the shop's Explore (`/shop/ambassador/`,
+  `/shop/orders/detail/`, `/shop/sell/application/`), the kind Gate 2.0 found to be the walk reading the frames out
+  of time order (passed alone three times). To be walked again alone after the chain.
+- **The loaded walks (13:17 to 13:22 UTC)**: a track loaded, 20 tab switches with motion on and 20 reduced: 40
+  passed. Now Playing at CPU 4x: opens in 80 frames and closes in 79 to 81, no blurred layer moving; one frame of
+  67ms in each (Gate 2.0: none over 50ms), the open's before its slide begins. Listed for the eye, not failed.
+  A sound playing alone, both lanes: not walked, "after loading, the foot shows nothing". The walk's fault, not
+  the app's: since the ambience's revamp (2.0) the sleep timer's four choices stand in the sheet before the sound
+  tiles, folded and inert until a sound plays, and the walk tapped the first button not pressed, "15 min", out of
+  reach. With the walk aiming at a sound's own tile (`scripts/motion-walk.mjs`), Rain plays and Today's foot shows
+  its bar, Rain · Ambience, with its Stop (probe on this export, 14:30 UTC). Both lanes are walked again when the
+  chain ends.
+- **Part 1, the tap walk in Arabic**: chunk 1, 307 controls, none failed. Chunk 2, 234, 1 failed: "حاول مرة أخرى"
+  (Try again) with no connection on `/campaigns/mine/`, finding 1 again. Chunk 3, 329, none failed.
