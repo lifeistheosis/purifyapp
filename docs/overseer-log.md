@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 01:24 · Shop · Done: the type-name tidy, live (c895e118). Needs Ven: open the bracelet in the admin, set "What sets them apart" to Color, save.
 - 01:10 · Updates · Live: the Church setting on the website (main 7c2b078d4, seen 01:09:14 UTC), walked on the live site. Overseer checked: the website serves 7c2b078d4; `/`, `/shop`, `/calendar` and the catalog 200. The apps take it with the next store builds.
 - 00:54 · Shop · Done: bundles (a retail filled from their items, discount presets), live with its migration (73219386). Overseer checked: the website serves 73219386; `/`, `/shop` and the catalog 200; Supabase Preview success (the migration ran). Needs Ven: yes to a small fix that tidies the bracelet's leftover type name "Silver · Black".
 - 00:45 · Updates · Done: the Church setting opened on the branch at his word (cc55c6e0d), walked on a phone. Needs Ven: "put it live" for the website; the apps take it with the next store builds.
