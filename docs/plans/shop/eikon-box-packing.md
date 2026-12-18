@@ -115,3 +115,11 @@ by the server); "Stock and packing" on the EIKON Box page's month. Checked: 71 b
 the SQL runs twice and has no policy, the shelf never below zero, the webhook, the page), the full suite (17,700; the
 known Android-sync failure alone), typecheck, eslint, the web build. Not on the website: the push runs the
 migration, at his word. Members who bought Pro before it read "Plan not known yet" until their next renewal.
+
+## Live (2026-12-18)
+
+At his word ("Push packing live"): the 16 code files alone on main as `28414ac3` (the plan and drawings stay on the
+branch). Checked before: each file the same as the branch's, 3,955 tests on main, the web build, the guard with
+apps-compat. Live: the migration ran (Supabase Preview success; every new table and column answers, and the public
+key reads none of them), the website serves `28414ac3`, `/shop` 200, the packing route 403 to a signed-out caller
+(GET and POST), the previews 404. Not yet seen with his sign-in. The way back: `c895e118` (code; the SQL only adds).
