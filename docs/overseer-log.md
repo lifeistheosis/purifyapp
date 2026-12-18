@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 23:42 · Commentaries · Ready for the website: its three reader pieces (paragraphs by default, the summary's label, Greek first); the web build green and the pieces walked. Its push stopped by its own permission check. Needs Ven: his yes in the Commentaries chat. "Why the Greek?" stays hidden until the priest reads it.
+- 23:40 · Ven · "fully aproved" (the Theology chat's push of the two council fixes). Told: that chat's check takes his yes only in its own window (its card, "Push council fixes"); a relay cannot pass it.
 - 23:39 · Theology · Ready to put the two council fixes live (each council once; a contents list on every council page), checked on top of main; its push to main was stopped by the session's own permission check. Needs Ven: approve that push in the Theology chat. The canon study and the two history stories stay off until the priest reads them.
 - 23:38 · Ven · "2 to 5 business days is fine": the shipping time for the shop's arrival dates; sent to the Shop chat.
 - 23:31 · Ven · "put it all live": to the Updates chat (its website batch: the 7 fixes and designs-2, the GiftDoor first), the Shop chat (its 3 fixes once the GiftDoor is on main, and round 7 items 1 to 3 with the product editor; the arrival dates still need his shipping time), and the Commentaries and Theology chats (what is done and checked; what waits on the priest stays off, the canon study among it). A push with a migration still needs his yes in that chat. The Admin chat has nothing waiting (its row in NOW.md was stale: 8, 9, 10 and its three fixes went live 2026-12-17).
