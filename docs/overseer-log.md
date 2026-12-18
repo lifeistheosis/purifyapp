@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 18:13 · Ven · "yes put the cookie fix live when it's ready": passed to the Updates chat (website only, no migration). Overseer checks it live: no `purify_locale` cookie on the media, and Cloudflare HIT on a history picture and a cover AVIF.
 - 18:12 · Updates · Got "put the bell live" through the overseer; it carries a migration, so the push waits for his own "put it live" in the Updates chat (the safety rule). The push is being made ready to go the moment he says it there.
 - 18:11 · Ven · "yes make build 114 and send the cookie fix": passed to the Updates chat (build 114; the media out of the proxy so Cloudflare keeps them, from the 18:10 note). The fix helps only once it is on the website, so its push waits for his "put it live".
 - 18:10 · Updates · Gate 2.1-2 done: all 6 faults from build 113 mended with tests and walked again on a fresh export, all passed. Needs Ven: OK to start the full gate and CI build for test build 114 (it carries the new bell); his answer on the bell, which the overseer's relay of 17:53 (priority later) brings when that chat's turn ends. Overseer: the YouTube channel is read by the website's route (`app/api/notifications/videos`), so the link can come after build 114 with a website push.
