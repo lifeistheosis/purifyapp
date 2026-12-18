@@ -14,7 +14,7 @@ import { warmCommentaryFacesWhenIdle, warmCommentaryWhenIdle } from "@/lib/bible
 import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { HebrewCredit, HebrewHeadNote } from "@/components/bible/HebrewNote";
 import { isNativeClient } from "@/lib/platform/native";
-import { useReadingFlow } from "@/lib/reader/readingFlow";
+import { proseByDefault } from "@/lib/reader/flowDefault";
 import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CrossRefSheet } from "./CrossRefSheet";
@@ -87,8 +87,10 @@ export function ChapterReader({
   const candle = useCandlelightWorn();
   useReadingLine(candle);
   // Paragraph view: where the chapter has paragraphs, and not while the
-  // Greek stands beside each verse.
-  const { paragraphs } = useReadingFlow();
+  // Greek stands beside each verse. Whether they run as paragraphs is the
+  // reader's choice on <html>, or the book's own way where they never chose
+  // (2.1, round 6 item 2; lib/reader/flowDefault.ts): app/globals.css draws it,
+  // so the page drawn before the app wakes is the page the reader keeps.
   const starts = new Set(paragraphStarts ?? []);
   const key = `${book}/${chapter}`;
   // "Now reading" on the reader's Community profile, if they turned it on
@@ -115,7 +117,7 @@ export function ChapterReader({
   // the chapter turns with it in that same turn: once, not English rows first
   // and the Greek after them.
   const interlinearOn = useInterlinearDrawn();
-  const flowing = paragraphs && !interlinearOn && starts.size > 0;
+  const flowable = !interlinearOn && starts.size > 0;
   const [greek, setGreek] = useState<Read<{ lines: ChapterInterlinear; strongs: Record<string, StrongsEntry> }>>(null);
   const greekWanted = hasInterlinear && interlinearOn;
   if (greekWanted && greek?.key !== key) {
@@ -208,11 +210,14 @@ export function ChapterReader({
             the owner's pick (round 2, B). */}
         {candle ? <CandleVeil /> : null}
         {hebrewShown ? <HebrewHeadNote written={hebrewWritten} /> : null}
-        <div className={cn("page-open-words", flowing ? "reading-paragraphs" : "space-y-2", candle && "candle-reading")}>
+        <div
+          className={cn("page-open-words space-y-2", flowable && "reading-flow", candle && "candle-reading")}
+          data-flow-default={flowable ? (proseByDefault(book) ? "prose" : "lines") : undefined}
+        >
           {verses.map((v) => (
             <VerseRow
               key={v.n}
-              paraStart={flowing && starts.has(v.n)}
+              paraStart={flowable && starts.has(v.n)}
               book={book}
               bookName={bookName}
               chapter={chapter}

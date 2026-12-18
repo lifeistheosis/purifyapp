@@ -17,6 +17,8 @@ import { VespersToggle } from "@/components/reader/VespersSwitch";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { setKeepScrolling, setParagraphs, useReadingFlow } from "@/lib/reader/readingFlow";
+import { paragraphsIn } from "@/lib/reader/flowDefault";
+import { usePathname } from "next/navigation";
 import { getAmbienceTrack } from "@/lib/ambience/ambience";
 import { useAmbience } from "@/lib/ambience/player";
 import { openAmbience } from "@/lib/ambience/sheet";
@@ -204,6 +206,9 @@ function ReaderSettingsControls({
 }) {
   const { t } = useTranslate();
   const flow = useReadingFlow();
+  // The book open, for its own way where the reader never chose (round 6 item 2): the switch shows what the page shows.
+  const book = /^\/bible\/([a-z0-9-]+)\/\d+/.exec(usePathname() ?? "")?.[1] ?? null;
+  const paragraphs = paragraphsIn(flow.paragraphs, book);
   const { size, setSize, font, setFont, leading, setLeading, focus, toggleFocus } =
     useReaderPrefs(startSize);
   const { on: interlinearOn, toggle: toggleInterlinear } = useInterlinear();
@@ -284,10 +289,10 @@ function ReaderSettingsControls({
           />
           {/* 1.7: the verses run as paragraphs, like a printed Bible. */}
           <ToggleRow
-            on={flow.paragraphs}
+            on={paragraphs}
             touch={touch}
             label={t("bible.paragraphs.setting")}
-            onClick={() => setParagraphs(!flow.paragraphs)}
+            onClick={() => setParagraphs(!paragraphs)}
           />
           {/* 1.7: the next chapter opens when the reader scrolls past the end. */}
           <ToggleRow
