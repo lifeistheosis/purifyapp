@@ -2047,7 +2047,12 @@ function ProductEditor({
             ...prev,
             options: types.length ? [{ name: apart, values: types.map((t) => t.options[apart] ?? t.label) }] : null,
             variants: types,
-            media: prev.media.map((m, i) => ({ ...m, option_value: photos[i]?.option_value ?? null })),
+            // The photos as the cards hand them back, in their order: each keeps its own row (found by its address),
+            // with the type it shows; a photo the cards made (a bundle's photo) joins as a new row.
+            media: photos.map((ph) => {
+              const was = prev.media.find((m) => m.media_url === ph.media_url);
+              return was ? { ...was, option_value: ph.option_value ?? null } : { media_url: ph.media_url, alt_text: ph.alt_text, option_value: ph.option_value ?? null };
+            }),
             types_touched: true,
           }))
         }

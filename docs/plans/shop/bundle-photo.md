@@ -60,3 +60,14 @@ Why each choice:
 - **Save as the bundle's photo:** stored with the product's photos and given to the bundle type, first.
 
 Next, at his yes: on each bundle type's card ("Make the bundle's photo"), saving to the shop's photos.
+
+## Built (2026-12-18)
+
+At his word ("Yes build it"), on the branch: "Make the bundle's photo" on a bundle type's card once it holds two
+or more types, opening the maker with each held type's own photos (all the product's, where a type has none); the
+remover is the admin's own (`cutAndStore`); Save stores the picture through `/api/admin/shop/media` and gives it to
+the bundle, before its other photos; the editor keeps a photo the cards made as a row of its own (saved with the
+product's Save). Checked: `bundlePhotoBuild.test.ts`, 2,275 shop, admin and UI tests, typecheck, eslint, the web
+build, and a walk in the Types preview (the button on the bundle card alone; the maker with Greek and Russian and
+their 3 photos; Close). Not walked here: a cut that fetches the remover's model (about 110 MB, his browser does
+it once), and the upload, which needs his sign-in.
