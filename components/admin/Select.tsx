@@ -96,6 +96,7 @@ export function Select<V extends string>({
   align = "start",
   menuMinWidth = 200,
   pill,
+  look = "box",
 }: {
   value: V | "" | null | undefined;
   onChange: (value: V) => void;
@@ -114,6 +115,11 @@ export function Select<V extends string>({
   menuMinWidth?: number;
   /** Rounded-pill trigger, for status pickers that sit in a header. */
   pill?: boolean;
+  /**
+   * "line": drawn as a line under its words, as the admin's calm fields are (docs/plans/v2.0/admin-calm.md, rule 5),
+   * for a form whose other fields are lines (the product editor, docs/plans/shop/product-editor.md).
+   */
+  look?: "box" | "line";
 }) {
   const reactId = useId();
   const listId = `${reactId}-list`;
@@ -337,11 +343,12 @@ export function Select<V extends string>({
     }
   }
 
-  const pad = size === "sm" ? "px-2.5 py-1.5 text-[12.5px]" : "px-3 py-2 text-[13px]";
+  // A line's padding gives it the calm fields' height to a mouse (40px), so it sits level with the line beside it.
+  const pad = look === "line" ? "px-0 py-2 text-[15px] leading-[22px]" : size === "sm" ? "px-2.5 py-1.5 text-[12.5px]" : "px-3 py-2 text-[13px]";
   // 44 tall to a finger, as every control the panel draws (lib/ui/__tests__/touchTargets.test.ts);
   // a mouse keeps the compact row it was drawn at.
   const reach = "min-h-11 pointer-fine:min-h-0";
-  const shape = pill ? "rounded-[var(--adm-radius-pill)]" : "rounded-[var(--adm-radius-sm)]";
+  const shape = look === "line" ? "rounded-none" : pill ? "rounded-[var(--adm-radius-pill)]" : "rounded-[var(--adm-radius-sm)]";
 
   const menuStyle: CSSProperties | undefined = place
     ? {
@@ -373,13 +380,14 @@ export function Select<V extends string>({
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={(e) => onKeys(e)}
         data-empty={selected ? undefined : ""}
+        data-look={look === "line" ? "line" : undefined}
         className={
           `adm-select inline-flex min-w-0 items-center gap-2 border text-start font-sans outline-none ` +
           `disabled:cursor-not-allowed disabled:opacity-50 ${shape} ${pad} ${reach} ` +
           (className || (size === "sm" ? "w-auto" : "w-full"))
         }
       >
-        {selected?.icon ? (
+        {selected?.icon && look !== "line" ? (
           <span aria-hidden className="adm-mark inline-flex shrink-0 items-center">
             {typeof selected.icon === "string" ? inkMark(selected.icon) : selected.icon}
           </span>

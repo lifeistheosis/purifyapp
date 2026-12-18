@@ -29,6 +29,9 @@ import { ProductMediaManager } from "../ProductMediaManager";
 import { TypeCards } from "../shop/TypeCards";
 import { ProductFacts } from "../shop/ProductFacts";
 import { SizeChart } from "../shop/SizeChart";
+import { Affixed, BARE_INPUT, Field, FieldOf, Grow, LABEL, LINE, LINE_SHORT, NO_SPIN, QuietButton, Section } from "../shop/editorParts";
+import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { cutToAddress } from "@/lib/shop/cutter";
 import type { EditType } from "@/lib/shop/typeEditor";
 import { ProductVideo } from "@/components/shop/ProductVideo";
@@ -347,6 +350,27 @@ function money(cents: number | null | undefined): string {
  * the raw string when it will not parse as a URL, since the field is free
  * text and an admin may have pasted a bare domain. */
 /** Under the price: what it keeps after the seller and the card fee, or what checkout charges. */
+/** The linked pages, one per line as "type | slug", read from the words as typed; an empty line is no page. */
+function subjectsOf(text: string): SubjectRow[] {
+  return text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [type, slug] = l.split("|");
+      return { subject_type: (type ?? "").trim(), subject_slug: (slug ?? "").trim() };
+    });
+}
+
+/** What one sale makes, from the price and the supplier's cost: profit, ROI (profit / cost), margin (profit / price). */
+function unitEconomicsLine(priceCents: number, costCents: number) {
+  const profit = priceCents - costCents;
+  const roi = (profit / costCents) * 100;
+  const margin = priceCents > 0 ? (profit / priceCents) * 100 : 0;
+  const tone = roi < 0 ? "text-[color:var(--adm-critical)]" : roi < 100 ? "text-[color:var(--adm-warn)]" : "text-[color:var(--adm-good)]";
+  return { profit, roi, margin, tone };
+}
+
 function priceEcho(priceCents: number, costCents: number | null, supplierName: string): string {
   const e = unitEconomics(priceCents, costCents);
   const charged = `$${(priceCents / 100).toFixed(2)}`;
@@ -1151,7 +1175,7 @@ function ConfirmDeleteDialog({
  * accidentally rewrite a listing. A brand new product skips straight to Edit
  * since there is nothing to view yet.
  */
-function ProductSheet({
+export function ProductSheet({
   product,
   sourcing,
   draft,
@@ -1187,7 +1211,9 @@ function ProductSheet({
       title={product ? product.title : (draft?.product.title || "New product")}
       subtitle={
         product
-          ? product.slug
+          ? mode === "edit"
+            ? undefined
+            : product.slug
           : draft
             ? `Imported from ${draft.supplierName}. Kept on this device until you press Save.`
             : "Create an EIKON listing"
@@ -1600,7 +1626,8 @@ function ProductEditor({
     return { p: p0, src: src0, supplierName: name0, key: JSON.stringify({ p: p0, src: src0, supplierName: name0 }) };
   });
   const [p, setP] = useState<AdminProduct>(initial.p);
-  const [sizeChart, setSizeChart] = useState(false);
+  /** A tool open in the editor's place (the size chart maker), with its way back. */
+  const [tool, setTool] = useState<"size-chart" | null>(null);
   /**
    * A size chart stored with the shop's photos, then put in the place of the photo it replaces (keeping that photo's
    * type, such as Hodegetria) or added last; the product's Save keeps it, as with every photo.
@@ -1619,6 +1646,8 @@ function ProductEditor({
           ? prev.media.map((m) => (m.media_url === replace ? { ...m, media_url: url, alt_text: `${prev.title}, size chart` } : m))
           : [...prev.media, { media_url: url, alt_text: `${prev.title}, size chart` }],
     }));
+    // Back to the listing, where the chart now stands among the photos and Save has come up.
+    setTool(null);
     return null;
   }
   const [supplierName, setSupplierName] = useState(initial.supplierName);
@@ -1716,6 +1745,30 @@ function ProductEditor({
    * canonical two-decimal form once the owner leaves it.
    */
   const [dollarsDraft, setDollarsDraft] = useState<string | null>(null);
+  /** The supplier's cost as it is typed, in dollars (it was asked in cents); null shows the stored value. */
+  const [costDraft, setCostDraft] = useState<string | null>(null);
+  /** The linked pages as they are typed, so a new line stays while it is written; null shows the stored pages. */
+  const [subjectsDraft, setSubjectsDraft] = useState<string | null>(null);
+  /** Counts each start-over, so the parts that keep their own typing (the types' prices) start over with the form. */
+  const [rev, setRev] = useState(0);
+  /** Something differs from what the editor opened with: the calm rule's "Save comes up only when something changed". */
+  const dirty = JSON.stringify({ p, src, supplierName }) !== initial.key;
+
+  /** An edit's changes undone, here, without closing: the form as it opened, and no draft kept. */
+  function revert() {
+    setP(initial.p);
+    setSrc(initial.src);
+    setSupplierName(initial.supplierName);
+    setDollarsDraft(null);
+    setCostDraft(null);
+    setSubjectsDraft(null);
+    setError(null);
+    setKept(null);
+    setRev((n) => n + 1);
+    const storage = draftStorage();
+    if (storage) deleteDraft(storage, draftId);
+    notifyDraftsChanged();
+  }
 
   function set<K extends keyof AdminProduct>(key: K, value: AdminProduct[K]) {
     setP((prev) => ({ ...prev, [key]: value }));
@@ -1762,13 +1815,23 @@ function ProductEditor({
     }
   }
 
-  // No Card wrapper: the title, close control, and Overview/Edit toggle all
-  // live in the hosting Modal (ProductSheet).
+  // The editor in the admin's calm design (docs/plans/shop/product-editor.md; his word, 2026-12-18: "make sure the UI
+  // and UX experience is high quality and everything's just kept together"). On a computer two columns: what a
+  // reader sees (the listing, its photos, its types, its details) and beside it what sets it out (status, price,
+  // section, stock, sourcing). On a phone one column, in the order a listing is made: words, photos, price, then
+  // the rest. Every field a line, every section one heading. No Card wrapper: the title, close control, and
+  // Overview/Edit toggle all live in the hosting Modal (ProductSheet).
+  const hasTypes = (p.options?.length ?? 0) > 0;
+  const subjectsText = subjectsDraft ?? p.subjects.map((s) => `${s.subject_type} | ${s.subject_slug}`).join("\n");
+  const costCents = src.supplier_cost_cents;
+  const hasCost = typeof costCents === "number" && costCents > 0;
+  const econ = hasCost ? unitEconomicsLine(p.price_cents, costCents as number) : null;
+  const barShown = draftKind !== "edit" || dirty || busy || Boolean(error);
   return (
     <div>
       {waiting ? (
         <div
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--adm-radius)] border p-3"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--adm-radius)] border p-3"
           style={{
             borderColor: "color-mix(in oklab, var(--adm-accent-line), transparent 60%)",
             background: "color-mix(in oklab, var(--adm-accent), transparent 92%)",
@@ -1803,560 +1866,464 @@ function ProductEditor({
           </div>
         </div>
       ) : null}
-      {/* gap-3 on a phone, gap-4 from md. Worth only about 60px: measured
-          afterwards, the rows were already tight at 70px for a 44px input
-          plus its label, and the form's real bulk is the blocks BELOW this
-          grid, not the space between its rows. The Sourcing disclosure
-          further down is where the 781px came from. */}
-      <div className="grid gap-3 md:gap-4 md:grid-cols-2">
-        {/* TITLE FIRST, SLUG SECOND. The form opened on Slug, which is a URL
-            fragment nobody thinks of before they have named the thing. On a
-            phone that put a technical field in the one position guaranteed to
-            be read, and the field people actually came to fill in below it. */}
-        <label className="space-y-1">
-          <span className={labelCls}>Title</span>
-          <input value={p.title} onChange={(e) => set("title", e.target.value)} className={field} />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Web address</span>
-          <input value={p.slug} onChange={(e) => set("slug", e.target.value)} className={field} />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Subtitle</span>
-          <input
-            value={p.subtitle ?? ""}
-            onChange={(e) => set("subtitle", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        {/* ── Price, in dollars ────────────────────────────────────────
-            This field asked for CENTS. To list something at $24.99 the owner
-            typed 2499, and the box beside it showed 2499, so there was no
-            moment where the form displayed the price the shop would actually
-            charge. A slip of one digit is a product listed at $249.90 or
-            $2.49, and nothing on screen would have looked wrong.
 
-            Stored in cents, as it must be: money is integer cents everywhere
-            in this codebase and lib/shop/checkout.ts re-prices from the
-            database regardless. Only the input speaks dollars, and the cent
-            value it will store is echoed underneath so the conversion is
-            never something the owner has to trust. */}
-        <label className="space-y-1">
-          <span className={labelCls}>Price</span>
-          <input
-            type="number"
-            min={0}
-            step="0.01"
-            inputMode="decimal"
-            value={dollarsDraft ?? (p.price_cents / 100).toFixed(2)}
-            onChange={(e) => {
-              // The raw string is kept while typing, so "24." and a cleared
-              // box do not get rewritten under the cursor. It is only parsed
-              // into cents on the way to state.
-              setDollarsDraft(e.target.value);
-              const cents = Math.round(Number(e.target.value) * 100);
-              set("price_cents", Number.isFinite(cents) && cents >= 0 ? cents : 0);
-            }}
-            onBlur={() => setDollarsDraft(null)}
-            className={field}
-          />
-          {/* The echo, in plain words: a slipped digit shows as a margin that cannot be right. */}
-          <span className="block font-sans text-caption text-paper/55 tabular-nums">
-            {priceEcho(p.price_cents, src.supplier_cost_cents ?? null, supplierName)}
-          </span>
-        </label>
-        {/* Divs, not labels: each field is the panel's Select, which is a
-            button, and a <label> around a button forwards its clicks twice. */}
-        <div className="space-y-1">
-          <span id={`${draftId}-category`} className={labelCls}>
-            Section
-          </span>
-          <Select
-            ariaLabelledBy={`${draftId}-category`}
-            value={p.category as ShopCategory}
-            onChange={(v) =>
-              // A kind belongs to its section: moving the product to another section lets it go.
-              setP((prev) => ({ ...prev, category: v, ...(prev.kind && !kindsFor(v).includes(prev.kind as ShopKind) ? { kind: null } : {}) }))
-            }
-            options={CATEGORY_OPTIONS}
-            menuMinWidth={280}
-          />
-        </div>
-        <div className="space-y-1">
-          <span id={`${draftId}-classification`} className={labelCls}>
-            What it is
-          </span>
-          {kindsFor(p.category).length > 0 ? (
-            // A section with kinds names the specific thing (Bracelet under Jewelry), and files it under
-            // the broad classification the installed apps know (lib/shop/kinds.ts).
-            <Select
-              ariaLabelledBy={`${draftId}-classification`}
-              value={(isShopKind(p.kind) && SHOP_KINDS[p.kind].category === p.category ? p.kind : "") as ShopKind}
-              onChange={(v) => setP((prev) => ({ ...prev, kind: v, classification: SHOP_KINDS[v].classification }))}
-              options={kindOptions(p.category)}
-              menuMinWidth={300}
-            />
-          ) : (
-            <Select
-              ariaLabelledBy={`${draftId}-classification`}
-              value={p.classification as ShopClassification}
-              onChange={(v) => setP((prev) => ({ ...prev, classification: v, ...(prev.kind ? { kind: null } : {}) }))}
-              options={CLASSIFICATION_OPTIONS}
-              menuMinWidth={300}
-            />
-          )}
-        </div>
-        {(p.options?.length ?? 0) > 0 ? (
-          // A product with types: its availability and count are each type's, set under Types below.
-          <div className="space-y-1">
-            <span className={labelCls}>Availability</span>
-            <p className="flex min-h-[38px] items-center font-sans text-detail text-paper/70">Each type has its own, under Types.</p>
+      {tool === "size-chart" ? (
+        // One thing open at a time, in the editor's place, with its way back (the admin's calm rule 3).
+        <div data-editor-tool="size-chart" className="space-y-2">
+          <div className="-ms-2.5">
+            <QuietButton onClick={() => setTool(null)}>
+              <ChevronLeft size={14} className="rtl:-scale-x-100" aria-hidden />
+              Back to the listing
+            </QuietButton>
           </div>
-        ) : (
-        <div className="space-y-1">
-          <span id={`${draftId}-availability`} className={labelCls}>
-            Availability
-          </span>
-          <Select
-            ariaLabelledBy={`${draftId}-availability`}
-            value={p.inventory_status as ShopInventoryStatus}
-            onChange={(v) => set("inventory_status", v)}
-            options={INVENTORY_OPTIONS}
-            menuMinWidth={280}
+          <SizeChart
+            photos={p.media.map((m) => m.media_url)}
+            material={p.materials}
+            cut={cutToAddress}
+            onSave={saveSizeChart}
+            labelClass={LABEL}
+            fieldClass={LINE}
           />
         </div>
-        )}
-        {(p.options?.length ?? 0) > 0 ? null : (
-        <label className="space-y-1">
-          <span className={labelCls}>Quantity on hand (ready-to-ship)</span>
-          <input
-            type="number"
-            value={p.quantity_available ?? ""}
-            onChange={(e) =>
-              set("quantity_available", e.target.value === "" ? null : Number(e.target.value))
-            }
-            className={field}
-          />
-        </label>
-        )}
-        <label className="space-y-1">
-          <span className={labelCls}>Dispatch min (days)</span>
-          <input
-            type="number"
-            value={p.dispatch_min_days}
-            onChange={(e) => set("dispatch_min_days", Number(e.target.value) || 0)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Dispatch max (days)</span>
-          <input
-            type="number"
-            value={p.dispatch_max_days}
-            onChange={(e) => set("dispatch_max_days", Number(e.target.value) || 0)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Dimensions</span>
-          <input
-            value={p.dimensions ?? ""}
-            onChange={(e) => set("dimensions", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Materials</span>
-          <input
-            value={p.materials ?? ""}
-            onChange={(e) => set("materials", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Production method</span>
-          <input
-            value={p.production_method ?? ""}
-            onChange={(e) => set("production_method", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Maker (public attribution)</span>
-          <input
-            value={p.maker_name ?? ""}
-            onChange={(e) => set("maker_name", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        <label className="space-y-1">
-          <span className={labelCls}>Country of origin</span>
-          <input
-            value={p.country_of_origin ?? ""}
-            onChange={(e) => set("country_of_origin", e.target.value || null)}
-            className={field}
-          />
-        </label>
-        <div className="space-y-1">
-          <span id={`${draftId}-status`} className={labelCls}>
-            Listing status
-          </span>
-          <Select
-            ariaLabelledBy={`${draftId}-status`}
-            value={p.status}
-            onChange={(v) => set("status", v)}
-            options={STATUS_OPTIONS}
-            menuMinWidth={260}
-          />
-        </div>
-      </div>
-
-      <label className="mt-4 block space-y-1">
-        <span className={labelCls}>Description</span>
-        <textarea
-          rows={4}
-          value={p.description_md ?? ""}
-          onChange={(e) => set("description_md", e.target.value || null)}
-          className={field}
-        />
-      </label>
-
-      <label className="mt-4 flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={p.image_is_representative}
-          onChange={(e) => set("image_is_representative", e.target.checked)}
-        />
-        <span className="font-sans text-detail text-paper/70">
-          Photo is representative (not the exact physical item)
-        </span>
-      </label>
-
-      <div className="mt-4 space-y-1">
-        <span className={labelCls}>Photos</span>
-        <ProductMediaManager
-          rows={p.media}
-          onChange={(rows) => set("media", rows)}
-          defaultAlt={p.title}
-          // A photo is given to a type inside its card (Types, below), so the photo list carries no style picker.
-          options={null}
-        />
-        {/* A size chart in Purify's style, in place of the supplier's (docs/plans/shop/size-chart.md, his yes of 2026-12-18). */}
-        {p.media.length ? (
-          <div className="pt-2">
-            <ToolbarButton touch variant={sizeChart ? "chosen" : "default"} aria-expanded={sizeChart} onClick={() => setSizeChart((o) => !o)}>
-              Make a size chart
-            </ToolbarButton>
-          </div>
-        ) : null}
-        {sizeChart && p.media.length ? (
-          <div className="pt-3">
-            <SizeChart
-              photos={p.media.map((m) => m.media_url)}
-              material={p.materials}
-              cut={cutToAddress}
-              onSave={saveSizeChart}
-              labelClass={labelCls}
-              fieldClass={field}
-            />
-          </div>
-        ) : null}
-      </div>
-
-      {p.video_url ? (
-        // The listing's video, kept in our own storage (docs/plans/v2.1/listing-video.md). It comes in with an
-        // import; here it can be watched, and taken away.
-        <div className="mt-4 space-y-1.5">
-          <span className={labelCls}>Video</span>
-          <div className="aspect-square w-52 overflow-hidden rounded-[var(--adm-radius-sm)] border border-paper/15" style={{ background: "var(--adm-panel-2)" }}>
-            <ProductVideo src={p.video_url} poster={p.media[0]?.media_url ?? null} />
-          </div>
-          <ToolbarButton touch onClick={() => set("video_url", null)}>
-            Remove the video
-          </ToolbarButton>
-        </div>
-      ) : null}
-
-      {/* The product's types as cards, each with its photos (docs/plans/shop/types-cards.md, his yes of 2026-12-17). */}
-      <TypeCards
-        apart={p.options?.[0]?.name || "Color"}
-        types={p.variants ?? []}
-        photos={p.media.map((m) => ({ media_url: m.media_url, alt_text: m.alt_text, option_value: m.option_value ?? null }))}
-        priceCents={p.price_cents}
-        costCents={src.supplier_cost_cents ?? null}
-        inventoryStatus={p.inventory_status as ShopInventoryStatus}
-        onChange={({ apart, types, photos }) =>
-          setP((prev) => ({
-            ...prev,
-            options: types.length ? [{ name: apart, values: types.map((t) => t.options[apart] ?? t.label) }] : null,
-            variants: types,
-            // The photos as the cards hand them back, in their order: each keeps its own row (found by its address),
-            // with the type it shows; a photo the cards made (a bundle's photo) joins as a new row.
-            media: photos.map((ph) => {
-              const was = prev.media.find((m) => m.media_url === ph.media_url);
-              return was ? { ...was, option_value: ph.option_value ?? null } : { media_url: ph.media_url, alt_text: ph.alt_text, option_value: ph.option_value ?? null };
-            }),
-            types_touched: true,
-          }))
-        }
-        fieldClass={field}
-        labelClass={labelCls}
-      />
-
-      <label className="mt-4 block space-y-1">
-        <span className={labelCls}>
-          Subjects (one per line: type | slug, e.g. saint | st-nicholas)
-        </span>
-        <textarea
-          rows={4}
-          value={p.subjects.map((s) => `${s.subject_type} | ${s.subject_slug}`).join("\n")}
-          onChange={(e) =>
-            set(
-              "subjects",
-              e.target.value
-                .split("\n")
-                .map((l) => l.trim())
-                .filter(Boolean)
-                .map((l) => {
-                  const [type, slug] = l.split("|");
-                  return {
-                    subject_type: (type ?? "").trim(),
-                    subject_slug: (slug ?? "").trim(),
-                  };
-                }),
-            )
-          }
-          className={field}
-        />
-      </label>
-
-      {/* ── Sourcing, folded away ────────────────────────────────────────
-          Measured at 375px: this block is 781px, 26% of a 3002px form, and it
-          is the part you least often want. Changing a price or fixing a
-          typo in a title means scrolling past every supplier field to get
-          anywhere, and on a phone that is most of a screen of things you are
-          not editing.
-
-          OPEN WHEN IT HAS SOMETHING IN IT. A disclosure that hides data
-          already entered is worse than no disclosure: the owner would have to
-          remember the supplier fields exist to discover they are filled in.
-          So it starts open for any product that already has sourcing, and
-          closed for one that does not, which is every new listing.
-
-          <details> rather than state, deliberately. It keeps the contents in
-          the DOM, so a browser's find-in-page still reaches them, the form
-          posts the same fields either way, and nothing here needs to know
-          whether it is open. */}
-      <details
-        open={Boolean(
-          supplierName ||
-            src.supplier_sku ||
-            src.supplier_cost_cents ||
-            src.supplier_url,
-        )}
-        className="mt-6 rounded-[var(--adm-radius)] border border-[color-mix(in_oklab,var(--adm-critical),transparent_80%)] bg-[color-mix(in_oklab,var(--adm-critical),transparent_97%)] p-4"
-      >
-        <summary className="cursor-pointer font-sans text-detail font-medium tracking-[1.2px] text-[color:color-mix(in_oklab,var(--adm-critical),transparent_20%)] [&::-webkit-details-marker]:hidden">
-          Sourcing (admin-only, never public)
-          <span className="ml-2 font-normal tracking-normal text-paper/40">
-            supplier, cost, links
-          </span>
-        </summary>
-        <div className="mt-3 grid gap-4 md:grid-cols-3">
-          <label className="space-y-1">
-            <span className={labelCls}>Supplier name</span>
-            <input value={supplierName} onChange={(e) => setSupplierName(e.target.value)} className={field} />
-          </label>
-          <label className="space-y-1">
-            <span className={labelCls}>Supplier SKU</span>
-            <input
-              value={src.supplier_sku ?? ""}
-              onChange={(e) => setSrc((s) => ({ ...s, supplier_sku: e.target.value || null }))}
-              className={field}
-            />
-          </label>
-          <label className="space-y-1">
-            <span className={labelCls}>Supplier cost (cents)</span>
-            <input
-              type="number"
-              value={src.supplier_cost_cents ?? ""}
-              onChange={(e) =>
-                setSrc((s) => ({
-                  ...s,
-                  supplier_cost_cents: e.target.value === "" ? null : Number(e.target.value),
-                }))
-              }
-              className={field}
-            />
-          </label>
-          <label className="space-y-1 md:col-span-2">
-            <span className={labelCls}>
-              Supplier product URL (Temu / AliExpress / etc.)
-              {src.supplier_url ? (
-                <a
-                  href={src.supplier_url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="ml-2 font-semibold text-gold-pale hover:underline"
-                >
-                  open ↗
-                </a>
-              ) : null}
-            </span>
-            <input
-              value={src.supplier_url ?? ""}
-              onChange={(e) => setSrc((s) => ({ ...s, supplier_url: e.target.value || null }))}
-              placeholder="https://www.temu.com/..."
-              className={field}
-            />
-          </label>
-          <label className="space-y-1">
-            <span className={labelCls}>Lead time (days)</span>
-            <input
-              type="number"
-              value={src.lead_time_days ?? ""}
-              onChange={(e) =>
-                setSrc((s) => ({
-                  ...s,
-                  lead_time_days: e.target.value === "" ? null : Number(e.target.value),
-                }))
-              }
-              className={field}
-            />
-          </label>
-        </div>
-        {/* Live dropshipping unit economics: what the buyer pays vs. what we
-            pay the supplier, with per-unit profit, ROI (profit / cost), and
-            gross margin (profit / price). Updates as either field changes. */}
-        {(() => {
-          const cost = src.supplier_cost_cents;
-          const retail = p.price_cents;
-          const hasCost = typeof cost === "number" && cost > 0;
-          const profit = hasCost ? retail - (cost as number) : null;
-          const roi = hasCost && profit != null ? (profit / (cost as number)) * 100 : null;
-          const margin = retail > 0 && profit != null ? (profit / retail) * 100 : null;
-          const tone =
-            roi == null
-              ? "text-paper"
-              : roi < 0
-                ? "text-[color:var(--adm-critical)]"
-                : roi < 100
-                  ? "text-[color:var(--adm-warn)]"
-                  : "text-[color:var(--adm-good)]";
-          return (
-            <div className="mt-4 rounded-[var(--adm-radius)] border border-paper/12 bg-night/50 p-3">
-              <p className={labelCls}>Unit economics (live)</p>
-              {hasCost ? (
-                <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 font-sans text-detail text-paper/70">
-                  <span>
-                    Buyer pays <b className="text-paper">{money(retail)}</b>
-                  </span>
-                  <span>
-                    You pay <b className="text-paper">{money(cost)}</b>
-                  </span>
-                  <span>
-                    Profit{" "}
-                    <b className={tone}>{money(profit)}</b>/unit
-                  </span>
-                  <span>
-                    ROI <b className={tone}>{roi!.toFixed(0)}%</b>
-                  </span>
-                  <span className="text-paper/50">Margin {margin!.toFixed(0)}%</span>
-                </div>
-              ) : (
-                <p className="mt-1 font-sans text-caption text-paper/50">
-                  Enter a supplier cost to see profit, ROI, and margin.
-                </p>
-              )}
-            </div>
-          );
-        })()}
-
-        <div className="mt-3 flex flex-wrap gap-5">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={Boolean(src.resale_rights_confirmed)}
-              onChange={(e) => setSrc((s) => ({ ...s, resale_rights_confirmed: e.target.checked }))}
-            />
-            <span className="font-sans text-detail text-paper/70">Resale rights confirmed</span>
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={Boolean(src.attribution_required)}
-              onChange={(e) => setSrc((s) => ({ ...s, attribution_required: e.target.checked }))}
-            />
-            <span className="font-sans text-detail text-paper/70">Supplier requires attribution</span>
-          </label>
-        </div>
-        <label className="mt-3 block space-y-1">
-          <span className={labelCls}>Internal notes</span>
-          <textarea
-            rows={2}
-            value={src.internal_notes ?? ""}
-            onChange={(e) => setSrc((s) => ({ ...s, internal_notes: e.target.value || null }))}
-            className={field}
-          />
-        </label>
-      </details>
-
-      {error ? <p className="mt-3 font-sans text-detail text-[color:var(--adm-critical)]">{error}</p> : null}
-
-      {/* ── Save, always reachable ───────────────────────────────────────
-          Sticky to the bottom of the sheet's own scroll area. This button used
-          to sit at the natural end of the form, which on a phone is four and a
-          bit screens down: to save a change to the Title field the owner had
-          to scroll past every remaining field to find it, and scroll back up
-          to check what they had typed.
-
-          The background is opaque and the top border is real, because the
-          fields scrolling underneath a translucent bar read as a rendering
-          fault rather than as depth. Negative margins cancel the sheet's own
-          padding so the bar spans its full width. */}
-      <div
-        // -bottom-5 and the wider margins cancel the dialog body's own padding
-        // (px-5 py-5, md:px-6 in Modal). They were one step short on every
-        // side, so the bar's rule stopped before the dialog's edges and a
-        // strip of the form showed underneath it.
-        className="sticky -bottom-5 -mx-5 mt-5 flex items-center gap-3 border-t px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:-mx-6 md:px-6"
-        style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line)" }}
-      >
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={busy}
-          className="rounded-pill bg-paper px-6 py-2.5 font-sans text-ui font-semibold text-night disabled:opacity-60 min-h-11 pointer-fine:min-h-0"
+      ) : (
+        <div
+          key={rev}
+          data-product-editor=""
+          className="flex flex-col gap-9 md:grid md:grid-cols-[minmax(0,1fr)_17.5rem] md:items-start md:gap-x-12 lg:grid-cols-[minmax(0,1fr)_18.5rem]"
         >
-          {busy ? "Saving…" : "Save product"}
-        </button>
-        {/* The price, spelled out next to the button that commits it. The last
-            thing seen before saving is what the shop will charge. */}
-        <span className="font-sans text-detail text-paper/45 tabular-nums">
-          ${(p.price_cents / 100).toFixed(2)}
-        </span>
-        {/* Where the work is, said plainly: on this device until Save puts
-            it in the shop. A browser that refuses storage is said out loud,
-            so nobody closes the tab trusting a draft that does not exist. */}
-        <span className="ml-auto flex min-w-0 items-center gap-3 font-sans text-eyebrow text-paper/45">
-          {kept === "failed" ? (
-            <span className="text-[color:var(--adm-warn)]">This browser will not keep a draft. Save before closing.</span>
-          ) : kept ? (
-            <>
+          {/* What a reader sees. */}
+          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-10">
+            <Section title="Listing" className="order-1 md:order-none" data-section="listing">
+              <div className="space-y-4">
+                <Field label="Title">
+                  <input value={p.title} onChange={(e) => set("title", e.target.value)} className={LINE} />
+                </Field>
+                <Field label="Subtitle">
+                  <input value={p.subtitle ?? ""} onChange={(e) => set("subtitle", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Description">
+                  <Grow value={p.description_md ?? ""} onChange={(e) => set("description_md", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Web address">
+                  <Affixed before="/shop/">
+                    <input value={p.slug} onChange={(e) => set("slug", e.target.value)} className={BARE_INPUT} spellCheck={false} />
+                  </Affixed>
+                </Field>
+              </div>
+            </Section>
+
+            <Section
+              title="Photos"
+              className="order-2 md:order-none"
+              data-section="photos"
+              action={
+                p.media.length ? (
+                  <QuietButton onClick={() => setTool("size-chart")} aria-label="Make a size chart">
+                    Size chart
+                  </QuietButton>
+                ) : undefined
+              }
+            >
+              <ProductMediaManager
+                rows={p.media}
+                onChange={(rows) => set("media", rows)}
+                defaultAlt={p.title}
+                // A photo is given to a type inside its card (Types, below), so the photo list carries no style picker.
+                options={null}
+              />
+              <label className="mt-2 flex min-h-11 items-center gap-2.5 pointer-fine:min-h-8">
+                <input
+                  type="checkbox"
+                  className="hit-44"
+                  checked={p.image_is_representative}
+                  onChange={(e) => set("image_is_representative", e.target.checked)}
+                />
+                <span className="font-sans text-[13px] text-[color:var(--adm-ink-2)]">
+                  Representative photos <span className="text-[color:var(--adm-ink-3)]">· not the exact piece</span>
+                </span>
+              </label>
+              {p.video_url ? (
+                // The listing's video, kept in our own storage (docs/plans/v2.1/listing-video.md). It comes in with an
+                // import; here it can be watched, and taken away.
+                <div className="mt-3 flex items-end gap-3">
+                  <div className="aspect-square w-28 overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}>
+                    <ProductVideo src={p.video_url} poster={p.media[0]?.media_url ?? null} />
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className={LABEL}>Video</span>
+                    <QuietButton danger onClick={() => set("video_url", null)}>
+                      Remove the video
+                    </QuietButton>
+                  </div>
+                </div>
+              ) : null}
+            </Section>
+
+            {/* The product's types as cards, each with its photos (docs/plans/shop/types-cards.md, his yes of 2026-12-17). */}
+            <TypeCards
+              className="order-7 md:order-none"
+              apart={p.options?.[0]?.name || "Color"}
+              types={p.variants ?? []}
+              photos={p.media.map((m) => ({ media_url: m.media_url, alt_text: m.alt_text, option_value: m.option_value ?? null }))}
+              priceCents={p.price_cents}
+              costCents={src.supplier_cost_cents ?? null}
+              inventoryStatus={p.inventory_status as ShopInventoryStatus}
+              onChange={({ apart, types, photos }) =>
+                setP((prev) => ({
+                  ...prev,
+                  options: types.length ? [{ name: apart, values: types.map((t) => t.options[apart] ?? t.label) }] : null,
+                  variants: types,
+                  // The photos as the cards hand them back, in their order: each keeps its own row (found by its address),
+                  // with the type it shows; a photo the cards made (a bundle's photo) joins as a new row.
+                  media: photos.map((ph) => {
+                    const was = prev.media.find((m) => m.media_url === ph.media_url);
+                    return was ? { ...was, option_value: ph.option_value ?? null } : { media_url: ph.media_url, alt_text: ph.alt_text, option_value: ph.option_value ?? null };
+                  }),
+                  types_touched: true,
+                }))
+              }
+              fieldClass={LINE}
+              labelClass={LABEL}
+            />
+
+            <Section title="Details" className="order-8 md:order-none" data-section="details">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                <Field label="Dimensions">
+                  <input value={p.dimensions ?? ""} onChange={(e) => set("dimensions", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Materials">
+                  <input value={p.materials ?? ""} onChange={(e) => set("materials", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Production">
+                  <input value={p.production_method ?? ""} onChange={(e) => set("production_method", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Maker">
+                  <input value={p.maker_name ?? ""} onChange={(e) => set("maker_name", e.target.value || null)} className={LINE} />
+                </Field>
+                <Field label="Made in">
+                  <input value={p.country_of_origin ?? ""} onChange={(e) => set("country_of_origin", e.target.value || null)} className={LINE} />
+                </Field>
+              </div>
+            </Section>
+
+            <Section title="Linked pages" desc="One per line · saint | st-nicholas" className="order-9 md:order-none" data-section="linked">
+              <Grow
+                aria-label="Linked pages"
+                value={subjectsText}
+                spellCheck={false}
+                onChange={(e) => {
+                  // The words as typed are kept while they are written, so a new line stays (it used to vanish as it
+                  // was made, the empty line read away at once); the pages are read from them on every change.
+                  setSubjectsDraft(e.target.value);
+                  set("subjects", subjectsOf(e.target.value));
+                }}
+                onBlur={() => setSubjectsDraft(null)}
+                className={LINE}
+              />
+            </Section>
+          </div>
+
+          {/* What sets it out. */}
+          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-10">
+            <Section title="Status" className="order-4 md:order-none" data-section="status">
+              <Select
+                look="line"
+                ariaLabel="Listing status"
+                value={p.status}
+                onChange={(v) => set("status", v)}
+                options={STATUS_OPTIONS}
+                menuMinWidth={260}
+              />
+            </Section>
+
+            {/* ── Price, in dollars ────────────────────────────────────────
+                Stored in cents, as it must be: money is integer cents everywhere in this codebase and
+                lib/shop/checkout.ts re-prices from the database regardless. Only the input speaks dollars, and
+                what it keeps is said under it, so a slipped digit shows as a margin that cannot be right. */}
+            <Section title="Price" className="order-3 md:order-none" data-section="price">
+              <Affixed before="$">
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  inputMode="decimal"
+                  aria-label="Price"
+                  value={dollarsDraft ?? (p.price_cents / 100).toFixed(2)}
+                  onChange={(e) => {
+                    // The raw string is kept while typing, so "24." and a cleared box do not get rewritten under the
+                    // cursor. It is only parsed into cents on the way to state.
+                    setDollarsDraft(e.target.value);
+                    const cents = Math.round(Number(e.target.value) * 100);
+                    set("price_cents", Number.isFinite(cents) && cents >= 0 ? cents : 0);
+                  }}
+                  onBlur={() => setDollarsDraft(null)}
+                  className={BARE_INPUT}
+                />
+              </Affixed>
+              <p className="mt-1 font-sans text-[12px] tabular-nums text-[color:var(--adm-ink-3)]">
+                {priceEcho(p.price_cents, src.supplier_cost_cents ?? null, supplierName)}
+              </p>
+            </Section>
+
+            {/* Divs, not labels: each is the panel's Select, which is a button, and a <label> around a button
+                forwards its clicks twice. */}
+            <Section title="Section" className="order-5 md:order-none" data-section="section">
+              <div className="space-y-4">
+                <Select
+                  look="line"
+                  ariaLabel="Section"
+                  value={p.category as ShopCategory}
+                  onChange={(v) =>
+                    // A kind belongs to its section: moving the product to another section lets it go.
+                    setP((prev) => ({ ...prev, category: v, ...(prev.kind && !kindsFor(v).includes(prev.kind as ShopKind) ? { kind: null } : {}) }))
+                  }
+                  options={CATEGORY_OPTIONS}
+                  menuMinWidth={280}
+                />
+                <FieldOf id={`${draftId}-classification`} label="What it is">
+                  {kindsFor(p.category).length > 0 ? (
+                    // A section with kinds names the specific thing (Bracelet under Jewelry), and files it under
+                    // the broad classification the installed apps know (lib/shop/kinds.ts).
+                    <Select
+                      look="line"
+                      ariaLabelledBy={`${draftId}-classification`}
+                      value={(isShopKind(p.kind) && SHOP_KINDS[p.kind].category === p.category ? p.kind : "") as ShopKind}
+                      onChange={(v) => setP((prev) => ({ ...prev, kind: v, classification: SHOP_KINDS[v].classification }))}
+                      options={kindOptions(p.category)}
+                      menuMinWidth={300}
+                    />
+                  ) : (
+                    <Select
+                      look="line"
+                      ariaLabelledBy={`${draftId}-classification`}
+                      value={p.classification as ShopClassification}
+                      onChange={(v) => setP((prev) => ({ ...prev, classification: v, ...(prev.kind ? { kind: null } : {}) }))}
+                      options={CLASSIFICATION_OPTIONS}
+                      menuMinWidth={300}
+                    />
+                  )}
+                </FieldOf>
+              </div>
+            </Section>
+
+            <Section
+              title="Stock"
+              // A product with types: its availability and count are each type's, set on its card.
+              desc={hasTypes ? "Each type has its own, on its card" : undefined}
+              className="order-6 md:order-none"
+              data-section="stock"
+            >
+              <div className="space-y-4">
+                {hasTypes ? null : (
+                  <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-x-5">
+                    <FieldOf id={`${draftId}-availability`} label="Availability">
+                      <Select
+                        look="line"
+                        ariaLabelledBy={`${draftId}-availability`}
+                        value={p.inventory_status as ShopInventoryStatus}
+                        onChange={(v) => set("inventory_status", v)}
+                        options={INVENTORY_OPTIONS}
+                        menuMinWidth={280}
+                      />
+                    </FieldOf>
+                    <Field label="On hand">
+                      <input
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        placeholder="Not counted"
+                        value={p.quantity_available ?? ""}
+                        onChange={(e) => set("quantity_available", e.target.value === "" ? null : Number(e.target.value))}
+                        className={`${LINE} ${NO_SPIN} tabular-nums`}
+                      />
+                    </Field>
+                  </div>
+                )}
+                <div>
+                  <span className={LABEL}>Ships in</span>
+                  <div className="flex items-center gap-2 font-sans text-[13px] text-[color:var(--adm-ink-3)]">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      aria-label="Ships in, at least (days)"
+                      value={p.dispatch_min_days}
+                      onChange={(e) => set("dispatch_min_days", Number(e.target.value) || 0)}
+                      className={`${LINE_SHORT} ${NO_SPIN} w-14 text-center tabular-nums`}
+                    />
+                    <span>to</span>
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      aria-label="Ships in, at most (days)"
+                      value={p.dispatch_max_days}
+                      onChange={(e) => set("dispatch_max_days", Number(e.target.value) || 0)}
+                      className={`${LINE_SHORT} ${NO_SPIN} w-14 text-center tabular-nums`}
+                    />
+                    <span>days</span>
+                  </div>
+                </div>
+              </div>
+            </Section>
+
+            {/* Sourcing: the supplier, what one costs, where it comes from. Never shown to a reader. */}
+            <Section title="Sourcing" desc="Only you see this" className="order-10 md:order-none" data-section="sourcing">
+              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+                <Field label="Supplier">
+                  <input value={supplierName} onChange={(e) => setSupplierName(e.target.value)} className={LINE} />
+                </Field>
+                <Field label="SKU">
+                  <input
+                    value={src.supplier_sku ?? ""}
+                    onChange={(e) => setSrc((s) => ({ ...s, supplier_sku: e.target.value || null }))}
+                    className={LINE}
+                    spellCheck={false}
+                  />
+                </Field>
+                <Field label="Cost">
+                  {/* In dollars, as the price beside it (it was asked in cents); kept in cents. */}
+                  <Affixed before="$">
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      inputMode="decimal"
+                      value={costDraft ?? (typeof costCents === "number" ? (costCents / 100).toFixed(2) : "")}
+                      onChange={(e) => {
+                        setCostDraft(e.target.value);
+                        const cents = Math.round(Number(e.target.value) * 100);
+                        setSrc((s) => ({ ...s, supplier_cost_cents: e.target.value === "" || !Number.isFinite(cents) ? null : Math.max(0, cents) }));
+                      }}
+                      onBlur={() => setCostDraft(null)}
+                      className={BARE_INPUT}
+                    />
+                  </Affixed>
+                </Field>
+                <Field label="Lead time">
+                  <Affixed after="days">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      value={src.lead_time_days ?? ""}
+                      onChange={(e) => setSrc((s) => ({ ...s, lead_time_days: e.target.value === "" ? null : Number(e.target.value) }))}
+                      className={BARE_INPUT}
+                    />
+                  </Affixed>
+                </Field>
+                <div className="col-span-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor={`${draftId}-supplier-url`} className={LABEL}>
+                      Link
+                    </label>
+                    {src.supplier_url ? (
+                      <a
+                        href={src.supplier_url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="inline-flex min-h-11 items-center gap-1 font-sans text-[12px] font-medium text-[color:var(--adm-ink-2)] hover:text-[color:var(--adm-ink)] pointer-fine:min-h-0"
+                      >
+                        Open
+                        <ArrowUpRight size={12} className="rtl:-scale-x-100" aria-hidden />
+                      </a>
+                    ) : null}
+                  </div>
+                  <input
+                    id={`${draftId}-supplier-url`}
+                    value={src.supplier_url ?? ""}
+                    onChange={(e) => setSrc((s) => ({ ...s, supplier_url: e.target.value || null }))}
+                    placeholder="https://"
+                    spellCheck={false}
+                    className={LINE}
+                  />
+                </div>
+              </div>
+              {/* What one sale makes, live as the price or the cost changes: one line of facts. */}
+              <p className="mt-4 font-sans text-[13px] tabular-nums text-[color:var(--adm-ink-2)]" data-economics="">
+                {econ ? (
+                  <>
+                    Profit <b className={`font-medium ${econ.tone}`}>{money(econ.profit)}</b> · ROI{" "}
+                    <b className={`font-medium ${econ.tone}`}>{econ.roi.toFixed(0)}%</b> · Margin {econ.margin.toFixed(0)}%
+                  </>
+                ) : (
+                  <span className="text-[color:var(--adm-ink-3)]">Add a cost to see the profit</span>
+                )}
+              </p>
+              <div className="mt-2 flex flex-col">
+                <label className="flex min-h-11 items-center gap-2.5 pointer-fine:min-h-8">
+                  <input
+                    type="checkbox"
+                    className="hit-44"
+                    checked={Boolean(src.resale_rights_confirmed)}
+                    onChange={(e) => setSrc((s) => ({ ...s, resale_rights_confirmed: e.target.checked }))}
+                  />
+                  <span className="font-sans text-[13px] text-[color:var(--adm-ink-2)]">Resale rights confirmed</span>
+                </label>
+                <label className="flex min-h-11 items-center gap-2.5 pointer-fine:min-h-8">
+                  <input
+                    type="checkbox"
+                    className="hit-44"
+                    checked={Boolean(src.attribution_required)}
+                    onChange={(e) => setSrc((s) => ({ ...s, attribution_required: e.target.checked }))}
+                  />
+                  <span className="font-sans text-[13px] text-[color:var(--adm-ink-2)]">Supplier asks for credit</span>
+                </label>
+              </div>
+              <Field label="Notes" className="mt-3">
+                <Grow
+                  value={src.internal_notes ?? ""}
+                  onChange={(e) => setSrc((s) => ({ ...s, internal_notes: e.target.value || null }))}
+                  className={LINE}
+                />
+              </Field>
+            </Section>
+          </div>
+        </div>
+      )}
+
+      {error ? <p className="mt-4 font-sans text-detail text-[color:var(--adm-critical)]">{error}</p> : null}
+
+      {/* ── Save, when there is something to save ────────────────────────
+          The admin's calm rule 7: it comes up from the foot once something changed (a new listing has nothing
+          saved yet, so it is up from the start), sticky to the bottom of the sheet's own scroll area, so a change
+          to the title is saved without scrolling past every field. Opaque, with a real top line, because fields
+          scrolling under a see-through bar read as a fault. The negative margins cancel the dialog body's own
+          padding (px-5 py-5, md:px-6 in Modal), so the bar spans its full width. */}
+      {barShown && tool === null ? (
+        <div
+          data-save-bar=""
+          className="sticky -bottom-5 -mx-5 mt-8 flex items-center gap-3 border-t px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:-mx-6 md:px-6"
+          style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line)" }}
+        >
+          <button
+            type="button"
+            onClick={() => void save()}
+            disabled={busy}
+            className="rounded-pill bg-paper px-6 py-2.5 font-sans text-ui font-semibold text-night disabled:opacity-60 min-h-11 pointer-fine:min-h-0"
+          >
+            {busy ? "Saving…" : "Save product"}
+          </button>
+          {/* The price, spelled out next to the button that commits it: the last thing seen before saving is what the
+              shop will charge. */}
+          <span className="font-sans text-detail text-paper/45 tabular-nums">${(p.price_cents / 100).toFixed(2)}</span>
+          {/* Where the work is, said plainly: an edit not saved yet, or a new listing kept on this device until Save
+              puts it in the shop. A browser that refuses storage is said out loud, so nobody closes the tab trusting a
+              draft that does not exist. */}
+          <span className="ms-auto flex min-w-0 items-center gap-1 font-sans text-[12px] text-[color:var(--adm-ink-3)]">
+            {kept === "failed" ? (
+              <span className="text-[color:var(--adm-warn)]">This browser will not keep a draft. Save before closing.</span>
+            ) : draftKind === "edit" ? (
+              <span className="truncate">Not saved yet</span>
+            ) : kept ? (
               <span className="truncate">
                 Draft on this device, {new Date(kept.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
               </span>
-              <button
-                type="button"
-                onClick={discard}
-                className="shrink-0 underline underline-offset-2 hover:text-[color:var(--adm-critical)]"
-              >
-                Discard draft
-              </button>
-            </>
-          ) : null}
-        </span>
-      </div>
+            ) : null}
+            <QuietButton onClick={draftKind === "edit" ? revert : discard}>Discard</QuietButton>
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
