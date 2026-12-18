@@ -39,8 +39,9 @@ export function ShopBySaint({
 
   if (saints.length === 0) {
     if (!waiting) return null;
+    // Drawn after a beat, as New in's bones below it are (.bones-beat).
     return (
-      <div aria-hidden className={cn("px-5 md:px-0", className)}>
+      <div aria-hidden className={cn("bones-beat px-5 md:px-0", className)}>
         <Skeleton weight="strong" className="h-6 w-36 motion-reduce:animate-none" />
         <div className="mt-4 flex gap-3 overflow-hidden md:gap-5">
           {Array.from({ length: 6 }).map((_, i) => (

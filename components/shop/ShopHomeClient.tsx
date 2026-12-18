@@ -356,10 +356,14 @@ function TrustItem({ icon, children }: { icon: ReactNode; children: ReactNode })
   );
 }
 
-/** New in's place while the home is read: its heading and four cards. */
+/**
+ * New in's place while the home is read: its heading and four cards, drawn
+ * only after a beat (.bones-beat, app/globals.css), so a shop that answers at
+ * once, or cannot be reached at once, never shows them for a frame or two.
+ */
 function NewInBones() {
   return (
-    <div aria-hidden className="mt-5 px-5 md:mt-14 md:px-0">
+    <div aria-hidden className="bones-beat mt-5 px-5 md:mt-14 md:px-0">
       <Skeleton weight="strong" className="h-6 w-28 motion-reduce:animate-none" />
       <ShopGridSkeleton count={NEW_IN} />
     </div>

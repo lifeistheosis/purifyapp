@@ -1664,6 +1664,26 @@ html.foot-handover::view-transition-old(foot-player) {
  }
 }
 
+/* Bones that wait a beat before they are drawn (Gate 2.1-2). With no signal a
+   read fails at once, and the shop's home drew Shop by saint's and New in's
+   bones for two frames before "We couldn't reach the shop" took their place,
+   with motion reduced (the walk's Explore, 4 taps of 9; with motion on the
+   switch's own fade covered them). Hidden in their place for their first
+   150ms, so an answer that comes at once, yes or no, is the first thing drawn
+   there, and a read that takes longer shows them as before, inside the fifth
+   of a second a screen may stand without them. Not motion: reduced motion
+   keeps it. The beat ends on the bones' own visibility, so a bar that hides
+   its contents (lib/ui/__tests__/rootFlagRestyle.test.ts) still hides them.
+   lib/shop/__tests__/bonesBeat.test.ts holds it. */
+.bones-beat {
+ animation: bones-beat 0s linear 150ms both;
+}
+@keyframes bones-beat {
+ from {
+  visibility: hidden;
+ }
+}
+
 /* The fade the pill floats on, as drawn: the words go quiet under it, down
    to the tab bar. The page's own ground, so every palette has it. */
 /* The fade a reader's pill floats on (the Bible's chapter pill, the dock

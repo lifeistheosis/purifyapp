@@ -84,6 +84,10 @@ describe("the shop's home when it cannot be reached", () => {
   });
 
   it("says the same words", () => {
-    expect(read("ShopStates.tsx")).toContain('{ours ?? t("shop.couldntReachTheShop")}');
+    // The plain line, or the caught error's own when it is not the engine's; after a Try again
+    // with no signal the line itself says so (Gate 2.1-1, finding 1: lib/ui/__tests__/retryAnswersOffline.test.ts).
+    const states = read("ShopStates.tsx");
+    expect(states).toContain('const said = ours ?? t("shop.couldntReachTheShop");');
+    expect(states).toContain('const now = silent && tries > 0 ? t("auth.noSignal") : said;');
   });
 });
