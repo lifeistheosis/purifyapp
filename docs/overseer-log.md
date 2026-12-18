@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 18:55 · Updates · Live: the new bell (main 5402408c9, served 18:53) with its migration. Overseer checked: the website serves 5402408c9; Supabase Preview success (the migration ran); `/`, `/shop`, the catalog and `/api/notifications/videos` 200 (no videos until the link); 6db6f39e3 still off main. Build 114's full gate started 18:52. The cookie fix built on the branch, waiting on his word (the overseer's relay of it lands at that chat's turn end). Needs Ven: the YouTube channel link.
 - 18:53 · Ven · "yes start the suggestions chat": started (session_01VuYTwc7HKwrEvY5iuHdR1H, "Suggestions", on the branch): suggestions on the app, its sections, its content and the work, in rounds of at most 10 for his yes or no; builds nothing; reports here, and the overseer sends each yes to the lane's chat. Added to the roster in `docs/NOW.md`.
 - 18:45 · Ven · Two readers' emails: add St John Kochurov (asked for by one), and draft replies to both (the other wrote about St Patapius of Egypt, in the app already: `/saints/patapius-of-egypt`, live). Passed to the Updates chat; the readers' names stay out of the repo.
 - 18:24 · Shop · Live: the size chart maker (main 9f726d2db). Needs Ven: in the admin, swap the supplier's charts on the icon and the necklace for Purify's own.

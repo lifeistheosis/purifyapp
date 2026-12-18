@@ -147,3 +147,20 @@ part passed checkMock (`draw.mjs`).
 - **Shares**: Community posts cannot be shared today, so there is nothing to tell an author of. The kind is ready in
   the inbox and the SQL; a Share on posts is a design of its own, for his yes.
 
+
+## Live on the website
+
+His words in this chat, 2026-12-18 about 18:38 UTC: "Put it live now" (the overseer had passed on his "put the bell
+live" at 17:57; the push waited for his own word here, as it carries a migration). Main `5402408c9`, pushed 18:41
+UTC, served from 18:53: the bell's four parts (`82340d082`, `e2f9e03cb`, `c25f6f6ab`, `516d57741`) picked onto main
+without the 2.1 naming (`6db6f39e3`), and the bell's release list written again from the website's own notes (2.0
+newest). Before the push, on main's tree: typecheck, the unit suite, the website build and the store apps' check
+(`scripts/apps-compat.mjs`: 1.9 and 2.0 still served; the inbox answers likes and shares only to an app asking with
+`?inbox=4`, the profile only gains two fields) all passed.
+
+Checked live: Supabase Preview success on `5402408c9`; `profiles.push_shop` and `push_updates` and the table
+`notification_removals` answer the website's public key (200; a column or a table that is not there answers 400 or
+404); `/`, `/shop` and `/api/app/release` 200; `/api/notifications/videos` 200 with no videos (the channel's link is
+still to come); `/api/shop/new` 200 with the newest pieces; the inbox and the removals 401 to a caller with no
+session; every new route answers the apps' preflight from `https://localhost`. The branch has main's history merged
+back (`2b697893b`).
