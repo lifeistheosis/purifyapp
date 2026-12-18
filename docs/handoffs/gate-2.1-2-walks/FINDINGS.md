@@ -22,4 +22,8 @@ test that fails on build 113's code, and named to him.
   321, none failed. Part 1 in English: 3,215 controls on 133 screens, 6 failed, all of them finding 1.
 - **Part 2, the guard walk in English at 390 by 844**: all 8 chunks, 133 screens measured, nothing failed (each
   allowed exception named by its rule: a play mark that points right in every language, a slow light that drifts,
-  the constellation's pairs round the middle saint). In Arabic: chunk 1, 17 screens, nothing failed.
+  the constellation's pairs round the middle saint). In Arabic: all 8 chunks, 133 screens, nothing failed.
+- **Part 2, the motion walk with motion on**: chunk 1 passed: the blank flash of Gate 2.1-1's finding 5 (a topic of
+  Apologetics opening through 7 blank frames) is not seen on this export. Chunk 2 failed once: on `/chants/`,
+  tapping "Agni Parthene" moves a line of its words ("τε") 31px in one frame, 206ms after the tap. That is Gate
+  2.1-1's finding 6, still open: not yet mended.
