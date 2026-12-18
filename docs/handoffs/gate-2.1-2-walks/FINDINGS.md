@@ -18,3 +18,7 @@ test that fails on build 113's code, and named to him.
   That is Gate 2.1-1's finding 1 (`docs/handoffs/gate-2.1-1-walks/FINDINGS.md`), still open: not yet mended.
   Chunk 3, 329 tapped, none failed. Chunk 4, 404, none failed. Chunk 5, 547, none failed.
   Chunk 6, 649 tapped, 1 failed: "Try again" with no connection on `/shop/ambassador/`, the same finding 1.
+  Chunk 7, 224 tapped, 1 failed: "Try again" with no connection on `/shop/stores/`, the same finding 1. Chunk 8,
+  321, none failed. Part 1 in English: 3,215 controls on 133 screens, 6 failed, all of them finding 1.
+- **Part 2, the guard walk in English at 390 by 844**: chunks 1 to 4, 68 screens measured, nothing failed (each
+  allowed exception named by its rule: a play mark that points right in every language, a slow light that drifts).
