@@ -18,6 +18,7 @@ import { firstVersion } from "@/lib/chants/firstVersion";
 import { chantLineKey, chantTitleKey } from "@/lib/chants/names";
 import { chantHref } from "@/lib/chants/neighbours";
 import { warmTiming } from "@/lib/chants/play";
+import { warmChantWords } from "@/lib/chants/wordFaces";
 import { chantsHome, restingChant } from "@/lib/chants/select";
 import { SHELVES, baseLanguage, homeShelves, languagesIn, shelfKey, sungIn } from "@/lib/chants/shelves";
 import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
@@ -177,6 +178,8 @@ function Featured({ row, language, withVersions }: { row: ChantIndexRow; languag
   const href = chantHref(row.slug, language);
   // The timed words, asked for before the tap, so Now Playing opens on them.
   useEffect(() => warmTiming(variant), [variant]);
+  // The faces of the chants' words, before one is opened (lib/chants/wordFaces.ts; Gate 2.1-1, finding 6).
+  useEffect(() => warmChantWords(), []);
 
   return (
     <section aria-labelledby="chants-featured" className="mt-6">
