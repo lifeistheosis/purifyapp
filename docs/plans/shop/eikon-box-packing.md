@@ -204,3 +204,17 @@ borrowing a shop product's supplier cost, so there is one source of a price), th
 box's margin is read against what a member pays. The members' payments (boxes owed, what they paid) stay as drawn in
 part 4, waiting for his yes and the one-time RevenueCat backfill of payments before November 10, 2026; until then the
 live screen shows no payment lines.
+
+## Part 5 live (2026-12-18)
+
+His yes: "I like this design" (relayed by the overseer), then in this chat "Yes, push it live". On main as
+`e5a4e4432` (the 18 files of part 5 and what they stand on: `lib/eikonBox/ledger.ts`'s box counting, its test, the
+two type fields, and `components/admin/shop/editorParts.tsx`; no payment lines show until payments are read). Checked
+before the push: typecheck, 17,675 unit tests (the one failure needs `android/app/src/main/res/xml/config.xml`, made
+only by a phone build and ignored by git), the website build, the push guard and apps-compat (every store build
+still served). After it: purifyapp.net serves `dpl=e5a4e4432`; the "Supabase Preview" check passed, and production
+answers for `eikon_box_settings` and `eikon_stock_moves.paid_cents` (200, rows hidden by RLS) where a missing table
+answers 404; `/api/admin/eikon-box/packing` answers a stranger 403 (GET and POST); `/shop` 200.
+
+His steps: on Admin, EIKON Box, Stock and packing, each thing's purchase (how many, what was paid in all), then the
+postage, and what members truly pay for a box if not $20.
