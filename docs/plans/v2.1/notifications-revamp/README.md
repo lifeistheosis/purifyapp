@@ -121,3 +121,29 @@ part passed checkMock (`draw.mjs`).
    app's own components on the export, each choice with its reason, for his yes.
 2. Built with tests; the SQL for his yes.
 3. In the next test build, after the gate's findings are mended.
+
+## Built, at his yes (2026-12-18: "Build the new bell")
+
+- **Part 1** (`82340d082`): the bell as drawn (`components/nav/bell/BellRows.tsx`, `lib/notifications/feed.ts`,
+  `sources.ts`, `removed.ts`); likes as notices (`lib/community/notify.ts`, `notifyOfLike`, from the reactions
+  route), once for each reader and post, never a push; the inbox hands likes and shares only to apps that ask with
+  `inbox=4`; Settings' card of Community, Shop and Updates, Shop and Updates kept on the profile and drawn only once
+  the database can keep them; every new word in all 21 languages.
+- **Part 2** (`e2f9e03cb`): `/api/notifications/videos` (the channel's own feed, hourly; pictures through the
+  website), `/api/shop/new`, `/api/notifications/removed` (removals on the reader's account, brought down once an
+  open), and the admin's push composer's two new audiences, "Shop alerts" and "Update alerts", which reach only the
+  readers who turned them on and are refused rather than widened before the columns exist.
+- **Never a push for a like.** Likes come in bursts; a phone that sounded for each would be noise. The bell gathers
+  them. So Community's line in Settings says "Replies, mentions, follows and prayers".
+
+## Waiting
+
+- **His yes on the SQL**, `supabase/migrations/20261218103555_notifications_revamp.sql`: likes and shares as inbox
+  kinds, the two switches (`profiles.push_shop`, `push_updates`, off until turned on), the table of removals with
+  its rules (each reader their own rows), and the broadcast log's two audiences. It runs on the merge to main, and
+  every part of the bell works without it until then.
+- **The YouTube channel's link**: `lib/notifications/youtube.ts`, `YOUTUBE_CHANNEL_ID`. Until it is in, the update
+  takes the pinned row's whole width.
+- **Shares**: Community posts cannot be shared today, so there is nothing to tell an author of. The kind is ready in
+  the inbox and the SQL; a Share on posts is a design of its own, for his yes.
+

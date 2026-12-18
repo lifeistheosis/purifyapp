@@ -43,7 +43,7 @@ const VIDEOS = [
   { id: "sample-0", title: "How the Psalter is prayed", published: ago(60 * 24 * 9), picture: "/art/chants.webp" },
 ];
 const PIECES = [{ slug: "sample-rope", name: "Wool prayer rope, 100 knots", published: ago(60 * 26) }];
-const PROFILE = { id: READER, handle: "reader", displayName: "Reader", settings: { pushCommunity: true } };
+const PROFILE = { id: READER, handle: "reader", displayName: "Reader", settings: { pushCommunity: true, pushShop: false, pushUpdates: false } };
 
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const own = "/opt/pw-browsers/chromium";
