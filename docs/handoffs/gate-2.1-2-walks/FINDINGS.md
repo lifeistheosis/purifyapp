@@ -158,11 +158,52 @@ chain's own export stays as it is, under its walks):
   Confession: 6 screens, 12 controls, every one passed (`verify-next-motion.json.gz`). The cuts into `/calendar/` and
   `/fasting/` and the Theology blank did not come again; they are walked again in the chain's own rechecks.
 
+### Proved on an export of every mend (2026-12-18, 17:54 to 18:09 UTC)
+
+An export of `95f850eed`, which carries every mend above, cut by `scripts/gate/export.mjs` from the same worktree
+(export size 213.7 MB on disk, 76.6 MB packed, inside its ceiling), walked one walk at a time (`verify2-*.json.gz`):
+
+- **The shop's Explore**, motion reduced, offline, on its three screens, three times: 9 taps of 9 passed, no flash
+  (`verify2-explore-reduce-1` to `-3`); with motion on, 3 of 3 (`verify2-explore-on-1`). The shop's home offline, the
+  tap walk: 16 controls, none failed (`verify2-tap-shop-en`).
+- **The light pass on the mended screens** (Today, the councils, Settings, Sign out and the shop's home), all eight
+  light looks, in English and in Arabic: every screen clean (`verify2-light-en`, `verify2-light-ar`). Measured on
+  2026 Christmas: Today's "· 1 more" 4.99:1 (was 4.29; Arabic 5.09, was 4.36), the councils' numerals 5.17:1 at the
+  least (were 4.42 to 4.69), and Settings' "Candlelight" at the panel's edge 4.92:1 (was 4.32; the families' looks
+  5.23 to 5.53, were 4.58 to 4.69; probe on the export).
+- **The cuts into `/calendar/` and `/fasting/`**, motion on at CPU 4x, alone, three times: the nine links from the
+  Dictionary and the switch from Today into `/fasting/` passed each time (`verify2-cuts-on-1` to `-3`); and three
+  times on build 113's own export, the chain's, where the chain had seen them: passed each time
+  (`verify2-b113-cuts-on-1` to `-3`). So they are counted as the walk's timing under the chain's load (two workers
+  at CPU 4x), not the app's; should they come again they become findings.
+
+The full unit suite at `95f850eed`: 1,507 files and 17,759 tests passed, 2 failed, both tests the bell's rebuild
+(`82340d082`, `e2f9e03cb`) had left reading the old bell (the downloads above a heading the new bell does not have;
+the videos' picture route, which fetches on the website's server, read as a page loading from YouTube). Both read the
+bell as 2.1 draws it now (`516d57741`), and pass.
+
 ## Read, not yet mended
 
-- **The cuts into `/calendar/` (from the Dictionary) and `/fasting/` (from Today).** Probed on this export at CPU 4x:
-  no transition is skipped; each runs the house's page switch (the page leaving in 140ms, the new arriving over 260
-  to 300ms). The new pages are tall (1,669 to 2,080px) and their first frame is costly, and the measure sees the
-  change land in one frame. They did not come again on the next export; to be walked again alone, and mended by
-  lightening those pages' first frame if they repeat. (Theology's blank, read with them here, passed alone three
-  times after the chain: above.)
+Nothing. Every finding of the gate is mended with a test that fails on build 113's code, or was walked alone and
+counted as the walk's timing.
+
+## The gate in one place
+
+On build 113's export, 133 screens in English and in Arabic: the tap walk (6,037 controls), the guard walk at phone
+size, the motion walk with motion on and reduced, the light pass on all eight light looks (its first on 2026
+Christmas), the loaded walks and their sound lanes, the export's own walk and the unit tests. What it found, each
+mended on the branch with a test that fails on build 113's code and proved on an export of the mends:
+
+1. Try again with no connection changed nothing (Gate 2.1-1's finding 1): campaigns, moderation, the ambassador's
+   page, the shop and its stores (`c6fe57548`).
+2. Agni Parthene's words jumped as their Greek faces arrived (Gate 2.1-1's finding 6; `f349c06f1`, `8a9025e82`).
+3. The Dictionary's Akathists opened through blank frames (finding 5's kind; `8a9025e82`).
+4. 2026 Christmas drew three quiet shares at Light's 70 percent: Today's readings band, Sign out, the councils'
+   numerals under 4.5:1 (`e2355486a`).
+5. Settings' palette names under the panel's edge, under 4.5:1 on 2026 Christmas and close to it on the families'
+   looks (`ad11b840e`).
+6. The shop's bones drawn for two frames before it said it could not be reached, with motion reduced (`95f850eed`).
+
+Walked alone and counted as the walk's timing: section 72's end moment, Theology's blank, the cuts into the
+calendar and the fast. The walks' own faults, mended in the tools: the light walk refused the eighth light look, and
+the sound lanes aimed at the sleep timer.
