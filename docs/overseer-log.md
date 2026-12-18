@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 00:54 · Shop · Done: bundles (a retail filled from their items, discount presets), live with its migration (73219386). Overseer checked: the website serves 73219386; `/`, `/shop` and the catalog 200; Supabase Preview success (the migration ran). Needs Ven: yes to a small fix that tidies the bracelet's leftover type name "Silver · Black".
 - 00:45 · Updates · Done: the Church setting opened on the branch at his word (cc55c6e0d), walked on a phone. Needs Ven: "put it live" for the website; the apps take it with the next store builds.
 ## 2026-12-17
 
