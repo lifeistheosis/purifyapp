@@ -275,8 +275,11 @@ describe("the page that stands at a campaign's address", () => {
     expect(html).toMatch(/<h1 role="alert"[^>]*>We could not load the campaigns just now\.<\/h1>/);
     expect(html).toMatch(/<button type="button"[^>]*>Try again<\/button>/);
     expect(html).not.toContain("not open yet");
-    // And the tap asks the server again, by the one function for it.
-    expect(read("components/campaigns/CampaignsClosed.tsx")).toContain("onClick={askCampaignsAgain}");
+    // And the tap asks the server again, by the one function for it (counted first, so with no signal the line
+    // under it answers each tap: lib/ui/__tests__/retryAnswersOffline.test.ts).
+    const card = read("components/campaigns/CampaignsClosed.tsx");
+    expect(card).toContain("onClick={retry}");
+    expect(card).toMatch(/const retry = \(\) => \{\s*setTries\(\(n\) => n \+ 1\);\s*askCampaignsAgain\(\);\s*\};/);
   });
 
   it("neither says a page is missing: no 404, no index, no page that may not be built", () => {

@@ -144,7 +144,11 @@ describe("Try again asks behind the card it was tapped on", () => {
     const reload = hook.slice(hook.indexOf("const reload = "), hook.indexOf("return { ...state, reload }"));
     expect(reload).toContain("setNonce((n) => n + 1)");
     expect(reload).not.toMatch(/setState/);
-    expect(read("components/shop/ShopStates.tsx")).toContain("onClick={onRetry}");
+    // The card's own Try again calls onRetry, counted first (with no signal its line answers each tap:
+    // lib/ui/__tests__/retryAnswersOffline.test.ts), and sets no waiting state of its own.
+    const card = read("components/shop/ShopStates.tsx");
+    expect(card).toContain("onClick={retry}");
+    expect(card).toMatch(/const retry = onRetry\s*\?\s*\(\) => \{\s*setTries\(\(n\) => n \+ 1\);\s*onRetry\(\);\s*\}/);
   });
 
   it("the campaigns door asks again behind its card: askCampaignsAgain tells no page it is asking", () => {

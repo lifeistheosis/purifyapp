@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { NoSignalLine } from "@/components/ui/NoSignalLine";
 import { apiFetch } from "@/lib/api/client";
 import type { Balance, ClickRow } from "@/lib/ambassadors/ledger";
 import { cn } from "@/lib/cn";
@@ -45,7 +46,7 @@ type Me = {
   payouts?: { period: string; amount_cents: number; status: string; created_at: string; paid_at: string | null }[];
 };
 
-type Load = { state: "loading" } | { state: "signed-out" } | { state: "error" } | { state: "ready"; me: Me };
+type Load = { state: "loading" } | { state: "signed-out" } | { state: "error"; unanswered?: boolean } | { state: "ready"; me: Me };
 
 const money = (c: number) => formatPrice(c, "usd");
 
@@ -57,6 +58,8 @@ export function AmbassadorDashboard() {
   const [opening, setOpening] = useState(false);
   const [stripeError, setStripeError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
+  // Each Try again, counted: with no signal the line under it comes again at each tap (Gate 2.1-1, finding 1).
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -70,7 +73,8 @@ export function AmbassadorDashboard() {
         if (!res.ok) return setLoad((l) => (l.state === "ready" ? l : { state: "error" }));
         setLoad({ state: "ready", me: (await res.json()) as Me });
       } catch {
-        if (alive) setLoad((l) => (l.state === "ready" ? l : { state: "error" }));
+        // No answer at all: no connection.
+        if (alive) setLoad((l) => (l.state === "ready" ? l : { state: "error", unanswered: true }));
       }
     };
     void read();
@@ -114,8 +118,19 @@ export function AmbassadorDashboard() {
   }
   if (load.state === "error") {
     return (
-      <Empty title={t("ambassador.title")} body={t("ambassador.loadError")}>
-        <button type="button" onClick={() => setNonce((n) => n + 1)} className={PRIMARY}>
+      <Empty
+        title={t("ambassador.title")}
+        body={t("ambassador.loadError")}
+        foot={load.unanswered ? <NoSignalLine tries={tries} className="mt-3" /> : null}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setTries((n) => n + 1);
+            setNonce((n) => n + 1);
+          }}
+          className={PRIMARY}
+        >
           {t("ambassador.retry")}
         </button>
       </Empty>
@@ -342,12 +357,13 @@ function StatusChip({ status, clearsAt }: { status: "pending" | "cleared" | "pai
   );
 }
 
-function Empty({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+function Empty({ title, body, children, foot }: { title: string; body: string; children: React.ReactNode; foot?: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
       <h1 className="text-heading font-bold text-paper">{title}</h1>
       <p className="mt-3 font-serif text-lede leading-[1.6] text-paper/70">{body}</p>
       <div className="mt-6 flex justify-center">{children}</div>
+      {foot}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { TickLines } from "@/components/campaigns/TickLines";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Sheet } from "@/components/ui/Sheet";
+import { NoSignalLine } from "@/components/ui/NoSignalLine";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { dangerFirst, saysDanger } from "@/lib/campaigns/safety";
 import { cn } from "@/lib/cn";
@@ -42,7 +43,7 @@ import { timeAgo } from "@/lib/community/types";
 type Loaded =
   | { state: "loading" }
   | { state: "ok"; queue: ModQueue }
-  | { state: "signed-out" | "not-moderator" | "error"; message?: string };
+  | { state: "signed-out" | "not-moderator" | "error"; message?: string; unanswered?: boolean };
 
 type Pending = { action: ModAction; id: string; label: string } | null;
 
@@ -73,9 +74,15 @@ export function ModerationClient() {
       setLoaded((prev) =>
         prev.state === "ok" && res.status !== 401 && res.status !== 404
           ? prev
-          : { state: res.status === 401 ? "signed-out" : res.status === 404 ? "not-moderator" : "error", message: res.error },
+          : { state: res.status === 401 ? "signed-out" : res.status === 404 ? "not-moderator" : "error", message: res.error, unanswered: res.status === 0 },
       );
   }, []);
+  // Each Try again, counted: with no signal the line under it comes again at each tap (Gate 2.1-1, finding 1).
+  const [tries, setTries] = useState(0);
+  const retry = useCallback(async () => {
+    setTries((n) => n + 1);
+    await load();
+  }, [load]);
 
   useEffect(() => {
     let alive = true;
@@ -83,7 +90,7 @@ export function ModerationClient() {
       const res = await fetchModQueue();
       if (!alive) return;
       if (res.ok) setLoaded({ state: "ok", queue: res.queue });
-      else setLoaded({ state: res.status === 401 ? "signed-out" : res.status === 404 ? "not-moderator" : "error", message: res.error });
+      else setLoaded({ state: res.status === 401 ? "signed-out" : res.status === 404 ? "not-moderator" : "error", message: res.error, unanswered: res.status === 0 });
     })();
     return () => {
       alive = false;
@@ -143,11 +150,12 @@ export function ModerationClient() {
           <button
             type="button"
             // Asked again behind the card: no waiting rows in its place (Updates 93).
-            onClick={() => void load()}
+            onClick={() => void retry()}
             className="mt-3 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night"
           >
             {t("community.tryAgain")}
           </button>
+          {loaded.unanswered ? <NoSignalLine tries={tries} className="mt-3" /> : null}
         </div>
       ) : queue ? (
         <>
