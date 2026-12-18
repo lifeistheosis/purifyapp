@@ -13,7 +13,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  *
  * Two parts, in two types, so nobody can take one for the other:
  * - what he teaches on this verse, in our plain words (the note's digest, sans),
- *   with the line every summary of ours carries; a priest reads each before it
+ *   under the line every summary of ours carries, said first; a priest reads each before it
  *   is shown (his pick: "Your priest reads each");
  * - his own lines that say it, exactly as his edition prints them (the note's
  *   passages, serif), each cut whole from the note's own words, which a test
@@ -35,6 +35,8 @@ export function NoteBrief({
   return (
     <div data-note-brief="" className={sheet ? "space-y-4" : "space-y-3"}>
       <div>
+        {/* Whose words these are, said before a reader reads them (round 6, item 4, his yes of 2026-12-18). */}
+        <p className="mb-1.5 font-sans text-eyebrow text-paper/60">{t("cite.summary")}</p>
         {/* Our words, in English as his are (build 90 note 4: left to right under Arabic and Urdu). */}
         <p
           lang="en"
@@ -47,7 +49,6 @@ export function NoteBrief({
         >
           {digest}
         </p>
-        <p className="mt-1.5 font-sans text-eyebrow text-paper/60">{t("cite.summary")}</p>
       </div>
       <div>
         <p className="mb-2 font-sans text-caption font-semibold text-paper/60">{t("saints.inHisOwnWords")}</p>
