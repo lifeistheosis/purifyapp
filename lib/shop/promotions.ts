@@ -322,6 +322,21 @@ export type SetRung =
 
 export type Ladder = { shipping: ShippingRung; multiBuy: MultiBuyRung; set: SetRung };
 
+/**
+ * The one offer a calm cart names (2.1, suggestions round 7, item 2; his yes of 2026-12-18: "one line of offer at a
+ * time, the nearest one"): free shipping's gap in money, or the multi-buy's pieces still needed priced at the cart's
+ * average piece, whichever is smaller. Null when neither is on the way. What is already unlocked is not an offer: it
+ * is said as done.
+ */
+export function nearestOffer(ladder: Ladder, avgUnitCents: number): "shipping" | "multi" | null {
+  const ship = ladder.shipping.kind === "away" ? ladder.shipping.awayCents : null;
+  const multi = ladder.multiBuy.kind === "away" ? ladder.multiBuy.need * Math.max(1, avgUnitCents) : null;
+  if (ship == null && multi == null) return null;
+  if (ship == null) return "multi";
+  if (multi == null) return "shipping";
+  return multi < ship ? "multi" : "shipping";
+}
+
 export type ShippingRule = {
   /** Orders at or over this, after discounts, ship free. Null is off. */
   thresholdCents: number | null | undefined;

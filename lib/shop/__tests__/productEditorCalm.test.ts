@@ -97,3 +97,32 @@ describe("the product editor, calm", () => {
     expect(cards).toContain('<QuietButton pressed={t.active} onClick={() => setType(i, { active: !t.active })}>');
   });
 });
+
+// His word on the drawing, 2026-12-18 (relayed by the overseer): "nothing in the sheet should float", "Dimensions
+// entered as fields with units, not typed as text", "Presets for production, material and dimensions; the maker can
+// stay typed".
+describe("the product editor, his notes on its drawing", () => {
+  const tab = read("components/admin/tabs/ShopTab.tsx");
+  const editor = tab.slice(tab.indexOf("function ProductEditor("), tab.indexOf("/* ── Requests"));
+  const media = read("components/admin/ProductMediaManager.tsx");
+
+  it("keeps the video among the photos, a square with its own tools, and the representative photos as a line", () => {
+    expect(editor).toContain("video={p.video_url ? { url: p.video_url, poster: p.media[0]?.media_url ?? null, onRemove: () => set(\"video_url\", null) } : null}");
+    expect(editor).not.toContain("<ProductVideo");
+    expect(media).toContain('aria-label="The listing\'s video"');
+    expect(media).toContain("data-video-actions");
+    expect(media).toContain("Remove the video");
+    expect(editor).toContain('border-b border-[color:var(--adm-line-strong)] pb-1.5 pt-1');
+  });
+
+  it("asks the dimensions as fields with units, and offers presets for the kind of piece; the maker stays typed", () => {
+    expect(editor).toContain('<DimsField value={p.dimensions} onChange={(line) => set("dimensions", line)} sizes={presets.sizes} />');
+    expect(editor).toContain("const presets = presetsFor(p.classification);");
+    expect(editor).toContain("presets.materials.map((m) => (");
+    expect(editor).toContain("presets.production.map((m) => (");
+    expect(editor).toContain('<input value={p.maker_name ?? ""} onChange={(e) => set("maker_name", e.target.value || null)} className={LINE} />');
+    const dims = read("components/admin/shop/DimsField.tsx");
+    expect(dims).toContain("onChange(formatDims(next));");
+    expect(dims).toContain('(["cm", "in"] as DimUnit[])');
+  });
+});

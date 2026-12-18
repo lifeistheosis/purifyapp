@@ -27,7 +27,10 @@ export async function GET(req: Request) {
         checkoutEnabled: checkoutEnabled(),
         flatShippingCents: flatShippingCents(),
         freeShippingThresholdCents: settings.freeShippingThresholdCents,
-        showCartDemand: settings.showCartDemand,
+        // "N other people have this in their cart" is gone (his yes of 2026-12-18 to suggestions round 7, item 3:
+        // the pressure line of a discount site, on pieces that take weeks to come). The field stays, answered
+        // false, because the store builds in readers' hands read it to hide the line (scripts/apps-compat.mjs).
+        showCartDemand: false,
         promotions: promotionsOf(settings),
       },
       { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=300" } },

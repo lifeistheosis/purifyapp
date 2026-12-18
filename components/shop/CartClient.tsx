@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { CartDealTag, CartLadder, OfferTag } from "@/components/shop/CartSignals";
 import { ProductRail } from "@/components/shop/ProductRail";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Minus } from "@/components/ui/icons/Minus";
 import { Plus } from "@/components/ui/icons/Plus";
 import { apiFetch } from "@/lib/api/client";
@@ -27,13 +26,11 @@ import { fetchShopConfig, fetchShopProducts } from "@/lib/shop/catalogClient";
 import { formatPrice } from "@/lib/shop/format";
 import { closeNativeCheckout, openStripe } from "@/lib/shop/openStripe";
 import { pieceCarry, productHref } from "@/lib/shop/productHref";
-import { NO_PROMOTIONS, segmentsOf, type Unlock } from "@/lib/shop/promotions";
+import { NO_PROMOTIONS, segmentsOf } from "@/lib/shop/promotions";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import { useCartInsights, useServerClock } from "@/lib/shop/useCartInsights";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SecureCheckoutNote } from "./SecureCheckoutNote";
-import { OrderBump } from "./OrderBump";
-import { SetFinish } from "./SetFinish";
 import { streamedUrl } from "@/lib/media/streamed";
 import { LegalLink } from "@/components/legal/LegalLink";
 
@@ -84,9 +81,6 @@ export function CartClient() {
     io.observe(el);
     return () => io.disconnect();
   }, [hasItems]);
-  // One offer per visit to the cart: once something is added from it, the
-  // card does not come back with the next candidate.
-  const [bumped, setBumped] = useState(false);
 
   const currency = items[0]?.currency ?? "usd";
 
@@ -122,31 +116,8 @@ export function CartClient() {
     .filter((p) => !inCart.has(p.slug) && p.inventory_status !== "out_of_stock")
     .sort((a, b) => (b.units_sold ?? 0) - (a.units_sold ?? 0))
     .slice(0, 8);
-  // One offer beside the order at a time. Finishing a set comes first: it is
-  // the larger saving and the clearer reason. Otherwise the bump, one piece
-  // from the same store sized to the cart, preferring one that would newly
-  // give the order free shipping or the multi-buy price (lib/shop/addOn.ts).
-  const setFinish = offers.setFinish;
-  const bump = bumped || setFinish ? null : offers.tripwire;
-  const bumpHeading = (unlock: Unlock | null): string => {
-    switch (unlock) {
-      case "free_shipping":
-        return t("shop.bumpShipsFree");
-      case "multi_buy":
-        // The step the piece would reach: the next one up while the order is
-        // counting toward it.
-        return t("shop.bumpMultiBuy", {
-          percent:
-            offers.ladder.multiBuy.kind === "away"
-              ? offers.ladder.multiBuy.percent
-              : (promotions.multiBuy?.percent ?? 0),
-        });
-      case "set":
-        return t("shop.bumpCompletesSet");
-      default:
-        return t("shop.bumpHeading");
-    }
-  };
+  // The cart's average piece, for the one offer it names: the nearest (lib/shop/promotions.ts, nearestOffer).
+  const avgUnitCents = items.length > 0 ? Math.round(subtotal / items.reduce((n, i) => n + i.quantity, 0)) : 0;
 
   function askForAgreement() {
     setError(t("shop.agreeTermsFirst"));
@@ -379,37 +350,11 @@ export function CartClient() {
               </p>
             )}
           </div>
-          {/* The ladder: how far from free shipping, from the multi-buy,
-              and whether the set is whole. The shipping row above already
-              says when it ships free. */}
-          <CartLadder ladder={offers.ladder} currency={currency} showShippingDone={false} />
-          {!pro && !shipsFree ? (
-            <Link
-              href="/pricing"
-              className="mt-1 inline-flex min-h-11 items-center gap-1 font-sans text-caption font-medium text-paper/80 hover:text-paper"
-            >
-              {t("shop.freeShippingOnEveryOrder")}
-              <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-            </Link>
-          ) : null}
+          {/* One offer, the nearest, and what is already unlocked said as done (round 7, item 2: the calm cart;
+              his yes of 2026-12-18). The shipping row above already says when it ships free. A piece is added from
+              one place, the row under the summary. */}
+          <CartLadder ladder={offers.ladder} currency={currency} showShippingDone={false} nearestFor={avgUnitCents} />
 
-          {setFinish ? (
-            <SetFinish
-              add={setFinish.add}
-              savingsCents={setFinish.savingsCents}
-              percent={promotions.setPercent ?? 0}
-              currency={currency}
-              className="mt-3"
-            />
-          ) : bump ? (
-            <OrderBump
-              product={bump.product}
-              heading={bumpHeading(bump.unlocks)}
-              priceCents={bump.unitCents}
-              onAdded={() => setBumped(true)}
-              className="mt-3"
-            />
-          ) : null}
 
           <label
             className={cn(

@@ -8,7 +8,10 @@ import { Head } from "../money/Head";
 import { ToolbarButton } from "../primitives";
 import { Check } from "@/components/ui/icons/Check";
 import { addLine, linesFor, monthNeeds, packBox, planLine, setLine, unpack, type BoxLine, type BoxMember } from "@/lib/eikonBox/contents";
+import { boxCost, marginPerBox, owed } from "@/lib/eikonBox/ledger";
 import type { KitLine, StockItem } from "@/lib/eikonBox/stock";
+
+const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /**
  * This month's EIKON Box and each person's (docs/plans/shop/eikon-box-packing.md, part 2; his word, 2026-12-18: "I
@@ -34,6 +37,7 @@ export function MonthBox({
   onShelf,
   onPack,
   onUnpack,
+  postageCents = null,
 }: {
   monthName: string;
   goods: StockItem[];
@@ -48,6 +52,8 @@ export function MonthBox({
   /** Pack and Undo done by the server (the admin's page); without them, here (the drawing). A string back is a refusal. */
   onPack?: (m: BoxMember) => Promise<string | null>;
   onUnpack?: (m: BoxMember) => Promise<string | null>;
+  /** What sending one box costs, his figure: part of each box's cost, so its margin is a true one. */
+  postageCents?: number | null;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -243,6 +249,7 @@ export function MonthBox({
                     <p className="font-sans text-caption" style={{ color: m.place ? "var(--adm-ink-3)" : "var(--adm-warn)" }}>
                       {planLine(m)} · {m.place ? `ships to ${m.place}` : "no address yet"}
                     </p>
+                    <Ledger member={m} lines={lines} kit={kit} shelf={shelf} postageCents={postageCents} />
                     <p className="mt-1 font-sans text-caption text-paper/75">
                       {m.own
                         ? `Own box: ${lines.map((l) => `${item(l.item_id)?.name ?? "?"}${l.qty > 1 ? ` × ${l.qty}` : ""}`).join(", ") || "empty"}`
@@ -306,6 +313,58 @@ export function MonthBox({
           {item(drag.id)?.name}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * A member's ledger (lib/eikonBox/ledger.ts; his word, 2026-12-18): the boxes owed, one for each month paid and kept
+ * if they cancel; what they paid and what reached Purify after the store; this box's cost from its things' exact costs,
+ * the kit's share and the postage, against a box's share of what they pay. Three short lines of facts.
+ */
+function Ledger({
+  member: m,
+  lines,
+  kit,
+  shelf,
+  postageCents,
+}: {
+  member: BoxMember;
+  lines: BoxLine[];
+  kit: KitLine[];
+  shelf: StockItem[];
+  postageCents: number | null;
+}) {
+  if (!m.paid) return <p className="mt-1 font-sans text-caption text-paper/55">Payments not read yet</p>;
+  const due = owed(m.paid, m.plan?.sent ?? 0);
+  const cost = boxCost(lines, kit, shelf, postageCents);
+  const margin = cost == null ? null : marginPerBox(m.paid, cost);
+  return (
+    <div data-ledger="" className="mt-1 space-y-0.5 font-sans text-caption tabular-nums">
+      <p className="text-paper/80">
+        {due.owed} {due.owed === 1 ? "box" : "boxes"} owed · {due.sent} sent · {due.left} to send
+      </p>
+      <p className="text-paper/65">
+        Paid {money(m.paid.grossCents)} · {money(m.paid.takeCents)} to Purify
+      </p>
+      <p className="text-paper/65">
+        {cost == null ? (
+          "Box cost not known yet: a thing in it has no cost"
+        ) : (
+          <>
+            This box {money(cost)}
+            {margin ? (
+              <>
+                {" · "}
+                {money(margin.inCents)} in ·{" "}
+                <span className="font-semibold" style={{ color: margin.marginCents < 0 ? "var(--adm-warn)" : "var(--adm-ink)" }}>
+                  {margin.marginCents < 0 ? `${money(-margin.marginCents)} lost a box` : `${money(margin.marginCents)} kept a box`}
+                </span>
+              </>
+            ) : null}
+          </>
+        )}
+      </p>
     </div>
   );
 }

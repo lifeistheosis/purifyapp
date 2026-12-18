@@ -116,7 +116,7 @@ export function QuietButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--adm-radius-sm)] px-2.5 font-sans text-[12.5px] font-medium transition-colors hover:bg-[var(--adm-nav-on)] disabled:opacity-40 aria-pressed:bg-[var(--adm-nav-on)] pointer-fine:min-h-8"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--adm-radius-sm)] px-2.5 font-sans text-[12.5px] font-medium transition-colors hover:bg-[var(--adm-nav-on)] disabled:opacity-40 aria-pressed:bg-[var(--adm-nav-on)] pointer-fine:min-h-8 pointer-fine:min-w-0"
       style={{ color: danger ? "var(--adm-critical)" : pressed ? "var(--adm-ink)" : "var(--adm-ink-2)" }}
       {...rest}
     >

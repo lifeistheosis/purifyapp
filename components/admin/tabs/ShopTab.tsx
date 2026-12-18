@@ -30,11 +30,12 @@ import { TypeCards } from "../shop/TypeCards";
 import { ProductFacts } from "../shop/ProductFacts";
 import { SizeChart } from "../shop/SizeChart";
 import { Affixed, BARE_INPUT, Field, FieldOf, Grow, LABEL, LINE, LINE_SHORT, NO_SPIN, QuietButton, Section } from "../shop/editorParts";
+import { DimsField, Preset } from "../shop/DimsField";
+import { presetsFor } from "@/lib/shop/presets";
 import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { cutToAddress } from "@/lib/shop/cutter";
 import type { EditType } from "@/lib/shop/typeEditor";
-import { ProductVideo } from "@/components/shop/ProductVideo";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
 import { ImportWaiting, type WaitingPiece } from "../shop/ImportWaiting";
 import { Btn, Icon, Segmented } from "../needed/parts";
@@ -1827,6 +1828,8 @@ function ProductEditor({
   const hasCost = typeof costCents === "number" && costCents > 0;
   const econ = hasCost ? unitEconomicsLine(p.price_cents, costCents as number) : null;
   const barShown = draftKind !== "edit" || dirty || busy || Boolean(error);
+  // Presets for this kind of piece (lib/shop/presets.ts): materials, production and the common sizes.
+  const presets = presetsFor(p.classification);
   return (
     <div>
       {waiting ? (
@@ -1930,33 +1933,21 @@ function ProductEditor({
                 defaultAlt={p.title}
                 // A photo is given to a type inside its card (Types, below), so the photo list carries no style picker.
                 options={null}
+                // The listing's video (docs/plans/v2.1/listing-video.md), one more square among the photos, so nothing
+                // in the section stands loose (his word, 2026-12-18: "nothing in the sheet should float").
+                video={p.video_url ? { url: p.video_url, poster: p.media[0]?.media_url ?? null, onRemove: () => set("video_url", null) } : null}
               />
-              <label className="mt-2 flex min-h-11 items-center gap-2.5 pointer-fine:min-h-8">
+              {/* Whether the photos show this very piece: a line of the section, as its fields are. */}
+              <label className="mt-3 flex min-h-11 items-center gap-2.5 border-b border-[color:var(--adm-line-strong)] pb-1.5 pt-1 pointer-fine:min-h-10">
                 <input
                   type="checkbox"
                   className="hit-44"
                   checked={p.image_is_representative}
                   onChange={(e) => set("image_is_representative", e.target.checked)}
                 />
-                <span className="font-sans text-[13px] text-[color:var(--adm-ink-2)]">
-                  Representative photos <span className="text-[color:var(--adm-ink-3)]">· not the exact piece</span>
-                </span>
+                <span className="min-w-0 flex-1 font-sans text-[15px] text-[color:var(--adm-ink)]">Representative photos</span>
+                <span className="font-sans text-[12px] text-[color:var(--adm-ink-3)]">not the exact piece</span>
               </label>
-              {p.video_url ? (
-                // The listing's video, kept in our own storage (docs/plans/v2.1/listing-video.md). It comes in with an
-                // import; here it can be watched, and taken away.
-                <div className="mt-3 flex items-end gap-3">
-                  <div className="aspect-square w-28 overflow-hidden rounded-[var(--adm-radius-sm)] border" style={{ borderColor: "var(--adm-line)", background: "var(--adm-panel-2)" }}>
-                    <ProductVideo src={p.video_url} poster={p.media[0]?.media_url ?? null} />
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className={LABEL}>Video</span>
-                    <QuietButton danger onClick={() => set("video_url", null)}>
-                      Remove the video
-                    </QuietButton>
-                  </div>
-                </div>
-              ) : null}
             </Section>
 
             {/* The product's types as cards, each with its photos (docs/plans/shop/types-cards.md, his yes of 2026-12-17). */}
@@ -1987,16 +1978,34 @@ function ProductEditor({
             />
 
             <Section title="Details" className="order-8 md:order-none" data-section="details">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                <Field label="Dimensions">
-                  <input value={p.dimensions ?? ""} onChange={(e) => set("dimensions", e.target.value || null)} className={LINE} />
-                </Field>
-                <Field label="Materials">
-                  <input value={p.materials ?? ""} onChange={(e) => set("materials", e.target.value || null)} className={LINE} />
-                </Field>
-                <Field label="Production">
-                  <input value={p.production_method ?? ""} onChange={(e) => set("production_method", e.target.value || null)} className={LINE} />
-                </Field>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+                <div className="col-span-2">
+                  <DimsField value={p.dimensions} onChange={(line) => set("dimensions", line)} sizes={presets.sizes} />
+                </div>
+                <div className="col-span-2 min-w-0 sm:col-span-1">
+                  <Field label="Materials">
+                    <input value={p.materials ?? ""} onChange={(e) => set("materials", e.target.value || null)} className={LINE} />
+                  </Field>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Materials, one tap">
+                    {presets.materials.map((m) => (
+                      <Preset key={m} on={p.materials === m} onClick={() => set("materials", m)}>
+                        {m}
+                      </Preset>
+                    ))}
+                  </div>
+                </div>
+                <div className="col-span-2 min-w-0 sm:col-span-1">
+                  <Field label="Production">
+                    <input value={p.production_method ?? ""} onChange={(e) => set("production_method", e.target.value || null)} className={LINE} />
+                  </Field>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Production, one tap">
+                    {presets.production.map((m) => (
+                      <Preset key={m} on={p.production_method === m} onClick={() => set("production_method", m)}>
+                        {m}
+                      </Preset>
+                    ))}
+                  </div>
+                </div>
                 <Field label="Maker">
                   <input value={p.maker_name ?? ""} onChange={(e) => set("maker_name", e.target.value || null)} className={LINE} />
                 </Field>

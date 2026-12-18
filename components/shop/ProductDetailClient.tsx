@@ -6,7 +6,6 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api/client";
 import { BuyBar } from "@/components/shop/BuyBar";
 import { BackInStockButton } from "@/components/shop/BackInStockButton";
-import { CartDemandLine } from "@/components/shop/CartSignals";
 import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { PolicyText } from "@/components/shop/PolicyText";
 import { ProductGallery } from "@/components/shop/ProductGallery";
@@ -18,6 +17,8 @@ import { EikonStory } from "@/components/shop/eikon/EikonStory";
 import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Calendar } from "@/components/ui/icons/Calendar";
+import { useArrival } from "@/components/shop/useArrival";
+import { arrives } from "@/lib/shop/arrival";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PRAYER_ROPE_GUIDE, isPrayerRope } from "@/lib/shop/kinds";
 import { Lock } from "@/components/ui/icons/Lock";
@@ -38,7 +39,6 @@ import type { PromoConfig } from "@/lib/shop/promotions";
 import { rememberViewed } from "@/lib/shop/recentlyViewed";
 import { stockUrgency } from "@/lib/shop/stock";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
-import { useCartInsights } from "@/lib/shop/useCartInsights";
 import { hasTypes, photosFor, shownFor, typeById, typedTitle } from "@/lib/shop/variants";
 import { scrollBehavior } from "@/lib/ui/motion";
 import type { ShopInventoryStatus, ShopProductDetail, ShopProductFull } from "@/lib/shop/types";
@@ -122,10 +122,6 @@ type Loaded = {
  */
 export function ProductDetailClient({ slug }: { slug: string }) {
   const { t, tn } = useTranslate();
-  // How many OTHER shoppers hold this in a cart, counted by the server. Called
-  // before the early returns below because it is a hook; it renders nothing
-  // until there is a real count above zero.
-  const { insights } = useCartInsights([slug]);
   // The chosen type (docs/plans/v2.1/shop-variants.md): its id, or null for the main type. A hook, so above the
   // early returns.
   const [typeId, setTypeId] = useState<string | null>(null);
@@ -171,6 +167,10 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       body: JSON.stringify({ slug }),
     }).catch(() => {});
   }, [slug]);
+
+  // When it arrives, in the reader's dates, and whether in time for the Nativity (lib/shop/arrival.ts; round 7,
+  // item 1). A hook, so above the early returns; until the listing has loaded it reads nothing that is shown.
+  const arrival = useArrival(data?.detail?.product.dispatch_min_days ?? 0, data?.detail?.product.dispatch_max_days ?? 0);
 
   if (loading) {
     return <ShopDetailSkeleton picture={peekPiecePicture(slug)} carry={pieceCarry(slug)} />;
@@ -230,7 +230,6 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       ? t("shop.lastOne")
       : tn("shop.onlyLeft", urgency.remaining ?? 0)
     : null;
-  const inCarts = insights?.demand[product.slug];
   // An EIKON piece opens on its story (components/shop/eikon/EikonStory.tsx),
   // which carries the page's h1; the ordinary header below keeps its look
   // and becomes the h2 under it.
@@ -296,11 +295,6 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 {product.store.public_name}
               </Link>
             </p>
-            {inCarts ? (
-              <div className="mt-2">
-                <CartDemandLine count={inCarts} />
-              </div>
-            ) : null}
             {rating.count > 0 || sold ? (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 {rating.count > 0 ? (
@@ -326,9 +320,20 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 <Truck size={18} className="shrink-0 text-paper" />
                 {shippingLabel}
               </li>
-              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
+              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80" data-arrival="">
                 <Calendar size={18} className="shrink-0 text-paper" />
-                {t(INVENTORY_LABEL_KEYS[inventoryStatus])} · {dispatchLabel}
+                {!arrives(inventoryStatus) ? (
+                  t(INVENTORY_LABEL_KEYS[inventoryStatus])
+                ) : (
+                  // The date first, as a buyer asks it; the kind of order and, until January 7, the Nativity under it.
+                  <span className="min-w-0">
+                    <span className="block text-paper">{arrival.about}</span>
+                    <span className="mt-0.5 block font-sans text-caption text-paper/60">
+                      {t(INVENTORY_LABEL_KEYS[inventoryStatus])}
+                      {arrival.christmas ? ` · ${arrival.christmas}` : null}
+                    </span>
+                  </span>
+                )}
               </li>
               {/* True as written: Buy now and the cart both open Stripe's
                   hosted checkout (components/shop/SecureCheckoutNote.tsx). */}
@@ -492,7 +497,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             retailLabel={shown.retailCents != null ? formatPrice(shown.retailCents, product.currency) : null}
             saveLabel={shown.retailCents != null ? t("shop.savePercent", { pct: String(savingPercent(shown.priceCents, shown.retailCents)) }) : null}
             shippingLabel={shippingLabel}
-            dispatchLabel={dispatchLabel}
+            dispatchLabel={!arrives(inventoryStatus) ? dispatchLabel : arrival.christmas ? `${arrival.about} · ${arrival.christmas}` : arrival.about}
             inventoryLabel={t(INVENTORY_LABEL_KEYS[inventoryStatus])}
             urgencyLabel={urgencyLabel}
             purchasable={purchasable(inventoryStatus)}

@@ -123,3 +123,37 @@ branch). Checked before: each file the same as the branch's, 3,955 tests on main
 apps-compat. Live: the migration ran (Supabase Preview success; every new table and column answers, and the public
 key reads none of them), the website serves `28414ac3`, `/shop` 200, the packing route 403 to a signed-out caller
 (GET and POST), the previews 404. Not yet seen with his sign-in. The way back: `c895e118` (code; the SQL only adds).
+
+## Part 4: each member's ledger, and the Plus card (drawn 2026-12-18, for his yes)
+
+His word, relayed by the overseer: "for each member, show the boxes owed (one for each month paid, kept if they
+cancel: 1 month paid is 1 box owed), the revenue they have brought, and what goes in each box by drag and drop, like a
+game (as built). Add a free Premium (Plus) card he can drop into a box. And each box's cost from its items' sourcing
+costs, so the box's margin against that member's revenue shows; make the sourcing costs exact. Draw for his yes."
+
+Drawn in `app/admin/month-box-preview` on sample members and sample costs (`eikon-box-packing/mock-3.mjs`,
+`img/phone-3-ledger.jpg`; checkMock, every rule). The figures are `lib/eikonBox/ledger.ts`, tested
+(`ledger.test.ts`, 4).
+
+Why each line:
+- **"12 boxes owed · 3 sent · 9 to send"**: one box for each month paid, each payment's own period (a year 12, a
+  month 1), kept when they cancel; a refund takes its months back. Read from `plus_events` (what RevenueCat sent,
+  kept since 1.9); test money is not counted.
+- **"Paid $59.99 · $50.99 to Purify"**: what they paid, and what reached Purify after the store's cut and tax
+  (RevenueCat's own takehome on each payment).
+- **"This box $13.35 · $4.25 in · $9.10 lost a box"**: the box's things at their exact cost, the packing kit's share
+  (a shared roll a part of its cost) and the postage, against a box's share of what they pay. No figure is guessed:
+  a thing with no cost yet says "Box cost not known yet".
+- **The Plus card among the goods**: dropped into a box like anything on the shelf; its cost is its printing.
+
+What the samples show, and why it matters: a year of Plus brings about $4.25 a box after the store, and postage alone
+is likely near that. With real costs in, this screen will say plainly whether each box loses money; on these samples
+every one does.
+
+To build it for real, at his yes:
+1. **One migration** (written to run twice): `eikon_stock_items.unit_cost_cents` (each thing's exact cost), and the
+   postage for one box (a setting). An item that is a shop product takes its cost from the product's sourcing cost.
+2. **His figures:** each packaging item's cost, the Plus card's printing cost, and the postage.
+3. **Payments before November 10, 2026** (before `plus_events` was kept) filled from RevenueCat's own record of each
+   member, once, so no member reads short.
+4. The routes and the page: the shelf's cost on each card, editable; each member's ledger on their card.
