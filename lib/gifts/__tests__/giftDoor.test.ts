@@ -73,9 +73,9 @@ describe("the gift in the bell", () => {
     expect(swiped.days).toEqual([]);
   });
 
-  it("is said in the gift page's own words, with the Nativity's star, and gathered on the website alone", () => {
+  it("is said in the gift page's own words, with the house's gift box, and gathered on the website alone", () => {
     const rows = read("components/nav/bell/BellRows.tsx");
-    expect(rows).toMatch(/item\.kind === "gift" \? \(\s*<Octogram size=\{17\} \/>/);
+    expect(rows).toMatch(/item\.kind === "gift" \? \(\s*<Gift size=\{17\} \/>/);
     expect(rows).toContain('if (item.kind === "gift") return <>{t("giveGift.eyebrowChristmas")}</>;');
     expect(rows).toMatch(/item\.kind === "gift"\s*\?\s*t\("giveGift\.give", \{ price: giftPrice\(dateLocale\(locale\)\) \}\)/);
     const sheet = read("components/nav/NotificationsSheet.tsx");
@@ -85,8 +85,10 @@ describe("the gift in the bell", () => {
 });
 
 describe("the door on the pricing page", () => {
-  it("is one quiet row to the gift page with its price, in its season", () => {
+  it("is one quiet row to the gift page with its price, in its season, under the house's gift box", () => {
     const html = render(createElement(GiftDoor, { now: day(2026, 12, 18) }));
+    // The one gift box of the set, the inbox's mark for a gift of Plus (components/ui/icons/Gift).
+    expect(html).toContain('<rect x="4" y="10" width="16" height="10" rx="1.5"></rect>');
     expect(html).toContain('href="/give"');
     expect(html).toContain("data-gift-door");
     expect(html).toContain("Give a year · $59.99");
