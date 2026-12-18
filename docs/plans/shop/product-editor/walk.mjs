@@ -1,4 +1,8 @@
-const { chromium } = require('playwright');
+// Run from the repository: node docs/plans/shop/product-editor/walk.mjs (a dev server on :3123). An ES module, as the
+// other drawings' scripts, so the lint's rule against require() holds here too.
+import { createRequire } from "node:module";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
 const results = [];
 const check = (name, ok, detail = '') => { results.push([ok, name, detail]); };
 (async () => {
@@ -30,7 +34,7 @@ const check = (name, ok, detail = '') => { results.push([ok, name, detail]); };
       // price and its note
       const price = d.getByLabel('Price', { exact: true });
       // Typed key by key, as a person does (the harness's instant fill on a number field drops the next text box's
-      // keys in Chromium's touch emulation; typed, it does not: walk-variants.js).
+      // keys in Chromium's touch emulation; typed, it does not: walk-variants.mjs).
       await tap(price); await p.keyboard.press('Control+A'); await p.keyboard.type('60'); await p.waitForTimeout(300);
       const note = await d.locator('[data-section="price"] p').innerText();
       check(`${label}: the price's note follows it`, /Keeps \d+%/.test(note), note);
