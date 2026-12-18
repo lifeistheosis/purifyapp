@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 07:37 · Shop · Done: the EIKON Box's stock, packing kit, each person's box and Pack, live with its migration (28414ac3). Overseer checked: the website serves 28414ac3; `/`, `/shop` and the catalog 200; Supabase Preview success; 6db6f39e3 still off main. Needs Ven: add one stock item in Admin, EIKON Box, Stock and packing, as a try.
 - 07:24 · Updates · Drawn: 2.1's update picture, the church in the mist (`docs/plans/v2.1/banner-2.1/`), held for his yes; Gate 2.1-2 running on build 113, nothing found yet. Needs Ven: yes or no on the picture (sent to him here too).
 - 06:37 · SSM · Done: his voice-over on the Nigeria reel (70 s, the board's Editor), the clip sent to him. Needs Ven: the music, then his yes.
 - 06:25 · SSM · Done: the Nigeria reel full screen on the board's Editor; its first version kept in the Vault. Needs Ven: his yes to the design.
