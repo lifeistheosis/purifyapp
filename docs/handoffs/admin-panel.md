@@ -15,6 +15,9 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Live on main (this chat's, newest first)
 
+- `1c59a444` (2026-12-18, seen live 20:00 UTC, at his word "Yes put it live"): the Email page redrawn (what is going
+  out first, its count as two facts, the send as one choice with its letter folded, the month in one figure, the
+  rest as one list; `docs/plans/v2.1/email-page/`). The 2.0 release email's "3766 sent of 3758": nobody got it twice.
 - `3adccf28` (2026-12-17, seen live 22:07 UTC, at his word "Put it all live"): the UI review's 8, 9 and 10
   (Traffic's two live figures, More as one list, figures in the words' face with no glow) and its three faults
   fixed (Content fits a phone, Services' heartbeat its own row, Clergy review one line an area).
@@ -34,12 +37,7 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- **The Email page redrawn** (his word via the overseer, 2026-12-18 19:29: "The admin's Email page is ugly: redesign
-  it, drawn for his yes first"): built on the branch as `EmailDeskNext` and drawn in `app/admin/email-preview`;
-  pictures and reasons in `docs/plans/v2.1/email-page/`. At his yes the page draws it and the old Going out and month
-  cards go; live at his word. With it, the answer on the 2.0 release email's "3766 sent of 3758": nobody got it twice
-  (one `email_sends` row per reader per email, refused a second time); the two numbers count different things.
-- Nothing from this chat, as of 2026-12-17 22:10 UTC. Seen and named to him, each a small fix at his word: Content's
+- Nothing from this chat, as of 2026-12-18 20:05 UTC. Seen and named to him, each a small fix at his word: Content's
   saint names cut short on a phone and their links 21px tall; Traffic's chart range 38px tall on a phone; More's
   Refresh 18px tall; a few spans placed by left and right (`docs/plans/v2.1/overseer-ui-10/built/` and `fixes/`).
 
