@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 
 import { apiFetch } from "@/lib/api/client";
+import { christmasSeason, giftSeasonYear } from "@/lib/gifts/season";
 import type { KeptNotifications } from "@/lib/notifications/kept";
 import { productHref } from "@/lib/shop/productHref";
 import { RELEASE_BANNER } from "@/lib/whatsNew/banner";
@@ -153,4 +154,19 @@ export function pieceItems(pieces: readonly NewPiece[], native: boolean, seenAt:
     fresh: !seenAt || Date.parse(p.published) > Date.parse(seenAt),
     title: p.name,
   }));
+}
+
+/**
+ * The gift of Plus in the bell, in its Christmas season, on the website alone (2.1, suggestions round 1, item 1; his
+ * word of 2026-12-18: "that could also show up in the notifications"). One row a season, named by the season's year
+ * so a reader who swiped it away does not meet it again until the next Christmas; it stands from December 18, the
+ * day it was asked for, each year. Never in the apps: a door from inside them to a card payment for a digital good
+ * breaks the stores' rules.
+ */
+export function giftItems(now: Date, native: boolean): FeedItem[] {
+  if (native || !christmasSeason(now)) return [];
+  const year = giftSeasonYear(now);
+  const at = `${year}-12-18T12:00:00.000Z`;
+  if (Date.parse(at) > now.getTime()) return [];
+  return [{ key: `gift:${year}`, kind: "gift", at, href: "/give", fresh: false }];
 }
