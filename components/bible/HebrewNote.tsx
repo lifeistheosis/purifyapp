@@ -4,6 +4,7 @@ import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useInterlinearDrawn } from "@/lib/bible/interlinear";
+import { GREEK_FIRST, useOtOriginal } from "@/lib/bible/otOriginal";
 
 /**
  * What the reader is told about the Hebrew beside the Old Testament (1.9,
@@ -16,7 +17,9 @@ import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 export function HebrewChapterNote({ state }: { state: "book" | "chapter" | "apart" }) {
   const { t } = useTranslate();
   const on = useInterlinearDrawn();
-  if (!on) return null;
+  // From 2.1 the Hebrew's note is said only while the Hebrew is the original chosen (lib/bible/otOriginal.ts).
+  const choice = useOtOriginal();
+  if (!on || (GREEK_FIRST && choice !== "hebrew")) return null;
   const key = state === "book" ? "bible.hebrew.notInBook" : state === "chapter" ? "bible.hebrew.notInChapter" : "bible.hebrew.apart";
   return (
     <p data-hebrew-note={state} className="mb-8 rounded-md border border-paper/10 bg-paper/[0.03] px-4 py-3 font-sans text-detail leading-[1.55] text-paper/65">
