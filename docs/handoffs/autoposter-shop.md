@@ -101,6 +101,15 @@ the app's other screens, and his money (the LLC chat).
   cut, Test out of sight, a sideways scrollbar). Now 460 wide (was 380), nothing grows past it, a longer name ends
   in an ellipsis, and an open list names the chosen device once. Checked live with his device names; the walk holds
   it (eight checks with his names, which failed on the old window).
+- **The Nigeria film's reel** (his word, 2026-12-18: "turn the edit into reel form. ill add the audios just cut the
+  high retention parts"): on the board's Editor as its own video, `nigeria-reel` ("The Deadliest Place to Be a
+  Christian, the reel"), 65 s at 1080 by 1920 with its full film. Five parts of the 12:28 (the hook and her name, the
+  count, Owo and Dapchi, the cold open's montage to "So why here?"), every cut between script lines, checked frame by
+  frame. The film whole across the width in the middle (a crop would cut its names, places and numbers), its title above
+  in DM Sans inside the Reels safe window, on the film's own dark ground. No sound laid: a silent voice to record over,
+  the ten kept lines retimed for Script and the live captions, Chandelier in its Instrumentals. The film has no recorded
+  narration yet (its voice is a silent placeholder), so he records both. Waits for his yes to the design. Record and
+  scripts: purify-ads `keep/nigeria-film2`, `nigeria/film2-v6/reel/`.
 - **Open on this chat's list:** the Accounts revamp (a channel page for each platform, every post tracked; plan and
   drawings for his yes), YouTube Shorts from his Chrome, the board's daily cards, photo slideshow posts, and his
   account steps for X and Threads.
