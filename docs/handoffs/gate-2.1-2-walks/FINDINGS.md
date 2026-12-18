@@ -82,6 +82,23 @@ test that fails on build 113's code, and named to him.
   councils' numerals over their pictures read 4.48:1 to 4.69:1 on 2026 Christmas, "III" and "VII" under 4.5:1
   (the families 5.40 to 6.11); in Arabic, "I", "II" and "III" at 4.42:1 to 4.47:1. Both are `text-paper/65`, a
   share the season's look left to Light's 70 percent of its own lighter ink: one cause, mended below.
+  Chunks 3, 4, 5 and 8 (to 17:29 UTC): every screen clean in both languages. Chunk 7, 16 of 17 clean in each: Sign
+  out (`/signout/`) is Today's readings band again, "· 1 more" at 4.29:1 (4.36 in Arabic) on 2026 Christmas, the
+  same cause. Chunk 6, 16 of 17 clean in each: on Settings (`/settings/`), the palette names under the small pages,
+  "Candlelight" at 4.32:1 on 2026 Christmas (its Arabic name 4.38). Probed on the next export: on a phone 390 wide
+  the row carries its fourth name under the panel's edge, and the pixels under its letters there are the panel's
+  ring (its ink at 8 percent) under the tail of the small page's shadow; at 70 percent of the ink the families'
+  looks read 4.58 to 4.69 there, the other names on Christmas 4.61. Mended below.
+  The light pass: 133 screens in each language on all eight light looks, 4 findings in each, two causes.
+- **The loaded walks' sound lanes, after the chain (17:29 to 17:32 UTC)**: a sound playing alone, 20 tab switches
+  with motion on and 20 reduced: 40 passed.
+- **The rechecks, walked alone after the chain (17:32 to 17:35 UTC)**: Theology's "Repentance and Confession 5 min",
+  motion on, three times: passed each time, so its blank is counted as the walk's timing, not the app's; should it
+  fail again it becomes a finding. The shop's Explore on its three screens, motion reduced, three times: 4 taps of 9
+  failed, each "something drawn for 2 frames and gone" (120 by 180px at 30,360, 146 to 165ms after the tap). Not the
+  walk's frames out of order this time: the stills run the page left, the shop's home with Shop by saint's held row
+  and New in's bones, then "We couldn't reach the shop" in their place. A read with no signal fails at once, so the
+  bones stood for 34ms; with motion on the switch's own fade covered them. A finding, mended below.
 - **Read again from the records, the switches into each screen** (the logs print a tap's failure, and a switch's
   only in its screen's line, so three were missed above): with motion on, the switch from Today into
   `/chants/agni-parthene/` jumps as the tap from the library does (the same "τε", 31px; and with motion reduced too);
@@ -111,7 +128,19 @@ test that fails on build 113's code, and named to him.
   stylesheet): 2026 Christmas drew `text-paper/62`, `/65` and `/66` at Light's 70 percent of its green ink, and every
   other quiet share at its own 76. It draws all of them at 76 now (`app/globals.css`), as each light look of the
   families draws all of its own at one share (72 to 78). From the measured 4.29:1 at 70 percent, about 5.0:1 at the
-  same pixels is expected at 76; to be measured on the next export.
+  same pixels is expected at 76; to be measured on the next export. Today's band, Sign out's (the same band) and the
+  councils' numerals are all this cause.
+- **Settings' palette names on a light ground** (`ad11b840e`; `lib/settings/__tests__/litPanels.test.ts`, whose new
+  case fails on build 113's stylesheet: Christmas 4.32, the families 4.42 to 4.47 on the panel's darkest stop): on a
+  light ground the names under the small pages take 75 percent of the ink, as the shelves, the reader's shelf and
+  the Plus sheet already draw the same names; the test holds every light ground to 4.5:1 where the row carries a
+  name under the panel's edge (the ring over the panel's night, under the shadow's tail).
+- **The shop's bones flash with no signal** (`95f850eed`; `lib/shop/__tests__/bonesBeat.test.ts`, fails on build 113's
+  code): Shop by saint's held row and New in's bones are hidden in their place for their first 150ms
+  (`.bones-beat`, `app/globals.css`), so an answer that comes at once, yes or no, is the first thing drawn there, and a
+  longer read shows them as before. Not motion, so reduced motion keeps it. In the same commit,
+  `lib/shop/__tests__/shopHomeUnreachable.test.ts`'s "says the same words" reads ShopError's line as finding 1's mend
+  wrote it (it had failed since `c6fe57548`, which read the old line).
 
 ### Proved on the next export (2026-12-18, about 15:00 UTC)
 
@@ -131,8 +160,9 @@ chain's own export stays as it is, under its walks):
 
 ## Read, not yet mended
 
-- **The cuts into `/calendar/` (from the Dictionary) and `/fasting/` (from Today), and the Theology blank.** Probed on
-  this export at CPU 4x: no transition is skipped; each runs the house's page switch (the page leaving in 140ms, the
-  new arriving over 260 to 300ms). The new pages are tall (1,669 to 2,080px) and their first frame is costly, and
-  the measure sees the change land in one frame, or the ground bare for one held frame. To be walked again alone on
-  the next export, and mended by lightening those pages' first frame if they repeat.
+- **The cuts into `/calendar/` (from the Dictionary) and `/fasting/` (from Today).** Probed on this export at CPU 4x:
+  no transition is skipped; each runs the house's page switch (the page leaving in 140ms, the new arriving over 260
+  to 300ms). The new pages are tall (1,669 to 2,080px) and their first frame is costly, and the measure sees the
+  change land in one frame. They did not come again on the next export; to be walked again alone, and mended by
+  lightening those pages' first frame if they repeat. (Theology's blank, read with them here, passed alone three
+  times after the chain: above.)
