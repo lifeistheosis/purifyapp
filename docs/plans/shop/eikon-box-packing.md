@@ -1,0 +1,52 @@
+# The EIKON Box: stock, packing and who gets what (plan, 2026-12-18)
+
+His word (2026-12-18): "I found the shipping boxes that we're gonna use ... the icon boxes, it's 12 boxes owed for
+every person that buys the yearly plan. Obviously, if it's the monthly, then we're just gonna, give them boxes. Also,
+I want some type of way where I can assign, what things go in each box that each person gets. Also, I want to be able
+to put the stock that we have, right? Easily do that and easily assign the boxes, even the packaging ... from the box
+to the tape, to the stuffing, to the other box that's also included. So I want everything to just be like drag and
+drop, as if it's like a little game." Plan first; drawn for his yes; built at his yes.
+
+## What is there (read from the code)
+
+- Live since 2.0: every active Pro member gets one box per monthly drop, sent to their saved address, never lost
+  (`docs/plans/v2.0/eikon-box-12.md`, `lib/eikonBox/issue.ts`, `eikon_drops`, `eikon_drop_claims`). The admin's
+  EIKON Box page has the month's flow and the roster (`components/admin/tabs/EikonBoxTab.tsx`).
+- Not there: what is in a box, any stock, any packaging, and whether a member pays monthly or yearly (the database
+  keeps only `pro_until`, when their Pro ends).
+
+## The plan: three parts, one screen (Admin, EIKON Box)
+
+1. **Stock (the shelf).** Every thing on hand as a card with its photo, name and count: the box's goods (icons,
+   ropes, crosses; a shop product can be picked so its photo and name come with it) and the packaging (outer box,
+   inner box, tape, stuffing). "+ Add stock" when an order arrives: tap a card, type or step the number. Each card
+   says how many boxes it covers ("enough for 7").
+2. **The packing kit.** The packaging every box takes, built by dragging packaging cards into the kit: 1 outer box,
+   1 inner box, 1 tape, 1 stuffing. Packing a box takes the kit off the shelf with its goods.
+3. **This month's box and each person's.** Drag goods into "This month" and every member's box gets them; open a
+   member and drag in or out to change theirs alone (a second icon, a different cross). Each member shows
+   "Yearly · 3 of 12 sent" or "Monthly · this month's". Mark a box packed and the shelf counts go down; the
+   roster's addresses and tracking stay as they are.
+
+Drag and drop on a computer; on a phone, the same by press and drag, and by a tap on a card then a tap on a box
+(the accessible way, and the one a thumb finds easiest). Cards snap in with the house's motion (no bounce).
+
+## What it needs
+
+- **One migration, for his yes** (written to run twice): `eikon_stock_items` (name, kind goods or packaging, photo,
+  count on hand, optional shop product), `eikon_stock_moves` (each add and each use, so the counts can be traced),
+  `eikon_packing_kit` (an item and how many per box), `eikon_box_items` (a month's goods, for everyone or for one
+  member's box). Admin only, service role; readers never see any of it.
+- **Monthly or yearly:** read from what RevenueCat says each member bought, kept with their entitlement (a column,
+  in the same migration), so "12 owed" is exact; until it is known for a member, the box counts as monthly.
+
+## Size and order
+
+A major change; medium difficulty. Safe for readers and the apps (admin only). Built in this order, each shown to him
+before the next: the shelf and the kit first (what he needs as tonight's order arrives), then each month's box and
+each person's, then the 12-owed counts.
+
+## His calls
+
+1. Yes to the plan, and to the drawing next.
+2. Does every box take the same packing kit, or are there two sizes (a small and a large box)?
