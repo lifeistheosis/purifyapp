@@ -10,6 +10,8 @@ import type { ShopInventoryStatus } from "@/lib/shop/types";
 import { cardsProblem, oneChoice, type EditType } from "@/lib/shop/typeEditor";
 import { BUNDLE_PRESETS, bundlePrice, retailOf, savingPercent } from "@/lib/shop/bundles";
 import { floorPriceCents } from "@/lib/shop/cartDeals";
+import { cutAndStore } from "@/lib/shop/cutter";
+import { BundlePhoto } from "./BundlePhoto";
 
 /**
  * A product's types as cards (docs/plans/shop/types-cards.md; his word, 2026-12-17: "One item, item 1, is one single
@@ -60,6 +62,23 @@ export function TypeCards({
   // Which types a bundle holds, while it is set (the retail it fills is what is kept).
   const [held, setHeld] = useState<Record<number, string[]>>({});
   const [retails, setRetails] = useState<Record<number, string>>({});
+  // The bundle photo maker, open on one bundle's card at a time (docs/plans/shop/bundle-photo.md).
+  const [making, setMaking] = useState<number | null>(null);
+
+  /** A bundle's photo saved to the shop's photos and given to the bundle, first of its own photos. */
+  async function saveBundlePhoto(i: number, png: Blob): Promise<string | null> {
+    const body = new FormData();
+    body.append("file", new File([png], "bundle.png", { type: "image/png" }));
+    const res = await fetch("/api/admin/shop/media", { method: "POST", body });
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !data.url) return data.error ?? `The photo did not save (${res.status}).`;
+    const name = nameOf(types[i]);
+    const made: CardPhoto = { media_url: data.url, alt_text: `${name}`, option_value: { [apart]: name } };
+    const first = photos.findIndex((p) => ownerOf(p) === name);
+    const next = first < 0 ? [...photos, made] : [...photos.slice(0, first), made, ...photos.slice(first)];
+    emit(types, next);
+    return null;
+  }
   const nameOf = (t: EditType) => t.options[apart] ?? t.label;
   const ownerOf = (p: CardPhoto) => (p.option_value ? p.option_value[apart] ?? null : null);
 
@@ -277,6 +296,29 @@ export function TypeCards({
                       ))}
                     </div>
                   </div>
+                  {heldOf(i).length >= 2 ? (
+                    making === i ? (
+                      <div className="space-y-2">
+                        <BundlePhoto
+                          key={heldOf(i).join("+")}
+                          pieces={heldOf(i).map((n) => {
+                            const own = photos.filter((p) => ownerOf(p) === n).map((p) => p.media_url);
+                            return { name: n, photos: own.length ? own : photos.map((p) => p.media_url) };
+                          })}
+                          cut={cutAndStore}
+                          onSave={(png) => saveBundlePhoto(i, png)}
+                          labelClass={labelCls}
+                        />
+                        <ToolbarButton touch onClick={() => setMaking(null)}>
+                          Close the bundle photo
+                        </ToolbarButton>
+                      </div>
+                    ) : (
+                      <ToolbarButton touch onClick={() => setMaking(i)}>
+                        Make the bundle&apos;s photo
+                      </ToolbarButton>
+                    )
+                  ) : null}
                   {(() => {
                     const price = t.price_cents ?? priceCents;
                     const items = Math.max(1, heldOf(i).length);
