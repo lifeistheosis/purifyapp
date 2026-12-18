@@ -50,3 +50,22 @@ each person's, then the 12-owed counts.
 
 1. Yes to the plan, and to the drawing next.
 2. Does every box take the same packing kit, or are there two sizes (a small and a large box)?
+
+## Drawing 1: the shelf and the packing kit (2026-12-18)
+
+His picks the same day: one kit for every box; the shelf and kit first. Built as
+`components/admin/eikonBox/BoxShelf.tsx` (logic `lib/eikonBox/stock.ts`, tested), drawn in
+`app/admin/box-shelf-preview` by `eikon-box-packing/mock.mjs`: `eikon-box-packing/img/phone.jpg`. checkMock: every
+rule. Walked with real taps: a count stepped, Stuffing dragged by its handle into the kit (25 boxes became 4),
+Outer box tapped then Put (2 a box), Stuffing made Shared (8). No page error.
+
+Why each choice:
+- **Cards with a photo, a name and a count stepped by − and +**: tonight's order goes in by taps, or a typed number.
+- **"Enough for N boxes" on each packaging card, and "packs N boxes" in the heading**: the scarcest thing is seen
+  at once; a count at zero turns the line to the warning ink.
+- **Goods and Packaging apart**: only packaging goes in the kit; the goods go in each month's box (drawing 2).
+- **A handle on each packaging card**: drag it into the kit with a finger or a mouse; or tap it and then Put.
+- **Per box or Shared on each kit line**: an outer box is 1 a box; a roll of tape lasts 20 boxes.
+- **Add stock** opens one line: name, Goods or Packaging, how many.
+
+Not yet: saved anywhere (the migration, at his yes); a photo for a packaging card; each month's box and each person's.
