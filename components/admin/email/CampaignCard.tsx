@@ -12,6 +12,7 @@ import type { ReleaseWords } from "@/lib/email/releaseWords";
 import { JOB_ORDER_LABEL, type JobOrder } from "@/lib/email/audienceOrder";
 
 import { Card, Modal, Pill, ToolbarButton } from "../primitives";
+import { Select } from "../Select";
 import { draftBlockers, draftReach, readDraft, sendDraft, type Kind, type Preview, type SendResult } from "./draft";
 import { EmailFrame } from "./EmailFrame";
 import { SendOrderControls } from "./SendOrderControls";
@@ -33,7 +34,7 @@ const ink3 = { color: "var(--adm-ink-3)" } as const;
  * release email alone, with the same draft, the same blockers and the same
  * confirm as here. There is one way to send a campaign, and it is this card.
  */
-export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only?: Kind }) {
+export function CampaignCard({ onStarted, only, calm = false }: { onStarted?: () => void; only?: Kind; calm?: boolean }) {
   // The card opens on the release email, drawn as readers get it (his word, 2026-12-08: "revamp the
   // specific release email so it just shows image rather than like text"). Reading a draft sends nothing.
   const openOn: Kind = only ?? "release";
@@ -114,8 +115,30 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
   const appleHeld = preview?.appleHeld ?? 0;
   const reach = preview ? draftReach(preview) : 0;
 
+  // The calm look (the Email page redrawn, docs/plans/v2.1/email-page/, for his yes): the five kinds as one choice
+  // with what each is under it, the draft said as its subject and one quiet line, and the letter folded until asked.
+  const picked = KINDS.find((k) => k.kind === kind) ?? null;
+  // An email already going out is said once, under Going out: here it says so in one line, and its letter stays
+  // to read, with nothing to send twice.
+  const goingOut = calm && !!preview?.job && (preview.job.status === "running" || preview.job.status === "paused");
   const body = (
     <>
+      {calm && !only ? (
+        <div>
+          <Select<Kind>
+            value={kind}
+            onChange={(k) => void load(k)}
+            options={KINDS.map((k) => ({ value: k.kind, label: k.label }))}
+            ariaLabel="Which email"
+            className="w-full sm:w-72"
+          />
+          {picked ? (
+            <p className="mt-1.5 font-sans text-[12px]" style={ink3}>
+              {picked.when}
+            </p>
+          ) : null}
+        </div>
+      ) : (
       <div className="flex flex-wrap gap-2">
         {KINDS.filter((k) => !only || k.kind === only).map((k) => (
           <ToolbarButton key={k.kind} variant={kind === k.kind ? "chosen" : "default"} onClick={() => load(k.kind)} title={k.when}>
@@ -123,6 +146,7 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
           </ToolbarButton>
         ))}
       </div>
+      )}
 
       {loading && (
         <p className="mt-3 font-sans text-[12.5px]" style={ink3}>
@@ -138,6 +162,27 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
 
       {preview && (
         <div className="mt-4 space-y-3">
+          {calm ? (
+            <div>
+              <p className="font-sans text-[14px] font-medium leading-5" style={ink}>
+                {preview.subject ?? "Nothing to send yet"}
+              </p>
+              <p className="mt-0.5 font-sans text-[12px] leading-4" style={ink3}>
+                {(goingOut
+                  ? [preview.periodKey, preview.job?.status === "paused" ? "paused, under Going out" : "going out now, under Going out"]
+                  : [
+                      preview.periodKey,
+                      preview.kind === "release"
+                        ? `${preview.subscribers.toLocaleString("en-US")} account${preview.subscribers === 1 ? "" : "s"}`
+                        : `${preview.subscribers.toLocaleString("en-US")} subscribed`,
+                      preview.cadenceSkips ? `${preview.cadenceSkips} resting under the one-a-week rule` : null,
+                    ]
+                )
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+          ) : (
           <div className="flex flex-wrap items-center gap-2 font-sans text-[12.5px]" style={ink2}>
             <Pill>{preview.listLabel}</Pill>
             <span>{preview.periodKey}</span>
@@ -148,14 +193,34 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
               {preview.cadenceSkips ? `, ${preview.cadenceSkips} skipped by the one-a-week rule` : ""}
             </span>
           </div>
+          )}
 
-          {appleHeld > 0 && (
+          {appleHeld > 0 && !goingOut && (
             <p className="font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
               {appleHeld} of them use Apple&apos;s hidden address and wait until our sender is registered with Apple.
             </p>
           )}
 
-          {preview.html ? (
+          {preview.html && calm ? (
+            // The calm look: the letter folded until asked for, so the page is not the letter's length.
+            <details className="rounded-[var(--adm-radius-sm)] border px-3 font-sans text-[12.5px]" style={{ borderColor: "var(--adm-line)" }}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden" style={ink}>
+                <span>See the email as readers get it</span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={ink3}>
+                  <path d="M5 8l5 5 5-5" />
+                </svg>
+              </summary>
+              <div className="space-y-2 pb-3">
+                <EmailFrame html={preview.html} />
+                <details style={ink3}>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center pointer-fine:min-h-8">The plain-text copy</summary>
+                  <p className="whitespace-pre-wrap pt-1 text-[12.5px] leading-[1.6]" style={ink2}>
+                    {preview.text?.split("\n\n").slice(1).join("\n\n")}
+                  </p>
+                </details>
+              </div>
+            </details>
+          ) : preview.html ? (
             // The email as a reader gets it, its own design (his word, 2026-12-08: "it's just like a
             // bunch of text. It's not like the design we have"); the words alone fold under it.
             <div className="space-y-2">
@@ -194,7 +259,7 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
 
           {blockers.length === 0 && <SendOrderControls order={order} onOrder={setOrder} perDay={perDay} onPerDay={setPerDay} />}
 
-          {preview.text && preview.postalAddressSet && (
+          {preview.text && preview.postalAddressSet && !goingOut && (
             <div className="flex flex-wrap items-center gap-3">
               <ToolbarButton loading={testing} onClick={sendTest}>
                 Send a test to me
@@ -205,7 +270,7 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
             </div>
           )}
 
-          {blockers.length > 0 ? (
+          {goingOut ? null : blockers.length > 0 ? (
             <ul className="space-y-1 font-sans text-[12px]" style={{ color: "var(--adm-warn)" }}>
               {blockers.map((b) => (
                 <li key={b}>{b}</li>
@@ -250,8 +315,14 @@ export function CampaignCard({ onStarted, only }: { onStarted?: () => void; only
 
   return (
     <Card
-      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : "Send an email"}
-      subtitle={only ? "Built from the published note. Read what goes out, then send it or leave it." : "Pick one, read it as readers get it, then send it."}
+      title={only ? (KINDS.find((k) => k.kind === only)?.label ?? "Email") : calm ? "Send" : "Send an email"}
+      subtitle={
+        only
+          ? "Built from the published note. Read what goes out, then send it or leave it."
+          : calm
+            ? "Pick one, read it, then send it."
+            : "Pick one, read it as readers get it, then send it."
+      }
     >
       {body}
     </Card>

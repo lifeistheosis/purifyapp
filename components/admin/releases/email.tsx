@@ -145,7 +145,7 @@ export function EmailDesk() {
   );
 }
 
-function LifecycleCard() {
+export function LifecycleCard() {
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<LifecycleReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -267,7 +267,7 @@ function LifecycleCard() {
   );
 }
 
-function TermsCard({ onStarted }: { onStarted: () => void }) {
+export function TermsCard({ onStarted }: { onStarted: () => void }) {
   const [preview, setPreview] = useState<TermsPreview | null>(null);
   const [order, setOrder] = useState<JobOrder>("oldest");
   const [perDay, setPerDay] = useState<number | null>(null);
