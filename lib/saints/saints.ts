@@ -9800,6 +9800,23 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+
+  {
+    // Asked for by a reader (2026-12-18); his word the same evening: add him.
+    slug: "john-kochurov",
+    name: "St. John Kochurov",
+    byname: "John of Tsarskoye Selo",
+    epithet: "Priest-martyr · Missionary priest in Chicago",
+    born: "1871 (Bigildino-Surki, Ryazan province)",
+    reposed: "October 31, 1917 (Tsarskoye Selo)",
+    feastDays: ["October 31"],
+    pronoun: "his",
+    shortBio:
+      "A village priest's son of Ryazan who asked to serve as a missionary in America, and from 1895 shepherded the Orthodox of Chicago and of Streator, Illinois, raising Chicago's Holy Trinity Church, which St. Tikhon consecrated in 1903. Back in Russia from 1907, he taught and served in Narva, and from 1916 at St. Catherine's Cathedral in Tsarskoye Selo, where on October 31, 1917, a mob seized him in his home and shot him outside the town, the first priest martyred in the Russian revolution.",
+    entrySource: "The Orthodox Church in America, Lives of the Saints, October 31 (Priestmartyr John Kochurov); the facts are theirs and the words are ours",
+    life: [],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

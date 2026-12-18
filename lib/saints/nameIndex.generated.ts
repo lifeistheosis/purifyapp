@@ -342,6 +342,7 @@ export const SAINT_NAME_FORMS: [string, string][] = [
   ["Sixtus of Rome", "sixtus-of-rome"],
   ["Titus of Crete", "titus-of-crete"],
   ["Apostle Peter", "apostle-peter"],
+  ["John Kochurov", "john-kochurov"],
   ["Justin Martyr", "justin-martyr"],
   ["Leo the Great", "leo-the-great"],
   ["Mary of Egypt", "mary-of-egypt"],

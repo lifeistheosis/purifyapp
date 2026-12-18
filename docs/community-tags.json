@@ -24,6 +24,12 @@
       "on": "2026-12-13",
       "what": "The list of Fathers: the seven not yet in Purify added (Symeon of Thessalonica, Dionysius the Areopagite, Innocent of Kherson, Athanasius of Brest, Ignatius Brianchaninov, Philaret of Moscow, the Optina Elders); the rest were already in. The five not glorified as saints are not on the saints list (docs/plans/v2.1/SCOPE.md, A1). On the website since 2026-12-13 (main ad93137b); in the apps with 2.1.",
       "commit": "b7e9815da"
+    },
+    {
+      "post": "52a05550-a01a-44b2-986f-063874e57d49",
+      "on": "2026-12-18",
+      "what": "A question on the Transfiguration, answered to him by the Theology chat (not built): the claim named is closest to the error of Eutyches, condemned at Chalcedon; for the clergy to confirm. The coming study One Christ in two natures (round 3, item 2) will carry it.",
+      "commit": "108f6d15"
     }
   ]
 }
