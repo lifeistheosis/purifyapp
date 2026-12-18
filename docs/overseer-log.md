@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:17 · Ven · The collaboration email approved as drafted; he sends it himself. The risk was named to him and the call is his. If they answer yes, the news section goes to the Updates chat to plan, its design for his yes first.
 - 19:15 · Ven · Asked for an email to the Union of Orthodox Journalists (America) offering a news section in Purify and, if they like the project, a collaboration. Drafted in this chat for him to send; nothing sent.
 - 19:13 · Updates · St John Kochurov added on the branch (his page, 31 October on the calendar; overseer saw `john-kochurov` in `lib/saints/saints.ts`); his photo waits (Commons refuses this machine for now). The two email reply drafts given to Ven in the Updates chat. Needs Ven: one tap there ("put it live") for the cookie fix and St John on the website; the chat holds a website push for his own word in its chat.
 - 19:13 · Ven · "yes write it in full and replace the Apologetics canon piece": passed to the Theology chat.
