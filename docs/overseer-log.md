@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:42 · Admin · The 2.0 release email checked: nobody got it twice (one row per reader per email, `email_sends.dedupe_key` unique; the two numbers count different things: everyone it has reached, and who is on the list today). The Email page redrawn on the branch (`docs/plans/v2.1/email-page/`): what is going out leads, one figure and the list beside it, controls in one row, Send as one choice, the letter folded (1,523px on a phone, not 23,000), the rest as one list. Pictures sent to him. Needs Ven: yes or no on the new Email page.
 - 19:42 · Ven · "Let's go through the History section next": passed to the Suggestions chat as round 8.
 - 19:41 · Ven · "yes to all the shop ideas": round 7 to the Shop chat (arrival dates first, while Christmas counts; the calm cart; the cart-pressure line gone; clean addresses with old links kept; two best sellers in stock after 28 February, the amount his). Today's list of sections done; the Suggestions chat waits for his next section.
 - 19:39 · Ven · On the product editor: a new design for the photos and video part (it floats, and nothing should), dimensions entered as fields with units, and presets for production, material and dimensions (the maker can stay typed). Passed to the Shop chat to fold into the calm editor and draw again for his yes before it goes live.
