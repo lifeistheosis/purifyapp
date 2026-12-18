@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 11:39 · Shop · Done on the branch: the size chart maker, built into a product's Photos at his yes ("Build size chart maker"), 184e11fd1, no migration. Overseer checked on the head: the design guards (touch size, side stripes, stripe bars, sparkle, rays, solid layers) and the size chart and bundle tests pass, 67 of 67. Needs Ven: "put it live".
+- 11:37 · Updates · His yes on the new bell's SQL, "Approve the SQL", recorded in the migration's header (c25f6f6ab); it runs on the merge to main. Gate 2.1-2 (18d2e1028): the Arabic walk clean on 133 screens; the Chants jump still open. Still needs Ven: the YouTube link; yes or no on a Share button for posts.
 - 11:25 · Updates · Done on the branch: the new bell built and checked on the app's export (8a556402c). Needs Ven: yes on its SQL (`20261218103555_notifications_revamp.sql`: likes and shares in the bell, the Shop and Updates switches off until turned on, removals kept on every device), in the Updates chat since it is a migration; the YouTube channel's link; yes or no on a Share button for Community posts (a design of its own).
 - 11:18 · Overseer · The notifications revamp is being built at his yes in the Updates chat ("Build the new bell", 82340d082, part 1 on the branch), so it goes with 2.1.
 - 11:17 · Shop · Drawn on the branch: a size chart maker for the admin. Needs Ven: yes to build it.
