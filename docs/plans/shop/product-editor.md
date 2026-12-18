@@ -30,3 +30,12 @@ The sheet inside the signed-in admin: no admin session on a dev machine. The pre
 
 ## At his yes
 Push to the website: `components/admin/tabs/ShopTab.tsx`, `components/admin/shop/{editorParts,TypeCards,SizeChart,SizeChartPreview,TypesPreview,TypeCardsPreview,ProductEditorPreview}.tsx`, `components/admin/ProductMediaManager.tsx`, `components/admin/Select.tsx` (its "line" look), `app/admin/admin-theme.css`, `app/admin/product-editor-preview/page.tsx` and the tests. The admin alone: no reader's page, no app build and no route changes.
+
+## His notes on the drawing, folded in (2026-12-18, relayed by the overseer)
+"1) a new design for the photos and video part; it floats (the video tile with "Video" and "Remove the video" loose beside it, the Representative photos line), and nothing in the sheet should float. 2) Dimensions entered as fields with units, not typed as text. 3) Presets for production, material and dimensions; the maker can stay typed."
+- **The video is one more square among the photos,** the same size, a play mark and "Video" on its band; picked, its tools (Watch, Remove the video) stand where a photo's would (`ProductMediaManager`, `video`). Nothing stands beside the grid.
+- **Representative photos is a line of the section,** as its fields are: the box and the words at the start, "not the exact piece" quiet at the end.
+- **Dimensions as fields:** width × height × depth, cm or in, the common sizes for the kind of piece one tap away (`DimsField`). No column is new: the fields are written into the listing's one line in a house form, "12.4 × 9.4 cm (4.9 × 3.7 in)", which the store builds already read; a line already there is read back into the fields when it holds a size, and shown as it is ("Now: ...") when it does not (a weight typed there).
+- **Presets** for materials, production and sizes by the kind of piece (`lib/shop/presets.ts`: icons, textiles and flags, metal, ropes); the maker and where it is made stay typed.
+- Checks again: checkMock on both sizes (every rule on a phone, every rule but `target` on a computer), the walk 44 of 44 twice (the video picked, watched and removed; a size preset; the unit switched; a material preset), `presets.test.ts` (4) and two more in `productEditorCalm.test.ts`.
+- Pictures: `product-editor/img/revised-photos.jpg`, `revised-details.jpg`.

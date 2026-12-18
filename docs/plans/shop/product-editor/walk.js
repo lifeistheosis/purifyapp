@@ -86,8 +86,27 @@ const check = (name, ok, detail = '') => { results.push([ok, name, detail]); };
       await tap(d.getByRole('button', { name: 'Back to the listing' })); await p.waitForTimeout(300);
       check(`${label}: Back to the listing returns`, (await d.locator('[data-product-editor]').count()) === 1);
       // video
-      await tap(d.getByRole('button', { name: 'Remove the video' })); await p.waitForTimeout(300);
-      check(`${label}: the video comes off`, (await d.getByRole('button', { name: 'Remove the video' }).count()) === 0);
+      // The video is a square among the photos: picked, its tools stand where a photo's would.
+      await tap(d.getByRole('button', { name: "The listing's video" })); await p.waitForTimeout(300);
+      check(`${label}: the picked video shows Watch and Remove`, (await d.locator('[data-video-actions]').getByRole('link', { name: 'Watch' }).count()) === 1);
+      await tap(d.locator('[data-video-actions]').getByRole('button', { name: 'Remove the video' })); await p.waitForTimeout(300);
+      check(`${label}: the video comes off`, (await d.getByRole('button', { name: "The listing's video" }).count()) === 0);
+      // Dimensions as fields: a preset fills them, and the line is written in the house form.
+      const dims = d.locator('[data-dims]');
+      const chip = dims.getByRole('button', { name: /×/ }).first();
+      if (await chip.count()) {
+        await tap(chip); await p.waitForTimeout(200);
+        check(`${label}: a size preset fills the fields`, (await dims.getByLabel(/^Width/).inputValue()) !== '');
+      }
+      await tap(dims.getByLabel(/^Width/)); await p.waitForTimeout(120); await dims.getByLabel(/^Width/).fill('12.4');
+      await tap(dims.getByLabel(/^Height/)); await p.waitForTimeout(120); await dims.getByLabel(/^Height/).fill('9.4');
+      await tap(dims.getByRole('button', { name: 'in', exact: true })); await p.waitForTimeout(200);
+      check(`${label}: the unit switches`, (await dims.getByRole('button', { name: 'in', exact: true }).getAttribute('aria-pressed')) === 'true');
+      // A material preset fills its field.
+      const mat = d.getByRole('group', { name: 'Materials, one tap' }).getByRole('button').first();
+      const matWords = await mat.innerText();
+      await tap(mat); await p.waitForTimeout(200);
+      check(`${label}: a material preset fills the field`, (await d.getByLabel('Materials', { exact: true }).inputValue()) === matWords);
       // nothing wider than the screen
       const wide = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth, ...[...document.querySelectorAll('[role=dialog] *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'auto').map(e => e.className.slice(0, 40))]);
       check(`${label}: no sideways scroll`, wide[0] <= wide[1], JSON.stringify(wide.slice(0, 4)));

@@ -19,6 +19,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Play } from "@/components/ui/icons/Play";
 import { Plus } from "@/components/ui/icons/Plus";
 import { cutAndStore, cutterLine, type CutterStep } from "@/lib/shop/cutter";
 import { isSupplierImageUrl } from "@/lib/shop/imageRights";
@@ -76,6 +77,7 @@ export function ProductMediaManager({
   cutter = cutAndStore,
   isOurs,
   options = null,
+  video = null,
 }: {
   rows: ProductMediaRow[];
   onChange: (rows: ProductMediaRow[]) => void;
@@ -87,6 +89,11 @@ export function ProductMediaManager({
   isOurs?: (url: string) => boolean;
   /** The product's choices, as the Types section has them now: a photo can be given to one of their values. */
   options?: StyleChoice[] | null;
+  /**
+   * The listing's video, as one more square among the photos (his word, 2026-12-18: "nothing in the sheet should
+   * float"): picked, its one tool stands where a photo's would. Null when it has none.
+   */
+  video?: { url: string; poster: string | null; onRemove: () => void } | null;
 }) {
   // The rows as they last were, for work that lands later (an upload, a cut-out): it adds to what is there then,
   // not to what was there when it started, so a photo moved or removed meanwhile stays moved or removed.
@@ -102,6 +109,8 @@ export function ProductMediaManager({
   const keys = photoKeys(rows.map((r) => r.media_url));
   const rowOf = new Map(keys.map((k, i) => [k, rows[i]!]));
   const [picked, setPicked] = useState<string | null>(null);
+  // The video's square, picked in place of a photo.
+  const [videoPicked, setVideoPicked] = useState(false);
   const pickedKey = picked && rowOf.has(picked) ? picked : (keys[0] ?? null);
   const at = pickedKey ? keys.indexOf(pickedKey) : -1;
   const pickedRow = at >= 0 ? rows[at]! : null;
@@ -408,6 +417,7 @@ export function ProductMediaManager({
                 lifted={k === moving}
                 disabled={still}
                 onPick={() => {
+                  setVideoPicked(false);
                   setPicked(k);
                   setNote((n) => (n?.error ? n : null));
                 }}
@@ -430,6 +440,34 @@ export function ProductMediaManager({
               </span>
             </li>
           ))}
+          {video ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => setVideoPicked(true)}
+                aria-label="The listing's video"
+                aria-pressed={videoPicked}
+                className="relative block select-none rounded-lg"
+                style={{ boxShadow: videoPicked ? "0 0 0 2px var(--adm-ink)" : undefined }}
+              >
+                <span
+                  className="shop-vitrine relative grid size-[72px] place-items-center overflow-hidden rounded-lg border sm:size-24"
+                  style={{ borderColor: "var(--adm-line)" }}
+                >
+                  {video.poster ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- the listing's own cover, under the video's mark
+                    <img src={video.poster} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain p-1.5 opacity-50" />
+                  ) : null}
+                  <span aria-hidden className="relative grid size-8 place-items-center rounded-full bg-night/80 text-paper">
+                    <Play size={14} />
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-night/80 px-1 py-[3px] text-center font-sans text-[11px] font-semibold text-paper">
+                    Video
+                  </span>
+                </span>
+              </button>
+            </li>
+          ) : null}
           <li>
             <button
               type="button"
@@ -457,7 +495,31 @@ export function ProductMediaManager({
         </DragOverlay>
       </DndContext>
 
-      {pickedRow && at >= 0 ? (
+      {video && videoPicked ? (
+        // The video's one tool, where a photo's would stand.
+        <div className="-ms-2.5 flex flex-wrap items-center gap-0.5" data-video-actions>
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--adm-radius-sm)] px-2.5 font-sans text-[12.5px] font-medium transition-colors hover:bg-[var(--adm-nav-on)] pointer-fine:min-h-8"
+            style={{ color: "var(--adm-ink-2)" }}
+          >
+            <Play size={12} aria-hidden />
+            Watch
+          </a>
+          <QuietButton
+            danger
+            disabled={still}
+            onClick={() => {
+              video.onRemove();
+              setVideoPicked(false);
+            }}
+          >
+            Remove the video
+          </QuietButton>
+        </div>
+      ) : pickedRow && at >= 0 ? (
         // The picked photo's tools, quiet words in one row, and what it shows on its own line under them
         // (docs/plans/shop/product-editor.md; his word, 2026-12-18: "kept together").
         <div className="space-y-1" data-photo-actions>
