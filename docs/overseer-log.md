@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:28 · Ven · The admin's Releases page is stuck on 2.0 ("1 left": the release cards; "The check refuses one piece"): move it to 2.1. Passed to the Updates chat (the drop's file is named in `lib/drop/current.ts`).
 - 19:28 · Ven · Admin, Orders, Abandoned checkouts shows no data: fix it. Overseer's read: `app/api/admin/carts/route.ts` lists only `payment_status` "pending", while `app/api/shop/checkout/cancel/route.ts` turns a checkout the buyer backs out of into "cancelled", so those never show. Passed to the Shop chat.
 - 19:26 · Ven · He sent the collaboration email himself. A reply goes to the Updates chat to plan the news section, its design for his yes first.
 - 19:26 · Ven · "yes to all the councils items and the saints pictures": the Saints pictures to the Updates chat to build (round 2's held change); all of round 4, the Councils, to the Theology chat beside theology; the Suggestions chat on to round 5, the Commentaries. Roster updated.
