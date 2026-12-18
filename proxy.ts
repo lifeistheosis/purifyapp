@@ -126,6 +126,17 @@ export const config = {
     // Skip Next.js internals + static assets, and /invest, a self-contained
     // page that carries its own Content-Security-Policy (app/invest/route.ts)
     // and needs no session or locale.
-    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    //
+    // And every file the apps and the pages stream (lib/media/streamed.ts,
+    // STREAMED_ROOTS), and a picture of any kind (2.1, 2026-12-18). Run on
+    // them, this set the purify_locale cookie on each, and Cloudflare keeps
+    // nothing that sets a cookie: the history's pictures, the covers' AVIFs
+    // and the Bibles went from Render on every ask, and December's bandwidth
+    // ran out. A file needs nothing here: the locale and the session are a
+    // page's, the policy a document's, and its CORS is next.config.ts's
+    // (streamedMediaHeaders). On a test web these now pass without its
+    // password, as the pictures already did. lib/media/__tests__/
+    // proxySkipsMedia.test.ts holds the two lists in step.
+    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|covers/|history/media/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
   ],
 };
