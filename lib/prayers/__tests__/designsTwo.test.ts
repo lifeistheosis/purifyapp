@@ -103,7 +103,7 @@ describe("Today on a computer", () => {
 
   it("takes the head's own prayer out of its column (Morning prayers once), and a part left empty out of the row", () => {
     expect(today).toContain("const held = useHeldRuleId();");
-    expect(today).toContain("<DayTimeline variant=\"day\" columns={WIDE} held={held}");
+    expect(today).toContain("<DayTimeline variant=\"day\" columns={WIDE} held={held ?? null}");
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).toContain('held === slot.id && "lg:hidden"');
     expect(timeline).toContain("const allHeld = columns && held !== null && slots.every((s) => s.id === held);");
@@ -111,6 +111,30 @@ describe("Today on a computer", () => {
     // The band holds the standard rule, never a rule of the reader's own (a different prayer).
     const rule = read("components/prayers/TodayHourRule.tsx");
     expect(rule).toContain("return todayRuleCard(mine, ruleIdForHour(hour)) ? null : ruleIdForHour(hour);");
+  });
+
+  it("shows nothing on its first frame that the clock could change: no part about to empty, no guessed prayer", () => {
+    // The overseer's note of 2026-12-18: an emptied part never shows, not even for a moment on load. The server's
+    // page cannot know the reader's hour, so what the hour decides waits for it, each line held at its height.
+    const rule = read("components/prayers/TodayHourRule.tsx");
+    expect(rule).toContain("export function useHeldRuleId(): string | null | undefined {");
+    expect(rule).toContain("if (hour === null) return undefined;");
+    expect(today).toContain('<DayTimeline variant="day" columns={WIDE} held={held ?? null} waiting={held === undefined}');
+    const timeline = read("components/prayers/DayTimeline.tsx");
+    expect(timeline).toContain('columns && waiting && "lg:invisible"');
+    // The band before the hour is read: its dark ground, no picture, no minutes, no Begin.
+    const band = rule.slice(rule.indexOf("const band = wide ?"), rule.indexOf("{band}"));
+    expect(band).toMatch(/\{ready \? \(\s*\/\/ eslint-disable-next-line @next\/next\/no-img-element[^\n]*\n\s*<img/);
+    expect(band).toContain("{(ready &&");
+    expect(band).toContain('<div className={cn("mt-8", !ready && "invisible")}>');
+    // Its picture arrives in a fade, and is simply there with motion off.
+    const css = read("app/globals.css");
+    expect(css).toContain("animation: today-hero-picture-in 700ms var(--ease-house) backwards;");
+    expect(css).toContain(':where([data-motion="reduce"]) .today-hero-picture {');
+    // The Church's day keeps the row's shape while it loads, so nothing under it moves when the day lands.
+    const rail = read("components/today/ChurchTodayRail.tsx");
+    expect(rail).toContain('const bone = row && "lg:min-h-[235px]";');
+    expect(rail).toContain('<div aria-hidden data-church-bones="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4")}>');
   });
 
   it("sets the verse's ··· beside its three buttons on the website's Today, and the phone's Today tab as it was", () => {

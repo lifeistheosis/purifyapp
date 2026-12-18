@@ -117,21 +117,26 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   const [unheard, setUnheard] = useState(0);
 
   // One frame before hydration: the bands' own shape, so the front door does
-  // not jump when the real day lands.
+  // not jump when the real day lands. On a computer's row (designs-2) the
+  // shape is the row's: side by side at the height most days' row stands at
+  // (235px at every computer width, measured over seven days of the year on
+  // 2026-12-18; the stack's shape here made the row rise 129px as the day
+  // landed, and the verse under it with it).
   if (!day) {
+    const bone = row && "lg:min-h-[235px]";
     return (
-      <div aria-hidden className="flex flex-col gap-2">
-        <div className="min-h-[124px] rounded-[18px] bg-night-deep px-4 py-3.5">
+      <div aria-hidden data-church-bones="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4")}>
+        <div className={cn("min-h-[124px] rounded-[18px] bg-night-deep px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-20" weight="faint" />
           <Skeleton className="mt-2.5 h-5 w-1/2" />
           <Skeleton className="mt-2.5 h-3 w-2/5" weight="faint" />
         </div>
-        <div className="min-h-[112px] rounded-[18px] border border-paper/8 bg-night-deep px-4 py-3.5">
+        <div className={cn("min-h-[112px] rounded-[18px] border border-paper/8 bg-night-deep px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-16" weight="faint" />
           <Skeleton className="mt-2.5 h-5 w-2/5" />
           <Skeleton className="mt-3 h-7 w-4/5" rounded="rounded-pill" weight="faint" />
         </div>
-        <div className="min-h-[104px] rounded-[18px] bg-night-deep px-4 py-3.5">
+        <div className={cn("min-h-[104px] rounded-[18px] bg-night-deep px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-24" weight="faint" />
           <Skeleton className="mt-2.5 h-4 w-3/5" />
           <Skeleton className="mt-2 h-4 w-2/5" />

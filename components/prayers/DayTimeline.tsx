@@ -64,18 +64,23 @@ function useNow(): { hour: string; part: DayPart } | null {
  * `columns`: the website's Today on a computer (2.1, designs-2, his yes of 2026-12-18) sets the parts of the day
  * side by side, five columns, each row its picture, name and minutes, with no second Begin (the page's head has
  * it). `held`: the prayer the head's band holds leaves its column there, so it stands once (the overseer's fix in
- * his yes: Morning prayers in the top band only). Below a computer's width the day reads down one line as before.
+ * his yes: Morning prayers in the top band only). `waiting`: the clock is not read yet, so which prayer the band
+ * holds is not known; the columns keep their room unseen until it is, and a part the band is about to hold never
+ * shows, not even for a moment on load (the overseer's note the same night). Below a computer's width the day
+ * reads down one line as before, and nothing waits.
  */
 export function DayTimeline({
   variant,
   className,
   columns = false,
   held = null,
+  waiting = false,
 }: {
   variant: "hours" | "day";
   className?: string;
   columns?: boolean;
   held?: string | null;
+  waiting?: boolean;
 }) {
   const { t } = useTranslate();
   const now = useNow();
@@ -89,7 +94,10 @@ export function DayTimeline({
 
   const groups = dayTimeline();
   return (
-    <div className={cn("space-y-7", columns && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-x-8 lg:space-y-0", className)}>
+    <div
+      data-day-columns-waiting={columns && waiting ? "" : undefined}
+      className={cn("space-y-7", columns && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-x-8 lg:space-y-0", columns && waiting && "lg:invisible", className)}
+    >
       {groups.map(({ part, slots }) => {
         const lit = now?.part === part;
         const label = `day-part-${part}`;
