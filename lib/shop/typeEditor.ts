@@ -136,3 +136,15 @@ export function cardsProblem(apart: string, types: EditType[]): string | null {
   if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return "Two types have the same name.";
   return typesProblem([{ name: apart, values: names }], types.map((t, i) => ({ ...t, options: { [apart]: names[i] } })));
 }
+
+/**
+ * Types as cards hold one choice: each type's name under it, and its label that name. A type left by the old editor's
+ * mixes ({"Silver": "Silver", "Black": "Black"}, labelled "Silver · Black") keeps its value for the choice and loses
+ * the rest, so a buyer never reads a mix's label on a product of one choice.
+ */
+export function oneChoice(types: EditType[], apart: string): EditType[] {
+  return types.map((t) => {
+    const name = t.options[apart] ?? t.label;
+    return { ...t, options: { [apart]: name }, label: name };
+  });
+}

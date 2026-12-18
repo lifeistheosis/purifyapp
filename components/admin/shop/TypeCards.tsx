@@ -7,7 +7,7 @@ import { Plus } from "@/components/ui/icons/Plus";
 import { ToolbarButton, Select, type SelectOption } from "../primitives";
 import { INVENTORY_LABELS } from "@/lib/shop/format";
 import type { ShopInventoryStatus } from "@/lib/shop/types";
-import { cardsProblem, type EditType } from "@/lib/shop/typeEditor";
+import { cardsProblem, oneChoice, type EditType } from "@/lib/shop/typeEditor";
 import { BUNDLE_PRESETS, bundlePrice, retailOf, savingPercent } from "@/lib/shop/bundles";
 import { floorPriceCents } from "@/lib/shop/cartDeals";
 
@@ -65,7 +65,7 @@ export function TypeCards({
 
   function emit(nextTypes: EditType[], nextPhotos = photos, nextApart = apart) {
     // A type's own picture is the first photo given to it.
-    const withPictures = nextTypes.map((t) => {
+    const withPictures = oneChoice(nextTypes, nextApart).map((t) => {
       const first = nextPhotos.find((p) => p.option_value?.[nextApart] === (t.options[nextApart] ?? t.label));
       return { ...t, picture_url: first?.media_url ?? null };
     });

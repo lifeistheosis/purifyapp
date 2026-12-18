@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cardsProblem, type EditType } from "../typeEditor";
+import { cardsProblem, oneChoice, type EditType } from "../typeEditor";
 
 const t = (name: string, main = false, price: number | null = null): EditType => ({
   options: { Color: name },
@@ -33,5 +33,11 @@ describe("types as cards: what cannot be saved (docs/plans/shop/types-cards.md)"
     expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(5098, 5998)])).toBeNull();
     expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(5998, 5998)])).toBe("A bundle's retail is above its price.");
     expect(cardsProblem("Color", [t("Silver", true), t("Black"), bundle(null, 5998)])).toBe("A bundle has its own price, below its retail.");
+  });
+
+  it("tidies a type the old editor left as a mix: its value for the choice, and that as its label", () => {
+    const left = { ...t("Silver", true), options: { Black: "Black", Silver: "Silver" }, label: "Silver · Black" };
+    expect(oneChoice([left], "Silver")[0]).toMatchObject({ options: { Silver: "Silver" }, label: "Silver" });
+    expect(oneChoice([t("Silver", true)], "Color")[0]).toMatchObject({ options: { Color: "Silver" }, label: "Silver" });
   });
 });
