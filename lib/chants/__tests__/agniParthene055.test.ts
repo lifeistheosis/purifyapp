@@ -1,0 +1,39 @@
+// Agni Parthene's Greek at 0:55 (his report, 2026-12-18: "At Agni Partene at 0:55 seconds, the lyric kind of slows
+// down and isn't timed right"). "Χαρὰ παρθενικῶν χορῶν ἀγγέλων ὑπερτέρα" is sung from about 0:50 to 1:02: two
+// hearings of the recording by Whisper small put "Chara parthenikon" from 50.1 s, "choron angelon" to 57.6 s and
+// "ypertera" to 62.4 s. The old timing began the line at 0:55, lit "choron" for 0.08 s and "angelon" for 0.2 s, and
+// held "ypertera" for 3.4 s, so the words fell behind the voice and then jumped. Lines 6 to 8 were aligned again as
+// one stretch (scripts/chants/time-words.mjs --groups, 44.37 to 65.59 s); every other line is as it was.
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+type Line = { at: number; end: number; text: string; words: [number, number][] };
+const timing = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/chants/timing/agni-parthene/el.json"), "utf8")) as {
+  lines: Line[];
+};
+
+describe("Agni Parthene's Greek, at 0:55", () => {
+  const i = timing.lines.findIndex((l) => l.text.startsWith("Χαρὰ παρθενικῶν"));
+  const line = timing.lines[i];
+
+  it("starts the line where it is sung, about 0:50, and ends it after ypertera, about 1:02", () => {
+    expect(i).toBe(6);
+    expect(line.at).toBeLessThanOrEqual(50.5);
+    expect(line.at).toBeGreaterThanOrEqual(49);
+    expect(line.end).toBeGreaterThanOrEqual(62);
+  });
+
+  it("gives each sung word its own time, none a flash", () => {
+    for (const [a, z] of line.words) expect(z - a, `${a} to ${z}`).toBeGreaterThanOrEqual(1);
+    for (let k = 1; k < line.words.length; k++) expect(line.words[k][0]).toBeGreaterThanOrEqual(line.words[k - 1][0]);
+  });
+
+  it("joins the refrains on either side without a gap or an overlap", () => {
+    expect(timing.lines[i - 1].end).toBe(line.at);
+    expect(timing.lines[i + 1].at).toBe(line.end);
+    expect(timing.lines[i - 1].words.at(-1)![1]).toBeLessThanOrEqual(line.at);
+    expect(timing.lines[i + 1].words[0][0]).toBeGreaterThanOrEqual(line.end);
+  });
+});
