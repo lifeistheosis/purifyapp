@@ -55,4 +55,4 @@ Size: small each. Hard: easy, once his recording is in. Risk: some (a holder may
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer** (his words on rounds 1 and 2 together, in `round-1.md`): A for the top card (today's saint) and A for By kind (picture cards in a sideways shelf), to be drawn for his yes. Chants: yes to the list; each waits for his recording.
