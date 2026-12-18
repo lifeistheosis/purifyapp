@@ -51,4 +51,4 @@ So people want the pieces and stop at the end. Ranked by what each brings:
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 7, item 5 included (after February 28, the amount his). Sent by the overseer to the Shop chat.
