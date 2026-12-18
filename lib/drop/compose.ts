@@ -286,6 +286,23 @@ export function standardPieces(drop: Drop): Piece[] {
  * Adds every standard piece a drop lacks, and fills every piece that has no
  * words. Never touches a piece that has words, was sent, or waits.
  */
+/**
+ * The drop with each note it covers carried in it, as data/changelog/entries.json has the note: the website runs the
+ * last store release's version until the drop, so its admin reads the next release's note from the drop
+ * (./kit.ts, Drop.notes[].entry; ./current.ts, notesWithCarried). A note the entries do not have stays as it was.
+ */
+export function carryNotes(drop: Drop, entries: readonly Entry[]): Drop {
+  const byVersion = new Map(entries.map((e) => [e.version, e]));
+  return {
+    ...drop,
+    notes: drop.notes.map((n) => {
+      const e = byVersion.get(n.version);
+      if (!e) return n;
+      return { ...n, entry: { version: e.version, ...(e.name ? { name: e.name } : {}), kind: e.kind, date: e.date, blurb: e.blurb, items: e.items } };
+    }),
+  };
+}
+
 export function fillDrafts(drop: Drop): { drop: Drop; added: string[]; filled: string[] } {
   const added: string[] = [];
   const filled: string[] = [];
