@@ -44,4 +44,4 @@ Left out on purpose: Origen's commentaries (public domain in ANF 9, but he is no
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 5. Which chat builds it waits on his pick.
