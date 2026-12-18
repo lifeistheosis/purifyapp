@@ -38,4 +38,21 @@ Ranked:
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer** (his words, 20:39 UTC: "yes to all the saints ideas"): yes to round 10. Items 1 and 2 to another chat; item 3 to the Updates chat, drawn for his yes first.
+
+## Item 3, drawn for his yes (2026-12-18, the Updates chat)
+
+Drawn from the app itself: the branch with the change held in `round-10/held-rows.patch` (the app untouched), served by `next dev`, photographed by `round-10/draw-rows.mjs` at 390 by 844 and 1280 by 800. checkMock passes on the rows at both sizes.
+
+- `round-10/rows-phone-start.jpg`, `rows-computer-start.jpg`: where the cards end and the rows begin.
+- `round-10/rows-phone-list.jpg`, `rows-computer-list.jpg`: a screen of rows.
+
+What it does: the list shows its first 3 saints as the cards they are today, and every other saint as a row. On a phone the whole list is 28,091 px tall, about 33 screens (it was about 124). Every filter, the search and the order are as before.
+
+Why each choice:
+
+- **Three cards, then rows.** Three is one screen of cards on a phone and one row of them on a computer (the cards' grid is three across from a tablet up). The cards keep their weight where they lead; the rest is for finding a saint.
+- **A row: the icon, the name, the feast, an arrow.** The patron chooser's own row and size (`SaintIcon` size `xs`, 48 by 64), so nothing new in look. The name in the ink, the feast in a quiet line under it, as the text standard has it. The whole row is the link (64 px tall, over the 44 px target).
+- **Three columns of rows on a computer, two on a tablet, one on a phone.** A single row stretched across a computer's width would leave the name far from its arrow.
+- **New saints keep their marks in a row too:** the red "New" over the name and the fine edge, until seen, as in the cards.
+- **Windowed as the cards are** (`cv-row`, 68 px each), so the 339 rows cost what the cards did not.

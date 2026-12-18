@@ -1,0 +1,116 @@
+diff --git a/app/globals.css b/app/globals.css
+index ea7d62b0f..591049c7d 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -11344,6 +11344,16 @@ html.is-native .event-thread {
+   content-visibility: auto;
+  }
+ }
++/* The saints' rows under the first cards (Suggestions round 10, item 3): windowed as the cards are, each row
++   about 68px (a 64px icon and its padding), drawn where the browser does not anchor. */
++.cv-row {
++ contain-intrinsic-size: auto 68px;
++}
++@supports (overflow-anchor: auto) {
++ .cv-row {
++  content-visibility: auto;
++ }
++}
+ @media (min-width: 335px) { .cv-card { contain-intrinsic-size: auto 293px; } }
+ @media (min-width: 355px) { .cv-card { contain-intrinsic-size: auto 280px; } }
+ @media (min-width: 400px) { .cv-card { contain-intrinsic-size: auto 266px; } }
+diff --git a/components/saints/SaintRow.tsx b/components/saints/SaintRow.tsx
+new file mode 100644
+index 000000000..d15c04c84
+--- /dev/null
++++ b/components/saints/SaintRow.tsx
+@@ -0,0 +1,40 @@
++import Link from "next/link";
++
++import { NewGlow, NewPill } from "@/components/library/NewMarks";
++import { T } from "@/components/i18n/T";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import type { Saint } from "@/lib/saints/saints";
++
++import { FeastDays } from "./FeastDays";
++import { SaintIcon } from "./SaintIcon";
++
++/**
++ * A saint as one row of the list, under the first screen of cards (Suggestions round 10, item 3; his yes of
++ * 2026-12-18, "yes to all the saints ideas"): the icon at the patron chooser's size (48 by 64), the name, the feast.
++ * Every saint as a tall card made the list about 124 screens long; as rows it is about a quarter of that, the same
++ * saints in the same order. No prefetch, as the card (./SaintCard.tsx says why).
++ */
++export function SaintRow({ saint }: { saint: Saint }) {
++  const href = `/saints/${saint.slug}`;
++  return (
++    <Link
++      href={href}
++      prefetch={false}
++      data-saint-row={saint.slug}
++      className="press-card group relative flex min-h-[64px] items-center gap-3 rounded-lg px-2 py-2 text-start hover:bg-paper/[0.04]"
++    >
++      <NewGlow href={href} />
++      <SaintIcon saint={saint} size="xs" />
++      <span className="min-w-0 flex-1">
++        <NewPill href={href} className="mb-1" />
++        <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
++          {saint.name}
++        </span>
++        <span className="mt-0.5 block font-sans text-caption text-paper/60">
++          <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} brief />
++        </span>
++      </span>
++      <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++    </Link>
++  );
++}
+diff --git a/components/saints/SaintsBrowser.tsx b/components/saints/SaintsBrowser.tsx
+index c740f422b..9b59a400a 100644
+--- a/components/saints/SaintsBrowser.tsx
++++ b/components/saints/SaintsBrowser.tsx
+@@ -13,6 +13,7 @@ import {
+   groupsForSlug,
+ } from "@/lib/saints/groups";
+ import { SaintCard } from "./SaintCard";
++import { SaintRow } from "./SaintRow";
+ import { FeaturedSaintCard } from "./FeaturedSaintCard";
+ import { MarkAllSeen } from "@/components/library/NewMarks";
+ import { useNewMarks } from "@/lib/library/newMarks";
+@@ -52,6 +53,9 @@ import { movePage } from "@/lib/ui/inPageMove";
+  */
+ const LABEL = "font-sans text-caption font-semibold text-paper/55";
+ 
++/** How many saints the list shows as cards before the rest stand as rows: one screen on a phone, one row on a computer. */
++const FIRST_CARDS = 3;
++
+ /**
+  * The registry is read here, not handed in. It is already in this page's
+  * code, because the search beside this browser imports it; handed in as a
+@@ -247,13 +251,24 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
+             A stagger is only worth it where the user can actually see it
+             arrive; here about three cards are above the fold and the masthead
+             cascade above already covers the entrance. */}
+-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+-          {visible.map((s) => (
++        {/* The first screen of cards, then the rest as rows (Suggestions round 10, item 3): the cards keep
++            their weight where they lead, and the list is about a quarter of its length. */}
++        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
++          {visible.slice(0, FIRST_CARDS).map((s) => (
+             <div key={s.slug} className="cv-card">
+               <SaintCard saint={s} />
+             </div>
+           ))}
+         </div>
++        {visible.length > FIRST_CARDS ? (
++          <ul data-saint-rows="" className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-3">
++            {visible.slice(FIRST_CARDS).map((s) => (
++              <li key={s.slug} className="cv-row">
++                <SaintRow saint={s} />
++              </li>
++            ))}
++          </ul>
++        ) : null}
+       </div>
+ 
+       {onlyNew ? (
