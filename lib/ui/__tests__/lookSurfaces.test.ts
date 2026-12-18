@@ -335,7 +335,8 @@ describe("the shop's feast card and its doors stand on the shop's own surfaces",
   it("the feast card and the piece inside it: the shop's featured surface and its vitrine, no fixed colour, no dark island", () => {
     const band = uncomment(read("components/shop/FeastBand.tsx"));
     expect(band).toContain('className="shop-feature relative overflow-hidden rounded-2xl');
-    expect(band).toContain('className="shop-vitrine group flex items-center gap-3 rounded-xl');
+    // The piece's tile since 2026-12-18 (his word: "make that bigger"): the picture large over its name, the same vitrine.
+    expect(band).toContain('className="shop-vitrine group block overflow-hidden rounded-xl');
     expect(band).not.toMatch(/dark-island|bg-\[#|rgba?\(/);
   });
 

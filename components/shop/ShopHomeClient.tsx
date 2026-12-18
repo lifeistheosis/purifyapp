@@ -157,14 +157,8 @@ export function ShopHomeClient() {
   return (
     <div data-sans-headings="" className="mx-auto w-full max-w-[1200px] md:px-8">
       {/* ── One featured icon ──────────────────────────────────────────── */}
-      <FeaturedIcon
-        icon={featured}
-        waiting={!settled}
-        unreachable={Boolean(error)}
-        // The two designs drawn for his pick (2026-12-18): the build chooses which until he has; then one stays.
-        look={process.env.NEXT_PUBLIC_SHOP_HERO === "photo" ? "photo" : "split"}
-        className="mx-5 mt-3 md:mx-0 md:mt-10"
-      />
+      {/* His pick of the two designs drawn (2026-12-18, "B"): the icon large above the words. */}
+      <FeaturedIcon icon={featured} waiting={!settled} unreachable={Boolean(error)} look="photo" className="mx-5 mt-3 md:mx-0 md:mt-10" />
 
       {/* ── Shop by saint ─────────────────────────────────────────────── */}
       {/* Its place is held while New in's bones below it stand, so the two

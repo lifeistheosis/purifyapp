@@ -44,3 +44,10 @@ what each part is for.
 1. A or B for the first card.
 2. Yes to put it live (no database change; the apps' shop is the same page, so the store builds take it with their
    next update).
+
+## His pick and live (2026-12-18)
+
+His word: "B and push live". The first card is B (`look="photo"`; the drawing's switch gone). Two tests read the
+code's shape and were kept to what they hold: the first card's props on one line (its place held while it waits),
+the Nativity tile's class (the shop's vitrine; its new shadow, a fixed colour, taken out). Checked: the full suite
+(17,704; the known Android-sync failure alone), the Android export, typecheck, eslint.

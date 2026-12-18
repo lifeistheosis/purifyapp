@@ -67,7 +67,7 @@ export function FeastBand({ products, className }: { products: readonly ShopProd
                 <Link href={productHref(p.slug, native)} className="shop-vitrine group block overflow-hidden rounded-xl ring-1 ring-inset ring-paper/10 transition-[box-shadow] hover:ring-paper/30">
                   {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}
                   <div data-carry={pieceCarry(p.slug)} className={`relative w-full ${pieces.length === 1 ? "aspect-[4/3]" : "aspect-square"}`}>
-                    {image ? <Image src={image.media_url} alt={image.alt_text} fill sizes="(min-width: 768px) 13rem, 45vw" className="object-contain p-3 drop-shadow-[0_14px_18px_rgba(0,0,0,0.4)]" /> : null}
+                    {image ? <Image src={image.media_url} alt={image.alt_text} fill sizes="(min-width: 768px) 13rem, 45vw" className="object-contain p-3" /> : null}
                   </div>
                   <div className="min-w-0 px-3 pb-3 pt-1">
                     <p className="line-clamp-2 font-sans text-detail leading-snug text-paper/85 group-hover:text-paper">{p.title}</p>
