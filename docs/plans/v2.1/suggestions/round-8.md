@@ -43,4 +43,4 @@ Medium · hard (sources) · some risk (doctrine and history to the clergy check;
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 8. Sent by the overseer to the Theology chat.
