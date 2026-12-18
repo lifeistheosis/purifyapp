@@ -25,3 +25,5 @@ Wire it into the product's Photos (a "Make a size chart" button under the photos
 - One in-browser cutter for both makers, `cutToAddress` in `lib/shop/cutter.ts`.
 - Held by `lib/shop/__tests__/sizeChartBuild.test.ts` and `sizeChart.test.ts`.
 - Walked on a phone with touch (the preview): a drag moves a line's end and redraws the chart, the arrow keys move it, a field redraws it, Save puts it in place. Not walked: the button inside the signed-in editor (no admin session on a dev machine); held by the test instead.
+
+Live 2026-12-18 at his word ("Push it live"), main 9f726d2db.
