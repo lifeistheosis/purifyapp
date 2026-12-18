@@ -80,8 +80,8 @@ test that fails on build 113's code, and named to him.
   "قراءة أخرى" in Arabic) read 4.29:1 (4.36 in Arabic) at its least over the Bible's picture on 2026 Christmas, and
   5.04 to 5.56 on the seven light looks of the families. Chunk 2 in English, 16 of 17 clean: on `/councils/`, the
   councils' numerals over their pictures read 4.48:1 to 4.69:1 on 2026 Christmas, "III" and "VII" under 4.5:1
-  (the families 5.40 to 6.11). Both are `text-paper/65`, a share the season's look left to Light's 70 percent of its
-  own lighter ink: one cause, mended below.
+  (the families 5.40 to 6.11); in Arabic, "I", "II" and "III" at 4.42:1 to 4.47:1. Both are `text-paper/65`, a
+  share the season's look left to Light's 70 percent of its own lighter ink: one cause, mended below.
 - **Read again from the records, the switches into each screen** (the logs print a tap's failure, and a switch's
   only in its screen's line, so three were missed above): with motion on, the switch from Today into
   `/chants/agni-parthene/` jumps as the tap from the library does (the same "τε", 31px; and with motion reduced too);
