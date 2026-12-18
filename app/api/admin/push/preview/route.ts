@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * dry-run). No message is sent here.
  */
 const schema = z.object({
-  audience: z.enum(["all", "plus", "pro", "web", "native"]),
+  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
 });
 
 export async function POST(req: Request) {
