@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 08:48 · Shop · Done: the shop's home optimized (compact cards, a large Nativity card, Shop by kind, first card B), live (a4721573). Needs Ven: in the admin, move the beanie to Apparel and the ring to Jewelry.
 - 07:52 · Updates · Done: 2.1's picture (the church in the mist) in, on the branch, at his yes. Gate 2.1-2: the old "Try again" offline finding is still open. Needs Ven: nothing.
 - 07:37 · Shop · Done: the EIKON Box's stock, packing kit, each person's box and Pack, live with its migration (28414ac3). Overseer checked: the website serves 28414ac3; `/`, `/shop` and the catalog 200; Supabase Preview success; 6db6f39e3 still off main. Needs Ven: add one stock item in Admin, EIKON Box, Stock and packing, as a try.
 - 07:24 · Updates · Drawn: 2.1's update picture, the church in the mist (`docs/plans/v2.1/banner-2.1/`), held for his yes; Gate 2.1-2 running on build 113, nothing found yet. Needs Ven: yes or no on the picture (sent to him here too).
