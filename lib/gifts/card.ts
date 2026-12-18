@@ -16,14 +16,13 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
-/** The gift, as he set it: a year of Plus for $59.99. */
-export const GIFT_CARD = { cents: 5999, currency: "usd", days: 365 } as const;
+import { GIFT_CARD, GIFT_WHEN, utcDay, type GiftWhen } from "./season";
+
+// The price, the days a gift can arrive and the Christmas season live in ./season.ts, which a browser can carry.
+export { GIFT_CARD, GIFT_WHEN, christmasSeason, whenChoices, type GiftWhen } from "./season";
+
 /** How a gift card's Stripe session is told from a shop order and a reader-to-reader gift. */
 export const GIFT_CARD_KIND = "gift_card";
-
-/** When it arrives: now, Christmas Day, or the Nativity on the old calendar. */
-export const GIFT_WHEN = ["now", "dec25", "jan7"] as const;
-export type GiftWhen = (typeof GIFT_WHEN)[number];
 
 const name = z
   .string()
@@ -46,8 +45,6 @@ export const giveSchema = z.object({
 export type GiveInput = z.infer<typeof giveSchema>;
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
-/** The day in UTC, at noon, so no date moves across midnight. */
-const utcDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12));
 
 /** The next 25 December or 7 January from today, today included (UTC). */
 function next(monthIndex: number, day: number, now: Date): string {
@@ -62,30 +59,6 @@ export function deliverOn(when: GiftWhen, now: Date): string | null {
   if (when === "dec25") return next(11, 25, now);
   if (when === "jan7") return next(0, 7, now);
   return null;
-}
-
-/**
- * The choices the page offers today: a Christmas date only in its season (from
- * 1 November) and only while it is still ahead, so no one buys a gift for a day
- * eleven months away by mistake.
- */
-export function whenChoices(now: Date): GiftWhen[] {
-  const today = utcDay(now);
-  const y = today.getUTCFullYear();
-  const m = today.getUTCMonth();
-  const out: GiftWhen[] = ["now"];
-  const inSeason = m >= 10 || (m === 0 && today.getUTCDate() <= 7);
-  if (!inSeason) return out;
-  const dec25 = new Date(Date.UTC(m === 0 ? y - 1 : y, 11, 25, 12));
-  const jan7 = new Date(Date.UTC(m === 0 ? y : y + 1, 0, 7, 12));
-  if (today.getTime() < dec25.getTime()) out.push("dec25");
-  if (today.getTime() < jan7.getTime()) out.push("jan7");
-  return out;
-}
-
-/** Whether the page is in its Christmas season (its eyebrow and line say so). */
-export function christmasSeason(now: Date): boolean {
-  return whenChoices(now).length > 1;
 }
 
 /** The secret in the link: 24 letters and digits, 120 bits, nothing to confuse (no 0/O, 1/I). */

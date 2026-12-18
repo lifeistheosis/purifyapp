@@ -73,6 +73,7 @@ import {
   type BuyPlace,
   type LifeDock,
 } from "@/components/billing/KeptPaywall";
+import { GiftDoor } from "@/components/billing/GiftDoor";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, usePlusTry, type PlusTry } from "@/components/billing/PlusTry";
 import { PREMIUM_CTA, PREMIUM_GHOST } from "@/components/premium/PremiumUI";
@@ -347,6 +348,11 @@ export function TierScreen({
     <PaywallScreen>
       <Beside wide={place === "web"} side={children}>
         <KeptHero place="screen" eyebrow={t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title")} heading="h1" />
+
+        {/* The gift of Plus, in its Christmas season, on the website alone (./GiftDoor.tsx says why). */}
+        {place === "web" && tier === "plus" ? (
+          <GiftDoor className="paywall-in mx-auto mt-4 w-full max-w-[520px] px-5" style={{ animationDelay: "230ms" }} />
+        ) : null}
 
         {/* Plus / Pro */}
         <div className="paywall-in mx-auto mt-5 w-full max-w-[520px] px-5" style={{ animationDelay: "260ms" }}>
