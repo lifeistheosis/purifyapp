@@ -34,4 +34,4 @@ Size: medium (the computer's layout of `components/prayers/PrayersTodayClient.ts
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** "yes to both, with your two fixes on Today". The overseer's two fixes: Morning prayers stands once, in the top band only (its row leaves the day's prayers while the band holds it); and the verse's ··· stands beside its three buttons, not apart at the right. Sent by the overseer to the Updates chat to build.
