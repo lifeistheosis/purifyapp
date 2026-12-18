@@ -103,3 +103,15 @@ every rule.
 Next, at his yes: the build for real. One migration (the shelf, the moves, the kit, each box's goods, a box's
 packed mark, and the Pro plan's length on the entitlement), the admin's routes, the RevenueCat webhook keeping the
 plan's length, and the three parts on the admin's EIKON Box page.
+
+## Built (2026-12-18)
+
+At his word ("Build it for real"), on the branch: the migration
+(`supabase/migrations/20261218061053_eikon_box_packing.sql`: the shelf, its moves, the kit, each box's goods, a
+box's own mark and what packing took, the Pro plan's length); `app/api/admin/eikon-box/packing` (GET a month, POST
+one change; Pack and Undo on the server, a count falling only where it still covers its share); the RevenueCat webhook
+keeping the plan's length; `components/admin/eikonBox/PackingPanel.tsx` (each change saved in order, Pack and Undo
+by the server); "Stock and packing" on the EIKON Box page's month. Checked: 71 box tests (`packingBuild.test.ts`:
+the SQL runs twice and has no policy, the shelf never below zero, the webhook, the page), the full suite (17,700; the
+known Android-sync failure alone), typecheck, eslint, the web build. Not on the website: the push runs the
+migration, at his word. Members who bought Pro before it read "Plan not known yet" until their next renewal.

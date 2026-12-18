@@ -263,7 +263,7 @@ export function BoxShelf({
         <div
           aria-hidden
           className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-[var(--adm-radius-sm)] border border-paper px-3 py-2 font-sans text-detail text-paper"
-          style={{ left: drag.x, top: drag.y, background: "var(--adm-panel-2)" }}
+          style={{ left: drag.x, top: drag.y, background: "var(--adm-sheet)" }}
         >
           {byId(drag.id)?.name}
         </div>

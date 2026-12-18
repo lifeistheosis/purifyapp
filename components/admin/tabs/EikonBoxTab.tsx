@@ -13,6 +13,7 @@ import {
   ToolbarButton,
 } from "@/components/admin/primitives";
 import { ReadinessList } from "@/components/admin/eikonBox/ReadinessCard";
+import { PackingPanel } from "../eikonBox/PackingPanel";
 import { Btn, Label, Ladder, Mark, State, StepLine, Thumb, litClass, type MarkKind } from "@/components/admin/needed/parts";
 import { downloadCsv } from "@/lib/admin/csv";
 import { trackingLink } from "@/lib/shop/trackingLink";
@@ -106,7 +107,7 @@ type AdminClaim = {
   claimedAt: string;
 };
 
-type Dialog = "edit" | "announce" | "roster" | "trackings" | null;
+type Dialog = "edit" | "announce" | "roster" | "trackings" | "packing" | null;
 
 const INPUT =
   "w-full rounded-[var(--adm-radius-sm)] border px-3 py-2 font-sans text-[13px] outline-none";
@@ -424,6 +425,11 @@ export function EikonBoxTab() {
           <AnnouncePanel drop={month} />
         </Modal>
       ) : null}
+      {dialog === "packing" && month ? (
+        <Modal title="Stock and packing" subtitle={`${monthName(month.period_month, true)} · the shelf, the kit and each box`} onClose={() => setDialog(null)} wide>
+          <PackingPanel dropId={month.id} monthName={monthName(month.period_month, false)} />
+        </Modal>
+      ) : null}
       {dialog === "roster" && month ? (
         <Modal title={`Who gets ${month.title}`} subtitle={`${monthName(month.period_month, true)} · ${counts.total} made`} onClose={() => setDialog(null)} wide>
           <Roster
@@ -591,6 +597,10 @@ function MonthCard({
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t pt-2.5 font-sans text-[12px]" style={{ borderColor: "var(--adm-line)", color: "var(--adm-ink-2)" }}>
         <button type="button" onClick={() => onDialog("roster")} className="hit-44 min-h-9 underline underline-offset-[3px]">
           Who gets one
+        </button>
+        {/* The shelf, the packing kit and each person's box (docs/plans/shop/eikon-box-packing.md). */}
+        <button type="button" onClick={() => onDialog("packing")} className="hit-44 min-h-9 underline underline-offset-[3px]">
+          Stock and packing
         </button>
         <button type="button" onClick={() => onDialog("edit")} className="hit-44 min-h-9 underline underline-offset-[3px]">
           Edit the drop

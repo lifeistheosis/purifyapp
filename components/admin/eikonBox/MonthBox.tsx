@@ -32,6 +32,8 @@ export function MonthBox({
   kit,
   onChange,
   onShelf,
+  onPack,
+  onUnpack,
 }: {
   monthName: string;
   goods: StockItem[];
@@ -43,6 +45,9 @@ export function MonthBox({
   onChange: (next: { month: BoxLine[]; members: BoxMember[] }) => void;
   /** The shelf after a box is packed or unpacked. */
   onShelf: (items: StockItem[]) => void;
+  /** Pack and Undo done by the server (the admin's page); without them, here (the drawing). A string back is a refusal. */
+  onPack?: (m: BoxMember) => Promise<string | null>;
+  onUnpack?: (m: BoxMember) => Promise<string | null>;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -95,7 +100,12 @@ export function MonthBox({
   const own = members.filter((m) => m.own).length;
   const packedCount = members.filter((m) => m.packed).length;
 
-  function pack(m: BoxMember) {
+  async function pack(m: BoxMember) {
+    if (onPack) {
+      const refused = await onPack(m);
+      setShort({ ...short, [m.id]: refused ? [refused] : [] });
+      return;
+    }
     const r = packBox(shelf, kit, linesFor(m, month), packedCount);
     if ("short" in r) {
       setShort({ ...short, [m.id]: r.short });
@@ -105,8 +115,13 @@ export function MonthBox({
     onShelf(r.items);
     onChange({ month, members: members.map((x) => (x.id === m.id ? { ...x, packed: { took: r.took } } : x)) });
   }
-  function undo(m: BoxMember) {
+  async function undo(m: BoxMember) {
     if (!m.packed) return;
+    if (onUnpack) {
+      const refused = await onUnpack(m);
+      if (refused) setShort({ ...short, [m.id]: [refused] });
+      return;
+    }
     onShelf(unpack(shelf, m.packed.took));
     onChange({ month, members: members.map((x) => (x.id === m.id ? { ...x, packed: null } : x)) });
   }
@@ -246,13 +261,13 @@ export function MonthBox({
                       <Check className="h-4 w-4" aria-hidden />
                       Packed
                     </span>
-                    <ToolbarButton touch onClick={() => undo(m)}>
+                    <ToolbarButton touch onClick={() => void undo(m)}>
                       Undo
                     </ToolbarButton>
                   </div>
                 ) : isOpen ? null : (
                   <div className="space-y-1">
-                    <ToolbarButton touch variant="primary" disabled={!m.place} onClick={() => pack(m)}>
+                    <ToolbarButton touch variant="primary" disabled={!m.place} onClick={() => void pack(m)}>
                       Pack
                     </ToolbarButton>
                     {!m.place ? (
@@ -261,7 +276,7 @@ export function MonthBox({
                       </p>
                     ) : short[m.id]?.length ? (
                       <p role="status" className="font-sans text-caption" style={{ color: "var(--adm-warn)" }}>
-                        Short on the shelf: {short[m.id].join(", ")}
+                        {onPack ? short[m.id].join(" ") : `Short on the shelf: ${short[m.id].join(", ")}`}
                       </p>
                     ) : null}
                   </div>
@@ -286,7 +301,7 @@ export function MonthBox({
         <div
           aria-hidden
           className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-[var(--adm-radius-sm)] border border-paper px-3 py-2 font-sans text-detail text-paper"
-          style={{ left: drag.x, top: drag.y, background: "var(--adm-panel-2)" }}
+          style={{ left: drag.x, top: drag.y, background: "var(--adm-sheet)" }}
         >
           {item(drag.id)?.name}
         </div>
