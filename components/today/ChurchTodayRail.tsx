@@ -97,7 +97,12 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
  * to the commemoration and the fast but not to the readings or the count to
  * Pascha, lives in lib/calendar/useChurchDay.ts.
  */
-export function ChurchTodayRail() {
+/**
+ * `row`: the website's Today on a computer (2.1, designs-2, his yes of 2026-12-18) sets the day's bands side by
+ * side, one row at equal weight, as many columns as the day has bands (three most days; four on a day with its
+ * history). Below a computer's width, and on the apps' Today tab, they stand one under another as before.
+ */
+export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   const day = useChurchDay();
   const { fasting, fastApplies } = useSpace();
   const { t, tn } = useTranslate();
@@ -228,8 +233,8 @@ export function ChurchTodayRail() {
 
   return (
     <div data-church-today="">
-      <div className="flex flex-col gap-2">
-        {headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : <SaintBand saint={saint} />}
+      <div data-church-bands="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:items-stretch lg:gap-4 lg:[&>*]:h-full")}>
+        {headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : <SaintBand saint={saint} row={row} />}
 
         {/* This day in Church history (1.9, U9): under the day's saints, on
             the days an event with its picture falls on exactly. */}
@@ -482,7 +487,13 @@ function SaintWordsBand({ saint, words }: { saint: SaintBrief; words: SaintWords
 }
 
 /** The saint's band of round 12, for a saint with no words of his own: his face at its side, his name, his title. */
-function SaintBand({ saint }: { saint: BandSaint }) {
+/**
+ * `row`: in Today's row on a computer (ChurchTodayRail's row form) each band stands as tall as the tallest, and a
+ * taller band crops the saint's picture wider, so its edge reached under his words: St Sebastian's light engraving
+ * left "Martyrs of Rome under Diocletian" at 2.9 to 3.6:1 there (checkMock, 2026-12-18). There the words keep to the
+ * solid shade and the picture starts where it ends, so any icon, light or dark, leaves them readable.
+ */
+function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) {
   const { t } = useTranslate();
   const body = (
     <>
@@ -494,18 +505,21 @@ function SaintBand({ saint }: { saint: BandSaint }) {
           <span
             aria-hidden
             data-carry={saint.carry || undefined}
-            className="pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden"
+            className={cn("pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden", row && "lg:w-[48%]")}
           >
             <SaintFace key={saint.picture.src} picture={saint.picture} />
           </span>
           <span
             aria-hidden
             data-carry-over=""
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l"
+            className={cn(
+              "pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",
+              row && "lg:from-[52%] lg:to-[80%]",
+            )}
           />
         </>
       ) : null}
-      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[64%]")}>
+      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[64%]", saint.picture && row && "lg:max-w-[52%]")}>
         <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.saintEyebrow")}</span>
         {/* The saint's name is English; the quiet line in its place ("No commemoration") is the reader's.
             Its run is left to right, so in Arabic its end is the reader's start (rtl:text-end),

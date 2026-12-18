@@ -95,6 +95,14 @@
         "text": "The red New marks go once you have seen them, and the topics' numbers with them."
       },
       {
+        "category": "library",
+        "text": "A prayer's page opens on its icon, with Begin, then Save, Share and About under it."
+      },
+      {
+        "category": "library",
+        "text": "In the Old Testament, the interlinear now shows the Greek of the Septuagint first. Switch to the Hebrew above the chapter."
+      },
+      {
         "category": "fixes",
         "text": "Agni Parthene's words keep time with the singing."
       },

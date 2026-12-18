@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Около {min} мин",
   "prayers.reader.prayerCount.one": "{count} молитва",
   "prayers.reader.prayerCount.other": "{count} молитви",
+  "prayers.reader.partCount.one": "{count} част",
+  "prayers.reader.partCount.other": "{count} части",
   "prayers.reader.sourceLabel": "Източник:",
   "prayers.search.noMatchesFor": "Няма съвпадения за",
   "prayers.search.tryShorter": "Опитай с по-къса дума или изчисти търсенето, за да разгледаш пълния списък с правила по-долу.",

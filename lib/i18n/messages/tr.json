@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Yaklaşık {min} dk",
   "prayers.reader.prayerCount.one": "{count} dua",
   "prayers.reader.prayerCount.other": "{count} dua",
+  "prayers.reader.partCount.one": "{count} bölüm",
+  "prayers.reader.partCount.other": "{count} bölüm",
   "prayers.reader.sourceLabel": "Kaynak:",
   "prayers.search.noMatchesFor": "Şunun için eşleşme yok:",
   "prayers.search.tryShorter": "Daha kısa bir sözcük dene ya da aramayı temizleyerek aşağıdaki kuralların tam listesine göz at.",

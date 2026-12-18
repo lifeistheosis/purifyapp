@@ -151,8 +151,11 @@ describe("Today's readings band", () => {
     // to 46%, where the face begins, and clear by 76%, so at the start
     // corners there is no picture under it and at the end corners nothing
     // over the face.
-    expect(rail).toContain('className="pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden"');
-    expect(rail).toContain('className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l"');
+    expect(rail).toContain('className={cn("pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden", row && "lg:w-[48%]")}');
+    expect(rail).toContain('"pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",');
+    // In Today's row on a computer (2.1, designs-2) the face is narrower and the wash longer, the same way round:
+    // opaque up to where the face begins (100 - 48 = 52), clear by 80, so still no picture under it at a corner.
+    expect(rail).toContain('row && "lg:from-[52%] lg:to-[80%]"');
   });
 });
 

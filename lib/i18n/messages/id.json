@@ -904,6 +904,8 @@
   "prayers.reader.aboutMin": "Sekitar {min} menit",
   "prayers.reader.prayerCount.one": "{count} doa",
   "prayers.reader.prayerCount.other": "{count} doa",
+  "prayers.reader.partCount.one": "{count} bagian",
+  "prayers.reader.partCount.other": "{count} bagian",
   "prayers.reader.sourceLabel": "Sumber:",
   "prayers.search.noMatchesFor": "Tidak ada hasil untuk",
   "prayers.search.tryShorter": "Coba kata yang lebih pendek, atau bersihkan pencarian untuk melihat seluruh daftar aturan doa di bawah.",

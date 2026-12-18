@@ -35,3 +35,13 @@ Size: medium (the computer's layout of `components/prayers/PrayersTodayClient.ts
 ## His answers
 
 **2026-12-18, relayed by the overseer:** "yes to both, with your two fixes on Today". The overseer's two fixes: Morning prayers stands once, in the top band only (its row leaves the day's prayers while the band holds it); and the verse's ··· stands beside its three buttons, not apart at the right. Sent by the overseer to the Updates chat to build.
+
+## Built (2026-12-18, the Updates chat)
+
+Both, on the branch, at his yes ("yes to both, with your two fixes on Today", his own message at 22:44 UTC); the website waits for his word. Stills of the built pages: `designs-2/built-prayer-phone.jpg`, `designs-2/built-today-computer-top.jpg`, `-word.jpg` and `-prayers.jpg`.
+
+- **The prayer page** on all six routes that draw it (Morning, Evening, every rule, the Hours, the Akathists, the reader's own rule), each with the clear bar. The head draws the widest copy the app carries of its icon (the Pantocrator at 1290 px for the Evening, `serviceHeadArt`), where the plate's copies are 392 to 599 px. The tiles share the row evenly, so a computer's two (About is its words under the head there) fill it as the phone's three do; each is named by its own word. "Parts" in all 21 languages, in each one's own plural forms.
+- **Today on a computer** is one page, not two: its two columns dissolve into one grid there and each block takes its place by order, so nothing renders twice; the apps' builds keep every class as it was, a tablet's too.
+- **The two fixes.** The head's own prayer leaves its column; in the evening that leaves the Evening part empty, so the part leaves the row too and the others share the width. The verse's ··· stands beside its three buttons on the website's Today; the phone's Today tab keeps its own until he says.
+- **Found in building it:** in the row, every band stands as tall as the tallest, and the saint's picture, cropped wider, came under his words: St Sebastian's light engraving left "Martyrs of Rome under Diocletian" at 2.9 to 3.6:1. In the row his words keep to the solid shade and the picture starts where it ends (checkMock passes on every palette, his icon included).
+- Checked: typecheck, the whole unit suite, lint, `designsTwo.test.ts` (12 tests, all failing on the code before), and checkMock on the prayer head and its tiles at 390 and 1280 and on Today's band, row, verse and day's prayers at 1280.

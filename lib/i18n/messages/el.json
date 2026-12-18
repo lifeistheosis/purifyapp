@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Περίπου {min} λεπτά",
   "prayers.reader.prayerCount.one": "{count} προσευχή",
   "prayers.reader.prayerCount.other": "{count} προσευχές",
+  "prayers.reader.partCount.one": "{count} μέρος",
+  "prayers.reader.partCount.other": "{count} μέρη",
   "prayers.reader.sourceLabel": "Πηγή:",
   "prayers.search.noMatchesFor": "Καμία αντιστοιχία για",
   "prayers.search.tryShorter": "Δοκίμασε μια πιο σύντομη λέξη ή δες παρακάτω όλη τη λίστα των κανόνων καθαρίζοντας την αναζήτηση.",

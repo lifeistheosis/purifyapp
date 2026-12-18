@@ -42,10 +42,13 @@ const KIND_KEY = { gospel: "bible.kindGospelLong", epistle: "bible.kindEpistleLo
 export function VerseOfDayView({
   table: bundled,
   headingId,
+  moreBeside = false,
 }: {
   table: Record<string, VerseOfDayEntry>;
   /** See VerseOfDayCard: promotes the label to a named `<h2>`. */
   headingId?: string;
+  /** See VerseCardActions: the card's ··· beside its three actions. */
+  moreBeside?: boolean;
 }) {
   // In the apps, the days a content pack carries stand in front of the
   // build's own (lib/packs): a verse chosen after this build was made, or a
@@ -148,6 +151,7 @@ export function VerseOfDayView({
             chapter={vod.chapter}
             verse={vod.verse}
             translated={translated ?? undefined}
+            moreBeside={moreBeside}
             listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
           />
         )}
