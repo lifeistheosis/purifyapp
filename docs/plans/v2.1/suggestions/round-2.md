@@ -56,3 +56,22 @@ Size: small each. Hard: easy, once his recording is in. Risk: some (a holder may
 ## His answers
 
 **2026-12-18, relayed by the overseer** (his words on rounds 1 and 2 together, in `round-1.md`): A for the top card (today's saint) and A for By kind (picture cards in a sideways shelf), to be drawn for his yes. Chants: yes to the list; each waits for his recording.
+
+## Drawn for his yes (2026-12-18): 1A and 2A
+
+Drawn on the native export (`node scripts/gate/export.mjs`) from the branch at `8ae549b6`, with the change held in `round-2/held.patch` (the app itself is untouched), photographed by `round-2/mock-saints.mjs` at 390 px on December 19, 2026. `checkMock` passes every rule on every palette, the words' contrast measured on the pixels under them.
+
+- `round-2/after-saints-top.jpg`: the top of Saints, today's saint, then the kinds shelf, then the centuries. (The floating tab bar is hidden in this one tall still only, so it does not sit across the card.)
+- `round-2/after-saints-kind-chosen.jpg`: a kind chosen (Apostolic Fathers): its card ringed as the lit tile is, "Clear filters" shown, the list below it.
+
+Found on the way: **1A is half built already.** The branch has carried today's saint at the top since his yes of 2026-12-14 (the fifty, 36), with the Theotokos card kept under it, so the page had two big cards. The change drawn removes the second: today's saint alone, and the Theotokos's card only on a day the calendar names no saint with a page here (and on her own feasts, when she is the day's saint). She is still first in the list below and in Holy Women.
+
+Why each choice:
+
+- **Today's saint alone at the top.** What it is: one card, the saint the reader's own calendar keeps today. Why: a page that changes every day is a reason to open it, and one big card instead of two puts the kinds on the second screen, not the third. The look: the card the page already uses (`FeaturedSaintCard`), nothing new.
+- **The kinds as picture cards.** What it is: 15 cards, 128 by 184 px, that scroll sideways, each with an icon of a saint of that kind above and its name and count below. Why: an icon says "Martyrs" or "Holy Women" faster than a word in a pill, and a sideways row of pictures shows three at a time where pills showed three and a half words. What it does: the same filter as before, the same counts, the same "Clear filters".
+- **The words on the card's own ground, not on the picture.** First drawn with the name over the picture, as Prayers' Practices tiles do; checkMock failed it (two-line names over gold icons fell to 1.9:1 on Candlelight). Below the picture they read on every palette.
+- **Each face chosen not to stand twice.** Each card's saint is one not among the first cards of the list below, and no saint is on two cards. Once a kind is chosen, its card's saint is one of that kind, so it is in the list it opens (Ignatius in the still): that is the card's own subject, not a repeat on the first screen.
+- **Not drawn, and kept in the build:** the "New" filter (the saints a reader has not opened since the update) becomes a card of its own when there are new ones, as its pill is today.
+
+Size: small. Hard: easy. Risk: safe (one component, `components/saints/SaintsBrowser.tsx`; the apps take it with the next store build).
