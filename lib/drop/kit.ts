@@ -399,6 +399,9 @@ export type Readout = {
 
 export type NoteState = "written" | "queued" | "accepted";
 
+/** A note as the drop carries it (lib/whatsNew/entries.ts, Entry): what the rules read when the build has no copy. */
+export type CarriedNote = { version: string; name?: string; kind: string; date: string; blurb: string; items: unknown[] };
+
 export type Drop = {
   /** The release as people know it: "1.5". */
   release: string;
@@ -423,8 +426,13 @@ export type Drop = {
   occasion?: string | null;
   links: { whatsNew: string; appStore: string; play: string };
   hashtags: string[];
-  /** Where each note stands. Nothing after "ready" goes out until the release's own note is accepted. */
-  notes: { version: string; state: NoteState; revision?: string; on?: string }[];
+  /**
+   * Where each note stands. Nothing after "ready" goes out until the release's own note is accepted. `entry` is the
+   * note itself, carried by the drop while the website does not have it: the website runs the last store release's
+   * version until the drop (CLAUDE.md, "The website runs 2.0 in silence"), so the admin there reads the next
+   * release's note from here. Written by `node scripts/drop.mjs draft` from data/changelog/entries.json.
+   */
+  notes: { version: string; state: NoteState; revision?: string; on?: string; entry?: CarriedNote }[];
   /** The store builds: their numbers, and the day each store began to serve one. */
   builds: {
     android: { build: number; made?: string; served?: string | null };
