@@ -138,10 +138,10 @@ part passed checkMock (`draw.mjs`).
 
 ## Waiting
 
-- **His yes on the SQL**, `supabase/migrations/20261218103555_notifications_revamp.sql`: likes and shares as inbox
-  kinds, the two switches (`profiles.push_shop`, `push_updates`, off until turned on), the table of removals with
-  its rules (each reader their own rows), and the broadcast log's two audiences. It runs on the merge to main, and
-  every part of the bell works without it until then.
+- **The SQL is signed** (his words, 2026-12-18: "Approve the SQL"), `supabase/migrations/20261218103555_notifications_revamp.sql`:
+  likes and shares as inbox kinds, the two switches (`profiles.push_shop`, `push_updates`, off until turned on), the
+  table of removals with its rules (each reader their own rows), and the broadcast log's two audiences. It runs on
+  the merge to main, and every part of the bell works without it until then.
 - **The YouTube channel's link**: `lib/notifications/youtube.ts`, `YOUTUBE_CHANNEL_ID`. Until it is in, the update
   takes the pinned row's whole width.
 - **Shares**: Community posts cannot be shared today, so there is nothing to tell an author of. The kind is ready in

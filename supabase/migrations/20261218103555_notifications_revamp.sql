@@ -5,9 +5,12 @@
 -- someone likes, shares, comments". His answers the same day: a removed notification is gone "On all their
 -- devices"; the new alerts are "Off until turned on"; a shop alert goes when "You press Send in admin".
 --
--- NOT SIGNED. This SQL waits for his yes before it reaches main, where the integration runs it. Until it has run,
--- the app works without it: a like writes no notice (the database refuses the kind and the like still counts), the
--- two new switches cannot be saved and say so, and removals are kept on each device alone.
+-- SIGNED 2026-12-18, his words "Approve the SQL", answering the question "Approve the database change for the new
+-- notifications?" after its four parts were named to him in plain words (likes and shares as inbox kinds, the two
+-- switches off by default, the table of removals that each reader alone can read, the broadcast log's two
+-- audiences). Not run by hand: the integration runs it on the merge to main. Until it has run, the app works
+-- without it: a like writes no notice (the database refuses the kind and the like still counts), the two new
+-- switches are not drawn, and removals are kept on each device alone.
 --
 -- Safe to run twice: each statement is "if not exists", or drops what it adds before adding it.
 
