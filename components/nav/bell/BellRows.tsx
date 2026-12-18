@@ -15,7 +15,7 @@ import { KindGlyph, NoticeAppeal, NoticeLine } from "@/components/community/Noti
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Candle } from "@/components/ui/icons/Candle";
 import { Cross } from "@/components/ui/icons/Cross";
-import { Octogram } from "@/components/ui/icons/Octogram";
+import { Gift } from "@/components/ui/icons/Gift";
 import { Play } from "@/components/ui/icons/Play";
 import { Tag } from "@/components/ui/icons/Tag";
 import { Truck } from "@/components/ui/icons/Truck";
@@ -43,7 +43,7 @@ function Mark({ item }: { item: FeedItem }) {
     ) : item.kind === "shop" ? (
       <Tag size={17} />
     ) : item.kind === "gift" ? (
-      <Octogram size={17} />
+      <Gift size={17} />
     ) : (
       <Truck size={17} />
     );

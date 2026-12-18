@@ -9,7 +9,7 @@
 import { useState } from "react";
 
 import { TypeCards, type CardPhoto } from "./TypeCards";
-import { EDITOR_FIELD, EDITOR_LABEL } from "../tabs/ShopTab";
+import { LABEL, LINE } from "./editorParts";
 import type { EditType } from "@/lib/shop/typeEditor";
 
 const MEDIA = "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/";
@@ -45,8 +45,8 @@ export function TypeCardsPreview() {
           costCents={650}
           inventoryStatus="special_order"
           onChange={setState}
-          fieldClass={EDITOR_FIELD}
-          labelClass={EDITOR_LABEL}
+          fieldClass={LINE}
+          labelClass={LABEL}
         />
       </div>
     </div>

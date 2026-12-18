@@ -1,0 +1,530 @@
+{
+  "slug": "the-canon-of-scripture",
+  "title": "The canon of Scripture",
+  "subtitle": "Which books are in the Bible, and how the Church came to agree on them.",
+  "group": "textual",
+  "summary": "No verse of the Bible lists its books. The Church received them, read them and wrote them down over four centuries, and her synods and Fathers did not all draw the line in the same place. The Council in Trullo received their lists together without choosing one, which is why the Orthodox speak of an open canon: the heart of the Bible is the same everywhere, and the edge is still read two ways.",
+  "estimatedMinutes": 25,
+  "order": 250,
+  "subject": "scripture",
+  "curatedBy": "Purify Team",
+  "curatedOn": "2026-12-18",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-18"
+  },
+  "epigraph": "Of these read the two and twenty books",
+  "essay": [
+    {
+      "kind": "para",
+      "text": "Every Bible opens on a table of contents, but no verse of the Bible gives one. No book of Scripture lists the other books. The list was received, read and written down by the Church over several centuries, and the way that happened explains a phrase often heard among the Orthodox: the canon is open."
+    },
+    {
+      "kind": "heading",
+      "text": "What an open canon means",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Canon is the Greek word for a measuring rule, and from the fourth century it came to mean the list of books the Church reads as Scripture. In the West the list was closed by decree: the Council of Trent fixed it in 1546 under anathema, and the Reformed churches fixed a shorter one in the Westminster Confession of 1647. No Ecumenical Council of the Orthodox Church has ever done the same."
+    },
+    {
+      "kind": "para",
+      "text": "The Council in Trullo of 692, which the East receives as completing the Fifth and Sixth Councils, did something different. In one canon it received the canons of several earlier synods and Fathers, and among them were lists of the books of Scripture that do not agree with one another. The Church received the witnesses together and never set one of them above the others as the final table. That is the plain sense of an open canon."
+    },
+    {
+      "kind": "para",
+      "text": "It does not mean that the Bible is uncertain, or that books can be added to it. The Law, the Psalms, the Prophets, the four Gospels, the Acts and the letters of St Paul stand in every list the Church has kept. What stays open is the edge: a handful of Old Testament books that the Greek tradition calls anagignoskomena, the books to be read, and how they rank beside the rest. The Church reads them in her services all the same."
+    },
+    {
+      "kind": "para",
+      "text": "This study goes through the history in order: the Bible the Apostles read, three centuries without a shared list, the lists of the fourth century, the Council in Trullo, St John of Damascus, the answer given in 1672, and where the Orthodox Churches still differ today."
+    },
+    {
+      "kind": "heading",
+      "text": "The Bible the Apostles read",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The first Christians already had Scriptures: the law of Moses, the prophets and the psalms, as the Lord names them after His Resurrection (Luke 24:44). Most of them read these in Greek, in the translation made at Alexandria in the centuries before Christ and called the Septuagint, after the seventy elders said to have made it. The New Testament usually quotes this Greek. When the Letter to the Hebrews quotes Psalm 40, numbered 39 in the Greek, it reads “a body hast thou prepared me”, which is the Septuagint's wording; the Hebrew text has “mine ears hast thou opened”."
+    },
+    {
+      "kind": "para",
+      "text": "The Greek Scriptures also carried books, and parts of books, that the Hebrew Bible handed down to us does not have: Wisdom, Sirach, Tobit, Judith, the Maccabees, Baruch, and longer forms of Esther and Daniel. The Jewish canon was itself still settling in the first century. The story often told of a council at Jamnia that closed it about the year 90 is a modern theory with little evidence behind it. When the disputes with the synagogue sharpened in the second century, St Justin Martyr and St Irenaeus defended the Septuagint as the Church's own Old Testament."
+    },
+    {
+      "kind": "heading",
+      "text": "Three centuries without one list",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "For about three hundred years there was no list of books that every church shared. The four Gospels and the letters of St Paul were read everywhere from early on, but at the edges the churches differed. St Melito of Sardis, about 170, travelled to the East to learn which books belonged to the Old Testament, and the list he sent home has no Esther. Books now outside the Bible were read as Scripture in some places: St Irenaeus quotes the Shepherd of Hermas with the words “the Scripture declared”."
+    },
+    {
+      "kind": "para",
+      "text": "Early in the fourth century the historian Eusebius of Caesarea set out the state of things as he found it. He sorted the books into those accepted by all, those disputed but recognised by many, and those rejected, and he could not settle where the Revelation of St John belonged: he places it among the accepted books, and again among the rejected, saying that some reject it and others accept it. Among the disputed books he names James, Jude, 2 Peter and 2 and 3 John, five books that every Orthodox Bible now holds."
+    },
+    {
+      "kind": "heading",
+      "text": "The fourth century writes the lists",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In the fourth century bishops began to write the books down, each for his own flock, and the lists came close to one another without becoming the same."
+    },
+    {
+      "kind": "list",
+      "items": [
+        "St Cyril of Jerusalem, teaching those preparing for baptism about 350, counts twenty-two books of the Old Testament, with Baruch and the Epistle of Jeremiah, and gives a New Testament without the Revelation.",
+        "St Athanasius of Alexandria, in his Easter letter of 367, gives the first list known of exactly the twenty-seven books of our New Testament. His Old Testament has twenty-two books with Baruch and the Epistle, but not Esther, and he names Wisdom, Sirach, Esther, Judith and Tobit, with the Teaching of the Apostles and the Shepherd, as books outside the canon that the Fathers appointed to be read by those newly joining the Church.",
+        "A synod at Laodicea in Phrygia, about 363, closes its canons with a list of the books read in church. Esther is in it and the Revelation is not. Its English edition of 1900 marks that canon as of most questionable genuineness.",
+        "The canons called Apostolic, gathered in the later fourth century, give a list that has three books of Maccabees and adds to the New Testament the two letters of Clement and the Apostolic Constitutions, and leaves out the Revelation.",
+        "In Africa the councils of Hippo in 393 and Carthage in 397 and 419 list the fuller Old Testament, with Tobit, Judith and two books of Maccabees, and a New Testament with the Revelation. St Augustine counts the same books.",
+        "In the same years St Jerome, translating the Old Testament from the Hebrew at Bethlehem, held that only the books of the Hebrew canon are in the canon, and set Wisdom, Sirach, Judith and Tobit outside it."
+      ]
+    },
+    {
+      "kind": "para",
+      "text": "So the Latin West was not of one mind either: St Augustine and St Jerome, writing at the same time, drew the line in different places. What the lists share is far larger than where they part, and that shared body is the Bible every church read."
+    },
+    {
+      "kind": "heading",
+      "text": "The Council in Trullo receives the lists together",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "In 692 bishops met in the domed hall of the imperial palace at Constantinople, the Trullo, to give canons to the whole Church. Their second canon is the nearest thing the Orthodox Church has to a conciliar ruling on the canon of Scripture, and it gives no list of books. It confirms the eighty-five Apostolic Canons, the canons of Laodicea and of Carthage, and the canonical letters of St Athanasius, St Gregory the Theologian and St Amphilochius of Iconium, among others."
+    },
+    {
+      "kind": "para",
+      "text": "Those sources do not agree. St Athanasius has the Revelation, and Laodicea and the Apostolic Canons leave it out. Carthage counts Tobit, Judith and the Maccabees in the canon, and St Athanasius sets Tobit and Judith among the books to be read. The council made one correction it judged needful: the same canon refuses the Apostolic Constitutions, which the Apostolic Canons had listed, because heretics had corrupted them. Otherwise it received the witnesses as they stood, and the Seventh Council confirmed these canons again in 787."
+    },
+    {
+      "kind": "para",
+      "text": "This is the root of the open canon. The Church settled the books of the Bible the way she settled much else in the first millennium: by receiving the tradition of the churches in synod, not by a single vote that closed the question."
+    },
+    {
+      "kind": "heading",
+      "text": "St John of Damascus and the Church's use",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "By the eighth century the Greek Church had a settled practice, and St John of Damascus records it. He counts twenty-two books of the Old Testament, one for each letter of the Hebrew alphabet, and names Wisdom and Sirach as virtuous and noble books that are not counted. His New Testament is our twenty-seven books with the Revelation, and the Apostolic Canons added at the end."
+    },
+    {
+      "kind": "para",
+      "text": "In practice what the Church read in her services weighed more than any list. The books outside the twenty-two were read and sung: the Vespers of the saints read from the Wisdom of Solomon, and the song of the Three Holy Children from the longer Daniel is sung in the canon at every Matins. The Revelation, received in every list after St John's, went the other way: it entered the canon but not the lectionary, and the Byzantine Divine Liturgy never reads from it."
+    },
+    {
+      "kind": "heading",
+      "text": "A confession and its answer, 1629 to 1672",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "The question came back in the seventeenth century, from outside. In 1629 a confession was printed at Geneva under the name of Cyril Lucaris, Patriarch of Constantinople, which taught the doctrines of the Calvinists. It named as Scripture the books listed at Laodicea and called the others Apocrypha."
+    },
+    {
+      "kind": "para",
+      "text": "The Orthodox answer came from the Synod of Jerusalem in 1672, under Patriarch Dositheus. Asked which books it calls Sacred Scripture, the synod named Wisdom, Judith, Tobit, the History of the Dragon, Susanna, the Maccabees and Sirach as genuine parts of Scripture. It was honest about the history it inherited: it granted that these books had not always been reckoned with the others by everyone, and rested its judgement on the synods and the most ancient theologians who had counted them. The Greek-speaking Churches have read the canon this way since."
+    },
+    {
+      "kind": "heading",
+      "text": "Where the Orthodox Churches differ today",
+      "level": 2
+    },
+    {
+      "kind": "para",
+      "text": "Two readings of the same tradition live side by side in the Orthodox Church today. The Greek reading follows the Synod of Jerusalem and counts the books to be read as Scripture with the rest. The Russian reading, set out in the Longer Catechism of St Philaret of Moscow, follows Sts Cyril, Athanasius and John of Damascus: twenty-two books in the canon, counted as the Hebrews count them, and the others read, as St Athanasius said, by those preparing to enter the Church. Russian theologians of the nineteenth and twentieth centuries often called those books non-canonical; Greek theologians call them deuterocanonical, or simply Scripture. Neither side has called the other heretical, and both read the same books in church."
+    },
+    {
+      "kind": "para",
+      "text": "The printed Bibles differ at the edge as well. The Bible of the Church of Greece carries 1 Esdras, 3 Maccabees, the Prayer of Manasseh and Psalm 151, with 4 Maccabees in an appendix. The Slavonic Bible carries 2 and 3 Esdras and 3 Maccabees, and not 4 Maccabees. No council has ruled between them."
+    },
+    {
+      "kind": "para",
+      "text": "Modern Orthodox writers show the same range. Fr Michael Pomazansky's Orthodox Dogmatic Theology keeps the Russian distinction between the canonical books and the books to be read. Fr Georges Florovsky and Fr John Breck, writing on Scripture and Tradition, stress that the canon is the Church's own reception of the books in her worship, not a list laid on her from outside."
+    },
+    {
+      "kind": "para",
+      "text": "What all of them hold is where this study began. The Bible did not come to the Church from outside: she received it, read it in her assemblies and handed it on. The lists differ at the edge because they record that reception church by church, and the Orthodox Church has kept the whole record rather than cut it down to a single line."
+    }
+  ],
+  "florilegium": [
+    {
+      "author": "St Justin Martyr",
+      "saintSlug": "justin-martyr",
+      "work": "Dialogue with Trypho",
+      "reference": "Chapter 71 (ANF vol. 1), c. 160",
+      "text": "But I am far from putting reliance in your teachers, who refuse to admit that the interpretation made by the seventy elders who were with Ptolemy [king] of the Egyptians is a correct one; and they attempt to frame another.",
+      "gloss": "In a debate with a Jewish teacher, St Justin holds to the Greek translation of the seventy elders as the Old Testament the Church reads.",
+      "cite": {
+        "kind": "work",
+        "saint": "justin-martyr",
+        "work": "dialogue-with-trypho",
+        "section": 70,
+        "paragraph": 0
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.viii.iv.lxxi.html",
+      "placement": 2
+    },
+    {
+      "author": "St Irenaeus of Lyons",
+      "saintSlug": "irenaeus-of-lyons",
+      "work": "Against Heresies",
+      "reference": "Book III, Chapter 21, 3 (ANF vol. 1), c. 180",
+      "text": "For the apostles, since they are of more ancient date than all these [heretics], agree with this aforesaid translation; and the translation harmonizes with the tradition of the apostles.",
+      "gloss": "St Irenaeus answers those who made new translations: the Apostles themselves agree with the Septuagint.",
+      "cite": {
+        "kind": "text",
+        "author": "St Irenaeus of Lyons",
+        "work": "Against Heresies",
+        "place": "Book III, Chapter 21, 3",
+        "edition": "ANF 1 (1885)"
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ix.iv.xxii.html",
+      "placement": 2
+    },
+    {
+      "author": "St. Melito of Sardis",
+      "work": "Extracts, in Eusebius, Church History",
+      "reference": "Book IV, Chapter 26, 14 (NPNF II 1), c. 170",
+      "text": "Accordingly when I went East and came to the place where these things were preached and done, I learned accurately the books of the Old Testament, and send them to thee as written below. Their names are as follows: Of Moses, five books: Genesis, Exodus, Numbers, Leviticus, Deuteronomy; Jesus Nave, Judges, Ruth; of Kings, four books; of Chronicles, two; the Psalms of David, the Proverbs of Solomon, Wisdom also, Ecclesiastes, Song of Songs, Job; of Prophets, Isaiah, Jeremiah; of the twelve prophets, one book; Daniel, Ezekiel, Esdras.",
+      "gloss": "The oldest Christian list of the Old Testament we have. Esther is not in it, and Wisdom is.",
+      "cite": {
+        "kind": "text",
+        "author": "Eusebius",
+        "work": "Church History",
+        "place": "Book IV, Chapter 26, 14",
+        "edition": "NPNF II 1 (1890)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf201/npnf201.iii.ix.xxvi.html",
+      "placement": 3
+    },
+    {
+      "author": "St Irenaeus of Lyons",
+      "saintSlug": "irenaeus-of-lyons",
+      "work": "Against Heresies",
+      "reference": "Book IV, Chapter 20, 2 (ANF vol. 1), c. 180",
+      "text": "Truly, then, the Scripture declared, which says, “First of all believe that there is one God, who has established all things, and completed them, and having caused that from what had no being, all things should come into existence:”",
+      "gloss": "The words St Irenaeus calls Scripture here are the first commandment of the Shepherd of Hermas, a book the Church later set outside the canon.",
+      "cite": {
+        "kind": "text",
+        "author": "St Irenaeus of Lyons",
+        "work": "Against Heresies",
+        "place": "Book IV, Chapter 20, 2",
+        "edition": "ANF 1 (1885)"
+      },
+      "source": "https://ccel.org/ccel/schaff/anf01/anf01.ix.vi.xxi.html",
+      "placement": 3
+    },
+    {
+      "author": "Eusebius of Caesarea",
+      "work": "Church History",
+      "reference": "Book III, Chapter 25, 3 (NPNF II 1), c. 325",
+      "text": "Among the disputed writings, which are nevertheless recognized by many, are extant the so-called epistle of James and that of Jude, also the second epistle of Peter, and those that are called the second and third of John, whether they belong to the evangelist or to another person of the same name.",
+      "gloss": "Five books that every Orthodox Bible holds today stand here among the disputed.",
+      "cite": {
+        "kind": "text",
+        "author": "Eusebius",
+        "work": "Church History",
+        "place": "Book III, Chapter 25, 3",
+        "edition": "NPNF II 1 (1890)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf201/npnf201.iii.viii.xxv.html",
+      "placement": 3
+    },
+    {
+      "author": "Eusebius of Caesarea",
+      "work": "Church History",
+      "reference": "Book III, Chapter 25, 4 (NPNF II 1), c. 325",
+      "text": "Among the rejected writings must be reckoned also the Acts of Paul, and the so-called Shepherd, and the Apocalypse of Peter, and in addition to these the extant epistle of Barnabas, and the so-called Teachings of the Apostles; and besides, as I said, the Apocalypse of John, if it seem proper, which some, as I said, reject, but which others class with the accepted books.",
+      "gloss": "The Shepherd, Barnabas and the Teaching of the Apostles set aside, and the Revelation left between two places.",
+      "cite": {
+        "kind": "text",
+        "author": "Eusebius",
+        "work": "Church History",
+        "place": "Book III, Chapter 25, 4",
+        "edition": "NPNF II 1 (1890)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf201/npnf201.iii.viii.xxv.html",
+      "placement": 3
+    },
+    {
+      "author": "St Cyril of Jerusalem",
+      "saintSlug": "cyril-of-jerusalem",
+      "work": "Catechetical Lectures",
+      "reference": "Lecture IV, 35 (NPNF II 7), c. 350",
+      "text": "Of these read the two and twenty books, but have nothing to do with the apocryphal writings. Study earnestly these only which we read openly in the Church. Far wiser and more pious than thyself were the Apostles, and the bishops of old time, the presidents of the Church who handed down these books. Being therefore a child of the Church, trench thou not upon its statutes.",
+      "gloss": "St Cyril's rule for those preparing for baptism: read what the Church reads openly. His New Testament, given after this, has no Revelation.",
+      "cite": {
+        "kind": "text",
+        "author": "St Cyril of Jerusalem",
+        "work": "Catechetical Lectures",
+        "place": "Lecture IV, 35",
+        "edition": "NPNF II 7 (1894)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf207/npnf207.ii.viii.html",
+      "placement": 4
+    },
+    {
+      "author": "St Athanasius the Great",
+      "saintSlug": "athanasius-the-great",
+      "work": "Festal Letter 39",
+      "reference": "Section 5 (NPNF II 4), 367",
+      "text": "Again it is not tedious to speak of the [books] of the New Testament. These are, the four Gospels, according to Matthew, Mark, Luke, and John. Afterwards, the Acts of the Apostles and Epistles (called Catholic), seven, viz. of James, one; of Peter, two; of John, three; after these, one of Jude. In addition, there are fourteen Epistles of Paul, written in this order. The first, to the Romans; then two to the Corinthians; after these, to the Galatians; next, to the Ephesians; then to the Philippians; then to the Colossians; after these, two to the Thessalonians, and that to the Hebrews; and again, two to Timothy; one to Titus; and lastly, that to Philemon. And besides, the Revelation of John.",
+      "gloss": "The first list known that names exactly the twenty-seven books of the New Testament.",
+      "cite": {
+        "kind": "text",
+        "author": "St Athanasius the Great",
+        "work": "Festal Letter 39",
+        "place": "Section 5",
+        "edition": "NPNF II 4 (1892)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf204/npnf204.xxv.iii.iii.xxv.html",
+      "placement": 4
+    },
+    {
+      "author": "St Athanasius the Great",
+      "saintSlug": "athanasius-the-great",
+      "work": "Festal Letter 39",
+      "reference": "Section 7 (NPNF II 4), 367",
+      "text": "But for greater exactness I add this also, writing of necessity; that there are other books besides these not indeed included in the Canon, but appointed by the Fathers to be read by those who newly join us, and who wish for instruction in the word of godliness. The Wisdom of Solomon, and the Wisdom of Sirach, and Esther, and Judith, and Tobit, and that which is called the Teaching of the Apostles, and the Shepherd.",
+      "gloss": "The books to be read: outside the canon, yet appointed by the Fathers for those preparing for baptism. Esther stands among them.",
+      "cite": {
+        "kind": "text",
+        "author": "St Athanasius the Great",
+        "work": "Festal Letter 39",
+        "place": "Section 7",
+        "edition": "NPNF II 4 (1892)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf204/npnf204.xxv.iii.iii.xxv.html",
+      "placement": 4
+    },
+    {
+      "author": "St Jerome",
+      "saintSlug": "jerome-of-stridon",
+      "work": "Preface to the Books of Samuel and Kings",
+      "reference": "The “helmeted” preface (NPNF II 6), c. 391",
+      "text": "This preface to the Scriptures may serve as a “helmeted” introduction to all the books which we turn from Hebrew into Latin, so that we may be assured that what is not found in our list must be placed amongst the Apocryphal writings. Wisdom, therefore, which generally bears the name of Solomon, and the book of Jesus, the Son of Sirach, and Judith, and Tobias, and the Shepherd are not in the canon.",
+      "gloss": "St Jerome, translating from the Hebrew, draws the line at the Hebrew books.",
+      "cite": {
+        "kind": "text",
+        "author": "St Jerome",
+        "work": "Preface to the Books of Samuel and Kings",
+        "place": "The helmeted preface",
+        "edition": "NPNF II 6 (1893)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf206/npnf206.vii.iii.iv.html",
+      "placement": 4
+    },
+    {
+      "author": "St Augustine of Hippo",
+      "saintSlug": "augustine-of-hippo",
+      "work": "On Christian Doctrine",
+      "reference": "Book II, Chapter 8, 13 (NPNF I 2), c. 397",
+      "text": "For two books, one called Wisdom and the other Ecclesiasticus, are ascribed to Solomon from a certain resemblance of style, but the most likely opinion is that they were written by Jesus the son of Sirach. Still they are to be reckoned among the prophetical books, since they have attained recognition as being authoritative.",
+      "gloss": "St Augustine, writing in the same years as St Jerome, counts Wisdom and Sirach among the prophetic books.",
+      "cite": {
+        "kind": "text",
+        "author": "St Augustine of Hippo",
+        "work": "On Christian Doctrine",
+        "place": "Book II, Chapter 8, 13",
+        "edition": "NPNF I 2 (1887)"
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf102/npnf102.v.v.viii.html",
+      "placement": 4
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVII (NPNF II 9), c. 743",
+      "text": "There are also the Panaretus, that is the Wisdom of Solomon, and the Wisdom of Jesus, which was published in Hebrew by the father of Sirach, and afterwards translated into Greek by his grandson, Jesus, the Son of Sirach. These are virtuous and noble, but are not counted nor were they placed in the ark.",
+      "gloss": "Wisdom and Sirach, honoured and read, but not counted among the twenty-two.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 89,
+        "paragraph": 2
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvii.html",
+      "placement": 6
+    },
+    {
+      "author": "St John of Damascus",
+      "saintSlug": "john-of-damascus",
+      "work": "An Exact Exposition of the Orthodox Faith",
+      "reference": "Book IV, Chapter XVII (NPNF II 9), c. 743",
+      "text": "The New Testament contains four gospels, that according to Matthew, that according to Mark, that according to Luke, that according to John: the Acts of the Holy Apostles by Luke the Evangelist: seven catholic epistles, viz. one of James, two of Peter, three of John, one of Jude: fourteen letters of the Apostle Paul: the Revelation of John the Evangelist: the Canons of the holy apostles, by Clement.",
+      "gloss": "Our twenty-seven books with the Revelation, and the Apostolic Canons counted at the end.",
+      "cite": {
+        "kind": "work",
+        "saint": "john-of-damascus",
+        "work": "exact-exposition-of-the-orthodox-faith",
+        "section": 89,
+        "paragraph": 3
+      },
+      "source": "https://ccel.org/ccel/schaff/npnf209/npnf209.iii.iv.iv.xvii.html",
+      "placement": 6
+    },
+    {
+      "author": "St Philaret of Moscow",
+      "saintSlug": "philaret-of-moscow",
+      "work": "The Longer Catechism",
+      "reference": "Question 31 (tr. Blackmore, 1845, in Schaff, The Creeds of Christendom II, 1877)",
+      "text": "St. Cyril of Jerusalem, St. Athanasius the Great, and St. John Damascene reckon them at twenty-two, agreeing therein with the Jews, who so reckon them in the original Hebrew tongue.",
+      "gloss": "The Russian catechism counts the Old Testament with Sts Cyril, Athanasius and John of Damascus.",
+      "cite": {
+        "kind": "text",
+        "author": "St Philaret of Moscow",
+        "work": "The Longer Catechism",
+        "place": "Question 31",
+        "edition": "tr. Blackmore (1845), in Schaff, The Creeds of Christendom II (1877)"
+      },
+      "source": "https://ccel.org/ccel/schaff/creeds2/creeds2.vi.iii.i.html",
+      "placement": 8
+    },
+    {
+      "author": "St Philaret of Moscow",
+      "saintSlug": "philaret-of-moscow",
+      "work": "The Longer Catechism",
+      "reference": "Question 35 (tr. Blackmore, 1845, in Schaff, The Creeds of Christendom II, 1877)",
+      "text": "Athanasius the Great says that they have been appointed of the Fathers to be read by proselytes who are preparing for admission into the Church.",
+      "gloss": "And the other books it takes as St Athanasius did: read by those preparing to enter the Church.",
+      "cite": {
+        "kind": "text",
+        "author": "St Philaret of Moscow",
+        "work": "The Longer Catechism",
+        "place": "Question 35",
+        "edition": "tr. Blackmore (1845), in Schaff, The Creeds of Christendom II (1877)"
+      },
+      "source": "https://ccel.org/ccel/schaff/creeds2/creeds2.vi.iii.i.html",
+      "placement": 8
+    }
+  ],
+  "councils": [
+    {
+      "name": "The Synod of Laodicea",
+      "year": "c. 363",
+      "councilSlug": "laodicea",
+      "reference": "Canon LX",
+      "text": "These are all the books of Old Testament appointed to be read: 1, Genesis of the world; 2, The Exodus from Egypt; 3, Leviticus; 4, Numbers; 5, Deuteronomy; 6, Joshua, the son of Nun; 7, Judges, Ruth; 8, Esther; 9, Of the Kings, First and Second; 10, Of the Kings, Third and Fourth; 11, Chronicles, First and Second; 12, Esdras, First and Second; 13, The Book of Psalms; 14, The Proverbs of Solomon; 15, Ecclesiastes; 16, The Song of Songs; 17, Job; 18, The Twelve Prophets; 19, Isaiah; 20, Jeremiah, and Baruch, the Lamentations, and the Epistle; 21, Ezekiel; 22, Daniel.",
+      "gloss": "Esther is in and Baruch with Jeremiah; the New Testament that follows has no Revelation. The edition marks this canon as of most questionable genuineness.",
+      "cite": {
+        "kind": "council",
+        "council": "laodicea",
+        "document": "the-sixty-canons",
+        "section": 61
+      }
+    },
+    {
+      "name": "The Apostolic Canons",
+      "year": "4th century",
+      "reference": "Canon LXXXV",
+      "text": "Our own books, that is, those of the New Testament, are: the four Gospels of Matthew, Mark, Luke, and John; fourteen Epistles of Paul; two Epistles of Peter; three of John; one of James, and one of Jude. Two Epistles of Clemens, and the Constitutions of me Clemens, addressed to you Bishops, in eight books, which are not to be published to all on account of the mystical things in them. And the Acts of us the Apostles.",
+      "gloss": "The New Testament of the Apostolic Canons: the letters of Clement and the Constitutions in, the Revelation out.",
+      "cite": {
+        "kind": "text",
+        "author": "The Apostolic Canons",
+        "work": "The Canons of the Holy Apostles",
+        "place": "Canon LXXXV",
+        "edition": "NPNF II 14 (1900)"
+      }
+    },
+    {
+      "name": "The Council of Carthage, in the African Code",
+      "year": "419",
+      "councilSlug": "carthage-419",
+      "reference": "Canon XXIV",
+      "text": "Tobit. Judith. Esther. Ezra, ij. books. Macchabees, ij. books.",
+      "gloss": "The African Old Testament: Tobit, Judith and the Maccabees counted with the rest.",
+      "cite": {
+        "kind": "council",
+        "council": "carthage-419",
+        "document": "the-african-code",
+        "section": 26
+      }
+    },
+    {
+      "name": "The Council of Carthage, in the African Code",
+      "year": "419",
+      "councilSlug": "carthage-419",
+      "reference": "Canon XXIV",
+      "text": "for these are the things which we have received from our fathers to be read in church.",
+      "gloss": "The bishops' reason: what the fathers handed down to be read.",
+      "cite": {
+        "kind": "council",
+        "council": "carthage-419",
+        "document": "the-african-code",
+        "section": 26
+      }
+    },
+    {
+      "name": "The Council in Trullo",
+      "year": "692",
+      "councilSlug": "third-constantinople",
+      "reference": "Canon II",
+      "text": "those too at Laodicea in Phrygia: and likewise the 150 who assembled in this heaven-protected royal city: and the 200 who assembled the first time in the metropolis of the Ephesians, and the 630 holy and blessed Fathers at Chalcedon. In like manner those of Sardica, and those of Carthage: those also who again assembled in this heaven-protected royal city under its bishop Nectarius and Theophilus Archbishop of Alexandria. Likewise too the Canons [i.e. the decretal letters] of Dionysius, formerly Archbishop of the great city of Alexandria; and of Peter, Archbishop of Alexandria and Martyr; of Gregory the Wonder-worker, Bishop of Neocæsarea; of Athanasius, Archbishop of Alexandria; of Basil, Archbishop of Cæsarea in Cappadocia; of Gregory, Bishop of Nyssa; of Gregory Theologus; of Amphilochius of Iconium;",
+      "gloss": "One canon receives Laodicea, Carthage and the Fathers' letters together, though their lists of books differ.",
+      "cite": {
+        "kind": "council",
+        "council": "third-constantinople",
+        "document": "the-canons-of-trullo",
+        "section": 3
+      }
+    },
+    {
+      "name": "The Synod of Jerusalem",
+      "year": "1672",
+      "councilSlug": "jerusalem-1672",
+      "reference": "Question III",
+      "text": "For we judge these also to be with the other genuine Books of Divine Scripture genuine parts of Scripture. For ancient custom, or rather the Catholic Church, which hath delivered to us as genuine the Sacred Gospels and the other Books of Scripture, hath undoubtedly delivered these also as parts of Scripture, and the denial of these is the rejection of those. And if, perhaps, it seemeth that not always have all been by all reckoned with the others, yet nevertheless these also have been counted and reckoned with the rest of Scripture, as well by Synods, as by how many of the most ancient and eminent Theologians of the Catholic Church; all of which we also judge to be Canonical Books, and confess them to be Sacred Scripture.",
+      "gloss": "The Greek answer to the Calvinist confession: the books to be read are genuine parts of Scripture, though not always reckoned so by all.",
+      "cite": {
+        "kind": "council",
+        "council": "jerusalem-1672",
+        "document": "the-confession-of-dositheus",
+        "section": 22
+      }
+    }
+  ],
+  "scripture": [
+    {
+      "ref": "Luke 24:44",
+      "bibleRef": "Luke 24:44",
+      "note": "The law of Moses, the prophets and the psalms: the Scriptures as the Lord names them."
+    },
+    {
+      "ref": "Romans 3:2",
+      "bibleRef": "Romans 3:2",
+      "note": "Unto them were committed the oracles of God: the Church received the Scriptures of Israel."
+    },
+    {
+      "ref": "2 Timothy 3:15-16",
+      "bibleRef": "2 Timothy 3:15",
+      "note": "All scripture is given by inspiration of God: said before any list was written."
+    },
+    {
+      "ref": "Hebrews 10:5",
+      "bibleRef": "Hebrews 10:5",
+      "note": "A body hast thou prepared me: the Psalm in the Septuagint's words."
+    },
+    {
+      "ref": "2 Peter 3:15-16",
+      "bibleRef": "2 Peter 3:15",
+      "note": "St Paul's letters already set beside the other scriptures."
+    }
+  ],
+  "related": [
+    "holy-tradition",
+    "comma-johanneum",
+    "mark-longer-ending"
+  ]
+}

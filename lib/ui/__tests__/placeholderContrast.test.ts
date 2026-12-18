@@ -178,9 +178,11 @@ describe("placeholders, on every palette", () => {
     expect(short, short.join("\n")).toEqual([]);
   });
 
-  it("the admin keeps its own: its five fields at 56 percent, and .adm ::placeholder on --adm-ink-3, legible on both of its themes", () => {
+  it("the admin keeps its own: its four fields at 56 percent, and .adm ::placeholder on --adm-ink-3, legible on both of its themes", () => {
+    // Four since 2026-12-18: the product photo's alt text became one of the product editor's line fields, whose
+    // placeholder is the admin theme's own --adm-ink-3, held legible below (docs/plans/shop/product-editor.md).
     const admin = FILES.filter(ADMIN).flatMap((f) => [...read(f).matchAll(/placeholder:text-paper\/(\d+)/g)].map((m) => Number(m[1])));
-    expect(admin).toEqual([56, 56, 56, 56, 56]);
+    expect(admin).toEqual([56, 56, 56, 56]);
     const theme = read("app/admin/admin-theme.css");
     expect(theme).toMatch(/\.adm ::placeholder \{\s*color: var\(--adm-ink-3\);/);
     // Dark and light: the ink against the ground and, tightest, the wells.
