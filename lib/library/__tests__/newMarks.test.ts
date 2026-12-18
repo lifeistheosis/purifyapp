@@ -132,7 +132,7 @@ describe("seen once is enough", () => {
     // Off screen: no longer new, the door's number is down, and it stays so on this device.
     expect(now().isNew(baptism)).toBe(false);
     expect(now().count("theology", "/theology/")).toBe(9);
-    expect(now().count("theology")).toBe(39);
+    expect(now().count("theology")).toBe(manifest.sections.theology.length - 1);
     // A release twice, or a second mark of the same thing leaving, changes nothing more.
     release();
     expect(now().count("theology", "/theology/")).toBe(9);
@@ -146,7 +146,9 @@ describe("seen once is enough", () => {
     for (const r of releases) r();
     expect(now().count("theology", "/theology/")).toBe(0);
     // The other ways keep their numbers until their own lists are shown.
-    for (const way of ["/topics/", "/heresies/", "/apologetics/"]) expect(now().count("theology", way), way).toBe(10);
+    for (const way of ["/topics/", "/heresies/", "/apologetics/"]) {
+      expect(now().count("theology", way), way).toBe(manifest.sections.theology.filter((h) => h.startsWith(way)).length);
+    }
   });
 
   it("holds a thing shown twice at once until both marks have gone", () => {
