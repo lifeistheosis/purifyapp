@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 23:53 · Theology · Live: the council fixes and History's map alone (main e97d5b095, served 23:53). Overseer checked: the website serves e97d5b095; Supabase Preview success (no migration); `/`, `/shop`, `/councils`, `/history` and the catalog 200; the contents list on First Nicaea, Ephesus and Chalcedon; the 2.1 name (6db6f39e3) still off main. Links: https://purifyapp.net/councils, https://purifyapp.net/councils/first-nicaea, https://purifyapp.net/history.
 - 23:47 · Ven · "both approved" (in the Theology and Commentaries chats). Theology's two council fixes are on main (2e634369c, e97d5b095), the deploy building; the 2.1 name (6db6f39e3) still off main. The Updates, Shop and Commentaries pushes not on main yet.
 - 23:42 · Commentaries · Ready for the website: its three reader pieces (paragraphs by default, the summary's label, Greek first); the web build green and the pieces walked. Its push stopped by its own permission check. Needs Ven: his yes in the Commentaries chat. "Why the Greek?" stays hidden until the priest reads it.
 - 23:40 · Ven · "fully aproved" (the Theology chat's push of the two council fixes). Told: that chat's check takes his yes only in its own window (its card, "Push council fixes"); a relay cannot pass it.
