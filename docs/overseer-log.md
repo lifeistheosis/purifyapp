@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 11:25 · Updates · Done on the branch: the new bell built and checked on the app's export (8a556402c). Needs Ven: yes on its SQL (`20261218103555_notifications_revamp.sql`: likes and shares in the bell, the Shop and Updates switches off until turned on, removals kept on every device), in the Updates chat since it is a migration; the YouTube channel's link; yes or no on a Share button for Community posts (a design of its own).
 - 11:18 · Overseer · The notifications revamp is being built at his yes in the Updates chat ("Build the new bell", 82340d082, part 1 on the branch), so it goes with 2.1.
 - 11:17 · Shop · Drawn on the branch: a size chart maker for the admin. Needs Ven: yes to build it.
 - 11:10 · Shop · Live: the bundle photo fix (main 6bb5e0e98). Overseer checked: the website serves 6bb5e0e98; `/shop` and the catalog 200.
