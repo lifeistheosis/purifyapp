@@ -16469,3 +16469,36 @@ html[data-art] :is(
 :where([data-motion="full"]) .amb-tile .amb-tile-picture img {
   transition: filter 400ms var(--ease-house);
 }
+
+/* A prayer page's three quiet actions as equal tiles under Begin (2.1, designs-2, his yes of 2026-12-18):
+   Save, Share and About, each its mark over its word, so every action says what it is
+   (components/prayers/service/ServiceHeader.tsx). Before, Begin sat between two bare circles a reader had
+   to guess at. The ground and the edge are the palette's own ink at a share, so they hold on every palette. */
+.prayer-tile {
+  display: flex;
+  min-height: 64px;
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-paper) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 10%, transparent);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+.prayer-tile:active { background: color-mix(in srgb, var(--color-paper) 12%, transparent); }
+.prayer-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--color-paper) 14%, transparent); }
+.prayer-tile:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; }
+
+/* Today on a computer, its head (2.1, designs-2): the hour's prayer on the left and that prayer's own icon on
+   the right, melting leftwards into the band's dark ground by a mask, not a shade laid over it
+   (components/prayers/TodayHourRule.tsx, the wide form). */
+.today-hero-picture {
+  -webkit-mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
+}

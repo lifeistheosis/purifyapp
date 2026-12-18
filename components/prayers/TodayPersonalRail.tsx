@@ -63,7 +63,7 @@ function RailRow({
   );
 }
 
-export function TodayPersonalRail() {
+export function TodayPersonalRail({ className }: { className?: string } = {}) {
   const { t, tn } = useTranslate();
   const [mounted, setMounted] = useState(false);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
@@ -114,7 +114,7 @@ export function TodayPersonalRail() {
   // The heading renders in the first frame, outside the mount gate, so the
   // column has a shape before localStorage is readable.
   return (
-    <section aria-labelledby="today-leftoff">
+    <section aria-labelledby="today-leftoff" className={className}>
       <TodayHeading id="today-leftoff" tone="gold">
         {t("prayers.today.whereYouLeftOff")}
       </TodayHeading>

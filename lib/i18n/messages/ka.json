@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "დაახლოებით {min} წთ",
   "prayers.reader.prayerCount.one": "{count} ლოცვა",
   "prayers.reader.prayerCount.other": "{count} ლოცვა",
+  "prayers.reader.partCount.one": "{count} ნაწილი",
+  "prayers.reader.partCount.other": "{count} ნაწილი",
   "prayers.reader.sourceLabel": "წყარო:",
   "prayers.search.noMatchesFor": "დამთხვევა ვერ მოიძებნა:",
   "prayers.search.tryShorter": "სცადე უფრო მოკლე სიტყვა, ან ძიების გასუფთავებით დაათვალიერე წესების სრული სია ქვემოთ.",

@@ -42,7 +42,7 @@ export default async function AkathistPage({
 
   return (
     <>
-      <MobileTopBar titleKey={titleKey} back backFallback="/prayers" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
+      <MobileTopBar titleKey={titleKey} back backFallback="/prayers" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
         <RecordPrayerOpened id={akathist.id} titleKey={titleKey} href={href} />
         {/* In the English the reader picked in Settings, Prayers (2.1, lib/prayers/modern.ts). */}

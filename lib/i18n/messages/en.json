@@ -909,6 +909,8 @@
   "prayers.reader.aboutMin": "About {min} min",
   "prayers.reader.prayerCount.one": "{count} prayer",
   "prayers.reader.prayerCount.other": "{count} prayers",
+  "prayers.reader.partCount.one": "{count} part",
+  "prayers.reader.partCount.other": "{count} parts",
   "prayers.reader.sourceLabel": "Source:",
   "prayers.search.noMatchesFor": "No matches for",
   "prayers.search.tryShorter": "Try a shorter word, or browse the full list of rules below by clearing the search.",

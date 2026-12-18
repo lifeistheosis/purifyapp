@@ -36,4 +36,4 @@ Size: small (four files: `components/prayers/service/ServiceHeader.tsx`, `Prayer
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** the prayer's page: he loves the icon at the top, keep it; redo the Bookmark, Begin and Share buttons as a new design; "12 prayers" reads wrong for one service made of many prayers; the background not the icon's colour all the way down, but, once scrolled, the app's own theme colour, whatever theme the reader wears. Today on a computer: no, it is the same things moved sideways; he does not like the Jesus Prayer at the foot or the dateline at the top; a full redesign, free hand, made to look good. Both redrawn in `designs-2.md`.

@@ -111,7 +111,8 @@ describe("a finger's 44px", () => {
   it("Prayers: Chants and the four quiet links are 44px to a finger", () => {
     const src = code("components/prayers/PrayersTodayClient.tsx");
     expect(src).toContain('const TALL = "inline-flex min-h-11 items-center";');
-    expect(src).toContain('<Link href="/chants" className={`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`}>');
+    // Below a computer's width; Today on a computer leaves it out (2.1, designs-2, as drawn and given his yes).
+    expect(src).toContain('<Link href="/chants" className={cn(`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`, WIDE && "lg:hidden")}>');
     for (const href of ["/prayers/learning/jesus-prayer", "/bible/psalms/1", "/saints", "/prayers/learning"]) {
       expect(src, href).toContain(`<Link href="${href}" className={\`\${TALL} \${QUIET_LINK}\`}>`);
     }

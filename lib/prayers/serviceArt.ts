@@ -73,6 +73,17 @@ export const WIDE_CUTS: Readonly<Record<string, { src: string; width: number; he
  * it, and the head the same icon in its wide cut, which for the Pantocrator
  * is another file of the same painting (WIDE_CUTS above).
  */
+/**
+ * The copy a prayer page's head draws across a phone's width (2.1, designs-2, his yes of 2026-12-18): the
+ * widest the app carries for the page's icon, and where in it the face is, so the crop keeps it. The plate's
+ * copies are 392 to 599 pixels wide, two to three times short of a phone's width at its density; the two wide
+ * cuts above are used where they exist (the Pantocrator of Sinai at 1290, the Resurrection at 542).
+ */
+export function serviceHeadArt(id: string): { src: string; focus: string } {
+  const wide = WIDE_CUTS[ART[id] ?? DEFAULT_ART];
+  return wide ? { src: wide.src, focus: wide.focus } : { src: serviceArt(id).src, focus: "50% 0%" };
+}
+
 export function ruleCarry(part: "morning" | "evening"): string {
   return `rule:${part}`;
 }

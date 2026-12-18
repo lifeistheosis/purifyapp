@@ -758,6 +758,18 @@ run("node --experimental-strip-types scripts/emit-saint-briefs.mjs --check");
 // only the current content set is bundled.
 fs.rmSync(path.join(ROOT, "out"), { recursive: true, force: true });
 
+// And from a clean compile. `next build` keeps Turbopack's compiled modules on
+// disk (.next/cache/turbopack) and reuses them, and in a checkout that has built
+// before they can be stale: on 2026-12-18 an export cut at 22:28 from the
+// branch's head carried a stylesheet older than 17:40, its JavaScript current
+// but app/globals.css as it stood hours before (two rules taken out of the
+// source at 19:47 and 20:16 still in it, three added at 17:40, 17:47 and 22:16
+// missing; the cache's folder was first written at 00:52). A walk of such an
+// export walks styles that are not the code's. The store workflows build from
+// a fresh checkout with no such folder, and the website's stylesheet matched
+// main's source; a local export, the gate's among them, now starts with none.
+fs.rmSync(path.join(ROOT, ".next", "cache", "turbopack"), { recursive: true, force: true });
+
 // The home screen widget's day table, emitted BEFORE the export so Next copies
 // it out of public/ into out/ like any other static asset. That is what makes
 // it readable offline inside the bundle.

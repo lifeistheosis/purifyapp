@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Kb. {min} perc",
   "prayers.reader.prayerCount.one": "{count} imádság",
   "prayers.reader.prayerCount.other": "{count} imádság",
+  "prayers.reader.partCount.one": "{count} rész",
+  "prayers.reader.partCount.other": "{count} rész",
   "prayers.reader.sourceLabel": "Forrás:",
   "prayers.search.noMatchesFor": "Nincs találat erre:",
   "prayers.search.tryShorter": "Próbálj rövidebb szót, vagy töröld a keresést, és böngészd az imarendek teljes listáját alább.",

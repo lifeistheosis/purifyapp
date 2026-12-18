@@ -15,6 +15,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { RhythmRow } from "@/components/rhythm/RhythmRow";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { cn } from "@/lib/cn";
+import { serviceHeadArt } from "@/lib/prayers/serviceArt";
 
 /**
  * The one thing to pray now, as the first object under the dateline.
@@ -75,7 +77,31 @@ function ymdLocal(d: Date): string {
   ).padStart(2, "0")}`;
 }
 
-export function TodayHourRule() {
+/**
+ * The standard rule the hour's band holds, once the clock is read: Morning before 17:00 and Evening from it,
+ * or none while the band holds a rule of the reader's own (a different prayer) or before the clock is read.
+ * Today on a computer takes its row out of the day's prayers while the band holds it (2.1, designs-2, the
+ * overseer's fix in his yes of 2026-12-18: Morning prayers once, in the top band only).
+ */
+export function useHeldRuleId(): string | null {
+  const [hour, setHour] = useState<number | null>(null);
+  /* eslint-disable react-hooks/set-state-in-effect -- the clock is client-only, as TodayHourRule's own gate */
+  useEffect(() => {
+    setHour(new Date().getHours());
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+  const mine = useMyRule();
+  if (hour === null) return null;
+  return todayRuleCard(mine, ruleIdForHour(hour)) ? null : ruleIdForHour(hour);
+}
+
+/**
+ * `wide`: the website's Today on a computer (2.1, designs-2, his yes of 2026-12-18) draws the hour's prayer as
+ * the page's head, a band with the prayer's own icon at its right melting into its dark ground
+ * (.today-hero-picture), as the prayer's page opens on it, so the click from here to there is one picture. Below
+ * a computer's width, and always in the apps, the act stands as it was.
+ */
+export function TodayHourRule({ wide = false }: { wide?: boolean } = {}) {
   const { t } = useTranslate();
   const rhythm = useDailyRhythm();
   const [ready, setReady] = useState(false);
@@ -143,8 +169,44 @@ export function TodayHourRule() {
   const strand = rhythm?.strands.find((s) => s.id === "prayer") ?? null;
   const prayedAny = Boolean(strand?.rhythm.some((d) => d.kept));
 
+  const band = wide ? (
+    <section aria-labelledby="today-act-wide" data-today-band-head="" className="relative hidden overflow-hidden rounded-[28px] bg-night-deep lg:block">
+      {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, as the prayer's page draws it */}
+      <img
+        src={serviceHeadArt(rule.id).src}
+        alt=""
+        aria-hidden
+        decoding="async"
+        style={{ objectPosition: serviceHeadArt(rule.id).focus }}
+        className="today-hero-picture absolute inset-y-0 end-0 h-full w-[56%] object-cover"
+      />
+      <div className="relative flex min-h-[400px] max-w-[54%] flex-col justify-center px-12 py-12">
+        <p className="font-sans text-ui text-paper/70">{ready ? greetingLine : NBSP}</p>
+        <h2 id="today-act-wide" className="mt-2 text-display-sm leading-[1.04] tracking-[-0.015em] text-paper">
+          {ready ? t(rule.titleKey) : NBSP}
+        </h2>
+        <p className="mt-3 font-sans text-ui text-paper/65">
+          {[minutes != null ? t("today.minRead", { count: minutes }) : null, ready && prayedNow ? t("prayers.today.alreadyPrayed", { label: t(rule.labelKey) }) : null]
+            .filter(Boolean)
+            .join(" · ") || NBSP}
+        </p>
+        <div className="mt-8">
+          <Link
+            href={rule.href}
+            className="tap-press inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[16px] bg-paper px-9 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+          >
+            <span>{t("today.prayNow.begin")}</span>
+            <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  ) : null;
+
   return (
-    <section aria-labelledby="today-act">
+    <>
+    {band}
+    <section aria-labelledby="today-act" className={cn(wide && "lg:hidden")}>
       {/* No box and no tint (1.7): the act is the page's first words and its
           one filled pill, which is all the weight it needs. */}
       <div className="border-b border-paper/10 pb-7">
@@ -210,5 +272,6 @@ export function TodayHourRule() {
         ) : null}
       </div>
     </section>
+    </>
   );
 }

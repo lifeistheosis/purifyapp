@@ -12,10 +12,7 @@ import { Check } from "@/components/ui/icons/Check";
 import { Info } from "@/components/ui/icons/Info";
 import type { Rule } from "@/lib/prayers/types";
 import { textDir } from "@/lib/i18n/textDir";
-
-/** Save, drawn as Share's own round button beside it (components/ui/ShareButton.tsx, round): the two quiet marks match. */
-const ROUND =
-  "tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-paper/10 bg-paper/[0.08] text-paper motion-safe:transition-colors hover:border-paper/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+import { serviceHeadArt } from "@/lib/prayers/serviceArt";
 
 /**
  * The head of a prayer page (1.7, the owner's note 16): the prayer's icon on
@@ -33,6 +30,15 @@ const ROUND =
  * like the beginning button looking like that"): one way in, Begin, wide and
  * plain, and on either side of it the two quiet marks as one pair, Save and
  * Share, round, 44px, alike.
+ *
+ * Redrawn again for 2.1 (designs-2, his yes of 2026-12-18: "yes to both"): on
+ * a phone the icon fills the head from the screen's top, under the clear bar
+ * the route mounts (MobileTopBar overlay), and melts into the page, the name
+ * standing on its foot; a tablet and a computer keep the plate. Begin stands
+ * alone and wide, and under it the page's quiet actions as equal tiles, each
+ * its mark over its word: Save, Share and, on a phone, About (on a computer
+ * the words stand under the head). The count says "parts": one service made
+ * of its parts, not prayers to choose from.
  *  - Pray with: chant for everyone, ambience with Plus (components/player/
  *    PrayWith.tsx).
  *  - What the prayer is and how it is prayed: on a phone in a sheet, so the
@@ -77,23 +83,32 @@ export function ServiceHeader({
 }) {
   const { t, tn } = useTranslate();
   const [about, setAbout] = useState(false);
+  const head = serviceHeadArt(artId);
   const meta = [
     t("prayers.reader.aboutMin", { min: rule.estimatedMinutes }),
-    tn("prayers.reader.prayerCount", rule.prayers.length),
+    tn("prayers.reader.partCount", rule.prayers.length),
     rule.jurisdiction,
   ].filter(Boolean);
 
   return (
     <header className="flex flex-col items-center text-center">
-      <ArtPlate id={artId} size="md" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
+      {/* The phone's head: the icon from the screen's top, under the clear bar (.under-topbar), melting into the
+          page (.picture-melt), as a chant's page does. The section's own padding is taken back so it runs edge
+          to edge. A tablet and a computer keep the plate. */}
+      <div data-prayer-head-picture="" className="under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, as ArtPlate draws it */}
+        <img src={head.src} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: head.focus }} className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
+      </div>
+      <ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />
       <h1
         id={titleId}
-        className="mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading"
+        className="doctrine-shadow relative -mt-16 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:mt-6 md:text-heading"
       >
         {title}
       </h1>
       {rule.subtitle ? (
-        <p lang={contentLang} dir={textDir(contentLang)} className="mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/60">
+        <p lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
           {rule.subtitle}
         </p>
       ) : null}
@@ -118,42 +133,45 @@ export function ServiceHeader({
         </p>
       ) : null}
 
-      <div data-service-actions="" className="mt-6 flex w-full max-w-[340px] items-center justify-center gap-3">
-        {onBookmark ? (
-          <button
-            type="button"
-            onClick={onBookmark}
-            aria-pressed={bookmarked}
-            aria-label={bookmarked ? t("prayers.reader.removeRuleBookmark") : t("prayers.reader.bookmarkRule")}
-            title={bookmarked ? t("prayers.reader.bookmarked") : t("prayers.reader.bookmarkRule")}
-            className={ROUND}
-          >
-            <Bookmark size={18} filled={bookmarked} />
-          </button>
-        ) : null}
+      {/* Begin alone, wide, the one white thing on the screen; under it the quiet actions as equal tiles
+          (.prayer-tile), each its mark over its word. Two or three, they share the row evenly: About is the
+          phone's (and a tablet's in the apps), as the words stand under the head on a computer. */}
+      <div data-service-actions="" className="mt-7 w-full max-w-[360px]">
         <button
           type="button"
           onClick={onBegin}
-          className="tap-press inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-[14px] bg-paper px-6 font-sans text-ui font-semibold text-night shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper px-6 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           {t("today.prayNow.begin")}
         </button>
-        <ShareButton title={title} round />
+        <div data-service-tiles="" className="mt-3 flex gap-2.5">
+          {onBookmark ? (
+            <button
+              type="button"
+              onClick={onBookmark}
+              aria-pressed={bookmarked}
+              className="prayer-tile tap-press"
+            >
+              <Bookmark size={20} filled={bookmarked} />
+              <span>{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}</span>
+            </button>
+          ) : null}
+          <ShareButton title={title} tile />
+          {rule.intro ? (
+            <button
+              type="button"
+              onClick={() => setAbout(true)}
+              aria-haspopup="dialog"
+              className="prayer-tile tap-press md:hidden native-md-flex"
+            >
+              <Info size={20} />
+              <span>{t("chants.tab.about")}</span>
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <PrayWith className="mt-5 justify-center" />
-
-      {rule.intro ? (
-        <button
-          type="button"
-          onClick={() => setAbout(true)}
-          aria-haspopup="dialog"
-          className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 px-2 font-sans text-detail font-semibold text-paper/70 hover:text-paper md:hidden native-md-inline-flex"
-        >
-          <Info size={16} className="shrink-0" />
-          {t("prayers.reader.aboutThis")}
-        </button>
-      ) : null}
 
       {notInYourLanguage ? (
         <p className="mt-3 font-sans text-caption text-paper/50">{t("prayers.reader.notInYourLanguage")}</p>

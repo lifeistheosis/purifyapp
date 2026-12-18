@@ -57,7 +57,7 @@ export default function PrayersTodayPage() {
         backFallback="/prayers"
         revealTitleOn="today-dateline"
       />
-      <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" />} />
+      <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" moreBeside />} />
     </>
   );
 }
