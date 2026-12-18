@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Purify size chart</title>
+<style>
+/* The bracelet's approved size picture (docs/shop/listings/ic-xc-nika-bracelet/size-guide.html), made one style:
+   the card ground, white ink and its shares, DM Sans; fine lines with end ticks; cm in the ink, inches quieter. */
+@font-face { font-family: "DM Sans"; src: url("dm-sans-latin.woff2") format("woff2"); font-weight: 100 1000; }
+:root { --card: #1d1d20; --ink: #ffffff; --ink-2: rgb(255 255 255 / 75%); --line: rgb(255 255 255 / 40%); }
+html, body { margin: 0; background: var(--card); }
+.stage { position: relative; width: 1000px; height: 1000px; background: var(--card); font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.photo { position: absolute; }
+.head { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+.head h1 { margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -0.01em; }
+.head p { margin: 10px 0 0; font-size: 34px; color: var(--ink-2); }
+.dim { position: absolute; background: var(--line); }
+.label { position: absolute; font-size: 34px; line-height: 1.15; }
+.foot { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 30px; color: var(--ink-2); }
+.label b { font-weight: 600; } .label span { color: var(--ink-2); }
+</style></head>
+<body><div class="stage" id="s"></div>
+<script>
+// One chart per product: its cut-out, the size it is drawn at, and its measures in the cut-out's own pixels.
+// around: a measure that runs round the item (a band, a hat's brim) has no line; it is the heading and its quiet line.
+const CHARTS = {
+  beanie:  { src: "beanie-cut.png",  h: 600, around: ["Circumference", 36], measures: [{ dir: "v", side: "right", at: [0, 468], cm: 30 }] },
+  pennant: { src: "pennant-cut.png", h: 700, measures: [{ dir: "h", side: "top", at: [26, 333], cm: 20 }, { dir: "v", side: "right", at: [7, 455], cm: 30 }] },
+  // Live listings (2026-12-18), the supplier's own figures:
+  icon:     { src: "icon-cut.png", h: 620, foot: "90 g · 3.17 oz", measures: [{ dir: "h", side: "top", at: [0, 697], cm: 9.4 }, { dir: "v", side: "right", at: [0, 920], cm: 12.4 }] },
+  necklace: { src: "necklace-cut.png", h: 520, around: ["Chain length", 60], foot: "Stainless steel · 37.2 g · 1.31 oz", measures: [{ dir: "v", side: "left", at: [285, 929], cm: 7 }, { dir: "h", side: "bottom", at: [0, 418], cm: 4.1 }] },
+};
+const c = CHARTS[location.hash.slice(1)];
+const st = document.getElementById("s");
+const add = (cls, css, html = "") => { const d = document.createElement(cls === "img" ? "img" : "div"); if (cls === "img") d.className = "photo"; else d.className = cls; Object.assign(d.style, css); d.innerHTML = html; st.appendChild(d); return d; };
+const inch = (cm) => (cm / 2.54).toFixed(cm / 2.54 >= 10 ? 1 : 2);
+const fmt = (cm) => `${Number.isInteger(cm) ? cm : cm.toFixed(1)} cm`;
+const img = new Image(); img.src = c.src;
+img.onload = () => {
+  const s = c.h / img.naturalHeight, w = img.naturalWidth * s;
+  const top = c.around ? 250 : (1000 - c.h) / 2 + (c.foot ? 0 : 30), left = (1000 - w) / 2;
+  add("img", { left: left + "px", top: top + "px", width: w + "px" }).src = c.src;
+  if (c.foot) add("foot", {}, c.foot);
+  if (c.around) add("head", {}, `<h1>${c.around[0]}</h1><p>${fmt(c.around[1])} · ${inch(c.around[1])} in</p>`);
+  const X = (x) => left + x * s, Y = (y) => top + y * s, T = 2, tick = 20;
+  for (const m of c.measures) {
+    if (m.dir === "v") {
+      const x = m.side === "right" ? left + w + 44 : left - 44, y0 = Y(m.at[0]), y1 = Y(m.at[1]);
+      add("dim", { left: x + "px", top: y0 + "px", width: T + "px", height: y1 - y0 + "px" });
+      for (const y of [y0, y1]) add("dim", { left: x - tick / 2 + "px", top: y - T / 2 + "px", width: tick + "px", height: T + "px" });
+      add("label", m.side === "right" ? { left: x + 26 + "px", top: (y0 + y1) / 2 - 40 + "px" } : { right: 1000 - x + 26 + "px", top: (y0 + y1) / 2 - 40 + "px", textAlign: "right" }, `<b>${fmt(m.cm)}</b><br><span>${inch(m.cm)} in</span>`);
+    } else {
+      const y = m.side === "top" ? top - 44 : top + c.h + 44, x0 = X(m.at[0]), x1 = X(m.at[1]);
+      add("dim", { left: x0 + "px", top: y + "px", width: x1 - x0 + "px", height: T + "px" });
+      for (const x of [x0, x1]) add("dim", { left: x - T / 2 + "px", top: y - tick / 2 + "px", width: T + "px", height: tick + "px" });
+      add("label", { left: x0 + "px", width: x1 - x0 + "px", top: (m.side === "top" ? y - 66 : y + 26) + "px", textAlign: "center" }, `<b>${fmt(m.cm)}</b> <span>· ${inch(m.cm)} in</span>`);
+    }
+  }
+  document.body.dataset.ready = "1";
+};
+</script></body></html>
