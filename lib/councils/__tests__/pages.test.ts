@@ -56,7 +56,7 @@ describe("the selection page (A)", () => {
     expect(page).toMatch(/local\.map\(\(c\) =>[\s\S]*href=\{`\/councils\/\$\{c\.slug\}`\}/);
     expect(page).toContain('<T k="councils.circa" replacements={{ year: c.year }} />');
     // The map and its slider are their own design round: the page keeps them, last.
-    expect(page).toContain("<CouncilMap {...councilMap()} />");
+    expect(page).toContain("<CouncilMap {...councilMap()} introKey={null} list={false} />");
     expect(page.indexOf("<CouncilMap")).toBeGreaterThan(page.indexOf("<GalleryBand"));
     // The posture the pages keep, with the way to /about, is still said.
     expect(page).toContain('<T k="study.postureWhereTheFathersSpoke" />');

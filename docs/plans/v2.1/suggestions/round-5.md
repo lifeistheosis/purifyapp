@@ -45,3 +45,17 @@ Left out on purpose: Origen's commentaries (public domain in ANF 9, but he is no
 ## His answers
 
 **2026-12-18, relayed by the overseer:** yes to all of round 5. Which chat builds it waits on his pick.
+
+## Read on the branch (2026-12-18, the Commentaries chat)
+
+The round was written from purifyapp.net; the branch already holds more than it says. Counted in `data/bible/commentary/`:
+
+- **Item 1, St Augustine on all 150 Psalms: already in, whole.** Every psalm carries his Expositions (NPNF I 8), 3.5 million characters, on 1,898 of the Psalter's 1,901 verses. Nothing to add.
+- **Item 3, the Tractates on John: already in the commentary, whole.** All 124 Tractates stand by verse in John (2.1 million characters). Only the library's copy is two selections (`data/saints/augustine-of-hippo/tractates-on-john.json`). Making the library's copy whole would carry the same 2.1 million characters a second time (about 0.8 MB packed of the app's room); better that the library opens the commentary's copy. Waits for his yes.
+- **Item 4, Genesis: St Gregory of Nyssa and The City of God are already in** (On the Making of Man on Genesis 1 to 5; The City of God in 64 notes). 30 of 50 chapters stand. What is bare is mostly Joseph (Genesis 29 to 45, 47, 50), and no public-domain English commentary of a saint reads those chapters (Chrysostom's and Ambrose's are in modern, copyrighted translations). The City of God book 16 can add a few chapters of Jacob; "near all 50" is not honestly open.
+- **Item 2, "Where the Fathers quote this verse": the real gain, and new.** The library's 263 works keep no Scripture references (the editors' footnotes were taken out when they were added), so the matches have to come from the NPNF volumes' own Scripture indexes (ccel.org prints one per volume, each reference tied to a page of the work). A design for the verse sheet comes first, for his yes.
+- **Item 5, the Kings and the prophets:** The City of God book 17 and St Cyril of Jerusalem's Lectures, as planned. Not started.
+
+## Correction (2026-12-18, found by the Commentaries chat)
+
+Items 1 and 3 were already done before this round was written: the commentary holds St Augustine's Expositions on all 150 Psalms (1,898 notes) and his Tractates on John (124 notes). This round checked the list of works the rail can open in the library (`lib/bible/commentaryWorks.ts`) and the library's own file of the Tractates, not the notes themselves (`data/bible/commentary/`), so it read both as missing. Items 1 and 3 need no work; items 2, 4 and 5 stand. From here each suggestion is checked against the app's own content files before it goes to him.

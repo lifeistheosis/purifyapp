@@ -53,7 +53,9 @@ describe("data/theology", () => {
       expect(s.review?.status, f).toBe("awaiting-clergy-review");
       expect(s.subject, f).toBeTruthy();
       for (const q of s.florilegium) {
-        expect(q.cite?.kind, f).toBe("work");
+        // From the library, or (2.1, the canon of Scripture) from a work the app does not carry, named by
+        // its edition and place and read word for word on its page at ccel.org.
+        expect(["work", "text"], f).toContain(q.cite?.kind);
         expect(q.source ?? "", f).toMatch(/^https:\/\//);
       }
       const ours = [s.title, s.summary, ...s.essay.flatMap((b) => [b.text ?? "", ...(b.items ?? [])]), ...s.florilegium.map((q) => q.gloss ?? "")].join("\n");

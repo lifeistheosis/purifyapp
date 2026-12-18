@@ -30,6 +30,7 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/journal/SharedPageView.tsx": { lines: ["<sup"], why: "a verse number raised over its word" },
   "components/journal/PageBlocks.tsx": { lines: ["<sup"], why: "a verse number raised over its word" },
   "components/theology/StudyContents.tsx": { lines: ["path-node"], why: "a step's number, in its node on the path" },
+  "components/councils/CouncilContents.tsx": { lines: ["path-node"], why: "a part's number, in its node, as a study's contents numbers it" },
   "components/theology/PathPlates.tsx": { lines: ["stepNumeral"], why: "a step's numeral, before its name" },
   "components/chants/ChantPlay.tsx": { lines: ["dock-line"], why: "the player bar's time, in the bar drawn at his yes" },
   "components/player/Transport.tsx": { lines: ["flex-col items-center"], why: "a word under the player's buttons" },

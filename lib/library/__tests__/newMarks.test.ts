@@ -60,7 +60,9 @@ describe("what is new since 1.9 (data/library/new.json)", () => {
     expect(manifest.sections.saints).toEqual(["/saints/theodora-the-empress", "/saints/the-twelve-apostles"]);
     expect(manifest.sections.reading).toHaveLength(2);
     const kinds = manifest.sections.theology.map((h) => h.split("/")[1]);
-    for (const kind of ["theology", "topics", "heresies", "apologetics"]) expect(kinds.filter((k) => k === kind), kind).toHaveLength(10);
+    // Apologetics' answer on the canon became the full study in Doctrine in 2.1 (round 3), so 2.0's list keeps nine there.
+    for (const kind of ["theology", "topics", "heresies"]) expect(kinds.filter((k) => k === kind), kind).toHaveLength(10);
+    expect(kinds.filter((k) => k === "apologetics")).toHaveLength(9);
     expect(manifest.sections.chants).toEqual(["/chants/agni-parthene", "/chants/terrifying-judgement"]);
   });
 });
@@ -91,7 +93,7 @@ describe("who sees the marks, and what clears them", () => {
     expect(JSON.parse(storage.getItem("purify:libraryNew") ?? "{}").seen).toHaveLength(1);
     marks.markAllSeen("theology");
     const all = JSON.parse(storage.getItem("purify:libraryNew") ?? "{}");
-    expect(all.seen).toHaveLength(41);
+    expect(all.seen).toHaveLength(40);
     expect(all.seen).toEqual(expect.arrayContaining(manifest.sections.theology));
   });
 
@@ -100,12 +102,13 @@ describe("who sees the marks, and what clears them", () => {
   // apologetics doesn't have a rew new item notification # tag". A section's count can be cut to one
   // way into it, so each step on the way carries its own number. Build 105's count took no way.
   it("counts what is new along one way into a section, so each step on the way has its own number", () => {
-    expect(marks.countUnseen("theology", [])).toBe(40);
-    for (const way of ["/theology/", "/topics/", "/heresies/", "/apologetics/"]) expect(marks.countUnseen("theology", [], way), way).toBe(10);
+    expect(marks.countUnseen("theology", [])).toBe(39);
+    for (const way of ["/theology/", "/topics/", "/heresies/"]) expect(marks.countUnseen("theology", [], way), way).toBe(10);
+    expect(marks.countUnseen("theology", [], "/apologetics/")).toBe(9);
     const opened = [manifest.sections.theology.find((h) => h.startsWith("/heresies/")) ?? ""];
     expect(marks.countUnseen("theology", opened, "/heresies/")).toBe(9);
     expect(marks.countUnseen("theology", opened, "/topics/")).toBe(10);
-    expect(marks.countUnseen("theology", opened)).toBe(39);
+    expect(marks.countUnseen("theology", opened)).toBe(38);
   });
 });
 
