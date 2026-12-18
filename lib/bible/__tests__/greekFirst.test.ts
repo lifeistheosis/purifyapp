@@ -13,8 +13,16 @@ import { GREEK_FIRST } from "../otOriginal";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("one original at a time beside the Old Testament", () => {
-  it("stays dark until his yes to the drawing (docs/plans/v2.1/greek-first/README.md)", () => {
-    expect(GREEK_FIRST).toBe(false);
+  it("is on, at his yes to the drawing (\"Okay\", 2026-12-18; docs/plans/v2.1/greek-first/README.md)", () => {
+    expect(GREEK_FIRST).toBe(true);
+  });
+
+  it("keeps our answer to \"Why the Greek?\" away from readers until a priest has read it", () => {
+    const why = JSON.parse(read("data/reading/why-the-greek.json"));
+    expect(why.text).toBe(en["bible.ot.whyAnswer"]);
+    const head = read("components/bible/OtOriginalHead.tsx");
+    expect(head).toContain(`const WHY_REVIEWED = whyTheGreek.review.status === "reviewed";`);
+    expect(head).toContain("{WHY_REVIEWED ? (");
   });
 
   it("reads the Greek for a reader who never chose, and keeps the Hebrew only when chosen", () => {
