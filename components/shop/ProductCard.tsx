@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useArrival } from "@/components/shop/useArrival";
 import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { VitrineImage } from "@/components/shop/VitrineImage";
 import { RatingStars } from "@/components/shop/RatingStars";
@@ -85,6 +86,8 @@ export function ProductCard({
   const priceLabel = formatPrice(product.price_cents, product.currency);
   const typed = hasTypes(product);
   const [added, setAdded] = useState(false);
+  // When it arrives, in dates, in place of "Special Order" (round 7, item 1); out of stock says so instead.
+  const arrival = useArrival(product.dispatch_min_days, product.dispatch_max_days);
 
   function quickAdd() {
     addToCart({
@@ -176,7 +179,7 @@ export function ProductCard({
         <p className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
           <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
           <span className="truncate">
-            {t(INVENTORY_LABEL_KEYS[product.inventory_status])}
+            {soldOut ? t(INVENTORY_LABEL_KEYS[product.inventory_status]) : arrival.short}
             {urgency.label ? (
               <span className="font-semibold text-paper">
                 {" · "}

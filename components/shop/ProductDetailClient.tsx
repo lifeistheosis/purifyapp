@@ -17,6 +17,7 @@ import { EikonStory } from "@/components/shop/eikon/EikonStory";
 import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Calendar } from "@/components/ui/icons/Calendar";
+import { useArrival } from "@/components/shop/useArrival";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PRAYER_ROPE_GUIDE, isPrayerRope } from "@/lib/shop/kinds";
 import { Lock } from "@/components/ui/icons/Lock";
@@ -166,6 +167,10 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     }).catch(() => {});
   }, [slug]);
 
+  // When it arrives, in the reader's dates, and whether in time for the Nativity (lib/shop/arrival.ts; round 7,
+  // item 1). A hook, so above the early returns; until the listing has loaded it reads nothing that is shown.
+  const arrival = useArrival(data?.detail?.product.dispatch_min_days ?? 0, data?.detail?.product.dispatch_max_days ?? 0);
+
   if (loading) {
     return <ShopDetailSkeleton picture={peekPiecePicture(slug)} carry={pieceCarry(slug)} />;
   }
@@ -314,9 +319,20 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 <Truck size={18} className="shrink-0 text-paper" />
                 {shippingLabel}
               </li>
-              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
+              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80" data-arrival="">
                 <Calendar size={18} className="shrink-0 text-paper" />
-                {t(INVENTORY_LABEL_KEYS[inventoryStatus])} · {dispatchLabel}
+                {inventoryStatus === "out_of_stock" ? (
+                  t(INVENTORY_LABEL_KEYS[inventoryStatus])
+                ) : (
+                  // The date first, as a buyer asks it; the kind of order and, until January 7, the Nativity under it.
+                  <span className="min-w-0">
+                    <span className="block text-paper">{arrival.about}</span>
+                    <span className="mt-0.5 block font-sans text-caption text-paper/60">
+                      {t(INVENTORY_LABEL_KEYS[inventoryStatus])}
+                      {arrival.christmas ? ` · ${arrival.christmas}` : null}
+                    </span>
+                  </span>
+                )}
               </li>
               {/* True as written: Buy now and the cart both open Stripe's
                   hosted checkout (components/shop/SecureCheckoutNote.tsx). */}
@@ -480,7 +496,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             retailLabel={shown.retailCents != null ? formatPrice(shown.retailCents, product.currency) : null}
             saveLabel={shown.retailCents != null ? t("shop.savePercent", { pct: String(savingPercent(shown.priceCents, shown.retailCents)) }) : null}
             shippingLabel={shippingLabel}
-            dispatchLabel={dispatchLabel}
+            dispatchLabel={inventoryStatus === "out_of_stock" ? dispatchLabel : arrival.christmas ? `${arrival.about} · ${arrival.christmas}` : arrival.about}
             inventoryLabel={t(INVENTORY_LABEL_KEYS[inventoryStatus])}
             urgencyLabel={urgencyLabel}
             purchasable={purchasable(inventoryStatus)}
