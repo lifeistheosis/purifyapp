@@ -38,4 +38,4 @@ Small each · easy (2 to 4), hard (1 and 5, the sources) · safe; verbatim, and 
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 9. Sent by the overseer to the Updates chat.
