@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:33 · Suggestions · Round 6 ready, the reader, 5 items (`docs/plans/v2.1/suggestions/round-6.md`, 56169714): 1 Scripture on the first screen (the Fathers note once, Before you read as one line; verse 1 a quarter down, not half); 2 paragraphs by default for the books told as stories, the poetry keeping its lines; 3 a chapter's end as a moment (drawn for his yes); 4 "A quick summary of his words" above the summary, not after it; 5 the bars step aside while reading, back on a scroll up. Needs Ven: yes or no on each.
 - 19:33 · Ven · The board's Editor: the music's lowering under his voice stays timed to a removed take; wanted automatic lowering that follows every take, new and final, with a control for how far the music goes down. The SSM chat refuses the overseer's messages (a trusted device is needed), so the line was given to him to paste there.
 - 19:30 · Ven · "yes to all the commentaries": round 5 recorded with Suggestions, which goes on to round 6, the reader. Who builds it is asked of him: a Commentaries chat of its own (recommended; Theology and Updates are full) or after the canon in the Theology chat.
 - 19:29 · Ven · The admin's Email page is ugly: redesign it, drawn for his yes first. Passed to the Admin chat, with an oddity seen on his screen: the 2.0 release email reads "going out" with "3766 sent of 3758, everyone has it" (more sent than its audience), to check nobody got it twice.
