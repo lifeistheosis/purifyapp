@@ -13,6 +13,8 @@ import {
 import { warmCommentaryFacesWhenIdle, warmCommentaryWhenIdle } from "@/lib/bible/warmCommentary";
 import { useInterlinearDrawn } from "@/lib/bible/interlinear";
 import { HebrewCredit, HebrewHeadNote } from "@/components/bible/HebrewNote";
+import { OtOriginalHead } from "@/components/bible/OtOriginalHead";
+import { GREEK_FIRST, useOtOriginal } from "@/lib/bible/otOriginal";
 import { isNativeClient } from "@/lib/platform/native";
 import { proseByDefault } from "@/lib/reader/flowDefault";
 import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
@@ -141,10 +143,16 @@ export function ChapterReader({
   // read with the Greek in the same file: each verse's line, the first verse
   // of each run beside which none stands, and whether a written word in
   // brackets occurs, so the note over the chapter says what the brackets are.
+  // From 2.1 (GREEK_FIRST, lib/bible/otOriginal.ts) one original at a time stands beside an Old
+  // Testament chapter: the Greek, the Church's standard, unless the reader chose the Hebrew.
+  const otChoice = useOtOriginal();
+  const choosing = GREEK_FIRST && testament === "OT" && greekWanted;
+  const greekBeside = !choosing || otChoice === "greek";
   const hebrewLines = g?.lines.hebrew;
-  const hebrewShown = interlinearOn && !!hebrewLines && Object.keys(hebrewLines).length > 0;
+  const hebrewHere = !!hebrewLines && Object.keys(hebrewLines).length > 0;
+  const hebrewShown = interlinearOn && hebrewHere && (!choosing || otChoice === "hebrew");
   const apartFrom = new Map((g?.lines.hebrewApart ?? []).map((run) => [run[0], run] as const));
-  const hebrewWritten = hebrewShown && Object.values(hebrewLines!).some(([, words]) => words.includes("("));
+  const hebrewWritten = hebrewHere && Object.values(hebrewLines!).some(([, words]) => words.includes("("));
 
   // The commentary, read the first time a verse's commentary is opened,
   // unless the page brought it. In the apps it is also read ahead once the
@@ -209,6 +217,7 @@ export function ChapterReader({
             page's opening now, and the drop cap it had until 1.7 is not in
             the owner's pick (round 2, B). */}
         {candle ? <CandleVeil /> : null}
+        {choosing ? <OtOriginalHead /> : null}
         {hebrewShown ? <HebrewHeadNote written={hebrewWritten} /> : null}
         <div
           className={cn("page-open-words space-y-2", flowable && "reading-flow", candle && "candle-reading")}
@@ -227,9 +236,9 @@ export function ChapterReader({
               onOpenCommentary={
                 has.has(v.n) ? () => openCommentary(v.n) : undefined
               }
-              originalText={g?.lines.text[v.n]}
-              originalTokens={g?.lines.tokens[v.n]}
-              englishTokens={g?.lines.english[v.n]}
+              originalText={greekBeside ? g?.lines.text[v.n] : undefined}
+              originalTokens={greekBeside ? g?.lines.tokens[v.n] : undefined}
+              englishTokens={greekBeside ? g?.lines.english[v.n] : undefined}
               hebrew={hebrewShown ? hebrewLines![v.n] : undefined}
               hebrewApart={hebrewShown ? apartFrom.get(v.n) : undefined}
               strongs={g?.strongs}
