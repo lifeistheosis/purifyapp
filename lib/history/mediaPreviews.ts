@@ -14,6 +14,8 @@ export const HISTORY_MEDIA_PREVIEW: Readonly<Record<string, string>> = {
     "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAQBACdASoYAA0APtFUo0uoJKMhsAgBABoJaQAD4wG0S+CSt0OV84tmAAD+lQw/0q9FLdDV7taFU+xPTLtYBL6PWRY4pRaQS/SUAsltcnltNYilZyXajme4VRLZ3PjkkcIEz8Esq3rrxm3VG0r+3oMyr7c3mAq/L7+uO6ghL3x94PP/+j9eEcGJpRsBrfiYG5afpypFMm++rElLGgjbFU/fL4GMIAAA",
   "/history/media/chrysostom-at-constantinople.v1.jpg":
     "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADwBACdASoYABYAPtFQo0woJCMiMBgMAQAaCUAU6OQwFKl2U2WDJS3jojyp5ZU/TgAA2oILsbHZ3OTKOQ8RY7SUnpWEtYpqKAzZ0qFurpZddbgjQKeHxsI4dly6ooEDLZ4cWknJ8wU8qP/adrMAmAd+wTVj0xlBt9YoO+MrNgg9LK4zj7rWgi/rU9vOk4F2phapX6P9BDAzO4AA",
+  "/history/media/conversion-of-georgia.v1.jpg":
+    "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABwBQCdASoYABEAPtFepE6oJSMiKAqpABoJYwC7AywAyWfFbkFlkN7inQ+wcmcMOQiF/+AAAM4MrcMVVvUJTiNZPEw9HPtAuVhVxaytuVkjP3WS0TGUKAOR1P8swnoFVr+PZQ5hyBxXee5cGTlpGr7j5f1rKhrR8EAm1TJNeAiJFA0ghTzrIX/JqHrUpJsV3QZ1DJgrbaKBNdj2Tmt8+pzn5VJEUPuSANb9tkVwXA30w6yiNRloAATwAAA=",
   "/history/media/conversion-of-kievan-rus.v1.jpg":
     "data:image/webp;base64,UklGRjIBAABXRUJQVlA4ICYBAACQBgCdASoYAB4APtFYpU0oJKOiMBgIAQAaCWQAtQiUA+A1DGtGDdFAn/xxhkX4u8xLaPt9KH/up7XRaQQAAP6zdm4xlDhnKWDLal+odMUJSqQajV00eP+gNHvzJ5Ur48/Dk3lJcFvqApyZMvF2xK9iMyLV7Jxfr1UJU3Xgooo8UcATQBK13uglNopbic4gfvcb/HNXOT76y2aAPeSktobrDzTHmxrALr6diHkxrYVMUBDQLATVaEXXPLsoqiE6qKu1dQvevjqkLLcOwyOMyqrbjCBuozX860mlTP+B0Q/EXPgVkybLe3tJWcwQRHdhvdMeFUaq5jW+o4/n9uJIh+8aGVCbh+UVUEIVhuak56C8DnvIjTkLBWbv6GM13D3v1e5kqAT7YAA=",
   "/history/media/council-of-antioch-268.v1.jpg":
@@ -72,6 +74,8 @@ export const HISTORY_MEDIA_PREVIEW: Readonly<Record<string, string>> = {
     "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAACQBACdASoYAA0APtFUo0uoJKMhsAgBABoJbACdMoR4GCH4VmTLyjYc/d3qnaAA/eoK5QmN0kVHRNBkwDf/YLq2wRXxrlRbpU6WdPp1zB5IZEDgflJ4BCJUaDQBHozKgfCXJdqnvI+0Yp8AAZ9kRLsEX6AGSO1TLzdb+RrX2eQnx7YYaG9MCMYdmAAS+3BiV/J+f31AjHFzcAAA",
   "/history/media/great-schism-1054.v1.jpg":
     "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAADwBQCdASoYABQAPtFepU6oJSMiKAqpABoJZgCdMoR4HSAAwL1QgfWKPcWhNp93LGtmeQlAptXpAADMBNRiPUBzAqJKxBJdYPxSmhAC8FJMtRk4wESj45I3EhNxcjTXLYYCOKctTj20IfqO7SkfTu/rpXD40ZzmY44ylcZHb4+dYrR86bYuQ/+lrOz8PzINqCtTCl5IAvDvGP2+JtufThMmraVl+30npcylpQYoc3J36t0v2u1U+YAu+daZWbTWElRlMCCwJPWH+LUu74v552QA",
+  "/history/media/hagia-sophia-built.v1.jpg":
+    "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAAAwBwCdASoYACIAPtFWpUyoJKOlsBVaqQAaCUAVhn0w5YZGgK7L5BJDNOBeTTKyHBHNmKgeDmQEZT0wnEApBUhAmgAA/m/sFOf+Pj3yBG7xjWJVVFod6xJgezH6wAeqksvaZypPKQwHI7BBQlfRnm8zzusG9h55nHgMgxs/NEA4gXLg4GnBWauH3gboDbNnmwsN5pArORZllXjdQE9yLTJ7EufcHYWudFDSztj/gTT2WWv1YuLitIVfouhedoJRPLzVKdWzUBW3vD990A+iAAAA",
   "/history/media/hesychast-councils.v1.jpg":
     "data:image/webp;base64,UklGRjgBAABXRUJQVlA4ICwBAACQBgCdASoYACAAPtFUpU2oJCMiMBgIAQAaCWgAnTMYZwFUx1nu6OqJpNoE7/tmW1Cov/eMaMjUPZK4CJBAAP7iGxcFJu+TGZZu06t8iDiEVSSa9HYLnCZa0XKXFi/sbxD8U6LuPJzy9ZPiRMmZYjeNlZpwcWoc1at/+Lj76KKpxpW7fX4F3997xdI/Q+eieXBMF0d2O0ePrtqHPuV4kPOV9VmeX73KoBowh9u6JwTxAr9Ncth++s0L3HxMh2XpzDP3AyrD4a5jkMBYahujNCxEO69LhoLzyn66uX1v1skzWDfLBA4Zqi0Z18Rk/qYVTmt002J4EWlUqwXowVbM6psm6f9mVkJ+A+tKcXfFUtjMSxfvpKTCLDwauy8OE4orn7/v3Gal+tgCBWokAAA=",
   "/history/media/irenaeus-against-heresies.v1.jpg":

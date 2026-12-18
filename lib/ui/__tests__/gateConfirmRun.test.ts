@@ -109,7 +109,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 43 webs cut a long name at its second line ("Holy Apostle and Evangelist John", "Eustratius, Auxentius,
     // Eugene, Mardarius and Orestes"); the box held two. Each box now holds the lines its name takes on the
     // narrowest phone, the middle saint's name in its share of the web, and nothing meets.
-    expect(webs.length).toBe(119);
+    // 122 from 2026-12-18: the stories of St Nino and Hagia Sophia gave three saints a web.
+    expect(webs.length).toBe(122);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
