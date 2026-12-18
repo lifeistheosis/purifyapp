@@ -45,6 +45,15 @@ describe("the kinds' shelf", () => {
     }
   });
 
+  it("wears no face of a saint the week's row above already shows (the drawing had St. Ignatius twice)", () => {
+    const owner = (face: string | undefined) => SAINTS.find((s) => s.iconUrl === face)?.slug;
+    const shown = [...faces.values()].map(owner).filter((slug): slug is string => !!slug);
+    expect(shown.length).toBeGreaterThan(3);
+    const without = kindFaces(SAINTS, rest, today, groups, [], shown);
+    for (const face of without.values()) expect(shown, owner(face)).not.toContain(owner(face));
+    expect(src).toContain("kindFaces(saints, rest, todays, groupPills.map((g) => g.id), newSaints, week.flatMap((d) => d.saints.map((x) => x.slug)))");
+  });
+
   it("wears a new saint's icon on the New card, when there are new ones", () => {
     const fresh = ["theodora-the-empress", "the-twelve-apostles"].map((slug) => bySlug.get(slug)).filter((s) => !!s);
     const withNew = kindFaces(SAINTS, rest, today, groups, fresh);
