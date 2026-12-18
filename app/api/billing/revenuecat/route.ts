@@ -8,6 +8,7 @@ import { effectsFor } from "@/lib/billing/lifecycleEvents";
 import { sendLifecycleEmail, writeLifecycleState } from "@/lib/billing/applyLifecycle";
 import { sourceForStore } from "@/lib/billing/plusSource";
 import { keepPlusEvent, type RcWebhookEvent } from "@/lib/billing/plusEvents";
+import { planKind } from "@/lib/eikonBox/contents";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -204,6 +205,22 @@ export async function POST(req: NextRequest) {
   }
   if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
     later(() => settleOnPro(admin, appUserId, String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms)));
+  }
+  // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:
+  // docs/plans/shop/eikon-box-packing.md, part 3). Its own write, after the entitlement's: a database without the
+  // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes.
+  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
+    const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
+    const end = Number(event.expiration_at_ms);
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+      later(async () => {
+        const { error } = await admin
+          .from("entitlements")
+          .update({ pro_period: planKind(start, end), pro_period_started_at: new Date(start).toISOString() })
+          .eq("user_id", appUserId);
+        if (error) console.warn("[revenuecat] pro period not kept", error.message);
+      });
+    }
   }
   if (higher && !isPro) {
     return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, higherPlan: true });
