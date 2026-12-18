@@ -38,4 +38,4 @@ Ranked:
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-18, relayed by the overseer:** yes to all of round 10. Item 3 to the Updates chat; items 1 and 2 to a Saints chat, if he says yes to starting one.
