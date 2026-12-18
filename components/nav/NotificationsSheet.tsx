@@ -17,7 +17,7 @@ import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifi
 import { useKeptNotifications } from "@/lib/notifications/kept";
 import type { OrderNotice } from "@/lib/notifications/orders";
 import { removeFromBell, restoreToBell, useRemovedKeys } from "@/lib/notifications/removed";
-import { pieceItems, releaseItems, reminderItems, useNewPieces, useVideos, videoItems } from "@/lib/notifications/sources";
+import { giftItems, pieceItems, releaseItems, reminderItems, useNewPieces, useVideos, videoItems } from "@/lib/notifications/sources";
 import { useIsNative } from "@/lib/platform/native";
 import { useUndo } from "@/lib/ui/useUndo";
 
@@ -134,7 +134,7 @@ export function NotificationsSheet({
     }));
     return buildFeed({
       pinned: [releases.pinned, shown.pinned],
-      items: [...releases.past, ...shown.past, ...community, ...bought, ...reminderItems(kept, now), ...pieceItems(pieces, native, null)],
+      items: [...releases.past, ...shown.past, ...community, ...bought, ...reminderItems(kept, now), ...pieceItems(pieces, native, null), ...giftItems(now, native)],
       removed,
       now,
     });
