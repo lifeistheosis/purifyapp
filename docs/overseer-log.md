@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 18:24 · Shop · Live: the size chart maker (main 9f726d2db). Needs Ven: in the admin, swap the supplier's charts on the icon and the necklace for Purify's own.
 - 18:24 · Shop · Live: the size chart maker (main 9f726d2db, pushed 18:06, served from 18:24). Overseer checked: the website serves 9f726d2db; `/`, `/shop` and the catalog 200; Supabase Preview success (no migration); 6db6f39e3 still off main. Needs Ven: try "Make a size chart" under a product's Photos.
 - 18:17 · Ven · The overseer's job in his words: show what is going on, super simplified; keep him updated; send each of his asks to the chat whose lane it is (recorded in `docs/roles/arbiter.md`). "put the size chart maker live": already pushed by the Shop chat at the 17:53 relay (main 9f726d2db, 18:06), deploying.
 - 18:13 · Ven · "yes put the cookie fix live when it's ready": passed to the Updates chat (website only, no migration). Overseer checks it live: no `purify_locale` cookie on the media, and Cloudflare HIT on a history picture and a cover AVIF.
