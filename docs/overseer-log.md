@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 19:26 · Ven · He sent the collaboration email himself. A reply goes to the Updates chat to plan the news section, its design for his yes first.
+- 19:26 · Ven · "yes to all the councils items and the saints pictures": the Saints pictures to the Updates chat to build (round 2's held change); all of round 4, the Councils, to the Theology chat beside theology; the Suggestions chat on to round 5, the Commentaries. Roster updated.
 - 19:23 · Suggestions · Round 4 ready, the Councils, 5 items (`docs/plans/v2.1/suggestions/round-4.md`, f73d4a43): 1 each council once (the list under the map goes; a city tapped shows its councils); 2 one quiet line for the editorial note (doctrinal wording to the clergy); 3 a contents list at the top of each council page; 4 the councils after 787 the Church received (843, 879 to 880, 1341 and 1351, 1484, Iasi 1642, 1872) and the Apostolic Canons, each on a public-domain text; 5 round 3's desktop design A here too. Needs Ven: yes or no on each.
 - 19:21 · Suggestions · Round 2 drawn (7a9ad77d, `docs/plans/v2.1/suggestions/round-2/`, checkMock green on every palette): today's saint alone at the top (the Theotokos card only on a day with no saint here, and on her feasts), and the kinds as picture cards in a sideways shelf. Found: today's saint card was already on the branch from his yes of 2026-12-14, with the Theotokos card still under it. Stills sent to him. Needs Ven: yes or no on the two pictures.
 - 19:17 · Ven · The collaboration email approved as drafted; he sends it himself. The risk was named to him and the call is his. If they answer yes, the news section goes to the Updates chat to plan, its design for his yes first.
