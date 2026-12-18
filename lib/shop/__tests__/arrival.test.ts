@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { POST_BUSINESS_DAYS, addWorkdays, arrivalWindow, christmasNote, christmasNoteKey, nativityAhead } from "../arrival";
+import { POST_BUSINESS_DAYS, addWorkdays, arrives, arrivalWindow, christmasNote, christmasNoteKey, nativityAhead } from "../arrival";
 
 // Arrival dates, honest about Christmas (2.1, suggestions round 7, item 1; his yes of 2026-12-18).
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -50,5 +50,12 @@ describe("arrival dates", () => {
     expect(christmasNoteKey({ note: "after", which: "dec25" })).toBe("shop.christmasAfterDec25");
     expect(christmasNoteKey({ note: "may-miss", which: "jan7" })).toBe("shop.christmasMayMissJan7");
     expect(christmasNoteKey({ note: "in-time", which: "dec25" })).toBe("shop.christmasInTimeDec25");
+  });
+
+  it("says an arrival only for a piece that can be ordered now", () => {
+    expect(arrives("ready_to_ship")).toBe(true);
+    expect(arrives("special_order")).toBe(true);
+    expect(arrives("coming_soon")).toBe(false);
+    expect(arrives("out_of_stock")).toBe(false);
   });
 });

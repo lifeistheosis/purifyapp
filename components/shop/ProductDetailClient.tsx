@@ -18,6 +18,7 @@ import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Calendar } from "@/components/ui/icons/Calendar";
 import { useArrival } from "@/components/shop/useArrival";
+import { arrives } from "@/lib/shop/arrival";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PRAYER_ROPE_GUIDE, isPrayerRope } from "@/lib/shop/kinds";
 import { Lock } from "@/components/ui/icons/Lock";
@@ -321,7 +322,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               </li>
               <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80" data-arrival="">
                 <Calendar size={18} className="shrink-0 text-paper" />
-                {inventoryStatus === "out_of_stock" ? (
+                {!arrives(inventoryStatus) ? (
                   t(INVENTORY_LABEL_KEYS[inventoryStatus])
                 ) : (
                   // The date first, as a buyer asks it; the kind of order and, until January 7, the Nativity under it.
@@ -496,7 +497,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             retailLabel={shown.retailCents != null ? formatPrice(shown.retailCents, product.currency) : null}
             saveLabel={shown.retailCents != null ? t("shop.savePercent", { pct: String(savingPercent(shown.priceCents, shown.retailCents)) }) : null}
             shippingLabel={shippingLabel}
-            dispatchLabel={inventoryStatus === "out_of_stock" ? dispatchLabel : arrival.christmas ? `${arrival.about} · ${arrival.christmas}` : arrival.about}
+            dispatchLabel={!arrives(inventoryStatus) ? dispatchLabel : arrival.christmas ? `${arrival.about} · ${arrival.christmas}` : arrival.about}
             inventoryLabel={t(INVENTORY_LABEL_KEYS[inventoryStatus])}
             urgencyLabel={urgencyLabel}
             purchasable={purchasable(inventoryStatus)}

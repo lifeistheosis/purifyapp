@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useArrival } from "@/components/shop/useArrival";
+import { arrives } from "@/lib/shop/arrival";
 import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { VitrineImage } from "@/components/shop/VitrineImage";
 import { RatingStars } from "@/components/shop/RatingStars";
@@ -179,7 +180,7 @@ export function ProductCard({
         <p className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
           <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
           <span className="truncate">
-            {soldOut ? t(INVENTORY_LABEL_KEYS[product.inventory_status]) : arrival.short}
+            {arrives(product.inventory_status) ? arrival.short : t(INVENTORY_LABEL_KEYS[product.inventory_status])}
             {urgency.label ? (
               <span className="font-semibold text-paper">
                 {" · "}

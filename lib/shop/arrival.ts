@@ -15,6 +15,11 @@ import { christmasSeason, utcDay } from "@/lib/gifts/season";
  */
 export const POST_BUSINESS_DAYS = { min: 2, max: 5 } as const;
 
+/** Whether a piece can be ordered now, so has an arrival to say: ready to ship, or a special order. */
+export function arrives(status: string): boolean {
+  return status === "ready_to_ship" || status === "special_order";
+}
+
 /** The days the post does not move, by month and day: the fixed federal holidays. An estimate, so the moving ones are left out. */
 const NO_POST = new Set(["01-01", "06-19", "07-04", "11-11", "12-25"]);
 
