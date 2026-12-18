@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-18
 
+- 20:23 · Suggestions · Round 10 ready, Saints, 3 items (`docs/plans/v2.1/suggestions/round-10.md`, 9894daee). Found: 181 of 343 saints have one paragraph only (St Mark, St Luke, St James, Moses, Isaiah, Catherine, Barbara, John of Kronstadt among them); 64 have no picture; the full list is about 124 screens on a phone. 1 full lives for the best known first (Scripture, Baring-Gould, Goulaeff 1897); 2 pictures for the 64 (old manuscript miniatures with rights recorded; letters to the monasteries for the modern icons, his to send); 3 the list as rows after the first screen (drawn for his yes). Stills sent. Needs Ven: yes or no on each.
 - 20:21 · Ven · "Let's go through the Saints section next": passed to the Suggestions chat as round 10, beyond what rounds 1 and 2 settled.
 - 20:20 · Ven · "yes put the shop changes live after Updates": passed to the Shop chat (c009a62f8 goes live once the Updates chat's push has put the GiftDoor, 76006bccd, on main). The Updates push still waits on his "put it live" in that chat.
 - 20:13 · Shop · Done on the branch (c009a62f8): Abandoned checkouts fixed (cancelled checkouts read too), round 1 item 3 (the Nativity card, the gift on the website) and the rope page's line to the Jesus Prayer. Needs Ven: yes to put it live; item 3 needs the Updates chat's GiftDoor (76006bccd) on main first, so it goes right after that push.
