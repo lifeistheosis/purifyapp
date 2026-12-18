@@ -27,9 +27,10 @@ Built, held dark by `GREEK_FIRST` in `lib/bible/otOriginal.ts` until his yes. Dr
   "Most of" and not "all": some quotations follow the Hebrew or neither, so "the Apostles used it" said bare would overstate it.
 - **Under the Hebrew, its own note as it stood** ("The Hebrew text (the Westminster Leningrad Codex), as a study aid. The Church's Old Testament is the Septuagint."). Why: it already says what he wants said; nothing new to learn.
 
-## Before it ships
+## His answer, and what shipped
 
-- His yes to the drawing.
-- The priest reads the "Why the Greek?" answer.
-- The six new lines translated into the other 20 languages (until then they show in English).
-- Then `GREEK_FIRST` turns true, and the Updates chat adds a line to 2.1's notes.
+**2026-12-18, relayed by the overseer:** "Okay". `GREEK_FIRST` is on: the switch and the line ship in the next 2.1 build after 114, in all 21 languages.
+
+**Held:** the "Why the Greek?" answer stays away from readers until the priest reads it. It is on the clergy review list as `data/reading/why-the-greek.json`; when it is marked `reviewed` the answer shows by itself (held by `lib/bible/__tests__/greekFirst.test.ts`). Its translation into the other 20 languages is done after that read, so the words translated are the ones the priest passed.
+
+**His next ask, the same message:** "make the Hebrew work like the Greek, each word tapped shows its meaning (the same word sheet). Public-domain lexicon only." Planned in `hebrew-words.md` beside this file.
