@@ -1,0 +1,47 @@
+# Suggestions, round 5: the Commentaries (2026-12-18)
+
+His ask, relayed by the overseer: "Commentaries: way more." Read from the branch (`data/bible/commentary/`, `lib/bible/commentaryWorks.ts`, `lib/bible/commentaryVoices.ts`) and on purifyapp.net.
+
+## What is there now
+
+The Fathers' commentary stands beside 33 books: every chapter of the four Gospels, Acts (27 of 28), all of St Paul and Hebrews, 1 John, Revelation, Job, the Psalms (150 of 151) and Ecclesiastes; part of Genesis (30 of 50 chapters), Proverbs (12 of 31), Isaiah (4 of 66), Exodus, Numbers, Ezekiel and the Song (1 chapter each). Its voices are the Church's saints only (`commentaryVoices.ts`, his rule of 2026-11-17). Its main sources: St John Chrysostom's homilies, the Catena Aurea on the Gospels, St Cyril on Luke and John, St Gregory on Job, St Basil's Hexaemeron.
+
+**With none at all:** James, 1 and 2 Peter, 2 and 3 John, Jude; Leviticus, Deuteronomy, Joshua, Judges, Ruth, 2 Samuel, the Kings, the Chronicles, Ezra, Nehemiah, Esther, Jeremiah, Lamentations and the twelve minor prophets; and the deuterocanon (Tobit, Judith, Wisdom, Sirach, Baruch, the Maccabees). A reader who opens James 1 is told nothing by the Fathers.
+
+The honest limit: the Fathers' own commentaries on most of these books exist in English only in modern translations still under copyright (Chrysostom on Genesis, Cyril on Isaiah, Theodoret on the prophets, Bede on the Catholic Epistles). Purify uses public domain only (`docs/editorial-standards.md`), so "way more" has to come from what is free. Ranked by how much each adds:
+
+## 1. St Augustine on all 150 Psalms
+
+- **What:** his Expositions on the Psalms (NPNF I 8, public domain), the whole Psalter psalm by psalm, placed verse by verse as Chrysostom's homilies are. The Psalms today carry about a dozen notes a psalm, from three voices.
+- **Why:** the Psalms are the book Orthodox readers pray most; this is the largest single gain open to us.
+- Medium (a large text) · medium · some risk: the app's size, as the commentary ships inside the apps (`AGENTS.md`, "A page carries what it shows"); it is measured before it is added, and if it does not fit it can stream from the website as the chants do.
+
+## 2. "Where the Fathers quote this verse," for the books with nothing
+
+- **What:** for every verse, the places in Purify's own library (345 works of the Fathers) where a Father quotes it: a short verbatim line, the work, and a tap to the place. Found by the Scripture references the NPNF editors printed beside each quotation, never by guessing. Shown under its own name, so a quotation is never passed off as a commentary.
+- **Why:** it reaches the books no free commentary covers (James, Peter, Jude, the prophets, the Kings) at once, from texts already in the app, and it grows by itself with every work added to the library.
+- Medium · hard (matching the editors' references to our verses across old numberings) · some risk (a wrong match shows a Father on the wrong verse, so a sample is checked by hand before it ships).
+
+## 3. St Augustine's Tractates on John, whole
+
+- **What:** his 124 Tractates on John (NPNF I 7). The library holds two selections from them today (`data/saints/augustine-of-hippo/tractates-on-john.json`); this adds the whole work to the library and places it by verse in John.
+- **Why:** St John's Gospel is the most read after Matthew; this gives it the Church's greatest Latin commentary beside Chrysostom and Cyril.
+- Medium · medium · some risk (size, as item 1).
+
+## 4. Genesis whole, from the Fathers we can use
+
+- **What:** St Gregory of Nyssa, On the Making of Man (NPNF II 5), for Genesis 1 to 3; St Augustine, The City of God books 15 and 16 (NPNF I 2), which walk through Genesis from Cain to Abraham. Genesis goes from 30 chapters to near all 50.
+- **Why:** Genesis is where new readers start, and its second half is bare.
+- Small to medium · medium · safe.
+
+## 5. The Kings and the prophets, from the same works
+
+- **What:** The City of God book 17 (NPNF I 2) on Samuel, Kings and the prophets; St Cyril of Jerusalem's Catechetical Lectures (NPNF II 7), which read the prophets verse by verse in places.
+- **Why:** a first voice where there is none.
+- Small · medium · safe.
+
+Left out on purpose: Origen's commentaries (public domain in ANF 9, but he is not among the Church's saints, so his rule keeps him out), and any modern translation under copyright.
+
+## His answers
+
+(Recorded in his words when he gives them.)
