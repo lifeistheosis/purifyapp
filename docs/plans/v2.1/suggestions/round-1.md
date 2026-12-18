@@ -71,3 +71,7 @@ Also open, his call: St John Kochurov (asked for by a reader, passed to the Upda
 ## His answers
 
 (Recorded in his words when he gives them.)
+
+**2026-12-18, relayed by the overseer:** "4 is a good idea. I like 4. Three, fix 3. Honestly, do all the suggested ones you just mentioned, right? And add the Christmas gift of plus is a good idea also. Remember, that could also show up in the notifications, right?"
+
+All six yes. Sent by the overseer to Updates (1, 2, the Prayers half of 4, 5, 6) and Shop (3, the rope page's half of 4). His add on 1: the gift in the notifications (the bell) too. A note for the chat that builds it: the bell is shown in the apps as well, and a link from inside the apps to a card payment for a digital good breaks Apple's and Google's rules, so the gift's notice goes to the website's bell alone, or in the apps without a link.
