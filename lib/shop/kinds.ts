@@ -64,3 +64,14 @@ export function kindsFor(category: string | null | undefined): ShopKind[] {
 export function whatItIsKey(p: { kind?: string | null; classification: string }): string {
   return isShopKind(p.kind) ? `shop.kind.${p.kind}` : `shop.classification.${p.classification}`;
 }
+
+/** The Jesus Prayer's lesson, where a prayer rope's page leads ("Learn how to pray it" in Prayers leads there too). */
+export const PRAYER_ROPE_GUIDE = "/prayers/learning/jesus-prayer";
+
+/**
+ * A prayer rope (a chotki, a komboskini), by its classification, which the kind "Prayer rope" files under: its page
+ * carries "How to pray with it" (2.1, suggestions round 1, item 4; his yes of 2026-12-18).
+ */
+export function isPrayerRope(p: { classification: string }): boolean {
+  return p.classification === "prayer_rope";
+}

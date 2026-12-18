@@ -19,6 +19,7 @@ import { PrayerCornerSet } from "@/components/shop/PrayerCornerSet";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Calendar } from "@/components/ui/icons/Calendar";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { PRAYER_ROPE_GUIDE, isPrayerRope } from "@/lib/shop/kinds";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Truck } from "@/components/ui/icons/Truck";
 import { isEikonProduct } from "@/lib/shop/eikon";
@@ -367,6 +368,19 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             <section aria-label={t("shop.description")} className="mt-8">
               <PolicyText text={product.description_md} />
             </section>
+          ) : null}
+
+          {/* A prayer rope's way to its prayer (2.1, suggestions round 1, item 4; his yes of 2026-12-18): one line to
+              the Jesus Prayer's lesson in Prayers, the prayer the rope is for. In the apps too: it is a page to read. */}
+          {isPrayerRope(product) ? (
+            <Link
+              href={PRAYER_ROPE_GUIDE}
+              data-rope-prayer=""
+              className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper hover:underline"
+            >
+              {t("shop.howToPrayWithIt")}
+              <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+            </Link>
           ) : null}
 
           {/* The prayer corner set, built around this piece when it can take

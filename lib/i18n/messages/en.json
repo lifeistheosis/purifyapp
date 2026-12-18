@@ -4032,6 +4032,7 @@
   "shop.setSave": "{percent}% off as a set, saving {amount}",
   "shop.feastToday": "Today, {date}",
   "shop.feastPieces": "In the shop for the feast",
+  "shop.howToPrayWithIt": "How to pray with it",
   "shop.feastSee": "See it in the shop",
   "shop.feastInDays.one": "{date}, in {count} day",
   "shop.feastInDays.other": "{date}, in {count} days",
