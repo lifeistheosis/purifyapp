@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
-import { NEW_RELEASE, inRelease, markAllSeen, markSeen, useNewMarks, type LibrarySection } from "@/lib/library/newMarks";
+import { NEW_RELEASE, holdNew, inRelease, markAllSeen, markSeen, useNewMarks, type LibrarySection } from "@/lib/library/newMarks";
 
 /**
  * The marks of what is new in the library (build 102 note 5; lib/library/newMarks.ts).
@@ -44,15 +44,27 @@ export function NewCount({ section, under }: { section: LibrarySection; under?: 
  */
 export function NewGlow({ href, className }: { href: string; className?: string }) {
   const marks = useNewMarks();
-  if (!marks.isNew(href)) return null;
+  const live = marks.isNew(href);
+  useShownNew(href, live);
+  if (!live) return null;
   return <span aria-hidden className={cn("lib-new-edge pointer-events-none absolute -inset-px rounded-[inherit]", className)} />;
+}
+
+/**
+ * A new thing shown in its list is noticed: it stays marked while the list is on screen, and is not new the next
+ * time (his word, 2026-12-18: the notifiers "aren't going away after I already viewed it"; lib/library/newMarks.ts).
+ */
+function useShownNew(href: string, live: boolean): void {
+  useEffect(() => (live ? holdNew(href) : undefined), [href, live]);
 }
 
 /** "New", at the head of a new thing's words in its list, until it is opened. */
 export function NewPill({ href, className }: { href: string; className?: string }) {
   const { t } = useTranslate();
   const marks = useNewMarks();
-  if (!marks.isNew(href)) return null;
+  const live = marks.isNew(href);
+  useShownNew(href, live);
+  if (!live) return null;
   return (
     <span data-new-mark="" className={cn("inline-flex self-start rounded-pill bg-crimson px-2 py-0.5 font-sans text-[11px] font-bold leading-[1.35] text-white", className)}>
       {t("library.new")}
@@ -63,7 +75,10 @@ export function NewPill({ href, className }: { href: string; className?: string 
 /**
  * On the new thing's own page, over its name: "New in 2.0". Opening it is what
  * clears its marks. A line of its own (build 105 note 3: inline, it ran on
- * beside a study's step link, above the name and off its line).
+ * beside a study's step link, above the name and off its line). In grey, never
+ * the red of a notice: being here is having opened it (his word, 2026-12-18:
+ * "when you go into it, just make sure the new in 2.0 is gray, and it
+ * signifies you already opened it").
  */
 export function NewOnPage({ className }: { className?: string }) {
   const { t } = useTranslate();
@@ -71,8 +86,8 @@ export function NewOnPage({ className }: { className?: string }) {
   const marks = useNewMarks();
   if (!marks.on || !inRelease(pathname)) return null;
   return (
-    <p data-new-page="" className={cn("flex w-fit items-center gap-2 font-sans text-caption font-semibold text-paper/80", className)}>
-      <span aria-hidden className="lib-new-dot h-2 w-2 shrink-0 rounded-full bg-crimson" />
+    <p data-new-page="" data-new-opened="" className={cn("flex w-fit items-center gap-2 font-sans text-caption font-semibold text-paper/80", className)}>
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-paper/45" />
       {t("library.newIn", { version: NEW_RELEASE })}
     </p>
   );

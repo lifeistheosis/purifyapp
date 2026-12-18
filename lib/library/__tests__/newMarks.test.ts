@@ -85,7 +85,7 @@ describe("who sees the marks, and what clears them", () => {
   it("clears a thing once it is opened, and a whole section at once, on this device alone", () => {
     marks.markSeen("/saints/theodora-the-empress/");
     const one = JSON.parse(storage.getItem("purify:libraryNew") ?? "{}");
-    expect(one).toEqual({ release: "2.0", seen: ["/saints/theodora-the-empress"] });
+    expect(one).toEqual({ release: "2.0", seen: ["/saints/theodora-the-empress"], noticed: [] });
     // An address that is not new leaves nothing behind.
     marks.markSeen("/saints/john-chrysostom");
     expect(JSON.parse(storage.getItem("purify:libraryNew") ?? "{}").seen).toHaveLength(1);
@@ -106,6 +106,79 @@ describe("who sees the marks, and what clears them", () => {
     expect(marks.countUnseen("theology", opened, "/heresies/")).toBe(9);
     expect(marks.countUnseen("theology", opened, "/topics/")).toBe(10);
     expect(marks.countUnseen("theology", opened)).toBe(39);
+  });
+});
+
+// His word, 2026-12-18: "the new in 2.0 and like notifications just aren't going away after I already viewed
+// it ... those are actual like notifiers on the topics. Make sure those go away. And for the third photo, where
+// like baptism, chrismation, etc., that can disappear also. But when you go into it, just make sure the new in 2.0
+// is gray". Until then a thing stayed new, and its door kept counting it, until the thing itself was opened.
+describe("seen once is enough", () => {
+  const updater = () => storage.setItem("purify:tour", JSON.stringify({ "2.0": "finished" }));
+  // The store as a component reads it: the snapshot of the moment.
+  const now = () => marks.peekNewMarks();
+
+  it("keeps a new thing marked while its list shows it, and not after", () => {
+    updater();
+    const baptism = "/theology/baptism-and-chrismation";
+    expect(now().isNew(baptism)).toBe(true);
+    expect(now().count("theology", "/theology/")).toBe(10);
+    const release = marks.holdNew(`${baptism}/`);
+    // On screen: still marked, so the reader sees what came; the door's number still counts it.
+    expect(now().isNew(baptism)).toBe(true);
+    expect(now().count("theology", "/theology/")).toBe(10);
+    expect(JSON.parse(storage.getItem("purify:libraryNew") ?? "{}").noticed).toEqual([baptism]);
+    release();
+    // Off screen: no longer new, the door's number is down, and it stays so on this device.
+    expect(now().isNew(baptism)).toBe(false);
+    expect(now().count("theology", "/theology/")).toBe(9);
+    expect(now().count("theology")).toBe(39);
+    // A release twice, or a second mark of the same thing leaving, changes nothing more.
+    release();
+    expect(now().count("theology", "/theology/")).toBe(9);
+  });
+
+  it("clears a door's number once its list has been shown, every thing in it", () => {
+    updater();
+    const doctrine = manifest.sections.theology.filter((h) => h.startsWith("/theology/"));
+    const releases = doctrine.map((h) => marks.holdNew(h));
+    expect(now().count("theology", "/theology/")).toBe(10);
+    for (const r of releases) r();
+    expect(now().count("theology", "/theology/")).toBe(0);
+    // The other ways keep their numbers until their own lists are shown.
+    for (const way of ["/topics/", "/heresies/", "/apologetics/"]) expect(now().count("theology", way), way).toBe(10);
+  });
+
+  it("holds a thing shown twice at once until both marks have gone", () => {
+    updater();
+    const chant = "/chants/agni-parthene";
+    const a = marks.holdNew(chant);
+    const b = marks.holdNew(chant);
+    a();
+    expect(now().isNew(chant)).toBe(true);
+    b();
+    expect(now().isNew(chant)).toBe(false);
+  });
+
+  it("still clears at once when opened, and a new reader still sees no marks", () => {
+    updater();
+    marks.markSeen("/chants/terrifying-judgement");
+    expect(now().isNew("/chants/terrifying-judgement")).toBe(false);
+    kept.clear();
+    expect(now().on).toBe(false);
+  });
+
+  it("holds each mark in a list while it shows, and says New in 2.0 in grey on the thing's own page", () => {
+    const src = read("components/library/NewMarks.tsx");
+    for (const name of ["NewGlow", "NewPill"]) {
+      const body = src.slice(src.indexOf(`export function ${name}`), src.indexOf("\n}\n", src.indexOf(`export function ${name}`)));
+      expect(body, name).toContain("useShownNew(href, live);");
+    }
+    expect(src).toMatch(/useEffect\(\(\) => \(live \? holdNew\(href\) : undefined\), \[href, live\]\)/);
+    const onPage = src.slice(src.indexOf("export function NewOnPage"), src.indexOf("\n}\n", src.indexOf("export function NewOnPage")));
+    expect(onPage).toContain('data-new-opened=""');
+    expect(onPage).not.toMatch(/crimson|lib-new-dot/);
+    expect(onPage).toContain("bg-paper/45");
   });
 });
 
