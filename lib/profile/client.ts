@@ -81,6 +81,9 @@ export type ProfilePatch = {
   pushCommunity?: boolean;
   // 20261006000000_streaks.sql
   showStreak?: boolean;
+  // 20261218103555_notifications_revamp.sql (2.1)
+  pushShop?: boolean;
+  pushUpdates?: boolean;
 };
 
 export async function saveMyProfile(patch: ProfilePatch): Promise<{ ok: true; profile: MyProfile } | ProfileError> {

@@ -66,7 +66,8 @@ describe("Purify's announcement in the bell", () => {
   it("is the release's update alone: no weekly board message, and nothing lights the bell for one", () => {
     const sheet = read("components/nav/NotificationsSheet.tsx");
     expect(sheet).not.toMatch(/board\.headline|BoardMessage|boardFresh/);
-    expect(sheet).toContain("{purifySent.length > 0 ? (");
+    // Pinned: the release's update (and from 2.1 the newest video beside it), nothing else.
+    expect(sheet).toContain("<PinnedCards update={update} video={video} onOpen={onClose} />");
     const button = read("components/nav/NotificationsButton.tsx");
     expect(button).not.toMatch(/useBoardMessage|boardFresh|markBoardSeen|seedBoardSeen/);
     expect(button).toContain("hasUnseenEnd(downloads) || ordersNew.size > 0;");
@@ -87,18 +88,20 @@ describe("Pray together in the bell", () => {
 
 describe("the sheet", () => {
   const sheet = read("components/nav/NotificationsSheet.tsx");
-  it("sets each under its own name, in order: orders, Pray together, other readers, Purify", () => {
-    const at = (s: string) => sheet.indexOf(s);
-    expect(at('data-bell="orders"')).toBeGreaterThan(-1);
-    expect(at('data-bell="orders"')).toBeLessThan(at('data-bell="prayer"'));
-    expect(at('data-bell="prayer"')).toBeLessThan(at('data-bell="readers"'));
-    expect(at('data-bell="readers"')).toBeLessThan(at('data-bell="purify"'));
-    for (const key of ["shop.yourOrders", "community.prayTogether", "community.notifications", "notifications.fromPurify"]) expect(sheet).toContain(`t("${key}")`);
-    // Each row once: a prayer row is not also a row from other readers.
-    expect(sheet).toContain("rows.filter((n) => !fromPurify(n) && !aboutPrayer(n))");
-    // Purify's announcement is the release's update pinned above them all, which opens What's new
-    // (lib/whatsNew/__tests__/banner.test.ts); the weekly board message stands here no more.
-    expect(sheet).toContain("{purifySent.length > 0 ? (");
+  // Since the bell's revamp (2.1, his word of 2026-12-18: "I wanted to show the actual history and I want it to be
+  // easily swipeable"), one list under its days, every source in it: the reader's orders, prayer, other readers
+  // and what Purify sent, each said once (lib/notifications/feed.ts holds the list's own rules).
+  it("is one list under its days, every source in it once, each row swiped away with Undo", () => {
+    expect(sheet).toContain("const bought = (signedIn ? orders : []).map<FeedItem>");
+    expect(sheet).toContain("inbox.notifications.map<FeedItem>");
+    expect(sheet).toContain("...reminderItems(kept, now)");
+    expect(sheet).toContain("...pieceItems(pieces, native, null)");
+    expect(sheet).toContain("buildFeed({");
+    expect(sheet).toContain('data-bell-day={day}');
+    expect(sheet).toContain("<FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />");
+    expect(sheet).toContain("<UndoBar entry={entry} onUndo={undo} overSheet />");
+    // No heading per source any more: one list.
+    for (const old of ['data-bell="orders"', 'data-bell="prayer"', 'data-bell="readers"', 'data-bell="purify"']) expect(sheet).not.toContain(old);
   });
 
   it("lights the bell for a release not yet seen or an order's new word too", () => {

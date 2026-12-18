@@ -58,7 +58,10 @@ describe("the one value every switch shows", () => {
 
   it("stands beside the reminders, on the phone's Notifications screen and the computer's Data tab", () => {
     const signed = join("app", "(app)", "account", "(signed)");
-    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch[^>]*\/>/);
+    // 2.1, the bell's revamp: on the phone's screen it is the first row of the card of alerts, beside Shop and
+    // Updates (components/profile/AlertSwitches.tsx).
+    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>/);
+    expect(source("components", "profile", "AlertSwitches.tsx")).toContain('<CommunityPushSwitch variant="inSection" />');
     expect(source(signed, "data", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch \/>/);
   });
 

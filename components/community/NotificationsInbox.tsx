@@ -28,8 +28,10 @@ import { useEffect, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
 import { Hands } from "@/components/ui/icons/Hands";
+import { Heart } from "@/components/ui/icons/Heart";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
 import { Seal } from "@/components/ui/icons/Seal";
+import { Share } from "@/components/ui/icons/Share";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import {
@@ -149,6 +151,9 @@ export const KIND_KEYS: Record<string, string> = {
   approved: "community.approvedYours",
   // 2.1: the owner tagged the reader's post (lib/community/notify.ts, notifyOfTag).
   tagged: "community.tookIntoAccount",
+  // 2.1, his word of 2026-12-18: "When someone likes, shares, comments".
+  like: "community.likedYourPost",
+  share: "community.sharedYourPost",
 };
 
 /**
@@ -206,9 +211,11 @@ export function NoticeAppeal({ n }: { n: Pick<CommunityNotification, "kind"> }) 
   return <>{t(REMOVED_APPEAL_KEY, { email: SUPPORT_EMAIL })}</>;
 }
 
-/** One line glyph per kind, so the list can be read down its left edge. */
-function KindGlyph({ kind }: { kind: string }) {
+/** One line glyph per kind, so the list can be read down its left edge (and the bell's, components/nav/bell/). */
+export function KindGlyph({ kind }: { kind: string }) {
   if (kind === "prayed" || kind === "care") return <Hands size={18} />;
+  if (kind === "like") return <Heart size={18} />;
+  if (kind === "share") return <Share size={18} />;
   if (kind === "name_day") return <HaloedHead size={18} />;
   if (kind === "approved") return <Check size={17} />;
   if (kind === "tagged") return <Seal size={18} />;

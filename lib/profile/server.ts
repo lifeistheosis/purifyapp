@@ -54,6 +54,9 @@ const PROFILE_COLS_THREE = `${PROFILE_COLS_PICTURE}, social_links, name_color, b
 /** And the streak's switch, 20261006000000_streaks.sql. */
 const PROFILE_COLS_STREAK = `${PROFILE_COLS_THREE}, show_streak`;
 
+/** And the alerts for the shop and for updates, 20261218103555_notifications_revamp.sql (2.1). */
+const PROFILE_COLS_ALERTS = `${PROFILE_COLS_STREAK}, push_shop, push_updates`;
+
 export type ProfileRow = {
   id: string;
   handle: string | null;
@@ -91,6 +94,9 @@ export type ProfileRow = {
   push_community?: boolean | null;
   // 20261006.
   show_streak?: boolean | null;
+  // 20261218103555 (2.1). Absent until it runs: then neither switch can be kept, and neither is drawn.
+  push_shop?: boolean | null;
+  push_updates?: boolean | null;
 };
 
 /** How long "now reading" stays on a profile after the last chapter opened. */
@@ -127,7 +133,8 @@ export async function loadProfileRow(
   };
   // Newest columns first, each older set the fallback while a migration is
   // not yet applied, so a missing column costs that feature and not the profile.
-  let { data, error } = await read(PROFILE_COLS_STREAK);
+  let { data, error } = await read(PROFILE_COLS_ALERTS);
+  if (error && isColumnAbsent(error)) ({ data, error } = await read(PROFILE_COLS_STREAK));
   if (error && isColumnAbsent(error)) ({ data, error } = await read(PROFILE_COLS_THREE));
   if (error && isColumnAbsent(error)) ({ data, error } = await read(PROFILE_COLS_PICTURE));
   if (error && isColumnAbsent(error)) ({ data, error } = await read(PROFILE_COLS_SOCIAL));
@@ -166,6 +173,9 @@ export function profileSettings(row: ProfileRow): ProfileSettings {
     // Asked for, never on by default: only a reader who turned them on.
     pushCommunity: row.push_community === true,
     showStreak: row.show_streak !== false,
+    // 2.1: off until turned on; null while the columns are not there, so no switch is drawn at a guess.
+    pushShop: "push_shop" in row ? row.push_shop === true : null,
+    pushUpdates: "push_updates" in row ? row.push_updates === true : null,
   };
 }
 
