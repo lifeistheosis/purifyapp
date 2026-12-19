@@ -113,7 +113,7 @@ to the supplier) was written after the round was cut, into that same file. A fil
 edited, so on the branch the migration is set back to what production ran, and the hardening waits in
 `stock/payment-step.sql` (held, not a migration) for his yes; then it becomes a migration of its own, a new version, in
 the next round. Before then: probe that `shop_order_events` stands on production, since the hardened step writes to it.
-Probed 2026-12-19 05:10 UTC (the Shop chat): it stands, with every column the step writes (`order_id`, `from_status`,
+Probed 2026-12-19 about 05:00 UTC (the Shop chat): it stands, with every column the step writes (`order_id`, `from_status`,
 `to_status`, `note`, `actor_email`, `at`: 200), and `shop_orders` has the `fulfillment_status` and `updated_at` it
 moves. `stock/sqltest.mjs` now runs the two as production will: the migration alone, twice, its two gaps shown on it
 (a late payer left ready to ship; the last unit written against two orders), then the held step twice on top of it,
