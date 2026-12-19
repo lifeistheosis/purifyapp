@@ -229,4 +229,6 @@ The stills are in `round-12/`, one per item, and two numbered sheets (`sheet-1-1
 
 - 1, the streak once on You: "yes".
 - 2, Discover on one screen: "maybe. make it and then show both." Drawn from the app's own tiles (`components/art/ArtTiles.tsx`), in colour, names only; Start here and Find a parish as two rows; Arrange sections kept (`round-12/item-02.patch`; `one-by-one/02-after.jpg`, passed checkMock, all rules, once the two rows were made 44 points tall). Today's and the proposal side by side: `one-by-one/02-pair.jpg`.
+- 2, after seeing it drawn: "yes to two".
+- 3, the Bible's books in two columns, seen drawn (`one-by-one/03-pair.jpg`): "no to three".
 - His word the same hour: "from this point on make the 2nd version made and then send both for all of them". From item 3 each proposal is drawn behind a switch (`html[data-r12="N"]`, set only by the drawing, `round-12/after.mjs`), so today's screen and the proposed one come from the same build; the held changes are `round-12/item-NN-NN.patch`, never committed as code.
