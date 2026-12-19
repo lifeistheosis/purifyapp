@@ -99,7 +99,8 @@ describe("what live asks, read from the branch", () => {
       .filter((r) => /^\/[\w\-./]*$/.test(r.source))
       .map((r) => ({ from: r.source, to: r.destination, permanent: "permanent" in r ? r.permanent : false }));
     expect(plan.redirects).toEqual(plain);
-    expect(plan.redirects).toContainEqual({ from: "/prayers/rope", to: "/prayers", permanent: true });
+    // 2.1: the rope is back at a new address, and its old one goes there (his yes of 2026-12-19).
+    expect(plan.redirects).toContainEqual({ from: "/prayers/rope", to: "/prayers/prayer-rope", permanent: true });
   });
 
   it("asks only for pages that are routes in app/, and for a missing one that is not", () => {

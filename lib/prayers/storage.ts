@@ -378,17 +378,18 @@ export function intentionsForToday(now: Date = new Date()): {
   return { namedays, anniversaries, memorials, soulSaturday: isSoulSaturday(now) ? { departed } : null };
 }
 
-// ── Sessions from the retired prayer rope ───────────────────────────────────
+// ── Sessions from the prayer rope ───────────────────────────────────────────
 //
 // The digital prayer rope came down in 1.6, on the owner's decision of
-// 2026-10-10. Its screen, its settings and everything that wrote a session
-// went with it, and nothing new is recorded.
+// 2026-10-10, and came back in 2.1 at his yes of 2026-12-19 to the 3D rope
+// (lib/prayers/rope.ts, components/prayers/PrayerRope.tsx).
 //
-// What a reader already recorded is still theirs. Nothing here deletes
-// `purify.rope.sessions` or `purify.rope.settings` from a device, and
-// readRopeSessions() stays so lib/prayers/sync.ts can still carry a device's
-// sessions up to the reader's own account, the one place they could be handed
-// back from. Nothing displays them and nothing adds them up.
+// While it was down nothing deleted `purify.rope.sessions` or
+// `purify.rope.settings` from a device, so a reader's old choice is read back
+// as it was, and each rope prayed is added to the same sessions in the same
+// shape. readRopeSessions() lets lib/prayers/sync.ts carry a device's sessions
+// up to the reader's own account. Nothing displays them and nothing adds them
+// up.
 
 export type RopeSession = {
   id: string;
