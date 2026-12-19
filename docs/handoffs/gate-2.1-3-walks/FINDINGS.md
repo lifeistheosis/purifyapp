@@ -81,3 +81,34 @@ end and wrote its record; the logs and records are here, the chain's lines in `a
 
 The mends are proved next on an export of the branch's head with them (`scripts/gate/export.mjs`), each walked alone
 where it failed, before build 114 is cut from that head.
+
+### Proved, and build 114's tree
+
+C needed one more turn: proved with Cardo's files made 900ms late, the face's wait ended at once, because asking
+for the whole family list ("Cardo", "Cardo Fallback") rejects with a network error where the stand-in, a local()
+Times New Roman, is absent (Android, and this machine). Asked for Cardo alone, the wait holds (`9ff88e63b`).
+
+Build 114 is cut from the walked tree with the mends and nothing else: `fc21d35f1` with `0962a2684` and `9ff88e63b`
+laid on it, branch `build/114` at `63e24f107`. On that tree's own export (`scripts/gate/export.mjs`):
+
+- **A**: the tap walk on `/theology/baptism-and-chrismation/read/`, English and Arabic: 20 controls each, none failed.
+- **B**: the guard walk on `/prayers/` at 360, 375 and 390px: nothing failed ("Learn to pray" 4.08, 4.17 and 6.26:1 at
+  its least on Candlelight).
+- **C**: Cardo made 900ms late, at 360 and 390px: the verse first drawn at about 960ms, in its own face, three lines
+  (98px) at 360 and two at 390, and the row under it at rest from the first frame (767px), never moved; the motion
+  walk with motion reduced on the seven screens with Plus: none failed.
+
+## The gate in one place
+
+On build 114's export (`fc21d35f1`), 133 screens in English and Arabic: the tap walk (every control), the guard walk
+at phone size, the motion walk with motion on and reduced, the light pass on the eight light looks, the loaded walks
+and their sound lanes, the export's own walk and the unit tests. What it found, each mended with a test that fails on
+`fc21d35f1` and proved on the export build 114 is cut from:
+
+1. A Father's name cut at two lines under his portrait in the share sheet (A).
+2. "Learn to pray" under 3:1 on its picture where its name breaks onto two lines, 360 to 390px (B).
+3. The Plus sheet's Word study drawn twice, its Greek a line taller than its room, motion reduced (C).
+
+Walked alone and counted as the walk's timing: the foot Bible to Discover with a track loaded, three cuts and
+flashes with motion on, Theology's flash with motion reduced. As his ruling has it: the reduced page's changes made at
+once. Test build 114: Android, `build/114` (`63e24f107`), run 50455038092.
