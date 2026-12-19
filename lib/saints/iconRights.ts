@@ -2170,6 +2170,19 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Nil_of_Stolbensk_(Old_believers,_19_c,_priv.coll).jpg",
   },
   // 2.1 (Google's indexing report, his word of 2026-12-19: Theosis linked a page that did not exist).
+  // 2.1 (a reader's review asked for the archangels as patrons; his word of 2026-12-19). One icon for the
+  // seven beside St Michael until each has his own: the Synaxis of the bodiless powers, where all stand.
+  "archangels-synaxis.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-19",
+    alt: "Russian icon of the Synaxis of the bodiless powers: Christ enthroned in a red-and-gold glory at the centre, ranks of winged angels around him, and below the Archangel Michael in armour among the archangels holding staffs, on clouds.",
+    work: "The Synaxis of the Archangel Michael and the Other Bodiless Powers, from the Archangel Cathedral at Bronnitsy; Andrei Rublev Museum, Moscow",
+    artist: "Kirill Ulanov",
+    workDate: "1704",
+    source: "Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirill_Ulanov._Synaxis_of_the_Archangel_Michael_and_the_Other_Bodiless_Powers._1704.jpg",
+  },
   "theophilus-of-antioch.jpg": {
     status: "verified",
     inspectedOn: "2026-12-19",

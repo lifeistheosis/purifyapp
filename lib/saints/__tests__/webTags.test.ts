@@ -106,12 +106,13 @@ describe("the line under a saint's name on his web", () => {
     expect(webLayout(1, { names: [3], tags: [2] }).down[0]).toBe(BOX.down + Math.ceil(14.03 + TAG_LINE));
   });
 
-  it("gives every box on the 121 webs the lines its name and its line take, and keeps it clear of every other", () => {
+  it("gives every box on the 122 webs the lines its name and its line take, and keeps it clear of every other", () => {
     type Rect = { left: number; right: number; top: number; bottom: number };
     const overlap = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     // 121 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined (the branch counts 124, with the
     // stories of St Nino and Hagia Sophia that the website does not have yet).
-    expect(webs.length).toBe(121);
+    // 122 from 2026-12-19: one of the archangels added that day, named in other Lives (125 on the branch).
+    expect(webs.length).toBe(122);
     let taller = 0;
     const websTaller = new Set<string>();
     for (const web of webs) {

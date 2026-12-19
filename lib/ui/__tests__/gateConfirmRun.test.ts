@@ -111,7 +111,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // narrowest phone, the middle saint's name in its share of the web, and nothing meets.
     // 121 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined (124 on the branch, with the stories
     // of St Nino and Hagia Sophia).
-    expect(webs.length).toBe(121);
+    // 122 from 2026-12-19: one of the archangels added that day, named in other Lives (125 on the branch).
+    expect(webs.length).toBe(122);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
