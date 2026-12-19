@@ -42,16 +42,24 @@ function BibleOutline() {
   );
 }
 
+/**
+ * Only for /bible itself (2.1): the pages below it wait on their own ground, never on this page's shape
+ * (components/ui/OwnOutline.tsx).
+ */
+function OwnBibleOutline() {
+  return (
+    <OwnOutline at="/bible">
+      <BibleOutline />
+    </OwnOutline>
+  );
+}
+
 // The outline waits a moment before it shows, so a page that is ready at
 // once arrives as itself (lib/ui/loadingGrace.ts, 1.9).
 export default function BibleLoading() {
   return (
     <AfterAMoment>
-      {/* Only for /bible itself: the pages below it wait on their own ground, never on this page's shape
-          (components/ui/OwnOutline.tsx, 2.1). */}
-      <OwnOutline at="/bible">
-        <BibleOutline />
-      </OwnOutline>
+      <OwnBibleOutline />
     </AfterAMoment>
   );
 }

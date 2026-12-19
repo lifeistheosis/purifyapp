@@ -50,16 +50,24 @@ function PrayersOutline() {
   );
 }
 
+/**
+ * Only for /prayers itself (2.1): the pages below it wait on their own ground, never on this page's shape
+ * (components/ui/OwnOutline.tsx).
+ */
+function OwnPrayersOutline() {
+  return (
+    <OwnOutline at="/prayers">
+      <PrayersOutline />
+    </OwnOutline>
+  );
+}
+
 // The outline waits a moment before it shows, so a page that is ready at
 // once arrives as itself (lib/ui/loadingGrace.ts, 1.9).
 export default function PrayersLoading() {
   return (
     <AfterAMoment>
-      {/* Only for /prayers itself: the pages below it wait on their own ground, never on this page's shape
-          (components/ui/OwnOutline.tsx, 2.1). */}
-      <OwnOutline at="/prayers">
-        <PrayersOutline />
-      </OwnOutline>
+      <OwnPrayersOutline />
     </AfterAMoment>
   );
 }

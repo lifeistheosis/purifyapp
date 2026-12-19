@@ -24,16 +24,24 @@ function CouncilsOutline() {
   );
 }
 
+/**
+ * Only for /councils itself (2.1): the pages below it wait on their own ground, never on this page's shape
+ * (components/ui/OwnOutline.tsx).
+ */
+function OwnCouncilsOutline() {
+  return (
+    <OwnOutline at="/councils">
+      <CouncilsOutline />
+    </OwnOutline>
+  );
+}
+
 // The outline waits a moment before it shows, so a page that is ready at
 // once arrives as itself (lib/ui/loadingGrace.ts, 1.9).
 export default function CouncilsLoading() {
   return (
     <AfterAMoment>
-      {/* Only for /councils itself: the pages below it wait on their own ground, never on this page's shape
-          (components/ui/OwnOutline.tsx, 2.1). */}
-      <OwnOutline at="/councils">
-        <CouncilsOutline />
-      </OwnOutline>
+      <OwnCouncilsOutline />
     </AfterAMoment>
   );
 }
