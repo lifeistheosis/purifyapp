@@ -17,6 +17,10 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Live on main (this chat's, newest first)
 
+- `d5429335` and `08676bb1` (the round's push of 2026-12-19, seen in the live build `440c63c3`): "Waiting for an
+  answer" on the admin's Home (https://purifyapp.net/admin#tab=today; `docs/plans/v2.1/answer-queue/`) and the four
+  phone faults (Content's whole names and 44px links, Services' times at the end, Traffic's days 44 by 44, More's You
+  card; `docs/plans/v2.1/overseer-ui-10/phone/`).
 - `1c59a444` (2026-12-18, seen live 20:00 UTC, at his word "Yes put it live"): the Email page redrawn (what is going
   out first, its count as two facts, the send as one choice with its letter folded, the month in one figure, the
   rest as one list; `docs/plans/v2.1/email-page/`). The 2.0 release email's "3766 sent of 3758": nobody got it twice.
@@ -39,14 +43,15 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- **Ready for tonight's website push** (named to the overseer; the Updates chat carries them at his "put it live"):
-  - `65dedcdf`, "Waiting for an answer" on the admin's Home (his yes to round 11, item 1;
-    `docs/plans/v2.1/answer-queue/`), with `dbc20c6c`'s change to `phoneWalk20261121.test.ts` (the Home order test).
-  - `b6d662e1`, the admin's four phone faults (names whole, 44px targets, Arabic mirroring), under his "finish
-    everything in all the chats" at the overseer's call (`docs/plans/v2.1/overseer-ui-10/phone/`). Its code alone:
-    its docs folder is not on main, the only conflict when it is picked onto main.
-  - Both tried on `keep/round-next` (2026-12-19, by 03:24 UTC): typecheck clean, lib/admin and the touch tests pass. No
-    migration.
+- **The email tap counter** (his yes 2026-12-19 19:56 to counting taps and to the email opening the app; per email
+  and per link, never per reader; Resend's tracking off). On the branch: `935b5be2` (the count, the route, the
+  tracker, Mailings), `74395c88` and `020162dc` (the overseer's three drawing fixes), `23b3da1c` (an email's links to
+  What's New and the home page through `/go/`, agreed with the Updates chat, whose side is `bd78bf1da`). **Waits on
+  his yes** to its SQL (`supabase/migrations/20261219195844_link_taps.sql`), the privacy page's paragraph (drafted
+  in `docs/plans/v2.1/release-email-tag/README.md`, English and German; add it to `components/legal/PrivacyText.tsx`
+  at his yes) and the Mailings drawing (`img/` there). The counter and the privacy words go up in one push. The
+  Android link also needs the reader app's Play signing SHA-256 in `assetlinks.json` (the Updates chat asks him; the
+  same step makes the EIKON card's `/gift` QR open the app), and the iPhone his Associated Domains step.
 
 ## Done, his to act on (no code)
 
