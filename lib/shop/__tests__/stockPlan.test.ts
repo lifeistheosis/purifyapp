@@ -104,14 +104,19 @@ describe("the stock's SQL, for his yes", () => {
   });
 
   // The payment step tested hard (docs/plans/shop/stock/sqltest.mjs runs both on a real Postgres, in two sessions).
-  // Written after 20261219031042 had gone to production as it stood at 60ae92d28, so it is held in its own file for his
-  // yes and becomes a migration of its own then (docs/plans/shop/stock/payment-step.sql).
-  const HELD = readFileSync(path.join(process.cwd(), "docs/plans/shop/stock/payment-step.sql"), "utf8");
+  // Written after 20261219031042 had gone to production as it stood at 60ae92d28, so it was held for his yes, and at
+  // his yes ("Yes to the changed stock SQL") became a migration of its own.
+  const HELD = readFileSync(path.join(process.cwd(), "supabase/migrations/20261219085846_shop_stock_payment_lock.sql"), "utf8");
 
-  it("keeps the migration as production ran it, and holds the hardening apart, never in supabase/migrations/ unsaid", () => {
+  it("keeps the first migration as production ran it; the hardening is a migration of its own, the step and nothing else", () => {
     expect(SQL).not.toMatch(/for update;/);
-    expect(HELD).toMatch(/^-- HELD, NOT A MIGRATION/);
     expect(HELD).toContain("create or replace function public.shop_apply_paid_inventory(p_order_id uuid)");
+    expect(HELD).not.toMatch(/create table|alter table|create (unique )?index|drop |create policy/i);
+    expect(HELD).toContain("grant execute on function public.shop_apply_paid_inventory(uuid) to service_role;");
+    // Everything the first step did, it still does.
+    expect(HELD).toContain("-least(v.quantity_available, s.qty), 'sale', p_order_id");
+    expect(HELD).toContain("-least(p.quantity_available, s.plain), 'sale', p_order_id");
+    expect(HELD.match(/then 'special_order'/g)).toHaveLength(2);
   });
 
   it("locks the order's pieces before it reads them, so two payments for the last one cannot both take it", () => {

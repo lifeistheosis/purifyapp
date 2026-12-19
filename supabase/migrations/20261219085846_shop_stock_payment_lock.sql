@@ -1,21 +1,22 @@
--- HELD, NOT A MIGRATION: the payment step tested hard, for his yes (docs/plans/shop/stock.md; the Shop chat's
--- 74f0f209b, 2026-12-19 04:40 UTC).
+-- The stock's payment step, tested hard (docs/plans/shop/stock.md; his word, relayed by the overseer, 2026-12-19: "test
+-- the payment step hard"; his yes to this SQL in the Shop chat, 2026-12-19: "Yes to the changed stock SQL").
 --
--- 20261219031042_shop_stock.sql reached production in the round of 2026-12-19 (main e236621a3 at 04:55 UTC, the
--- Supabase check green) as it stood at 60ae92d28, before this was written. Its version is recorded and it will not
--- run again, so the file in supabase/migrations/ stays as production ran it, and this change waits here. At his yes
--- it becomes a migration of its own, a new version that sorts last, in the next round's push.
+-- 20261219031042_shop_stock.sql reached main and production in the round of 2026-12-19 (main e236621a3, the Supabase
+-- check green) before these two changes to its step after payment were written into it. A version once recorded never
+-- runs again, so they come here, in a migration of their own, replacing that one function and nothing else (it was
+-- held for his yes in docs/plans/shop/stock/payment-step.sql until then):
+--   1. Two payments for the last piece at the same moment cannot both take it: the step first holds the order's pieces
+--      (types, then products, each by id), so the second payment waits for the first, then reads what is left. Before,
+--      the one unit could be written against both orders (shop_stock_moves), and the second order read "From stock"
+--      with nothing on the shelf for it.
+--   2. A buyer who paid after the piece ran out (another paid first, between this order's checkout and its payment) has
+--      the order moved from pending to supplier_order_needed, with one line in its history (shop_order_events, which
+--      stands on production with every column written here: probed 2026-12-19), as a special order would be. Before,
+--      it stayed pending (ready to ship) with nothing to ship.
+-- Everything else in the step is as 20261219031042 left it.
 --
--- What it changes in shop_apply_paid_inventory, against production's:
---   1. Two payments for the last piece at once: the step holds the order's pieces before it reads them (types, then
---      products, by id), so the second waits for the first and reads what is left; a unit is written against one
---      order only.
---   2. A buyer who paid after the piece ran out (another paid first, between this checkout and its payment): the order
---      moves from pending to supplier_order_needed, with a line in its history (shop_order_events), as a special order
---      would be. Before it goes: probe that shop_order_events stands on production, since the step writes to it on
---      every such payment.
---
--- Written to run twice: create or replace, and the grants. Service role only, as before.
+-- Written to run twice: it only replaces the function and restates its grants. Proved on a scratch Postgres on top of
+-- 20261219031042, the step as it was shown with both gaps first (docs/plans/shop/stock/sqltest.mjs, 49 checks).
 
 set lock_timeout = '3s';
 set statement_timeout = '30s';
@@ -170,4 +171,4 @@ revoke execute on function public.shop_apply_paid_inventory(uuid) from authentic
 grant execute on function public.shop_apply_paid_inventory(uuid) to service_role;
 
 comment on function public.shop_apply_paid_inventory(uuid) is
-  'One-time paid effects on one order: bump units_sold; take each counted piece''s units from its count and write them against the order in shop_stock_moves (the buyer''s); a ready_to_ship piece that reaches zero turns special_order; the order''s pieces are locked first, so two payments for the last one cannot both take it; an order whose counted piece the shelf can no longer cover moves from pending to supplier_order_needed, with a shop_order_events row (20261219031042_shop_stock.sql). NOT idempotent; settleCheckoutSession guarantees one call per order.';
+  'One-time paid effects on one order: bump units_sold; take each counted piece''s units from its count and write them against the order in shop_stock_moves (the buyer''s); a ready_to_ship piece that reaches zero turns special_order; the order''s pieces are locked first, so two payments for the last one cannot both take it; an order whose counted piece the shelf can no longer cover moves from pending to supplier_order_needed, with a shop_order_events row (20261219031042_shop_stock.sql; the lock and the late payer, 20261219085846_shop_stock_payment_lock.sql). NOT idempotent; settleCheckoutSession guarantees one call per order.';

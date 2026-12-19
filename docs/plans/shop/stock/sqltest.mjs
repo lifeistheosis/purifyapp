@@ -2,8 +2,8 @@
 // The shop stock's SQL on a real Postgres (docs/plans/shop/stock.md): a scratch database stands in for production's
 // shop tables, and the two migrations run on it as production runs them, each twice (each must run twice): first
 // 20261219031042_shop_stock.sql, the one on main and in production, with its two gaps shown (a late payer left pending;
-// two payments at once both written against the last unit); then the step tested hard, held for his yes
-// (stock/payment-step.sql, to be a migration of its own), on top of it. Then every case of the step after payment:
+// two payments at once both written against the last unit); then 20261219085846_shop_stock_payment_lock.sql, the step tested hard, on top
+// of it. Then every case of the step after payment:
 // a counted piece, one that runs out (special order, not out of stock), one not counted, a type, an order larger than
 // the shelf, a product whose types he marked out of stock, a buyer who pays after the piece ran out (the order goes to
 // the supplier), two payments for the last piece at the same moment, in two real sessions (one takes it), and twelve
@@ -21,7 +21,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../..");
 const BIN = "/usr/lib/postgresql/16/bin";
 const FIRST = fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_shop_stock.sql"), "utf8");
-const FIX = fs.readFileSync(path.join(HERE, "payment-step.sql"), "utf8");
+const FIX = fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219085846_shop_stock_payment_lock.sql"), "utf8");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shop-stock-pg-"));
 const PORT = "54329";
 const asPg = (cmd) => execFileSync("su", ["postgres", "-s", "/bin/sh", "-c", cmd], { stdio: "pipe" }).toString();
