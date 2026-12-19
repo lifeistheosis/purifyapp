@@ -264,6 +264,11 @@ const STASH_PATHS = [
   // until 2.1 as the journey was; carried from 2.1 with it (151 KB). The slot
   // stays, empty, for the same reason.
   null,
+  // An email's /go/ link (lib/links/go.ts, 2026-12-19): a redirect on the
+  // website, a route handler with no static form. The apps claim /go/ from 2.1
+  // and open the page themselves (lib/native/appLinks.ts). Appended, for the
+  // slot-index reason above.
+  ["app", "go"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

@@ -29,7 +29,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { readLastRead } from "@/lib/bible/lastRead";
-import { appLinkTarget } from "@/lib/native/appLinks";
+import { appLinkTarget, goLinkTarget } from "@/lib/native/appLinks";
 import { isNativeClient } from "@/lib/platform/native";
 import {
   LAUNCH_ASKED_KEY,
@@ -40,6 +40,19 @@ import {
   type Told,
 } from "@/lib/shortcuts/shortcuts";
 import { widgetTarget } from "@/lib/widget/open";
+
+/**
+ * The website, in the browser: for an email's link to a page the app does not show (lib/native/appLinks.ts,
+ * goLinkTarget). The page itself, not its /go/ address, which the app would answer for again.
+ */
+async function openInBrowser(url: string) {
+  try {
+    const { Browser } = await import("@capacitor/browser");
+    await Browser.open({ url });
+  } catch {
+    window.open(url, "_blank", "noopener");
+  }
+}
 
 /**
  * Whether the launch URL was already asked for since the app was started,
@@ -74,7 +87,9 @@ export function ShortcutListener() {
       // A website address the app answers for (the EIKON card's
       // purifyapp.net/gift, lib/native/appLinks.ts), when it is neither.
       const link = id || widget !== null ? null : appLinkTarget(url);
-      if (!id && widget === null && link === null) return;
+      // An email's /go/ link (lib/links/go.ts, from 2.1): its page's screen with the tag kept, or the website.
+      const go = id || widget !== null || link !== null ? null : goLinkTarget(url);
+      if (!id && widget === null && link === null && go === null) return;
       const now = Date.now();
       if (sameTap(last, url, now)) return;
       last = { url, at: now };
@@ -83,6 +98,8 @@ export function ShortcutListener() {
         // that started the app leaves Today underneath it.
         if (widget !== null) router.push(widget);
         else if (link !== null) router.push(link);
+        else if (go && "screen" in go) router.push(go.screen);
+        else if (go) void openInBrowser(go.browser);
         return;
       }
       const target = shortcutTarget(id, readLastRead());

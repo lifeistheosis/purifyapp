@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import { emailTag, withTag } from "@/lib/analytics/tag";
+import { goHref } from "@/lib/links/go";
 
 import { mailingKeyOf } from "./mailings";
 
@@ -49,7 +50,16 @@ export function tagSiteLink(href: string, tag: string, origin: string | null = s
   return withTag(href, tag);
 }
 
-/** The finished email with its links to the site tagged. */
+/**
+ * One address as an email carries it: tagged (tagSiteLink), and through /go/ when it is a page the app shows, so a
+ * reader with the app is taken into it from 2.1 (lib/links/go.ts).
+ */
+export function emailSiteLink(href: string, tag: string, origin: string | null = siteOrigin()): string {
+  const tagged = tagSiteLink(href, tag, origin);
+  return tagged === href || !origin ? tagged : goHref(tagged, origin);
+}
+
+/** The finished email with its links to the site tagged, and those to a page the app shows sent through /go/. */
 export function tagEmailLinks<T extends { html: string; text?: string }>(mail: T, tag: string, origin: string | null = siteOrigin()): T {
   if (!origin) return mail;
   const html = mail.html.replace(/href="([^"]*)"/g, (whole, value: string) => {
@@ -57,7 +67,7 @@ export function tagEmailLinks<T extends { html: string; text?: string }>(mail: T
     // carrying any other entity is left exactly as it is.
     if (/&(?!amp;)/.test(value)) return whole;
     const plain = value.replace(/&amp;/g, "&");
-    const tagged = tagSiteLink(plain, tag, origin);
+    const tagged = emailSiteLink(plain, tag, origin);
     return tagged === plain ? whole : `href="${tagged.replace(/&/g, "&amp;")}"`;
   });
   if (typeof mail.text !== "string") return { ...mail, html };
@@ -66,7 +76,7 @@ export function tagEmailLinks<T extends { html: string; text?: string }>(mail: T
   const text = mail.text.replace(/https?:\/\/[^\s<>"]+/g, (found) => {
     const tail = found.match(/[.,;:!?)\]]+$/)?.[0] ?? "";
     const address = tail ? found.slice(0, -tail.length) : found;
-    return `${tagSiteLink(address, tag, origin)}${tail}`;
+    return `${emailSiteLink(address, tag, origin)}${tail}`;
   });
   return { ...mail, html, text };
 }
