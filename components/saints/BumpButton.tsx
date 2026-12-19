@@ -12,6 +12,7 @@ import { askLine } from "@/lib/saints/page";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { createClient } from "@/lib/supabase/client";
 import { apiFetch } from "@/lib/api/client";
+import { websiteHref } from "@/lib/nav/websiteHref";
 
 type Props = {
   slug: string;
@@ -135,7 +136,7 @@ function CompleteExplainer() {
       <p>{t("saints.bump.completeExplainer1")}</p>
       <p className="mt-2 text-paper/65">
         {t("saints.bump.completeExplainer2")}{" "}
-        <Link href="/contact" className="text-paper underline-offset-4 hover:underline">
+        <Link href={websiteHref("/support/contact")} className="text-paper underline-offset-4 hover:underline">
           {t("saints.bump.letUsKnow")}
         </Link>
         .
