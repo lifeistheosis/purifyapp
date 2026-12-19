@@ -1,4 +1,5 @@
 import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
+import { christmasSeason } from "@/lib/gifts/season";
 import { ICON_CATEGORIES } from "@/lib/shop/format";
 import type { ShopClassification, ShopProductFull } from "@/lib/shop/types";
 
@@ -151,6 +152,34 @@ export function bannerFeast(now: Date, products: readonly ShopProductFull[]): Ba
   }
   found.sort((a, b) => a.days - b.days);
   return found[0] ?? null;
+}
+
+/**
+ * What the shop home's feast card holds (2.1, suggestions round 1, item 3; his yes of 2026-12-18, "fix 3"):
+ *
+ *   pieces  the feast's pieces the home does not already show above it (the featured icon, New in), at most two:
+ *           each piece once on a screen, where the Nativity card had repeated New in's icon one scroll below it.
+ *   gift    the Nativity's own gift, the gift of Plus, in its Christmas season (lib/gifts/season.ts), on the
+ *           website alone: the stores bill a digital good themselves, and a door from inside the apps to a card
+ *           payment for one breaks their rules.
+ *
+ * Null when the card would hold neither (in the apps, a Nativity whose only piece is in New in).
+ */
+export type FeastCard = { banner: BannerFeast; pieces: ShopProductFull[]; gift: boolean };
+
+export function feastCard(
+  now: Date,
+  products: readonly ShopProductFull[],
+  shown: Iterable<string>,
+  web: boolean,
+): FeastCard | null {
+  const banner = bannerFeast(now, products);
+  if (!banner) return null;
+  const skip = new Set(shown);
+  const pieces = banner.pieces.filter((p) => !skip.has(p.slug)).slice(0, 2);
+  const gift = web && banner.feast.key === "nativity-of-christ" && christmasSeason(now);
+  if (pieces.length === 0 && !gift) return null;
+  return { banner, pieces, gift };
 }
 
 // ── The emails ───────────────────────────────────────────────────────────

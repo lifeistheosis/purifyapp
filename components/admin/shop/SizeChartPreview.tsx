@@ -7,7 +7,7 @@
  */
 
 import { SizeChart } from "./SizeChart";
-import { EDITOR_FIELD, EDITOR_LABEL } from "../tabs/ShopTab";
+import { LABEL, LINE } from "./editorParts";
 
 const M = "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products";
 
@@ -26,8 +26,8 @@ export function SizeChartPreview() {
           material="Stainless steel"
           start={{ width: "4.1", height: "7", around: "Chain length", aroundCm: "60", grams: "37.2", spans: { height: [0.31, 1] } }}
           onSave={async () => null}
-          labelClass={EDITOR_LABEL}
-          fieldClass={EDITOR_FIELD}
+          labelClass={LABEL}
+          fieldClass={LINE}
         />
       </div>
     </div>

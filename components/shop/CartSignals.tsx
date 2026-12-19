@@ -1,6 +1,5 @@
 "use client";
 
-import { Cart } from "@/components/ui/icons/Cart";
 import { Check } from "@/components/ui/icons/Check";
 import { PrayerRope } from "@/components/ui/icons/PrayerRope";
 import { Tag } from "@/components/ui/icons/Tag";
@@ -9,7 +8,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { countdownLabel } from "@/lib/shop/cartDeals";
 import { formatPrice } from "@/lib/shop/format";
-import { multiBuyMinFor, type Ladder, type MultiBuyConfig, type PricedSegment } from "@/lib/shop/promotions";
+import { multiBuyMinFor, nearestOffer, type Ladder, type MultiBuyConfig, type PricedSegment } from "@/lib/shop/promotions";
 import type { ShopCartInsights } from "@/lib/shop/types";
 import { useServerClock } from "@/lib/shop/useCartInsights";
 
@@ -17,7 +16,6 @@ import { useServerClock } from "@/lib/shop/useCartInsights";
  * The small live signals a shopper sees around a product and a cart. Every
  * one of them states a fact the server counted or will honour:
  *
- *   CartDemandLine    other shoppers holding this product (lib/shop/cartDemand)
  *   CartDealTag       a deal live on this cart line, with its real end time
  *   OfferTag          the set or multi-buy price on a cart line
  *   FreeShippingMeter how far the cart is from the owner's threshold
@@ -25,21 +23,6 @@ import { useServerClock } from "@/lib/shop/useCartInsights";
  *
  * None has a fallback number. Nothing counted, nothing shown.
  */
-
-export function CartDemandLine({ count }: { count: number | undefined }) {
-  const { tn } = useTranslate();
-  if (!count || count < 1) return null;
-  return (
-    <p className="inline-flex items-center gap-2 font-sans text-caption font-medium text-paper/75">
-      <span className="relative flex h-2 w-2" aria-hidden>
-        <span className="demand-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400/60 [html[data-reading-mode=parchment]_&]:bg-emerald-300/60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 [html[data-reading-mode=parchment]_&]:bg-emerald-300" />
-      </span>
-      <Cart size={14} className="text-paper/55" />
-      {tn("shop.inOtherCarts", count)}
-    </p>
-  );
-}
 
 type Deal = Pick<ShopCartInsights["deals"][string], "percent" | "endsAt">;
 
@@ -127,19 +110,27 @@ export function CartLadder({
   ladder,
   currency,
   showShippingDone = true,
+  nearestFor,
   className,
 }: {
   ladder: Ladder;
   currency: string;
   /** The cart's own shipping row already says it ships free. */
   showShippingDone?: boolean;
+  /**
+   * The cart's average piece, in cents: given, the ladder names one offer, the nearest (lib/shop/promotions.ts,
+   * nearestOffer; round 7, item 2, the calm cart). Left out, every rung shows, as before.
+   */
+  nearestFor?: number;
   className?: string;
 }) {
   const { t, tn } = useTranslate();
   const { shipping, multiBuy, set } = ladder;
   const rows: React.ReactNode[] = [];
+  const nearest = nearestFor == null ? null : nearestOffer(ladder, nearestFor);
+  const shows = (rung: "shipping" | "multi") => nearestFor == null || nearest === rung;
 
-  if (shipping.kind === "away") {
+  if (shipping.kind === "away" && shows("shipping")) {
     const pct = Math.round(shipping.progress * 100);
     rows.push(
       <li key="ship">
@@ -163,7 +154,7 @@ export function CartLadder({
     rows.push(<DoneRow key="ship" icon={<Truck size={15} aria-hidden />} text={t("shop.freeShippingUnlocked")} />);
   }
 
-  if (multiBuy.kind === "away") {
+  if (multiBuy.kind === "away" && shows("multi")) {
     rows.push(
       <li key="multi" className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-sans text-caption text-paper/75">

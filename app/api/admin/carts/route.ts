@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { emailsByUserId } from "@/lib/admin/accountEmails";
 import { getAdminUser } from "@/lib/admin/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isHiddenOrder } from "@/lib/shop/orders";
+import { unpaidCheckouts } from "@/lib/shop/commerceMetrics";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +11,13 @@ export const dynamic = "force-dynamic";
  * Two shopping-intent signals for the owner:
  * - liveCarts: current server-synced carts (lib/shop/cartSync), guests
  *   included. Only carts touched in the recent window are "live".
- * - abandoned: checkouts that were STARTED but never paid — a pending
- *   shop_orders row is created before Stripe, so these are real
- *   abandoned carts. Classified with the same isHiddenOrder rule the
- *   buyer's order list uses (pending over a day = stale/abandoned).
+ * - abandoned: checkouts that were STARTED but never paid. A shop_orders row
+ *   is written before Stripe opens, so each is a real checkout. Read as
+ *   pending AND cancelled: a buyer who backs out of Stripe has theirs
+ *   cancelled at once (app/api/shop/checkout/cancel), and the sweep cancels
+ *   the rest after a day, so a list of pending alone was empty (his word,
+ *   2026-12-18: "Abandoned checkouts shows no data"). Classified by
+ *   unpaidCheckouts, the Revenue tab's own rule (lib/shop/commerceMetrics.ts).
  */
 const LIVE_WINDOW_MS = 3 * 86_400_000; // 3 days
 
@@ -37,7 +40,7 @@ export async function GET() {
     admin
       .from("shop_orders")
       .select("id, email, total_cents, currency, created_at, payment_status, items:shop_order_items(title, quantity)")
-      .eq("payment_status", "pending")
+      .in("payment_status", ["pending", "cancelled"])
       .order("created_at", { ascending: false })
       .limit(300),
   ]);
@@ -151,23 +154,20 @@ export async function GET() {
     total_cents: number;
     currency: string;
     created_at: string;
-    payment_status: "pending";
+    payment_status: "pending" | "cancelled";
     items: { title: string; quantity: number }[];
   }[];
 
-  const abandoned = orders.map((o) => ({
+  // stale = abandoned (backed out, or past Stripe's session life); a young
+  // pending one may still be its buyer on the payment page: in flight.
+  const abandoned = unpaidCheckouts(orders, now).map((o) => ({
     id: o.id,
     email: o.email ?? "Guest",
     totalCents: o.total_cents,
     currency: o.currency,
     createdAt: o.created_at,
     items: o.items ?? [],
-    // stale = pending over a day (walked away); recent pending may still be
-    // an in-flight checkout.
-    stale: isHiddenOrder(
-      { payment_status: o.payment_status, created_at: o.created_at },
-      now,
-    ),
+    stale: o.stale,
   }));
 
   return NextResponse.json(

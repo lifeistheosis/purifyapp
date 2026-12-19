@@ -10,7 +10,7 @@
 import { useState } from "react";
 
 import { ProductTypes } from "./ProductTypes";
-import { EDITOR_FIELD, EDITOR_LABEL } from "../tabs/ShopTab";
+import { LABEL, LINE } from "./editorParts";
 import type { ShopProductOption } from "@/lib/shop/types";
 import { typesFor, type EditType } from "@/lib/shop/typeEditor";
 
@@ -49,8 +49,8 @@ export function TypesPreview() {
             setOptions(o);
             setTypes(t);
           }}
-          fieldClass={EDITOR_FIELD}
-          labelClass={EDITOR_LABEL}
+          fieldClass={LINE}
+          labelClass={LABEL}
         />
       </div>
     </div>
