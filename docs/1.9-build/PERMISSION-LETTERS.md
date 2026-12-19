@@ -69,9 +69,10 @@ No letter yet, and why:
 > Cappadocia, painted at Souroti under the guidance of St Paisios. We would
 > also be grateful for a few photographs of St Paisios from his life, if the
 > Hesychasterion holds them and is willing, to be shown on his page beside his
-> icon. If you allow it, please tell us how the Hesychasterion wishes to be
-> named beneath them, and whether you could send each icon and photograph at
-> its full size.
+> icon. We ask too your leave to quote a few of his sayings on his page, each
+> credited to the Hesychasterion's own edition. If you allow it, please tell us
+> how the Hesychasterion wishes to be named beneath them, and whether you could
+> send each icon and photograph at its full size.
 >
 > We would show them only where a reader meets the saint, in the app and on
 > our website, and never in advertising, in store listings or in anything
@@ -103,7 +104,9 @@ No letter yet, and why:
 > Σουρωτή με την καθοδήγηση του Αγίου Παϊσίου. Θα σας ήμασταν επίσης
 > ευγνώμονες για λίγες φωτογραφίες του Αγίου Παϊσίου από τη ζωή του, αν τις
 > έχει το Ησυχαστήριο και το επιθυμεί, για να δείχνονται στη σελίδα του δίπλα
-> στην εικόνα του. Αν μας το επιτρέψετε, σας παρακαλούμε να μας πείτε πώς
+> στην εικόνα του. Ζητούμε επίσης την άδειά σας να παραθέτουμε στη σελίδα του
+> λίγους από τους λόγους του, καθέναν με αναφορά στην έκδοση του Ησυχαστηρίου.
+> Αν μας το επιτρέψετε, σας παρακαλούμε να μας πείτε πώς
 > επιθυμεί το Ησυχαστήριο να αναφέρεται κάτω από αυτές, και αν θα μπορούσατε
 > να μας στείλετε την κάθε εικόνα και φωτογραφία στο πλήρες μέγεθός της.
 >

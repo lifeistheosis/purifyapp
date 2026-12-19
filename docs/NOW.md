@@ -69,6 +69,7 @@ His word, 2026-12-19 (CLAUDE.md, "One website push per round"): chats tell the o
 - Shop: the rope page's two delivery lines made one promise ("dispatch within 1 to 2 business days" beside "Arrives about Dec 31 to Jan 18"), asked of it 01:20; not yet ready.
 - Theology: `8ebcf9e78`, St Patapius's fuller account (a reader's ask; his yes). Also in 2.1. Live link: https://purifyapp.net/saints/patapius-of-egypt
 - Shop: `3fa83d4d0`, the admin shelf's photos without the white box, on the shop's dark showcase (admin only, no SQL). Live link: https://purifyapp.net/admin#tab=shop
+- Theology: `b04f75224`, St Paisios's places year by year on his page's timeline (Farasa to Souroti) and the link with St Arsenius of Cappadocia both ways (his "finish everything"). Live link: https://purifyapp.net/saints/paisios-the-athonite
 - Updates: the Saints page in three layers (`44193abf4`, his yes to the design): built to ship with 2.1; on the website sooner only at his word.
 
 ## Running
