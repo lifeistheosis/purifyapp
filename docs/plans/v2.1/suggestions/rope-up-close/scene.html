@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+const q = new URLSearchParams(location.search);
+// mulberry32, seeded: the fibres and the knots' twist come out the same on every render.
+let seed = Number(q.get("seed") ?? "20261219") >>> 0;
+Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const layout = q.get("layout") || "side";
+const W = +(q.get("w") || 780), H = +(q.get("h") || 1688);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.5;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+
+// Wool: dark, matte, with a fibre bump drawn on a canvas.
+const tex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 120; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 0.6 + Math.random();
+    const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + Math.random() * 10, y + (Math.random() - 0.5) * 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1); return t;
+})();
+tex.repeat.set(14, 2);
+const wool = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 1, bumpMap: tex, bumpScale: 2.6, sheen: 0.7, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x55555b) });
+const wood = new THREE.MeshStandardMaterial({ color: 0x5a301b, roughness: 0.95, metalness: 0.0, bumpMap: tex, bumpScale: 0.6 });
+
+scene.add(new THREE.HemisphereLight(0xdfe3ea, 0x101012, 0.25));
+const key = new THREE.DirectionalLight(0xfff8f0, 1.5); key.position.set(-6, 7, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfd6e6, 3.0); rim.position.set(6, -2, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(4, -6, 6); scene.add(fill);
+
+// One knot, woven as a komboskini knot is: a tight braid of the cord round itself (a torus knot), set along the rope.
+const knotGeo = new THREE.TorusKnotGeometry(0.15, 0.078, 420, 18, 3, 4);
+function knotAt(pos, tangent, s = 1) {
+  const m = new THREE.Mesh(knotGeo, wool);
+  m.position.copy(pos); m.scale.set(s, s, s * 1.25);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent.clone().normalize());
+  m.rotateZ(Math.random() * Math.PI);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), wool); core.scale.set(1, 1, 1.2); m.add(core);
+  scene.add(m); return m;
+}
+// The cord between knots: two strands twisted round the rope's line.
+function cord(curve, from, to) {
+  const N = 400, frames = curve.computeFrenetFrames(N, false);
+  for (const ph of [0, Math.PI]) {
+    const pts = [];
+    for (let i = 0; i <= N; i++) { const u = from + (to - from) * i / N; const k = Math.round(u * N);
+      const p = curve.getPointAt(u); const a = ph + u * 260; const n = frames.normals[Math.min(k, N)], b = frames.binormals[Math.min(k, N)];
+      pts.push(p.clone().add(n.clone().multiplyScalar(Math.cos(a) * 0.045)).add(b.clone().multiplyScalar(Math.sin(a) * 0.045))); }
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.045, 8, false), wool));
+  }
+}
+const step = 0.44;
+const zoom = q.get('zoom') === '1';
+if (layout === "pov") {
+  // Up close (Plus), his pick of 2026-12-19 ("use this design"). Tilted like his reference: the camera
+  // close by the rope's near end, looking up along it at about 47 degrees, so the knots at the foot of
+  // the screen fill its width and narrow as they climb; near the top the rope turns over and drops
+  // away down the right edge (his word: the top is dropping down).
+  const curve = new THREE.CatmullRomCurve3([
+    [0, -4, 0], [0, -1, 0], [0, 0.3, 0], [0.01, 1.0, 0], [0.06, 1.76, -0.03], [0.17, 2.49, -0.06],
+    [0.4, 3.15, -0.18], [0.72, 3.62, -0.45], [0.98, 3.78, -0.9], [1.25, 3.6, -1.45], [1.55, 3.05, -1.95],
+    [1.85, 2.3, -2.4], [2.15, 1.4, -2.8], [2.4, 0.4, -3.1],
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, "centripetal");
+  cord(curve, 0, 1);
+  const L = curve.getLength();
+  const handY = Number(q.get("hy") ?? "0.3");
+  let mid = 0, best = 1e9;
+  for (let i = 0; i <= 4000; i++) { const p = curve.getPointAt(i / 4000); const d = Math.hypot(p.x, p.y - handY, p.z); if (d < best) { best = d; mid = i / 4000; } }
+  const hand = curve.getPointAt(mid);
+  key.intensity = Number(q.get("ki") ?? "0.8");
+  // the knot in hand: a narrow light, the same strength at the knot as the side view's (rope-3d-2)
+  const spot = new THREE.SpotLight(0xfff6ea, Number(q.get("si") ?? "120"), 30, Number(q.get("sa") ?? "0.055"), 0.5, 1.6); spot.position.set(hand.x - 3, hand.y + 2.2, hand.z + 5.5); spot.target.position.set(hand.x, hand.y - 0.05, hand.z); scene.add(spot, spot.target);
+  // knot 12 in hand; the knots ahead (13, 14, ...) climb away; the bead after the 20th
+  for (let k = -60; k <= 10; k++) { const u = mid + k * step / L; if (u < 0.005 || u > 0.995 || k === -9) continue; knotAt(curve.getPointAt(u), curve.getTangentAt(u)); }
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 30), wood); bead.position.copy(curve.getPointAt(mid - 9 * step / L)); scene.add(bead);
+  scene.fog = new THREE.Fog(0x0b0b0d, Number(q.get("fn") ?? "3"), Number(q.get("ff") ?? "9"));
+  const h = Number(q.get("cd") ?? "1.47"), th = Number(q.get("th") ?? "47") * Math.PI / 180, yc = Number(q.get("yc") ?? "-0.6");
+  cam.fov = Number(q.get("fov") ?? "50"); cam.updateProjectionMatrix(); cam.position.set(0, yc, h); cam.lookAt(0, yc + h * Math.tan(th), 0);
+} else if (layout === "side") {
+  const curve = new THREE.CatmullRomCurve3([...(zoom ? [new THREE.Vector3(2.3, 8.5, -1), new THREE.Vector3(1.25, 4.0, 0), new THREE.Vector3(0.95, 0, 0.4), new THREE.Vector3(1.25, -4.0, 0), new THREE.Vector3(2.3, -8.5, -1)] : [new THREE.Vector3(2.5, 8.5, -1), new THREE.Vector3(1.45, 4.0, 0), new THREE.Vector3(1.05, 0, 0.4), new THREE.Vector3(1.45, -4.0, 0), new THREE.Vector3(2.5, -8.5, -1)])]);
+  cord(curve, 0, 1);
+  const L = curve.getLength(); const mid = 0.5;
+  const hand = curve.getPointAt(mid);
+  const spot = new THREE.SpotLight(0xfff6ea, 260, 30, 0.04, 0.5, 1.6); spot.position.set(hand.x - 5, hand.y + 3.2, hand.z + 9); spot.target.position.copy(hand); scene.add(spot, spot.target);
+  const shift = +(q.get("shift") || 0); // 0..1 of a knot: the rope moved on through the fingers
+  for (let k = -24; k <= 24; k++) { const u = mid + (k + shift) * step / L; if (u < 0.005 || u > 0.995 || k === 2) continue;
+    knotAt(curve.getPointAt(u), curve.getTangentAt(u)); }
+  // One wooden bead every ten knots, as the shop's rope has.
+  const ub = mid + (2 + shift) * step / L; const bead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 30), wood); bead.position.copy(curve.getPointAt(ub)); scene.add(bead);
+} else {
+  // The whole rope: a teardrop loop, the bead at its foot, the knotted cross, the tassel.
+  const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI * 2; const x = Math.sin(t) * 2.1 * (1 - 0.25 * Math.cos(t)); const y = 1.2 + Math.cos(t) * 3.0 + (Math.cos(t) < 0 ? Math.cos(t) * 0.9 : 0); pts.push(new THREE.Vector3(x, y, 0)); }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  cord(curve, 0, 1);
+  const L = curve.getLength(); const n = 33;
+  const gap = 0.07; // the foot, where the loop meets the bead
+  for (let i = 0; i < n; i++) { const u = (0.5 + gap) + (1 - 2 * gap) * (i + 0.5) / n; const uu = u % 1; knotAt(curve.getPointAt(uu), curve.getTangentAt(uu), 0.92); }
+  const foot = curve.getPointAt(0.5);
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(0.28, 40, 30), wood); bead.position.copy(foot).add(new THREE.Vector3(0, -0.3, 0)); scene.add(bead);
+  const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0);
+  for (const dy of [-0.85, -1.4, -1.95, -2.5]) knotAt(foot.clone().add(new THREE.Vector3(0, dy, 0)), up, 0.95);
+  for (const dx of [-0.55, 0.55]) knotAt(foot.clone().add(new THREE.Vector3(dx, -1.4, 0)), side, 0.95);
+  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.42, 2.2, 48, 1, true), new THREE.MeshPhysicalMaterial({ color: 0x232325, roughness: 0.8, sheen: 1, sheenColor: new THREE.Color(0x777777), side: THREE.DoubleSide }));
+  tassel.position.copy(foot).add(new THREE.Vector3(0, -3.95, 0)); scene.add(tassel);
+  cam.position.set(0, -0.6, 21);
+}
+if (zoom && !q.get("close")) { cam.position.set(0.35, -0.36, 6); cam.lookAt(0.35, -0.36, 0); }
+if (q.get("close")) { cam.position.set(0.85, 0, 4.4); cam.lookAt(0.95, 0, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+renderer.render(scene, cam);
+window.__done = true;
+</script></body></html>
