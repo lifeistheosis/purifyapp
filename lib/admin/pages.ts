@@ -207,7 +207,12 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
         id: "shop",
         label: "Catalogue",
         sentence: "The pieces we sell, and whether their prices still work.",
-        views: [{ tab: "shop", label: "Catalogue" }],
+        // Stock, the Catalogue's second view (his word, 2026-12-19: "a stock system for the shop"; docs/plans/shop/
+        // stock.md): what is in stock, on order and to order, beside the pieces themselves.
+        views: [
+          { tab: "shop", label: "Catalogue" },
+          { tab: "stock", label: "Stock", sentence: "What is in stock, on order, and what to order." },
+        ],
       },
     ],
   },

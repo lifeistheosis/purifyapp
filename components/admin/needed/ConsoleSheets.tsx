@@ -44,6 +44,8 @@ export type Sides = {
   supplierByProduct: Record<string, { url: string | null; sku: string | null; cost: number | null }>;
   imageByProduct: Record<string, string>;
   stockByProduct: Record<string, number | null>;
+  /** The units each order took from stock, by product (docs/plans/shop/stock.md); absent before the stock SQL. */
+  fromStockByOrder?: Record<string, Record<string, number>>;
 };
 
 const ink3 = { color: "var(--adm-ink-3)" } as const;
