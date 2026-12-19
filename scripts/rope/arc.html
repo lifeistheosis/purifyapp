@@ -14,6 +14,7 @@
 // knots is the same as one centred on a knot, so one sprite an angle serves.
 //
 //   ?r=280            the arc's radius, in CSS pixels
+//   ?scale=2          pixels a CSS pixel: 2 for a phone, 3 for a computer's rope, drawn half as large again
 //   ?wool= &sheen= &bead= &hand=   the skin (data/prayers/rope-skins.json)
 //   window.__sprite(type, k, pass) -> { png, w, h, ax, ay }: knot variant `type` (the bead, "bead", the cord, "cord") at k places
 //                     round the arc from the hand (k * 116 / r radians), in the dark or lit pass, cropped to its own
@@ -21,7 +22,7 @@
 import * as THREE from "three";
 const q = new URLSearchParams(location.search);
 const R = +(q.get("r") || 280);
-const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = 2;
+const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = +(q.get("scale") || 2);
 const BOX = 300; // CSS pixels round each sprite, cropped after
 const TURN = 11;
 
