@@ -106,11 +106,12 @@ describe("the line under a saint's name on his web", () => {
     expect(webLayout(1, { names: [3], tags: [2] }).down[0]).toBe(BOX.down + Math.ceil(14.03 + TAG_LINE));
   });
 
-  it("gives every box on the 122 webs the lines its name and its line take, and keeps it clear of every other", () => {
+  it("gives every box on the 124 webs the lines its name and its line take, and keeps it clear of every other", () => {
     type Rect = { left: number; right: number; top: number; bottom: number };
     const overlap = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     // 119 to 122 on 2026-12-18: the history stories of St Nino and Hagia Sophia gave three saints their first story.
-    expect(webs.length).toBe(122);
+    // 124 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined.
+    expect(webs.length).toBe(124);
     let taller = 0;
     const websTaller = new Set<string>();
     for (const web of webs) {
