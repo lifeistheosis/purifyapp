@@ -58,3 +58,32 @@ at his word in that chat. Whether the apps show either one is not checked
 yet: Android's Back button runs the app's own transition, so the double is
 likely the browser's alone, but the outlines are the same routes in the
 export, and the fixing chat walks the export too.
+
+## Fixed (2026-12-19, the Updates chat; dev ab382a470, 483dc841f's merge, 63eaf6495)
+
+1. **Back.** A step the browser takes itself (its Back or Forward, a swipe it slides itself) is noted from
+   popstate (`noteBrowserStep`, lib/ui/routeMotion.ts), and until the page it brings has committed nothing of the
+   app's is pictured: `canMove()` is false, so React's `<ViewTransition>` for the route asks for none and the
+   cover's travel does not start. The note is freed by the commit, by the reader's next tap, or after `NOTE_MS`.
+   A browser that does not report `hasUAVisualTransition` is treated the same, since the app pictures none of the
+   browser's own steps. The app's own Back (the bar's chevron, Android's button) is pictured as before.
+2. **The outlines.** Every loading.tsx under /saints draws the outline of the page on its way
+   (components/saints/SaintsOutlines.tsx: the list, a saint, his web, and a work in the reader's own shape, with
+   its bar of plates, so the website's bar steps aside). Checked the other doors from Reading and Discover: the
+   councils' outline was borrowed by every council and its documents, Prayers' by every prayer page below it, the
+   Bible's by /bible/multi. Each is now drawn only for its own page (components/ui/OwnOutline.tsx), and the pages
+   below wait on their own ground. lib/ui/__tests__/ownOutlines.test.ts fails any loading.tsx with pages below it
+   that draws one shape for all of them (the account screens' shared outline is named there, with its reason).
+
+Walked on the round's production build (`keep/seo-fixes`), a phone of 390 by 844, against the live site:
+
+| | Live (before) | Fixed |
+|---|---|---|
+| The browser's Back from a book to Reading | (not reproducible headless) | no picture of the app's started |
+| The bar's own Back | pictured | pictured (1) |
+| A book from Reading on a slow line | Reading, then a saint page's outline, then the book | Reading, then the reader's outline, then the book |
+
+`book-outline-before-after.jpg` is the outline each shows. A headless browser's Back starts no transition on the
+live site either, so the double he saw (Safari's or Chrome's own slide, then the app's) is held by the unit tests
+of `canMove` and the bridge's wiring (lib/ui/__tests__/routeMotion.test.ts) rather than filmed here. The apps: the
+outlines are the same routes in the export, and ride the next 2.1 test build's gate walk.
