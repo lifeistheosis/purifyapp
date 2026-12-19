@@ -1,0 +1,30 @@
+# Search Console's report, fixed (2026-12-19)
+
+His word in the overseer's chat, on Search Console's page of why pages of purifyapp.net are not indexed: "let's fix these" (959 alternate page with proper canonical, 854 page with redirect, 67 not found, 23 excluded by noindex, 2 blocked by robots.txt, 1 soft 404, 670 crawled not indexed). The overseer had checked the sitemap's addresses (all 200, self-canonical, no noindex) and robots.txt (only /api/ and /admin).
+
+## What a crawl found
+
+A crawl of a build of the live code (`main` 440c63c3b), as a search engine walks it: every address in the sitemap, every link on every page, every link's target (2,497 pages).
+
+- **No link to a missing page** in the pages themselves. Search Console's 67 "not found" are addresses it remembers from elsewhere (older versions, other sites); its exported list is needed to send the moved ones on.
+- **The soft 404:** any made-up address under `/prayers/` or `/prayers/learning/` answered 200 (the section's loading outline fixes the status before the page can say it has nothing), with a noindex Next adds, so it also counted among the noindex. Live: `/prayers/not-a-prayer` 200.
+- **One link through a redirect, on every page:** the footer's Jesus Prayer, `/prayers/jesus-prayer`, which redirects to `/prayers/learning/jesus-prayer` (already mended on the 2.1 branch in e6fc1b46a, not yet on the website).
+- **The sitemap missed 245 pages** in their own right (each its own canonical, never noindex): most of the prayers, every lesson, the Hours, the reading room, Theology's topics and paths, the reading plans, The Fathers on, the saints' webs, the catechism. It listed each Bible book's first chapter twice.
+- **The 22 noindex pages are the shop**, all of it: `app/(app)/shop/layout.tsx` says "robots noindex stays until launch (flip alongside the flag when the store goes public)", and the store is public. Left for his word (below).
+- The canonical, redirect and robots rows are the site working as meant. Crawled not indexed is a matter of content.
+
+## What is fixed (on the 2.1 branch, 83431380e; for the website, `keep/seo-fixes`)
+
+- `lib/seo/unknownAddress.ts`: a made-up prayer or lesson answers a true 404 before anything renders, as the saints and the councils already did; every real prayer, lesson and section page is held by its test, and the section's own pages are held to its folders. Redirects run before the proxy, so `/prayers/rope` and the rest still redirect.
+- `app/sitemap.ts`: each missing section read from the list its pages are made from; each Bible book's first chapter once. 2,469 addresses, each checked on the build: 200, its own canonical, not noindex.
+- The footer's Jesus Prayer links the lesson directly (the website's branch only; the 2.1 branch had it).
+- A saint page's "let us know" linked `/contact`, which the website never had (a sheet, so no crawl could see it); it goes to the contact form now (`websiteHref("/support/contact")`, as the shop's policies do).
+- **The check:** `lib/seo/__tests__/internalLinks.test.ts` reads every address the code and the data write whole and holds it to the app's routes and files and to next.config.ts's redirects; `sitemap.test.ts` holds the sitemap complete and once each; both, with `unknownAddress.test.ts`, run on every push of code (`scripts/push-guard.mjs`, "links and sitemap"). On the website's branch it failed on the footer's link before the fix, as it should.
+
+Checked after: the crawl again (no link to a missing page, no soft 404, no link through a redirect; 7 indexable pages outside the sitemap, each on purpose: signing in, the journal, the contact form, two text files), the SEO tests (112), typecheck, eslint, the push guard's tests.
+
+## Open, for his word
+
+1. **The shop in Google.** Open the storefront (the shop, its categories, its products) to search, keeping orders, messages, requests and selling hidden; a made-up category then answers 404 as the rest do.
+2. **The 67 not found.** Search Console's exported list, to send each moved address to where it went.
+3. On the website at the next round's push.
