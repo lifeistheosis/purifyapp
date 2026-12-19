@@ -137,6 +137,22 @@ export async function GET() {
     (eventsByOrder[e.order_id] ??= []).push({ to_status: e.to_status, at: e.at });
   }
 
+  // What the shelf gave each listed order (docs/plans/shop/stock.md): the units the paid order took from stock, by its
+  // product, so each line reads "from stock" or "to order". Nothing before the stock SQL has run: then every line is
+  // to order, as before.
+  const fromStockByOrder: Record<string, Record<string, number>> = {};
+  if (listed.size) {
+    const { data: moves } = await admin
+      .from("shop_stock_moves")
+      .select("order_id, product_id, delta")
+      .eq("reason", "sale")
+      .in("order_id", [...listed]);
+    for (const m of (moves ?? []) as { order_id: string; product_id: string; delta: number }[]) {
+      const byProduct = (fromStockByOrder[m.order_id] ??= {});
+      byProduct[m.product_id] = (byProduct[m.product_id] ?? 0) - m.delta;
+    }
+  }
+
   return NextResponse.json(
     {
       funnel: buildFunnel(orders, now),
@@ -146,6 +162,7 @@ export async function GET() {
       imageByProduct,
       stockByProduct,
       eventsByOrder,
+      fromStockByOrder,
       /** False when 20260920000000_order_events.sql has not been applied yet. */
       historyReady: !eventsRead.error,
       at: now.toISOString(),

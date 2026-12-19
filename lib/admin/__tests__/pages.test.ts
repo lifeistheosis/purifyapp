@@ -149,7 +149,9 @@ describe("admin pages", () => {
     // One list of orders (r3-16 pick B); since 2026-11-10 the carts' two
     // views sit beside it (A12.5), and Fulfillment still lands on the list.
     expect(pageOf("orders")?.views.map((v) => v.tab)).toEqual(["orders", "carts", "abandoned"]);
-    expect(pageOf("shop")?.views).toHaveLength(1);
+    // The Catalogue was one view (r3-16 pick A) until the shop's stock joined it as its second (his word,
+    // 2026-12-19: "a stock system for the shop"; docs/plans/shop/stock.md); Sourcing still lands on the shelf.
+    expect(pageOf("shop")?.views.map((v) => v.tab)).toEqual(["shop", "stock"]);
   });
 
   it("writes one plain sentence per page and per view that has its own, without an em dash", () => {
