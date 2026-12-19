@@ -51,7 +51,7 @@ export const STYLESHEET_TESTS = ["lib/ui/__tests__/stylesheetCloses.test.ts", "l
  * section or lists a page twice, and a made-up address answered 200 all fail here, before a search engine sees them.
  * They read the app's folders, not its imports, so vitest related would never pick them up; they run every time.
  */
-export const LINK_TESTS = ["lib/seo/__tests__/internalLinks.test.ts", "lib/seo/__tests__/sitemap.test.ts", "lib/seo/__tests__/unknownAddress.test.ts"];
+export const LINK_TESTS = ["lib/seo/__tests__/internalLinks.test.ts", "lib/seo/__tests__/sitemap.test.ts", "lib/seo/__tests__/unknownAddress.test.ts", "lib/seo/__tests__/saintLinks.test.ts"];
 
 /** The packages the checks run, each proved installed by its package.json. */
 export const TOOLS = ["typescript", "eslint", "vitest", "next"];
