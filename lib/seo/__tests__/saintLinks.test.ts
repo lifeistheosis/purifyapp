@@ -54,7 +54,6 @@ function named(): Named[] {
 const NO_PAGE: Record<string, string> = {
   tertullian: "not a saint of the Church: quoted by name, never a saint's page",
   "hippolytus-of-rome": "a saint the library has not drawn yet",
-  "theophilus-of-antioch": "a saint the Theology chat adds (2026-12-19)",
 };
 
 describe("the saints the data names", () => {
@@ -76,6 +75,25 @@ describe("the saints the data names", () => {
     expect(passage.saintSlug).toBeUndefined();
     expect(passage.gatherHref ?? "").not.toContain("/saints/zzz-not-a-saint");
     expect(passage.name).toBe("St Theophilus of Antioch");
+  });
+
+  it("link St Theophilus of Antioch's quotation in Theosis to his page, the address Google found missing", () => {
+    const theosis = JSON.parse(readFileSync(join(ROOT, "data", "theology", "theosis.json"), "utf8"));
+    const quotes: Record<string, unknown>[] = [];
+    const walk = (o: unknown) => {
+      if (Array.isArray(o)) o.forEach(walk);
+      else if (o && typeof o === "object") {
+        const rec = o as Record<string, unknown>;
+        if (rec.saintSlug === "theophilus-of-antioch") quotes.push(rec);
+        Object.values(rec).forEach(walk);
+      }
+    };
+    walk(theosis);
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const q of quotes) {
+      const passage = passageOf(q as unknown as Parameters<typeof passageOf>[0]);
+      expect(passage.gatherHref ?? "").toMatch(/^\/saints\/theophilus-of-antioch(\/|#|\?|$)/);
+    }
   });
 
   it("and each work named is one of that saint's", () => {
