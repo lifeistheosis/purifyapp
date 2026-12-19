@@ -159,7 +159,7 @@ export function stockLine(quantity: number | null | undefined): { count: number 
   return { count: quantity, word: "in stock" };
 }
 
-/** A photo cut out on a clear ground reads best whole on a light well; a photograph fills its box. */
+/** A photo cut out on a clear ground stands whole on the shop's vitrine (dark, a soft pool of light); a photograph fills its box. */
 export function isCutout(url: string | null | undefined): boolean {
   return !!url && /\.png(\?|#|$)/i.test(url);
 }
