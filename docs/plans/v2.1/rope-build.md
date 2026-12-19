@@ -50,8 +50,28 @@ The Android export of f974f26bb (`scripts/gate/export.mjs`, the store workflow's
 
 The stills, from the export itself: `rope-build/mid.jpg` (12 of 33), `rope-build/end.jpg` (the end), and the same in Arabic (`mid-ar.jpg`, `end-ar.jpg`).
 
+## Up close, for Plus (built the same morning)
+
+His pick in the Suggestions chat, 07:47: "use this design" (`docs/plans/v2.1/suggestions/rope-up-close.md`), then "I'd say everything looks good. push live" (the rope, both looks).
+
+- **The look:** the same black wool rope seen from the hand, tilted: the near knots fill the foot of the screen and narrow as they climb, the rope turns over and drops away past the right edge, the knot in hand lit at the foot (`components/prayers/RopeUpClose.tsx`).
+- **One short loop of a single knot's travel** (`scripts/rope/upclose.html`, rendered by `scripts/rope/render.mjs`): every knot keeps one twist and the cord's twist moves with them, so the loop's last picture is its first (measured: identical, pixel for pixel) and one loop serves any count and any skin. 16 pictures for a tall phone and 16 for a 9:16 one (tipped up further, as the design's note asks), 1.1 MB in all, on a clear ground so a background can stand behind them later.
+- **Two differences from his still, both for weight:** every knot has the same twist, and there is no wooden bead in Up close. A bead after every tenth knot would make the picture repeat only every eleven knots: eleven loops, about 12 MB more in the app.
+- **The motion:** a tap plays the loop once, over half a second on the house curve; quick taps carry on from where the rope is; between two pictures the next is laid over the last, so the slow end stays smooth. Still with motion off. A tick on every tap, as on the side.
+- **Look, in Your rope:** Side for everyone; Up close for Plus, with the Plus mark's padlock for the rest (a tap opens Plus and changes nothing). Offered only where the page is upright (a phone, a tablet held so). Changing the look never moves the count.
+- **Readable over the wool:** the page is a dark island on every palette, the words and the controls on the app's halo, the grey lines at 88% and the controls at the whole ink, the island's ink the dark palette's. Before that, `checkMock` found "Your rope" at 4.11:1 on a 9:16 phone (2.92 on Candlelight); after, nothing failed on any palette, on a tall phone and a 9:16 one, at 12, at the end and in Your rope.
+- **The end** is the side view's: the rope fades and the lampada is lit on the knot in hand (kept above the tab bar on a 9:16 phone).
+- Stills: `rope-build/up-close.jpg` (a tall phone) and `rope-build/up-close-9x16.jpg`.
+
+## The door
+
+His word to the overseer, 08:52: "yes put the rope on the prayers tab", the overseer's pick: "Prayer rope" beside "Learn how to pray it" in "The prayer of the heart", on a phone and on a computer (`components/mobile/PrayersMobile.tsx`, `components/prayers/PrayersDesktop.tsx`).
+
+## Live
+
+On the website from 2026-12-19 10:03 UTC (main `baa96313b`, at his "put it live" in the Updates chat), in one push with the Saints page's two keys and the Shop's payment-step migration (his "Yes to the changed stock SQL"; the Supabase check green). Checked before the push: typecheck, the whole suite on main with the round (17,854 passed), the web build, every guardrail on both looks and three phones, the guard with apps-compat (every store build still served). Checked live: no raw key on 15 pages, the rope's pages and pictures 200, `/prayers/rope` 308 to `/prayers/prayer-rope`, the door on Prayers, and for a reader without Plus the side view with Up close shown locked. The apps take the rope in the 2.1 store builds. The way back is `e236621a3`.
+
 ## Open, for his word
 
-1. **The door.** Nothing leads to the rope yet. A reader reaches it only by its address. Where it opens from is his to choose (for example a row in "The prayer of the heart" on Prayers, beside "Learn how to pray it", or a tile in Practices).
-2. **The end.** Built as the build notes asked (the lampada and "Glory to God."); its still goes to him for a yes or no like any design.
-3. **Up close for Plus.** Drawn first by the Suggestions chat (one still for his yes); built after it.
+1. **The end.** Built as the build notes asked (the lampada and "Glory to God."); its still went to him for a yes or no like any design.
+2. **Up close's two differences** (one twist for every knot, no bead): named to him with the stills.
