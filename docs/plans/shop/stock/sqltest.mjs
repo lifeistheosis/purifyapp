@@ -2,12 +2,14 @@
 // The shop stock's SQL on a real Postgres (docs/plans/shop/stock.md): a scratch database stands in for production's
 // shop tables, the migration runs on it twice (it must run twice), and every case of the step after payment is checked:
 // a counted piece, one that runs out (special order, not out of stock), one not counted, a type, an order larger than
-// the shelf, and a product whose types he marked out of stock. Needs the Postgres on this machine (Linux, run as root
-// so the scratch server can run as `postgres`).
+// the shelf, a product whose types he marked out of stock, a buyer who pays after the piece ran out (the order goes to
+// the supplier), and two payments for the last piece at the same moment, in two real sessions (one takes it; the step
+// as it was before the lock is run the same way, to show the gap the lock closes). Needs the Postgres on this machine
+// (Linux, run as root so the scratch server can run as `postgres`).
 //
 //   node docs/plans/shop/stock/sqltest.mjs
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -20,18 +22,48 @@ const SQL = fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shop-stock-pg-"));
 const PORT = "54329";
 const asPg = (cmd) => execFileSync("su", ["postgres", "-s", "/bin/sh", "-c", cmd], { stdio: "pipe" }).toString();
+const PSQL = ["-h", dir, "-p", PORT, "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qAt", "-f", "-"];
 const psql = (sql) => {
-  const r = spawnSync("psql", ["-h", dir, "-p", PORT, "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qAt", "-f", "-"], { input: sql, encoding: "utf8" });
+  const r = spawnSync("psql", PSQL, { input: sql, encoding: "utf8" });
   if (r.status !== 0) throw new Error(r.stderr);
   return r.stdout.trim();
 };
+// A second session, running while this script goes on (for two payments at once).
+const psqlAsync = (sql) =>
+  new Promise((resolve, reject) => {
+    const p = spawn("psql", PSQL);
+    let out = "";
+    let err = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", (code) => (code === 0 ? resolve(out.trim()) : reject(new Error(err))));
+    p.stdin.end(sql);
+  });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const waitFor = async (sql, want, ms = 8000) => {
+  for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(40)) if (psql(sql) === String(want)) return true;
+  return false;
+};
+// Order a pays and its session holds what it took for two seconds; order b's payment starts inside that time.
+const race = async (a, b) => {
+  const first = psqlAsync(`begin; select public.shop_apply_paid_inventory('${a}'); select pg_sleep(2); commit;`);
+  const holding = await waitFor(`select count(*) from pg_stat_activity where state = 'active' and query like 'select pg_sleep(2)%' and pid <> pg_backend_pid()`, 1);
+  const second = psqlAsync(`select public.shop_apply_paid_inventory('${b}')`);
+  const waited = await waitFor(`select count(*) from pg_stat_activity where wait_event_type = 'Lock' and query like 'select public.shop_apply_paid_inventory%' and pid <> pg_backend_pid()`, 1);
+  await Promise.all([first, second]);
+  return holding && waited;
+};
+// The step as it was before the lock and the move to the supplier (the commit his first yes was given on).
+const OLD_STEP = execFileSync("git", ["-C", ROOT, "show", "21349e7a3:supabase/migrations/20261219031042_shop_stock.sql"], { encoding: "utf8" })
+  .match(/create or replace function public\.shop_apply_paid_inventory[\s\S]*?\n\$\$;/)[0];
 
 // Production's shape, as much of it as the migration and the function touch.
 const STAND_IN = `
 create role anon; create role authenticated; create role service_role;
 create table public.shop_products (id uuid primary key, quantity_available int, inventory_status text not null, units_sold int not null default 0, updated_at timestamptz);
 create table public.shop_product_variants (id uuid primary key, product_id uuid not null references public.shop_products(id), quantity_available int, inventory_status text not null, active boolean not null default true, updated_at timestamptz);
-create table public.shop_orders (id uuid primary key);
+create table public.shop_orders (id uuid primary key, fulfillment_status text not null default 'pending', updated_at timestamptz);
+create table public.shop_order_events (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.shop_orders(id), from_status text, to_status text not null, note text, actor_email text, at timestamptz not null default now());
 create table public.shop_order_items (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.shop_orders(id), product_id uuid references public.shop_products(id), variant_id uuid references public.shop_product_variants(id), quantity int not null);
 create table public.eikon_drop_claims (id uuid primary key);
 create table public.eikon_stock_items (id uuid primary key default gen_random_uuid(), name text, product_id uuid references public.shop_products(id), archived boolean not null default false);
@@ -70,6 +102,7 @@ try {
   check("and it stays ready to ship while some are left", q(`select inventory_status from shop_products where id='${id(1)}'`), "ready_to_ship");
   check("each unit is written against its order (the buyer's)", q(`select delta || ' ' || reason from shop_stock_moves where order_id='${id(101)}'`), "-2 sale");
   check("units sold counts every unit", q(`select units_sold from shop_products where id='${id(1)}'`), 2);
+  check("an order its shelf covers stays as checkout left it", q(`select fulfillment_status from shop_orders where id='${id(101)}'`), "pending");
 
   // 2. The last one: it runs out and turns to special order, by itself.
   q(`insert into shop_order_items (order_id, product_id, quantity) values ('${id(102)}', '${id(1)}', 1)`);
@@ -83,6 +116,7 @@ try {
   check("a piece not counted keeps no count", q(`select coalesce(quantity_available::text, 'null') from shop_products where id='${id(2)}'`), "null");
   check("and nothing is written against its order", q(`select count(*) from shop_stock_moves where order_id='${id(103)}'`), 0);
   check("and its sales are counted", q(`select units_sold from shop_products where id='${id(2)}'`), 2);
+  check("and a piece not counted never sends its order to the supplier", q(`select fulfillment_status from shop_orders where id='${id(103)}'`), "pending");
 
   // 4. A type in hand: its own count, its own status; the product's own count untouched.
   q(`insert into shop_order_items (order_id, product_id, variant_id, quantity) values ('${id(104)}', '${id(3)}', '${id(31)}', 1)`);
@@ -99,6 +133,7 @@ try {
   check("more than the shelf: only what was there is written", q(`select delta from shop_stock_moves where order_id='${id(105)}'`), -2);
   check("and the count rests at none, never below", q(`select quantity_available from shop_products where id='${id(4)}'`), 0);
   check("and it turns to special order", q(`select inventory_status from shop_products where id='${id(4)}'`), "special_order");
+  check("and the order waits for the supplier for the one the shelf lacked", q(`select fulfillment_status from shop_orders where id='${id(105)}'`), "supplier_order_needed");
 
   // 6. A product whose every type he marked out of stock stays out of stock (the rule that was there).
   q(`update shop_product_variants set inventory_status = 'out_of_stock', quantity_available = 0 where product_id = '${id(5)}';
@@ -106,6 +141,63 @@ try {
      insert into shop_order_items (order_id, product_id, variant_id, quantity) values ('${id(106)}', '${id(5)}', '${id(51)}', 1);`);
   pay(id(106));
   check("a product whose every type is out of stock is out of stock", q(`select inventory_status from shop_products where id='${id(5)}'`), "out_of_stock");
+
+  // 7. A buyer who pays after the piece ran out: another paid first, between this order's checkout and its payment.
+  q(`insert into shop_products values ('${id(9)}', 1, 'ready_to_ship', 0, null);
+     insert into shop_orders values ('${id(301)}'), ('${id(302)}');
+     insert into shop_orders (id, fulfillment_status) values ('${id(303)}', 'supplier_order_needed');
+     insert into shop_order_items (order_id, product_id, quantity) values ('${id(301)}', '${id(9)}', 1), ('${id(302)}', '${id(9)}', 1), ('${id(303)}', '${id(9)}', 1);`);
+  pay(id(301));
+  pay(id(302));
+  check("the first to pay takes the last one", q(`select delta from shop_stock_moves where order_id='${id(301)}'`), -1);
+  check("and stays as checkout left it", q(`select fulfillment_status from shop_orders where id='${id(301)}'`), "pending");
+  check("the one who paid after takes nothing from the shelf", q(`select count(*) from shop_stock_moves where order_id='${id(302)}'`), 0);
+  check("and the order waits for the supplier", q(`select fulfillment_status from shop_orders where id='${id(302)}'`), "supplier_order_needed");
+  check("and its history says why, once", q(`select count(*) || ' ' || max(from_status) || '>' || max(to_status) || ' ' || max(note) from shop_order_events where order_id='${id(302)}'`), "1 pending>supplier_order_needed Its piece ran out before the payment came in, so it waits for the supplier.");
+  check("the count rests at none", q(`select quantity_available || ' ' || inventory_status || ' ' || units_sold from shop_products where id='${id(9)}'`), "0 special_order 2");
+  pay(id(303));
+  check("an order checkout already sent to the supplier stays there", q(`select fulfillment_status from shop_orders where id='${id(303)}'`), "supplier_order_needed");
+  check("with no second line in its history", q(`select count(*) from shop_order_events where order_id='${id(303)}'`), 0);
+
+  // 8. Two payments for the last piece at the same moment, in two sessions. First the step as it was before the lock:
+  //    both are written against the one unit (the gap). Then this migration's step: one takes it, the other waits for
+  //    the supplier.
+  q(`insert into shop_products values ('${id(7)}', null, 'ready_to_ship', 0, null), ('${id(8)}', null, 'ready_to_ship', 0, null);
+     insert into shop_product_variants values ('${id(71)}', '${id(7)}', 1, 'ready_to_ship', true, null), ('${id(81)}', '${id(8)}', 1, 'ready_to_ship', true, null);
+     insert into shop_orders values ('${id(201)}'), ('${id(202)}'), ('${id(211)}'), ('${id(212)}');
+     insert into shop_order_items (order_id, product_id, variant_id, quantity) values
+       ('${id(201)}', '${id(7)}', '${id(71)}', 1), ('${id(202)}', '${id(7)}', '${id(71)}', 1),
+       ('${id(211)}', '${id(8)}', '${id(81)}', 1), ('${id(212)}', '${id(8)}', '${id(81)}', 1);`);
+  q(OLD_STEP);
+  check("the old step, two payments at once: the second waited", await race(id(211), id(212)), true);
+  check("the old step wrote the one unit against both orders (the gap)", q(`select count(*) from shop_stock_moves where order_id in ('${id(211)}', '${id(212)}')`), 2);
+  psql(SQL); // This migration again: its step back, and it runs a third time.
+  check("this step, two payments at once: the second waited", await race(id(201), id(202)), true);
+  check("the one unit is written against one order only", q(`select string_agg(right(order_id::text, 3) || ' ' || delta, ', ') from shop_stock_moves where order_id in ('${id(201)}', '${id(202)}')`), "201 -1");
+  check("the other waits for the supplier", q(`select fulfillment_status from shop_orders where id='${id(202)}'`), "supplier_order_needed");
+  check("with its line in history", q(`select count(*) from shop_order_events where order_id='${id(202)}'`), 1);
+  check("the first stays as checkout left it", q(`select fulfillment_status from shop_orders where id='${id(201)}'`), "pending");
+  check("the type rests at none, special order, both sales counted", q(`select v.quantity_available || ' ' || v.inventory_status || ' ' || p.units_sold from shop_product_variants v join shop_products p on p.id = v.product_id where v.id='${id(71)}'`), "0 special_order 2");
+
+  // 9. Twelve payments at once over the same three pieces, five of each on the shelf: none stalls the others, each
+  //    unit is written once, the first five take theirs and the other seven wait for the supplier.
+  const many = Array.from({ length: 12 }, (_, k) => id(400 + k));
+  q(`insert into shop_products values ('${id(10)}', 5, 'ready_to_ship', 0, null), ('${id(11)}', 5, 'ready_to_ship', 0, null), ('${id(12)}', null, 'ready_to_ship', 0, null);
+     insert into shop_product_variants values ('${id(121)}', '${id(12)}', 5, 'ready_to_ship', true, null);
+     insert into shop_orders values ${many.map((o) => `('${o}')`).join(", ")};
+     insert into shop_order_items (order_id, product_id, variant_id, quantity) values ${many
+       .map((o, k) => {
+         const lines = [`('${o}', '${id(10)}', null, 1)`, `('${o}', '${id(11)}', null, 1)`, `('${o}', '${id(12)}', '${id(121)}', 1)`];
+         return (k % 2 ? lines.reverse() : lines).join(", ");
+       })
+       .join(", ")};`);
+  const settled = await Promise.allSettled(many.map((o) => psqlAsync(`select public.shop_apply_paid_inventory('${o}')`)));
+  check("twelve payments at once: every one finishes, none stalls", settled.filter((r) => r.status === "fulfilled").length, 12);
+  check("each piece gives its five units once", q(`select string_agg(coalesce(-sum_delta, 0)::text, ' ' order by k) from (select k, (select sum(delta) from shop_stock_moves m where m.order_id = any(array[${many.map((o) => `'${o}'::uuid`).join(", ")}]) and m.product_id = k and (k <> '${id(12)}' or m.variant_id = '${id(121)}')) as sum_delta from unnest(array['${id(10)}'::uuid, '${id(11)}'::uuid, '${id(12)}'::uuid]) as k) t`), "5 5 5");
+  check("five orders take theirs from the shelf", q(`select count(distinct order_id) from shop_stock_moves where order_id = any(array[${many.map((o) => `'${o}'::uuid`).join(", ")}])`), 5);
+  check("the other seven wait for the supplier, each with its line", q(`select count(*) || ' ' || (select count(*) from shop_order_events e where e.order_id = any(array[${many.map((o) => `'${o}'::uuid`).join(", ")}])) from shop_orders where id = any(array[${many.map((o) => `'${o}'::uuid`).join(", ")}]) and fulfillment_status = 'supplier_order_needed'`), "7 7");
+  check("and no order took part of its pieces", q(`select count(*) from (select order_id from shop_stock_moves where order_id = any(array[${many.map((o) => `'${o}'::uuid`).join(", ")}]) group by order_id having count(*) <> 3) t`), 0);
+  check("every count rests at none", q(`select (select quantity_available from shop_products where id='${id(10)}') || ' ' || (select quantity_available from shop_products where id='${id(11)}') || ' ' || (select quantity_available from shop_product_variants where id='${id(121)}')`), "0 0 0");
 
   // The box joined: one item for each piece; a second is refused.
   q(`insert into eikon_stock_items (name, product_id) values ('Wall cross', '${id(1)}')`);

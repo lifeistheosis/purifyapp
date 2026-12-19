@@ -9,9 +9,12 @@
 --      the count; the admin's route does that and turns a special order back to ready to ship.
 --   2. Every change to a count, and the order that took each unit (shop_stock_moves): a paid order's units are
 --      written against it, so they are its buyer's.
---   3. The paid order's effect (shop_apply_paid_inventory, as 20261216194124_shop_variants.sql left it) with two
---      changes: the units it takes are written in (2), and a piece in hand that reaches none turns to special order,
---      not out of stock. A piece he marks out of stock by hand stays so.
+--   3. The paid order's effect (shop_apply_paid_inventory, as 20261216194124_shop_variants.sql left it) with four
+--      changes: the units it takes are written in (2); a piece in hand that reaches none turns to special order,
+--      not out of stock (a piece he marks out of stock by hand stays so); two payments for the last piece at once
+--      cannot both take it (the second waits for the first, then reads what is left); and a buyer who paid after
+--      the piece ran out (another paid first, between this checkout and its payment) has the order moved from
+--      pending to supplier_order_needed, with a line in its history, as a special order would be.
 --   4. The EIKON Box joined: a box goods item can name its shop piece down to the type (eikon_stock_items.variant_id),
 --      one item for each piece, so the box packs from the shop's own count.
 --
@@ -64,6 +67,54 @@ create unique index if not exists eikon_stock_items_piece_idx
 create or replace function public.shop_apply_paid_inventory(p_order_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  -- Two payments for the last piece at once: the second waits here until the first is done, and each statement below
+  -- then reads what the first left, so a unit is written against one order only. Types before products, each by id,
+  -- the order the updates below take them in, for every caller.
+  perform 1 from public.shop_product_variants v
+   where v.id in (select i.variant_id from public.shop_order_items i where i.order_id = p_order_id and i.variant_id is not null)
+   order by v.id
+     for update;
+  perform 1 from public.shop_products p
+   where p.id in (select i.product_id from public.shop_order_items i where i.order_id = p_order_id and i.product_id is not null)
+   order by p.id
+     for update;
+
+  -- A counted piece the shelf can no longer cover in full (another buyer paid for the last one after this order's
+  -- checkout): the order waits for the supplier, as a special order does, and its history says why. Only from pending:
+  -- an order checkout already sent to the supplier stays as it is.
+  if exists (
+       select 1
+         from (
+           select variant_id, sum(quantity)::int as qty
+             from public.shop_order_items
+            where order_id = p_order_id and variant_id is not null
+            group by variant_id
+         ) s
+         join public.shop_product_variants v on v.id = s.variant_id
+        where v.quantity_available is not null and v.quantity_available < s.qty
+     ) or exists (
+       select 1
+         from (
+           select product_id, coalesce(sum(quantity) filter (where variant_id is null), 0)::int as plain
+             from public.shop_order_items
+            where order_id = p_order_id and product_id is not null
+            group by product_id
+         ) s
+         join public.shop_products p on p.id = s.product_id
+        where s.plain > 0 and p.quantity_available is not null and p.quantity_available < s.plain
+     ) then
+    with moved as (
+      update public.shop_orders
+         set fulfillment_status = 'supplier_order_needed',
+             updated_at = now()
+       where id = p_order_id and fulfillment_status = 'pending'
+      returning id
+    )
+    insert into public.shop_order_events (order_id, from_status, to_status, note)
+    select id, 'pending', 'supplier_order_needed', 'Its piece ran out before the payment came in, so it waits for the supplier.'
+      from moved;
+  end if;
+
   -- The units each type's shelf covers are taken for this order, and written against it.
   insert into public.shop_stock_moves (product_id, variant_id, delta, reason, order_id)
   select v.product_id, v.id, -least(v.quantity_available, s.qty), 'sale', p_order_id
@@ -163,4 +214,4 @@ revoke execute on function public.shop_apply_paid_inventory(uuid) from authentic
 grant execute on function public.shop_apply_paid_inventory(uuid) to service_role;
 
 comment on function public.shop_apply_paid_inventory(uuid) is
-  'One-time paid effects on one order: bump units_sold; take each counted piece''s units from its count and write them against the order in shop_stock_moves (the buyer''s); a ready_to_ship piece that reaches zero turns special_order (20261219031042_shop_stock.sql). NOT idempotent; settleCheckoutSession guarantees one call per order.';
+  'One-time paid effects on one order: bump units_sold; take each counted piece''s units from its count and write them against the order in shop_stock_moves (the buyer''s); a ready_to_ship piece that reaches zero turns special_order; the order''s pieces are locked first, so two payments for the last one cannot both take it; an order whose counted piece the shelf can no longer cover moves from pending to supplier_order_needed, with a shop_order_events row (20261219031042_shop_stock.sql). NOT idempotent; settleCheckoutSession guarantees one call per order.';

@@ -102,4 +102,23 @@ describe("the stock's SQL, for his yes", () => {
     expect(SQL.match(/then 'special_order'/g)).toHaveLength(2);
     expect(SQL).not.toMatch(/quantity_available - s\.(qty|plain) <= 0\s+then 'out_of_stock'/);
   });
+
+  // The payment step tested hard (docs/plans/shop/stock/sqltest.mjs runs both on a real Postgres, in two sessions).
+  it("locks the order's pieces before it reads them, so two payments for the last one cannot both take it", () => {
+    const body = SQL.slice(SQL.indexOf("create or replace function public.shop_apply_paid_inventory"));
+    const lockTypes = body.search(/perform 1 from public\.shop_product_variants v[\s\S]*?order by v\.id\s+for update;/);
+    const lockProducts = body.search(/perform 1 from public\.shop_products p[\s\S]*?order by p\.id\s+for update;/);
+    const firstRead = body.indexOf("insert into public.shop_stock_moves");
+    expect(lockTypes).toBeGreaterThan(-1);
+    expect(lockProducts).toBeGreaterThan(lockTypes);
+    expect(firstRead).toBeGreaterThan(lockProducts);
+  });
+
+  it("sends a buyer who paid after the piece ran out to the supplier, from pending only, with a line in history", () => {
+    expect(SQL).toContain("set fulfillment_status = 'supplier_order_needed',");
+    expect(SQL).toContain("where id = p_order_id and fulfillment_status = 'pending'");
+    expect(SQL).toContain("insert into public.shop_order_events (order_id, from_status, to_status, note)");
+    expect(SQL).toContain("v.quantity_available is not null and v.quantity_available < s.qty");
+    expect(SQL).toContain("p.quantity_available is not null and p.quantity_available < s.plain");
+  });
 });
