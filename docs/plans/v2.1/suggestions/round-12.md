@@ -225,4 +225,6 @@ The stills are in `round-12/`, one per item, and two numbered sheets (`sheet-1-1
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, in this chat, one by one** (his word: "go one by one. image with every sentence simplified"; each item's picture is `round-12/one-by-one/NN.jpg`, made by `round-12/annotate.mjs`):
+
+- 1, the streak once on You: "yes".
