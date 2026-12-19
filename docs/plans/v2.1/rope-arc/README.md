@@ -8,12 +8,12 @@ The move to the left was made and checked (the rope 40 px past the screen's edge
 
 ## The still
 
-`still.jpg`: the rope page at 12 of 33 on a 390 by 844 phone, its own parts, with the rope drawn by `scene.html` (the side look's own black wool, bead, lights and hand light, from `scripts/rope/strip.html`) laid on an arc. Rendered by `render.mjs` (three.js, `--r 700 --ax 68`).
+`still.jpg`: the rope page at 12 of 33 on a 390 by 844 phone, from the production build (the first still was drawn on the dev server, whose round "N" badge sat at the foot; the overseer's note), its own parts, with the rope drawn by `scene.html` (the side look's own black wool, bead, lights and hand light, from `scripts/rope/strip.html`) laid on an arc. Rendered by `render.mjs` (three.js, `--r 700 --ax 68 --hy 352`).
 
 - **The shape:** a "(" down the right side. Its deepest point is the knot in hand, level with the count, 68 px in from the edge; above and below, the rope curves away and leaves past the right edge (an arc of 700 px radius).
 - **Why:** the rope reads as a rope held and drawn through the fingers toward the reader, not a column; the knot in hand comes nearest to the words, where the eye rests.
 - **The light:** as now, the knot in hand in the hand's light, the knots before and after in shade; the bead after every tenth knot.
-- **The words:** clear of the rope. At 84 px in the arc touched the ends of the prayer's lines, and on Light their ink read 1.15:1 on the wool; at 68 px every rule passes on every palette (`checkMock`, pixels read).
+- **The words:** clear of the rope, with room to spare. At 84 px in, the arc touched the ends of the prayer's lines, and on Light their ink read 1.15:1 on the wool; at 68 px the first still passed, but the rope still nearly touched "on" at the end of its second line (the overseer's note). So the prayer's words wrap 48 px sooner on this look (the count and the controls keep their places): measured, the rope stands at least 64 px from the end of every line, and every rule passes on every palette (`checkMock`, pixels read). The words keep that gap at any length: a longer prayer runs further down and moves the count, and the hand's line, down with it.
 
 ## To build it, at his yes
 
