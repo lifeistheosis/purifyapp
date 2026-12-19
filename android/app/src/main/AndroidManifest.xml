@@ -57,6 +57,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="purifyapp.net" android:path="/gift" />
+                <!-- 2.1 (his yes of 2026-12-19): the links of the release email and the letters after it,
+                     https://purifyapp.net/go/<page>?via=<tag>, open that page in the app when the app is on the
+                     phone (lib/links/go.ts; lib/native/appLinks.ts maps each to its screen, or to the browser
+                     for a page the app does not show). Builds before 2.1 claim no /go/ address: the website
+                     forwards them to the page itself. -->
+                <data android:scheme="https" android:host="purifyapp.net" android:pathPrefix="/go/" />
             </intent-filter>
 
             <intent-filter>

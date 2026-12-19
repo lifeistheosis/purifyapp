@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { APP_LINK_HOSTS, APP_LINK_PATHS, appLinkTarget } from "../appLinks";
+import { GO_PREFIX } from "@/lib/links/go";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 
@@ -47,9 +48,14 @@ describe("the Android manifest answers for the same addresses", () => {
     }
   });
 
-  it("claims no other https address", () => {
+  it("claims no other https address: the exact paths, and the email's /go/ alone as a prefix (2.1)", () => {
     const declared = [...manifest.matchAll(/android:scheme="https"[^>]*android:path="([^"]+)"/g)].map((m) => m[1]);
     expect(declared.sort()).toEqual(Object.keys(APP_LINK_PATHS).sort());
-    expect(manifest).not.toMatch(/android:pathPrefix=|android:pathPattern=/);
+    const prefixes = [...manifest.matchAll(/android:scheme="https"[^>]*android:pathPrefix="([^"]+)"/g)].map((m) => m[1]);
+    expect(prefixes).toEqual([GO_PREFIX]);
+    for (const host of APP_LINK_HOSTS) {
+      expect(manifest).toContain(`android:scheme="https" android:host="${host}" android:pathPrefix="${GO_PREFIX}"`);
+    }
+    expect(manifest).not.toMatch(/android:pathPattern=/);
   });
 });
