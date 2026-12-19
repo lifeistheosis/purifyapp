@@ -10,6 +10,8 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
   the guard, main merged back into the branch, the deploy watched, `docs/NOW.md` written.
 - The roster, from 2026-12-17 (the overseer): once photos per style is done, new shop features belong to the EIKON
   shop chat (session_01VuYTwdaausMGwfmRDYZdV3, `docs/handoffs/eikon-shop.md`). The admin's look stays here.
+- A live push is the Updates chat's (one website push per round, CLAUDE.md); a live line carries the page's link
+  ("Live means a link": the admin's tab, as `https://purifyapp.net/admin#tab=email`).
 - His standing rules for this chat: simplified mode (short, plain, each item says what and why), every design
   justified and answered yes or no, no em dashes, nothing changes without his yes.
 
@@ -50,6 +52,10 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Gotchas found this round
 
+- **One website push per round** (his word, 2026-12-19, CLAUDE.md): this chat no longer pushes to main. Work ready
+  for the website is named to the overseer (its commits, and any migration, whose SQL still needs his yes here); the
+  Updates chat carries every chat's ready commits to main in one push, at his word. The "taken alone" pattern below
+  is the Updates chat's now.
 - **Never take `6db6f39e3` to main before the 2.1 drop** (the overseer, 2026-12-18, `docs/overseer-log.md`): it names
   the version 2.1 for test build 113. A live push takes this chat's own commits alone, cherry-picked onto
   `origin/main`, never a merge of the branch.
