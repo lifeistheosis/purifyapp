@@ -1,0 +1,186 @@
+OK guard-ar-1
+OK guard-ar-2
+OK guard-ar-3
+OK guard-ar-4
+OK guard-ar-5
+OK guard-ar-6
+OK guard-ar-7
+OK guard-ar-8
+OK guard-en-1
+OK guard-en-2
+OK guard-en-3
+OK guard-en-4
+OK guard-en-5
+OK guard-en-6
+OK guard-en-7
+OK guard-en-8
+OK light-ar-1
+OK light-ar-2
+OK light-ar-3
+OK light-ar-4
+OK light-ar-5
+OK light-ar-6
+OK light-ar-7
+OK light-ar-8
+OK light-en-1
+OK light-en-2
+OK light-en-3
+OK light-en-4
+OK light-en-5
+OK light-en-6
+OK light-en-7
+OK light-en-8
+OK loaded-sound-on
+OK loaded-sound-reduce
+OK loaded-track-on
+OK loaded-track-reduce
+OK motion-on-1
+OK motion-on-2
+OK motion-on-3
+OK motion-on-4
+OK motion-on-5
+OK motion-on-6
+OK motion-on-7
+OK motion-on-8
+OK motion-reduce-1
+OK motion-reduce-2
+OK motion-reduce-3
+OK motion-reduce-4
+OK motion-reduce-5
+OK motion-reduce-6
+OK motion-reduce-7
+OK motion-reduce-8
+OK nowplaying
+OK tap-ar-1
+OK tap-ar-2
+OK tap-ar-3
+OK tap-ar-4
+OK tap-ar-5
+OK tap-ar-6
+OK tap-ar-7
+OK tap-ar-8
+OK tap-en-8
+START guard-ar-1 04:12:03
+START guard-ar-2 04:12:12
+START guard-ar-3 04:11:48
+START guard-ar-4 04:11:50
+START guard-ar-5 04:11:40
+START guard-ar-6 04:11:34
+START guard-ar-7 04:11:54
+START guard-ar-8 04:11:46
+START guard-en-1 04:11:46
+START guard-en-2 04:11:37
+START guard-en-3 04:11:38
+START guard-en-4 04:11:43
+START guard-en-5 04:11:50
+START guard-en-6 04:12:14
+START guard-en-7 04:11:26
+START guard-en-8 04:11:28
+START light-ar-1 04:15:04
+START light-ar-2 04:14:43
+START light-ar-3 04:15:23
+START light-ar-4 04:18:02
+START light-ar-5 04:19:12
+START light-ar-6 04:18:54
+START light-ar-7 04:19:00
+START light-ar-8 04:21:13
+START light-en-1 04:14:43
+START light-en-2 04:14:57
+START light-en-3 04:15:08
+START light-en-4 04:15:58
+START light-en-5 04:19:22
+START light-en-6 04:18:59
+START light-en-7 04:18:56
+START light-en-8 04:21:24
+START loaded-sound-on 04:26:53
+START loaded-sound-reduce 04:26:43
+START loaded-track-on 04:25:15
+START loaded-track-reduce 04:25:43
+START motion-on-1 04:11:57
+START motion-on-2 04:12:09
+START motion-on-3 04:11:34
+START motion-on-4 04:14:47
+START motion-on-5 04:15:03
+START motion-on-6 04:14:35
+START motion-on-7 04:14:43
+START motion-on-8 04:15:22
+START motion-reduce-1 04:21:33
+START motion-reduce-2 04:21:41
+START motion-reduce-3 04:22:06
+START motion-reduce-4 04:22:23
+START motion-reduce-5 04:22:16
+START motion-reduce-6 04:23:55
+START motion-reduce-7 04:24:54
+START motion-reduce-8 04:25:04
+START nowplaying 04:27:02
+START tap-ar-1 04:26:53
+START tap-ar-2 04:27:45
+START tap-ar-3 04:28:18
+START tap-ar-4 04:28:26
+START tap-ar-5 04:28:56
+START tap-ar-6 04:28:30
+START tap-ar-7 04:29:20
+START tap-ar-8 04:28:49
+START tap-en-8 04:11:56
+guard-ar-1 EXIT 0 04:13:33   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /)
+guard-ar-2 EXIT 0 04:14:22 17 screens measured, 17 with nothing failed
+guard-ar-3 EXIT 0 04:13:31 17 screens measured, 17 with nothing failed
+guard-ar-4 EXIT 0 04:13:09   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (4x, e.g. div on /prayers/after-meals/)
+guard-ar-5 EXIT 0 04:26:42   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (2x, e.g. div on /prayers/hours/compline/)
+guard-ar-6 EXIT 0 04:19:14   mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+guard-ar-7 EXIT 0 04:13:18   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /signout/)
+guard-ar-8 EXIT 0 04:13:43 14 screens measured, 14 with nothing failed
+guard-en-1 EXIT 0 04:13:17   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /)
+guard-en-2 EXIT 0 04:13:47 17 screens measured, 17 with nothing failed
+guard-en-3 EXIT 0 04:13:19 17 screens measured, 17 with nothing failed
+guard-en-4 EXIT 1 04:13:05   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (4x, e.g. div on /prayers/after-meals/)
+guard-en-5 EXIT 0 04:26:46   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (2x, e.g. div on /prayers/hours/compline/)
+guard-en-6 EXIT 0 04:19:51   mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+guard-en-7 EXIT 0 04:12:46   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /signout/)
+guard-en-8 EXIT 0 04:13:23 14 screens measured, 14 with nothing failed
+light-ar-1 EXIT 0 04:16:43   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /)
+light-ar-2 EXIT 0 04:17:08 17 screens measured, 17 with nothing failed
+light-ar-3 EXIT 0 04:17:20 17 screens measured, 17 with nothing failed
+light-ar-4 EXIT 0 04:19:33   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (4x, e.g. div on /prayers/after-meals/)
+light-ar-5 EXIT 0 04:36:24   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (2x, e.g. div on /prayers/hours/compline/)
+light-ar-6 EXIT 0 04:27:33   mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+light-ar-7 EXIT 0 04:20:31   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /signout/)
+light-ar-8 EXIT 0 04:23:24 14 screens measured, 14 with nothing failed
+light-en-1 EXIT 0 04:16:16   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /)
+light-en-2 EXIT 0 04:17:26 17 screens measured, 17 with nothing failed
+light-en-3 EXIT 0 04:17:07 17 screens measured, 17 with nothing failed
+light-en-4 EXIT 0 04:17:31   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (4x, e.g. div on /prayers/after-meals/)
+light-en-5 EXIT 0 04:36:35   mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (2x, e.g. div on /prayers/hours/compline/)
+light-en-6 EXIT 0 04:27:48   mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+light-en-7 EXIT 0 04:20:29   mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (1x, e.g. svg on /signout/)
+light-en-8 EXIT 0 04:23:35 14 screens measured, 14 with nothing failed
+loaded-sound-on EXIT 0 04:28:43 20 tab switches with a sound playing alone, motion on: 20 passed, 0 failed
+loaded-sound-reduce EXIT 0 04:28:05 20 tab switches with a sound playing alone, reduced motion: 20 passed, 0 failed
+loaded-track-on EXIT 1 04:27:30 20 tab switches with a track loaded, motion on: 19 passed, 1 failed
+loaded-track-reduce EXIT 0 04:27:44 20 tab switches with a track loaded, reduced motion: 20 passed, 0 failed
+motion-on-1 EXIT 0 04:32:05 written: /home/runner/work/_temp/gate/w/m-new-on-1.json
+motion-on-2 EXIT 0 04:19:09 written: /home/runner/work/_temp/gate/w/m-new-on-2.json
+motion-on-3 EXIT 1 04:20:23 written: /home/runner/work/_temp/gate/w/m-new-on-3.json
+motion-on-4 EXIT 1 04:26:54 written: /home/runner/work/_temp/gate/w/m-new-on-4.json
+motion-on-5 EXIT 1 04:25:34 written: /home/runner/work/_temp/gate/w/m-new-on-5.json
+motion-on-6 EXIT 0 04:25:10 written: /home/runner/work/_temp/gate/w/m-new-on-6.json
+motion-on-7 EXIT 0 04:22:08 written: /home/runner/work/_temp/gate/w/m-new-on-7.json
+motion-on-8 EXIT 0 04:24:56 written: /home/runner/work/_temp/gate/w/m-new-on-8.json
+motion-reduce-1 EXIT 1 04:32:34 written: /home/runner/work/_temp/gate/w/m-new-reduce-1.json
+motion-reduce-2 EXIT 1 04:24:31 written: /home/runner/work/_temp/gate/w/m-new-reduce-2.json
+motion-reduce-3 EXIT 1 04:25:07 written: /home/runner/work/_temp/gate/w/m-new-reduce-3.json
+motion-reduce-4 EXIT 1 04:26:57 written: /home/runner/work/_temp/gate/w/m-new-reduce-4.json
+motion-reduce-5 EXIT 1 04:25:43 written: /home/runner/work/_temp/gate/w/m-new-reduce-5.json
+motion-reduce-6 EXIT 1 04:29:23 written: /home/runner/work/_temp/gate/w/m-new-reduce-6.json
+motion-reduce-7 EXIT 1 04:29:23 written: /home/runner/work/_temp/gate/w/m-new-reduce-7.json
+motion-reduce-8 EXIT 1 04:27:51 written: /home/runner/work/_temp/gate/w/m-new-reduce-8.json
+nowplaying EXIT 0 04:27:16 0 tab switches with a track loaded, motion on: 0 passed, 0 failed
+tap-ar-1 EXIT 0 04:51:58 17 screens, 307 controls tapped, 0 failed
+tap-ar-2 EXIT 0 04:39:33 17 screens, 235 controls tapped, 0 failed
+tap-ar-3 EXIT 0 04:42:18 17 screens, 329 controls tapped, 0 failed
+tap-ar-4 EXIT 0 04:54:51 17 screens, 411 controls tapped, 0 failed
+tap-ar-5 EXIT 0 04:50:33 17 screens, 547 controls tapped, 0 failed
+tap-ar-6 EXIT 0 05:08:50 17 screens, 649 controls tapped, 0 failed
+tap-ar-7 EXIT 0 04:45:10 17 screens, 224 controls tapped, 0 failed
+tap-ar-8 EXIT 1 04:40:16 14 screens, 321 controls tapped, 1 failed
+tap-en-8 EXIT 1 04:23:09 14 screens, 321 controls tapped, 1 failed
