@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-19
 
+- 00:22 · Commentaries · Pushed to main: its three reader pieces (7ad63dd53 with c9e7a9c1a, b14f2d5b7, 30e3ccdff; about 23:55; the guard passed; Supabase Preview success at 23:55; the 2.1 name still off main). But Render has not put it up: the site still serves e97d5b095 about 30 minutes on (a deploy is usually 10 to 15). Needs Ven: a look at Render's deploy page for 7ad63dd5 (failed: send its last log lines; stuck: a manual redeploy, as on 2026-12-16). The Updates chat asked to hold its push until that deploy is live or its fault known; the Shop waits on the Updates push.
 - 00:11 · SSM · Done: the Owo and Kurmin Masara reels on the board (both pages answer), after his "Delete 2 old copies" (the two old reel-1 copies gone, 72 MB). Needs Ven: nothing now. Overseer's read: the board's disk has 307 MB free, just over the 300 MB it keeps for posting, so the next full-size film will not fit; a bigger disk is the lasting fix, his to buy.
 ## 2026-12-18
 
