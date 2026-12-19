@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 
 import { EmailDesk } from "./EmailDesk";
+import { mailingLabel } from "@/lib/email/mailings";
 
 const NOW = Date.parse("2026-12-18T19:30:00Z");
 const iso = (msAgo: number) => new Date(NOW - msAgo).toISOString();
@@ -49,6 +50,35 @@ const BUDGET = {
 const LETTER =
   "<!doctype html><html><body style=\"margin:0;background:#0f0f10;color:#f2f2f2;font-family:sans-serif\"><div style=\"max-width:560px;margin:0 auto;padding:32px 20px\"><h1 style=\"font-size:22px\">What's new in Purify 2.0</h1><p style=\"color:#a8a8a8\">A sample letter for the drawing.</p></div></body></html>";
 
+// The Mailings card's answer, with the taps on each mailing's links (lib/email/taps.ts). Made-up figures.
+const mailing = (key: string, kind: string, subject: string, daysAgo: number, sent: number, taps: { total: number; links: { path: string; taps: number }[] } | null, job: unknown = null) => ({
+  key,
+  kind,
+  label: mailingLabel(key, kind),
+  subject,
+  firstAt: new Date(NOW - daysAgo * DAY).toISOString(),
+  lastAt: new Date(NOW - Math.max(0, daysAgo - 3) * DAY).toISOString(),
+  sent,
+  failed: 0,
+  skipped: 0,
+  pending: 0,
+  people: sent,
+  audience: job ? 3000 : null,
+  neverReceived: job ? 3000 - sent : null,
+  job,
+  etaDays: job ? 2 : null,
+  taps,
+});
+const TRACKING = {
+  totals: { accounts: 3000, emailed: 2900, neverEmailed: 100, optedIn: { shop: 400, updates: 2600 }, historyStart: "2026-09-14T00:00:00Z", rows: 9000 },
+  mailings: [
+    mailing("release:2.1", "release", "Purify 2.1: the saints by Church, and more chants", 3, 2400, { total: 186, links: [{ path: "/whats-new", taps: 171 }, { path: "/", taps: 15 }] }, { id: "job-2.1", status: "running", audience_order: "active_first", per_day: 800, note: null, expires_at: null, last_run_at: new Date(NOW).toISOString() }),
+    mailing("weekly:2026-W51", "weekly", "This week in Purify", 5, 1800, { total: 0, links: [] }),
+    mailing("release:2.0", "release", "Purify 2.0: your first weeks, kept day by day", 11, 3000, null),
+  ],
+  ready: { ledger: true, jobs: true },
+};
+
 const RELEASE = {
   kind: "release",
   listLabel: "Release news",
@@ -81,6 +111,7 @@ function install() {
       if (url.pathname === "/api/admin/email/jobs" && (!init?.method || init.method === "GET")) return json({ jobs: [JOB], budget: BUDGET, ready: true });
       if (url.pathname === "/api/admin/email/campaign") return json({ ...RELEASE, kind: url.searchParams.get("kind") ?? "release" });
       if (url.pathname === "/api/admin/email/release-words") return json({ words: null });
+      if (url.pathname === "/api/admin/email/tracking") return json(TRACKING);
       return json({});
     }
     return real(input, init);

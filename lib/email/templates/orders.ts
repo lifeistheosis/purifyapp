@@ -1,6 +1,7 @@
 import type { TrackingLink } from "@/lib/shop/trackingLink";
 
 import { buildEmail, siteUrl, type EmailContent } from "./build";
+import { productHref } from "@/lib/shop/productHref";
 
 /**
  * Shop order email that follows a purchase: Phase 0 of the funnel.
@@ -106,7 +107,7 @@ export function reviewAskEmail(opts: { orderNumber: string; orderId: string; ite
       "This is the only time we will ask about this order.",
     ],
     action: only
-      ? { label: "Write a review", href: siteUrl(`/shop/icons/${only.slug}#reviews`) }
+      ? { label: "Write a review", href: siteUrl(productHref(only.slug, false, "#reviews")) }
       : { label: "Review your pieces", href: siteUrl(`/shop/orders/detail?id=${opts.orderId}`) },
   });
 }

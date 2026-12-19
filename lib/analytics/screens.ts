@@ -287,6 +287,9 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/shop/orders/**", "shop-other"],
   ["/shop/messages", "shop-other"],
   ["/shop/messages/**", "shop-other"],
+  // A piece at its own address, /shop/<kind>/<address> (lib/shop/address.ts, 2026-12-19), after every fixed word
+  // above; the icons' /shop/icons/* is named with them.
+  ["/shop/*/*", "shop-item"],
   // A seller's storefront: /shop/<store>, after every fixed word above.
   ["/shop/*", "shop-store"],
 ];

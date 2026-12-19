@@ -10,6 +10,7 @@ import { countClose, countVisit } from "@/lib/analytics/screenCount";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
 import { screenOf } from "@/lib/analytics/screens";
 import { tagFromSearch, withoutTag } from "@/lib/analytics/tag";
+import { isEmailTag, tapPath } from "@/lib/analytics/taps";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 
 /**
@@ -89,14 +90,31 @@ function looksAutomated(): boolean {
  * the address. Safe to call on every page: with no tag it does nothing.
  */
 function takeTag() {
+  const tag = tagFromSearch(window.location.search);
+  if (!tag) return;
+  countTap(tag, window.location.pathname);
   try {
-    const tag = tagFromSearch(window.location.search);
-    if (!tag) return;
     if (!sessionStorage.getItem(TAG_KEY)) sessionStorage.setItem(TAG_KEY, tag);
     window.history.replaceState(window.history.state, "", withoutTag(window.location.href));
   } catch {
     // Storage or history blocked: the visit is counted without its tag.
   }
+}
+
+/**
+ * The tap that brought the reader, counted at once and not held for input like a visit: a reader who taps an
+ * email's button, reads and leaves without touching the page still tapped it (lib/analytics/taps.ts). The tag and
+ * the page only, never the session. Automation that names itself is not counted, as it is not for visits.
+ */
+function countTap(tag: string, pathname: string) {
+  const path = tapPath(pathname);
+  if (!path || !isEmailTag(tag) || looksAutomated()) return;
+  void apiFetch("/api/track/tap", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tag, path }),
+    keepalive: true,
+  }).catch(() => {});
 }
 
 function keptTag(): string | null {

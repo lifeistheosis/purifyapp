@@ -902,7 +902,7 @@ export function DataTable<T>({
                   className={
                     "border-b px-3 py-2 font-medium " +
                     (i === 0 ? "adm-tbl-1st " : "") +
-                    (c.align === "right" ? "text-right" : "text-left")
+                    (c.align === "right" ? "text-end" : "text-start")
                   }
                   style={{
                     borderColor: "var(--adm-line)",
@@ -913,7 +913,7 @@ export function DataTable<T>({
                 </th>
               ))}
               {reorder ? (
-                <th scope="col" className="border-b px-3 py-2 font-medium text-left" style={{ borderColor: "var(--adm-line)", color: "var(--adm-ink-3)" }}>
+                <th scope="col" className="border-b px-3 py-2 font-medium text-start" style={{ borderColor: "var(--adm-line)", color: "var(--adm-ink-3)" }}>
                   Order
                 </th>
               ) : null}
@@ -983,7 +983,7 @@ export function DataTable<T>({
                       className={
                         "px-3 py-2 " +
                         (i === 0 ? "adm-tbl-1st " : "") +
-                        (c.align === "right" ? "text-right" : "")
+                        (c.align === "right" ? "text-end" : "")
                       }
                       style={{ color: "var(--adm-ink)" }}
                     >
@@ -1108,7 +1108,9 @@ export function DataTable<T>({
                     // EikonBox carries four CSV-only columns declared as
                     // `render: () => null`, which are invisible empty cells in
                     // the table and became four empty grid rows mid-card here.
-                    if (value === null || value === undefined || value === false) return null;
+                    // An empty string is nothing too: a blank cell in the table (Mailings' "Never got it" for a
+                    // send with no known audience) is no row on a card (the overseer's review, 2026-12-19).
+                    if (value === null || value === undefined || value === false || value === "") return null;
                     // A column with no LABEL is a value, not a pair. Fifteen
                     // action columns across eleven tabs use `label: ""`, and an
                     // empty <dt> still claimed the whole 42% label track, so the
@@ -1501,7 +1503,7 @@ export function Pill({
       // pixels apart, which was enough between two capsules and is not enough
       // between a word and the next pill's dot. On the right only, so the dot
       // still lines up with the column head above it.
-      className="inline-flex items-center gap-[7px] pr-2 font-sans text-[12px] font-semibold"
+      className="inline-flex items-center gap-[7px] pe-2 font-sans text-[12px] font-semibold"
       style={{ color: "var(--adm-ink)" }}
     >
       <StatusDot tone={dot[tone]} />

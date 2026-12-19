@@ -9,6 +9,7 @@ import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { sendEmailOnce } from "./ledger";
 import { siteUrl } from "./templates/build";
 import { backInStockEmail } from "./templates/orders";
+import { productHref } from "@/lib/shop/productHref";
 
 /**
  * Fire the back-in-stock alerts for a product that just came back.
@@ -24,10 +25,10 @@ export function scheduleBackInStock(productId: string) {
     const admin = createAdminClient();
     const { data: product } = await admin
       .from("shop_products")
-      .select("id, title, slug, status, inventory_status")
+      .select("id, title, slug, status, inventory_status, category")
       .eq("id", productId)
       .maybeSingle();
-    const p = product as { title: string; slug: string; status: string; inventory_status: string } | null;
+    const p = product as { title: string; slug: string; status: string; inventory_status: string; category: string | null } | null;
     if (!p || p.status !== "published" || p.inventory_status === "out_of_stock") return;
 
     // Everyone waiting, in pages. One request stops at 1,000 rows whatever
@@ -50,7 +51,7 @@ export function scheduleBackInStock(productId: string) {
     if (rows.length === 0) return;
 
     const addresses = await emailsByUserId(admin, [...new Set(rows.map((r) => r.user_id))]);
-    const content = backInStockEmail({ title: p.title, href: siteUrl(`/shop/icons/${p.slug}`) });
+    const content = backInStockEmail({ title: p.title, href: siteUrl(productHref(p, false)) });
     const done: string[] = [];
 
     for (const alert of rows) {

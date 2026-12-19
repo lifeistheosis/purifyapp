@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { adminJson } from "@/lib/admin/fetchJson";
 import type { MailingRow } from "@/app/api/admin/email/tracking/route";
+import { pageName } from "@/lib/email/taps";
 
 import { Card, DataTable, Pill, ToolbarButton } from "../primitives";
 
@@ -33,7 +34,7 @@ function day(iso: string | null): string {
         month: "short",
         day: "numeric",
       })
-    : "—";
+    : "";
 }
 
 export function TrackingCard() {
@@ -96,7 +97,7 @@ export function TrackingCard() {
                     style={ink}
                   >
                     {value === null || value === undefined
-                      ? "—"
+                      ? ""
                       : value.toLocaleString()}
                   </p>
                 </div>
@@ -136,6 +137,14 @@ export function TrackingCard() {
                   <span className="font-sans text-[11.5px]" style={ink3}>
                     {m.subject}
                   </span>
+                  {m.taps && m.taps.links.length > 0 ? (
+                    <>
+                      <br />
+                      <span className="font-sans text-[11.5px] tabular-nums" style={ink3} data-mailing-links>
+                        {m.taps.links.map((l) => `${pageName(l.path)} ${l.taps.toLocaleString()}`).join(" · ")}
+                      </span>
+                    </>
+                  ) : null}
                 </span>
               ),
               csv: (m) => `${m.label} (${m.subject})`,
@@ -156,8 +165,18 @@ export function TrackingCard() {
               key: "sent",
               label: "Got it",
               align: "right",
-              render: (m) => m.sent,
+              // Every figure with its thousands comma, as the rest of the card writes them.
+              render: (m) => m.sent.toLocaleString(),
               csv: (m) => m.sent,
+            },
+            {
+              // Taps on its links, each counted once, never who tapped (lib/email/taps.ts). Blank where a count
+              // would mislead: before the counter, or a tag two mailings share.
+              key: "taps",
+              label: "Taps",
+              align: "right",
+              render: (m) => (m.taps ? m.taps.total.toLocaleString() : ""),
+              csv: (m) => m.taps?.total ?? "",
             },
             {
               key: "failed",
@@ -166,7 +185,7 @@ export function TrackingCard() {
               render: (m) =>
                 m.failed ? (
                   <span style={{ color: "var(--adm-critical)" }}>
-                    {m.failed}
+                    {m.failed.toLocaleString()}
                   </span>
                 ) : (
                   "0"
@@ -179,7 +198,7 @@ export function TrackingCard() {
               align: "right",
               render: (m) =>
                 m.neverReceived === null
-                  ? "—"
+                  ? ""
                   : m.neverReceived.toLocaleString(),
               csv: (m) => m.neverReceived ?? "",
             },
@@ -188,7 +207,7 @@ export function TrackingCard() {
               label: "Owed to",
               align: "right",
               render: (m) =>
-                m.audience === null ? "—" : m.audience.toLocaleString(),
+                m.audience === null ? "" : m.audience.toLocaleString(),
               csv: (m) => m.audience ?? "",
             },
             {
@@ -196,18 +215,21 @@ export function TrackingCard() {
               label: "State",
               render: (m) =>
                 m.job ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Pill
-                      tone={
-                        m.job.status === "running"
-                          ? "gold"
-                          : m.job.status === "done"
-                          ? "emerald"
-                          : "neutral"
-                      }
-                    >
-                      {m.job.status === "running" ? "going out" : m.job.status}
-                    </Pill>
+                  // The tag stays one line; the days left go under it when the card is narrow.
+                  <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span className="whitespace-nowrap">
+                      <Pill
+                        tone={
+                          m.job.status === "running"
+                            ? "gold"
+                            : m.job.status === "done"
+                            ? "emerald"
+                            : "neutral"
+                        }
+                      >
+                        {m.job.status === "running" ? "going out" : m.job.status}
+                      </Pill>
+                    </span>
                     {m.etaDays ? (
                       <span className="font-sans text-[11.5px]" style={ink2}>
                         about {m.etaDays} day{m.etaDays === 1 ? "" : "s"} left

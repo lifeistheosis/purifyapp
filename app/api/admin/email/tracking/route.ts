@@ -6,7 +6,9 @@ import { daysToFinish, readBudget } from "@/lib/email/budget";
 import { listJobs, type EmailJob } from "@/lib/email/jobs";
 import { readLedger } from "@/lib/email/ledgerRead";
 import { mailByPerson, summarizeMailings, type MailingSummary } from "@/lib/email/mailings";
+import { mailingTag, tapsByMailing, type MailingTaps, type TapRow } from "@/lib/email/taps";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { pageAllSettled } from "@/lib/supabase/pageAll";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,7 +31,29 @@ export type MailingRow = MailingSummary & {
   job: Pick<EmailJob, "id" | "status" | "audience_order" | "per_day" | "note" | "expires_at" | "last_run_at"> | null;
   /** Days left at the current pace, for a running job. */
   etaDays: number | null;
+  /** Taps on its links (lib/email/taps.ts), or null where a count would mislead or could not be read. */
+  taps: MailingTaps | null;
 };
+
+/**
+ * The taps on the listed mailings' links, and the first day anything was counted. Null when the counts cannot be
+ * read (public.link_taps not there yet, or the read failed): the column then stays blank rather than say 0.
+ */
+async function readTaps(
+  admin: ReturnType<typeof createAdminClient>,
+  tags: string[],
+): Promise<{ rows: TapRow[]; since: string | null } | null> {
+  if (tags.length === 0) return { rows: [], since: null };
+  // A row for each tag, page and day: paged, since the API stops at a thousand rows (lib/supabase/pageAll.ts).
+  const [rows, first] = await Promise.all([
+    pageAllSettled<TapRow>((from, to) =>
+      admin.from("link_taps").select("tag, path, day, taps").in("tag", tags).order("tag").order("path").order("day").range(from, to),
+    ),
+    admin.from("link_taps").select("day").order("day", { ascending: true }).limit(1),
+  ]);
+  if (rows.error || first.error) return null;
+  return { rows: rows.data, since: (first.data?.[0] as { day?: string } | undefined)?.day ?? null };
+}
 
 export async function GET() {
   const adminUser = await getAdminUser();
@@ -71,6 +95,7 @@ export async function GET() {
           }
         : null,
       etaDays: job?.status === "running" && neverReceived !== null ? daysToFinish(neverReceived, pace) : null,
+      taps: null,
     };
   });
 
@@ -101,7 +126,14 @@ export async function GET() {
         last_run_at: j.last_run_at,
       },
       etaDays: null,
+      taps: null,
     });
+  }
+
+  const tapRead = await readTaps(admin, [...new Set(mailings.map(mailingTag))]).catch(() => null);
+  if (tapRead) {
+    const taps = tapsByMailing(mailings, tapRead.rows, tapRead.since);
+    for (const m of mailings) m.taps = taps.get(m.key) ?? null;
   }
 
   const { byUser, byEmail } = mailByPerson(ledger.rows);

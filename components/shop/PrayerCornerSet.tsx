@@ -151,7 +151,7 @@ export function PrayerCornerSet({
                   <Plus size={12} />
                 </span>
               ) : null}
-              <Link href={productHref(p.slug, native)} className={cn("group", compact ? "block" : "flex items-center gap-3 md:block")}>
+              <Link href={productHref(p, native)} className={cn("group", compact ? "block" : "flex items-center gap-3 md:block")}>
                 <div
                   className={cn(
                     "shop-vitrine relative overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30",

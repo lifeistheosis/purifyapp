@@ -150,7 +150,7 @@ export function pieceItems(pieces: readonly NewPiece[], native: boolean, seenAt:
     key: `shop:${p.slug}`,
     kind: "shop",
     at: p.published,
-    href: productHref(p.slug, native),
+    href: productHref(p, native),
     fresh: !seenAt || Date.parse(p.published) > Date.parse(seenAt),
     title: p.name,
   }));

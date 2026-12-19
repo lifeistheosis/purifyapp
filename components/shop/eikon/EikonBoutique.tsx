@@ -92,7 +92,7 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
             const image = p.media[0];
             return (
               <li key={p.id} className={cn(NARROW[i % NARROW.length], WIDE[i % WIDE.length], "md:mx-0 md:px-0")}>
-                <Link href={productHref(p.slug, native)} className="eikon-rise group block">
+                <Link href={productHref(p, native)} className="eikon-rise group block">
                   {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts),
                       and takes the store door's, which opens this room
                       (components/shop/StoreDoor.tsx). */}

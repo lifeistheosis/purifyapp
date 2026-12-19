@@ -63,7 +63,11 @@ function pieceLinks(file: string): PieceLink[] {
       if (close < 0) throw new Error(`${file}: a <Link> never closes`);
       body = src.slice(tag.end, close);
     }
-    out.push({ file, line: src.slice(0, start).split("\n").length, slug: href[1].trim(), selfClosing: tag.selfClosing, head, body });
+    // A link is handed the piece (its slug and category, for its address by kind: lib/shop/address.ts) or, where only
+    // the slug is at hand, the slug itself; either way the piece it opens is named by that slug.
+    const piece = href[1].trim();
+    const slug = /\.slug$|^["'`]/.test(piece) ? piece : `${piece.replace(/!$/, "")}.slug`;
+    out.push({ file, line: src.slice(0, start).split("\n").length, slug, selfClosing: tag.selfClosing, head, body });
   }
   return out;
 }
