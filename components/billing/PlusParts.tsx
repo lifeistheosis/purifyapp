@@ -221,7 +221,9 @@ function useFaceFor(words: string): boolean {
       if (live) setReady(true);
     };
     const fonts = typeof document === "undefined" ? undefined : document.fonts;
-    const family = familyOf("--font-greek");
+    // The face itself, not its stand-in: "Cardo Fallback" is a local() face (Times New Roman), absent on Android and
+    // here, and asking for the whole list rejects at once with a network error, which would end the wait unwaited.
+    const family = familyOf("--font-greek")?.split(",")[0]?.trim();
     if (!fonts?.load || !family) return done();
     try {
       void fonts.load(`21px ${family}`, words).then(done, done);
