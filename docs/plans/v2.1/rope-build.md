@@ -37,6 +37,19 @@ All of them his own, checked in the overseer's chat (`list_events`, client andro
 
 `lib/prayers/__tests__/ropeBack.test.ts`: the old lines as ids (from git), the old settings read back, no totals, every word in all 21 languages, a bead after every ten knots and never in the hand, one record a rope from the tap itself, the tick on every tap, the steady slide and still with motion off, every skin's two pictures, the band a soft mask with no rays, the knot level with the count and the light of the fixed still, no lock, the end as a prayer's end with nothing moving under it, and the address. `lib/prayers/__tests__/rules.test.ts` keeps the rope out of the rules, at its own address; `lib/prayers/__tests__/prayerPages.test.ts` and `lib/release/__tests__/live.test.ts` follow the page and the redirect.
 
+## Proved on the export
+
+The Android export of f974f26bb (`scripts/gate/export.mjs`, the store workflow's own switches), walked as a new reader with no Plus (the Android shell), on a phone, 390 by 844:
+
+- **Every guardrail** (`scripts/guardrail-walk.mjs --only /prayers/prayer-rope`): nothing failed, in English and in Arabic (contrast on every palette, 44 px, icons, palette colours, no gold, no stripe, mirrored, no em dash, no rays, no sparkle).
+- **The end too:** `checkMock` on the screen after the 33rd knot, every palette, pixels read: no failure, in English and in Arabic.
+- **Every control** (`scripts/tap-walk.mjs`): 11 tapped, none failed, and the 4 sheets they open each held to `checkMock`: none failed, in English and in Arabic.
+- **Motion** (`scripts/motion-walk.mjs`): 11 controls, no finding (motion, transitions, layers, edge); with motion off, 6 controls, no finding.
+- **Measured:** the hand's line 271 px down the page, the count's middle (239 px in Arabic); Your rope at 575 px at the start, at 12 and at the end; 33 ticks for 33 taps; one rope kept; the next tap begins at 1.
+- **Unit tests:** the full suite, 17,965 passed. One scan read a line of code as English words (a hook's typed arguments); the line was rewritten and the scan passes.
+
+The stills, from the export itself: `rope-build/mid.jpg` (12 of 33), `rope-build/end.jpg` (the end), and the same in Arabic (`mid-ar.jpg`, `end-ar.jpg`).
+
 ## Open, for his word
 
 1. **The door.** Nothing leads to the rope yet. A reader reaches it only by its address. Where it opens from is his to choose (for example a row in "The prayer of the heart" on Prayers, beside "Learn how to pray it", or a tile in Practices).

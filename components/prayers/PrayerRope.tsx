@@ -198,7 +198,9 @@ function RopeEndLines() {
  * rope's section. The count moves when the prayer's words wrap otherwise (another prayer, another language, the
  * face arriving), so it is measured again whenever the section or the words around the count change size.
  */
-function useHandLine(section: RefObject<HTMLElement | null>, mark: RefObject<HTMLElement | null>): number | null {
+type ElementRef = RefObject<HTMLElement | null>;
+
+function useHandLine(section: ElementRef, mark: ElementRef): number | null {
   const [y, setY] = useState<number | null>(null);
   useEffect(() => {
     const s = section.current;
