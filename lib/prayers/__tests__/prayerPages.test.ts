@@ -69,7 +69,14 @@ describe("the pages under Prayers", () => {
   });
 
   it("each mount their own bar, which takes the page's name from a heading that is there", () => {
-    for (const page of PAGES) {
+    // The prayer rope's screen holds still (2.1, his yes of 2026-12-19 to the drawing, rope-3d-2.md): a tap anywhere is
+    // the next knot, nothing scrolls, so its bar holds its name from the first frame, as drawn and approved, an h1 on a
+    // phone, and the page names itself where the bar is not (a computer).
+    const STILL = new Set(["app/(app)/prayers/prayer-rope/page.tsx"]);
+    for (const page of STILL) {
+      expect(code(page)).toMatch(/<MobileTopBar titleKey="prayers\.rope\.title" back backFallback="\/prayers" \/>/);
+    }
+    for (const page of PAGES.filter((p) => !STILL.has(p))) {
       const src = code(page);
       const bar = /<MobileTopBar\b[^>]*revealTitleOn="([^"]+)"/.exec(src);
       expect(bar, `${page} has its own bar`).not.toBeNull();

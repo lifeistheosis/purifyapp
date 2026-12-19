@@ -127,12 +127,16 @@ describe("Prayer rule registry", () => {
     }
   });
 
-  // The owner's decision of 2026-10-10: Purify carries no digital prayer
-  // rope. The page came down in 1.6, and this keeps it down.
-  it("has no digital prayer rope, in the registry or as a route", () => {
-    const pointing = RULES.filter((r) => r.id === "rope" || r.href.startsWith("/prayers/rope"));
+  // The owner's decision of 2026-10-10 took the digital prayer rope down in
+  // 1.6; his yes of 2026-12-19 brought it back in 2.1 as the 3D rope
+  // (docs/plans/v2.1/rope-build.md). It is a practice with its own page, not a
+  // rule of prayer, and its old address only sends a reader on: a browser
+  // keeps a permanent redirect, so the page lives at a new one.
+  it("keeps the prayer rope out of the rules, at its own address", () => {
+    const pointing = RULES.filter((r) => r.id === "rope" || r.href.startsWith("/prayers/rope") || r.href.startsWith("/prayers/prayer-rope"));
     expect(pointing.map((r) => r.id)).toEqual([]);
     expect(fs.existsSync(path.join(ROOT, "app", "(app)", "prayers", "rope"))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, "app", "(app)", "prayers", "prayer-rope", "page.tsx"))).toBe(true);
   });
 
   it("popular rules all exist and are not planned", () => {

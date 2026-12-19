@@ -3064,6 +3064,14 @@ html[data-reading-mode="candlelight"] .tile-shade {
 html[data-reading-mode="parchment"] .tile-shade {
  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--color-night) 70%, transparent) 62%, color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
 }
+/* The prayer rope's hand light (components/prayers/PrayerRope.tsx; his yes of 2026-12-19, "beautiful"): the lit turn
+   of the rope shows only in a soft band on the hand's line, level with the count (--hand-y, measured by the screen;
+   the middle until it is), so a knot catches the light as it slides in and leaves it in shade. A soft pool, never
+   rays (CLAUDE.md, "No light rays"). */
+.rope-hand-light {
+ -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
+ mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
+}
 /* A tile whose picture is pale where a two-line name stands starts its shade higher (lib/prayers/iconCrops.ts,
    deepShade). "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its first line stood on the three
    Hierarchs' white omophoria at 2.19:1 on Candlelight (Gate 2.1-3, finding B); with this it reads 4.08:1 there at
@@ -13406,6 +13414,26 @@ html[data-look] .rule-complete-pool {
  from { opacity: 0; transform: translateY(8px); }
 }
 :where([data-motion="reduce"]) [data-rule-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rule-complete-words], [data-rule-complete-after]) {
+ animation: none;
+}
+/* The end of a rope (components/prayers/PrayerRope.tsx): a rule's end, in the rope's place. The last knot stays in
+   the light as the rope fades; the lampada is lit where it was held, its soft pool growing to rest as its line
+   brightens, and "Glory to God." settles in under the count. The same pool and the same moves as a rule's end (no
+   rays, no sparkle, nothing loops or breathes after it), no pool on Light or on a look, and with motion off all of it
+   simply stands. */
+[data-rope-end][data-moment] .rule-complete-pool {
+ animation: rule-pool-in 1400ms var(--ease-house) both;
+}
+[data-rope-end][data-moment] .rule-complete-lamp > svg {
+ animation: rule-lamp-lit 1400ms var(--ease-house) both;
+}
+[data-rope-end][data-moment] [data-rope-end-words] {
+ animation: rule-words-settle 700ms var(--ease-house) 300ms both;
+}
+[data-rope-end][data-moment] [data-rope-end-after] {
+ animation: page-open-fade 500ms var(--ease-house) 900ms both;
+}
+:where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {
  animation: none;
 }
 

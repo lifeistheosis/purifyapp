@@ -1,0 +1,62 @@
+// Renders the prayer rope once (scripts/rope/strip.html): a turn of it in the dark pass and in the lit pass, as WebP into
+// public/art/rope/<skin>/. three.js is a tool here, not a part of the app: point --three at a build folder of it
+// (npm i three in a scratch folder). The browser draws with SwiftShader, as the design's stills were drawn.
+//
+// A skin is an entry in data/prayers/rope-skins.json (its wool, sheen, bead and hand light) and the two pictures this
+// renders for it; the app reads the same list, so a new skin is new files, not code (his word, 2026-12-19).
+//
+//   node scripts/rope/render.mjs --three /path/to/node_modules/three/build [--skin black-wool] [--out public/art/rope]
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const sharp = require("sharp");
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
+const arg = (name, fallback) => {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : fallback;
+};
+const THREE_DIR = arg("--three", null);
+const SKINS = JSON.parse(fs.readFileSync(path.join(ROOT, "data/prayers/rope-skins.json"), "utf8"));
+const SKIN = arg("--skin", SKINS.default);
+const LOOK = SKINS.skins[SKIN];
+if (!LOOK) throw new Error(`no skin "${SKIN}" in data/prayers/rope-skins.json`);
+const OUT = path.resolve(ROOT, arg("--out", "public/art/rope"), SKIN);
+if (!THREE_DIR || !fs.existsSync(path.join(THREE_DIR, "three.module.js"))) throw new Error("--three must name a three.js build folder");
+fs.mkdirSync(OUT, { recursive: true });
+const look = new URLSearchParams({ wool: LOOK.wool.replace("#", ""), sheen: LOOK.sheen.replace("#", ""), bead: LOOK.bead.replace("#", ""), hand: String(LOOK.hand) });
+
+const OWN = "/opt/pw-browsers/chromium";
+const browser = await chromium.launch({
+  ...(fs.existsSync(OWN) ? { executablePath: OWN } : {}),
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+const sizes = {};
+for (const pass of ["dark", "lit"]) {
+  const page = await browser.newPage({ viewport: { width: 420, height: 1000 } });
+  await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
+  await page.route("**/strip.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "strip.html")), contentType: "text/html" }));
+  page.on("pageerror", (e) => console.log(`${pass}: ${e.message}`));
+  await page.goto(`http://rope.local/strip.html?pass=${pass}&${look}`);
+  await page.waitForFunction(() => window.__done, null, { timeout: 300000 });
+  sizes[pass] = await page.evaluate(() => window.__size);
+  // The canvas's own pixels, its alpha with them (it keeps its drawing buffer), whatever the window's size.
+  const dataUrl = await page.evaluate(() => document.querySelector("canvas").toDataURL("image/png"));
+  const png = Buffer.from(dataUrl.split(",")[1], "base64");
+  // One turn of the rope, cut from the middle of the strip at its knots' own period, so it tiles down the screen
+  // without a seam: the screen repeats this one picture, and sets the rope back a turn on the same picture at the end
+  // of every turn. (A whole strip, copied lossy, drew its two turns a few levels apart there.)
+  const { W, placePx, first, turn } = sizes[pass];
+  const top = Math.round((0 - first) * placePx), height = Math.round(turn * placePx);
+  const file = path.join(OUT, `${pass}.webp`);
+  await sharp(png).extract({ left: 0, top, width: W, height }).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(file);
+  console.log(`${pass}: one turn, ${W} by ${height}, ${(fs.statSync(file).size / 1024).toFixed(0)} KB -> ${path.relative(ROOT, file)}`);
+  await page.close();
+}
+await browser.close();
+console.log(JSON.stringify(sizes.dark));

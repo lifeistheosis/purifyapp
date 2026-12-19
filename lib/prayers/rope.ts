@@ -1,0 +1,152 @@
+// The prayer rope, back (2.1; his yes of 2026-12-19 to the 3D rope, docs/plans/v2.1/suggestions/rope-3d-2.md:
+// "beautiful. add haptic feedback every time the person clicks also"). The plan and its choices:
+// docs/plans/v2.1/rope-build.md.
+//
+// What a reader chose on the rope before it came down in 1.6 is still on the device, untouched
+// (lib/prayers/storage.ts, "Sessions from the retired prayer rope"): `purify.rope.settings` (how many knots, which
+// prayer) and `purify.rope.sessions` (each rope prayed). The rope reads the settings back as they were kept, writes
+// them in the same shape, and adds each rope prayed to the same sessions, which the prayer sync already carries.
+//
+// Nothing here adds them up. The old rope's own header records why: a number that only goes up is a score. The rope
+// shows where the hand is on this rope, nothing more.
+
+import { useSyncExternalStore } from "react";
+
+import ropeSkins from "@/data/prayers/rope-skins.json";
+
+/** A rope's knots, as ropes are tied. */
+export const KNOT_COUNTS = [33, 50, 100] as const;
+export type KnotCount = (typeof KNOT_COUNTS)[number];
+
+/**
+ * The prayers a rope is prayed with. The English line is the id, as the old rope kept it in its settings
+ * (`RopeSettings.line`), so a reader's old choice is read back as it was; the words shown are the catalog's.
+ */
+export const ROPE_LINES = [
+  { id: "Lord Jesus Christ, Son of God, have mercy on me, a sinner.", name: "prayers.jesusPrayer", words: "prayers.today.jesusPrayerText" },
+  { id: "Lord Jesus Christ, have mercy on me.", name: "prayers.rope.nameJesusShort", words: "prayers.rope.lineJesusShort" },
+  { id: "Most Holy Theotokos, save us.", name: "prayers.rope.nameTheotokos", words: "prayers.rope.lineTheotokos" },
+  { id: "Holy God, Holy Mighty, Holy Immortal, have mercy on us.", name: "prayers.rope.nameTrisagion", words: "prayers.rope.lineTrisagion" },
+] as const;
+export type RopeLine = (typeof ROPE_LINES)[number];
+
+export type RopeChoice = { knotCount: KnotCount; line: RopeLine["id"] };
+
+/** A rope that has not been set: thirty-three knots, the Jesus Prayer. */
+export const DEFAULT_ROPE: RopeChoice = { knotCount: 33, line: ROPE_LINES[0].id };
+
+const SETTINGS_KEY = "purify.rope.settings";
+const SESSIONS_KEY = "purify.rope.sessions";
+export const ROPE_EVENT = "purify:rope";
+
+/** What the old rope kept, every field optional: a device may hold any part of it, or none. */
+type KeptSettings = { knotCount?: unknown; line?: unknown; haptics?: unknown; bell?: unknown };
+
+/** A kept choice read back: a knot count and a prayer the rope still offers, else the default for that part. */
+export function choiceFrom(kept: KeptSettings | null | undefined): RopeChoice {
+  const knotCount = KNOT_COUNTS.find((n) => n === kept?.knotCount) ?? DEFAULT_ROPE.knotCount;
+  const line = ROPE_LINES.find((l) => l.id === kept?.line)?.id ?? DEFAULT_ROPE.line;
+  return { knotCount, line };
+}
+
+export function lineOf(id: string): RopeLine {
+  return ROPE_LINES.find((l) => l.id === id) ?? ROPE_LINES[0];
+}
+
+function readKept(): KeptSettings | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    return raw ? (JSON.parse(raw) as KeptSettings) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readRopeChoice(): RopeChoice {
+  return choiceFrom(readKept());
+}
+
+/** The choice, kept where the old rope kept it, its other fields left as they were. */
+export function writeRopeChoice(choice: RopeChoice): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...(readKept() ?? {}), ...choice }));
+    window.dispatchEvent(new CustomEvent(ROPE_EVENT));
+  } catch {
+    /* private mode or full: the choice holds for this visit */
+  }
+}
+
+/** A rope prayed to its end, added to the reader's own record (synced as before, shown nowhere). */
+export function recordRopePrayed(choice: RopeChoice, startedAt: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(SESSIONS_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+    const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    list.push({ id, startedAt, knots: choice.knotCount, line: choice.line });
+    window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(-500)));
+    window.dispatchEvent(new CustomEvent(ROPE_EVENT));
+  } catch {
+    /* nothing is lost from the prayer itself */
+  }
+}
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener(ROPE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(ROPE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+const SERVER_CHOICE = JSON.stringify(DEFAULT_ROPE);
+
+export function useRopeChoice(): RopeChoice {
+  const raw = useSyncExternalStore(subscribe, () => JSON.stringify(readRopeChoice()), () => SERVER_CHOICE);
+  return JSON.parse(raw) as RopeChoice;
+}
+
+// ── Where the rope stands ───────────────────────────────────────────────────
+//
+// The rope on the screen is one turn of a rendered strip, repeated (public/art/rope, rendered once by
+// scripts/rope/render.mjs): ten knots and then a wooden bead, as the shop's rope is tied. A tap moves the rope on
+// one knot; after every tenth knot of a rope it moves on past the bead too, so the next knot comes into the hand.
+
+/** Places in one turn of the strip: ten knots, then the bead. */
+export const TURN_PLACES = 11;
+
+/**
+ * The place on the strip that stands in the hand when `count` knots of this rope have been prayed: one place a knot,
+ * and one more for each bead passed, a bead after every ten knots. A rope begins at a turn's first place, so its
+ * beads fall where the strip has them; at its end the screen rests, and the next rope begins at a turn's first place
+ * again.
+ */
+export function placeFor(count: number): number {
+  const c = Math.max(0, Math.floor(count));
+  return c + Math.floor(c / 10);
+}
+
+/** The end of a rope: every knot prayed. */
+export function ropeDone(count: number, knotCount: KnotCount): boolean {
+  return count >= knotCount;
+}
+
+// ── The rope's skins ────────────────────────────────────────────────────────
+//
+// A skin is a set of pictures rendered once (his word, 2026-12-19: "we will be introducing prayer rope skins/designs"):
+// an entry in data/prayers/rope-skins.json, its wool, sheen, bead and the hand's light, and the two pictures
+// scripts/rope/render.mjs makes from it, public/art/rope/<skin>/dark.webp and lit.webp. The app reads the same list,
+// so a new skin is new files, not code. Black wool is the rope until skins are drawn, each at his word.
+
+/** The skins the app carries, by name. */
+export const ROPE_SKINS: readonly string[] = Object.keys(ropeSkins.skins);
+/** The rope as it comes: black wool. */
+export const DEFAULT_SKIN: string = ropeSkins.default;
+
+/** A skin's turn of rope, in its standing light ("dark") or in the hand's light ("lit"); an unknown skin is the default. */
+export function ropeArt(skin: string, pass: "dark" | "lit"): string {
+  return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/${pass}.webp`;
+}
