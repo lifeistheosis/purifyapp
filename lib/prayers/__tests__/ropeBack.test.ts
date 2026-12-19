@@ -11,6 +11,7 @@ import skins from "@/data/prayers/rope-skins.json";
 import {
   DEFAULT_SKIN,
   KNOT_COUNTS,
+  ARC_COMPUTER,
   ROPE_ARC,
   ROPE_LINES,
   ROPE_SKINS,
@@ -141,11 +142,11 @@ describe("the rope is drawn from frames rendered once", () => {
     }
     // An unknown skin is drawn as the default, never as a missing picture.
     expect(ropeArcArt("no-such-skin", "lit")).toBe(ropeArcArt(DEFAULT_SKIN, "lit"));
-    expect(ropeArcSprites("no-such-skin")).toBe(ropeArcSprites(DEFAULT_SKIN));
+    expect(ropeArcSprites("no-such-skin")).toEqual(ropeArcSprites(DEFAULT_SKIN));
     // The straight strip it replaced stays, the way back.
     for (const pass of ["dark", "lit"] as const) expect(fs.existsSync(path.join(ROOT, "public", ropeArt(DEFAULT_SKIN, pass)))).toBe(true);
     expect(screen).toContain("export const PLACE_PX = ROPE_ARC.place;");
-    expect(read("scripts/rope/arc.html")).toContain("const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = 2;");
+    expect(read("scripts/rope/arc.html")).toContain("const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = +(q.get(\"scale\") || 2);");
     expect(arcMap.place).toBe(116);
   });
 
@@ -155,11 +156,12 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(ROPE_ARC.radius).toBe(280);
     expect(ROPE_ARC.inset).toBe(116);
     // The knot in hand stands on the hand's line, its deepest point, 116px in from the screen's edge.
-    const hand = ropeArcAt(0, 240, 321);
+    const hand = ropeArcAt(0, 240 - ROPE_ARC.inset, 321);
     expect(hand.x).toBeCloseTo(240 - 116, 6);
     expect(hand.y).toBeCloseTo(321, 6);
+    expect(screen).toContain("const apexX = computer ? ARC_COMPUTER_APEX_PX : width - ROPE_ARC.inset;");
     // Above and below, the rope curves away toward the edge, the same either side.
-    const above = ropeArcAt(-2, 240, 321), below = ropeArcAt(2, 240, 321);
+    const above = ropeArcAt(-2, 124, 321), below = ropeArcAt(2, 124, 321);
     expect(above.x).toBeGreaterThan(hand.x + 60);
     expect(above.x).toBeCloseTo(below.x, 6);
     expect(321 - above.y).toBeCloseTo(below.y - 321, 6);
@@ -181,8 +183,8 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(view.match(/rtl:-scale-x-100/g)).toHaveLength(2);
     expect(view).toContain('"pointer-events-none absolute inset-y-0 end-0 z-0');
     // The end's cross stands where the knot in hand was.
-    expect(screen).toContain("style={{ top: handY ?? \"50%\", insetInlineEnd: ROPE_ARC.inset - 50 }}");
-    expect(screen).toMatch(/className="pointer-events-none absolute z-0 grid w-\[100px\] -translate-y-1\/2 place-items-center"/);
+    expect(screen).toContain("style={{ top: handY ?? \"50%\", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}");
+    expect(screen).toMatch(/className="rope-end-lamp pointer-events-none absolute z-0 grid w-\[100px\] -translate-y-1\/2 place-items-center"/);
   });
 
   it("lights the knot in hand with a soft band of the lit turn, a pool of light and never rays or a glow", () => {
@@ -199,7 +201,7 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain('<p ref={countLine} className="mt-10 font-sans text-paper" aria-live="polite">');
     expect(screen).toContain("setY(Math.round(a.top - b.top + a.height / 2));");
     expect(screen).toContain("const hy = hand.current ?? height / 2;");
-    expect(screen).toContain("const { x, y, f } = ropeArcAt(k, width, hy);");
+    expect(screen).toContain("const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);");
     // The hand's light as strong as the fixed still's spot at the knot (260 at 10.8 units, decay 1.6: about 5.9).
     expect(skins.skins["black-wool"].hand).toBe(5.9);
   });
@@ -233,7 +235,7 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(css).toContain("[data-rope-end][data-moment] .rule-complete-pool {\n animation: rule-pool-in 1400ms var(--ease-house) both;");
     expect(css).toContain(':where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {\n animation: none;');
     // The rope's last knot stays in the light as it fades: nothing slides on past the rope's end.
-    expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />");
+    expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} computer={computer} />");
   });
 
   it("lives at its own address, the old one sent to it", () => {
@@ -367,5 +369,53 @@ describe("the rope's address", () => {
   it("lives at its own address, the old one sent to it", () => {
     expect(fs.existsSync(path.join(ROOT, "app/(app)/prayers/prayer-rope/page.tsx"))).toBe(true);
     expect(read("next.config.ts")).toContain('{ source: "/prayers/rope", destination: "/prayers/prayer-rope", permanent: true }');
+  });
+});
+
+describe("the rope on a computer", () => {
+  // His yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg: the words and the rope together in the middle of the
+  // window, the rope half as large again beside the words and never under them, its ends fading into the dark.
+  const css = read("app/globals.css");
+  const block = css.slice(css.indexOf("@media (min-width: 48rem) {\n [data-rope-look=\"side\"] {"));
+
+  it("stands half as large again beside the words, the knot in hand 480px past the column's start", () => {
+    expect(ARC_COMPUTER).toEqual({ zoom: 1.5, maxDegrees: 62, gap: 480, fade: 170 });
+    expect(block).toContain("--rope-column: max(2rem, 50vw - 406px);");
+    expect(block).toContain("inset-inline-start: calc(var(--rope-column) + 350px);");
+    expect(screen).toContain("export const ARC_COMPUTER_APEX_PX = 130;");
+    expect(350 + 130).toBe(ARC_COMPUTER.gap);
+    // The end's cross stands where the knot in hand was: its middle at the same place.
+    expect(block).toContain("inset-inline-start: calc(var(--rope-column) + 430px);");
+    expect(430 + 50).toBe(ARC_COMPUTER.gap);
+    // The arc never reaches past its box at the angle it stops at (the knot's half width, half as large again, 114px).
+    const reach = 130 + ROPE_ARC.radius * ARC_COMPUTER.zoom * (1 - Math.cos((ARC_COMPUTER.maxDegrees * Math.PI) / 180)) + 114;
+    expect(reach).toBeLessThan(470);
+    expect(screen).toContain("export const ARC_COMPUTER_BOX_PX = 470;");
+  });
+
+  it("fills the window under the menu bar with the count at its middle, the page's name for screen readers only", () => {
+    expect(block).toMatch(/display: flex;\s*flex-direction: column;\s*justify-content: center;\s*min-height: calc\(100svh - 73px\);/);
+    expect(screen).toContain("md:block md:sr-only native-md-hidden");
+  });
+
+  it("fades its ends into the dark and stops before it would turn back, its words on the plain ground", () => {
+    expect(block).toContain("mask-image: linear-gradient(180deg, transparent, #000 170px, #000 calc(100% - 170px), transparent);");
+    expect(screen).toContain("const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;");
+    expect(screen).toContain("if (Math.abs(f) > place.maxF) return;");
+    expect(block).toMatch(/\[data-rope-look="side"\] \.doctrine-shadow,\s*html\[data-reading-mode="parchment"\] \[data-rope-look="side"\] \.doctrine-shadow \{\s*text-shadow: none;/);
+  });
+
+  it("is drawn from its own sharper pictures, three times the CSS size, every piece at every angle", () => {
+    for (const skin of ROPE_SKINS) {
+      const map = ropeArcSprites(skin, true);
+      expect(map.scale).toBe(3);
+      for (const pass of ["dark", "lit"] as const) {
+        const file = path.join(ROOT, "public", ropeArcArt(skin, pass, true));
+        expect(fs.existsSync(file), `${skin} ${pass} @3x`).toBe(true);
+        expect(fs.statSync(file).size, `${skin} ${pass} @3x`).toBeLessThan(400_000);
+        expect(Object.keys(map[pass].sprites).sort()).toEqual(["0", "1", "2", "3", "bead", "cord"]);
+      }
+    }
+    expect(screen).toContain('load(ropeArcArt(skin, "dark", computer))');
   });
 });

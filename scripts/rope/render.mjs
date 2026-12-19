@@ -17,7 +17,11 @@
 // where each sprite stands in it, with the arc's geometry, in data/prayers/rope-arc.json, which the app reads.
 //
 //   node scripts/rope/render.mjs --three /path/to/node_modules/three/build [--skin black-wool] [--out public/art/rope]
-//     [--only strip|up-close|arc]
+//     [--only strip|up-close|arc] [--arc-scales 2,3]
+//
+// The arc is rendered at twice the CSS size for a phone, and at three times for a computer, where the rope is drawn
+// half as large again and stays as sharp on a sharp screen (public/art/rope/<skin>/arc/<pass>@3x.webp, mapped under
+// skins3x).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -111,12 +115,12 @@ if (doing("up-close")) fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-cl
 // the resting angles each pass needs (in places round the arc from the hand: the lit pass only where the hand's band
 // can reach), and which knot each knot of a turn is.
 const ARC = { radius: 280, inset: 116, place: 116, scale: 2, knots: [0, 1, 2, 3, 1, 0, 3, 2, 0, 1], dark: [-3, 3], lit: [-2, 2] };
-if (doing("arc")) {
-  const page = await browser.newPage({ viewport: { width: 700, height: 700 } });
+for (const scale of doing("arc") ? arg("--arc-scales", "2").split(",").map(Number) : []) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1000 } });
   await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
   await page.route("**/arc.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "arc.html")), contentType: "text/html" }));
   page.on("pageerror", (e) => console.log(`arc: ${e.message}`));
-  await page.goto(`http://rope.local/arc.html?r=${ARC.radius}&${look}`);
+  await page.goto(`http://rope.local/arc.html?r=${ARC.radius}&scale=${scale}&${look}`);
   await page.waitForFunction(() => window.__done, null, { timeout: 300000 });
   const dir = path.join(OUT, "arc");
   fs.mkdirSync(dir, { recursive: true });
@@ -147,7 +151,7 @@ if (doing("arc")) {
       });
       width = Math.max(width, left); top += tall + 2;
     }
-    const file = path.join(dir, `${pass}.webp`);
+    const file = path.join(dir, scale === 2 ? `${pass}.webp` : `${pass}@${scale}x.webp`);
     await sharp({ create: { width, height: top, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
       .composite(parts).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(file);
     console.log(`arc ${pass}: ${parts.length} sprites in ${width} by ${top}, ${(fs.statSync(file).size / 1024).toFixed(0)} KB -> ${path.relative(ROOT, file)}`);
@@ -156,7 +160,8 @@ if (doing("arc")) {
   const arcFile = path.join(ROOT, "data/prayers/rope-arc.json");
   const kept = fs.existsSync(arcFile) ? JSON.parse(fs.readFileSync(arcFile, "utf8")) : { skins: {} };
   const { dark: _d, lit: _l, ...geometryOf } = ARC;
-  fs.writeFileSync(arcFile, `${JSON.stringify({ ...geometryOf, skins: { ...kept.skins, [SKIN]: map } }, null, 1)}\n`);
+  const key = scale === 2 ? "skins" : `skins${scale}x`;
+  fs.writeFileSync(arcFile, `${JSON.stringify({ ...kept, ...geometryOf, [key]: { ...(kept[key] ?? {}), [SKIN]: map } }, null, 1)}\n`);
 }
 await browser.close();
 if (sizes.dark) console.log(JSON.stringify(sizes.dark));

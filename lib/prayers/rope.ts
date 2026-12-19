@@ -217,16 +217,27 @@ export const ROPE_ARC = {
   knots: ropeArc.knots,
 } as const;
 
-/** A skin's picture of the arc's sprites, in its standing light or the hand's; an unknown skin is the default. */
-export function ropeArcArt(skin: string, pass: "dark" | "lit"): string {
-  return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/arc/${pass}.webp`;
+/**
+ * A skin's picture of the arc's sprites, in its standing light or the hand's; an unknown skin is the default. `big` is
+ * a computer's set, rendered at three times the CSS size, where the rope is drawn half as large again (ARC_COMPUTER).
+ */
+export function ropeArcArt(skin: string, pass: "dark" | "lit", big = false): string {
+  return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/arc/${pass}${big ? "@3x" : ""}.webp`;
 }
 
-/** A skin's map of its sprites; an unknown skin is the default. */
-export function ropeArcSprites(skin: string): { dark: RopeArcPass; lit: RopeArcPass } {
-  const skins = ropeArc.skins as Record<string, { dark: RopeArcPass; lit: RopeArcPass }>;
-  return skins[skin] ?? skins[DEFAULT_SKIN];
+/** A skin's map of its sprites (a computer's set when `big`), with the pixels a CSS pixel it was drawn at. */
+export function ropeArcSprites(skin: string, big = false): { dark: RopeArcPass; lit: RopeArcPass; scale: number } {
+  const skins = (big ? ropeArc.skins3x : ropeArc.skins) as Record<string, { dark: RopeArcPass; lit: RopeArcPass }>;
+  return { ...(skins[skin] ?? skins[DEFAULT_SKIN]), scale: big ? 3 : ropeArc.scale };
 }
+
+/**
+ * The rope on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the rope stand
+ * together in the middle of the window, the rope half as large again on a curve half as large again, its knot in hand
+ * `gap` CSS pixels past the column of words, never under them; it is drawn only this far round the arc either way, so
+ * it never turns back, and its ends fade into the dark over `fade` pixels at the window's top and foot.
+ */
+export const ARC_COMPUTER = { zoom: 1.5, maxDegrees: 62, gap: 480, fade: 170 } as const;
 
 /** What stands at place `q` of the rope: the bead after every tenth knot, else which of the four knots. */
 export function ropeArcPiece(q: number): string {
@@ -236,11 +247,12 @@ export function ropeArcPiece(q: number): string {
 
 /**
  * Where a piece `k` places round the arc from the hand stands (negative above the hand, positive below), in CSS
- * pixels from the left of a box `width` wide whose right edge is the screen's, and from the top of the rope's section,
- * with its angle round the arc in radians.
+ * pixels: the knot in hand's middle at `apexX` from the box's left and on the hand's line, `handY` from the top of the
+ * rope's section; the whole drawn `zoom` times its phone size. With its angle round the arc in radians, the same at
+ * any zoom.
  */
-export function ropeArcAt(k: number, width: number, handY: number): { x: number; y: number; f: number } {
+export function ropeArcAt(k: number, apexX: number, handY: number, zoom = 1): { x: number; y: number; f: number } {
   const f = (k * ROPE_ARC.place) / ROPE_ARC.radius;
-  const cx = width - ROPE_ARC.inset + ROPE_ARC.radius;
-  return { x: cx - ROPE_ARC.radius * Math.cos(f), y: handY + ROPE_ARC.radius * Math.sin(f), f };
+  const r = ROPE_ARC.radius * zoom;
+  return { x: apexX + r * (1 - Math.cos(f)), y: handY + r * Math.sin(f), f };
 }
