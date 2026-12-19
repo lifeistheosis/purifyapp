@@ -636,7 +636,8 @@
   "03-26": [
     {
       "name": "Synaxis of the Archangel Gabriel",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "archangel-gabriel"
     }
   ],
   "03-27": [
@@ -1691,7 +1692,8 @@
   "07-13": [
     {
       "name": "Synaxis of the Archangel Gabriel",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "archangel-gabriel"
     },
     {
       "name": "Ven. Stephen of St. Sabbas Monastery",
