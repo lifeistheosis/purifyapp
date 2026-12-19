@@ -22,7 +22,7 @@ const ROWS: Row[] = [
   { id: "daily", name: "Account email", says: "Welcome and Plus notices, sent by themselves", part: () => <LifecycleCard /> },
   { id: "terms", name: "Terms notice", says: "Once to every account when the terms change", part: (onStarted) => <TermsCard onStarted={onStarted} /> },
   { id: "samples", name: "Samples", says: "Every email, marked sample, to one address", part: () => <SamplesCard /> },
-  { id: "mailings", name: "Mailings", says: "Every send so far, and who opened it", part: () => <TrackingCard /> },
+  { id: "mailings", name: "Mailings", says: "Every send so far, who got it, and its taps", part: () => <TrackingCard /> },
   { id: "people", name: "People", says: "Who Purify has written to", part: () => <PeopleCard /> },
 ];
 
