@@ -14,12 +14,14 @@
 //   ?pass=dark|lit    the standing light, or with the hand's light on every knot (the page shows it in a band)
 //   ?shift=0          the rope moved this far along the arc (CSS px), for the ground it sweeps between two places
 //   ?zoom=1           the rope this many times its phone size (a computer's stage)
+//   ?maxdeg=360       the rope drawn only this far round the arc from the hand, either way (a computer's rope stops
+//                     before it turns back, and fades into the dark)
 import * as THREE from "three";
 const q = new URLSearchParams(location.search);
 const PW = +(q.get("w") || 390), PH = +(q.get("h") || 844), SCALE = 2;
 const HY = +(q.get("hy") || 322), AX = +(q.get("ax") || 80), R = +(q.get("r") || 950);
 const PLACE = +(q.get("place") || 13), PASS = q.get("pass") || "dark", SHIFT = +(q.get("shift") || 0);
-const ZOOM = +(q.get("zoom") || 1);
+const ZOOM = +(q.get("zoom") || 1), MAXDEG = +(q.get("maxdeg") || 360);
 const PLACE_PX = 116 * ZOOM, STEP = 0.44, K = STEP / PLACE_PX; // units a CSS pixel, as the strip's at zoom 1
 const TURN = 11;
 let seed = 20261219;
@@ -61,6 +63,7 @@ for (let p = -12; p <= 14; p++) {
   const place = PLACE + p;
   const { x, y, tx, ty } = at(p * PLACE_PX + SHIFT);
   if (y < -120 * ZOOM || y > PH + 120 * ZOOM) continue;
+  if (Math.abs((p * PLACE_PX + SHIFT) / R) > (MAXDEG * Math.PI) / 180) continue;
   const i = ((place % TURN) + TURN) % TURN;
   if (i === TURN - 1) { const bead = new THREE.Mesh(beadGeo, wood); bead.position.copy(toWorld(x, y)); scene.add(bead); continue; }
   const m = new THREE.Mesh(knotGeo, wool);
@@ -74,7 +77,8 @@ for (let p = -12; p <= 14; p++) {
 for (const ph of [0, Math.PI]) {
   const pts = []; const N = 2400;
   for (let j = 0; j <= N; j++) {
-    const s = (-13 + 28 * j / N) * PLACE_PX; const { x, y, tx, ty } = at(s + SHIFT);
+    const s0 = (-13 + 28 * j / N) * PLACE_PX, lim = (MAXDEG * Math.PI / 180) * R + PLACE_PX / 2;
+    const s = Math.max(-lim - SHIFT, Math.min(lim - SHIFT, s0)); const { x, y, tx, ty } = at(s + SHIFT);
     const a = ph + (s / PLACE_PX) * Math.PI * 2;
     // in the page's plane the normal is (ty, -tx); the strands go round it and out of the page
     const nx = ty, ny = -tx; const r = 0.045;

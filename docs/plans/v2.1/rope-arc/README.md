@@ -23,3 +23,18 @@ The stills before this one kept the words clear instead: first by wrapping them 
 The side look today slides one straight picture of the rope up the screen; a rope on a curve cannot be moved that way, since every knot turns as it travels round the arc. The build draws the rope knot by knot on a canvas: each knot and the bead rendered once at each angle the arc asks (and in the hand's light), set along the arc and moved round it at one steady speed. On this tighter arc each knot turns about 24 degrees from one place to the next, and on the arc's inner side, beyond the screen's edge, the knots press together as a bent rope's do. The page keeps its layout; the look adds the dark island and the halo, as Up close does. In Arabic the page mirrors and the rope with it, a ")" down the left side. The arc is placed from the screen's edge, as now: on a narrower phone (360 px) it passes a little further under the words, on the same halo, and the build is held to `checkMock` there and in motion, not on one still. At the end the rope fades and Purify's cross stands where the knot in hand was (his word the same day: "replace the candle with our logo"). The motion stays smooth at any count, the bead keeps its place after every tenth knot, a skin is still its own pictures, and the whole stays light (well under a megabyte).
 
 - Size: a medium change (the side look's drawing, its pictures and their render). How hard: medium. Risk: some (a new way of drawing the free look; held to the same checks on phones and every palette before it goes anywhere).
+
+## On a computer (2026-12-19, for his yes)
+
+His word, after the "(" went live: "let's work on the desktop version".
+
+`desktop-now.jpg` is the page on a computer today (1280 by 800, at 12 of 33, from the live website): the words at the window's far left, the rope small at its far right edge, the middle empty, the rope's top cut flat under the menu bar. `desktop.jpg` is the proposal, drawn on the live page with its own parts, the rope rendered by `scene.html` (`--w 1280 --h 800 --hy 405 --ax 566 --r 420 --zoom 1.5 --maxdeg 62`):
+
+- **Together, in the middle:** the words and the rope stand as one group in the middle of the window, the count at its middle, so the eye goes from the prayer to the knot in hand without crossing an empty screen.
+- **Bigger:** the rope half as large again as on a phone, on a curve half as large again (420px), the knot in hand lit and level with the count, close beside the words; a computer's screen carries it.
+- **No hard edge:** the rope stops before its curve would turn back, and its ends fade into the dark above and below, where on a phone they leave past the screen's edge; nothing is cut flat by the window or the menu bar.
+- **The page's name:** "Prayer rope" stays the page's heading for screen readers but is not shown: the menu bar already marks Prayers, and the prayer's name stands over its words.
+- **Unchanged:** the "(" and its direction, the hand's light, the words on the halo on the dark island, every control in its place and order. The phone stays as it is.
+- **Checked:** `checkMock`, pixels read, on every palette: nothing failed.
+
+To build it, at his yes: on a computer only, the rope's section fills the window under the menu bar with its group centred and the count at the middle; the rope drawn half as large again on the 420px curve, stopped at 62 degrees either way and faded over its last 170px at the top and the foot. To keep it sharp on a sharp (2x) screen, its pictures rendered once more at the larger size, loaded only on a computer (about 0.7 MB). Size: medium. Risk: some (a second size of the drawing; held to the same checks on three computer sizes and every palette).
