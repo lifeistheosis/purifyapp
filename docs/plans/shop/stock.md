@@ -72,3 +72,30 @@ item can name its shop piece down to the type (`eikon_stock_items.variant_id`), 
 
 Checked: typecheck, the whole lint, 17,941 unit tests (the one failure needs a file only a phone build makes), the SQL
 on Postgres, and the website build.
+
+## The payment step tested hard, and two changes to the SQL (2026-12-19, for his yes again)
+
+His word, relayed by the overseer: "test the payment step hard". The step after payment
+(`shop_apply_paid_inventory`, called once for each order the Stripe webhook settles) was run on the scratch Postgres
+the way a busy night would run it, and two gaps showed:
+
+1. **Two payments for the last piece at the same moment.** Checkout lets two buyers start paying for the last one
+   (each saw one in stock). When both payments land together, the step as he first saw it wrote that one unit against
+   both orders: the count stayed right, but the second order read "From stock" with nothing on the shelf for it. The
+   test proves it on the old step, in two real sessions. Now the step first holds the order's pieces (types, then
+   products, each by id, so twelve payments at once never stall each other); the second payment waits for the first,
+   then reads what is left.
+2. **A buyer who paid after the piece ran out.** The second buyer's order stayed "pending" (ready to ship) though its
+   piece must now come from the supplier. Now the step moves it from pending to supplier_order_needed (Needs
+   sourcing), with one line in the order's history: "Its piece ran out before the payment came in, so it waits for the
+   supplier." The Stock view then counts that buyer as waiting, so the number to order includes them. An order checkout
+   already sent to the supplier stays as it is. The buyer's email is unchanged and still true ("Most items dispatch
+   within 1–3 weeks").
+
+The test (`stock/sqltest.mjs`) now runs 46 cases, three times in a row without a miss: the 21 before, the order's
+stage in each, the late payer, the two at once on the old step (the gap) and on this one (one order takes it), and
+twelve payments at once over three pieces with five of each (five take theirs, seven wait for the supplier, every
+unit written once, every count at none). The webhook's own tests still hold the step to one call for each order.
+
+Nothing else in the migration changed. The migration has not reached main, so the file was changed in place; his yes
+on the two additions is asked in this chat before it goes to the Updates chat.
