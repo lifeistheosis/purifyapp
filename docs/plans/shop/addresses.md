@@ -30,6 +30,13 @@ asked of him once already, 2026-12-18): moved in the admin before this round goe
 `/shop/apparel/orthodox-cross-beanie` and `/shop/jewelry/eastern-orthodox-ring` first. The two ropes read well under
 Prayer Corner; under Prayer Ropes they would stand at `/shop/prayer-ropes/...`, his choice.
 
+**His word on the two (2026-12-19): "you move them".** No chat holds an admin's sign-in, so the move is a migration of
+data, `supabase/migrations/20261219201208_shop_beanie_ring_categories.sql`: the beanie from Crosses to Apparel, the
+ring from Sets & Collections to Jewelry, each only from where it stood (a second run, or a move he makes in the admin
+first, changes nothing; proved on a scratch Postgres). Prices are untouched: the prayer corner set already left the
+beanie out (`lib/shop/sets.ts`). It waits for his yes to its SQL in the Shop chat, then goes in the round with the
+addresses.
+
 ## What forwards, and what does not change
 
 - **Every old address forwards for good (308)**, with the query it came with (`?type=` and a campaign's words):
