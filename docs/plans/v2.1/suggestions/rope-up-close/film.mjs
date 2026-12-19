@@ -1,12 +1,17 @@
 // The prayer rope, Up close, in use: a short film of five taps (his ask, 2026-12-19: "let's see a small
 // video of the prayer rope being used"). Three steps:
-//   node film.mjs plan <plan.json>
+//   node film.mjs plan <plan.json> [tall | 9x16]
 //       the film's frames, 30 a second: each tap slides the rope on one knot over half a second on the
 //       house curve (--ease-house in app/globals.css: a firm slow-down, no overshoot, so no bounce)
 //   node render-frames.mjs <plan.json> <frames dir>          (from the folder with three.js)
 //   node film.mjs film <plan.json> <frames dir> <out.mp4>    (from the repo, on the native export
 //       with held.patch applied): the app's own screen over each rope frame, tapped where the thumb
 //       rests, a faint dot where it touches (as a phone's own "show taps"), then ffmpeg.
+// Formats: "tall" is the mock's own phone (390 by 844); "9x16" (his ask, 2026-12-19: "make the video
+// recorded on a 9:16 phone") is a 414 by 736 phone at 3x, filmed to 1080 by 1920. There the page is
+// shorter, so the picture fills the screen below the bar (anchored to the foot, as the build note
+// asks) and the camera's view widens to 43 degrees and tilts up to 51.3, keeping the crest and the
+// knot in hand in sight.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -14,7 +19,13 @@ import { checkMock, openPhone, printMockCheck } from "../../../../../scripts/moc
 import { go } from "../../../../../scripts/lib/shell-server.mjs";
 
 const [mode, planFile, framesDir, outFile] = process.argv.slice(2);
-const FPS = 30, START = 12, TAPS = 5, SLIDE = 15, HOLD = 24, TAP_AT = { x: 250, y: 680 };
+const FPS = 30, START = 12, TAPS = 5, SLIDE = 15, HOLD = 24;
+const FORMATS = {
+  tall: { phone: { width: 390, height: 844, scale: 2 }, rope: { w: 780, h: 1688, fov: 50 }, tap: { x: 250, y: 680 } },
+  // On this shorter page Pray with and Your rope end just above the tab bar, so the knot in hand sits
+  // at the bar's top edge, its light showing through the bar, and the buttons keep the dim wool.
+  "9x16": { phone: { width: 414, height: 736, scale: 3 }, rope: { w: 1242, h: 2055, fov: 43, th: 51.3 }, tap: { x: 260, y: 636 }, fill: true, out: "1080:1920" },
+};
 const slotOf = (n) => n + Math.floor((n - 1) / 10); // as scene.html: a bead after every tenth knot
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function bezier(x1, y1, x2, y2) {
@@ -37,7 +48,8 @@ if (mode === "plan") {
     hold(HOLD);
   }
   hold(18);
-  fs.writeFileSync(planFile, JSON.stringify({ n: START, ts, video }));
+  const format = framesDir ?? "tall";
+  fs.writeFileSync(planFile, JSON.stringify({ n: START, ts, video, format, ...FORMATS[format] }));
   console.log(`${ts.length} rope frames, ${video.length} film frames (${(video.length / FPS).toFixed(1)} s)`);
 } else if (mode === "film") {
   const plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
@@ -47,11 +59,19 @@ if (mode === "plan") {
   const shots = path.join(path.dirname(path.resolve(planFile)), "shots");
   fs.rmSync(shots, { recursive: true, force: true });
   fs.mkdirSync(shots, { recursive: true });
-  const { browser, page } = await openPhone({ scale: 2 });
+  const TAP_AT = plan.tap;
+  const { browser, page } = await openPhone({ scale: plan.phone.scale });
+  await page.setViewportSize({ width: plan.phone.width, height: plan.phone.height });
   await go(page, `/prayers/rope/?n=${plan.n}&v=e`);
   await sleep(4000);
   await page.getByRole("button", { name: "Not now" }).first().tap().catch(() => {});
   await sleep(800);
+  if (plan.fill) {
+    await page.evaluate(() => {
+      const img = document.querySelector('img[src*="/rope-mock/"]');
+      img.style.height = `${window.innerHeight - img.closest("section").getBoundingClientRect().top}px`;
+    });
+  }
   await page.evaluate(({ x, y }) => {
     const d = document.createElement("div");
     d.id = "film-touch";
@@ -81,9 +101,10 @@ if (mode === "plan") {
   // held to checkMock like the still.
   await page.evaluate(() => document.getElementById("film-touch").remove());
   const ok = printMockCheck(await checkMock(page, "body", { pixels: true }), `film, last frame (${count})`);
-  await page.screenshot({ path: path.join(path.dirname(path.resolve(outFile)), "in-use-last.jpg"), type: "jpeg", quality: 75 });
+  await page.screenshot({ path: outFile.replace(/\.mp4$/, "-last.jpg"), type: "jpeg", quality: 75 });
   await browser.close();
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(shots, "v%04d.jpg"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow", "-movflags", "+faststart", outFile]);
+  const scale = plan.out ? ["-vf", `scale=${plan.out}:flags=lanczos`] : [];
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(shots, "v%04d.jpg"), ...scale, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow", "-movflags", "+faststart", outFile]);
   console.log(`filmed ${plan.video.length} frames; the count ends at ${count}`);
   process.exit(ok ? 0 : 1);
 } else {
