@@ -49,6 +49,7 @@ import {
   lineOf,
   placeFor,
   recordRopePrayed,
+  ARC_COMPUTER,
   ROPE_ARC,
   ropeArcArt,
   ropeArcAt,
@@ -73,6 +74,12 @@ export const PLACE_PX = ROPE_ARC.place;
 export const MS_A_PLACE = 380;
 /** The box the arc is drawn in, at the section's right: as far in as the knot in hand and its neighbours reach. */
 export const ARC_BOX_PX = 240;
+/**
+ * On a computer the box stands beside the column of words (app/globals.css, "The rope's page on a computer"): the knot
+ * in hand's middle this far in from its start, and the box as wide as the arc reaches at ARC_COMPUTER's angle.
+ */
+export const ARC_COMPUTER_APEX_PX = 130;
+export const ARC_COMPUTER_BOX_PX = 470;
 
 export function PrayerRope() {
   const { t } = useTranslate();
@@ -86,6 +93,7 @@ export function PrayerRope() {
   const expectedPlus = useExpectedPlusFeatures();
   const upgrade = useUpgradeModal();
   const fits = useUpCloseFits();
+  const computer = useComputer();
   // Plus, or Plus expected on this device while the answer comes, so a holder's rope does not change under the eye.
   const hasPlus = plus === true || (plus === null && expectedPlus === true);
   const upClose = choice.look === "up-close" && hasPlus && fits;
@@ -147,12 +155,12 @@ export function PrayerRope() {
         <RopeUpClose travel={travel} ended={done} reduced={reduced} skin={DEFAULT_SKIN} />
       ) : (
         <>
-          <RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />
+          <RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} computer={computer} />
           {/* The rope's end: Purify's cross lit where the last knot was held, in the rope's own place on the arc. */}
           {done ? (
             <RopeEndLamp
-              className="pointer-events-none absolute z-0 grid w-[100px] -translate-y-1/2 place-items-center"
-              style={{ top: handY ?? "50%", insetInlineEnd: ROPE_ARC.inset - 50 }}
+              className="rope-end-lamp pointer-events-none absolute z-0 grid w-[100px] -translate-y-1/2 place-items-center"
+              style={{ top: handY ?? "50%", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}
             />
           ) : null}
         </>
@@ -160,7 +168,7 @@ export function PrayerRope() {
 
       <div className="doctrine-shadow pointer-events-none relative z-[1] flex flex-col pe-24">
         {/* Where the phone's bar is not (a computer), the page names itself; on a phone the bar's title is the h1. */}
-        <h1 className="mt-4 hidden font-sans text-title-sm font-semibold text-paper md:block native-md-hidden">
+        <h1 className="mt-4 hidden font-sans text-title-sm font-semibold text-paper md:block md:sr-only native-md-hidden">
           <T k="prayers.rope.title" />
         </h1>
         <p className="mt-10 font-sans text-caption font-semibold text-paper/60">
@@ -313,6 +321,19 @@ function Choice({
   );
 }
 
+/** Whether the page is a computer's (Tailwind's md and up), where the rope stands beside the words, half as large again. */
+function useComputer(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(min-width: 48rem)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 48rem)").matches,
+    () => false,
+  );
+}
+
 /** Whether Up close can stand on this page: upright (a phone, a tablet held so), measured below the bar. */
 function useUpCloseFits(): boolean {
   return useSyncExternalStore(
@@ -333,7 +354,7 @@ function useUpCloseFits(): boolean {
  * on two canvases: its standing light, and the hand's light seen in the soft band on the hand's line. Reduced motion
  * moves it at once. In a right-to-left language the whole is mirrored: a ")" down the left side.
  */
-function RopeView({ place, handY, reduced, skin }: { place: number | null; handY: number | null; reduced: boolean; skin: string }) {
+function RopeView({ place, handY, reduced, skin, computer }: { place: number | null; handY: number | null; reduced: boolean; skin: string; computer: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLCanvasElement>(null);
   const lit = useRef<HTMLCanvasElement>(null);
@@ -351,7 +372,13 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
     const height = b.clientHeight;
     const hy = hand.current ?? height / 2;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const map = ropeArcSprites(skin);
+    const map = ropeArcSprites(skin, computer);
+    // A phone's rope stands 116px in from the screen's edge; a computer's beside the words, half as large again, and
+    // drawn only so far round the arc that it never turns back (lib/prayers/rope.ts, ARC_COMPUTER).
+    const zoom = computer ? ARC_COMPUTER.zoom : 1;
+    const apexX = computer ? ARC_COMPUTER_APEX_PX : width - ROPE_ARC.inset;
+    const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;
+    const at2 = { apexX, hy, zoom, scale: map.scale, maxF };
     const layers = [
       [dark.current, map.dark, pictures.dark],
       [lit.current, map.lit, pictures.lit],
@@ -372,14 +399,14 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
       const first = Math.floor(at.current) - 4;
       const last = Math.ceil(at.current) + 4;
       // The cord first, a place of it between each two knots, under them all: it shows only between the knots.
-      for (let q = first; q < last; q++) drawArcPiece(g, picture, pass, "cord", q + 0.5 - at.current, width, hy);
+      for (let q = first; q < last; q++) drawArcPiece(g, picture, pass, "cord", q + 0.5 - at.current, at2);
       // Then the knots and the bead, the farthest from the hand first, so the knot in hand lies over its neighbours.
       const places: number[] = [];
       for (let q = first; q <= last; q++) places.push(q);
       places.sort((a, c) => Math.abs(c - at.current) - Math.abs(a - at.current));
-      for (const q of places) drawArcPiece(g, picture, pass, ropeArcPiece(q), q - at.current, width, hy);
+      for (const q of places) drawArcPiece(g, picture, pass, ropeArcPiece(q), q - at.current, at2);
     }
-  }, [skin]);
+  }, [skin, computer]);
 
   // The skin's two pictures, decoded before the first drawing, so the rope arrives whole.
   useEffect(() => {
@@ -389,7 +416,8 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
       picture.src = src;
       return picture.decode().then(() => picture);
     };
-    void Promise.all([load(ropeArcArt(skin, "dark")), load(ropeArcArt(skin, "lit"))]).then(
+    // A computer takes its own, larger pictures, so the rope drawn half as large again stays sharp.
+    void Promise.all([load(ropeArcArt(skin, "dark", computer)), load(ropeArcArt(skin, "lit", computer))]).then(
       ([d, l]) => {
         if (!live) return;
         art.current = { dark: d, lit: l };
@@ -400,7 +428,7 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
     return () => {
       live = false;
     };
-  }, [skin, draw]);
+  }, [skin, computer, draw]);
 
   useEffect(() => {
     if (place === null) return;
@@ -458,7 +486,7 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
         "pointer-events-none absolute inset-y-0 end-0 z-0 transition-opacity duration-700 ease-[var(--ease-house)] motion-reduce:transition-none",
         place === null ? "opacity-0" : "opacity-100",
       )}
-      style={{ width: ARC_BOX_PX }}
+      style={{ width: computer ? ARC_COMPUTER_BOX_PX : ARC_BOX_PX }}
     >
       <canvas ref={dark} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
       {/* The hand's light: the lit rope, seen only in a soft band on the hand's line, where the knot in hand is. */}
@@ -470,16 +498,24 @@ function RopeView({ place, handY, reduced, skin }: { place: number | null; handY
 }
 
 /**
- * One piece of the rope (a knot, the bead or a place of the cord) `k` places round the arc from the hand, on a box
- * `width` wide whose right edge is the screen's. At a resting place it is its own render; between two it is drawn from
+ * One piece of the rope (a knot, the bead or a place of the cord) `k` places round the arc from the hand, the knot in
+ * hand at `place.apexX`, drawn `place.zoom` times its phone size from pictures of `place.scale` pixels a CSS pixel,
+ * and nothing past `place.maxF` round the arc. At a resting place it is its own render; between two it is drawn from
  * the two nearest angles, the nearer whole and the next over it as far as the piece has come, each turned the rest of
  * the way: the same outline twice, so its light moves with it and nothing is doubled. Past the last angle a pass holds,
  * its last is turned on; more than a place past it, the piece is out of sight.
  */
-function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, width: number, hy: number) {
+type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number };
+
+function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
   const list = pass.sprites[piece];
   if (!list || k < pass.from - 1 || k > pass.to + 1) return;
-  const { x, y, f } = ropeArcAt(k, width, hy);
+  const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);
+  // A place of the cord reaches half a place either way: it is drawn only between two knots that are, so the rope never
+  // ends in a loose strand where a computer's stops.
+  const reach = piece === "cord" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;
+  if (Math.abs(f) + reach > place.maxF + 1e-9) return;
+  const size = place.zoom / place.scale;
   const k0 = Math.floor(k);
   const near = Math.min(Math.max(k0, pass.from), pass.to);
   const share = k0 >= pass.from && k0 < pass.to ? k - k0 : 0;
@@ -490,7 +526,7 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
     g.globalAlpha = alpha;
     g.translate(x, y);
     g.rotate(-turn);
-    g.drawImage(picture, s.x, s.y, s.w, s.h, -s.ax / ROPE_ARC.scale, -s.ay / ROPE_ARC.scale, s.w / ROPE_ARC.scale, s.h / ROPE_ARC.scale);
+    g.drawImage(picture, s.x, s.y, s.w, s.h, -s.ax * size, -s.ay * size, s.w * size, s.h * size);
     g.restore();
   };
   one(near, 1);
