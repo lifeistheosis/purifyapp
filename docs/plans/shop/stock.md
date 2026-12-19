@@ -72,3 +72,61 @@ item can name its shop piece down to the type (`eikon_stock_items.variant_id`), 
 
 Checked: typecheck, the whole lint, 17,941 unit tests (the one failure needs a file only a phone build makes), the SQL
 on Postgres, and the website build.
+
+## The payment step tested hard, and two changes to the SQL (2026-12-19, for his yes again)
+
+His word, relayed by the overseer: "test the payment step hard". The step after payment
+(`shop_apply_paid_inventory`, called once for each order the Stripe webhook settles) was run on the scratch Postgres
+the way a busy night would run it, and two gaps showed:
+
+1. **Two payments for the last piece at the same moment.** Checkout lets two buyers start paying for the last one
+   (each saw one in stock). When both payments land together, the step as he first saw it wrote that one unit against
+   both orders: the count stayed right, but the second order read "From stock" with nothing on the shelf for it. The
+   test proves it on the old step, in two real sessions. Now the step first holds the order's pieces (types, then
+   products, each by id, so twelve payments at once never stall each other); the second payment waits for the first,
+   then reads what is left.
+2. **A buyer who paid after the piece ran out.** The second buyer's order stayed "pending" (ready to ship) though its
+   piece must now come from the supplier. Now the step moves it from pending to supplier_order_needed (Needs
+   sourcing), with one line in the order's history: "Its piece ran out before the payment came in, so it waits for the
+   supplier." The Stock view then counts that buyer as waiting, so the number to order includes them. An order checkout
+   already sent to the supplier stays as it is. The buyer's email is unchanged and still true ("Most items dispatch
+   within 1–3 weeks").
+
+The test (`stock/sqltest.mjs`) now runs 46 cases, three times in a row without a miss: the 21 before, the order's
+stage in each, the late payer, the two at once on the old step (the gap) and on this one (one order takes it), and
+twelve payments at once over three pieces with five of each (five take theirs, seven wait for the supplier, every
+unit written once, every count at none). The webhook's own tests still hold the step to one call for each order.
+
+Nothing else in the migration changed. The migration has not reached main, so the file was changed in place.
+
+**His yes on the changed SQL**, in this chat, 2026-12-19: "Yes to the changed SQL". Handed to the Updates chat for the
+round's one push the same hour: the stock system's commits e41eccc6a, 492ebdd30, e4046f70b, 60ae92d28 and 74f0f209b,
+with `supabase/migrations/20261219031042_shop_stock.sql`, still the newest file in the folder and newer than every file
+on main.
+
+## Live, and what waits (2026-12-19, the Updates chat)
+
+The stock system went to the website in the round of 2026-12-19 (main `e236621a3`, pushed 04:55 UTC), with
+`20261219031042_shop_stock.sql` as it stood at `60ae92d28`; the Supabase check ran it on production (success). The
+payment step tested hard (`74f0f209b`, 04:40 UTC: the order's pieces held before they are read, and a late payer sent
+to the supplier) was written after the round was cut, into that same file. A file that has reached production is never
+edited, so on the branch the migration is set back to what production ran, and the hardening waits in
+`stock/payment-step.sql` (held, not a migration) for his yes; then it becomes a migration of its own, a new version, in
+the next round. Before then: probe that `shop_order_events` stands on production, since the hardened step writes to it.
+Probed 2026-12-19 about 05:00 UTC (the Shop chat): it stands, with every column the step writes (`order_id`, `from_status`,
+`to_status`, `note`, `actor_email`, `at`: 200), and `shop_orders` has the `fulfillment_status` and `updated_at` it
+moves. `stock/sqltest.mjs` now runs the two as production will: the migration alone, twice, its two gaps shown on it
+(a late payer left ready to ship; the last unit written against two orders), then the held step twice on top of it,
+then every case: 49 checks, all passing. At his yes the held step is copied into a new migration with the time of
+that day, so it sorts last when the round carries it.
+No piece is counted in hand today (every piece is a special order or out of stock), so neither case it guards against
+can happen until he stocks one.
+
+## His yes to the held step; a migration of its own, for the next round (2026-12-19)
+
+His word in this chat: "Yes to the changed stock SQL". The held step is now
+`supabase/migrations/20261219085846_shop_stock_payment_lock.sql`, newer than every file in the folder and on main: the
+function and its grants exactly as held (only its comment names the new file), under a migration header; the held copy
+(`stock/payment-step.sql`) is gone so the SQL lives in one place. `stockPlan.test.ts` and `stock/sqltest.mjs` read the
+migration: 49 checks on a scratch Postgres (the first migration alone with its gaps shown, then this one twice on top).
+It goes to the website and production in the next round's one push, with the round's other work.

@@ -102,4 +102,38 @@ describe("the stock's SQL, for his yes", () => {
     expect(SQL.match(/then 'special_order'/g)).toHaveLength(2);
     expect(SQL).not.toMatch(/quantity_available - s\.(qty|plain) <= 0\s+then 'out_of_stock'/);
   });
+
+  // The payment step tested hard (docs/plans/shop/stock/sqltest.mjs runs both on a real Postgres, in two sessions).
+  // Written after 20261219031042 had gone to production as it stood at 60ae92d28, so it was held for his yes, and at
+  // his yes ("Yes to the changed stock SQL") became a migration of its own.
+  const HELD = readFileSync(path.join(process.cwd(), "supabase/migrations/20261219085846_shop_stock_payment_lock.sql"), "utf8");
+
+  it("keeps the first migration as production ran it; the hardening is a migration of its own, the step and nothing else", () => {
+    expect(SQL).not.toMatch(/for update;/);
+    expect(HELD).toContain("create or replace function public.shop_apply_paid_inventory(p_order_id uuid)");
+    expect(HELD).not.toMatch(/create table|alter table|create (unique )?index|drop |create policy/i);
+    expect(HELD).toContain("grant execute on function public.shop_apply_paid_inventory(uuid) to service_role;");
+    // Everything the first step did, it still does.
+    expect(HELD).toContain("-least(v.quantity_available, s.qty), 'sale', p_order_id");
+    expect(HELD).toContain("-least(p.quantity_available, s.plain), 'sale', p_order_id");
+    expect(HELD.match(/then 'special_order'/g)).toHaveLength(2);
+  });
+
+  it("locks the order's pieces before it reads them, so two payments for the last one cannot both take it", () => {
+    const body = HELD.slice(HELD.indexOf("create or replace function public.shop_apply_paid_inventory"));
+    const lockTypes = body.search(/perform 1 from public\.shop_product_variants v[\s\S]*?order by v\.id\s+for update;/);
+    const lockProducts = body.search(/perform 1 from public\.shop_products p[\s\S]*?order by p\.id\s+for update;/);
+    const firstRead = body.indexOf("insert into public.shop_stock_moves");
+    expect(lockTypes).toBeGreaterThan(-1);
+    expect(lockProducts).toBeGreaterThan(lockTypes);
+    expect(firstRead).toBeGreaterThan(lockProducts);
+  });
+
+  it("sends a buyer who paid after the piece ran out to the supplier, from pending only, with a line in history", () => {
+    expect(HELD).toContain("set fulfillment_status = 'supplier_order_needed',");
+    expect(HELD).toContain("where id = p_order_id and fulfillment_status = 'pending'");
+    expect(HELD).toContain("insert into public.shop_order_events (order_id, from_status, to_status, note)");
+    expect(HELD).toContain("v.quantity_available is not null and v.quantity_available < s.qty");
+    expect(HELD).toContain("p.quantity_available is not null and p.quantity_available < s.plain");
+  });
 });
