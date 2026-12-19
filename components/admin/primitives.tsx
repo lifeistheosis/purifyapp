@@ -1108,7 +1108,9 @@ export function DataTable<T>({
                     // EikonBox carries four CSV-only columns declared as
                     // `render: () => null`, which are invisible empty cells in
                     // the table and became four empty grid rows mid-card here.
-                    if (value === null || value === undefined || value === false) return null;
+                    // An empty string is nothing too: a blank cell in the table (Mailings' "Never got it" for a
+                    // send with no known audience) is no row on a card (the overseer's review, 2026-12-19).
+                    if (value === null || value === undefined || value === false || value === "") return null;
                     // A column with no LABEL is a value, not a pair. Fifteen
                     // action columns across eleven tabs use `label: ""`, and an
                     // empty <dt> still claimed the whole 42% label track, so the

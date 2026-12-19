@@ -214,18 +214,21 @@ export function TrackingCard() {
               label: "State",
               render: (m) =>
                 m.job ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Pill
-                      tone={
-                        m.job.status === "running"
-                          ? "gold"
-                          : m.job.status === "done"
-                          ? "emerald"
-                          : "neutral"
-                      }
-                    >
-                      {m.job.status === "running" ? "going out" : m.job.status}
-                    </Pill>
+                  // The tag stays one line; the days left go under it when the card is narrow.
+                  <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span className="whitespace-nowrap">
+                      <Pill
+                        tone={
+                          m.job.status === "running"
+                            ? "gold"
+                            : m.job.status === "done"
+                            ? "emerald"
+                            : "neutral"
+                        }
+                      >
+                        {m.job.status === "running" ? "going out" : m.job.status}
+                      </Pill>
+                    </span>
                     {m.etaDays ? (
                       <span className="font-sans text-[11.5px]" style={ink2}>
                         about {m.etaDays} day{m.etaDays === 1 ? "" : "s"} left
