@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { christmasDelivery, deliveryLine, type DeliveryPiece } from "../christmasDelivery";
+import { christmasDelivery, deliveryLine, spokenName, type DeliveryPiece } from "../christmasDelivery";
+import en from "@/lib/i18n/messages/en.json";
 
 // The shop's Christmas delivery note (his word, 2026-12-19): nothing before December 25, and which pieces may come by
 // January 7, worked out from each piece's own window. The live pieces' windows on 2026-12-19.
@@ -25,7 +26,7 @@ describe("the Christmas delivery note", () => {
     const [, jan7] = christmasDelivery(DEC19, LIVE) ?? [];
     expect(jan7.which).toBe("jan7");
     // Dec 30 to Jan 11: most of it before the day. Dec 31 to Jan 18 and Jan 6 to Jan 25: not.
-    expect(deliveryLine(jan7)).toEqual({ key: "shop.deliveryMay", names: ["Greek flag", "Beanie"], count: 2 });
+    expect(deliveryLine(jan7)).toEqual({ key: "shop.deliveryMayTwo", names: ["Greek flag", "Beanie"], count: 2 });
     // Out of stock is never counted.
     expect([...jan7.sure, ...jan7.may].some((x) => x.slug === "Ring")).toBe(false);
   });
@@ -39,6 +40,37 @@ describe("the Christmas delivery note", () => {
   it("says not likely, rather than nothing, when a window grazes the day", () => {
     const [, jan7] = christmasDelivery(DEC19, [p("Russian flag", 14, 28)]) ?? [];
     expect(deliveryLine(jan7).key).toBe("shop.deliveryUnlikely");
+  });
+
+  it("says two pieces as two, the shop's \"Christ Flag, Greek\" as the Greek Christ Flag (the overseer's wording fix, at his yes)", () => {
+    expect(spokenName("Christ Flag, Greek")).toBe("Greek Christ Flag");
+    expect(spokenName("Christ Flag, Russian")).toBe("Russian Christ Flag");
+    // Any other title is said as it stands.
+    expect(spokenName("Orthodox Cross Beanie")).toBe("Orthodox Cross Beanie");
+    expect(spokenName("Prayer Rope with Cross & Tassel")).toBe("Prayer Rope with Cross & Tassel");
+    expect(spokenName("Icon, Hand Painted, Framed")).toBe("Icon, Hand Painted, Framed");
+
+    const live = [
+      { ...p("christ-flag-greek", 7, 14), title: "Christ Flag, Greek" },
+      { ...p("orthodox-cross-beanie", 7, 14), title: "Orthodox Cross Beanie" },
+      { ...p("three-beam-cross", 10, 21), title: "Three-Beam Byzantine Wall Cross" },
+    ];
+    const [, jan7] = christmasDelivery(DEC19, live) ?? [];
+    const line = deliveryLine(jan7);
+    const words = (en as Record<string, string>)[line.key]
+      .replace("{a}", line.names?.[0] ?? "")
+      .replace("{b}", line.names?.[1] ?? "")
+      .replace("{day}", "January 7");
+    expect(words).toBe("The Greek Christ Flag and the Orthodox Cross Beanie may arrive by January 7; the rest most likely after");
+    // No comma inside the names, so nothing reads as a list of three.
+    expect(words.split(";")[0]).not.toContain(",");
+
+    // One piece has a sentence of its own, and so does each kind's one and two.
+    const [, one] = christmasDelivery(DEC19, live.slice(0, 1)) ?? [];
+    expect(deliveryLine(one)).toEqual({ key: "shop.deliveryMayOne", names: ["Greek Christ Flag"], count: 1 });
+    for (const key of ["shop.deliverySureOne", "shop.deliverySureTwo", "shop.deliveryMayOne", "shop.deliveryMayTwo"]) {
+      expect((en as Record<string, string>)[key], key).toContain("{a}");
+    }
   });
 
   it("keeps January 7 after December 25, and is gone after January 7", () => {
