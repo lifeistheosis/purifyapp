@@ -64,6 +64,7 @@ His word, 2026-12-19 (CLAUDE.md, "One website push per round"): chats tell the o
 
 - Admin: `65dedcdf5`, "Waiting for an answer" on the admin's Home (round 11 item 1, his yes). No migration. Live link: https://purifyapp.net/admin#tab=today
 - Updates: Dislike off posts and replies (round 11 item 2, his yes), being built; the route keeps taking the 2.0 apps' dislikes.
+- Commentaries: `ad23df39e`, a Hebrew word tapped shows its meaning (Strong's 1890, each word numbered from the Open Scriptures Hebrew Bible, CC BY 4.0, credited at each chapter's foot; his yes). Also in the next 2.1 build. Live link: https://purifyapp.net/bible/genesis/1
 - Updates: the Saints page in three layers (`44193abf4`, his yes to the design): built to ship with 2.1; on the website sooner only at his word.
 
 ## Running
