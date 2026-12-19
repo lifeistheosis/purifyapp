@@ -11,6 +11,9 @@ name: Gate walks
 # Updates chat reads and commits to that folder. A step that runs past its 75 minutes is named and passed over, as
 # in the chat's own chain.
 
+# ubuntu-24.04, not ubuntu-latest: -latest is 26.04 since December 2026, and the tree's Playwright (1.60) has no
+# Chromium for it (the first run, 2026-12-19: "Playwright does not support chromium on ubuntu26.04-x64").
+
 on:
   push:
     branches: ["gate/**"]
@@ -28,7 +31,7 @@ env:
 jobs:
   export:
     name: Export the tree
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     outputs:
       steps: ${{ steps.plan.outputs.steps }}
@@ -67,7 +70,7 @@ jobs:
   walk:
     name: ${{ matrix.step }}
     needs: export
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
