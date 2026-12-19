@@ -46,7 +46,7 @@ The Android export of f974f26bb (`scripts/gate/export.mjs`, the store workflow's
 - **Every control** (`scripts/tap-walk.mjs`): 11 tapped, none failed, and the 4 sheets they open each held to `checkMock`: none failed, in English and in Arabic.
 - **Motion** (`scripts/motion-walk.mjs`): 11 controls, no finding (motion, transitions, layers, edge); with motion off, 6 controls, no finding.
 - **Measured:** the hand's line 271 px down the page, the count's middle (239 px in Arabic); Your rope at 575 px at the start, at 12 and at the end; 33 ticks for 33 taps; one rope kept; the next tap begins at 1.
-- **Unit tests:** the full suite, 17,965 passed. One scan read a line of code as English words (a hook's typed arguments); the line was rewritten and the scan passes.
+- **Unit tests:** the full suite found one fault: a scan read a line of code as English words (a hook's typed arguments). The line was rewritten, and the whole suite run again on 86fb8c1d8: 17,966 passed, none failed.
 
 The stills, from the export itself: `rope-build/mid.jpg` (12 of 33), `rope-build/end.jpg` (the end), and the same in Arabic (`mid-ar.jpg`, `end-ar.jpg`).
 
