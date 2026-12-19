@@ -26,3 +26,10 @@ Relayed by the overseer: his yes to suggestions round 1 (`docs/plans/v2.1/sugges
 
 ## Going live
 At his yes, to the website: `components/shop/{FeastBand,ShopHomeClient,ProductDetailClient}.tsx`, `lib/shop/{feasts,kinds,commerceMetrics}.ts`, `lib/i18n/messages/en.json`, `app/api/admin/carts/route.ts`, `components/admin/tabs/CartsTab.tsx` and the tests. Item 3's gift door needs the Updates chat's `GiftDoor` and `lib/gifts/season.ts` on main first (its commit `76006bccd`); the apps take items 3 and 4 with their next store build. No route the apps call changes.
+
+## Live (2026-12-19)
+
+With round 7's items 1 to 3 and the product editor, at his yes ("Yes, once it lands", then "Yes, all five"), once
+the GiftDoor reached main: `4aa78b589`. The checks and the live walk are in `round-7.md`, "Live". Links:
+https://purifyapp.net/shop (the Nativity card) · https://purifyapp.net/shop/icons/greek-33-knot-prayer-rope (How to
+pray with it) · https://purifyapp.net/admin#tab=abandoned (Abandoned checkouts).

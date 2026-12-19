@@ -39,3 +39,9 @@ Push to the website: `components/admin/tabs/ShopTab.tsx`, `components/admin/shop
 - **Presets** for materials, production and sizes by the kind of piece (`lib/shop/presets.ts`: icons, textiles and flags, metal, ropes); the maker and where it is made stay typed.
 - Checks again: checkMock on both sizes (every rule on a phone, every rule but `target` on a computer), the walk 44 of 44 twice (the video picked, watched and removed; a size preset; the unit switched; a material preset), `presets.test.ts` (4) and two more in `productEditorCalm.test.ts`.
 - Pictures: `product-editor/img/revised-photos.jpg`, `revised-details.jpg`.
+
+## Live (2026-12-19)
+
+At his yes ("Yes, all five"), with the shop's round: `4aa78b589` (the calm editor and his notes; its field parts,
+`components/admin/shop/editorParts.tsx`, had reached main with the EIKON Box costs, `e5a4e4432`). The checks are in
+`round-7.md`, "Live". Link: https://purifyapp.net/admin#tab=shop (open a product).
