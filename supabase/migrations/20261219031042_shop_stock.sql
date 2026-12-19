@@ -4,7 +4,7 @@
 -- from in stock to special order by itself").
 --
 -- A piece's count stays where the shop already reads it: shop_products.quantity_available, or its type's
--- (shop_product_variants.quantity_available). Three additions, nothing taken away:
+-- (shop_product_variants.quantity_available). Four additions, nothing taken away:
 --   1. A purchase from the supplier, on order until it is received (shop_stock_orders). On arrival its pieces join
 --      the count; the admin's route does that and turns a special order back to ready to ship.
 --   2. Every change to a count, and the order that took each unit (shop_stock_moves): a paid order's units are
@@ -12,6 +12,8 @@
 --   3. The paid order's effect (shop_apply_paid_inventory, as 20261216194124_shop_variants.sql left it) with two
 --      changes: the units it takes are written in (2), and a piece in hand that reaches none turns to special order,
 --      not out of stock. A piece he marks out of stock by hand stays so.
+--   4. The EIKON Box joined: a box goods item can name its shop piece down to the type (eikon_stock_items.variant_id),
+--      one item for each piece, so the box packs from the shop's own count.
 --
 -- Written to run twice: every statement checks before it acts, or replaces. Admin and the webhook only (the service
 -- role); no policy of any kind, so the public key reads none of it.
@@ -50,6 +52,14 @@ create table if not exists public.shop_stock_moves (
 create index if not exists shop_stock_moves_piece_idx on public.shop_stock_moves (product_id, at desc);
 create index if not exists shop_stock_moves_order_idx on public.shop_stock_moves (order_id) where order_id is not null;
 alter table public.shop_stock_moves enable row level security;
+
+-- The EIKON Box's goods that are the shop's own pieces: one count for both, the shop's. A box item names its piece by
+-- product (and type, for a product with types); the packing route reads and writes the piece's count for it.
+alter table public.eikon_stock_items
+  add column if not exists variant_id uuid references public.shop_product_variants(id) on delete set null;
+create unique index if not exists eikon_stock_items_piece_idx
+  on public.eikon_stock_items (product_id, coalesce(variant_id, '00000000-0000-0000-0000-000000000000'::uuid))
+  where product_id is not null and not archived;
 
 create or replace function public.shop_apply_paid_inventory(p_order_id uuid)
 returns void language plpgsql security definer set search_path = public as $$

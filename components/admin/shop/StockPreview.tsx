@@ -43,6 +43,8 @@ export function StockPreview() {
           pieces={pieces}
           orders={orders}
           onOrder={(key, qty, paidCents) => setOrders((o) => [...o, { id: `new-${(made += 1)}`, key, qty, paidCents, orderedAt: new Date().toISOString(), receivedAt: null }])}
+          onCancel={(id) => setOrders((o) => o.filter((x) => x.id !== id || x.receivedAt))}
+          onRecount={(key, count) => setPieces((ps) => ps.map((p) => (p.key === key ? { ...p, inStock: count, status: statusAfter(p.status, count) } : p)))}
           onReceive={(id) => {
             const got = orders.find((o) => o.id === id);
             if (!got) return;

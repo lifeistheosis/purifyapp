@@ -252,6 +252,7 @@ export function OrderStory({
             {order.items.map((it, i) => {
               const src = it.product_id ? sides.supplierByProduct[it.product_id] : undefined;
               const img = it.product_id ? sides.imageByProduct[it.product_id] : undefined;
+              const from = stockWord(order, it, sides);
               return (
                 <li key={`${it.title}-${i}`} className="flex items-center gap-3">
                   <Thumb src={img} size={44} />
@@ -260,6 +261,7 @@ export function OrderStory({
                       {it.title} · {it.quantity}
                     </p>
                     <p className="truncate font-sans text-[12px]" style={ink3}>
+                      {from ? <span data-from-stock="">{from} · </span> : null}
                       {src?.sku ? `${src.sku} · ` : ""}
                       {dollars(it.unit_price_cents * it.quantity)}
                     </p>
@@ -328,4 +330,24 @@ export function OrderStory({
       </div>
     </div>
   );
+}
+
+/** Done with: an order past the shelf, whose lines no longer need sourcing. */
+const PAST_THE_SHELF = new Set(["shipped", "delivered", "cancelled", "refunded"]);
+
+/**
+ * A line of an order against the shelf (docs/plans/shop/stock.md; his word, 2026-12-19: "an order takes its unit from
+ * stock, assigned to the buyer"): "From stock" when the paid order took all of it, "To order" when it took none, and
+ * both counts when it took some. Null for an order past the shelf, or a line with no product.
+ */
+export function stockWord(
+  order: { id: string; fulfillment_status: string },
+  it: { product_id: string | null; quantity: number },
+  sides: Pick<Sides, "fromStockByOrder">,
+): string | null {
+  if (!it.product_id || PAST_THE_SHELF.has(order.fulfillment_status)) return null;
+  const taken = Math.min(it.quantity, sides.fromStockByOrder?.[order.id]?.[it.product_id] ?? 0);
+  if (taken >= it.quantity) return "From stock";
+  if (taken > 0) return `${taken} from stock · ${it.quantity - taken} to order`;
+  return "To order";
 }

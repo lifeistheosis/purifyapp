@@ -151,6 +151,7 @@ export function OrdersTab() {
     supplierByProduct: feed?.supplierByProduct ?? {},
     imageByProduct: feed?.imageByProduct ?? {},
     stockByProduct: feed?.stockByProduct ?? {},
+    fromStockByOrder: feed?.fromStockByOrder ?? {},
   };
   const sheetOrder = selected ? { ...selected, events } : null;
   const name = selected ? (parseStoredAddress(selected.shipping_address)?.name ?? null) : null;
