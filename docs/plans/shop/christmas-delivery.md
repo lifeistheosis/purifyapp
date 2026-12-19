@@ -24,4 +24,21 @@ Why each choice:
 - **Each thing once**: the card says the feast and the gift; the note says delivery; each piece's page says its own.
 
 Drawn on the shop home with the live pieces at phone width (`christmas-delivery/mock.mjs`, `img/phone.jpg`); checkMock
-passes every rule. Held by `lib/shop/__tests__/christmasDelivery.test.ts` (5). For the next push, at his yes.
+passes every rule. Held by `lib/shop/__tests__/christmasDelivery.test.ts`. For the next push, at his yes.
+
+## His yes, with the overseer's wording fix (2026-12-19)
+
+The overseer's read of the drawing: "Christ Flag, Greek and Orthodox Cross Beanie" reads as a list of three; better
+"The Greek Christ flag and the Orthodox cross beanie may arrive by January 7". Asked "Should the Christmas note go into
+tonight's push, with that wording fix?", he answered "all together when it's all done" and then "Yes ... Yes to both"
+(overseer chat, 04:12 and 04:14 UTC). Built by the Updates chat for that push:
+
+- **A piece is said by its spoken name** (`spokenName`): a title the shop writes as what it is and then which, after
+  one comma ("Christ Flag, Greek"), is said which first ("Greek Christ Flag"); any other title as it stands. Product
+  names keep the capitals they have on their cards.
+- **The article and the "and" are the message's**, one sentence for one piece and one for two
+  (`shop.deliveryMayOne`, `shop.deliveryMayTwo`, `shop.deliverySureOne`, `shop.deliverySureTwo`), so another
+  language says them its own way. Today's line: "The Greek Christ Flag and the Orthodox Cross Beanie may arrive by
+  January 7; the rest most likely after".
+
+The picture above is the drawing he saw, before the fix.
