@@ -9811,6 +9811,125 @@ export const SAINTS: Saint[] = [
   },
 
   {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-gabriel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Gabriel",
+    byname: "Herald of the Annunciation",
+    epithet: "Archangel · Messenger of God's Mysteries",
+    feastDays: ["March 26", "July 13", "November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the strength of God. In the Scriptures he explains Daniel's visions, announces to Zacharias the birth of the Forerunner, and brings the Virgin Mary the good tidings that she will bear the Son of God. The Church keeps his own synaxis on March 26, the day after the Annunciation, and on July 13, and honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "Daniel 8:16 and 9:21, Luke 1:19 and 1:26 (the app's Bible); The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-raphael",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Raphael",
+    byname: "Healer of God's People",
+    epithet: "Archangel · Healer",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the healing of God. In the Book of Tobit he travels with the young Tobias in the guise of a kinsman, drives away the demon that troubled Sara, and heals the blindness of Tobit; then he reveals himself as one of the seven holy angels who present the prayers of the saints before the glory of the Holy One. The Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "Tobit 3:17, 5 to 12 and 12:15 (the app's Bible); The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-uriel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Uriel",
+    byname: "The Light of God",
+    epithet: "Archangel · Enlightener",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the fire, or light, of God. In the Second Book of Esdras he is the angel sent to Ezra, who answers his questions about the ways of God and bids him fast and pray. The faithful ask his prayers for the enlightening of darkened minds, and the Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "2 Esdras 4:1 and 5:20 (the app's Bible); The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-selaphiel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Selaphiel",
+    byname: "The Prayer of God",
+    epithet: "Archangel · Of Prayer",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the prayer of God. Holy Tradition names him among the seven archangels as the one who prays to God for mankind and stirs people to prayer, and icons show him with his hands folded on his breast and his eyes cast down. The Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-jegudiel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Jegudiel",
+    byname: "The Glorifying of God",
+    epithet: "Archangel · Of Labor for God's Glory",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the glorifying of God. Holy Tradition names him among the seven archangels as the one who encourages those who labor for the glory of God and intercedes for the reward of their efforts; icons show him holding a golden crown and a scourge of three thongs. The Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-barachiel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Barachiel",
+    byname: "The Blessing of God",
+    epithet: "Archangel · Of God's Blessings",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the blessing of God. Holy Tradition names him among the seven archangels as the one who brings God's blessings for good deeds and asks God's mercy on people; icons show him with a white rose on his breast. The Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
+    // 2.1, a reader's review asked for the archangels as patrons; his word of 2026-12-19.
+    slug: "archangel-jeremiel",
+    iconUrl: "/saints/icons/archangels-synaxis.jpg",
+    name: "The Holy Archangel Jeremiel",
+    byname: "The Raising Up to God",
+    epithet: "Archangel",
+    feastDays: ["November 8"],
+    pronoun: "his",
+    shortBio:
+      "His name means the raising up to God. He is counted among the archangels where his memory is kept, and some versions of the Second Book of Esdras name him where others name Uriel; icons show him holding a pair of scales. The Church honors him with all the bodiless powers on November 8.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, November 8 (the Synaxis of the Archangel Michael and the other Bodiless Powers), whose facts are theirs and the words ours",
+    life: [],
+    works: [],
+  },
+
+  {
     // 2.1, his word of 2026-12-19: the Theosis study quoted him and linked a page that did not exist.
     slug: "theophilus-of-antioch",
     iconUrl: "/saints/icons/theophilus-of-antioch.jpg",
