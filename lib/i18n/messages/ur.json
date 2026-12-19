@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "تقریباً {min} منٹ",
   "prayers.reader.prayerCount.one": "{count} دعا",
   "prayers.reader.prayerCount.other": "{count} دعائیں",
+  "prayers.reader.partCount.one": "{count} حصہ",
+  "prayers.reader.partCount.other": "{count} حصے",
   "prayers.reader.sourceLabel": "ماخذ:",
   "prayers.search.noMatchesFor": "کوئی نتیجہ نہیں ملا:",
   "prayers.search.tryShorter": "کوئی چھوٹا لفظ آزمائیں، یا تلاش صاف کر کے نیچے دستوروں کی مکمل فہرست دیکھیں۔",

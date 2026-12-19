@@ -46,7 +46,7 @@ export default function PrayersTodayPage() {
       {/* A phone's own bar (1.7): the day's name arrives in it once the
           dateline has scrolled away, and back leads to Prayers. */}
       <MobileTopBar titleKey="prayers.tabs.today" back backFallback="/prayers" revealTitleOn="today-dateline" />
-      <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" />} />
+      <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" moreBeside />} />
     </>
   );
 }

@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Mga {min} min",
   "prayers.reader.prayerCount.one": "{count} panalangin",
   "prayers.reader.prayerCount.other": "{count} na panalangin",
+  "prayers.reader.partCount.one": "{count} bahagi",
+  "prayers.reader.partCount.other": "{count} na bahagi",
   "prayers.reader.sourceLabel": "Pinagmulan:",
   "prayers.search.noMatchesFor": "Walang tugma para sa",
   "prayers.search.tryShorter": "Sumubok ng mas maikling salita, o tingnan ang buong listahan ng mga tuntunin sa ibaba sa pamamagitan ng pag-alis ng hinahanap.",

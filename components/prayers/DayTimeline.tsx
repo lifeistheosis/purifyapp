@@ -60,7 +60,23 @@ function useNow(): { hour: string; part: DayPart } | null {
   return now;
 }
 
-export function DayTimeline({ variant, className }: { variant: "hours" | "day"; className?: string }) {
+/**
+ * `columns`: the website's Today on a computer (2.1, designs-2, his yes of 2026-12-18) sets the parts of the day
+ * side by side, five columns, each row its picture, name and minutes, with no second Begin (the page's head has
+ * it). `held`: the prayer the head's band holds leaves its column there, so it stands once (the overseer's fix in
+ * his yes: Morning prayers in the top band only). Below a computer's width the day reads down one line as before.
+ */
+export function DayTimeline({
+  variant,
+  className,
+  columns = false,
+  held = null,
+}: {
+  variant: "hours" | "day";
+  className?: string;
+  columns?: boolean;
+  held?: string | null;
+}) {
   const { t } = useTranslate();
   const now = useNow();
 
@@ -73,17 +89,20 @@ export function DayTimeline({ variant, className }: { variant: "hours" | "day"; 
 
   const groups = dayTimeline();
   return (
-    <div className={cn("space-y-7", className)}>
+    <div className={cn("space-y-7", columns && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-x-8 lg:space-y-0", className)}>
       {groups.map(({ part, slots }) => {
         const lit = now?.part === part;
         const label = `day-part-${part}`;
+        // A part whose one prayer the head holds (the evening, from 17:00) leaves the row on a computer, a
+        // heading with nothing under it being no part of the day there; the others share the width.
+        const allHeld = columns && held !== null && slots.every((s) => s.id === held);
         return (
-          <section key={part} aria-labelledby={label}>
+          <section key={part} aria-labelledby={label} className={cn(allHeld && "lg:hidden")}>
             <TodayHeading id={label} level={3} className={cn("flex items-baseline gap-2", lit && "text-paper")}>
               {t(`prayers.timeline.part.${part}`)}
               {lit ? <span className="font-normal text-paper/65">{t("prayers.timeline.now")}</span> : null}
             </TodayHeading>
-            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} className="mt-1" />
+            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} compact={columns} held={columns ? held : null} className="mt-1" />
           </section>
         );
       })}
@@ -96,6 +115,8 @@ function Rows({
   lit,
   nowWord,
   quiet = false,
+  compact = false,
+  held = null,
   className,
 }: {
   slots: TimelineSlot[];
@@ -104,23 +125,30 @@ function Rows({
   nowWord?: string;
   /** A part of the day the clock is not in: a step back. */
   quiet?: boolean;
+  /** On a computer, a row in a column: no mark, no Begin, no arrow, the name a size down. */
+  compact?: boolean;
+  /** On a computer, the row the page's head holds: gone from its column there. */
+  held?: string | null;
   className?: string;
 }) {
   const { t, locale } = useTranslate();
   const kept = useKept(slots.map((s) => s.id));
   const time = new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric" });
 
+  // The rows a computer shows, for the line's ends there: the held one has left its column.
+  const shown = slots.filter((s) => s.id !== held);
   return (
     <ol className={cn("relative", className)}>
       {slots.map((slot, i) => {
         const on = lit(slot);
+        const at = shown.indexOf(slot);
         const meta = [
           slot.hour !== undefined ? t("prayers.timeline.around", { time: time.format(new Date(2000, 0, 1, slot.hour)) }) : null,
           slot.minutes ? t("today.minRead", { count: slot.minutes }) : null,
         ].filter(Boolean);
         return (
-          <li key={slot.id} className="relative ps-7">
-            {/* The line, from the mark above to the mark below. */}
+          <li key={slot.id} className={cn("relative ps-7", compact && "lg:ps-0", held === slot.id && "lg:hidden")}>
+            {/* The line, from the mark above to the mark below; on a computer, among the rows it shows. */}
             <span
               aria-hidden
               className={cn(
@@ -128,6 +156,11 @@ function Rows({
                 i === 0 ? "top-[27px]" : "top-0",
                 i === slots.length - 1 ? "h-[27px]" : "bottom-0",
                 slots.length === 1 && "hidden",
+                held && at >= 0 && [
+                  at === 0 ? "lg:top-[27px]" : "lg:top-0",
+                  at === shown.length - 1 ? "lg:bottom-auto lg:h-[27px]" : "lg:bottom-0 lg:h-auto",
+                  shown.length === 1 ? "lg:hidden" : "lg:block",
+                ],
               )}
             />
             <span
@@ -135,6 +168,7 @@ function Rows({
               className={cn(
                 "absolute start-[3px] top-[23px] size-[9px] rounded-full",
                 on ? "bg-paper ring-4 ring-paper/15" : "bg-night ring-1 ring-inset ring-paper/40",
+                compact && "lg:hidden",
               )}
             />
             <Link
@@ -150,7 +184,7 @@ function Rows({
               <ArtPlate id={slot.id} size="sm" />
               <span className="flex min-w-0 flex-1 flex-col pt-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={cn("font-serif text-lede font-semibold leading-tight", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
+                  <span className={cn("font-serif text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
                     {t(slot.titleKey)}
                   </span>
                   {on && nowWord ? <span className="font-sans text-caption font-semibold text-paper/70">{nowWord}</span> : null}
@@ -164,12 +198,12 @@ function Rows({
                 ) : null}
               </span>
               {on ? (
-                <span className="mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night">
+                <span className={cn("mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night", compact && "lg:hidden")}>
                   {t("today.prayNow.begin")}
                   <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
                 </span>
               ) : (
-                <ChevronRight size={16} className="shrink-0 self-center text-paper/35 rtl:-scale-x-100" />
+                <ChevronRight size={16} className={cn("shrink-0 self-center text-paper/35 rtl:-scale-x-100", compact && "lg:hidden")} />
               )}
             </Link>
           </li>

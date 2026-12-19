@@ -908,6 +908,8 @@
   "prayers.reader.aboutMin": "Unos {min} min",
   "prayers.reader.prayerCount.one": "{count} oración",
   "prayers.reader.prayerCount.other": "{count} oraciones",
+  "prayers.reader.partCount.one": "{count} parte",
+  "prayers.reader.partCount.other": "{count} partes",
   "prayers.reader.sourceLabel": "Fuente:",
   "prayers.search.noMatchesFor": "Sin resultados para",
   "prayers.search.tryShorter": "Prueba con una palabra más corta, o borra la búsqueda para ver abajo la lista completa de reglas.",

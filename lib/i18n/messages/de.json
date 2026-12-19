@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "Etwa {min} Min.",
   "prayers.reader.prayerCount.one": "{count} Gebet",
   "prayers.reader.prayerCount.other": "{count} Gebete",
+  "prayers.reader.partCount.one": "{count} Teil",
+  "prayers.reader.partCount.other": "{count} Teile",
   "prayers.reader.sourceLabel": "Quelle:",
   "prayers.search.noMatchesFor": "Keine Treffer für",
   "prayers.search.tryShorter": "Versuche ein kürzeres Wort, oder leere die Suche und durchstöbere unten die vollständige Liste der Gebetsregeln.",

@@ -28,6 +28,7 @@ const WINDOW_DAYS = IS_STATIC_EXPORT ? 400 : 3;
 
 export async function VerseOfDayCard({
   headingId,
+  moreBeside = false,
 }: {
   /**
    * Promotes the card's "Verse of the Day" label to a real `<h2 id>` so a
@@ -36,10 +37,12 @@ export async function VerseOfDayCard({
    * section of a longer page there, not the whole screen.
    */
   headingId?: string;
+  /** The card's ··· beside its three actions (VerseCardActions): /prayers/today asks for it. */
+  moreBeside?: boolean;
 } = {}) {
   // Start a day back so a reader behind UTC still finds their local day.
   const base = new Date();
   base.setUTCDate(base.getUTCDate() - 1);
   const table = await getVerseOfDayTable(base, WINDOW_DAYS);
-  return <VerseOfDayView table={table} headingId={headingId} />;
+  return <VerseOfDayView table={table} headingId={headingId} moreBeside={moreBeside} />;
 }

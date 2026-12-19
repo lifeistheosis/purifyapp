@@ -906,6 +906,8 @@
   "prayers.reader.aboutMin": "करिब {min} मिनेट",
   "prayers.reader.prayerCount.one": "{count} प्रार्थना",
   "prayers.reader.prayerCount.other": "{count} प्रार्थनाहरू",
+  "prayers.reader.partCount.one": "{count} भाग",
+  "prayers.reader.partCount.other": "{count} भागहरू",
   "prayers.reader.sourceLabel": "स्रोत:",
   "prayers.search.noMatchesFor": "कुनै मिल्दो भेटिएन:",
   "prayers.search.tryShorter": "छोटो शब्द प्रयास गर्नुहोस्, वा खोज हटाएर तल नियमहरूको पूरा सूची हेर्नुहोस्।",

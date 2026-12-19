@@ -58,6 +58,7 @@ export function VerseCardActions({
   verse,
   translated,
   listen,
+  moreBeside = false,
 }: {
   refLabel: string;
   href: string;
@@ -80,6 +81,12 @@ export function VerseCardActions({
    * it is; and the words the card shows, so a part of a verse is heard as shown.
    */
   listen?: { title: string; by: string; shown?: string | null };
+  /**
+   * The card's other ways (···) beside its three round actions, as one group, not pinned to the card's far edge
+   * (2.1, designs-2: the overseer's fix in his yes of 2026-12-18). The website's Today asks for it; the phone's
+   * Today tab keeps its own until he says.
+   */
+  moreBeside?: boolean;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -287,7 +294,10 @@ export function VerseCardActions({
           type="button"
           onClick={() => setMore(true)}
           aria-label={t("today.verse.moreActions")}
-          className="hit-44 absolute end-0 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-paper/50 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper"
+          className={cn(
+            "hit-44 grid h-9 w-9 place-items-center rounded-full text-paper/50 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
+            !moreBeside && "absolute end-0 top-1/2 -translate-y-1/2",
+          )}
         >
           <More size={18} />
         </button>
