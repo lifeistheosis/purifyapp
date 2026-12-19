@@ -31,4 +31,4 @@ Size: medium (the rope's photo work, the page, its sheet). Hard: medium (placing
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** no photo in the app; the real rope is only the reference; draw our own rope from it, the true knots, beads, cross and tassel, the prayed knots clearly apart. Drawn again in `rope-3.md`.
