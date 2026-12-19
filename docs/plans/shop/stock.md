@@ -103,3 +103,21 @@ Nothing else in the migration changed. The migration has not reached main, so th
 round's one push the same hour: the stock system's commits e41eccc6a, 492ebdd30, e4046f70b, 60ae92d28 and 74f0f209b,
 with `supabase/migrations/20261219031042_shop_stock.sql`, still the newest file in the folder and newer than every file
 on main.
+
+## Live, and what waits (2026-12-19, the Updates chat)
+
+The stock system went to the website in the round of 2026-12-19 (main `e236621a3`, pushed 04:55 UTC), with
+`20261219031042_shop_stock.sql` as it stood at `60ae92d28`; the Supabase check ran it on production (success). The
+payment step tested hard (`74f0f209b`, 04:40 UTC: the order's pieces held before they are read, and a late payer sent
+to the supplier) was written after the round was cut, into that same file. A file that has reached production is never
+edited, so on the branch the migration is set back to what production ran, and the hardening waits in
+`stock/payment-step.sql` (held, not a migration) for his yes; then it becomes a migration of its own, a new version, in
+the next round. Before then: probe that `shop_order_events` stands on production, since the hardened step writes to it.
+Probed 2026-12-19 05:10 UTC (the Shop chat): it stands, with every column the step writes (`order_id`, `from_status`,
+`to_status`, `note`, `actor_email`, `at`: 200), and `shop_orders` has the `fulfillment_status` and `updated_at` it
+moves. `stock/sqltest.mjs` now runs the two as production will: the migration alone, twice, its two gaps shown on it
+(a late payer left ready to ship; the last unit written against two orders), then the held step twice on top of it,
+then every case: 49 checks, all passing. At his yes the held step is copied into a new migration with the time of
+that day, so it sorts last when the round carries it.
+No piece is counted in hand today (every piece is a special order or out of stock), so neither case it guards against
+can happen until he stocks one.
