@@ -25,7 +25,7 @@ export type PackedInterlinear = {
   tokens: Record<number, PackedWord[]>;
   english: Record<number, PackedWord[]>;
   /** The Old Testament's Hebrew (1.9): already short, [its place, its words], so carried as it is. */
-  hebrew?: Record<number, [string, string]>;
+  hebrew?: Record<number, [string, string, string?]>;
   hebrewApart?: [number, number][];
 };
 
@@ -34,7 +34,7 @@ export type Interlinear = {
   text: Record<number, string>;
   tokens: Record<number, Token[]>;
   english: Record<number, { w: string; s?: string }[]>;
-  hebrew?: Record<number, [string, string]>;
+  hebrew?: Record<number, [string, string, string?]>;
   hebrewApart?: [number, number][];
 };
 

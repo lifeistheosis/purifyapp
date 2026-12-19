@@ -159,7 +159,13 @@ type WordPopoverProps = {
  /** The English word the card was opened from (1.9, a word tapped in the
   *  verse strip's selected verse), said over the Greek on a phone. */
  english?: string;
+  /** The word's own script (2.1): the Greek, or the Hebrew of the Old Testament, which reads right to left. */
+  script?: "greek" | "hebrew";
 };
+
+/** How the word and its dictionary form are read: the Greek left to right, the Hebrew right to left. */
+const scriptOf = (script: WordPopoverProps["script"]) =>
+  script === "hebrew" ? ({ lang: "hbo", dir: "rtl" } as const) : ({ lang: "grc", dir: "ltr" } as const);
 
 const GREEK = { fontFamily: "var(--font-greek), serif" } as const;
 
@@ -185,6 +191,7 @@ function WordAnchored({
  anchorRect,
  onClose,
  onWordStudy,
+ script,
 }: WordPopoverProps) {
   const { t } = useTranslate();
  const ref = useRef<HTMLDivElement>(null);
@@ -260,12 +267,12 @@ function WordAnchored({
  {/* The word itself. Its line follows the page, so its room from the Close is
      on the end side in Arabic too; the Greek in it reads left to right. */}
  <p className="text-title-sm text-paper font-semibold leading-tight pe-7">
- <span lang="grc" dir="ltr" style={GREEK}>
+ <span {...scriptOf(script)} style={GREEK}>
  {token.w}
  </span>
  </p>
 
- <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} />
+ <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} script={script} />
  </div>,
  document.body,
  );
@@ -276,10 +283,12 @@ function WordDetails({
  token,
  entry,
  onWordStudy,
+ script,
 }: {
  token: Token;
  entry: StrongsEntry | null;
  onWordStudy?: () => void;
+ script?: WordPopoverProps["script"];
 }) {
  const { t } = useTranslate();
  return (
@@ -288,7 +297,7 @@ function WordDetails({
  {entry && (
  <p className="mt-2 font-sans text-ui text-paper/80">
  <span
- lang="grc" dir="ltr"
+ {...scriptOf(script)}
  style={{ fontFamily: "var(--font-greek), serif" }}
  className="text-body text-paper"
  >
@@ -313,7 +322,7 @@ function WordDetails({
  </p>
  {token.s && (
  <span className="shrink-0 font-sans text-caption font-semibold rounded-pill bg-paper/10 text-paper/80 px-2 py-0.5">
- {t("bible.strongsBadge", { n: token.s })}
+ {script === "hebrew" ? t("bible.strongsBadgeHebrew", { n: token.s.replace(/^H/, "") }) : t("bible.strongsBadge", { n: token.s })}
  </span>
  )}
  </div>
@@ -347,7 +356,7 @@ let openSheet: { handOff: () => void } | null = null;
 
 /** The phone's word card: a bottom sheet. It slides away first and only then
  *  hands the close back to the verse, which unmounts it. */
-function WordSheet({ token, entry, onClose, onWordStudy, english }: WordPopoverProps) {
+function WordSheet({ token, entry, onClose, onWordStudy, english, script }: WordPopoverProps) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
   // Taking another's place: it dissolves in where that one stood, not rising from the foot again.
@@ -418,7 +427,7 @@ function WordSheet({ token, entry, onClose, onWordStudy, english }: WordPopoverP
         <div className="flex items-start justify-between gap-3 px-5 pb-1">
           <div className="min-w-0 pt-1">
             {english ? <p className="font-sans text-caption text-paper/55">{english}</p> : null}
-            <p lang="grc" dir="ltr" style={GREEK} className="text-title-sm font-semibold leading-tight text-paper">
+            <p {...scriptOf(script)} style={GREEK} className="text-title-sm font-semibold leading-tight text-paper">
               {token.w}
             </p>
           </div>
@@ -434,7 +443,7 @@ function WordSheet({ token, entry, onClose, onWordStudy, english }: WordPopoverP
       </div>
       {/* Its words scroll in their own place and never pull the card down (data-sheet-nodrag). */}
       <div ref={bodyRef} data-sheet-nodrag="" className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
-        <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} />
+        <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} script={script} />
       </div>
     </div>,
     document.body,
