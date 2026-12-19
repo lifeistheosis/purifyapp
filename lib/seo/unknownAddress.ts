@@ -21,7 +21,17 @@
  * public/ serves), an index, and any address of another shape are left to
  * the routes (Next answers an address no route has with a true 404 itself).
  * The shop's stores come from the database and are not checked here.
+ *
+ * A prayer read through the generic reader (/prayers/[planId]) and a lesson (/prayers/learning/[lessonId]) were left
+ * out, and answered 200 to any made-up name under the Prayers section's loading outline: Google's "soft 404" in Search
+ * Console (2026-12-19, his "let's fix these"). A prayer is checked against the reader's own list (planIdParams) after
+ * the section's own pages, which PRAYERS_OWN_PAGES names and lib/seo/__tests__/unknownAddress.test.ts holds to the
+ * folders, so a page added to the section is never answered 404. The addresses next.config.ts redirects
+ * (/prayers/rope and the rest) are redirected before the proxy runs, so they never reach this.
  */
+
+/** The Prayers section's own pages, beside the prayers its generic reader shows (app/(app)/prayers/<folder>). */
+export const PRAYERS_OWN_PAGES = ["akathists", "bows", "evening", "hours", "learning", "morning", "personal", "prayer-rope", "today"] as const;
 export async function unknownAddress(pathname: string): Promise<boolean> {
   const parts = pathname.replace(/\/$/, "").split("/").slice(1);
   if (parts.length < 2 || parts.some((p) => !p || p.includes("."))) return false;
@@ -48,7 +58,12 @@ export async function unknownAddress(pathname: string): Promise<boolean> {
       return parts.length === 3 && !council.documents.some((d) => d.slug === b && !d.href);
     }
     case "prayers": {
+      if (parts.length === 2) {
+        if ((PRAYERS_OWN_PAGES as readonly string[]).includes(a)) return false;
+        return !(await import("@/lib/prayers/rules")).planIdParams().some((p) => p.planId === a);
+      }
       if (parts.length !== 3) return false;
+      if (a === "learning") return !(await import("@/lib/prayers/learning")).getLesson(b);
       if (a === "akathists") return !(await import("@/lib/prayers/akathists")).getAkathist(b);
       if (a === "hours") return !(await import("@/lib/prayers/hours")).getHour(b);
       if (a === "personal") return !((await import("@/lib/prayers/myRule")).MY_RULE_PARTS as readonly string[]).includes(b);

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { allChapterParams, BOOKS } from "@/lib/bible/books";
+import { allChapterParams } from "@/lib/bible/books";
 import { SAINTS } from "@/lib/saints/saints";
 import { COUNCILS } from "@/lib/councils/councils";
 import { publishedEvents } from "@/lib/history/events";
@@ -9,6 +9,18 @@ import { WALKTHROUGHS } from "@/lib/walkthroughs";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { isTestWeb } from "@/lib/testWeb";
 import { studyPaths } from "@/lib/theology/studyPaths";
+import { STRUGGLES } from "@/lib/fathers/struggles";
+import { READING_PLANS } from "@/lib/plans/plans";
+import { listAkathists } from "@/lib/prayers/akathists";
+import { listHours } from "@/lib/prayers/hours";
+import { allLessonParams } from "@/lib/prayers/learning";
+import { MY_RULE_PARTS } from "@/lib/prayers/myRule";
+import { planIdParams } from "@/lib/prayers/rules";
+import { COLLECTION_SLUGS } from "@/lib/reading/feelings";
+import { PATH_IDS } from "@/lib/reading/paths";
+import { webSlugs } from "@/lib/saints/web";
+import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+import { topicParams } from "@/lib/theology/topics";
 
 // Static for the Android export (output:export); unchanged on the website.
 export const dynamic = "force-static";
@@ -56,23 +68,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: p === "/" ? 1 : 0.7,
   }));
 
-  // Every Bible chapter.
+  // Every Bible chapter, a book's first a little higher, as its landing (it was listed a second time for that until
+  // 2026-12-19: each book's first chapter twice; lib/seo/__tests__/sitemap.test.ts lists each page once).
   for (const { book, chapter } of allChapterParams()) {
     entries.push({
       url: `${SITE}/bible/${book}/${chapter}`,
       lastModified: now,
       changeFrequency: "yearly",
-      priority: 0.5,
-    });
-  }
-  // Bible book root (chapter 1 is the implicit landing; the explicit
-  // book index is covered by the per-chapter URLs above).
-  for (const b of BOOKS) {
-    entries.push({
-      url: `${SITE}/bible/${b.slug}/1`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.55,
+      priority: Number(chapter) === 1 ? 0.55 : 0.5,
     });
   }
 
@@ -129,6 +132,50 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // The line of Constantinople's bishops back to Christ (2026-12-02).
   entries.push({ url: `${SITE}/history/apostolic-succession`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+
+  // What the lists above had left out, found by a crawl of the website for Search Console (2026-12-19, his "let's fix
+  // these"): 245 pages that answered 200 as pages in their own right (their own canonical, never noindex) and were in
+  // no sitemap, among them most of the prayers, every lesson, the reading room, Theology's topics, the reading plans
+  // and The Fathers on. Each section is read from the list its pages are made from, so a page added there is listed
+  // here too; lib/seo/__tests__/sitemap.test.ts holds it.
+  const listed = new Set(entries.map((e) => e.url));
+  const more = [
+    "/discover",
+    "/community",
+    "/catechism",
+    "/privacy",
+    "/terms",
+    "/give",
+    "/credits",
+    ...planIdParams().map((p) => `/prayers/${p.planId}`),
+    "/prayers/prayer-rope",
+    "/prayers/personal",
+    ...MY_RULE_PARTS.map((part) => `/prayers/personal/${part}`),
+    "/prayers/hours",
+    ...listHours().map((h) => `/prayers/hours/${h.slug}`),
+    ...listAkathists().map((a) => `/prayers/akathists/${a.slug}`),
+    ...allLessonParams().map((l) => `/prayers/learning/${l.lessonId}`),
+    "/reading",
+    "/reading/councils",
+    ...COUNCILS.filter((c) => c.documents.length > 0).map((c) => `/reading/councils/${c.slug}`),
+    "/reading/paths",
+    ...PATH_IDS.map((id) => `/reading/paths/${id}`),
+    ...COLLECTION_SLUGS.map((slug) => `/reading/collections/${slug}`),
+    "/theology/creed",
+    ...topicParams().flatMap(({ topic }) => [`/theology/${topic}`, `/theology/${topic}/read`]),
+    ...THEOLOGY_SUBJECTS.map((subject) => `/theology/path/${subject.id}`),
+    "/plans",
+    ...READING_PLANS.map((plan) => `/plans/${plan.id}`),
+    "/fathers-on",
+    ...STRUGGLES.map((topic) => `/fathers-on/${topic}`),
+    ...webSlugs().map((slug) => `/saints/${slug}/web`),
+  ];
+  for (const p of more) {
+    const url = `${SITE}${p}`;
+    if (listed.has(url)) continue;
+    listed.add(url);
+    entries.push({ url, lastModified: now, changeFrequency: "monthly", priority: 0.5 });
+  }
 
   return entries;
 }
