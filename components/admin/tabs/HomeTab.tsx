@@ -24,6 +24,7 @@ import { trafficUrl } from "@/lib/admin/trafficChart";
 import { agoLabel, useLiveData } from "@/lib/admin/useLiveData";
 import type { Level } from "@/lib/admin/level";
 import { LevelPanel } from "../home/LevelPanel";
+import { WaitingAnswer } from "../home/WaitingAnswer";
 import { formatPrice } from "@/lib/shop/format";
 
 import { Chevron, FigureCard, Figure, GoLabel, LiveDot, Panel, PanelLink, Quiet, Spark } from "../daily/parts";
@@ -709,7 +710,10 @@ export function HomeTab() {
           {/* On a phone what waits on him comes before the timeline: it is the
               one list he acts on, and it stood under everything else there
               (his walk of 2026-11-21). Beside the timeline on a wide screen, as before. */}
-          <Panel title="Still waiting on you" pad="px-4 pt-3.5 pb-1.5" className="order-first lg:order-none">
+          {/* What waits on him, then the posts waiting for an answer (round 11 item 1, his yes of 2026-12-19),
+              one column beside the timeline on a wide screen, first on a phone. */}
+          <div className="order-first min-w-0 space-y-3.5 lg:order-none">
+          <Panel title="Still waiting on you" pad="px-4 pt-3.5 pb-1.5">
             {checking ? (
               <Quiet className="pb-2.5">Checking the queues.</Quiet>
             ) : todo.length === 0 && gaps.length === 0 ? (
@@ -765,6 +769,8 @@ export function HomeTab() {
               </ul>
             )}
           </Panel>
+          <WaitingAnswer />
+          </div>
         </div>
       </section>
     </div>

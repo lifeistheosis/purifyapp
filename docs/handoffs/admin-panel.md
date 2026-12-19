@@ -39,9 +39,11 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- Nothing from this chat, as of 2026-12-18 20:05 UTC. Seen and named to him, each a small fix at his word: Content's
-  saint names cut short on a phone and their links 21px tall; Traffic's chart range 38px tall on a phone; More's
-  Refresh 18px tall; a few spans placed by left and right (`docs/plans/v2.1/overseer-ui-10/built/` and `fixes/`).
+- **Ready for the round's website push**: `65dedcdf`, "Waiting for an answer" on the admin's Home (his yes to round 11,
+  item 1; `docs/plans/v2.1/answer-queue/`). No migration. Named to the overseer; the Updates chat carries it.
+- Seen and named to him, each a small fix at his word: Content's saint names cut short on a phone and their links
+  21px tall; Traffic's chart range 38px tall on a phone; More's Refresh 18px tall; a few spans placed by left and
+  right (`docs/plans/v2.1/overseer-ui-10/built/` and `fixes/`).
 
 ## Done, his to act on (no code)
 

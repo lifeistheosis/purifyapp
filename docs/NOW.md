@@ -58,6 +58,14 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 8. **Silver Night, the app's own art (2.0):** built dark, Testers mode shows it (`docs/brand/art/IMPLEMENT.md`, screens in `docs/brand/art/shots/`). His to do: yes or no on the screens; the missing pictures from https://claude.ai/artifact/7LsSMiwAobQMRvpoDYL7Lm (the section heads, Theology's three subjects, the rest of onboarding, the banners). All twelve of Discover's doors and ten places' heads have theirs (2026-11-27).
 9. **1.9's other after-release steps, if not done:** R2a the board message and the 1.9 note, R2b the terms notice, R2c the faith answers' SQL, R5c open campaigns, and the Psalms 113 to 115 count (`docs/handoffs/arbiter-fable.md`, section 3C).
 
+## Ready for the next website push
+
+His word, 2026-12-19 (CLAUDE.md, "One website push per round"): chats tell the overseer what is ready; at his "put it live" in the Updates chat, the Updates chat carries it all to main in one push, one Render build. The overseer keeps this list; the Updates chat empties it when the push is live.
+
+- Admin: `65dedcdf5`, "Waiting for an answer" on the admin's Home (round 11 item 1, his yes). No migration. Live link: https://purifyapp.net/admin#tab=today
+- Updates: Dislike off posts and replies (round 11 item 2, his yes), being built; the route keeps taking the 2.0 apps' dislikes.
+- Updates: the Saints page in three layers (`44193abf4`, his yes to the design): built to ship with 2.1; on the website sooner only at his word.
+
 ## Running
 
 | Chat | Session | State |
