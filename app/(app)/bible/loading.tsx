@@ -1,4 +1,5 @@
 import { AfterAMoment } from "@/components/ui/AfterAMoment";
+import { OwnOutline } from "@/components/ui/OwnOutline";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 function BibleOutline() {
@@ -46,7 +47,11 @@ function BibleOutline() {
 export default function BibleLoading() {
   return (
     <AfterAMoment>
-      <BibleOutline />
+      {/* Only for /bible itself: the pages below it wait on their own ground, never on this page's shape
+          (components/ui/OwnOutline.tsx, 2.1). */}
+      <OwnOutline at="/bible">
+        <BibleOutline />
+      </OwnOutline>
     </AfterAMoment>
   );
 }

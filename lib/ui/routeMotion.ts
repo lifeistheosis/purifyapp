@@ -78,6 +78,8 @@ type Transition = { finished: Promise<unknown>; ready: Promise<unknown>; skipTra
 type MovingDocument = Document & { startViewTransition?: (update: () => unknown) => Transition };
 
 let noted: { note: NavNote; at: number } | null = null;
+/** When the browser last took a step through history itself (noteBrowserStep). */
+let browserStepAt = Number.NEGATIVE_INFINITY;
 /** When the page now arriving will have arrived. */
 let settledAt = 0;
 
@@ -122,6 +124,29 @@ function now(): number {
 /** Say what the next route change is, from where it is caused. */
 export function noteNav(note: NavNote): void {
   noted = { note, at: now() };
+}
+
+/**
+ * A step through history that the browser took itself: its Back or Forward, or a swipe from the screen's edge
+ * (2.1, his report of 2026-12-19, docs/plans/v2.1/bugs/back-and-book/). A swipe is pictured by the browser,
+ * under the finger (`PopStateEvent.hasUAVisualTransition`), and a browser that does not say so pictures its own
+ * all the same; the app pictures none of these steps. Noting the step was not enough: the page it brings can
+ * come in a transition of React's, and React pictured it, the page being left coming back over the one the
+ * browser had already slid in (the homily fading back in, a dip, the library again). So until that page has
+ * committed, nothing is pictured (canMove), the cover's travel included.
+ */
+export function noteBrowserStep(): void {
+  browserStepAt = now();
+}
+
+/** The page the browser's step brought has committed, or the reader has tapped on: pictures may run again. */
+export function browserStepDone(): void {
+  browserStepAt = Number.NEGATIVE_INFINITY;
+}
+
+/** Whether a step the browser took is still on its way (noteBrowserStep). */
+export function inBrowserStep(): boolean {
+  return now() - browserStepAt < NOTE_MS;
 }
 
 function depth(path: string): string[] {
@@ -205,11 +230,13 @@ export function tourCarries(): boolean {
 
 /**
  * Whether this screen can picture a page switch, and may: the browser has View Transitions, motion
- * is on, and the tour is not carrying the switch itself (TOUR_ON_ATTR).
+ * is on, the tour is not carrying the switch itself (TOUR_ON_ATTR), and the browser has not just
+ * taken a step through history of its own (noteBrowserStep).
  */
 export function canMove(): boolean {
   if (typeof document === "undefined") return false;
   if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
+  if (inBrowserStep()) return false;
   const { dataset } = document.documentElement;
   return dataset.motion !== "reduce" && dataset.tourOn === undefined;
 }
@@ -640,6 +667,8 @@ function settle(el: HTMLElement): void {
  * taken. Call from a capturing click listener.
  */
 export function liftFrom(target: EventTarget | null): void {
+  // A tap is the reader's own: a step of the browser's that brought no page (a #hash) holds nothing back past it.
+  browserStepDone();
   if (typeof document === "undefined") return;
   if (liftTimer) clearTimeout(liftTimer);
   setDown();
@@ -722,6 +751,7 @@ function carryBack(way: Way): void {
 /** Test seam. */
 export function resetRouteMotionForTests(): void {
   noted = null;
+  browserStepAt = Number.NEGATIVE_INFINITY;
   settledAt = 0;
   returning = null;
   wearing = [];

@@ -28,13 +28,16 @@ import {
   TOUR_ON_ATTR,
   arrived,
   beginNav,
+  browserStepDone,
   canMove,
   carryIn,
   dropReturn,
   endNav,
+  inBrowserStep,
   isReturning,
   kindOf,
   liftFrom,
+  noteBrowserStep,
   noteNav,
   quietEntrance,
   resetRouteMotionForTests,
@@ -175,6 +178,32 @@ describe("whether a page switch can be pictured", () => {
     expect(tourCarries()).toBe(false);
     dataset.tourOn = "";
     expect(tourCarries()).toBe(true);
+  });
+
+  it("not while a step the browser took itself is on its way (his report of 2026-12-19)", () => {
+    // A swipe back from the edge: the browser slid the library in under the finger, then React pictured the
+    // same step from the homily, which came back over the library, dipped dark, and went again.
+    stubDocument({ motion: "full" });
+    expect(canMove()).toBe(true);
+    noteBrowserStep();
+    expect(inBrowserStep()).toBe(true);
+    expect(canMove()).toBe(false);
+    browserStepDone();
+    expect(canMove()).toBe(true);
+  });
+
+  it("a browser step that brings no page holds nothing back for long", () => {
+    // A #hash on the same page fires popstate and commits no route: past the note's life, pictures run again.
+    vi.useFakeTimers();
+    try {
+      stubDocument({ motion: "full" });
+      noteBrowserStep();
+      expect(canMove()).toBe(false);
+      vi.advanceTimersByTime(NOTE_MS + 1);
+      expect(canMove()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("not while the update tour carries the switch itself (build 108 note 5)", () => {
@@ -1017,6 +1046,20 @@ describe("the wiring", () => {
       major > 16 || (major === 16 && minor >= 3),
       `Next ${installed} is installed here, and route changes are pictured without a flag only from 16.3. package.json asks for ${asked}: run npm ci, this checkout's packages are older than its lockfile`,
     ).toBe(true);
+  });
+
+  it("a step the browser took is noted as one, and freed once its page has committed or the reader taps", () => {
+    const onStep = bridge.slice(bridge.indexOf("const onStep"), bridge.indexOf("const onTap"));
+    expect(onStep).toMatch(/noteNav\("traverse"\);\s*noteBrowserStep\(\);/);
+    expect(bridge).toMatch(/if \(note === "traverse"\) browserStepDone\(\);/);
+    // A tap frees it too, from the lift every tap starts with (liftFrom).
+    stubDocument({ motion: "full" });
+    noteBrowserStep();
+    expect(canMove()).toBe(false);
+    liftFrom(null);
+    expect(canMove()).toBe(true);
+    delete (globalThis as { document?: unknown }).document;
+    resetRouteMotionForTests();
   });
 
   it("one bridge at the root, after the two it depends on", () => {

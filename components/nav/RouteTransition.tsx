@@ -9,7 +9,7 @@ import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
-import { arrived, beginNav, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
+import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
 
 // On the server there is no layout to read and useLayoutEffect only warns
@@ -105,8 +105,11 @@ export function RouteTransition() {
         if (pageOf(window.location.pathname, window.location.search) === pageOf(here.current, queryRef.current)) dropReturn();
         return;
       }
-      // The browser's own Back or Forward: not pictured.
+      // The browser's own Back or Forward, or a swipe from the edge that it pictured itself
+      // (hasUAVisualTransition): not pictured, and nothing of the app's runs for it until the page it
+      // brings has committed (lib/ui/routeMotion.ts, noteBrowserStep).
       noteNav("traverse");
+      noteBrowserStep();
     };
     // A tap on a card whose picture leads to its own page: the picture is
     // lifted now, to travel (routeMotion, "A picture that leads to its own
@@ -199,6 +202,8 @@ export function RouteTransition() {
     // unseen, and the tour, waiting for its stop, measured the page through every step of it (John
     // 1's rows, 1.7 s of the move, profiled for build 108 note 5).
     if (note !== "traverse" && tourCarries()) quietEntrance("back");
+    // The page a step of the browser's brought has committed, unpictured: the next change may be pictured.
+    if (note === "traverse") browserStepDone();
     if (note === "traverse" || !canMove()) return;
     // Whatever arrived is pictured as the page arriving: the page, or its
     // outline where the page was slow to come (see above).

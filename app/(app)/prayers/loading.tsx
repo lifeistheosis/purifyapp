@@ -1,4 +1,5 @@
 import { AfterAMoment } from "@/components/ui/AfterAMoment";
+import { OwnOutline } from "@/components/ui/OwnOutline";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 
 /**
@@ -54,7 +55,11 @@ function PrayersOutline() {
 export default function PrayersLoading() {
   return (
     <AfterAMoment>
-      <PrayersOutline />
+      {/* Only for /prayers itself: the pages below it wait on their own ground, never on this page's shape
+          (components/ui/OwnOutline.tsx, 2.1). */}
+      <OwnOutline at="/prayers">
+        <PrayersOutline />
+      </OwnOutline>
     </AfterAMoment>
   );
 }
