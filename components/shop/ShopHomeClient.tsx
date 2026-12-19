@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
+import { ChristmasDelivery } from "@/components/shop/ChristmasDelivery";
 import { FeastBand } from "@/components/shop/FeastBand";
 import { FeaturedIcon } from "@/components/shop/FeaturedIcon";
 import { NewPiecesSignup } from "@/components/shop/NewPiecesSignup";
@@ -219,6 +220,9 @@ export function ShopHomeClient() {
       {collection.length > 0 ? (
         <FeastBand products={collection} shown={feastShown} className="mt-10 px-5 md:mt-14 md:px-0" />
       ) : null}
+
+      {/* ── Christmas delivery, in its season: what comes by December 25 and by January 7 (lib/shop/christmasDelivery.ts) ── */}
+      {collection.length > 0 ? <ChristmasDelivery products={collection} className="mt-6 px-5 md:px-0" /> : null}
 
       {data ? (
         <>
