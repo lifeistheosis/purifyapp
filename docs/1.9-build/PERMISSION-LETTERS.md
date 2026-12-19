@@ -66,9 +66,12 @@ No letter yet, and why:
 > holy Hesychasterion beside the lives of the saints: the icon of St Paisios
 > the Athonite, half-length in his monastic cap, holding the open scroll with
 > his words on love and humility; and the first icon of St Arsenius of
-> Cappadocia, painted at Souroti under the guidance of St Paisios. If you
-> allow it, please tell us how the Hesychasterion wishes to be named beneath
-> them, and whether you could send each icon at its full size.
+> Cappadocia, painted at Souroti under the guidance of St Paisios. We would
+> also be grateful for a few photographs of St Paisios from his life, if the
+> Hesychasterion holds them and is willing, to be shown on his page beside his
+> icon. If you allow it, please tell us how the Hesychasterion wishes to be
+> named beneath them, and whether you could send each icon and photograph at
+> its full size.
 >
 > We would show them only where a reader meets the saint, in the app and on
 > our website, and never in advertising, in store listings or in anything
@@ -97,10 +100,12 @@ No letter yet, and why:
 > Αγίου Παϊσίου του Αγιορείτου, σε προτομή με το μοναχικό σκούφο, να κρατά
 > το ανοιχτό ειλητάριο με τον λόγο του για την αγάπη και την ταπείνωση· και
 > την πρώτη εικόνα του Αγίου Αρσενίου του Καππαδόκου, που αγιογραφήθηκε στη
-> Σουρωτή με την καθοδήγηση του Αγίου Παϊσίου. Αν μας το επιτρέψετε, σας
-> παρακαλούμε να μας πείτε πώς επιθυμεί το Ησυχαστήριο να αναφέρεται κάτω
-> από αυτές, και αν θα μπορούσατε να μας στείλετε την κάθε εικόνα στο πλήρες
-> μέγεθός της.
+> Σουρωτή με την καθοδήγηση του Αγίου Παϊσίου. Θα σας ήμασταν επίσης
+> ευγνώμονες για λίγες φωτογραφίες του Αγίου Παϊσίου από τη ζωή του, αν τις
+> έχει το Ησυχαστήριο και το επιθυμεί, για να δείχνονται στη σελίδα του δίπλα
+> στην εικόνα του. Αν μας το επιτρέψετε, σας παρακαλούμε να μας πείτε πώς
+> επιθυμεί το Ησυχαστήριο να αναφέρεται κάτω από αυτές, και αν θα μπορούσατε
+> να μας στείλετε την κάθε εικόνα και φωτογραφία στο πλήρες μέγεθός της.
 >
 > Θα τις δείχναμε μόνο εκεί όπου ο αναγνώστης συναντά τον άγιο, στην
 > εφαρμογή και στην ιστοσελίδα μας, και ποτέ σε διαφημίσεις, σε σελίδες
