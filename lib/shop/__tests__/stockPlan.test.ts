@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { KEEP_AT_LEAST, keepOf, neverOrdered, onOrderOf, statusAfter, stockPlan, takeFromStock, toOrder, type StockOrder, type StockPiece } from "../stockPlan";
+
+// The shop's stock (his word, 2026-12-19): in stock and on order, how much to order (pieces never ordered included),
+// an order's units taken from stock, and a piece that runs out turned to special order by itself.
+const piece = (key: string, over: Partial<StockPiece> = {}): StockPiece => ({
+  key,
+  productId: key,
+  variantId: null,
+  title: key,
+  label: null,
+  photo: null,
+  status: "special_order",
+  inStock: null,
+  soldLast30: 0,
+  waiting: 0,
+  boxNeeds: 0,
+  unitCostCents: 400,
+  ...over,
+});
+const order = (key: string, qty: number, received = false): StockOrder => ({
+  id: `${key}-${qty}`,
+  key,
+  qty,
+  paidCents: qty * 400,
+  orderedAt: "2026-12-18T10:00:00Z",
+  receivedAt: received ? "2026-12-19T10:00:00Z" : null,
+});
+
+describe("the shop's stock", () => {
+  it("keeps a month of sales on hand, and never fewer than two", () => {
+    expect(keepOf({ soldLast30: 0 })).toBe(KEEP_AT_LEAST);
+    expect(keepOf({ soldLast30: 5 })).toBe(5);
+  });
+
+  it("orders what keeps the shelf, the waiting buyers and the box covered, less what is in hand and on order", () => {
+    // Keeps 2, two buyers wait, the box needs 3: 7, less 1 in hand and 2 on order: order 4.
+    expect(toOrder(piece("cross", { inStock: 1, waiting: 2, boxNeeds: 3 }), 2)).toBe(4);
+    expect(toOrder(piece("cross", { inStock: 9 }), 0)).toBe(0);
+  });
+
+  it("counts a piece never ordered, so the whole shop can be stocked", () => {
+    const orders = [order("rope", 3)];
+    expect(neverOrdered(piece("flag"), orders)).toBe(true);
+    expect(neverOrdered(piece("rope"), orders)).toBe(false);
+    const plan = stockPlan([piece("flag"), piece("rope")], orders);
+    expect(plan.toOrder.find((l) => l.key === "flag")).toMatchObject({ never: true, toOrder: 2, toOrderCents: 800 });
+    // Three on order cover the rope's two.
+    expect(plan.toOrder.find((l) => l.key === "rope")).toBeUndefined();
+  });
+
+  it("holds a purchase on order until it is received", () => {
+    const orders = [order("rope", 3), order("rope", 2, true)];
+    expect(onOrderOf("rope", orders)).toBe(3);
+    const plan = stockPlan([piece("rope", { inStock: 2 })], orders);
+    expect(plan.open).toHaveLength(1);
+    expect(plan.totals).toMatchObject({ inStock: 2, onOrder: 3 });
+  });
+
+  it("turns a piece that runs out to special order, and back to in stock when pieces arrive", () => {
+    expect(statusAfter("ready_to_ship", 0)).toBe("special_order");
+    expect(statusAfter("special_order", 4)).toBe("ready_to_ship");
+    expect(statusAfter("out_of_stock", 1)).toBe("ready_to_ship");
+    expect(statusAfter("ready_to_ship", 3)).toBe("ready_to_ship");
+    expect(statusAfter("coming_soon", 5)).toBe("coming_soon");
+    expect(statusAfter("ready_to_ship", null)).toBe("ready_to_ship");
+  });
+
+  it("takes an order's units from stock first, the rest to order for its buyer", () => {
+    expect(takeFromStock(3, 2)).toEqual({ taken: 2, toSource: 0 });
+    expect(takeFromStock(1, 3)).toEqual({ taken: 1, toSource: 2 });
+    expect(takeFromStock(null, 2)).toEqual({ taken: 0, toSource: 2 });
+  });
+
+  it("puts the buyers waiting first, and says what has no price to count", () => {
+    const plan = stockPlan([piece("a", { waiting: 0 }), piece("b", { waiting: 2, unitCostCents: null })], []);
+    expect(plan.toOrder.map((l) => l.key)).toEqual(["b", "a"]);
+    expect(plan.totals).toMatchObject({ toOrder: 6, toOrderCents: 800, unpriced: 1 });
+  });
+});
+
+describe("the stock's SQL, for his yes", () => {
+  const SQL = readFileSync(path.join(process.cwd(), "supabase/migrations/20261219031042_shop_stock.sql"), "utf8");
+
+  it("adds purchases on order and a log of every change, written to run twice and admin only", () => {
+    expect(SQL).toContain("create table if not exists public.shop_stock_orders");
+    expect(SQL).toContain("create table if not exists public.shop_stock_moves");
+    expect(SQL).toContain("received_at timestamptz,");
+    expect(SQL).toContain("alter table public.shop_stock_moves enable row level security");
+    expect(SQL).not.toMatch(/create policy/i);
+    expect(SQL).toContain("create or replace function public.shop_apply_paid_inventory(p_order_id uuid)");
+  });
+
+  it("writes each unit a paid order takes against that order, and turns a piece that runs out to special order", () => {
+    expect(SQL).toContain("-least(v.quantity_available, s.qty), 'sale', p_order_id");
+    expect(SQL).toContain("-least(p.quantity_available, s.plain), 'sale', p_order_id");
+    // In hand at none: special order, for a type and for a product; never out of stock by itself.
+    expect(SQL.match(/then 'special_order'/g)).toHaveLength(2);
+    expect(SQL).not.toMatch(/quantity_available - s\.(qty|plain) <= 0\s+then 'out_of_stock'/);
+  });
+});
