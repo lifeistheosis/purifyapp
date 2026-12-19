@@ -8,11 +8,11 @@ const { chromium } = require("playwright");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (n, f) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : f; };
 const THREE_DIR = arg("--three", null);
-const params = new URLSearchParams({ w: arg("--w", "390"), h: arg("--h", "844"), hy: arg("--hy", "322"), ax: arg("--ax", "80"), r: arg("--r", "950"), place: arg("--place", "13") });
+const params = new URLSearchParams({ w: arg("--w", "390"), h: arg("--h", "844"), hy: arg("--hy", "322"), ax: arg("--ax", "80"), r: arg("--r", "950"), place: arg("--place", "13"), shift: arg("--shift", "0") });
 const OUT = arg("--out", path.join(HERE, "frames"));
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-for (const pass of ["dark", "lit"]) {
+for (const pass of (arg("--passes", "dark,lit")).split(",")) {
   const p = await b.newPage({ viewport: { width: 400, height: 400 } });
   await p.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
   await p.route("**/scene.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "scene.html")), contentType: "text/html" }));

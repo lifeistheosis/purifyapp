@@ -12,11 +12,12 @@
 //   ?r=950            the arc's radius
 //   ?place=13         the place on the rope in the hand (12 knots prayed: placeFor(12))
 //   ?pass=dark|lit    the standing light, or with the hand's light on every knot (the page shows it in a band)
+//   ?shift=0          the rope moved this far along the arc (CSS px), for the ground it sweeps between two places
 import * as THREE from "three";
 const q = new URLSearchParams(location.search);
 const PW = +(q.get("w") || 390), PH = +(q.get("h") || 844), SCALE = 2;
 const HY = +(q.get("hy") || 322), AX = +(q.get("ax") || 80), R = +(q.get("r") || 950);
-const PLACE = +(q.get("place") || 13), PASS = q.get("pass") || "dark";
+const PLACE = +(q.get("place") || 13), PASS = q.get("pass") || "dark", SHIFT = +(q.get("shift") || 0);
 const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX; // units a CSS pixel, as the strip's
 const TURN = 11;
 let seed = 20261219;
@@ -56,7 +57,7 @@ const turns = Array.from({ length: TURN - 1 }, () => rand() * Math.PI);
 const Z = new THREE.Vector3(0, 0, 1);
 for (let p = -12; p <= 14; p++) {
   const place = PLACE + p;
-  const { x, y, tx, ty } = at(p * PLACE_PX);
+  const { x, y, tx, ty } = at(p * PLACE_PX + SHIFT);
   if (y < -120 || y > PH + 120) continue;
   const i = ((place % TURN) + TURN) % TURN;
   if (i === TURN - 1) { const bead = new THREE.Mesh(beadGeo, wood); bead.position.copy(toWorld(x, y)); scene.add(bead); continue; }
@@ -71,7 +72,7 @@ for (let p = -12; p <= 14; p++) {
 for (const ph of [0, Math.PI]) {
   const pts = []; const N = 2400;
   for (let j = 0; j <= N; j++) {
-    const s = (-13 + 28 * j / N) * PLACE_PX; const { x, y, tx, ty } = at(s);
+    const s = (-13 + 28 * j / N) * PLACE_PX; const { x, y, tx, ty } = at(s + SHIFT);
     const a = ph + (s / PLACE_PX) * Math.PI * 2;
     // in the page's plane the normal is (ty, -tx); the strands go round it and out of the page
     const nx = ty, ny = -tx; const r = 0.045;
