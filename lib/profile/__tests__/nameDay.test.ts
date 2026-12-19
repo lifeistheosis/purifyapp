@@ -13,7 +13,8 @@ describe("parseFeast", () => {
   });
 
   it("can read every patron saint's first feast", () => {
-    for (const s of SAINTS) expect(parseFeast(s.feastDays[0]), s.slug).not.toBeNull();
+    // A saint with no day yet (NO_DAY_YET in saints.integrity.test.ts) is no patron's until he has one.
+    for (const s of SAINTS.filter((x) => x.feastDays.length > 0)) expect(parseFeast(s.feastDays[0]), s.slug).not.toBeNull();
   });
 });
 
