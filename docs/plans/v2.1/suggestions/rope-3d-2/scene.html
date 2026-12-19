@@ -59,12 +59,12 @@ if (layout === "side") {
   cord(curve, 0, 1);
   const L = curve.getLength(); const mid = 0.5;
   const hand = curve.getPointAt(mid);
-  const spot = new THREE.SpotLight(0xfff6ea, 150, 30, 0.038, 0.55, 1.6); spot.position.set(hand.x - 5, hand.y + 3.2, hand.z + 9); spot.target.position.copy(hand); scene.add(spot, spot.target);
+  const spot = new THREE.SpotLight(0xfff6ea, 260, 30, 0.04, 0.5, 1.6); spot.position.set(hand.x - 5, hand.y + 3.2, hand.z + 9); spot.target.position.copy(hand); scene.add(spot, spot.target);
   const shift = +(q.get("shift") || 0); // 0..1 of a knot: the rope moved on through the fingers
-  for (let k = -24; k <= 24; k++) { const u = mid + (k + shift) * step / L; if (u < 0.005 || u > 0.995 || k === 3) continue;
+  for (let k = -24; k <= 24; k++) { const u = mid + (k + shift) * step / L; if (u < 0.005 || u > 0.995 || k === 2) continue;
     knotAt(curve.getPointAt(u), curve.getTangentAt(u)); }
   // One wooden bead every ten knots, as the shop's rope has.
-  const ub = mid + (3 + shift) * step / L; const bead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 30), wood); bead.position.copy(curve.getPointAt(ub)); scene.add(bead);
+  const ub = mid + (2 + shift) * step / L; const bead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 30), wood); bead.position.copy(curve.getPointAt(ub)); scene.add(bead);
 } else {
   // The whole rope: a teardrop loop, the bead at its foot, the knotted cross, the tassel.
   const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI * 2; const x = Math.sin(t) * 2.1 * (1 - 0.25 * Math.cos(t)); const y = 1.2 + Math.cos(t) * 3.0 + (Math.cos(t) < 0 ? Math.cos(t) * 0.9 : 0); pts.push(new THREE.Vector3(x, y, 0)); }
@@ -82,7 +82,7 @@ if (layout === "side") {
   tassel.position.copy(foot).add(new THREE.Vector3(0, -3.95, 0)); scene.add(tassel);
   cam.position.set(0, -0.6, 21);
 }
-if (zoom && !q.get("close")) { cam.position.set(0.35, 0, 6); cam.lookAt(0.35, 0, 0); }
+if (zoom && !q.get("close")) { cam.position.set(0.35, -0.36, 6); cam.lookAt(0.35, -0.36, 0); }
 if (q.get("close")) { cam.position.set(0.85, 0, 4.4); cam.lookAt(0.95, 0, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); }
 renderer.render(scene, cam);
 window.__done = true;

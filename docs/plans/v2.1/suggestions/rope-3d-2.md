@@ -17,4 +17,13 @@ Size, hard and risk as `rope-3d.md`: medium to major, hard, some risk (a live 3D
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** "beautiful. add haptic feedback every time the person clicks also". His yes. The overseer's two fixes, made and drawn again the same hour (the stills above are the fixed ones): the knot in hand clearly lit and level with the count (the camera lowered so the lit knot stands at the count's height; its light stronger), and the bead clear of the tab bar (one knot nearer the hand).
+
+## For the build (the Updates chat)
+
+- **The design:** `rope-3d-2/screen.jpg` and `rope-3d-2/close-up.jpg`; the page and its sheet as in `rope/held.patch` and `rope-3d/held.patch` (the prayer, the count, a tap anywhere, Pray with, Your rope), the rope as rendered by `rope-3d-2/scene.html` with `rope-3d-2/render.mjs` (three.js 0.170, `?layout=side&zoom=1`; `&close=1` for the close-up).
+- **Frames rendered once, not live 3D:** a strip of the rope rendered at each step between two knots (`shift` 0 to 1 in the scene), shipped as the app's own pictures; a tap plays them at a steady speed so the rope slides up one knot and the next comes into the light. Light on older phones, the same look.
+- **A haptic tick on every tap,** where the phone has one (the app's `haptic("light")`, `lib/ui/motion`, as the old rope had).
+- **The end of a full rope** as a quiet moment (the candle and "Glory to God", as a prayer's end).
+- **Free and Plus in Your rope:** still his word to give; nothing is built behind a lock until he says.
+- `lib/prayers/__tests__/rules.test.ts` holds the rope's absence today and changes with the build; `/prayers/rope` redirects to `/prayers` on the web today (`next.config`), which the build lifts.
