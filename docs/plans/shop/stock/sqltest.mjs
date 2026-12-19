@@ -18,7 +18,12 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../..");
 const BIN = "/usr/lib/postgresql/16/bin";
-const SQL = fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_shop_stock.sql"), "utf8");
+// The migration as production ran it, then the payment step held for his yes (stock/payment-step.sql), as the next
+// round would run them.
+const SQL =
+  fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_shop_stock.sql"), "utf8") +
+  "\n" +
+  fs.readFileSync(path.join(HERE, "payment-step.sql"), "utf8");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shop-stock-pg-"));
 const PORT = "54329";
 const asPg = (cmd) => execFileSync("su", ["postgres", "-s", "/bin/sh", "-c", cmd], { stdio: "pipe" }).toString();

@@ -104,8 +104,18 @@ describe("the stock's SQL, for his yes", () => {
   });
 
   // The payment step tested hard (docs/plans/shop/stock/sqltest.mjs runs both on a real Postgres, in two sessions).
+  // Written after 20261219031042 had gone to production as it stood at 60ae92d28, so it is held in its own file for his
+  // yes and becomes a migration of its own then (docs/plans/shop/stock/payment-step.sql).
+  const HELD = readFileSync(path.join(process.cwd(), "docs/plans/shop/stock/payment-step.sql"), "utf8");
+
+  it("keeps the migration as production ran it, and holds the hardening apart, never in supabase/migrations/ unsaid", () => {
+    expect(SQL).not.toMatch(/for update;/);
+    expect(HELD).toMatch(/^-- HELD, NOT A MIGRATION/);
+    expect(HELD).toContain("create or replace function public.shop_apply_paid_inventory(p_order_id uuid)");
+  });
+
   it("locks the order's pieces before it reads them, so two payments for the last one cannot both take it", () => {
-    const body = SQL.slice(SQL.indexOf("create or replace function public.shop_apply_paid_inventory"));
+    const body = HELD.slice(HELD.indexOf("create or replace function public.shop_apply_paid_inventory"));
     const lockTypes = body.search(/perform 1 from public\.shop_product_variants v[\s\S]*?order by v\.id\s+for update;/);
     const lockProducts = body.search(/perform 1 from public\.shop_products p[\s\S]*?order by p\.id\s+for update;/);
     const firstRead = body.indexOf("insert into public.shop_stock_moves");
@@ -115,10 +125,10 @@ describe("the stock's SQL, for his yes", () => {
   });
 
   it("sends a buyer who paid after the piece ran out to the supplier, from pending only, with a line in history", () => {
-    expect(SQL).toContain("set fulfillment_status = 'supplier_order_needed',");
-    expect(SQL).toContain("where id = p_order_id and fulfillment_status = 'pending'");
-    expect(SQL).toContain("insert into public.shop_order_events (order_id, from_status, to_status, note)");
-    expect(SQL).toContain("v.quantity_available is not null and v.quantity_available < s.qty");
-    expect(SQL).toContain("p.quantity_available is not null and p.quantity_available < s.plain");
+    expect(HELD).toContain("set fulfillment_status = 'supplier_order_needed',");
+    expect(HELD).toContain("where id = p_order_id and fulfillment_status = 'pending'");
+    expect(HELD).toContain("insert into public.shop_order_events (order_id, from_status, to_status, note)");
+    expect(HELD).toContain("v.quantity_available is not null and v.quantity_available < s.qty");
+    expect(HELD).toContain("p.quantity_available is not null and p.quantity_available < s.plain");
   });
 });
