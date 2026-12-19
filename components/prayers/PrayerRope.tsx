@@ -184,7 +184,7 @@ export function PrayerRope() {
       </div>
 
       <div className={cn("relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24", upClose && "doctrine-shadow")}>
-        <PrayWith className="flex-wrap" />
+        <PrayWith className="flex-wrap" ask={false} />
         <button
           type="button"
           onClick={() => setOpen(true)}

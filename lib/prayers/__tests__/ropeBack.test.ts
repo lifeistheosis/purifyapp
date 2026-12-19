@@ -232,12 +232,17 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     expect(screen).toMatch(/\{fits \? \(\s*<Choice\s+legend=\{t\("prayers\.rope\.look"\)\}/);
   });
 
-  it("slides half a second on the house curve a tap, still with motion off, and lets its pictures go", () => {
+  it("slides a knot in half a second at one steady speed, one whole picture at a time, still with motion off", () => {
     expect(upClose).toContain("export const UP_CLOSE_SLIDE_MS = 500;");
-    expect(upClose).toContain('import { houseEase } from "@/lib/whatsNew/tourDom";');
-    expect(upClose).toContain("at.current = from + (travel - from) * houseEase(p);");
+    expect(upClose).toContain("const speed = Math.max(1, Math.ceil(left)) / UP_CLOSE_SLIDE_MS;");
+    expect(upClose).toContain("at.current = Math.min(travel, at.current + speed * (now - last));");
     expect(upClose).toMatch(/if \(reduced\) \{\s*at\.current = travel;\s*draw\(\);/);
-    expect(upClose).not.toMatch(/spring|overshoot|bounce/i);
+    expect(upClose).not.toMatch(/spring|overshoot|bounce|houseEase/i);
+    // Never two pictures at once: laid one over the other, they showed as two ropes parting on every tap in a phone's
+    // browser (his report, 2026-12-19).
+    const draw = upClose.slice(upClose.indexOf("const draw = useCallback("), upClose.indexOf("}, []);", upClose.indexOf("const draw = useCallback(")));
+    expect(draw.match(/drawImage\(/g)).toHaveLength(1);
+    expect(draw).not.toContain("globalAlpha");
     expect(upClose).toContain('for (const p of held) if ("close" in p) p.close();');
     // A tap moves it on; a new look never moves the hand on the rope.
     expect(screen).toContain("setTravel((x) => x + 1);");
@@ -256,6 +261,19 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     expect(css).toContain(".rope-up-close .text-paper\\/80 {\n color: var(--color-paper);");
     expect(css).toContain(".rope-up-close {\n --color-paper: #ffffff;");
     expect(css).toContain('html[data-reading-mode="parchment"] .rope-up-close .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
+  });
+});
+
+describe("the rope's foot, clear", () => {
+  it("keeps Pray with's chant question away from the rope, whose foot and bead its card covered (his report)", () => {
+    expect(screen).toContain('<PrayWith className="flex-wrap" ask={false} />');
+    const prayWith = read("components/player/PrayWith.tsx");
+    expect(prayWith).toContain("const { asking, dismiss } = useChantAsk(audio.playing, ask);");
+    // Kept away, it is never scheduled there, so the day's one question is not spent on the rope.
+    const chant = read("components/player/PrayWithChant.tsx");
+    expect(chant).toMatch(/useEffect\(\(\) => \{\s*\/\/[^\n]*\n\s*if \(!enabled\) return;\s*const off = chantAskLater\(/);
+    // Every other prayer screen asks as before.
+    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<PrayWith className="mt-5 justify-center" />');
   });
 });
 

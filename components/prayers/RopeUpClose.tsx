@@ -7,21 +7,22 @@
 //
 // One short loop of a single knot's travel, rendered once (scripts/rope/render.mjs): every knot keeps one twist, so the
 // rope moved on one knot is the picture it began as, and one loop serves any count and any skin. A tap plays the loop
-// once, over half a second on the house curve, which never passes its mark; quick taps carry on from wherever the rope
-// is. Between two of the loop's pictures the next is laid over the last by how far between them the rope stands, so the
-// slow end of the curve stays smooth. With motion off the rope stands still and only the count changes. The pictures
-// are on a clear ground, so a background can stand behind them later (his word: Plus backgrounds, "we will work on that
-// later").
+// once at one steady speed, a knot in half a second, one whole picture at a time, as the side view moves; quick taps
+// carry on from wherever the rope is. (It first laid the next picture over the last by how far between them the rope
+// stood, to smooth an eased slide's slow end; on a phone the near knots move far between two pictures, and the two
+// showed as two ropes parting and meeting on every tap: his report from a phone's browser, 2026-12-19, "a outer layer
+// of the rope gets removed or something whenever it moves".) With motion off the rope stands still and only the count
+// changes. The pictures are on a clear ground, so a background can stand behind them later (his word: Plus backgrounds,
+// "we will work on that later").
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { UP_CLOSE_FRAMES, UP_CLOSE_FRAMINGS, upCloseFrame, upCloseFraming, type UpCloseFraming } from "@/lib/prayers/rope";
-import { houseEase } from "@/lib/whatsNew/tourDom";
 
 import { RopeEndLamp } from "./RopeEndLamp";
 
-/** One tap's slide, the length of the film he was shown (rope-up-close/in-use.mp4). */
+/** One knot's travel at the steady speed, the length of a tap's slide in the film he was shown (rope-up-close/in-use.mp4). */
 export const UP_CLOSE_SLIDE_MS = 500;
 
 type Picture = ImageBitmap | HTMLImageElement;
@@ -73,17 +74,10 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     const all = pictures.current;
     const g = c?.getContext("2d");
     if (!c || !all || !g) return;
-    const pos = (((at.current % 1) + 1) % 1) * UP_CLOSE_FRAMES;
-    const i = Math.floor(pos);
-    const between = pos - i;
+    // The one picture nearest where the rope stands; never two at once.
+    const i = Math.round((((at.current % 1) + 1) % 1) * UP_CLOSE_FRAMES) % UP_CLOSE_FRAMES;
     g.clearRect(0, 0, c.width, c.height);
-    g.globalAlpha = 1;
-    g.drawImage(all[i % UP_CLOSE_FRAMES], 0, 0, c.width, c.height);
-    if (between > 0.02) {
-      g.globalAlpha = between;
-      g.drawImage(all[(i + 1) % UP_CLOSE_FRAMES], 0, 0, c.width, c.height);
-      g.globalAlpha = 1;
-    }
+    g.drawImage(all[i], 0, 0, c.width, c.height);
   }, []);
 
   // The loop's pictures, decoded once for this skin and framing, and let go when the view leaves.
@@ -109,7 +103,8 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     };
   }, [skin, framing, draw]);
 
-  // A tap: the rope slides on one knot, over half a second on the house curve, from wherever it stands.
+  // A tap: the rope slides on one knot at one steady speed, from wherever it stands; a long run of quick taps moves
+  // faster, still steadily, so the rope keeps up (as the side view's slide).
   useEffect(() => {
     cancelAnimationFrame(frame.current);
     if (reduced) {
@@ -117,13 +112,14 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
       draw();
       return;
     }
-    const from = at.current;
-    const start = performance.now();
+    let last = performance.now();
     const step = (now: number) => {
-      const p = Math.min(1, (now - start) / UP_CLOSE_SLIDE_MS);
-      at.current = from + (travel - from) * houseEase(p);
+      const left = travel - at.current;
+      const speed = Math.max(1, Math.ceil(left)) / UP_CLOSE_SLIDE_MS;
+      at.current = Math.min(travel, at.current + speed * (now - last));
+      last = now;
       draw();
-      if (p < 1) frame.current = requestAnimationFrame(step);
+      if (at.current < travel) frame.current = requestAnimationFrame(step);
     };
     frame.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame.current);
