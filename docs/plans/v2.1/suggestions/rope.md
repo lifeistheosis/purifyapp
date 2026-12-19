@@ -39,4 +39,4 @@ Size: small to medium (one page, its sheet, and the reading back of the old sett
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** he does not like the dots, in either variant; find a unique way, from a real prayer rope's photo (the shop's own). Drawn again in `rope-2.md`.
