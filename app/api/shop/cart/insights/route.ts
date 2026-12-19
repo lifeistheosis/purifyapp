@@ -2,21 +2,23 @@ import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
-import { activeDealsForCart, recentCarts, type ActiveDeal } from "@/lib/shop/cartDealServer";
-import { demandBySlug } from "@/lib/shop/cartDemand";
+import { activeDealsForCart, type ActiveDeal } from "@/lib/shop/cartDealServer";
 import { shopEnabled } from "@/lib/shop/flags";
 import { readShopSettings } from "@/lib/shop/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClientFromRequest } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Two live numbers for the shopper, in one call:
  *
- *   demand  how many OTHER shoppers hold each asked-about product in a cart
- *           touched this week (lib/shop/cartDemand.ts: counted, never padded,
- *           the viewer never in their own count)
+ *   demand  always empty now: "N other people have this in their cart" is gone
+ *           (his yes of 2026-12-18 to suggestions round 7, item 3, the pressure
+ *           line of a discount site on pieces that take weeks to come). The
+ *           store builds in readers' hands draw that line from this answer's
+ *           demand alone, a count above zero (lib/shop/__tests__/
+ *           noCartPressure.test.ts), so the field stays, empty, and they show
+ *           nothing; the setting that once turned it on is not read.
  *   deals   the cart deals live right now on the caller's own cart
  *           (lib/shop/cartDealServer.ts), keyed by slug
  *
@@ -28,7 +30,6 @@ export const dynamic = "force-dynamic";
  * shell (Bearer), which is why it answers OPTIONS.
  */
 
-const SLUG = /^[a-z0-9-]{1,120}$/;
 const TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(req: Request) {
@@ -40,41 +41,15 @@ export async function GET(req: Request) {
   }
 
   const url = new URL(req.url);
-  const slugs = [
-    ...new Set(
-      (url.searchParams.get("slugs") ?? "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter((s) => SLUG.test(s)),
-    ),
-  ].slice(0, 30);
   const rawToken = url.searchParams.get("token");
   const token = rawToken && TOKEN.test(rawToken) ? rawToken : null;
-
-  let viewerUserId: string | null = null;
-  try {
-    const supabase = await createClientFromRequest(req);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    viewerUserId = user?.id ?? null;
-  } catch {
-    /* anonymous is fine: the viewer is then excluded by token only */
-  }
 
   const now = Date.now();
   const admin = createAdminClient();
   const { settings } = await readShopSettings();
 
-  let demand: Record<string, number> = {};
-  if (settings.showCartDemand && slugs.length > 0) {
-    demand = demandBySlug(await recentCarts(admin, now), {
-      slugs,
-      viewerToken: token,
-      viewerUserId,
-      now,
-    });
-  }
+  // No one else's cart is counted for a shopper any more (above); `slugs` is still taken and not read.
+  const demand: Record<string, number> = {};
 
   let deals: Record<string, ActiveDeal> = {};
   if (token) {
