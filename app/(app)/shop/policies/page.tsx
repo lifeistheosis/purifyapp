@@ -1,10 +1,13 @@
 import { LegalPage } from "@/components/legal/LegalPage";
 import { ShopPoliciesText } from "@/components/legal/ShopPoliciesText";
+import { shopPublicRobots } from "@/lib/shop/seo";
 
 export const metadata = {
   title: "Shipping & Returns | EIKON",
   description:
     "How EIKON ships, our dispatch windows, returns and refunds, cancellations, and product-safety guidance.",
+  // One of the shop's public pages (lib/shop/seo.ts).
+  robots: shopPublicRobots(),
 };
 
 /**
