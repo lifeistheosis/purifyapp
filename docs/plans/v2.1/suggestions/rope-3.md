@@ -28,4 +28,4 @@ Size: medium. Hard: medium (the drawing of the knot at every size). Risk: safe (
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** still no; the bar is the competitor's rich braided rope, without its amber glow, ticks and capitals; a 3D render was asked for, then stopped at his word: he went back to the first drawing's variant 1 (`rope.md`).
