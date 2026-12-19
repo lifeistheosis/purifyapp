@@ -20,8 +20,9 @@
 //    beside them, and a broken one breaks the website's build. The JSON files
 //    of a docs push must parse.
 // 3. Anything else runs the checks, stopping at the first failure: the two
-//    stylesheet tests, npm run typecheck, eslint on the changed files, and the
-//    unit tests that import them (vitest related). The checks read the working
+//    stylesheet tests, the links and sitemap tests (LINK_TESTS), npm run
+//    typecheck, eslint on the changed files, and the unit tests that import
+//    them (vitest related). The checks read the working
 //    tree, so the tree has to be exactly the commit being pushed.
 // 4. PURIFY_SKIP_GUARD=1 skips the checks with a loud warning: an emergency,
 //    at the arbiter's word only. It never lifts the refusal of main.
@@ -43,6 +44,14 @@ export const MAIN_REF = "refs/heads/main";
 
 /** First, because they are quick and they guard the fault that started this. */
 export const STYLESHEET_TESTS = ["lib/ui/__tests__/stylesheetCloses.test.ts", "lib/ui/__tests__/stylesheetParses.test.ts"];
+
+/**
+ * The website's links and sitemap, held on every push of code (Search Console's report, 2026-12-19, his "let's fix
+ * these"): a link the code writes to a page the website does not have, or through a redirect, a sitemap that misses a
+ * section or lists a page twice, and a made-up address answered 200 all fail here, before a search engine sees them.
+ * They read the app's folders, not its imports, so vitest related would never pick them up; they run every time.
+ */
+export const LINK_TESTS = ["lib/seo/__tests__/internalLinks.test.ts", "lib/seo/__tests__/sitemap.test.ts", "lib/seo/__tests__/unknownAddress.test.ts"];
 
 /** The packages the checks run, each proved installed by its package.json. */
 export const TOOLS = ["typescript", "eslint", "vitest", "next"];
@@ -436,6 +445,7 @@ export function runChecks(plan, root) {
   const started = Date.now();
 
   if (!run({ name: "stylesheet tests", command: node, args: [vitest, "run", ...STYLESHEET_TESTS], reproduce: `npx vitest run ${STYLESHEET_TESTS.join(" ")}` }, where)) return false;
+  if (!run({ name: "links and sitemap", command: node, args: [vitest, "run", ...LINK_TESTS], reproduce: `npx vitest run ${LINK_TESTS.join(" ")}` }, where)) return false;
   if (nextTypesMissing(root) && !run({ name: "next typegen (its types were missing)", command: node, args: [binOf(root, "next", "next"), "typegen"], reproduce: "npx next typegen" }, where)) return false;
   const typecheck = {
     name: "typecheck",
