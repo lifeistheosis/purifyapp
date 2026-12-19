@@ -13417,8 +13417,8 @@ html[data-look] .rule-complete-pool {
  animation: none;
 }
 /* The end of a rope (components/prayers/PrayerRope.tsx): a rule's end, in the rope's place. The last knot stays in
-   the light as the rope fades; the lampada is lit where it was held, its soft pool growing to rest as its line
-   brightens, and "Glory to God." settles in under the count. The same pool and the same moves as a rule's end (no
+   the light as the rope fades; Purify's cross is lit where it was held (in place of the lampada, at the owner's word
+   of 2026-12-19: "replace the candle with our logo"), its soft pool growing to rest as its line brightens, and "Glory to God." settles in under the count. The same pool and the same moves as a rule's end (no
    rays, no sparkle, nothing loops or breathes after it), no pool on Light or on a look, and with motion off all of it
    simply stands. */
 [data-rope-end][data-moment] .rule-complete-pool {

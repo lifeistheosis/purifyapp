@@ -161,10 +161,12 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain("<PrayWith ");
   });
 
-  it("ends as a prayer ends: the lampada lit where the last knot was, Glory to God, nothing under it moving", () => {
-    // The rule's own lampada and pool, in the rope's place (down the side, or on the knot in hand Up close), and the
-    // close under the count.
-    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<Lampada size=\{32\} \/>/);
+  it("ends as a prayer ends: Purify's cross lit where the last knot was, Glory to God, nothing under it moving", () => {
+    // Purify's own mark in the rule's pool, in the rope's place (down the side, or on the knot in hand Up close), and
+    // the close under the count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo".
+    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<PurifyMark size=\{30\} \/>/);
+    expect(endLamp).toContain('import { PurifyMark } from "@/components/ui/PurifyMark";');
+    expect(endLamp).not.toMatch(/Lampada|Candle/);
     expect(screen).toContain("<RopeEndLamp");
     expect(upClose).toContain("<RopeEndLamp");
     expect(screen).toContain('<T k="prayers.rope.glory" />');
