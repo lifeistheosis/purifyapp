@@ -1821,7 +1821,7 @@ export const SAINTS: Saint[] = [
  shortBio:
  "The Cappadocian-born monk of Mount Athos whose hermitage at Panagouda was for twenty-five years a place of pilgrimage for tens of thousands seeking counsel, and who, since his glorification in 2015, has been venerated as one of the great elders of the modern Orthodox world.",
  life: [
- "Arsenios Eznepidis was born in the village of Farasa in Cappadocia on the twenty-fifth of July, 1924, and baptized by the saintly Elder Arsenios of Farasa, who foretold that the boy would one day become a monk. Less than a month after his baptism his family was uprooted by the population exchange between Greece and Turkey, and they settled at Konitsa in Epirus, where he grew up.",
+ "Arsenios Eznepidis was born in the village of Farasa in Cappadocia on the twenty-fifth of July, 1924, and baptized by St. Arsenius of Cappadocia, the priest of Farasa, who gave the child his own name, Arsenios, and foretold that he would one day become a monk. Less than a month after his baptism his family was uprooted by the population exchange between Greece and Turkey, and they settled at Konitsa in Epirus, where he grew up.",
  "He learned carpentry, served in the Greek army as a signalman during the civil war of 1948-1949, and from his youth practiced a strict prayer rule and read the lives of the saints. After his military service he sought out the monastic life, first at the monastery of Esphigmenou on Mount Athos in 1950, then at Philotheou, and was tonsured to the small schema with the name Paisios in 1954.",
  "From 1958 to 1962 he was sent at the bidding of the Metropolitan to help revive monastic life at the dilapidated monastery of Stomion in Konitsa; from 1962 to 1964 he lived on Mount Sinai, struggling in solitude in the cave of Sts. Galaktion and Episteme; and in 1964 he returned to Athos for good. After years at the Iviron skete and at Katounakia, in 1979 he settled at the small cell of Panagouda, a dependency of the monastery of Koutloumousiou, where he was to spend the remaining fifteen years of his life.",
  "There, against all the inclinations of his solitary heart, he gave himself to the multitudes who climbed the steep path to his door, pilgrims from every corner of Greece and from many nations, sometimes a thousand a day in the summer months. He spoke with each as if there were no other, healed the sick by his prayer, foresaw the difficulties of his visitors, and refused all gifts but a little flour for the prosphora.",
@@ -6635,6 +6635,14 @@ export const SAINTS: Saint[] = [
     entrySource:
       "Ancient Faith Ministries, Saint of the Day, November 10; Wikipedia, Arsenios the Cappadocian",
     life: [],
+    // 2.1, his word of 2026-12-19: the saints of St Paisios's life, linked both ways.
+    disciples: [
+      {
+        slug: "paisios-the-athonite",
+        relation: "Baptized by him at Farasa",
+        blurb: "He baptized the infant Arsenios Eznepidis at Farasa in 1924, gave him his own name and foretold that he would be a monk; the child became St. Paisios the Athonite, who later wrote his Life.",
+      },
+    ],
     works: [],
   },
 
