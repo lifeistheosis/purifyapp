@@ -40,3 +40,5 @@ Size: small to medium (one page, its sheet, and the reading back of the old sett
 ## His answers
 
 **2026-12-19, relayed by the overseer:** he does not like the dots, in either variant; find a unique way, from a real prayer rope's photo (the shop's own). Drawn again in `rope-2.md`.
+
+**2026-12-19, later, relayed by the overseer:** after `rope-2.md` and `rope-3.md` (and a 3D render he then stopped), he came back to this first drawing: variant 1, the arc of knots down the side (`rope/variant-1-arc.jpg`): "how about let's go back to this". That is the design to build. Before the build: his answer on what in Your rope is free and what is Plus (the overseer is asking him). Then the build goes to the Updates chat, for 2.1 and the website.
