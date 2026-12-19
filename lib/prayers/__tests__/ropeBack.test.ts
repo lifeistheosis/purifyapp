@@ -248,7 +248,14 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
   it("keeps its words readable over the wool: a dark island on every palette, the app's halo, the grey lines raised", () => {
     expect(screen).toContain('upClose && "dark-island rope-up-close"');
     expect(screen).toContain('upClose && "doctrine-shadow"');
-    expect(read("app/globals.css")).toContain(".rope-up-close .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
+    const css = read("app/globals.css");
+    expect(css).toContain(".rope-up-close .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
+    // The controls too stand on the halo, at the whole ink, and the island's ink is the dark palette's on every palette
+    // (measured: "Your rope" read 2.9 to 4.4:1 on a 9:16 phone without them).
+    expect(screen).toContain('<div className={cn("relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24", upClose && "doctrine-shadow")}>');
+    expect(css).toContain(".rope-up-close .text-paper\\/80 {\n color: var(--color-paper);");
+    expect(css).toContain(".rope-up-close {\n --color-paper: #ffffff;");
+    expect(css).toContain('html[data-reading-mode="parchment"] .rope-up-close .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
   });
 });
 
