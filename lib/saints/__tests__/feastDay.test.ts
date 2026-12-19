@@ -134,7 +134,7 @@ describe("the screens that show a feast day", () => {
 
   it("hand the days to the island and draw none of them directly", () => {
     for (const path of [
-      "components/saints/SaintCard.tsx",
+      "components/saints/SaintRow.tsx",
       "components/saints/SaintHero.tsx",
       "components/saints/SaintFacts.tsx",
       "components/saints/SaintStudyRail.tsx",
@@ -146,8 +146,9 @@ describe("the screens that show a feast day", () => {
     }
   });
 
-  it("the card asks for the short month, and a saint's own screen for the long", () => {
-    expect(read("components/saints/SaintCard.tsx")).toMatch(/<FeastDays days=\{[^}]+\} brief \/>/);
+  it("the list's row asks for the short month, and a saint's own screen for the long", () => {
+    // The row of the Saints page's list since 2026-12-18 (the cards before it asked the same).
+    expect(read("components/saints/SaintRow.tsx")).toMatch(/<FeastDays days=\{[^}]+\} brief \/>/);
     // 1.7: the line under the name gives the first feast day, in full; every
     // feast day is in the facts of his Life (and the computer's rail).
     expect(read("components/saints/SaintHero.tsx")).toContain("<FeastDays days={saint.feastDays.slice(0, 1)} />");

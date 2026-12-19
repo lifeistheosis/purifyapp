@@ -211,7 +211,7 @@ describe("where the marks stand", () => {
 
   it("edges and names each new thing in its list, until it is opened", () => {
     for (const f of [
-      "components/saints/SaintCard.tsx",
+      "components/saints/SaintRow.tsx",
       "components/theology/StudyShelves.tsx",
       "app/(app)/heresies/page.tsx",
       "app/(app)/topics/page.tsx",
@@ -241,7 +241,8 @@ describe("where the marks stand", () => {
 
   it("gives Saints a New filter, and each section its one way to clear it all", () => {
     const saints = read("components/saints/SaintsBrowser.tsx");
-    expect(saints).toContain('<FilterPill label={t("library.new")} count={newCount} active={onlyNew}');
+    // A card of its own on the kinds' shelf since Suggestions round 2, 2A (his yes, 2026-12-18).
+    expect(saints).toContain('<KindCard label={t("library.new")} count={newCount} picture={faces.get("new") ?? null} active={onlyNew}');
     expect(saints).toContain('<MarkAllSeen section="saints" />');
     expect(read("components/reading/ReadingRoom.tsx")).toContain('<NewSectionLine section="reading"');
     expect(read("components/theology/TheologyHub.tsx")).toContain('<NewSectionLine section="theology"');

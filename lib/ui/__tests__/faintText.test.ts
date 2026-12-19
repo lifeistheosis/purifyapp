@@ -422,7 +422,9 @@ describe("a light look's accent, at the shares the app writes for words", () => 
   const WORDS_FROM = 65;
 
   it("the app writes accent words at shares the rules know, and anything fainter is an ornament hidden from a screen reader", () => {
-    expect(USES.length).toBeGreaterThan(40);
+    // Enough that the reading is not empty: 40 on 2026-12-18, when the saints' cards and their gold lines left the
+    // Saints page for rows (the page in three layers).
+    expect(USES.length).toBeGreaterThan(30);
     // The calendar's ornaments (its rule and colophon) were the last faint accents, gone in 2.1
     // (docs/plans/v2.1/calendar-revamp/); none is written now, and one that comes back is held below.
     const faint = USES.filter((use) => use.share < WORDS_FROM);

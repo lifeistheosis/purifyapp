@@ -15,8 +15,8 @@ import { describe, expect, it } from "vitest";
  *
  * Two lists draw only the rows near the screen (`content-visibility:
  * auto`) and give every other row a height to stand in for it: the saints'
- * cards and Community's posts (History's rows were a third, drawn whole
- * since 2026-11-12). A row is seldom the height it is
+ * rows (their cards until 2026-12-18) and Community's posts (History's rows
+ * were a third, drawn whole since 2026-11-12). A row is seldom the height it is
  * given. A reader whom Back has returned deep into the list has every row
  * above still undrawn, and each one that draws in as they scroll up changes
  * by its own difference. A browser that anchors its scroll moves the page by
@@ -110,7 +110,7 @@ describe("a list that draws only the rows near the screen", () => {
     // heights, so no one room stood in for them, and a row a reader was taken
     // to moved as the rows round it drew (lib/history/__tests__/rowRoom.test.ts).
     expect(found.map((f) => `${f.file} ${f.what}`).sort()).toEqual([
-      "app/globals.css .cv-card",
+      "app/globals.css .cv-row",
       "components/community/CommunityClient.tsx supports-[overflow-anchor:auto]:[content-visibility:auto]",
     ]);
   });
@@ -138,7 +138,7 @@ describe("a list that draws only the rows near the screen", () => {
 
   it("keeps the room it gives a row outside the question, where it does nothing alone", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/\n\.cv-card \{\n contain-intrinsic-size: auto \d+px;\n\}\n@supports \(overflow-anchor: auto\) \{\n \.cv-card \{\n  content-visibility: auto;\n \}\n\}\n/);
+    expect(css).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto \d+px;\n\}\n@supports \(overflow-anchor: auto\) \{\n \.cv-row \{\n  content-visibility: auto;\n \}\n\}\n/);
     expect(read("components/community/CommunityClient.tsx")).toContain("[contain-intrinsic-size:auto_320px] supports-[overflow-anchor:auto]:[content-visibility:auto]");
   });
 

@@ -11196,78 +11196,36 @@ html.is-native .event-thread {
  pointer-events: none;
 }
 
-/* The same windowed-rendering idea for long card lists elsewhere (the
-   saints index was ~140 image cards then, and is 269): off-screen cards skip
-   layout/paint,
-   which is most of what "smooth scrolling" costs on mid-range phones.
+/* The Saints page's long list, every saint as a row (components/saints/SaintRow.tsx, SaintRows; the page in three
+   layers, his yes of 2026-12-18): off-screen rows skip layout and paint, which is most of what "smooth scrolling"
+   costs on mid-range phones. The rows replace the cards of 1.5.2 to 2.0, whose room was stepped with the width
+   because a card was as tall as its wrapped lines (from 314px at 320 wide to 249px at 767).
 
-   The placeholder is the height an undrawn card is given, and it has to be
-   the card's. It was 200px. Measured with every card drawn (1.5.2,
-   2026-10-05): the median card is 282px at 360, 390, 768, 1024 and 1366
-   wide, and the mean between 264 and 293. Eighty pixels short on every card
-   above the reader is what put them seven screens from the saint they had
-   opened when they came back: the browser restores a scroll number, and the
-   list it restores it into has not been scrolled yet, so it is all
-   placeholders. lib/ui/returnPlace.ts now returns a reader to the link they
-   tapped whatever this number is; this keeps the page the right length for
-   every other way of coming back, and the scrollbar honest.
+   The room an undrawn row is given has to be the row's own, or the page changes length as the rows draw in and the
+   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). A row is
+   one height at every width: its icon is 64px and its padding 16px, and the name and the feast fit beside the icon
+   even when a long name takes two lines. Measured with every row drawn (2026-12-18, the branch, 342 saints, in
+   English), every row is 81px at 320, 360, 390, 412, 600, 768, 1024 and 1280 wide, but for one to three of 97px (a
+   name on three lines, or a row with its New mark). At the drawing's 68px the undrawn list was 15% short of itself
+   at every width, about 4,300px on a phone. The export walk's section 76 measures it on every export and fails past
+   5%.
 
-   The height follows the width (1.9, the arbiter's word of 2026-11-11: "let
-   the undrawn card's height follow the width at the two ends (about 310), so
-   a card that draws in never moves the page"). One number cannot be the
-   card's: a card is as tall as its lines, and its lines wrap by how wide it
-   is. With the saint's saying and first title shown whole (1.9), the list of
-   269 measured on the export, every card drawn, a row's mean height runs
-   from 314px at 320 wide to 249px at 767, and steps up again wherever the
-   grid gains a column and its cards narrow (289px at 768, 310px at 1024).
-   At 280 everywhere the undrawn list was 8,984px short of itself at 320 wide,
-   ten screens, 7,870px long at 600, and 2,586px short at 1024.
-
-   So each step below is the mean row measured across its span, and the
-   undrawn list is within 3% of its drawn length at every width from 320 to
-   1440 (it was up to 11% out). The steps at 768 and 1024 are the grid's own
-   (components/saints/SaintsBrowser.tsx, md and lg). The numbers are the
-   names' and the cards' of 2026-11-11, in English: a card redrawn, or a
-   hundred saints more, and they are measured again. The export walk's
-   section 76 measures them on every export and fails past 5%;
-   lib/saints/__tests__/cardRoom.test.ts holds the steps to the measure.
-
-   And the cards are windowed only where the browser holds the screen (1.9,
-   the arbiter's word of 2026-11-11: "Window the cards only where the browser
-   anchors the screen ... so a browser without anchoring (Safari, as far as
-   we know) draws every card and nothing above can change size"). A card is
-   not the mean: at 320 wide they run from 257px to 442px. A reader whom Back
-   has returned deep into the list has every card above still undrawn, and
-   as they scroll up each one that draws in changes by its own difference
-   from the room it was given. A browser that anchors its scroll moves the
-   page by as much and the screen stays still: measured, one step in 500
-   moved it. One that does not lets the screen jump: with anchoring turned
-   off, 55 of 150 steps up moved the screen more than 2px, up to 83px in a
-   step. With every card drawn and anchoring off, none of 500 did. So the
-   question asked of the browser is whether it anchors (`overflow-anchor`),
-   and where it does not every card is drawn. That costs the list about a
-   tenth of a second to open (298ms for 194 at full speed, 1,256ms for 747
-   on a processor slowed four times) and 15 to 30 MB; the pictures are lazy
-   either way. lib/ui/__tests__/windowedLists.test.ts holds every list that
-   windows its rows to the same question. */
-.cv-card {
- contain-intrinsic-size: auto 310px;
+   And the rows are windowed only where the browser holds the screen (1.9, the arbiter's word of 2026-11-11: "Window
+   the cards only where the browser anchors the screen ... so a browser without anchoring (Safari, as far as we know)
+   draws every card and nothing above can change size"). A reader whom Back has returned deep into the list has every
+   row above still undrawn, and as they scroll up each one that draws in changes by its own difference from the room
+   it was given. A browser that anchors its scroll moves the page by as much and the screen stays still; one that
+   does not lets the screen jump (measured on the cards: with anchoring off, 55 of 150 steps up moved the screen more
+   than 2px). So where the browser does not anchor every row is drawn.
+   lib/ui/__tests__/windowedLists.test.ts holds every list that windows its rows to the same question. */
+.cv-row {
+ contain-intrinsic-size: auto 81px;
 }
 @supports (overflow-anchor: auto) {
- .cv-card {
+ .cv-row {
   content-visibility: auto;
  }
 }
-@media (min-width: 335px) { .cv-card { contain-intrinsic-size: auto 293px; } }
-@media (min-width: 355px) { .cv-card { contain-intrinsic-size: auto 280px; } }
-@media (min-width: 400px) { .cv-card { contain-intrinsic-size: auto 266px; } }
-@media (min-width: 450px) { .cv-card { contain-intrinsic-size: auto 252px; } }
-@media (min-width: 768px) { .cv-card { contain-intrinsic-size: auto 284px; } }
-@media (min-width: 810px) { .cv-card { contain-intrinsic-size: auto 272px; } }
-@media (min-width: 880px) { .cv-card { contain-intrinsic-size: auto 261px; } }
-@media (min-width: 1024px) { .cv-card { contain-intrinsic-size: auto 303px; } }
-@media (min-width: 1120px) { .cv-card { contain-intrinsic-size: auto 289px; } }
-@media (min-width: 1220px) { .cv-card { contain-intrinsic-size: auto 276px; } }
 
 /* The mark on the line. A ring in the page's ink; the events that define
    their age carry a point at the centre and a firmer ink; the row the
@@ -16315,8 +16273,8 @@ html[data-art] :is(
    thing's card has a fine red edge and a soft red light within it, still; the
    page's own mark is a red dot with the same light. The Church's red, its token. */
 .lib-new-edge {
-  /* Inward, never outward: a list's cards are painted inside their own boxes
-     (.cv-card's content-visibility), so a light that reached past the card
+  /* Inward, never outward: a windowed list's rows are painted inside their own
+     boxes (.cv-row's content-visibility), so a light that reached past the row
      would stop in a straight line (build 102 note 2's fault). */
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent),
