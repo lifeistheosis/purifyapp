@@ -341,6 +341,13 @@
   {"slug":"innocent-of-kherson","name":"St. Innocent of Kherson","epithet":"Archbishop of Kherson","feastDays":["May 25"],"iconUrl":"/saints/icons/innocent-of-kherson.jpg","readMinutes":2},
   {"slug":"philaret-of-moscow","name":"St. Philaret of Moscow","epithet":"Metropolitan of Moscow","feastDays":["November 19"],"iconUrl":"/saints/icons/philaret-of-moscow.jpg","readMinutes":2},
   {"slug":"optina-elders","name":"The Holy Elders of Optina","epithet":"Synaxis","feastDays":["October 11"],"readMinutes":2},
+  {"slug":"archangel-gabriel","name":"The Holy Archangel Gabriel","epithet":"Archangel · Messenger of God's Mysteries","feastDays":["March 26","July 13","November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-raphael","name":"The Holy Archangel Raphael","epithet":"Archangel · Healer","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-uriel","name":"The Holy Archangel Uriel","epithet":"Archangel · Enlightener","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-selaphiel","name":"The Holy Archangel Selaphiel","epithet":"Archangel · Of Prayer","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-jegudiel","name":"The Holy Archangel Jegudiel","epithet":"Archangel · Of Labor for God's Glory","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-barachiel","name":"The Holy Archangel Barachiel","epithet":"Archangel · Of God's Blessings","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
+  {"slug":"archangel-jeremiel","name":"The Holy Archangel Jeremiel","epithet":"Archangel","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
   {"slug":"theophilus-of-antioch","name":"St. Theophilus of Antioch","epithet":"Bishop of Antioch · Apologist","feastDays":[],"iconUrl":"/saints/icons/theophilus-of-antioch.jpg","readMinutes":2},
   {"slug":"john-kochurov","name":"St. John Kochurov","epithet":"Priest-martyr · Missionary priest in Chicago","feastDays":["October 31"],"readMinutes":2}
 ]
