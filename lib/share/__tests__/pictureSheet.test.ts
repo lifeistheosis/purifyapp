@@ -76,4 +76,14 @@ describe("the picture sheet", () => {
     expect(read("components/today/ChurchTodayRail.tsx")).toContain("const face = useMemo(() => quoteFace(saint, isNativeClient()), [saint]);");
     expect(read("components/today/TodaySayingCard.tsx")).toContain("const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);");
   });
+
+  // Gate 2.1-3, finding A: on a doctrine's reading, Share opens the sheet on the Father's portrait, named under its
+  // tile, and "John of Damascus" in the tile's 56px ran to three lines, cut at two. A control's name is read whole.
+  it("writes a look's name under its tile whole, on as many lines as it takes", () => {
+    const tile = sheet.slice(sheet.indexOf("function LookTile("), sheet.indexOf("function LookTile(") + 3000);
+    const name = tile.match(/<span data-look-name="" className=\{cn\("([^"]*)"/);
+    expect(name, "the look's name").not.toBeNull();
+    expect(name![1]).not.toMatch(/line-clamp|truncate|overflow-hidden|whitespace-nowrap/);
+    expect(name![1]).toContain("break-words");
+  });
 });

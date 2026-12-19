@@ -81,6 +81,7 @@ import { DECORATIONS } from "@/lib/profile/cosmetics";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { READING_THEMES } from "@/lib/reader/readingModes";
 import { JOHN_1_OPENING, PREVIEW_CHAPTER } from "@/lib/settings/preview";
+import { familyOf } from "@/lib/ui/warmFaces";
 
 /** The Greek in the Bible's Greek face, as the reader sets it. */
 const GREEK = { fontFamily: "var(--font-greek), serif" } as const;
@@ -206,25 +207,61 @@ function useChapterFile<T>(load: () => Promise<T | null>): T | null | undefined 
 
 const loadGreek = () => loadInterlinear(PART_WORD.book, PART_WORD.chapter);
 
+/**
+ * The Greek face is ready to draw these words in (true), or the wait for it is over (it never came: the words are drawn
+ * in what there is). Until then the verse is held unseen in its room, so it is drawn once, where it stays, and not first
+ * in the face's stand-in and then again a word further on (Gate 2.1-3, finding C).
+ */
+function useFaceFor(words: string): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!words) return;
+    let live = true;
+    const done = () => {
+      if (live) setReady(true);
+    };
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    const family = familyOf("--font-greek");
+    if (!fonts?.load || !family) return done();
+    try {
+      void fonts.load(`21px ${family}`, words).then(done, done);
+    } catch {
+      // A font string the browser cannot read: the words are drawn in what there is.
+      return done();
+    }
+    const enough = window.setTimeout(done, 1500);
+    return () => {
+      live = false;
+      window.clearTimeout(enough);
+    };
+  }, [words]);
+  return ready;
+}
+
 /** Word study: the verse in the Greek, the studied word marked, and the app's English under it. */
 function WordSpecimen() {
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
   const greek = useChapterFile(loadGreek);
+  const line = greek?.text[PART_WORD.verse] ?? "";
+  const faceReady = useFaceFor(line);
   // With no Greek to show there is no specimen: the part stands plainly.
   if (greek === null) return null;
-  const line = greek?.text[PART_WORD.verse] ?? "";
   const word = greek?.tokens[PART_WORD.verse]?.find((token) => token.s === PART_WORD.strongs)?.w ?? null;
   const pieces = word ? line.split(word) : [line];
   return (
     <>
-      {/* Two lines' room on a phone while the file comes, so nothing under it moves. */}
-      <span lang="grc" dir="ltr" style={GREEK} className="block min-h-[3.1em] text-[21px] leading-[1.55] text-paper sm:min-h-[1.55em]">
-        {pieces.map((piece, i) => (
-          <span key={i}>
-            {i > 0 ? <span className="underline decoration-paper/45 decoration-1 underline-offset-[6px]">{word}</span> : null}
-            {piece}
-          </span>
-        ))}
+      {/* The verse's room on a phone while the file and its face come, so nothing under it moves: three lines, the
+          most John 1:1 takes at 360 to 390px (two at 412), the verse in the middle of it (Gate 2.1-3, finding C:
+          two lines were kept, the verse took three, and what stood under it moved a line as it arrived). */}
+      <span className="flex min-h-[4.65em] flex-col justify-center text-[21px] leading-[1.55] sm:min-h-[1.55em]">
+        <span lang="grc" dir="ltr" style={GREEK} className={cn("block text-paper", !faceReady && "invisible")}>
+          {pieces.map((piece, i) => (
+            <span key={i}>
+              {i > 0 ? <span className="underline decoration-paper/45 decoration-1 underline-offset-[6px]">{word}</span> : null}
+              {piece}
+            </span>
+          ))}
+        </span>
       </span>
       <span lang="en" dir="ltr" className={cn("mt-2.5 block text-ui leading-[1.6] text-paper/65", FONT_CLASSES[font])}>
         {johnVerse(PART_WORD.verse)}

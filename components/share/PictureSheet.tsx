@@ -524,7 +524,9 @@ function LookTile({
       >
         {drawn ? <canvas ref={ref} width={TILE * TILE_SCALE} height={TILE * TILE_SCALE} aria-hidden className="block size-full" /> : children}
       </span>
-      <span className={cn("line-clamp-2 max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
+      {/* The name whole, on as many lines as it takes (Gate 2.1-3, finding A): the lead look is a Father's portrait,
+          named under it, and "John of Damascus" in the tile's 56px ran to three lines, cut at two. */}
+      <span data-look-name="" className={cn("max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
     </button>
   );
 }
