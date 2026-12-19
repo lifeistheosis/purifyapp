@@ -22,7 +22,8 @@ import { topicParams } from "@/lib/theology/topics";
 
 import { exactRedirects, isAddress, publicFiles, routePatterns } from "./routeTable";
 
-const paths = sitemap().map((e) => new URL(e.url).pathname);
+// Async since the shop's pages joined it (they are read from the catalog at build; lib/shop/seo.ts).
+const paths = (await sitemap()).map((e) => new URL(e.url).pathname);
 
 describe("the sitemap", () => {
   it("lists each page once", () => {
@@ -62,7 +63,10 @@ describe("the sitemap", () => {
     expect(want.length).toBeGreaterThan(200);
   });
 
-  it("leaves out what is no page for a search engine: signing in, and the shop while it is unindexed", () => {
-    expect(paths.filter((p) => /^\/(signin|signup|forgot)(\/|$)/.test(p) || p.startsWith("/shop"))).toEqual([]);
+  it("leaves out what is no page for a search engine: signing in, and the shop's private pages", () => {
+    // The shop's public pages are listed from the catalog (lib/shop/seo.ts, held by lib/shop/__tests__/shopSeo.test.ts);
+    // a buyer's, a seller's and the apps' own shop pages never are.
+    const privateShop = /^\/shop\/(cart|checkout|orders|messages|request|requests|sell|seller|ambassador|support|stores)(\/|$)|^\/shop\/icons\/detail$/;
+    expect(paths.filter((p) => /^\/(signin|signup|forgot)(\/|$)/.test(p) || privateShop.test(p))).toEqual([]);
   });
 });

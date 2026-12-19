@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { getProduct, listPublishedProductSlugs } from "@/lib/shop/catalog";
+import { shopPublicRobots } from "@/lib/shop/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -40,6 +41,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: `${product.title} | EIKON`,
     description: product.subtitle ?? undefined,
+    // A published piece is one of the shop's public pages (lib/shop/seo.ts); a missing one keeps the shop's noindex.
+    robots: shopPublicRobots(),
   };
 }
 

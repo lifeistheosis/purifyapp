@@ -342,6 +342,26 @@ export async function getProduct(slug: string): Promise<ShopProductFull | null> 
 }
 
 /**
+ * Each published piece's address and category, for the sitemap and for whether a category page is listed by search
+ * engines (lib/shop/seo.ts). The same read as listPublishedProductSlugs below, and [] on any failure, so a sitemap or
+ * a page's head never fails a build over it.
+ */
+export async function listPublishedProductIndex(): Promise<{ slug: string; category: string | null }[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await pageAllSettled((from, to) =>
+      supabase.from("shop_products").select("*").eq("status", "published").order("id").range(from, to),
+    );
+    if (error) return [];
+    return (data ?? [])
+      .filter((r) => notDeleted(r as { deleted_at?: string | null }))
+      .map((r) => ({ slug: r.slug as string, category: (r.category as string | null | undefined) ?? null }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Build-time slug enumeration for the static export's generateStaticParams.
  * Returns every published product slug (respectively every live store slug) so
  * output:export can emit a shell per catalog page; the shells fetch live at

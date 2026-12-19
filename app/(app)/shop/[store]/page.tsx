@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { StoreClient } from "@/components/shop/StoreClient";
 import { getStore, listLiveStoreSlugs } from "@/lib/shop/catalog";
+import { shopPublicRobots } from "@/lib/shop/seo";
 
 type Params = { params: Promise<{ store: string }> };
 
@@ -19,6 +20,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: `${store.public_name} | ${store.tagline ?? "Curated Orthodox icons"}`,
     description: store.description ?? undefined,
+    // A live store is one of the shop's public pages (lib/shop/seo.ts).
+    robots: shopPublicRobots(),
   };
 }
 
