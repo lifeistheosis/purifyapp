@@ -12,6 +12,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import ropeUpClose from "@/data/prayers/rope-up-close.json";
 import ropeSkins from "@/data/prayers/rope-skins.json";
 
 /** A rope's knots, as ropes are tied. */
@@ -30,23 +31,31 @@ export const ROPE_LINES = [
 ] as const;
 export type RopeLine = (typeof ROPE_LINES)[number];
 
-export type RopeChoice = { knotCount: KnotCount; line: RopeLine["id"] };
+/**
+ * How the rope is seen (2.1): down the side, as every reader has it, or Up close, the rope seen from the hand, for Plus
+ * (his pick of 2026-12-19, "use this design": docs/plans/v2.1/suggestions/rope-up-close.md).
+ */
+export const ROPE_LOOKS = ["side", "up-close"] as const;
+export type RopeLook = (typeof ROPE_LOOKS)[number];
 
-/** A rope that has not been set: thirty-three knots, the Jesus Prayer. */
-export const DEFAULT_ROPE: RopeChoice = { knotCount: 33, line: ROPE_LINES[0].id };
+export type RopeChoice = { knotCount: KnotCount; line: RopeLine["id"]; look: RopeLook };
+
+/** A rope that has not been set: thirty-three knots, the Jesus Prayer, down the side. */
+export const DEFAULT_ROPE: RopeChoice = { knotCount: 33, line: ROPE_LINES[0].id, look: "side" };
 
 const SETTINGS_KEY = "purify.rope.settings";
 const SESSIONS_KEY = "purify.rope.sessions";
 export const ROPE_EVENT = "purify:rope";
 
-/** What the old rope kept, every field optional: a device may hold any part of it, or none. */
-type KeptSettings = { knotCount?: unknown; line?: unknown; haptics?: unknown; bell?: unknown };
+/** What the old rope kept, every field optional: a device may hold any part of it, or none. `look` is 2.1's. */
+type KeptSettings = { knotCount?: unknown; line?: unknown; haptics?: unknown; bell?: unknown; look?: unknown };
 
 /** A kept choice read back: a knot count and a prayer the rope still offers, else the default for that part. */
 export function choiceFrom(kept: KeptSettings | null | undefined): RopeChoice {
   const knotCount = KNOT_COUNTS.find((n) => n === kept?.knotCount) ?? DEFAULT_ROPE.knotCount;
   const line = ROPE_LINES.find((l) => l.id === kept?.line)?.id ?? DEFAULT_ROPE.line;
-  return { knotCount, line };
+  const look = ROPE_LOOKS.find((l) => l === kept?.look) ?? DEFAULT_ROPE.look;
+  return { knotCount, line, look };
 }
 
 export function lineOf(id: string): RopeLine {
@@ -149,4 +158,34 @@ export const DEFAULT_SKIN: string = ropeSkins.default;
 /** A skin's turn of rope, in its standing light ("dark") or in the hand's light ("lit"); an unknown skin is the default. */
 export function ropeArt(skin: string, pass: "dark" | "lit"): string {
   return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/${pass}.webp`;
+}
+
+// ── Up close ────────────────────────────────────────────────────────────────
+//
+// One short loop of a single knot's travel, rendered once for each skin and each framing (scripts/rope/render.mjs,
+// scripts/rope/upclose.html): every knot keeps one twist, so the rope moved on one knot is the picture it began as, and
+// one loop serves any count. A tall phone takes the tall framing; a 9:16 phone, or a tablet held upright, the short one,
+// tipped up further so the knot in hand stays above the tab bar and under no word. The geometry is the same for every
+// skin (data/prayers/rope-up-close.json, written by the render).
+
+export type UpCloseFraming = keyof typeof ropeUpClose.framings;
+/** The pictures in one knot's travel. */
+export const UP_CLOSE_FRAMES: number = ropeUpClose.frames;
+/** Each framing's picture size, in its pixels, and where the knot in hand stands in it. */
+export const UP_CLOSE_FRAMINGS = ropeUpClose.framings;
+
+/** The framing for a page this wide and this tall (below the bar): tall phones the tall one, the rest the short one. */
+export function upCloseFraming(width: number, height: number): UpCloseFraming {
+  return height / Math.max(1, width) >= 1.85 ? "tall" : "short";
+}
+
+/** Up close stands only where the page is upright: a phone, or a tablet held so; elsewhere the rope is down the side. */
+export function upCloseFits(width: number, height: number): boolean {
+  return height / Math.max(1, width) >= 1.3;
+}
+
+/** Picture `i` of a skin's loop in a framing; an unknown skin is the default. */
+export function upCloseFrame(skin: string, framing: UpCloseFraming, i: number): string {
+  const n = ((Math.floor(i) % UP_CLOSE_FRAMES) + UP_CLOSE_FRAMES) % UP_CLOSE_FRAMES;
+  return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/up-close/${framing}/${String(n).padStart(2, "0")}.webp`;
 }

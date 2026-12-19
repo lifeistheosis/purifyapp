@@ -20,16 +20,24 @@
 // where the hand is, so a knot catches the light as it slides into the band and leaves it in shade. No glow and no
 // rays: the light is the render's own. A skin is its own pair of pictures (data/prayers/rope-skins.json), so skins
 // to come are new files, not code (his word, 2026-12-19); black wool is the rope until then.
+//
+// Up close, for Plus (his pick of 2026-12-19, "use this design"): the same rope seen from the hand, chosen in Your rope
+// under Look (./RopeUpClose.tsx). A reader without Plus sees it there with the Plus mark's padlock, never hidden, as
+// Ambience is shown in Pray with; a tap on it opens Plus. It stands where the page is upright (a phone, a tablet held
+// so); on a computer the rope is down the side and Look is not offered. Over the wool the page is a dark island on every
+// palette, its words on the app's own halo (doctrine-shadow).
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { T } from "@/components/i18n/T";
+import { PlusLock } from "@/components/billing/PlusMark";
+import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { PrayWith } from "@/components/player/PrayWith";
 import { Sheet } from "@/components/ui/Sheet";
-import { Lampada } from "@/components/ui/icons/Lampada";
 import { Sliders } from "@/components/ui/icons/Sliders";
 import { cn } from "@/lib/cn";
+import { useExpectedPlusFeatures, usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import {
   DEFAULT_SKIN,
   KNOT_COUNTS,
@@ -40,11 +48,16 @@ import {
   recordRopePrayed,
   ropeArt,
   ropeDone,
+  upCloseFits,
   useRopeChoice,
   writeRopeChoice,
   type KnotCount,
+  type RopeLook,
 } from "@/lib/prayers/rope";
 import { haptic, useReducedMotion } from "@/lib/ui/motion";
+
+import { RopeEndLamp } from "./RopeEndLamp";
+import { RopeUpClose } from "./RopeUpClose";
 
 /** One knot's place on the screen, in CSS pixels (232 at 2x: scripts/rope/strip.html). */
 export const PLACE_PX = 116;
@@ -60,7 +73,16 @@ export function PrayerRope() {
   const choice = useRopeChoice();
   const reduced = useReducedMotion();
   const [count, setCount] = useState(0);
+  // The knots the rope has moved on since the page opened, one a tap: Up close plays its loop once for each.
+  const [travel, setTravel] = useState(0);
   const [open, setOpen] = useState(false);
+  const plus = usePlusFeatures();
+  const expectedPlus = useExpectedPlusFeatures();
+  const upgrade = useUpgradeModal();
+  const fits = useUpCloseFits();
+  // Plus, or Plus expected on this device while the answer comes, so a holder's rope does not change under the eye.
+  const hasPlus = plus === true || (plus === null && expectedPlus === true);
+  const upClose = choice.look === "up-close" && hasPlus && fits;
   const section = useRef<HTMLElement>(null);
   const countLine = useRef<HTMLParagraphElement>(null);
   const handY = useHandLine(section, countLine);
@@ -83,6 +105,7 @@ export function PrayerRope() {
     if (ropeDone(n, choice.knotCount)) recordRopePrayed(choice, startedAt.current);
     countRef.current = n;
     setCount(n);
+    setTravel((x) => x + 1);
   }, [choice]);
 
   const pick = (patch: Partial<{ knotCount: KnotCount; line: string }>) => {
@@ -91,9 +114,22 @@ export function PrayerRope() {
     countRef.current = 0;
     setCount(0);
   };
+  // The look changes how the rope is seen, never where the hand is on it.
+  const pickLook = (look: RopeLook) => {
+    if (look === "up-close" && plus === false) {
+      upgrade.open("general");
+      return;
+    }
+    writeRopeChoice({ ...choice, look });
+  };
 
   return (
-    <section ref={section} data-prayer-rope="" className="relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-night px-5 pb-10 pt-6">
+    <section
+      ref={section}
+      data-prayer-rope=""
+      data-rope-look={upClose ? "up-close" : "side"}
+      className={cn("relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-night px-5 pb-10 pt-6", upClose && "dark-island rope-up-close")}
+    >
       {/* The whole field is the rope: a tap anywhere on it is the next knot. */}
       <button
         type="button"
@@ -101,24 +137,22 @@ export function PrayerRope() {
         aria-label={t("prayers.rope.advanceAria", { current: String(done ? choice.knotCount : count), total: String(choice.knotCount) })}
         className="absolute inset-0 z-0 cursor-pointer"
       />
-      <RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />
-      {/* The rope's end: the lampada lit where the last knot was held, in the rope's own place. */}
-      {done ? (
-        <div
-          aria-hidden
-          data-rope-end=""
-          data-moment=""
-          className="pointer-events-none absolute end-0 z-0 grid w-[100px] -translate-y-1/2 place-items-center"
-          style={{ top: handY ?? "50%" }}
-        >
-          <div className="rule-complete-lamp">
-            <div className="rule-complete-pool" />
-            <Lampada size={32} />
-          </div>
-        </div>
-      ) : null}
+      {upClose ? (
+        <RopeUpClose travel={travel} ended={done} reduced={reduced} skin={DEFAULT_SKIN} />
+      ) : (
+        <>
+          <RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />
+          {/* The rope's end: the lampada lit where the last knot was held, in the rope's own place. */}
+          {done ? (
+            <RopeEndLamp
+              className="pointer-events-none absolute end-0 z-0 grid w-[100px] -translate-y-1/2 place-items-center"
+              style={{ top: handY ?? "50%" }}
+            />
+          ) : null}
+        </>
+      )}
 
-      <div className="pointer-events-none relative z-[1] flex flex-col pe-24">
+      <div className={cn("pointer-events-none relative z-[1] flex flex-col pe-24", upClose && "doctrine-shadow")}>
         {/* Where the phone's bar is not (a computer), the page names itself; on a phone the bar's title is the h1. */}
         <h1 className="mt-4 hidden font-sans text-title-sm font-semibold text-paper md:block native-md-hidden">
           <T k="prayers.rope.title" />
@@ -174,6 +208,19 @@ export function PrayerRope() {
           options={ROPE_LINES.map((l) => [l.id, t(l.name)])}
           onPick={(v) => pick({ line: v })}
         />
+        {/* Look, where Up close can stand: down the side for every reader, Up close for Plus, its lock shown. */}
+        {fits ? (
+          <Choice
+            legend={t("prayers.rope.look")}
+            value={upClose ? "up-close" : "side"}
+            options={[
+              ["side", t("prayers.rope.lookSide")],
+              ["up-close", t("prayers.rope.lookUpClose")],
+            ]}
+            locked={plus === false ? { value: "up-close", label: t("prayers.rope.lookUpCloseLocked") } : undefined}
+            onPick={(v) => pickLook(v as RopeLook)}
+          />
+        ) : null}
       </Sheet>
     </section>
   );
@@ -221,7 +268,20 @@ function useHandLine(section: ElementRef, mark: ElementRef): number | null {
   return y;
 }
 
-function Choice({ legend, value, options, onPick }: { legend: string; value: string; options: [string, string][]; onPick: (v: string) => void }) {
+function Choice({
+  legend,
+  value,
+  options,
+  locked,
+  onPick,
+}: {
+  legend: string;
+  value: string;
+  options: [string, string][];
+  /** An option for Plus that this reader does not have: shown with the Plus mark's padlock, never hidden. */
+  locked?: { value: string; label: string };
+  onPick: (v: string) => void;
+}) {
   return (
     <fieldset className="mb-5">
       <legend className="mb-2 font-sans text-caption font-semibold text-paper/60">{legend}</legend>
@@ -231,14 +291,31 @@ function Choice({ legend, value, options, onPick }: { legend: string; value: str
             key={k}
             type="button"
             aria-pressed={value === k}
+            aria-label={locked?.value === k ? locked.label : undefined}
             onClick={() => onPick(k)}
-            className={cn("tap-press min-h-11 rounded-pill px-4 font-sans text-detail font-semibold", value === k ? "bg-paper text-night" : "bg-paper/[0.07] text-paper/85")}
+            className={cn(
+              "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 font-sans text-detail font-semibold",
+              value === k ? "bg-paper text-night" : "bg-paper/[0.07] text-paper/85",
+            )}
           >
             {label}
+            {locked?.value === k ? <PlusLock size={12} className="opacity-70" /> : null}
           </button>
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Whether Up close can stand on this page: upright (a phone, a tablet held so), measured below the bar. */
+function useUpCloseFits(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("resize", onChange);
+      return () => window.removeEventListener("resize", onChange);
+    },
+    () => upCloseFits(window.innerWidth, window.innerHeight - 48),
+    () => false,
   );
 }
 
