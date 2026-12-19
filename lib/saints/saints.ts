@@ -7575,10 +7575,11 @@ export const SAINTS: Saint[] = [
     reposed: "Before the 8th century (Constantinople)",
     feastDays: ["December 8"],
     pronoun: "his",
+    // His fuller account (2.1): asked for by a reader; his word of 2026-12-19, "yes write St Patapius's fuller life".
     shortBio:
-      "A native of Thebes in Egypt who passed his life as a hermit in the suburbs of Constantinople, and is much venerated in the East. He lived before the eighth century, and St. Andrew of Crete wrote three homilies on him.",
+      "Born at Thebes in Egypt to a Christian family, he became an ascetic in the Egyptian desert, then fled the crowds for a cell by the wall of Constantinople, near Blachernae. The sick came to him there, for he had the gift of healing: a woman wasting from cancer was healed at his word when she confessed her faith. He was buried in the church of St. John the Baptist. St. Andrew of Crete wrote three homilies on him.",
     entrySource:
-      "A Dictionary of Christian Biography IV (1887), under Patapius; The Book of Saints (1921), under Patapius",
+      "The Orthodox Church in America, Lives of the Saints, December 8 (Venerable Patapius of Thebes), whose facts are theirs and the words ours; A Dictionary of Christian Biography IV (1887), under Patapius; The Book of Saints (1921), under Patapius",
     life: [],
     works: [],
   },
