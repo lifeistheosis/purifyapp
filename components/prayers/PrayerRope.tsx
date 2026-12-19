@@ -11,7 +11,7 @@
 // with stays Plus, as everywhere.
 //
 // The rope's end is a prayer's end (his rule, "A finish is a moment of its own"): the last knot stays in the light as
-// the rope fades, the lampada is lit where it was, its soft pool growing to rest, and "Glory to God." comes under the
+// the rope fades, Purify's cross is lit where it was, its soft pool growing to rest, and "Glory to God." comes under the
 // count, as a rule's end has it (./service/RuleEnd.tsx). Nothing loops; the next tap begins the rope again.
 //
 // The rope is drawn from frames rendered once, not a live 3D view (light on older phones): one turn of the rope,
@@ -142,7 +142,7 @@ export function PrayerRope() {
       ) : (
         <>
           <RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />
-          {/* The rope's end: the lampada lit where the last knot was held, in the rope's own place. */}
+          {/* The rope's end: Purify's cross lit where the last knot was held, in the rope's own place. */}
           {done ? (
             <RopeEndLamp
               className="pointer-events-none absolute end-0 z-0 grid w-[100px] -translate-y-1/2 place-items-center"

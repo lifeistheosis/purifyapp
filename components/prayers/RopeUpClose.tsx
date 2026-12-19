@@ -41,7 +41,7 @@ async function load(src: string): Promise<Picture> {
 
 /**
  * `travel` counts the knots the rope has moved on (one a tap); `ended` is the rope's end, where the rope fades with its
- * last knot in the light and the lampada is lit where it was held.
+ * last knot in the light and Purify's cross is lit where it was held.
  */
 export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; ended: boolean; reduced: boolean; skin: string }) {
   // Mounted only on the client, once the reader's look is known, so the window can be read at once.
@@ -54,7 +54,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
   const pictures = useRef<Picture[] | null>(null);
   const at = useRef(travel);
   const frame = useRef(0);
-  // Where the lampada stands at the rope's end: on the knot in hand, raised clear of the tab bar where a short phone
+  // Where Purify's cross stands at the rope's end: on the knot in hand, raised clear of the tab bar where a short phone
   // keeps that knot at the bar's edge (measured when the rope ends).
   const [lampTop, setLampTop] = useState<number | null>(null);
 

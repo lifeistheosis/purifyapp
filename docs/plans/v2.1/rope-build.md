@@ -63,6 +63,10 @@ His pick in the Suggestions chat, 07:47: "use this design" (`docs/plans/v2.1/sug
 - **The end** is the side view's: the rope fades and the lampada is lit on the knot in hand (kept above the tab bar on a 9:16 phone).
 - Stills: `rope-build/up-close.jpg` (a tall phone) and `rope-build/up-close-9x16.jpg`.
 
+## The end's mark (2026-12-19)
+
+His word in the Updates chat, on a picture of the rope's end: "replace the candle with our logo". The rope's end shows Purify's own mark, the three-bar cross (`components/ui/PurifyMark.tsx`, at 30 px), in the rule's soft pool where the candle stood, down the side and Up close alike (`components/prayers/RopeEndLamp.tsx`; held by `ropeBack.test.ts`). The same moves as before: it answers once as it comes, and nothing moves after it. A prayer rule's own end (`components/prayers/service/RuleEnd.tsx`) keeps its candle until he says. Still, drawn on the production build with checkMock clean: `rope-build/end-logo.jpg`. On the website at the next round's push.
+
 ## The door
 
 His word to the overseer, 08:52: "yes put the rope on the prayers tab", the overseer's pick: "Prayer rope" beside "Learn how to pray it" in "The prayer of the heart", on a phone and on a computer (`components/mobile/PrayersMobile.tsx`, `components/prayers/PrayersDesktop.tsx`).
