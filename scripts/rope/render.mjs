@@ -11,7 +11,13 @@
 // picture is its first and one loop serves any count. Its geometry, the same for every skin, goes to
 // data/prayers/rope-up-close.json, which the app reads.
 //
+// The side look as a "(" (his word, 2026-12-19; docs/plans/v2.1/rope-arc/) is rendered from scripts/rope/arc.html:
+// each knot (four of them, set round a turn so no two neighbours match), the bead and a place of the cord, at each
+// resting angle of the arc, in the dark pass and the lit, packed into one picture a pass in public/art/rope/<skin>/arc/, and the map of
+// where each sprite stands in it, with the arc's geometry, in data/prayers/rope-arc.json, which the app reads.
+//
 //   node scripts/rope/render.mjs --three /path/to/node_modules/three/build [--skin black-wool] [--out public/art/rope]
+//     [--only strip|up-close|arc]
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -28,6 +34,8 @@ const arg = (name, fallback) => {
   return at >= 0 ? process.argv[at + 1] : fallback;
 };
 const THREE_DIR = arg("--three", null);
+const ONLY = arg("--only", null);
+const doing = (phase) => !ONLY || ONLY === phase;
 const SKINS = JSON.parse(fs.readFileSync(path.join(ROOT, "data/prayers/rope-skins.json"), "utf8"));
 const SKIN = arg("--skin", SKINS.default);
 const LOOK = SKINS.skins[SKIN];
@@ -43,7 +51,7 @@ const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const sizes = {};
-for (const pass of ["dark", "lit"]) {
+for (const pass of doing("strip") ? ["dark", "lit"] : []) {
   const page = await browser.newPage({ viewport: { width: 420, height: 1000 } });
   await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
   await page.route("**/strip.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "strip.html")), contentType: "text/html" }));
@@ -74,7 +82,7 @@ const FRAMINGS = {
   short: { w: 828, h: 1370, fov: 43, th: 51.3 },
 };
 const geometry = { frames: UP_CLOSE_FRAMES, framings: {} };
-for (const [name, f] of Object.entries(FRAMINGS)) {
+for (const [name, f] of doing("up-close") ? Object.entries(FRAMINGS) : []) {
   const page = await browser.newPage({ viewport: { width: f.w, height: f.h } });
   await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
   await page.route("**/upclose.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "upclose.html")), contentType: "text/html" }));
@@ -97,6 +105,58 @@ for (const [name, f] of Object.entries(FRAMINGS)) {
   console.log(`up close ${name}: ${UP_CLOSE_FRAMES} pictures, ${f.w} by ${f.h}, ${(bytes / 1024).toFixed(0)} KB, the knot in hand at ${hand.x},${hand.y} -> ${path.relative(ROOT, dir)}`);
   await page.close();
 }
-fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json"), `${JSON.stringify(geometry, null, 2)}\n`);
+if (doing("up-close")) fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json"), `${JSON.stringify(geometry, null, 2)}\n`);
+
+// The "(": the arc's radius and how far in from the screen's edge the knot in hand stands (CSS pixels, his stills'),
+// the resting angles each pass needs (in places round the arc from the hand: the lit pass only where the hand's band
+// can reach), and which knot each knot of a turn is.
+const ARC = { radius: 280, inset: 116, place: 116, scale: 2, knots: [0, 1, 2, 3, 1, 0, 3, 2, 0, 1], dark: [-3, 3], lit: [-2, 2] };
+if (doing("arc")) {
+  const page = await browser.newPage({ viewport: { width: 700, height: 700 } });
+  await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
+  await page.route("**/arc.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "arc.html")), contentType: "text/html" }));
+  page.on("pageerror", (e) => console.log(`arc: ${e.message}`));
+  await page.goto(`http://rope.local/arc.html?r=${ARC.radius}&${look}`);
+  await page.waitForFunction(() => window.__done, null, { timeout: 300000 });
+  const dir = path.join(OUT, "arc");
+  fs.mkdirSync(dir, { recursive: true });
+  const map = {};
+  for (const pass of ["dark", "lit"]) {
+    const [from, to] = ARC[pass];
+    // One row a type (the four knots, the bead, the cord), one sprite an angle along it.
+    const rows = [];
+    for (const type of [0, 1, 2, 3, "bead", "cord"]) {
+      const row = [];
+      for (let k = from; k <= to; k++) {
+        const s = await page.evaluate(([t, kk, p]) => window.__sprite(t, kk, p), [type, k, pass]);
+        if (s.edge) throw new Error(`arc ${pass} ${type} ${k}: the sprite reaches its box's edge; widen BOX in arc.html`);
+        row.push({ ...s, buf: Buffer.from(s.png.split(",")[1], "base64") });
+      }
+      rows.push({ type: String(type), row });
+    }
+    let top = 0, width = 0;
+    const parts = [];
+    map[pass] = { from, to, sprites: {} };
+    for (const { type, row } of rows) {
+      let left = 0, tall = 0;
+      map[pass].sprites[type] = row.map((s) => {
+        parts.push({ input: s.buf, left, top });
+        const at = { x: left, y: top, w: s.w, h: s.h, ax: s.ax, ay: s.ay };
+        left += s.w + 2; tall = Math.max(tall, s.h);
+        return at;
+      });
+      width = Math.max(width, left); top += tall + 2;
+    }
+    const file = path.join(dir, `${pass}.webp`);
+    await sharp({ create: { width, height: top, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite(parts).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(file);
+    console.log(`arc ${pass}: ${parts.length} sprites in ${width} by ${top}, ${(fs.statSync(file).size / 1024).toFixed(0)} KB -> ${path.relative(ROOT, file)}`);
+  }
+  await page.close();
+  const arcFile = path.join(ROOT, "data/prayers/rope-arc.json");
+  const kept = fs.existsSync(arcFile) ? JSON.parse(fs.readFileSync(arcFile, "utf8")) : { skins: {} };
+  const { dark: _d, lit: _l, ...geometryOf } = ARC;
+  fs.writeFileSync(arcFile, `${JSON.stringify({ ...geometryOf, skins: { ...kept.skins, [SKIN]: map } }, null, 1)}\n`);
+}
 await browser.close();
-console.log(JSON.stringify(sizes.dark));
+if (sizes.dark) console.log(JSON.stringify(sizes.dark));

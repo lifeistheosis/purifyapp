@@ -4,12 +4,14 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import arcMap from "@/data/prayers/rope-arc.json";
 import upCloseGeometry from "@/data/prayers/rope-up-close.json";
 import skins from "@/data/prayers/rope-skins.json";
 
 import {
   DEFAULT_SKIN,
   KNOT_COUNTS,
+  ROPE_ARC,
   ROPE_LINES,
   ROPE_SKINS,
   TURN_PLACES,
@@ -17,6 +19,10 @@ import {
   UP_CLOSE_FRAMINGS,
   choiceFrom,
   placeFor,
+  ropeArcArt,
+  ropeArcAt,
+  ropeArcPiece,
+  ropeArcSprites,
   ropeArt,
   ropeDone,
   upCloseFits,
@@ -108,26 +114,75 @@ describe("the rope slides a knot at a tap", () => {
 });
 
 describe("the rope is drawn from frames rendered once", () => {
-  it("is one turn of ten knots and a bead, in its standing light and in the hand's, light to carry, for every skin", () => {
-    // Black wool is the rope (his word: skins come later, each at his word), and every skin listed has its pictures.
+  it("is each knot, the bead and the cord at each resting angle of the arc, in its standing light and the hand's, for every skin", () => {
+    // Black wool is the rope (his word: skins come later, each at his word), and every skin listed has its pictures and
+    // its map, light to carry.
     expect(DEFAULT_SKIN).toBe("black-wool");
     expect(ROPE_SKINS).toContain(DEFAULT_SKIN);
     for (const skin of ROPE_SKINS) {
+      const map = ropeArcSprites(skin);
       for (const pass of ["dark", "lit"] as const) {
-        const file = path.join(ROOT, "public", ropeArt(skin, pass));
+        const file = path.join(ROOT, "public", ropeArcArt(skin, pass));
         expect(fs.existsSync(file), `${skin} ${pass}`).toBe(true);
-        expect(fs.statSync(file).size, `${skin} ${pass}`).toBeLessThan(90_000);
-        // 420 by 2552: eleven places of 232 pixels at twice the CSS size, a whole number of CSS pixels a turn.
+        expect(fs.statSync(file).size, `${skin} ${pass}`).toBeLessThan(250_000);
         const head = fs.readFileSync(file);
         expect(head.subarray(0, 4).toString()).toBe("RIFF");
         expect(head.subarray(8, 12).toString()).toBe("WEBP");
+        // Every piece (the four knots, the bead, the cord) at every resting angle the pass holds, whole in its picture.
+        const { from, to, sprites } = map[pass];
+        expect(Object.keys(sprites).sort()).toEqual(["0", "1", "2", "3", "bead", "cord"]);
+        for (const list of Object.values(sprites)) {
+          expect(list).toHaveLength(to - from + 1);
+          for (const p of list) expect(p.ax > 0 && p.ax < p.w && p.ay > 0 && p.ay < p.h).toBe(true);
+        }
       }
+      // The lit pass reaches as far round as the hand's band can: the band fades out 128px from the hand's line.
+      expect(map.lit.to * ROPE_ARC.place).toBeGreaterThanOrEqual(128 + ROPE_ARC.place / 2);
     }
     // An unknown skin is drawn as the default, never as a missing picture.
-    expect(ropeArt("no-such-skin", "lit")).toBe(ropeArt(DEFAULT_SKIN, "lit"));
-    expect(screen).toContain("export const PLACE_PX = 116;");
-    expect(screen).toContain("export const TURN_PX = PLACE_PX * TURN_PLACES;");
-    expect(read("scripts/rope/strip.html")).toContain("const PX = +(q.get(\"px\") || 232 / 0.44);");
+    expect(ropeArcArt("no-such-skin", "lit")).toBe(ropeArcArt(DEFAULT_SKIN, "lit"));
+    expect(ropeArcSprites("no-such-skin")).toBe(ropeArcSprites(DEFAULT_SKIN));
+    // The straight strip it replaced stays, the way back.
+    for (const pass of ["dark", "lit"] as const) expect(fs.existsSync(path.join(ROOT, "public", ropeArt(DEFAULT_SKIN, pass)))).toBe(true);
+    expect(screen).toContain("export const PLACE_PX = ROPE_ARC.place;");
+    expect(read("scripts/rope/arc.html")).toContain("const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = 2;");
+    expect(arcMap.place).toBe(116);
+  });
+
+  it('bends as his still: a "(" of 280px whose deepest point is the knot in hand, 116px in, the bead after every ten', () => {
+    // His words: "can you make it ( type of design rather than virtical", "do a bigger curve", "move left", and to the
+    // still (docs/plans/v2.1/rope-arc/still.jpg), "build and push live".
+    expect(ROPE_ARC.radius).toBe(280);
+    expect(ROPE_ARC.inset).toBe(116);
+    // The knot in hand stands on the hand's line, its deepest point, 116px in from the screen's edge.
+    const hand = ropeArcAt(0, 240, 321);
+    expect(hand.x).toBeCloseTo(240 - 116, 6);
+    expect(hand.y).toBeCloseTo(321, 6);
+    // Above and below, the rope curves away toward the edge, the same either side.
+    const above = ropeArcAt(-2, 240, 321), below = ropeArcAt(2, 240, 321);
+    expect(above.x).toBeGreaterThan(hand.x + 60);
+    expect(above.x).toBeCloseTo(below.x, 6);
+    expect(321 - above.y).toBeCloseTo(below.y - 321, 6);
+    // Ten knots, then the bead; no two neighbouring knots alike.
+    const pieces = Array.from({ length: 33 }, (_, q) => ropeArcPiece(q));
+    expect(pieces.filter((p) => p === "bead")).toHaveLength(3);
+    expect(pieces[10]).toBe("bead");
+    for (let q = 1; q < pieces.length; q++) expect(pieces[q], `place ${q}`).not.toBe(pieces[q - 1]);
+    // The cord under every knot, the farthest from the hand drawn first, and each piece between two resting angles
+    // drawn as the nearer whole with the next over it, the same outline: nothing doubled (the Up close lesson).
+    const view = screen.slice(screen.indexOf("function RopeView("));
+    expect(view.indexOf('drawArcPiece(g, picture, pass, "cord"')).toBeLessThan(view.indexOf("drawArcPiece(g, picture, pass, ropeArcPiece(q)"));
+    expect(view).toContain("places.sort((a, c) => Math.abs(c - at.current) - Math.abs(a - at.current));");
+    const piece = screen.slice(screen.indexOf("function drawArcPiece("));
+    expect(piece).toContain("one(near, 1);");
+    expect(piece).toContain("if (share > 0.001) one(near + 1, share);");
+    expect(piece).toContain("g.rotate(-turn);");
+    // Mirrored for a right-to-left language: a ")" down the left side.
+    expect(view.match(/rtl:-scale-x-100/g)).toHaveLength(2);
+    expect(view).toContain('"pointer-events-none absolute inset-y-0 end-0 z-0');
+    // The end's cross stands where the knot in hand was.
+    expect(screen).toContain("style={{ top: handY ?? \"50%\", insetInlineEnd: ROPE_ARC.inset - 50 }}");
+    expect(screen).toMatch(/className="pointer-events-none absolute z-0 grid w-\[100px\] -translate-y-1\/2 place-items-center"/);
   });
 
   it("lights the knot in hand with a soft band of the lit turn, a pool of light and never rays or a glow", () => {
@@ -143,7 +198,8 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain("const handY = useHandLine(section, countLine);");
     expect(screen).toContain('<p ref={countLine} className="mt-10 font-sans text-paper" aria-live="polite">');
     expect(screen).toContain("setY(Math.round(a.top - b.top + a.height / 2));");
-    expect(screen).toContain("const y = (hand.current ?? h / 2) - (within + 0.5) * PLACE_PX - TURN_PX;");
+    expect(screen).toContain("const hy = hand.current ?? height / 2;");
+    expect(screen).toContain("const { x, y, f } = ropeArcAt(k, width, hy);");
     // The hand's light as strong as the fixed still's spot at the knot (260 at 10.8 units, decay 1.6: about 5.9).
     expect(skins.skins["black-wool"].hand).toBe(5.9);
   });
@@ -253,16 +309,18 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
   });
 
   it("keeps its words readable over the wool: a dark island on every palette, the app's halo, the grey lines raised", () => {
-    expect(screen).toContain('upClose && "dark-island rope-up-close"');
-    expect(screen).toContain('upClose && "doctrine-shadow"');
+    // Up close from the first, and down the side since the "(" passes under the words (his word: "allow the rope to go
+    // under the UI it gives the UI more depth"): both looks, the same island and halo.
+    expect(screen).toContain('className={cn("dark-island rope-island relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-night px-5 pb-10 pt-6", upClose && "rope-up-close")}');
+    expect(screen).toContain('<div className="doctrine-shadow pointer-events-none relative z-[1] flex flex-col pe-24">');
     const css = read("app/globals.css");
-    expect(css).toContain(".rope-up-close .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
+    expect(css).toContain(".rope-island .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
     // The controls too stand on the halo, at the whole ink, and the island's ink is the dark palette's on every palette
     // (measured: "Your rope" read 2.9 to 4.4:1 on a 9:16 phone without them).
-    expect(screen).toContain('<div className={cn("relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24", upClose && "doctrine-shadow")}>');
-    expect(css).toContain(".rope-up-close .text-paper\\/80 {\n color: var(--color-paper);");
-    expect(css).toContain(".rope-up-close {\n --color-paper: #ffffff;");
-    expect(css).toContain('html[data-reading-mode="parchment"] .rope-up-close .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
+    expect(screen).toContain('<div className="doctrine-shadow relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24">');
+    expect(css).toContain(".rope-island .text-paper\\/80 {\n color: var(--color-paper);");
+    expect(css).toContain(".rope-island {\n --color-paper: #ffffff;");
+    expect(css).toContain('html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
   });
 });
 
