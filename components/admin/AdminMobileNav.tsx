@@ -264,7 +264,7 @@ export function AdminMobileNav({
               </div>
             ))}
             {you ? (
-              <div className="mb-1">
+              <div className="mb-1" data-more-you>
                 <p className="mb-2 px-0.5 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                   You
                 </p>

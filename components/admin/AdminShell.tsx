@@ -817,7 +817,7 @@ export function AdminShell({
   const settings = (
     <details className="group">
       <summary
-        className="adm-control flex min-h-[40px] w-full cursor-pointer list-none items-center gap-[11px] rounded-[8px] px-2.5 font-sans text-[13.5px] font-medium [&::-webkit-details-marker]:hidden"
+        className="adm-control flex min-h-[40px] w-full cursor-pointer list-none items-center gap-[11px] rounded-[8px] px-2.5 font-sans text-[13.5px] font-medium pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden"
         style={
           {
             color: "var(--adm-ink-2)",
@@ -928,7 +928,7 @@ export function AdminShell({
             {adminEmail}
           </span>
         </div>
-        <div className="mt-1.5 pl-[36px]">
+        <div className="mt-1.5 ps-[36px]">
           <Freshness lastSynced={overview.lastSynced} failing={overview.failing} onRefresh={overview.refresh} />
         </div>
         {isOwner ? (

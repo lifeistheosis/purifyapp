@@ -161,12 +161,12 @@ export function ServicesPage({ libraryOpen = false }: { libraryOpen?: boolean })
                     <span className="truncate" style={ink3}>
                       {l.says}
                     </span>
-                    <span className="text-right font-sans tabular-nums text-[12px]" style={ink3}>
+                    <span className="text-end font-sans tabular-nums text-[12px]" style={ink3}>
                       {l.ms === null ? (l.tone === "idle" ? "off" : "") : `${l.ms} ms`}
                     </span>
                   </summary>
                   {l.note ? (
-                    <p className="px-4 pb-3 pl-[2.6rem] font-sans text-[12px] leading-[1.55]" style={ink3}>
+                    <p className="px-4 pb-3 ps-[2.6rem] font-sans text-[12px] leading-[1.55]" style={ink3}>
                       {l.note}
                     </p>
                   ) : null}
