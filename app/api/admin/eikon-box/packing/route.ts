@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin/access";
 import { parseStoredAddress } from "@/lib/eikonBox/address";
 import { packBox, type BoxLine } from "@/lib/eikonBox/contents";
 import type { KitLine, StockItem } from "@/lib/eikonBox/stock";
+import { linkedPieces, moveShopCount, type ShelfPiece } from "@/lib/shop/stockShelf";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -25,7 +26,10 @@ export async function GET(req: Request) {
   const dropId = new URL(req.url).searchParams.get("dropId");
   const admin = createAdminClient();
   try {
-    const [items, kit, lines, claims] = await Promise.all([
+    // The shop's pieces stand on the box's shelf as its goods, one item each, made here when missing (null before the
+    // stock SQL has run: the box keeps its own shelf, as before).
+    const linked = await linkedPieces(admin, true);
+    const [rawItems, kit, lines, claims] = await Promise.all([
       must(admin.from("eikon_stock_items").select("id, name, kind, photo_url, on_hand").eq("archived", false).order("created_at")),
       must(admin.from("eikon_packing_kit").select("item_id, qty, lasts")),
       dropId ? must(admin.from("eikon_box_items").select("claim_id, item_id, qty").eq("drop_id", dropId)) : Promise.resolve([]),
@@ -44,10 +48,12 @@ export async function GET(req: Request) {
     const [plans, costs] = await Promise.all([planOf(admin, claimRows.map((c) => c.user_id)), costsOf(admin)]);
     const lineRows = lines as { claim_id: string | null; item_id: string; qty: number }[];
     const toLines = (claim: string | null): BoxLine[] => lineRows.filter((l) => l.claim_id === claim).map((l) => ({ item_id: l.item_id, qty: l.qty }));
+    const items = withShop(rawItems as StockItem[], linked);
     return NextResponse.json({
       items,
       kit,
       ...costs,
+      shopJoined: linked != null,
       month: toLines(null),
       members: claimRows.map((c) => {
         const a = parseStoredAddress(c.shipping_address);
@@ -176,6 +182,7 @@ export async function POST(req: Request) {
   }
 
   if (p.action === "buy") {
+    if (await linkOf(admin, p.item_id)) return fail("A shop piece is bought in the Catalogue's Stock, where it goes on order and is received.", 400);
     // The purchase first, so a count never rises with no price behind it; then the shelf, read fresh.
     const { error } = await admin.from("eikon_stock_moves").insert({ item_id: p.item_id, delta: p.qty, reason: "buy", paid_cents: p.paid_cents });
     if (error) return fail(NOT_RUN.test(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message);
@@ -201,6 +208,11 @@ export async function POST(req: Request) {
   }
 
   if (p.action === "set_on_hand") {
+    const link = await linkOf(admin, p.item_id);
+    if (link) {
+      const moved = await moveShopCount(admin, link.product_id, link.variant_id, () => p.on_hand, { reason: "set" });
+      return "error" in moved ? fail(moved.error) : NextResponse.json({ ok: true });
+    }
     const { data: was, error: readErr } = await admin.from("eikon_stock_items").select("on_hand").eq("id", p.item_id).single();
     if (readErr) return fail(readErr.message);
     const { error } = await admin.from("eikon_stock_items").update({ on_hand: p.on_hand, updated_at: now }).eq("id", p.item_id);
@@ -246,7 +258,8 @@ export async function POST(req: Request) {
     if (cErr) return fail(cErr.message);
     if (claim.status !== "claimed" || !claim.shipping_address) return fail(claim.status === "owed" ? "This box waits for an address." : "This box is not ready to pack.", 409);
     try {
-      const [items, kit, boxLines, packedSoFar] = await Promise.all([
+      const linked = await linkedPieces(admin, false);
+      const [rawItems, kit, boxLines, packedSoFar] = await Promise.all([
         must(admin.from("eikon_stock_items").select("id, name, kind, photo_url, on_hand")) as Promise<StockItem[]>,
         must(admin.from("eikon_packing_kit").select("item_id, qty, lasts")) as Promise<KitLine[]>,
         claim.own_box
@@ -254,11 +267,23 @@ export async function POST(req: Request) {
           : must(admin.from("eikon_box_items").select("item_id, qty").eq("drop_id", p.drop_id).is("claim_id", null)),
         admin.from("eikon_drop_claims").select("id", { count: "exact", head: true }).eq("drop_id", p.drop_id).not("packed_took", "is", null).then((r) => r.count ?? 0),
       ]);
+      const items = withShop(rawItems, linked);
       const r = packBox(items, kit, boxLines as BoxLine[], packedSoFar);
       if ("short" in r) return fail(`Short on the shelf: ${r.short.join(", ")}.`, 409);
-      // Each count falls only where it still covers its share; one that does not is put back and the pack refused.
+      // Each count falls only where it still covers its share; one that does not is put back and the pack refused. A
+      // shop piece falls on the shop's own count, written against this member's box.
       const done: BoxLine[] = [];
       for (const t of r.took) {
+        const piece = linked?.get(t.item_id);
+        if (piece) {
+          const moved = await moveShopCount(admin, piece.product_id, piece.variant_id, (n) => n - t.qty, { reason: "box", claim_id: p.claim_id }, { refuseBelowZero: true });
+          if ("error" in moved) {
+            for (const d of done) await putBackAny(admin, d, linked, p.claim_id, now);
+            return fail(`The shelf changed while packing; try again (${piece.name}).`, 409);
+          }
+          done.push(t);
+          continue;
+        }
         const item = items.find((i) => i.id === t.item_id);
         const { data: hit } = await admin
           .from("eikon_stock_items")
@@ -267,12 +292,13 @@ export async function POST(req: Request) {
           .eq("on_hand", item?.on_hand ?? -1)
           .select("id");
         if (!hit?.length) {
-          for (const d of done) await putBack(admin, d, now);
+          for (const d of done) await putBackAny(admin, d, linked, p.claim_id, now);
           return fail("The shelf changed while packing; try again.", 409);
         }
         done.push(t);
       }
-      await admin.from("eikon_stock_moves").insert(r.took.map((t) => ({ item_id: t.item_id, delta: -t.qty, reason: "pack", claim_id: p.claim_id })));
+      const own = r.took.filter((t) => !linked?.has(t.item_id));
+      if (own.length) await admin.from("eikon_stock_moves").insert(own.map((t) => ({ item_id: t.item_id, delta: -t.qty, reason: "pack", claim_id: p.claim_id })));
       const { error } = await admin.from("eikon_drop_claims").update({ status: "packed", packed_took: r.took, updated_at: now }).eq("id", p.claim_id).eq("status", "claimed");
       if (error) return fail(error.message);
       return NextResponse.json({ ok: true, took: r.took });
@@ -286,10 +312,35 @@ export async function POST(req: Request) {
   if (cErr) return fail(cErr.message);
   if (claim.status !== "packed") return fail("Only a packed box that has not shipped can be unpacked.", 409);
   const took = (claim.packed_took ?? []) as BoxLine[];
-  for (const t of took) await putBack(admin, t, now);
-  if (took.length) await admin.from("eikon_stock_moves").insert(took.map((t) => ({ item_id: t.item_id, delta: t.qty, reason: "unpack", claim_id: p.claim_id })));
+  const linked = await linkedPieces(admin, false);
+  for (const t of took) await putBackAny(admin, t, linked, p.claim_id, now);
+  const own = took.filter((t) => !linked?.has(t.item_id));
+  if (own.length) await admin.from("eikon_stock_moves").insert(own.map((t) => ({ item_id: t.item_id, delta: t.qty, reason: "unpack", claim_id: p.claim_id })));
   const { error } = await admin.from("eikon_drop_claims").update({ status: "claimed", packed_took: null, updated_at: now }).eq("id", p.claim_id).eq("status", "packed");
   return error ? fail(error.message) : NextResponse.json({ ok: true });
+}
+
+/** The box's shelf with the shop's pieces at the shop's own count, name, picture and cost (docs/plans/shop/stock.md). */
+function withShop(items: StockItem[], linked: Map<string, ShelfPiece> | null): StockItem[] {
+  if (!linked) return items;
+  return items.map((i) => {
+    const piece = linked.get(i.id);
+    return piece ? { ...i, name: piece.name, photo_url: piece.photo_url ?? i.photo_url, on_hand: piece.count, unit_cost_cents: piece.unit_cost_cents, linked: true } : i;
+  });
+}
+
+/** A box item's shop piece, or null (its own item, or before the stock SQL has run). */
+async function linkOf(admin: Admin, itemId: string): Promise<{ product_id: string; variant_id: string | null } | null> {
+  const { data, error } = await admin.from("eikon_stock_items").select("product_id, variant_id").eq("id", itemId).single();
+  if (error || !data?.product_id) return null;
+  return { product_id: data.product_id as string, variant_id: (data.variant_id as string | null) ?? null };
+}
+
+/** A packed line put back where it came from: the shop's count for a shop piece, the box's own for its own item. */
+async function putBackAny(admin: Admin, t: BoxLine, linked: Map<string, ShelfPiece> | null, claimId: string, now: string) {
+  const piece = linked?.get(t.item_id);
+  if (piece) await moveShopCount(admin, piece.product_id, piece.variant_id, (n) => n + t.qty, { reason: "unbox", claim_id: claimId });
+  else await putBack(admin, t, now);
 }
 
 /** Adds a count back to the shelf, read fresh so two puts never undo each other. */

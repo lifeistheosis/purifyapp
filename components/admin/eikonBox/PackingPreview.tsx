@@ -16,9 +16,9 @@ import type { StockItem } from "@/lib/eikonBox/stock";
 const MEDIA = "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/";
 
 const ITEMS: StockItem[] = [
-  { id: "cross", name: "Wall cross", kind: "goods", photo_url: "/shop/media/byzantine-three-beam-wall-cross.png", on_hand: 12 },
-  { id: "rope", name: "Prayer rope", kind: "goods", photo_url: "/shop/media/greek-33-knot-prayer-rope.png", on_hand: 2 },
-  { id: "flag", name: "Christ flag", kind: "goods", photo_url: `${MEDIA}1789568248952-fldn3-image-removebg-preview-6.png`, on_hand: 6 },
+  { id: "cross", name: "Wall cross", kind: "goods", photo_url: "/shop/media/byzantine-three-beam-wall-cross.png", on_hand: 12, linked: true, unit_cost_cents: 420 },
+  { id: "rope", name: "Prayer rope", kind: "goods", photo_url: "/shop/media/greek-33-knot-prayer-rope.png", on_hand: 2, linked: true, unit_cost_cents: 310 },
+  { id: "flag", name: "Christ flag", kind: "goods", photo_url: `${MEDIA}1789568248952-fldn3-image-removebg-preview-6.png`, on_hand: 6, linked: true, unit_cost_cents: 560 },
   // The free Plus card to drop into a box (his word, 2026-12-18): a printed card, its cost the printing.
   { id: "plus", name: "Plus card", kind: "goods", photo_url: null, on_hand: 50 },
   { id: "outer", name: "Outer box", kind: "packaging", photo_url: null, on_hand: 3 },
@@ -27,15 +27,13 @@ const ITEMS: StockItem[] = [
   { id: "stuffing", name: "Stuffing", kind: "packaging", photo_url: null, on_hand: 4 },
 ];
 
-// Sample purchases, newest first: what came and what was paid for all of it.
+// The shop's own pieces (the cross, the rope, the flag) stand on the box's shelf at the shop's counts and sample costs;
+// they are bought in the Catalogue's Stock. Sample purchases of the box's own things, newest first.
 const BUYS: Purchase[] = [
   { id: "b1", item_id: "tape", delta: 3, paid_cents: 1200, at: "2026-12-18T16:00:00Z" },
   { id: "b2", item_id: "outer", delta: 25, paid_cents: 2250, at: "2026-12-16T16:00:00Z" },
   { id: "b3", item_id: "inner", delta: 25, paid_cents: 1125, at: "2026-12-16T16:00:00Z" },
   { id: "b4", item_id: "plus", delta: 50, paid_cents: 1750, at: "2026-12-12T16:00:00Z" },
-  { id: "b5", item_id: "rope", delta: 20, paid_cents: 6200, at: "2026-12-08T16:00:00Z" },
-  { id: "b6", item_id: "cross", delta: 12, paid_cents: 5040, at: "2026-12-05T16:00:00Z" },
-  { id: "b7", item_id: "flag", delta: 6, paid_cents: 3360, at: "2026-12-02T16:00:00Z" },
 ];
 
 const START: PackingState = {

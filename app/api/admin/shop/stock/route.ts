@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
-import { statusAfter } from "@/lib/shop/stockPlan";
+import { moveShopCount } from "@/lib/shop/stockShelf";
 import { stockFromRows, type BoxNeed, type MediaRow, type ProductRow, type SoldLine, type StockOrderRow, type TakenRow, type VariantRow } from "@/lib/shop/stockRows";
-import type { ShopInventoryStatus } from "@/lib/shop/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -144,47 +143,16 @@ export async function POST(req: Request) {
     if (error) return fail(error.message);
     const order = got?.[0] as { id: string; product_id: string; variant_id: string | null; qty: number } | undefined;
     if (!order) return fail("That purchase is already received.", 409);
-    const moved = await moveCount(admin, order.product_id, order.variant_id, (n) => n + order.qty);
+    const moved = await moveShopCount(admin, order.product_id, order.variant_id, (n) => n + order.qty, { reason: "receive", stock_order_id: order.id });
     if ("error" in moved) {
       await admin.from("shop_stock_orders").update({ received_at: null }).eq("id", order.id);
       return fail(moved.error);
     }
-    await admin.from("shop_stock_moves").insert({ product_id: order.product_id, variant_id: order.variant_id, delta: order.qty, reason: "receive", stock_order_id: order.id });
     return NextResponse.json({ ok: true, count: moved.count, status: moved.status });
   }
 
   // recount
-  const moved = await moveCount(admin, p.product_id, p.variant_id ?? null, () => p.count);
+  const moved = await moveShopCount(admin, p.product_id, p.variant_id ?? null, () => p.count, { reason: "set" });
   if ("error" in moved) return fail(moved.error);
-  if (moved.delta) await admin.from("shop_stock_moves").insert({ product_id: p.product_id, variant_id: p.variant_id ?? null, delta: moved.delta, reason: "set" });
   return NextResponse.json({ ok: true, count: moved.count, status: moved.status });
-}
-
-/**
- * A piece's count changed, on its type or its product, and its status by the rule (a special order that has pieces
- * again is ready to ship; one in hand at none is a special order). Read and written as one guarded step: the write
- * matches only the count it read, so two changes at once never undo each other (one retry, then a refusal).
- */
-async function moveCount(
-  admin: Admin,
-  productId: string,
-  variantId: string | null,
-  next: (count: number) => number,
-): Promise<{ count: number; status: ShopInventoryStatus; delta: number } | { error: string }> {
-  const table = variantId ? "shop_product_variants" : "shop_products";
-  const id = variantId ?? productId;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const { data, error } = await admin.from(table).select("quantity_available, inventory_status").eq("id", id).single();
-    if (error) return { error: error.message };
-    const was = data as { quantity_available: number | null; inventory_status: ShopInventoryStatus };
-    const before = Math.max(0, was.quantity_available ?? 0);
-    const count = Math.max(0, next(before));
-    const status = statusAfter(was.inventory_status, count);
-    let write = admin.from(table).update({ quantity_available: count, inventory_status: status, updated_at: new Date().toISOString() }).eq("id", id);
-    write = was.quantity_available == null ? write.is("quantity_available", null) : write.eq("quantity_available", was.quantity_available);
-    const { data: hit, error: werr } = await write.select("id");
-    if (werr) return { error: werr.message };
-    if (hit?.length) return { count, status, delta: count - (was.quantity_available ?? 0) };
-  }
-  return { error: "The count changed while saving; try again." };
 }
