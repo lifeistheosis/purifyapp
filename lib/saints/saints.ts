@@ -9811,6 +9811,26 @@ export const SAINTS: Saint[] = [
   },
 
   {
+    // 2.1, his word of 2026-12-19: the Theosis study quoted him and linked a page that did not exist.
+    slug: "theophilus-of-antioch",
+    iconUrl: "/saints/icons/theophilus-of-antioch.jpg",
+    name: "St. Theophilus of Antioch",
+    byname: "Bishop of Antioch",
+    epithet: "Bishop of Antioch · Apologist",
+    born: "Born a pagan, perhaps about 115",
+    reposed: "c. 181 or 188 (Antioch)",
+    // No day of his in a calendar we can read (the OCA's, OrthodoxWiki's page, the Roman Martyrology of 1916): none given until the owner names one.
+    feastDays: [],
+    pronoun: "his",
+    shortBio:
+      "Born a pagan, he came to Christ through the careful study of the Holy Scriptures, and in 168 became bishop of Antioch, the sixth after the Apostles. Of his writings only his three books To Autolycus survive, a defense of the faith written for a pagan friend, in which the name Trinity first appears in Christian writing. He died about 181 or 188.",
+    entrySource:
+      "The Ante-Nicene Fathers, vol. 2 (1885), Introductory Note to Theophilus of Antioch, after Eusebius, Church History IV.20; To Autolycus II.15",
+    life: [],
+    works: [],
+  },
+
+  {
     // Asked for by a reader (2026-12-18); his word the same evening: add him.
     slug: "john-kochurov",
     name: "St. John Kochurov",

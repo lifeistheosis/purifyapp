@@ -140,6 +140,7 @@ export const SAINT_NAME_FORMS: [string, string][] = [
   ["Pulcheria the Empress", "pulcheria-the-empress"],
   ["Sabbas the Sanctified", "sabbas-the-sanctified"],
   ["Theophano the Empress", "theophano-the-empress"],
+  ["Theophilus of Antioch", "theophilus-of-antioch"],
   ["Wenceslaus of Bohemia", "wenceslas-of-bohemia"],
   ["Athanasius the Great", "athanasius-the-great"],
   ["Christopher of Lycia", "christopher-of-lycia"],
