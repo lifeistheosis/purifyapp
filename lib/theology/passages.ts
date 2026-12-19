@@ -56,7 +56,9 @@ export function passageOf(q: TheologyBody["florilegium"][number]): DeckPassage {
     ...(shown?.kind === "inexact" ? { inexact: true } : {}),
     ...(inApp ? { source: { href: inApp, external: false } } : q.source ? { source: { href: q.source, external: true } } : {}),
     ...(q.gloss ? { gloss: q.gloss } : {}),
-    ...(placed ? { gatherHref: placed.href } : q.saintSlug ? { gatherHref: `/saints/${q.saintSlug}` } : {}),
+    // A saint the library has, never the study's bare name for one it has not (Search Console, 2026-12-19:
+    // /saints/theophilus-of-antioch, opened from a quotation in Theosis, was a "not found").
+    ...(placed ? { gatherHref: placed.href } : saint ? { gatherHref: `/saints/${saint.slug}` } : {}),
   };
 }
 
