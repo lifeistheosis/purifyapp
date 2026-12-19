@@ -825,7 +825,7 @@ describe("a picture that leads to its own page", () => {
     const pictureTile = tiles.slice(tiles.indexOf("export function PictureTile("), tiles.indexOf("export function FeatureBand("));
     // The shade, the name and the line: three, which is as many names as there are.
     expect(pictureTile.match(/data-carry-over=""/g) ?? []).toHaveLength(OVER.length);
-    expect(pictureTile).toContain('<span aria-hidden data-carry-over="" className="tile-shade absolute inset-0 rounded-[inherit]" />');
+    expect(pictureTile).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />');
     expect(pictureTile).toMatch(/<Heading data-carry-over="" className="tile-name /);
     expect(pictureTile).toMatch(/<p data-carry-over="" className=\{cn\("tile-line /);
     // Beside the picture, in the same card: that is where the helper looks.

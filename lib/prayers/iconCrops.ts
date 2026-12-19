@@ -17,7 +17,16 @@
 
 import type { CSSProperties } from "react";
 
-export type Crop = { zoom: number; focus: string };
+export type Crop = {
+  zoom: number;
+  focus: string;
+  /**
+   * The picture is pale where a two-line name stands, so its tile's shade starts higher (app/globals.css,
+   * .tile-shade-deep). Gate 2.1-3, finding B: "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its
+   * first line stood on the Hierarchs' white omophoria at 2.19:1 on Candlelight, under the 3:1 large words need.
+   */
+  deepShade?: true;
+};
 
 /** A tile two across, about 169 by 146 on a 390px phone. */
 const TILE: Readonly<Record<string, Crop>> = {
@@ -26,7 +35,7 @@ const TILE: Readonly<Record<string, Crop>> = {
   // Akathists, and Compline: the two faces, cheek to cheek.
   "theotokos-of-vladimir": { zoom: 1.12, focus: "42% 40%" },
   // Learn to pray: the three Hierarchs' heads and their omophoria.
-  "three-hierarchs": { zoom: 1.18, focus: "50% 9%" },
+  "three-hierarchs": { zoom: 1.18, focus: "50% 9%", deepShade: true },
   // Your rule, and the First Hour: the face of Christ in its halo.
   "christ-pantocrator": { zoom: 1.04, focus: "50% 21%" },
   // Your rule in its morning half (1.9): Christ in white, His hand to Adam's.

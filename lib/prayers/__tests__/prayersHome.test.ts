@@ -320,7 +320,8 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
     // The sheet's own cuts for the four it drew.
     expect(tileCrop("pentecost")).toEqual({ zoom: 1.22, focus: "50% 30%" });
     expect(tileCrop("theotokos-of-vladimir")).toEqual({ zoom: 1.12, focus: "42% 40%" });
-    expect(tileCrop("three-hierarchs")).toEqual({ zoom: 1.18, focus: "50% 9%" });
+    // With its deeper shade (Gate 2.1-3, finding B; tileShade.test.ts).
+    expect(tileCrop("three-hierarchs")).toEqual({ zoom: 1.18, focus: "50% 9%", deepShade: true });
     expect(tileCrop("christ-pantocrator")).toEqual({ zoom: 1.04, focus: "50% 21%" });
     for (const { slug } of HOUR_STARTS) {
       const icon = serviceArt(slug).slug;
@@ -383,7 +384,7 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
     expect(tiles).toContain('lit && "tile-lit"');
     // Cut to the tile's corners itself, and said to stand on the picture: it is pictured apart from the
     // picture while that travels to its page and back (1.9, lib/ui/routeMotion.ts, data-carry-over).
-    expect(tiles).toContain('<span aria-hidden data-carry-over="" className="tile-shade absolute inset-0 rounded-[inherit]" />');
+    expect(tiles).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />');
     // The picture arrives whole, over the tile's own ground.
     expect(tiles).toMatch(/<ArrivingImage\s+src=\{picture\}/);
   });

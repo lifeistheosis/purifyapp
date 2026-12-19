@@ -15,7 +15,7 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/marketing/storeBits.tsx": { lines: ["text-[9px]"], why: "the store pictures' drawn phone's status bar" },
   "components/saints/web/WebConstellation.tsx": { lines: ["NAME_CLASS", "TAG_CLASS"], why: "the names among the web's lines, sized to the drawing" },
   "components/saints/CenturyTimeline.tsx": { lines: ["tabular-nums"], why: "the century scale's ticks" },
-  "components/share/PictureSheet.tsx": { lines: ["line-clamp-2"], why: "a look's name under its swatch, in the grid" },
+  "components/share/PictureSheet.tsx": { lines: ["line-clamp-2", "data-look-name"], why: "a look's name under its swatch, in the grid" },
   "components/theology/FathersShelf.tsx": { lines: ["line-clamp-2"], why: "a Father's name under his portrait, in the shelf" },
   "components/search/SearchRows.tsx": { lines: ["line-clamp-2 font-sans text-[11px]", "search-count"], why: "a door's name in its tile, and its count in a badge" },
   "components/you/KeptShelf.tsx": { lines: ["line-clamp-2"], why: "a cover's line under it, in the shelf" },

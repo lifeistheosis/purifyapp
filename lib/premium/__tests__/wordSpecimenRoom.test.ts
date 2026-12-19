@@ -1,0 +1,32 @@
+// Gate 2.1-3, finding C (docs/handoffs/gate-2.1-3-walks/FINDINGS.md): with motion reduced, Plus on six screens drew
+// the sheet's Word study twice. Its Greek, John 1:1, was kept two lines' room on a phone, and took three (97.6px at 360
+// and 375px in Cardo, and at 390px on the gate's runner): as the chapter's file and then its face arrived, "Λόγος." was
+// drawn at the end of a line and again at the start of the next, and everything under it moved 33px. With motion on,
+// the sheet's slide hid it. Now the verse is kept three lines' room, in the middle of it, and drawn once its face is
+// ready (or after a second and a half without it).
+
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const parts = fs.readFileSync(path.join(process.cwd(), "components/billing/PlusParts.tsx"), "utf8");
+const specimen = parts.slice(parts.indexOf("function WordSpecimen("), parts.indexOf("function WordSpecimen(") + 2400);
+
+describe("the Word study specimen holds its verse's room", () => {
+  it("keeps three lines' room on a phone, the verse in the middle of it", () => {
+    expect(specimen).toMatch(/<span className="flex min-h-\[4\.65em\] flex-col justify-center text-\[21px\] leading-\[1\.55\] sm:min-h-\[1\.55em\]">/);
+    // Three lines of 1.55em: the room John 1:1 takes at 360 to 390px.
+    expect(4.65 / 1.55).toBeCloseTo(3);
+  });
+
+  it("draws the Greek once, in its own face, and never first in the face's stand-in", () => {
+    expect(specimen).toContain("const faceReady = useFaceFor(line);");
+    expect(specimen).toMatch(/<span lang="grc" dir="ltr" style=\{GREEK\} className=\{cn\("block text-paper", !faceReady && "invisible"\)\}>/);
+    const hook = parts.slice(parts.indexOf("function useFaceFor("), parts.indexOf("function WordSpecimen("));
+    expect(hook).toContain('familyOf("--font-greek")');
+    expect(hook).toMatch(/fonts\.load\(`21px \$\{family\}`, words\)\.then\(done, done\)/);
+    // Never held for good: a face that never comes leaves the words drawn in what there is.
+    expect(hook).toMatch(/window\.setTimeout\(done, 1500\)/);
+  });
+});
