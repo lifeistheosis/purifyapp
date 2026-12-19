@@ -48,6 +48,13 @@ const APP = path.join(process.cwd(), "app", "(app)");
 const MOUNTS = /<(MobileTopBar|AccountTopBar|GatheringBar|JournalWritePage)[\s/>]/;
 const STANDS_FOR_THE_BAR = "AccountTopBar.tsx";
 const STAND_FOR_THE_BAR = new Set([STANDS_FOR_THE_BAR, "GatheringBar.tsx"]);
+/**
+ * Outlines that draw their page's own bar while the page is on its way, only on addresses whose page mounts that
+ * bar itself, so what the scan reads of the route is still true. The reader's outline (2.1, his report of
+ * 2026-12-19): drawn only for /saints/<saint>/<work> (saintsOutlineKind, lib/ui/__tests__/ownOutlines.test.ts),
+ * whose page mounts <MobileTopBar plates back>.
+ */
+const OUTLINES_WITH_THEIR_PAGES_BAR = new Set(["SaintsOutlines.tsx"]);
 
 function read(file: string): string {
   return fs.readFileSync(file, "utf8");
@@ -164,7 +171,7 @@ describe("NativeBackBar exclusions vs the tree", () => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) walk(p);
-        else if (/\.tsx$/.test(e.name) && e.name !== "MobileTopBar.tsx" && !STAND_FOR_THE_BAR.has(e.name)) {
+        else if (/\.tsx$/.test(e.name) && e.name !== "MobileTopBar.tsx" && !STAND_FOR_THE_BAR.has(e.name) && !OUTLINES_WITH_THEIR_PAGES_BAR.has(e.name)) {
           if (MOUNTS.test(read(p))) offenders.push(path.relative(process.cwd(), p));
         }
       }

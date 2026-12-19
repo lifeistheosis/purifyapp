@@ -235,8 +235,8 @@ export function tourCarries(): boolean {
  */
 export function canMove(): boolean {
   if (typeof document === "undefined") return false;
-  if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
   if (inBrowserStep()) return false;
+  if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
   const { dataset } = document.documentElement;
   return dataset.motion !== "reduce" && dataset.tourOn === undefined;
 }
