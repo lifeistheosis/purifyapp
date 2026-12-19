@@ -55,3 +55,29 @@ end and wrote its record; the logs and records are here, the chain's lines in `a
   With motion on, the sheet's slide hides it. New since build 113.
 - **D. A cut at the foot, Bible to Discover, a track loaded, motion on**: 51% of the foot's change in one frame, 236ms
   after the tap (the mini player); Discover to Bible passed with the dock at the foot. Walked alone before it is named.
+
+### Read, walked alone, mended (05:10 to 06:00 UTC, on the gate's own export, downloaded from the run)
+
+- **A, mended** (`components/share/PictureSheet.tsx`): a look's name under its tile is written whole, on as many lines
+  as it takes. Held by `lib/share/__tests__/pictureSheet.test.ts`, which fails on `fc21d35f1`.
+- **B, mended** (`lib/prayers/iconCrops.ts` deepShade, `.tile-shade-deep` in `app/globals.css`). Walked alone here,
+  /prayers/ passed at 390px (the name on one line, 4.0:1) and failed at 360 and 375 (two lines, 2.19 and 2.28:1 on
+  Candlelight): the gate's runner drew the name a hair wider, so at 390 it broke there too. With the deeper shade laid
+  into the export's stylesheet: 4.08:1 at 360, 4.17 at 375, 6.26 at 390 on Candlelight, every palette over 3:1,
+  Parchment's own wash kept (4.43). Held by `lib/prayers/__tests__/tileShade.test.ts`.
+- **C, mended** (`components/billing/PlusParts.tsx`). Measured here: John 1:1 in Cardo takes three lines at 360 and
+  375px (97.6px) and two at 390 and 412, and the specimen kept two. Here the face came before the sheet's first frame,
+  so the walk alone passed; on the runner it came after. The verse keeps three lines' room on a phone, centred, and is
+  drawn once its face is ready (at most 1.5s). Held by `lib/premium/__tests__/wordSpecimenRoom.test.ts`. Support's
+  "Purify Plus" (a flash, and the reading modes' specimen 32px lower) is the same sheet's parts on a page: walked alone
+  twice, passed; it rests on the same mend.
+- **D, the walk's timing**: the loaded walk, a track loaded, motion on, run whole here twice: 20 of 20 both times,
+  Bible to Discover passed (the dock to the mini player).
+- **The motion walk's cuts and flashes, walked alone three times each**: the Dictionary's "Prayers before Communion",
+  Acts' "Every day of the plan", the anger collection's "James 1:19-20" (motion on), Theology's "The Annihilation of
+  the Filioque" (reduced): passed every time. Counted as the walk's timing, as Gate 2.1-2 counted its own.
+- **"Pray with"'s mark moving at once to Chant** (reduced, three prayers, 170px): passed with motion on, where it
+  glides; the change his ruling of 2026-11-13 has a reduced page make, as the chants' language choice is.
+
+The mends are proved next on an export of the branch's head with them (`scripts/gate/export.mjs`), each walked alone
+where it failed, before build 114 is cut from that head.
