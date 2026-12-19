@@ -1836,13 +1836,16 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
    pointer, like the toolbar's buttons.
    The period switches, and the phone menu's Operations | Owner, are 44 of
    their own (Segmented's `tall`; his word, 2026-12-14: "yes make the period
-   buttons 44px"): a thumb's whole target, not the well's. */
+   buttons 44px"): a thumb's whole target, not the well's. Traffic's chart
+   days too, and 44 across as well as tall: "7d" and "All" measured 38 and
+   37 wide (2026-12-19). */
 @media (pointer: coarse) {
   .adm .adm-seg-btn {
     min-height: 38px;
   }
   .adm .adm-seg-btn.adm-seg-tall {
     min-height: 44px;
+    min-width: 44px;
   }
 }
 /* On a phone the switch is a row the thumb slides along, faded at its end

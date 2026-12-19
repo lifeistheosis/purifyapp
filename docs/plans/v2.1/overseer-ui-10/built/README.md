@@ -18,4 +18,4 @@ Checked: `checkMock` on the admin's own palette, where each change stands (the t
 figures): every rule passes. Typecheck, lint, and `lib/admin`'s tests (135 files) pass.
 
 Seen on the way, not changed (each for his word): Traffic's chart range (7d to All) is 38px tall on a phone; in
-More's You card, Refresh is 18px tall and Settings 40px; a few spans there are placed by left and right.
+More's You card, Refresh is 18px tall and Settings 40px; a few spans there are placed by left and right. Fixed 2026-12-19: `../phone/`.

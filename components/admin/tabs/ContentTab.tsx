@@ -271,7 +271,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
                 const m = marks[r.slug];
                 const share = askedShare(r, rows);
                 return (
-                  <li key={r.slug} className="flex items-center gap-3 border-t px-4 py-2" style={line}>
+                  <li key={r.slug} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 sm:flex-nowrap" style={line}>
                     <span
                       className="block size-[34px] shrink-0 overflow-hidden rounded-full"
                       style={{ background: "var(--adm-panel-2)", boxShadow: "0 0 0 1px var(--adm-line)" }}
@@ -290,17 +290,19 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
                         />
                       ) : null}
                     </span>
-                    <div className="min-w-0 flex-1">
+                    {/* On a phone the name takes the line beside the icon, whole, and the buttons go under it:
+                        beside them it was cut to "Holy Apostle and E...". hit-44 gives the link a thumb's target. */}
+                    <div className="min-w-0 flex-1 basis-[calc(100%-48px)] sm:basis-auto">
                       <a
                         href={`/saints/${r.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block truncate font-sans text-[13.5px] font-semibold hover:underline"
+                        className="hit-44 block break-words font-sans text-[13.5px] font-semibold hover:underline"
                         style={ink}
                       >
                         {r.name}
                       </a>
-                      <p className="truncate font-sans text-[12px]" style={ink3}>
+                      <p className="break-words font-sans text-[12px]" style={ink3}>
                         {askedLine(r, viewsKnown)}
                         {r.overridden && !m ? " · set here" : ""}
                       </p>
@@ -314,7 +316,7 @@ export function ContentDesk({ focus }: { focus?: "ratings" | "catechism" | "chan
                         <span className="block h-full rounded-full" style={{ width: `${Math.max(4, share * 100)}%`, background: "var(--adm-ink)" }} />
                       </span>
                     ) : null}
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="ms-[46px] flex shrink-0 items-center gap-1.5 sm:ms-0">
                       {m && m.state !== "saving" ? (
                         <span
                           className="inline-flex min-h-[34px] items-center gap-2 rounded-[var(--adm-radius-sm)] px-2.5 font-sans text-[12px]"

@@ -51,7 +51,7 @@ export function Freshness({
         <button
           type="button"
           onClick={onRefresh}
-          className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+          className="font-medium underline-offset-4 hover:underline focus-visible:underline pointer-coarse:min-h-11"
           style={{ color: "var(--adm-ink-2)" }}
         >
           Refresh

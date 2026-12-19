@@ -20,4 +20,4 @@ the review's areas and its open list (every rule passes); `lib/admin/__tests__/s
 own row and box.
 
 Seen, not changed (for his word): Content's saint names are cut short on a phone ("Holy Apostle and E...", four
-apostles alike) and their links are 21px tall; Services' times are set to the right, not the end.
+apostles alike) and their links are 21px tall; Services' times are set to the right, not the end. Fixed 2026-12-19: `../phone/`.

@@ -18,7 +18,7 @@ const parts = read("components/admin/daily/parts.tsx");
 describe("the period switches on a phone", () => {
   it("are 44px tall on a touch screen, set by the admin's own sheet", () => {
     const coarse = css.match(/@media \(pointer: coarse\) \{[\s\S]*?\n\}/g) ?? [];
-    expect(coarse.some((block) => /\.adm \.adm-seg-btn\.adm-seg-tall \{\s*min-height: 44px;\s*\}/.test(block))).toBe(true);
+    expect(coarse.some((block) => /\.adm \.adm-seg-btn\.adm-seg-tall \{\s*min-height: 44px;\s*min-width: 44px;\s*\}/.test(block))).toBe(true);
   });
 
   it("wear that class when tall, not a utility class the sheet beats", () => {

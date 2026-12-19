@@ -461,7 +461,7 @@ function VisitorsChart() {
     <Panel title={title} pad="px-4 pt-3.5 pb-3">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <div className="adm-seg-scroll adm-seg-fits -mx-1 px-1">
-          <Segmented label="Days" options={RANGE_OPTIONS} value={range} onChange={setRange} />
+          <Segmented label="Days" options={RANGE_OPTIONS} value={range} onChange={setRange} tall />
         </div>
       </div>
       <div className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Lines on the chart">
