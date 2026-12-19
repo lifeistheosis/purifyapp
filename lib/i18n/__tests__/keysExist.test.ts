@@ -22,6 +22,10 @@ import { describe, expect, it } from "vitest";
  * the key, or for `tn` its plural forms, to be in en.json. A computed key
  * (`t(\`desktop.presence.${kind}\`)`) is invisible to it, which is why those
  * call sites keep their keys in a small closed union next to the call.
+ *
+ * It reads a key chosen by a saint's pronoun too, `byPronoun(p, { his: "ns.key", her: ..., their: ... })`: the
+ * Saints page in three layers reached the website on 2026-12-19 with "saints.readHisLife" and "saints.readTheirLife"
+ * in its card and not in main's catalog, and today's saint showed "saints.readHisLife" where "Read his life" belongs.
  */
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -34,7 +38,7 @@ const NAMESPACES = new Set(KEYS.map((k) => k.split(".")[0]));
 function literalKeys(): Map<string, string[]> {
   const out = execFileSync(
     "git",
-    ["grep", "-n", "-o", "-E", String.raw`((^|[^A-Za-z0-9_])tn?\(|[[:space:]]k=)"[A-Za-z0-9_]+\.[A-Za-z0-9_.]+"`, "--", "app", "components", "lib"],
+    ["grep", "-n", "-o", "-E", String.raw`((^|[^A-Za-z0-9_])tn?\(|[[:space:]]k=|(his|her|their):[[:space:]]*)"[A-Za-z0-9_]+\.[A-Za-z0-9_.]+"`, "--", "app", "components", "lib"],
     { cwd: ROOT, encoding: "utf8" },
   );
   const found = new Map<string, string[]>();
@@ -55,6 +59,8 @@ describe("message keys used in code", () => {
   it("finds the call sites", () => {
     // A regex that silently matched nothing would pass the check below.
     expect(used.size).toBeGreaterThan(500);
+    // And the keys a pronoun chooses among, with them.
+    expect(used.has("saints.readHisLife") && used.has("saints.readTheirLife")).toBe(true);
   });
 
   it("all exist in English", () => {
