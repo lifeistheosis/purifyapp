@@ -252,6 +252,19 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
   });
 });
 
+describe("the rope's door", () => {
+  it("opens from The prayer of the heart on Prayers, beside Learn how to pray it, on a phone and on a computer (his yes)", () => {
+    for (const rel of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) {
+      const code = read(rel);
+      const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
+      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>');
+      expect(door, rel).toBeGreaterThan(learn);
+      expect(code.slice(learn, door), rel).not.toContain("<div");
+      expect(code.slice(door, door + 200), rel).toContain('<T k="prayers.rope.title" />');
+    }
+  });
+});
+
 describe("the rope's address", () => {
   it("lives at its own address, the old one sent to it", () => {
     expect(fs.existsSync(path.join(ROOT, "app/(app)/prayers/prayer-rope/page.tsx"))).toBe(true);

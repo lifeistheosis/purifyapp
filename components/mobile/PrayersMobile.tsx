@@ -126,10 +126,14 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
           <p className="mt-3 font-sans text-detail leading-[1.6] text-paper/65">
             <T k="prayers.heart.note" />
           </p>
-          {/* One way on from here: the lesson that teaches the prayer. */}
-          <div className="mt-5">
+          {/* Two ways on from here: the lesson that teaches the prayer, and the prayer rope to pray it on (his yes of
+              2026-12-19: "yes put the rope on the prayers tab"). */}
+          <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/prayers/learning/jesus-prayer" className={cn(PILL, "px-4 text-detail")}>
               <T k="ui.learnHowToPrayIt" />
+            </Link>
+            <Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>
+              <T k="prayers.rope.title" />
             </Link>
           </div>
         </div>
