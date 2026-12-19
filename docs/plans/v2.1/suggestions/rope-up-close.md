@@ -12,6 +12,7 @@ A second look at the prayer rope for Plus readers: the rope seen from your own h
 - "not leaning right or left. but straight vertical."
 - Shown the screen with the rope turning over to the right: "use this design".
 - Then: "also premium users have different backgrounds (desert, winter, woods, etc)", "we will work on that later though. let's see a small video of the prayer rope being used".
+- On the film: "make the video recorded on a 9:16 phone".
 
 After his fourth note a straight take was drawn too (`rope-up-close/vertical-take.jpg`: the rope straight up the middle, its top rolling over away from the reader, with the turn behind the prayer's words). He chose the turn to the right before that take was shown, so it is kept for the record only.
 
@@ -36,7 +37,7 @@ checkMock passes on the drawn screen: contrast on all five palettes, 44px target
 
 - **The design:** `rope-up-close/up-close.jpg`, and `his-pick.jpg` for his own copy. The rope is rendered by `rope-up-close/scene.html` with `render.mjs` (three.js 0.170, `?layout=pov`). The page is in `rope-up-close/held.patch`, take `e` of the mock: `dark-island rope-up-close`, the words' `doctrine-shadow`, and the one line in `app/globals.css`. To draw it: `mock-rope.mjs`, after `npm run build:android`.
 - **Chosen in Your rope:** a new choice, Look, with two options: Side or Up close. Up close carries the Plus mark. A reader without Plus sees it with the padlock, never hidden, as Ambience is shown in Pray with (`PlusLock`, `usePlusFeatures`). The new strings are added at the build.
-- **The picture anchored to the foot** of the screen, so the knot in hand sits above the tab bar on tall and short phones alike.
+- **The picture anchored to the foot** of the screen, filling it below the bar. On a tall phone (390 by 844) the knot in hand sits just above the tab bar. On a short 9:16 phone (414 by 736), Pray with and Your rope end only 63 points above the tab bar. With the view widened to 43 degrees to fit and the tall phone's tilt of 47, the lit knot fell under them and they failed contrast (Your rope down to 2.6:1 on Candlelight, Ambience to 2.4:1). There the camera also tilts up to 51.3, so the knot in hand sits at the bar's top edge, its light showing through the bar, and every word passes. The build frames each phone height the same way and holds each to checkMock.
 - **The motion, as in the film (`rope-up-close/in-use.mp4`):**
   - Frames are rendered once. The pov layout places the rope by its slots (`window.__frame(t)` in `scene.html`): each knot keeps its own twist as it travels, and the wooden bead after every tenth knot rides with them, as on the side view.
   - Each tap slides the rope on one knot over half a second on the house curve (`--ease-house`, no overshoot), and the next knot comes down into the light.
@@ -48,6 +49,8 @@ checkMock passes on the drawn screen: contrast on all five palettes, 44px target
 ## The film (2026-12-19)
 
 `rope-up-close/in-use.mp4`: five taps, 12 to 17 of 33, about eight seconds. The app's own screen is drawn over each rope frame. The faint dot where the thumb touches belongs to the film, as a phone's own "show taps" setting would draw it; it is not part of the app. The haptic tick cannot be shown on film. It was made with `film.mjs` (the plan and the screen) and `render-frames.mjs` (the rope), and its last frame is held to checkMock like the still (`rope-up-close/in-use-last.jpg`).
+
+`rope-up-close/in-use-9x16.mp4` (his ask: "make the video recorded on a 9:16 phone"): the same five taps on a 9:16 phone, 414 by 736 points, filmed at 1080 by 1920 (`film.mjs plan <plan.json> 9x16`). The page is shorter there, so the rope is framed for it (see the build notes), and its last frame passes checkMock too (`rope-up-close/in-use-9x16-last.jpg`).
 
 The still was drawn again from the same scene, so the still and the film agree. The one change from his copy: the wooden bead after knot 20 now shows at its real place, at the top right edge, and rides down the rope as the count rises.
 
