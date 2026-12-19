@@ -58,8 +58,22 @@ export function christmasDelivery<P extends DeliveryPiece>(now: Date, products: 
 export const NAMED = 2;
 
 /**
+ * A piece's name as a sentence says it. The shop names some pieces by what they are and then which, after a comma
+ * ("Christ Flag, Greek"), and two of those in one sentence read as three ("Christ Flag, Greek and Orthodox Cross
+ * Beanie"). So the which goes first ("Greek Christ Flag"), and the sentence gives each its own "the" (the overseer's
+ * wording fix, at his yes, 2026-12-19: "The Greek Christ flag and the Orthodox cross beanie may arrive by January 7").
+ * Only a one-word which after a single comma moves; any other title is said as it stands.
+ */
+export function spokenName(title: string): string {
+  const t = title.trim();
+  const m = /^([^,]+),\s*([^\s,]+)$/.exec(t);
+  return m ? `${m[2]} ${m[1].trim()}` : t;
+}
+
+/**
  * A day's sentence, as a message key and its values: some in time; else some that may be; else none likely (a window
- * grazes the day); else nothing at all.
+ * grazes the day); else nothing at all. One or two pieces are named, each by its spoken name, in a sentence of its own
+ * for one and for two (the article and the "and" are the language's, in the message, not joined here).
  */
 export function deliveryLine(d: DeliveryDay): { key: string; names: string[] | null; count: number } {
   const list = d.sure.length ? d.sure : d.may;
@@ -67,5 +81,5 @@ export function deliveryLine(d: DeliveryDay): { key: string; names: string[] | n
   const kind = d.sure.length ? "Sure" : "May";
   return list.length > NAMED
     ? { key: `shop.delivery${kind}Count`, names: null, count: list.length }
-    : { key: `shop.delivery${kind}`, names: list.map((p) => p.title), count: list.length };
+    : { key: `shop.delivery${kind}${list.length === 1 ? "One" : "Two"}`, names: list.map((p) => spokenName(p.title)), count: list.length };
 }

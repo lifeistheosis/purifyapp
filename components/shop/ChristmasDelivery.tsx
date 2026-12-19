@@ -21,7 +21,6 @@ export function ChristmasDelivery({ products, className }: { products: readonly 
   const days = christmasDelivery(now, products);
   if (!days) return null;
   const day = new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", timeZone: "UTC" });
-  const names = new Intl.ListFormat(dateLocale(locale), { type: "conjunction" });
   return (
     <section aria-labelledby="shop-delivery" data-christmas-delivery="" className={className}>
       <div className="flex items-start gap-3">
@@ -34,7 +33,7 @@ export function ChristmasDelivery({ products, className }: { products: readonly 
             const line = deliveryLine(d);
             return (
               <p key={d.which} className="mt-1 font-sans text-detail leading-[1.5] text-paper/70">
-                {t(line.key, { day: day.format(d.day), pieces: line.names ? names.format(line.names) : "", count: String(line.count) })}
+                {t(line.key, { day: day.format(d.day), a: line.names?.[0] ?? "", b: line.names?.[1] ?? "", count: String(line.count) })}
               </p>
             );
           })}
