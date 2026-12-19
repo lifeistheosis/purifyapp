@@ -13,12 +13,14 @@
 //   ?place=13         the place on the rope in the hand (12 knots prayed: placeFor(12))
 //   ?pass=dark|lit    the standing light, or with the hand's light on every knot (the page shows it in a band)
 //   ?shift=0          the rope moved this far along the arc (CSS px), for the ground it sweeps between two places
+//   ?zoom=1           the rope this many times its phone size (a computer's stage)
 import * as THREE from "three";
 const q = new URLSearchParams(location.search);
 const PW = +(q.get("w") || 390), PH = +(q.get("h") || 844), SCALE = 2;
 const HY = +(q.get("hy") || 322), AX = +(q.get("ax") || 80), R = +(q.get("r") || 950);
 const PLACE = +(q.get("place") || 13), PASS = q.get("pass") || "dark", SHIFT = +(q.get("shift") || 0);
-const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX; // units a CSS pixel, as the strip's
+const ZOOM = +(q.get("zoom") || 1);
+const PLACE_PX = 116 * ZOOM, STEP = 0.44, K = STEP / PLACE_PX; // units a CSS pixel, as the strip's at zoom 1
 const TURN = 11;
 let seed = 20261219;
 const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -58,7 +60,7 @@ const Z = new THREE.Vector3(0, 0, 1);
 for (let p = -12; p <= 14; p++) {
   const place = PLACE + p;
   const { x, y, tx, ty } = at(p * PLACE_PX + SHIFT);
-  if (y < -120 || y > PH + 120) continue;
+  if (y < -120 * ZOOM || y > PH + 120 * ZOOM) continue;
   const i = ((place % TURN) + TURN) % TURN;
   if (i === TURN - 1) { const bead = new THREE.Mesh(beadGeo, wood); bead.position.copy(toWorld(x, y)); scene.add(bead); continue; }
   const m = new THREE.Mesh(knotGeo, wool);

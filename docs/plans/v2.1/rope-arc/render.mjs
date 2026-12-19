@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (n, f) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : f; };
 const THREE_DIR = arg("--three", null);
-const params = new URLSearchParams({ w: arg("--w", "390"), h: arg("--h", "844"), hy: arg("--hy", "322"), ax: arg("--ax", "80"), r: arg("--r", "950"), place: arg("--place", "13"), shift: arg("--shift", "0") });
+const params = new URLSearchParams({ w: arg("--w", "390"), h: arg("--h", "844"), hy: arg("--hy", "322"), ax: arg("--ax", "80"), r: arg("--r", "950"), place: arg("--place", "13"), shift: arg("--shift", "0"), zoom: arg("--zoom", "1") });
 const OUT = arg("--out", path.join(HERE, "frames"));
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
