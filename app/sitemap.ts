@@ -9,11 +9,15 @@ import { WALKTHROUGHS } from "@/lib/walkthroughs";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { isTestWeb } from "@/lib/testWeb";
 import { studyPaths } from "@/lib/theology/studyPaths";
+import { listLiveStoreSlugs, listPublishedProductIndex } from "@/lib/shop/catalog";
+import { CATEGORY_LABELS } from "@/lib/shop/format";
+import { shopEnabled } from "@/lib/shop/flags";
+import { shopSitemapPaths } from "@/lib/shop/seo";
 
 // Static for the Android export (output:export); unchanged on the website.
 export const dynamic = "force-static";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The test web lists nothing (lib/testWeb/rules.ts).
   if (isTestWeb()) return [];
   const now = new Date();
@@ -129,6 +133,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // The line of Constantinople's bishops back to Christ (2026-12-02).
   entries.push({ url: `${SITE}/history/apostolic-succession`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+
+  // The shop's public pages (2026-12-19, lib/shop/seo.ts): the home, the policies, each category with pieces in it,
+  // each live store and each published piece, read from the catalog at build. A read that fails lists only the home
+  // and the policies; the sitemap never fails the build over it.
+  if (shopEnabled()) {
+    const [pieces, stores] = await Promise.all([listPublishedProductIndex(), listLiveStoreSlugs()]);
+    for (const p of shopSitemapPaths({ pieces, stores, categories: Object.keys(CATEGORY_LABELS) })) {
+      const piece = p.startsWith("/shop/icons/");
+      entries.push({
+        url: `${SITE}${p}`,
+        lastModified: now,
+        changeFrequency: p === "/shop" ? "daily" : "weekly",
+        priority: p === "/shop" ? 0.7 : piece ? 0.6 : 0.5,
+      });
+    }
+  }
 
   return entries;
 }
