@@ -62,11 +62,13 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 His word, 2026-12-19 (CLAUDE.md, "One website push per round"): chats tell the overseer what is ready; at his "put it live" in the Updates chat, the Updates chat carries it all to main in one push, one Render build. The overseer keeps this list; the Updates chat stages the round on `keep/round-next` and empties the list when the push is live.
 
-- Admin: `65dedcdf5`, "Waiting for an answer" on the admin's Home (round 11 item 1, his yes). No migration. Live link: https://purifyapp.net/admin#tab=today
+- Admin: `65dedcdf5`, "Waiting for an answer" on the admin's Home (round 11 item 1, his yes). No migration; tried on `keep/round-next` (applies cleanly; typecheck, 92 tests and lint pass). Live link: https://purifyapp.net/admin#tab=today
+- Admin: four small fixes on the admin on a phone (taps under 44px, saint names cut short, places that do not mirror in Arabic), at the overseer's word under his "finish everything"; in tonight's push if ready.
 - Updates: Dislike off posts and replies on the website (round 11 item 2, his yes): `dec2c04ff`, one file, staged on `keep/round-next` (on main 4aa78b589). Already off in 2.1 since 2026-12-14; the route keeps taking the 2.0 apps' dislikes.
 - Commentaries: `ad23df39e`, a Hebrew word tapped shows its meaning (Strong's 1890, each word numbered from the Open Scriptures Hebrew Bible, CC BY 4.0, credited at each chapter's foot; his yes; merged in 9767a4c27; its files: `data/bible/hebrew-strongs/`, `lib/bible/strongs-hebrew.json`, `app/bible-data/strongs-hebrew.json/`, `lib/bible/hebrewWords.ts` and the word card's changes). Also in the next 2.1 build. Live link: https://purifyapp.net/bible/genesis/1
 - Shop: the rope page's two delivery lines made one promise ("dispatch within 1 to 2 business days" beside "Arrives about Dec 31 to Jan 18"), asked of it 01:20; not yet ready.
 - Theology: `8ebcf9e78`, St Patapius's fuller account (a reader's ask; his yes). Also in 2.1. Live link: https://purifyapp.net/saints/patapius-of-egypt
+- Shop: `3fa83d4d0`, the admin shelf's photos without the white box, on the shop's dark showcase (admin only, no SQL). Live link: https://purifyapp.net/admin#tab=shop
 - Updates: the Saints page in three layers (`44193abf4`, his yes to the design): built to ship with 2.1; on the website sooner only at his word.
 
 ## Running
