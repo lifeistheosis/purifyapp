@@ -11,7 +11,7 @@ import { isInParts, workInParts } from "@/lib/saints/writingFile";
 import { spanOf, type NoteSpan } from "@/lib/saints/writingParts";
 
 import { loadChapter, loadCommentary, loadEnglishTagged, loadOriginal, type CommentaryNote, type Token } from "./load";
-import { strongsAll, type StrongsEntry } from "./strongs";
+import { strongsAll, strongsHebrewAll, type StrongsEntry } from "./strongs";
 
 /**
  * What a chapter carries besides its verses, as files of their own.
@@ -219,4 +219,9 @@ export const commentaryFiles = () => filesWhere(async (b, c) => (await chapterCo
 export function chapterOfFile(file: string): number | null {
   const m = /^([1-9]\d{0,2})\.json$/.exec(file);
   return m ? Number(m[1]) : null;
+}
+
+/** Strong's Hebrew dictionary, whole: /bible-data/strongs-hebrew.json (2.1). */
+export function strongsHebrewFile(): Record<string, StrongsEntry> {
+  return strongsHebrewAll();
 }

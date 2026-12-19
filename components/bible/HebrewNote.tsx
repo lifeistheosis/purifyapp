@@ -4,6 +4,8 @@ import { Fragment } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useInterlinearDrawn } from "@/lib/bible/interlinear";
+import { hebrewWords } from "@/lib/bible/hebrewWords";
+import { cn } from "@/lib/cn";
 import { GREEK_FIRST, useOtOriginal } from "@/lib/bible/otOriginal";
 
 /**
@@ -57,13 +59,67 @@ export function HebrewCredit() {
   const { t } = useTranslate();
   return (
     <p data-hebrew-credit="" className="mt-8 font-sans text-caption leading-[1.5] text-paper/60">
-      {t("bible.compareCredit")}
+      {t("bible.compareCredit")} {t("bible.hebrew.wordsCredit")}
     </p>
   );
 }
 
-/** A word written in the Hebrew and read as the next one stands in brackets before it, quieter than the words read. */
-export function HebrewWords({ text }: { text: string }) {
+/**
+ * A verse's Hebrew. A word written in the Hebrew and read as the next one stands in brackets before it,
+ * quieter than the words read. From 2.1, where the verse's words carry their Strong's numbers
+ * (lib/bible/hebrewText.ts), each word with one is a button that opens its card, as a Greek word does
+ * (GreekLine.tsx); the rest stay plain.
+ */
+export function HebrewWords({
+  text,
+  numbers,
+  onOpen,
+}: {
+  text: string;
+  numbers?: string;
+  onOpen?: (strongs: string, word: string, el: HTMLElement) => void;
+}) {
+  const { t } = useTranslate();
+  if (!numbers || !onOpen) return <PlainHebrew text={text} />;
+  const nums = numbers.split(" ");
+  let k = 0;
+  return (
+    <>
+      {hebrewWords(text).map(({ word, space, counted }, i) => {
+        const n = counted ? nums[k++] : undefined;
+        const written = word.startsWith("(");
+        const s = n && n !== "0" ? `H${n}` : null;
+        return (
+          <Fragment key={i}>
+            {space && i > 0 ? " " : ""}
+            {s ? (
+              <button
+                type="button"
+                // A word in the verse's own line, as the Greek's are: the 44px rule's own exception, named.
+                data-mock-allow="target"
+                data-mock-why="a word in the verse's own line"
+                onClick={(e) => onOpen(s, word.replace(/[()]/g, ""), e.currentTarget)}
+                aria-label={t("bible.lookUpWord", { word: word.replace(/[()]/g, "") })}
+                className={cn(
+                  "font-[inherit] inline cursor-pointer rounded-[3px] border-b border-dotted border-paper/25 transition-colors duration-150 hover:border-paper/70 hover:text-paper",
+                  written && "text-paper/60",
+                )}
+                {...(written ? { "data-hebrew-written": "" } : {})}
+              >
+                {word}
+              </button>
+            ) : (
+              <span className={written ? "text-paper/60" : undefined}>{word}</span>
+            )}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+/** The Hebrew as it stood before 2.1, where a verse has no numbers. */
+function PlainHebrew({ text }: { text: string }) {
   const parts = text.split(/(\([^()]+\))/);
   return (
     <>

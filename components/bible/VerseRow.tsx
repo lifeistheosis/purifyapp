@@ -7,7 +7,7 @@ import { verseBlock } from "@/lib/journal/page";
 import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
-import { loadInterlinear, loadStrongs } from "@/lib/bible/chapterData";
+import { loadInterlinear, loadStrongs, loadStrongsHebrew } from "@/lib/bible/chapterData";
 import { englishOccurrences, greekFor, openWordHover, taggedIndex } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import type { UndoEntry } from "@/lib/ui/useUndo";
@@ -157,7 +157,7 @@ export function VerseRow({
  englishTokens?: { w: string; s?: string }[];
  /** The Old Testament's Hebrew for this verse (1.9, lib/bible/hebrewText.ts):
   * its own place in the Hebrew and its words, when Interlinear is on. */
- hebrew?: [string, string];
+ hebrew?: [string, string, string?];
  /** Set on the first verse of a run beside which no Hebrew stands: the run. */
  hebrewApart?: [number, number];
  /** Chapter-scoped Strong's lexicon, only entries for this chapter's tokens. */
@@ -293,6 +293,13 @@ export function VerseRow({
  function openPopover(idx: number, el: HTMLElement) {
  setPopoverIdx(idx);
  setAnchorRect(el.getBoundingClientRect());
+ }
+ // A Hebrew word's card (2.1): its number, the word as tapped, where it stands, and the dictionary,
+ // read the first time a Hebrew word is tapped (lib/bible/chapterData.ts, loadStrongsHebrew).
+ const [hebrewCard, setHebrewCard] = useState<{ s: string; word: string; rect: DOMRect; entry: StrongsEntry | null } | null>(null);
+ function openHebrew(s: string, word: string, el: HTMLElement) {
+ const rect = el.getBoundingClientRect();
+ void loadStrongsHebrew().then((lex) => setHebrewCard({ s, word, rect, entry: lex?.[s] ?? null }));
  }
  function closePopover() {
  setPopoverIdx(null);
@@ -1085,7 +1092,7 @@ export function VerseRow({
  <sup lang="en" dir="ltr" className="font-sans text-eyebrow font-medium text-paper/55 tracking-[0.05em] me-1.5 align-super">
  {hebrew[0]}
  </sup>
- <HebrewWords text={hebrew[1]} />
+ <HebrewWords text={hebrew[1]} numbers={hebrew[2]} onOpen={openHebrew} />
  </p>
  ) : hebrewShown && hebrewApart ? (
  <p
@@ -1099,6 +1106,16 @@ export function VerseRow({
  : t("bible.hebrew.noneRange", { from: hebrewApart[0], to: hebrewApart[1] })}
  </p>
  ) : null}
+
+ {hebrewCard && (
+ <WordPopover
+ token={{ w: hebrewCard.word, s: hebrewCard.s }}
+ entry={hebrewCard.entry}
+ anchorRect={hebrewCard.rect}
+ onClose={() => setHebrewCard(null)}
+ script="hebrew"
+ />
+ )}
 
  {popoverIdx !== null && anchorRect && greekTokens && (
  <WordPopover

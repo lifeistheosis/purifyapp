@@ -26,6 +26,7 @@ import type { WebGreekBook } from "./webGreek";
 // and a long night of reading should not hold every chapter it passed.
 const KEEP = 8;
 const STRONGS = "/bible-data/strongs.json";
+const STRONGS_HEBREW = "/bible-data/strongs-hebrew.json";
 const kept = new Map<string, Promise<unknown>>();
 // What each kept read came to, once it came (build 102 note 7): a chapter that
 // turns to its Greek when the Greek is already read draws it in the same turn,
@@ -114,6 +115,11 @@ export function loadWebGreek(book: string): Promise<WebGreekBook | null> {
 /** Strong's lexicon, keyed by the bare number a token carries. One file for every chapter. */
 export function loadStrongs(): Promise<Record<string, StrongsEntry> | null> {
   return read<Record<string, StrongsEntry>>(STRONGS, true);
+}
+
+/** Strong's Hebrew dictionary, keyed "H430" (2.1): read the first time a Hebrew word is tapped. */
+export function loadStrongsHebrew(): Promise<Record<string, StrongsEntry> | null> {
+  return read<Record<string, StrongsEntry>>(STRONGS_HEBREW, true);
 }
 
 /**
