@@ -27,3 +27,5 @@ Size, hard and risk as `rope-3d.md`: medium to major, hard, some risk (a live 3D
 - **The end of a full rope** as a quiet moment (the candle and "Glory to God", as a prayer's end).
 - **Free and Plus in Your rope:** still his word to give; nothing is built behind a lock until he says.
 - `lib/prayers/__tests__/rules.test.ts` holds the rope's absence today and changes with the build; `/prayers/rope` redirects to `/prayers` on the web today (`next.config`), which the build lifts.
+
+**2026-12-19, relayed by the overseer:** "yes free for everyone, ambience stays plus. and we will be introducing prayer rope skins/designs." So the rope and all of Your rope are free for every reader; Ambience under Pray with stays Plus, as everywhere. Skins (other ropes and designs) come later, each drawn at his word; the build makes the rope so a skin is a set of frames (the same scene, another wool, bead or cross, rendered once).
