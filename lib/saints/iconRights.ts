@@ -2169,6 +2169,18 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Nil_of_Stolbensk_(Old_believers,_19_c,_priv.coll).jpg",
   },
+  // 2.1 (Google's indexing report, his word of 2026-12-19: Theosis linked a page that did not exist).
+  "theophilus-of-antioch.jpg": {
+    status: "verified",
+    inspectedOn: "2026-12-19",
+    alt: "Black and white engraving in an oval frame: a bearded saint with a halo, barefoot in a long cloak, reading an open book as he walks, a town with spires behind him, his Latin name lettered beneath.",
+    work: "S. Theophilus Antiochenus, engraved portrait in William Cave's lives of the early Fathers",
+    artist: "Michael Burghers (signed on the plate), for William Cave",
+    workDate: "1677 (as its Commons page dates it)",
+    source: "Pitts Theology Library, Emory University, by way of Wikimedia Commons",
+    license: "Public domain",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Theophilus_Antiochenus.png",
+  },
   "patapius-of-egypt.jpg": {
     status: "verified",
     inspectedOn: "2026-11-10",

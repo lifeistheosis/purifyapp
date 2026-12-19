@@ -341,5 +341,6 @@
   {"slug":"innocent-of-kherson","name":"St. Innocent of Kherson","epithet":"Archbishop of Kherson","feastDays":["May 25"],"iconUrl":"/saints/icons/innocent-of-kherson.jpg","readMinutes":2},
   {"slug":"philaret-of-moscow","name":"St. Philaret of Moscow","epithet":"Metropolitan of Moscow","feastDays":["November 19"],"iconUrl":"/saints/icons/philaret-of-moscow.jpg","readMinutes":2},
   {"slug":"optina-elders","name":"The Holy Elders of Optina","epithet":"Synaxis","feastDays":["October 11"],"readMinutes":2},
+  {"slug":"theophilus-of-antioch","name":"St. Theophilus of Antioch","epithet":"Bishop of Antioch · Apologist","feastDays":[],"iconUrl":"/saints/icons/theophilus-of-antioch.jpg","readMinutes":2},
   {"slug":"john-kochurov","name":"St. John Kochurov","epithet":"Priest-martyr · Missionary priest in Chicago","feastDays":["October 31"],"readMinutes":2}
 ]

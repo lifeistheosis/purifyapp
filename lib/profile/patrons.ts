@@ -124,7 +124,9 @@ export function byOwnName(a: Patron, b: Patron): number {
  */
 export function patronList(server: readonly ServerPatron[]): Patron[] {
   const known = new Set(server.map((p) => p.slug));
-  return BRIEF.filter((s) => known.has(s.slug))
+  // A saint whose day no calendar we read gives (lib/saints/__tests__/saints.integrity.test.ts,
+  // NO_DAY_YET) has no name day to keep, so he waits off the chooser until his day is named.
+  return BRIEF.filter((s) => known.has(s.slug) && s.feastDays.length > 0)
     .map((s) => patronOf(s.slug, s.name))
     .sort(byOwnName);
 }
