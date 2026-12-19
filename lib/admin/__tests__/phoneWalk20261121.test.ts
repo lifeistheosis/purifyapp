@@ -25,7 +25,11 @@ describe("the admin panel on a phone, 2026-11-21", () => {
   });
 
   it("puts what waits on him before the timeline on a phone, and beside it on a wide screen", () => {
-    expect(read("components/admin/tabs/HomeTab.tsx")).toContain('<Panel title="Still waiting on you" pad="px-4 pt-3.5 pb-1.5" className="order-first lg:order-none">');
+    // Since round 11 item 1 (his yes of 2026-12-19) the posts waiting for an answer stand under it, and the two go
+    // first on a phone, and beside the timeline on a wide screen, as one column.
+    expect(read("components/admin/tabs/HomeTab.tsx")).toMatch(
+      /<div className="order-first min-w-0 space-y-3\.5 lg:order-none">\s*<Panel title="Still waiting on you" pad="px-4 pt-3\.5 pb-1\.5">/,
+    );
   });
 
   it("stands each of Money's three lines under its name on a phone, so the line has the row's width", () => {
