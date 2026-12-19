@@ -79,11 +79,15 @@ function ymdLocal(d: Date): string {
 
 /**
  * The standard rule the hour's band holds, once the clock is read: Morning before 17:00 and Evening from it,
- * or none while the band holds a rule of the reader's own (a different prayer) or before the clock is read.
- * Today on a computer takes its row out of the day's prayers while the band holds it (2.1, designs-2, the
- * overseer's fix in his yes of 2026-12-18: Morning prayers once, in the top band only).
+ * or none (`null`) while the band holds a rule of the reader's own (a different prayer). `undefined` until
+ * the clock is read: the server's page and its first frame cannot know the hour. Today on a computer takes
+ * the held row out of the day's prayers (2.1, designs-2, the overseer's fix in his yes of 2026-12-18:
+ * Morning prayers once, in the top band only), and keeps the day's prayers unseen while this is `undefined`,
+ * so a part the band is about to hold never shows, not even for a moment on load (the overseer's note the
+ * same night). Read in the same effect pass as TodayHourRule's own `ready`, so the band and the columns
+ * change in one frame.
  */
-export function useHeldRuleId(): string | null {
+export function useHeldRuleId(): string | null | undefined {
   const [hour, setHour] = useState<number | null>(null);
   /* eslint-disable react-hooks/set-state-in-effect -- the clock is client-only, as TodayHourRule's own gate */
   useEffect(() => {
@@ -91,7 +95,7 @@ export function useHeldRuleId(): string | null {
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
   const mine = useMyRule();
-  if (hour === null) return null;
+  if (hour === null) return undefined;
   return todayRuleCard(mine, ruleIdForHour(hour)) ? null : ruleIdForHour(hour);
 }
 
@@ -169,28 +173,36 @@ export function TodayHourRule({ wide = false }: { wide?: boolean } = {}) {
   const strand = rhythm?.strands.find((s) => s.id === "prayer") ?? null;
   const prayedAny = Boolean(strand?.rhythm.some((d) => d.kept));
 
+  // Before the clock is read the band is its dark ground alone, every line of it held at its height: the
+  // server's page cannot know the hour, and a guess drew the Morning's icon, minutes and Begin in the
+  // evening until the hour was read (the overseer's note of 2026-12-18: nothing wrong, not even for a
+  // moment on load). The picture then arrives in a fade, the house's way for a picture.
   const band = wide ? (
     <section aria-labelledby="today-act-wide" data-today-band-head="" className="relative hidden overflow-hidden rounded-[28px] bg-night-deep lg:block">
-      {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, as the prayer's page draws it */}
-      <img
-        src={serviceHeadArt(rule.id).src}
-        alt=""
-        aria-hidden
-        decoding="async"
-        style={{ objectPosition: serviceHeadArt(rule.id).focus }}
-        className="today-hero-picture absolute inset-y-0 end-0 h-full w-[56%] object-cover"
-      />
+      {ready ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the app's own file, as the prayer's page draws it
+        <img
+          src={serviceHeadArt(rule.id).src}
+          alt=""
+          aria-hidden
+          decoding="async"
+          style={{ objectPosition: serviceHeadArt(rule.id).focus }}
+          className="today-hero-picture absolute inset-y-0 end-0 h-full w-[56%] object-cover"
+        />
+      ) : null}
       <div className="relative flex min-h-[400px] max-w-[54%] flex-col justify-center px-12 py-12">
         <p className="font-sans text-ui text-paper/70">{ready ? greetingLine : NBSP}</p>
         <h2 id="today-act-wide" className="mt-2 text-display-sm leading-[1.04] tracking-[-0.015em] text-paper">
           {ready ? t(rule.titleKey) : NBSP}
         </h2>
         <p className="mt-3 font-sans text-ui text-paper/65">
-          {[minutes != null ? t("today.minRead", { count: minutes }) : null, ready && prayedNow ? t("prayers.today.alreadyPrayed", { label: t(rule.labelKey) }) : null]
-            .filter(Boolean)
-            .join(" · ") || NBSP}
+          {(ready &&
+            [minutes != null ? t("today.minRead", { count: minutes }) : null, prayedNow ? t("prayers.today.alreadyPrayed", { label: t(rule.labelKey) }) : null]
+              .filter(Boolean)
+              .join(" · ")) ||
+            NBSP}
         </p>
-        <div className="mt-8">
+        <div className={cn("mt-8", !ready && "invisible")}>
           <Link
             href={rule.href}
             className="tap-press inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[16px] bg-paper px-9 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
