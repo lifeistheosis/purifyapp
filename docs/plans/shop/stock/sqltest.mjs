@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // The shop stock's SQL on a real Postgres (docs/plans/shop/stock.md): a scratch database stands in for production's
-// shop tables, the migration runs on it twice (it must run twice), and every case of the step after payment is checked:
+// shop tables, and the two migrations run on it as production runs them, each twice (each must run twice): first
+// 20261219031042_shop_stock.sql, the one on main and in production, with its two gaps shown (a late payer left pending;
+// two payments at once both written against the last unit); then the step tested hard, held for his yes
+// (stock/payment-step.sql, to be a migration of its own), on top of it. Then every case of the step after payment:
 // a counted piece, one that runs out (special order, not out of stock), one not counted, a type, an order larger than
 // the shelf, a product whose types he marked out of stock, a buyer who pays after the piece ran out (the order goes to
-// the supplier), and two payments for the last piece at the same moment, in two real sessions (one takes it; the step
-// as it was before the lock is run the same way, to show the gap the lock closes). Needs the Postgres on this machine
-// (Linux, run as root so the scratch server can run as `postgres`).
+// the supplier), two payments for the last piece at the same moment, in two real sessions (one takes it), and twelve
+// at once. Needs the Postgres on this machine (Linux, run as root so the scratch server can run as `postgres`).
 //
 //   node docs/plans/shop/stock/sqltest.mjs
 
@@ -18,12 +20,8 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../..");
 const BIN = "/usr/lib/postgresql/16/bin";
-// The migration as production ran it, then the payment step held for his yes (stock/payment-step.sql), as the next
-// round would run them.
-const SQL =
-  fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_shop_stock.sql"), "utf8") +
-  "\n" +
-  fs.readFileSync(path.join(HERE, "payment-step.sql"), "utf8");
+const FIRST = fs.readFileSync(path.join(ROOT, "supabase/migrations/20261219031042_shop_stock.sql"), "utf8");
+const FIX = fs.readFileSync(path.join(HERE, "payment-step.sql"), "utf8");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shop-stock-pg-"));
 const PORT = "54329";
 const asPg = (cmd) => execFileSync("su", ["postgres", "-s", "/bin/sh", "-c", cmd], { stdio: "pipe" }).toString();
@@ -58,9 +56,6 @@ const race = async (a, b) => {
   await Promise.all([first, second]);
   return holding && waited;
 };
-// The step as it was before the lock and the move to the supplier (the commit his first yes was given on).
-const OLD_STEP = execFileSync("git", ["-C", ROOT, "show", "21349e7a3:supabase/migrations/20261219031042_shop_stock.sql"], { encoding: "utf8" })
-  .match(/create or replace function public\.shop_apply_paid_inventory[\s\S]*?\n\$\$;/)[0];
 
 // Production's shape, as much of it as the migration and the function touch.
 const STAND_IN = `
@@ -86,9 +81,29 @@ try {
   asPg(`${BIN}/initdb -D ${dir}/data -A trust -U postgres >/dev/null`);
   asPg(`${BIN}/pg_ctl -D ${dir}/data -o "-p ${PORT} -k ${dir} -c listen_addresses=''" -l ${dir}/log -w start >/dev/null`);
   psql(STAND_IN);
-  psql(SQL);
-  psql(SQL); // It must run twice.
-  check("the migration runs twice", psql("select count(*) from pg_tables where tablename in ('shop_stock_orders','shop_stock_moves')"), 2);
+  psql(FIRST);
+  psql(FIRST); // It must run twice.
+  check("the first migration runs twice", psql("select count(*) from pg_tables where tablename in ('shop_stock_orders','shop_stock_moves')"), 2);
+  const q0 = (sql) => psql(sql);
+  const pay0 = (order) => psql(`select public.shop_apply_paid_inventory('${order}')`);
+
+  // 0. The step as the first migration left it (production's from main e236621a3): its two gaps, shown.
+  q0(`insert into shop_products values ('${id(20)}', 1, 'ready_to_ship', 0, null), ('${id(8)}', null, 'ready_to_ship', 0, null);
+      insert into shop_product_variants values ('${id(81)}', '${id(8)}', 1, 'ready_to_ship', true, null);
+      insert into shop_orders values ('${id(501)}'), ('${id(502)}'), ('${id(211)}'), ('${id(212)}');
+      insert into shop_order_items (order_id, product_id, variant_id, quantity) values
+        ('${id(501)}', '${id(20)}', null, 1), ('${id(502)}', '${id(20)}', null, 1),
+        ('${id(211)}', '${id(8)}', '${id(81)}', 1), ('${id(212)}', '${id(8)}', '${id(81)}', 1);`);
+  pay0(id(501));
+  pay0(id(502));
+  check("the first step: a buyer who paid after the last one stays ready to ship (the gap)", q0(`select fulfillment_status from shop_orders where id='${id(502)}'`), "pending");
+  check("the first step, two payments at once: the second waited", await race(id(211), id(212)), true);
+  check("the first step wrote the one unit against both orders (the gap)", q0(`select count(*) from shop_stock_moves where order_id in ('${id(211)}', '${id(212)}')`), 2);
+
+  psql(FIX);
+  psql(FIX); // It must run twice, on top of the first.
+  check("the fix runs twice on top of the first, and replaces only the step", q0(`select (prosrc like '%for update%')::text || ' ' || (select count(*) from pg_tables where tablename in ('shop_stock_orders','shop_stock_moves')) from pg_proc where proname = 'shop_apply_paid_inventory'`), "true 2");
+  check("the step stays the service role's alone after it", q0(`select has_function_privilege('anon', 'public.shop_apply_paid_inventory(uuid)', 'execute')::text || ' ' || has_function_privilege('authenticated', 'public.shop_apply_paid_inventory(uuid)', 'execute')::text || ' ' || has_function_privilege('service_role', 'public.shop_apply_paid_inventory(uuid)', 'execute')::text`), "false false true");
 
   psql(`
     insert into shop_products values ('${id(1)}', 3, 'ready_to_ship', 0, null), ('${id(2)}', null, 'special_order', 0, null),
@@ -164,19 +179,13 @@ try {
   check("an order checkout already sent to the supplier stays there", q(`select fulfillment_status from shop_orders where id='${id(303)}'`), "supplier_order_needed");
   check("with no second line in its history", q(`select count(*) from shop_order_events where order_id='${id(303)}'`), 0);
 
-  // 8. Two payments for the last piece at the same moment, in two sessions. First the step as it was before the lock:
-  //    both are written against the one unit (the gap). Then this migration's step: one takes it, the other waits for
-  //    the supplier.
-  q(`insert into shop_products values ('${id(7)}', null, 'ready_to_ship', 0, null), ('${id(8)}', null, 'ready_to_ship', 0, null);
-     insert into shop_product_variants values ('${id(71)}', '${id(7)}', 1, 'ready_to_ship', true, null), ('${id(81)}', '${id(8)}', 1, 'ready_to_ship', true, null);
-     insert into shop_orders values ('${id(201)}'), ('${id(202)}'), ('${id(211)}'), ('${id(212)}');
+  // 8. Two payments for the last piece at the same moment, in two sessions: one takes it, the other waits for the
+  //    supplier (the first step's gap, case 0, closed).
+  q(`insert into shop_products values ('${id(7)}', null, 'ready_to_ship', 0, null);
+     insert into shop_product_variants values ('${id(71)}', '${id(7)}', 1, 'ready_to_ship', true, null);
+     insert into shop_orders values ('${id(201)}'), ('${id(202)}');
      insert into shop_order_items (order_id, product_id, variant_id, quantity) values
-       ('${id(201)}', '${id(7)}', '${id(71)}', 1), ('${id(202)}', '${id(7)}', '${id(71)}', 1),
-       ('${id(211)}', '${id(8)}', '${id(81)}', 1), ('${id(212)}', '${id(8)}', '${id(81)}', 1);`);
-  q(OLD_STEP);
-  check("the old step, two payments at once: the second waited", await race(id(211), id(212)), true);
-  check("the old step wrote the one unit against both orders (the gap)", q(`select count(*) from shop_stock_moves where order_id in ('${id(211)}', '${id(212)}')`), 2);
-  psql(SQL); // This migration again: its step back, and it runs a third time.
+       ('${id(201)}', '${id(7)}', '${id(71)}', 1), ('${id(202)}', '${id(7)}', '${id(71)}', 1);`);
   check("this step, two payments at once: the second waited", await race(id(201), id(202)), true);
   check("the one unit is written against one order only", q(`select string_agg(right(order_id::text, 3) || ' ' || delta, ', ') from shop_stock_moves where order_id in ('${id(201)}', '${id(202)}')`), "201 -1");
   check("the other waits for the supplier", q(`select fulfillment_status from shop_orders where id='${id(202)}'`), "supplier_order_needed");
