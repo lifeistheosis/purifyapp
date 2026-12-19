@@ -4,7 +4,7 @@ His ask: "next section, Community". Read on https://purifyapp.net/community at 3
 
 ## What is there now
 
-- 49 posts load. **25 of them, about half, have no reply at all**, among them questions asked 1 to 11 days ago: a young reader asking what to do about being mocked at school, a Calvinist asking how to come to Orthodoxy while his parents object, a reader asking if St Christopher can be added as his patron (he has been on the website since December 13), and two filed under Ask a Priest.
+- 49 posts load. **25 of them, about half, have no reply at all**, among them questions asked 1 to 11 days ago (a reader asking for help with a hard week, a newcomer asking how to come to the Church, a request for a saint already added on the website on December 13), two of them under Ask a Priest.
 - A second reader asked about the prayer rope today, after the one he tagged on December 10.
 - Every post and reply has Like, **Dislike**, and the Amen / Praying / Glory to God reaction.
 - Already on the branch, not yet live: Ask a Priest shows only while a verified priest has answered in the last 30 days (`lib/community/clergyActive.ts`, the fifty, 32). Nothing to suggest there.
@@ -13,7 +13,7 @@ Ranked:
 
 ## 1. No question left without an answer
 
-- **Now:** half the posts wait with no reply, some for over a week. A reader who asked how to become Orthodox and heard nothing may not ask again, and a new reader scrolling sees a room where nobody answers.
+- **Now:** half the posts wait with no reply, some for over a week. A newcomer who asked and heard nothing may not ask again, and a new reader scrolling sees a room where nobody answers.
 - **Change, two parts:**
   - **A queue for him in the admin:** "Waiting for an answer", the posts older than a day with no reply, oldest first, on the admin's Home beside the other things that need him (`lib/admin/attention.ts`), each one tap from its post.
   - **Answered as Purify:** he, or anyone he names, replies from the Purify account (it already posts the day's saint), with the page of the app that answers it where there is one (the saint's page, a Theology study, Learn to pray). Questions of doctrine and of a person's soul get the plain line that a priest is the one to ask, and the reader's own parish, never our own ruling (`docs/editorial-standards.md`).
@@ -22,7 +22,7 @@ Ranked:
 
 ## 2. Take Dislike off
 
-- **Now:** a reader's prayer request, a question or a testimony can be given a thumbs down. On a young reader asking for help, or a newcomer's first question, a Dislike reads as a rebuke from the room.
+- **Now:** a reader's prayer request, a question or a testimony can be given a thumbs down. On a request for help, or a newcomer's first question, a Dislike reads as a rebuke from the room.
 - **Change:** Like and the Amen / Praying / Glory to God reaction stay; Dislike goes from posts and replies. Reports to him for what is wrong (the ··· menu's Report) stay as they are.
 - **Why:** a prayer community answers with "Amen", not with a score; it is the calmer, more trusted room the brand means, and it takes one control off every post.
 - Small · easy · some risk: dislikes already given leave the count shown (nothing is deleted, `lib/community/reactions.ts` keeps the rows), and a reader who used it to signal "wrong" uses Report instead.
