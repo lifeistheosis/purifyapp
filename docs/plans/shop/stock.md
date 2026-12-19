@@ -130,3 +130,11 @@ function and its grants exactly as held (only its comment names the new file), u
 (`stock/payment-step.sql`) is gone so the SQL lives in one place. `stockPlan.test.ts` and `stock/sqltest.mjs` read the
 migration: 49 checks on a scratch Postgres (the first migration alone with its gaps shown, then this one twice on top).
 It goes to the website and production in the next round's one push, with the round's other work.
+
+## Live: the payment step's fixes (2026-12-19, 10:03 UTC)
+
+Main `baa96313b`, at his "put it live" in the Updates chat, carried `20261219085846_shop_stock_payment_lock.sql` with
+the same text as the branch. Checked by the Shop chat: the Supabase Preview check on `baa96313b` reads success, so
+production runs the step with the hold on the order's pieces and the late payer sent to the supplier; purifyapp.net
+serves `dpl=baa96313b`, and the Stock view's route answers 403 to a visitor (live, the admin's alone):
+https://purifyapp.net/admin#tab=stock.
