@@ -45,7 +45,7 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
   - `b6d662e1`, the admin's four phone faults (names whole, 44px targets, Arabic mirroring), under his "finish
     everything in all the chats" at the overseer's call (`docs/plans/v2.1/overseer-ui-10/phone/`). Its code alone:
     its docs folder is not on main, the only conflict when it is picked onto main.
-  - Both tried on `keep/round-next` (2026-12-19, 03:5x): typecheck clean, lib/admin and the touch tests pass. No
+  - Both tried on `keep/round-next` (2026-12-19, by 03:24 UTC): typecheck clean, lib/admin and the touch tests pass. No
     migration.
 
 ## Done, his to act on (no code)
