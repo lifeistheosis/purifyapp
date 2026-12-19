@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<script type="module">
+// The prayer rope's side look as a "(" (his word, 2026-12-19: "can you make it ( type of design rather than virtical",
+// then "do a bigger curve", "move left", "allow the rope to go under the UI"; docs/plans/v2.1/rope-arc/): each knot and
+// the bead rendered once at each angle the arc asks, as sprites the page sets along the arc and moves round it
+// (components/prayers/RopeArc.tsx). The same wool, bead, lights and hand light as strip.html, at its scale (a knot's
+// place 232 pixels, twice the screen's 116). The angles are the arc's own resting places, a whole place apart, so a
+// rope at rest is drawn from exact renders; between two places the page blends the two nearest.
+//
+// The cord is its own sprite, a place of its two strands curved as the arc is and twisted a whole turn in every place:
+// the page lays it under every knot, between each two, so it shows only where the knots leave it to be seen, as on a
+// rope, and no strand's cut end stands on a knot. Its two strands half a turn apart, a place of it centred between two
+// knots is the same as one centred on a knot, so one sprite an angle serves.
+//
+//   ?r=280            the arc's radius, in CSS pixels
+//   ?wool= &sheen= &bead= &hand=   the skin (data/prayers/rope-skins.json)
+//   window.__sprite(type, k, pass) -> { png, w, h, ax, ay }: knot variant `type` (the bead, "bead", the cord, "cord") at k places
+//                     round the arc from the hand (k * 116 / r radians), in the dark or lit pass, cropped to its own
+//                     pixels; the knot's middle at ax, ay; all in the render's pixels (twice the CSS size).
+import * as THREE from "three";
+const q = new URLSearchParams(location.search);
+const R = +(q.get("r") || 280);
+const PLACE_PX = 116, STEP = 0.44, K = STEP / PLACE_PX, SCALE = 2;
+const BOX = 300; // CSS pixels round each sprite, cropped after
+const TURN = 11;
+
+// The strip's seed and the same draws in the same order, so its wool and its first knots are these.
+let seed = 20261219;
+const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(BOX * SCALE, BOX * SCALE); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.5;
+document.body.appendChild(renderer.domElement);
+const half = (BOX / 2) * K;
+const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 100);
+cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+
+const tex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = 90 + rand() * 120; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 0.6 + rand();
+    const x = rand() * 256, y = rand() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + rand() * 10, y + (rand() - 0.5) * 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+tex.repeat.set(14, 2);
+const hex = (name, fallback) => new THREE.Color(`#${(q.get(name) || fallback).replace(/^#/, "")}`);
+const wool = new THREE.MeshPhysicalMaterial({ color: hex("wool", "0b0b0c"), roughness: 1, bumpMap: tex, bumpScale: 2.6, sheen: 0.7, sheenRoughness: 0.6, sheenColor: hex("sheen", "55555b") });
+const wood = new THREE.MeshStandardMaterial({ color: hex("bead", "3b2417"), roughness: 0.95, metalness: 0, bumpMap: tex, bumpScale: 0.6 });
+const turns = Array.from({ length: TURN - 1 }, () => rand() * Math.PI);
+
+const base = new THREE.Scene();
+base.add(new THREE.HemisphereLight(0xdfe3ea, 0x101012, 0.25));
+const key = new THREE.DirectionalLight(0xfff8f0, 1.5); key.position.set(-6, 7, 9); base.add(key);
+const rim = new THREE.DirectionalLight(0xcfd6e6, 3.0); rim.position.set(6, -2, -6); base.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(4, -6, 6); base.add(fill);
+const hand = new THREE.DirectionalLight(0xfff6ea, +(q.get("hand") || 5.9)); hand.position.set(-5, 3.2, 9);
+
+const knotGeo = new THREE.TorusKnotGeometry(0.15, 0.078, 420, 18, 3, 4);
+const coreGeo = new THREE.SphereGeometry(0.17, 24, 16);
+const beadGeo = new THREE.SphereGeometry(0.24, 40, 30);
+const Z = new THREE.Vector3(0, 0, 1);
+const STUB = PLACE_PX / 2 + 4; // CSS pixels of cord either side of a cord sprite's middle (its ends meet under the knots)
+
+// The arc as the page draws it: the knot at angle f, the arc's centre R to its right (screen y down). Relative to the
+// knot, a point g radians round the arc sits at (R cos f - R cos g, R sin g - R sin f).
+const rel = (f, g) => ({ x: R * Math.cos(f) - R * Math.cos(g), y: R * Math.sin(g) - R * Math.sin(f) });
+const world = (p) => new THREE.Vector3(p.x * K, -p.y * K, 0);
+
+window.__sprite = (type, k, pass) => {
+  const f = (k * PLACE_PX) / R;
+  const scene = base.clone();
+  if (pass === "lit") scene.add(hand.clone());
+  const made = [];
+  if (type === "bead") {
+    const b = new THREE.Mesh(beadGeo, wood); scene.add(b);
+  } else if (type !== "cord") {
+    const m = new THREE.Mesh(knotGeo, wool);
+    m.scale.set(1, 1, 1.25);
+    // Along the rope, toward the knots before it (up the screen at the hand), as the strip's knots stand.
+    m.quaternion.setFromUnitVectors(Z, new THREE.Vector3(-Math.sin(f), Math.cos(f), 0).normalize());
+    m.rotateZ(turns[type]);
+    const core = new THREE.Mesh(coreGeo, wool); core.scale.set(1, 1, 1.2); m.add(core);
+    scene.add(m);
+  }
+  for (const ph of type === "cord" ? [0, Math.PI] : []) {
+    const pts = []; const N = 240;
+    for (let j = 0; j <= N; j++) {
+      const s = -STUB + (2 * STUB * j) / N; const g = f + s / R;
+      const a = ph + (s / PLACE_PX) * Math.PI * 2;
+      const p = world(rel(f, g));
+      // the in-page normal at g (screen): (cos g, -sin g); the strands go round it and out of the page
+      const nx = Math.cos(g), ny = -Math.sin(g), r = 0.045;
+      pts.push(new THREE.Vector3(p.x + Math.cos(a) * r * nx, p.y - Math.cos(a) * r * ny, Math.sin(a) * r));
+    }
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.045, 8, false); made.push(geo);
+    scene.add(new THREE.Mesh(geo, wool));
+  }
+  renderer.render(scene, cam);
+  for (const g of made) g.dispose();
+  // Cropped to its own pixels, the knot's middle kept.
+  const W = BOX * SCALE;
+  const c = document.createElement("canvas"); c.width = c.height = W;
+  const g2 = c.getContext("2d"); g2.drawImage(renderer.domElement, 0, 0);
+  const d = g2.getImageData(0, 0, W, W).data;
+  let x0 = W, y0 = W, x1 = -1, y1 = -1;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 1) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(W - 1, y1 + 2);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const out = document.createElement("canvas"); out.width = w; out.height = h;
+  out.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  return { png: out.toDataURL("image/png"), w, h, ax: W / 2 - x0, ay: W / 2 - y0, edge: x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === W - 1 };
+};
+window.__done = true;
+</script></body></html>

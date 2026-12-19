@@ -12,6 +12,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import ropeArc from "@/data/prayers/rope-arc.json";
 import ropeUpClose from "@/data/prayers/rope-up-close.json";
 import ropeSkins from "@/data/prayers/rope-skins.json";
 
@@ -188,4 +189,58 @@ export function upCloseFits(width: number, height: number): boolean {
 export function upCloseFrame(skin: string, framing: UpCloseFraming, i: number): string {
   const n = ((Math.floor(i) % UP_CLOSE_FRAMES) + UP_CLOSE_FRAMES) % UP_CLOSE_FRAMES;
   return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/up-close/${framing}/${String(n).padStart(2, "0")}.webp`;
+}
+
+// ── The side look as a "(" ──────────────────────────────────────────────────
+//
+// His word, 2026-12-19, on the side look: "can you make it ( type of design rather than virtical", then "do a bigger
+// curve", "move left", "allow the rope to go under the UI it gives the UI more depth", and to the still, "build and push
+// live" (docs/plans/v2.1/rope-arc/). The rope bends round an arc whose deepest point is the knot in hand, level with
+// the count, and leaves past the screen's edge above and below. Each knot, the bead and a place of the cord are
+// rendered once at each resting angle of the arc (scripts/rope/arc.html, by scripts/rope/render.mjs): one picture a
+// pass for each skin, public/art/rope/<skin>/arc/, and their map, data/prayers/rope-arc.json.
+
+/** One sprite in a pass's picture: where it stands in it, and the knot's middle within it, in the picture's pixels. */
+export type RopeArcSprite = { x: number; y: number; w: number; h: number; ax: number; ay: number };
+/** A pass's sprites: for each piece ("0" to "3" the knots, "bead", "cord"), one an angle, `from` to `to` places round. */
+export type RopeArcPass = { from: number; to: number; sprites: Record<string, RopeArcSprite[]> };
+
+/**
+ * The arc, in CSS pixels: its radius, how far in from the screen's edge the knot in hand's middle stands, a knot's
+ * place along it, the pictures' scale, and which of the four knots each knot of a turn is (so no two neighbours match).
+ */
+export const ROPE_ARC = {
+  radius: ropeArc.radius,
+  inset: ropeArc.inset,
+  place: ropeArc.place,
+  scale: ropeArc.scale,
+  knots: ropeArc.knots,
+} as const;
+
+/** A skin's picture of the arc's sprites, in its standing light or the hand's; an unknown skin is the default. */
+export function ropeArcArt(skin: string, pass: "dark" | "lit"): string {
+  return `/art/rope/${ROPE_SKINS.includes(skin) ? skin : DEFAULT_SKIN}/arc/${pass}.webp`;
+}
+
+/** A skin's map of its sprites; an unknown skin is the default. */
+export function ropeArcSprites(skin: string): { dark: RopeArcPass; lit: RopeArcPass } {
+  const skins = ropeArc.skins as Record<string, { dark: RopeArcPass; lit: RopeArcPass }>;
+  return skins[skin] ?? skins[DEFAULT_SKIN];
+}
+
+/** What stands at place `q` of the rope: the bead after every tenth knot, else which of the four knots. */
+export function ropeArcPiece(q: number): string {
+  const i = ((Math.floor(q) % TURN_PLACES) + TURN_PLACES) % TURN_PLACES;
+  return i === TURN_PLACES - 1 ? "bead" : String(ROPE_ARC.knots[i]);
+}
+
+/**
+ * Where a piece `k` places round the arc from the hand stands (negative above the hand, positive below), in CSS
+ * pixels from the left of a box `width` wide whose right edge is the screen's, and from the top of the rope's section,
+ * with its angle round the arc in radians.
+ */
+export function ropeArcAt(k: number, width: number, handY: number): { x: number; y: number; f: number } {
+  const f = (k * ROPE_ARC.place) / ROPE_ARC.radius;
+  const cx = width - ROPE_ARC.inset + ROPE_ARC.radius;
+  return { x: cx - ROPE_ARC.radius * Math.cos(f), y: handY + ROPE_ARC.radius * Math.sin(f), f };
 }
