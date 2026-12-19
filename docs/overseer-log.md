@@ -2,6 +2,9 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-19
+
+- 00:11 · SSM · Done: the Owo and Kurmin Masara reels on the board (both pages answer), after his "Delete 2 old copies" (the two old reel-1 copies gone, 72 MB). Needs Ven: nothing now. Overseer's read: the board's disk has 307 MB free, just over the 300 MB it keeps for posting, so the next full-size film will not fit; a bigger disk is the lasting fix, his to buy.
 ## 2026-12-18
 
 - 23:59 · Shop · Fixed: the two lint errors in the product editor's walks (now ES modules), on the branch (22bb77f7b); the full lint clean. Its push still waits for the GiftDoor on main. Needs Ven: nothing.
