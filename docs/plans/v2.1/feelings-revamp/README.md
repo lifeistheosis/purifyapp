@@ -35,6 +35,18 @@ Unchanged: every passage's words, its line (tap it and it opens where it stands)
 passages are in, the note, and the books. No new words of ours, so nothing new for the clergy review; nothing about
 Plus.
 
+## The faces centred (the overseer's note, the same evening)
+
+On the first stills St John's and St Paul's heads stood cut at the top of their rounds: their faces are a fifth
+of the way down their portraits, and the round brought them 1.4 times closer about that point, so the face sat
+high and the head ran out of the frame. Each face is now brought to the round's middle (lib/today/saintFaces.ts,
+`centredFace`): the least zoom, from the house's 1.4 up to 2.4, that lets the face be moved to the middle both ways
+with no edge of the picture coming inside the round (St John's portrait takes 2, St Paul's 1.92; St Matthew's and
+most of the Fathers' stay at 1.4). The writers' icons the passages wear where no portrait is streamed (Isaiah,
+Moses, Solomon) and St John Cassian's have their faces found by eye, beside the carried icons' others. Only these
+pages ask for it (`FatherFace centred`); Theology's rounds are cut as before. `lib/today/__tests__/centredFace.test.ts`
+holds both: the faces reach the middle, and no edge comes inside.
+
 ## Drawn (pictures beside this file)
 
 From the app's own components on a production build of the branch with the patch: `grief-phone-before-after.jpg`

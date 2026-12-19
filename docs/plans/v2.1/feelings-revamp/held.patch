@@ -14,7 +14,7 @@ index 6005ba9cf..544b7ae8e 100644
    );
  }
 diff --git a/components/reading/CollectionView.tsx b/components/reading/CollectionView.tsx
-index 6e8797805..448163c92 100644
+index 6e8797805..9a471895b 100644
 --- a/components/reading/CollectionView.tsx
 +++ b/components/reading/CollectionView.tsx
 @@ -2,68 +2,106 @@
@@ -130,7 +130,7 @@ index 6e8797805..448163c92 100644
 -                  <SourceLine cite={p} />
 +                <figcaption className="mt-4 flex items-center gap-3">
 +                  {p.face ? (
-+                    <FatherFace father={{ slug: p.face.slug, name: "", iconUrl: p.face.iconUrl }} size={34} />
++                    <FatherFace father={{ slug: p.face.slug, name: "", iconUrl: p.face.iconUrl }} size={34} centred />
 +                  ) : (
 +                    <span aria-hidden data-passage-mark="book" className="theology-plate grid size-[34px] shrink-0 place-items-center rounded-full text-paper/85">
 +                      <Book size={17} />
@@ -186,6 +186,106 @@ index 059897836..3a048fe8e 100644
                  <span className={cn(NAME, "[text-shadow:0_1px_2px_rgba(0,0,0,0.5)]")} style={size}>
                    {name}
                  </span>
+diff --git a/components/theology/FatherFace.tsx b/components/theology/FatherFace.tsx
+index fb3944a98..e93635a51 100644
+--- a/components/theology/FatherFace.tsx
++++ b/components/theology/FatherFace.tsx
+@@ -29,11 +29,14 @@ export function FatherFace({
+   father,
+   size,
+   zoom = 1.4,
++  centred = false,
+   className,
+ }: {
+   father?: { slug?: string; name: string; iconUrl?: string };
+   size: number;
+   zoom?: number;
++  /** The face brought to the frame's middle (SaintFace, `centred`), as the How you feel pages ask (2.1). */
++  centred?: boolean;
+   className?: string;
+ }) {
+   const onDevice = useMounted();
+@@ -50,7 +53,14 @@ export function FatherFace({
+     >
+       <FacePlate size="disc" />
+       {picture ? (
+-        <SaintFace key={picture.src} picture={picture} zoom={zoom} across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined} className="relative" />
++        <SaintFace
++          key={picture.src}
++          picture={picture}
++          zoom={zoom}
++          across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined}
++          centred={centred ? { cover: father?.slug && COVER_FACES[father.slug] ? [COVER_FACES[father.slug][0], COVER_FACES[father.slug][1]] : null } : undefined}
++          className="relative"
++        />
+       ) : null}
+     </span>
+     {/* A picture whose licence asks its maker be named says so to a screen reader (2026-11-11). */}
+diff --git a/components/today/SaintFace.tsx b/components/today/SaintFace.tsx
+index e77686de5..a04472ee3 100644
+--- a/components/today/SaintFace.tsx
++++ b/components/today/SaintFace.tsx
+@@ -3,7 +3,7 @@
+ import { useState, type CSSProperties } from "react";
+ 
+ import { cn } from "@/lib/cn";
+-import { ICON_FOCUS, faceShift, type SaintPicture } from "@/lib/today/saintFaces";
++import { ICON_FOCUS, centredFace, faceShift, iconPoint, type SaintPicture } from "@/lib/today/saintFaces";
+ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
+ 
+ /**
+@@ -34,12 +34,18 @@ export function SaintFace({
+   picture,
+   zoom = 1,
+   across,
++  centred,
+   className,
+ }: {
+   picture: SaintPicture;
+   zoom?: number;
+   /** Where the face is across the cover portrait, 0 to 1 (COVER_FACES). */
+   across?: number;
++  /**
++   * The face brought to the frame's middle (2.1, centredFace): the cover's face, across and down (COVER_FACES),
++   * or for an icon the point it was found at by eye (iconPoint). Left out, the frame is cut as before.
++   */
++  centred?: { cover: readonly [number, number] | null };
+   className?: string;
+ }) {
+   const sources = picture.kind === "cover" && picture.fallback ? [picture.src, picture.fallback] : [picture.src];
+@@ -55,11 +61,19 @@ export function SaintFace({
+     else setAt((n) => n + 1);
+   };
+   const { ref, onArrive } = useArrivingImage(key, failed);
++  // The picture's height over its width, once it has come (a cover is cut four wide by five tall).
++  const [tall, setTall] = useState(1.25);
+   if (!src) return null;
+   const focusY = cover ? picture.focusY : ICON_FOCUS;
+   // About his face where the portrait has him to one side; else about the middle.
+   const fx = cover && across !== undefined ? across : null;
+-  const style: CSSProperties = {
++  const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;
++  const centre = point ? centredFace(point, tall) : null;
++  const style: CSSProperties = centre && point ? {
++    objectPosition: `50% ${+(point[1] * 100).toFixed(2)}%`,
++    transform: `translate(${+(centre.x * 100).toFixed(2)}%, ${+(centre.y * 100).toFixed(2)}%) scale(${centre.zoom})`,
++    transformOrigin: `${+(point[0] * 100).toFixed(2)}% ${+(point[1] * 100).toFixed(2)}%`,
++  } : {
+     objectPosition: `50% ${focusY}%`,
+     ...(zoom === 1
+       ? {}
+@@ -82,7 +96,10 @@ export function SaintFace({
+         decoding="async"
+         onLoad={(e) => {
+           // A picture that comes back at a pixel is no picture.
+-          if (e.currentTarget.naturalWidth > 1) onArrive(e);
++          if (e.currentTarget.naturalWidth > 1) {
++            if (centred) setTall(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth);
++            onArrive(e);
++          }
+           else setAt((n) => n + 1);
+         }}
+         onError={(e) => failed(e.currentTarget)}
 diff --git a/lib/reading/collectionView.ts b/lib/reading/collectionView.ts
 index 5038d7c88..c54d49433 100644
 --- a/lib/reading/collectionView.ts
@@ -271,3 +371,119 @@ index 5038d7c88..c54d49433 100644
 +    others: COLLECTION_SLUGS.filter((s) => s !== slug).map(door),
 +  };
  }
+diff --git a/lib/today/__tests__/centredFace.test.ts b/lib/today/__tests__/centredFace.test.ts
+new file mode 100644
+index 000000000..f42273c8f
+--- /dev/null
++++ b/lib/today/__tests__/centredFace.test.ts
+@@ -0,0 +1,54 @@
++// A face brought to the middle of its round frame (2.1, the How you feel pages; the overseer's note on the
++// drawing: St John's and St Paul's heads stood cut at the frame's top).
++import { describe, expect, it } from "vitest";
++
++import { COVER_FACES, centredFace, iconPoint } from "@/lib/today/saintFaces";
++
++/** Where the face lands in the frame, and where the picture's edges land, for a cut and a point. */
++function landing(point: readonly [number, number], tall: number) {
++  const c = centredFace(point, tall)!;
++  const [fx, fy] = point;
++  const off = fy * (tall - 1);
++  const at = (frame: number, origin: number, move: number) => origin + (frame - origin) * c.zoom + move;
++  return {
++    c,
++    face: [at(fx, fx, c.x), at(fy, fy, c.y)],
++    left: at(0, fx, c.x),
++    right: at(1, fx, c.x),
++    top: at(-off, fy, c.y),
++    bottom: at(tall - off, fy, c.y),
++  };
++}
++
++describe("a face brought to the middle of its frame", () => {
++  it("St John and St Paul, high in their portraits, come to the middle, closer than before", () => {
++    for (const slug of ["apostle-john", "apostle-paul"]) {
++      const [x, y] = COVER_FACES[slug];
++      const l = landing([x, y], 1.25);
++      expect(l.c.zoom).toBeGreaterThan(1.4);
++      expect(l.face[0]).toBeCloseTo(0.5, 2);
++      expect(l.face[1]).toBeCloseTo(0.5, 2);
++    }
++  });
++
++  it("never lets an edge of the picture inside the frame", () => {
++    for (const [x, y] of [...Object.values(COVER_FACES).map(([a, b]) => [a, b] as const), [0.5, 0.5] as const, [0.1, 0.1] as const]) {
++      const l = landing([x, y], 1.25);
++      expect(l.left).toBeLessThanOrEqual(1e-6);
++      expect(l.right).toBeGreaterThanOrEqual(1 - 1e-6);
++      expect(l.top).toBeLessThanOrEqual(1e-6);
++      expect(l.bottom).toBeGreaterThanOrEqual(1 - 1e-6);
++    }
++  });
++
++  it("keeps the house's 1.4 for a face already near the middle, and declines a picture wider than tall", () => {
++    expect(centredFace([0.5, 0.5], 1.333)!.zoom).toBe(1.4);
++    expect(centredFace([0.5, 0.5], 0.8)).toBeNull();
++  });
++
++  it("knows the writers' icons the passages wear, by eye", () => {
++    expect(iconPoint("/saints/icons/prophet-moses.jpg")).toEqual([0.5, 0.5]);
++    expect(iconPoint("/saints/icons/king-solomon.jpg")).toEqual([0.46, 0.3]);
++    expect(iconPoint("/saints/icons/no-such-icon.jpg")).toBeNull();
++  });
++});
+diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
+index bb47092e7..79d57e8f5 100644
+--- a/lib/today/saintFaces.ts
++++ b/lib/today/saintFaces.ts
+@@ -284,8 +284,51 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
+   "eutychius-of-constantinople.v2.jpg": [0.47, 0.2],
+   "sophronius-of-jerusalem.v2.jpg": [0.47, 0.23],
+   "irene-the-empress.v2.jpg": [0.53, 0.47],
++  // 2.1, the How you feel pages (his ask of 2026-12-19, the faces centred at the overseer's note): the writers'
++  // and a Father's icons the passages wear where no portrait is streamed, each face found by eye.
++  "john-cassian.v2.jpg": [0.48, 0.35],
++  "prophet-isaiah.jpg": [0.5, 0.28],
++  "prophet-moses.jpg": [0.5, 0.5],
++  "king-solomon.jpg": [0.46, 0.3],
+ };
+ 
++/** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
++export function iconPoint(src: string): readonly [number, number] | null {
++  const file = src.split(/[?#]/)[0].split("/").pop() ?? "";
++  const at = ICON_FACES[file];
++  return at ? [at[0], at[1]] : null;
++}
++
++/**
++ * A face brought to the middle of its round frame (2.1, the How you feel pages: St John's and St Paul's heads
++ * stood cut at the frame's top, their faces a fifth of the way down a portrait brought 1.4 times closer about
++ * them). The picture fills the frame's width and is cut at its face's height (object-position), so the face
++ * stands at `point` in the frame; this finds the least zoom from `least` to `most` that lets the face be moved
++ * to the frame's middle both ways with no edge of the picture coming inside the frame, and the moves, each a
++ * share of the frame. `tall` is the picture's height over its width (a cover is 1.25); a picture wider than
++ * tall, or a point outside it, is cut as it always was (null).
++ */
++export function centredFace(
++  point: readonly [number, number],
++  tall: number,
++  least = 1.4,
++  most = 2.4,
++): { zoom: number; x: number; y: number } | null {
++  const [fx, fy] = point;
++  if (!(tall >= 1) || !(fx > 0 && fx < 1 && fy > 0 && fy < 1)) return null;
++  const needs = [least];
++  if (fx < 0.5) needs.push(0.5 / fx);
++  if (fx > 0.5) needs.push(0.5 / (1 - fx));
++  if (fy * tall < 0.5) needs.push(0.5 / (fy * tall));
++  if (fy > 0.5) needs.push(0.5 / (tall * (1 - fy)));
++  const zoom = Math.min(most, Math.max(...needs));
++  const room = zoom - 1;
++  const x = Math.min(fx * room, Math.max(-(1 - fx) * room, 0.5 - fx));
++  const y = Math.min(fy * tall * zoom - fy, Math.max(1 - fy - tall * (1 - fy) * zoom, 0.5 - fy));
++  // Rounded toward safety: the zoom up and the moves toward nothing, so no edge comes inside the frame.
++  return { zoom: Math.ceil(zoom * 1000) / 1000, x: Math.trunc(x * 1e4) / 1e4, y: Math.trunc(y * 1e4) / 1e4 };
++}
++
+ /**
+  * Where the face is across a carried icon placed by eye (ICON_FACES above),
+  * 0 to 1, for a frame cut about it (faceShift); undefined for any other, a
