@@ -10,12 +10,17 @@ import { go } from "../../../../../scripts/lib/shell-server.mjs";
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // pre: pages visited first (a chapter read keeps the day, so the streak shows); marks: what to
-// outline (aria: its label; css: the first match; all: every match; text: the smallest element
-// holding it, then `up` to its container). clip "full" takes the whole page; hideBars leaves out
+// outline (aria: its label; css: the first match; all: every match; re: every drawn element whose
+// own words match, the deepest only; text: the smallest element holding it; `up` goes to its
+// container). scrollThrough reads the page to its end first (a prayer read through is "Prayed today"). clip "full" takes the whole page; hideBars leaves out
 // the floating tab bar there, which would otherwise stand in the middle of a whole-page picture.
 const ITEMS = {
   1: { pre: ["/bible/john/1"], route: "/account", marks: [{ aria: "1-day streak" }, { text: "Today is kept", up: "button" }], clip: [0, 0, 390, 440] },
   2: { route: "/discover", marks: [{ all: "span.words-halo.line-clamp-2" }], clip: "full", hideBars: true },
+  3: { route: "/bible", marks: [{ re: "^\\d+ ch$" }], clip: [0, 550, 390, 760], hideBars: true },
+  4: { route: "/prayers/morning", scrollThrough: true, marks: [{ re: "^A simple morning prayer" }, { re: "^About 8 min" }, { re: "Prayed today", up: "div" }, { re: "^Save$", up: "button" }, { re: "^Share$", up: "button" }, { re: "^About$", up: "button" }], clip: [0, 0, 390, 750] },
+  5: { route: "/prayers", marks: [{ all: "h2" }], clip: "full", hideBars: true },
+  6: { route: "/prayers", marks: [{ all: "span.book-leader" }, { re: "^(I|II|III|IV)$" }], clip: [0, 1800, 390, 640], hideBars: true },
 };
 
 const n = Number(process.argv[2]);
@@ -26,6 +31,11 @@ for (const p of spec.pre ?? []) { await go(page, p); await sleep(3000); }
 await go(page, spec.route);
 await sleep(3500);
 await page.getByRole("button", { name: "Not now" }).first().tap({ timeout: 800 }).catch(() => {});
+if (spec.scrollThrough) {
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < h; y += 600) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await sleep(150); }
+  await sleep(800); await page.evaluate(() => window.scrollTo(0, 0)); await sleep(800);
+}
 if (spec.scroll) { await page.evaluate((y) => window.scrollTo(0, y), spec.scroll); await sleep(800); }
 if (spec.hideBars) {
   await page.evaluate(() => {
@@ -45,6 +55,15 @@ const found = await page.evaluate((marks) => {
   for (const m of marks) {
     // Only what is drawn: some pages carry a hidden layout for other widths, with the same classes.
     if (m.all) { const els = [...document.querySelectorAll(m.all)].filter((e) => e.getBoundingClientRect().width > 0); els.forEach((e) => ring(e.getBoundingClientRect())); out.push(`${els.length} x ${m.all}`); continue; }
+    if (m.re) {
+      const rx = new RegExp(m.re);
+      const hit = (e) => e.getBoundingClientRect().width > 0 && rx.test(e.textContent.trim());
+      let els = [...document.querySelectorAll("body *")].filter((e) => hit(e) && ![...e.querySelectorAll("*")].some(hit));
+      if (m.up) els = els.map((e) => e.closest(m.up) ?? e);
+      els.forEach((e) => ring(e.getBoundingClientRect()));
+      out.push(`${els.length} x /${m.re}/`);
+      continue;
+    }
     let el = null;
     if (m.aria) el = document.querySelector(`[aria-label="${m.aria}"]`);
     if (m.css) el = document.querySelector(m.css);
