@@ -13348,6 +13348,21 @@ html[data-look] .rule-complete-pool {
 .rope-up-close .text-paper\/60 {
  color: color-mix(in srgb, var(--color-paper) 88%, transparent);
 }
+/* Your rope, Chant and Ambience stand lowest, nearest the knots the light reaches: there the controls' 80% ink lets the
+   wool through and read 4.1:1 on a 9:16 phone; at the whole ink, on the halo, they read on every palette. */
+.rope-up-close .text-paper\/80 {
+ color: var(--color-paper);
+}
+/* A dark island in full (the rule of .dark-island above: a set piece dark by design, its tokens put back to the dark
+   palette's): the dimmer inks of Candlelight, Monastery and the earned palettes read 3.0 to 4.4:1 on the lit wool. */
+.rope-up-close {
+ --color-paper: #ffffff;
+}
+/* The words and the controls alike stand on the halo there (rope-up-close.md, choice 5), on Light too: the island is
+   dark on every palette, so the halo Light takes away elsewhere stays under them. */
+html[data-reading-mode="parchment"] .rope-up-close .doctrine-shadow {
+ text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
+}
 
 /* The rest dim: once the reader is following, the prayers before and after
    the one being prayed step back further than its own unlit lines. Only with
