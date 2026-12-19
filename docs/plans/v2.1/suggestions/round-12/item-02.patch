@@ -1,0 +1,85 @@
+diff --git a/components/mobile/DiscoverMobile.tsx b/components/mobile/DiscoverMobile.tsx
+index 60ee82d6..7bd66b04 100644
+--- a/components/mobile/DiscoverMobile.tsx
++++ b/components/mobile/DiscoverMobile.tsx
+@@ -10,6 +10,9 @@ import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
+ import { shopEnabled } from "@/lib/shop/flags";
+ import { UnreadDot } from "@/components/community/NotificationsInbox";
+ import { T } from "@/components/i18n/T";
++import Link from "next/link";
++import { IndexList } from "@/components/mobile/IndexRows";
++import { Grip } from "@/components/ui/icons/Grip";
+ import { NewCount } from "@/components/library/NewMarks";
+ import type { LibrarySection } from "@/lib/library/newMarks";
+ 
+@@ -272,36 +275,40 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
+       <div>
+         {/* Silver Night's tiles where it is on (2.0, lib/art/useArt.ts); the bands, with the
+             reader's order laid before they are drawn, everywhere else. */}
+-        <DiscoverDoors
+-          doors={entries.map((e) => ({ href: e.href, title: e.label, line: e.blurb, picture: e.picture, focus: e.focus }))}
+-          bands={
+-            <>
+-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: orderPrepaint(entries.map((e) => e.href)) }} />
+-        <DoorOrder
+-          doors={entries.map((e, i) => ({
+-            id: e.href,
+-            nameKey: nameKeyOf(e.label),
+-            band: (
+-              <GalleryBand
+-                href={e.href}
+-                title={e.label}
+-                line={e.blurb}
+-                badge={e.badge}
+-                count={e.section ? <NewCount section={e.section} /> : undefined}
+-                picture={e.picture}
+-                focus={e.focus}
+-                // The tile's tiny preview, blurred, at once (1.8): the band is
+-                // never an empty box while its picture comes.
+-                preview={TILE_PREVIEWS[e.picture]?.src}
+-                // The first six of the first order are asked for at once.
+-                priority={i < 6}
+-              />
+-            ),
+-          }))}
+-        />
+-            </>
+-          }
+-        />
++        {/* MOCK (Suggestions round 12, item 2, drawn for his "make it and then show both"):
++            Discover on one screen. The app's own tiles (components/art/ArtTiles.tsx), in colour,
++            names only, shorter, so every door stands on the first screen; Start here and Find a
++            parish as two quiet rows (components/mobile/IndexRows.tsx); Arrange sections kept. */}
++        <ul className="grid grid-cols-2 gap-x-3 gap-y-3">
++          {entries.filter((e) => e.href !== "/start" && e.href !== "/parishes").map((e, i) => (
++            <li key={e.href}>
++              <Link href={e.href} className="press-card block">
++                <span className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-soft">
++                  {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
++                  <img src={e.picture} alt="" loading={i < 6 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: e.focus ?? "50% 30%" }} />
++                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-night-deep via-night-deep/75 to-transparent" />
++                  <span className="absolute inset-x-0 bottom-0 px-3 pb-2.5 font-heading text-[16px] font-bold leading-[1.15] text-paper">{e.label}</span>
++                </span>
++              </Link>
++            </li>
++          ))}
++        </ul>
++        <IndexList className="mt-4">
++          {/* IndexRow's own look, at the 44px a tap target needs (checkMock, target). */}
++          {entries.filter((e) => e.href === "/start" || e.href === "/parishes").map((e, i) => (
++            <li key={e.href} className={i === 0 ? undefined : "border-t border-paper/[0.06]"}>
++              <Link href={e.href} className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
++                <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">{e.label}</span>
++              </Link>
++            </li>
++          ))}
++        </IndexList>
++        <div className="mt-2 flex justify-center">
++          <button type="button" className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-sans text-detail font-medium text-paper/75">
++            <Grip size={18} className="shrink-0" />
++            <T k="discover.arrange" />
++          </button>
++        </div>
+       </div>
+ 
+       <p className="mt-10 text-center font-serif italic text-detail text-paper/45 leading-[1.55]">
