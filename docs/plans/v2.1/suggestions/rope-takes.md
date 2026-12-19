@@ -43,4 +43,4 @@ Size: small to medium. Hard: easy. Risk: safe.
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** "it still looks heavily vibe coded", then "show photos of the new version": route 1, a 3D render, in `rope-3d.md`.
