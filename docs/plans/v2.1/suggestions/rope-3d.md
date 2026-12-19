@@ -22,4 +22,4 @@ Size: medium to major (a 3D rope on the phone). Hard: hard. Risk: some (a live 3
 
 ## His answers
 
-(Recorded in his words when he gives them.)
+**2026-12-19, relayed by the overseer:** "not bad but I'd say make it zoomed in more"; drawn again in `rope-3d-2.md`.

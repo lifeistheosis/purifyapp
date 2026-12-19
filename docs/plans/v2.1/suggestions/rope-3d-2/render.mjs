@@ -1,0 +1,14 @@
+import { createRequire } from "node:module"; const { chromium } = createRequire("/home/user/purifyapp/package.json")("playwright");
+import fs from "node:fs";
+const [layout, out, extra = ""] = process.argv.slice(2);
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const close = extra.includes("close");
+const p = await b.newPage({ viewport: close ? { width: 900, height: 900 } : { width: 780, height: 1688 } });
+await p.route("**/three.module.js", (r) => r.fulfill({ body: fs.readFileSync("node_modules/three/build/three.module.js"), contentType: "text/javascript" }));
+await p.route("**/scene.html*", (r) => r.fulfill({ body: fs.readFileSync("scene.html"), contentType: "text/html" }));
+p.on("console", (m) => console.log("page:", m.text()));
+p.on("pageerror", (e) => console.log("err:", e.message));
+await p.goto(`http://local/scene.html?layout=${layout}${extra}${close ? "&w=900&h=900" : ""}`);
+await p.waitForFunction(() => window.__done, null, { timeout: 120000 });
+await p.locator("canvas").screenshot({ path: out, omitBackground: true });
+await b.close();
