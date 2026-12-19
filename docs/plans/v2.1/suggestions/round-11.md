@@ -29,7 +29,7 @@ Ranked:
 
 ## 3. The prayer rope, asked for again
 
-- **Now:** two readers in nine days have asked for the digital prayer rope back (the post he tagged, and one today). He took it down on 2026-10-10; round 1, item 4 (his yes) points readers to the shop's ropes and the Jesus Prayer guide instead.
+- **Now:** two readers in a month have asked (November 20 and today) for the digital prayer rope back (the post he tagged, and one today). He took it down on 2026-10-10; round 1, item 4 (his yes) points readers to the shop's ropes and the Jesus Prayer guide instead.
 - **Change:** his call only, written here so it is seen: whether a simple counter comes back (count the prayers on a rope's knots, nothing kept but the day's count), or the answer stays the real rope and the guide. If it comes back, a design for his yes first.
 - **Why:** it is the one feature readers have asked for by name twice.
 - Small (a counter) · easy · safe either way.
