@@ -21,6 +21,8 @@ const ITEMS = {
   4: { route: "/prayers/morning", scrollThrough: true, marks: [{ re: "^A simple morning prayer" }, { re: "^About 8 min" }, { re: "Prayed today", up: "div" }, { re: "^Save$", up: "button" }, { re: "^Share$", up: "button" }, { re: "^About$", up: "button" }], clip: [0, 0, 390, 750] },
   5: { route: "/prayers", marks: [{ all: "h2" }], clip: "full", hideBars: true },
   6: { route: "/prayers", marks: [{ all: "span.book-leader" }, { re: "^(I|II|III|IV)$" }], clip: [0, 1800, 390, 640], hideBars: true },
+  7: { route: "/settings", marks: [{ re: "^In the beginning was the Word" }], clip: "full", hideBars: true },
+  8: { route: "/whats-new", marks: [{ css: "aside[data-about-purify]" }, { re: "^Expand all$" }, { re: "^Collapse all$" }, { css: "section[data-changelog] > div:last-child" }], clip: "full", hideBars: true },
 };
 
 const n = Number(process.argv[2]);
