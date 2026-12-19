@@ -101,8 +101,15 @@ Counting per email and per link only, never per reader; Resend's own tracking st
     Seite, die der Verweis geöffnet hat, an diesem Tag eins dazu. Gezählt werden Aufrufe, nicht Menschen: Nichts über
     dich, dein Konto, dein Gerät oder deinen Besuch wird dazu behalten, und die Zählung wird nie mit der Sitzung oben
     verbunden."
-- **The link form**, proposed to the Updates chat (the 2.1 apps' claim is theirs):
-  `https://purifyapp.net/go/<page>?via=<tag>`, the apps claiming the one prefix `/go/`, the website sending
-  `/go/<page>` on to `/<page>?via=<tag>`. Not built until it agrees.
+- **The link form**, agreed with the Updates chat (its answer, 2026-12-19 20:55): an email's link to a page the app
+  shows (What's New and the home page, `APP_GO_PAGES` in `lib/links/go.ts`) is `https://purifyapp.net/go/<page>?via=<tag>`;
+  any other link stays plain, so nobody is sent into the app only to be sent out again. The website sends `/go/<page>`
+  on to `/<page>?via=<tag>` (`app/go`, a 302; through the dev server: one hop, two for the home page's slash, and
+  anything odd lands on our own site). From 2.1 the apps claim `/go/` (the Updates chat's part: Android's
+  `pathPrefix`, and the iPhone's Universal Links once he turns on Associated Domains) and open the page with the tag
+  kept (`goLinkTarget` in `lib/native/appLinks.ts`, `components/native/ShortcutListener.tsx`), or the website in the
+  browser for a page the app does not show. Store builds before 2.1 claim no `/go/` address, so for them it is the
+  website's redirect. To walk on a phone with the 2.1 build: a `/go/` link opens What's New in the app, and its tap
+  is counted.
 
 Nothing here goes live until his yes to the SQL and the privacy words; the two go up in the same push.
