@@ -121,3 +121,12 @@ then every case: 49 checks, all passing. At his yes the held step is copied into
 that day, so it sorts last when the round carries it.
 No piece is counted in hand today (every piece is a special order or out of stock), so neither case it guards against
 can happen until he stocks one.
+
+## His yes to the held step; a migration of its own, for the next round (2026-12-19)
+
+His word in this chat: "Yes to the changed stock SQL". The held step is now
+`supabase/migrations/20261219085846_shop_stock_payment_lock.sql`, newer than every file in the folder and on main: the
+function and its grants exactly as held (only its comment names the new file), under a migration header; the held copy
+(`stock/payment-step.sql`) is gone so the SQL lives in one place. `stockPlan.test.ts` and `stock/sqltest.mjs` read the
+migration: 49 checks on a scratch Postgres (the first migration alone with its gaps shown, then this one twice on top).
+It goes to the website and production in the next round's one push, with the round's other work.

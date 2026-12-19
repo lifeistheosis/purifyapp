@@ -58,6 +58,11 @@ with the note on a card, the packing slip without prices.
 1. **The gift box and card: free, or a price?** Recommended: free while orders are few. A gift order also puts Purify
    in front of someone new, and a charge at that step is one more reason not to finish. If he wants a price, it is
    charged as one line at checkout, set by him, never by the client.
+   **His word (2026-12-19, relayed by the overseer): the gift box is charged; the gift note stays free.** So sending
+   as a gift (the note on its card, no prices in the parcel, the friend's address) costs nothing, and the gift box is
+   a paid extra the buyer can add, one line at checkout, priced by the server from his setting. Its price is proposed
+   from what one gift really costs him (the box, the card, the packing inside), plus the card fee on it and his margin
+   floor, rounded to a clean price, for his yes. Those costs are his figures and stay out of this public file.
 2. **The privacy policy.** A friend's name and address are used only to deliver their parcel, like any shipping
    address. One sentence saying so belongs in the privacy policy; legal wording is his.
 3. **Returns.** Recommended: a gift is returned the way any order is, through the buyer, under the policy as it
