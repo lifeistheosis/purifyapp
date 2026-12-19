@@ -13,6 +13,7 @@ A second look at the prayer rope for Plus readers: the rope seen from your own h
 - Shown the screen with the rope turning over to the right: "use this design".
 - Then: "also premium users have different backgrounds (desert, winter, woods, etc)", "we will work on that later though. let's see a small video of the prayer rope being used".
 - On the film: "make the video recorded on a 9:16 phone".
+- Then: "I'd say everything looks good. push live". When he said it, the rope's side view was built on the branch (1803f916, 3d1c5a0f) but not on main, and Up close was not yet built. The website push is the Updates chat's, at his "put it live" there (CLAUDE.md, "One website push per round"), so his word went to the overseer for the round's list, with Up close to the Updates chat to build.
 
 After his fourth note a straight take was drawn too (`rope-up-close/vertical-take.jpg`: the rope straight up the middle, its top rolling over away from the reader, with the turn behind the prayer's words). He chose the turn to the right before that take was shown, so it is kept for the record only.
 
