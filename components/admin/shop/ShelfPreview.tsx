@@ -8,15 +8,19 @@
 
 import { ShelfCard } from "./ShelfCard";
 
+// The shop's own photos, reached through the Supabase project's environment variable, never its address written
+// here (lib/ui/__tests__/noThirdPartyLoads.test.ts).
+const MEDIA = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/shop-media/products/`;
+
 const PIECES: { title: string; priceCents: number; photo: string | null; quantity: number | null }[] = [
-  { title: "ICXC Nika Bracelet", priceCents: 2999, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1797528366538-1hzi8-cutout.png", quantity: null },
-  { title: "Hodegetria & Pantocrator Icon", priceCents: 5599, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1797377433076-m6kj4-cutout.png", quantity: null },
-  { title: "Orthodox Cross Pendant Necklace", priceCents: 2899, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1797324864902-232xe-cutout.png", quantity: null },
-  { title: "Christ Flag, Russian", priceCents: 2499, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1789568248952-fldn3-image-removebg-preview-6.png", quantity: null },
-  { title: "Virgin of Vladimir Icon With Hand Carved Frame", priceCents: 2999, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1789517132387-ibkk7-image-removebg-preview-4.png", quantity: null },
-  { title: "Eastern Orthodox Ring", priceCents: 2999, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1789515449003-h9eqt-image-removebg-preview-3.png", quantity: 0 },
-  { title: "Christ Flag, Greek", priceCents: 2499, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1788030106175-craiyon-150113-image.png", quantity: null },
-  { title: "Orthodox Cross Beanie", priceCents: 2499, photo: "https://avbqyvjgcrucjwevwixt.supabase.co/storage/v1/object/public/shop-media/products/1788019358021-image-removebg-preview.png", quantity: null },
+  { title: "ICXC Nika Bracelet", priceCents: 2999, photo: MEDIA + "1797528366538-1hzi8-cutout.png", quantity: null },
+  { title: "Hodegetria & Pantocrator Icon", priceCents: 5599, photo: MEDIA + "1797377433076-m6kj4-cutout.png", quantity: null },
+  { title: "Orthodox Cross Pendant Necklace", priceCents: 2899, photo: MEDIA + "1797324864902-232xe-cutout.png", quantity: null },
+  { title: "Christ Flag, Russian", priceCents: 2499, photo: MEDIA + "1789568248952-fldn3-image-removebg-preview-6.png", quantity: null },
+  { title: "Virgin of Vladimir Icon With Hand Carved Frame", priceCents: 2999, photo: MEDIA + "1789517132387-ibkk7-image-removebg-preview-4.png", quantity: null },
+  { title: "Eastern Orthodox Ring", priceCents: 2999, photo: MEDIA + "1789515449003-h9eqt-image-removebg-preview-3.png", quantity: 0 },
+  { title: "Christ Flag, Greek", priceCents: 2499, photo: MEDIA + "1788030106175-craiyon-150113-image.png", quantity: null },
+  { title: "Orthodox Cross Beanie", priceCents: 2499, photo: MEDIA + "1788019358021-image-removebg-preview.png", quantity: null },
   { title: "Three-Beam Byzantine Wall Cross", priceCents: 1499, photo: "/shop/media/byzantine-three-beam-wall-cross.png", quantity: null },
   { title: "Prayer Rope with Cross & Tassel", priceCents: 2995, photo: "/shop/media/prayer-rope-blessing-cross-tassel.png", quantity: null },
   { title: "33-Knot Orthodox Prayer Rope (Komboskoini)", priceCents: 1499, photo: "/shop/media/greek-33-knot-prayer-rope.png", quantity: 0 },
