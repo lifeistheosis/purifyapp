@@ -80,7 +80,9 @@ describe("its verse map", () => {
 describe("beside a chapter", () => {
   it("stands beside Genesis 1 verse for verse", async () => {
     const h = await chapterHebrew("genesis", 1, await numbers("genesis", 1));
-    expect(h?.verses[1]).toEqual(["1:1", verse("genesis", 1, 1)]);
+    expect(h?.verses[1]?.slice(0, 2)).toEqual(["1:1", verse("genesis", 1, 1)]);
+    // From 2.1 each word's Strong's number rides with it (lib/bible/__tests__/hebrewWords.test.ts).
+    expect(h?.verses[1]?.[2]).toBe("7225 1254 430 853 8064 853 776");
     expect(Object.keys(h!.verses)).toHaveLength(31);
     expect(h?.apart).toEqual([]);
   });
@@ -135,7 +137,7 @@ describe("on the page", () => {
     const row = code("components/bible/VerseRow.tsx");
     expect(row).toMatch(/<p\s+lang="hbo"\s+dir="rtl"/);
     expect(row).toContain('<sup lang="en" dir="ltr"');
-    expect(row).toContain("<HebrewWords text={hebrew[1]} />");
+    expect(row).toContain("<HebrewWords text={hebrew[1]} numbers={hebrew[2]} onOpen={openHebrew} />");
     // Cardo carries Hebrew too, as its own comment always said it would (its options in the faces' list since
     // 2026-12-16, and its Hebrew part kept in the project with the rest).
     expect(code("scripts/fonts/google-fonts.mjs")).toContain('subsets: ["latin", "greek", "greek-ext", "hebrew"]');

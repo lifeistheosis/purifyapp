@@ -1,5 +1,6 @@
 import "server-only";
 import lexicon from "./strongs-greek.json";
+import hebrewLexicon from "./strongs-hebrew.json";
 
 /**
  * Strong's Greek lexicon, slimmed to lemma, transliteration, and a short
@@ -48,4 +49,13 @@ export function strongsMap(nums: string[]): Record<string, StrongsEntry> {
  if (e) out[n] = e;
  }
  return out;
+}
+
+/**
+ * Strong's 1890 Hebrew dictionary (public domain), keyed "H430", the word, its sound and his definition
+ * (2.1; scripts/bibles/hebrew-strongs.mjs writes it from Open Scriptures' markup, his own words alone).
+ * One file the reader fetches the first time a Hebrew word is tapped (app/bible-data/strongs-hebrew.json).
+ */
+export function strongsHebrewAll(): Record<string, StrongsEntry> {
+  return hebrewLexicon as unknown as Record<string, StrongsEntry>;
 }

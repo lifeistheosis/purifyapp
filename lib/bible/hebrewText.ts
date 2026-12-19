@@ -41,8 +41,13 @@ const NOT_IN_HEBREW: Readonly<Record<string, readonly number[]>> = {
  */
 export type HebrewState = "shown" | "book" | "chapter" | "apart" | "none";
 
-/** One verse's Hebrew: its own place in the Hebrew ("23:1", "21:1-2") and its words. */
-export type HebrewLine = [ref: string, text: string];
+/**
+ * One verse's Hebrew: its own place in the Hebrew ("23:1", "21:1-2"), its words, and from 2.1 the Strong's
+ * number of each word as the reader shows them (hebrewWords in lib/bible/hebrewWords.ts; "0" for none),
+ * where the verse's words and the Open Scriptures Hebrew Bible's are the same words
+ * (scripts/bibles/hebrew-strongs.mjs). A verse without it shows its words plain.
+ */
+export type HebrewLine = [ref: string, text: string, numbers?: string];
 
 /** The Hebrew beside one chapter: by the app's verse, and the runs of the app's verses beside which none stands. */
 export type ChapterHebrew = {
@@ -53,6 +58,8 @@ export type ChapterHebrew = {
 type Run = [number, number, number, number] | [number, number, number, number, number];
 type MapFile = { books: Record<string, Record<string, Run[]>> };
 type BookFile = { chapters: [number, string][][] };
+/** The numbers of each verse's words, in the shape of BookFile ("" where a verse is not marked). */
+type NumbersFile = { chapters: [number, string][][] };
 
 let mapRead: Promise<MapFile> | null = null;
 function readMap(): Promise<MapFile> {
@@ -73,6 +80,19 @@ function readBook(slug: string): Promise<BookFile | null> {
   return read;
 }
 
+const numbersRead = new Map<string, Promise<NumbersFile | null>>();
+function readNumbers(slug: string): Promise<NumbersFile | null> {
+  let read = numbersRead.get(slug);
+  if (!read) {
+    read = fs
+      .readFile(path.join(DATA, "hebrew-strongs", `${slug}.json`), "utf8")
+      .then((raw) => JSON.parse(raw) as NumbersFile)
+      .catch(() => null);
+    numbersRead.set(slug, read);
+  }
+  return read;
+}
+
 /** Whether the Hebrew stands beside this chapter, and if not, why. */
 export async function hebrewState(book: string, chapter: number): Promise<HebrewState> {
   const b = getBook(book);
@@ -86,25 +106,32 @@ export async function hebrewState(book: string, chapter: number): Promise<Hebrew
 /** The Hebrew beside a chapter the map places, or null where it stands beside none of it. */
 export async function chapterHebrew(book: string, chapter: number, verseNumbers: readonly number[]): Promise<ChapterHebrew | null> {
   if ((await hebrewState(book, chapter)) !== "shown") return null;
-  const [map, file] = await Promise.all([readMap(), readBook(book)]);
+  const [map, file, numbers] = await Promise.all([readMap(), readBook(book), readNumbers(book)]);
   if (!file) return null;
   const text = (c: number, v: number): string | null => file.chapters[c - 1]?.find(([n]) => n === v)?.[1] ?? null;
+  const nums = (c: number, v: number): string => numbers?.chapters[c - 1]?.find(([n]) => n === v)?.[1] ?? "";
+  const line = (ref: string, words: string, marks: string): HebrewLine => (marks ? [ref, words, marks] : [ref, words]);
   const verses: Record<number, HebrewLine> = {};
   for (const r of map.books[book]?.[String(chapter)] ?? []) {
     for (let a = r[0]; a <= r[1]; a++) {
       if (r.length === 5) {
         // One app verse that the Hebrew divides in two.
         const parts: string[] = [];
+        const marks: string[] = [];
         for (let v = r[3]; v <= r[4]; v++) {
           const t = text(r[2], v);
-          if (t) parts.push(t);
+          if (t) {
+            parts.push(t);
+            marks.push(nums(r[2], v));
+          }
         }
-        if (parts.length) verses[a] = [`${r[2]}:${r[3]}-${r[4]}`, parts.join(" ")];
+        // Marked only where every part is.
+        if (parts.length) verses[a] = line(`${r[2]}:${r[3]}-${r[4]}`, parts.join(" "), marks.every(Boolean) ? marks.join(" ") : "");
         continue;
       }
       const v = r[3] + (a - r[0]);
       const t = text(r[2], v);
-      if (t) verses[a] = [`${r[2]}:${v}`, t];
+      if (t) verses[a] = line(`${r[2]}:${v}`, t, nums(r[2], v));
     }
   }
   // The app's verses beside which no Hebrew stands, as runs.

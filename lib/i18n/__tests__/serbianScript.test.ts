@@ -53,6 +53,7 @@ const PHRASES: Array<[string, string]> = [
   ["Tyndale House", "a publisher"],
   ["CrossWire Bible Society", "a source"],
   ["Orthodox Media Network", "a source"],
+  ["Open Scriptures Hebrew Bible", "a source (2.1, the Hebrew words' numbers)"],
   ["Open Scriptures", "a source"],
   ["Copenhagen Alliance", "a source"],
   ["manuscript4u", "the transcribers of the Almeida of 1911, by the name they give themselves"],
@@ -85,7 +86,7 @@ const WORDS: Record<string, string> = {
   // Keys, and the marks on them.
   Enter: "", Esc: "", esc: "", Escape: "", Cmd: "",
   // Numbers and formats: a Roman century, Strong's Greek numbers, date patterns.
-  IV: "a century in Roman numerals", G: "Strong's number for a Greek word (G{n})", "MM-DD": "a date pattern", "YYYY-MM-DD": "a date pattern",
+  IV: "a century in Roman numerals", G: "Strong's number for a Greek word (G{n})", H: "Strong's number for a Hebrew word (H{n}, 2.1)", "MM-DD": "a date pattern", "YYYY-MM-DD": "a date pattern",
 };
 
 const LATIN = /[A-Za-zČĆŽŠĐčćžšđé]+(?:-[A-Za-zČĆŽŠĐčćžšđé]+)*/g;
