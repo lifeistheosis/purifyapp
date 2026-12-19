@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<script type="module">
+// The prayer rope's strip (2026-12-19, his yes to docs/plans/v2.1/suggestions/rope-3d-2.md, "beautiful"), rendered
+// once for the app: the approved scene's black wool knots, cord and wooden bead, laid straight down a tall strip seen
+// square on, so the screen can slide it one knot at a time. A turn of the strip is eleven places, ten knots and a
+// wooden bead (a bead after every ten, as the shop's rope has), and the strip repeats exactly turn after turn. It
+// holds places -4 to 15 of a turn, so the window (seven places tall) can stand on any place of a turn, and slide
+// on into the next turn's first, before it is set back by one turn to the same picture.
+//
+//   ?pass=dark  the rope in the scene's standing lights (hemisphere, key, rim, fill)
+//   ?pass=lit   the same, with the knot-in-hand's narrow light falling on every knot; the screen shows it only in a
+//               soft band where the hand is, so the knot that slides into it catches the light, as in the stills.
+//   ?wool= &sheen= &bead= &hand=   the skin (data/prayers/rope-skins.json): the wool and its sheen, the bead's wood,
+//               and the strength of the hand's light. A new skin is a new entry there and its two pictures, no code.
+import * as THREE from "three";
+const q = new URLSearchParams(location.search);
+const PASS = q.get("pass") || "dark";
+// Pixels a unit: the approved zoomed still's scale at 2x (525), set so a knot's place is 232 pixels, an even
+// number, so a turn is 1276 CSS pixels whole at any screen density and its repeats meet on a whole pixel.
+const PX = +(q.get("px") || 232 / 0.44);
+const STEP = 0.44;                          // the distance between knots, as the scene has it
+const TURN = 11;                            // places in one turn: ten knots, then the bead
+const FIRST = -4, LAST = 15;                // the places the strip holds
+const W = +(q.get("w") || 420);
+const H = Math.round((LAST - FIRST + 1) * STEP * PX);
+
+// One seed for both passes, so the dark and the lit strip hold the same knots, fibre for fibre.
+let seed = 20261219;
+const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.5;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+// Square on: an orthographic camera at the scene's scale, so every knot down the strip is drawn as the one in hand.
+const hw = W / PX / 2, hh = H / PX / 2;
+const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, 100);
+cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+
+const tex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = 90 + rand() * 120; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 0.6 + rand();
+    const x = rand() * 256, y = rand() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + rand() * 10, y + (rand() - 0.5) * 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+tex.repeat.set(14, 2);
+// The skin: true black wool and a dark matte wooden bead by default (rope-3d-2.md).
+const hex = (name, fallback) => new THREE.Color(`#${(q.get(name) || fallback).replace(/^#/, "")}`);
+const wool = new THREE.MeshPhysicalMaterial({ color: hex("wool", "0b0b0c"), roughness: 1, bumpMap: tex, bumpScale: 2.6, sheen: 0.7, sheenRoughness: 0.6, sheenColor: hex("sheen", "55555b") });
+const wood = new THREE.MeshStandardMaterial({ color: hex("bead", "3b2417"), roughness: 0.95, metalness: 0, bumpMap: tex, bumpScale: 0.6 });
+
+scene.add(new THREE.HemisphereLight(0xdfe3ea, 0x101012, 0.25));
+const key = new THREE.DirectionalLight(0xfff8f0, 1.5); key.position.set(-6, 7, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfd6e6, 3.0); rim.position.set(6, -2, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(4, -6, 6); scene.add(fill);
+if (PASS === "lit") {
+  // The scene's spot on the hand (from (-5, 3.2, 9) off the knot), as a light that falls on every knot alike. Its
+  // strength is the spot's at the knot: 260 at 10.8 units with a decay of 1.6 (the fixed still, 4679dc5be), about 5.9.
+  const hand = new THREE.DirectionalLight(0xfff6ea, +(q.get("hand") || 5.9)); hand.position.set(-5, 3.2, 9); scene.add(hand);
+}
+
+const knotGeo = new THREE.TorusKnotGeometry(0.15, 0.078, 420, 18, 3, 4);
+const coreGeo = new THREE.SphereGeometry(0.17, 24, 16);
+const up = new THREE.Vector3(0, 1, 0), z = new THREE.Vector3(0, 0, 1);
+// Each knot of a turn sits a little differently, as real knots do, and the same knot of the next turn the same way.
+const turns = Array.from({ length: TURN - 1 }, () => rand() * Math.PI);
+const top = hh;
+const yOf = (place) => top - (place - FIRST + 0.5) * STEP;
+const beadGeo = new THREE.SphereGeometry(0.24, 40, 30);
+for (let place = FIRST - 2; place <= LAST + 2; place++) {
+  const i = ((place % TURN) + TURN) % TURN;
+  if (i === TURN - 1) { // the bead, after the tenth knot of every turn
+    const bead = new THREE.Mesh(beadGeo, wood); bead.position.set(0, yOf(place), 0); scene.add(bead);
+    continue;
+  }
+  const m = new THREE.Mesh(knotGeo, wool);
+  m.position.set(0, yOf(place), 0); m.scale.set(1, 1, 1.25);
+  m.quaternion.setFromUnitVectors(z, up);
+  m.rotateZ(turns[i]);
+  const core = new THREE.Mesh(coreGeo, wool); core.scale.set(1, 1, 1.2); m.add(core);
+  scene.add(m);
+}
+// The cord between the knots: two strands twisted round the rope's line, a whole turn of twist in every knot's length.
+const y0 = top + 3 * STEP, y1 = top - H / PX - 3 * STEP, N = 2400;
+for (const ph of [0, Math.PI]) {
+  const pts = [];
+  for (let j = 0; j <= N; j++) { const y = y0 + (y1 - y0) * j / N; const a = ph + ((top - y) / STEP) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * 0.045, y, Math.sin(a) * 0.045)); }
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.045, 8, false), wool));
+}
+renderer.render(scene, cam);
+window.__size = { W, H, placePx: STEP * PX, first: FIRST, last: LAST, turn: TURN };
+window.__done = true;
+</script></body></html>

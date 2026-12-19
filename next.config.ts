@@ -220,8 +220,10 @@ const nextConfig: NextConfig = isNative
             permanent: true,
           },
           // 1.6: the digital prayer rope came down on the owner's decision of
-          // 2026-10-10. The page was live, so old links land on Prayers.
-          { source: "/prayers/rope", destination: "/prayers", permanent: true },
+          // 2026-10-10, and old links landed on Prayers. 2.1: the rope is back
+          // (his yes of 2026-12-19) at /prayers/prayer-rope, a new address,
+          // since browsers keep the old permanent redirect; old links go there.
+          { source: "/prayers/rope", destination: "/prayers/prayer-rope", permanent: true },
           // 1.7: the Prayer Rope Anthem is the first chant of Chants, on the
           // one page every chant has. (The Kitchen's old links, /kitchen and
           // /trapeza, are not sent anywhere: they show the not-found page,

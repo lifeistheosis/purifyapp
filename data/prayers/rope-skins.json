@@ -1,0 +1,11 @@
+{
+  "default": "black-wool",
+  "skins": {
+    "black-wool": {
+      "wool": "#0b0b0c",
+      "sheen": "#55555b",
+      "bead": "#3b2417",
+      "hand": 5.9
+    }
+  }
+}
