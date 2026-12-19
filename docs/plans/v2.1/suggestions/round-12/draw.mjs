@@ -15,7 +15,7 @@ const SPECS = {
   5: { parts: [{ route: "/prayers", clip: "full" }], hideBars: true },
   9: { parts: [{ route: "/theology", clip: [0, 0, 390, 680] }] },
   10: { parts: [{ route: "/theology", clip: { re: "^Go deeper$", before: 70, height: 900 } }], hideBars: true },
-  11: { parts: [{ route: "/reading", clip: { re: "^Greek and Byzantine$", before: 60, height: 2500 }, after: { re: "^By place$", before: 60, height: 700 } }], hideBars: true },
+  11: { parts: [{ route: "/reading", scrollThrough: true, clip: { re: "^Greek and Byzantine$", before: 60, height: 2500 }, after: { re: "^By place$", before: 60, height: 700 } }], hideBars: true },
   12: { parts: [{ route: "/shop", clip: [0, 0, 390, 130] }] },
   13: { parts: [{ route: "/shop", clip: { re: "^Looking for a saint you don", before: 40, height: 520 } }], hideBars: true },
   14: { parts: [
@@ -51,6 +51,11 @@ for (const [k, part] of spec.parts.entries()) {
   await page.getByRole("button", { name: "Not now" }).first().tap({ timeout: 800 }).catch(() => {});
   await page.evaluate((v) => { if (v) document.documentElement.dataset.r12 = v; else delete document.documentElement.dataset.r12; }, after ? String(n) : "");
   await sleep(900);
+  if (part.scrollThrough) {
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < h; y += 600) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await sleep(200); }
+    await sleep(1000); await page.evaluate(() => window.scrollTo(0, 0)); await sleep(600);
+  }
   if (part.scroll) { await page.evaluate((y) => window.scrollTo(0, y), part.scroll); await sleep(900); }
   if (after) ok = printMockCheck(await checkMock(page, "body", { pixels: true }), `round 12, item ${n}, proposed, ${part.route}`) && ok;
   if (spec.hideBars) {

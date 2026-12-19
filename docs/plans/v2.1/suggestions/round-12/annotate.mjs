@@ -56,10 +56,11 @@ const found = await page.evaluate((marks) => {
   };
   for (const m of marks) {
     // Only what is drawn: some pages carry a hidden layout for other widths, with the same classes.
-    if (m.all) { const els = [...document.querySelectorAll(m.all)].filter((e) => e.getBoundingClientRect().width > 0); els.forEach((e) => ring(e.getBoundingClientRect())); out.push(`${els.length} x ${m.all}`); continue; }
+    // Not inside a part folded shut (a closed chapter is inert, its rows still measured).
+    if (m.all) { const els = [...document.querySelectorAll(m.all)].filter((e) => e.getBoundingClientRect().width > 0 && !e.closest("[inert]")); els.forEach((e) => ring(e.getBoundingClientRect())); out.push(`${els.length} x ${m.all}`); continue; }
     if (m.re) {
       const rx = new RegExp(m.re);
-      const hit = (e) => e.getBoundingClientRect().width > 0 && rx.test(e.textContent.trim());
+      const hit = (e) => e.getBoundingClientRect().width > 0 && !e.closest("[inert]") && rx.test(e.textContent.trim());
       let els = [...document.querySelectorAll("body *")].filter((e) => hit(e) && ![...e.querySelectorAll("*")].some(hit));
       if (m.up) els = els.map((e) => e.closest(m.up) ?? e);
       els.forEach((e) => ring(e.getBoundingClientRect()));
