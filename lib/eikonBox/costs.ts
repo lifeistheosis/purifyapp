@@ -34,9 +34,12 @@ export function unitCostOf(b: Bought | undefined): number | null {
   return b && b.qty > 0 ? b.paidCents / b.qty : null;
 }
 
-/** The shelf with each thing's unit cost from its purchases (none where nothing was bought yet). */
+/**
+ * The shelf with each thing's unit cost from its purchases (none where nothing was bought yet). A shop piece is bought
+ * in the shop's Stock, so it keeps the cost the shop gives it.
+ */
 export function withCosts(items: StockItem[], bought: Map<string, Bought>): StockItem[] {
-  return items.map((i) => ({ ...i, unit_cost_cents: unitCostOf(bought.get(i.id)) }));
+  return items.map((i) => ({ ...i, unit_cost_cents: unitCostOf(bought.get(i.id)) ?? (i.linked ? (i.unit_cost_cents ?? null) : null) }));
 }
 
 /** A purchase as the page holds it: the log's row, with its id (to take back a mistake) and when it was put in. */

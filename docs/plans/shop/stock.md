@@ -46,11 +46,29 @@ your chat, the admin screens shown to him."
   webhook logs it and the order stays paid (only the count would be wrong), and Postgres runs the function whole or
   not at all.
 
-## After his yes (not built yet)
+## His yes, and what was built (2026-12-19)
 
-1. The route (`/api/admin/shop/stock`): the pieces with their counts, sales, buyers waiting, unit costs (purchases,
-   else the listing's supplier price) and purchases; Ordered, Received (count up, status by the rule), a recount.
-2. The screen in the admin: proposed as a **Stock** view in the Shop tab (https://purifyapp.net/admin#tab=shop).
-3. **The EIKON Box joined**: a box goods item that is a shop piece takes from the shop's count when packed (written
-   as `box`), its purchases are the shop's, and its month's need counts in what to order.
-4. **Orders**: each paid order's lines say "from stock" or "to order", from the units written against it.
+His word in this chat: "Yes to the stock system's database change", after the relayed "just add everything into this
+one single push tonight". The SQL gained one part after he first saw it, told to him in the same reply: each EIKON Box
+item can name its shop piece down to the type (`eikon_stock_items.variant_id`), one item for each piece.
+
+- **The SQL, on a real Postgres** (`stock/sqltest.mjs`): a scratch Postgres 16 stands in for production's shop
+  tables, the migration runs on it twice, and 21 cases of the step after payment pass: a counted piece falls and is
+  written against its order; the last one turns it to special order; a piece not counted is left alone; a type has its
+  own count; more than the shelf never goes below none; a product whose types he marked out of stock stays so; the box
+  keeps one item for each piece; the step stays the service role's alone.
+- **The route** (`app/api/admin/shop/stock/route.ts`, assembled by `lib/shop/stockRows.ts`): every piece (a product,
+  or each of its types) with its count, the month's sales, the buyers waiting, the box's need and what one cost (its
+  purchases, else the listing's supplier price); Ordered, Received (once; the count up, a special order back to ready
+  to ship), Take back (only while on order), and a recount, each a guarded write (`lib/shop/stockShelf.ts`).
+- **The screen**: the Catalogue's second view, **Stock** (https://purifyapp.net/admin#tab=stock), with Take back on a
+  purchase on order and a recount on a piece in stock; walked with eight real taps (`stock/mock.mjs`).
+- **Orders**: each line of a paid order says "From stock", "To order", or both counts (Orders, the order's story,
+  "In the parcel"), from the units the paid order took.
+- **The EIKON Box joined**: the shop's pieces stand on the box's shelf as its goods at the shop's own count ("From the
+  shop's stock"); packing a box takes from that count, written against the member's box, and Undo puts it back; a
+  shop piece is bought in Stock, so the box shows the shop's cost for it. Before the SQL runs, the box keeps its own
+  shelf, as before.
+
+Checked: typecheck, the whole lint, 17,941 unit tests (the one failure needs a file only a phone build makes), the SQL
+on Postgres, and the website build.

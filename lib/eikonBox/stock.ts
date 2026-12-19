@@ -20,6 +20,9 @@ export type StockItem = {
    * (lib/eikonBox/ledger.ts, boxCost). Undefined or null until it is known: a box holding it shows no margin.
    */
   unit_cost_cents?: number | null;
+  /** A shop piece (docs/plans/shop/stock.md): its count, name, picture and cost are the shop's; it is bought in the
+   * Catalogue's Stock, not here. */
+  linked?: boolean;
 };
 
 /**
