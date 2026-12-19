@@ -511,7 +511,10 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
   const list = pass.sprites[piece];
   if (!list || k < pass.from - 1 || k > pass.to + 1) return;
   const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);
-  if (Math.abs(f) > place.maxF) return;
+  // A place of the cord reaches half a place either way: it is drawn only between two knots that are, so the rope never
+  // ends in a loose strand where a computer's stops.
+  const reach = piece === "cord" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;
+  if (Math.abs(f) + reach > place.maxF + 1e-9) return;
   const size = place.zoom / place.scale;
   const k0 = Math.floor(k);
   const near = Math.min(Math.max(k0, pass.from), pass.to);

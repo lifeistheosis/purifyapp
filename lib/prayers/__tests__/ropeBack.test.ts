@@ -388,7 +388,8 @@ describe("the rope on a computer", () => {
   it("fades its ends into the dark and stops before it would turn back, its words on the plain ground", () => {
     expect(block).toContain("mask-image: linear-gradient(180deg, transparent, #000 170px, #000 calc(100% - 170px), transparent);");
     expect(screen).toContain("const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;");
-    expect(screen).toContain("if (Math.abs(f) > place.maxF) return;");
+    expect(screen).toContain("if (Math.abs(f) + reach > place.maxF + 1e-9) return;");
+    expect(screen).toContain("const reach = piece === \"cord\" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;");
     expect(block).toMatch(/\[data-rope-look="side"\] \.doctrine-shadow,\s*html\[data-reading-mode="parchment"\] \[data-rope-look="side"\] \.doctrine-shadow \{\s*text-shadow: none;/);
   });
 
