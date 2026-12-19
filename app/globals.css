@@ -13360,6 +13360,36 @@ html[data-look] .rule-complete-pool {
 .rope-island {
  --color-paper: #ffffff;
 }
+/* The rope's page on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the
+   rope stand together in the middle of the window under the menu bar, the count at its middle; the rope, half as large
+   again (lib/prayers/rope.ts, ARC_COMPUTER), stands beside the column of words and never under it, so the words need
+   no halo there (the overseer's note: on the plain dark ground it showed as faint boxes); its ends fade into the dark
+   at the window's top and foot. The column starts so that the words and the rope together sit in the middle. */
+@media (min-width: 48rem) {
+ [data-rope-look="side"] {
+  --rope-column: max(2rem, 50vw - 406px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - 73px);
+  padding-inline-start: var(--rope-column);
+  padding-block: 2rem 3rem;
+ }
+ [data-rope-look="side"] [data-rope-arc] {
+  inset-inline-start: calc(var(--rope-column) + 350px);
+  inset-inline-end: auto;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 170px, #000 calc(100% - 170px), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 170px, #000 calc(100% - 170px), transparent);
+ }
+ [data-rope-look="side"] .rope-end-lamp {
+  inset-inline-start: calc(var(--rope-column) + 430px);
+  inset-inline-end: auto;
+ }
+ [data-rope-look="side"] .doctrine-shadow,
+ html[data-reading-mode="parchment"] [data-rope-look="side"] .doctrine-shadow {
+  text-shadow: none;
+ }
+}
 /* The words and the controls alike stand on the halo there (rope-up-close.md, choice 5), on Light too: the island is
    dark on every palette, so the halo Light takes away elsewhere stays under them. */
 html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {
