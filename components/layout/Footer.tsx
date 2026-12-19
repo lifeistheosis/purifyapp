@@ -65,7 +65,7 @@ export function Footer() {
     { label: t("prayers.openTodaysPrayer"), href: "/prayers/today" },
     { label: t("prayers.morningRule"), href: "/prayers/morning" },
     { label: t("prayers.eveningRule"), href: "/prayers/evening" },
-    { label: t("prayers.jesusPrayer"), href: "/prayers/jesus-prayer" },
+    { label: t("prayers.jesusPrayer"), href: "/prayers/learning/jesus-prayer" },
     { label: t("prayers.learnToPray"), href: "/prayers/learning" },
    ],
   },
