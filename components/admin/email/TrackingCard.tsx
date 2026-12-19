@@ -165,7 +165,8 @@ export function TrackingCard() {
               key: "sent",
               label: "Got it",
               align: "right",
-              render: (m) => m.sent,
+              // Every figure with its thousands comma, as the rest of the card writes them.
+              render: (m) => m.sent.toLocaleString(),
               csv: (m) => m.sent,
             },
             {
@@ -184,7 +185,7 @@ export function TrackingCard() {
               render: (m) =>
                 m.failed ? (
                   <span style={{ color: "var(--adm-critical)" }}>
-                    {m.failed}
+                    {m.failed.toLocaleString()}
                   </span>
                 ) : (
                   "0"
