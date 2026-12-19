@@ -8,7 +8,7 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 **$5,000 unspent in the bank by about 28 February 2027.** His words: "we have a new major goal. 5k in 3 months", then "5k total unspent". Every piece of work is weighed against it. The plan, the arithmetic and the first moves: `docs/plans/goal-5k.md`. Today Purify spends about $60 a month more than it earns, and store money lands 2 to 6 weeks late, so the cash has to come up front (founding membership, Christmas gifts) in December and January.
 
-**Where it stands** (`node scripts/owner-report.mjs`, 2026-12-17 18:00 UTC): Mercury $160.01. 26 paying Plus, MRR $275 (22 and $224 on 2026-12-09); 5 set to end; 16 turned renewal off in 30 days. Running costs $347 a month, Plus covers 73%. The web sells (Stripe is on): 2 Plus bought there and 3 gifted; no Plus for life sold; 0 shop orders in 30 days. Off pace: about $4,840 to go in ten weeks, and only money paid up front (the gift of Plus, Plus for life) lands in time.
+**Where it stands:** the live figures (the bank, Plus, revenue, costs, sales) come from `node scripts/owner-report.mjs` and go to him in the chat, never into this file: the repository is public (CLAUDE.md, "Purify's numbers, live").
 
 ## How we work (his word, 2026-11-20; CLAUDE.md, "The new system")
 
