@@ -90,6 +90,23 @@ try {
   const rope = page.locator("[data-in-stock] li", { hasText: "Prayer Rope with Cross & Tassel" });
   check("received, the rope is in stock with its five", (await rope.count()) === 1 && /\b5\b/.test(await rope.innerText()));
   check("each piece once: the beanie, still to order, is not also under In stock", (await page.locator("[data-in-stock] li", { hasText: "Orthodox Cross Beanie" }).count()) === 0);
+
+  // Counted again: the wall cross's three are four on the shelf.
+  const cross = page.locator("[data-in-stock] li", { hasText: "Three-Beam Byzantine Wall Cross" });
+  await cross.getByRole("button", { name: /count again/ }).tap();
+  const field = cross.getByLabel(/counted on the shelf/);
+  await field.tap();
+  await field.press("Control+a");
+  await page.keyboard.type("4");
+  await cross.getByRole("button", { name: "Save" }).tap();
+  await page.waitForTimeout(300);
+  check("counted again, the cross shows its four", /\b4\b/.test(await cross.innerText()));
+
+  // Taken back: a purchase put on order by mistake.
+  const flagOrder = page.locator("[data-on-order] li", { hasText: "Christ Flag, Russian" });
+  await flagOrder.getByRole("button", { name: /^Take back/ }).tap();
+  await page.waitForTimeout(300);
+  check("taken back, the flag's purchase leaves On order and it is to order again", (await flagOrder.count()) === 0 && (await page.locator("[data-to-order] li", { hasText: "Christ Flag, Russian" }).count()) === 1);
   await phone.close();
 
   const computer = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, colorScheme: "dark", locale: "en-US", reducedMotion: "reduce" });

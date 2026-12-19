@@ -258,7 +258,12 @@ export function BoxShelf({
                     {item.unit_cost_cents != null ? `${dollars(item.unit_cost_cents)} each` : "No price yet"}
                   </p>
                 </div>
-                {onBuy ? (
+                {item.linked ? (
+                  // A shop piece: its count is the shop's, and it is bought in the Catalogue's Stock (docs/plans/shop/stock.md).
+                  <p data-shop-piece="" className="font-sans text-caption" style={{ color: "var(--adm-ink-3)" }}>
+                    From the shop&apos;s stock
+                  </p>
+                ) : onBuy ? (
                   <div className="-mx-1">
                     <QuietButton
                       pressed={buying?.id === item.id}
