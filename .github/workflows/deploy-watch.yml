@@ -1,0 +1,47 @@
+name: Deploy watch
+
+# Did the website take the push? (his word, 2026-12-19: "yeah, add all of those".) On each push to main, purifyapp.net
+# is asked every 30 seconds which commit it serves (the page's data-dpl-id: Render's deploy of main). Served this push,
+# or a later commit that holds it: done. Not served within 25 minutes: the run fails, and GitHub's own failed-run email
+# goes to the account that pushed, his. On 2026-12-18 Render cancelled every build for want of build minutes, and the
+# site sat on the deploy before for over half an hour before anyone saw.
+#
+# It builds nothing, deploys nothing and needs no secret: one standard runner, which costs nothing on a public
+# repository. A newer push's watch takes over from an older one's, since what serves the newer holds the older.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    name: purifyapp.net serves the push
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Wait for the deploy
+        env:
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          served=""
+          deadline=$(( $(date +%s) + 25 * 60 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            served=$(curl -fsS --max-time 20 https://purifyapp.net/ 2>/dev/null | grep -o 'data-dpl-id="[0-9a-f]*"' | head -1 | cut -d'"' -f2)
+            if [ "$served" = "$SHA" ]; then echo "purifyapp.net serves $SHA"; exit 0; fi
+            if [ -n "$served" ] && [ "$(gh api "repos/$REPO/compare/$SHA...$served" --jq .status 2>/dev/null)" = "ahead" ]; then
+              echo "purifyapp.net serves $served, which holds $SHA"; exit 0
+            fi
+            echo "$(date -u +%H:%M:%S) serves ${served:-nothing readable}; waiting for $SHA"
+            sleep 30
+          done
+          echo "::error::purifyapp.net is not serving $SHA 25 minutes after the push (it serves ${served:-nothing readable}). Render's deploy page says why."
+          exit 1
