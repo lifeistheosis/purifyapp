@@ -50,7 +50,7 @@ export function ShelfCard({
       <span className="relative block">
         <Thumb src={photo} height={118} rounded={false} />
         <span
-          className="absolute left-[7px] top-[7px] inline-flex items-center gap-1.5 rounded-[var(--adm-radius-xs)] border px-1.5 py-px font-sans text-[11px]"
+          className="absolute start-[7px] top-[7px] inline-flex items-center gap-1.5 rounded-[var(--adm-radius-xs)] border px-1.5 py-px font-sans text-[11px]"
           style={{
             background: "color-mix(in oklab, var(--adm-bg), transparent 14%)",
             borderColor: "var(--adm-line-strong)",
@@ -96,7 +96,7 @@ export function ShelfCard({
       </span>
     </>
   );
-  const cls = `block w-full overflow-hidden rounded-[var(--adm-radius)] border text-left ${warning ? dashedClass : ""}`;
+  const cls = `block w-full overflow-hidden rounded-[var(--adm-radius)] border text-start ${warning ? dashedClass : ""}`;
   const style = {
     borderColor: "var(--adm-line)",
     background: "var(--adm-panel)",

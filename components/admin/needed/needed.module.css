@@ -284,8 +284,15 @@
   height: 100%;
   object-fit: cover;
 }
+/* A piece cut out on a clear ground stands as the shop shows it, on its vitrine (app/globals.css, .shop-vitrine): the
+   panel's own dark with a soft pool of light where the piece stands, strong enough that a black piece (a rope, a
+   beanie) still reads, and no shadow under it, which would only darken a dark piece. Never a white box (his
+   word, 2026-12-19, on the Catalogue's shelf: "remove the white image background"). On the admin's light theme the
+   panel is light and the pool falls away. */
 .thumbCut {
-  background: linear-gradient(#f4f4f4, #dedede);
+  background:
+    radial-gradient(46% 64% at 50% 50%, rgb(255 255 255 / 0.15), transparent 78%),
+    var(--adm-panel-2);
 }
 .thumbCut img {
   padding: 8%;

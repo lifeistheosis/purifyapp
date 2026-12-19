@@ -180,8 +180,8 @@ export function Thumb({
 }) {
   const style: CSSProperties = size ? { width: size, height: size } : { width: "100%", height: height ?? 120 };
   if (!rounded) Object.assign(style, { borderRadius: 0, border: 0 });
-  // A piece cut out on a clear ground (the shop's PNGs) reads best whole on a
-  // light well; a photograph fills its box.
+  // A piece cut out on a clear ground (the shop's PNGs) stands whole on the
+  // shop's own vitrine, dark with a soft pool of light; a photograph fills its box.
   const cut = cutout ?? (!!src && /\.png(\?|#|$)/i.test(src));
   return (
     <span className={`${s.thumb} ${cut ? s.thumbCut : ""} ${className ?? ""} block`} style={style}>
