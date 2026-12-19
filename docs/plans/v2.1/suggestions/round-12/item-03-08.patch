@@ -1,0 +1,240 @@
+diff --git a/app/(app)/settings/page.tsx b/app/(app)/settings/page.tsx
+index 3ca9a46f..0c8f0df2 100644
+--- a/app/(app)/settings/page.tsx
++++ b/app/(app)/settings/page.tsx
+@@ -1,6 +1,7 @@
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
+ import { SettingsClient } from "@/components/settings/SettingsClient";
+ import { T } from "@/components/i18n/T";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ 
+ export const metadata = {
+   title: "Settings",
+@@ -36,9 +37,22 @@ export default function SettingsPage() {
+           </header>
+           {/* Its own box, so the first group is the first child of something
+               and sits at the top on a phone, where the header is not drawn. */}
+-          <div>
++          <div data-r12-hide="7">
+             <SettingsClient />
+           </div>
++          {/* MOCK (round 12, item 7): the sections as one short list, each opening its own page. */}
++          <div data-r12-only="7">
++            <ul className="overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]">
++              {([["account", "settings.account"], ["space", "settings.space"], ["reading", "settings.reading"], ["prayers", "nav.prayers"], ["calendar", "settings.calendar"], ["language", "settings.language"], ["data", "account.tabs.data"], ["device", "settings.storage"], ["about", "settings.eyebrow"]] as const).map(([id, k], i) => (
++                <li key={id} className={i === 0 ? undefined : "border-t border-paper/[0.06]"}>
++                  <a href={`/settings#${id}`} className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3">
++                    <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper"><T k={k} /></span>
++                    <ChevronRight size={16} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++                  </a>
++                </li>
++              ))}
++            </ul>
++          </div>
+         </article>
+       </section>
+     </>
+diff --git a/app/(app)/whats-new/page.tsx b/app/(app)/whats-new/page.tsx
+index fb60fb81..96f19e97 100644
+--- a/app/(app)/whats-new/page.tsx
++++ b/app/(app)/whats-new/page.tsx
+@@ -136,7 +136,7 @@ async function WhatsNewContent() {
+  </p>
+ 
+  {/* What Purify is, said once and briefly, as a small post of its own. */}
+- <aside data-about-purify="" className="mt-14 rounded-[22px] border border-paper/10 bg-paper/[0.03] p-5">
++ <aside data-r12-hide="8" data-about-purify="" className="mt-14 rounded-[22px] border border-paper/10 bg-paper/[0.03] p-5">
+  <p className="font-sans text-detail font-semibold text-paper/55"><T k="whatsnew.about.title" /></p>
+  <p className="mt-2 font-sans text-ui leading-[1.6] text-paper/80"><T k="whatsnew.about.body" /></p>
+  <a
+@@ -155,10 +155,15 @@ async function WhatsNewContent() {
+  <p className="font-sans text-detail font-semibold text-paper/55">
+  <WhatsNewWord k="releaseNotes"><span lang="en" dir="ltr">{RELEASE_NOTES}</span></WhatsNewWord>
+  </p>
+- <ChangelogControls />
++ <span data-r12-hide="8"><ChangelogControls /></span>
+  </div>
+ 
+- <div>
++ {/* MOCK (round 12, item 8): this release's own notes, then one row for the rest. */}
++ <div data-r12-only="8">
++   <div className="space-y-2">{entries[0] ? <ReleaseDetails entry={entries[0]} editable /> : null}</div>
++   <a href="#changelog-all" className="mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-paper/10 bg-paper/[0.03] px-4 font-sans text-ui font-semibold text-paper">Earlier updates<ChevronDown size={14} className="-rotate-90 text-paper/45 rtl:rotate-90" /></a>
++ </div>
++ <div data-r12-hide="8">
+           {/* One level: the year a heading, a month a row that opens (no box
+               round it, a hairline above it), a release the one box. */}
+           {years.map((y, yi) => (
+diff --git a/app/globals.css b/app/globals.css
+index 2ac163bd..2ee95ff8 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16600,3 +16600,33 @@ html[data-art] :is(
+ :where([data-motion="reduce"]) .today-hero-picture {
+   animation: none;
+ }
++
++/* MOCK (Suggestions round 12, his word "from this point on make the 2nd version made and then send
++   both for all of them"): each item's proposal behind html[data-r12="N"], which only the drawing
++   sets; without it every page draws as today. Held in round-12/item-03-08.patch, never committed. */
++[data-r12-only] { display: none !important; }
++html[data-r12="3"] [data-r12-only~="3"],
++html[data-r12="4"] [data-r12-only~="4"],
++html[data-r12="5"] [data-r12-only~="5"],
++html[data-r12="6"] [data-r12-only~="6"],
++html[data-r12="7"] [data-r12-only~="7"],
++html[data-r12="8"] [data-r12-only~="8"] { display: contents !important; }
++html[data-r12="3"] [data-r12-hide~="3"],
++html[data-r12="4"] [data-r12-hide~="4"],
++html[data-r12="5"] [data-r12-hide~="5"],
++html[data-r12="6"] [data-r12-hide~="6"],
++html[data-r12="7"] [data-r12-hide~="7"],
++html[data-r12="8"] [data-r12-hide~="8"] { display: none !important; }
++/* 3: the books in two columns, without their counts. */
++html[data-r12="3"] [data-r12-books] { display: grid; grid-template-columns: 1fr 1fr; }
++html[data-r12="3"] [data-r12-books] > li { border-top-width: 0; }
++html[data-r12="3"] [data-r12-books] > li:nth-child(n + 3) { border-top: 1px solid color-mix(in srgb, var(--color-paper) 6%, transparent); }
++html[data-r12="3"] [data-r12-books] > li > a { min-height: 44px; }
++html[data-r12="3"] [data-r12-books] > li > a > span + span { display: none; }
++/* 4: Save, Share and About as small plain actions, without boxes. */
++html[data-r12="4"] [data-service-tiles] .prayer-tile { min-height: 44px; flex-direction: row; gap: 6px; background: transparent; border-color: transparent; box-shadow: none; }
++/* 5: Pray now says the hour's prayer alone. */
++html[data-r12="5"] [data-r12-praynow] li:nth-child(n + 2) { display: none; }
++/* 6: the prayer book without its numerals or dotted leaders. */
++html[data-r12="6"] [data-r12-numeral] { display: none; }
++html[data-r12="6"] .book-leader { visibility: hidden; }
+diff --git a/components/mobile/BibleBooks.tsx b/components/mobile/BibleBooks.tsx
+index 3d89ac38..f6b3e808 100644
+--- a/components/mobile/BibleBooks.tsx
++++ b/components/mobile/BibleBooks.tsx
+@@ -32,7 +32,7 @@ export function BibleBooks() {
+                 <IndexEyebrow>
+                   {t(`bible.category.${cat.label.toLowerCase().replace(/ /g, "-")}`)}
+                 </IndexEyebrow>
+-                <IndexList>
++                <IndexList data-r12-books="">
+                   {cat.books.map((b, i) => (
+                     <IndexRow
+                       key={b.slug}
+diff --git a/components/mobile/PrayersMobile.tsx b/components/mobile/PrayersMobile.tsx
+index 8a1b2398..de05d5be 100644
+--- a/components/mobile/PrayersMobile.tsx
++++ b/components/mobile/PrayersMobile.tsx
+@@ -105,13 +105,36 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+         <h2 className={H2}>
+           <T k="today.prayNow.eyebrow" />
+         </h2>
+-        <div className="mt-3">
++        <div className="mt-3" data-r12-praynow="">
+           <PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />
+         </div>
+       </section>
+ 
++      {/* MOCK (round 12, item 5): Ways to pray, one row of the app's own picture tiles. */}
++      <div data-r12-only="5">
++        <section aria-labelledby="prayers-ways" className="mt-10">
++          <h2 id="prayers-ways" className={H2}>Ways to pray</h2>
++          <SoftTileGrid className="mt-3">
++            <PictureTile
++              href="/prayers/hours"
++              heading="h3"
++              label={<T k="ui.theHours" />}
++              sub={hourNow ? (<><span aria-hidden className="tile-dot" /><T k="prayers.timeline.now" /> · <T k={`prayers.rule.${hourNow}.title`} /></>) : <T k="ui.sanctifyTheDay" />}
++              picture={hourArt?.src ?? null}
++              crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}
++              lit={hourNow !== null}
++              className="row-span-2"
++            />
++            <PictureTile href="/prayers/prayer-rope" heading="h3" label={<T k="prayers.jesusPrayer" />} sub={<T k="prayers.rope.title" />} picture="/art/rope/black-wool/arc/lit.webp" />
++            <PictureTile href="/chants" heading="h3" label={<T k="chants.title" />} picture={chantCovers[0]?.src ?? null} />
++            <PictureTile href={AKATHISTS_HREF} heading="h3" label={<T k="prayers.akathists" />} sub={<T k="ui.hymnsOfPraise" />} picture={AKATHISTS.src} crop={tileCrop(AKATHISTS.slug)} />
++            <PictureTile href="/prayers/learning" heading="h3" label={<T k="ui.learnToPray" />} sub={<T k="ui.aBeginnersPath" />} picture={LEARNING.src} crop={tileCrop(LEARNING.slug)} />
++          </SoftTileGrid>
++        </section>
++      </div>
++
+       {/* The prayer of the heart */}
+-      <section className="mt-10">
++      <section data-r12-hide="5" className="mt-10">
+         <h2 className={H2}>
+           <T k="prayers.heart.eyebrow" />
+         </h2>
+@@ -157,7 +180,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+           tallTileCrop). On a tablet in the apps, three across the column,
+           each one row tall; at a tablet's two pixels to the point no icon is
+           drawn past its own pixels by more than the phones allow. */}
+-      <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
++      <section data-r12-hide="5" data-practices="" aria-labelledby="prayers-practices" className="mt-10">
+         <h2 id="prayers-practices" className={H2}>
+           <T k="ui.practices" />
+         </h2>
+@@ -208,7 +231,8 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+           <T k="prayers.bookTitle" />
+         </h2>
+         <div className="mt-3">
+-          <PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />
++          <div data-r12-hide="5"><PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} /></div>
++          <div data-r12-only="5"><PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} startClosed /></div>
+         </div>
+       </section>
+     </MobileShell>
+diff --git a/components/prayers/PrayerBookContents.tsx b/components/prayers/PrayerBookContents.tsx
+index 7d1f871c..96909aa5 100644
+--- a/components/prayers/PrayerBookContents.tsx
++++ b/components/prayers/PrayerBookContents.tsx
+@@ -86,6 +86,7 @@ type Open = { at: number | null; snap: number | null };
+ export function PrayerBookContents({
+   hourNow,
+   leaveOut = [],
++  startClosed = false,
+ }: {
+   hourNow: HourSlug | null;
+   /**
+@@ -94,6 +95,8 @@ export function PrayerBookContents({
+    * rule's id, or the Hours and the Akathists by "hours" and "akathists".
+    */
+   leaveOut?: readonly string[];
++  /** MOCK (round 12, item 5): every chapter closed at first. */
++  startClosed?: boolean;
+ }) {
+   const { t, tn } = useTranslate();
+   const id = useId();
+@@ -101,7 +104,7 @@ export function PrayerBookContents({
+   const keep = (line: ReturnType<typeof prayerBook>[number]["lines"][number]) =>
+     !leaveOut.includes(line.kind === "prayer" ? line.rule.id : line.kind);
+   const chapters = prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }));
+-  const [open, setOpen] = useState<Open>({ at: FIRST_OPEN, snap: null });
++  const [open, setOpen] = useState<Open>({ at: startClosed ? null : FIRST_OPEN, snap: null });
+   const book = useRef<HTMLDivElement | null>(null);
+   /** The chapter just tapped and where it stood, so it stays under the finger. */
+   const tapped = useRef<{ at: number; top: number } | null>(null);
+@@ -270,7 +273,7 @@ function Chapter({
+         >
+           <span
+             aria-hidden
+-            className={cn("w-[22px] shrink-0 font-serif text-[15px] font-medium italic leading-[22px]", isOpen ? "text-paper/70" : "text-paper/45")}
++            data-r12-numeral="" className={cn("w-[22px] shrink-0 font-serif text-[15px] font-medium italic leading-[22px]", isOpen ? "text-paper/70" : "text-paper/45")}
+           >
+             {chapter.numeral}
+           </span>
+diff --git a/components/prayers/service/ServiceHeader.tsx b/components/prayers/service/ServiceHeader.tsx
+index b56ab668..4355c2e6 100644
+--- a/components/prayers/service/ServiceHeader.tsx
++++ b/components/prayers/service/ServiceHeader.tsx
+@@ -108,13 +108,13 @@ export function ServiceHeader({
+         {title}
+       </h1>
+       {rule.subtitle ? (
+-        <p lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
++        <p data-r12-hide="4" lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
+           {rule.subtitle}
+         </p>
+       ) : null}
+-      <p className="mt-2 font-sans text-caption text-paper/50">{meta.join(" · ")}</p>
++      <p className="mt-2 font-sans text-caption text-paper/50">{meta.join(" · ")}{kept ? <span data-r12-only="4">{" · "}{t("shop.prayedToday")}</span> : null}</p>
+       {kept ? (
+-        <p className="mt-2 inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-paper/80">
++        <p data-r12-hide="4" className="mt-2 inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-paper/80">
+           <Check size={14} className="shrink-0" />
+           {t("shop.prayedToday")}
+           {onReset ? (
