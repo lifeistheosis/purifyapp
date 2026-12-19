@@ -1,3 +1,5 @@
+import { piecePath, type PieceRef } from "./address";
+
 /**
  * Where a product link should point, given which shell the reader is in.
  *
@@ -12,9 +14,13 @@
  *
  * THE ANSWER. In the native shells, link to the fixed `shop/icons/detail`
  * route and carry the slug in the query, where the asset lookup never sees
- * it. On the website nothing changes: `/shop/icons/<slug>` stays canonical,
- * indexable and server-rendered on demand, which is why the site never had
- * this bug.
+ * it. On the website a piece has its own address, /shop/<kind>/<address>
+ * (lib/shop/address.ts, 2026-12-19): canonical, indexable and server-rendered
+ * on demand, which is why the site never had this bug.
+ *
+ * Pass the piece (its slug and category) where it is at hand, so the link goes
+ * straight to its address. A bare slug (a cart line, a bookmark) is taken for
+ * an icon, and a piece of another kind is sent on to its address by its page.
  *
  * `native` is passed in rather than read here, so a component can take it from
  * `useIsNative()` (which agrees with SSR on the first paint and switches after
@@ -22,12 +28,13 @@
  * at call time. Reading it inside would force one of those two to be wrong.
  */
 export function productHref(
-  slug: string,
+  piece: string | PieceRef,
   native: boolean,
   hash = "",
 ): string {
-  if (!native) return `/shop/icons/${slug}${hash}`;
-  return `/shop/icons/detail?slug=${encodeURIComponent(slug)}${hash}`;
+  const ref = typeof piece === "string" ? { slug: piece } : piece;
+  if (!native) return `${piecePath(ref)}${hash}`;
+  return `/shop/icons/detail?slug=${encodeURIComponent(ref.slug)}${hash}`;
 }
 
 /**

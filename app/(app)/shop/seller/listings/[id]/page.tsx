@@ -7,6 +7,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { getSellerContext } from "@/lib/shop/seller";
 import { listSellerProducts } from "@/lib/shop/sellerData";
+import { productHref } from "@/lib/shop/productHref";
 
 export const metadata: Metadata = { title: "Edit listing" };
 
@@ -39,7 +40,7 @@ export default async function EditListingPage({
         </h1>
         {product.status === "published" ? (
           <Link
-            href={`/shop/icons/${product.slug}`}
+            href={productHref(product, false)}
             className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper"
           >
             View in the shop

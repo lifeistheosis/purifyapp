@@ -13,7 +13,16 @@ import { categoryIndexable, shopPublicRobots, shopSitemapPaths } from "../seo";
 // out unless it says otherwise; the public pages say so.
 
 const SHOP = path.join(process.cwd(), "app/(app)/shop");
-const PUBLIC = new Set(["page.tsx", "policies/page.tsx", "category/[category]/page.tsx", "[store]/page.tsx", "icons/[slug]/page.tsx"]);
+const PUBLIC = new Set([
+  "page.tsx",
+  "policies/page.tsx",
+  "category/[category]/page.tsx",
+  "[store]/page.tsx",
+  // A piece at its own address: an icon, and every other kind (lib/shop/address.ts); its head says so through
+  // pieceMetadata, and an old address forwards.
+  "icons/[slug]/page.tsx",
+  "[store]/[piece]/page.tsx",
+]);
 
 function pages(dir: string, rel = ""): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -36,10 +45,10 @@ describe("the shop's pages and search engines", () => {
     for (const p of PUBLIC) expect(all, p).toContain(p);
     for (const p of all) {
       const src = readFileSync(path.join(SHOP, p), "utf8");
-      if (PUBLIC.has(p)) expect(src, p).toContain("robots: shopPublicRobots()");
+      if (PUBLIC.has(p)) expect(src, p).toMatch(/robots: shopPublicRobots\(\)|pieceMetadata\(product, /);
       // The cart, checkout, orders, messages, requests, selling, the seller's screens, the ambassador's page, support
       // and the apps' detail routes keep the layout's noindex.
-      else expect(src, p).not.toMatch(/shopPublicRobots|index:\s*true/);
+      else expect(src, p).not.toMatch(/shopPublicRobots|pieceMetadata|index:\s*true/);
     }
     expect(all.filter((p) => !PUBLIC.has(p)).length).toBeGreaterThan(20);
   });
@@ -87,8 +96,9 @@ describe("the shop in the sitemap", () => {
       "/shop/category/crosses",
       "/shop/category/flags",
       "/shop/eikon",
-      "/shop/icons/christ-flag-greek",
-      "/shop/icons/three-beam-byzantine-wall-cross",
+      // Each piece at its own address, by kind (lib/shop/address.ts).
+      "/shop/flags/christ-flag-greek",
+      "/shop/crosses/three-beam-byzantine-wall-cross",
     ]);
   });
 

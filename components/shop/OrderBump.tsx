@@ -49,7 +49,7 @@ export function OrderBump({
       aria-label={heading}
       className={cn("flex items-center gap-3 rounded-xl border border-paper/12 bg-paper/[0.03] p-3", className)}
     >
-      <Link href={productHref(product.slug, native)} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper/[0.05]">
+      <Link href={productHref(product, native)} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper/[0.05]">
         {image ? (
           // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
           <span data-carry={pieceCarry(product.slug)} className="absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -61,7 +61,7 @@ export function OrderBump({
         <p className="font-sans text-caption text-paper/55">{heading}</p>
         {/* The name whole, on as many lines as it needs (checkMock's cut). */}
         <Link
-          href={productHref(product.slug, native)}
+          href={productHref(product, native)}
           data-mock-allow="target"
           data-mock-why="the piece's picture beside it, 56 by 56, opens the same page (WCAG 2.5.8's equivalent control)"
           className="block break-words font-sans text-detail font-semibold text-paper hover:text-paper/80"

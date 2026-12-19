@@ -46,4 +46,7 @@ One piece's address is the supplier's listing title:
 that is what a search result shows. Round 7's item 4 (clean addresses, the old ones kept as redirects) fixes it
 without breaking a link anyone holds; worth doing in the same round, or the next.
 
-**Ships** at his yes, in the next round's one push.
+**Done in the same round, at his yes** (`addresses.md`): every piece on a short address by kind, the pendant at
+`/shop/crosses/orthodox-cross-pendant`; the old addresses forward for good, and the sitemap names only the new ones.
+
+**Ships** at his yes ("yes put the shop in google"), in the next round's one push, with the addresses.

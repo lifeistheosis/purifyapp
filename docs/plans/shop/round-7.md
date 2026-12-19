@@ -32,4 +32,5 @@ the Nativity card, no page errors; `/api/admin/carts` answers a stranger 403.
 Links: https://purifyapp.net/shop · https://purifyapp.net/shop/icons/greek-33-knot-prayer-rope ·
 https://purifyapp.net/shop/icons/russian-christ-flag · https://purifyapp.net/shop/cart
 
-Still open: item 4 (clean addresses by kind, old links kept: a plan first) and item 5 (after February 28).
+Item 4 built at his yes (2026-12-19), in the round with the shop in Google: `addresses.md`. Still open: item 5
+(after February 28).
