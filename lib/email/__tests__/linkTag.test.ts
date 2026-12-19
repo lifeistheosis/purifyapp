@@ -67,9 +67,10 @@ describe("a finished email", () => {
   const out = tagEmailLinks({ html, text, subject: "Purify 1.5" }, TAG, SITE);
 
   it("tags every link to a page of ours, in the HTML", () => {
-    expect(out.html).toContain(`<a href="${SITE}/whats-new?via=${TAG}">See everything that is new</a>`);
-    expect(out.html).toContain(`<a href="${SITE}/whats-new?via=${TAG}"><img`);
-    expect(out.html).toContain(`<a href="${SITE}/?via=${TAG}">purifyapp.net</a>`);
+    // What's New and the home page are pages the app shows, so they go through /go/ (lib/links/go.ts).
+    expect(out.html).toContain(`<a href="${SITE}/go/whats-new?via=${TAG}">See everything that is new</a>`);
+    expect(out.html).toContain(`<a href="${SITE}/go/whats-new?via=${TAG}"><img`);
+    expect(out.html).toContain(`<a href="${SITE}/go/?via=${TAG}">purifyapp.net</a>`);
   });
 
   it("keeps an ampersand written the way an attribute needs it, and the hash last", () => {
@@ -89,7 +90,7 @@ describe("a finished email", () => {
   });
 
   it("tags the same links in the plain-text part, and keeps a sentence's own punctuation", () => {
-    expect(out.text).toContain(`See everything that is new: ${SITE}/whats-new?via=${TAG}`);
+    expect(out.text).toContain(`See everything that is new: ${SITE}/go/whats-new?via=${TAG}`);
     expect(out.text).toContain(`(${SITE}/shop/orders/detail?id=42&via=${TAG}).`);
   });
 
