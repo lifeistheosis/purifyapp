@@ -24,7 +24,8 @@ describe("the Word study specimen holds its verse's room", () => {
     expect(specimen).toContain("const faceReady = useFaceFor(line);");
     expect(specimen).toMatch(/<span lang="grc" dir="ltr" style=\{GREEK\} className=\{cn\("block text-paper", !faceReady && "invisible"\)\}>/);
     const hook = parts.slice(parts.indexOf("function useFaceFor("), parts.indexOf("function WordSpecimen("));
-    expect(hook).toContain('familyOf("--font-greek")');
+    // The face alone: with its local() stand-in in the list, the load rejects at once where Times New Roman is absent.
+    expect(hook).toContain('familyOf("--font-greek")?.split(",")[0]?.trim()');
     expect(hook).toMatch(/fonts\.load\(`21px \$\{family\}`, words\)\.then\(done, done\)/);
     // Never held for good: a face that never comes leaves the words drawn in what there is.
     expect(hook).toMatch(/window\.setTimeout\(done, 1500\)/);
