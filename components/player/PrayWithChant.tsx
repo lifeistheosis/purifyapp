@@ -413,7 +413,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
  * Pray with control (components/player/PrayWith.tsx), which puts it away as
  * it opens the picker.
  */
-export function useChantAsk(playing: boolean): { asking: boolean; dismiss: () => void } {
+export function useChantAsk(playing: boolean, enabled = true): { asking: boolean; dismiss: () => void } {
   const [asking, setAsking] = useState(false);
   const playingRef = useRef(playing);
   /** Calls the question off before it comes. */
@@ -423,10 +423,12 @@ export function useChantAsk(playing: boolean): { asking: boolean; dismiss: () =>
   }, [playing]);
 
   useEffect(() => {
+    // A screen that keeps the question away never schedules it, so the day's one question is not spent there.
+    if (!enabled) return;
     const off = chantAskLater(ASK_AFTER_MS, () => playingRef.current, () => setAsking(true));
     callOff.current = off;
     return off;
-  }, []);
+  }, [enabled]);
 
   // Put away, or answered before it came: it does not come on this screen.
   const dismiss = useCallback(() => {

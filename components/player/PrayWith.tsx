@@ -43,7 +43,15 @@ import { AskCard, ChantPicker, useChantAsk } from "./PrayWithChant";
  * page's bar, beside search (./ChantInBar.tsx, through lib/player/
  * chantAtHand.ts), and nothing is drawn over the prayer here.
  */
-export function PrayWith({ className }: { className?: string }) {
+export function PrayWith({
+  className,
+  ask = true,
+}: {
+  className?: string;
+  /** The chant question at the foot of the screen. The prayer rope keeps it away: its card lay over the rope's foot and
+   *  bead, where the next knots come into the hand (his report from a phone's browser, 2026-12-19). */
+  ask?: boolean;
+}) {
   const { t } = useTranslate();
   const label = useId();
   const audio = usePersistentAudio();
@@ -52,7 +60,7 @@ export function PrayWith({ className }: { className?: string }) {
   const expectedPlus = useExpectedPlusFeatures();
   const upgrade = useUpgradeModal();
   const [picker, setPicker] = useState(false);
-  const { asking, dismiss } = useChantAsk(audio.playing);
+  const { asking, dismiss } = useChantAsk(audio.playing, ask);
   const group = useRef<HTMLDivElement>(null);
   const [scrolledPast, setScrolledPast] = useState(false);
 
