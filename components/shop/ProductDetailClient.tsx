@@ -21,6 +21,7 @@ import { useArrival } from "@/components/shop/useArrival";
 import { arrives } from "@/lib/shop/arrival";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PRAYER_ROPE_GUIDE, isPrayerRope } from "@/lib/shop/kinds";
+import { policyForPiece, WHOLE_POLICY_HREF } from "@/lib/shop/policyFor";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Truck } from "@/components/ui/icons/Truck";
 import { isEikonProduct } from "@/lib/shop/eikon";
@@ -421,9 +422,11 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               <h2 className="text-title-sm text-paper">
                 {t("shop.shippingReturns")}
               </h2>
-              {storeShippingMd ? (
-                <div className="mt-3">
-                  <PolicyText text={storeShippingMd} />
+              {/* Of the shipping policy, this piece's own paragraph and those for all (lib/shop/policyFor.ts): a
+                  special order no longer reads the promise made for a piece in hand. The whole is one tap away. */}
+              {storeShippingMd && policyForPiece(storeShippingMd, inventoryStatus).text ? (
+                <div className="mt-3" data-piece-policy="">
+                  <PolicyText text={policyForPiece(storeShippingMd, inventoryStatus).text} />
                 </div>
               ) : null}
               {storeReturnMd ? (
@@ -431,6 +434,14 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                   <PolicyText text={storeReturnMd} />
                 </div>
               ) : null}
+              <Link
+                href={WHOLE_POLICY_HREF}
+                data-whole-policy=""
+                className="mt-3 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper hover:underline"
+              >
+                {t("shop.wholePolicy")}
+                <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+              </Link>
             </section>
           ) : null}
 
