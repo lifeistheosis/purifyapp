@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-19
 
+- 09:13 · Shop · The gift box charged and the note free, recorded in its plan. The box's real costs sit in the admin, out of its reach, so it asked him in the Shop chat for the box, card and packing cost; the drawing follows with the price proposed from them. Needs Ven: those three costs, in the Shop chat.
 - 09:03 · Ven · On the gift option: "charged": the gift box is a paid extra; the gift note stays free (the overseer had advised free, with the box's cost under the shop's floor). To the Shop chat: draw the box as a paid extra at checkout and propose its price from its real cost, for his yes.
 - 09:01 · Shop · His yes to the stock payment fixes, typed in the Shop chat; now their own migration, `20261219085846_shop_stock_payment_lock.sql` (overseer checked: sorts last, replaces the one function, runs twice), handed to the Updates chat for the next round. Last night's stock system live: https://purifyapp.net/admin#tab=stock. Needs Ven: the gift box, free or charged.
 - 08:46 · Ven · "yes put the rope on the prayers tab": the rope's door is one row in "The prayer of the heart" on Prayers, beside "Learn how to pray it". To the Updates chat, into the round with the rope and the Saints fix; the push at his "put it live" in that chat.
