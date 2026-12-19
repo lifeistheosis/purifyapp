@@ -1,0 +1,257 @@
+diff --git a/app/(app)/councils/page.tsx b/app/(app)/councils/page.tsx
+index 596a6117..9d8ba8a6 100644
+--- a/app/(app)/councils/page.tsx
++++ b/app/(app)/councils/page.tsx
+@@ -89,7 +89,7 @@ export default function CouncilsPage() {
+  </h2>
+  <span className="font-sans text-detail text-paper/55 tabular-nums">{local.length}</span>
+  </div>
+- <p className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">
++ <p data-r12-hide="15" className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">
+  <T k="study.beyondTheSevenTheEarly" />
+  </p>
+  <ul className="mt-3 md:grid md:grid-cols-2 md:gap-x-10">
+diff --git a/app/(app)/history/page.tsx b/app/(app)/history/page.tsx
+index 221612f4..3bc722a7 100644
+--- a/app/(app)/history/page.tsx
++++ b/app/(app)/history/page.tsx
+@@ -48,7 +48,7 @@ export default function HistoryPage() {
+       <p className="mt-3 font-sans text-ui text-paper/70">
+         <T k="study.history.countLine" count={count} replacements={{ eras: HISTORY_ERAS.length }} />
+       </p>
+-      <p className="mt-1 font-sans text-detail text-paper/55">
++      <p data-r12-hide="15" className="mt-1 font-sans text-detail text-paper/55">
+         <T k="study.theHistoryTheSourcesAnd" />
+       </p>
+       {/* The line of Constantinople's bishops back to Christ (2026-12-02); in the apps too from 2.0, at his
+diff --git a/app/(app)/prayers/hours/page.tsx b/app/(app)/prayers/hours/page.tsx
+index 0a039dd2..501daf98 100644
+--- a/app/(app)/prayers/hours/page.tsx
++++ b/app/(app)/prayers/hours/page.tsx
+@@ -26,14 +26,14 @@ export default function HoursPage() {
+             <p className="mt-2 font-sans text-detail text-paper/55">
+               <T k="prayers.hours.meta" />
+             </p>
+-            <p className="mt-5 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
++            <p data-r12-hide="15" className="mt-5 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
+               <T k="prayers.hoursIndex.intro" />
+             </p>
+           </header>
+ 
+           <DayTimeline variant="hours" className="mt-8" />
+ 
+-          <p className="mt-12 border-t border-paper/10 pt-6 font-sans text-caption leading-[1.7] text-paper/50">
++          <p data-r12-hide="15" className="mt-12 border-t border-paper/10 pt-6 font-sans text-caption leading-[1.7] text-paper/50">
+             <T k="prayers.hoursIndex.note" />
+           </p>
+         </div>
+diff --git a/app/(app)/prayers/learning/page.tsx b/app/(app)/prayers/learning/page.tsx
+index ef9890cd..7d84cb4b 100644
+--- a/app/(app)/prayers/learning/page.tsx
++++ b/app/(app)/prayers/learning/page.tsx
+@@ -44,7 +44,7 @@ export default async function LearnToPrayPage() {
+             </div>
+           </header>
+ 
+-          <p className="mt-9 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
++          <p data-r12-hide="15" className="mt-9 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
+             <T k="prayers.learningIntro" />
+           </p>
+ 
+@@ -52,7 +52,7 @@ export default async function LearnToPrayPage() {
+             <LessonListHere lessons={rows} />
+           </div>
+ 
+-          <p className="mt-10 font-sans text-caption leading-[1.7] text-paper/50">
++          <p data-r12-hide="17" className="mt-10 font-sans text-caption leading-[1.7] text-paper/50">
+             <T k="prayers.learningMoreComing" />
+           </p>
+         </div>
+diff --git a/app/globals.css b/app/globals.css
+index 2ac163bd..d5f01a08 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16600,3 +16600,28 @@ html[data-art] :is(
+ :where([data-motion="reduce"]) .today-hero-picture {
+   animation: none;
+ }
++
++/* MOCK (Suggestions round 12, his word "from this point on make the 2nd version made and then send
++   both for all of them"): each item's proposal behind html[data-r12="N"], which only the drawing
++   sets; without it every page draws as today. Held in round-12/item-05-09-15-20.patch, never committed. */
++[data-r12-only] { display: none !important; }
++html[data-r12="5"] [data-r12-only~="5"],
++html[data-r12="9"] [data-r12-only~="9"],
++html[data-r12="15"] [data-r12-only~="15"],
++html[data-r12="16"] [data-r12-only~="16"],
++html[data-r12="17"] [data-r12-only~="17"],
++html[data-r12="18"] [data-r12-only~="18"],
++html[data-r12="19"] [data-r12-only~="19"],
++html[data-r12="20"] [data-r12-only~="20"] { display: contents !important; }
++html[data-r12="5"] [data-r12-hide~="5"],
++html[data-r12="9"] [data-r12-hide~="9"],
++html[data-r12="15"] [data-r12-hide~="15"],
++html[data-r12="16"] [data-r12-hide~="16"],
++html[data-r12="17"] [data-r12-hide~="17"],
++html[data-r12="18"] [data-r12-hide~="18"],
++html[data-r12="19"] [data-r12-hide~="19"],
++html[data-r12="20"] [data-r12-hide~="20"] { display: none !important; }
++/* 5: Now says the one prayer the hour brings. */
++html[data-r12="5"] [data-r12-praynow] li:nth-child(n + 2) { display: none; }
++/* 20: scrolled down a long page, the tab bar and the top bar have stepped aside. */
++html[data-r12="20"] [data-tab-bar], html[data-r12="20"] [data-mobile-topbar] { visibility: hidden !important; }
+diff --git a/components/fasting/FastingTrackerClient.tsx b/components/fasting/FastingTrackerClient.tsx
+index c617dccf..e56903f3 100644
+--- a/components/fasting/FastingTrackerClient.tsx
++++ b/components/fasting/FastingTrackerClient.tsx
+@@ -255,7 +255,23 @@ export function FastingTrackerClient() {
+         <h2 className="reveal-rise mt-8 font-serif text-[20px] font-semibold leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
+           {t("fasting.recentDays")}
+         </h2>
+-        <ul data-fast-days="" className="theology-tray reveal-rise mt-3 overflow-hidden rounded-[20px] px-1.5 py-1" style={{ animationDelay: "280ms" }}>
++        {/* MOCK (round 12, item 16): the days as a strip of marks, each day's rule its mark, kept its fill. */}
++        <div data-r12-only="16">
++          <div className="theology-tray mt-3 rounded-[20px] px-2 py-3">
++            <div className="grid grid-cols-7 gap-y-2">
++              {[...recent].reverse().map((r) => {
++                const m = byDay.get(r.key)?.status;
++                return (
++                  <button key={r.key} type="button" aria-label={`${fmtDay(r.date)}, ${t(`calendar.fast.${r.ruleId}.label`)}`} className="flex min-h-11 flex-col items-center justify-center gap-1">
++                    <span className={cn("grid size-8 place-items-center rounded-full", m ? "bg-paper/15" : "border border-paper/15")}><FastGlyph kind={r.kind} size={14} /></span>
++                    <span className="font-sans text-caption tabular-nums text-paper/70">{r.date.getDate()}</span>
++                  </button>
++                );
++              })}
++            </div>
++          </div>
++        </div>
++        <ul data-r12-hide="16" data-fast-days="" className="theology-tray reveal-rise mt-3 overflow-hidden rounded-[20px] px-1.5 py-1" style={{ animationDelay: "280ms" }}>
+           {recent.map((r) => {
+             const m = byDay.get(r.key)?.status;
+             const isToday = r.key === todayKey;
+diff --git a/components/mobile/PrayersMobile.tsx b/components/mobile/PrayersMobile.tsx
+index 8a1b2398..8b0ec721 100644
+--- a/components/mobile/PrayersMobile.tsx
++++ b/components/mobile/PrayersMobile.tsx
+@@ -105,13 +105,36 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+         <h2 className={H2}>
+           <T k="today.prayNow.eyebrow" />
+         </h2>
+-        <div className="mt-3">
++        <div className="mt-3" data-r12-praynow="">
+           <PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />
+         </div>
+       </section>
+ 
++      {/* MOCK (round 12, item 5): Ways to pray, one row of the app's own picture tiles. The Hours tile
++          does not name the hour's service: Now above already says what the hour brings. */}
++      <div data-r12-only="5">
++        <section aria-labelledby="prayers-ways" className="mt-10">
++          <h2 id="prayers-ways" className={H2}>Ways to pray</h2>
++          <SoftTileGrid className="mt-3">
++            <PictureTile
++              href="/prayers/hours"
++              heading="h3"
++              label={<T k="ui.theHours" />}
++              sub={<T k="ui.sanctifyTheDay" />}
++              picture={hourArt?.src ?? null}
++              crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}
++              className="row-span-2"
++            />
++            <PictureTile href="/prayers/prayer-rope" heading="h3" label={<T k="prayers.jesusPrayer" />} sub={<T k="prayers.rope.title" />} picture="/art/rope/black-wool/arc/lit.webp" />
++            <PictureTile href="/chants" heading="h3" label={<T k="chants.title" />} picture={chantCovers[0]?.src ?? null} />
++            <PictureTile href={AKATHISTS_HREF} heading="h3" label={<T k="prayers.akathists" />} sub={<T k="ui.hymnsOfPraise" />} picture={AKATHISTS.src} crop={tileCrop(AKATHISTS.slug)} />
++            <PictureTile href="/prayers/learning" heading="h3" label={<T k="ui.learnToPray" />} sub={<T k="ui.aBeginnersPath" />} picture={LEARNING.src} crop={tileCrop(LEARNING.slug)} />
++          </SoftTileGrid>
++        </section>
++      </div>
++
+       {/* The prayer of the heart */}
+-      <section className="mt-10">
++      <section data-r12-hide="5" className="mt-10">
+         <h2 className={H2}>
+           <T k="prayers.heart.eyebrow" />
+         </h2>
+@@ -157,7 +180,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+           tallTileCrop). On a tablet in the apps, three across the column,
+           each one row tall; at a tablet's two pixels to the point no icon is
+           drawn past its own pixels by more than the phones allow. */}
+-      <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
++      <section data-r12-hide="5" data-practices="" aria-labelledby="prayers-practices" className="mt-10">
+         <h2 id="prayers-practices" className={H2}>
+           <T k="ui.practices" />
+         </h2>
+diff --git a/components/mobile/YouMobile.tsx b/components/mobile/YouMobile.tsx
+index 9cba6e25..c1f32cd3 100644
+--- a/components/mobile/YouMobile.tsx
++++ b/components/mobile/YouMobile.tsx
+@@ -311,7 +311,7 @@ export function YouMobile() {
+ 
+       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in
+           (build 93 note 11), which waits until there is somewhere left off (round 3). */}
+-      <KeptVerse className="mt-6 first:mt-0" verse={verseToday} quiet={nothingYet} />
++      <div data-r12-hide="19"><KeptVerse className="mt-6 first:mt-0" verse={verseToday} quiet={nothingYet} /></div>
+ 
+       <KeptShelf className="mt-6 first:mt-0" feed={feed} journal={journal} verseLabel={verseLabel} quiet={nothingYet} />
+ 
+@@ -342,7 +342,8 @@ export function YouMobile() {
+           more name for this screen. The supporter mark's switch that sat
+           under it is the account's, and is in Settings with the account. */}
+       <div className="mt-6 first:mt-0" data-you-rows="">
+-        <YouRows items={settings} />
++        <div data-r12-hide="19"><YouRows items={settings} /></div>
++        <div data-r12-only="19"><YouRows items={[{ label: t("you.verse.learn"), href: "/account#learn", hint: "the verses you are learning" }, ...settings]} /></div>
+       </div>
+     </MobileShell>
+   );
+diff --git a/components/theology/TheologyHub.tsx b/components/theology/TheologyHub.tsx
+index 66f2d89e..f39e1151 100644
+--- a/components/theology/TheologyHub.tsx
++++ b/components/theology/TheologyHub.tsx
+@@ -135,7 +135,7 @@ export function TheologyHub({
+         <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
+           {t("study.apologetics.goDeeper")}
+         </h2>
+-        <p className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
++        <p data-r12-hide="15" className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
+         <div className="mt-3.5">{slots.waysRows}</div>
+         {slots.councils}
+         {slots.more}
+@@ -219,13 +219,14 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
+           <span className="min-w-0">
+             <span className="block font-sans text-caption font-semibold text-paper/55">
+               {t("readingsFlow.of", { n: step.n, total: steps.length })}
++              {step.reads[0] ? <span data-r12-only="9">{" · "}<ReadMeta read={step.reads[0]} progress={progress} /></span> : null}
+             </span>
+             <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-serif text-[21px] font-bold leading-[1.15] text-paper">
+               {step.title}
+             </span>
+           </span>
+         </Link>
+-        {done ? null : <NextRow step={step} steps={steps} progress={progress} />}
++        {done ? null : <div data-r12-hide="9"><NextRow step={step} steps={steps} progress={progress} /></div>}
+         {done ? (
+           <a href="#go-deeper" className={BUTTON}>
+             {t("study.apologetics.goDeeper")}
+diff --git a/components/you/YouIdentity.tsx b/components/you/YouIdentity.tsx
+index 154b6beb..67f65220 100644
+--- a/components/you/YouIdentity.tsx
++++ b/components/you/YouIdentity.tsx
+@@ -59,7 +59,7 @@ export function YouIdentity({ who }: { who: YouWho }) {
+   const known = who.state === "out";
+   return (
+     <div data-you-who={who.state} aria-hidden={known ? undefined : true} className={cn(!known && "invisible")}>
+-      <p className="words-halo words-halo-close mb-2.5 font-sans text-caption text-paper you-hero-line">{t("ui.privateOnThisDeviceNo")}</p>
++      <p data-r12-hide="18" className="words-halo words-halo-close mb-2.5 font-sans text-caption text-paper you-hero-line">{t("ui.privateOnThisDeviceNo")}</p>
+       <Link
+         href="/signin?next=/account"
+         data-you-signin={known ? "" : undefined}
+@@ -79,7 +79,7 @@ export function YouIdentity({ who }: { who: YouWho }) {
+           <span className={NAME}>{local ? local.name : t("common.signIn")}</span>
+           <span className={UNDER}>
+             {/* What signing in adds, not that it is optional: the line over it says that (2.1, the fifty, 30). */}
+-            {local ? t("common.signIn") : t("ui.yourReadingOnEveryDevice")}
++            <span data-r12-hide="18">{local ? t("common.signIn") : t("ui.yourReadingOnEveryDevice")}</span><span data-r12-only="18">{local ? t("common.signIn") : "Optional · your reading on every device"}</span>
+             <Chevron />
+           </span>
+         </span>
