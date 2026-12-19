@@ -13342,6 +13342,12 @@ html[data-look] .rule-complete-pool {
 :where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {
  animation: none;
 }
+/* The rope Up close (components/prayers/RopeUpClose.tsx; his pick of 2026-12-19, "use this design"): the page is a
+   dark island over the wool on every palette, its words on the app's own halo, and its small grey lines raised to 88%
+   of the ink so each reads on the wool as on the night (docs/plans/v2.1/suggestions/rope-up-close.md, choice 5). */
+.rope-up-close .text-paper\/60 {
+ color: color-mix(in srgb, var(--color-paper) 88%, transparent);
+}
 
 /* The rest dim: once the reader is following, the prayers before and after
    the one being prayed step back further than its own unlit lines. Only with

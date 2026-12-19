@@ -5,6 +5,12 @@
 // A skin is an entry in data/prayers/rope-skins.json (its wool, sheen, bead and hand light) and the two pictures this
 // renders for it; the app reads the same list, so a new skin is new files, not code (his word, 2026-12-19).
 //
+// Up close (Plus; his pick of 2026-12-19, docs/plans/v2.1/suggestions/rope-up-close.md) is rendered too, from
+// scripts/rope/upclose.html: one short loop of a single knot's travel, UP_CLOSE_FRAMES pictures, for each framing (a tall
+// phone and a 9:16 one), into public/art/rope/<skin>/up-close/<framing>/. Every knot keeps one twist, so the loop's last
+// picture is its first and one loop serves any count. Its geometry, the same for every skin, goes to
+// data/prayers/rope-up-close.json, which the app reads.
+//
 //   node scripts/rope/render.mjs --three /path/to/node_modules/three/build [--skin black-wool] [--out public/art/rope]
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -58,5 +64,39 @@ for (const pass of ["dark", "lit"]) {
   console.log(`${pass}: one turn, ${W} by ${height}, ${(fs.statSync(file).size / 1024).toFixed(0)} KB -> ${path.relative(ROOT, file)}`);
   await page.close();
 }
+// Up close: the loop, for each framing.
+const UP_CLOSE_FRAMES = 16;
+const FRAMINGS = {
+  // A tall phone, 390 by 844 at twice its size, as his pick was drawn.
+  tall: { w: 780, h: 1688, fov: 50, th: 47 },
+  // A 9:16 phone, 414 by 685 below the bar at twice its size: wider and tipped up further, so the knot in hand sits at
+  // the tab bar's edge and the words keep the dim wool (rope-up-close.md, "The picture anchored to the foot").
+  short: { w: 828, h: 1370, fov: 43, th: 51.3 },
+};
+const geometry = { frames: UP_CLOSE_FRAMES, framings: {} };
+for (const [name, f] of Object.entries(FRAMINGS)) {
+  const page = await browser.newPage({ viewport: { width: f.w, height: f.h } });
+  await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
+  await page.route("**/upclose.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "upclose.html")), contentType: "text/html" }));
+  page.on("pageerror", (e) => console.log(`up close ${name}: ${e.message}`));
+  const view = new URLSearchParams({ w: String(f.w), h: String(f.h), fov: String(f.fov), th: String(f.th), wool: LOOK.wool.replace("#", ""), sheen: LOOK.sheen.replace("#", "") });
+  await page.goto(`http://rope.local/upclose.html?${view}`);
+  await page.waitForFunction(() => window.__done, null, { timeout: 300000 });
+  const hand = await page.evaluate(() => window.__hand);
+  const dir = path.join(OUT, "up-close", name);
+  fs.mkdirSync(dir, { recursive: true });
+  let bytes = 0;
+  for (let i = 0; i < UP_CLOSE_FRAMES; i++) {
+    await page.evaluate((t) => window.__frame(t), i / UP_CLOSE_FRAMES);
+    const png = Buffer.from((await page.evaluate(() => document.querySelector("canvas").toDataURL("image/png"))).split(",")[1], "base64");
+    const file = path.join(dir, `${String(i).padStart(2, "0")}.webp`);
+    await sharp(png).webp({ quality: 72, alphaQuality: 80, effort: 6 }).toFile(file);
+    bytes += fs.statSync(file).size;
+  }
+  geometry.framings[name] = { w: f.w, h: f.h, hand };
+  console.log(`up close ${name}: ${UP_CLOSE_FRAMES} pictures, ${f.w} by ${f.h}, ${(bytes / 1024).toFixed(0)} KB, the knot in hand at ${hand.x},${hand.y} -> ${path.relative(ROOT, dir)}`);
+  await page.close();
+}
+fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json"), `${JSON.stringify(geometry, null, 2)}\n`);
 await browser.close();
 console.log(JSON.stringify(sizes.dark));

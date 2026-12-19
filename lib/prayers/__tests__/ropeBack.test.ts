@@ -4,9 +4,25 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import upCloseGeometry from "@/data/prayers/rope-up-close.json";
 import skins from "@/data/prayers/rope-skins.json";
 
-import { DEFAULT_SKIN, KNOT_COUNTS, ROPE_LINES, ROPE_SKINS, TURN_PLACES, choiceFrom, placeFor, ropeArt, ropeDone } from "../rope";
+import {
+  DEFAULT_SKIN,
+  KNOT_COUNTS,
+  ROPE_LINES,
+  ROPE_SKINS,
+  TURN_PLACES,
+  UP_CLOSE_FRAMES,
+  UP_CLOSE_FRAMINGS,
+  choiceFrom,
+  placeFor,
+  ropeArt,
+  ropeDone,
+  upCloseFits,
+  upCloseFrame,
+  upCloseFraming,
+} from "../rope";
 
 // The prayer rope, back in 2.1 (his yes of 2026-12-19 to docs/plans/v2.1/suggestions/rope-3d-2.md: "beautiful. add
 // haptic feedback every time the person clicks also", and the same morning "yes free for everyone, ambience stays
@@ -15,6 +31,8 @@ import { DEFAULT_SKIN, KNOT_COUNTS, ROPE_LINES, ROPE_SKINS, TURN_PLACES, choiceF
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const screen = read("components/prayers/PrayerRope.tsx");
+const upClose = read("components/prayers/RopeUpClose.tsx");
+const endLamp = read("components/prayers/RopeEndLamp.tsx");
 
 describe("a reader's old rope, read back", () => {
   it("keeps the old rope's prayers as their ids, so a choice kept before 1.6 is found again", () => {
@@ -26,9 +44,12 @@ describe("a reader's old rope, read back", () => {
   });
 
   it("reads the old settings back, and a part it does not know as the default", () => {
-    expect(choiceFrom({ knotCount: 100, line: "Most Holy Theotokos, save us.", haptics: false, bell: true })).toEqual({ knotCount: 100, line: "Most Holy Theotokos, save us." });
-    expect(choiceFrom({ knotCount: 77, line: "Some other words" })).toEqual({ knotCount: 33, line: ROPE_LINES[0].id });
-    expect(choiceFrom(null)).toEqual({ knotCount: 33, line: ROPE_LINES[0].id });
+    expect(choiceFrom({ knotCount: 100, line: "Most Holy Theotokos, save us.", haptics: false, bell: true })).toEqual({ knotCount: 100, line: "Most Holy Theotokos, save us.", look: "side" });
+    expect(choiceFrom({ knotCount: 77, line: "Some other words" })).toEqual({ knotCount: 33, line: ROPE_LINES[0].id, look: "side" });
+    expect(choiceFrom(null)).toEqual({ knotCount: 33, line: ROPE_LINES[0].id, look: "side" });
+    // 2.1's look is kept beside them; one it does not know is the side.
+    expect(choiceFrom({ knotCount: 50, look: "up-close" }).look).toBe("up-close");
+    expect(choiceFrom({ look: "sideways" }).look).toBe("side");
     expect([...KNOT_COUNTS]).toEqual([33, 50, 100]);
   });
 
@@ -44,7 +65,7 @@ describe("a reader's old rope, read back", () => {
   });
 
   it("has every word it shows in all 21 languages, the old rope's own translations brought back where they were", () => {
-    const keys = ["prayers.rope.title", "prayers.rope.tapNext", "prayers.rope.yourRope", "prayers.rope.prayed", "prayers.rope.glory", "prayers.rope.knots", "prayers.rope.prayerLine", "prayers.rope.ofTotal", "prayers.rope.advanceAria", ...ROPE_LINES.flatMap((l) => [l.name, l.words])];
+    const keys = ["prayers.rope.title", "prayers.rope.tapNext", "prayers.rope.yourRope", "prayers.rope.prayed", "prayers.rope.glory", "prayers.rope.look", "prayers.rope.lookSide", "prayers.rope.lookUpClose", "prayers.rope.lookUpCloseLocked", "prayers.rope.knots", "prayers.rope.prayerLine", "prayers.rope.ofTotal", "prayers.rope.advanceAria", ...ROPE_LINES.flatMap((l) => [l.name, l.words])];
     for (const f of fs.readdirSync(path.join(ROOT, "lib/i18n/messages"))) {
       const cat = JSON.parse(read(`lib/i18n/messages/${f}`)) as Record<string, string>;
       for (const k of keys) expect(cat[k], `${f}: ${k}`).toBeTruthy();
@@ -127,14 +148,25 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(skins.skins["black-wool"].hand).toBe(5.9);
   });
 
-  it("is free for every reader: no lock on the rope or on Your rope (Ambience stays Plus inside Pray with)", () => {
-    expect(screen).not.toMatch(/usePlus|isPlus|PlusLock|PlusGate|requirePlus|plusOnly/);
+  it("is free for every reader: the rope, its knots and its prayers; only Up close is Plus (Ambience stays Plus inside Pray with)", () => {
+    // The one lock on the screen is Up close's, in Look; the knots and the prayer carry none.
+    expect(screen.match(/<PlusLock /g)).toHaveLength(1);
+    expect(screen).toContain('locked={plus === false ? { value: "up-close", label: t("prayers.rope.lookUpCloseLocked") } : undefined}');
+    expect(screen.match(/locked=\{/g)).toHaveLength(1);
+    // Up close stands only for Plus (or Plus expected on the device while the answer comes), where the page is upright.
+    expect(screen).toContain("const hasPlus = plus === true || (plus === null && expectedPlus === true);");
+    expect(screen).toContain('const upClose = choice.look === "up-close" && hasPlus && fits;');
+    // A reader without Plus who taps it meets Plus, and the choice is not changed.
+    expect(screen).toMatch(/if \(look === "up-close" && plus === false\) \{\s*upgrade\.open\("general"\);\s*return;/);
     expect(screen).toContain("<PrayWith ");
   });
 
   it("ends as a prayer ends: the lampada lit where the last knot was, Glory to God, nothing under it moving", () => {
-    // The rule's own lampada and pool, in the rope's place, and the close under the count.
-    expect(screen).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<Lampada size=\{32\} \/>/);
+    // The rule's own lampada and pool, in the rope's place (down the side, or on the knot in hand Up close), and the
+    // close under the count.
+    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<Lampada size=\{32\} \/>/);
+    expect(screen).toContain("<RopeEndLamp");
+    expect(upClose).toContain("<RopeEndLamp");
     expect(screen).toContain('<T k="prayers.rope.glory" />');
     // The close's own lines hold the place's height from the first knot (a sizer never seen), so the controls under
     // it do not move when the rope ends.
@@ -146,6 +178,81 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} />");
   });
 
+  it("lives at its own address, the old one sent to it", () => {
+    expect(fs.existsSync(path.join(ROOT, "app/(app)/prayers/prayer-rope/page.tsx"))).toBe(true);
+  });
+});
+
+describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () => {
+  it("is one short loop of a single knot's travel, for every skin and framing, light to carry", () => {
+    expect(UP_CLOSE_FRAMES).toBe(16);
+    expect(Object.keys(UP_CLOSE_FRAMINGS).sort()).toEqual(["short", "tall"]);
+    let total = 0;
+    for (const skin of ROPE_SKINS) {
+      for (const framing of ["tall", "short"] as const) {
+        const dir = path.join(ROOT, "public/art/rope", skin, "up-close", framing);
+        expect(fs.readdirSync(dir).filter((f) => f.endsWith(".webp")).sort()).toEqual(Array.from({ length: UP_CLOSE_FRAMES }, (_, i) => `${String(i).padStart(2, "0")}.webp`));
+        for (let i = 0; i < UP_CLOSE_FRAMES; i++) {
+          const file = path.join(ROOT, "public", upCloseFrame(skin, framing, i));
+          const head = fs.readFileSync(file);
+          expect(head.subarray(8, 12).toString(), file).toBe("WEBP");
+          expect(fs.statSync(file).size, file).toBeLessThan(90_000);
+          total += fs.statSync(file).size;
+        }
+      }
+    }
+    // Black wool's two loops together stay under one and a half megabytes in the app.
+    expect(total).toBeLessThan(1_500_000);
+    // The loop wraps: picture 16 is picture 0, and an unknown skin is the default.
+    expect(upCloseFrame(DEFAULT_SKIN, "tall", UP_CLOSE_FRAMES)).toBe(upCloseFrame(DEFAULT_SKIN, "tall", 0));
+    expect(upCloseFrame("no-such-skin", "short", 3)).toBe(upCloseFrame(DEFAULT_SKIN, "short", 3));
+  });
+
+  it("is rendered as a loop that closes: one twist for every knot, the cord's twist moving with them", () => {
+    const scene = read("scripts/rope/upclose.html");
+    expect(scene).toContain("const twist = ((n) => {");
+    expect(scene).toContain("m.quaternion.setFromUnitVectors(Z, curve.getTangentAt(u).normalize()); m.rotateZ(twist);");
+    // Two alike strands at a turn and a half a knot: after one knot's travel the cord is the same picture.
+    expect(scene).toContain("const TURNS = 1.5;");
+    expect(scene).toContain("const a = ph + ((u - mid) * L / STEP - t) * TURNS * Math.PI * 2;");
+    // The render writes the geometry the app reads, and the knot in hand stands at the foot of each framing.
+    expect(read("scripts/rope/render.mjs")).toContain('fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json")');
+    for (const f of Object.values(upCloseGeometry.framings)) expect(f.hand.y / f.h).toBeGreaterThan(0.75);
+  });
+
+  it("frames a tall phone and a 9:16 one, and stands only where the page is upright", () => {
+    expect(upCloseFraming(390, 844 - 48)).toBe("tall");
+    expect(upCloseFraming(360, 800 - 48)).toBe("tall");
+    expect(upCloseFraming(414, 736 - 48)).toBe("short");
+    expect(upCloseFraming(375, 667 - 48)).toBe("short");
+    expect(upCloseFits(800, 1280 - 48)).toBe(true);
+    expect(upCloseFits(1280, 800 - 48)).toBe(false);
+    expect(upCloseFits(1440, 900 - 48)).toBe(false);
+    // Look is offered only there, so a tap on it always changes what is seen.
+    expect(screen).toMatch(/\{fits \? \(\s*<Choice\s+legend=\{t\("prayers\.rope\.look"\)\}/);
+  });
+
+  it("slides half a second on the house curve a tap, still with motion off, and lets its pictures go", () => {
+    expect(upClose).toContain("export const UP_CLOSE_SLIDE_MS = 500;");
+    expect(upClose).toContain('import { houseEase } from "@/lib/whatsNew/tourDom";');
+    expect(upClose).toContain("at.current = from + (travel - from) * houseEase(p);");
+    expect(upClose).toMatch(/if \(reduced\) \{\s*at\.current = travel;\s*draw\(\);/);
+    expect(upClose).not.toMatch(/spring|overshoot|bounce/i);
+    expect(upClose).toContain('for (const p of held) if ("close" in p) p.close();');
+    // A tap moves it on; a new look never moves the hand on the rope.
+    expect(screen).toContain("setTravel((x) => x + 1);");
+    const pickLook = screen.slice(screen.indexOf("const pickLook = "), screen.indexOf("return (", screen.indexOf("const pickLook = ")));
+    expect(pickLook).not.toMatch(/setCount|countRef/);
+  });
+
+  it("keeps its words readable over the wool: a dark island on every palette, the app's halo, the grey lines raised", () => {
+    expect(screen).toContain('upClose && "dark-island rope-up-close"');
+    expect(screen).toContain('upClose && "doctrine-shadow"');
+    expect(read("app/globals.css")).toContain(".rope-up-close .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
+  });
+});
+
+describe("the rope's address", () => {
   it("lives at its own address, the old one sent to it", () => {
     expect(fs.existsSync(path.join(ROOT, "app/(app)/prayers/prayer-rope/page.tsx"))).toBe(true);
     expect(read("next.config.ts")).toContain('{ source: "/prayers/rope", destination: "/prayers/prayer-rope", permanent: true }');
