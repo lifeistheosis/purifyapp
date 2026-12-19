@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { isTestWeb } from "@/lib/testWeb";
 
+import { piecePath } from "./address";
+
 /**
  * What of the shop a search engine may list (2026-12-19; Ven's Search Console showed every shop page kept out of
  * Google, the shop layout's noindex never lifted when the store went public).
@@ -15,6 +17,19 @@ import { isTestWeb } from "@/lib/testWeb";
  */
 export function shopPublicRobots(): NonNullable<Metadata["robots"]> {
   return isTestWeb() ? { index: false, follow: false } : { index: true, follow: true };
+}
+
+/**
+ * A piece's head, on its page at any address: its title and words, and, at its own address only, leave to be listed
+ * (an old address forwards; lib/shop/address.ts). No price in the title: the head is written at build on the
+ * website, and a price there would go stale the moment it changes in the admin.
+ */
+export function pieceMetadata(piece: { title: string; subtitle?: string | null }, ownAddress: boolean): Metadata {
+  return {
+    title: `${piece.title} | EIKON`,
+    description: piece.subtitle ?? undefined,
+    ...(ownAddress ? { robots: shopPublicRobots() } : {}),
+  };
 }
 
 /** A published piece as the sitemap and a category page's head read it. */
@@ -43,6 +58,7 @@ export function shopSitemapPaths(input: {
     "/shop/policies",
     ...categories.map((c) => `/shop/category/${c}`),
     ...input.stores.map((s) => `/shop/${s}`),
-    ...input.pieces.map((p) => `/shop/icons/${p.slug}`),
+    // Each at its own address, never an old one (lib/shop/address.ts).
+    ...input.pieces.map((p) => piecePath(p)),
   ];
 }

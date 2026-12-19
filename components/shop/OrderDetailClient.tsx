@@ -245,7 +245,7 @@ function OrderPage({
                   <li key={i} className="flex items-center justify-between gap-3">
                     <p className="min-w-0 truncate font-sans text-detail text-paper/80">{item.title}</p>
                     <Link
-                      href={productHref(item.product!.slug, native, "#reviews")}
+                      href={productHref(item.product!, native, "#reviews")}
                       className="shop-knob tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-detail font-semibold text-paper"
                     >
                       {t("shop.writeAReview")}

@@ -165,7 +165,7 @@ export function ProductCard({
       {/* Stretched navigation target: covers the whole card, sits below the
           interactive controls. */}
       <Link
-        href={productHref(product.slug, native)}
+        href={productHref(product, native)}
         aria-label={product.title}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
       />

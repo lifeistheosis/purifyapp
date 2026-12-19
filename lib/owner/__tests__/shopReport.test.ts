@@ -128,6 +128,15 @@ describe("the shop report", () => {
     expect(productSlugOf("/shop/icons/greek-flag")).toBe("greek-flag");
     expect(productSlugOf("/shop/icons/greek-flag/reviews?x=1")).toBe("greek-flag");
     expect(productSlugOf("/shop/eikon")).toBeNull();
+    // A piece at its own address by kind (2026-12-19, lib/shop/address.ts), a short one read back to its slug, and
+    // the apps' own page counted apart; a category's page is not a piece's.
+    expect(productSlugOf("/shop/flags/greek-christ-flag")).toBe("greek-christ-flag");
+    expect(productSlugOf("/shop/crosses/orthodox-cross-pendant")).toBe(
+      "orthodox-cross-pendant-necklace-304-stainless-steel-cross-baptism-hip-hop-jewelry-silver-tone",
+    );
+    expect(productSlugOf("/shop/icons/detail?slug=greek-christ-flag")).toBe("detail");
+    expect(productSlugOf("/shop/category/crosses")).toBeNull();
+    expect(productSlugOf("/shop/seller/orders/1")).toBeNull();
   });
 
   it("prints as plain lines for the report script", () => {

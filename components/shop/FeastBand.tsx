@@ -94,7 +94,7 @@ export function FeastBand({
                 >
                   {/* Large since 2026-12-18 (his word: "make that bigger"): the feast's icon is what the card is for. */}
                   <Link
-                    href={productHref(p.slug, native)}
+                    href={productHref(p, native)}
                     className="shop-vitrine group block overflow-hidden rounded-xl ring-1 ring-inset ring-paper/10 transition-[box-shadow] hover:ring-paper/30"
                   >
                     {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}

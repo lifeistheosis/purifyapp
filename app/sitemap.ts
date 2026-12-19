@@ -24,6 +24,7 @@ import { topicParams } from "@/lib/theology/topics";
 import { listLiveStoreSlugs, listPublishedProductIndex } from "@/lib/shop/catalog";
 import { CATEGORY_LABELS } from "@/lib/shop/format";
 import { shopEnabled } from "@/lib/shop/flags";
+import { piecePath } from "@/lib/shop/address";
 import { shopSitemapPaths } from "@/lib/shop/seo";
 
 // Static for the Android export (output:export); unchanged on the website.
@@ -183,12 +184,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // The shop's public pages (2026-12-19, lib/shop/seo.ts): the home, the policies, each category with pieces in it,
-  // each live store and each published piece, read from the catalog at build. A read that fails lists only the home
-  // and the policies; the sitemap never fails the build over it.
+  // each live store and each published piece at its own address (lib/shop/address.ts), read from the catalog at
+  // build. A read that fails lists only the home and the policies; the sitemap never fails the build over it.
   if (shopEnabled()) {
     const [pieces, stores] = await Promise.all([listPublishedProductIndex(), listLiveStoreSlugs()]);
+    const piecePaths = new Set(pieces.map((p) => piecePath(p)));
     for (const p of shopSitemapPaths({ pieces, stores, categories: Object.keys(CATEGORY_LABELS) })) {
-      const piece = p.startsWith("/shop/icons/");
+      const piece = piecePaths.has(p);
       entries.push({
         url: `${SITE}${p}`,
         lastModified: now,

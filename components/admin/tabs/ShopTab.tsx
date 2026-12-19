@@ -1504,7 +1504,7 @@ function ProductOverview({
                 so every product opened "Store not found". The admin is
                 web-only, so the website form of the link. */}
             <a
-              href={productHref(p.slug, false)}
+              href={productHref(p, false)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center rounded-pill border border-paper/20 px-4 py-1.5 font-sans text-detail text-paper/75 hover:text-paper min-h-11 pointer-fine:min-h-0"

@@ -68,7 +68,7 @@ export function SaintIconsRail({
           return (
             <li key={p.id} className="w-[150px]">
               <Link
-                href={productHref(p.slug, native)}
+                href={productHref(p, native)}
                 className="group block overflow-hidden rounded-lg border border-paper/10 bg-night-soft/60"
               >
                 {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}

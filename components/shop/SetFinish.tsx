@@ -76,7 +76,7 @@ export function SetFinish({
           return (
             <li key={p.id} className="flex items-center gap-3">
               <Link
-                href={productHref(p.slug, native)}
+                href={productHref(p, native)}
                 onClick={onOpenPiece}
                 className="shop-vitrine relative h-11 w-11 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-paper/[0.07]"
               >
@@ -90,7 +90,7 @@ export function SetFinish({
               </Link>
               {/* The name whole, on as many lines as it needs (checkMock's cut). */}
               <Link
-                href={productHref(p.slug, native)}
+                href={productHref(p, native)}
                 onClick={onOpenPiece}
                 data-mock-allow="target"
                 data-mock-why="the piece's picture beside it, 44 by 44, opens the same page (WCAG 2.5.8's equivalent control)"

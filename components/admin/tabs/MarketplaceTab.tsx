@@ -16,6 +16,7 @@ import type { ShopFulfillmentStatus } from "@/lib/shop/types";
 
 import { Card, DataTable, Pill, Select, StatCard, ToolbarButton, Email } from "../primitives";
 import { patchJson, shortDate, useAdminFetch } from "../adminFetch";
+import { productHref } from "@/lib/shop/productHref";
 
 const field =
   "w-full rounded-[var(--adm-radius-sm)] border border-paper/15 bg-night px-3 py-2 font-sans text-detail text-paper placeholder:text-paper/56 focus:outline-none focus:border-paper/40";
@@ -712,7 +713,7 @@ function ListingsPanel() {
               label: "Listing",
               render: (p) => (
                 <a
-                  href={`/shop/icons/${p.slug}`}
+                  href={productHref(p, false)}
                   target="_blank"
                   rel="noreferrer"
                   className="text-paper underline-offset-4 hover:underline"

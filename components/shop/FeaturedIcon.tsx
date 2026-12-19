@@ -64,7 +64,7 @@ export function FeaturedIcon({
         className={cn("shop-feature relative overflow-hidden rounded-[22px] ring-1 ring-inset ring-paper/[0.07] md:rounded-card", className)}
       >
         {icon && image ? (
-          <Link href={productHref(icon.slug, native)} aria-label={icon.title} className="group relative block aspect-[16/10] w-full">
+          <Link href={productHref(icon, native)} aria-label={icon.title} className="group relative block aspect-[16/10] w-full">
             <div data-carry={pieceCarry(icon.slug)} className="absolute inset-0">
               <VitrineImage
                 src={image.media_url}
@@ -150,7 +150,7 @@ export function FeaturedIcon({
 
         {icon && image ? (
           <Link
-            href={productHref(icon.slug, native)}
+            href={productHref(icon, native)}
             aria-label={icon.title}
             className="group relative block min-h-0"
           >

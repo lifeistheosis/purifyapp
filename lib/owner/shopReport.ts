@@ -15,6 +15,8 @@
 
 import { abandonmentStats, type MetricsOrder } from "@/lib/shop/commerceMetrics";
 import { isOwnTestOrder } from "@/lib/admin/testOrders";
+import { kindsOf, pieceSlugOfPath } from "@/lib/shop/address";
+import { CATEGORY_LABELS } from "@/lib/shop/format";
 
 const DAY = 86_400_000;
 
@@ -85,10 +87,17 @@ const APP_DETAIL = "detail";
 const kept = (o: ReportOrder) => o.payment_status === "paid" || o.payment_status === "refunded";
 const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
 
-/** The product's slug a shop path opens, or null: /shop/icons/<slug>[/...][?...]. */
+/** Every kind a piece's address can stand under (lib/shop/address.ts), icons among them. */
+const KINDS: ReadonlySet<string> = new Set(kindsOf(Object.keys(CATEGORY_LABELS)));
+
+/**
+ * The product's slug a shop path opens, or null: a piece at its own address, /shop/<kind>/<address>, or at the old
+ * /shop/icons/<slug> (2026-12-19). The apps' /shop/icons/detail answers "detail", counted as the apps' views below.
+ */
 export function productSlugOf(path: string): string | null {
-  const m = /^\/shop\/icons\/([^/?#]+)/.exec(path);
-  return m ? decodeURIComponent(m[1]) : null;
+  const m = /^\/shop\/icons\/detail\/?(?:[?#]|$)/.exec(path);
+  if (m) return APP_DETAIL;
+  return pieceSlugOfPath(path, KINDS);
 }
 
 /** The slugs a cart holds (shop_carts.items: [{slug, quantity, ...}]). */

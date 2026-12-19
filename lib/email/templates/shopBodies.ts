@@ -2,6 +2,8 @@ import { numberToWords } from "@/lib/i18n/numberWords";
 
 import { siteUrl } from "./build";
 import type { MarketingBody } from "./marketingBodies";
+import type { PieceRef } from "@/lib/shop/address";
+import { productHref } from "@/lib/shop/productHref";
 
 /**
  * Phase 1 of the funnel: the shop list ("New in the shop"), and the one
@@ -16,7 +18,8 @@ export type ShopPiece = { title: string; slug: string; priceCents: number };
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
-export const productUrl = (slug: string) => siteUrl(`/shop/icons/${slug}`);
+/** A piece's own address on the website (lib/shop/address.ts); with only its slug, its page sends it on. */
+export const productUrl = (piece: string | PieceRef) => siteUrl(productHref(piece, false));
 
 function pieceLines(pieces: readonly ShopPiece[]): string[] {
   return pieces.slice(0, 6).map((p) => `${p.title}, ${money(p.priceCents)}`);
