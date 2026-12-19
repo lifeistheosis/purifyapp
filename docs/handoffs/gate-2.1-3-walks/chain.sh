@@ -10,7 +10,10 @@
 # it has run to its end, and is skipped when the chain is started again. $S/chain.done is written at the end.
 #   GATE213_SCRATCH=<scratch>/gate213 GATE213_TREE=<worktree> setsid nohup bash docs/handoffs/gate-2.1-3-walks/chain.sh > <scratch>/gate213/chain.log 2>&1 &
 set -u
-D=/home/user/purifyapp/docs/handoffs/gate-2.1-3-walks
+# GATE213_RECORDS: where the records go and the screen lists are read (the repository's folder by default; on GitHub
+# Actions, the runner's checkout of it). GATE213_ONLY: run that one step and pass over every other (a matrix job,
+# .github/workflows/gate-walks.yml, his word of 2026-12-19, "A": the chat's machine stops when it idles).
+D=${GATE213_RECORDS:-/home/user/purifyapp/docs/handoffs/gate-2.1-3-walks}
 cd "${GATE213_TREE:?the worktree at the head, whose out/ is walked}"
 export GATE213_SCRATCH=${GATE213_SCRATCH:-/tmp/gate213}
 S=$GATE213_SCRATCH
@@ -47,6 +50,7 @@ for n in $(seq 1 $N); do STEPS="$STEPS motion-reduce-$n"; done
 STEPS="$STEPS loaded-track-on loaded-track-reduce loaded-sound-on loaded-sound-reduce nowplaying"
 for n in $(seq 1 $N); do STEPS="$STEPS tap-ar-$n"; done
 for step in $STEPS; do
+  [ -n "${GATE213_ONLY:-}" ] && [ "$step" != "$GATE213_ONLY" ] && continue
   grep -q "^OK $step\$" "$S/chain.txt" && continue
   say "START $step $(stamp)"
   case "$step" in
@@ -78,4 +82,5 @@ for step in $STEPS; do
         --json "$W/l-nowplaying.json" ;;
   esac
 done
+[ -n "${GATE213_ONLY:-}" ] && exit 0
 say "CHAIN DONE $(stamp)"; touch "$S/chain.done"
