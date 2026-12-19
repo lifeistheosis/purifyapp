@@ -39,11 +39,14 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- **Ready for the round's website push**: `65dedcdf`, "Waiting for an answer" on the admin's Home (his yes to round 11,
-  item 1; `docs/plans/v2.1/answer-queue/`). No migration. Named to the overseer; the Updates chat carries it.
-- Seen and named to him, each a small fix at his word: Content's saint names cut short on a phone and their links
-  21px tall; Traffic's chart range 38px tall on a phone; More's Refresh 18px tall; a few spans placed by left and
-  right (`docs/plans/v2.1/overseer-ui-10/built/` and `fixes/`).
+- **Ready for tonight's website push** (named to the overseer; the Updates chat carries them at his "put it live"):
+  - `65dedcdf`, "Waiting for an answer" on the admin's Home (his yes to round 11, item 1;
+    `docs/plans/v2.1/answer-queue/`), with `dbc20c6c`'s change to `phoneWalk20261121.test.ts` (the Home order test).
+  - `b6d662e1`, the admin's four phone faults (names whole, 44px targets, Arabic mirroring), under his "finish
+    everything in all the chats" at the overseer's call (`docs/plans/v2.1/overseer-ui-10/phone/`). Its code alone:
+    its docs folder is not on main, the only conflict when it is picked onto main.
+  - Both tried on `keep/round-next` (2026-12-19, 03:5x): typecheck clean, lib/admin and the touch tests pass. No
+    migration.
 
 ## Done, his to act on (no code)
 
