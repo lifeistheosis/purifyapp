@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Head, SubHead } from "../money/Head";
 import { Thumb } from "../needed/parts";
 import { ToolbarButton } from "../primitives";
-import { Affixed, BARE_INPUT, Field, LINE, NO_SPIN } from "./editorParts";
+import { Affixed, BARE_INPUT, Field, LINE, NO_SPIN, QuietButton } from "./editorParts";
 import { centsOf, dollars } from "@/lib/eikonBox/costs";
 import { stockPlan, type StockLine, type StockOrder, type StockPiece } from "@/lib/shop/stockPlan";
 
@@ -34,6 +34,8 @@ export function StockPanel({
   orders,
   onOrder,
   onReceive,
+  onCancel,
+  onRecount,
 }: {
   pieces: StockPiece[];
   orders: StockOrder[];
@@ -41,9 +43,14 @@ export function StockPanel({
   onOrder: (key: string, qty: number, paidCents: number | null) => void;
   /** A purchase arrived: its pieces join the count. */
   onReceive: (orderId: string) => void;
+  /** A purchase put on order by mistake, taken back while still on order. */
+  onCancel?: (orderId: string) => void;
+  /** A piece counted again on the shelf. */
+  onRecount?: (key: string, count: number) => void;
 }) {
   const plan = stockPlan(pieces, orders);
   const [ordering, setOrdering] = useState<Ordering | null>(null);
+  const [counting, setCounting] = useState<{ key: string; count: string } | null>(null);
   const t = plan.totals;
   // Each piece once: one still to order says its count on its own row above, so In stock holds those it covers.
   const covered = plan.inStock.filter((l) => l.toOrder === 0);
@@ -168,9 +175,16 @@ export function StockPanel({
                     {o.paidCents != null ? ` · ${dollars(o.paidCents)}` : ""}
                   </p>
                 </div>
-                <ToolbarButton touch onClick={() => onReceive(o.id)}>
-                  Received
-                </ToolbarButton>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <ToolbarButton touch onClick={() => onReceive(o.id)}>
+                    Received
+                  </ToolbarButton>
+                  {onCancel ? (
+                    <QuietButton onClick={() => onCancel(o.id)} aria-label={`Take back the purchase of ${o.qty} ${o.line ? nameOf(o.line) : "pieces"}`}>
+                      Take back
+                    </QuietButton>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>
@@ -194,7 +208,36 @@ export function StockPanel({
                     {[l.soldLast30 ? `${l.soldLast30} sold this month` : "None sold this month", l.boxNeeds ? `${l.boxNeeds} for the box` : null].filter(Boolean).join(" · ")}
                   </p>
                 </div>
-                <p className="shrink-0 font-sans text-detail font-medium tabular-nums text-paper">{l.inStock}</p>
+                {onRecount && counting?.key === l.key ? (
+                  <span className="flex shrink-0 items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      aria-label={`${nameOf(l)}, counted on the shelf`}
+                      value={counting.count}
+                      onChange={(e) => setCounting({ key: l.key, count: e.target.value })}
+                      className={`${LINE} ${NO_SPIN} w-16 text-end tabular-nums`}
+                    />
+                    <ToolbarButton
+                      touch
+                      variant="primary"
+                      disabled={!/^\d+$/.test(counting.count)}
+                      onClick={() => {
+                        onRecount(l.key, Number(counting.count));
+                        setCounting(null);
+                      }}
+                    >
+                      Save
+                    </ToolbarButton>
+                  </span>
+                ) : onRecount ? (
+                  <QuietButton onClick={() => setCounting({ key: l.key, count: String(l.inStock ?? 0) })} aria-label={`${l.inStock} in stock of ${nameOf(l)}: count again`}>
+                    <span className="font-sans text-detail font-medium tabular-nums text-paper">{l.inStock}</span>
+                  </QuietButton>
+                ) : (
+                  <p className="shrink-0 font-sans text-detail font-medium tabular-nums text-paper">{l.inStock}</p>
+                )}
               </li>
             ))}
           </ul>

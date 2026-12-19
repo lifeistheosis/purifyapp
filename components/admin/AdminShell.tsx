@@ -65,6 +65,7 @@ import { SubscriptionsTab } from "./tabs/SubscriptionsTab";
 import { MessagesTab } from "./tabs/MessagesTab";
 import { ReadersTab } from "./tabs/ReadersTab";
 import { LiveCartsTab, AbandonedTab } from "./tabs/CartsTab";
+import { StockTab } from "./tabs/StockTab";
 import { PushTab } from "./tabs/PushTab";
 import { DropTab } from "./tabs/DropTab";
 import { ShopHubTab } from "./tabs/ShopHubTab";
@@ -139,6 +140,7 @@ type OpsTabId =
   | "users"
   | "carts"
   | "abandoned"
+  | "stock"
   | "catechism"
   | "fulfillment"
   | "push"
@@ -196,6 +198,7 @@ const COMPONENTS: Partial<Record<TabId, ComponentType>> = {
   users: ReadersTab,
   carts: LiveCartsTab,
   abandoned: AbandonedTab,
+  stock: StockTab,
   messages: MessagesTab,
   community: CommunityTab,
   ambassadors: AmbassadorsTab,
