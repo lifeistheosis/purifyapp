@@ -97,5 +97,9 @@ stage in each, the late payer, the two at once on the old step (the gap) and on 
 twelve payments at once over three pieces with five of each (five take theirs, seven wait for the supplier, every
 unit written once, every count at none). The webhook's own tests still hold the step to one call for each order.
 
-Nothing else in the migration changed. The migration has not reached main, so the file was changed in place; his yes
-on the two additions is asked in this chat before it goes to the Updates chat.
+Nothing else in the migration changed. The migration has not reached main, so the file was changed in place.
+
+**His yes on the changed SQL**, in this chat, 2026-12-19: "Yes to the changed SQL". Handed to the Updates chat for the
+round's one push the same hour: the stock system's commits e41eccc6a, 492ebdd30, e4046f70b, 60ae92d28 and 74f0f209b,
+with `supabase/migrations/20261219031042_shop_stock.sql`, still the newest file in the folder and newer than every file
+on main.
