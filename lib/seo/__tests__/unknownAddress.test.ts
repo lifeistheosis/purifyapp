@@ -19,7 +19,10 @@ import { listAkathists } from "@/lib/prayers/akathists";
 import { listHours } from "@/lib/prayers/hours";
 import { MY_RULE_PARTS } from "@/lib/prayers/myRule";
 import { SAINTS } from "@/lib/saints/saints";
-import { unknownAddress } from "@/lib/seo/unknownAddress";
+import { allLessonParams } from "@/lib/prayers/learning";
+import { planIdParams } from "@/lib/prayers/rules";
+import { PRAYERS_OWN_PAGES, unknownAddress } from "@/lib/seo/unknownAddress";
+import { readdirSync } from "node:fs";
 
 const root = join(__dirname, "..", "..", "..");
 
@@ -37,6 +40,9 @@ describe("a made-up address", () => {
       "/prayers/akathists/zzz",
       "/prayers/hours/zzz",
       "/prayers/personal/zzz",
+      // Search Console's soft 404 (2026-12-19): a made-up prayer and a made-up lesson answered 200.
+      "/prayers/zzz-not-a-prayer",
+      "/prayers/learning/zzz-not-a-lesson",
     ]) {
       expect(await unknownAddress(path), path).toBe(true);
     }
@@ -54,6 +60,9 @@ describe("a made-up address", () => {
     for (const a of listAkathists()) expect(await unknownAddress(`/prayers/akathists/${a.slug}`), a.slug).toBe(false);
     for (const h of listHours()) expect(await unknownAddress(`/prayers/hours/${h.slug}`), h.slug).toBe(false);
     for (const p of MY_RULE_PARTS) expect(await unknownAddress(`/prayers/personal/${p}`), p).toBe(false);
+    for (const { planId } of planIdParams()) expect(await unknownAddress(`/prayers/${planId}`), planId).toBe(false);
+    for (const { lessonId } of allLessonParams()) expect(await unknownAddress(`/prayers/learning/${lessonId}`), lessonId).toBe(false);
+    for (const page of PRAYERS_OWN_PAGES) expect(await unknownAddress(`/prayers/${page}`), page).toBe(false);
     for (const s of SAINTS.slice(0, 20)) expect(await unknownAddress(`/saints/${s.slug}`), s.slug).toBe(false);
     expect(walked).toBeGreaterThan(1180);
   });
@@ -67,5 +76,15 @@ describe("a made-up address", () => {
   it("is what the proxy asks, before anything renders", () => {
     const proxy = readFileSync(join(root, "proxy.ts"), "utf8");
     expect(proxy).toContain("if (await unknownAddress(request.nextUrl.pathname)) {");
+  });
+});
+
+describe("the Prayers section's own pages", () => {
+  it("are every folder of app/(app)/prayers that is a page, so none is ever answered 404", () => {
+    const folders = readdirSync(join(root, "app", "(app)", "prayers"), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith("[") && !d.name.startsWith("("))
+      .map((d) => d.name)
+      .sort();
+    expect([...PRAYERS_OWN_PAGES].sort()).toEqual(folders);
   });
 });
