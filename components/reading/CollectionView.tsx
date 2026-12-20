@@ -43,7 +43,7 @@ export function CollectionView({
   slug: CollectionSlug;
   passages: ShownPassage[];
   sources: TileCard[];
-  cover: { src: string; focusY: number } | null;
+  cover: { src: string; focusY: number; drawn: string; fallback: string | null } | null;
   others: FeelingDoor[];
 }) {
   const { t, locale } = useTranslate();
@@ -58,8 +58,8 @@ export function CollectionView({
             className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0"
           >
             <CoverArt
-              src={cover?.src ?? null}
-              fallback={null}
+              src={cover?.drawn ?? null}
+              fallback={cover?.fallback ?? null}
               size={420}
               className="absolute inset-0 h-full w-full"
               style={cover ? { objectPosition: `50% ${cover.focusY}%` } : undefined}

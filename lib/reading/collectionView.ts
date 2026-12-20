@@ -4,7 +4,9 @@ import type { ShownCite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
 
 import { READING_ICON_ONLY, writerOf } from "@/lib/calendar/readingWriters";
+import { isCarried } from "@/lib/media/carried";
 import { getSaint } from "@/lib/saints/saints";
+import { SITE_URL } from "@/lib/site";
 
 import { FEELING_COVERS } from "./authorCovers";
 import { allCards } from "./cards";
@@ -59,10 +61,24 @@ export type CollectionPageData = {
   sources: TileCard[];
   /** The icon its door wears on the reading room's row, which leads its page (the door's picture carried in), and
    * where the faces in it are, so the band keeps them at every width. */
-  cover: { src: string; focusY: number } | null;
+  cover: { src: string; focusY: number; drawn: string; fallback: string | null } | null;
   /** The other feelings' doors, as the room draws them, for the foot of the page. */
   others: FeelingDoor[];
 };
+
+/**
+ * The head's picture. `src` is the key the door's picture travels by (FeelingsRow's data-carry); what is drawn in
+ * the apps is the AVIF they carry, since they carry no JPEG of a cover (lib/media/carried.ts), with the website's
+ * JPEG behind it for a phone that cannot draw an AVIF. Gate on 2.1's export: the head asked the website for
+ * /covers/feelings/grief.v1.jpg, so with no signal a reader saw the cross plate in its place.
+ */
+function headCover(src: string, focusY: number, native: boolean): NonNullable<CollectionPageData["cover"]> {
+  // In the apps a cover's address is the website's (coverSrc): its JPEG is not in the bundle.
+  const path = src.startsWith(SITE_URL) ? src.slice(SITE_URL.length) : src;
+  const avif = path.endsWith(".jpg") ? path.replace(/\.jpg$/, ".avif") : null;
+  if (!native || !avif || !isCarried(avif)) return { src, focusY, drawn: src, fallback: null };
+  return { src, focusY, drawn: avif, fallback: src.startsWith(SITE_URL) ? src : `${SITE_URL}${src}` };
+}
 
 function shown(p: Passage): ShownPassage {
   const cite = shownCite(
@@ -100,7 +116,7 @@ export function collectionPage(slug: CollectionSlug, native: boolean): Collectio
     slug,
     passages: passages.map(shown),
     sources: apart(sources, pictureOf),
-    cover: art ? { src: coverSrc(art, native), focusY: art.focusY } : null,
+    cover: art ? headCover(coverSrc(art, native), art.focusY, native) : null,
     others: COLLECTION_SLUGS.filter((s) => s !== slug).map(door),
   };
 }
