@@ -41,7 +41,7 @@ export function LifeKept({
 }) {
   return (
     <div data-life-kept="" className={cn("empty:hidden", className)}>
-      <StreakRope className="you-rope" invite={invite}>
+      <StreakRope className="you-rope" invite={invite} onPicture>
         <WeekLine className="mt-1.5" feed={feed} journal={journal} />
       </StreakRope>
     </div>

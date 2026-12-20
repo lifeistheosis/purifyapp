@@ -57,12 +57,23 @@ export function StreakRow({ className }: { className?: string }) {
  * its place, the way to the hour's prayer: never "0 days", never seven open
  * knots.
  */
-export function StreakRope({ className, invite = false, children }: { className?: string; invite?: boolean; children?: ReactNode }) {
+export function StreakRope({
+  className,
+  invite = false,
+  children,
+  onPicture = false,
+}: {
+  className?: string;
+  invite?: boolean;
+  children?: ReactNode;
+  /** Standing on a picture (You's Ladder): its line wears the halo that words on a picture wear. */
+  onPicture?: boolean;
+}) {
   const view = useStreak();
   if (!view.ready) return <RopeHold className={className} />;
   if (view.best === 0 && !view.keptToday) return invite ? <RopeInvite className={className} /> : null;
   return (
-    <Rope view={view} className={className}>
+    <Rope view={view} className={className} onPicture={onPicture}>
       {children}
     </Rope>
   );
@@ -105,7 +116,7 @@ function RopeHold({ className }: { className?: string }) {
 }
 
 /** "N days" and its line over this week's knots; a tap opens the streak's sheet. `children` stand under the knots, part of the piece. */
-function Rope({ view, className, children }: { view: StreakView; className?: string; children?: ReactNode }) {
+function Rope({ view, className, children, onPicture = false }: { view: StreakView; className?: string; children?: ReactNode; onPicture?: boolean }) {
   const { t, tn } = useTranslate();
   const [open, setOpen] = useState(false);
   const line = view.keptToday ? t("streak.rope.kept") : t("streak.rope.keep");
@@ -132,7 +143,16 @@ function Rope({ view, className, children }: { view: StreakView; className?: str
           >
             {tn("streak.days", view.current)}
           </span>
-          <span aria-hidden className="min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
+          {/* On You's Ladder the line stands on the picture: once today was kept it read 4.40:1 there on Light, at 70
+              percent of the ink with no halo (round 12's notes, 2026-12-20). */}
+          <span
+            aria-hidden
+            className={
+              onPicture
+                ? "words-halo words-halo-close min-w-0 flex-1 font-sans text-detail leading-snug text-paper/85"
+                : "min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70"
+            }
+          >
             {line}
           </span>
           <Chevron />
