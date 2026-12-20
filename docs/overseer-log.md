@@ -2,6 +2,10 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-20
+
+- 00:10 · Suggestions · Found: on You, once the day is kept, the streak line "Today is kept. Come back tomorrow." is 4.40:1 on the Light palette (checkMock needs 4.5:1), in today's app too; recorded in `docs/plans/v2.1/suggestions/round-12.md`, Notes. Routed to the Updates chat: into the round if quick, else 2.1. Needs Ven: nothing.
+
 ## 2026-12-19
 
 - 21:42 · Updates · The back-and-book faults confirmed received and fixed in the round. How you feel: the faces centred in their rounds, new stills coming. The beanie and ring migration carried only at his yes in the Shop chat before "put it live". The Android app now claims `/go/` beside `/gift` (bd78bf1da, 2.1). Needs Ven: the reader app's SHA-256 fingerprints from Play Console (App integrity, App signing) for `assetlinks.json`, which today names only the admin app (checked live). Asked of him: both the app signing key's (store installs) and the upload key's (his test builds); a fingerprint is public, not a secret.
