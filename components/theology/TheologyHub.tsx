@@ -196,14 +196,18 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
 }
 
 /**
- * A reader who is learning: where they left off, the next read in reach,
- * and Continue, which opens the step. The step's medallion is ringed by the
+ * A reader who is learning: where they left off, with the read in reach
+ * said on its line (round 12 item 9: once, no card inside the card), and
+ * Continue, which opens the step. The step's medallion is ringed by the
  * path of nine.
  */
 function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; states: StepState[]; progress: PathProgress }) {
   const { t } = useTranslate();
   const fresh = !started(progress);
   const { step, done } = stepInHand(steps, progress);
+  // The read in hand, said once on the card's own line (2.1, round 12 item 9, his yes): no card inside the card.
+  const at = done ? -1 : nextReadIndex(step.reads, progress);
+  const read = at >= 0 ? step.reads[at] : null;
   return (
     <section aria-labelledby="theology-head" data-path-head="resume">
       {fresh ? null : (
@@ -219,13 +223,18 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
           <span className="min-w-0">
             <span className="block font-sans text-caption font-semibold text-paper/55">
               {t("readingsFlow.of", { n: step.n, total: steps.length })}
+              {read ? (
+                <>
+                  {" · "}
+                  <ReadMeta read={read} progress={progress} />
+                </>
+              ) : null}
             </span>
             <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-serif text-[21px] font-bold leading-[1.15] text-paper">
               {step.title}
             </span>
           </span>
         </Link>
-        {done ? null : <NextRow step={step} steps={steps} progress={progress} />}
         {done ? (
           <a href="#go-deeper" className={BUTTON}>
             {t("study.apologetics.goDeeper")}

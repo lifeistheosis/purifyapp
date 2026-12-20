@@ -36,20 +36,15 @@ export default function HistoryPage() {
   const count = publishedEvents().length;
   const lead = (
     <header className="pt-6 md:pt-14">
-      <p className="font-sans text-caption font-semibold text-paper/60">
-        <T k="nav.discoverMenu.history" />
-      </p>
+      {/* The page's name is its title, and one quiet line under it (2.1, round 12 items 14 and 15, his yes). */}
       <h1
         id="history-title"
-        className="mt-2 max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+        className="max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
       >
-        <T k="study.history.lead" />
+        <T k="nav.discoverMenu.history" />
       </h1>
       <p className="mt-3 font-sans text-ui text-paper/70">
         <T k="study.history.countLine" count={count} replacements={{ eras: HISTORY_ERAS.length }} />
-      </p>
-      <p className="mt-1 font-sans text-detail text-paper/55">
-        <T k="study.theHistoryTheSourcesAnd" />
       </p>
       {/* The line of Constantinople's bishops back to Christ (2026-12-02); in the apps too from 2.0, at his
           word of 2026-12-05 (scripts/native-build.mjs keeps its old slot empty). */}
