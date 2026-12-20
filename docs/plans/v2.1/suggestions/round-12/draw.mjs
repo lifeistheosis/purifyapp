@@ -13,6 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // clip: "screen", "full", [x, y, w, h], or { re, before, height }: from the heading the words match.
 const SPECS = {
   5: { parts: [{ route: "/prayers", clip: "full" }], hideBars: true },
+  7: { parts: [{ route: "/settings", clip: "full" }], hideBars: true },
   9: { parts: [{ route: "/theology", clip: [0, 0, 390, 680] }] },
   10: { parts: [{ route: "/theology", clip: { re: "^Go deeper$", before: 70, height: 900 } }], hideBars: true },
   11: { parts: [{ route: "/reading", scrollThrough: true, clip: { re: "^Greek and Byzantine$", before: 60, height: 2500 }, after: { re: "^By place$", before: 60, height: 700 } }], hideBars: true },
