@@ -82,6 +82,7 @@ import { Erase } from "@/components/ui/icons/Erase";
 import { Flower } from "@/components/ui/icons/Flower";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
 import { Info } from "@/components/ui/icons/Info";
+import { Discord } from "@/components/ui/icons/Discord";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Pen } from "@/components/ui/icons/Pen";
@@ -401,7 +402,12 @@ function DataSection({ signedIn }: { signedIn: boolean }) {
 
 /** About Purify itself. These four closed the You tab's list. On a phone this
  *  is where giving lives: the lamp that stood in each tab's bar went in 1.7
- *  (the owner: it "does nothing useful there"); its row wears the lit candle. */
+ *  (the owner: it "does nothing useful there"); its row wears the lit candle.
+ *  And the Discord, which What's new offered in a small post of its own until
+ *  2.1 (round 12, 8, his yes of 2026-12-20). */
+/** Purify's Discord, as the About page and the footer link it. */
+const DISCORD_INVITE = "https://discord.gg/VzBYYUsNJ6";
+
 function AboutSection({ developer }: { developer: boolean }) {
   const { t } = useTranslate();
   return (
@@ -411,6 +417,7 @@ function AboutSection({ developer }: { developer: boolean }) {
       <LinkRow href="/support" icon={<Lampada size={18} />} label={t("nav.supportPurify")} />
       <LinkRow href="/whats-new" icon={<TimelineList size={17} />} label={t("nav.whatsNew")} />
       <LinkRow href="/about" icon={<Info size={17} />} label={t("nav.about")} />
+      <LinkRow href={DISCORD_INVITE} external icon={<Discord size={17} />} label={t("settings.joinDiscord")} />
       {developer ? <LinkRow href="/account/developer" icon={<Bolt size={16} strokeWidth={1.7} />} label={t("ui.developer")} /> : null}
     </Section>
   );

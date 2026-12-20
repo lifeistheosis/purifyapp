@@ -1,15 +1,16 @@
+import Link from "next/link";
+
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { ChangelogControls } from "@/components/whats-new/ChangelogControls";
-import { WhatsNewCount, WhatsNewDisclaimer, WhatsNewWord } from "@/components/whats-new/WhatsNewInReadersLanguage";
+import { WhatsNewDisclaimer, WhatsNewWord } from "@/components/whats-new/WhatsNewInReadersLanguage";
 import { T } from "@/components/i18n/T";
 import { ReleaseDetails } from "@/components/whats-new/ReleaseDetails";
 import { ReleaseHighlights } from "@/components/whats-new/ReleaseHighlights";
 import { TakeTheTour } from "@/components/whats-new/TakeTheTour";
-import type { Entry } from "@/lib/whatsNew/entries";
+import { WhatsNewSeen } from "@/components/whats-new/WhatsNewSeen";
 import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
 import { getPatchNotes } from "@/lib/whatsNew/notes";
 import { releaseName } from "@/lib/whatsNew/releaseName";
-import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
 import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 
@@ -25,87 +26,10 @@ export const metadata = {
 
 const SECTION = "px-5 md:px-8 py-16 md:py-24";
 
-
-// The changelog is one level (the arbiter, 2026-11-11: "What's new's old
-// notes sit inside four nested boxes; one level"): the year is a heading,
-// each month a row that opens, and a release the one box, wearing its own
-// date. An entry carries only a human date string, "August 11, 2026", so the
-// year and month are read back out of that one field rather than stored a
-// second time. One release, one date, written once.
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-type ParsedDate = { year: number; monthIndex: number; day: number };
-
-function parseEntryDate(date: string): ParsedDate | null {
-  const m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(date.trim());
-  if (!m) return null;
-  const monthIndex = MONTH_NAMES.findIndex(
-    (name) => name.toLowerCase() === m[1].toLowerCase(),
-  );
-  if (monthIndex < 0) return null;
-  return { year: Number(m[3]), monthIndex, day: Number(m[2]) };
-}
-
-type Dated = { entry: Entry; when: string };
-type MonthGroup = { key: string; label: string; entries: Dated[] };
-type YearGroup = { key: string; label: string; months: MonthGroup[]; count: number };
-
-/**
- * Group entries into year > month, preserving array order at every level.
- * The list is newest first and stays that way; nothing here sorts, so a
- * hand-ordered list is never silently rearranged.
- *
- * A date this cannot parse does not vanish. It gets its own year and month
- * bucket labelled with the raw string and sits where the array already put
- * it, because a release dropping off the page is a worse failure than an
- * ugly heading.
- */
-function groupByYearMonth(entries: Entry[]): YearGroup[] {
-  const years: YearGroup[] = [];
-
-  for (const e of entries) {
-    const parsed = parseEntryDate(e.date);
-    const yearKey = parsed ? String(parsed.year) : `unparsed:${e.date}`;
-    const monthKey = parsed ? `${parsed.year}-${parsed.monthIndex}` : yearKey;
-
-    let year = years[years.length - 1];
-    if (!year || year.key !== yearKey) {
-      year = { key: yearKey, label: parsed ? String(parsed.year) : e.date, months: [], count: 0 };
-      years.push(year);
-    }
-
-    let month = year.months[year.months.length - 1];
-    if (!month || month.key !== monthKey) {
-      month = { key: monthKey, label: parsed ? MONTH_NAMES[parsed.monthIndex] : e.date, entries: [] };
-      year.months.push(month);
-    }
-
-    // Under "2026" and "August" the release says "August 11", not the whole string again.
-    month.entries.push({ entry: e, when: parsed ? `${MONTH_NAMES[parsed.monthIndex]} ${parsed.day}` : e.date });
-    year.count += 1;
-  }
-
-  return years;
-}
-
 async function WhatsNewContent() {
  // Live rows when the table answers, the committed file otherwise. See
  // lib/whatsNew/notes.ts for why the page never has to know which.
  const { entries } = await getPatchNotes();
- const years = groupByYearMonth(entries);
  // The page writes the English; the words it has in German are drawn on the
  // device (components/whats-new/WhatsNewInReadersLanguage.tsx).
 
@@ -135,72 +59,28 @@ async function WhatsNewContent() {
  <WhatsNewWord k="signature"><span lang="en" dir="ltr">{SIGNATURE}</span></WhatsNewWord>
  </p>
 
- {/* What Purify is, said once and briefly, as a small post of its own. */}
- <aside data-about-purify="" className="mt-14 rounded-[22px] border border-paper/10 bg-paper/[0.03] p-5">
- <p className="font-sans text-detail font-semibold text-paper/55"><T k="whatsnew.about.title" /></p>
- <p className="mt-2 font-sans text-ui leading-[1.6] text-paper/80"><T k="whatsnew.about.body" /></p>
- <a
- href="https://discord.gg/VzBYYUsNJ6"
- target="_blank"
- rel="noopener noreferrer"
- className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-paper/15 bg-paper/[0.04] px-5 font-sans text-detail font-semibold text-paper transition-colors hover:border-paper/30"
- >
- <T k="whatsnew.about.discord" />
- </a>
- </aside>
-
- {/* Changelog: a month opens to its releases, and a release to its list. */}
- <section className="mt-20 pt-10 border-t border-paper/10" data-changelog>
- <div className="flex items-baseline justify-between flex-wrap gap-3 mb-6">
- <p className="font-sans text-detail font-semibold text-paper/55">
+ {/* The release's own notes, then one row to every release before it (2.1, round 12, 8, his yes of
+     2026-12-20): the page is for what is new. The months back to the start are Earlier updates
+     (./earlier/page.tsx), and the Discord, which a small post here offered, is a row of Settings'
+     Purify. No date on the release: the page's head says it. */}
+ <section data-release-notes="" className="mt-20 pt-10 border-t border-paper/10">
+ <p className="mb-6 font-sans text-detail font-semibold text-paper/55">
  <WhatsNewWord k="releaseNotes"><span lang="en" dir="ltr">{RELEASE_NOTES}</span></WhatsNewWord>
  </p>
- <ChangelogControls />
- </div>
-
- <div>
-          {/* One level: the year a heading, a month a row that opens (no box
-              round it, a hairline above it), a release the one box. */}
-          {years.map((y, yi) => (
-            <section key={y.key} aria-labelledby={`changelog-${y.key}`} className={yi > 0 ? "mt-10" : undefined}>
-              <h3 id={`changelog-${y.key}`} className="flex items-baseline gap-3 pb-2">
-                <span lang="en" dir="ltr" className="font-sans text-ui font-semibold text-paper">
-                  {y.label}
-                </span>
-                <span className="font-sans text-caption text-paper/55">
-                  <WhatsNewCount n={y.count} />
-                </span>
-              </h3>
-              {y.months.map((mo, mi) => (
-                <details key={mo.key} open={yi === 0 && mi === 0} className="group/mo border-t border-paper/10">
-                  <summary className="cursor-pointer list-none min-h-11 py-3 flex items-center justify-between gap-3">
-                    <span className="flex items-baseline gap-3 min-w-0">
-                      <span lang="en" dir="ltr" className="font-sans text-detail font-semibold text-paper/90 truncate">
-                        {mo.label}
-                      </span>
-                      <span className="font-sans text-caption text-paper/55">
-                        <WhatsNewCount n={mo.entries.length} />
-                      </span>
-                    </span>
-                    <span
-                      aria-hidden
-                      className="text-paper/55 group-open/mo:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-eyebrow"
-                    >
-                      <ChevronDown size={12} className="block" />
-                    </span>
-                  </summary>
-
-                  <div className="pb-5 space-y-2">
-                    {mo.entries.map(({ entry, when }) => (
-                      <ReleaseDetails key={entry.version} entry={entry} when={when} editable />
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </section>
-          ))}
- </div>
+ {entries[0] ? <ReleaseDetails entry={entries[0]} editable /> : null}
+ {entries.length > 1 ? (
+   <Link
+     href="/whats-new/earlier"
+     data-earlier-updates=""
+     className="tap-press mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-paper/10 bg-paper/[0.03] px-4 font-sans text-ui font-semibold text-paper"
+   >
+     <T k="whatsnew.earlier" />
+     <ChevronRight size={15} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+   </Link>
+ ) : null}
  </section>
+ {/* Reaching the page by any way in is seeing the release: its New mark goes. */}
+ <WhatsNewSeen />
  </article>
  </section>
  );

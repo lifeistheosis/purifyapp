@@ -1,23 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
 import { movePage } from "@/lib/ui/inPageMove";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
-import { markWhatsNewSeen } from "@/lib/whatsNew/seenStore";
 
 /**
  * Two small text buttons that expand or collapse every <details> inside
- * the data-changelog section (both date groups and release entries).
- *
- * Also clears the hero "New" badge: reaching this page by any route means
- * the reader has seen the current release, so we record it. The badge in
- * WhatsNewChip re-arms on the next CURRENT_VERSION bump.
+ * the data-changelog section (both date groups and release entries), on
+ * Earlier updates since 2.1 (round 12, 8). The release's New mark is cleared
+ * on What's new itself (./WhatsNewSeen.tsx).
  */
 export function ChangelogControls() {
-  useEffect(() => {
-    markWhatsNewSeen(CURRENT_VERSION);
-  }, []);
-
   // Every month and release opened or shut together is a change inside the
   // page, as one month's own tap is (lib/ui/inPageMove.ts, moveQuestions):
   // set at once, Collapse all shut December and the months under it rose

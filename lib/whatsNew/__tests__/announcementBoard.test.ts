@@ -14,7 +14,7 @@ const PAGE = read("app/(app)/whats-new/page.tsx");
 const CATALOGS = readdirSync(join(process.cwd(), "lib/i18n/messages")).filter((f) => f.endsWith(".json"));
 const catalog = (f: string) => JSON.parse(read(`lib/i18n/messages/${f}`)) as Record<string, string>;
 
-const NEW_LINES = ["whatsnew.isHere", "whatsnew.about.title", "whatsnew.about.body", "whatsnew.about.discord"];
+const NEW_LINES = ["whatsnew.isHere", "whatsnew.earlier", "settings.joinDiscord"];
 /** The weekly note's label, the old title, and the letter under the card: used nowhere now. */
 const GONE_LINES = [
   "whatsnew.chip",
@@ -48,8 +48,10 @@ describe("What's new opens on the update itself", () => {
       "<ReleaseHighlights bare",
       '<TakeTheTour look="button" />',
       '<WhatsNewWord k="signature">',
-      'data-about-purify=""',
-      "data-changelog",
+      // Then the release's own notes and one row to the ones before it (2.1, round 12, 8).
+      'data-release-notes=""',
+      "<ReleaseDetails entry={entries[0]} editable />",
+      'href="/whats-new/earlier"',
     ].map(at);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(catalog("en.json")["whatsnew.isHere"]).toBe("{name} is here.");
@@ -78,18 +80,16 @@ describe("What's new opens on the update itself", () => {
     expect(tour).toMatch(/className="tap-press mt-7 inline-flex min-h-12 w-full [^"]*bg-paper [^"]*text-on-paper[^"]*"/);
   });
 
-  it("says what Purify is in a small post, with the Discord as its button", () => {
-    const post = PAGE.slice(PAGE.indexOf('<aside data-about-purify=""'), PAGE.indexOf("</aside>"));
-    expect(post).toContain('<T k="whatsnew.about.title" />');
-    expect(post).toContain('<T k="whatsnew.about.body" />');
-    expect(post).toContain('href="https://discord.gg/VzBYYUsNJ6"');
-    expect(post).toContain('rel="noopener noreferrer"');
-    expect(post).toMatch(/className="[^"]*min-h-11[^"]*"/);
-    expect(post).toContain('<T k="whatsnew.about.discord" />');
-    // Brief: a few sentences, where the letter was four paragraphs.
-    const body = catalog("en.json")["whatsnew.about.body"];
-    expect(body.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(3);
-    expect(body.length).toBeLessThan(260);
+  it("keeps to what is new: the small post about Purify is gone, its Discord a row of Settings' Purify (2.1, round 12, 8)", () => {
+    // From 2.0 to 2.1 a small post here said what Purify is, with the Discord as its button.
+    expect(PAGE).not.toMatch(/data-about-purify|whatsnew\.about|discord\.gg/);
+    const settings = read("components/settings/SettingsClient.tsx");
+    const about = settings.slice(settings.indexOf("function AboutSection("), settings.indexOf("function SignOutSection("));
+    expect(settings).toContain('const DISCORD_INVITE = "https://discord.gg/VzBYYUsNJ6";');
+    expect(about).toContain('<LinkRow href={DISCORD_INVITE} external icon={<Discord size={17} />} label={t("settings.joinDiscord")} />');
+    // An outside link opens apart, as every outside link of the app does.
+    expect(read("components/settings/LitPanel.tsx")).toContain('<a href={href} target="_blank" rel="noopener noreferrer" className="set-row set-link">');
+    for (const f of CATALOGS) for (const k of ["whatsnew.about.title", "whatsnew.about.body", "whatsnew.about.discord"]) expect(catalog(f), `${f} ${k}`).not.toHaveProperty([k]);
   });
 
   it("has no line under Release notes explaining the list (his word: 'remove this to clear up space')", () => {
@@ -97,7 +97,7 @@ describe("What's new opens on the update itself", () => {
     expect(Object.keys(JSON.parse(read("data/pages/whats-new.de.json")))).not.toContain("grouped");
   });
 
-  it("has its four new lines in every language, the name kept and no em dash", () => {
+  it("has its new lines in every language, the name kept and no em dash", () => {
     expect(CATALOGS.length).toBe(21);
     for (const f of CATALOGS) {
       const m = catalog(f);
@@ -106,8 +106,7 @@ describe("What's new opens on the update itself", () => {
         expect(m[k], `${f} ${k}`).not.toContain("—");
       }
       expect(m["whatsnew.isHere"], f).toContain("{name}");
-      expect(m["whatsnew.about.title"], f).toContain("Purify");
-      expect(m["whatsnew.about.body"], f).toContain("Discord");
+      expect(m["settings.joinDiscord"], f).toContain("Discord");
     }
   });
 });

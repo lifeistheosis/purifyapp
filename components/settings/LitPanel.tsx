@@ -118,22 +118,35 @@ export function LinkRow({
   icon,
   label,
   description,
+  external = false,
 }: {
   href: string;
   icon?: ReactNode;
   label: ReactNode;
   description?: ReactNode;
+  /** A place outside Purify (the Discord): opened apart, as every outside link of the app is. */
+  external?: boolean;
 }) {
+  const inside = (
+    <div className="set-lab">
+      {icon ? <Plate>{icon}</Plate> : null}
+      <div className="min-w-0 flex-1">
+        <p className="set-label">{label}</p>
+        {description ? <p className="set-desc">{description}</p> : null}
+      </div>
+      <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
+    </div>
+  );
+  if (external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="set-row set-link">
+        {inside}
+      </a>
+    );
+  }
   return (
     <Link href={href} className="set-row set-link">
-      <div className="set-lab">
-        {icon ? <Plate>{icon}</Plate> : null}
-        <div className="min-w-0 flex-1">
-          <p className="set-label">{label}</p>
-          {description ? <p className="set-desc">{description}</p> : null}
-        </div>
-        <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
-      </div>
+      {inside}
     </Link>
   );
 }

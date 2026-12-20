@@ -155,6 +155,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   /^\/support$/,
   /^\/faq$/,
   /^\/whats-new$/,
+  // Every release before the newest (2.1, round 12, 8): its own bar, back to What's new.
+  /^\/whats-new\/earlier$/,
   /^\/florilegium$/,
   // A gathering and a starter's page (1.9, build 89 notes 6 and 12): each a
   // page of its own with its own bar, back to the Florilegium. A gathering's
