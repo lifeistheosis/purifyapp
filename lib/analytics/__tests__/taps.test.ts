@@ -53,6 +53,12 @@ describe("where a tap is counted", () => {
     expect(take).toContain("isEmailTag(tag)");
   });
 
+  it("goes live only with the privacy page saying so, in English and in German", () => {
+    const privacy = read("components/legal/PrivacyText.tsx").replace(/\s+/g, " ");
+    expect(privacy).toContain("When you open a link from one of our emails, we also add one to a count for that email and the page the link opened, for that day. It counts taps, not people");
+    expect(privacy).toContain("Wenn du einen Verweis aus einer unserer E-Mails öffnest, zählen wir außerdem für diese E-Mail");
+  });
+
   it("the route keeps /api/track's guards and writes through count_link_tap alone", () => {
     const route = read("app/api/track/tap/route.ts");
     for (const guard of ["isAllowedNativeOrigin", "isAutomatedAgent", "rateLimited(`tap:", "parseTap(", "corsRoute(handlePOST)", "corsPreflight"]) {

@@ -4,6 +4,8 @@
 -- device or address is kept, and nothing joins a count to a visit. Written only by the service role
 -- (app/api/track/tap/route.ts) through count_link_tap; read by the admin's Mailings
 -- (app/api/admin/email/tracking/route.ts). Safe to run twice.
+-- His yes to this SQL, the privacy page's words and the Mailings card: 2026-12-20, 01:38 UTC, "yes to the email tap
+-- counter", typed in the overseer's chat (docs/overseer-log.md).
 
 create table if not exists public.link_taps (
   tag  text    not null check (tag ~ '^[a-z0-9]([a-z0-9._-]{0,38}[a-z0-9])?$'),
