@@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
       m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
     );
     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
-    expect(entries.slice(-22, -17)).toEqual([
+    expect(entries.slice(-23, -18)).toEqual([
       "app/opengraph-image.png",
       "app/opengraph-image.alt.txt",
       "app/sitemap.ts",
@@ -108,7 +108,7 @@ describe("the head an app's page carries", () => {
     // recordings with the list that can pull one, the read-aloud covers, and
     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
     // product photos (the full optimize) and the Bibles a reader downloads.
-    expect(entries.slice(-17, -10)).toEqual([
+    expect(entries.slice(-18, -11)).toEqual([
       "public/kitchen-photos",
       "public/audio/chants",
       "public/covers",
@@ -131,8 +131,10 @@ describe("the head an app's page carries", () => {
     // until the apps carried it with 2.0 (his word, 2026-12-05), so its slot
     // stands retired (lib/history/succession.ts); and the cities' grounds for the
     // Step by step journey, the website's until 2.1 as the journey is
-    // (lib/history/journey.ts), with their reliefs for its Plus look.
-    expect(entries.slice(-10)).toEqual([
+    // (lib/history/journey.ts), with their reliefs for its Plus look; and an
+    // email's /go/ link, a redirect on the website that the 2.1 apps claim
+    // and open themselves (lib/links/go.ts, lib/native/appLinks.ts).
+    expect(entries.slice(-11)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
       "app/audio",
@@ -143,8 +145,9 @@ describe("the head an app's page carries", () => {
       "(retired)",
       "app/history-grounds.json",
       "app/history-relief",
+      "app/go",
     ]);
-    for (const entry of entries.slice(-22).filter((e) => e !== "(retired)")) {
+    for (const entry of entries.slice(-23).filter((e) => e !== "(retired)")) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
     }
   });

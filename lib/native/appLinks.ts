@@ -1,3 +1,6 @@
+import { TAG_PARAM, tagFromSearch } from "@/lib/analytics/tag";
+import { APP_GO_PAGES, goPage } from "@/lib/links/go";
+
 /**
  * Website addresses the app answers for, and the screen each opens.
  *
@@ -41,4 +44,30 @@ export function appLinkTarget(url: unknown): string | null {
   if (u.username || u.password || u.port) return null;
   const path = u.pathname.replace(/\/+$/, "") || "/";
   return Object.prototype.hasOwnProperty.call(APP_LINK_PATHS, path) ? APP_LINK_PATHS[path] : null;
+}
+
+/**
+ * Where an email's /go/ link takes a reader in the app (lib/links/go.ts; from 2.1, when the app claims /go/): the
+ * page's screen, with the email's tag kept so the tap is counted and the visit is the email's, for a page the app
+ * shows (APP_GO_PAGES); the website in the browser for any other, never a blank screen. Null for an address that
+ * is not one.
+ */
+export type GoLink = { screen: string } | { browser: string };
+
+export function goLinkTarget(url: unknown): GoLink | null {
+  if (typeof url !== "string") return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || !APP_LINK_HOSTS.includes(u.hostname)) return null;
+  if (u.username || u.password || u.port) return null;
+  const page = goPage(u.pathname);
+  if (page === null) return null;
+  if (!APP_GO_PAGES.includes(page)) return { browser: `https://${u.hostname}${page}${u.search}${u.hash}` };
+  // Only the tag comes into the app: it is the one thing the address says that the app reads.
+  const tag = tagFromSearch(u.search);
+  return { screen: tag ? `${page}?${TAG_PARAM}=${tag}` : page };
 }
