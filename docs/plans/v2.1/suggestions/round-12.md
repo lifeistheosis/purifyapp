@@ -221,6 +221,7 @@ The stills are in `round-12/`, one per item, and two numbered sheets (`sheet-1-1
 ## Notes
 
 - **Which version:** by his rule, what he says yes to now goes into 2.1 and the date moves, unless he names a later version for it. The small ones (1, 3, 4, 6, 8, 9, 12, 16, 17, 18, 19) are quick. The redrawn screens (2, 5, 7, 11, 20) are drawn first, for his yes. 13 is his call.
+- **Found while drawing item 19, for the Updates chat:** on You, once a day is kept, the streak row's line "Today is kept. Come back tomorrow." stands at 4.40:1 over the picture on the Light palette (checkMock asks 4.5:1). Today's app, with no switch, fails the same way (2026-12-20).
 - **Found on the way, for the Updates chat:** three coming-soon pieces in the code are unused: `components/feature/FeatureShell.tsx`, `components/marketing/ComingSoonLink.tsx`, `components/marketing/ComingSoonCTA.tsx`.
 
 ## His answers

@@ -34,7 +34,7 @@ const SPECS = {
   16: { parts: [{ route: "/fasting", clip: { re: "^Recent fasting days$", before: 30, height: 760 } }], hideBars: true },
   17: { parts: [{ route: "/prayers/learning", clip: { re: "^A simple evening rule$", before: 60, height: 300 } }], hideBars: true },
   18: { parts: [{ route: "/account", clip: [0, 0, 390, 340] }] },
-  19: { parts: [{ route: "/account", clip: [0, 260, 390, 600] }], hideBars: true },
+  19: { parts: [{ pre: ["/bible/john/1"], route: "/account", clip: [0, 250, 390, 640] }], hideBars: true },
   20: { parts: [{ route: "/history", clip: "screen", scroll: 1400 }] },
 };
 
@@ -46,6 +46,8 @@ const { browser, page } = await openPhone({ scale: 2 });
 let ok = true;
 const files = [];
 for (const [k, part] of spec.parts.entries()) {
+  // pre: pages read first (a chapter read keeps the day, and You then shows what a reader sees).
+  for (const p of part.pre ?? []) { await go(page, p); await sleep(3000); }
   await go(page, part.route);
   await sleep(3500);
   await page.getByRole("button", { name: "Not now" }).first().tap({ timeout: 800 }).catch(() => {});
