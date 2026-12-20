@@ -258,5 +258,5 @@ His yes to the round reached the Updates chat through the overseer. Each item wa
   - The streak's line on You read 4.40:1 on Light, the contrast in this record's Notes. It now wears the halo that words on a picture wear (`220972790`). Measured on the new export with a reader who kept today: every word over You's picture passes on every palette (13 of 13).
 - **Not done:**
   - Item 2 (Discover on one screen) moves to the next round. Its arrange-by-holding moves rows in one line only, and a grid needs it in two directions.
-  - Item 4's Reset stands as a quiet word at the end of the head's line. There is no ··· menu on a prayer's page to hold it, so where it goes is his call.
+  - Item 4's Reset: his answer of 2026-12-20, chosen in the overseer's chat, was "Rename it, same place". The head's line reads "About 8 min · 10 parts · Prayed today · Pray again", Pray again shows only once the prayer is prayed that day, and there is no ··· menu. Built in all 21 languages (`029515a42`). The walk (section 72) passed, and checkMock passed on the prayer's page with today prayed. It goes to the website with the next round.
   - The guardrail walk on the reading room (`/reading`) did not finish in 7 minutes with no network. Section 41 of the export walk passed on the same page. To look at before the next gate.
