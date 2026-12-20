@@ -5288,6 +5288,7 @@
   "saved.filter.writings": "Scritti",
   "you.verse.title": "Un versetto che hai tenuto",
   "you.verse.learn": "Impara a memoria",
+  "you.verse.learnRow": "I versetti che stai imparando",
   "you.kept.title": "Ciò che hai tenuto",
   "you.week.title": "Questa settimana",
   "you.week.verses.one": "{count} versetto tenuto",

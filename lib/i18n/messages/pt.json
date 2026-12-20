@@ -5288,6 +5288,7 @@
   "saved.filter.writings": "Escritos",
   "you.verse.title": "Um versículo que você guardou",
   "you.verse.learn": "Decorar",
+  "you.verse.learnRow": "Os versículos que você está decorando",
   "you.kept.title": "O que você guardou",
   "you.week.title": "Esta semana",
   "you.week.verses.one": "{count} versículo guardado",

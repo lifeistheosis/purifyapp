@@ -5577,6 +5577,7 @@
   "saved.filter.writings": "الكتابات",
   "you.verse.title": "آية حفظتها",
   "you.verse.learn": "احفظها عن ظهر قلب",
+  "you.verse.learnRow": "الآيات التي تحفظها",
   "you.kept.title": "ما حفظته",
   "you.week.title": "هذا الأسبوع",
   "you.week.verses.zero": "{count} آية محفوظة",

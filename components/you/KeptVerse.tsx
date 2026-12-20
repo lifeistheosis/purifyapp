@@ -64,16 +64,9 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
 
 export function KeptVerse({
   verse,
-  quiet = false,
   className,
 }: {
   verse: KeptVerseRef | null;
-  /**
-   * With nothing kept and nothing chosen, draw nothing (round 3 of the
-   * fifteen screens): a reader with nowhere left off either meets one
-   * invitation on You, not three empty things in a row.
-   */
-  quiet?: boolean;
   className?: string;
 }) {
   const { t } = useTranslate();
@@ -127,34 +120,10 @@ export function KeptVerse({
     }
   }
 
-  // Nothing kept and nothing chosen: the way in, since a quote and the reader's own words need no kept verse.
-  if (!item) {
-    if (quiet) return null;
-    return (
-      <section data-you-verse="empty" aria-labelledby="you-verse-title" className={className}>
-        <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
-          <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
-          <div className="relative">
-            <div className="px-[22px] pb-1 pt-5">
-              <span aria-hidden className="verse-cross-lit inline-flex text-paper">
-                <Cross size={24} />
-              </span>
-              {/* Quiet (the arbiter, 2026-11-11): no badge and no new colour. Choosing is open to every reader; the
-                  practise sheet it leads to wears the Plus mark, as Remember the verse always has. */}
-              <p id="you-verse-title" className="mt-2 font-sans text-[12.5px] font-semibold leading-snug text-paper/60">{t("you.verse.learn")}</p>
-            </div>
-            {/* The one way in, as the bar at the card's foot. */}
-            <div className="you-verse-foot mt-3.5 flex border-t border-paper/[0.08]">
-              <button type="button" data-learn-change="" onClick={learn.change} className={HALF}>
-                {t("learn.title")}
-              </button>
-            </div>
-          </div>
-        </div>
-        {learn.sheets}
-      </section>
-    );
-  }
+  // Nothing kept and nothing chosen: nothing here. The way in is a row among the reader's own on You, Learn by
+  // heart, which opens the same sheet (2.1, round 12 item 19, his yes of 2026-12-20: "a large card, mostly empty"
+  // became a row like Your books; components/mobile/YouMobile.tsx).
+  if (!item) return null;
 
   const href = item.kind === "verse" ? `/bible/${item.book}/${item.chapter}#v${item.verse}` : item.kind === "quote" ? item.cite.href : null;
   const name = words?.name ?? (item.kind === "verse" ? item.label : "");

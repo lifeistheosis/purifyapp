@@ -5402,6 +5402,7 @@
   "saved.filter.writings": "Writings",
   "you.verse.title": "A verse you kept",
   "you.verse.learn": "Learn by heart",
+  "you.verse.learnRow": "The verses you are learning",
   "you.kept.title": "What you have kept",
   "you.week.title": "This week",
   "you.week.verses.one": "{count} verse kept",

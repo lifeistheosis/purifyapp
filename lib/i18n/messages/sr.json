@@ -5366,6 +5366,7 @@
   "saved.filter.writings": "Списи",
   "you.verse.title": "Стих који сте сачували",
   "you.verse.learn": "Научите напамет",
+  "you.verse.learnRow": "Стихови које учите",
   "you.kept.title": "Оно што сте сачували",
   "you.week.title": "Ова недеља",
   "you.week.verses.one": "{count} сачуван стих",

@@ -5283,6 +5283,7 @@
   "saved.filter.writings": "Съчинения",
   "you.verse.title": "Стих, който сте запазили",
   "you.verse.learn": "Научете наизуст",
+  "you.verse.learnRow": "Стиховете, които учите",
   "you.kept.title": "Това, което сте запазили",
   "you.week.title": "Тази седмица",
   "you.week.verses.one": "{count} запазен стих",

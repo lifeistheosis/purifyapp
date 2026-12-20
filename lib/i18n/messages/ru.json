@@ -5442,6 +5442,7 @@
   "saved.filter.writings": "Творения",
   "you.verse.title": "Сохранённый вами стих",
   "you.verse.learn": "Выучить наизусть",
+  "you.verse.learnRow": "Стихи, которые вы учите",
   "you.kept.title": "Что вы сохранили",
   "you.week.title": "Эта неделя",
   "you.week.verses.one": "{count} сохранённый стих",
