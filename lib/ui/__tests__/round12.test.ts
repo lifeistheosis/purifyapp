@@ -1,0 +1,18 @@
+// Round 12 of the suggestions, built for 2.1 at his yes of 2026-12-20 (docs/plans/v2.1/suggestions/round-12.md,
+// "His answers"): each item's rule, so the screen does not drift back.
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const ROOT = process.cwd();
+const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
+const catalogs = () =>
+  fs.readdirSync(path.join(ROOT, "lib/i18n/messages")).filter((f) => f.endsWith(".json")).map((f) => [f, JSON.parse(read(`lib/i18n/messages/${f}`))] as const);
+
+describe("17. Learn to pray promises no lesson that is not made", () => {
+  it("the foot's list of lessons to come is gone from the page and from every language", () => {
+    expect(read("app/(app)/prayers/learning/page.tsx")).not.toMatch(/MoreComing/);
+    for (const [file, words] of catalogs()) expect(words["prayers.learningMoreComing"], file).toBeUndefined();
+  });
+});
