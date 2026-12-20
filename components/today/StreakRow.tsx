@@ -58,12 +58,21 @@ export function StreakRow({ className }: { className?: string }) {
  * the way to the hour's prayer (round 3 of the fifteen screens); the hour's
  * prayer is a tap away on Prayers and Today.
  */
-export function StreakRope({ className, children }: { className?: string; children?: ReactNode }) {
+export function StreakRope({
+  className,
+  children,
+  onPicture = false,
+}: {
+  className?: string;
+  children?: ReactNode;
+  /** Standing on a picture (You's Ladder): its line wears the halo that words on a picture wear. */
+  onPicture?: boolean;
+}) {
   const view = useStreak();
   if (!view.ready) return <RopeHold className={className} />;
   if (view.best === 0 && !view.keptToday) return null;
   return (
-    <Rope view={view} className={className}>
+    <Rope view={view} className={className} onPicture={onPicture}>
       {children}
     </Rope>
   );
@@ -95,7 +104,7 @@ function RopeHold({ className }: { className?: string }) {
 }
 
 /** "N days" and its line over this week's knots; a tap opens the streak's sheet. `children` stand under the knots, part of the piece. */
-function Rope({ view, className, children }: { view: StreakView; className?: string; children?: ReactNode }) {
+function Rope({ view, className, children, onPicture = false }: { view: StreakView; className?: string; children?: ReactNode; onPicture?: boolean }) {
   const { t, tn } = useTranslate();
   const [open, setOpen] = useState(false);
   const line = view.keptToday ? t("streak.rope.kept") : t("streak.rope.keep");
@@ -122,7 +131,16 @@ function Rope({ view, className, children }: { view: StreakView; className?: str
           >
             {tn("streak.days", view.current)}
           </span>
-          <span aria-hidden className="min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
+          {/* On You's Ladder the line stands on the picture: once today was kept it read 4.40:1 there on Light, at 70
+              percent of the ink with no halo (round 12's notes, 2026-12-20). */}
+          <span
+            aria-hidden
+            className={
+              onPicture
+                ? "words-halo words-halo-close min-w-0 flex-1 font-sans text-detail leading-snug text-paper/85"
+                : "min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70"
+            }
+          >
             {line}
           </span>
           <Chevron />

@@ -48,7 +48,7 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     // Round 3 of the fifteen screens: the rope and the week's line are one piece on the page; with no
     // day kept nothing stands in its place (2.1, his yes of 2026-12-14: no "Start your streak").
     expect(page).toMatch(/<YouHero who=\{reader\}>\s*(?:\{\}\s*)?<LifeKept feed=\{feed\} journal=\{journal\} \/>\s*<\/YouHero>/);
-    expect(code(LIFE)).toMatch(/<StreakRope className="you-rope">\s*<WeekLine className="mt-1\.5" feed=\{feed\} journal=\{journal\} \/>\s*<\/StreakRope>/);
+    expect(code(LIFE)).toMatch(/<StreakRope className="you-rope" onPicture>\s*<WeekLine className="mt-1\.5" feed=\{feed\} journal=\{journal\} \/>\s*<\/StreakRope>/);
     // The plate it stood on, and the red flame card, are gone from the tab.
     for (const gone of ["<SectionMasthead", "<StreakCard", "eyebrow="]) expect(page, gone).not.toContain(gone);
     const hero = code(HERO);
