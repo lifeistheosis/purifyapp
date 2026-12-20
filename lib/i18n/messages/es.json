@@ -3371,7 +3371,6 @@
   "common.displayName": "Nombre visible",
   "ui.parenOptional": "(opcional)",
   "ui.signInArrow": "Iniciar sesión",
-  "ui.privateOnThisDeviceNo": "Privado en este dispositivo · sin necesidad de cuenta",
   "ui.memberSinceDate": "Miembro desde {date}",
   "ui.paragraphs": "Párrafos",
   "ui.bookmarks": "Marcadores",

@@ -79,10 +79,10 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     expect(who).toContain("useMyBadges(id)");
     expect(who).toContain('href="/signin?next=/account"');
     expect(who).toContain('t("common.signIn")');
-    // What signing in adds, where "Optional" stood (the fifty, 30, his yes of 2026-12-14).
-    expect(who).toContain('t("ui.yourReadingOnEveryDevice")');
-    expect(who).not.toContain('t("common.optional")');
-    expect(who).toContain('t("ui.privateOnThisDeviceNo")');
+    // One quiet line under Sign in: that it is optional, and what it adds (round 12 item 18, his yes of
+    // 2026-12-20, after the fifty's 30 of 2026-12-14 had put the two halves on two lines).
+    expect(who).toContain('`${t("common.optional")} · ${t("ui.yourReadingOnEveryDevice")}`');
+    expect(who).not.toContain('t("ui.privateOnThisDeviceNo")');
     // The badges are the house greys: never a badge's own colour, and the Pro
     // cross's red ring is the ink.
     expect(who + piece).not.toContain("badgeTone");

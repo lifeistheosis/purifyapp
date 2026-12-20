@@ -3373,7 +3373,6 @@
   "common.displayName": "Nom affiché",
   "ui.parenOptional": "(facultatif)",
   "ui.signInArrow": "Se connecter",
-  "ui.privateOnThisDeviceNo": "Privé sur cet appareil · aucun compte requis",
   "ui.memberSinceDate": "Membre depuis {date}",
   "ui.paragraphs": "Paragraphes",
   "ui.bookmarks": "Signets",

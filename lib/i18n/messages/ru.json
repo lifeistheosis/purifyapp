@@ -3436,7 +3436,6 @@
   "common.displayName": "Отображаемое имя",
   "ui.parenOptional": "(необязательно)",
   "ui.signInArrow": "Войти",
-  "ui.privateOnThisDeviceNo": "Приватно на этом устройстве · аккаунт не нужен",
   "ui.memberSinceDate": "С нами с {date}",
   "ui.paragraphs": "Абзацы",
   "ui.bookmarks": "Закладки",
