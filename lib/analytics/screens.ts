@@ -228,6 +228,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/settings", "settings"],
   // The reading modes' own page (1.9): every palette on its shelf. Settings' own.
   ["/settings/reading-mode", "settings"],
+  // Settings' parts (2.1, round 12, 7).
+  ["/settings/*", "settings"],
   ["/u/*", "profile"],
   // A shared journal page (1.9, step 3): a page of the journal, read by its visitor.
   ["/p/*", "journal"],

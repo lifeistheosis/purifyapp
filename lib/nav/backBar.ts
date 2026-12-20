@@ -146,6 +146,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // from Settings' Reading mode row, with its own bar and the way back to
   // Settings.
   /^\/settings\/reading-mode$/,
+  // Each of Settings' parts (2.1, round 12, 7; lib/settings/parts.ts): its own bar, back to Settings.
+  /^\/settings\/[^/]+$/,
   // The rest of what is reached from You and its Settings (1.8): Purify's
   // rows (Support Purify and the FAQ it opens, What's new, About), Export
   // your library and Developer, and the Florilegium, Saved's first row. Each

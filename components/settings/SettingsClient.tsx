@@ -106,7 +106,7 @@ import type { PrayerEnglish } from "@/lib/prayers/english";
 import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
 import { PrayingHands } from "@/components/ui/icons/tab/PrayingHands";
 import { useIsDesktopApp } from "@/lib/desktop/bridge";
-import { useIsNative } from "@/lib/platform/native";
+import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { useClicksSetting } from "@/lib/ui/clicksSetting";
 import {
   motionPlatform,
@@ -141,7 +141,9 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { movePage } from "@/lib/ui/inPageMove";
 
 import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
-import { ButtonRow, LinkRow, Plate, Row, Section, Switch, Track } from "./LitPanel";
+import { ButtonRow, LinkRow, PageNamed, Plate, Row, Section, Switch, Track } from "./LitPanel";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { PART_TITLE, SETTINGS_PARTS, partOfHash, settingsPartHref, type SettingsPart } from "@/lib/settings/parts";
 import { ChurchRow } from "./ChurchRow";
 import { PatronRow } from "./PatronRow";
 import { StorageSection } from "./StorageSection";
@@ -685,7 +687,33 @@ function WidgetSection() {
   );
 }
 
-function Body() {
+/**
+ * A row for each of Settings' parts, under Reading (2.1, round 12, 7, his yes of 2026-12-20): each part's name,
+ * opening its own page in the house's transition. On this device's row is the apps' alone, as its part is.
+ */
+function PartRows() {
+  const { t } = useTranslate();
+  const native = useIsNative();
+  const parts = SETTINGS_PARTS.filter((p) => p !== "storage" || native);
+  return (
+    <nav aria-label={t("settings.title")} data-settings-parts="" className="mt-7">
+      <ul className="overflow-hidden rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]">
+        {parts.map((p, i) => (
+          <li key={p} className="relative">
+            {/* The hairline between rows begins where the words do. */}
+            {i > 0 ? <span aria-hidden className="absolute inset-x-0 top-0 ms-4 h-px bg-paper/[0.065]" /> : null}
+            <Link href={settingsPartHref(p)} data-settings-part={p} className="set-link flex min-h-[52px] items-center justify-between gap-3 py-3 pe-3.5 ps-4">
+              <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">{t(PART_TITLE[p])}</span>
+              <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Body({ part }: { part?: SettingsPart }) {
   const { t } = useTranslate();
   // The size is ReaderSizeRow's, which asks as the Bible does (BIBLE_START_SIZE).
   const { font, setFont } = useReaderPrefs();
@@ -706,19 +734,24 @@ function Body() {
     sans: t("settings.fontSans"),
   };
 
-  return (
+  // The groups of the one page Settings was, in its order. Settings itself draws Reading, the settings used every
+  // day, and a row for each of the rest, which opens its own page with its group as it stood (2.1, round 12, 7, his
+  // yes of 2026-12-20; lib/settings/parts.ts).
+  const account = (
     <>
       <AccountSection reader={reader} />
-
-      <SpaceSection />
-
-      <TestersSection signedIn={signedIn} />
-
+      {signedIn ? <SignOutSection /> : null}
+    </>
+  );
+  const space = <SpaceSection />;
+  const testers = <TestersSection signedIn={signedIn} />;
+  const reading = (
+    <>
       <Section id="reading" title={t("settings.reading")}>
         {/* Its head is the way to every palette, the fourteen looks among
             them (1.9, ./ReadingModeGallery.tsx), and says which one is on. */}
         <Row icon={<Book size={18} />} label={t("ui.readingMode")} description={modeName} href="/settings/reading-mode/">
-          <ReadingModePages />
+          <ReadingModePages swatches />
         </Row>
         <VespersRow />
         <CandleSeasonRow />
@@ -762,7 +795,10 @@ function Body() {
         />
         <ClicksRow />
       </Section>
-
+    </>
+  );
+  const prayers = (
+    <>
       {/* The English a reader prays in (2.1, his word of 2026-12-12: "add it in
           the settings of the prayers"): the traditional text, or its modern
           English where a rule has one (lib/prayers/modern.ts). The tab bar's
@@ -780,7 +816,10 @@ function Body() {
           />
         </Row>
       </Section>
-
+    </>
+  );
+  const calendar = (
+    <>
       <Section id="calendar" title={t("settings.calendar")}>
         {/* The reader's own Church, whose calendar the next row then follows (docs/plans/jurisdictions.md). */}
         <ChurchRow />
@@ -798,9 +837,11 @@ function Body() {
         {/* The patron saint, whose name day the reckoning above decides (note 17). */}
         <PatronRow />
       </Section>
-
-      <MotionSection />
-
+    </>
+  );
+  const motion = <MotionSection />;
+  const language = (
+    <>
       {/* The picker names the language itself, in its own words, so the row
           has its globe and the picker and no second "Language". */}
       <Section id="language" title={t("settings.language")}>
@@ -813,16 +854,27 @@ function Body() {
           </div>
         </div>
       </Section>
-
-      <DiscordSection />
-
-      <WidgetSection />
-
-      <DataSection signedIn={signedIn} />
-      {/* What is kept on this phone, its size and Remove (1.9): the apps only. */}
+    </>
+  );
+  const discord = <DiscordSection />;
+  const data = <DataSection signedIn={signedIn} />;
+  // What is kept on this phone, its size and Remove (1.9), and the home screen widget: the apps only.
+  const storage = (
+    <>
       <StorageSection />
-      <AboutSection developer={reader.known && isDeveloperEmail(reader.email ?? "")} />
-      {signedIn ? <SignOutSection /> : null}
+      <WidgetSection />
+    </>
+  );
+  const about = <AboutSection developer={reader.known && isDeveloperEmail(reader.email ?? "")} />;
+
+  if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];
+  return (
+    <>
+      {testers}
+      {reading}
+      {motion}
+      {discord}
+      <PartRows />
     </>
   );
 }
@@ -845,15 +897,31 @@ function useLive(): boolean {
   return live;
 }
 
-export function SettingsClient() {
+export function SettingsClient({ part }: { part?: SettingsPart }) {
+  const { t } = useTranslate();
   const live = useLive();
+  const router = useRouter();
+  // An address that named a section of the one long page (a letter's /settings#calendar, a search row of 2.0)
+  // opens that section's page now. Reading and the testers' group are still here.
+  useEffect(() => {
+    if (part) return;
+    const to = partOfHash(window.location.hash);
+    if (to) router.replace(settingsPartHref(to));
+  }, [part, router]);
+  // What this device keeps is the apps' alone: on the website its page leads back to Settings. Asked of the
+  // device itself, not of the hook, whose first answer while the page wakes is the server's (never native).
+  useEffect(() => {
+    if (part === "storage" && !isNativeClient()) router.replace("/settings");
+  }, [part, router]);
   // ReadingModePages and the font and size rows read ReaderPrefs, which is
   // provided per route rather than globally.
   return (
     <ReaderPrefsProvider>
-      <div className="set-root" data-live={live ? "" : undefined}>
-        <Body />
-      </div>
+      <PageNamed.Provider value={part ? t(PART_TITLE[part]) : null}>
+        <div className="set-root" data-live={live ? "" : undefined} data-settings-page={part ?? "settings"}>
+          <Body part={part} />
+        </div>
+      </PageNamed.Provider>
     </ReaderPrefsProvider>
   );
 }
