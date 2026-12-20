@@ -168,7 +168,8 @@ describe("the rest of the page", () => {
     // its own file. All prayers' pieces left in 2.0: each of their five
     // stands on a tile or in the book (Morning and Evening prayers in its
     // chapter I, their addresses in the rules' own list).
-    const page = [code(PAGE), code(BOOK), code("lib/prayers/book.ts"), code("lib/prayers/rules.ts"), code("components/chants/ChantsDoor.tsx")].join("\n");
+    // "/prayers/learning/jesus-prayer" is reached from Learn to pray's lessons, and the rope's page, from 2.1.
+    const page = [code(PAGE), code(BOOK), code("lib/prayers/book.ts"), code("lib/prayers/rules.ts"), code("components/chants/ChantsDoor.tsx"), code("lib/prayers/learning.ts")].join("\n");
     for (const href of [
       "/prayers/morning",
       "/prayers/evening",
@@ -181,16 +182,19 @@ describe("the rest of the page", () => {
     ]) {
       expect(page, href).toContain(`"${href}"`);
     }
-    for (const part of ['<PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />', "<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />", "<ChantsDoor"]) {
+    // The chants' door is their tile from 2.1 (round 12, 5); the shelf stands on the computer's Prayers.
+    for (const part of ['<PrayNow variant="mobile" hourOnly leaveOut={["jesus-prayer"]} />', "<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />", '<PictureTile href="/chants"']) {
       expect(code(PAGE), part).toContain(part);
     }
   });
 
   it("names its sections with headings of their own, with no small labels", () => {
     const page = code(PAGE);
-    for (const k of ["today.prayNow.eyebrow", "prayers.heart.eyebrow", "ui.practices", "prayers.bookTitle"]) expect(page, k).toContain(`<T k="${k}" />`);
+    // Four parts from 2.1 (round 12, 5): Your rule at the head, Pray now, Ways to pray, the prayer book.
+    for (const k of ["today.prayNow.eyebrow", "prayers.waysToPray", "prayers.bookTitle"]) expect(page, k).toContain(`<T k="${k}" />`);
+    for (const gone of ["prayers.heart.eyebrow", "ui.practices"]) expect(page, gone).not.toContain(`<T k="${gone}" />`);
     expect(page).not.toContain("<Eyebrow");
-    expect(page.match(/<h2 /g)?.length).toBeGreaterThanOrEqual(4);
+    expect(page.match(/<h2 /g)?.length).toBeGreaterThanOrEqual(3);
   });
 
   it("draws nothing new with the banned lamp", () => {
@@ -215,19 +219,21 @@ function jpegSize(file: string): { w: number; h: number } {
   throw new Error(`${file}: no size`);
 }
 
-describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
+// Practices became Ways to pray in 2.1 (round 12, 5, his yes of 2026-12-20): the three tiles and, as tiles of
+// their own, the Jesus Prayer on its rope and the chants, which stood as a card and a shelf above them.
+describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", () => {
   const page = code(PAGE);
-  const practices = page.slice(page.indexOf("data-practices"), page.indexOf('aria-labelledby="prayers-book"'));
+  const practices = page.slice(page.indexOf("data-ways-to-pray"), page.indexOf('aria-labelledby="prayers-book"'));
 
-  it("is three tiles in their icons, the Hours two rows tall, Today's tile and Your rule's gone", () => {
-    expect(practices.match(/<PictureTile\b/g)).toHaveLength(3);
+  it("is five tiles in their pictures, the Hours two rows tall, Today's tile and Your rule's gone", () => {
+    expect(practices.match(/<PictureTile\b/g)).toHaveLength(5);
     expect(page).not.toMatch(/<SoftTile\b/);
-    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/learning"]);
+    expect([...practices.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/prayers/hours", "/prayers/prayer-rope", "/chants", "/prayers/learning"]);
     // The akathists' tile opens the one akathist itself while there is one (2.1; his word of 2026-12-11,
     // "No single page for single item stuff"), and their list once there are more (lib/prayers/akathists.ts).
     expect(practices).toContain("href={AKATHISTS_HREF}");
     expect(AKATHISTS_HREF).toBe("/prayers/akathists/theotokos");
-    for (const k of ["ui.theHours", "prayers.akathists", "ui.hymnsOfPraise", "ui.learnToPray", "ui.aBeginnersPath"]) {
+    for (const k of ["ui.theHours", "ui.sanctifyTheDay", "prayers.jesusPrayer", "prayers.rope.title", "chants.title", "prayers.akathists", "ui.hymnsOfPraise", "ui.learnToPray", "ui.aBeginnersPath"]) {
       expect(practices, k).toContain(`<T k="${k}" />`);
     }
     // Your rule's tile left in 2.0 (each thing once): the rule stands at the head, its names line under it.
@@ -240,7 +246,7 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
     expect(practices).toMatch(/href="\/prayers\/hours"[\s\S]*?className="row-span-2 md:row-span-1"\s*\/>/);
     expect(code(TILES)).toContain('className={`grid grid-cols-2 gap-3 ${className}`}');
     // Under the section's own heading, each tile's name is a level below it.
-    expect(practices.match(/heading="h3"/g)).toHaveLength(3);
+    expect(practices.match(/heading="h3"/g)).toHaveLength(5);
   });
 
   it("wears the icon the app pairs with each, the Hours the icon of the Hour the clock is in, once the page knows it", () => {
@@ -251,9 +257,8 @@ describe("Practices (note 72, r3-26 A: the icon tiles)", () => {
     expect(page).toContain("const hourNow = hour === null ? null : currentHourSlug(hour);");
     expect(page).toContain("const hourArt = hourNow ? serviceArt(hourNow) : null;");
     expect(practices).toContain("picture={hourArt?.src ?? null}");
-    expect(practices).toContain("lit={hourNow !== null}");
-    // Lit, it says so: "Now · The Third Hour"; before, the Hours' own line.
-    expect(practices).toMatch(/<span aria-hidden className="tile-dot" \/>\s*<T k="prayers\.timeline\.now" \/> · <T k=\{`prayers\.rule\.\$\{hourNow\}\.title`\} \/>/);
+    // Its own line, and no Hour named or lit on it: Pray now, above, says what the hour brings (round 12, 5).
+    expect(practices).not.toMatch(/lit=\{|tile-dot|prayers\.timeline\.now/);
     expect(practices).toContain('<T k="ui.sanctifyTheDay" />');
     // At 9:41 in the morning, the hour the sheet was drawn at, the Third Hour and its Pentecost.
     expect(currentHourSlug(9)).toBe("third-hour");

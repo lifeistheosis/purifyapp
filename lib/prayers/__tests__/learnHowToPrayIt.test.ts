@@ -35,8 +35,10 @@ describe("Learn how to pray it", () => {
     });
   }
 
-  it("stands alone in its pill, no glyph typed beside it, on a phone and on a computer", () => {
-    for (const rel of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) {
+  // On the computer's Prayers, in The prayer of the heart's card. The phone's Prayers has no such card from 2.1
+  // (round 12, 5): the Jesus Prayer is its rope's tile in Ways to pray, and Learn to pray's lessons teach it.
+  it("stands alone in its pill, no glyph typed beside it, on a computer", () => {
+    for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
       const at = code.indexOf('<T k="ui.learnHowToPrayIt" />');
       expect(at, rel).toBeGreaterThan(-1);

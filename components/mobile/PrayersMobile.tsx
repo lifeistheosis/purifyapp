@@ -11,14 +11,11 @@ import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
 import { PrayersHero } from "./PrayersHero";
 import { PictureTile, SoftTileGrid } from "./SoftTiles";
-import { ChantsDoor } from "@/components/chants/ChantsDoor";
 import type { ShelfCover } from "@/lib/chants/shelf";
 import { PrayNow } from "@/components/prayers/PrayNow";
 import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
 import { RuleToday } from "@/components/prayers/RuleToday";
-import { CARD, CARD_BG, PILL } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { cn } from "@/lib/cn";
 import { T } from "@/components/i18n/T";
 import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 
@@ -28,6 +25,8 @@ const H2 = "text-lede leading-tight tracking-[-0.005em] text-paper";
 /** The icons Practices wear, the ones the app pairs with each (lib/prayers/serviceArt.ts). */
 const AKATHISTS = serviceArt("akathist-theotokos");
 const LEARNING = serviceArt("learning");
+/** The prayer rope, lit, on its tile (the rope's own picture, public/art/rope). */
+const ROPE_ART = "/art/rope/black-wool/arc/lit.webp";
 
 /** What stands above the book, so the book leaves it out: as on the computer (PrayersDesktop.tsx). */
 const ABOVE_THE_BOOK = ["hours", "akathists", "jesus-prayer"] as const;
@@ -100,87 +99,44 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
         </PrayersHero>
       }
     >
-      {/* Pray now, the first under the head: the one list of what to pray this minute. */}
+      {/* Prayers in four parts (2.1, round 12, 5, his yes of 2026-12-20): Your rule at the head, then the one
+          prayer the hour brings, then the ways to pray as one grid of pictures, then the prayer book. Each prayer
+          stands once: the Jesus Prayer is its rope's tile, where a card of its own stood with the lesson and the
+          rope, and the chants are a tile, where their shelf stood. */}
       <section>
         <h2 className={H2}>
           <T k="today.prayNow.eyebrow" />
         </h2>
         <div className="mt-3">
-          <PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />
+          <PrayNow variant="mobile" hourOnly leaveOut={["jesus-prayer"]} />
         </div>
       </section>
 
-      {/* The prayer of the heart */}
-      <section className="mt-10">
-        <h2 className={H2}>
-          <T k="prayers.heart.eyebrow" />
-        </h2>
-        <div className={cn(CARD, "mt-3 p-5 hover:translate-y-0 md:p-5")} style={CARD_BG}>
-          <p className="font-heading text-title-sm font-bold leading-[1.4] text-paper">
-            <T k="prayers.heart.line1" />
-            <br />
-            <T k="prayers.heart.line2" />
-            <br />
-            <T k="prayers.heart.line3" />
-          </p>
-          <p className="mt-3 font-sans text-detail leading-[1.6] text-paper/65">
-            <T k="prayers.heart.note" />
-          </p>
-          {/* Two ways on from here: the lesson that teaches the prayer, and the prayer rope to pray it on (his yes of
-              2026-12-19: "yes put the rope on the prayers tab"). */}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/prayers/learning/jesus-prayer" className={cn(PILL, "px-4 text-detail")}>
-              <T k="ui.learnHowToPrayIt" />
-            </Link>
-            <Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>
-              <T k="prayers.rope.title" />
-            </Link>
-          </div>
-        </div>
-        {/* Chants (1.7): the door to the whole library, the Prayer Rope
-            Anthem first among them. The owner, 2026-10-16: chants needed an
-            easier way in. From build 98 note 3 it shows what is inside, the
-            chants' own covers on a shelf, in place of the play band whose
-            disc promised playing (components/chants/ChantsDoor.tsx). */}
-        <div className="mt-3">
-          <ChantsDoor covers={chantCovers} />
-        </div>
-      </section>
-
-      {/* Practices: the three with a screen of their own, each in the icon
-          the app pairs with it (lib/prayers/serviceArt.ts), two across as
-          Discover's tiles were (r3-26 A). The Hours wear the icon of the
-          Hour the clock is in, lit and named once the page knows the hour,
-          and stand two rows tall (2.0): the one tile that changes with the
-          clock leads, and an icon painted taller than wide shows nearly
-          whole, in a cut of its own that stays sharp (lib/prayers/iconCrops.ts,
-          tallTileCrop). On a tablet in the apps, three across the column,
-          each one row tall; at a tablet's two pixels to the point no icon is
-          drawn past its own pixels by more than the phones allow. */}
-      <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
-        <h2 id="prayers-practices" className={H2}>
-          <T k="ui.practices" />
+      {/* Ways to pray: the app's own picture tiles, two across. The Hours stand two rows tall in the icon of the
+          Hour the clock is in, and do not name its service: Pray now above already says what the hour brings.
+          On a tablet in the apps, three across, each one row tall. */}
+      <section data-ways-to-pray="" aria-labelledby="prayers-ways" className="mt-10">
+        <h2 id="prayers-ways" className={H2}>
+          <T k="prayers.waysToPray" />
         </h2>
         <SoftTileGrid className="mt-3 md:grid-cols-3">
           <PictureTile
             href="/prayers/hours"
             heading="h3"
             label={<T k="ui.theHours" />}
-            sub={
-              hourNow ? (
-                <>
-                  <span aria-hidden className="tile-dot" />
-                  <T k="prayers.timeline.now" /> · <T k={`prayers.rule.${hourNow}.title`} />
-                </>
-              ) : (
-                <T k="ui.sanctifyTheDay" />
-              )
-            }
+            sub={<T k="ui.sanctifyTheDay" />}
             picture={hourArt?.src ?? null}
             crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}
-            lit={hourNow !== null}
             className="row-span-2 md:row-span-1"
           />
+          <PictureTile
+            href="/prayers/prayer-rope"
+            heading="h3"
+            label={<T k="prayers.jesusPrayer" />}
+            sub={<T k="prayers.rope.title" />}
+            picture={ROPE_ART}
+          />
+          <PictureTile href="/chants" heading="h3" label={<T k="chants.title" />} picture={chantCovers[0]?.src ?? null} />
           <PictureTile
             href={AKATHISTS_HREF}
             heading="h3"

@@ -340,8 +340,10 @@ describe("the rope's foot, clear", () => {
 });
 
 describe("the rope's door", () => {
-  it("opens from The prayer of the heart on Prayers, beside Learn how to pray it, on a phone and on a computer (his yes)", () => {
-    for (const rel of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) {
+  // On a phone the rope is the Jesus Prayer's own tile in Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20).
+  it("opens from the Jesus Prayer's tile on a phone's Prayers, and beside Learn how to pray it on a computer's", () => {
+    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
+    for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = read(rel);
       const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
       const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>');
