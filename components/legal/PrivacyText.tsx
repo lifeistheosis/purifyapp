@@ -326,6 +326,15 @@ function PrivacyEn() {
  Your order records which code it came with so the ambassador can
  be paid; they see an order number and an amount, never your name.
  </p>
+ {/* Email taps, added 2026-12-20 with the email tap counter (lib/analytics/taps.ts; his yes,
+ docs/overseer-log.md 01:38). His words, as he said yes to them. */}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ When you open a link from one of our emails, we also add one to a
+ count for that email and the page the link opened, for that day. It
+ counts taps, not people: nothing about you, your account, your device
+ or your visit is kept with it, and it is never joined to the session
+ above.
+ </p>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
  If you sign in, Supabase stores the email address you signed in
  with and the rows you create: the days you have prayed and the
@@ -1222,6 +1231,14 @@ function PrivacyDe() {
  hält fest, mit welchem Code sie kam, damit der Botschafter bezahlt
  werden kann; er sieht eine Bestellnummer und einen Betrag, niemals
  deinen Namen.
+ </p>
+ {/* Email taps, as the English page has them since 2026-12-20. */}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ Wenn du einen Verweis aus einer unserer E-Mails öffnest, zählen wir
+ außerdem für diese E-Mail und die Seite, die der Verweis geöffnet hat,
+ an diesem Tag eins dazu. Gezählt werden Aufrufe, nicht Menschen:
+ Nichts über dich, dein Konto, dein Gerät oder deinen Besuch wird dazu
+ behalten, und die Zählung wird nie mit der Sitzung oben verbunden.
  </p>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
  Wenn du dich anmeldest, speichert Supabase die E-Mail-Adresse, mit
