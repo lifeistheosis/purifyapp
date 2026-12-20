@@ -289,3 +289,30 @@ describe("7. Settings: Reading on the page, the rest as rows", () => {
     expect(read("app/globals.css")).toMatch(/\.set-mode-swatch \{\s*height: 46px;\s*\}/);
   });
 });
+
+describe("5. Prayers in four parts", () => {
+  const page = read("components/mobile/PrayersMobile.tsx");
+
+  it("Your rule at the head, then Pray now with the hour's one prayer, then Ways to pray, then the prayer book", () => {
+    const at = (s: string) => {
+      const i = page.indexOf(s);
+      expect(i, s).toBeGreaterThan(-1);
+      return i;
+    };
+    const order = ["<RuleToday", '<T k="today.prayNow.eyebrow" />', '<T k="prayers.waysToPray" />', '<T k="prayers.bookTitle" />'].map(at);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(page).toContain('<PrayNow variant="mobile" hourOnly leaveOut={["jesus-prayer"]} />');
+    // The heart's card, the chants' shelf and Practices are gone from the phone: each now a tile.
+    expect(page).not.toMatch(/prayers\.heart\.|<ChantsDoor|ui\.practices|data-practices/);
+  });
+
+  it("Pray now with hourOnly is the hour's one prayer: nothing to pick up again, no second", () => {
+    const now = read("components/prayers/PrayNow.tsx");
+    expect(now).toContain("const last = hourOnly ? undefined : recents.find((r) => !leaveOut.includes(r.id));");
+    expect(now).toContain("max: hourOnly ? 1 : SLOTS - cards.length,");
+  });
+
+  it("Ways to pray has its name in every language", () => {
+    for (const [file, words] of catalogs()) expect(typeof words["prayers.waysToPray"], file).toBe("string");
+  });
+});

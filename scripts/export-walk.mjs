@@ -7770,33 +7770,36 @@ await section(47, async () => {
 // palettes, with motion on and off, and on a tablet.
 // lib/prayers/__tests__/prayersHome.test.ts holds the source.
 await section(48, async () => {
-  console.log("\n48. Prayers: Practices and the prayer book");
+  console.log("\n48. Prayers: Ways to pray and the prayer book");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const min = (n) => en["prayers.approxMin.other"].replace("{count}", String(n));
   const NINE_FORTY_ONE = new Date("2026-10-31T09:41:00");
-  // The akathists' tile opens the one akathist itself while there is one (2.1, lib/prayers/akathists.ts, AKATHISTS_HREF).
-  const TILES = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/learning"];
-  const ICONS = ["/icons/prayer/pentecost.jpg", "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
+  // Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20): the Hours, the Jesus Prayer on its rope, the
+  // chants, the Akathists and Learn to pray. The akathists' tile opens the one akathist itself while there is one
+  // (lib/prayers/akathists.ts, AKATHISTS_HREF). The chants' tile wears the first chant's cover, which the website
+  // serves and the walk refuses: null here, its tile on its own plate.
+  const TILES = ["/prayers/hours", "/prayers/prayer-rope", "/chants", "/prayers/akathists/theotokos", "/prayers/learning"];
+  const ICONS = ["/icons/prayer/pentecost.jpg", "/art/rope/black-wool/arc/lit.webp", null, "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
   /** What stands above the book, and so is never in it (2.0, each thing once). */
   const ABOVE = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/jesus-prayer"];
   const opened = async (page) => {
     await go(page, "/prayers/");
-    // The Hours are lit once the page has read the clock.
-    await page.waitForFunction(() => !!document.querySelector("[data-practices] a[data-lit]") && !!document.querySelector("[data-prayer-book] [data-chapter]"), null, { timeout: 20000 }).catch(() => {});
+    // The Hours wear the Hour's icon once the page has read the clock.
+    await page.waitForFunction(() => !!document.querySelector('[data-ways-to-pray] a[href*="/prayers/hours"] img') && !!document.querySelector("[data-prayer-book] [data-chapter]"), null, { timeout: 20000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1200);
   };
   /** Brings the tiles into view and waits for their pictures, which are asked for as they near the screen. */
   const tilesInView = async (page) => {
-    await page.evaluate(() => document.querySelector("[data-practices]")?.scrollIntoView({ block: "start" }));
+    await page.evaluate(() => document.querySelector("[data-ways-to-pray]")?.scrollIntoView({ block: "start" }));
     await page.evaluate(() => window.scrollBy(0, -70));
-    await page.waitForFunction(() => [...document.querySelectorAll("[data-practices] a img")].filter((i) => i.hasAttribute("data-arrived") && i.getClientRects().length > 0).length === 3, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => [...document.querySelectorAll("[data-ways-to-pray] a img")].filter((i) => i.hasAttribute("data-arrived") && i.getClientRects().length > 0).length >= 4, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
   };
   const tiles = (page) =>
     page.evaluate(() =>
       // What the phone shows: the computer's own copy of the page (2.0, d12e7d75) stands hidden beside it.
-      [...document.querySelectorAll("[data-practices] a")].filter((a) => a.getClientRects().length > 0).map((a) => {
+      [...document.querySelectorAll("[data-ways-to-pray] a")].filter((a) => a.getClientRects().length > 0).map((a) => {
         const r = a.getBoundingClientRect();
         const img = a.querySelector("img");
         // How far past its own pixels the picture is drawn on a phone of three
@@ -7861,41 +7864,45 @@ await section(48, async () => {
     // walk measured 167.4 at 390 against the sheet's 169).
     const t = await tiles(page);
     const col = await page.evaluate(() => {
-      const grid = [...document.querySelectorAll("[data-practices] a")].find((a) => a.getClientRects().length > 0)?.parentElement;
+      const grid = [...document.querySelectorAll("[data-ways-to-pray] a")].find((a) => a.getClientRects().length > 0)?.parentElement;
       const book = [...document.querySelectorAll("[data-prayer-book]")].find((b) => b.getClientRects().length > 0)?.getBoundingClientRect();
       const r = grid?.getBoundingClientRect();
       return grid && r && book ? { left: r.left, width: r.width, gap: parseFloat(getComputedStyle(grid).columnGap), book: [book.left, book.width] } : null;
     });
     const each = col ? (col.width - col.gap) / 2 : -1;
-    must(t.length === 3 && t.map((x) => bare(x.href)).join(" ") === TILES.join(" "), `${w}: Practices are the Hours, Akathists and Learn to pray; Today's tile and Your rule's are gone (${t.map((x) => bare(x.href)).join(", ")})`);
-    // The Hours in the first column, two rows tall; the other two stacked beside them.
+    must(t.length === 5 && t.map((x) => bare(x.href)).join(" ") === TILES.join(" "), `${w}: Ways to pray are the Hours, the Jesus Prayer, the chants, the Akathists and Learn to pray; Today's tile and Your rule's are gone (${t.map((x) => bare(x.href)).join(", ")})`);
+    // Two across: the Hours two rows tall in the first column, the Jesus Prayer and the chants beside them, then
+    // the Akathists and Learn to pray side by side.
     must(
       !!col &&
         Math.abs(col.book[0] - col.left) <= 0.5 &&
         Math.abs(col.book[1] - col.width) <= 0.5 &&
-        t.length === 3 &&
+        t.length === 5 &&
         t[0].top === t[1].top &&
         t[1].left === t[2].left &&
         t[0].left < t[1].left &&
         t[2].top >= t[1].top + t[1].height &&
         Math.abs(t[0].top + t[0].height - (t[2].top + t[2].height)) <= 1 &&
+        t[3].left === t[0].left &&
+        t[4].left === t[1].left &&
+        t[3].top === t[4].top &&
+        t[3].top >= t[0].top + t[0].height &&
         t.every((x) => Math.abs(x.width - each) <= 1) &&
-        t[1].height >= 146 &&
-        t[2].height >= 146 &&
         t[0].height >= t[1].height + t[2].height,
-      `${w}: two across the page's column, the book's (${col ? `${col.width.toFixed(1)}px from ${col.left.toFixed(2)}, gap ${col.gap}` : "no grid"}), each ${each.toFixed(1)}px wide, the Hours two rows tall beside the other two (${t.map((x) => `${x.width}x${x.height} at ${x.left},${x.top}`).join("; ")})`,
+      `${w}: two across the page's column, the book's (${col ? `${col.width.toFixed(1)}px from ${col.left.toFixed(2)}, gap ${col.gap}` : "no grid"}), each ${each.toFixed(1)}px wide, the Hours two rows tall beside two (${t.map((x) => `${x.width}x${x.height} at ${x.left},${x.top}`).join("; ")})`,
     );
     must(
-      t.map((x) => x.name).join("|") === [en["ui.theHours"], en["prayers.akathists"], en["ui.learnToPray"]].join("|"),
-      `${w}: named as on the sheet (${t.map((x) => x.name).join(", ")})`,
+      t.map((x) => x.name).join("|") === [en["ui.theHours"], en["prayers.jesusPrayer"], en["chants.title"], en["prayers.akathists"], en["ui.learnToPray"]].join("|"),
+      `${w}: each named (${t.map((x) => x.name).join(", ")})`,
     );
+    // The Hours name no Hour and none is lit: Pray now, above, says what the hour brings (each thing once).
     must(
-      t.map((x) => x.line).join("|") === [`${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}`, en["ui.hymnsOfPraise"], en["ui.aBeginnersPath"]].join("|"),
-      `${w}: at 9:41 the Hours say "${en["prayers.timeline.now"]} · ${en["prayers.rule.third-hour.title"]}" (${t.map((x) => x.line).join(" | ")})`,
+      t.map((x) => x.line ?? "").join("|") === [en["ui.sanctifyTheDay"], en["prayers.rope.title"], "", en["ui.hymnsOfPraise"], en["ui.aBeginnersPath"]].join("|") && t.every((x) => !x.lit),
+      `${w}: each its line, the Hours their own, and none lit (${t.map((x) => `${x.line ?? "-"}${x.lit ? " lit" : ""}`).join(" | ")})`,
     );
-    must(t.map((x) => x.lit).join(" ") === "true false false" && /rgba\(255, 255, 255, 0\.2\)/.test(t[0]?.shadow ?? ""), `${w}: the Hours alone are lit, ringed and glowing white (${t[0]?.shadow ?? "none"})`);
-    must(t.every((x, i) => x.src === ICONS[i] && x.arrived), `${w}: each wears its icon, the Hours the Third Hour's Pentecost, every one arrived (${t.map((x) => `${x.src}${x.arrived ? "" : " not arrived"}`).join(", ")})`);
-    must(t.every((x) => x.past3x !== null && x.past3x <= 1.4), `${w}: no icon drawn more than 1.4 times past its own pixels on a phone at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
+    const pictured = t.filter((_, i) => ICONS[i] !== null);
+    must(t.every((x, i) => ICONS[i] === null || (x.src === ICONS[i] && x.arrived)), `${w}: each wears its picture, the Hours the Third Hour's Pentecost, every one arrived (${t.map((x) => `${x.src}${x.arrived ? "" : " not arrived"}`).join(", ")})`);
+    must(pictured.every((x) => x.past3x !== null && x.past3x <= 1.4), `${w}: no picture drawn more than 1.4 times past its own pixels on a phone at 3x (${pictured.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-practices-390.png") });
 
     // The prayer book: its chapters by name (2.1, round 12, 6: no numeral before them), the daily rule open, the rest
@@ -8102,12 +8109,12 @@ await section(48, async () => {
         const r = el?.getBoundingClientRect();
         return r ? { x: r.left, y: r.top, width: r.width, height: r.height } : null;
       };
-      const hours = document.querySelector("[data-practices] a[data-lit]");
+      const hours = document.querySelector('[data-ways-to-pray] a[href*="/prayers/hours"]');
       const book = document.querySelector("[data-prayer-book]");
       const name = book?.querySelector("button[aria-expanded='true'] span:not([aria-hidden]) > span");
       const row = book?.querySelector("[data-open] a span.font-serif");
       // Gold, amber or yellow anywhere on the two, pictures aside.
-      const gold = [...document.querySelectorAll("[data-practices] *, [data-prayer-book], [data-prayer-book] *")]
+      const gold = [...document.querySelectorAll("[data-ways-to-pray] *, [data-prayer-book], [data-prayer-book] *")]
         .filter((el) => el.tagName !== "IMG")
         .flatMap((el) => {
           const s = getComputedStyle(el);
@@ -8131,7 +8138,7 @@ await section(48, async () => {
       // Under the Hours' line: the shade over the picture's foot.
       const foot = await lumOf(page, { x: Math.round(seen.hours.x + seen.hours.width * 0.2), y: Math.round(seen.hours.y + seen.hours.height - 8), width: Math.round(seen.hours.width * 0.6), height: 5 });
       must(Math.abs(seen.hoursName - foot) >= 100, `${where}: a tile's name stands clear of the shade under it (words ${Math.round(seen.hoursName)}, ground ${Math.round(foot)})`);
-      must(palette === "parchment" ? !seen.glow : seen.glow, `${where}: the lit tile ${palette === "parchment" ? "is ringed in ink, with no white glow on paper" : "glows white"}`);
+      must(!seen.glow, `${where}: no tile lit or glowing on Ways to pray (2.1, round 12, 5)`);
       await page.evaluate(() => document.querySelector("[data-prayer-book]")?.scrollIntoView({ block: "start" }));
       await page.evaluate(() => window.scrollBy(0, -70));
       await page.waitForTimeout(500);
@@ -8147,7 +8154,7 @@ await section(48, async () => {
         must(Math.abs(seen.bookName - card) >= 100 && Math.abs(seen.rowName - well) >= 100, `${where}: the book's words stand clear of its card and of the open page (chapter ${Math.round(seen.bookName)} on ${Math.round(card)}, prayer ${Math.round(seen.rowName)} on ${Math.round(well)})`);
       } else must(false, `${where}: the book's open page is on the screen`);
     } else must(false, `${where}: the Hours' tile and the book are on the page`);
-    must(seen.gold === 0, `${where}: nothing gold, amber or yellow on Practices or the book (${seen.gold})`);
+    must(seen.gold === 0, `${where}: nothing gold, amber or yellow on Ways to pray or the book (${seen.gold})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-book-${palette}.png`) });
     await tilesInView(page);
     await page.screenshot({ path: path.join(SHOTS, `prayers-practices-${palette}.png`) });
@@ -8167,11 +8174,13 @@ await section(48, async () => {
     await tilesInView(page);
     const t = await tiles(page);
     const title = en[`prayers.rule.${hour}.title`];
+    // The Hour's icon, and the Hours' own line: Pray now names the Hour (2.1, round 12, 5).
     must(
-      t[0]?.src === `/icons/prayer/${icon}` && t[0]?.line === `${en["prayers.timeline.now"]} · ${title}` && t[0]?.lit,
-      `at ${at.slice(11, 16)} the Hours wear ${hour}'s icon and name it (${t[0]?.src}, "${t[0]?.line}")`,
+      t[0]?.src === `/icons/prayer/${icon}` && t[0]?.line === en["ui.sanctifyTheDay"] && !t[0]?.lit,
+      `at ${at.slice(11, 16)} the Hours wear ${hour}'s icon (${t[0]?.src}, "${t[0]?.line}"; ${title} is Pray now's)`,
     );
-    must(t.every((x) => x.past3x !== null && x.past3x <= 1.4), `at ${at.slice(11, 16)}: no icon drawn more than 1.4 times past its own pixels at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
+    const drawn = t.filter((x) => x.past3x !== null);
+    must(drawn.length >= 4 && drawn.every((x) => x.past3x <= 1.4), `at ${at.slice(11, 16)}: no picture drawn more than 1.4 times past its own pixels at 3x (${drawn.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-practices-${hour}.png`) });
     must(errors.length === 0, `at ${at.slice(11, 16)}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -8189,8 +8198,12 @@ await section(48, async () => {
     const t = await tiles(page);
     const out = await page.evaluate(sticksOut);
     const past2x = (x) => (x.past3x === null ? null : (x.past3x * 2) / 3);
-    must(t.length === 3 && t.every((x) => x.top === t[0].top && x.height === t[0].height) && t.every((x) => Math.abs(x.width - t[0].width) <= 1), `820px: three across, one row tall, ${t.map((x) => `${x.width}x${x.height}`).join(", ")}`);
-    must(t.every((x) => past2x(x) !== null && past2x(x) <= 1.4) && out.length === 0, `820px: no icon drawn past 1.4 times its pixels at a tablet's 2x (${t.map((x) => past2x(x)?.toFixed(2)).join(", ")}), nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
+    must(
+      t.length === 5 && t.slice(0, 3).every((x) => x.top === t[0].top && x.height === t[0].height) && t[3].top === t[4].top && t[3].top > t[0].top && t.every((x) => Math.abs(x.width - t[0].width) <= 1),
+      `820px: three across, each one row tall, five in two rows, ${t.map((x) => `${x.width}x${x.height}`).join(", ")}`,
+    );
+    const drawn = t.filter((x) => x.past3x !== null);
+    must(drawn.every((x) => past2x(x) <= 1.4) && out.length === 0, `820px: no picture drawn past 1.4 times its pixels at a tablet's 2x (${drawn.map((x) => past2x(x)?.toFixed(2)).join(", ")}), nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, "prayers-practices-820.png") });
     must(errors.length === 0, `820px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();

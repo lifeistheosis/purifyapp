@@ -60,12 +60,13 @@ describe("the computer's Prayers", () => {
     expect(book).toContain("prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }))");
     const now = code("components/prayers/PrayNow.tsx");
     expect(now).toContain("exclude: new Set([...cards.map((c) => c.id), ...leaveOut]),");
-    expect(now).toContain("const last = recents.find((r) => !leaveOut.includes(r.id));");
+    expect(now).toContain("const last = hourOnly ? undefined : recents.find((r) => !leaveOut.includes(r.id));");
     // The phone's page makes the same cut, at his yes to its drawing (2026-12-05, docs/plans/v2.0/prayers-phone/).
     const phone = code("components/mobile/PrayersMobile.tsx");
     expect(phone).toContain('const ABOVE_THE_BOOK = ["hours", "akathists", "jesus-prayer"] as const;');
     expect(phone).toContain("<PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />");
-    expect(phone).toContain('<PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />');
+    // The hour's one prayer on a phone from 2.1 (round 12, 5).
+    expect(phone).toContain('<PrayNow variant="mobile" hourOnly leaveOut={["jesus-prayer"]} />');
   });
 
   it("keeps its search field beside the book, as a computer's bar has no magnifier", () => {

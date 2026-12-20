@@ -72,12 +72,13 @@ describe("the chants door on both Prayers pages", () => {
     expect(code("components/chants/ChantsHome.tsx")).toContain("carryInto={row.cover?.src}");
   });
 
-  it("stands on a phone and on a computer in place of the play band and the play disc", () => {
+  it("stands on a computer in place of the play band and the play disc; on a phone the chants are a tile", () => {
     const phone = code("components/mobile/PrayersMobile.tsx");
     // The computer's Prayers draws the phone's parts from 2.0 (components/prayers/PrayersDesktop.tsx).
     const computer = code("components/prayers/PrayersDesktop.tsx");
     const page = code("app/(app)/prayers/page.tsx");
-    expect(phone).toContain("<ChantsDoor covers={chantCovers} />");
+    // A tile in Ways to pray on a phone from 2.1 (round 12, 5), the first cover its picture.
+    expect(phone).toContain('<PictureTile href="/chants" heading="h3" label={<T k="chants.title" />} picture={chantCovers[0]?.src ?? null} />');
     expect(phone).not.toContain("FeatureBand");
     expect(computer).toContain("<ChantsDoor covers={chantCovers}");
     expect(page).toContain("<PrayersMobile chantCovers={chantCovers} />");

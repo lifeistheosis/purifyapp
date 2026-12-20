@@ -38,10 +38,16 @@ const SLOTS = 4;
 export function PrayNow({
   variant,
   leaveOut = [],
+  hourOnly = false,
 }: {
   variant: "desktop" | "mobile";
   /** Rules that stand in their own place on the page, so this list never names them again (2.0, each thing once). */
   leaveOut?: readonly string[];
+  /**
+   * The one prayer the hour brings, and nothing else (2.1, round 12, 5, his yes of 2026-12-20: Prayers in four
+   * parts, "Now: the hour's prayer"): no prayer to pick up again and no second suggestion. The phone's Prayers.
+   */
+  hourOnly?: boolean;
 }) {
   const { t, tn } = useTranslate();
   const mounted = useMounted();
@@ -61,7 +67,7 @@ export function PrayNow({
       </div>
     ) : (
       <div className={cn(CARD, "gap-4 p-5 hover:translate-y-0 md:p-5")} style={CARD_BG} aria-hidden>
-        {Array.from({ length: SLOTS }, (_, i) => (
+        {Array.from({ length: hourOnly ? 1 : SLOTS }, (_, i) => (
           <Skeleton key={i} className="h-10 w-full" weight="faint" />
         ))}
       </div>
@@ -77,7 +83,7 @@ export function PrayNow({
   };
 
   const cards: Card[] = [];
-  const last = recents.find((r) => !leaveOut.includes(r.id));
+  const last = hourOnly ? undefined : recents.find((r) => !leaveOut.includes(r.id));
   if (last) {
     const meta = getRuleMeta(last.id);
     cards.push({
@@ -93,7 +99,7 @@ export function PrayNow({
     tod: timeOfDayAt(new Date()),
     season: seasonFor(today, reckoning),
     isFast: fastApplies && isFastDay(today, style, reckoning),
-    max: SLOTS - cards.length,
+    max: hourOnly ? 1 : SLOTS - cards.length,
     exclude: new Set([...cards.map((c) => c.id), ...leaveOut]),
   })) {
     cards.push({
