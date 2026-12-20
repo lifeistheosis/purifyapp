@@ -55,3 +55,38 @@ describe("How you feel: the face beside each passage", () => {
     }
   });
 });
+
+// Gate on 2.1's export (guardrail walk, "carried"): the head drew the cover's JPEG, which the apps do not carry
+// (they carry each cover's AVIF alone, lib/media/carried.ts), so with no signal a reader saw the cross plate where
+// the feeling's picture leads. The door's key stays the JPEG's address, so the picture still travels in.
+describe("How you feel: the head's picture in the apps is the one they carry", () => {
+  it("draws the carried AVIF in the apps, the website's JPEG behind it, and travels by the door's key", async () => {
+    const { isCarried } = await import("@/lib/media/carried");
+    const { SITE_URL } = await import("@/lib/site");
+    for (const slug of COLLECTION_SLUGS) {
+      const app = collectionPage(slug, true).cover;
+      const web = collectionPage(slug, false).cover;
+      if (!app || !web) continue;
+      // The key the door's picture travels by, the same as the door's (components/reading/FeelingsRow.tsx).
+      const door = collectionPage(COLLECTION_SLUGS.find((s) => s !== slug)!, true).others.find((d) => d.slug === slug);
+      expect(app.src, slug).toBe(door?.cover?.src);
+      const path = app.src.startsWith(SITE_URL) ? app.src.slice(SITE_URL.length) : app.src;
+      if (isCarried(path.replace(/\.jpg$/, ".avif"))) {
+        expect(app.drawn, slug).toBe(path.replace(/\.jpg$/, ".avif"));
+        expect(app.fallback, slug).toBe(`${SITE_URL}${path}`);
+      } else {
+        expect(app.drawn, slug).toBe(app.src);
+      }
+      expect(web.drawn, slug).toBe(web.src);
+      expect(web.fallback, slug).toBeNull();
+    }
+    const grief = collectionPage("grief", true).cover;
+    expect(grief?.drawn).toBe("/covers/feelings/grief.v1.avif");
+  });
+
+  it("is what the head draws, and the key is what it takes the picture by", () => {
+    const view = fs.readFileSync(path.join(process.cwd(), "components/reading/CollectionView.tsx"), "utf8");
+    expect(view).toContain("data-carry-into={cover?.src}");
+    expect(view).toMatch(/<CoverArt\s+src=\{cover\?\.drawn \?\? null\}\s+fallback=\{cover\?\.fallback \?\? null\}/);
+  });
+});
