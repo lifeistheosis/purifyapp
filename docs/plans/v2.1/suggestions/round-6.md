@@ -45,3 +45,7 @@ What is already good: the type (a calm serif, a generous line), the Fathers one 
 ## His answers
 
 **2026-12-18, relayed by the overseer:** yes to all of round 6. Rounds 5 and 6 go to a new Commentaries chat, which owns the Bible.
+
+## Item 5, read again (2026-12-20, the Commentaries chat)
+
+Already built, since 1.8: `lib/ui/scrollAway.ts`, mounted by the chapter (`components/bible/ChapterScreen.tsx`). Walked at 390 px on the branch and on purifyapp.net with a finger's scroll: down John 1, the top bar's buttons and the chapter's bar leave (`body[data-reader-away]`); a scroll up of a few lines brings them back, and they always stand at the chapter's top. A scroll the page makes by itself leaves them where they are, on purpose (a verse landed on, a place given back, the reading kept in view), which is likely why this round's walk, scrolled by script, saw them stay. Nothing to build. Round 12 item 20 (the rest of the app, the Updates chat) reuses the same hook.
