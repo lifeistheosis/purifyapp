@@ -8,7 +8,9 @@
 // lib/sync/__tests__/learnedWordsTravel.test.ts; this reads what is drawn, on
 // the export, at phone size, with a finger's taps, as a new reader:
 //
-//   - a reader who has kept nothing is shown the way in, on You
+//   - a reader who has kept nothing is shown the way in, on You: a row among
+//     their own, Learn by heart, with no empty card over it (2.1, round 12,
+//     19); choosing from it still opens the practise sheet
 //   - their own words are learned marked "Added by you", with no name on
 //     them and no share picture
 //   - a quote is taken from the app's cited sayings, under whose words they
@@ -94,6 +96,8 @@ const launched = (page) =>
     .catch(() => {});
 
 const CARD = "[data-you-verse]";
+/** The way in with nothing kept or chosen: a row among the reader's own (2.1, round 12, 19). */
+const WAY_IN = (page) => page.locator("[data-you-rows] button", { hasText: "Learn by heart" });
 const sheetOf = (page, title) => page.locator(`[role="dialog"][aria-label="${title}"]`);
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 const store = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("purify:remember") ?? "{}"));
@@ -105,9 +109,9 @@ async function still(page, name, selector) {
   say(printMockCheck(await checkMock(page, selector), `${name}.png`), `the house's rules on ${name}.png`);
 }
 
-/** Open the chooser from You's card, on the kind named. */
+/** Open the chooser from You's card, or from its row while there is no card, on the kind named. */
 async function openChooser(page, kind) {
-  await page.locator(`${CARD} [data-learn-change]`).first().tap();
+  await page.locator(`${CARD} [data-learn-change]`).or(WAY_IN(page)).first().tap();
   const sheet = sheetOf(page, "What will you learn?");
   await sheet.waitFor({ timeout: 15000 });
   await settle(page);
@@ -124,10 +128,12 @@ async function openChooser(page, kind) {
   await go(page, "/account");
   await launched(page);
   const card = page.locator(CARD);
-  say(await card.waitFor({ timeout: 30000 }).then(() => true, () => false), "You: a reader who kept nothing is shown the way in");
-  say((await card.getAttribute("data-you-verse")) === "empty", "it is the empty card, with one control");
-  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await still(page, "01-you-way-in", CARD);
+  const row = WAY_IN(page);
+  say(await row.waitFor({ timeout: 30000 }).then(() => true, () => false), "You: a reader who kept nothing is shown the way in, Learn by heart, a row among their own");
+  say(/The verses you are learning/.test(await row.innerText()), "with what it holds under its name");
+  say((await card.count()) === 0, "and no card stands empty over it");
+  await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await still(page, "01-you-way-in", "[data-you-rows]");
 
   let sheet = await openChooser(page);
   const chips = await sheet.locator("[data-learn-kinds] button").allInnerTexts();
@@ -160,6 +166,7 @@ async function openChooser(page, kind) {
   await practise.waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
 
   say((await card.getAttribute("data-you-verse")) === "own", "You's card now holds the reader's own words");
+  say((await row.count()) === 0, "and the row has gone, its work done");
   const words = (await card.innerText()).replace(/\s+/g, " ");
   say(/You are learning/.test(words) && words.includes(OWN) && /Added by you/.test(words), "under You are learning, with the words and Added by you");
   say((await card.locator("[data-you-share]").count()) === 0, "with no Share: own words are not sent out as a picture in Purify's look");
@@ -341,8 +348,7 @@ async function openChooser(page, kind) {
   const { ctx, page } = await phone({}, { android: true });
   await go(page, "/account");
   await launched(page);
-  const card = page.locator(CARD);
-  await card.waitFor({ timeout: 30000 }).catch(() => {});
+  await WAY_IN(page).waitFor({ timeout: 30000 }).catch(() => {});
   const sheet = await openChooser(page, "Your own words");
   await sheet.locator("[data-learn-own]").fill(OWN);
   await sheet.locator("[data-learn-take]").tap();

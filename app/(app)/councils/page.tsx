@@ -40,11 +40,9 @@ export default function CouncilsPage() {
  <div className="mx-auto max-w-[1200px] w-full">
  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
  <ArtHead place="councils" />
- <p className="font-sans text-caption font-semibold text-paper/60">
+ {/* The page's name is its title, said once (2.1, round 12 items 14 and 15, his yes). */}
+ <h1 id="councils-title" className="max-w-[560px] font-serif text-[27px] font-bold leading-[1.13] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
  <T k="councils.eyebrow" />
- </p>
- <h1 id="councils-title" className="mt-2 max-w-[560px] font-serif text-[27px] font-bold leading-[1.13] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
- <T k="councils.h1" />
  </h1>
 
  {/* The seven, a band each with its icon. */}
@@ -89,9 +87,6 @@ export default function CouncilsPage() {
  </h2>
  <span className="font-sans text-detail text-paper/55 tabular-nums">{local.length}</span>
  </div>
- <p className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">
- <T k="study.beyondTheSevenTheEarly" />
- </p>
  <ul className="mt-3 md:grid md:grid-cols-2 md:gap-x-10">
  {local.map((c) => (
  <li key={c.slug} className="border-t border-paper/8">

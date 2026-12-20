@@ -52,9 +52,6 @@ export default async function LearnToPrayPage() {
             <LessonListHere lessons={rows} />
           </div>
 
-          <p className="mt-10 font-sans text-caption leading-[1.7] text-paper/50">
-            <T k="prayers.learningMoreComing" />
-          </p>
         </div>
       </section>
     </>

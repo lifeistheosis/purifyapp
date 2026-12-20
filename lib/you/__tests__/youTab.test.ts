@@ -44,7 +44,7 @@ const YOU_FILES = [PAGE, HERO, WHO, CARD, VERSE, SHELF, ROWS, LIFE, PIECE, "comp
 describe("the head of You: the Ladder, and the reader on it", () => {
   it("is the section's own Ladder, under the one tab bar, with the reader and then the rope at its foot", () => {
     const page = code(PAGE);
-    expect(page).toContain('header={<MobileHeader titleKey="nav.you" />} hero={hero}');
+    expect(page).toContain('header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}');
     // Round 3 of the fifteen screens: the rope and the week's line are one piece on the page; with no
     // day kept nothing stands in its place (2.1, his yes of 2026-12-14: no "Start your streak").
     expect(page).toMatch(/<YouHero who=\{reader\}>\s*(?:\{\}\s*)?<LifeKept feed=\{feed\} journal=\{journal\} \/>\s*<\/YouHero>/);
@@ -79,10 +79,10 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     expect(who).toContain("useMyBadges(id)");
     expect(who).toContain('href="/signin?next=/account"');
     expect(who).toContain('t("common.signIn")');
-    // What signing in adds, where "Optional" stood (the fifty, 30, his yes of 2026-12-14).
-    expect(who).toContain('t("ui.yourReadingOnEveryDevice")');
-    expect(who).not.toContain('t("common.optional")');
-    expect(who).toContain('t("ui.privateOnThisDeviceNo")');
+    // One quiet line under Sign in: that it is optional, and what it adds (round 12 item 18, his yes of
+    // 2026-12-20, after the fifty's 30 of 2026-12-14 had put the two halves on two lines).
+    expect(who).toContain('`${t("common.optional")} · ${t("ui.yourReadingOnEveryDevice")}`');
+    expect(who).not.toContain('t("ui.privateOnThisDeviceNo")');
     // The badges are the house greys: never a badge's own colour, and the Pro
     // cross's red ring is the ink.
     expect(who + piece).not.toContain("badgeTone");
@@ -172,9 +172,11 @@ describe("the day, under the Ladder", () => {
     // With nowhere left off and no verse kept or chosen, neither card is drawn, nor the shelf's line.
     expect(page).toContain("const nothingYet = pickUp.length === 0 && !chosen && !verseToday;");
     expect(page).toContain("<PickUpCard rows={pickUp} />");
-    expect(page).toMatch(/<KeptVerse [^>]*quiet=\{nothingYet\} \/>/);
+    // The verse card draws nothing with nothing to show: Learn by heart's way in is a row among the reader's own
+    // (2.1, round 12, 19; lib/ui/__tests__/round12.test.ts).
+    expect(page).toContain('<KeptVerse className="mt-6 first:mt-0" verse={verseToday} />');
     expect(page).toMatch(/<KeptShelf [^>]*quiet=\{nothingYet\} \/>/);
-    expect(code(VERSE)).toMatch(/if \(!item\) \{\s*if \(quiet\) return null;/);
+    expect(code(VERSE)).toContain("if (!item) return null;");
     expect(code(SHELF)).toMatch(/if \(rows\.length === 0 && !newestNote\) \{\s*if \(quiet\) return null;/);
     // Round 3 apply B put one invitation in the rope's place, a link to the hour's prayer. His yes of
     // 2026-12-14 to the minimalist batch (2.1, 1) took it out: with no day kept, nothing stands there

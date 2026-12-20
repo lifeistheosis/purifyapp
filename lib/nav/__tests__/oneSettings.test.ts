@@ -92,7 +92,8 @@ describe("the You tab's rows", () => {
     // (MobileHeader), the same things on its right on all five (the owner,
     // 2026-10-16), so the door is the list's last row, and only there.
     expect(you.match(/<MobileHeader\b/g)).toHaveLength(2);
-    expect(you.match(/<MobileHeader titleKey="nav\.you" \/>/g)).toHaveLength(2);
+    // Without the flame: You's own streak row says it (2.1, round 12, 1).
+    expect(you.match(/<MobileHeader titleKey="nav\.you" streak=\{false\} \/>/g)).toHaveLength(2);
     for (const gone of ["SettingsDoor", "data-settings-door", "trailing=", "extra="]) {
       expect(you.includes(gone), gone).toBe(false);
     }

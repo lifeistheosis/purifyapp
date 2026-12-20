@@ -77,6 +77,7 @@ import { useJournalRecords } from "@/lib/journal/entries";
 import { journalFeed } from "@/lib/journal/feed";
 import { readerName } from "@/lib/profile/myPicture";
 import { useLearning } from "@/lib/remember/useLearning";
+import { useLearnSheets } from "@/components/learn/LearnSheets";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import { inFilter, savedFeed } from "@/lib/saved/feed";
 import { useSavedHighlights } from "@/lib/saved/highlights";
@@ -175,6 +176,11 @@ export function YouMobile() {
   const pickUp = usePickUp();
   const { chosen } = useLearning();
   const nothingYet = pickUp.length === 0 && !chosen && !verseToday;
+  // Learn by heart with nothing chosen and no kept verse to offer is a row among the reader's own, which opens
+  // the sheet that chooses, where it was a large card holding only its way in (2.1, round 12 item 19, his yes of
+  // 2026-12-20). With a verse to show, the card shows it, as before (components/you/KeptVerse.tsx).
+  const learnRow = !chosen && !verseToday;
+  const learn = useLearnSheets();
 
   const tier = usePremiumTier();
   // Without Plus (known, not guessed: null while the answer loads draws no mark).
@@ -233,6 +239,7 @@ export function YouMobile() {
   // Your books first (2.0, the reader's review of 2026-12-03: "There must be a 'library' section where I
   // can read from where I left off"): every book of the Fathers begun, each where it was left
   // (app/(app)/reading/books). Reading's Continue reading is its other way in, its See all.
+  if (learnRow) settings.push({ label: t("you.verse.learn"), hint: t("you.verse.learnRow"), onSelect: learn.change });
   settings.push({
     label: t("reading.books.title"),
     href: "/reading/books",
@@ -292,7 +299,7 @@ export function YouMobile() {
   // off the device in it, so they arrive together rather than one by one.
   if (reader.state === "unknown") {
     return (
-      <MobileShell header={<MobileHeader titleKey="nav.you" />} hero={hero}>
+      <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
         {/* The lit card, the verse, the shelf, and the rows. */}
         <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[178px] w-full" />
         <Skeleton weight="mid" rounded="rounded-[24px]" className="mt-6 h-[230px] w-full" />
@@ -306,12 +313,12 @@ export function YouMobile() {
   }
 
   return (
-    <MobileShell header={<MobileHeader titleKey="nav.you" />} hero={hero}>
+    <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in
           (build 93 note 11), which waits until there is somewhere left off (round 3). */}
-      <KeptVerse className="mt-6 first:mt-0" verse={verseToday} quiet={nothingYet} />
+      <KeptVerse className="mt-6 first:mt-0" verse={verseToday} />
 
       <KeptShelf className="mt-6 first:mt-0" feed={feed} journal={journal} verseLabel={verseLabel} quiet={nothingYet} />
 
@@ -344,6 +351,9 @@ export function YouMobile() {
       <div className="mt-6 first:mt-0" data-you-rows="">
         <YouRows items={settings} />
       </div>
+      {/* Drawn whatever the row: choosing a verse there makes it the chosen one, so the row goes, and the practise
+          sheet that follows the choice opens here all the same. */}
+      {learn.sheets}
     </MobileShell>
   );
 }

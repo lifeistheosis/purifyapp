@@ -62,6 +62,7 @@ export function MobileHeader({
   sticky = true,
   info,
   quietPlus = false,
+  streak = true,
 }: {
   title?: string;
   /** Catalog key resolved client-side; wins over title. */
@@ -75,6 +76,11 @@ export function MobileHeader({
   info?: SectionId;
   /** The tabs for reading and prayer draw the Plus pill quiet (MobilePremiumButton; the fifty, 42). */
   quietPlus?: boolean;
+  /**
+   * The streak's flame (TopBarStreak). You leaves it out: its streak row says the same, and a screen says each
+   * thing once (2.1, round 12 item 1, his yes of 2026-12-20). The other tabs keep it.
+   */
+  streak?: boolean;
 }) {
   const { t } = useTranslate();
   const resolvedTitle = titleKey ? t(titleKey) : title;
@@ -148,7 +154,7 @@ export function MobileHeader({
             while the pill did not (the owner's build 80 note 5). Each keeps
             its own 44px box; the gap is between the boxes. */}
         <div data-tab-actions="" className="flex shrink-0 items-center gap-2">
-          <TopBarStreak />
+          {streak ? <TopBarStreak /> : null}
           {/* The Plus pill for a reader who does not hold it, the one thing the bar offers; a reader
               who holds it has it on their picture on You, and their plan in Settings (2.1, as on the
               computer's bar: docs/plans/v2.1/topbar-revamp/). */}
