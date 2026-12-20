@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GATE: docs/handoffs/gate-2.1-3-walks
+  GATE: docs/handoffs/gate-2.1-4-walks
 
 jobs:
   export:
