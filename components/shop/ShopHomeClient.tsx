@@ -36,6 +36,7 @@ import { featuredIcon, newIn } from "@/lib/shop/featured";
 import { formatPrice } from "@/lib/shop/format";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import type { ShopProductFull } from "@/lib/shop/types";
+import { useIsNative } from "@/lib/platform/native";
 
 /**
  * The shop's front page, redrawn 2026-09-30 (the owner: "revamp the entire
@@ -92,6 +93,8 @@ const NEW_IN = 4;
 
 export function ShopHomeClient() {
   const { t } = useTranslate();
+  // In the apps the sellers' invitation is one small line at the very end; the website keeps it whole (below).
+  const native = useIsNative();
   // Both start from the last answer this visit when there is one, so a
   // reader coming back to the shop sees the shop at once (useAsyncData).
   const { data, error, loading, reload } = useAsyncData(fetchShopHome, [], peekShopHome);
@@ -319,7 +322,7 @@ export function ShopHomeClient() {
       {/* ── Request, and sell (static; always available) ─────────────── */}
       <section
         aria-label={t("shop.requestAnIcon")}
-        className="mx-5 mt-12 grid border-y border-paper/10 md:mx-0 md:mt-20 md:grid-cols-2"
+        className={cn("mx-5 mt-12 grid border-y border-paper/10 md:mx-0 md:mt-20", !native && "md:grid-cols-2")}
       >
         <Link href="/shop/request" className="group block py-7 md:py-9 md:pe-10">
           <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.lookingForASaintYou")}</h2>
@@ -331,26 +334,42 @@ export function ShopHomeClient() {
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           </p>
         </Link>
-        <Link
-          href="/shop/sell"
-          data-mock-allow="stripe" data-mock-why="the line between the shop's two columns on a wide screen"
-          className="group block border-t border-paper/10 py-7 md:border-s md:border-t-0 md:py-9 md:ps-10"
-        >
-          <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.doYouMakeOrSell")}</h2>
-          <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
-            {t("shop.purifyIsOpeningACuratedX")}
-          </p>
-          <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
-            {t("shop.sellOnPurifyX")}
-            <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-          </p>
-        </Link>
+        {native ? null : (
+          <Link
+            href="/shop/sell"
+            data-mock-allow="stripe" data-mock-why="the line between the shop's two columns on a wide screen"
+            className="group block border-t border-paper/10 py-7 md:border-s md:border-t-0 md:py-9 md:ps-10"
+          >
+            <h2 className="text-lede leading-snug text-paper md:text-title-sm">{t("shop.doYouMakeOrSell")}</h2>
+            <p className="mt-2 max-w-[44ch] font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]">
+              {t("shop.purifyIsOpeningACuratedX")}
+            </p>
+            <p className="mt-3 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
+              {t("shop.sellOnPurifyX")}
+              <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+            </p>
+          </Link>
+        )}
       </section>
 
-      {/* Merchant disclosure */}
-      <footer className="px-5 pt-6 md:px-0">
-        <p className="font-sans text-caption text-paper/55">{t("shop.merchantsJoinPurifyShopBy")}</p>
-      </footer>
+      {native ? (
+        // The apps (his yes, 2026-12-20, round 12's item 13, "the middle way"): readers who came to buy see what is for
+        // them, and a maker still finds the door, as one small line at the very end; no paragraph, no merchants' note.
+        <footer className="px-5 pt-3 md:px-0">
+          <Link
+            href="/shop/sell"
+            className="tap-press inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+          >
+            {t("shop.sellOnPurifyX")}
+            <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+          </Link>
+        </footer>
+      ) : (
+        // Merchant disclosure: the website keeps the whole invitation, where the seller pages are.
+        <footer className="px-5 pt-6 md:px-0">
+          <p className="font-sans text-caption text-paper/55">{t("shop.merchantsJoinPurifyShopBy")}</p>
+        </footer>
+      )}
     </div>
   );
 }

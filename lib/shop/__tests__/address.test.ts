@@ -114,3 +114,10 @@ describe("the pages a piece opens at", () => {
     });
   }
 });
+
+describe("the beanie and the ring, in their own categories (moved in the admin, 2026-12-19)", () => {
+  it("stand at /shop/apparel/ and /shop/jewelry/", () => {
+    expect(piecePath({ slug: "orthodox-cross-beanie", category: "apparel" })).toBe("/shop/apparel/orthodox-cross-beanie");
+    expect(piecePath({ slug: "eastern-orthodox-ring", category: "jewelry" })).toBe("/shop/jewelry/eastern-orthodox-ring");
+  });
+});
