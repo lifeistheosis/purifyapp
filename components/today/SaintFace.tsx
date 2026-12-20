@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
-import { ICON_FOCUS, faceShift, type SaintPicture } from "@/lib/today/saintFaces";
+import { ICON_FOCUS, centredFace, faceShift, iconPoint, type SaintPicture } from "@/lib/today/saintFaces";
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
 /**
@@ -34,12 +34,18 @@ export function SaintFace({
   picture,
   zoom = 1,
   across,
+  centred,
   className,
 }: {
   picture: SaintPicture;
   zoom?: number;
   /** Where the face is across the cover portrait, 0 to 1 (COVER_FACES). */
   across?: number;
+  /**
+   * The face brought to the frame's middle (2.1, centredFace): the cover's face, across and down (COVER_FACES),
+   * or for an icon the point it was found at by eye (iconPoint). Left out, the frame is cut as before.
+   */
+  centred?: { cover: readonly [number, number] | null };
   className?: string;
 }) {
   const sources = picture.kind === "cover" && picture.fallback ? [picture.src, picture.fallback] : [picture.src];
@@ -55,11 +61,19 @@ export function SaintFace({
     else setAt((n) => n + 1);
   };
   const { ref, onArrive } = useArrivingImage(key, failed);
+  // The picture's height over its width, once it has come (a cover is cut four wide by five tall).
+  const [tall, setTall] = useState(1.25);
   if (!src) return null;
   const focusY = cover ? picture.focusY : ICON_FOCUS;
   // About his face where the portrait has him to one side; else about the middle.
   const fx = cover && across !== undefined ? across : null;
-  const style: CSSProperties = {
+  const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;
+  const centre = point ? centredFace(point, tall) : null;
+  const style: CSSProperties = centre && point ? {
+    objectPosition: `50% ${+(point[1] * 100).toFixed(2)}%`,
+    transform: `translate(${+(centre.x * 100).toFixed(2)}%, ${+(centre.y * 100).toFixed(2)}%) scale(${centre.zoom})`,
+    transformOrigin: `${+(point[0] * 100).toFixed(2)}% ${+(point[1] * 100).toFixed(2)}%`,
+  } : {
     objectPosition: `50% ${focusY}%`,
     ...(zoom === 1
       ? {}
@@ -82,7 +96,10 @@ export function SaintFace({
         decoding="async"
         onLoad={(e) => {
           // A picture that comes back at a pixel is no picture.
-          if (e.currentTarget.naturalWidth > 1) onArrive(e);
+          if (e.currentTarget.naturalWidth > 1) {
+            if (centred) setTall(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth);
+            onArrive(e);
+          }
           else setAt((n) => n + 1);
         }}
         onError={(e) => failed(e.currentTarget)}

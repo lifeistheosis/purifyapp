@@ -67,6 +67,9 @@ const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/personal/page.tsx": "Your rule's heading is the head's first line (components/prayers/mine/RuleHead.tsx)",
   "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
   "app/(app)/plans/[id]/page.tsx": "the plan's name is the only words on its picture (components/plans/PlanHead.tsx; the fifteen screens' round 3)",
+  // How you feel's pages (2.1, docs/plans/v2.1/feelings-revamp/): the door's picture under the clear bar, the feeling's
+  // name on its foot, as a plan's page has it.
+  "app/(app)/reading/collections/[slug]/page.tsx": "the feeling's name is the only words on its picture (components/reading/CollectionView.tsx)",
   // A prayer's page, its icon under the clear bar on a phone (2.1, designs-2, his yes of 2026-12-18): the name stands
   // on the icon's foot and is the head's first words (components/prayers/service/ServiceHeader.tsx, the h1).
   "app/(app)/prayers/morning/page.tsx": "the prayer's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",

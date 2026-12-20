@@ -135,6 +135,9 @@ function Door({ door, light }: { door: FeelingDoor; light: string }) {
           </span>
           {src && !gone ? (
             <span aria-hidden className={cn("absolute inset-0", ARRIVE, loaded ? "opacity-100" : "opacity-0")}>
+              {/* The icon is what travels into the head of the feeling's page, its name and fade pictured over it
+                  while it does (2.1; lib/ui/routeMotion.ts, data-carry and data-carry-over). */}
+              <span data-carry={src} className="absolute inset-0 overflow-hidden rounded-[8px]">
               <picture className="contents">
                 {avif && !jpegOnly ? <source type="image/avif" srcSet={avif} /> : null}
                 <img
@@ -160,7 +163,8 @@ function Door({ door, light }: { door: FeelingDoor; light: string }) {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </picture>
-              <span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>
+              </span>
+              <span data-carry-over="" className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>
                 <span className={cn(NAME, "[text-shadow:0_1px_2px_rgba(0,0,0,0.5)]")} style={size}>
                   {name}
                 </span>

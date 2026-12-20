@@ -108,7 +108,8 @@ describe("the reading room's feelings doors", () => {
   it("lay their fade 60 percent dark where the words begin, at one line or two", () => {
     expect(fade, "the doors' fade").not.toBe("");
     // The words begin under the fade's own top padding, 3rem (pt-12), at any length of name.
-    expect(row).toContain('<span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>');
+    // Pictured over the icon while the icon travels into the feeling's page (2.1, data-carry-over).
+    expect(row).toContain('<span data-carry-over="" className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>');
     // A door's words, as the walk measured them: a name of one line at 23px
     // ("Hatred", 115.6px of fade) and of two ("Fear and worry", 140.9px).
     // The sweep's fade was 44 and 36 percent dark there.

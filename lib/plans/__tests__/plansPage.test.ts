@@ -79,8 +79,8 @@ describe("a plan's own page", () => {
       "const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);",
     );
     expect(HEAD).toContain("useCoversVersion();");
-    expect(HEAD).toMatch(/className="plan-head-picture under-topbar relative -mx-5 overflow-hidden/);
-    expect(HEAD).toMatch(/<h1 id="plan-title" className="plan-head-title [^"]*font-serif /);
+    expect(HEAD).toMatch(/className="cover-head-picture under-topbar relative -mx-5 overflow-hidden/);
+    expect(HEAD).toMatch(/<h1 id="plan-title" className="cover-head-title [^"]*font-serif /);
     expect(SHELL).toContain('revealTitleOn="plan-title" overlay />');
     expect(SHELL).toContain("<PlanHead id={id} />");
     // One name on the page: the shell draws none of its own.
@@ -91,11 +91,11 @@ describe("a plan's own page", () => {
     expect(PAGE).toContain('data-plan-tile-picture="" data-carry={cover.src}>');
     expect(PAGE).toContain("<span aria-hidden data-carry={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity}");
     expect(HEAD).toContain("data-carry-into={cover.src}");
-    expect(CSS).toMatch(/\.plan-head:has\(> \.plan-head-picture\[style\*="view-transition-name"\]\) > \.plan-head-words \{\s*view-transition-name: plan-words;/);
+    expect(CSS).toMatch(/\.cover-head:has\(> \.cover-head-picture\[style\*="view-transition-name"\]\) > \.cover-head-words \{\s*view-transition-name: cover-words;/);
   });
 
   it("shades the picture with the page's own ground and nothing else: no rays, no stripe, no fixed colour but the old WebView's", () => {
-    const rule = CSS.slice(CSS.indexOf(".plan-head-shade {"), CSS.indexOf("}", CSS.indexOf(".plan-head-shade {")));
+    const rule = CSS.slice(CSS.indexOf(".cover-head-shade {"), CSS.indexOf("}", CSS.indexOf(".cover-head-shade {")));
     expect(rule).toContain("var(--color-night) 100%");
     expect(rule).not.toMatch(/conic|radial|repeating/);
     expect(HEAD).not.toMatch(/border-(s|e|l|r|inline-start)-\d|bg-gradient/);

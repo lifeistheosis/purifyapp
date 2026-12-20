@@ -29,11 +29,14 @@ export function FatherFace({
   father,
   size,
   zoom = 1.4,
+  centred = false,
   className,
 }: {
   father?: { slug?: string; name: string; iconUrl?: string };
   size: number;
   zoom?: number;
+  /** The face brought to the frame's middle (SaintFace, `centred`), as the How you feel pages ask (2.1). */
+  centred?: boolean;
   className?: string;
 }) {
   const onDevice = useMounted();
@@ -50,7 +53,14 @@ export function FatherFace({
     >
       <FacePlate size="disc" />
       {picture ? (
-        <SaintFace key={picture.src} picture={picture} zoom={zoom} across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined} className="relative" />
+        <SaintFace
+          key={picture.src}
+          picture={picture}
+          zoom={zoom}
+          across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined}
+          centred={centred ? { cover: father?.slug && COVER_FACES[father.slug] ? [COVER_FACES[father.slug][0], COVER_FACES[father.slug][1]] : null } : undefined}
+          className="relative"
+        />
       ) : null}
     </span>
     {/* A picture whose licence asks its maker be named says so to a screen reader (2026-11-11). */}

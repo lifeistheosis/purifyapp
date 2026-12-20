@@ -3,9 +3,14 @@ import "server-only";
 import type { ShownCite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
 
+import { READING_ICON_ONLY, writerOf } from "@/lib/calendar/readingWriters";
+import { getSaint } from "@/lib/saints/saints";
+
+import { FEELING_COVERS } from "./authorCovers";
 import { allCards } from "./cards";
+import { coverSrc } from "./coverArt";
 import { PASSAGES, type Passage } from "./collections";
-import type { CollectionSlug } from "./feelings";
+import { COLLECTION_SLUGS, type CollectionSlug, type FeelingDoor } from "./feelings";
 import { apart, pictureOf, tileOf, type TileCard } from "./select";
 
 // The place under a passage is the line every quotation in the app has
@@ -27,13 +32,36 @@ export { markOf, placeOf } from "@/lib/citations/shown";
  * chapter and verses and the translation; or the author, the work by its
  * own numbering ("Institutes 8.21") and its edition.
  */
-export type ShownPassage = Extract<ShownCite, { kind: "scripture" | "father" }> & { text: string };
+export type ShownPassage = Extract<ShownCite, { kind: "scripture" | "father" }> & { text: string; face: PassageFace | null };
+
+/**
+ * Whose face stands beside a passage's line (2.1, his ask of 2026-12-19: "better incorporate icons and imagery"):
+ * the Father who wrote it, or the writer of the Scripture book it is from, as the Calendar's readings wear him
+ * (lib/calendar/readingWriters.ts). Null where the book has no writer with a picture (the Psalms, Sirach): the
+ * line then wears the book's plate, never another saint's face over words that are not his.
+ */
+export type PassageFace = { slug: string; iconUrl?: string };
+
+function faceOf(p: Passage): PassageFace | null {
+  if (p.kind === "father") {
+    const saint = getSaint(p.saint);
+    return saint ? { slug: saint.slug, ...(saint.iconUrl ? { iconUrl: saint.iconUrl } : {}) } : null;
+  }
+  const writer = writerOf(p.book);
+  if (!writer) return null;
+  return { slug: writer.slug ?? READING_ICON_ONLY[p.book], iconUrl: writer.iconUrl };
+}
 
 export type CollectionPageData = {
   slug: CollectionSlug;
   passages: ShownPassage[];
   /** The books the Fathers' passages come from, once each, in the order they first appear. */
   sources: TileCard[];
+  /** The icon its door wears on the reading room's row, which leads its page (the door's picture carried in), and
+   * where the faces in it are, so the band keeps them at every width. */
+  cover: { src: string; focusY: number } | null;
+  /** The other feelings' doors, as the room draws them, for the foot of the page. */
+  others: FeelingDoor[];
 };
 
 function shown(p: Passage): ShownPassage {
@@ -46,7 +74,7 @@ function shown(p: Passage): ShownPassage {
     // lib/reading/__tests__/collections.test.ts holds every passage to a place that exists.
     throw new Error(`A collection's passage names a place the app does not have: ${JSON.stringify(p)}`);
   }
-  return { ...cite, text: p.text };
+  return { ...cite, text: p.text, face: faceOf(p) };
 }
 
 export function collectionPage(slug: CollectionSlug, native: boolean): CollectionPageData {
@@ -63,5 +91,16 @@ export function collectionPage(slug: CollectionSlug, native: boolean): Collectio
     if (card) sources.push(tileOf(card));
   }
   // Never two of one picture side by side (lib/reading/select.ts, apart).
-  return { slug, passages: passages.map(shown), sources: apart(sources, pictureOf) };
+  const door = (s: CollectionSlug): FeelingDoor => {
+    const art = FEELING_COVERS[s];
+    return { slug: s, count: PASSAGES[s].length, ...(art ? { cover: { src: coverSrc(art, native) } } : {}) };
+  };
+  const art = FEELING_COVERS[slug];
+  return {
+    slug,
+    passages: passages.map(shown),
+    sources: apart(sources, pictureOf),
+    cover: art ? { src: coverSrc(art, native), focusY: art.focusY } : null,
+    others: COLLECTION_SLUGS.filter((s) => s !== slug).map(door),
+  };
 }
