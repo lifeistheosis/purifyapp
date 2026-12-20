@@ -244,3 +244,19 @@ The stills are in `round-12/`, one per item, and two numbered sheets (`sheet-1-1
   - **12: yes, as recommended.** Explore and the cart always; Requests, Orders and Messages each appear once the reader has one, and never hide again once they hold something; the thank-you page keeps its link to the order.
   - **13: the middle way, as recommended.** The apps' shop keeps one small "Sell on Purify" line at its very end, without the paragraph and the merchants' note; the website keeps the whole invitation.
   - **20: yes, as recommended.** On a long page the tab bar and the top bar slide away as the reader scrolls down, in the house motion; they come back at the first scroll up, a tap at the top of the screen and the end of the page; a short page never hides them; reduced motion keeps them still.
+
+## Built (the Updates chat, 2026-12-20)
+
+His yes to the round reached the Updates chat through the overseer. Each item was built on the branch with its test (`lib/ui/__tests__/round12.test.ts`), then carried to the website at his "put it live" (the overseer's push).
+
+- **On the branch:** 17 `075f88bcc`, 18 `01bacf099`, 1 `9f9368f29`, 19 `d78589bf6`, 6 `30cd96139`, 8 `633e62412`, 4 `d849838e5`, 16 `cfe89e937`, 14 and 15 (the Updates chat's parts) `650567683`, 20 `53068ec58`, 7 `b8f65fbac`, 5 `303e24e55`. 9, 14 and 15 on Theology, History and the Councils are the Theology chat's (`4058c3f8a`); 12 and 13 the Shop's (`f2cf079ff`).
+- **On the website:** main `2b3c42fc6`, live on 2026-12-20. It carries the round fitted to main's code, which does not yet have the fifty or the minimalist batch: the Plus pill has no quiet form there, Reset stays at the rule's end, and the prayer book keeps its Planned line. On main as on the branch, Your journal and Your Florilegium leave Settings (the fifty's 28). Item 20 does nothing on the website, which has no tab bar; it is for the apps.
+- **Checked on the round before the push:** typecheck, 17,975 unit tests, lint (no errors), the web build, 25 pages answering 200 on a local build, no raw key on 22 pages, and apps-compat (the 1.9 and 2.0 store builds still served).
+- **Walked on the export:** sections 20, 23, 28, 41, 46, 48 and 59, plus two new sections. Section 81 walks the bars on every tab: they step aside, come back at once, nothing under the finger moves, and with Motion off they stay. Section 82 walks How you feel's picture going in and back. Every check passed. The learn walk passed all 57 checks. checkMock passed on 19 of the 20 changed screens; the 20th had one finding, Grief's picture, mended below and walked again clean.
+- **Found on the way and mended:**
+  - With no signal, Grief's head picture showed a blank plate. The page asked the website for the JPEG while the apps carry the AVIF (`a43d7ec70`).
+  - The streak's line on You read 4.40:1 on Light, the contrast in this record's Notes. It now wears the halo that words on a picture wear (`220972790`). Measured on the new export with a reader who kept today: every word over You's picture passes on every palette (13 of 13).
+- **Not done:**
+  - Item 2 (Discover on one screen) moves to the next round. Its arrange-by-holding moves rows in one line only, and a grid needs it in two directions.
+  - Item 4's Reset stands as a quiet word at the end of the head's line. There is no ··· menu on a prayer's page to hold it, so where it goes is his call.
+  - The guardrail walk on the reading room (`/reading`) did not finish in 7 minutes with no network. Section 41 of the export walk passed on the same page. To look at before the next gate.
