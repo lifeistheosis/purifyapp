@@ -23,19 +23,14 @@ export default function HoursPage() {
             <h1 id="hours-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
               <T k="ui.theHours" />
             </h1>
+            {/* One quiet line (2.1, round 12, 15, his yes of 2026-12-20): the paragraph under it and the note at
+                the page's foot went; each Hour names its psalms' source at its own end. */}
             <p className="mt-2 font-sans text-detail text-paper/55">
               <T k="prayers.hours.meta" />
-            </p>
-            <p className="mt-5 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
-              <T k="prayers.hoursIndex.intro" />
             </p>
           </header>
 
           <DayTimeline variant="hours" className="mt-8" />
-
-          <p className="mt-12 border-t border-paper/10 pt-6 font-sans text-caption leading-[1.7] text-paper/50">
-            <T k="prayers.hoursIndex.note" />
-          </p>
         </div>
       </section>
     </>

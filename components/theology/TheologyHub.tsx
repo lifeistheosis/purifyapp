@@ -135,7 +135,6 @@ export function TheologyHub({
         <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
           {t("study.apologetics.goDeeper")}
         </h2>
-        <p className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
         <div className="mt-3.5">{slots.waysRows}</div>
         {slots.councils}
         {slots.more}

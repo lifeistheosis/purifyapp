@@ -192,12 +192,13 @@ export function FastingTrackerClient() {
   return (
     <section className="min-h-[calc(100dvh-72px)] bg-night px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[620px]">
-        {/* The opening, as a chapter opens: the mark, the small line, the title, the short rule. */}
+        {/* The opening, as a chapter opens: the mark, the page's name as its title, the short rule. Until 2.1 a
+            small "The Fast" stood over a slogan, two headings saying one thing (round 12, 14, his yes of
+            2026-12-20: a page's name is its title). */}
         <header className="text-center">
           <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-          <p className="page-open-sub mt-3 font-sans text-detail font-semibold text-paper/60">{t("today.fastEyebrow")}</p>
-          <h1 className="page-open-title mx-auto mt-1.5 max-w-[14ch] text-balance font-heading text-[34px] font-normal leading-[1.08] tracking-[-0.3px] text-paper md:max-w-none md:text-[44px]">
-            {t("fasting.h1")}
+          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance font-heading text-[34px] font-normal leading-[1.08] tracking-[-0.3px] text-paper md:max-w-none md:text-[44px]">
+            {t("today.fastEyebrow")}
           </h1>
           <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
         </header>
