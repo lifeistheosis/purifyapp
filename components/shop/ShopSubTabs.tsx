@@ -8,7 +8,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Cart } from "@/components/ui/icons/Cart";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { shouldShowBack } from "@/lib/nav/backBar";
-import { currentShopTab, SHOP_TABS } from "@/lib/shop/shopTabs";
+import { currentShopTab, visibleShopTabs } from "@/lib/shop/shopTabs";
+import { useHeldShopTabs } from "@/lib/shop/useHeldShopTabs";
 
 /**
  * The shop's own bar on `< md`: its sections, and the cart. Desktop carries
@@ -35,13 +36,18 @@ import { currentShopTab, SHOP_TABS } from "@/lib/shop/shopTabs";
  * Both left the shop for the app's own pages; saved icons are still the
  * heart on every product and Saved under You, and the account is You. Four
  * tabs fit a phone's width, so the bar no longer scrolls.
+ *
+ * 2.1 (his yes, 2026-12-20, round 12's item 12): Explore and the cart always;
+ * Requests, Orders and Messages each appear once the reader has one, and never
+ * hide again once they hold something (lib/shop/useHeldShopTabs.ts). A first
+ * visit sees the shop, not three empty pages. The tab a reader is on shows.
  */
-const TABS = SHOP_TABS;
 
 export function ShopSubTabs() {
   const { t, tn } = useTranslate();
   const pathname = usePathname() ?? "";
   const count = cartCount(useCart());
+  const held = useHeldShopTabs(pathname);
 
   // The seller console carries its own navigation; stacking the buyer
   // tabs above it would read as two competing menus.
@@ -49,6 +55,7 @@ export function ShopSubTabs() {
 
   // Request an icon lights Requests; browsing lights Explore (lib/shop/shopTabs.ts).
   const current = currentShopTab(pathname);
+  const tabs = visibleShopTabs(held, current);
 
   return (
     <nav
@@ -79,7 +86,7 @@ export function ShopSubTabs() {
       <div className="flex items-stretch">
         {/* The sections. */}
         <ScrollRail as="ul" current={current} arrows={false} className="min-w-0 flex-1" trackClassName="px-2">
-          {TABS.map((tab) => {
+          {tabs.map((tab) => {
             const active = tab.href === current;
             return (
               <li key={tab.href}>

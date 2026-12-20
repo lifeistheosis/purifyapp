@@ -115,19 +115,8 @@ describe("the pages a piece opens at", () => {
   }
 });
 
-describe("the beanie and the ring, into their own categories (his word, 2026-12-19: \"you move them\")", () => {
-  const sql = readFileSync(path.join(process.cwd(), "supabase/migrations/20261219201208_shop_beanie_ring_categories.sql"), "utf8");
-  const statements = sql.replace(/--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean);
-
-  it("moves each only from where it stood, so it runs twice and keeps a move made in the admin first", () => {
-    expect(statements).toHaveLength(2);
-    expect(statements[0]).toMatch(/set category = 'apparel'[\s\S]*where slug = 'orthodox-cross-beanie' and category = 'crosses'$/);
-    expect(statements[1]).toMatch(/set category = 'jewelry'[\s\S]*where slug = 'eastern-orthodox-ring' and category = 'sets'$/);
-  });
-
-  it("touches the category alone, never a price or a count", () => {
-    for (const st of statements) expect(st).not.toMatch(/price|quantity|units_sold|inventory_status|status =/i);
-    expect(kindOf("apparel")).toBe("apparel");
+describe("the beanie and the ring, in their own categories (moved in the admin, 2026-12-19)", () => {
+  it("stand at /shop/apparel/ and /shop/jewelry/", () => {
     expect(piecePath({ slug: "orthodox-cross-beanie", category: "apparel" })).toBe("/shop/apparel/orthodox-cross-beanie");
     expect(piecePath({ slug: "eastern-orthodox-ring", category: "jewelry" })).toBe("/shop/jewelry/eastern-orthodox-ring");
   });
