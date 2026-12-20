@@ -20,22 +20,20 @@ other kind under its own name; the address is the piece's slug, except the three
 | ICXC Nika Bracelet | `/shop/icons/icxc-bracelet` | `/shop/jewelry/icxc-bracelet` |
 | Three-Beam Byzantine Wall Cross | `/shop/icons/byzantine-three-beam-wall-cross` | `/shop/crosses/byzantine-three-beam-wall-cross` |
 | The two prayer ropes | `/shop/icons/...` | `/shop/prayer-corner/...` (their category today) |
-| Orthodox Cross Beanie | `/shop/icons/orthodox-cross-beanie` | `/shop/crosses/orthodox-cross-beanie` (its category today) |
-| Eastern Orthodox Ring | `/shop/icons/eastern-orthodox-ring` | `/shop/sets/eastern-orthodox-ring` (its category today) |
+| Orthodox Cross Beanie | `/shop/icons/orthodox-cross-beanie` | `/shop/apparel/orthodox-cross-beanie` |
+| Eastern Orthodox Ring | `/shop/icons/eastern-orthodox-ring` | `/shop/jewelry/eastern-orthodox-ring` |
 
 **Why by kind, and why it is safe when a category changes:** the address names what the piece is, as he said yes to;
 and a piece moved to another category is sent on from its old kind to its new one for good, so nothing breaks. The
-beanie and the ring still stand in the wrong categories (the beanie under Crosses, the ring under Sets & Collections;
-asked of him once already, 2026-12-18): moved in the admin before this round goes out, Google meets them at
-`/shop/apparel/orthodox-cross-beanie` and `/shop/jewelry/eastern-orthodox-ring` first. The two ropes read well under
+beanie and the ring stood in the wrong categories when this was built (the beanie under Crosses, the ring under Sets &
+Collections; asked of him once already, 2026-12-18), and were moved in the admin before the round went out (below). The two ropes read well under
 Prayer Corner; under Prayer Ropes they would stand at `/shop/prayer-ropes/...`, his choice.
 
-**His word on the two (2026-12-19): "you move them".** No chat holds an admin's sign-in, so the move is a migration of
-data, `supabase/migrations/20261219201208_shop_beanie_ring_categories.sql`: the beanie from Crosses to Apparel, the
-ring from Sets & Collections to Jewelry, each only from where it stood (a second run, or a move he makes in the admin
-first, changes nothing; proved on a scratch Postgres). Prices are untouched: the prayer corner set already left the
-beanie out (`lib/shop/sets.ts`). It waits for his yes to its SQL in the Shop chat, then goes in the round with the
-addresses.
+**His word on the two (2026-12-19): "you move them".** A data migration was written for it (no chat holds an admin's
+sign-in), and before its SQL had his yes the live catalogue already showed both moved in the admin (checked 2026-12-20:
+the beanie in Apparel, the ring in Jewelry; main unchanged, so not by the migration). The migration was withdrawn before
+it reached main, having nothing left to do. Google meets them at `/shop/apparel/orthodox-cross-beanie` and
+`/shop/jewelry/eastern-orthodox-ring` first.
 
 ## What forwards, and what does not change
 
