@@ -16,7 +16,9 @@ describe("a prayer rope's page, to the Jesus Prayer", () => {
 
   it("leads to the lesson Prayers' own Learn how to pray it opens", () => {
     expect(PRAYER_ROPE_GUIDE).toBe("/prayers/learning/jesus-prayer");
-    const prayers = readFileSync(path.join(process.cwd(), "components/mobile/PrayersMobile.tsx"), "utf8");
+    // Prayers on a computer says it beside the Jesus Prayer; on a phone, from 2.1 (round 12, 5), the lesson is in
+    // Learn to pray among the Ways to pray, and the Jesus Prayer's tile opens the rope.
+    const prayers = readFileSync(path.join(process.cwd(), "components/prayers/PrayersDesktop.tsx"), "utf8");
     expect(prayers).toContain(`href="${PRAYER_ROPE_GUIDE}"`);
     expect(existsSync(path.join(process.cwd(), "app/(app)/prayers/learning"))).toBe(true);
   });
