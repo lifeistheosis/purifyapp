@@ -178,10 +178,11 @@ describe("a fasting mark that is on", () => {
     // 2.3:1 on Dark, and Kept's green on Light 4.25:1 over its own fill. Kept was a fixed emerald before that.
     // Redrawn for build 95 (note 3), a mark that is on is the switch's raised plate, the same for Kept, In
     // part and Broke: none is green and none is red, so none reads as a verdict, and none can fall short of
-    // its ground on a palette. A recent day says its mark in the page's own ink.
+    // its ground on a palette. A recent day says it is marked in the page's own ink: its ring filled with the
+    // ink at a share, the same for all three (2.1, round 12, 16: the days are marks).
     const src = code("components/fasting/FastingTrackerClient.tsx");
     expect(src).not.toMatch(/\b(?:text|bg|border|ring)-(?:emerald|crimson|sage|gold)/);
-    expect(src).toMatch(/data-fast-day-mark="" className="[^"]*\btext-paper\/85\b/);
+    expect(src).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
     // The calendar's own mark for the day is its own tone, never alone: beside the day's name (fastMeta.tsx).
     expect(src).toContain("const { Icon, rgb } = FAST_META[kind];");
   });
@@ -194,8 +195,10 @@ describe("a fasting mark that is on", () => {
     expect(src).not.toMatch(/\{streak === 0\s*\?\s*t\("fasting\.streakNone"\)/);
     // With nothing kept the second line keeps its room and is not seen: it is never taken out of the page.
     expect(src).toMatch(/<p aria-hidden=\{keptInAll === 0\} className=\{cn\("flex items-baseline gap-3 py-3", keptInAll === 0 && "invisible"\)\}>/);
-    // A recent day's switch opens and shuts on its own, so no row moves up under a finger as another shuts.
-    expect(src).toContain("const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());");
+    // A recent day opens under the marks, one at a time (2.1, round 12, 16): another day chosen changes the
+    // open day in place, so no mark moves under a finger. Until 2.1 each row's switch opened under it, on its own.
+    expect(src).toContain("const [openDay, setOpenDay] = useState<string | null>(null);");
+    expect(src).toMatch(/if \(openDay && openDay !== key\) \{\s*setShownDay\(key\);\s*setOpenDay\(key\);\s*return;\s*\}/);
   });
 });
 

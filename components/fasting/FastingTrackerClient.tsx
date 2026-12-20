@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { FAST_META } from "@/components/calendar/fastMeta";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Track } from "@/components/settings/LitPanel";
-import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { cn } from "@/lib/cn";
 import {
@@ -63,8 +62,13 @@ const ruleFor = (d: Date, style: CalStyle, reckoning: PaschaReckoning) =>
  *   the count       two quiet lines, a number and its sentence each. They
  *                   were two bordered tiles of uneven height, a 0 in each,
  *                   and the first thing a new reader saw.
- *   recent days     rows in one tray (.theology-tray), each a day, its fast
- *                   and its mark; a tap opens the same switch under it.
+ *   recent days     marks in one tray (.theology-tray), oldest first as a
+ *                   week reads: each day its fast's own mark in a ring,
+ *                   filled once marked, its date under it; a tap opens the
+ *                   day under the marks, its name, its fast and the same
+ *                   switch (2.1, round 12, 16, his yes of 2026-12-20). Until
+ *                   2.1 each day was a row naming its fast, the Nativity Fast
+ *                   seventeen times on the page.
  *
  * Every word is the calendar's or the page's own as it was. No mark wears a
  * colour: Kept, In part and Broke are lit alike, so none reads as a verdict.
@@ -156,17 +160,31 @@ export function FastingTrackerClient() {
   const fmtDay = (d: Date) =>
     d.toLocaleDateString(dateLocale(locale), { weekday: "short", month: "short", day: "numeric" });
 
-  // The recent days whose switch is open. Each opens and shuts on its own:
-  // were one to shut as the next opened, the row under the finger would
-  // move up by the height of the switch above it.
-  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
-  const toggle = (key: string) =>
-    setOpened((was) => {
-      const next = new Set(was);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  // The recent day open under the marks, one at a time: the marks stand above it, so nothing under the
+  // finger moves as another is chosen. The day shown stays while the panel folds shut.
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const [shownDay, setShownDay] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
+  const choose = (key: string) => {
+    // Another day while one is open: the panel holds its height, so it changes in place.
+    if (openDay && openDay !== key) {
+      setShownDay(key);
+      setOpenDay(key);
+      return;
+    }
+    // Where motion is on, the panel is let down, or folded, as a change inside the page and what is under
+    // it glides (lib/ui/inPageMove.ts); with motion reduced it opens and shuts at once.
+    movePage(
+      () => {
+        if (openDay === key) setOpenDay(null);
+        else {
+          setShownDay(key);
+          setOpenDay(key);
+        }
+      },
+      { grows: [panel.current] },
+    );
+  };
   const ids = useId();
   const todayLabel = t(`calendar.fast.${todayFast.ruleId}.label`);
   const notAllowed = fastNotAllowedKey(todayFast.kind);
@@ -250,73 +268,78 @@ export function FastingTrackerClient() {
           </p>
         </div>
 
-        {/* Recent days: rows in one tray. A day, its fast and its mark; a tap opens the switch under it. */}
+        {/* Recent days as marks in one tray: each day its fast's own mark in a ring, filled once the reader has
+            marked it (Kept, In part and Broke alike), its date under it. A tap opens the day under the marks. */}
         <h2 className="reveal-rise mt-8 font-serif text-[20px] font-semibold leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
           {t("fasting.recentDays")}
         </h2>
-        <ul data-fast-days="" className="theology-tray reveal-rise mt-3 overflow-hidden rounded-[20px] px-1.5 py-1" style={{ animationDelay: "280ms" }}>
-          {recent.map((r) => {
-            const m = byDay.get(r.key)?.status;
-            const isToday = r.key === todayKey;
-            const open = opened.has(r.key);
-            const day = isToday ? t("calendar.todayLink") : fmtDay(r.date);
-            const label = t(`calendar.fast.${r.ruleId}.label`);
-            return (
-              <li key={r.key} className="theology-rule relative">
-                {/* Where motion is on, the switch is let down as a change inside the page
-                    (lib/ui/inPageMove.ts) and the days under it glide: its own height
-                    transition began at the tap and was drawn first some way along the
-                    house curve's steep start on a busy phone, the days under Today 29px down
-                    in one frame (Gate 20; a probe at the walk's pace drew it at 40px of 67
-                    in its first frame). The picture holds until the switch is drawn, as
-                    Today's saints fold does (components/today/ChurchTodayRail.tsx). With
-                    motion reduced it opens at once, the day the reader opened (ruled,
-                    docs/handoffs/updates-85.md). */}
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={`${ids}-${r.key}`}
-                  onClick={(e) => {
-                    const region = e.currentTarget.nextElementSibling;
-                    movePage(() => toggle(r.key), { grows: [region] });
-                  }}
-                  data-fast-day={r.key}
-                  className="theology-row flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-start"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-sans text-ui font-semibold text-paper">{day}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 font-sans text-caption text-paper/60">
+        <div data-fast-days="" className="theology-tray reveal-rise mt-3 rounded-[20px] px-2 py-3" style={{ animationDelay: "280ms" }}>
+          <ul className="grid grid-cols-7 gap-y-2">
+            {[...recent].reverse().map((r) => {
+              const m = byDay.get(r.key)?.status;
+              const isToday = r.key === todayKey;
+              const chosen = openDay === r.key;
+              const day = isToday ? t("calendar.todayLink") : fmtDay(r.date);
+              return (
+                <li key={r.key}>
+                  <button
+                    type="button"
+                    data-fast-day={r.key}
+                    aria-expanded={chosen}
+                    aria-controls={`${ids}-day`}
+                    aria-label={[day, t(`calendar.fast.${r.ruleId}.label`), m ? t(STATUS_KEY[m]) : null].filter(Boolean).join(", ")}
+                    onClick={() => choose(r.key)}
+                    className="tap-press flex min-h-11 w-full flex-col items-center justify-center gap-1"
+                  >
+                    <span
+                      data-fast-day-mark={m ?? undefined}
+                      className={cn(
+                        "grid size-8 place-items-center rounded-full ring-inset",
+                        m ? "bg-paper/15" : "ring-1 ring-paper/15",
+                        chosen && "ring-1 ring-paper/60",
+                      )}
+                    >
+                      <FastGlyph kind={r.kind} size={14} />
+                    </span>
+                    <span className={cn("font-sans text-caption tabular-nums", chosen || isToday ? "font-semibold text-paper" : "text-paper/70")}>
+                      {r.date.getDate()}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {/* The day a tap opened: its name and its fast, said here once, and its switch. It opens on the
+              house curve, out of reach of a finger, a keyboard and a screen reader while it is shut; its height
+              transition is for a change made at once and stands down while the move pictures it. */}
+          <div
+            ref={panel}
+            id={`${ids}-day`}
+            inert={!openDay}
+            className={cn("grid ease-[var(--ease-house)] motion-safe:transition-[grid-template-rows] motion-safe:duration-300 [:root[data-in-page]_&]:transition-none", openDay ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
+          >
+            <div className={cn("min-h-0 overflow-hidden", !openDay && "invisible")}>
+              {(() => {
+                const r = recent.find((d) => d.key === shownDay);
+                if (!r) return null;
+                const day = r.key === todayKey ? t("calendar.todayLink") : fmtDay(r.date);
+                const label = t(`calendar.fast.${r.ruleId}.label`);
+                return (
+                  <div data-fast-open={r.key} className="px-1.5 pb-1 pt-3">
+                    <p className="font-sans text-ui font-semibold text-paper">{day}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 font-sans text-caption text-paper/60">
                       <FastGlyph kind={r.kind} size={13} />
                       <span className="min-w-0">{label}</span>
-                    </span>
-                  </span>
-                  {m ? (
-                    <span data-fast-day-mark="" className="shrink-0 font-sans text-detail font-semibold text-paper/85">
-                      {t(STATUS_KEY[m])}
-                    </span>
-                  ) : null}
-                  <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-paper/50 motion-safe:transition-transform motion-safe:duration-300", open && "rotate-180")} />
-                </button>
-                {/* The switch opens under its day on the house curve, and is
-                    out of reach of a finger, a keyboard and a screen reader
-                    while it is shut. Its height transition is for a change made
-                    at once (a tap while another move runs) and stands down while
-                    the move pictures it. */}
-                <div
-                  id={`${ids}-${r.key}`}
-                  inert={!open}
-                  className={cn("grid ease-[var(--ease-house)] motion-safe:transition-[grid-template-rows] motion-safe:duration-300 [:root[data-in-page]_&]:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
-                >
-                  <div className={cn("min-h-0 overflow-hidden", !open && "invisible")}>
-                    <div className="px-2.5 pb-3">
-                      <MarkSwitch value={m} onSet={(s) => setDay(r.key, r.kind, s)} label={`${day}: ${label}`} />
+                    </p>
+                    <div className="mt-2">
+                      <MarkSwitch value={byDay.get(r.key)?.status} onSet={(st) => setDay(r.key, r.kind, st)} label={`${day}: ${label}`} />
                     </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
 
         {/* 45, a share the faint-text rules draw at each palette's own safe
             strength (app/globals.css): at 40 this line was 2.31:1 on Light

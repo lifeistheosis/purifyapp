@@ -51,11 +51,11 @@ describe("one switch, not rows of pills", () => {
     expect(page.match(/<MarkSwitch\b/g)).toHaveLength(2);
   });
 
-  it("a recent day is one row: its day, its fast, its mark, and a tap opens its switch", () => {
-    expect(page).toMatch(/<ul data-fast-days="" className="theology-tray /);
-    expect(page).toMatch(/aria-expanded=\{open\}\s+aria-controls=\{`\$\{ids\}-\$\{r\.key\}`\}/);
+  it("a recent day is one mark (2.1, round 12, 16): a tap opens its day, its fast and its switch under the marks", () => {
+    expect(page).toMatch(/<div data-fast-days="" className="theology-tray /);
+    expect(page).toMatch(/aria-expanded=\{chosen\}\s+aria-controls=\{`\$\{ids\}-day`\}/);
     // Shut, the switch is out of reach of a finger, a keyboard and a screen reader.
-    expect(page).toMatch(/inert=\{!open\}/);
+    expect(page).toMatch(/inert=\{!openDay\}/);
     // It opens on the house curve, and stands still with motion off.
     expect(page).toContain("ease-[var(--ease-house)] motion-safe:transition-[grid-template-rows]");
   });
