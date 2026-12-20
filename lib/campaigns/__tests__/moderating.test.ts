@@ -98,7 +98,10 @@ function campaign(id: string, over: Row = {}): Row {
     days: 40,
     starts_on: "2026-11-10",
     ends_on: "2026-12-19",
-    ends_at: "2026-12-20T12:00:00.000Z",
+    // Still running whenever the suite runs: approving through the route reads the real clock
+    // (lib/campaigns/moderation.ts, approveCampaign's now), and the fixed "2026-12-20T12:00:00.000Z"
+    // that stood here fell due at noon that day, when four tests began to fail on every tree.
+    ends_at: iso(Date.now() + 30 * DAY),
     status: "held",
     held_reason: "new",
     audience: "public",
