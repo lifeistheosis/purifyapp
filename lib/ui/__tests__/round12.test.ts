@@ -73,3 +73,19 @@ describe("19. You: Learn by heart as a row", () => {
     }
   });
 });
+
+describe("6. The prayer book as a plain list", () => {
+  it("its parts by name, with no numeral before them", () => {
+    const book = read("components/prayers/PrayerBookContents.tsx");
+    expect(book).not.toMatch(/\.numeral\b|font-serif text-\[15px\] font-medium italic/);
+    expect(read("lib/prayers/book.ts")).not.toMatch(/NUMERALS|numeral:/);
+  });
+
+  it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
+    const book = read("components/prayers/PrayerBookContents.tsx");
+    expect(book).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
+    expect(book).toContain('<span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">');
+    expect(book).not.toMatch(/book-leader|\bLeader\b/);
+    expect(read("app/globals.css")).not.toContain(".book-leader");
+  });
+});

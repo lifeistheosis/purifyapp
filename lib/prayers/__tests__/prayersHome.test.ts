@@ -394,9 +394,10 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
   const book = prayerBook();
   const kinds = (i: number) => book[i].lines.map((l) => (l.kind === "prayer" ? l.rule.id : l.kind));
 
-  it("is four chapters, I to IV, in the registry's order, the daily rule open at first", () => {
+  it("is four chapters by name, in the registry's order, the daily rule open at first", () => {
     expect(book.map((c) => c.category)).toEqual(RULE_CATEGORY_ORDER);
-    expect(book.map((c) => c.numeral)).toEqual(["I", "II", "III", "IV"]);
+    // By name alone: the numerals I to IV went in 2.1 (round 12, 6; lib/ui/__tests__/round12.test.ts).
+    for (const c of book) expect(c, c.category).not.toHaveProperty("numeral");
     expect(book.map((c) => c.nameKey)).toEqual(["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"]);
     expect(FIRST_OPEN).toBe(0);
     expect(code(BOOK)).toContain("useState<Open>({ at: FIRST_OPEN, snap: null })");
@@ -420,20 +421,21 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     }
   });
 
-  it("reads like a book's contents: a shut chapter names what is in it, a prayer runs to its length", () => {
+  it("reads like a book's contents: a shut chapter names what is in it, a prayer shows its length", () => {
     const src = code(BOOK);
     expect(src).toContain('preview={chapter.lines.map(name).join(", ")}');
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
-    expect(src).toContain('<span aria-hidden className="book-leader h-1 min-w-3.5 flex-1" />');
+    // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
+    expect(src).toContain('{length ? <span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}');
+    expect(src).not.toContain("book-leader");
     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
     expect(src).toContain('t("notFound.todaysPrayer")');
     expect(src).toContain('line={hourNow ? `${t(`prayers.rule.${hourNow}.title`)} · ${t("prayers.hoursIndex.nowMark")}` : t("ui.sanctifyTheDay")}');
     expect(src).toContain("lit={hourNow !== null}");
     // What is planned is not named on the page (his yes of 2026-12-14, the minimalist batch, 3): no "Planned ·" line.
     expect(src).not.toContain('t("study.planned")');
-    const css = read(CSS);
-    expect(css).toMatch(/\.book-leader \{\s*background: radial-gradient\(circle at 1\.5px 2px, rgb\(255 255 255 \/ 0\.3\) 1px, transparent 1\.25px\) 0 0 \/ 6px 4px repeat-x;/);
+    expect(read(CSS)).not.toContain(".book-leader");
   });
 
   it("opens one chapter at a time, each shut page out of reach, the tapped chapter kept under the finger", () => {

@@ -3,8 +3,8 @@
 // The owner's pick of r3-26 for the Prayers tab, "A, the icon tiles. C, one
 // prayer book." (Homebase/boards/purify-master/variants/
 // r3-26-prayers-practices). Under the Practices tiles the book's chapters,
-// I to IV, open one at a time onto a page of their prayers, each to its
-// length, read like a printed book's contents (components/prayers/
+// by name (their numerals went in 2.1, round 12, 6), open one at a time onto
+// a page of their prayers, each with its length (components/prayers/
 // PrayerBookContents.tsx). What the chapters hold is decided here, from the
 // registry (lib/prayers/rules.ts), so a test can read it:
 //
@@ -37,8 +37,6 @@ export type BookLine =
 
 export type BookChapter = {
   category: RuleCategory;
-  /** I to IV, as a printed book numbers its chapters. */
-  numeral: string;
   /** The chapter's name in the catalogs. */
   nameKey: string;
   lines: BookLine[];
@@ -55,8 +53,6 @@ const CHAPTER_KEY: Record<RuleCategory, string> = {
   devotional: "prayers.category.devotional",
 };
 
-const NUMERALS = ["I", "II", "III", "IV"] as const;
-
 /** The five Hours, one row of the daily rule. */
 const HOURS: ReadonlySet<string> = new Set(HOUR_STARTS.map((h) => h.slug));
 
@@ -64,7 +60,7 @@ const HOURS: ReadonlySet<string> = new Set(HOUR_STARTS.map((h) => h.slug));
 const ON_A_TILE: ReadonlySet<string> = new Set(["intercessory"]);
 
 export function prayerBook(): BookChapter[] {
-  return RULE_CATEGORY_ORDER.map((category, i) => {
+  return RULE_CATEGORY_ORDER.map((category) => {
     const rules = rulesByCategory(category).filter((r) => !ON_A_TILE.has(r.id));
     const lines: BookLine[] = rules
       .filter((r) => !r.planned && !HOURS.has(r.id))
@@ -75,7 +71,6 @@ export function prayerBook(): BookChapter[] {
     if (category === "devotional") lines.push({ kind: "akathists", href: AKATHISTS_HREF });
     return {
       category,
-      numeral: NUMERALS[i] ?? String(i + 1),
       nameKey: CHAPTER_KEY[category],
       lines,
       planned: rules.filter((r) => r.planned),

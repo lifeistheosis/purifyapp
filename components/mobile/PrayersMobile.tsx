@@ -200,7 +200,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
         </SoftTileGrid>
       </section>
 
-      {/* The prayer book: one book, its chapters I to IV opening one at a
+      {/* The prayer book: one book, its chapters by name opening one at a
           time (r3-26 C), without what stands above it (2.0). No field of its
           own: the bar's magnifier opens the one search on Prayers. */}
       <section aria-labelledby="prayers-book" className="mt-10">
