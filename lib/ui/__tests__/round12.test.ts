@@ -145,3 +145,27 @@ describe("4. A prayer's page: one button, one line", () => {
     expect(read("app/globals.css")).not.toMatch(/\.prayer-tile\b/);
   });
 });
+
+describe("16. The Fast: past days as marks", () => {
+  const page = read("components/fasting/FastingTrackerClient.tsx");
+
+  it("the days are a strip of marks, oldest first, each its rule's own mark, filled once kept, its date under it", () => {
+    expect(page).toContain('<ul className="grid grid-cols-7 gap-y-2">');
+    expect(page).toContain("{[...recent].reverse().map((r) => {");
+    expect(page).toContain("<FastGlyph kind={r.kind} size={14} />");
+    expect(page).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
+    expect(page).toContain("{r.date.getDate()}");
+    // The fast is not named on every day: only in the day a tap opens (and in Today's card).
+    const marks = page.slice(page.indexOf('<ul className="grid grid-cols-7'), page.indexOf("</ul>", page.indexOf('<ul className="grid grid-cols-7')));
+    expect(marks).not.toMatch(/<span className="min-w-0">\{label\}<\/span>/);
+  });
+
+  it("a tap opens the day: its name, its fast and its switch, one day at a time", () => {
+    expect(page).toContain("onClick={() => choose(r.key)}");
+    expect(page).toMatch(/<div data-fast-open=\{r\.key\} className="px-1\.5 pb-1 pt-3">/);
+    expect(page.match(/<MarkSwitch\b/g)).toHaveLength(2);
+    // Each mark is a finger's height and says its day, its fast and its mark to a screen reader.
+    expect(page).toContain('className="tap-press flex min-h-11 w-full flex-col items-center justify-center gap-1"');
+    expect(page).toContain("aria-label={[day, t(`calendar.fast.${r.ruleId}.label`), m ? t(STATUS_KEY[m]) : null].filter(Boolean).join(\", \")}");
+  });
+});
