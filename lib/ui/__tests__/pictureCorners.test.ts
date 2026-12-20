@@ -172,7 +172,15 @@ describe("the speaker's portrait on a band", () => {
     expect(portrait).toContain('<span className="today-face-foot absolute inset-0">');
     expect(portrait.match(/<img\b/g)?.length).toBe(1);
     expect(`${portrait}\n${speaker}`).not.toMatch(/bg-gradient-to-|\bfrom-night-deep\/|\bto-night-deep\//);
-    expect(speaker).toContain('className="today-band relative isolate overflow-hidden rounded-[18px] bg-night-deep text-start"');
+    expect(speaker).toContain('className="today-band relative isolate rounded-[18px] bg-night-deep text-start"');
+  });
+
+  it("cuts the band at its edge without making it a box that scrolls (gate 2.1-4, Back on Today)", () => {
+    // overflow hidden let a scroll into view move all the band holds 86px inside a frame that stood still.
+    const css = read("app/globals.css");
+    const rule = css.slice(css.indexOf("\n.today-band {"), css.indexOf("}", css.indexOf("\n.today-band {")));
+    expect(rule).toMatch(/overflow: hidden;\s*overflow: clip;/);
+    expect(speaker).not.toMatch(/today-band[^"]*\boverflow-hidden\b/);
   });
 
   it("fades him across with the shade's figures turned over, from the side he stands on", () => {

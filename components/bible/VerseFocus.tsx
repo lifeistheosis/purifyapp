@@ -196,7 +196,10 @@ export function VerseFocus({
           aria-label={t("bible.verseActionsFor", { reference })}
           className="verse-focus fixed inset-0 z-[60]"
         >
-          <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={close} className="verse-focus-scrim absolute inset-0 bg-night/85" />
+          {/* The tap behind closes it, but not the lift of the finger that opened it (lib/ui/liftGuard): held on a
+              verse's first words where it starts mid-line, as the books told as stories run (2.1), the window
+              opens away from the finger, the lift lands on this backdrop, and the window shut as it opened. */}
+          <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={() => unlessLift(close)} className="verse-focus-scrim absolute inset-0 bg-night/85" />
           {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width. */}
           <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] mx-auto flex max-w-[560px] flex-col justify-center gap-3 overflow-y-auto">
             {highlight ? (
