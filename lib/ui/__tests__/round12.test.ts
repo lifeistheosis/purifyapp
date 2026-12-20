@@ -124,3 +124,24 @@ describe("8. What's new: this release, then one row", () => {
     expect(years[0].months[1].entries.map((e) => e.when)).toEqual(["November 20", "November 2"]);
   });
 });
+
+describe("4. A prayer's page: one button, one line", () => {
+  const head = read("components/prayers/service/ServiceHeader.tsx");
+
+  it("the name, then one quiet line (its length, its parts and, once prayed, Prayed today), then Begin", () => {
+    // The line that described the prayer under its name went; About holds what it is.
+    expect(head).not.toContain("rule.subtitle");
+    const line = head.slice(head.indexOf('<p data-service-line=""'), head.indexOf("</p>", head.indexOf('<p data-service-line=""')));
+    expect(line).toContain('{meta.join(" · ")}');
+    expect(line).toMatch(/\{kept \? \(\s*<span data-rule-kept="">\s*\{" · "\}\s*\{t\("shop\.prayedToday"\)\}\s*<\/span>\s*\) : null\}/);
+    // No mark of its own and no second line for the day's mark.
+    expect(head).not.toMatch(/<Check\b|font-semibold text-paper\/80/);
+    expect(head.indexOf('<p data-service-line=""')).toBeLessThan(head.indexOf('{t("today.prayNow.begin")}'));
+  });
+
+  it("Save, Share and About under Begin as plain actions, with no box", () => {
+    expect(head).toContain('<div data-service-quiet="" className="mt-2 flex gap-2">');
+    expect(head).not.toContain("prayer-tile");
+    expect(read("app/globals.css")).not.toMatch(/\.prayer-tile\b/);
+  });
+});

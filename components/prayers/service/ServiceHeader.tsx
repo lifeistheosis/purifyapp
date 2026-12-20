@@ -8,7 +8,6 @@ import { ArtPlate } from "@/components/prayers/ArtPlate";
 import { Sheet } from "@/components/ui/Sheet";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
-import { Check } from "@/components/ui/icons/Check";
 import { Info } from "@/components/ui/icons/Info";
 import type { Rule } from "@/lib/prayers/types";
 import { textDir } from "@/lib/i18n/textDir";
@@ -35,10 +34,15 @@ import { serviceHeadArt } from "@/lib/prayers/serviceArt";
  * a phone the icon fills the head from the screen's top, under the clear bar
  * the route mounts (MobileTopBar overlay), and melts into the page, the name
  * standing on its foot; a tablet and a computer keep the plate. Begin stands
- * alone and wide, and under it the page's quiet actions as equal tiles, each
- * its mark over its word: Save, Share and, on a phone, About (on a computer
- * the words stand under the head). The count says "parts": one service made
- * of its parts, not prayers to choose from.
+ * alone and wide. The count says "parts": one service made of its parts, not
+ * prayers to choose from.
+ *
+ * And made plainer for 2.1 (round 12, 4, his yes of 2026-12-20: "the page has
+ * one thing to do"): the name, then one quiet line (its length, its parts and,
+ * once prayed, "Prayed today"), then Begin, and under it the page's quiet
+ * actions as plain words beside their marks, with no box: Save, Share and, on
+ * a phone, About (on a computer the words stand under the head). The line
+ * that described the prayer under its name went; About holds what it is.
  *  - Pray with: chant for everyone, ambience with Plus (components/player/
  *    PrayWith.tsx).
  *  - What the prayer is and how it is prayed: on a phone in a sheet, so the
@@ -100,22 +104,20 @@ export function ServiceHeader({
       >
         {title}
       </h1>
-      {rule.subtitle ? (
-        <p lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
-          {rule.subtitle}
-        </p>
-      ) : null}
-      <p className="mt-2 font-sans text-caption text-paper/50">{meta.join(" · ")}</p>
-      {kept ? (
-        <p className="mt-2 inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-paper/80">
-          <Check size={14} className="shrink-0" />
-          {t("shop.prayedToday")}
-        </p>
-      ) : null}
+      {/* One quiet line: how long, how many parts and, once prayed, that it was. */}
+      <p data-service-line="" className="doctrine-shadow relative mt-2 font-sans text-caption text-paper/50">
+        {meta.join(" · ")}
+        {kept ? (
+          <span data-rule-kept="">
+            {" · "}
+            {t("shop.prayedToday")}
+          </span>
+        ) : null}
+      </p>
 
-      {/* Begin alone, wide, the one white thing on the screen; under it the quiet actions as equal tiles
-          (.prayer-tile), each its mark over its word. Two or three, they share the row evenly: About is the
-          phone's (and a tablet's in the apps), as the words stand under the head on a computer. */}
+      {/* Begin alone, wide, the one white thing on the screen; under it the quiet actions as plain words
+          beside their marks, with no box (.prayer-action). Two or three, they share the row evenly: About is
+          the phone's (and a tablet's in the apps), as the words stand under the head on a computer. */}
       <div data-service-actions="" className="mt-7 w-full max-w-[360px]">
         <button
           type="button"
@@ -124,27 +126,27 @@ export function ServiceHeader({
         >
           {t("today.prayNow.begin")}
         </button>
-        <div data-service-tiles="" className="mt-3 flex gap-2.5">
+        <div data-service-quiet="" className="mt-2 flex gap-2">
           {onBookmark ? (
             <button
               type="button"
               onClick={onBookmark}
               aria-pressed={bookmarked}
-              className="prayer-tile tap-press"
+              className="prayer-action tap-press"
             >
-              <Bookmark size={20} filled={bookmarked} />
+              <Bookmark size={18} filled={bookmarked} />
               <span>{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}</span>
             </button>
           ) : null}
-          <ShareButton title={title} tile />
+          <ShareButton title={title} action />
           {rule.intro ? (
             <button
               type="button"
               onClick={() => setAbout(true)}
               aria-haspopup="dialog"
-              className="prayer-tile tap-press md:hidden native-md-flex"
+              className="prayer-action tap-press md:hidden native-md-flex"
             >
-              <Info size={20} />
+              <Info size={18} />
               <span>{t("chants.tab.about")}</span>
             </button>
           ) : null}

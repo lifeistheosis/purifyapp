@@ -26,7 +26,7 @@ export function ShareButton({
   className,
   round = false,
   quiet = false,
-  tile = false,
+  action = false,
 }: {
   title?: string;
   /** Catalog key resolved client-side; wins over title when set. */
@@ -47,10 +47,11 @@ export function ShareButton({
    */
   quiet?: boolean;
   /**
-   * One of a prayer page's three action tiles (2.1, designs-2, his yes of 2026-12-18): the mark over its word,
-   * the same size as Save and About beside it (.prayer-tile in app/globals.css). The word is its own name.
+   * One of a prayer page's three quiet actions under Begin (2.1, round 12, 4, his yes of 2026-12-20): the mark
+   * beside its word, plain, the same as Save and About beside it (.prayer-action in app/globals.css). The word
+   * is its own name.
    */
-  tile?: boolean;
+  action?: boolean;
 }) {
   const { t } = useTranslate();
   const [copied, setCopied] = useState(false);
@@ -72,10 +73,10 @@ export function ShareButton({
     }
   }
 
-  if (tile) {
+  if (action) {
     return (
-      <button type="button" onClick={onShare} data-share-tile="" className={cn("prayer-tile tap-press", className)}>
-        {copied ? <Check size={20} strokeWidth={1.8} /> : <ShareIcon size={20} stroke={1.7} />}
+      <button type="button" onClick={onShare} data-share-action="" className={cn("prayer-action tap-press", className)}>
+        {copied ? <Check size={18} strokeWidth={1.8} /> : <ShareIcon size={18} stroke={1.7} />}
         <span role={copied ? "status" : undefined}>{copied ? t("common.linkCopied") : t("common.share")}</span>
       </button>
     );
