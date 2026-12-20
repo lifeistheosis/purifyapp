@@ -333,7 +333,13 @@ describe("2. Discover on one screen", () => {
 
   it("each tile is its picture and its name, two across, with no line under it", () => {
     expect(tiles).toContain('<ul data-door-tiles="" className="grid grid-cols-2 gap-3">');
-    expect(tiles).toContain('className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-soft"');
+    expect(tiles).toContain('className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-deep"');
+    // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
+    expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
+    expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
+    expect(tiles).not.toContain("bg-gradient-to-t");
+    // A word longer than the tile is wide wraps inside it.
+    expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
     expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
     expect(tiles).not.toMatch(/\bline\b\??:/);

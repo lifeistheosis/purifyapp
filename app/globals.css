@@ -8842,6 +8842,17 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.1) 35%, rgb(0 0 0 / 0.85));
 }
 
+/* Discover's tiles (2.1, round 12, 2; components/discover/DoorTiles.tsx): the
+   picture as one layer, faded toward the name at the bottom, as a band's is
+   above. The shade laid over the picture first let a hair of it show round the
+   bottom corners, the bands' fault of build 80 note 1. The figures are the
+   shade's own: night at the foot, a quarter of the picture halfway up the
+   shade, the whole picture from three quarters of the tile up. */
+.tile-picture {
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
+}
+
 /* Discover's doors, held and moved (1.9, build 95 note 9, his word: "allow
    the user to hold down each section and the haptic feedback hits and they
    can move each section"; components/discover/DoorOrder.tsx).

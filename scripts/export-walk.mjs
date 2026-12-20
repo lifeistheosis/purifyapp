@@ -7120,12 +7120,10 @@ await section(45, async () => {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     await page.evaluate(() => document.fonts.ready);
-    const cut = [];
-    let tiles = 0;
-    let bands = 0;
     let stuck = 0;
     // Read at 360px and 390px, as drawn here and then as Android draws it.
     const both = async (scope, read, shot) => {
+      const cut = [];
       let most = 0;
       for (const android of [false, true]) {
         if (android) {
@@ -7142,9 +7140,13 @@ await section(45, async () => {
           if (!android && width === 360 && ["de", "ru", "ka"].includes(code)) await page.screenshot({ path: path.join(SHOTS, `discover-${shot}-${code}-360.png`), fullPage: true });
         }
       }
-      return most;
+      return { most, cut };
     };
-    tiles = await both("[data-door-tiles]", names, "tiles");
+    const tiles = await both("[data-door-tiles]", names, "tiles");
+    must(
+      ready && tiles.most >= 10 && stuck === 0 && tiles.cut.length === 0,
+      `${name}: every tile's name is whole at 360px and 390px, as drawn here and as Android draws it (${tiles.most} tiles)${ready ? "" : `; Discover never came up in ${name}`}${stuck ? `; ${stuck} kept a stand-in font` : ""}${tiles.cut.length ? `; cut: ${tiles.cut.join("; ")}` : ""}`,
+    );
     // Arrange sections: the list of bands, each its name and its line.
     await page.setViewportSize({ width: 360, height: 800 });
     const listed = await page
@@ -7153,10 +7155,11 @@ await section(45, async () => {
       .then(() => true, () => false);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
-    if (listed) bands = await both("[data-door-list]", lines, "lines");
+    stuck = 0;
+    const bands = listed ? await both("[data-door-list]", lines, "lines") : { most: 0, cut: [] };
     must(
-      ready && listed && tiles >= 10 && bands >= 10 && stuck === 0 && cut.length === 0,
-      `${name}: every tile's name and every band's line is whole at 360px and 390px, as drawn here and as Android draws it (${tiles} tiles, ${bands} bands)${ready ? "" : `; Discover never came up in ${name}`}${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${cut.length ? `; cut: ${cut.join("; ")}` : ""}`,
+      listed && bands.most >= 10 && stuck === 0 && bands.cut.length === 0,
+      `${name}: every band's line in Arrange sections is whole at 360px and 390px, as drawn here and as Android draws it (${bands.most} bands)${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${bands.cut.length ? `; cut: ${bands.cut.join("; ")}` : ""}`,
     );
     errors.push(...own.map((e) => `${name}: ${e}`));
     await ctx.close();

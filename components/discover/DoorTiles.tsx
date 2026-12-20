@@ -50,22 +50,27 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
         return (
           <li key={href} data-door={href}>
             <Link href={href} data-door-tile="" className="press-card block">
-              <span className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-soft">
-                {door.preview ? (
-                  <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
-                ) : null}
-                {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
-                <img
-                  src={door.picture}
-                  alt=""
-                  loading={i < 6 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  style={{ objectPosition: door.focus ?? "50% 30%" }}
-                />
-                <span aria-hidden className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-night-deep via-night-deep/75 to-transparent" />
+              <span className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-deep">
+                {/* The picture as one layer, faded toward the name by a mask, as a band's is
+                    (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
+                    over it let a hair of the picture show round the bottom corners. */}
+                <span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">
+                  {door.preview ? (
+                    <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
+                  ) : null}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
+                  <img
+                    src={door.picture}
+                    alt=""
+                    loading={i < 6 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    style={{ objectPosition: door.focus ?? "50% 30%" }}
+                  />
+                </span>
                 <span className="absolute inset-x-0 bottom-0 flex items-end gap-1.5 px-3 pb-2.5">
-                  <span data-tile-name="" className="relative min-w-0 font-heading text-[16px] font-bold leading-[1.15] text-paper">
+                  {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
+                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[16px] font-bold leading-[1.15] text-paper">
                     {door.title}
                     {door.badge}
                   </span>
