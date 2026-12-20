@@ -11055,6 +11055,8 @@ await section(72, async () => {
         // the day, for a small place beside "Prayed today" at the top of the rule.
         resetAtEnd: !!end?.querySelector("button"),
         resetBySign: !!document.querySelector("[data-rule-reset]"),
+        // Named Pray again from 2.1 (his word of 2026-12-20: "Reset" read like undo).
+        resetSays: document.querySelector("[data-rule-reset]")?.textContent?.trim() ?? "",
         running: anims.filter((a) => a.playState === "running").length,
         forever: anims.filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length,
         names: anims.map((a) => a.animationName ?? "").filter(Boolean),
@@ -11091,7 +11093,7 @@ await section(72, async () => {
     }
     const during = await endState(page);
     must(during.words === en["prayers.reader.complete"] && during.lamp && during.moment, `${w}: reaching the end completes the rule, and the end answers with the lampada and the closing line ("${during.words}")`);
-    must(!during.resetAtEnd && during.resetBySign, `${w}: and Reset stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? "one at the top" : "none at the top"})`);
+    must(!during.resetAtEnd && during.resetBySign && during.resetSays === en["prayers.prayAgain"], `${w}: and Pray again stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? `"${during.resetSays}" at the top` : "none at the top"})`);
     await page.waitForTimeout(2200);
     const after = await endState(page);
     must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${[...new Set(during.names)].join(", ")})`);

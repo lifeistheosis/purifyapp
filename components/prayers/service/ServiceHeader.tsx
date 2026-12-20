@@ -111,7 +111,8 @@ export function ServiceHeader({
       >
         {title}
       </h1>
-      {/* One quiet line: how long, how many parts and, once prayed, that it was. */}
+      {/* One quiet line: how long, how many parts and, once prayed, that it was, and Pray again, which clears today's
+          ticks so Begin starts from the top while the day stays kept (his word of 2026-12-20: "Reset" read like undo). */}
       <p data-service-line="" className="doctrine-shadow relative mt-2 font-sans text-caption text-paper/50">
         {meta.join(" · ")}
         {kept ? (
@@ -124,7 +125,7 @@ export function ServiceHeader({
           <>
             <span aria-hidden>{" · "}</span>
             <button type="button" onClick={onReset} data-rule-reset="" className="tap-press hit-44 font-medium text-paper/55 hover:text-paper">
-              {t("prayers.rope.reset")}
+              {t("prayers.prayAgain")}
             </button>
           </>
         ) : null}

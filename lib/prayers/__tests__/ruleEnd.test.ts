@@ -77,6 +77,13 @@ describe("the end of a rule", () => {
     // In the head's one quiet line since 2.1 (round 12, 4).
     expect(head).toMatch(/\{t\("shop\.prayedToday"\)\}\s*<\/span>\s*\) : null\}\s*\{kept && onReset \? \(/);
     expect(head).toContain('data-rule-reset=""');
+    // Named Pray again from 2.1 (his word of 2026-12-20, through the overseer: rename it, keep its place), shown
+    // only once the prayer is prayed that day; "Reset" read like undo.
+    expect(head).toMatch(/data-rule-reset=""[^>]*>\s*\{t\("prayers\.prayAgain"\)\}\s*<\/button>/);
+    expect(head).not.toContain('t("prayers.rope.reset")');
+    const en = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/i18n/messages/en.json"), "utf8"));
+    expect(en["prayers.prayAgain"]).toBe("Pray again");
+    expect(en["prayers.rope.reset"]).toBeUndefined();
     // Its height kept from the first paint, so nothing under it moves when its words come.
     expect(END).toContain("min-h-[15rem]");
   });
